@@ -1,3 +1,4 @@
+#include <games/oblivion/state/saveversion.hpp>
 #include "quickkeys.hpp"
 #include "../ui/windows.hpp"
 
@@ -67,7 +68,7 @@ namespace Oblivion
         // Modern native slots can reconstruct absent/stale KEYS records. Warm
         // their item presentation as well, without touching the outgoing GUI
         // bindings, inventory, native hotkeys, or temporary-reference registry.
-        if (native && native->mVersion >= 4)
+        if (native && native->mVersion >= ESM4::SaveVersion::InventoryExtras)
         {
             const ESM::FormKeyResolver resolver(environment.getWorld()->getContentFiles());
             for (const auto& item : native->mPlayer.mInventory)

@@ -1,3 +1,4 @@
+#include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -33,7 +34,7 @@ namespace MWWorld
     void World::Game::validateSnapshotContent(const ESM4::RuntimeState& state,
         const std::vector<std::pair<std::string, std::string>>& identities)
     {
-        if (state.mVersion < 9)
+        if (state.mVersion < ESM4::SaveVersion::ActorValues)
             throw std::invalid_argument("TES4 saves require native player values (runtime version 9 or newer)");
         state.validate();
         std::vector<ESM4::RuntimeContentIdentity> content;
@@ -166,7 +167,7 @@ namespace MWWorld
                     + " exceeds the finite float domain");
         };
         validateFloat(state.mClock.mTimeScale, "time scale");
-        if (state.mVersion >= 3)
+        if (state.mVersion >= ESM4::SaveVersion::PlayerMetadata)
         {
             const auto race = resolver.toFormId(state.mPlayer.mRace);
             const auto characterClass = resolver.toFormId(state.mPlayer.mClass);

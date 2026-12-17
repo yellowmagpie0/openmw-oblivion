@@ -1,3 +1,4 @@
+#include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../world/oblivionmaptravel.hpp"
@@ -260,7 +261,7 @@ namespace MWWorld
             throw std::runtime_error("native chargen recommendation has no winning CLAS definition");
         std::optional<ESMStore::PreparedPlayerRecord> preparedPlayerRecord;
         ESM::RefId preparedBirthSign = retained ? retained->mPlayerBirthSign : ESM::RefId{};
-        if (state.mVersion >= 3 && (!retained || !retained->mPlayerMetadataPrepared))
+        if (state.mVersion >= ESM4::SaveVersion::PlayerMetadata && (!retained || !retained->mPlayerMetadataPrepared))
         {
             const auto race = resolver.toFormId(state.mPlayer.mRace);
             const auto characterClass = resolver.toFormId(state.mPlayer.mClass);
@@ -327,7 +328,7 @@ namespace MWWorld
             bool mReplaceCustomData = false;
         };
         std::optional<CellRef> preparedPlayerDropRelations;
-        if (state.mVersion >= 47)
+        if (state.mVersion >= ESM4::SaveVersion::DropRelations)
         {
             ESM4::DropRelations relations;
             if (const auto saved = std::find_if(state.mReferences.begin(), state.mReferences.end(),
@@ -431,7 +432,7 @@ namespace MWWorld
                 itemCellRef->setNativeWeaponPoison(reference.mWeaponPoison);
             }
 
-            if (state.mVersion >= 41)
+            if (state.mVersion >= ESM4::SaveVersion::OwnershipExtras)
             {
                 if (!itemCellRef) itemCellRef.emplace(found->second.getCellRef());
                 const auto global = OblivionProfileServices::resolveOwnershipGlobal(gameWorld.mStore, resolver,
@@ -443,7 +444,7 @@ namespace MWWorld
                     throw std::invalid_argument("Native actor reference cannot own a REFR rank extra");
             }
 
-            if (state.mVersion >= 47)
+            if (state.mVersion >= ESM4::SaveVersion::DropRelations)
             {
                 if (!itemCellRef) itemCellRef.emplace(found->second.getCellRef());
                 itemCellRef->setNativeDropRelations(reference.mDropRelations);
@@ -697,7 +698,7 @@ namespace MWWorld
                     const auto* target = gameWorld.mStore.get<ESM::NPC>().find(ESM::RefId::stringRefId("Player"));
                     const auto race = resolver.toFormId(state.mPlayer.mRace);
                     if (binding.mPtr.getCell() != &playerCell
-                        || (state.mVersion >= 3 && (!race || ESM::RefId(*race) != current->mRace
+                        || (state.mVersion >= ESM4::SaveVersion::PlayerMetadata && (!race || ESM::RefId(*race) != current->mRace
                             || current->isMale() == state.mPlayer.mFemale
                             || current->mModel.getNormalized() != target->mModel.getNormalized())))
                         throw std::runtime_error("native physical Player restore requires scene readmission");

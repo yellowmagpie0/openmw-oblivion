@@ -1,7 +1,10 @@
+#include "getupslots.hpp"
+#include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/ingredientuse.hpp>
 
 #include <components/esm4/ability.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/nativeidle.hpp>
 #include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include "crimecontractsio.hpp"
@@ -13,6 +16,7 @@
 #include <cmath>
 #include <functional>
 #include <iomanip>
+#include <limits>
 #include <limits>
 #include <locale>
 #include <set>
@@ -137,8 +141,7 @@ namespace ESM4
         {
             writer.integer(graph.mNextIdentity);
             for (auto id : {graph.mCachedSequence, graph.mResidentSequence, graph.mActionSequence}) writer.integer(id);
-            for (const auto* slot : {&graph.mRequests.mPrimary, &graph.mRequests.mSecondary,
-                     &graph.mRequests.mRetired[0], &graph.mRequests.mRetired[1]})
+            for (const auto* slot : getUpSlots(graph.mRequests))
             {
                 writer.integer<std::uint8_t>(slot->has_value());
                 if (!*slot) continue;
@@ -173,7 +176,7 @@ namespace ESM4
                 writer.integer<std::uint8_t>(state.mRetirement.has_value());
                 if (state.mRetirement) { writer.floating(state.mRetirement->mDuration); optional(state.mRetirement->mStartClock); }
             }
-            if (version >= 73)
+            if (version >= SaveVersion::GetUpSelections)
             {
                 writer.integer<std::uint32_t>(static_cast<std::uint32_t>(graph.mRequestSelections.size()));
                 for (const auto& [request, selection] : graph.mRequestSelections)
@@ -183,7 +186,7 @@ namespace ESM4
                              selection.mActorModel, selection.mModel, selection.mAssetHash}) writer.string(text);
                 }
             }
-            if (version >= 74)
+            if (version >= SaveVersion::PendingGetUpRequests)
             {
                 writer.integer<std::uint32_t>(static_cast<std::uint32_t>(graph.mPendingRequests.size()));
                 for (const auto& [request, pending] : graph.mPendingRequests)
@@ -194,7 +197,7 @@ namespace ESM4
                     writer.integer<std::uint8_t>(pending.mLoadPending);
                 }
             }
-            if (version >= 75)
+            if (version >= SaveVersion::PhysicalHit)
             {
                 writer.integer<std::uint8_t>(graph.mPhysicalHit.has_value());
                 if (graph.mPhysicalHit)
@@ -232,8 +235,7 @@ namespace ESM4
             graph.mCachedSequence = reader.integer<std::uint64_t>();
             graph.mResidentSequence = reader.integer<std::uint64_t>();
             graph.mActionSequence = reader.integer<std::uint64_t>();
-            for (auto* slot : {&graph.mRequests.mPrimary, &graph.mRequests.mSecondary,
-                     &graph.mRequests.mRetired[0], &graph.mRequests.mRetired[1]})
+            for (auto* slot : getUpSlots(graph.mRequests))
             {
                 if (!boolean()) continue;
                 NativeIdleRequest request;
@@ -268,10 +270,10 @@ namespace ESM4
                 if (!graph.mSequences.emplace(id, std::move(sequence)).second)
                     throw std::runtime_error("Duplicate GetUp graph sequence");
             }
-            if (version >= 73)
+            if (version >= SaveVersion::GetUpSelections)
             {
                 count = reader.count();
-                if (count > 4) throw std::runtime_error("Too many GetUp request selections");
+                if (count > getUpSlots(graph.mRequests).size()) throw std::runtime_error("Too many GetUp request selections");
                 for (std::uint32_t i = 0; i < count; ++i)
                 {
                     const auto request = reader.integer<std::uint64_t>();
@@ -282,10 +284,10 @@ namespace ESM4
                         throw std::runtime_error("Duplicate GetUp request selection");
                 }
             }
-            if (version >= 74)
+            if (version >= SaveVersion::PendingGetUpRequests)
             {
                 count = reader.count();
-                if (count > 4) throw std::runtime_error("Too many pending GetUp requests");
+                if (count > getUpSlots(graph.mRequests).size()) throw std::runtime_error("Too many pending GetUp requests");
                 for (std::uint32_t i = 0; i < count; ++i)
                 {
                     const auto request = reader.integer<std::uint64_t>();
@@ -296,7 +298,7 @@ namespace ESM4
                         throw std::runtime_error("Duplicate pending GetUp request");
                 }
             }
-            if (version >= 75 && boolean())
+            if (version >= SaveVersion::PhysicalHit && boolean())
             {
                 RuntimePhysicalHit hit;
                 hit.mCauseAction = reader.integer<std::uint64_t>();
@@ -346,8 +348,8 @@ namespace ESM4
                 if (reaction.mRetirement->mStartClock)
                     writer.floating(*reaction.mRetirement->mStartClock);
             }
-            if (version >= 55) writer.integer<std::uint8_t>(reaction.mInactive);
-            if (version >= 56)
+            if (version >= SaveVersion::SequenceRetirement) writer.integer<std::uint8_t>(reaction.mInactive);
+            if (version >= SaveVersion::ReactionPose)
             {
                 writer.integer<std::uint8_t>(reaction.mPoseSnapshot.has_value());
                 if (reaction.mPoseSnapshot)
@@ -403,8 +405,8 @@ namespace ESM4
                 if (boolean()) retirement.mStartClock = reader.float32();
                 reaction.mRetirement = retirement;
             }
-            if (version >= 55) reaction.mInactive = boolean();
-            if (version >= 56 && boolean())
+            if (version >= SaveVersion::SequenceRetirement) reaction.mInactive = boolean();
+            if (version >= SaveVersion::ReactionPose && boolean())
             {
                 reaction.mPoseSnapshot = readMeleePose(reader);
             }
@@ -531,6 +533,14 @@ namespace ESM4
             return result;
         }
 
+        enum class ValueTag : std::uint8_t
+        {
+            Boolean = 1,
+            Integer = 2,
+            Number = 3,
+            String = 4,
+        };
+
         void writeValue(BinaryWriter& writer, const RuntimeValue& value)
         {
             std::visit(
@@ -538,22 +548,22 @@ namespace ESM4
                     using T = std::decay_t<decltype(item)>;
                     if constexpr (std::is_same_v<T, bool>)
                     {
-                        writer.integer<std::uint8_t>(1);
+                        writer.integer(static_cast<std::uint8_t>(ValueTag::Boolean));
                         writer.integer<std::uint8_t>(item ? 1 : 0);
                     }
                     else if constexpr (std::is_same_v<T, std::int64_t>)
                     {
-                        writer.integer<std::uint8_t>(2);
+                        writer.integer(static_cast<std::uint8_t>(ValueTag::Integer));
                         writer.integer(item);
                     }
                     else if constexpr (std::is_same_v<T, double>)
                     {
-                        writer.integer<std::uint8_t>(3);
+                        writer.integer(static_cast<std::uint8_t>(ValueTag::Number));
                         writer.floating(item);
                     }
                     else
                     {
-                        writer.integer<std::uint8_t>(4);
+                        writer.integer(static_cast<std::uint8_t>(ValueTag::String));
                         writer.string(item);
                     }
                 },
@@ -562,25 +572,34 @@ namespace ESM4
 
         RuntimeValue readValue(BinaryReader& reader)
         {
-            switch (reader.integer<std::uint8_t>())
+            switch (static_cast<ValueTag>(reader.integer<std::uint8_t>()))
             {
-                case 1:
+                case ValueTag::Boolean:
                 {
                     const std::uint8_t value = reader.integer<std::uint8_t>();
                     if (value > 1)
                         throw std::runtime_error("Invalid TES4 runtime-state boolean");
                     return value != 0;
                 }
-                case 2:
+                case ValueTag::Integer:
                     return reader.integer<std::int64_t>();
-                case 3:
+                case ValueTag::Number:
                     return reader.float64();
-                case 4:
+                case ValueTag::String:
                     return reader.string();
                 default:
                     throw std::runtime_error("Unknown TES4 runtime-state value type");
             }
         }
+
+        enum class ScriptTag : std::uint8_t
+        {
+            Empty = 0,
+            Integer = 1,
+            Number = 2,
+            String = 3,
+            Reference = 4,
+        };
 
         void writeScriptValue(BinaryWriter& writer, const RuntimeScriptValue& value)
         {
@@ -588,25 +607,25 @@ namespace ESM4
                 [&writer](const auto& item) {
                     using T = std::decay_t<decltype(item)>;
                     if constexpr (std::is_same_v<T, std::monostate>)
-                        writer.integer<std::uint8_t>(0);
+                        writer.integer(static_cast<std::uint8_t>(ScriptTag::Empty));
                     else if constexpr (std::is_same_v<T, std::int64_t>)
                     {
-                        writer.integer<std::uint8_t>(1);
+                        writer.integer(static_cast<std::uint8_t>(ScriptTag::Integer));
                         writer.integer(item);
                     }
                     else if constexpr (std::is_same_v<T, double>)
                     {
-                        writer.integer<std::uint8_t>(2);
+                        writer.integer(static_cast<std::uint8_t>(ScriptTag::Number));
                         writer.floating(item);
                     }
                     else if constexpr (std::is_same_v<T, std::string>)
                     {
-                        writer.integer<std::uint8_t>(3);
+                        writer.integer(static_cast<std::uint8_t>(ScriptTag::String));
                         writer.string(item);
                     }
                     else
                     {
-                        writer.integer<std::uint8_t>(4);
+                        writer.integer(static_cast<std::uint8_t>(ScriptTag::Reference));
                         writeKey(writer, item);
                     }
                 },
@@ -615,17 +634,17 @@ namespace ESM4
 
         RuntimeScriptValue readScriptValue(BinaryReader& reader)
         {
-            switch (reader.integer<std::uint8_t>())
+            switch (static_cast<ScriptTag>(reader.integer<std::uint8_t>()))
             {
-                case 0:
+                case ScriptTag::Empty:
                     return std::monostate{};
-                case 1:
+                case ScriptTag::Integer:
                     return reader.integer<std::int64_t>();
-                case 2:
+                case ScriptTag::Number:
                     return reader.float64();
-                case 3:
+                case ScriptTag::String:
                     return reader.string();
-                case 4:
+                case ScriptTag::Reference:
                     return readKey(reader);
                 default:
                     throw std::runtime_error("Unknown TES4 runtime-state script value type");
@@ -638,7 +657,7 @@ namespace ESM4
         {
             const auto floating = [&](float value) {
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                else stream << std::setprecision(17) << value;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             };
             stream << "{\"destination_frame\":"; floating(pose.mDestinationFrame);
             stream << ",\"tracks\":[";
@@ -669,7 +688,7 @@ namespace ESM4
         {
             const auto floating = [&](float value) {
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                else stream << std::setprecision(17) << value;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             };
             stream << "{\"contact_id\":" << reaction.mContactId
                 << ",\"kind\":" << static_cast<unsigned>(reaction.mKind)
@@ -699,8 +718,8 @@ namespace ESM4
                 optional("start_clock", reaction.mRetirement->mStartClock);
                 stream << '}';
             }
-            if (version >= 55) stream << ",\"inactive\":" << (reaction.mInactive ? "true" : "false");
-            if (version >= 56)
+            if (version >= SaveVersion::SequenceRetirement) stream << ",\"inactive\":" << (reaction.mInactive ? "true" : "false");
+            if (version >= SaveVersion::ReactionPose)
             {
                 stream << ",\"pose_snapshot\":";
                 if (!reaction.mPoseSnapshot) stream << "null";
@@ -716,7 +735,7 @@ namespace ESM4
         {
             const auto floating = [&](float value) {
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                else stream << std::setprecision(17) << value;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             };
             stream << '[';
             bool first = true;
@@ -798,22 +817,22 @@ namespace ESM4
             {
                 writeKey(writer, item.mBase);
                 writer.integer(item.mNegativeCount ? -item.mCount : item.mCount);
-                if (version >= 4)
+                if (version >= SaveVersion::InventoryExtras)
                 {
-                    if (version >= 24) writer.floating(static_cast<float>(item.mCondition));
+                    if (version >= SaveVersion::FloatItemCondition) writer.floating(static_cast<float>(item.mCondition));
                     else writer.integer(static_cast<std::int32_t>(item.mCondition));
                     writer.floating(item.mCharge);
                     writer.integer(item.mEquippedSlots);
                     writer.integer(item.mHotkey);
                     writeKey(writer, item.mOwner);
                     writer.floating(item.mRemainingUsageTime);
-                    if (version >= 41) writeOwnershipExtras(writer, item.mOwnershipRank, item.mOwnershipGlobal);
-                    if (version >= 48)
+                    if (version >= SaveVersion::OwnershipExtras) writeOwnershipExtras(writer, item.mOwnershipRank, item.mOwnershipGlobal);
+                    if (version >= SaveVersion::InventoryScale)
                     {
                         writer.integer<std::uint8_t>(item.mExtraScale.has_value());
                         if (item.mExtraScale) writer.floating(*item.mExtraScale);
                     }
-                    if (version >= 83)
+                    if (version >= SaveVersion::BoundEquipment)
                     {
                         writer.integer<std::uint8_t>(item.mBoundSource.has_value());
                         if (item.mBoundSource)
@@ -822,12 +841,12 @@ namespace ESM4
                             writer.integer(item.mBoundSource->mEffectIndex);
                         }
                     }
-                    if (version >= 97)
+                    if (version >= SaveVersion::InventoryScripts)
                     {
                         writer.integer<std::uint8_t>(!item.mScriptOwner.isNull());
                         if (!item.mScriptOwner.isNull()) writeKey(writer, item.mScriptOwner);
                     }
-                    if (version >= 104) writeKey(writer, item.mWeaponPoison);
+                    if (version >= SaveVersion::WeaponPoison) writeKey(writer, item.mWeaponPoison);
                 }
             }
         }
@@ -842,42 +861,42 @@ namespace ESM4
                 RuntimeInventoryItem item;
                 item.mBase = readKey(reader);
                 item.mCount = reader.integer<std::int32_t>();
-                if (version >= 109 && item.mCount < 0)
+                if (version >= SaveVersion::NegativeInventoryCounts && item.mCount < 0)
                 {
                     if (item.mCount == std::numeric_limits<std::int32_t>::min())
                         throw std::runtime_error("Native inventory quantity exceeds int32 range");
                     item.mCount = -item.mCount;
                     item.mNegativeCount = true;
                 }
-                if (version >= 4)
+                if (version >= SaveVersion::InventoryExtras)
                 {
-                    item.mCondition = version >= 24 ? reader.float32()
+                    item.mCondition = version >= SaveVersion::FloatItemCondition ? reader.float32()
                         : static_cast<double>(reader.integer<std::int32_t>());
                     item.mCharge = reader.float32();
                     item.mEquippedSlots = reader.integer<std::uint32_t>();
                     item.mHotkey = reader.integer<std::int8_t>();
                     item.mOwner = readKey(reader);
                     item.mRemainingUsageTime = reader.float32();
-                    if (version >= 41) readOwnershipExtras(reader, item.mOwnershipRank, item.mOwnershipGlobal);
-                    if (version >= 48)
+                    if (version >= SaveVersion::OwnershipExtras) readOwnershipExtras(reader, item.mOwnershipRank, item.mOwnershipGlobal);
+                    if (version >= SaveVersion::InventoryScale)
                     {
                         const auto present = reader.integer<std::uint8_t>();
                         if (present > 1) throw std::runtime_error("Invalid inventory scale presence flag");
                         if (present) item.mExtraScale = reader.float32();
                     }
-                    if (version >= 83)
+                    if (version >= SaveVersion::BoundEquipment)
                     {
                         const auto present = reader.integer<std::uint8_t>();
                         if (present > 1) throw std::runtime_error("Invalid bound item source presence");
                         if (present) item.mBoundSource = BoundItemSource{readKey(reader), reader.integer<std::uint32_t>()};
                     }
-                    if (version >= 97)
+                    if (version >= SaveVersion::InventoryScripts)
                     {
                         const auto present = reader.integer<std::uint8_t>();
                         if (present > 1) throw std::runtime_error("Invalid inventory script identity presence");
                         if (present) item.mScriptOwner = readKey(reader);
                     }
-                    if (version >= 104) item.mWeaponPoison = readKey(reader);
+                    if (version >= SaveVersion::WeaponPoison) item.mWeaponPoison = readKey(reader);
                 }
                 result.push_back(std::move(item));
             }
@@ -896,40 +915,40 @@ namespace ESM4
                 stream << "{\"base\":\"" << escapeJson(item.mBase.serialize()) << "\",\"count\":"
                        << item.mCount;
                 if (item.mNegativeCount) stream << ",\"negative_count\":true";
-                if (version >= 4)
+                if (version >= SaveVersion::InventoryExtras)
                 {
-                    const double condition = version >= 24 ? static_cast<float>(item.mCondition) : item.mCondition;
-                    stream << ",\"condition\":" << std::setprecision(17);
+                    const double condition = version >= SaveVersion::FloatItemCondition ? static_cast<float>(item.mCondition) : item.mCondition;
+                    stream << ",\"condition\":" << std::setprecision(std::numeric_limits<double>::max_digits10);
                     if (condition == 0 && std::signbit(condition)) stream << "-0.0";
                     else stream << condition;
                     stream << ",\"charge\":"
-                           << std::setprecision(17) << item.mCharge << ",\"equipped_slots\":"
+                           << std::setprecision(std::numeric_limits<double>::max_digits10) << item.mCharge << ",\"equipped_slots\":"
                            << item.mEquippedSlots << ",\"hotkey\":" << static_cast<int>(item.mHotkey)
                            << ",\"owner\":\"" << escapeJson(item.mOwner.serialize())
-                           << "\",\"remaining_usage_time\":" << std::setprecision(17)
+                           << "\",\"remaining_usage_time\":" << std::setprecision(std::numeric_limits<double>::max_digits10)
                            << item.mRemainingUsageTime;
-                    if (version >= 41) writeJsonOwnershipExtras(stream, item.mOwnershipRank, item.mOwnershipGlobal);
-                    if (version >= 48)
+                    if (version >= SaveVersion::OwnershipExtras) writeJsonOwnershipExtras(stream, item.mOwnershipRank, item.mOwnershipGlobal);
+                    if (version >= SaveVersion::InventoryScale)
                     {
                         stream << ",\"extra_scale\":";
                         if (!item.mExtraScale) stream << "null";
                         else if (*item.mExtraScale == 0 && std::signbit(*item.mExtraScale)) stream << "-0.0";
-                        else stream << std::setprecision(17) << *item.mExtraScale;
+                        else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << *item.mExtraScale;
                     }
-                    if (version >= 83)
+                    if (version >= SaveVersion::BoundEquipment)
                     {
                         stream << ",\"bound_source\":";
                         if (!item.mBoundSource) stream << "null";
                         else stream << "{\"spell\":\"" << escapeJson(item.mBoundSource->mSpell.serialize())
                             << "\",\"effect_index\":" << item.mBoundSource->mEffectIndex << '}';
                     }
-                    if (version >= 97)
+                    if (version >= SaveVersion::InventoryScripts)
                     {
                         stream << ",\"script_owner\":";
                         if (item.mScriptOwner.isNull()) stream << "null";
                         else stream << '"' << escapeJson(item.mScriptOwner.serialize()) << '"';
                     }
-                    if (version >= 104)
+                    if (version >= SaveVersion::WeaponPoison)
                     {
                         stream << ",\"weapon_poison\":";
                         if (item.mWeaponPoison.isNull()) stream << "null";
@@ -979,7 +998,7 @@ namespace ESM4
             // decimal/exponent marker, including for either sign of zero.
             std::ostringstream number;
             number.imbue(std::locale::classic());
-            number << std::setprecision(17) << value;
+            number << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             auto text = number.str();
             if (text.find_first_of(".eE") == std::string::npos) text += ".0";
             stream << text;
@@ -997,7 +1016,7 @@ namespace ESM4
                     else if constexpr (std::is_floating_point_v<T>)
                         writeJsonDouble(stream, item);
                     else
-                        stream << std::setprecision(17) << item;
+                        stream << std::setprecision(std::numeric_limits<double>::max_digits10) << item;
                 },
                 value);
         }
@@ -1021,7 +1040,7 @@ namespace ESM4
                         stream << '}';
                     }
                     else
-                        stream << "{\"type\":\"number\",\"value\":" << std::setprecision(17) << item << '}';
+                        stream << "{\"type\":\"number\",\"value\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << item << '}';
                 },
                 value);
         }
@@ -1033,7 +1052,7 @@ namespace ESM4
                 // its sign. Position/rotation diagnostics must retain the same
                 // binary32 zero as the authoritative save, like native clocks.
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                else stream << std::setprecision(17) << value;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             };
             stream << '[';
             for (int i = 0; i < 3; ++i)
@@ -1082,7 +1101,7 @@ namespace ESM4
             writer.floating(value);
         }
         writeInventory(writer, mPlayer.mInventory, mVersion);
-        if (mVersion >= 3)
+        if (mVersion >= SaveVersion::PlayerMetadata)
         {
             writer.string(mPlayer.mName);
             writeKey(writer, mPlayer.mRace);
@@ -1092,7 +1111,7 @@ namespace ESM4
             writer.integer(mPlayer.mCharacterGenerationFlags);
         }
 
-        if (mVersion >= 80)
+        if (mVersion >= SaveVersion::CharacterGenerationHistory)
         {
             writer.integer<std::uint8_t>(mPlayer.mCharacterGeneration.has_value());
             if (mPlayer.mCharacterGeneration)
@@ -1106,7 +1125,7 @@ namespace ESM4
             }
         }
 
-        if (mVersion >= 101)
+        if (mVersion >= SaveVersion::SkillBookHistory)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayer.mAwardedSkillBooks.size()));
             for (const auto& book : mPlayer.mAwardedSkillBooks) writeKey(writer, book);
@@ -1138,22 +1157,22 @@ namespace ESM4
                 writer.string(name);
                 writeValue(writer, value);
             }
-            if (mVersion >= 29)
+            if (mVersion >= SaveVersion::DrawState)
             {
                 writer.integer<std::uint8_t>(reference.mActorDrawState.has_value() ? 1 : 0);
                 if (reference.mActorDrawState)
                     writer.integer<std::uint8_t>(static_cast<std::uint8_t>(*reference.mActorDrawState));
             }
-            if (mVersion >= 40)
+            if (mVersion >= SaveVersion::PlacedItemState)
                 for (const auto extra : {reference.mItemCondition, reference.mItemCharge})
                 {
                     writer.integer<std::uint8_t>(extra.has_value() ? 1 : 0);
                     if (extra) writer.floating(*extra);
                 }
-            if (mVersion >= 104) writeKey(writer, reference.mWeaponPoison);
-            if (mVersion >= 41)
+            if (mVersion >= SaveVersion::WeaponPoison) writeKey(writer, reference.mWeaponPoison);
+            if (mVersion >= SaveVersion::OwnershipExtras)
                 writeOwnershipExtras(writer, reference.mOwnershipRank, reference.mOwnershipGlobal);
-            if (mVersion >= 47)
+            if (mVersion >= SaveVersion::DropRelations)
             {
                 const auto& relations = reference.mDropRelations;
                 writer.integer<std::uint8_t>(relations.mDropper.has_value());
@@ -1167,7 +1186,7 @@ namespace ESM4
             }
         }
 
-        if (mVersion >= 2)
+        if (mVersion >= SaveVersion::ScriptInstances)
         {
             writer.integer(mScriptEventSequence);
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mScriptInstances.size()));
@@ -1179,7 +1198,7 @@ namespace ESM4
                 writer.integer<std::uint32_t>(static_cast<std::uint32_t>(script.mLocals.size()));
                 for (const RuntimeScriptValue& value : script.mLocals)
                     writeScriptValue(writer, value);
-                if (mVersion >= 126)
+                if (mVersion >= SaveVersion::TimedScriptEffects)
                 {
                     const auto& effect = script.mTimedEffect;
                     writer.integer<std::uint8_t>(effect.has_value());
@@ -1187,7 +1206,7 @@ namespace ESM4
                     {
                         writeKey(writer, effect->mSource);
                         writer.floating(effect->mRemainingSeconds);
-                        if (mVersion >= 132) writeKey(writer, effect->mCaster);
+                        if (mVersion >= SaveVersion::TimedEffectCaster) writeKey(writer, effect->mCaster);
                     }
                 }
             }
@@ -1200,7 +1219,7 @@ namespace ESM4
                 writer.integer<std::uint32_t>(static_cast<std::uint32_t>(quest.mCompletedStages.size()));
                 for (const std::int32_t stage : quest.mCompletedStages)
                     writer.integer(stage);
-                if (mVersion >= 107)
+                if (mVersion >= SaveVersion::QuestJournal)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(quest.mJournal.size()));
                     for (const auto& update : quest.mJournal)
@@ -1215,7 +1234,7 @@ namespace ESM4
             }
         }
 
-        if (mVersion >= 5)
+        if (mVersion >= SaveVersion::ActorAI)
         {
             writer.integer(mAiRngState);
 
@@ -1275,7 +1294,7 @@ namespace ESM4
                 writer.integer<std::uint8_t>(actor.mRestrained ? 1 : 0);
                 writer.integer<std::uint8_t>(actor.mActionReserved ? 1 : 0);
                 writer.integer<std::uint8_t>(actor.mHasDestination ? 1 : 0);
-                if (mVersion >= 7)
+                if (mVersion >= SaveVersion::DoorAnimation)
                     writer.integer<std::uint8_t>(actor.mDoorAnimationStarted ? 1 : 0);
                 writer.string(actor.mInterruptionReason);
             }
@@ -1335,17 +1354,17 @@ namespace ESM4
             }
         }
 
-        if (mVersion >= 6)
+        if (mVersion >= SaveVersion::PackageEvents)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPendingPackageDone.size()));
             for (const RuntimePackageDoneEvent& event : mPendingPackageDone)
             {
                 writeKey(writer, event.mActor);
                 writeKey(writer, event.mPackage);
-                if (mVersion >= 112) writer.integer(static_cast<std::uint8_t>(event.mKind));
+                if (mVersion >= SaveVersion::PackageEventKind) writer.integer(static_cast<std::uint8_t>(event.mKind));
             }
         }
-        if (mVersion >= 8)
+        if (mVersion >= SaveVersion::PhysicalActions)
         {
             writer.integer(mPhysicalActions.mNext);
             auto pending = mPhysicalActions.mPending;
@@ -1354,7 +1373,7 @@ namespace ESM4
             for (const auto id : pending)
                 writer.integer(id);
         }
-        if (mVersion >= 9)
+        if (mVersion >= SaveVersion::ActorValues)
         {
             auto actors = mNativeActorValues;
             std::sort(actors.begin(), actors.end(), [](const auto& a, const auto& b) { return a.mActor < b.mActor; });
@@ -1377,24 +1396,24 @@ namespace ESM4
                         if (modifier)
                             writer.floating(*modifier);
                 }
-                if (mVersion >= 25)
+                if (mVersion >= SaveVersion::KnockedState)
                 {
                     writer.integer<std::uint8_t>(actor.mProcessKnockedState.has_value());
                     if (actor.mProcessKnockedState)
                         writer.integer<std::int8_t>(*actor.mProcessKnockedState);
                 }
-                if (mVersion >= 26)
+                if (mVersion >= SaveVersion::ProcessAction)
                 {
                     writer.integer<std::uint8_t>(actor.mProcessAction.has_value());
                     if (actor.mProcessAction)
                         writer.integer<std::int16_t>(*actor.mProcessAction);
                 }
-                if (mVersion >= 82)
+                if (mVersion >= SaveVersion::AlertState)
                 {
                     writer.integer<std::uint8_t>(actor.mProcessAlerted.has_value());
                     if (actor.mProcessAlerted) writer.integer<std::uint8_t>(*actor.mProcessAlerted);
                 }
-                if (mVersion >= 44)
+                if (mVersion >= SaveVersion::Bounty)
                 {
                     writer.integer<std::uint8_t>(actor.mBounty.has_value());
                     if (actor.mBounty)
@@ -1404,7 +1423,7 @@ namespace ESM4
                         writer.integer<std::uint8_t>(actor.mPlayerInShiveringIsles);
                     }
                 }
-                if (mVersion >= 46)
+                if (mVersion >= SaveVersion::Reputation)
                 {
                     writer.integer<std::uint8_t>(actor.mReputation.has_value());
                     if (actor.mReputation)
@@ -1416,20 +1435,20 @@ namespace ESM4
                             writer.integer(*actor.mReputation->mBountyAccumulator);
                     }
                 }
-                if (mVersion >= 10)
+                if (mVersion >= SaveVersion::PlayerFormValues)
                 {
                     writer.integer<std::uint8_t>(actor.mPlayerFormValues.has_value());
                     if (actor.mPlayerFormValues)
                         for (const auto value : *actor.mPlayerFormValues)
                             writer.integer(value);
                 }
-                if (mVersion >= 17)
+                if (mVersion >= SaveVersion::NonPlayerHealth)
                 {
                     writer.integer<std::uint8_t>(actor.mNonPlayerFormHealth.has_value());
                     if (actor.mNonPlayerFormHealth)
                         writer.integer(*actor.mNonPlayerFormHealth);
                 }
-                if (mVersion >= 18)
+                if (mVersion >= SaveVersion::PassiveAbilities)
                 {
                     writer.integer<std::uint8_t>(actor.mPassiveAbilities.has_value());
                     if (actor.mPassiveAbilities)
@@ -1438,7 +1457,7 @@ namespace ESM4
                         for (const auto& ability : *actor.mPassiveAbilities)
                         {
                             writeKey(writer, ability.mSpell);
-                            if (mVersion >= 78)
+                            if (mVersion >= SaveVersion::PassiveSpellType)
                                 writer.integer(ability.mSpellType);
                             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(ability.mEffects.size()));
                             for (const auto& effect : ability.mEffects)
@@ -1447,7 +1466,7 @@ namespace ESM4
                                 writer.integer(effect.mCode);
                                 writer.integer(effect.mActorValue);
                                 writer.floating(effect.mStoredMagnitude);
-                                if (mVersion >= 19)
+                                if (mVersion >= SaveVersion::InitialAbilityMagnitude)
                                 {
                                     writer.integer<std::uint8_t>(effect.mInitialMagnitude.has_value());
                                     if (effect.mInitialMagnitude)
@@ -1457,7 +1476,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (mVersion >= 79)
+                if (mVersion >= SaveVersion::LeveledContactSpells)
                 {
                     writer.integer<std::uint8_t>(actor.mLeveledContactSpells.has_value());
                     if (actor.mLeveledContactSpells)
@@ -1467,7 +1486,7 @@ namespace ESM4
                             writeKey(writer, spell);
                     }
                 }
-                if (mVersion >= 70)
+                if (mVersion >= SaveVersion::MeleeParalysis)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mMeleeParalysis.size()));
                     for (const auto& effect : actor.mMeleeParalysis)
@@ -1479,22 +1498,22 @@ namespace ESM4
                             | (effect.mState.mTerminated << 1) | (effect.mState.mRemoved << 2));
                     }
                 }
-                if (mVersion >= 92)
+                if (mVersion >= SaveVersion::IngredientRestoration)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mIngredientRestoration.size()));
                     for (const auto& effect : actor.mIngredientRestoration)
                     {
                         writeKey(writer, effect.mIngredient);
                         writer.floating(effect.mElapsed);
-                        if (mVersion >= 98)
+                        if (mVersion >= SaveVersion::IngredientPotency)
                         {
                             writer.floating(effect.mMagnitude);
                             writer.floating(effect.mDuration);
                         }
-                        if (mVersion >= 100) writer.integer(effect.mActorValue);
+                        if (mVersion >= SaveVersion::IngredientTarget) writer.integer(effect.mActorValue);
                     }
                 }
-                if (mVersion >= 113)
+                if (mVersion >= SaveVersion::FireWeakness)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mFireWeakness.size()));
                     for (const auto& effect : actor.mFireWeakness)
@@ -1504,7 +1523,7 @@ namespace ESM4
                         writer.floating(effect.mRemaining);
                     }
                 }
-                if (mVersion >= 93)
+                if (mVersion >= SaveVersion::ScrollChameleon)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mScrollChameleon.size()));
                     for (const auto& effect : actor.mScrollChameleon)
@@ -1513,10 +1532,10 @@ namespace ESM4
                         writeKey(writer, effect.mEnchantment);
                         writer.floating(effect.mMagnitude);
                         writer.floating(effect.mElapsed);
-                        if (mVersion >= 132) writer.floating(effect.mDuration);
+                        if (mVersion >= SaveVersion::ScrollChameleonDuration) writer.floating(effect.mDuration);
                     }
                 }
-                if (mVersion >= 94)
+                if (mVersion >= SaveVersion::PotionAttributes)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mPotionAttributeEffects.size()));
                     for (const auto& effect : actor.mPotionAttributeEffects)
@@ -1532,7 +1551,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (mVersion >= 95)
+                if (mVersion >= SaveVersion::UsedPowers)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mUsedPowers.size()));
                     for (const auto& power : actor.mUsedPowers)
@@ -1541,7 +1560,7 @@ namespace ESM4
                         writer.floating(power.mUsedAt);
                     }
                 }
-                if (mVersion >= 99)
+                if (mVersion >= SaveVersion::PotionLight)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mPotionLightEffects.size()));
                     for (const auto& effect : actor.mPotionLightEffects)
@@ -1553,7 +1572,7 @@ namespace ESM4
                         writer.floating(effect.mElapsed);
                     }
                 }
-                if (mVersion >= 105)
+                if (mVersion >= SaveVersion::TimedWeaponPoison)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mWeaponPoisonEffects.size()));
                     for (const auto& effect : actor.mWeaponPoisonEffects)
@@ -1565,7 +1584,7 @@ namespace ESM4
                         writer.floating(effect.mElapsed);
                     }
                 }
-                if (mVersion >= 117)
+                if (mVersion >= SaveVersion::MeleeEnchantments)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mMeleeEnchantmentModifiers.size()));
                     for (const auto& effect : actor.mMeleeEnchantmentModifiers)
@@ -1577,7 +1596,7 @@ namespace ESM4
                         writer.floating(effect.mRemaining);
                     }
                 }
-                if (mVersion >= 119)
+                if (mVersion >= SaveVersion::SpellChameleon)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mSpellChameleon.size()));
                     for (const auto& effect : actor.mSpellChameleon)
@@ -1587,7 +1606,7 @@ namespace ESM4
                         writer.floating(effect.mRemaining);
                     }
                 }
-                if (mVersion >= 120)
+                if (mVersion >= SaveVersion::Buoyancy)
                 {
                     writer.integer<std::uint8_t>(actor.mBuoyancy.has_value());
                     if (const auto& effect = actor.mBuoyancy)
@@ -1597,7 +1616,7 @@ namespace ESM4
                         writer.floating(effect->mRemaining);
                     }
                 }
-                if (mVersion >= 121)
+                if (mVersion >= SaveVersion::FrostShell)
                 {
                     writer.integer<std::uint8_t>(actor.mFrostShell.has_value());
                     if (const auto& effect = actor.mFrostShell)
@@ -1607,7 +1626,7 @@ namespace ESM4
                         writer.floating(effect->mRemaining);
                     }
                 }
-                if (mVersion >= 124)
+                if (mVersion >= SaveVersion::FortifyEffects)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mFortifyEffects.size()));
                     for (const auto& effect : actor.mFortifyEffects)
@@ -1620,7 +1639,7 @@ namespace ESM4
                 }
             }
         }
-        if (mVersion >= 11)
+        if (mVersion >= SaveVersion::ActorBases)
         {
             auto bases = mNativeActorBases;
             std::sort(bases.begin(), bases.end(), [](const auto& a, const auto& b) { return a.mBase < b.mBase; });
@@ -1641,9 +1660,9 @@ namespace ESM4
                     else
                         writer.floating(std::get<float>(value.mValue));
                 }
-                if (mVersion >= 84)
+                if (mVersion >= SaveVersion::EssentialOverrides)
                     writer.integer<std::uint8_t>(base.mEssential ? (*base.mEssential ? 2 : 1) : 0);
-                if (mVersion >= 90)
+                if (mVersion >= SaveVersion::FactionOverrides)
                 {
                     writer.integer<std::uint8_t>(base.mFactions.has_value());
                     if (base.mFactions)
@@ -1656,7 +1675,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (mVersion >= 108)
+                if (mVersion >= SaveVersion::ActorNameAndLevel)
                 {
                     writer.integer<std::uint8_t>(base.mFullName.has_value());
                     if (base.mFullName) writer.string(*base.mFullName);
@@ -1669,13 +1688,13 @@ namespace ESM4
                         writer.integer(base.mLevel->mMaximum);
                     }
                 }
-                if (mVersion >= 129)
+                if (mVersion >= SaveVersion::CombatStyleOverrides)
                 {
                     writer.integer<std::uint8_t>(base.mCombatStyle.has_value());
                     if (base.mCombatStyle)
                         writeKey(writer, *base.mCombatStyle);
                 }
-                if (mVersion >= 131)
+                if (mVersion >= SaveVersion::ClassOverrides)
                 {
                     writer.integer<std::uint8_t>(base.mClass.has_value());
                     if (base.mClass)
@@ -1683,7 +1702,7 @@ namespace ESM4
                 }
             }
         }
-        if (mVersion >= 12)
+        if (mVersion >= SaveVersion::ActorLife)
         {
             auto lives = mNativeActorLife;
             std::sort(lives.begin(), lives.end(), [](const auto& a, const auto& b) { return a.mActor < b.mActor; });
@@ -1705,7 +1724,7 @@ namespace ESM4
                 writeKey(writer, event.mKiller);
             }
         }
-        if (mVersion >= 13)
+        if (mVersion >= SaveVersion::DeathCounts)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeDeathCounts.size()));
             for (const auto& [base, count] : mNativeDeathCounts)
@@ -1714,7 +1733,7 @@ namespace ESM4
                 writer.integer(count);
             }
         }
-        if (mVersion >= 14)
+        if (mVersion >= SaveVersion::ActorBreath)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeActorBreath.size()));
             for (const auto& [actor, remaining] : mNativeActorBreath)
@@ -1723,7 +1742,7 @@ namespace ESM4
                 writer.floating(remaining);
             }
         }
-        if (mVersion >= 15)
+        if (mVersion >= SaveVersion::CombatEngagements)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeCombatEngagements.size()));
             for (const auto& [first, second] : mNativeCombatEngagements)
@@ -1732,7 +1751,7 @@ namespace ESM4
                 writeKey(writer, second);
             }
         }
-        if (mVersion >= 16)
+        if (mVersion >= SaveVersion::ActorClocks)
         {
             writer.floating(mNativeActorManagerTime);
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeActorUpdateTimes.size()));
@@ -1742,7 +1761,7 @@ namespace ESM4
                 writer.floating(time);
             }
         }
-        if (mVersion >= 20)
+        if (mVersion >= SaveVersion::PhysicalActionOwners)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPhysicalActionOwners.size()));
             for (const auto& [id, actor] : mPhysicalActionOwners)
@@ -1751,7 +1770,7 @@ namespace ESM4
                 writeKey(writer, actor);
             }
         }
-        if (mVersion >= 21)
+        if (mVersion >= SaveVersion::MeleeStates)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeMeleeStates.size()));
             for (const auto& [actor, melee] : mNativeMeleeStates)
@@ -1761,7 +1780,7 @@ namespace ESM4
                 writer.integer<std::uint8_t>(melee.mInput.mInputHeld);
                 writer.integer<std::uint8_t>(melee.mInput.mPreferLeft);
                 writer.integer<std::uint8_t>(static_cast<std::uint8_t>(melee.mInput.mQueued));
-                if (mVersion >= 76)
+                if (mVersion >= SaveVersion::MeleeReleaseLatch)
                     writer.integer<std::uint8_t>(melee.mInput.mRequireRelease);
                 writer.integer<std::uint8_t>(melee.mStrike.has_value());
                 const auto writeStrike = [&](const RuntimeMeleeStrike& strike) {
@@ -1772,9 +1791,9 @@ namespace ESM4
                     writer.floating(strike.mPlaybackSpeed);
                     writer.floating(strike.mAnimationTime);
                     writer.integer<std::uint8_t>(strike.mContactCommitted);
-                    if (mVersion >= 22)
+                    if (mVersion >= SaveVersion::OrdinaryMeleePhase)
                         writer.integer<std::uint8_t>(static_cast<std::uint8_t>(strike.mOrdinaryPhase));
-                    if (mVersion >= 23)
+                    if (mVersion >= SaveVersion::AnimationClocks)
                     {
                         writer.integer<std::uint8_t>(strike.mSequenceTiming.has_value());
                         if (strike.mSequenceTiming)
@@ -1791,18 +1810,18 @@ namespace ESM4
                             writer.floating(timing.mOutputTime);
                         }
                     }
-                    if (mVersion >= 49)
+                    if (mVersion >= SaveVersion::PowerAttackPhase)
                     {
                         writer.integer<std::uint8_t>(strike.mPowerPhase.has_value());
                         if (strike.mPowerPhase)
                             writer.integer<std::uint8_t>(static_cast<std::uint8_t>(*strike.mPowerPhase));
                     }
-                    if (mVersion >= 58)
+                    if (mVersion >= SaveVersion::StrikePoses)
                     {
                         writer.integer<std::uint8_t>(strike.mPoseSnapshot.has_value());
                         if (strike.mPoseSnapshot) writeMeleePose(writer, *strike.mPoseSnapshot);
                     }
-                    if (mVersion >= 60 && strike.mKind == MeleeStrikeKind::Counter)
+                    if (mVersion >= SaveVersion::CounterAttacks && strike.mKind == MeleeStrikeKind::Counter)
                     {
                         writer.integer<std::uint8_t>(strike.mRetirement.has_value());
                         if (strike.mRetirement)
@@ -1822,7 +1841,7 @@ namespace ESM4
                     if (const auto* strike = std::get_if<RuntimeMeleeStrike>(&passive->mSequence)) writeStrike(*strike);
                     else writeMeleeReaction(writer, std::get<RuntimeMeleeReaction>(passive->mSequence), mVersion);
                 };
-                if (mVersion >= 28)
+                if (mVersion >= SaveVersion::MeleeIntent)
                 {
                     writer.integer<std::uint8_t>(melee.mAiIntent.has_value());
                     if (melee.mAiIntent)
@@ -1831,7 +1850,7 @@ namespace ESM4
                         writeKey(writer, melee.mAiIntent->mStyle);
                     }
                 }
-                if (mVersion >= 54)
+                if (mVersion >= SaveVersion::MeleeReactions)
                 {
                     writer.integer<std::uint8_t>(melee.mReaction.has_value());
                     if (melee.mReaction) writeMeleeReaction(writer, *melee.mReaction, mVersion);
@@ -1858,8 +1877,8 @@ namespace ESM4
                         if (sequence.mRetirement.mStartClock) writer.floating(*sequence.mRetirement.mStartClock);
                     }
                 };
-                if (mVersion >= 55) writeRetiring(melee.mRetiringSequences);
-                if (mVersion >= 57)
+                if (mVersion >= SaveVersion::SequenceRetirement) writeRetiring(melee.mRetiringSequences);
+                if (mVersion >= SaveVersion::FirstPersonMelee)
                 {
                     writer.integer<std::uint8_t>(melee.mFirstPerson.has_value());
                     if (melee.mFirstPerson)
@@ -1868,7 +1887,7 @@ namespace ESM4
                         writer.integer<std::uint8_t>(melee.mFirstPerson->mReaction.has_value());
                         if (melee.mFirstPerson->mReaction)
                             writeMeleeReaction(writer, *melee.mFirstPerson->mReaction, mVersion);
-                        if (mVersion >= 58)
+                        if (mVersion >= SaveVersion::StrikePoses)
                         {
                             writer.integer<std::uint8_t>(melee.mFirstPerson->mStrike.has_value());
                             if (melee.mFirstPerson->mStrike) writeStrike(*melee.mFirstPerson->mStrike);
@@ -1876,17 +1895,17 @@ namespace ESM4
                         }
                     }
                 }
-                if (mVersion >= 59)
+                if (mVersion >= SaveVersion::PassiveSequences)
                 {
                     writePassive(melee.mPassiveSequence);
                     if (melee.mFirstPerson) writePassive(melee.mFirstPerson->mPassiveSequence);
                 }
-                if (mVersion >= 61)
+                if (mVersion >= SaveVersion::HeldBlocks)
                 {
                     writeHeldBlocks(writer, melee.mHeldBlocks);
                     if (melee.mFirstPerson) writeHeldBlocks(writer, melee.mFirstPerson->mHeldBlocks);
                 }
-                if (mVersion >= 77)
+                if (mVersion >= SaveVersion::Dodge)
                 {
                     writer.integer<std::uint8_t>(melee.mDodge.has_value());
                     if (melee.mDodge)
@@ -1905,7 +1924,7 @@ namespace ESM4
                 }
             }
         }
-        if (mVersion >= 23)
+        if (mVersion >= SaveVersion::AnimationClocks)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeAnimationClocks.size()));
             for (const auto& [actor, clock] : mNativeAnimationClocks)
@@ -1914,9 +1933,9 @@ namespace ESM4
                 writer.floating(clock);
             }
         }
-        if (mVersion >= 27)
+        if (mVersion >= SaveVersion::CombatRandomState)
             writer.integer(mCombatRngState);
-        if (mVersion >= 30)
+        if (mVersion >= SaveVersion::ActorKnockback)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeActorKnockback.size()));
             for (const auto& [actor, pulse] : mNativeActorKnockback)
@@ -1927,7 +1946,7 @@ namespace ESM4
                 writer.floating(pulse.mRemaining);
             }
         }
-        if (mVersion >= 71)
+        if (mVersion >= SaveVersion::GetUpIdles)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeGetUpIdles.size()));
             for (const auto& [actor, idle] : mNativeGetUpIdles)
@@ -1940,12 +1959,12 @@ namespace ESM4
                 writer.string(idle.mAssetHash);
             }
         }
-        if (mVersion >= 72)
+        if (mVersion >= SaveVersion::GetUpPlayback)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeGetUpPlayback.size()));
             for (const auto& [actor, graph] : mNativeGetUpPlayback) { writeKey(writer, actor); writeGetUpPlayback(writer, graph, mVersion); }
         }
-        for (int collection = 0; mVersion >= 31 && collection < (mVersion >= 85 ? 2 : 1); ++collection)
+        for (int collection = 0; mVersion >= SaveVersion::ActorRagdolls && collection < (mVersion >= SaveVersion::AnimatedReferences ? 2 : 1); ++collection)
         {
             const auto& graphs = collection == 0 ? mNativeActorRagdolls : mNativeAnimatedReferences;
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(graphs.size()));
@@ -1965,7 +1984,7 @@ namespace ESM4
                     for (const auto& vector : {body.mPosition, body.mLinearVelocity, body.mAngularVelocity})
                         for (float value : vector)
                             writer.floating(value);
-                    if (mVersion >= 32)
+                    if (mVersion >= SaveVersion::PackedVelocity)
                     {
                         writer.integer<std::uint8_t>(body.mNativePackedVelocity.has_value());
                         if (body.mNativePackedVelocity)
@@ -1973,14 +1992,14 @@ namespace ESM4
                                 for (float value : vector)
                                     writer.floating(value);
                     }
-                    if (mVersion >= 33)
+                    if (mVersion >= SaveVersion::RagdollMotion)
                     {
                         writer.integer<std::uint8_t>(body.mNativeMotion.has_value());
                         if (body.mNativeMotion)
                             writer.integer<std::uint8_t>(static_cast<std::uint8_t>(*body.mNativeMotion));
                     }
                 }
-                if (mVersion >= 34)
+                if (mVersion >= SaveVersion::BlendSnapshots)
                 {
                     writer.integer<std::uint8_t>(pose.mNativeBlends.has_value());
                     if (pose.mNativeBlends)
@@ -1993,7 +2012,7 @@ namespace ESM4
                             writer.integer(blend.mRequestedMotion);
                             writer.floating(blend.mHierarchyGain);
                             writer.floating(blend.mVelocityGain);
-                            if (mVersion >= 51)
+                            if (mVersion >= SaveVersion::BlendRegistration)
                             {
                                 writer.integer<std::uint8_t>(blend.mRegistration.has_value());
                                 if (blend.mRegistration)
@@ -2005,7 +2024,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (mVersion >= 35)
+                if (mVersion >= SaveVersion::RagdollControllers)
                 {
                     writer.integer<std::uint8_t>(pose.mNativeControllers.has_value());
                     if (pose.mNativeControllers)
@@ -2044,7 +2063,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (mVersion >= 50)
+                if (mVersion >= SaveVersion::WorldRegistration)
                 {
                     writer.integer<std::uint8_t>(pose.mWorldRegistration.has_value());
                     if (pose.mWorldRegistration)
@@ -2054,7 +2073,7 @@ namespace ESM4
                             for (auto record : *records) writer.integer(record);
                         }
                 }
-                if (mVersion >= 52)
+                if (mVersion >= SaveVersion::InternalFilters)
                 {
                     writer.integer<std::uint8_t>(pose.mInternalFilters.has_value());
                     if (pose.mInternalFilters)
@@ -2069,7 +2088,7 @@ namespace ESM4
                 }
             }
         }
-        if (mVersion >= 36)
+        if (mVersion >= SaveVersion::BlendTimeCache)
         {
             writer.integer<std::uint8_t>(mNativePhysicalBlendTimeCache.has_value());
             if (mNativePhysicalBlendTimeCache)
@@ -2080,13 +2099,13 @@ namespace ESM4
                     writer.floating(value);
             }
         }
-        if (mVersion >= 37)
+        if (mVersion >= SaveVersion::PlayerBowTimer)
         {
             writer.integer<std::uint8_t>(mNativePlayerBowTimer.has_value());
             if (mNativePlayerBowTimer)
                 writer.floating(*mNativePlayerBowTimer);
         }
-        if (mVersion >= 38)
+        if (mVersion >= SaveVersion::BowPlayback)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeBowStates.size()));
             for (const auto& [actor, bow] : mNativeBowStates)
@@ -2102,12 +2121,12 @@ namespace ESM4
                 for (float time : bow.mKeyTimes) writer.floating(time);
                 writer.integer(bow.mAction);
                 writer.integer<std::uint8_t>(bow.mReleaseCommitted);
-                if (mVersion >= 39) writer.integer<std::uint8_t>(bow.mPlayerHoldLatched);
+                if (mVersion >= SaveVersion::BowHoldLatch) writer.integer<std::uint8_t>(bow.mPlayerHoldLatched);
             }
         }
-        if (mVersion >= 42)
+        if (mVersion >= SaveVersion::CrimeContracts)
             Detail::CrimeBinaryWriter<BinaryWriter>{writer, mVersion}.write(mNativeCrime);
-        if (mVersion >= 53)
+        if (mVersion >= SaveVersion::LooseWeapons)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeLooseWeapons.size()));
             for (const auto& [reference, weapon] : mNativeLooseWeapons)
@@ -2136,14 +2155,14 @@ namespace ESM4
                     for (float value : weapon.mRootLocal->mPosition) writer.floating(value);
                     writer.floating(weapon.mRootLocal->mScale);
                 }
-                if (mVersion >= 103)
+                if (mVersion >= SaveVersion::ExtraWeaponBodies)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(weapon.mAdditionalBodies.size()));
                     for (const auto& body : weapon.mAdditionalBodies) writeBody(body);
                 }
             }
         }
-        if (mVersion >= 62)
+        if (mVersion >= SaveVersion::ActorMovement)
         {
             writer.integer<std::uint8_t>(mNativeMovement.has_value());
             if (mNativeMovement)
@@ -2165,7 +2184,7 @@ namespace ESM4
                              movement.mSkipSimulation, movement.mActive, movement.mCollisionMode,
                              movement.mCollisionBody, movement.mCanWaterWalk})
                         writer.integer<std::uint8_t>(value);
-                    if (mVersion >= 63)
+                    if (mVersion >= SaveVersion::AdjustedPosition)
                     {
                         writer.integer<std::uint8_t>(movement.mPositionAdjusted.has_value());
                         if (movement.mPositionAdjusted)
@@ -2174,13 +2193,13 @@ namespace ESM4
                 }
             }
         }
-        if (mVersion >= 64)
+        if (mVersion >= SaveVersion::SpokenDialogue)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mSpokenDialogueInfos.size()));
             for (const auto& info : mSpokenDialogueInfos)
                 writeKey(writer, info);
         }
-        if (mVersion >= 65)
+        if (mVersion >= SaveVersion::IgnoreFriendlyHits)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mIgnoreFriendlyHits.size()));
             for (const auto& [key, ignored] : mIgnoreFriendlyHits)
@@ -2189,7 +2208,7 @@ namespace ESM4
                 writer.integer<std::uint8_t>(ignored);
             }
         }
-        if (mVersion >= 66)
+        if (mVersion >= SaveVersion::DispositionModifiers)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mDispositionModifiers.size()));
             for (const auto& [pair, value] : mDispositionModifiers)
@@ -2199,7 +2218,7 @@ namespace ESM4
                 writer.integer<std::int32_t>(value);
             }
         }
-        if (mVersion >= 67)
+        if (mVersion >= SaveVersion::FriendHitCounters)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mFriendHitCounters.size()));
             for (const auto& [owner, entries] : mFriendHitCounters)
@@ -2214,7 +2233,7 @@ namespace ESM4
                 }
             }
         }
-        if (mVersion >= 68)
+        if (mVersion >= SaveVersion::CombatControllers)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mCombatControllers.size()));
             for (const auto& [owner, entries] : mCombatControllers)
@@ -2231,7 +2250,7 @@ namespace ESM4
                 }
             }
         }
-        if (mVersion >= 81)
+        if (mVersion >= SaveVersion::FactionReactions)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mFactionReactions.size()));
             for (const auto& [pair, value] : mFactionReactions)
@@ -2241,7 +2260,7 @@ namespace ESM4
                 writer.integer<std::int32_t>(value);
             }
         }
-        if (mVersion >= 83)
+        if (mVersion >= SaveVersion::BoundEquipment)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeBoundAbilities.size()));
             for (const auto& [actor, abilities] : mNativeBoundAbilities)
@@ -2251,13 +2270,13 @@ namespace ESM4
                 for (const auto& ability : abilities)
                 {
                     writeKey(writer, ability.mSpell);
-                    writeInventory(writer, ability.mDisplacedEquipment, mVersion >= 97 ? mVersion : 82);
-                    if (mVersion >= 111 && actor == mPlayer.mReference)
+                    writeInventory(writer, ability.mDisplacedEquipment, SaveVersion::displacedInventory(mVersion));
+                    if (mVersion >= SaveVersion::BoundAbilityDuration && actor == mPlayer.mReference)
                         writer.floating(ability.mRemainingSeconds);
                 }
             }
         }
-        if (mVersion >= 86)
+        if (mVersion >= SaveVersion::TrapContacts)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeTrapContacts.size()));
             for (const auto& contact : mNativeTrapContacts)
@@ -2267,7 +2286,7 @@ namespace ESM4
                 writeKey(writer, contact.mActor);
             }
         }
-        if (mVersion >= 87)
+        if (mVersion >= SaveVersion::SpellCasts)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeSpellCasts.size()));
             for (const auto& [actor, cast] : mNativeSpellCasts)
@@ -2279,7 +2298,7 @@ namespace ESM4
                 writer.integer<std::uint8_t>(cast.mReleased);
             }
         }
-        if (mVersion >= 88)
+        if (mVersion >= SaveVersion::MagicProjectiles)
         {
             writer.integer(mNextMagicProjectile);
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeMagicProjectiles.size()));
@@ -2292,10 +2311,10 @@ namespace ESM4
                 for (float value : projectile.mVelocity) writer.floating(value);
                 writer.floating(projectile.mDistance); writer.floating(projectile.mMaximumDistance);
                 writer.string(projectile.mModel);
-                if (mVersion >= 132) writeKey(writer, projectile.mTarget);
+                if (mVersion >= SaveVersion::ProjectileTargets) writeKey(writer, projectile.mTarget);
             }
         }
-        if (mVersion >= 89)
+        if (mVersion >= SaveVersion::DailyPackageHistory)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mDailyPackageCompletions.size()));
             for (const auto& [pair, day] : mDailyPackageCompletions)
@@ -2304,7 +2323,7 @@ namespace ESM4
                 writeCalendar(writer, day);
             }
         }
-        if (mVersion >= 91)
+        if (mVersion >= SaveVersion::PackageWaiting)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPackageWaiting.size()));
             for (const auto& [key, waiting] : mPackageWaiting)
@@ -2313,7 +2332,7 @@ namespace ESM4
                 writer.integer<std::uint8_t>(waiting ? 1 : 0);
             }
         }
-        if (mVersion >= 96)
+        if (mVersion >= SaveVersion::ArrowProjectiles)
         {
             writer.integer(mNextArrowProjectile);
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mNativeArrowProjectiles.size()));
@@ -2327,11 +2346,11 @@ namespace ESM4
                 writer.floating(arrow.mDamage); writer.floating(arrow.mGravityFactor);
                 writer.floating(arrow.mDistance); writer.floating(arrow.mMaximumDistance);
                 writer.string(arrow.mModel);
-                if (mVersion >= 115) writer.integer<std::uint8_t>(arrow.mEnchanted);
-                if (mVersion >= 125) writeKey(writer, arrow.mPoison);
+                if (mVersion >= SaveVersion::EnchantedArrows) writer.integer<std::uint8_t>(arrow.mEnchanted);
+                if (mVersion >= SaveVersion::PoisonedArrows) writeKey(writer, arrow.mPoison);
             }
         }
-        if (mVersion >= 106)
+        if (mVersion >= SaveVersion::PlayerFurniture)
         {
             writer.integer<std::uint8_t>(mNativePlayerFurniture.has_value());
             if (mNativePlayerFurniture)
@@ -2345,7 +2364,7 @@ namespace ESM4
                 for (const auto& hash : seat.mClipHashes) writer.string(hash);
             }
         }
-        if (mVersion >= 110)
+        if (mVersion >= SaveVersion::QuestBookFlags)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mQuestBookFlags.size()));
             for (const auto& [base, flag] : mQuestBookFlags)
@@ -2354,13 +2373,13 @@ namespace ESM4
                 writer.integer<std::uint8_t>(flag);
             }
         }
-        if (mVersion >= 114)
+        if (mVersion >= SaveVersion::ScriptedAbilities)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayerScriptedAbilities.size()));
             for (const auto& spell : mPlayerScriptedAbilities)
                 writeKey(writer, spell);
         }
-        if (mVersion >= 116)
+        if (mVersion >= SaveVersion::CellPublicFlags)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mCellPublicFlags.size()));
             for (const auto& [cell, flag] : mCellPublicFlags)
@@ -2369,7 +2388,7 @@ namespace ESM4
                 writer.integer<std::uint8_t>(flag);
             }
         }
-        if (mVersion >= 118)
+        if (mVersion >= SaveVersion::PlayerSpellOverrides)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayerSpellOverrides.size()));
             for (const auto& [spell, known] : mPlayerSpellOverrides)
@@ -2378,7 +2397,7 @@ namespace ESM4
                 writer.integer<std::uint8_t>(known);
             }
         }
-        if (mVersion >= 123)
+        if (mVersion >= SaveVersion::PlayerFactionFlags)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayerFactionFlags.size()));
             for (const auto& [faction, flags] : mPlayerFactionFlags)
@@ -2387,7 +2406,7 @@ namespace ESM4
                 writer.integer(flags);
             }
         }
-        if (mVersion >= 127)
+        if (mVersion >= SaveVersion::CellOwners)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mCellOwners.size()));
             for (const auto& [cell, owner] : mCellOwners)
@@ -2396,7 +2415,7 @@ namespace ESM4
                 writeKey(writer, owner);
             }
         }
-        if (mVersion >= 128)
+        if (mVersion >= SaveVersion::InteriorResets)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPendingInteriorResets.size()));
             for (const auto& cell : mPendingInteriorResets)
@@ -2448,7 +2467,7 @@ namespace ESM4
                 throw std::runtime_error("Duplicate TES4 runtime-state player actor value");
         }
         result.mPlayer.mInventory = readInventory(reader, result.mVersion);
-        if (result.mVersion >= 3)
+        if (result.mVersion >= SaveVersion::PlayerMetadata)
         {
             result.mPlayer.mName = reader.string();
             result.mPlayer.mRace = readKey(reader);
@@ -2461,7 +2480,7 @@ namespace ESM4
             result.mPlayer.mCharacterGenerationFlags = reader.integer<std::uint8_t>();
         }
 
-        if (result.mVersion >= 80)
+        if (result.mVersion >= SaveVersion::CharacterGenerationHistory)
         {
             const auto boolean = [&] {
                 const auto value = reader.integer<std::uint8_t>();
@@ -2479,7 +2498,7 @@ namespace ESM4
             }
         }
 
-        if (result.mVersion >= 101)
+        if (result.mVersion >= SaveVersion::SkillBookHistory)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -2523,7 +2542,7 @@ namespace ESM4
                 if (!reference.mCustomState.emplace(name, readValue(reader)).second)
                     throw std::runtime_error("Duplicate TES4 runtime-state custom-state key");
             }
-            if (result.mVersion >= 29)
+            if (result.mVersion >= SaveVersion::DrawState)
             {
                 const auto hasDrawState = reader.integer<std::uint8_t>();
                 if (hasDrawState > 1)
@@ -2532,7 +2551,7 @@ namespace ESM4
                     reference.mActorDrawState = static_cast<ActorDrawState>(reader.integer<std::uint8_t>());
             }
 
-            if (result.mVersion >= 40)
+            if (result.mVersion >= SaveVersion::PlacedItemState)
                 for (auto* extra : {&reference.mItemCondition, &reference.mItemCharge})
                 {
                     const auto present = reader.integer<std::uint8_t>();
@@ -2540,10 +2559,10 @@ namespace ESM4
                         throw std::runtime_error("Invalid TES4 loose item extra flag");
                     if (present) *extra = reader.float32();
                 }
-            if (result.mVersion >= 104) reference.mWeaponPoison = readKey(reader);
-            if (result.mVersion >= 41)
+            if (result.mVersion >= SaveVersion::WeaponPoison) reference.mWeaponPoison = readKey(reader);
+            if (result.mVersion >= SaveVersion::OwnershipExtras)
                 readOwnershipExtras(reader, reference.mOwnershipRank, reference.mOwnershipGlobal);
-            if (result.mVersion >= 47)
+            if (result.mVersion >= SaveVersion::DropRelations)
             {
                 const auto present = reader.integer<std::uint8_t>();
                 if (present > 1) throw std::runtime_error("Invalid native dropper presence flag");
@@ -2561,7 +2580,7 @@ namespace ESM4
             result.mReferences.push_back(std::move(reference));
         }
 
-        if (result.mVersion >= 2)
+        if (result.mVersion >= SaveVersion::ScriptInstances)
         {
             result.mScriptEventSequence = reader.integer<std::uint64_t>();
             const std::uint32_t scriptCount = reader.count();
@@ -2579,14 +2598,14 @@ namespace ESM4
                 script.mLocals.reserve(localCount);
                 for (std::uint32_t j = 0; j < localCount; ++j)
                     script.mLocals.push_back(readScriptValue(reader));
-                if (result.mVersion >= 126)
+                if (result.mVersion >= SaveVersion::TimedScriptEffects)
                 {
                     const auto timed = reader.integer<std::uint8_t>();
                     if (timed > 1)
                         throw std::runtime_error("Invalid TES4 timed script effect flag");
                     if (timed)
                         script.mTimedEffect = RuntimeTimedScriptEffect{ readKey(reader), reader.float64(),
-                            result.mVersion >= 132 ? readKey(reader) : ESM::FormKey{} };
+                            result.mVersion >= SaveVersion::TimedEffectCaster ? readKey(reader) : ESM::FormKey{} };
                 }
                 result.mScriptInstances.push_back(std::move(script));
             }
@@ -2598,7 +2617,7 @@ namespace ESM4
                 quest.mQuest = readKey(reader);
                 quest.mStage = reader.integer<std::int32_t>();
                 const std::uint8_t flags = reader.integer<std::uint8_t>();
-                if (flags > (result.mVersion >= 122 ? 3 : 1))
+                if (flags > (result.mVersion >= SaveVersion::QuestCompletion ? 3 : 1))
                     throw std::runtime_error("Invalid TES4 runtime-state quest flags");
                 quest.mRunning = (flags & 1) != 0;
                 quest.mCompleted = (flags & 2) != 0;
@@ -2606,7 +2625,7 @@ namespace ESM4
                 quest.mCompletedStages.reserve(completedCount);
                 for (std::uint32_t j = 0; j < completedCount; ++j)
                     quest.mCompletedStages.push_back(reader.integer<std::int32_t>());
-                if (result.mVersion >= 107)
+                if (result.mVersion >= SaveVersion::QuestJournal)
                 {
                     const auto updateCount = reader.count();
                     quest.mJournal.reserve(updateCount);
@@ -2628,7 +2647,7 @@ namespace ESM4
             }
         }
 
-        if (result.mVersion >= 5)
+        if (result.mVersion >= SaveVersion::ActorAI)
         {
             result.mAiRngState = reader.integer<std::uint64_t>();
             const std::uint32_t actorCount = reader.count();
@@ -2697,7 +2716,7 @@ namespace ESM4
                 actor.mRestrained = restrained != 0;
                 actor.mActionReserved = reserved != 0;
                 actor.mHasDestination = hasDestination != 0;
-                if (result.mVersion >= 7)
+                if (result.mVersion >= SaveVersion::DoorAnimation)
                 {
                     const std::uint8_t doorAnimationStarted = reader.integer<std::uint8_t>();
                     if (doorAnimationStarted > 1)
@@ -2775,18 +2794,18 @@ namespace ESM4
             result.mAiRngState = result.mNextDynamicSerial == 0 ? 1 : result.mNextDynamicSerial;
         }
 
-        if (result.mVersion >= 6)
+        if (result.mVersion >= SaveVersion::PackageEvents)
         {
             const std::uint32_t count = reader.count();
             result.mPendingPackageDone.reserve(count);
             for (std::uint32_t i = 0; i < count; ++i)
             {
                 RuntimePackageDoneEvent event{ readKey(reader), readKey(reader) };
-                if (result.mVersion >= 112) event.mKind = static_cast<PackageEventKind>(reader.integer<std::uint8_t>());
+                if (result.mVersion >= SaveVersion::PackageEventKind) event.mKind = static_cast<PackageEventKind>(reader.integer<std::uint8_t>());
                 result.mPendingPackageDone.push_back(std::move(event));
             }
         }
-        if (result.mVersion >= 8)
+        if (result.mVersion >= SaveVersion::PhysicalActions)
         {
             result.mPhysicalActions.mNext = reader.integer<std::uint64_t>();
             const auto count = reader.count();
@@ -2794,7 +2813,7 @@ namespace ESM4
             for (std::uint32_t i = 0; i < count; ++i)
                 result.mPhysicalActions.mPending.push_back(reader.integer<std::uint64_t>());
         }
-        if (result.mVersion >= 9)
+        if (result.mVersion >= SaveVersion::ActorValues)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -2827,7 +2846,7 @@ namespace ESM4
                         if (mask & (1 << j))
                             value.mModifiers[j] = reader.float32();
                 }
-                if (result.mVersion >= 25)
+                if (result.mVersion >= SaveVersion::KnockedState)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -2835,7 +2854,7 @@ namespace ESM4
                     if (present)
                         actor.mProcessKnockedState = reader.integer<std::int8_t>();
                 }
-                if (result.mVersion >= 26)
+                if (result.mVersion >= SaveVersion::ProcessAction)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -2843,7 +2862,7 @@ namespace ESM4
                     if (present)
                         actor.mProcessAction = reader.integer<std::int16_t>();
                 }
-                if (result.mVersion >= 82)
+                if (result.mVersion >= SaveVersion::AlertState)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1) throw std::runtime_error("Invalid native alert presence");
@@ -2854,7 +2873,7 @@ namespace ESM4
                         actor.mProcessAlerted = value != 0;
                     }
                 }
-                if (result.mVersion >= 44)
+                if (result.mVersion >= SaveVersion::Bounty)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -2868,7 +2887,7 @@ namespace ESM4
                         actor.mPlayerInShiveringIsles = realm != 0;
                     }
                 }
-                if (result.mVersion >= 46)
+                if (result.mVersion >= SaveVersion::Reputation)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -2885,7 +2904,7 @@ namespace ESM4
                             ? std::optional(reader.integer<std::int32_t>()) : std::nullopt;
                     }
                 }
-                if (result.mVersion >= 10)
+                if (result.mVersion >= SaveVersion::PlayerFormValues)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -2897,7 +2916,7 @@ namespace ESM4
                             value = reader.integer<std::int32_t>();
                     }
                 }
-                if (result.mVersion >= 17)
+                if (result.mVersion >= SaveVersion::NonPlayerHealth)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -2905,7 +2924,7 @@ namespace ESM4
                     if (present)
                         actor.mNonPlayerFormHealth = reader.integer<std::int32_t>();
                 }
-                if (result.mVersion >= 18)
+                if (result.mVersion >= SaveVersion::PassiveAbilities)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -2918,14 +2937,14 @@ namespace ESM4
                         {
                             RuntimePassiveAbility ability;
                             ability.mSpell = nativeKey();
-                            if (result.mVersion >= 78)
+                            if (result.mVersion >= SaveVersion::PassiveSpellType)
                                 ability.mSpellType = reader.integer<std::uint32_t>();
                             const auto effectCount = reader.count();
                             for (std::uint32_t k = 0; k < effectCount; ++k)
                             {
                                 RuntimePassiveValueModifier effect{reader.integer<std::uint32_t>(),
                                     reader.integer<std::uint32_t>(), reader.integer<std::uint32_t>(), reader.float32()};
-                                if (result.mVersion >= 19)
+                                if (result.mVersion >= SaveVersion::InitialAbilityMagnitude)
                                 {
                                     const auto initialPresent = reader.integer<std::uint8_t>();
                                     if (initialPresent > 1)
@@ -2939,7 +2958,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (result.mVersion >= 79)
+                if (result.mVersion >= SaveVersion::LeveledContactSpells)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -2952,7 +2971,7 @@ namespace ESM4
                             actor.mLeveledContactSpells->push_back(nativeKey());
                     }
                 }
-                if (result.mVersion >= 70)
+                if (result.mVersion >= SaveVersion::MeleeParalysis)
                 {
                     const auto effectCount = reader.count();
                     for (std::uint32_t j = 0; j < effectCount; ++j)
@@ -2970,35 +2989,35 @@ namespace ESM4
                         actor.mMeleeParalysis.push_back(effect);
                     }
                 }
-                if (result.mVersion >= 92)
+                if (result.mVersion >= SaveVersion::IngredientRestoration)
                 {
                     const auto effectCount = reader.count();
                     for (std::uint32_t j = 0; j < effectCount; ++j)
                     {
                         RuntimeIngredientRestoration effect{nativeKey(), reader.float32()};
-                        if (result.mVersion >= 98)
+                        if (result.mVersion >= SaveVersion::IngredientPotency)
                         {
                             effect.mMagnitude = reader.float32();
                             effect.mDuration = reader.float32();
                         }
-                        if (result.mVersion >= 100) effect.mActorValue = reader.integer<std::uint8_t>();
+                        if (result.mVersion >= SaveVersion::IngredientTarget) effect.mActorValue = reader.integer<std::uint8_t>();
                         actor.mIngredientRestoration.push_back(effect);
                     }
                 }
-                if (result.mVersion >= 113)
+                if (result.mVersion >= SaveVersion::FireWeakness)
                 {
                     const auto count = reader.count();
                     for (std::uint32_t j = 0; j < count; ++j)
                         actor.mFireWeakness.push_back({nativeKey(), reader.float32(), reader.float32()});
                 }
-                if (result.mVersion >= 93)
+                if (result.mVersion >= SaveVersion::ScrollChameleon)
                 {
                     const auto effectCount = reader.count();
                     for (std::uint32_t j = 0; j < effectCount; ++j)
                         actor.mScrollChameleon.push_back({nativeKey(), nativeKey(), reader.float32(), reader.float32(),
-                            result.mVersion >= 132 ? reader.float32() : ScrollChameleonDuration});
+                            result.mVersion >= SaveVersion::ScrollChameleonDuration ? reader.float32() : ScrollChameleonDuration});
                 }
-                if (result.mVersion >= 94)
+                if (result.mVersion >= SaveVersion::PotionAttributes)
                 {
                     const auto effectCount = reader.count();
                     for (std::uint32_t j = 0; j < effectCount; ++j)
@@ -3012,54 +3031,54 @@ namespace ESM4
                         actor.mPotionAttributeEffects.push_back(std::move(effect));
                     }
                 }
-                if (result.mVersion >= 95)
+                if (result.mVersion >= SaveVersion::UsedPowers)
                 {
                     const auto powerCount = reader.count();
                     for (std::uint32_t j = 0; j < powerCount; ++j)
                         actor.mUsedPowers.push_back({nativeKey(), reader.float64()});
                 }
-                if (result.mVersion >= 99)
+                if (result.mVersion >= SaveVersion::PotionLight)
                 {
                     const auto count = reader.count();
                     for (std::uint32_t j = 0; j < count; ++j)
                         actor.mPotionLightEffects.push_back(
                             {nativeKey(), nativeKey(), reader.float32(), reader.float32(), reader.float32()});
                 }
-                if (result.mVersion >= 105)
+                if (result.mVersion >= SaveVersion::TimedWeaponPoison)
                 {
                     const auto count = reader.count();
                     for (std::uint32_t j = 0; j < count; ++j)
                         actor.mWeaponPoisonEffects.push_back(
                             {nativeKey(), nativeKey(), reader.float32(), reader.float32(), reader.float32()});
                 }
-                if (result.mVersion >= 117)
+                if (result.mVersion >= SaveVersion::MeleeEnchantments)
                 {
                     const auto modifierCount = reader.count();
                     for (std::uint32_t j = 0; j < modifierCount; ++j)
                         actor.mMeleeEnchantmentModifiers.push_back({nativeKey(), nativeKey(),
                             reader.integer<std::uint8_t>(), reader.float32(), reader.float32()});
                 }
-                if (result.mVersion >= 119)
+                if (result.mVersion >= SaveVersion::SpellChameleon)
                 {
                     const auto chameleonCount = reader.count();
                     for (std::uint32_t j = 0; j < chameleonCount; ++j)
                         actor.mSpellChameleon.push_back({nativeKey(), reader.float32(), reader.float32()});
                 }
-                if (result.mVersion >= 120)
+                if (result.mVersion >= SaveVersion::Buoyancy)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1) throw std::runtime_error("Invalid TES4 Buoyancy presence");
                     if (present)
                         actor.mBuoyancy = RuntimeTimedSpellMagnitude{nativeKey(), reader.float32(), reader.float32()};
                 }
-                if (result.mVersion >= 121)
+                if (result.mVersion >= SaveVersion::FrostShell)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1) throw std::runtime_error("Invalid TES4 Frost Shell presence");
                     if (present)
                         actor.mFrostShell = RuntimeTimedSpellMagnitude{nativeKey(), reader.float32(), reader.float32()};
                 }
-                if (result.mVersion >= 124)
+                if (result.mVersion >= SaveVersion::FortifyEffects)
                 {
                     const auto effectCount = reader.count();
                     for (std::uint32_t j = 0; j < effectCount; ++j)
@@ -3069,7 +3088,7 @@ namespace ESM4
                 result.mNativeActorValues.push_back(std::move(actor));
             }
         }
-        if (result.mVersion >= 11)
+        if (result.mVersion >= SaveVersion::ActorBases)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -3088,7 +3107,7 @@ namespace ESM4
                     throw std::runtime_error("Invalid or noncanonical TES4 native actor base identity");
                 base.mKind = static_cast<ActorBaseKind>(reader.integer<std::uint8_t>());
                 const auto size = reader.count();
-                if ((size == 0 && result.mVersion < 84) || size > 72)
+                if ((size == 0 && result.mVersion < SaveVersion::EssentialOverrides) || size > AV::Count)
                     throw std::runtime_error("Invalid TES4 native actor base value count");
                 for (std::uint32_t j = 0; j < size; ++j)
                 {
@@ -3103,14 +3122,14 @@ namespace ESM4
                         throw std::runtime_error("Invalid TES4 native actor base storage type");
                     base.mValues.push_back(value);
                 }
-                if (result.mVersion >= 84)
+                if (result.mVersion >= SaveVersion::EssentialOverrides)
                 {
                     const auto essential = reader.integer<std::uint8_t>();
                     if (essential > 2)
                         throw std::runtime_error("Invalid TES4 essential base flag");
                     if (essential) base.mEssential = essential == 2;
                 }
-                if (result.mVersion >= 90)
+                if (result.mVersion >= SaveVersion::FactionOverrides)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1) throw std::runtime_error("Invalid TES4 base faction presence");
@@ -3128,7 +3147,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (result.mVersion >= 108)
+                if (result.mVersion >= SaveVersion::ActorNameAndLevel)
                 {
                     const auto flag = [&]() {
                         const auto raw = reader.integer<std::uint8_t>();
@@ -3138,14 +3157,14 @@ namespace ESM4
                     if (flag()) base.mFullName = reader.string();
                     if (flag()) base.mLevel = RuntimeActorLevel{reader.integer<std::int16_t>(), flag(),
                         reader.integer<std::uint16_t>(), reader.integer<std::uint16_t>()};
-                    if (result.mVersion >= 129 && flag())
+                    if (result.mVersion >= SaveVersion::CombatStyleOverrides && flag())
                     {
                         const auto text = reader.string();
                         base.mCombatStyle = ESM::FormKey::deserialize(text);
                         if (base.mCombatStyle->serialize() != text)
                             throw std::runtime_error("Noncanonical TES4 actor combat style identity");
                     }
-                    if (result.mVersion >= 131 && flag())
+                    if (result.mVersion >= SaveVersion::ClassOverrides && flag())
                     {
                         const auto text = reader.string();
                         base.mClass = ESM::FormKey::deserialize(text);
@@ -3156,7 +3175,7 @@ namespace ESM4
                 result.mNativeActorBases.push_back(std::move(base));
             }
         }
-        if (result.mVersion >= 12)
+        if (result.mVersion >= SaveVersion::ActorLife)
         {
             const auto nativeKey = [&reader](bool nullable = false) {
                 const auto text = reader.string();
@@ -3185,7 +3204,7 @@ namespace ESM4
             for (std::uint32_t i = 0; i < events; ++i)
                 result.mPendingDeathEvents.push_back({reader.integer<std::uint64_t>(), nativeKey(), nativeKey(true)});
         }
-        if (result.mVersion >= 13)
+        if (result.mVersion >= SaveVersion::DeathCounts)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -3202,7 +3221,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 native death count base");
             }
         }
-        if (result.mVersion >= 14)
+        if (result.mVersion >= SaveVersion::ActorBreath)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -3219,7 +3238,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 native breath actor");
             }
         }
-        if (result.mVersion >= 15)
+        if (result.mVersion >= SaveVersion::CombatEngagements)
         {
             const auto count = reader.count();
             const auto actorKey = [&]() {
@@ -3240,7 +3259,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 combat engagement");
             }
         }
-        if (result.mVersion >= 16)
+        if (result.mVersion >= SaveVersion::ActorClocks)
         {
             result.mNativeActorManagerTime = reader.float32();
             const auto count = reader.count();
@@ -3258,7 +3277,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 actor clock owner");
             }
         }
-        if (result.mVersion >= 20)
+        if (result.mVersion >= SaveVersion::PhysicalActionOwners)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -3275,7 +3294,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 physical action owner identity");
             }
         }
-        if (result.mVersion >= 21)
+        if (result.mVersion >= SaveVersion::MeleeStates)
         {
             const auto boolean = [&reader]() {
                 const auto value = reader.integer<std::uint8_t>();
@@ -3298,7 +3317,7 @@ namespace ESM4
                 melee.mInput.mInputHeld = boolean();
                 melee.mInput.mPreferLeft = boolean();
                 melee.mInput.mQueued = static_cast<MeleeQueuedStrike>(reader.integer<std::uint8_t>());
-                if (result.mVersion >= 76)
+                if (result.mVersion >= SaveVersion::MeleeReleaseLatch)
                     melee.mInput.mRequireRelease = boolean();
                 const auto readStrike = [&]() {
                     RuntimeMeleeStrike strike;
@@ -3309,9 +3328,9 @@ namespace ESM4
                     strike.mPlaybackSpeed = reader.float32();
                     strike.mAnimationTime = reader.float32();
                     strike.mContactCommitted = boolean();
-                    if (result.mVersion >= 22)
+                    if (result.mVersion >= SaveVersion::OrdinaryMeleePhase)
                         strike.mOrdinaryPhase = static_cast<OrdinaryMeleePhase>(reader.integer<std::uint8_t>());
-                    if (result.mVersion >= 23 && boolean())
+                    if (result.mVersion >= SaveVersion::AnimationClocks && boolean())
                     {
                         MeleeSequenceTiming timing;
                         timing.mEasing = boolean();
@@ -3322,10 +3341,10 @@ namespace ESM4
                         timing.mOutputTime = reader.float32();
                         strike.mSequenceTiming = timing;
                     }
-                    if (result.mVersion >= 49 && boolean())
+                    if (result.mVersion >= SaveVersion::PowerAttackPhase && boolean())
                         strike.mPowerPhase = static_cast<PowerMeleePhase>(reader.integer<std::uint8_t>());
-                    if (result.mVersion >= 58 && boolean()) strike.mPoseSnapshot = readMeleePose(reader);
-                    if (result.mVersion >= 60 && strike.mKind == MeleeStrikeKind::Counter)
+                    if (result.mVersion >= SaveVersion::StrikePoses && boolean()) strike.mPoseSnapshot = readMeleePose(reader);
+                    if (result.mVersion >= SaveVersion::CounterAttacks && strike.mKind == MeleeStrikeKind::Counter)
                     {
                         if (boolean())
                         {
@@ -3338,9 +3357,9 @@ namespace ESM4
                     return strike;
                 };
                 if (boolean()) melee.mStrike = readStrike();
-                if (result.mVersion >= 28 && boolean())
+                if (result.mVersion >= SaveVersion::MeleeIntent && boolean())
                     melee.mAiIntent = RuntimeMeleeAiIntent{key(), key()};
-                if (result.mVersion >= 54 && boolean())
+                if (result.mVersion >= SaveVersion::MeleeReactions && boolean())
                     melee.mReaction = readMeleeReaction(reader, result.mVersion);
                 const auto readRetiring = [&]() {
                     std::vector<RuntimeRetiringMeleeSequence> retiring;
@@ -3365,17 +3384,17 @@ namespace ESM4
                     }
                     return retiring;
                 };
-                if (result.mVersion >= 55) melee.mRetiringSequences = readRetiring();
-                if (result.mVersion >= 57 && boolean())
+                if (result.mVersion >= SaveVersion::SequenceRetirement) melee.mRetiringSequences = readRetiring();
+                if (result.mVersion >= SaveVersion::FirstPersonMelee && boolean())
                 {
                     RuntimeFirstPersonMeleeState firstPerson;
                     firstPerson.mClock = reader.float32();
                     if (boolean()) firstPerson.mReaction = readMeleeReaction(reader, result.mVersion);
-                    if (result.mVersion >= 58 && boolean()) firstPerson.mStrike = readStrike();
-                    if (result.mVersion >= 58) firstPerson.mRetiringSequences = readRetiring();
+                    if (result.mVersion >= SaveVersion::StrikePoses && boolean()) firstPerson.mStrike = readStrike();
+                    if (result.mVersion >= SaveVersion::StrikePoses) firstPerson.mRetiringSequences = readRetiring();
                     melee.mFirstPerson = std::move(firstPerson);
                 }
-                if (result.mVersion >= 59)
+                if (result.mVersion >= SaveVersion::PassiveSequences)
                 {
                     const auto readPassive = [&]() -> std::optional<RuntimePassiveMeleeSequence> {
                         switch (reader.integer<std::uint8_t>())
@@ -3389,12 +3408,12 @@ namespace ESM4
                     melee.mPassiveSequence = readPassive();
                     if (melee.mFirstPerson) melee.mFirstPerson->mPassiveSequence = readPassive();
                 }
-                if (result.mVersion >= 61)
+                if (result.mVersion >= SaveVersion::HeldBlocks)
                 {
                     melee.mHeldBlocks = readHeldBlocks(reader);
                     if (melee.mFirstPerson) melee.mFirstPerson->mHeldBlocks = readHeldBlocks(reader);
                 }
-                if (result.mVersion >= 77 && boolean())
+                if (result.mVersion >= SaveVersion::Dodge && boolean())
                 {
                     RuntimeBlockingDodge dodge;
                     dodge.mActionId = reader.integer<std::uint64_t>();
@@ -3414,7 +3433,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 melee state owner");
             }
         }
-        if (result.mVersion >= 23)
+        if (result.mVersion >= SaveVersion::AnimationClocks)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -3430,9 +3449,9 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 native animation clock");
             }
         }
-        if (result.mVersion >= 27)
+        if (result.mVersion >= SaveVersion::CombatRandomState)
             result.mCombatRngState = reader.integer<std::uint32_t>();
-        if (result.mVersion >= 30)
+        if (result.mVersion >= SaveVersion::ActorKnockback)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -3451,7 +3470,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 native actor knockback");
             }
         }
-        if (result.mVersion >= 71)
+        if (result.mVersion >= SaveVersion::GetUpIdles)
         {
             const auto key = [&] {
                 const auto text = reader.string();
@@ -3474,7 +3493,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate native GetUp IDLE owner");
             }
         }
-        if (result.mVersion >= 72)
+        if (result.mVersion >= SaveVersion::GetUpPlayback)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -3489,7 +3508,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate GetUp playback owner");
             }
         }
-        for (int collection = 0; result.mVersion >= 31 && collection < (result.mVersion >= 85 ? 2 : 1); ++collection)
+        for (int collection = 0; result.mVersion >= SaveVersion::ActorRagdolls && collection < (result.mVersion >= SaveVersion::AnimatedReferences ? 2 : 1); ++collection)
         {
             auto& graphs = collection == 0 ? result.mNativeActorRagdolls : result.mNativeAnimatedReferences;
             const auto readRagdollKey = [&] {
@@ -3520,7 +3539,7 @@ namespace ESM4
                     for (auto* vector : {&body.mPosition, &body.mLinearVelocity, &body.mAngularVelocity})
                         for (float& value : *vector)
                             value = reader.float32();
-                    if (result.mVersion >= 32)
+                    if (result.mVersion >= SaveVersion::PackedVelocity)
                     {
                         const auto present = reader.integer<std::uint8_t>();
                         if (present > 1)
@@ -3533,7 +3552,7 @@ namespace ESM4
                                     value = reader.float32();
                         }
                     }
-                    if (result.mVersion >= 33)
+                    if (result.mVersion >= SaveVersion::RagdollMotion)
                     {
                         const auto present = reader.integer<std::uint8_t>();
                         if (present > 1)
@@ -3543,7 +3562,7 @@ namespace ESM4
                     }
                     pose.mBodies.push_back(body);
                 }
-                if (result.mVersion >= 34)
+                if (result.mVersion >= SaveVersion::BlendSnapshots)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1)
@@ -3562,7 +3581,7 @@ namespace ESM4
                             blend.mRequestedMotion = reader.integer<std::uint32_t>();
                             blend.mHierarchyGain = reader.float32();
                             blend.mVelocityGain = reader.float32();
-                            if (result.mVersion >= 51)
+                            if (result.mVersion >= SaveVersion::BlendRegistration)
                             {
                                 const auto hasRegistration = reader.integer<std::uint8_t>();
                                 if (hasRegistration > 1)
@@ -3579,7 +3598,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (result.mVersion >= 35)
+                if (result.mVersion >= SaveVersion::RagdollControllers)
                 {
                     const auto boolean = [&]() {
                         const auto value = reader.integer<std::uint8_t>();
@@ -3628,7 +3647,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (result.mVersion >= 50)
+                if (result.mVersion >= SaveVersion::WorldRegistration)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1) throw std::runtime_error("Invalid TES4 World registration presence flag");
@@ -3642,7 +3661,7 @@ namespace ESM4
                         }
                     }
                 }
-                if (result.mVersion >= 52)
+                if (result.mVersion >= SaveVersion::InternalFilters)
                 {
                     const auto present = reader.integer<std::uint8_t>();
                     if (present > 1) throw std::runtime_error("Invalid TES4 internal filter presence flag");
@@ -3660,7 +3679,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 ragdoll owner");
             }
         }
-        if (result.mVersion >= 36)
+        if (result.mVersion >= SaveVersion::BlendTimeCache)
         {
             const auto present = reader.integer<std::uint8_t>();
             if (present > 1)
@@ -3669,7 +3688,7 @@ namespace ESM4
                 result.mNativePhysicalBlendTimeCache = PhysicalBlendTimeCache{reader.integer<std::uint32_t>(),
                     reader.float32(), reader.float32(), reader.float32(), reader.float32()};
         }
-        if (result.mVersion >= 37)
+        if (result.mVersion >= SaveVersion::PlayerBowTimer)
         {
             const auto present = reader.integer<std::uint8_t>();
             if (present > 1)
@@ -3677,7 +3696,7 @@ namespace ESM4
             if (present)
                 result.mNativePlayerBowTimer = reader.float32();
         }
-        if (result.mVersion >= 38)
+        if (result.mVersion >= SaveVersion::BowPlayback)
         {
             const auto key = [&reader]() {
                 const auto text = reader.string();
@@ -3703,7 +3722,7 @@ namespace ESM4
                 if (committed > 1)
                     throw std::runtime_error("Invalid TES4 bow release marker");
                 bow.mReleaseCommitted = committed;
-                if (result.mVersion >= 39)
+                if (result.mVersion >= SaveVersion::BowHoldLatch)
                 {
                     const auto latched = reader.integer<std::uint8_t>();
                     if (latched > 1) throw std::runtime_error("Invalid native Player bow hold latch");
@@ -3713,9 +3732,9 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 bow actor");
             }
         }
-        if (result.mVersion >= 42)
+        if (result.mVersion >= SaveVersion::CrimeContracts)
             Detail::CrimeBinaryReader<BinaryReader>{reader, result.mVersion}.read(result.mNativeCrime);
-        if (result.mVersion >= 53)
+        if (result.mVersion >= SaveVersion::LooseWeapons)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -3748,7 +3767,7 @@ namespace ESM4
                     for (float& value : weapon.mRootLocal->mPosition) value = reader.float32();
                     weapon.mRootLocal->mScale = reader.float32();
                 }
-                if (result.mVersion >= 103)
+                if (result.mVersion >= SaveVersion::ExtraWeaponBodies)
                 {
                     const auto extraCount = reader.count();
                     weapon.mAdditionalBodies.resize(extraCount);
@@ -3758,7 +3777,7 @@ namespace ESM4
                     throw std::runtime_error("Duplicate TES4 loose weapon reference");
             }
         }
-        if (result.mVersion >= 62)
+        if (result.mVersion >= SaveVersion::ActorMovement)
         {
             const auto boolean = [&]() {
                 const auto value = reader.integer<std::uint8_t>();
@@ -3796,12 +3815,12 @@ namespace ESM4
                              &state.mSkipSimulation, &state.mActive, &state.mCollisionMode,
                              &state.mCollisionBody, &state.mCanWaterWalk})
                         *value = boolean();
-                    if (result.mVersion >= 63 && boolean()) state.mPositionAdjusted = boolean();
+                    if (result.mVersion >= SaveVersion::AdjustedPosition && boolean()) state.mPositionAdjusted = boolean();
                     movement.mActors.emplace(actor, std::move(state));
                 }
             }
         }
-        if (result.mVersion >= 64)
+        if (result.mVersion >= SaveVersion::SpokenDialogue)
         {
             const auto count = reader.count();
             std::optional<ESM::FormKey> previous;
@@ -3815,7 +3834,7 @@ namespace ESM4
                 previous = info;
             }
         }
-        if (result.mVersion >= 65)
+        if (result.mVersion >= SaveVersion::IgnoreFriendlyHits)
         {
             const auto count = reader.count();
             std::optional<ESM::FormKey> previous;
@@ -3832,7 +3851,7 @@ namespace ESM4
                 previous = key;
             }
         }
-        if (result.mVersion >= 66)
+        if (result.mVersion >= SaveVersion::DispositionModifiers)
         {
             const auto count = reader.count();
             std::optional<std::pair<ESM::FormKey, ESM::FormKey>> previous;
@@ -3848,7 +3867,7 @@ namespace ESM4
                 previous = pair;
             }
         }
-        if (result.mVersion >= 67)
+        if (result.mVersion >= SaveVersion::FriendHitCounters)
         {
             const auto count = reader.count();
             std::optional<ESM::FormKey> previous;
@@ -3874,7 +3893,7 @@ namespace ESM4
                 previous = owner;
             }
         }
-        if (result.mVersion >= 68)
+        if (result.mVersion >= SaveVersion::CombatControllers)
         {
             const auto count = reader.count();
             std::optional<ESM::FormKey> previous;
@@ -3902,7 +3921,7 @@ namespace ESM4
                 previous = owner;
             }
         }
-        if (result.mVersion >= 81)
+        if (result.mVersion >= SaveVersion::FactionReactions)
         {
             const auto count = reader.count();
             std::optional<std::pair<ESM::FormKey, ESM::FormKey>> previous;
@@ -3918,7 +3937,7 @@ namespace ESM4
                 previous = pair;
             }
         }
-        if (result.mVersion >= 83)
+        if (result.mVersion >= SaveVersion::BoundEquipment)
         {
             const auto count = reader.count();
             std::optional<ESM::FormKey> previous;
@@ -3932,14 +3951,14 @@ namespace ESM4
                 for (std::uint32_t j = 0; j < size; ++j)
                 {
                     const auto spell = readKey(reader);
-                    abilities.push_back({spell, readInventory(reader, result.mVersion >= 97 ? result.mVersion : 82)});
-                    if (result.mVersion >= 111 && actor == result.mPlayer.mReference)
+                    abilities.push_back({spell, readInventory(reader, SaveVersion::displacedInventory(result.mVersion))});
+                    if (result.mVersion >= SaveVersion::BoundAbilityDuration && actor == result.mPlayer.mReference)
                         abilities.back().mRemainingSeconds = reader.float64();
                 }
                 result.mNativeBoundAbilities.emplace(actor, std::move(abilities));
             }
         }
-        if (result.mVersion >= 86)
+        if (result.mVersion >= SaveVersion::TrapContacts)
         {
             const auto count = reader.count();
             std::optional<RuntimeTrapContact> previous;
@@ -3952,7 +3971,7 @@ namespace ESM4
                 result.mNativeTrapContacts.insert(std::move(contact));
             }
         }
-        if (result.mVersion >= 87)
+        if (result.mVersion >= SaveVersion::SpellCasts)
         {
             const auto count = reader.count();
             std::optional<ESM::FormKey> previous;
@@ -3972,7 +3991,7 @@ namespace ESM4
                 result.mNativeSpellCasts.emplace(std::move(actor), std::move(cast));
             }
         }
-        if (result.mVersion >= 88)
+        if (result.mVersion >= SaveVersion::MagicProjectiles)
         {
             result.mNextMagicProjectile = reader.integer<std::uint64_t>();
             const auto count = reader.count();
@@ -3989,11 +4008,11 @@ namespace ESM4
                 for (float& value : projectile.mVelocity) value = reader.float32();
                 projectile.mDistance = reader.float32(); projectile.mMaximumDistance = reader.float32();
                 projectile.mModel = reader.string();
-                if (result.mVersion >= 132) projectile.mTarget = readKey(reader);
+                if (result.mVersion >= SaveVersion::ProjectileTargets) projectile.mTarget = readKey(reader);
                 result.mNativeMagicProjectiles.emplace(id, std::move(projectile));
             }
         }
-        if (result.mVersion >= 89)
+        if (result.mVersion >= SaveVersion::DailyPackageHistory)
         {
             std::pair<ESM::FormKey, ESM::FormKey> previous;
             const auto count = reader.count();
@@ -4008,7 +4027,7 @@ namespace ESM4
                 result.mDailyPackageCompletions.emplace(pair, readCalendar(reader));
             }
         }
-        if (result.mVersion >= 91)
+        if (result.mVersion >= SaveVersion::PackageWaiting)
         {
             ESM::FormKey previous;
             const auto count = reader.count();
@@ -4022,7 +4041,7 @@ namespace ESM4
                 result.mPackageWaiting.emplace(key, waiting != 0);
             }
         }
-        if (result.mVersion >= 96)
+        if (result.mVersion >= SaveVersion::ArrowProjectiles)
         {
             result.mNextArrowProjectile = reader.integer<std::uint64_t>();
             const auto count = reader.count();
@@ -4040,17 +4059,17 @@ namespace ESM4
                 arrow.mDamage = reader.float32(); arrow.mGravityFactor = reader.float32();
                 arrow.mDistance = reader.float32(); arrow.mMaximumDistance = reader.float32();
                 arrow.mModel = reader.string();
-                if (result.mVersion >= 115)
+                if (result.mVersion >= SaveVersion::EnchantedArrows)
                 {
                     const auto charged = reader.integer<std::uint8_t>();
                     if (charged > 1) throw std::runtime_error("Invalid charged arrow flag");
                     arrow.mEnchanted = charged != 0;
                 }
-                if (result.mVersion >= 125) arrow.mPoison = readKey(reader);
+                if (result.mVersion >= SaveVersion::PoisonedArrows) arrow.mPoison = readKey(reader);
                 result.mNativeArrowProjectiles.emplace(id, std::move(arrow));
             }
         }
-        if (result.mVersion >= 106)
+        if (result.mVersion >= SaveVersion::PlayerFurniture)
         {
             const auto present = reader.integer<std::uint8_t>();
             if (present > 1) throw std::runtime_error("Invalid Player furniture presence flag");
@@ -4065,7 +4084,7 @@ namespace ESM4
                 for (auto& hash : seat.mClipHashes) hash = reader.string();
             }
         }
-        if (result.mVersion >= 110)
+        if (result.mVersion >= SaveVersion::QuestBookFlags)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -4077,7 +4096,7 @@ namespace ESM4
                 result.mQuestBookFlags.emplace_hint(result.mQuestBookFlags.end(), std::move(base), flag != 0);
             }
         }
-        if (result.mVersion >= 114)
+        if (result.mVersion >= SaveVersion::ScriptedAbilities)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -4088,7 +4107,7 @@ namespace ESM4
                 result.mPlayerScriptedAbilities.emplace_hint(result.mPlayerScriptedAbilities.end(), std::move(spell));
             }
         }
-        if (result.mVersion >= 116)
+        if (result.mVersion >= SaveVersion::CellPublicFlags)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -4100,7 +4119,7 @@ namespace ESM4
                 result.mCellPublicFlags.emplace_hint(result.mCellPublicFlags.end(), std::move(cell), flag != 0);
             }
         }
-        if (result.mVersion >= 118)
+        if (result.mVersion >= SaveVersion::PlayerSpellOverrides)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -4112,7 +4131,7 @@ namespace ESM4
                 result.mPlayerSpellOverrides.emplace_hint(result.mPlayerSpellOverrides.end(), std::move(spell), known != 0);
             }
         }
-        if (result.mVersion >= 123)
+        if (result.mVersion >= SaveVersion::PlayerFactionFlags)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -4124,7 +4143,7 @@ namespace ESM4
                 result.mPlayerFactionFlags.emplace_hint(result.mPlayerFactionFlags.end(), std::move(faction), flags);
             }
         }
-        if (result.mVersion >= 127)
+        if (result.mVersion >= SaveVersion::CellOwners)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -4136,7 +4155,7 @@ namespace ESM4
                 result.mCellOwners.emplace_hint(result.mCellOwners.end(), std::move(cell), std::move(owner));
             }
         }
-        if (result.mVersion >= 128)
+        if (result.mVersion >= SaveVersion::InteriorResets)
         {
             const auto count = reader.count();
             for (std::uint32_t i = 0; i < count; ++i)
@@ -4239,7 +4258,7 @@ namespace ESM4
                    << "\",\"fingerprint\":\"" << escapeJson(mContent[i].mFingerprint) << "\"}";
         }
         stream << "],\"clock\":{\"year\":" << mClock.mYear << ",\"month\":" << mClock.mMonth
-               << ",\"day\":" << mClock.mDay << ",\"hour\":" << std::setprecision(17) << mClock.mHour
+               << ",\"day\":" << mClock.mDay << ",\"hour\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << mClock.mHour
                << ",\"time_scale\":" << mClock.mTimeScale << "},\"player\":{\"reference\":\""
                << escapeJson(mPlayer.mReference.serialize()) << "\",\"cell\":\""
                << escapeJson(mPlayer.mCell.serialize()) << "\",\"position\":";
@@ -4247,10 +4266,10 @@ namespace ESM4
         stream << ",\"actor_values\":{";
         std::size_t index = 0;
         for (const auto& [name, value] : mPlayer.mActorValues)
-            stream << (index++ ? "," : "") << '"' << escapeJson(name) << "\":" << std::setprecision(17) << value;
+            stream << (index++ ? "," : "") << '"' << escapeJson(name) << "\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
         stream << "},\"inventory\":";
         writeJsonInventory(stream, mPlayer.mInventory, mVersion);
-        if (mVersion >= 3)
+        if (mVersion >= SaveVersion::PlayerMetadata)
             stream << ",\"name\":\"" << escapeJson(mPlayer.mName) << "\",\"race\":\""
                    << escapeJson(mPlayer.mRace.serialize()) << "\",\"class\":\""
                    << escapeJson(mPlayer.mClass.serialize()) << "\",\"birthsign\":\""
@@ -4267,7 +4286,7 @@ namespace ESM4
             {
                 stream << '[';
                 for (std::size_t i = 0; i < generation.mSkillUses->size(); ++i)
-                    stream << (i ? "," : "") << std::setprecision(17) << (*generation.mSkillUses)[i];
+                    stream << (i ? "," : "") << std::setprecision(std::numeric_limits<double>::max_digits10) << (*generation.mSkillUses)[i];
                 stream << ']';
             }
             stream << ",\"recommended_class\":\"" << escapeJson(generation.mRecommendedClass.serialize()) << "\"}";
@@ -4318,7 +4337,7 @@ namespace ESM4
                 writeJsonValue(stream, value);
             }
             stream << '}';
-            if (mVersion >= 29)
+            if (mVersion >= SaveVersion::DrawState)
             {
                 stream << ",\"actor_draw_state\":";
                 if (reference.mActorDrawState)
@@ -4327,32 +4346,32 @@ namespace ESM4
                     stream << "null";
             }
 
-            if (mVersion >= 40)
+            if (mVersion >= SaveVersion::PlacedItemState)
             {
                 stream << ",\"item_condition\":";
                 if (reference.mItemCondition)
                 {
                     if (*reference.mItemCondition == 0 && std::signbit(*reference.mItemCondition)) stream << "-0.0";
-                    else stream << std::setprecision(17) << *reference.mItemCondition;
+                    else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << *reference.mItemCondition;
                 }
                 else stream << "null";
                 stream << ",\"item_charge\":";
                 if (reference.mItemCharge)
                 {
                     if (*reference.mItemCharge == 0 && std::signbit(*reference.mItemCharge)) stream << "-0.0";
-                    else stream << std::setprecision(17) << *reference.mItemCharge;
+                    else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << *reference.mItemCharge;
                 }
                 else stream << "null";
             }
-            if (mVersion >= 104)
+            if (mVersion >= SaveVersion::WeaponPoison)
             {
                 stream << ",\"weapon_poison\":";
                 if (reference.mWeaponPoison.isNull()) stream << "null";
                 else stream << '"' << escapeJson(reference.mWeaponPoison.serialize()) << '"';
             }
-            if (mVersion >= 41)
+            if (mVersion >= SaveVersion::OwnershipExtras)
                 writeJsonOwnershipExtras(stream, reference.mOwnershipRank, reference.mOwnershipGlobal);
-            if (mVersion >= 47)
+            if (mVersion >= SaveVersion::DropRelations)
             {
                 const auto& relations = reference.mDropRelations;
                 stream << ",\"dropper\":";
@@ -4412,7 +4431,7 @@ namespace ESM4
             stream << ']';
             if (quest.mCompleted)
                 stream << ",\"completed\":true";
-            if (mVersion >= 107 && !quest.mJournal.empty())
+            if (mVersion >= SaveVersion::QuestJournal && !quest.mJournal.empty())
             {
                 stream << ",\"journal\":[";
                 for (std::size_t j = 0; j < quest.mJournal.size(); ++j)
@@ -4429,7 +4448,7 @@ namespace ESM4
             stream << '}';
         }
         stream << "]";
-        if (mVersion >= 5)
+        if (mVersion >= SaveVersion::ActorAI)
         {
             stream << ",\"ai_rng_state\":" << mAiRngState << ",\"actor_ai\":[";
             std::vector<RuntimeActorAiState> actors = mActorAi;
@@ -4469,13 +4488,13 @@ namespace ESM4
                 {
                     const auto writeJsonCalendar = [&stream](const CalendarInstant& instant) {
                         stream << "[" << instant.mYear << "," << instant.mMonth << "," << instant.mDay << ","
-                               << std::setprecision(17) << instant.mHour << "]";
+                               << std::setprecision(std::numeric_limits<double>::max_digits10) << instant.mHour << "]";
                     };
                     stream << "{\"start\":";
                     writeJsonCalendar(actor.mScheduleWindow->mStart);
                     stream << ",\"end\":";
                     writeJsonCalendar(actor.mScheduleWindow->mEnd);
-                    stream << ",\"duration_hours\":" << std::setprecision(17)
+                    stream << ",\"duration_hours\":" << std::setprecision(std::numeric_limits<double>::max_digits10)
                            << actor.mScheduleWindow->mDurationHours << "}";
                 }
                 stream << ",\"condition_result\":" << static_cast<unsigned>(actor.mConditionResult)
@@ -4491,14 +4510,14 @@ namespace ESM4
                        << ",\"selection_generation\":" << actor.mSelectionGeneration
                        << ",\"route_generation\":" << actor.mRouteGeneration
                        << ",\"transition_generation\":" << actor.mTransitionGeneration
-                       << ",\"action_timer\":" << std::setprecision(17) << actor.mActionTimer
+                       << ",\"action_timer\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << actor.mActionTimer
                        << ",\"duration_remaining\":" << actor.mDurationRemaining
                        << ",\"no_progress_seconds\":" << actor.mNoProgressSeconds
                        << ",\"door_cooldown\":" << actor.mDoorCooldown
                        << ",\"low_process_timer\":" << actor.mLowProcessTimer
                        << ",\"next_low_process_tick\":" << actor.mNextLowProcessTick
                        << ",\"has_destination\":" << (actor.mHasDestination ? "true" : "false");
-                if (mVersion >= 7)
+                if (mVersion >= SaveVersion::DoorAnimation)
                     stream << ",\"door_animation_started\":"
                            << (actor.mDoorAnimationStarted ? "true" : "false");
                 stream << ",\"restrained\":"
@@ -4561,13 +4580,13 @@ namespace ESM4
                 const RuntimeDetectionVector& vector = detectionVectors[i];
                 stream << "{\"observer\":\"" << escapeJson(vector.mObserver.serialize())
                        << "\",\"target\":\"" << escapeJson(vector.mTarget.serialize())
-                       << "\",\"score\":" << std::setprecision(17) << vector.mScore
+                       << "\",\"score\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << vector.mScore
                        << ",\"detected\":" << (vector.mDetected ? "true" : "false")
                        << ",\"line_of_sight\":" << (vector.mLineOfSight ? "true" : "false") << "}";
             }
             stream << "]";
         }
-        if (mVersion >= 6)
+        if (mVersion >= SaveVersion::PackageEvents)
         {
             stream << ",\"pending_package_done\":[";
             for (std::size_t i = 0; i < mPendingPackageDone.size(); ++i)
@@ -4583,7 +4602,7 @@ namespace ESM4
             }
             stream << "]";
         }
-        if (mVersion >= 8)
+        if (mVersion >= SaveVersion::PhysicalActions)
         {
             stream << ",\"physical_actions\":{\"next\":" << mPhysicalActions.mNext << ",\"pending\":[";
             auto pending = mPhysicalActions.mPending;
@@ -4596,7 +4615,7 @@ namespace ESM4
             }
             stream << "]}";
         }
-        if (mVersion >= 9)
+        if (mVersion >= SaveVersion::ActorValues)
         {
             stream << ",\"native_actor_values\":[";
             auto actors = mNativeActorValues;
@@ -4627,7 +4646,7 @@ namespace ESM4
                     stream << ']';
                 }
                 stream << ']';
-                if (mVersion >= 25)
+                if (mVersion >= SaveVersion::KnockedState)
                 {
                     stream << ",\"process_knocked_state\":";
                     if (actor.mProcessKnockedState)
@@ -4635,7 +4654,7 @@ namespace ESM4
                     else
                         stream << "null";
                 }
-                if (mVersion >= 26)
+                if (mVersion >= SaveVersion::ProcessAction)
                 {
                     stream << ",\"process_action\":";
                     if (actor.mProcessAction)
@@ -4643,13 +4662,13 @@ namespace ESM4
                     else
                         stream << "null";
                 }
-                if (mVersion >= 70 && !actor.mMeleeParalysis.empty())
+                if (mVersion >= SaveVersion::MeleeParalysis && !actor.mMeleeParalysis.empty())
                 {
                     stream << ",\"melee_paralysis\":[";
                     bool firstEffect = true;
                     const auto number = [&](float value) {
                         if (value == 0 && std::signbit(value)) stream << "-0.0";
-                        else stream << std::setprecision(17) << value;
+                        else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                     };
                     for (const auto& effect : actor.mMeleeParalysis)
                     {
@@ -4665,7 +4684,7 @@ namespace ESM4
                     }
                     stream << ']';
                 }
-                if (mVersion >= 92 && !actor.mIngredientRestoration.empty())
+                if (mVersion >= SaveVersion::IngredientRestoration && !actor.mIngredientRestoration.empty())
                 {
                     stream << ",\"ingredient_restoration\":[";
                     bool first = true;
@@ -4675,10 +4694,10 @@ namespace ESM4
                         first = false;
                         stream << "{\"ingredient\":";
                         stream << '"' << escapeJson(effect.mIngredient.serialize()) << '"';
-                        stream << ",\"elapsed\":" << std::setprecision(17) << effect.mElapsed;
-                        if (mVersion >= 98 && (effect.mMagnitude != 5.f || effect.mDuration != 1.f))
+                        stream << ",\"elapsed\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mElapsed;
+                        if (mVersion >= SaveVersion::IngredientPotency && (effect.mMagnitude != IngredientFatigueMagnitude || effect.mDuration != IngredientFatigueDuration))
                             stream << ",\"magnitude\":" << effect.mMagnitude << ",\"duration\":" << effect.mDuration;
-                        if (mVersion >= 100 && effect.mActorValue != 10)
+                        if (mVersion >= SaveVersion::IngredientTarget && effect.mActorValue != AV::Fatigue)
                             stream << ",\"actor_value\":" << unsigned(effect.mActorValue);
                         stream << '}';
                     }
@@ -4693,7 +4712,7 @@ namespace ESM4
                         if (!first) stream << ',';
                         first = false;
                         stream << "{\"spell\":\"" << escapeJson(effect.mSpell.serialize())
-                            << "\",\"magnitude\":" << std::setprecision(17) << effect.mMagnitude
+                            << "\",\"magnitude\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mMagnitude
                             << ",\"remaining\":" << effect.mRemaining << '}';
                     }
                     stream << ']';
@@ -4706,18 +4725,18 @@ namespace ESM4
                         const auto& effect = actor.mSpellChameleon[effectIndex];
                         if (effectIndex) stream << ',';
                         stream << "{\"spell\":\"" << escapeJson(effect.mSpell.serialize())
-                               << "\",\"magnitude\":" << std::setprecision(17) << effect.mMagnitude
+                               << "\",\"magnitude\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mMagnitude
                                << ",\"remaining\":" << effect.mRemaining << '}';
                     }
                     stream << ']';
                 }
                 if (const auto& effect = actor.mBuoyancy)
                     stream << ",\"buoyancy\":{\"spell\":\"" << escapeJson(effect->mSpell.serialize())
-                           << "\",\"magnitude\":" << std::setprecision(17) << effect->mMagnitude
+                           << "\",\"magnitude\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect->mMagnitude
                            << ",\"remaining\":" << effect->mRemaining << '}';
                 if (const auto& effect = actor.mFrostShell)
                     stream << ",\"frost_shell\":{\"source\":\"" << escapeJson(effect->mSpell.serialize())
-                           << "\",\"magnitude\":" << std::setprecision(17) << effect->mMagnitude
+                           << "\",\"magnitude\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect->mMagnitude
                            << ",\"remaining\":" << effect->mRemaining << '}';
                 if (!actor.mFortifyEffects.empty())
                 {
@@ -4728,12 +4747,12 @@ namespace ESM4
                         if (effectIndex) stream << ',';
                         stream << "{\"spell\":\"" << escapeJson(effect.mSpell.serialize())
                             << "\",\"actor_value\":" << unsigned(effect.mActorValue)
-                            << ",\"magnitude\":" << std::setprecision(17) << effect.mMagnitude
+                            << ",\"magnitude\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mMagnitude
                             << ",\"remaining\":" << effect.mRemaining << '}';
                     }
                     stream << ']';
                 }
-                if (mVersion >= 93 && !actor.mScrollChameleon.empty())
+                if (mVersion >= SaveVersion::ScrollChameleon && !actor.mScrollChameleon.empty())
                 {
                     stream << ",\"scroll_chameleon\":[";
                     bool first = true;
@@ -4744,15 +4763,15 @@ namespace ESM4
                         stream << "{\"scroll\":\"" << escapeJson(effect.mScroll.serialize())
                             << "\",\"enchantment\":\"" << escapeJson(effect.mEnchantment.serialize())
                             << "\",\"magnitude\":";
-                        stream << std::setprecision(17) << effect.mMagnitude;
+                        stream << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mMagnitude;
                         stream << ",\"elapsed\":";
-                        stream << std::setprecision(17) << effect.mElapsed;
-                        if (mVersion >= 132) stream << ",\"duration\":" << effect.mDuration;
+                        stream << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mElapsed;
+                        if (mVersion >= SaveVersion::ScrollChameleonDuration) stream << ",\"duration\":" << effect.mDuration;
                         stream << '}';
                     }
                     stream << ']';
                 }
-                if (mVersion >= 95 && !actor.mUsedPowers.empty())
+                if (mVersion >= SaveVersion::UsedPowers && !actor.mUsedPowers.empty())
                 {
                     stream << ",\"used_powers\":[";
                     bool first = true;
@@ -4761,11 +4780,11 @@ namespace ESM4
                         if (!first) stream << ',';
                         first = false;
                         stream << "{\"spell\":\"" << escapeJson(power.mSpell.serialize())
-                            << "\",\"used_at\":" << std::setprecision(17) << power.mUsedAt << '}';
+                            << "\",\"used_at\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << power.mUsedAt << '}';
                     }
                     stream << ']';
                 }
-                if (mVersion >= 94 && !actor.mPotionAttributeEffects.empty())
+                if (mVersion >= SaveVersion::PotionAttributes && !actor.mPotionAttributeEffects.empty())
                 {
                     stream << ",\"potion_attribute_effects\":[";
                     bool first = true;
@@ -4774,8 +4793,8 @@ namespace ESM4
                         if (!first) stream << ',';
                         first = false;
                         stream << "{\"potion\":\"" << escapeJson(effect.mPotion.serialize())
-                            << "\",\"duration\":" << std::setprecision(17) << effect.mDuration
-                            << ",\"elapsed\":" << std::setprecision(17) << effect.mElapsed
+                            << "\",\"duration\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mDuration
+                            << ",\"elapsed\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mElapsed
                             << ",\"modifiers\":[";
                         bool firstModifier = true;
                         for (const auto& modifier : effect.mModifiers)
@@ -4783,13 +4802,13 @@ namespace ESM4
                             if (!firstModifier) stream << ',';
                             firstModifier = false;
                             stream << "{\"attribute\":" << static_cast<unsigned>(modifier.mAttribute)
-                                << ",\"delta\":" << std::setprecision(17) << modifier.mDelta << '}';
+                                << ",\"delta\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << modifier.mDelta << '}';
                         }
                         stream << "]}";
                     }
                     stream << ']';
                 }
-                if (mVersion >= 105 && !actor.mWeaponPoisonEffects.empty())
+                if (mVersion >= SaveVersion::TimedWeaponPoison && !actor.mWeaponPoisonEffects.empty())
                 {
                     stream << ",\"weapon_poison_effects\":[";
                     bool first = true;
@@ -4801,11 +4820,11 @@ namespace ESM4
                             << "\",\"attacker\":\"" << escapeJson(effect.mAttacker.serialize())
                             << "\",\"magnitude\":" << effect.mMagnitude
                             << ",\"duration\":" << effect.mDuration
-                            << ",\"elapsed\":" << std::setprecision(17) << effect.mElapsed << '}';
+                            << ",\"elapsed\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mElapsed << '}';
                     }
                     stream << ']';
                 }
-                if (mVersion >= 117 && !actor.mMeleeEnchantmentModifiers.empty())
+                if (mVersion >= SaveVersion::MeleeEnchantments && !actor.mMeleeEnchantmentModifiers.empty())
                 {
                     stream << ",\"melee_enchantment_modifiers\":[";
                     bool first = true;
@@ -4816,12 +4835,12 @@ namespace ESM4
                         stream << "{\"enchantment\":\"" << escapeJson(effect.mEnchantment.serialize())
                             << "\",\"other_actor\":\"" << escapeJson(effect.mOtherActor.serialize())
                             << "\",\"actor_value\":" << static_cast<unsigned>(effect.mActorValue)
-                            << ",\"delta\":" << std::setprecision(17) << effect.mDelta
+                            << ",\"delta\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mDelta
                             << ",\"remaining\":" << effect.mRemaining << '}';
                     }
                     stream << ']';
                 }
-                if (mVersion >= 99 && !actor.mPotionLightEffects.empty())
+                if (mVersion >= SaveVersion::PotionLight && !actor.mPotionLightEffects.empty())
                 {
                     stream << ",\"potion_light_effects\":[";
                     bool first = true;
@@ -4831,19 +4850,19 @@ namespace ESM4
                         first = false;
                         stream << "{\"potion\":\"" << escapeJson(effect.mPotion.serialize())
                             << "\",\"light\":\"" << escapeJson(effect.mLight.serialize())
-                            << "\",\"magnitude\":" << std::setprecision(17) << effect.mMagnitude
+                            << "\",\"magnitude\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mMagnitude
                             << ",\"duration\":" << effect.mDuration
                             << ",\"elapsed\":" << effect.mElapsed << '}';
                     }
                     stream << ']';
                 }
-                if (mVersion >= 82)
+                if (mVersion >= SaveVersion::AlertState)
                 {
                     stream << ",\"process_alerted\":";
                     if (actor.mProcessAlerted) stream << (*actor.mProcessAlerted ? "true" : "false");
                     else stream << "null";
                 }
-                if (mVersion >= 44)
+                if (mVersion >= SaveVersion::Bounty)
                 {
                     stream << ",\"bounty\":";
                     if (actor.mBounty)
@@ -4852,7 +4871,7 @@ namespace ESM4
                             if (value == 0 && std::signbit(value))
                                 stream << "-0.0";
                             else
-                                stream << std::setprecision(17) << value;
+                                stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                         };
                         stream << "{\"normal\":";
                         number(actor.mBounty->mNormal);
@@ -4864,7 +4883,7 @@ namespace ESM4
                     else
                         stream << "null";
                 }
-                if (mVersion >= 46)
+                if (mVersion >= SaveVersion::Reputation)
                 {
                     stream << ",\"reputation\":";
                     if (actor.mReputation)
@@ -4881,7 +4900,7 @@ namespace ESM4
                     else
                         stream << "null";
                 }
-                if (mVersion >= 10)
+                if (mVersion >= SaveVersion::PlayerFormValues)
                 {
                     stream << ",\"player_form_values\":";
                     if (actor.mPlayerFormValues)
@@ -4898,7 +4917,7 @@ namespace ESM4
                     else
                         stream << "null";
                 }
-                if (mVersion >= 17)
+                if (mVersion >= SaveVersion::NonPlayerHealth)
                 {
                     stream << ",\"nonplayer_form_health\":";
                     if (actor.mNonPlayerFormHealth)
@@ -4906,7 +4925,7 @@ namespace ESM4
                     else
                         stream << "null";
                 }
-                if (mVersion >= 18)
+                if (mVersion >= SaveVersion::PassiveAbilities)
                 {
                     stream << ",\"passive_abilities\":";
                     if (!actor.mPassiveAbilities)
@@ -4921,7 +4940,7 @@ namespace ESM4
                             const auto& ability = (*actor.mPassiveAbilities)[j];
                             stream << "{\"spell\":";
                             stream << '"' << escapeJson(ability.mSpell.serialize()) << '"';
-                            if (mVersion >= 78)
+                            if (mVersion >= SaveVersion::PassiveSpellType)
                                 stream << ",\"spell_type\":" << ability.mSpellType;
                             stream << ",\"effects\":[";
                             for (std::size_t k = 0; k < ability.mEffects.size(); ++k)
@@ -4931,7 +4950,7 @@ namespace ESM4
                                 const auto& effect = ability.mEffects[k];
                                 stream << '[' << effect.mEffectIndex << ',' << effect.mCode << ','
                                     << effect.mActorValue << ',' << effect.mStoredMagnitude;
-                                if (mVersion >= 19)
+                                if (mVersion >= SaveVersion::InitialAbilityMagnitude)
                                 {
                                     stream << ',';
                                     if (effect.mInitialMagnitude)
@@ -4946,7 +4965,7 @@ namespace ESM4
                         stream << ']';
                     }
                 }
-                if (mVersion >= 79 && actor.mLeveledContactSpells)
+                if (mVersion >= SaveVersion::LeveledContactSpells && actor.mLeveledContactSpells)
                 {
                     stream << ",\"leveled_contact_spells\":[";
                     for (std::size_t j = 0; j < actor.mLeveledContactSpells->size(); ++j)
@@ -4960,7 +4979,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 11)
+        if (mVersion >= SaveVersion::ActorBases)
         {
             stream << ",\"native_actor_bases\":[";
             auto bases = mNativeActorBases;
@@ -4984,9 +5003,9 @@ namespace ESM4
                     stream << ']';
                 }
                 stream << ']';
-                if (mVersion >= 84)
+                if (mVersion >= SaveVersion::EssentialOverrides)
                     stream << ",\"essential\":" << (base.mEssential ? (*base.mEssential ? "true" : "false") : "null");
-                if (mVersion >= 90)
+                if (mVersion >= SaveVersion::FactionOverrides)
                 {
                     stream << ",\"factions\":";
                     if (!base.mFactions) stream << "null";
@@ -5003,9 +5022,9 @@ namespace ESM4
                         stream << ']';
                     }
                 }
-                if (mVersion >= 108 && base.mFullName)
+                if (mVersion >= SaveVersion::ActorNameAndLevel && base.mFullName)
                     stream << ",\"full_name\":\"" << escapeJson(*base.mFullName) << '\"';
-                if (mVersion >= 108 && base.mLevel)
+                if (mVersion >= SaveVersion::ActorNameAndLevel && base.mLevel)
                     stream << ",\"level\":[" << base.mLevel->mLevelOrOffset << ','
                            << (base.mLevel->mScaled ? "true" : "false") << ',' << base.mLevel->mMinimum
                            << ',' << base.mLevel->mMaximum << ']';
@@ -5017,7 +5036,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 12)
+        if (mVersion >= SaveVersion::ActorLife)
         {
             stream << ",\"native_actor_life\":[";
             auto lives = mNativeActorLife;
@@ -5028,7 +5047,7 @@ namespace ESM4
                 if (i) stream << ',';
                 stream << "{\"actor\":\"" << escapeJson(life.mActor.serialize()) << "\",\"base\":\""
                        << escapeJson(life.mBase.serialize()) << "\",\"phase\":" << static_cast<unsigned>(life.mPhase)
-                       << ",\"recovery_remaining\":" << std::setprecision(17) << life.mRecoveryRemaining
+                       << ",\"recovery_remaining\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << life.mRecoveryRemaining
                        << ",\"killer\":\"" << escapeJson(life.mKiller.serialize()) << "\"}";
             }
             stream << "],\"next_death_event\":" << mNextDeathEvent << ",\"pending_death_events\":[";
@@ -5041,7 +5060,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 13)
+        if (mVersion >= SaveVersion::DeathCounts)
         {
             stream << ",\"native_death_counts\":[";
             bool first = true;
@@ -5053,7 +5072,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 14)
+        if (mVersion >= SaveVersion::ActorBreath)
         {
             stream << ",\"native_actor_breath\":[";
             bool first = true;
@@ -5062,11 +5081,11 @@ namespace ESM4
                 if (!first) stream << ',';
                 first = false;
                 stream << "{\"actor\":\"" << escapeJson(actor.serialize())
-                       << "\",\"remaining\":" << std::setprecision(17) << remaining << '}';
+                       << "\",\"remaining\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << remaining << '}';
             }
             stream << ']';
         }
-        if (mVersion >= 15)
+        if (mVersion >= SaveVersion::CombatEngagements)
         {
             stream << ",\"native_combat_engagements\":[";
             bool firstEntry = true;
@@ -5079,11 +5098,11 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 16)
+        if (mVersion >= SaveVersion::ActorClocks)
         {
             // JSON readers commonly parse "-0" as an integer and lose its
             // sign. Keep these binary32 clock values explicitly fractional.
-            stream << ",\"native_actor_manager_time\":" << std::showpoint << std::setprecision(17) << mNativeActorManagerTime
+            stream << ",\"native_actor_manager_time\":" << std::showpoint << std::setprecision(std::numeric_limits<double>::max_digits10) << mNativeActorManagerTime
                    << ",\"native_actor_update_times\":[";
             bool first = true;
             for (const auto& [actor, time] : mNativeActorUpdateTimes)
@@ -5091,11 +5110,11 @@ namespace ESM4
                 if (!first) stream << ',';
                 first = false;
                 stream << "{\"actor\":\"" << escapeJson(actor.serialize())
-                       << "\",\"time\":" << std::setprecision(17) << time << '}';
+                       << "\",\"time\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << time << '}';
             }
             stream << ']' << std::noshowpoint;
         }
-        if (mVersion >= 20)
+        if (mVersion >= SaveVersion::PhysicalActionOwners)
         {
             stream << ",\"physical_action_owners\":[";
             bool first = true;
@@ -5107,7 +5126,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 21)
+        if (mVersion >= SaveVersion::MeleeStates)
         {
             stream << ",\"native_melee_states\":[";
             bool first = true;
@@ -5116,18 +5135,18 @@ namespace ESM4
                 if (!first) stream << ',';
                 first = false;
                 stream << "{\"actor\":\"" << escapeJson(actor.serialize()) << '\"';
-                if (mVersion >= 28)
+                if (mVersion >= SaveVersion::MeleeIntent)
                 {
                     stream << ",\"ai_intent\":";
                     if (!melee.mAiIntent) stream << "null";
                     else stream << "{\"target\":\"" << escapeJson(melee.mAiIntent->mTarget.serialize())
                         << "\",\"style\":\"" << escapeJson(melee.mAiIntent->mStyle.serialize()) << "\"}";
                 }
-                stream << ",\"input\":{\"held_seconds\":" << std::setprecision(17) << melee.mInput.mHeldSeconds
+                stream << ",\"input\":{\"held_seconds\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << melee.mInput.mHeldSeconds
                     << ",\"input_held\":" << (melee.mInput.mInputHeld ? "true" : "false")
                     << ",\"prefer_left\":" << (melee.mInput.mPreferLeft ? "true" : "false")
                     << ",\"queued\":" << static_cast<unsigned>(melee.mInput.mQueued);
-                if (mVersion >= 76)
+                if (mVersion >= SaveVersion::MeleeReleaseLatch)
                     stream << ",\"require_release\":" << (melee.mInput.mRequireRelease ? "true" : "false");
                 stream << "},\"strike\":";
                 const auto writeStrikeJson = [&](const std::optional<RuntimeMeleeStrike>& owned) {
@@ -5138,22 +5157,22 @@ namespace ESM4
                         stream << "{\"id\":" << strike.mActionId << ",\"kind\":" << static_cast<unsigned>(strike.mKind)
                             << ",\"weapon_base\":\"" << escapeJson(strike.mWeaponBase.serialize())
                             << "\",\"animation_group\":\"" << escapeJson(strike.mAnimationGroup)
-                            << "\",\"playback_speed\":" << std::setprecision(17) << strike.mPlaybackSpeed
-                            << ",\"animation_time\":" << std::setprecision(17) << strike.mAnimationTime
+                            << "\",\"playback_speed\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << strike.mPlaybackSpeed
+                            << ",\"animation_time\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << strike.mAnimationTime
                             << ",\"contact_committed\":" << (strike.mContactCommitted ? "true" : "false");
-                        if (mVersion >= 22)
+                        if (mVersion >= SaveVersion::OrdinaryMeleePhase)
                             stream << ",\"ordinary_phase\":" << static_cast<unsigned>(strike.mOrdinaryPhase);
-                        if (mVersion >= 49)
+                        if (mVersion >= SaveVersion::PowerAttackPhase)
                         {
                             stream << ",\"power_phase\":";
                             if (strike.mPowerPhase) stream << static_cast<unsigned>(*strike.mPowerPhase);
                             else stream << "null";
                         }
-                        if (mVersion >= 23)
+                        if (mVersion >= SaveVersion::AnimationClocks)
                         {
                             const auto floating = [&](float value) {
                                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                                else stream << std::setprecision(17) << value;
+                                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                             };
                             stream << ",\"sequence_timing\":";
                             if (!strike.mSequenceTiming) stream << "null";
@@ -5175,17 +5194,17 @@ namespace ESM4
                                 stream << '}';
                             }
                         }
-                        if (mVersion >= 58)
+                        if (mVersion >= SaveVersion::StrikePoses)
                         {
                             stream << ",\"pose_snapshot\":";
                             if (strike.mPoseSnapshot) writeMeleePoseJson(stream, *strike.mPoseSnapshot);
                             else stream << "null";
                         }
-                        if (mVersion >= 60 && strike.mKind == MeleeStrikeKind::Counter)
+                        if (mVersion >= SaveVersion::CounterAttacks && strike.mKind == MeleeStrikeKind::Counter)
                         {
                             const auto floating = [&](float value) {
                                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                                else stream << std::setprecision(17) << value;
+                                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                             };
                             stream << ",\"retirement\":";
                             if (!strike.mRetirement) stream << "null";
@@ -5217,7 +5236,7 @@ namespace ESM4
                     }
                     stream << '}';
                 };
-                if (mVersion >= 54)
+                if (mVersion >= SaveVersion::MeleeReactions)
                 {
                     stream << ",\"reaction\":";
                     if (!melee.mReaction) stream << "null";
@@ -5232,7 +5251,7 @@ namespace ESM4
                         firstSequence = false;
                         const auto floating = [&](float value) {
                             if (value == 0 && std::signbit(value)) stream << "-0.0";
-                            else stream << std::setprecision(17) << value;
+                            else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                         };
                         const auto optional = [&](std::string_view name, std::optional<float> value) {
                             stream << ",\"" << name << "\":";
@@ -5256,12 +5275,12 @@ namespace ESM4
                     }
                     stream << ']';
                 };
-                if (mVersion >= 55)
+                if (mVersion >= SaveVersion::SequenceRetirement)
                 {
                     stream << ",\"retiring_sequences\":";
                     writeRetiringJson(melee.mRetiringSequences);
                 }
-                if (mVersion >= 57)
+                if (mVersion >= SaveVersion::FirstPersonMelee)
                 {
                     stream << ",\"first_person\":";
                     if (!melee.mFirstPerson) stream << "null";
@@ -5270,24 +5289,24 @@ namespace ESM4
                         stream << "{\"clock\":";
                         const float clock = melee.mFirstPerson->mClock;
                         if (clock == 0 && std::signbit(clock)) stream << "-0.0";
-                        else stream << std::setprecision(17) << clock;
+                        else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << clock;
                         stream << ",\"reaction\":";
                         if (melee.mFirstPerson->mReaction)
                             writeMeleeReactionJson(stream, *melee.mFirstPerson->mReaction, mVersion);
                         else stream << "null";
-                        if (mVersion >= 58)
+                        if (mVersion >= SaveVersion::StrikePoses)
                         {
                             stream << ",\"strike\":";
                             writeStrikeJson(melee.mFirstPerson->mStrike);
                             stream << ",\"retiring_sequences\":";
                             writeRetiringJson(melee.mFirstPerson->mRetiringSequences);
                         }
-                        if (mVersion >= 59)
+                        if (mVersion >= SaveVersion::PassiveSequences)
                         {
                             stream << ",\"passive_sequence\":";
                             writePassiveJson(melee.mFirstPerson->mPassiveSequence);
                         }
-                        if (mVersion >= 61)
+                        if (mVersion >= SaveVersion::HeldBlocks)
                         {
                             stream << ",\"held_blocks\":";
                             writeHeldBlocksJson(stream, melee.mFirstPerson->mHeldBlocks);
@@ -5295,17 +5314,17 @@ namespace ESM4
                         stream << '}';
                     }
                 }
-                if (mVersion >= 59)
+                if (mVersion >= SaveVersion::PassiveSequences)
                 {
                     stream << ",\"passive_sequence\":";
                     writePassiveJson(melee.mPassiveSequence);
                 }
-                if (mVersion >= 61)
+                if (mVersion >= SaveVersion::HeldBlocks)
                 {
                     stream << ",\"held_blocks\":";
                     writeHeldBlocksJson(stream, melee.mHeldBlocks);
                 }
-                if (mVersion >= 77 && melee.mDodge)
+                if (mVersion >= SaveVersion::Dodge && melee.mDodge)
                 {
                     stream << ",\"dodge\":";
                     {
@@ -5327,7 +5346,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 23)
+        if (mVersion >= SaveVersion::AnimationClocks)
         {
             stream << ",\"native_animation_clocks\":[";
             bool first = true;
@@ -5337,14 +5356,14 @@ namespace ESM4
                 first = false;
                 stream << "{\"actor\":\"" << escapeJson(actor.serialize()) << "\",\"clock\":";
                 if (clock == 0 && std::signbit(clock)) stream << "-0.0";
-                else stream << std::setprecision(17) << clock;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << clock;
                 stream << '}';
             }
             stream << ']';
         }
-        if (mVersion >= 27)
+        if (mVersion >= SaveVersion::CombatRandomState)
             stream << ",\"combat_rng_state\":" << mCombatRngState;
-        if (mVersion >= 30)
+        if (mVersion >= SaveVersion::ActorKnockback)
         {
             stream << ",\"native_actor_knockback\":[";
             bool first = true;
@@ -5355,7 +5374,7 @@ namespace ESM4
                 stream << "{\"actor\":\"" << escapeJson(actor.serialize()) << "\",\"acceleration\":[";
                 const auto floating = [&](float value) {
                     if (value == 0 && std::signbit(value)) stream << "-0.0";
-                    else stream << std::setprecision(17) << value;
+                    else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                 };
                 for (std::size_t i = 0; i < pulse.mAcceleration.size(); ++i)
                 {
@@ -5368,7 +5387,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 71)
+        if (mVersion >= SaveVersion::GetUpIdles)
         {
             stream << ",\"native_getup_idles\":[";
             bool first = true;
@@ -5385,13 +5404,13 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 72)
+        if (mVersion >= SaveVersion::GetUpPlayback)
         {
             stream << ",\"native_getup_playback\":[";
             bool first = true;
             const auto floating = [&](float value) {
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                else stream << std::setprecision(17) << value;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             };
             const auto optional = [&](std::optional<float> value) {
                 if (value) floating(*value); else stream << "null";
@@ -5404,8 +5423,7 @@ namespace ESM4
                     << ",\"cached_sequence\":" << graph.mCachedSequence << ",\"resident_sequence\":" << graph.mResidentSequence
                     << ",\"action_sequence\":" << graph.mActionSequence << ",\"requests\":[";
                 bool firstSlot = true;
-                for (const auto* slot : {&graph.mRequests.mPrimary, &graph.mRequests.mSecondary,
-                         &graph.mRequests.mRetired[0], &graph.mRequests.mRetired[1]})
+                for (const auto* slot : getUpSlots(graph.mRequests))
                 {
                     if (!firstSlot) stream << ',';
                     firstSlot = false;
@@ -5453,7 +5471,7 @@ namespace ESM4
                     stream << '}';
                 }
                 stream << ']';
-                if (mVersion >= 73)
+                if (mVersion >= SaveVersion::GetUpSelections)
                 {
                     stream << ",\"request_selections\":[";
                     bool firstSelection = true;
@@ -5469,7 +5487,7 @@ namespace ESM4
                     }
                     stream << ']';
                 }
-                if (mVersion >= 74)
+                if (mVersion >= SaveVersion::PendingGetUpRequests)
                 {
                     stream << ",\"pending_requests\":[";
                     bool firstPending = true;
@@ -5485,7 +5503,7 @@ namespace ESM4
                     }
                     stream << ']';
                 }
-                if (mVersion >= 75)
+                if (mVersion >= SaveVersion::PhysicalHit)
                 {
                     stream << ",\"physical_hit\":";
                     if (!graph.mPhysicalHit) stream << "null";
@@ -5503,7 +5521,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        for (int collection = 0; mVersion >= 31 && collection < (mVersion >= 85 ? 2 : 1); ++collection)
+        for (int collection = 0; mVersion >= SaveVersion::ActorRagdolls && collection < (mVersion >= SaveVersion::AnimatedReferences ? 2 : 1); ++collection)
         {
             const auto& graphs = collection == 0 ? mNativeActorRagdolls : mNativeAnimatedReferences;
             stream << (collection == 0 ? ",\"native_actor_ragdolls\":[" : ",\"native_animated_references\":[");
@@ -5515,7 +5533,7 @@ namespace ESM4
                     if (i) stream << ',';
                     const float value = values[i];
                     if (value == 0 && std::signbit(value)) stream << "-0.0";
-                    else stream << std::setprecision(17) << value;
+                    else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                 }
                 stream << ']';
             };
@@ -5561,7 +5579,7 @@ namespace ESM4
                         const auto& blend = (*pose.mNativeBlends)[i];
                         const auto scalar = [&](float value) {
                             if (value == 0 && std::signbit(value)) stream << "-0.0";
-                            else stream << std::setprecision(17) << value;
+                            else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                         };
                         stream << "{\"body_record\":" << blend.mBodyRecord
                             << ",\"collision_flags\":" << blend.mCollisionFlags
@@ -5581,7 +5599,7 @@ namespace ESM4
                 {
                     const auto scalar = [&](float value) {
                         if (value == 0 && std::signbit(value)) stream << "-0.0";
-                        else stream << std::setprecision(17) << value;
+                        else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                     };
                     const auto target = [&](std::optional<std::uint32_t> node) {
                         if (node) stream << *node; else stream << "null";
@@ -5678,7 +5696,7 @@ namespace ESM4
             else
                 stream << *mNativePlayerBowTimer;
         }
-        if (mVersion >= 38)
+        if (mVersion >= SaveVersion::BowPlayback)
         {
             const auto scalar = [&](float value) {
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
@@ -5704,22 +5722,22 @@ namespace ESM4
                 { if (i) stream << ','; scalar(bow.mKeyTimes[i]); }
                 stream << "],\"action\":" << bow.mAction
                     << ",\"release_committed\":" << (bow.mReleaseCommitted ? "true" : "false");
-                if (mVersion >= 39) stream << ",\"player_hold_latched\":" << (bow.mPlayerHoldLatched ? "true" : "false");
+                if (mVersion >= SaveVersion::BowHoldLatch) stream << ",\"player_hold_latched\":" << (bow.mPlayerHoldLatched ? "true" : "false");
                 stream << '}';
             }
             stream << ']';
         }
-        if (mVersion >= 42)
+        if (mVersion >= SaveVersion::CrimeContracts)
         {
             stream << ",\"native_crime\":";
             const auto quote = [](std::string_view value) { return '"' + escapeJson(value) + '"'; };
             Detail::CrimeJsonWriter<decltype(quote)>{stream, quote}.write(mNativeCrime);
         }
-        if (mVersion >= 53)
+        if (mVersion >= SaveVersion::LooseWeapons)
         {
             const auto scalar = [&](float value) {
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                else stream << std::setprecision(17) << value;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             };
             const auto vector = [&](const auto& values) {
                 stream << '[';
@@ -5750,7 +5768,7 @@ namespace ESM4
                     stream << "},\"native_motion\":" << static_cast<unsigned>(*body.mNativeMotion) << '}';
                 };
                 stream << ",\"body\":"; writeBody(weapon.mBody);
-                if (mVersion >= 103 && !weapon.mAdditionalBodies.empty())
+                if (mVersion >= SaveVersion::ExtraWeaponBodies && !weapon.mAdditionalBodies.empty())
                 {
                     stream << ",\"additional_bodies\":[";
                     bool firstBody = true;
@@ -5769,7 +5787,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 62)
+        if (mVersion >= SaveVersion::ActorMovement)
         {
             stream << ",\"native_movement\":";
             if (!mNativeMovement) stream << "null";
@@ -5783,7 +5801,7 @@ namespace ESM4
                         if (!first) stream << ',';
                         first = false;
                         if (value == 0 && std::signbit(value)) stream << "-0.0";
-                        else stream << std::setprecision(17) << value;
+                        else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                     }
                     stream << ']';
                 };
@@ -5811,7 +5829,7 @@ namespace ESM4
                              {"collision_mode", state.mCollisionMode}, {"collision_body", state.mCollisionBody},
                              {"can_water_walk", state.mCanWaterWalk}})
                         stream << ",\"" << name << "\":" << (value ? "true" : "false");
-                    if (mVersion >= 63)
+                    if (mVersion >= SaveVersion::AdjustedPosition)
                     {
                         stream << ",\"position_adjusted\":";
                         if (state.mPositionAdjusted) stream << (*state.mPositionAdjusted ? "true" : "false");
@@ -5822,7 +5840,7 @@ namespace ESM4
                 stream << "]}";
             }
         }
-        if (mVersion >= 64)
+        if (mVersion >= SaveVersion::SpokenDialogue)
         {
             stream << ",\"spoken_dialogue_infos\":[";
             bool first = true;
@@ -5834,7 +5852,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 65)
+        if (mVersion >= SaveVersion::IgnoreFriendlyHits)
         {
             stream << ",\"ignore_friendly_hits\":{";
             bool first = true;
@@ -5846,7 +5864,7 @@ namespace ESM4
             }
             stream << '}';
         }
-        if (mVersion >= 66)
+        if (mVersion >= SaveVersion::DispositionModifiers)
         {
             stream << ",\"disposition_modifiers\":[";
             bool first = true;
@@ -5859,7 +5877,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 81)
+        if (mVersion >= SaveVersion::FactionReactions)
         {
             stream << ",\"faction_reactions\":[";
             bool first = true;
@@ -5872,7 +5890,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 83)
+        if (mVersion >= SaveVersion::BoundEquipment)
         {
             stream << ",\"native_bound_abilities\":[";
             bool first = true;
@@ -5886,7 +5904,7 @@ namespace ESM4
                     if (i) stream << ',';
                     stream << "{\"spell\":\"" << escapeJson(abilities[i].mSpell.serialize())
                         << "\",\"displaced_inventory\":";
-                    writeJsonInventory(stream, abilities[i].mDisplacedEquipment, mVersion >= 97 ? mVersion : 82);
+                    writeJsonInventory(stream, abilities[i].mDisplacedEquipment, SaveVersion::displacedInventory(mVersion));
                     if (abilities[i].mRemainingSeconds > 0)
                     {
                         stream << ",\"remaining_seconds\":";
@@ -5898,7 +5916,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 86)
+        if (mVersion >= SaveVersion::TrapContacts)
         {
             stream << ",\"native_trap_contacts\":[";
             bool first = true;
@@ -5912,7 +5930,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 67)
+        if (mVersion >= SaveVersion::FriendHitCounters)
         {
             stream << ",\"friend_hit_counters\":{";
             bool firstOwner = true;
@@ -5929,14 +5947,14 @@ namespace ESM4
                     stream << "{\"target\":\"" << escapeJson(entry.mTarget.serialize())
                         << "\",\"count\":" << entry.mCount << ",\"elapsed\":";
                     if (entry.mElapsed == 0 && std::signbit(entry.mElapsed)) stream << "-0.0";
-                    else stream << std::setprecision(17) << entry.mElapsed;
+                    else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << entry.mElapsed;
                     stream << '}';
                 }
                 stream << ']';
             }
             stream << '}';
         }
-        if (mVersion >= 68)
+        if (mVersion >= SaveVersion::CombatControllers)
         {
             stream << ",\"combat_controllers\":{";
             bool firstOwner = true;
@@ -5954,17 +5972,17 @@ namespace ESM4
                         << "\",\"priority\":" << entry.mPriority << ",\"marker\":" << unsigned(entry.mMarker)
                         << ",\"value_0c\":";
                     if (entry.mValue0C == 0 && std::signbit(entry.mValue0C)) stream << "-0.0";
-                    else stream << std::setprecision(17) << entry.mValue0C;
+                    else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << entry.mValue0C;
                     stream << ",\"value_10\":";
                     if (entry.mValue10 == 0 && std::signbit(entry.mValue10)) stream << "-0.0";
-                    else stream << std::setprecision(17) << entry.mValue10;
+                    else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << entry.mValue10;
                     stream << '}';
                 }
                 stream << ']';
             }
             stream << '}';
         }
-        if (mVersion >= 87)
+        if (mVersion >= SaveVersion::SpellCasts)
         {
             stream << ",\"native_spell_casts\":[";
             bool first = true;
@@ -5978,7 +5996,7 @@ namespace ESM4
                     << "\",\"cost\":";
                 const auto number = [&](float value) {
                     if (value == 0 && std::signbit(value)) stream << "-0.0";
-                    else stream << std::setprecision(17) << value;
+                    else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
                 };
                 number(cast.mCost); stream << ",\"elapsed\":"; number(cast.mElapsed);
                 stream << ",\"release_time\":"; number(cast.mReleaseTime);
@@ -5987,13 +6005,13 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 88)
+        if (mVersion >= SaveVersion::MagicProjectiles)
         {
             stream << ",\"next_magic_projectile\":" << mNextMagicProjectile << ",\"native_magic_projectiles\":[";
             bool first = true;
             const auto number = [&](float value) {
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                else stream << std::setprecision(17) << value;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             };
             for (const auto& [id, projectile] : mNativeMagicProjectiles)
             {
@@ -6015,13 +6033,13 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 96)
+        if (mVersion >= SaveVersion::ArrowProjectiles)
         {
             stream << ",\"next_arrow_projectile\":" << mNextArrowProjectile << ",\"native_arrow_projectiles\":[";
             bool first = true;
             const auto number = [&](float value) {
                 if (value == 0 && std::signbit(value)) stream << "-0.0";
-                else stream << std::setprecision(17) << value;
+                else stream << std::setprecision(std::numeric_limits<double>::max_digits10) << value;
             };
             for (const auto& [id, arrow] : mNativeArrowProjectiles)
             {
@@ -6039,13 +6057,13 @@ namespace ESM4
                 stream << ",\"distance\":"; number(arrow.mDistance);
                 stream << ",\"maximum_distance\":"; number(arrow.mMaximumDistance);
                 stream << ",\"model\":\"" << escapeJson(arrow.mModel) << '\"';
-                if (mVersion >= 115) stream << ",\"enchanted\":" << (arrow.mEnchanted ? "true" : "false");
-                if (mVersion >= 125) stream << ",\"poison\":\"" << escapeJson(arrow.mPoison.serialize()) << '"';
+                if (mVersion >= SaveVersion::EnchantedArrows) stream << ",\"enchanted\":" << (arrow.mEnchanted ? "true" : "false");
+                if (mVersion >= SaveVersion::PoisonedArrows) stream << ",\"poison\":\"" << escapeJson(arrow.mPoison.serialize()) << '"';
                 stream << '}';
             }
             stream << ']';
         }
-        if (mVersion >= 89)
+        if (mVersion >= SaveVersion::DailyPackageHistory)
         {
             stream << ",\"daily_package_completions\":[";
             bool first = true;
@@ -6059,7 +6077,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 91)
+        if (mVersion >= SaveVersion::PackageWaiting)
         {
             stream << ",\"package_waiting\":[";
             bool first = true;
@@ -6072,7 +6090,7 @@ namespace ESM4
             }
             stream << ']';
         }
-        if (mVersion >= 106)
+        if (mVersion >= SaveVersion::PlayerFurniture)
         {
             stream << ",\"native_player_furniture\":";
             if (!mNativePlayerFurniture) stream << "null";
@@ -6093,7 +6111,7 @@ namespace ESM4
                 stream << "]}";
             }
         }
-        if (mVersion >= 110)
+        if (mVersion >= SaveVersion::QuestBookFlags)
         {
             stream << ",\"quest_book_flags\":{";
             for (auto it = mQuestBookFlags.begin(); it != mQuestBookFlags.end(); ++it)
@@ -6101,14 +6119,14 @@ namespace ESM4
                        << "\":" << (it->second ? "true" : "false");
             stream << '}';
         }
-        if (mVersion >= 114)
+        if (mVersion >= SaveVersion::ScriptedAbilities)
         {
             stream << ",\"player_scripted_abilities\":[";
             for (auto it = mPlayerScriptedAbilities.begin(); it != mPlayerScriptedAbilities.end(); ++it)
                 stream << (it == mPlayerScriptedAbilities.begin() ? "\"" : ",\"") << escapeJson(it->serialize()) << '"';
             stream << ']';
         }
-        if (mVersion >= 116)
+        if (mVersion >= SaveVersion::CellPublicFlags)
         {
             stream << ",\"cell_public_flags\":{";
             for (auto it = mCellPublicFlags.begin(); it != mCellPublicFlags.end(); ++it)
@@ -6116,7 +6134,7 @@ namespace ESM4
                        << "\":" << (it->second ? "true" : "false");
             stream << '}';
         }
-        if (mVersion >= 118)
+        if (mVersion >= SaveVersion::PlayerSpellOverrides)
         {
             stream << ",\"player_spell_overrides\":{";
             for (auto it = mPlayerSpellOverrides.begin(); it != mPlayerSpellOverrides.end(); ++it)
@@ -6124,7 +6142,7 @@ namespace ESM4
                        << escapeJson(it->first.serialize()) << "\":" << (it->second ? "true" : "false");
             stream << '}';
         }
-        if (mVersion >= 123)
+        if (mVersion >= SaveVersion::PlayerFactionFlags)
         {
             stream << ",\"player_faction_flags\":{";
             for (auto it = mPlayerFactionFlags.begin(); it != mPlayerFactionFlags.end(); ++it)
@@ -6132,7 +6150,7 @@ namespace ESM4
                        << escapeJson(it->first.serialize()) << "\":" << static_cast<unsigned>(it->second);
             stream << '}';
         }
-        if (mVersion >= 127)
+        if (mVersion >= SaveVersion::CellOwners)
         {
             stream << ",\"cell_owners\":{";
             for (auto it = mCellOwners.begin(); it != mCellOwners.end(); ++it)
@@ -6140,7 +6158,7 @@ namespace ESM4
                        << "\":\"" << escapeJson(it->second.serialize()) << '"';
             stream << '}';
         }
-        if (mVersion >= 128)
+        if (mVersion >= SaveVersion::InteriorResets)
         {
             stream << ",\"pending_interior_resets\":[";
             for (auto it = mPendingInteriorResets.begin(); it != mPendingInteriorResets.end(); ++it)

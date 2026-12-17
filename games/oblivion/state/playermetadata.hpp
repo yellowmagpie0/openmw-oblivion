@@ -1,5 +1,6 @@
 #pragma once
 
+#include <games/oblivion/state/saveversion.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm3/loadrace.hpp>
 #include <components/esm3/loadclas.hpp>
@@ -15,7 +16,7 @@ namespace MWWorld
         if (!source)
             throw std::runtime_error("TES4 runtime-state player class cannot be resolved");
         auto player = *source;
-        if (state.mVersion < 3)
+        if (state.mVersion < ESM4::SaveVersion::PlayerMetadata)
             return player;
         const ESM::FormKeyResolver resolver(contentFiles);
         const auto race = resolver.toFormId(state.mPlayer.mRace);

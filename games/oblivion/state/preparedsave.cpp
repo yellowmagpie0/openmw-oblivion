@@ -1,3 +1,4 @@
+#include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "playermetadata.hpp"
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -29,7 +30,7 @@ namespace MWWorld
             MWWorld::Game::normalizeEnableParents(world, *mState);
             discardDisabledNativeCombatTargets(*mState);
         }
-        if (mState && mState->mVersion >= 3)
+        if (mState && mState->mVersion >= ESM4::SaveVersion::PlayerMetadata)
         {
             const auto& state = *mState;
             // Canonical metadata belongs to the detached incoming store.

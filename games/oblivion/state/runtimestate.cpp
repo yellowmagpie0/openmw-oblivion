@@ -1,3 +1,5 @@
+#include "getupslots.hpp"
+#include <games/oblivion/state/saveversion.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/ingredientuse.hpp>
@@ -34,7 +36,7 @@ namespace ESM4
         void validateOwnershipExtras(std::optional<std::int32_t> rank,
             const ESM::FormKey& global, std::uint32_t version)
         {
-            if (version < 41 && (rank || !global.isNull()))
+            if (version < SaveVersion::OwnershipExtras && (rank || !global.isNull()))
                 throw std::runtime_error("Native ownership extras require runtime-state version41");
             if ((!global.isNull() && !global.isContent())
                 || ESM::FormKey::deserialize(global.serialize()) != global)
@@ -937,8 +939,7 @@ namespace ESM4
 
     const RuntimeGetUpIdle& RuntimeGetUpPlayback::requestSelection(std::uint64_t request) const
     {
-        for (const auto* slot : {&mRequests.mPrimary, &mRequests.mSecondary,
-                 &mRequests.mRetired[0], &mRequests.mRetired[1]})
+        for (const auto* slot : getUpSlots(mRequests))
             if (*slot && (*slot)->mIdentity == request)
             {
                 if ((*slot)->mStatus == 0) throw std::invalid_argument("Pending GetUp request has no loaded selection");
@@ -960,7 +961,7 @@ namespace ESM4
     {
         if (mPhysicalHit) mPhysicalHit->validate();
         if (mResources.size() > sMaximumCollectionSize || mSequences.size() > sMaximumCollectionSize
-            || mPendingRequests.size() > 4)
+            || mPendingRequests.size() > getUpSlots(mRequests).size())
             throw std::runtime_error("GetUp graph exceeds collection size limit");
         if (!mNextIdentity || (clock && (!std::isfinite(*clock) || *clock < 0)))
             throw std::runtime_error("Invalid GetUp graph allocation frontier or clock");
@@ -997,8 +998,7 @@ namespace ESM4
             if (id && !mSequences.contains(id)) throw std::runtime_error("Dangling GetUp sequence reference");
             if (id) sequences.insert(id);
         };
-        for (const auto* slot : {&mRequests.mPrimary, &mRequests.mSecondary,
-                 &mRequests.mRetired[0], &mRequests.mRetired[1]})
+        for (const auto* slot : getUpSlots(mRequests))
         {
             if (!*slot) continue;
             const auto& request = **slot;
@@ -1059,9 +1059,9 @@ namespace ESM4
         try { mNativeCrime.validate(); }
         catch (const std::invalid_argument& error)
         { throw std::runtime_error(std::string("Invalid native crime contracts: ") + error.what()); }
-        if (mVersion < 42 && mNativeCrime != CrimeStateContracts{})
+        if (mVersion < SaveVersion::CrimeContracts && mNativeCrime != CrimeStateContracts{})
             throw std::runtime_error("Native crime contracts require runtime schema42");
-        if (mVersion == 42)
+        if (mVersion == SaveVersion::CrimeContracts)
             for (const auto& incident : mNativeCrime.mIncidents)
             {
                 const double delta = incident.mOutcome.mBountyDelta;
@@ -1088,19 +1088,19 @@ namespace ESM4
             throw std::runtime_error("TES4 runtime state requires the Oblivion game profile");
         if (mNativePlayerBowTimer)
         {
-            if (mVersion < 37 || !std::isfinite(*mNativePlayerBowTimer))
+            if (mVersion < SaveVersion::PlayerBowTimer || !std::isfinite(*mNativePlayerBowTimer))
                 throw std::runtime_error("Invalid native Player bow timer version or value");
         }
         if (mNativePhysicalBlendTimeCache)
         {
-            if (mVersion < 36)
+            if (mVersion < SaveVersion::BlendTimeCache)
                 throw std::runtime_error("Native physical cache requires runtime schema36");
             const auto& cache = *mNativePhysicalBlendTimeCache;
             for (float value : {cache.mStopKey, cache.mStartKey, cache.mKeyTime, cache.mResult})
                 if (!std::isfinite(value))
                     throw std::runtime_error("Nonfinite native physical cache state");
         }
-        if (mVersion < 27 && mCombatRngState != 1)
+        if (mVersion < SaveVersion::CombatRandomState && mCombatRngState != 1)
             throw std::runtime_error("Native combat random state requires runtime schema27");
         if (mNextDynamicSerial == 0)
             throw std::runtime_error("TES4 runtime-state dynamic serial must be non-zero");
@@ -1119,64 +1119,64 @@ namespace ESM4
         checkSize(mScriptInstances.size(), "script instance list");
         checkSize(mQuests.size(), "quest list");
         checkSize(mSpokenDialogueInfos.size(), "spoken dialogue INFO list");
-        if (mVersion < 64 && !mSpokenDialogueInfos.empty())
+        if (mVersion < SaveVersion::SpokenDialogue && !mSpokenDialogueInfos.empty())
             throw std::runtime_error("Spoken dialogue history requires runtime schema64");
         for (const auto& info : mSpokenDialogueInfos)
             if (info.isNull() || ESM::FormKey::deserialize(info.serialize()) != info)
                 throw std::runtime_error("Invalid spoken dialogue INFO identity");
         checkSize(mPlayerScriptedAbilities.size(), "player scripted abilities");
-        if (mVersion < 114 && !mPlayerScriptedAbilities.empty())
+        if (mVersion < SaveVersion::ScriptedAbilities && !mPlayerScriptedAbilities.empty())
             throw std::runtime_error("Player scripted abilities require runtime schema 114");
         for (const auto& spell : mPlayerScriptedAbilities)
             if (!spell.isContent() || ESM::FormKey::deserialize(spell.serialize()) != spell)
                 throw std::runtime_error("Invalid player scripted ability identity");
         checkSize(mPlayerSpellOverrides.size(), "player spell overrides");
-        if (mVersion < 118 && !mPlayerSpellOverrides.empty())
+        if (mVersion < SaveVersion::PlayerSpellOverrides && !mPlayerSpellOverrides.empty())
             throw std::runtime_error("Player spell overrides require runtime schema 118");
         for (const auto& [spell, known] : mPlayerSpellOverrides)
             if (!spell.isContent() || ESM::FormKey::deserialize(spell.serialize()) != spell)
                 throw std::runtime_error("Invalid player spell override identity");
         checkSize(mQuestBookFlags.size(), "quest book overrides");
-        if (mVersion < 110 && !mQuestBookFlags.empty())
+        if (mVersion < SaveVersion::QuestBookFlags && !mQuestBookFlags.empty())
             throw std::runtime_error("Quest book overrides require runtime schema 110");
         for (const auto& [base, flag] : mQuestBookFlags)
             if (!base.isContent() || ESM::FormKey::deserialize(base.serialize()) != base)
                 throw std::runtime_error("Invalid quest book identity");
         checkSize(mCellPublicFlags.size(), "cell public overrides");
-        if (mVersion < 116 && !mCellPublicFlags.empty())
+        if (mVersion < SaveVersion::CellPublicFlags && !mCellPublicFlags.empty())
             throw std::runtime_error("Cell public overrides require runtime schema 116");
         for (const auto& [cell, flag] : mCellPublicFlags)
             if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell)
                 throw std::runtime_error("Invalid cell public override identity");
         checkSize(mCellOwners.size(), "cell owner overrides");
-        if (mVersion < 127 && !mCellOwners.empty())
+        if (mVersion < SaveVersion::CellOwners && !mCellOwners.empty())
             throw std::runtime_error("Cell owner overrides require runtime schema 127");
         for (const auto& [cell, owner] : mCellOwners)
             if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell
                 || !owner.isContent() || ESM::FormKey::deserialize(owner.serialize()) != owner)
                 throw std::runtime_error("Invalid cell owner override identity");
         checkSize(mPendingInteriorResets.size(), "pending interior resets");
-        if (mVersion < 128 && !mPendingInteriorResets.empty())
+        if (mVersion < SaveVersion::InteriorResets && !mPendingInteriorResets.empty())
             throw std::runtime_error("Pending interior resets require runtime schema 128");
         for (const auto& cell : mPendingInteriorResets)
             if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell)
                 throw std::runtime_error("Invalid pending interior reset identity");
         checkSize(mPlayerFactionFlags.size(), "player faction flags");
-        if (mVersion < 123 && !mPlayerFactionFlags.empty())
+        if (mVersion < SaveVersion::PlayerFactionFlags && !mPlayerFactionFlags.empty())
             throw std::runtime_error("Player faction flags require runtime schema 123");
         for (const auto& [faction, flags] : mPlayerFactionFlags)
             if (!faction.isContent() || ESM::FormKey::deserialize(faction.serialize()) != faction
                 || (flags & ~PlayerFactionFlagMask))
                 throw std::runtime_error("Invalid player faction flags");
         checkSize(mPackageWaiting.size(), "package waiting overrides");
-        if (mVersion < 91 && !mPackageWaiting.empty())
+        if (mVersion < SaveVersion::PackageWaiting && !mPackageWaiting.empty())
             throw std::runtime_error("Package waiting overrides require runtime schema91");
         for (const auto& [key, waiting] : mPackageWaiting)
             if (!key.isContent() || ESM::FormKey::deserialize(key.serialize()) != key)
                 throw std::runtime_error("Invalid package waiting identity");
         checkSize(mActorAi.size(), "actor AI list");
         checkSize(mDailyPackageCompletions.size(), "daily package completion list");
-        if (mVersion < 89 && !mDailyPackageCompletions.empty())
+        if (mVersion < SaveVersion::DailyPackageHistory && !mDailyPackageCompletions.empty())
             throw std::runtime_error("Daily package completions require runtime schema89");
         checkSize(mPathPoints.size(), "path-point overlay list");
         checkSize(mCompanions.size(), "companion relation list");
@@ -1190,26 +1190,26 @@ namespace ESM4
         checkSize(mNativeAnimationClocks.size(), "native animation clock list");
         checkSize(mNativeActorValues.size(), "native actor-value list");
         checkSize(mNativeActorBases.size(), "native actor-base list");
-        if (mVersion < 11 && !mNativeActorBases.empty())
+        if (mVersion < SaveVersion::ActorBases && !mNativeActorBases.empty())
             throw std::runtime_error("TES4 native actor base overrides require runtime-state version 11");
         std::set<ESM::FormKey> overriddenBases;
         for (const auto& base : mNativeActorBases)
         {
             base.validate();
-            if (mVersion < 84 && base.mEssential)
+            if (mVersion < SaveVersion::EssentialOverrides && base.mEssential)
                 throw std::runtime_error("Essential base overrides require runtime-state version84");
-            if (mVersion < 108 && (base.mFullName || base.mLevel))
+            if (mVersion < SaveVersion::ActorNameAndLevel && (base.mFullName || base.mLevel))
                 throw std::runtime_error("Actor name and level overrides require runtime-state version 108");
-            if (mVersion < 129 && base.mCombatStyle)
+            if (mVersion < SaveVersion::CombatStyleOverrides && base.mCombatStyle)
                 throw std::runtime_error("Actor combat style overrides require runtime-state version 129");
-            if (mVersion < 131 && base.mClass)
+            if (mVersion < SaveVersion::ClassOverrides && base.mClass)
                 throw std::runtime_error("Actor class overrides require runtime-state version 131");
-            if (mVersion < 90 && base.mFactions)
+            if (mVersion < SaveVersion::FactionOverrides && base.mFactions)
                 throw std::runtime_error("Faction base overrides require runtime-state version90");
             if (!overriddenBases.insert(base.mBase).second)
                 throw std::runtime_error("Duplicate TES4 native actor base override");
         }
-        if (mVersion < 9 && !mNativeActorValues.empty())
+        if (mVersion < SaveVersion::ActorValues && !mNativeActorValues.empty())
             throw std::runtime_error("TES4 runtime-state versions before 9 cannot contain native actor values");
         std::map<ESM::FormKey, ESM::FormKey> actorBases;
         std::set<ESM::FormKey> phantomTrapOwners;
@@ -1228,7 +1228,7 @@ namespace ESM4
             }
         }
         checkSize(mIgnoreFriendlyHits.size(), "ignore-friendly-hits map");
-        if (mVersion < 65 && !mIgnoreFriendlyHits.empty())
+        if (mVersion < SaveVersion::IgnoreFriendlyHits && !mIgnoreFriendlyHits.empty())
             throw std::runtime_error("Reference friendly-hit flags require runtime schema65");
         for (const auto& [key, ignored] : mIgnoreFriendlyHits)
         {
@@ -1242,75 +1242,75 @@ namespace ESM4
         for (const auto& actor : mNativeActorValues)
         {
             actor.validate();
-            if (mVersion < 113 && !actor.mFireWeakness.empty())
+            if (mVersion < SaveVersion::FireWeakness && !actor.mFireWeakness.empty())
                 throw std::runtime_error("Timed fire weakness requires schema113");
-            if (mVersion < 119 && !actor.mSpellChameleon.empty())
+            if (mVersion < SaveVersion::SpellChameleon && !actor.mSpellChameleon.empty())
                 throw std::runtime_error("Timed spell Chameleon requires schema119");
-            if (mVersion < 120 && actor.mBuoyancy)
+            if (mVersion < SaveVersion::Buoyancy && actor.mBuoyancy)
                 throw std::runtime_error("Buoyancy requires schema120");
-            if (mVersion < 121 && actor.mFrostShell)
+            if (mVersion < SaveVersion::FrostShell && actor.mFrostShell)
                 throw std::runtime_error("Frost Shell requires schema121");
-            if (mVersion < 124 && !actor.mFortifyEffects.empty())
+            if (mVersion < SaveVersion::FortifyEffects && !actor.mFortifyEffects.empty())
                 throw std::runtime_error("Timed Fortify effects require schema124");
-            if (mVersion < 117 && !actor.mMeleeEnchantmentModifiers.empty())
+            if (mVersion < SaveVersion::MeleeEnchantments && !actor.mMeleeEnchantmentModifiers.empty())
                 throw std::runtime_error("Timed melee enchantments require TES4 runtime v117");
-            if (mVersion < 105 && !actor.mWeaponPoisonEffects.empty())
+            if (mVersion < SaveVersion::TimedWeaponPoison && !actor.mWeaponPoisonEffects.empty())
                 throw std::runtime_error("Timed weapon poison requires schema105");
-            if (mVersion < 99 && !actor.mPotionLightEffects.empty())
+            if (mVersion < SaveVersion::PotionLight && !actor.mPotionLightEffects.empty())
                 throw std::runtime_error("TES4 potion Light requires schema99");
-            if (mVersion < 95 && !actor.mUsedPowers.empty())
+            if (mVersion < SaveVersion::UsedPowers && !actor.mUsedPowers.empty())
                 throw std::runtime_error("TES4 greater-power history requires runtime-state version95");
-            if (mVersion < 94 && !actor.mPotionAttributeEffects.empty())
+            if (mVersion < SaveVersion::PotionAttributes && !actor.mPotionAttributeEffects.empty())
                 throw std::runtime_error("TES4 potion attributes require schema94");
-            if (mVersion < 93 && !actor.mScrollChameleon.empty())
+            if (mVersion < SaveVersion::ScrollChameleon && !actor.mScrollChameleon.empty())
                 throw std::runtime_error("TES4 scroll Chameleon requires schema93");
-            if (mVersion < 102)
+            if (mVersion < SaveVersion::IngredientEndurance)
                 for (const auto& effect : actor.mIngredientRestoration)
                     if (effect.mActorValue == AV::Endurance)
                         throw std::runtime_error("TES4 ingredient Endurance restoration requires schema102");
-            if (mVersion < 100)
+            if (mVersion < SaveVersion::IngredientTarget)
                 for (const auto& effect : actor.mIngredientRestoration)
                     if (effect.mActorValue != AV::Fatigue)
                         throw std::runtime_error("TES4 ingredient Health drain requires schema100");
-            if (mVersion < 98)
+            if (mVersion < SaveVersion::IngredientPotency)
                 for (const auto& effect : actor.mIngredientRestoration)
-                    if (effect.mMagnitude != 5.f || effect.mDuration != 1.f)
+                    if (effect.mMagnitude != IngredientFatigueMagnitude || effect.mDuration != IngredientFatigueDuration)
                         throw std::runtime_error("TES4 resolved ingredient potency requires schema98");
-            if (mVersion < 92 && !actor.mIngredientRestoration.empty())
+            if (mVersion < SaveVersion::IngredientRestoration && !actor.mIngredientRestoration.empty())
                 throw std::runtime_error("TES4 ingredient restoration requires schema92");
-            if (mVersion < 70 && !actor.mMeleeParalysis.empty())
+            if (mVersion < SaveVersion::MeleeParalysis && !actor.mMeleeParalysis.empty())
                 throw std::runtime_error("TES4 melee paralysis ownership requires schema70");
             for (const auto& effect : actor.mMeleeParalysis)
                 if (effect.mCauseAction >= mPhysicalActions.mNext
                     || std::find(mPhysicalActions.mPending.begin(), mPhysicalActions.mPending.end(),
                         effect.mCauseAction) != mPhysicalActions.mPending.end())
                     throw std::runtime_error("TES4 melee paralysis requires a committed contact cause");
-            if (actor.mReputation && (mVersion < 46 || mPlayer.mActorValues.contains("infamy")))
+            if (actor.mReputation && (mVersion < SaveVersion::Reputation || mPlayer.mActorValues.contains("infamy")))
                 throw std::runtime_error("Owned Player reputation requires schema46 and no legacy Infamy authority");
-            if (mVersion < 44 && (actor.mBounty || actor.mPlayerInShiveringIsles))
+            if (mVersion < SaveVersion::Bounty && (actor.mBounty || actor.mPlayerInShiveringIsles))
                 throw std::runtime_error("Owned crime gold requires schema44");
-            if (mVersion < 82 && actor.mProcessAlerted)
+            if (mVersion < SaveVersion::AlertState && actor.mProcessAlerted)
                 throw std::runtime_error("Native process alert requires runtime schema82");
-            if (mVersion < 26 && actor.mProcessAction)
+            if (mVersion < SaveVersion::ProcessAction && actor.mProcessAction)
                 throw std::runtime_error("TES4 native action code requires runtime-state version 26");
-            if (mVersion < 25 && actor.mProcessKnockedState)
+            if (mVersion < SaveVersion::KnockedState && actor.mProcessKnockedState)
                 throw std::runtime_error("TES4 native knocked byte requires runtime-state version 25");
-            if (mVersion < 10 && actor.mPlayerFormValues)
+            if (mVersion < SaveVersion::PlayerFormValues && actor.mPlayerFormValues)
                 throw std::runtime_error("TES4 player form values require runtime-state version 10");
-            if (mVersion < 18 && actor.mPassiveAbilities)
+            if (mVersion < SaveVersion::PassiveAbilities && actor.mPassiveAbilities)
                 throw std::runtime_error("TES4 passive ability ownership requires runtime-state version 18");
-            if (mVersion < 79 && actor.mLeveledContactSpells)
+            if (mVersion < SaveVersion::LeveledContactSpells && actor.mLeveledContactSpells)
                 throw std::runtime_error("TES4 leveled contact spell ownership requires runtime-state version 79");
-            if (mVersion < 78 && actor.mPassiveAbilities)
+            if (mVersion < SaveVersion::PassiveSpellType && actor.mPassiveAbilities)
                 for (const auto& ability : *actor.mPassiveAbilities)
                     if (ability.mSpellType != 4)
                         throw std::runtime_error("TES4 disease ownership requires runtime-state version 78");
-            if (mVersion < 19 && actor.mPassiveAbilities)
+            if (mVersion < SaveVersion::InitialAbilityMagnitude && actor.mPassiveAbilities)
                 for (const auto& ability : *actor.mPassiveAbilities)
                     for (const auto& effect : ability.mEffects)
                         if (effect.mInitialMagnitude)
                             throw std::runtime_error("TES4 passive initial magnitude requires runtime-state version 19");
-            if (mVersion < 17 && actor.mNonPlayerFormHealth)
+            if (mVersion < SaveVersion::NonPlayerHealth && actor.mNonPlayerFormHealth)
                 throw std::runtime_error("TES4 nonplayer form Health requires runtime-state version 17");
             if (!nativeActors.emplace(actor.mActor, actor.mBase).second)
                 throw std::runtime_error("Duplicate TES4 native actor-value identity");
@@ -1325,14 +1325,14 @@ namespace ESM4
             }
         }
         checkSize(mFactionReactions.size(), "faction reaction map");
-        if (mVersion < 81 && !mFactionReactions.empty())
+        if (mVersion < SaveVersion::FactionReactions && !mFactionReactions.empty())
             throw std::runtime_error("Faction reactions require runtime schema81");
         for (const auto& [pair, value] : mFactionReactions)
             for (const auto& faction : {pair.first, pair.second})
                 if (!faction.isContent() || ESM::FormKey::deserialize(faction.serialize()) != faction)
                     throw std::runtime_error("Invalid faction reaction identity");
         checkSize(mDispositionModifiers.size(), "disposition modifier map");
-        if (mVersion < 66 && !mDispositionModifiers.empty())
+        if (mVersion < SaveVersion::DispositionModifiers && !mDispositionModifiers.empty())
             throw std::runtime_error("Disposition modifiers require runtime schema66");
         for (const auto& [pair, value] : mDispositionModifiers)
             for (const auto& actor : {pair.first, pair.second})
@@ -1340,7 +1340,7 @@ namespace ESM4
                     || ESM::FormKey::deserialize(actor.serialize()) != actor)
                     throw std::runtime_error("Invalid or dangling disposition actor identity");
         checkSize(mFriendHitCounters.size(), "friend-hit owner map");
-        if (mVersion < 67 && !mFriendHitCounters.empty())
+        if (mVersion < SaveVersion::FriendHitCounters && !mFriendHitCounters.empty())
             throw std::runtime_error("Friend-hit counters require runtime schema67");
         for (const auto& [owner, entries] : mFriendHitCounters)
         {
@@ -1355,12 +1355,12 @@ namespace ESM4
                     throw std::runtime_error("Invalid friend-hit target or timer");
         }
         checkSize(mCombatControllers.size(), "combat-controller owner map");
-        if (mVersion < 68 && !mCombatControllers.empty())
+        if (mVersion < SaveVersion::CombatControllers && !mCombatControllers.empty())
             throw std::runtime_error("Combat controllers require runtime schema68");
         for (const auto& [owner, entries] : mCombatControllers)
         {
             if (!nativeActors.contains(owner) || runtimeReferenceKey(owner) != owner
-                || (mVersion < 69 && owner == mPlayer.mReference)
+                || (mVersion < SaveVersion::PlayerCombatController && owner == mPlayer.mReference)
                 || ESM::FormKey::deserialize(owner.serialize()) != owner)
                 throw std::runtime_error("Invalid or dangling combat-controller owner identity");
             checkSize(entries.size(), "combat-controller target list");
@@ -1373,7 +1373,7 @@ namespace ESM4
             catch (const std::invalid_argument& error) { throw std::runtime_error(error.what()); }
         }
         checkSize(mNativeActorUpdateTimes.size(), "native actor update time map");
-        if (mVersion < 16 && (mNativeActorManagerTime != 0.f || !mNativeActorUpdateTimes.empty()))
+        if (mVersion < SaveVersion::ActorClocks && (mNativeActorManagerTime != 0.f || !mNativeActorUpdateTimes.empty()))
             throw std::runtime_error("TES4 native actor clocks require runtime-state version 16");
         if (!std::isfinite(mNativeActorManagerTime) || mNativeActorManagerTime > 100000.f)
             throw std::runtime_error("Invalid TES4 native actor manager time");
@@ -1381,20 +1381,20 @@ namespace ESM4
             if (!nativeActors.contains(actor) || !std::isfinite(time) || time > 100000.f)
                 throw std::runtime_error("Invalid or dangling TES4 native actor update time");
         checkSize(mNativeActorBreath.size(), "native actor breath map");
-        if (mVersion < 14 && !mNativeActorBreath.empty())
+        if (mVersion < SaveVersion::ActorBreath && !mNativeActorBreath.empty())
             throw std::runtime_error("TES4 native actor breath requires runtime-state version 14");
         for (const auto& [actor, remaining] : mNativeActorBreath)
             if (!nativeActors.contains(actor) || !std::isfinite(remaining))
                 throw std::runtime_error("Invalid or dangling TES4 native actor breath");
         checkSize(mNativeDeathCounts.size(), "native death count map");
-        if (mVersion < 13 && !mNativeDeathCounts.empty())
+        if (mVersion < SaveVersion::DeathCounts && !mNativeDeathCounts.empty())
             throw std::runtime_error("TES4 native death counts require runtime-state version 13");
         for (const auto& [base, count] : mNativeDeathCounts)
             if (base.isNull())
                 throw std::runtime_error("Invalid TES4 native death count base");
         checkSize(mNativeActorLife.size(), "native actor life list");
         checkSize(mPendingDeathEvents.size(), "pending death event list");
-        if (mVersion < 12 && (!mNativeActorLife.empty() || !mPendingDeathEvents.empty() || mNextDeathEvent != 1))
+        if (mVersion < SaveVersion::ActorLife && (!mNativeActorLife.empty() || !mPendingDeathEvents.empty() || mNextDeathEvent != 1))
             throw std::runtime_error("TES4 native actor lifecycle requires runtime-state version 12");
         if (mNextDeathEvent == 0)
             throw std::runtime_error("Invalid TES4 next death event identity");
@@ -1419,7 +1419,7 @@ namespace ESM4
         for (const auto& reference : mReferences)
             if (reference.mActorDrawState)
             {
-                if (mVersion < 29)
+                if (mVersion < SaveVersion::DrawState)
                     throw std::runtime_error("TES4 native actor draw state requires runtime-state version 29");
                 if (static_cast<std::uint8_t>(*reference.mActorDrawState)
                     > static_cast<std::uint8_t>(ActorDrawState::Spell))
@@ -1431,7 +1431,7 @@ namespace ESM4
                     || life->second->mBase != reference.mBase)
                     throw std::runtime_error("Dangling or mismatched TES4 native actor draw state owner");
             }
-        if (mVersion < 15 && !mNativeCombatEngagements.empty())
+        if (mVersion < SaveVersion::CombatEngagements && !mNativeCombatEngagements.empty())
             throw std::runtime_error("TES4 native combat engagements require runtime-state version 15");
         for (const auto& [first, second] : mNativeCombatEngagements)
         {
@@ -1459,7 +1459,7 @@ namespace ESM4
                 throw std::runtime_error("Invalid TES4 pending death event identity, order or reference");
             previousEvent = event.mId;
         }
-        if (mVersion < 8 && mPhysicalActions != ActionLedgerState{})
+        if (mVersion < SaveVersion::PhysicalActions && mPhysicalActions != ActionLedgerState{})
             throw std::runtime_error("TES4 runtime-state versions before 8 cannot contain physical actions");
         try
         {
@@ -1469,7 +1469,7 @@ namespace ESM4
         {
             throw std::runtime_error(std::string("Invalid TES4 physical actions: ") + error.what());
         }
-        if (mVersion < 20 && !mPhysicalActionOwners.empty())
+        if (mVersion < SaveVersion::PhysicalActionOwners && !mPhysicalActionOwners.empty())
             throw std::runtime_error("TES4 physical action owners require runtime-state version 20");
         const std::set<std::uint64_t> pendingActions(mPhysicalActions.mPending.begin(), mPhysicalActions.mPending.end());
         for (const auto& [id, actor] : mPhysicalActionOwners)
@@ -1479,19 +1479,19 @@ namespace ESM4
                 || life->second->mPhase != ActorLifePhase::Alive)
                 throw std::runtime_error("Invalid, dangling or incapacitated TES4 physical action owner");
         }
-        if (mVersion < 21 && !mNativeMeleeStates.empty())
+        if (mVersion < SaveVersion::MeleeStates && !mNativeMeleeStates.empty())
             throw std::runtime_error("TES4 melee state requires runtime-state version 21");
-        if (mVersion < 23 && !mNativeAnimationClocks.empty())
+        if (mVersion < SaveVersion::AnimationClocks && !mNativeAnimationClocks.empty())
             throw std::runtime_error("TES4 animation clocks require runtime-state version23");
         if (mNativeMovement)
         {
-            if (mVersion < 62)
+            if (mVersion < SaveVersion::ActorMovement)
                 throw std::runtime_error("TES4 actor movement requires runtime-state version62");
             checkSize(mNativeMovement->mActors.size(), "native actor movement list");
             for (const auto& [actor, movement] : mNativeMovement->mActors)
             {
                 movement.validate();
-                if (mVersion < 63 && movement.mPositionAdjusted)
+                if (mVersion < SaveVersion::AdjustedPosition && movement.mPositionAdjusted)
                     throw std::runtime_error("TES4 mechanics position adjustment requires version63");
                 const auto owner = nativeActors.find(actor);
                 if (owner == nativeActors.end() || owner->second != movement.mBase
@@ -1511,7 +1511,7 @@ namespace ESM4
                     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
                 });
             };
-            if (mVersion < 106 || !seat.mReference.isContent() || !seat.mBase.isContent()
+            if (mVersion < SaveVersion::PlayerFurniture || !seat.mReference.isContent() || !seat.mBase.isContent()
                 || seat.mCell != mPlayer.mCell || reference == mReferences.end()
                 || reference->mBase != seat.mBase || reference->mCell != seat.mCell
                 || !reference->mEnabled || reference->mDeleted || seat.mMarker >= 30
@@ -1527,12 +1527,12 @@ namespace ESM4
                     throw std::runtime_error("Player furniture placement changed");
         }
         checkSize(mNativeLooseWeapons.size(), "native loose weapon list");
-        if (mVersion < 53 && !mNativeLooseWeapons.empty())
+        if (mVersion < SaveVersion::LooseWeapons && !mNativeLooseWeapons.empty())
             throw std::runtime_error("TES4 loose weapon physics requires runtime-state version53");
         for (const auto& [reference, weapon] : mNativeLooseWeapons)
         {
             weapon.validate();
-            if (mVersion < 103 && !weapon.mAdditionalBodies.empty())
+            if (mVersion < SaveVersion::ExtraWeaponBodies && !weapon.mAdditionalBodies.empty())
                 throw std::runtime_error("Articulated loose item physics requires runtime-state version103");
             const auto owner = actorBases.find(reference);
             if (reference.isNull() || owner == actorBases.end() || owner->second != weapon.mBase
@@ -1540,7 +1540,7 @@ namespace ESM4
                 throw std::runtime_error("Dangling, actor or mismatched TES4 loose weapon owner");
         }
         checkSize(mNativeGetUpIdles.size(), "native GetUp IDLE list");
-        if (mVersion < 71 && !mNativeGetUpIdles.empty())
+        if (mVersion < SaveVersion::GetUpIdles && !mNativeGetUpIdles.empty())
             throw std::runtime_error("Native GetUp IDLE ownership requires schema71");
         for (const auto& [actor, idle] : mNativeGetUpIdles)
         {
@@ -1554,15 +1554,15 @@ namespace ESM4
                 throw std::runtime_error("Dangling or mismatched native GetUp IDLE owner");
         }
         checkSize(mNativeGetUpPlayback.size(), "native GetUp playback list");
-        if (mVersion < 72 && !mNativeGetUpPlayback.empty())
+        if (mVersion < SaveVersion::GetUpPlayback && !mNativeGetUpPlayback.empty())
             throw std::runtime_error("Native GetUp playback requires schema72");
         for (const auto& [actor, playback] : mNativeGetUpPlayback)
         {
-            if (mVersion < 73 && !playback.mRequestSelections.empty())
+            if (mVersion < SaveVersion::GetUpSelections && !playback.mRequestSelections.empty())
                 throw std::runtime_error("GetUp request selections require schema73");
-            if (mVersion < 74 && !playback.mPendingRequests.empty())
+            if (mVersion < SaveVersion::PendingGetUpRequests && !playback.mPendingRequests.empty())
                 throw std::runtime_error("Pending GetUp requests require schema74");
-            if (mVersion < 75 && playback.mPhysicalHit)
+            if (mVersion < SaveVersion::PhysicalHit && playback.mPhysicalHit)
                 throw std::runtime_error("Owned physical hit requires schema75");
             if (!nativeActors.contains(actor) || !lives.contains(actor)
                 || runtimeReferenceKey(actor) != actor || ESM::FormKey::deserialize(actor.serialize()) != actor)
@@ -1590,7 +1590,7 @@ namespace ESM4
                     throw std::runtime_error("Pending GetUp request belongs to another actor base");
         }
         checkSize(mNativeAnimatedReferences.size(), "animated reference body list");
-        if (mVersion < 85 && !mNativeAnimatedReferences.empty())
+        if (mVersion < SaveVersion::AnimatedReferences && !mNativeAnimatedReferences.empty())
             throw std::runtime_error("Animated reference bodies require runtime-state version85");
         for (const auto& [reference, pose] : mNativeAnimatedReferences)
         {
@@ -1603,7 +1603,7 @@ namespace ESM4
         }
         checkSize(mNativeActorRagdolls.size(), "native actor ragdoll list");
         checkSize(mNativeTrapContacts.size(), "native trap contact list");
-        if (mVersion < 86 && !mNativeTrapContacts.empty())
+        if (mVersion < SaveVersion::TrapContacts && !mNativeTrapContacts.empty())
             throw std::runtime_error("Trap contacts require runtime-state version86");
         for (const auto& contact : mNativeTrapContacts)
         {
@@ -1623,7 +1623,7 @@ namespace ESM4
             if (body == bodies.end() || body->mNativeMotion == RuntimeRagdollMotion::Fixed)
                 throw std::runtime_error("Trap contact has no movable body");
         }
-        if (mVersion < 31 && !mNativeActorRagdolls.empty())
+        if (mVersion < SaveVersion::ActorRagdolls && !mNativeActorRagdolls.empty())
             throw std::runtime_error("TES4 actor ragdolls require runtime-state version31");
         for (const auto& [actor, pose] : mNativeActorRagdolls)
         {
@@ -1632,27 +1632,27 @@ namespace ESM4
                     return body.mNativeMotion == RuntimeRagdollMotion::Fixed;
                 }))
                 throw std::runtime_error("Fixed anchors are only supported for animated scenery");
-            if (mVersion < 32 && pose.mBodies.front().mNativePackedVelocity)
+            if (mVersion < SaveVersion::PackedVelocity && pose.mBodies.front().mNativePackedVelocity)
                 throw std::runtime_error("TES4 packed ragdoll velocities require runtime-state version32");
-            if (mVersion < 33 && pose.mBodies.front().mNativeMotion)
+            if (mVersion < SaveVersion::RagdollMotion && pose.mBodies.front().mNativeMotion)
                 throw std::runtime_error("TES4 logical ragdoll motion requires runtime-state version33");
-            if (mVersion < 34 && pose.mNativeBlends)
+            if (mVersion < SaveVersion::BlendSnapshots && pose.mNativeBlends)
                 throw std::runtime_error("TES4 native blend snapshots require runtime-state version34");
-            if (mVersion < 51 && pose.mNativeBlends
+            if (mVersion < SaveVersion::BlendRegistration && pose.mNativeBlends
                 && std::any_of(pose.mNativeBlends->begin(), pose.mNativeBlends->end(),
                     [](const auto& blend) { return blend.mRegistration.has_value(); }))
                 throw std::runtime_error("TES4 blend registration state requires runtime-state version51");
-            if (mVersion < 35 && pose.mNativeControllers)
+            if (mVersion < SaveVersion::RagdollControllers && pose.mNativeControllers)
                 throw std::runtime_error("TES4 ragdoll controllers require runtime-state version35");
-            if (mVersion < 52 && pose.mInternalFilters)
+            if (mVersion < SaveVersion::InternalFilters && pose.mInternalFilters)
                 throw std::runtime_error("TES4 internal filters require runtime-state version52");
-            if (mVersion < 50 && pose.mWorldRegistration)
+            if (mVersion < SaveVersion::WorldRegistration && pose.mWorldRegistration)
                 throw std::runtime_error("TES4 World registrations require runtime-state version50");
             const auto values = nativeActors.find(actor);
             if (values == nativeActors.end() || !lives.contains(actor) || values->second != pose.mBase)
                 throw std::runtime_error("Dangling or mismatched TES4 ragdoll owner");
         }
-        if (mVersion < 30 && !mNativeActorKnockback.empty())
+        if (mVersion < SaveVersion::ActorKnockback && !mNativeActorKnockback.empty())
             throw std::runtime_error("TES4 actor knockback requires runtime-state version30");
         for (const auto& [actor, pulse] : mNativeActorKnockback)
         {
@@ -1681,7 +1681,7 @@ namespace ESM4
             {
                 const auto values = reactionValues.find(actor);
                 const auto& dodge = *melee.mDodge;
-                if (mVersion < 77 || !meleeIds.insert(dodge.mActionId).second
+                if (mVersion < SaveVersion::Dodge || !meleeIds.insert(dodge.mActionId).second
                     || !mNativeAnimationClocks.contains(actor) || dodge.mActionId >= mPhysicalActions.mNext
                     || pendingActions.contains(dodge.mActionId) || values == reactionValues.end()
                     || values->second->mOwner != ActorValueOwner::Player
@@ -1689,7 +1689,7 @@ namespace ESM4
                     || values->second->mProcessKnockedState != 0 || values->second->mProcessAction != 9)
                     throw std::runtime_error("Lost TES4 blocking dodge process/action ownership");
             }
-            if (mVersion < 76 && melee.mInput.mRequireRelease)
+            if (mVersion < SaveVersion::MeleeReleaseLatch && melee.mInput.mRequireRelease)
                 throw std::runtime_error("Release-required TES4 melee input requires schema76");
             const auto life = lives.find(actor);
             if (!nativeActors.contains(actor) || life == lives.end() || life->second->mPhase != ActorLifePhase::Alive)
@@ -1697,7 +1697,7 @@ namespace ESM4
             const auto validateCounter = [&](const RuntimeMeleeStrike& strike, bool primary, float counterClock) {
                 if (strike.mKind != MeleeStrikeKind::Counter) return;
                 const auto values = reactionValues.find(actor);
-                if (mVersion < 60 || (primary && (values == reactionValues.end()
+                if (mVersion < SaveVersion::CounterAttacks || (primary && (values == reactionValues.end()
                         || values->second->mProcess != ActorValueProcess::Active
                         || values->second->mProcessAction != strike.processAction())))
                     throw std::runtime_error("Unsupported or mismatched TES4 counter action");
@@ -1715,7 +1715,7 @@ namespace ESM4
                 if (const auto* strike = std::get_if<RuntimeMeleeStrike>(&passive->mSequence))
                     validateCounter(*strike, false, clock);
                 const auto values = reactionValues.find(actor);
-                if (mVersion < 59 || !mNativeAnimationClocks.contains(actor)
+                if (mVersion < SaveVersion::PassiveSequences || !mNativeAnimationClocks.contains(actor)
                     || passive->cause() >= mPhysicalActions.mNext || pendingActions.contains(passive->cause())
                     || values == reactionValues.end() || values->second->mProcess != ActorValueProcess::Active)
                     throw std::runtime_error("Unowned, replaying or unsupported TES4 passive sequence");
@@ -1732,7 +1732,7 @@ namespace ESM4
             const auto validateHeld = [&](const auto& sequences, float viewClock) {
                 if (sequences.empty()) return;
                 const auto values = reactionValues.find(actor);
-                if (mVersion < 61 || clock == mNativeAnimationClocks.end()
+                if (mVersion < SaveVersion::HeldBlocks || clock == mNativeAnimationClocks.end()
                     || values == reactionValues.end() || values->second->mProcess != ActorValueProcess::Active)
                     throw std::runtime_error("Unowned or unsupported TES4 held-block cache");
                 for (const auto& sequence : sequences)
@@ -1751,7 +1751,7 @@ namespace ESM4
                 const auto& target = melee.mAiIntent->mTarget;
                 const auto targetLife = lives.find(target);
                 const auto pair = actor < target ? std::make_pair(actor, target) : std::make_pair(target, actor);
-                if (mVersion < 28 || actor == mPlayer.mReference || target == actor
+                if (mVersion < SaveVersion::MeleeIntent || actor == mPlayer.mReference || target == actor
                     || !nativeActors.contains(target) || targetLife == lives.end()
                     || targetLife->second->mPhase != ActorLifePhase::Alive
                     || !mNativeCombatEngagements.contains(pair))
@@ -1761,13 +1761,13 @@ namespace ESM4
             {
                 const auto& reaction = *melee.mReaction;
                 const auto values = reactionValues.find(actor);
-                if (mVersion < 54 || (mVersion < 56 && reaction.mPoseSnapshot)
+                if (mVersion < SaveVersion::MeleeReactions || (mVersion < SaveVersion::ReactionPose && reaction.mPoseSnapshot)
                     || !mNativeAnimationClocks.contains(actor)
                     || reaction.mContactId >= mPhysicalActions.mNext || pendingActions.contains(reaction.mContactId)
                     || values == reactionValues.end() || values->second->mProcess != ActorValueProcess::Active
                     || values->second->mProcessAction != reaction.processAction())
                     throw std::runtime_error("Unowned, replaying or mismatched TES4 melee reaction");
-                if (reaction.mInactive && (mVersion < 55
+                if (reaction.mInactive && (mVersion < SaveVersion::SequenceRetirement
                         || (reaction.mRetirement && mNativeAnimationClocks.at(actor)
                             < static_cast<float>(double(*reaction.mRetirement->mStartClock)
                                 + reaction.mRetirement->mDuration))))
@@ -1776,7 +1776,7 @@ namespace ESM4
             if (melee.mFirstPerson)
             {
                 const auto values = reactionValues.find(actor);
-                if (mVersion < 57 || actor != mPlayer.mReference || !mNativeAnimationClocks.contains(actor)
+                if (mVersion < SaveVersion::FirstPersonMelee || actor != mPlayer.mReference || !mNativeAnimationClocks.contains(actor)
                     || values == reactionValues.end() || values->second->mOwner != ActorValueOwner::Player
                     || values->second->mProcess != ActorValueProcess::Active)
                     throw std::runtime_error("Unowned or unsupported TES4 first-person melee state");
@@ -1786,20 +1786,20 @@ namespace ESM4
                     throw std::runtime_error("Unowned or replaying TES4 first-person melee reaction");
                 if (const auto& strike = melee.mFirstPerson->mStrike; strike)
                 {
-                    if (mVersion < 58 || strike->mActionId >= mPhysicalActions.mNext
+                    if (mVersion < SaveVersion::StrikePoses || strike->mActionId >= mPhysicalActions.mNext
                         || (!melee.mStrike && (!strike->mContactCommitted
                             || pendingActions.contains(strike->mActionId))))
                         throw std::runtime_error("Unowned or replaying TES4 first-person melee strike");
                 }
                 for (const auto& sequence : melee.mFirstPerson->mRetiringSequences)
-                    if (mVersion < 58 || sequence.mContactId >= mPhysicalActions.mNext
+                    if (mVersion < SaveVersion::StrikePoses || sequence.mContactId >= mPhysicalActions.mNext
                         || pendingActions.contains(sequence.mContactId))
                         throw std::runtime_error("Unowned or replaying TES4 first-person retiring sequence");
             }
             for (const auto& sequence : melee.mRetiringSequences)
             {
                 const auto values = reactionValues.find(actor);
-                if (mVersion < 55 || !mNativeAnimationClocks.contains(actor)
+                if (mVersion < SaveVersion::SequenceRetirement || !mNativeAnimationClocks.contains(actor)
                     || sequence.mContactId >= mPhysicalActions.mNext || pendingActions.contains(sequence.mContactId)
                     || values == reactionValues.end() || values->second->mProcess != ActorValueProcess::Active)
                     throw std::runtime_error("Unowned or replaying TES4 retiring melee sequence");
@@ -1807,13 +1807,13 @@ namespace ESM4
             if (melee.mStrike)
             {
                 const auto& strike = *melee.mStrike;
-                if (mVersion < 58 && strike.mPoseSnapshot)
+                if (mVersion < SaveVersion::StrikePoses && strike.mPoseSnapshot)
                     throw std::runtime_error("TES4 captured strike pose requires version58");
-                if (mVersion < 22 && strike.mOrdinaryPhase != OrdinaryMeleePhase::Start)
+                if (mVersion < SaveVersion::OrdinaryMeleePhase && strike.mOrdinaryPhase != OrdinaryMeleePhase::Start)
                     throw std::runtime_error("TES4 ordinary melee phase requires runtime-state version 22");
-                if (mVersion < 49 && strike.mPowerPhase)
+                if (mVersion < SaveVersion::PowerAttackPhase && strike.mPowerPhase)
                     throw std::runtime_error("TES4 power melee phase requires runtime-state version49");
-                if (strike.mSequenceTiming && (mVersion < 23 || !mNativeAnimationClocks.contains(actor)))
+                if (strike.mSequenceTiming && (mVersion < SaveVersion::AnimationClocks || !mNativeAnimationClocks.contains(actor)))
                     throw std::runtime_error("TES4 sequence timing requires version23 and an actor clock");
                 const auto owner = mPhysicalActionOwners.find(strike.mActionId);
                 const bool pending = pendingActions.contains(strike.mActionId);
@@ -1825,40 +1825,40 @@ namespace ESM4
         }
         checkSize(mNativeMagicProjectiles.size(), "native magic projectile list");
         checkSize(mNativeArrowProjectiles.size(), "native arrow projectile list");
-        if (!mNextArrowProjectile || (mVersion < 96 && (!mNativeArrowProjectiles.empty() || mNextArrowProjectile != 1)))
+        if (!mNextArrowProjectile || (mVersion < SaveVersion::ArrowProjectiles && (!mNativeArrowProjectiles.empty() || mNextArrowProjectile != 1)))
             throw std::runtime_error("Native arrow flight requires runtime-state version96");
         for (const auto& [id, projectile] : mNativeArrowProjectiles)
         {
             projectile.validate();
-            if (projectile.mEnchanted && mVersion < 115)
+            if (projectile.mEnchanted && mVersion < SaveVersion::EnchantedArrows)
                 throw std::runtime_error("Charged arrow flight requires runtime-state version 115");
-            if (!projectile.mPoison.isNull() && mVersion < 125)
+            if (!projectile.mPoison.isNull() && mVersion < SaveVersion::PoisonedArrows)
                 throw std::runtime_error("Poisoned arrow flight requires runtime-state version 125");
             if (!projectile.mPoison.isNull() && projectile.mCaster != mPlayer.mReference)
                 throw std::runtime_error("Poisoned arrow flight requires its Player owner");
             if (!id || id >= mNextArrowProjectile || !nativeActors.contains(projectile.mCaster))
                 throw std::runtime_error("Dangling native arrow caster or serial");
         }
-        if (!mNextMagicProjectile || (mVersion < 88 && (!mNativeMagicProjectiles.empty() || mNextMagicProjectile != 1)))
+        if (!mNextMagicProjectile || (mVersion < SaveVersion::MagicProjectiles && (!mNativeMagicProjectiles.empty() || mNextMagicProjectile != 1)))
             throw std::runtime_error("Invalid native magic projectile serial or state version");
         for (const auto& [id, projectile] : mNativeMagicProjectiles)
         {
             projectile.validate();
-            if (!projectile.mTarget.isNull() && (mVersion < 132 || !nativeActors.contains(projectile.mTarget)
+            if (!projectile.mTarget.isNull() && (mVersion < SaveVersion::ProjectileTargets || !nativeActors.contains(projectile.mTarget)
                     || nativeActors.contains(projectile.mCaster)))
                 throw std::runtime_error("Invalid native marker projectile recipient");
-            if (mVersion < 119 && (projectile.mEffectCode == ESM::fourCC("CHML")
+            if (mVersion < SaveVersion::SpellChameleon && (projectile.mEffectCode == ESM::fourCC("CHML")
                 || projectile.mEffectCode == ESM::fourCC("DSPL")))
                 throw std::runtime_error("Scripted utility projectiles require TES4 runtime v119");
             const bool placedDamageSource = (projectile.mEffectCode == ESM::fourCC("FIDG")
                     || projectile.mEffectCode == ESM::fourCC("SHDG") || projectile.mEffectCode == ESM::fourCC("DGHE")
-                    || (mVersion >= 132 && projectile.mEffectCode == ESM::fourCC("REHE")))
+                    || (mVersion >= SaveVersion::ProjectileTargets && projectile.mEffectCode == ESM::fourCC("REHE")))
                 && projectile.mCaster.isContent() && actorBases.contains(projectile.mCaster);
             if (!id || id >= mNextMagicProjectile || (!nativeActors.contains(projectile.mCaster) && !placedDamageSource))
                 throw std::runtime_error("Dangling native magic projectile caster or serial");
         }
         checkSize(mNativeSpellCasts.size(), "native spell cast list");
-        if (mVersion < 87 && !mNativeSpellCasts.empty())
+        if (mVersion < SaveVersion::SpellCasts && !mNativeSpellCasts.empty())
             throw std::runtime_error("Native spell casts require runtime-state version87");
         for (const auto& [actor, cast] : mNativeSpellCasts)
         {
@@ -1873,12 +1873,12 @@ namespace ESM4
                         || melee->second.mFirstPerson->mReaction || melee->second.mFirstPerson->mPassiveSequence)))))
                 throw std::runtime_error("Dangling, dead or conflicting native spell caster");
         }
-        if (mVersion < 38 && !mNativeBowStates.empty())
+        if (mVersion < SaveVersion::BowPlayback && !mNativeBowStates.empty())
             throw std::runtime_error("TES4 owned bow playback requires runtime-state version38");
         for (const auto& [actor, bow] : mNativeBowStates)
         {
             bow.validate();
-            if (bow.mPlayerHoldLatched && (mVersion < 39 || actor != mPlayer.mReference))
+            if (bow.mPlayerHoldLatched && (mVersion < SaveVersion::BowHoldLatch || actor != mPlayer.mReference))
                 throw std::runtime_error("Native Player bow hold latch requires Player ownership and version39");
             const auto life = lives.find(actor);
             const auto melee = mNativeMeleeStates.find(actor);
@@ -1895,35 +1895,35 @@ namespace ESM4
                     : !pending || owner == mPhysicalActionOwners.end() || owner->second != actor))
                 throw std::runtime_error("Dangling, duplicate or replaying TES4 bow ownership");
         }
-        if (mVersion < 6 && !mPendingPackageDone.empty())
+        if (mVersion < SaveVersion::PackageEvents && !mPendingPackageDone.empty())
             throw std::runtime_error("TES4 runtime-state versions before 6 cannot contain pending package events");
         for (const RuntimePackageDoneEvent& event : mPendingPackageDone)
             if (event.mActor.isNull() || event.mPackage.isNull() || event.mKind > PackageEventKind::Start
-                || (mVersion < 112 && event.mKind != PackageEventKind::Done))
+                || (mVersion < SaveVersion::PackageEventKind && event.mKind != PackageEventKind::Done))
                 throw std::runtime_error("Invalid TES4 pending package completion identity");
-        if (mVersion < 2 && (mScriptEventSequence != 0 || !mScriptInstances.empty() || !mQuests.empty()))
+        if (mVersion < SaveVersion::ScriptInstances && (mScriptEventSequence != 0 || !mScriptInstances.empty() || !mQuests.empty()))
             throw std::runtime_error("TES4 runtime-state version 1 cannot contain ObScript state");
-        if (mVersion < 5 && !mDetectionVectors.empty())
+        if (mVersion < SaveVersion::ActorAI && !mDetectionVectors.empty())
             throw std::runtime_error("TES4 runtime-state version 1/2/3/4 cannot contain detection vectors");
-        if (mVersion < 3 && (!mPlayer.mName.empty() || !mPlayer.mRace.isNull() || !mPlayer.mClass.isNull()
+        if (mVersion < SaveVersion::PlayerMetadata && (!mPlayer.mName.empty() || !mPlayer.mRace.isNull() || !mPlayer.mClass.isNull()
                 || !mPlayer.mBirthSign.isNull() || mPlayer.mFemale || mPlayer.mCharacterGenerationFlags != 0))
             throw std::runtime_error("TES4 runtime-state version 1/2 cannot contain character-generation state");
-        if (mVersion >= 3
+        if (mVersion >= SaveVersion::PlayerMetadata
             && (mPlayer.mName.size() > 1024 || mPlayer.mRace.isNull() || mPlayer.mClass.isNull()))
             throw std::runtime_error("Invalid TES4 runtime-state character-generation state");
         if (mPlayer.mAwardedSkillBooks.size() > sMaximumCollectionSize
-            || (mVersion < 101 && !mPlayer.mAwardedSkillBooks.empty()))
+            || (mVersion < SaveVersion::SkillBookHistory && !mPlayer.mAwardedSkillBooks.empty()))
             throw std::runtime_error("Invalid TES4 awarded skill-book history/version");
         for (const auto& book : mPlayer.mAwardedSkillBooks)
             if (!book.isContent() || ESM::FormKey::deserialize(book.serialize()) != book)
                 throw std::runtime_error("Invalid TES4 awarded skill-book base");
         if (mPlayer.mCharacterGeneration)
         {
-            if (mVersion < 80)
+            if (mVersion < SaveVersion::CharacterGenerationHistory)
                 throw std::runtime_error("native chargen history requires version80");
             mPlayer.mCharacterGeneration->validate();
         }
-        if (mVersion >= 3 && mPlayer.mCharacterGenerationFlags > 0x1f)
+        if (mVersion >= SaveVersion::PlayerMetadata && mPlayer.mCharacterGenerationFlags > 0x1f)
             throw std::runtime_error("Invalid TES4 runtime-state character-generation flags");
 
         if (mPlayer.mReference.isNull() || mPlayer.mCell.isNull())
@@ -1953,31 +1953,31 @@ namespace ESM4
             for (const RuntimeInventoryItem& item : inventory)
             {
                 validateOwnershipExtras(item.mOwnershipRank, item.mOwnershipGlobal, mVersion);
-                if (item.mNegativeCount && (mVersion < 109 || item.mCount <= 0))
+                if (item.mNegativeCount && (mVersion < SaveVersion::NegativeInventoryCounts || item.mCount <= 0))
                     throw std::runtime_error("Invalid signed native inventory stack");
-                if (!item.mWeaponPoison.isNull() && (mVersion < 104 || !weaponPoisonIdentity(item.mWeaponPoison)
-                    || (mVersion < 105 && item.mWeaponPoison.isDynamic())
+                if (!item.mWeaponPoison.isNull() && (mVersion < SaveVersion::WeaponPoison || !weaponPoisonIdentity(item.mWeaponPoison)
+                    || (mVersion < SaveVersion::TimedWeaponPoison && item.mWeaponPoison.isDynamic())
                     || ESM::FormKey::deserialize(item.mWeaponPoison.serialize()) != item.mWeaponPoison
                     || item.mCount != 1 || item.mBoundSource))
                     throw std::runtime_error("Invalid native weapon coating");
                 if (!item.mScriptOwner.isNull())
                 {
                     const auto& key = item.mScriptOwner;
-                    if (mVersion < 97 || !key.isDynamic() || key.mNamespace != "inventory-script"
+                    if (mVersion < SaveVersion::InventoryScripts || !key.isDynamic() || key.mNamespace != "inventory-script"
                         || !key.mValue || key.mValue >= mNextDynamicSerial || item.mCount != 1
                         || ESM::FormKey::deserialize(key.serialize()) != key
                         || !inventoryScriptOwners.insert(key).second)
                         throw std::runtime_error("Invalid or duplicate inventory script identity");
                 }
-                if (item.mBoundSource && (mVersion < 83 || !item.mBoundSource->mSpell.isContent()
+                if (item.mBoundSource && (mVersion < SaveVersion::BoundEquipment || !item.mBoundSource->mSpell.isContent()
                     || ESM::FormKey::deserialize(item.mBoundSource->mSpell.serialize()) != item.mBoundSource->mSpell
                     || item.mCount != 1 || item.mHotkey != -1))
                     throw std::runtime_error("Invalid or unsupported native bound item source");
-                if (item.mExtraScale && (mVersion < 48 || !std::isfinite(*item.mExtraScale)))
+                if (item.mExtraScale && (mVersion < SaveVersion::InventoryScale || !std::isfinite(*item.mExtraScale)))
                     throw std::runtime_error("Invalid or unsupported native inventory scale");
-                if (item.mBase.isNull() || item.mCount == 0 || (mVersion >= 4 && item.mCount < 0))
+                if (item.mBase.isNull() || item.mCount == 0 || (mVersion >= SaveVersion::InventoryExtras && item.mCount < 0))
                     throw std::runtime_error("Invalid TES4 runtime-state " + std::string(label) + " entry");
-                if (mVersion < 4)
+                if (mVersion < SaveVersion::InventoryExtras)
                 {
                     if (item.mCondition != -1 || item.mCharge != -1.f || item.mEquippedSlots != 0
                         || item.mHotkey != -1 || !item.mOwner.isNull() || item.mRemainingUsageTime != -1.f)
@@ -1990,7 +1990,7 @@ namespace ESM4
                     || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < -1.f
                     || (item.mEquippedSlots & ~0x7ffffu) != 0 || item.mHotkey < -1 || item.mHotkey > 7)
                     throw std::runtime_error("Invalid TES4 runtime-state " + std::string(label) + " metadata");
-                if (mVersion < 24 && (double(item.mCondition) > std::numeric_limits<std::int32_t>::max()
+                if (mVersion < SaveVersion::FloatItemCondition && (double(item.mCondition) > std::numeric_limits<std::int32_t>::max()
                     || std::trunc(item.mCondition) != item.mCondition
                     || (item.mCondition == 0 && std::signbit(item.mCondition))))
                     throw std::runtime_error("Fractional TES4 condition requires runtime-state version24");
@@ -2010,7 +2010,7 @@ namespace ESM4
         };
         validateInventory(mPlayer.mInventory, "player inventory", true);
         checkSize(mNativeBoundAbilities.size(), "bound ability owner map");
-        if (mVersion < 83 && !mNativeBoundAbilities.empty())
+        if (mVersion < SaveVersion::BoundEquipment && !mNativeBoundAbilities.empty())
             throw std::runtime_error("Bound abilities require runtime-state version83");
         for (const auto& [actor, abilities] : mNativeBoundAbilities)
         {
@@ -2025,7 +2025,7 @@ namespace ESM4
                     throw std::runtime_error("Invalid or duplicate bound ability spell");
                 validateInventory(ability.mDisplacedEquipment, "displaced bound equipment", false);
                 if (!std::isfinite(ability.mRemainingSeconds) || ability.mRemainingSeconds < 0
-                    || (ability.mRemainingSeconds > 0 && (mVersion < 111 || actor != mPlayer.mReference)))
+                    || (ability.mRemainingSeconds > 0 && (mVersion < SaveVersion::BoundAbilityDuration || actor != mPlayer.mReference)))
                     throw std::runtime_error("Invalid bound spell timer");
                 for (const auto& item : ability.mDisplacedEquipment)
                     if (item.mBoundSource || item.mCount != 1 || !item.mEquippedSlots)
@@ -2078,7 +2078,7 @@ namespace ESM4
         {
             validateOwnershipExtras(reference.mOwnershipRank, reference.mOwnershipGlobal, mVersion);
             reference.mDropRelations.validate();
-            if (mVersion < 47 && !reference.mDropRelations.empty())
+            if (mVersion < SaveVersion::DropRelations && !reference.mDropRelations.empty())
                 throw std::runtime_error("Native drop relations require runtime-state version47");
             if (reference.mKey.isNull() || reference.mBase.isNull() || reference.mCell.isNull())
                 throw std::runtime_error("TES4 runtime-state reference has a null required FormKey");
@@ -2086,12 +2086,12 @@ namespace ESM4
                 throw std::runtime_error("Duplicate TES4 runtime-state reference: " + reference.mKey.serialize());
             if (reference.mOwner && reference.mOwner->isNull())
                 throw std::runtime_error("TES4 runtime-state reference has a null owner");
-            if (!reference.mWeaponPoison.isNull() && (mVersion < 104 || !weaponPoisonIdentity(reference.mWeaponPoison)
-                || (mVersion < 105 && reference.mWeaponPoison.isDynamic())
+            if (!reference.mWeaponPoison.isNull() && (mVersion < SaveVersion::WeaponPoison || !weaponPoisonIdentity(reference.mWeaponPoison)
+                || (mVersion < SaveVersion::TimedWeaponPoison && reference.mWeaponPoison.isDynamic())
                 || ESM::FormKey::deserialize(reference.mWeaponPoison.serialize()) != reference.mWeaponPoison))
                 throw std::runtime_error("Invalid loose weapon coating");
             for (const auto extra : {reference.mItemCondition, reference.mItemCharge})
-                if (extra && (mVersion < 40 || !std::isfinite(*extra) || *extra < 0))
+                if (extra && (mVersion < SaveVersion::PlacedItemState || !std::isfinite(*extra) || *extra < 0))
                     throw std::runtime_error("Invalid TES4 loose item extra or runtime-state version");
             if ((reference.mItemCondition || reference.mItemCharge || !reference.mWeaponPoison.isNull())
                 && (reference.mActorDrawState || nativeActors.contains(reference.mKey)
@@ -2137,10 +2137,10 @@ namespace ESM4
             for (const RuntimeScriptValue& value : script.mLocals)
                 validateScriptValue(value);
             if (const auto& effect = script.mTimedEffect;
-                effect && (mVersion < 126
+                effect && (mVersion < SaveVersion::TimedScriptEffects
                     || (script.mContext != mPlayer.mReference && !referenceKeys.contains(script.mContext))
                     || !effect->mSource.isContent()
-                    || (!effect->mCaster.isNull() && (mVersion < 132 || (effect->mCaster != mPlayer.mReference
+                    || (!effect->mCaster.isNull() && (mVersion < SaveVersion::TimedEffectCaster || (effect->mCaster != mPlayer.mReference
                         && !referenceKeys.contains(effect->mCaster))))
                     || !std::isfinite(effect->mRemainingSeconds) || effect->mRemainingSeconds < 0))
                 throw std::runtime_error("Invalid timed TES4 script effect");
@@ -2151,7 +2151,7 @@ namespace ESM4
         {
             if (quest.mQuest.isNull() || !questKeys.insert(quest.mQuest).second)
                 throw std::runtime_error("Invalid or duplicate TES4 runtime-state quest");
-            if (mVersion < 122 && quest.mCompleted)
+            if (mVersion < SaveVersion::QuestCompletion && quest.mCompleted)
                 throw std::runtime_error("TES4 runtime-state quest completion requires version 122");
             checkSize(quest.mCompletedStages.size(), "completed quest stage list");
             if (!std::is_sorted(quest.mCompletedStages.begin(), quest.mCompletedStages.end())
@@ -2159,7 +2159,7 @@ namespace ESM4
                     != quest.mCompletedStages.end())
                 throw std::runtime_error("TES4 runtime-state completed quest stages are not sorted and unique");
             checkSize(quest.mJournal.size(), "quest journal");
-            if (mVersion < 107 && !quest.mJournal.empty())
+            if (mVersion < SaveVersion::QuestJournal && !quest.mJournal.empty())
                 throw std::runtime_error("TES4 runtime-state quest journal requires version 107");
             for (const auto& update : quest.mJournal)
             {
@@ -2171,7 +2171,7 @@ namespace ESM4
             }
         }
 
-        if (mVersion >= 5)
+        if (mVersion >= SaveVersion::ActorAI)
         {
             if (mAiRngState == 0)
                 throw std::runtime_error("TES4 runtime-state AI RNG state must be non-zero");
@@ -2206,7 +2206,7 @@ namespace ESM4
                         + " formation=" + std::to_string(actor.mFormationIndex)
                         + " interruption_size=" + std::to_string(actor.mInterruptionReason.size()));
                 if (actor.mDoorAnimationStarted
-                    && (mVersion < 7 || actor.mPhase != PackagePhase::Door || actor.mDoor.isNull()))
+                    && (mVersion < SaveVersion::DoorAnimation || actor.mPhase != PackagePhase::Door || actor.mDoor.isNull()))
                     throw std::runtime_error(
                         "Invalid TES4 actor AI door-animation state: " + actor.mActor.serialize());
                 const auto validTimer = [&](float value, std::string_view name) {

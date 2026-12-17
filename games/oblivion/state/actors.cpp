@@ -1,3 +1,4 @@
+#include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/mechanics/combatprojection.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwphysics/knockbackview.hpp>
@@ -246,11 +247,11 @@ namespace MWMechanics
     {
         const bool reputation = std::any_of(mActorValues.begin(), mActorValues.end(),
             [](const auto& entry) { return entry.second.mReputation.has_value(); });
-        if (reputation && (state.mVersion < 46 || state.mPlayer.mActorValues.contains("infamy")))
+        if (reputation && (state.mVersion < ESM4::SaveVersion::Reputation || state.mPlayer.mActorValues.contains("infamy")))
             throw std::invalid_argument("owned Player reputation requires v46 without legacy Infamy authority");
-        if (state.mVersion < 42 && mCrimeContracts != ESM4::CrimeStateContracts{})
+        if (state.mVersion < ESM4::SaveVersion::CrimeContracts && mCrimeContracts != ESM4::CrimeStateContracts{})
             throw std::invalid_argument("native crime contracts require an Oblivion v42+ save");
-        if (state.mVersion == 42)
+        if (state.mVersion == ESM4::SaveVersion::CrimeContracts)
             for (const auto& incident : mCrimeContracts.mIncidents)
             {
                 const double delta = incident.mOutcome.mBountyDelta;
@@ -259,92 +260,92 @@ namespace MWMechanics
                     || delta > std::numeric_limits<std::int32_t>::max())
                     throw std::invalid_argument("fractional crime bounty delta requires an Oblivion v43+ save");
             }
-        if (state.mVersion < 44 && std::any_of(mActorValues.begin(), mActorValues.end(),
+        if (state.mVersion < ESM4::SaveVersion::Bounty && std::any_of(mActorValues.begin(), mActorValues.end(),
                 [](const auto& entry) { return entry.second.mBounty.has_value(); }))
             throw std::invalid_argument("owned crime gold requires an Oblivion v44+ save");
         auto crime = mCrimeContracts;
-        if (state.mProfile != ESM::GameProfile::Oblivion || state.mVersion < 8
+        if (state.mProfile != ESM::GameProfile::Oblivion || state.mVersion < ESM4::SaveVersion::PhysicalActions
             || state.mVersion > ESM4::CurrentRuntimeStateVersion)
             throw std::invalid_argument("native physical actions require an Oblivion v8+ save");
-        if (state.mVersion < 28 && std::any_of(mMeleeStates.begin(), mMeleeStates.end(),
+        if (state.mVersion < ESM4::SaveVersion::MeleeIntent && std::any_of(mMeleeStates.begin(), mMeleeStates.end(),
                 [](const auto& entry) { return entry.second.mAiIntent.has_value(); }))
             throw std::invalid_argument("native melee AI intent requires an Oblivion v28+ save");
-        if (state.mVersion < 27 && mCombatRngState != 1)
+        if (state.mVersion < ESM4::SaveVersion::CombatRandomState && mCombatRngState != 1)
             throw std::invalid_argument("native combat random state requires an Oblivion v27+ save");
-        if (state.mVersion < 30 && !mActorKnockback.empty())
+        if (state.mVersion < ESM4::SaveVersion::ActorKnockback && !mActorKnockback.empty())
             throw std::invalid_argument("native actor knockback requires an Oblivion v30+ save");
-        if (state.mVersion < 72 && !mGetUpPlayback.empty())
+        if (state.mVersion < ESM4::SaveVersion::GetUpPlayback && !mGetUpPlayback.empty())
             throw std::invalid_argument("GetUp playback ownership requires schema72");
-        if (state.mVersion < 73 && std::any_of(mGetUpPlayback.begin(), mGetUpPlayback.end(),
+        if (state.mVersion < ESM4::SaveVersion::GetUpSelections && std::any_of(mGetUpPlayback.begin(), mGetUpPlayback.end(),
                 [](const auto& entry) { return !entry.second.mRequestSelections.empty(); }))
             throw std::invalid_argument("GetUp request selections require schema73");
-        if (state.mVersion < 74 && std::any_of(mGetUpPlayback.begin(), mGetUpPlayback.end(),
+        if (state.mVersion < ESM4::SaveVersion::PendingGetUpRequests && std::any_of(mGetUpPlayback.begin(), mGetUpPlayback.end(),
                 [](const auto& entry) { return !entry.second.mPendingRequests.empty(); }))
             throw std::invalid_argument("Pending GetUp requests require schema74");
-        if (state.mVersion < 75 && std::any_of(mGetUpPlayback.begin(), mGetUpPlayback.end(),
+        if (state.mVersion < ESM4::SaveVersion::PhysicalHit && std::any_of(mGetUpPlayback.begin(), mGetUpPlayback.end(),
                 [](const auto& entry) { return entry.second.mPhysicalHit.has_value(); }))
             throw std::invalid_argument("Owned physical hit requires schema75");
-        if (state.mVersion < 71 && !mGetUpIdles.empty())
+        if (state.mVersion < ESM4::SaveVersion::GetUpIdles && !mGetUpIdles.empty())
             throw std::invalid_argument("selected GetUp IDLE ownership requires schema71");
-        if (state.mVersion < 31 && !mActorRagdolls.empty())
+        if (state.mVersion < ESM4::SaveVersion::ActorRagdolls && !mActorRagdolls.empty())
             throw std::invalid_argument("native physical poses require an Oblivion v31+ save");
-        if (state.mVersion < 39 && std::any_of(mBowStates.begin(), mBowStates.end(),
+        if (state.mVersion < ESM4::SaveVersion::BowHoldLatch && std::any_of(mBowStates.begin(), mBowStates.end(),
                 [](const auto& entry) { return entry.second.mPlayerHoldLatched; }))
             throw std::invalid_argument("native Player bow hold latch requires an Oblivion v39+ save");
-        if (state.mVersion < 38 && !mBowStates.empty())
+        if (state.mVersion < ESM4::SaveVersion::BowPlayback && !mBowStates.empty())
             throw std::invalid_argument("native owned bow playback requires an Oblivion v38+ save");
-        if (state.mVersion < 54 && std::any_of(mMeleeStates.begin(), mMeleeStates.end(),
+        if (state.mVersion < ESM4::SaveVersion::MeleeReactions && std::any_of(mMeleeStates.begin(), mMeleeStates.end(),
                 [](const auto& entry) { return entry.second.mReaction.has_value(); }))
             throw std::invalid_argument("native owned melee reactions require an Oblivion v54+ save");
-        if (state.mVersion < 57 && std::any_of(mMeleeStates.begin(), mMeleeStates.end(),
+        if (state.mVersion < ESM4::SaveVersion::FirstPersonMelee && std::any_of(mMeleeStates.begin(), mMeleeStates.end(),
                 [](const auto& entry) { return entry.second.mFirstPerson.has_value(); }))
             throw std::invalid_argument("native first-person melee ownership requires an Oblivion v57+ save");
-        if (state.mVersion < 61 && std::any_of(mMeleeStates.begin(), mMeleeStates.end(), [](const auto& entry) {
+        if (state.mVersion < ESM4::SaveVersion::HeldBlocks && std::any_of(mMeleeStates.begin(), mMeleeStates.end(), [](const auto& entry) {
                 return !entry.second.mHeldBlocks.empty()
                     || (entry.second.mFirstPerson && !entry.second.mFirstPerson->mHeldBlocks.empty());
             }))
             throw std::invalid_argument("native held-block cache history requires an Oblivion v61+ save");
-        if (state.mVersion < 59 && std::any_of(mMeleeStates.begin(), mMeleeStates.end(), [](const auto& entry) {
+        if (state.mVersion < ESM4::SaveVersion::PassiveSequences && std::any_of(mMeleeStates.begin(), mMeleeStates.end(), [](const auto& entry) {
                 return entry.second.mPassiveSequence
                     || (entry.second.mFirstPerson && entry.second.mFirstPerson->mPassiveSequence);
             }))
             throw std::invalid_argument("native passive slot3 ownership requires an Oblivion v59+ save");
-        if (state.mVersion < 55 && std::any_of(mMeleeStates.begin(), mMeleeStates.end(), [](const auto& entry) {
+        if (state.mVersion < ESM4::SaveVersion::SequenceRetirement && std::any_of(mMeleeStates.begin(), mMeleeStates.end(), [](const auto& entry) {
                 return !entry.second.mRetiringSequences.empty()
                     || (entry.second.mReaction && entry.second.mReaction->mInactive);
             }))
             throw std::invalid_argument("native melee retirement ownership requires an Oblivion v55+ save");
-        if (state.mVersion < 37 && mPlayerBowTimer)
+        if (state.mVersion < ESM4::SaveVersion::PlayerBowTimer && mPlayerBowTimer)
             throw std::invalid_argument("native Player bow timer requires an Oblivion v37+ save");
-        if (state.mVersion < 23 && (!mAnimationClocks.empty()
+        if (state.mVersion < ESM4::SaveVersion::AnimationClocks && (!mAnimationClocks.empty()
                 || std::any_of(mMeleeStates.begin(), mMeleeStates.end(), [](const auto& entry) {
                     return entry.second.mStrike && entry.second.mStrike->mSequenceTiming.has_value();
                 })))
             throw std::invalid_argument("native animation timing requires an Oblivion v23+ save");
-        if (state.mVersion < 21 && !mMeleeStates.empty())
+        if (state.mVersion < ESM4::SaveVersion::MeleeStates && !mMeleeStates.empty())
             throw std::invalid_argument("native melee state requires an Oblivion v21+ save");
-        if (state.mVersion < 22)
+        if (state.mVersion < ESM4::SaveVersion::OrdinaryMeleePhase)
             for (const auto& [actor, melee] : mMeleeStates)
                 if (melee.mStrike && melee.mStrike->mOrdinaryPhase != ESM4::OrdinaryMeleePhase::Start)
                     throw std::invalid_argument("native ordinary melee phase requires an Oblivion v22+ save");
-        if (state.mVersion < 20 && !mActionOwners.empty())
+        if (state.mVersion < ESM4::SaveVersion::PhysicalActionOwners && !mActionOwners.empty())
             throw std::invalid_argument("native physical action owners require an Oblivion v20+ save");
-        if (state.mVersion < 9 && !mActorValues.empty())
+        if (state.mVersion < ESM4::SaveVersion::ActorValues && !mActorValues.empty())
             throw std::invalid_argument("native actor values require an Oblivion v9+ save");
-        if (state.mVersion < 84 && std::ranges::any_of(mActorBases,
+        if (state.mVersion < ESM4::SaveVersion::EssentialOverrides && std::ranges::any_of(mActorBases,
                 [](const auto& entry) { return entry.second.mEssential.has_value(); }))
             throw std::invalid_argument("native essential base overrides require an Oblivion v84+ save");
-        if (state.mVersion < 11 && !mActorBases.empty())
+        if (state.mVersion < ESM4::SaveVersion::ActorBases && !mActorBases.empty())
             throw std::invalid_argument("native actor base overrides require an Oblivion v11+ save");
-        if (state.mVersion < 12 && (!mActorLife.empty() || !mPendingDeathEvents.empty() || mNextDeathEvent != 1))
+        if (state.mVersion < ESM4::SaveVersion::ActorLife && (!mActorLife.empty() || !mPendingDeathEvents.empty() || mNextDeathEvent != 1))
             throw std::invalid_argument("native actor lifecycle requires an Oblivion v12+ save");
-        if (state.mVersion < 13 && !mDeathCounts.empty())
+        if (state.mVersion < ESM4::SaveVersion::DeathCounts && !mDeathCounts.empty())
             throw std::invalid_argument("native death counts require an Oblivion v13+ save");
-        if (state.mVersion < 14 && !mActorBreath.empty())
+        if (state.mVersion < ESM4::SaveVersion::ActorBreath && !mActorBreath.empty())
             throw std::invalid_argument("native actor breath requires an Oblivion v14+ save");
-        if (state.mVersion < 15 && !mCombatOpponents.empty())
+        if (state.mVersion < ESM4::SaveVersion::CombatEngagements && !mCombatOpponents.empty())
             throw std::invalid_argument("native combat engagements require an Oblivion v15+ save");
-        if (state.mVersion < 16 && (mActorManagerTime != 0.f || !mActorUpdateTimes.empty()))
+        if (state.mVersion < ESM4::SaveVersion::ActorClocks && (mActorManagerTime != 0.f || !mActorUpdateTimes.empty()))
             throw std::invalid_argument("native actor clocks require an Oblivion v16+ save");
         decltype(state.mNativeCombatEngagements) engagements;
         for (const auto& [actor, opponents] : mCombatOpponents)
@@ -367,49 +368,49 @@ namespace MWMechanics
         actors.reserve(mActorValues.size());
         for (const auto& [key, actor] : mActorValues)
         {
-            if (state.mVersion < 117 && !actor.mMeleeEnchantmentModifiers.empty())
+            if (state.mVersion < ESM4::SaveVersion::MeleeEnchantments && !actor.mMeleeEnchantmentModifiers.empty())
                 throw std::invalid_argument("native timed melee enchantments require an Oblivion v117+ save");
-            if (state.mVersion < 113 && !actor.mFireWeakness.empty())
+            if (state.mVersion < ESM4::SaveVersion::FireWeakness && !actor.mFireWeakness.empty())
                 throw std::invalid_argument("native fire weakness requires an Oblivion v113+ save");
-            if (state.mVersion < 105 && !actor.mWeaponPoisonEffects.empty())
+            if (state.mVersion < ESM4::SaveVersion::TimedWeaponPoison && !actor.mWeaponPoisonEffects.empty())
                 throw std::invalid_argument("native timed poison requires an Oblivion v105+ save");
-            if (state.mVersion < 94 && !actor.mPotionAttributeEffects.empty())
+            if (state.mVersion < ESM4::SaveVersion::PotionAttributes && !actor.mPotionAttributeEffects.empty())
                 throw std::invalid_argument("native potion attributes require an Oblivion v94+ save");
-            if (state.mVersion < 93 && !actor.mScrollChameleon.empty())
+            if (state.mVersion < ESM4::SaveVersion::ScrollChameleon && !actor.mScrollChameleon.empty())
                 throw std::invalid_argument("native scroll Chameleon requires an Oblivion v93+ save");
-            if (state.mVersion < 102)
+            if (state.mVersion < ESM4::SaveVersion::IngredientEndurance)
                 for (const auto& effect : actor.mIngredientRestoration)
                     if (effect.mActorValue == 5)
                         throw std::invalid_argument("ingredient Endurance restoration requires an Oblivion v102+ save");
-            if (state.mVersion < 100)
+            if (state.mVersion < ESM4::SaveVersion::IngredientTarget)
                 for (const auto& effect : actor.mIngredientRestoration)
                     if (effect.mActorValue != 10)
                         throw std::invalid_argument("ingredient Health drain requires an Oblivion v100+ save");
-            if (state.mVersion < 98)
+            if (state.mVersion < ESM4::SaveVersion::IngredientPotency)
                 for (const auto& effect : actor.mIngredientRestoration)
                     if (effect.mMagnitude != 5.f || effect.mDuration != 1.f)
                         throw std::invalid_argument("resolved ingredient potency requires an Oblivion v98+ save");
-            if (state.mVersion < 92 && !actor.mIngredientRestoration.empty())
+            if (state.mVersion < ESM4::SaveVersion::IngredientRestoration && !actor.mIngredientRestoration.empty())
                 throw std::invalid_argument("native ingredient restoration requires an Oblivion v92+ save");
-            if (state.mVersion < 70 && !actor.mMeleeParalysis.empty())
+            if (state.mVersion < ESM4::SaveVersion::MeleeParalysis && !actor.mMeleeParalysis.empty())
                 throw std::invalid_argument("native melee paralysis requires an Oblivion v70+ save");
-            if (state.mVersion < 26 && actor.mProcessAction)
+            if (state.mVersion < ESM4::SaveVersion::ProcessAction && actor.mProcessAction)
                 throw std::invalid_argument("native process action requires an Oblivion v26+ save");
-            if (state.mVersion < 25 && actor.mProcessKnockedState)
+            if (state.mVersion < ESM4::SaveVersion::KnockedState && actor.mProcessKnockedState)
                 throw std::invalid_argument("native process knocked state requires an Oblivion v25+ save");
-            if (state.mVersion < 10 && actor.mPlayerFormValues)
+            if (state.mVersion < ESM4::SaveVersion::PlayerFormValues && actor.mPlayerFormValues)
                 throw std::invalid_argument("native player form values require an Oblivion v10+ save");
-            if (state.mVersion < 17 && actor.mNonPlayerFormHealth)
+            if (state.mVersion < ESM4::SaveVersion::NonPlayerHealth && actor.mNonPlayerFormHealth)
                 throw std::invalid_argument("native nonplayer form Health requires an Oblivion v17+ save");
-            if (state.mVersion < 18 && actor.mPassiveAbilities)
+            if (state.mVersion < ESM4::SaveVersion::PassiveAbilities && actor.mPassiveAbilities)
                 throw std::invalid_argument("native passive ownership requires an Oblivion v18+ save");
-            if (state.mVersion < 79 && actor.mLeveledContactSpells)
+            if (state.mVersion < ESM4::SaveVersion::LeveledContactSpells && actor.mLeveledContactSpells)
                 throw std::invalid_argument("native leveled contact spells require an Oblivion v79+ save");
-            if (state.mVersion < 78 && actor.mPassiveAbilities)
+            if (state.mVersion < ESM4::SaveVersion::PassiveSpellType && actor.mPassiveAbilities)
                 for (const auto& ability : *actor.mPassiveAbilities)
                     if (ability.mSpellType != 4)
                         throw std::invalid_argument("native disease ownership requires an Oblivion v78+ save");
-            if (state.mVersion < 19 && actor.mPassiveAbilities)
+            if (state.mVersion < ESM4::SaveVersion::InitialAbilityMagnitude && actor.mPassiveAbilities)
                 for (const auto& ability : *actor.mPassiveAbilities)
                     for (const auto& effect : ability.mEffects)
                         if (effect.mInitialMagnitude)
@@ -418,11 +419,11 @@ namespace MWMechanics
         }
         auto actions = mActions.capture();
         auto actionOwners = mActionOwners;
-        if (state.mVersion < 77 && std::any_of(mMeleeStates.begin(), mMeleeStates.end(),
+        if (state.mVersion < ESM4::SaveVersion::Dodge && std::any_of(mMeleeStates.begin(), mMeleeStates.end(),
                 [](const auto& entry) { return entry.second.mDodge.has_value(); }))
             throw std::invalid_argument("blocking dodge requires an Oblivion v77+ save");
         auto meleeStates = mMeleeStates;
-        if (state.mVersion < 87 && !mSpellCasts.empty())
+        if (state.mVersion < ESM4::SaveVersion::SpellCasts && !mSpellCasts.empty())
             throw std::invalid_argument("Pending native casts require schema87");
         auto spellCasts = mSpellCasts;
         auto bowStates = mBowStates;

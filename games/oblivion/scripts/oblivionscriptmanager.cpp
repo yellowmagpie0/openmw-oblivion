@@ -1,3 +1,4 @@
+#include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -6698,7 +6699,7 @@ namespace MWWorld
                     [](const auto& entry) { return hasEffectVisual(entry.first); }))
                 plan->mEffectVisualOwners.insert(reference.mKey);
         }
-        if (state.mVersion < 64 && !state.mSpokenDialogueInfos.empty())
+        if (state.mVersion < ESM4::SaveVersion::SpokenDialogue && !state.mSpokenDialogueInfos.empty())
             throw std::invalid_argument("Spoken dialogue history requires runtime schema64");
         for (const auto& info : state.mSpokenDialogueInfos)
         {

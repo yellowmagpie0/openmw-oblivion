@@ -95,6 +95,40 @@ namespace
         return state;
     }
 
+    TEST(ESM4RuntimeState, EveryHistoricalSchemaRoundTripsItsOwnWireAndCanonicalValues)
+    {
+        for (unsigned version = 1; version <= ESM4::CurrentRuntimeStateVersion; ++version)
+        {
+            SCOPED_TRACE(version);
+            auto state = makeState();
+            state.mVersion = version;
+            if (version < 4)
+            {
+                state.mPlayer.mInventory.clear();
+                state.mReferences.front().mInventory.clear();
+            }
+            if (version < 3)
+            {
+                state.mPlayer.mName.clear();
+                state.mPlayer.mRace = {};
+                state.mPlayer.mClass = {};
+                state.mPlayer.mBirthSign = {};
+                state.mPlayer.mCharacterGenerationFlags = 0;
+            }
+            if (version < 2)
+            {
+                state.mScriptInstances.clear();
+                state.mScriptEventSequence = 0;
+                state.mQuests.clear();
+            }
+            const auto bytes = state.serializeBinary();
+            const auto restored = ESM4::RuntimeState::deserializeBinary(bytes);
+            EXPECT_EQ(restored.mVersion, version);
+            EXPECT_EQ(restored.serializeBinary(), bytes);
+            EXPECT_EQ(restored.canonicalJson(), state.canonicalJson());
+        }
+    }
+
     TEST(ESM4RuntimeState, QuestCompletionFlagRoundTripsIndependentlyOfRunningAndStage)
     {
         auto state = makeState();

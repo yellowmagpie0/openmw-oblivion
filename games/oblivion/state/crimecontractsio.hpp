@@ -1,6 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_CRIMECONTRACTSIO_H
 #define OPENMW_COMPONENTS_ESM4_CRIMECONTRACTSIO_H
 
+#include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/rules/crimecontracts.hpp>
 
 #include <cmath>
@@ -86,7 +87,7 @@ namespace ESM4::Detail
         template <class T> void operator()(std::string_view name, const T& value)
         {
             if constexpr (std::is_same_v<T, double>)
-                if (name == "bounty_delta" && mVersion == 42)
+                if (name == "bounty_delta" && mVersion == SaveVersion::CrimeContracts)
                 {
                     mWriter.template integer<std::int32_t>(static_cast<std::int32_t>(value));
                     return;
@@ -128,7 +129,7 @@ namespace ESM4::Detail
         template <class T> void operator()(std::string_view name, T& value)
         {
             if constexpr (std::is_same_v<T, double>)
-                if (name == "bounty_delta" && mVersion == 42)
+                if (name == "bounty_delta" && mVersion == SaveVersion::CrimeContracts)
                 {
                     value = mReader.template integer<std::int32_t>();
                     return;

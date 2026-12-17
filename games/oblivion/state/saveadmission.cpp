@@ -1,3 +1,4 @@
+#include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/state/weatherstate.hpp>
 #include <games/oblivion/scripts/localluascripts.hpp>
 #include "saveadmission.hpp"
@@ -529,7 +530,7 @@ namespace
             ESM4::RuntimeInventoryItem recovered;
             recovered.mBase = key;
             recovered.mCount = static_cast<std::int32_t>(count);
-            if (version >= 4)
+            if (version >= ESM4::SaveVersion::InventoryExtras)
             {
                 const auto& itemClass = ptr.getClass();
                 recovered.mCondition = itemClass.hasItemHealth(ptr)
@@ -537,7 +538,7 @@ namespace
                 recovered.mCharge = ptr.getCellRef().getEnchantmentCharge();
                 recovered.mRemainingUsageTime = itemClass.getRemainingUsageTime(ptr);
                 recovered.mOwner = sharedOwnerKey(item.mReference.mOwner, reader, profile);
-                if (version >= 41)
+                if (version >= ESM4::SaveVersion::OwnershipExtras)
                 {
                     recovered.mOwnershipRank = item.mReference.mNativeOwnershipRank;
                     recovered.mOwnershipGlobal = sharedOwnerKey(item.mReference.mNativeOwnershipGlobal, reader, profile);
@@ -921,7 +922,7 @@ namespace MWState
                 // persisted compatibility view before outgoing-world teardown.
                 // Legacy absence remains unresolved rather than assuming zero.
                 for (const auto& actor : native.mNativeActorValues)
-                    if (native.mVersion >= 45 && actor.mBounty)
+                    if (native.mVersion >= ESM4::SaveVersion::SharedBountyValidation && actor.mBounty)
                         if (const auto sharedView = sharedBounties.find(actor.mActor);
                             sharedView != sharedBounties.end())
                         {
@@ -938,7 +939,7 @@ namespace MWState
                 ESM4::validateLocalLuaScriptOwners(nativeScripts, native);
                 if (content)
                 {
-                    if (native.mVersion >= 3 && native.mPlayer.mClass.isDynamic())
+                    if (native.mVersion >= ESM4::SaveVersion::PlayerMetadata && native.mPlayer.mClass.isDynamic())
                     {
                         const auto playerId = ESM::RefId::stringRefId("Player");
                         const auto* player = shared->get<ESM::NPC>().search(playerId);
