@@ -66,6 +66,22 @@ namespace
         EXPECT_TRUE(MWMechanics::oblivionAmbushGreetingInRange(beforeGate, location, 0));
     }
 
+    TEST(OblivionAiTest, OptimisticDoorSearchRespectsDirectedWalksAndLandings)
+    {
+        using MWMechanics::oblivionRegionReachable;
+        std::array<MWMechanics::OblivionDoorRegion, 5> regions;
+        regions[0].mOutgoingWalk = { 1 };
+        regions[1].mDoorLandings = { 0, 2 };
+        regions[2].mOutgoingWalk = { 3 };
+        regions[4].mDoorLandings = { 3 };
+        EXPECT_TRUE(oblivionRegionReachable(regions, 0, 0));
+        EXPECT_TRUE(oblivionRegionReachable(regions, 0, 3));
+        EXPECT_FALSE(oblivionRegionReachable(regions, 3, 0));
+        EXPECT_FALSE(oblivionRegionReachable(regions, 0, 4));
+        regions[1].mDoorLandings.clear();
+        EXPECT_FALSE(oblivionRegionReachable(regions, 0, 3));
+    }
+
     TEST(OblivionAiTest, TravelDoorCanApproachNearbyDropOnlyWithFallPermission)
     {
         ESM4::AIPackage travel;

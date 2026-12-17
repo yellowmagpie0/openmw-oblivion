@@ -328,16 +328,11 @@ namespace MWMechanics
         // Strongly connected walking regions preserve disconnected components
         // inside one CELL. Directed PGRI edges and XTEL landings connect these
         // regions. Only topology is cached; access is checked for each plan.
-        struct DoorRegion
-        {
-            std::vector<std::size_t> mIncomingWalk, mOutgoingWalk;
-            std::vector<std::size_t> mIncomingDoors, mOutgoingDoors;
-        };
         bool mDoorRegionIndexValid = false;
         bool mDoorQueryBatch = false;
         std::map<ESM::FormKey, std::uint64_t> mDoorGraphGenerations;
         std::map<ESM::FormKey, std::vector<std::size_t>> mDoorNodeRegions;
-        std::vector<DoorRegion> mDoorRegions;
+        std::vector<OblivionDoorRegion> mDoorRegions;
         std::vector<std::optional<std::pair<ESM4::PathgridNodeKey, ESM4::PathgridNodeKey>>> mDoorEndpoints;
         mutable std::map<std::pair<ESM::FormKey, ESM::FormKey>, ESM4::RuntimeDetectionVector> mDetectionVectors;
         mutable std::map<std::string, std::uint64_t> mDiagnosticCounters;

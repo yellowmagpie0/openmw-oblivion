@@ -27,3 +27,11 @@ Resume at def06 Great (`b69dac8c5939d5431579c181d2aa22960e57539f0094415943fa3d25
 Martin died after the stage 100 save in def06. A second route through def08 Great passed verify_bruma_gates.py but the player died approaching the portal even on easier retries. Replayed from def08 Third with the in-game slider at −100. Ran up to the portal before it finished opening. Jauffre died, Martin and Baurus survived to entry. Restored 0 inside. The gates check passed with def03 First, def04 Second, def08 Third, def10 Great and joined10.log (through Second, through Third, then def10). Door 02756E teleported the player to 045FA7 and stages 15 and 20 followed. Twelve introductory fire casts from script 06946E were deferred.
 
 Resume at def10 Siege (`0864e3e85eebb7e01f76fc1757e306135f1ebe1cb4630c845480b244db21acd6`). Timer elapsed 15.679 seconds, then 16.177 at great01 Loaded. Investigate slow movement on the timed route and reach tower 09C258.
+
+## Timed approach to World Breaker Guard
+
+Ten of 22 great01/stacks2.txt samples on the main thread included currentDoorState. A directed reachability check now skips lock and ownership queries across disconnected regions. It retains the same-cell drop fallback. In the straight approach from def10 Siege to the first positive X sample, distance.py measured 46.8 units per second on great01 and 90.1 on great02. These are single observations on this machine. The earlier historical approach was still faster.
+
+doorfocus passed 62 AI tests including the new directed graph test. doorall passed 2,500 engine, 3,375 component and 664 Python tests. verify_great_gate_entry.py passed on def10 Siege, great02 Loaded and Tower, with tower02.log concatenating both runs. Elapsed time advanced from 15.679 to 16.177 to 119.660 seconds.
+
+Resume at great02 Tower (`866828d867c7d693d8c8ab604aedcdcc7ea0b00d38adbfaf65bf40525d894cdd`). Ride the lift and cross the first bridge.

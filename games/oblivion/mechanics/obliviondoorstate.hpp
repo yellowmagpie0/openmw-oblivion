@@ -16,6 +16,39 @@
 
 namespace MWMechanics
 {
+    struct OblivionDoorRegion
+    {
+        std::vector<std::size_t> mIncomingWalk, mOutgoingWalk;
+        std::vector<std::size_t> mIncomingDoors, mOutgoingDoors;
+        std::vector<std::size_t> mDoorLandings;
+    };
+
+    // An optimistic search can reject disconnected destinations without looking
+    // up every door in the destination's component. Never assume the reverse
+    // edge exists. The real route still needs the actor's current permissions.
+    inline bool oblivionRegionReachable(
+        std::span<const OblivionDoorRegion> regions, std::size_t start, std::size_t goal)
+    {
+        std::vector<bool> visited(regions.size());
+        std::vector<std::size_t> pending{ start };
+        visited[start] = true;
+        while (!pending.empty())
+        {
+            const auto region = pending.back();
+            pending.pop_back();
+            if (region == goal)
+                return true;
+            for (const auto* edges : { &regions[region].mDoorLandings, &regions[region].mOutgoingWalk })
+                for (const auto next : *edges)
+                    if (!visited[next])
+                    {
+                        visited[next] = true;
+                        pending.push_back(next);
+                    }
+        }
+        return false;
+    }
+
     // Memoize locations, never values or borrowed pointers. Validate each hit
     // against the current unique-key snapshot so vector edits and world swaps
     // cannot return another reference's state. Missing keys are not cached.

@@ -1314,6 +1314,7 @@ namespace MWMechanics
             const auto fromRegion = mDoorNodeRegions.at(from->mPathgrid)[from->mNode];
             const auto toRegion = mDoorNodeRegions.at(to->mPathgrid)[to->mNode];
             mDoorRegions[fromRegion].mOutgoingDoors.push_back(i);
+            mDoorRegions[fromRegion].mDoorLandings.push_back(toRegion);
             mDoorRegions[toRegion].mIncomingDoors.push_back(i);
         }
         mDoorRegionIndexValid = true;
@@ -4764,6 +4765,9 @@ namespace MWMechanics
         // landings. A CELL can contain multiple disconnected regions: treating
         // them as one invents through-routes and makes actors bounce between
         // the entrance they just used and a room with no reachable onward exit.
+        // A same-cell drop may still reach the destination off the graph.
+        if (!oblivionRegionReachable(mDoorRegions, startRegion, goalRegion))
+            pending.clear();
         while (!pending.empty())
         {
             const auto [region, hops] = pending.front(); pending.pop_front();
