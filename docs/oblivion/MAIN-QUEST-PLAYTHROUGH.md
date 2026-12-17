@@ -79,3 +79,9 @@ Resume at div04 ArmorRecovered (`da50e4500c6588e0a0e9a2890a554021fa1fa594e05a9e1
 Cleared the ghost ambush on the exit stairs and killed the skeleton outside. Fast travelled back to Cloud Ruler Temple. Martin accepted the cuirass in the Great Hall. The standard verify_sancre_delivery.py passed on div05 BeforeDelivery, Assigned and log and mis01 Loaded. The item and its script owner were gone, Blood of the Divines completed and Miscarcand started at 10 with its marker revealed. Martin’s eyes looked unusually bright in the dialogue close-up.
 
 Resume at div05 Assigned (`1ed9b2af285ae7635d3d635af95ecf32d385ec2bd7259a7192fee1aaffc83e9c`). Travel via Kvatch to Miscarcand for the Great Welkynd Stone.
+
+## Miscarcand entrance
+
+Left through the West Wing, fast travelled to Kvatch, rested and followed the overland route to the Ayleid ruin. The standard verify_miscarcand_entry.py passed on mis01 MiscarcandApproach, MiscarcandEntrance and log and mis02 Loaded. Entering set stage 20.
+
+Resume at mis01 MiscarcandEntrance (`d4dbcb2d7112ef0f0e88447cb00a4c0cd923199cd3a2c993a5d615e26e3fe459`). Open the passages to Sel Vanua and Morimath.
