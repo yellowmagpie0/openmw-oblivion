@@ -61,3 +61,9 @@ Resume at great05 North (`1dcc9863990b43885e0308eb2b0d751450fd01134ffe2d8c311cb2
 Rode the lift, killed the guards, activated 00B516 and saw 09C233 play forward. Crossed the rampart, killed one guard and passed the second. Died in the central pool. Loaded great05 WorldBreaker from the death prompt, skirted the east rim and killed 09C227. Compared live-1-22 and live-1-32 inventory. Gained one 09C225 key and staff charge dropped from 176 to 32. Left three broken cuirasses and spare leather greaves on the Keeper. Door 0179B6 reached 01659E with 187 seconds remaining.
 
 Resume at great05 Vaults (`0914851aca44e7e92311a4358faeefa7dedb9af30f8dd9f742054e4893a8c939`). Cross the vaults and climb to the stone.
+
+## Making time for the final climb
+
+great05 Balcony had only 109 seconds for roughly 19,000 units of climbing. Countdown text repeated each frame but the clock advanced 78.46 seconds over the roughly 78 second vault crossing. Retried from great02 Tower. Unloaded broken armor and spare gear on the first guard, reaching 180/290. Dropped to the platform in the western tower after retrying from great06 West. great07 North and Switch were 110 and 123 seconds earlier. Drank a Weak Potion of Sorcery to heal in World Breaker. Killed the Keeper again. Verified one key and 608 staff charge at 587.58 seconds elapsed instead of 712.63.
+
+Resume at great07 Vaults (`fb18dcc9dd3adf43e6a6bb072262d8482d833a9eb08760f3f1b8e3a253e21211`). Climb the citadel and Sigillum Sanguis.
