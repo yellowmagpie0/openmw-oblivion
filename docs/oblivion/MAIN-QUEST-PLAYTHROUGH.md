@@ -69,3 +69,9 @@ Resume at par14 Inspection (`082863a2ed110db69c8ed629391bbb746a2e4c0ab26b72e5048
 verify_paradise_prisoners.py passed par12 Admitted and log for all five prisoner states, fire shader and idle playback. Walked into the cage. Logged Z −502.10 then returned to 73.26 without injury. verify_paradise_cage.py passed par14 Raised, log and par15 Loaded for stages through 67 and contact with 092B15 before and after restart.
 
 Resume at par14 Raised (`71efef28e9d49c43fa6af21c280c8eed3118a8d8ce063ac9f6bb2505a75753b5`). Meet Eldamil again.
+
+## Eldamil returns
+
+Orthe killed Eldamil. Died trying to run past the next Clannfear. After reloading, used −100 for 03B674 and 03B678, returning to zero after each. Opened 03AF6C with the Bands. Stage 68 resurrected Eldamil and he removed the Bands at 70. Their OnUnequip script 03C802 still displayed the locked warning. Accepted his help. ally.py verified the saved inventory has no Bands, Eldamil is alive and the stage is 72.
+
+Resume at par15 Ally (`a14a176e7bb942578704bd41b348e1bd9683c6b68621a2915914dfb328104786`). Climb to Carac Agaialor.
