@@ -6026,6 +6026,9 @@ namespace MWWorld
             const double value = ObScript::asNumber(argument(1));
             const bool mod = name == "modav" || name == "modactorvalue";
             const auto key = ESM4::runtimeReferenceKey(objectKey());
+            // Quest results can write an actor before its cell has ever loaded.
+            // Combat cannot see values stored only in the script fallback.
+            ensureScriptActorValues(key);
             if (const auto* combat = MWMechanics::combatService(mWorld); combat && combat->findActorValues(key))
             {
                 try

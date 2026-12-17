@@ -5513,6 +5513,27 @@ return { interfaceName = 'Combat', interface = {
     }
 }
 
+TEST(OblivionTutorialAction, SetAvConstructsColdActorBeforeChangingAggression)
+{
+    SwitchFixture f(false, false, {}, 0, false);
+    auto& world = f.mFixture.mWorld;
+    auto& scripts = *MWWorld::scriptHost(world);
+    auto& combat = *MWMechanics::combatService(world);
+    const auto actor = f.mActor.getCellRef().getFormKey();
+    const ObScript::Value target = ObScript::ReferenceValue{actor, "Actor"};
+    ObScript::RuntimeContext context;
+    context.mSelf = f.mSwitch.getCellRef().getFormKey();
+    combat.clear();
+    ASSERT_FALSE(combat.findActorValues(actor));
+    scripts.call("SetAV", target, {std::string("Aggression"), std::int64_t{5}}, context, {});
+    ASSERT_TRUE(combat.findActorValues(actor));
+    EXPECT_EQ(combat.findActorValues(actor)->mProcess, ESM4::ActorValueProcess::Low);
+    ASSERT_TRUE(MWWorld::Game::activateActor(world, f.mActor));
+    EXPECT_EQ(combat.getNonPlayerIntegerValue(f.mActor, 33), 5);
+    scripts.call("SetAV", target, {std::string("Aggression"), std::int64_t{50}}, context, {});
+    EXPECT_EQ(combat.getNonPlayerIntegerValue(f.mActor, 33), 50);
+}
+
 TEST(OblivionTutorialAction, PackageDoneActorValueNameDoesNotResolveDialogueTopic)
 {
     for (bool shifted : {false, true})

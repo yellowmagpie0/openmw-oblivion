@@ -81,3 +81,11 @@ Resume at par15 Ally (`a14a176e7bb942578704bd41b348e1bd9683c6b68621a2915914dfb32
 Fought the next Clannfear at zero until low on health, then used −100 for the rest of the cavern including the final Daedra. Restored zero before opening 03AFEC. Reached ParadiseHilltop. The earlier Ally snapshot already places Mankar in 01FB1E with package 08ADC1 and no Amulet on the player. No setup commands.
 
 Resume at par15 Terrace (`e9da0811b39859cc55fbde86583f8b39e30c58f62f50297c434f14839a3563ad`). Meet Ruma.
+
+## Premature attack on the terrace
+
+Ruma started combat before inviting Bendu in at stage 75. Raven killed him. Both references had obscript.av.aggression 5 from stage 10, but par15 Terrace retained native aggression 50 and 80. Initialize a cold actor through the same low-process path as other explicit script operations before SetAV, ModAV or ForceAV. Do not reinterpret old fallback numbers that lack command kind and ordering.
+
+avred failed the new cold SetAV test. avall passed 2,504 engine, 3,376 component and 664 Python tests. Replayed from win08 Loaded before the hand-in. avcheck.py verified native 5 on both references with no shadow value in av01 Assigned and av02 Loaded after restart. verify_great_stone_delivery.py passed again.
+
+Resume at av02 Loaded (`1d41926eb482bf6af665a702a2d710ebd5c9f45f25c01ff5f2ed004cb56f3584`). Repeat Paradise through the invitation and check the change to 50 at stage 80.
