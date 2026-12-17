@@ -49,3 +49,9 @@ Descending the second tower and approaching the cave from great03 Road led into 
 lavafocus passed all four breath tests. lavaall passed 2,500 engine, 3,375 component and 664 Python tests. watercheck.py compared great03 Crossing (`3a8c92b4c16720ad771d5bcafa1b089b4ea87e2390a3b01e66b4d2e8ce561053`) with lava01 Hurt. At identical coordinates Z −73.895, 0.498 seconds elapsed and health dropped to 22.499. Staying in the lava caused death with no killer.
 
 Resume from great03 Second. Cross the western bridge from the upper floor and seek a dry approach to the cave.
+
+## The Smoke and Scorch
+
+Reloaded great04 West after missing the lower exit. Stepped off the central lift at 470, took 016680 and dropped west off the broken span onto dry ground. great05 Edge and Smoke retained stage 20 at 360.58 and 407.67 seconds. Death callbacks 202–204 credit Bendu for 09C26B, 09C1F4 and 09C1F5. Door 017538 reached 0461F8 with 439 seconds left and 40.93 health.
+
+Resume at great05 North (`1dcc9863990b43885e0308eb2b0d751450fd01134ffe2d8c311cb266d10fb183`). Heal and climb to the rampart switch.
