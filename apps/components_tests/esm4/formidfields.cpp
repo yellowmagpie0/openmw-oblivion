@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -74,4 +75,46 @@ TEST(Tes4FormIdFieldsTest, RejectsMalformedKnownLayouts)
     EXPECT_THROW(ESM4::findFormIdOffsets(
                      ESM::fourCC("INFO"), ESM::fourCC("CTDA"), std::vector<std::uint8_t>(19)),
         std::runtime_error);
+}
+
+TEST(Tes4FormIdFieldsTest, MagicEffectRevisionsExposeOnlyCompleteReferences)
+{
+    for (unsigned size = 0; size <= 72; ++size)
+    {
+        SCOPED_TRACE(size);
+        std::vector<std::uint8_t> data(size);
+        const auto offsets = [&] { return ESM4::findFormIdOffsets(ESM::fourCC("MGEF"), ESM::fourCC("DATA"), data); };
+        if (size < 24 || size > 68 || size % 4 != 0)
+        {
+            EXPECT_THROW(offsets(), std::runtime_error);
+            continue;
+        }
+        std::vector<std::size_t> expected;
+        for (unsigned offset : {24, 32, 36, 40, 44, 48, 52})
+            if (offset < size)
+                expected.push_back(offset);
+        EXPECT_EQ(offsets(), expected);
+        expected.insert(expected.begin(), 8);
+        for (auto bit : {16, 17, 18})
+        {
+            put(data, 0, 1u << bit);
+            EXPECT_EQ(offsets(), expected);
+        }
+    }
+}
+
+TEST(Tes4FormIdFieldsTest, EveryNativeAndExtendedConditionKeepsItsRelocationSignature)
+{
+    std::array<unsigned, 65536> expected{};
+    for (unsigned id : { 1, 27, 32, 42, 43, 44, 45, 47, 53, 56, 58, 59, 66, 67, 68, 69, 71, 72, 73, 74, 76, 79,
+            84, 99, 122, 129, 130, 132, 136, 149, 161, 162, 163, 172, 180, 182, 193, 195, 197, 199, 201, 214,
+            223, 224, 228, 246, 278, 288, 1107, 1122, 2213, 2214, 2215, 2216, 2217, 2218, 2219, 2220, 2221, 2222,
+            2223, 2224, 2225, 2226, 2227, 2228, 2229, 2230, 2231, 2232, 2233 })
+        expected[id] = 1;
+    for (unsigned id : { 60, 230, 280 })
+        expected[id] = 3;
+    expected[1124] = 2;
+    for (unsigned id = 0; id < expected.size(); ++id)
+        EXPECT_EQ(ESM4::conditionParameterFormIdMask(id), expected[id]) << id;
+    EXPECT_EQ(ESM4::conditionParameterFormIdMask(65536 + 68), 0);
 }

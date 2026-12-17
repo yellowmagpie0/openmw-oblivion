@@ -421,12 +421,12 @@ namespace MWWorld
                     out << " [target]";
                 switch (condition.mFunction)
                 {
-                    case 53:
-                    case 56:
-                    case 58:
-                    case 59:
-                    case 74:
-                    case 79:
+                    case ESM4::FUN_GetScriptVariable:
+                    case ESM4::FUN_GetQuestRunning:
+                    case ESM4::FUN_GetStage:
+                    case ESM4::FUN_GetStageDone:
+                    case ESM4::FUN_GetGlobalValue:
+                    case ESM4::FUN_GetQuestVariable:
                     case ESM4::FUN_GetDeadCount:
                     case ESM4::FUN_GetInCellParam:
                     {
@@ -593,7 +593,7 @@ namespace MWWorld
         const auto* interior = player.getCell()->isExterior() ? nullptr
             : store.get<ESM4::Cell>().search(player.getCell()->getCell()->getId());
         const auto inPlayerCell = [&](const ESM4::PackageCondition& condition) {
-            if (condition.mFunction != 67 && (condition.mFunction != ESM4::FUN_GetInCellParam
+            if (condition.mFunction != ESM4::FUN_GetInCell && (condition.mFunction != ESM4::FUN_GetInCellParam
                     || ESM4::runtimeReferenceKey(condition.mParameter2.mReferenceKey) != ESM::FormKey::dynamic("player", 1)))
                 return false;
             const auto* cell = store.search<ESM4::Cell>(condition.mParameter1.mReferenceKey);
@@ -671,7 +671,7 @@ namespace MWWorld
                                 ? journal.mSteps.back().mStage : *std::prev(stage);
                             auto beforeEntry = context;
                             beforeEntry.mResolve = [&](const auto& condition, auto subject, bool opposite) {
-                                if (condition.mFunction == 58 && condition.mParameter1.mReferenceKey == quest.mFormKey)
+                                if (condition.mFunction == ESM4::FUN_GetStage && condition.mParameter1.mReferenceKey == quest.mFormKey)
                                     return ESM4::ConditionValue::value(previousStage);
                                 return context.mResolve(condition, subject, opposite);
                             };

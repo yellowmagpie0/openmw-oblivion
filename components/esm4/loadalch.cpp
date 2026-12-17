@@ -24,6 +24,7 @@
   trial & error.  See http://en.uesp.net/wiki for details.
 
 */
+#include <components/esm4/tes4format.hpp>
 #include "loadalch.hpp"
 
 #include <cstring>
@@ -35,7 +36,7 @@
 void ESM4::Potion::load(ESM4::Reader& reader)
 {
     *this = {};
-    const bool tes4 = !reader.hasFormVersion() && (reader.esmVersionF() == .8f || reader.esmVersionF() == 1.f);
+    const bool tes4 = ESM4::isTes4Format(reader);
     RawRecord magic;
     mId = reader.getFormIdFromHeader();
     mFlags = reader.hdr().record.flags;

@@ -1,7 +1,10 @@
+#include <components/esm4/tes4format.hpp>
 #include "loadmgef.hpp"
 
 #include "common.hpp"
 #include "reader.hpp"
+#include "oblivionfields.hpp"
+#include "oblivionmagiclayout.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -10,23 +13,9 @@
 
 namespace ESM4
 {
-    namespace
-    {
-        std::uint32_t integer(std::span<const std::uint8_t> bytes, std::size_t offset = 0)
-        {
-            return std::uint32_t(bytes[offset]) | (std::uint32_t(bytes[offset + 1]) << 8)
-                | (std::uint32_t(bytes[offset + 2]) << 16) | (std::uint32_t(bytes[offset + 3]) << 24);
-        }
-
-        std::uint16_t word(std::span<const std::uint8_t> bytes, std::size_t offset)
-        {
-            return std::uint16_t(bytes[offset]) | (std::uint16_t(bytes[offset + 1]) << 8);
-        }
-    }
-
     void EffectSetting::load(Reader& reader)
     {
-        if (reader.hasFormVersion() || (reader.esmVersionF() != .8f && reader.esmVersionF() != 1.f))
+        if (!ESM4::isTes4Format(reader))
             reader.fail("MGEF semantic decoder supports TES4 only");
         *this = {};
         RawRecord::load(reader);
@@ -40,20 +29,25 @@ namespace ESM4
                     || (bytes.size() == 5 && bytes[4] != 0)
                     || std::find(bytes.begin(), bytes.begin() + 4, std::uint8_t{0}) != bytes.begin() + 4)
                     reader.fail("MGEF requires one four-character EDID");
-                mEffectCode = integer(bytes);
+                mEffectCode = OblivionFields(bytes).integer();
             }
             else if (sub.mType == ESM::fourCC("DATA"))
             {
-                if (mData || bytes.size() < 24 || bytes.size() > 68 || bytes.size() % 4 != 0)
+                if (mData || !MagicLayout::validEffectSize(bytes.size()))
                     reader.fail("MGEF requires one 24-68 byte DATA in four-byte increments");
-                EffectSettingData data{integer(bytes), std::bit_cast<float>(integer(bytes, 4)), integer(bytes, 8),
-                    integer(bytes, 12), std::bit_cast<std::int32_t>(integer(bytes, 16)), word(bytes, 20), word(bytes, 22), {}, {}};
-                if (data.mFlags & ((1u << 16) | (1u << 17) | (1u << 18)))
+                OblivionFields fields(bytes);
+                EffectSettingData data{ fields.integer(), fields.read<float>(), fields.integer(), fields.integer(),
+                    fields.read<std::int32_t>(), fields.read<std::uint16_t>(), fields.read<std::uint16_t>(), {}, {} };
+                if (MagicLayout::hasAssociatedForm(data.mFlags))
                     data.mAssociatedForm = reader.resolveRawFormId(ESM::FormId::fromUint32(data.mAssociatedData));
-                if (bytes.size() >= 28)
-                    lightId = integer(bytes, 24);
-                if (bytes.size() >= 44 && integer(bytes, 40))
-                    data.mCastSound = reader.resolveRawFormId(ESM::FormId::fromUint32(integer(bytes, 40)));
+                const auto optionalId = [&](std::size_t offset) {
+                    if (bytes.size() < offset + sizeof(std::uint32_t))
+                        return std::uint32_t{};
+                    return OblivionFields(std::span(bytes).subspan(offset)).integer();
+                };
+                lightId = optionalId(MagicLayout::Light);
+                if (const auto sound = optionalId(MagicLayout::CastSound))
+                    data.mCastSound = reader.resolveRawFormId(ESM::FormId::fromUint32(sound));
                 mData = std::move(data);
             }
         }

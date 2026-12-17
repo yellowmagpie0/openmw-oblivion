@@ -8,6 +8,21 @@ namespace ObScript
 {
     namespace
     {
+        // Serialized SCDA opcodes, independent of the execution VM's OpCode.
+        namespace RecordOp
+        {
+            constexpr std::uint16_t BeginBlock = 0x10;
+            constexpr std::uint16_t EndBlock = 0x11;
+            constexpr std::uint16_t Set = 0x15;
+            constexpr std::uint16_t If = 0x16;
+            constexpr std::uint16_t Else = 0x17;
+            constexpr std::uint16_t ElseIf = 0x18;
+            constexpr std::uint16_t EndIf = 0x19;
+            constexpr std::uint16_t CallingReference = 0x1c;
+            constexpr std::uint16_t ScriptName = 0x1d;
+            constexpr std::uint16_t Return = 0x1e;
+        }
+
         std::uint16_t read16(std::span<const std::uint8_t> data, std::size_t offset)
         {
             if (offset + 2 > data.size())
@@ -22,18 +37,18 @@ namespace ObScript
                 switch (statement.mKind)
                 {
                     case StatementKind::Set:
-                        ++result[0x15];
+                        ++result[RecordOp::Set];
                         break;
                     case StatementKind::If:
-                        ++result[0x16];
-                        ++result[0x19];
+                        ++result[RecordOp::If];
+                        ++result[RecordOp::EndIf];
                         for (std::size_t i = 1; i < statement.mClauses.size(); ++i)
-                            ++result[statement.mClauses[i].mCondition ? 0x18 : 0x17];
+                            ++result[statement.mClauses[i].mCondition ? RecordOp::ElseIf : RecordOp::Else];
                         for (const Clause& clause : statement.mClauses)
                             countStatements(clause.mBody, result);
                         break;
                     case StatementKind::Return:
-                        ++result[0x1e];
+                        ++result[RecordOp::Return];
                         break;
                     default:
                         break;
@@ -45,9 +60,9 @@ namespace ObScript
         {
             std::map<std::uint16_t, std::size_t> result;
             if (source.mName)
-                ++result[0x1d];
-            result[0x10] = source.mBlocks.size();
-            result[0x11] = source.mBlocks.size();
+                ++result[RecordOp::ScriptName];
+            result[RecordOp::BeginBlock] = source.mBlocks.size();
+            result[RecordOp::EndBlock] = source.mBlocks.size();
             for (const EventBlock& block : source.mBlocks)
                 countStatements(block.mBody, result);
             countStatements(source.mStray, result);
@@ -79,7 +94,7 @@ namespace ObScript
             instruction.mOffset = instructionOffset;
             instruction.mOpcode = opcode;
             std::size_t payloadSize = operand;
-            if (opcode == 0x1c)
+            if (opcode == RecordOp::CallingReference)
             {
                 // A reference-qualified command uses the otherwise length-shaped
                 // word as its SCRO table index, followed by a normal command
@@ -103,6 +118,10 @@ namespace ObScript
     DecodedAtomCounts BytecodeDecoder::decodeAtoms(
         const std::vector<DecodedBytecodeInstruction>& instructions) const
     {
+        // Encoded atoms include the marker byte.
+        constexpr auto referenceSize = 1 + sizeof(std::uint16_t);
+        constexpr auto integerSize = 1 + sizeof(std::int32_t);
+        constexpr auto floatSize = 1 + sizeof(double);
         DecodedAtomCounts result;
         for (const DecodedBytecodeInstruction& instruction : instructions)
         {
@@ -112,25 +131,25 @@ namespace ObScript
             for (std::size_t i = 0; i < data.size();)
             {
                 const std::uint8_t marker = data[i];
-                if ((marker == 's' || marker == 'l' || marker == 'f') && i + 3 <= data.size())
+                if ((marker == 's' || marker == 'l' || marker == 'f') && data.size() - i >= referenceSize)
                 {
                     ++result.mLocalReferences;
-                    i += 3;
+                    i += referenceSize;
                 }
-                else if ((marker == 'r' || marker == 'G') && i + 3 <= data.size())
+                else if ((marker == 'r' || marker == 'G') && data.size() - i >= referenceSize)
                 {
                     ++result.mFormReferences;
-                    i += 3;
+                    i += referenceSize;
                 }
-                else if (marker == 'n' && i + 5 <= data.size())
+                else if (marker == 'n' && data.size() - i >= integerSize)
                 {
                     ++result.mIntegerLiterals;
-                    i += 5;
+                    i += integerSize;
                 }
-                else if (marker == 'z' && i + 9 <= data.size())
+                else if (marker == 'z' && data.size() - i >= floatSize)
                 {
                     ++result.mFloatLiterals;
-                    i += 9;
+                    i += floatSize;
                 }
                 else
                     ++i;
@@ -152,10 +171,11 @@ namespace ObScript
         for (const DecodedBytecodeInstruction& instruction : result.mInstructions)
         {
             // Reference-qualified calls retain their nested opcode and do not
-            // contribute the 0x1c wrapper to control-flow comparison.
+            // contribute the RecordOp::CallingReference wrapper to control-flow comparison.
             ++actual[instruction.mOpcode];
         }
-        constexpr std::array<std::uint16_t, 9> opcodes{ 0x1d, 0x10, 0x11, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1e };
+        constexpr std::array opcodes{ RecordOp::ScriptName, RecordOp::BeginBlock, RecordOp::EndBlock,
+            RecordOp::Set, RecordOp::If, RecordOp::Else, RecordOp::ElseIf, RecordOp::EndIf, RecordOp::Return };
         for (const std::uint16_t opcode : opcodes)
             result.mStructure.push_back({ opcode, expected.contains(opcode) ? expected.at(opcode) : 0,
                 actual.contains(opcode) ? actual.at(opcode) : 0 });

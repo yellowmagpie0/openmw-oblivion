@@ -187,6 +187,7 @@ TEST(ESM4CombatStyle, AdvancedSignedValuesAreFiniteAndKeepTheirFieldOrder)
     const auto value = ESM4::decodeCombatStyleAdvanced(data);
     EXPECT_EQ(value.mDodgeFatigueMultiplier, -10.f);
     EXPECT_EQ(value.mBlockSkillMultiplier, 0.f);
+    EXPECT_EQ(value.mAttackNotUnderAttack, 7.f);
     EXPECT_EQ(value.mPowerAttackFatigueMultiplier, 10.f);
     for (int i = 0; i < 21; ++i)
     {

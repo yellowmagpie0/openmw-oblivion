@@ -1,3 +1,4 @@
+#include <components/esm4/tes4format.hpp>
 #include "loadgmst.hpp"
 
 #include <cmath>
@@ -71,8 +72,7 @@ namespace ESM4
     void GameSetting::load(Reader& reader)
     {
         *this = {};
-        const bool native = !reader.hasFormVersion()
-            && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f);
+        const bool native = ESM4::isTes4Format(reader);
         bool hasName = false;
         bool hasData = false;
         mId = reader.getFormIdFromHeader();

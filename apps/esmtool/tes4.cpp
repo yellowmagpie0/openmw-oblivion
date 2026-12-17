@@ -1,3 +1,5 @@
+#include <components/esm4/tes4format.hpp>
+#include <components/esm4/oblivionmagiclayout.hpp>
 #include "tes4.hpp"
 #include "arguments.hpp"
 #include "labels.hpp"
@@ -221,7 +223,7 @@ namespace EsmTool
                     std::ostringstream out;
                     out << std::setprecision(std::numeric_limits<float>::max_digits10)
                         << "\n  EffectShader: flags=" << unsigned(s.mFlags)
-                        << " size=" << (s.mParticles ? 224 : 96)
+                        << " size=" << (s.mParticles ? ESM4::MagicLayout::ShaderWithParticlesSize : ESM4::MagicLayout::ShaderMembraneSize)
                         << " fillTexture=" << std::quoted(value.mFillTexture)
                         << " particleTexture=" << std::quoted(value.mParticleTexture);
                     const auto list = [&](std::string_view name, const auto& values) {
@@ -403,7 +405,7 @@ namespace EsmTool
             }
             if constexpr (std::is_same_v<T, ESM4::Creature>)
             {
-                if (!reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f))
+                if (ESM4::isTes4Format(reader))
                 {
                     std::cout << "\n  CreatureCombat: type=" << unsigned(value.mData.creatureType)
                               << " soul=" << unsigned(value.mData.soul) << " damage=" << value.mData.damage;
@@ -684,7 +686,7 @@ namespace EsmTool
                     readTypedRecord<ESM4::Creature>(params, reader);
                     return true;
                 case ESM4::REC_CSTY:
-                    if (!reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f))
+                    if (ESM4::isTes4Format(reader))
                         readTypedRecord<ESM4::CombatStyle>(params, reader);
                     else
                         readTypedRecord<ESM4::RawRecord>(params, reader);
@@ -709,13 +711,13 @@ namespace EsmTool
                 case ESM4::REC_ECZN:
                     break;
                 case ESM4::REC_EFSH:
-                    if (!reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f))
+                    if (ESM4::isTes4Format(reader))
                         readTypedRecord<ESM4::EffectShader>(params, reader);
                     else
                         readTypedRecord<ESM4::RawRecord>(params, reader);
                     return true;
                 case ESM4::REC_ENCH:
-                    if (!reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f))
+                    if (ESM4::isTes4Format(reader))
                         readTypedRecord<ESM4::Enchantment>(params, reader);
                     else
                         readTypedRecord<ESM4::RawRecord>(params, reader);
@@ -728,7 +730,7 @@ namespace EsmTool
                     readTypedRecord<ESM4::Eyes>(params, reader);
                     return true;
                 case ESM4::REC_FACT:
-                    if (!reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f))
+                    if (ESM4::isTes4Format(reader))
                         readTypedRecord<ESM4::Faction>(params, reader);
                     else
                         readTypedRecord<ESM4::RawRecord>(params, reader);
@@ -823,7 +825,7 @@ namespace EsmTool
                     readTypedRecord<ESM4::LevelledNpc>(params, reader);
                     return true;
                 case ESM4::REC_LVSP:
-                    if (!reader.hasFormVersion() && (reader.esmVersionF() == .8f || reader.esmVersionF() == 1.f))
+                    if (ESM4::isTes4Format(reader))
                         readTypedRecord<ESM4::LevelledSpell>(params, reader);
                     else
                         readTypedRecord<ESM4::RawRecord>(params, reader);
@@ -836,7 +838,7 @@ namespace EsmTool
                 case ESM4::REC_MESG:
                     break;
                 case ESM4::REC_MGEF:
-                    if (!reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f))
+                    if (ESM4::isTes4Format(reader))
                         readTypedRecord<ESM4::EffectSetting>(params, reader);
                     else
                         readTypedRecord<ESM4::RawRecord>(params, reader);
@@ -950,13 +952,13 @@ namespace EsmTool
                     readTypedRecord<ESM4::Sound>(params, reader);
                     return true;
                 case ESM4::REC_SKIL:
-                    if (!reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f))
+                    if (ESM4::isTes4Format(reader))
                         readTypedRecord<ESM4::Skill>(params, reader);
                     else
                         readTypedRecord<ESM4::RawRecord>(params, reader);
                     return true;
                 case ESM4::REC_SPEL:
-                    if (!reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f))
+                    if (ESM4::isTes4Format(reader))
                         readTypedRecord<ESM4::Spell>(params, reader);
                     else
                         readTypedRecord<ESM4::RawRecord>(params, reader);

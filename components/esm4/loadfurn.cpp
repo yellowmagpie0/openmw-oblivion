@@ -24,6 +24,7 @@
   trial & error.  See http://en.uesp.net/wiki for details.
 
 */
+#include <components/esm4/tes4format.hpp>
 #include "loadfurn.hpp"
 
 #include <stdexcept>
@@ -33,7 +34,7 @@
 
 void ESM4::Furniture::load(ESM4::Reader& reader)
 {
-    const bool tes4 = !reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f);
+    const bool tes4 = ESM4::isTes4Format(reader);
     mId = reader.getFormIdFromHeader();
     mFlags = reader.hdr().record.flags;
     mActiveMarkerFlags = 0;

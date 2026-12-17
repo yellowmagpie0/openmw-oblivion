@@ -1,3 +1,4 @@
+#include <components/esm4/oblivioncondition.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/scene/climate.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -1815,26 +1816,26 @@ namespace MWMechanics
         const std::function<std::optional<double>(const ESM::FormKey&)> resolveGlobal = context.mResolveGlobal;
         context.mResolve = [this, snapshot, resolver, locationFor, resolveGlobal](const ESM4::PackageCondition& condition,
                            ESM4::ConditionSubject subject) -> ESM4::ConditionValue {
-            if (condition.mFunction == 190)
+            if (condition.mFunction == ESM4::FUN_GetAmountSoldStolen)
                 return value(ESM4::playerAmountSoldStolen(mWorld.runtimeStorage()->mSnapshots.mActive.get()));
-            if (condition.mFunction == 251)
+            if (condition.mFunction == ESM4::OblivionCondition::GetPCInfamy)
             {
                 const auto* scripts = MWWorld::scriptHost(mWorld);
                 return scripts ? ESM4::ConditionValue::value(static_cast<double>(scripts->playerInfamy()))
                                : ESM4::ConditionValue::missing();
             }
-            if (condition.mFunction == 176)
+            if (condition.mFunction == ESM4::FUN_IsPCAMurderer)
             {
                 const auto* scripts = MWWorld::scriptHost(mWorld);
                 return scripts ? ESM4::ConditionValue::value(scripts->playerIsMurderer() ? 1.0 : 0.0)
                                : ESM4::ConditionValue::missing();
             }
-            if (condition.mFunction == 228)
+            if (condition.mFunction == ESM4::FUN_GetIsClassDefault)
                 return ESM4::ConditionValue::value(
                     MWWorld::oblivionIsClassDefault(mWorld, condition.mParameter1.mReferenceKey) ? 1.0 : 0.0);
-            if (condition.mFunction == 229)
+            if (condition.mFunction == ESM4::FUN_GetClassDefaultMatch)
                 return ESM4::ConditionValue::value(MWWorld::oblivionClassDefaultMatch(mWorld));
-            if (condition.mFunction == 329)
+            if (condition.mFunction == ESM4::OblivionCondition::IsTurnArrest)
             {
                 auto* combat = MWMechanics::combatService(mWorld);
                 return combat ? ESM4::ConditionValue::value(combat->consumeTurnArrest() ? 1.0 : 0.0)
@@ -1858,11 +1859,11 @@ namespace MWMechanics
                     subjectKey = ESM::FormKey::dynamic("player", 1);
                     break;
             }
-            if (condition.mFunction == 224)
+            if (condition.mFunction == ESM4::OblivionCondition::GetIsPlayerBirthsign)
                 return nativePlayerBirthsignCondition(mWorld, condition.mParameter1.mReferenceKey);
-            if (condition.mFunction == 131)
+            if (condition.mFunction == ESM4::FUN_GetPCIsSex)
                 return nativePlayerSexCondition(mWorld, condition.mParameter1.mNumber);
-            if (condition.mFunction == 365)
+            if (condition.mFunction == ESM4::FUN_GetPlayerInSEWorld)
                 return playerRealmCondition();
             const std::optional<StableLocation> subjectLocation = locationFor(subjectKey);
             if (!subjectLocation)
@@ -2736,19 +2737,19 @@ namespace MWMechanics
                 // their actual global/reference owners even when Target is null.
                 switch (condition.mFunction)
                 {
-                    case 18: return value(now().mHour);
-                    case 312:
+                    case ESM4::FUN_GetCurrentTime: return value(now().mHour);
+                    case ESM4::FUN_GetPCMiscStat:
                         return scripts ? value(scripts->playerMiscStat(condition.mParameter1.mNumber))
                                        : ESM4::ConditionValue::missing();
-                    case 251:
+                    case ESM4::OblivionCondition::GetPCInfamy:
                         return scripts ? value(static_cast<double>(scripts->playerInfamy()))
                                        : ESM4::ConditionValue::missing();
-                    case 176:
+                    case ESM4::FUN_IsPCAMurderer:
                         return scripts ? value(scripts->playerIsMurderer() ? 1.0 : 0.0)
                                        : ESM4::ConditionValue::missing();
-                    case 131: return nativePlayerSexCondition(mWorld, condition.mParameter1.mNumber);
-                    case 224: return nativePlayerBirthsignCondition(mWorld, condition.mParameter1.mReferenceKey);
-                    case 36:
+                    case ESM4::FUN_GetPCIsSex: return nativePlayerSexCondition(mWorld, condition.mParameter1.mNumber);
+                    case ESM4::OblivionCondition::GetIsPlayerBirthsign: return nativePlayerBirthsignCondition(mWorld, condition.mParameter1.mReferenceKey);
+                    case ESM4::FUN_GetMenuMode:
                     {
                         const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
                         if (!windows) return ESM4::ConditionValue::missing();
@@ -2762,51 +2763,51 @@ namespace MWMechanics
                         if (menu == 1034 && !windows->isGuiMode()) return value(0);
                         return ESM4::ConditionValue::unsupported();
                     }
-                    case 53:
-                    case 79:
+                    case ESM4::FUN_GetScriptVariable:
+                    case ESM4::FUN_GetQuestVariable:
                     {
                         if (key.isNull()) return value(0);
                         if (!scripts) return ESM4::ConditionValue::missing();
-                        const auto local = condition.mFunction == 53
+                        const auto local = condition.mFunction == ESM4::FUN_GetScriptVariable
                             ? scripts->scriptVariable(key, condition.mParameter2.mNumber)
                             : scripts->questVariable(key, condition.mParameter2.mNumber);
                         return local ? value(*local) : ESM4::ConditionValue::missing();
                     }
-                    case 56:
-                    case 58:
-                    case 59:
+                    case ESM4::FUN_GetQuestRunning:
+                    case ESM4::FUN_GetStage:
+                    case ESM4::FUN_GetStageDone:
                     {
                         if (!scripts) return ESM4::ConditionValue::missing();
                         const auto* quest = key.isNull() ? nullptr : scripts->findQuestState(key);
-                        if (condition.mFunction == 56) return value(quest && quest->mRunning);
-                        if (condition.mFunction == 58) return value(quest ? quest->mStage : 0);
+                        if (condition.mFunction == ESM4::FUN_GetQuestRunning) return value(quest && quest->mRunning);
+                        if (condition.mFunction == ESM4::FUN_GetStage) return value(quest ? quest->mStage : 0);
                         return value(quest && std::binary_search(quest->mCompletedStages.begin(),
                             quest->mCompletedStages.end(), condition.mParameter2.mNumber));
                     }
-                    case 62: case 75: case 266: case 267:
+                    case ESM4::FUN_IsRaining: case ESM4::FUN_IsSnowing: case ESM4::FUN_IsPleasant: case ESM4::FUN_IsCloudy:
                     {
                         const auto flags = MWWorld::weatherClassification(mWorld.getCurrentWeather());
-                        const auto mask = condition.mFunction == 62 ? ESM4::Weather::Classification_Rainy
-                            : condition.mFunction == 75 ? ESM4::Weather::Classification_Snow
-                            : condition.mFunction == 266 ? ESM4::Weather::Classification_Pleasant
+                        const auto mask = condition.mFunction == ESM4::FUN_IsRaining ? ESM4::Weather::Classification_Rainy
+                            : condition.mFunction == ESM4::FUN_IsSnowing ? ESM4::Weather::Classification_Snow
+                            : condition.mFunction == ESM4::FUN_IsPleasant ? ESM4::Weather::Classification_Pleasant
                             : ESM4::Weather::Classification_Cloudy;
                         return value((flags & mask) != 0);
                     }
-                    case 77:
+                    case ESM4::FUN_GetRandomPercent:
                     {
                         if (!inputs.mRandomDraw) return ESM4::ConditionValue::unsupported();
                         const auto draw = inputs.mRandomDraw();
                         if (draw > 32767) return ESM4::ConditionValue::unsupported();
                         return value(draw % 100);
                     }
-                    case 84:
+                    case ESM4::FUN_GetDeadCount:
                     {
                         const auto* combat = MWMechanics::combatService(mWorld);
                         return combat ? value(combat->getDeadCount(key)) : ESM4::ConditionValue::missing();
                     }
-                    case 110:
-                    case 111:
-                    case 143:
+                    case ESM4::FUN_GetCurrentAIPackage:
+                    case ESM4::FUN_IsWaiting:
+                    case ESM4::FUN_GetCurrentAIProcedure:
                     {
                         const auto* current = state(actor);
                         const bool controller = MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(actor)).value_or(false);
@@ -2817,13 +2818,13 @@ namespace MWMechanics
                             // package wins. Keep that owner distinction, and
                             // do not turn an unselected script slot into null.
                             if (current->mPackage.isNull() || current->mPackage.isDynamic()
-                                || (controller && (condition.mFunction != 111 || !current->mScriptPackage.isNull())))
+                                || (controller && (condition.mFunction != ESM4::FUN_IsWaiting || !current->mScriptPackage.isNull())))
                                 return ESM4::ConditionValue::unsupported();
                             const auto* record = package(current->mPackage);
                             if (!record) return ESM4::ConditionValue::missing();
                             if (record->mRawPKDT.size() != 4 && record->mRawPKDT.size() != 8)
                                 return ESM4::ConditionValue::unsupported();
-                            if (condition.mFunction == 111 && current->mScriptPackage.isNull()
+                            if (condition.mFunction == ESM4::FUN_IsWaiting && current->mScriptPackage.isNull()
                                 && record->mPackageType == ESM4::AIPackageType::Escort
                                 && ESM4::runtimeReferenceKey(current->mTarget) == ESM::FormKey::dynamic("player", 1))
                             {
@@ -2867,20 +2868,20 @@ namespace MWMechanics
                         }
                         else if (controller)
                             selected = ESM4::nativeCombatControllerPackageView();
-                        if (condition.mFunction == 110) return ESM4::nativeCurrentAiPackage(selected);
-                        if (condition.mFunction == 111) return ESM4::nativePackageIsWaiting(selected);
+                        if (condition.mFunction == ESM4::FUN_GetCurrentAIPackage) return ESM4::nativeCurrentAiPackage(selected);
+                        if (condition.mFunction == ESM4::FUN_IsWaiting) return ESM4::nativePackageIsWaiting(selected);
                         return ESM4::nativeCurrentAiProcedure(selected);
                     }
-                    case 170: return value(ESM4::calendarDayOfWeek(now()));
-                    case 171: return value(mWorld.isPlayerInJail());
-                    case 190: return value(ESM4::playerAmountSoldStolen(mWorld.runtimeStorage()->mSnapshots.mActive.get()));
-                    case 249:
+                    case ESM4::FUN_GetDayofWeek: return value(ESM4::calendarDayOfWeek(now()));
+                    case ESM4::OblivionCondition::IsPlayerInJail: return value(mWorld.isPlayerInJail());
+                    case ESM4::FUN_GetAmountSoldStolen: return value(ESM4::playerAmountSoldStolen(mWorld.runtimeStorage()->mSnapshots.mActive.get()));
+                    case ESM4::OblivionCondition::GetPCFame:
                     {
                         const auto* combat = MWMechanics::combatService(mWorld);
                         const auto reputation = combat ? combat->playerReputation() : std::nullopt;
                         return reputation ? value(reputation->mFame) : ESM4::ConditionValue::missing();
                     }
-                    case 365: return playerRealmCondition();
+                    case ESM4::FUN_GetPlayerInSEWorld: return playerRealmCondition();
                 }
                 if (subject == ESM4::ConditionSubject::Target) return ESM4::ConditionValue::unsupported();
                 // Reject mismatched command labels from extended layouts;
@@ -2960,26 +2961,26 @@ namespace MWMechanics
         const auto resolveGlobal = context.mResolveGlobal;
         context.mResolve = [this, actor, target, &live, resolveGlobal, dialogue](const ESM4::PackageCondition& condition,
                            ESM4::ConditionSubject subject) -> ESM4::ConditionValue {
-            if (condition.mFunction == 190)
+            if (condition.mFunction == ESM4::FUN_GetAmountSoldStolen)
                 return value(ESM4::playerAmountSoldStolen(mWorld.runtimeStorage()->mSnapshots.mActive.get()));
-            if (condition.mFunction == 251)
+            if (condition.mFunction == ESM4::OblivionCondition::GetPCInfamy)
             {
                 const auto* scripts = MWWorld::scriptHost(mWorld);
                 return scripts ? ESM4::ConditionValue::value(static_cast<double>(scripts->playerInfamy()))
                                : ESM4::ConditionValue::missing();
             }
-            if (condition.mFunction == 176)
+            if (condition.mFunction == ESM4::FUN_IsPCAMurderer)
             {
                 const auto* scripts = MWWorld::scriptHost(mWorld);
                 return scripts ? ESM4::ConditionValue::value(scripts->playerIsMurderer() ? 1.0 : 0.0)
                                : ESM4::ConditionValue::missing();
             }
-            if (condition.mFunction == 228)
+            if (condition.mFunction == ESM4::FUN_GetIsClassDefault)
                 return ESM4::ConditionValue::value(
                     MWWorld::oblivionIsClassDefault(mWorld, condition.mParameter1.mReferenceKey) ? 1.0 : 0.0);
-            if (condition.mFunction == 229)
+            if (condition.mFunction == ESM4::FUN_GetClassDefaultMatch)
                 return ESM4::ConditionValue::value(MWWorld::oblivionClassDefaultMatch(mWorld));
-            if (condition.mFunction == 329)
+            if (condition.mFunction == ESM4::OblivionCondition::IsTurnArrest)
             {
                 auto* combat = MWMechanics::combatService(mWorld);
                 return combat ? ESM4::ConditionValue::value(combat->consumeTurnArrest() ? 1.0 : 0.0)
@@ -3011,11 +3012,11 @@ namespace MWMechanics
                     subjectPtr = ptrFor(condition.mRunOnReferenceKey);
                     break;
             }
-            if (condition.mFunction == 224)
+            if (condition.mFunction == ESM4::OblivionCondition::GetIsPlayerBirthsign)
                 return nativePlayerBirthsignCondition(mWorld, condition.mParameter1.mReferenceKey);
-            if (condition.mFunction == 131)
+            if (condition.mFunction == ESM4::FUN_GetPCIsSex)
                 return nativePlayerSexCondition(mWorld, condition.mParameter1.mNumber);
-            if (condition.mFunction == 365)
+            if (condition.mFunction == ESM4::FUN_GetPlayerInSEWorld)
                 return playerRealmCondition();
             if (subjectPtr.isEmpty())
                 return ESM4::ConditionValue::missing();

@@ -1,3 +1,4 @@
+#include <components/esm4/tes4format.hpp>
 #include "loadefsh.hpp"
 
 #include <algorithm>
@@ -7,37 +8,13 @@
 
 #include "common.hpp"
 #include "reader.hpp"
+#include "oblivionfields.hpp"
+#include "oblivionmagiclayout.hpp"
 
 namespace ESM4
 {
     namespace
     {
-        std::uint32_t integer(std::span<const std::uint8_t> bytes, std::size_t offset)
-        {
-            return std::uint32_t(bytes[offset]) | (std::uint32_t(bytes[offset + 1]) << 8)
-                | (std::uint32_t(bytes[offset + 2]) << 16) | (std::uint32_t(bytes[offset + 3]) << 24);
-        }
-
-        float number(std::span<const std::uint8_t> bytes, std::size_t offset)
-        {
-            const float value = std::bit_cast<float>(integer(bytes, offset));
-            if (!std::isfinite(value))
-                throw std::runtime_error("EFSH nonfinite numeric field at byte " + std::to_string(offset));
-            return value;
-        }
-
-        std::array<std::uint8_t, 4> color(std::span<const std::uint8_t> bytes, std::size_t offset)
-        {
-            return { bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3] };
-        }
-
-        EffectShaderEnvelope envelope(std::span<const std::uint8_t> bytes, std::size_t offset)
-        {
-            return { color(bytes, offset), number(bytes, offset + 4), number(bytes, offset + 8),
-                number(bytes, offset + 12), number(bytes, offset + 16), number(bytes, offset + 20),
-                number(bytes, offset + 24) };
-        }
-
         std::string texture(const RawSubRecord& sub)
         {
             const auto& bytes = sub.mData;
@@ -50,56 +27,63 @@ namespace ESM4
 
     EffectShaderData decodeEffectShaderData(std::span<const std::uint8_t> bytes)
     {
-        if (bytes.size() != 96 && bytes.size() != 224)
+        if (bytes.size() != MagicLayout::ShaderMembraneSize && bytes.size() != MagicLayout::ShaderWithParticlesSize)
             throw std::runtime_error("EFSH DATA has invalid TES4 size " + std::to_string(bytes.size()));
+        OblivionFields fields(bytes);
+        const auto number = [&] {
+            const auto start = fields.offset();
+            const float value = fields.read<float>();
+            if (!std::isfinite(value))
+                throw std::runtime_error("EFSH nonfinite numeric field at byte " + std::to_string(start));
+            return value;
+        };
+        const auto envelope = [&] {
+            return EffectShaderEnvelope{ fields.bytes<4>(), number(), number(), number(), number(), number(), number() };
+        };
         EffectShaderData value;
-        value.mFlags = bytes[0];
-        value.mSourceBlend = integer(bytes, 4);
-        value.mBlendOperation = integer(bytes, 8);
-        value.mZTest = integer(bytes, 12);
-        value.mFill = envelope(bytes, 16);
-        value.mTextureSpeed = { number(bytes, 44), number(bytes, 48) };
-        value.mEdgeFalloff = number(bytes, 52);
-        value.mEdge = envelope(bytes, 56);
-        value.mFillFullAlpha = number(bytes, 84);
-        value.mEdgeFullAlpha = number(bytes, 88);
-        value.mDestinationBlend = integer(bytes, 92);
-        if (bytes.size() == 224)
+        value.mFlags = fields.byte();
+        fields.skipPadding<3>(); // Reserved padding
+        value.mSourceBlend = fields.integer();
+        value.mBlendOperation = fields.integer();
+        value.mZTest = fields.integer();
+        value.mFill = envelope();
+        value.mTextureSpeed = { number(), number() };
+        value.mEdgeFalloff = number();
+        value.mEdge = envelope();
+        value.mFillFullAlpha = number();
+        value.mEdgeFullAlpha = number();
+        value.mDestinationBlend = fields.integer();
+        if (!fields.empty())
         {
             auto& p = value.mParticles.emplace();
-            p.mSourceBlend = integer(bytes, 96);
-            p.mBlendOperation = integer(bytes, 100);
-            p.mZTest = integer(bytes, 104);
-            p.mDestinationBlend = integer(bytes, 108);
-            p.mBirthRampUp = number(bytes, 112);
-            p.mBirthFullTime = number(bytes, 116);
-            p.mBirthRampDown = number(bytes, 120);
-            p.mBirthFullRatio = number(bytes, 124);
-            p.mBirthPersistentRatio = number(bytes, 128);
-            p.mLifetime = number(bytes, 132);
-            p.mLifetimeVariation = number(bytes, 136);
-            p.mNormalSpeed = number(bytes, 140);
-            p.mNormalAcceleration = number(bytes, 144);
-            for (std::size_t i = 0; i < 3; ++i)
-            {
-                p.mVelocity[i] = number(bytes, 148 + i * 4);
-                p.mAcceleration[i] = number(bytes, 160 + i * 4);
-                p.mColor[i] = color(bytes, 188 + i * 4);
-                p.mAlpha[i] = number(bytes, 200 + i * 4);
-                p.mColorTime[i] = number(bytes, 212 + i * 4);
-            }
-            for (std::size_t i = 0; i < 2; ++i)
-            {
-                p.mScale[i] = number(bytes, 172 + i * 4);
-                p.mScaleTime[i] = number(bytes, 180 + i * 4);
-            }
+            p.mSourceBlend = fields.integer();
+            p.mBlendOperation = fields.integer();
+            p.mZTest = fields.integer();
+            p.mDestinationBlend = fields.integer();
+            p.mBirthRampUp = number();
+            p.mBirthFullTime = number();
+            p.mBirthRampDown = number();
+            p.mBirthFullRatio = number();
+            p.mBirthPersistentRatio = number();
+            p.mLifetime = number();
+            p.mLifetimeVariation = number();
+            p.mNormalSpeed = number();
+            p.mNormalAcceleration = number();
+            for (auto& v : p.mVelocity) v = number();
+            for (auto& v : p.mAcceleration) v = number();
+            for (auto& v : p.mScale) v = number();
+            for (auto& v : p.mScaleTime) v = number();
+            for (auto& v : p.mColor) v = fields.bytes<4>();
+            for (auto& v : p.mAlpha) v = number();
+            for (auto& v : p.mColorTime) v = number();
         }
+        fields.requireEnd();
         return value;
     }
 
     void EffectShader::load(Reader& reader)
     {
-        if (reader.hasFormVersion() || (reader.esmVersionF() != 0.8f && reader.esmVersionF() != 1.f))
+        if (!ESM4::isTes4Format(reader))
             reader.fail("EFSH semantic decoder supports TES4 only");
         *this = {};
         RawRecord::load(reader);

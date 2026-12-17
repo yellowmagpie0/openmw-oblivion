@@ -24,6 +24,7 @@
   trial & error.  See http://en.uesp.net/wiki for details.
 
 */
+#include <components/esm4/tes4format.hpp>
 #include "loadcrea.hpp"
 
 #include <cstring>
@@ -38,7 +39,7 @@
 void ESM4::Creature::load(ESM4::Reader& reader)
 {
     *this = {};
-    const bool tes4 = !reader.hasFormVersion() && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f);
+    const bool tes4 = ESM4::isTes4Format(reader);
     std::optional<SoundType> soundType;
     std::optional<Sound> pendingSound;
     bool hasData = false;

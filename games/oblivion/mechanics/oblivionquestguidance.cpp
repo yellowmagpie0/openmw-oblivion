@@ -66,19 +66,19 @@ namespace MWWorld
                 const auto& key = condition.mParameter1.mReferenceKey;
                 switch (condition.mFunction)
                 {
-                    case 56: // GetQuestRunning
-                    case 58: // GetStage
-                    case 59: // GetStageDone
+                    case ESM4::FUN_GetQuestRunning:
+                    case ESM4::FUN_GetStage:
+                    case ESM4::FUN_GetStageDone:
                     {
                         const auto* state = scripts.findQuestState(key);
-                        if (condition.mFunction == 56)
+                        if (condition.mFunction == ESM4::FUN_GetQuestRunning)
                             return Value::value(state && state->mRunning);
-                        if (condition.mFunction == 58)
+                        if (condition.mFunction == ESM4::FUN_GetStage)
                             return Value::value(state ? state->mStage : 0);
                         return Value::value(state
                             && std::ranges::binary_search(state->mCompletedStages, condition.mParameter2.mNumber));
                     }
-                    case 74: // GetGlobalValue
+                    case ESM4::FUN_GetGlobalValue:
                         if (const auto value = questConditionGlobal(world, key))
                             return Value::value(*value);
                         return Value::missing();
@@ -86,14 +86,14 @@ namespace MWWorld
                         if (const auto* native = getNativeWorld(world); native && MWMechanics::combatService(*native))
                             return Value::value(MWMechanics::combatService(*native)->getDeadCount(key));
                         return Value::missing();
-                    case 53: // GetScriptVariable
-                    case 79: // GetQuestVariable
-                        if (const auto value = condition.mFunction == 53
+                    case ESM4::FUN_GetScriptVariable:
+                    case ESM4::FUN_GetQuestVariable:
+                        if (const auto value = condition.mFunction == ESM4::FUN_GetScriptVariable
                                 ? scripts.scriptVariable(key, condition.mParameter2.mNumber)
                                 : scripts.questVariable(key, condition.mParameter2.mNumber))
                             return Value::value(*value);
                         return Value::missing();
-                    case 67: // GetInCell
+                    case ESM4::FUN_GetInCell:
                     case ESM4::FUN_GetInCellParam:
                     {
                         if (subject != ESM4::ConditionSubject::Self || player.isEmpty() || !player.isInCell())

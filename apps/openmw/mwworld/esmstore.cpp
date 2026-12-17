@@ -1,3 +1,4 @@
+#include <components/esm4/tes4format.hpp>
 #include <components/esm4/records.hpp>
 
 #include "esmstore.hpp"
@@ -293,7 +294,7 @@ namespace MWWorld
                             || std::is_same_v<T, ESM4::Enchantment>
                             || std::is_same_v<T, ESM4::EffectSetting> || std::is_same_v<T, ESM4::EffectShader>)
                         {
-                            if (reader.hasFormVersion() || (reader.esmVersionF() != 0.8f && reader.esmVersionF() != 1.f))
+                            if (!ESM4::isTes4Format(reader))
                                 return false; // Later-game layouts are not TES4 combat/crime data.
                         }
                         reader.getRecordData();
@@ -379,8 +380,7 @@ namespace MWWorld
                             registration.mFlags = reader.hdr().record.flags;
                             stores.mStoreImp->mNativeIdleLoadEvents.push_back({
                                 stores.mFormKeyIndex.history(key)->back(), std::move(registration),
-                                !reader.hasFormVersion()
-                                    && (reader.esmVersionF() == 0.8f || reader.esmVersionF() == 1.f)});
+                                ESM4::isTes4Format(reader)});
                         }
                         return true;
                     }

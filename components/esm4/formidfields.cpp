@@ -1,4 +1,6 @@
 #include "formidfields.hpp"
+#include "oblivioncondition.hpp"
+#include "oblivionmagiclayout.hpp"
 
 #include <algorithm>
 #include <iterator>
@@ -48,43 +50,22 @@ namespace ESM4
             return result;
         }
 
-        std::uint8_t conditionParameterMask(std::uint16_t function)
-        {
-            // Generated from xEdit's TES4 wbConditionFunctions definitions.
-            // Bit 0 is parameter 1 and bit 1 is parameter 2.
-            static constexpr std::pair<std::uint16_t, std::uint8_t> entries[]{
-                { 1, 1 }, { 27, 1 }, { 32, 1 }, { 42, 1 }, { 43, 1 },
-                { 44, 1 }, { 45, 1 }, { 47, 1 }, { 53, 1 }, { 56, 1 }, { 58, 1 }, { 59, 1 }, { 60, 3 },
-                { 66, 1 }, { 67, 1 }, { 68, 1 }, { 69, 1 }, { 71, 1 }, { 72, 1 }, { 73, 1 }, { 74, 1 },
-                { 76, 1 }, { 79, 1 }, { 84, 1 }, { 99, 1 }, { 122, 1 }, { 129, 1 }, { 130, 1 }, { 132, 1 },
-                { 136, 1 }, { 149, 1 }, { 161, 1 }, { 162, 1 }, { 163, 1 }, { 172, 1 }, { 180, 1 },
-                { 182, 1 }, { 193, 1 }, { 195, 1 }, { 197, 1 }, { 199, 1 }, { 201, 1 }, { 214, 1 },
-                { 223, 1 }, { 224, 1 }, { 228, 1 }, { 230, 3 }, { 246, 1 }, { 278, 1 }, { 280, 3 },
-                { 288, 1 }, { 1107, 1 }, { 1122, 1 }, { 1124, 2 }, { 2213, 1 }, { 2214, 1 }, { 2215, 1 },
-                { 2216, 1 }, { 2217, 1 }, { 2218, 1 }, { 2219, 1 }, { 2220, 1 }, { 2221, 1 }, { 2222, 1 },
-                { 2223, 1 }, { 2224, 1 }, { 2225, 1 }, { 2226, 1 }, { 2227, 1 }, { 2228, 1 }, { 2229, 1 },
-                { 2230, 1 }, { 2231, 1 }, { 2232, 1 }, { 2233, 1 },
-            };
-            const auto it = std::lower_bound(std::begin(entries), std::end(entries), function,
-                [](const auto& entry, std::uint16_t value) { return entry.first < value; });
-            return it != std::end(entries) && it->first == function ? it->second : 0;
-        }
-
         std::vector<std::size_t> conditionOffsets(std::span<const std::uint8_t> data)
         {
-            if (data.size() != 20 && data.size() != 24 && data.size() != 28 && data.size() != 32
-                && data.size() != 36)
+            constexpr std::size_t comparison = 4, function = 8, first = 12, second = 16, runOn = 24;
+            constexpr std::size_t minimum = second + sizeof(std::uint32_t), maximum = 36;
+            if (data.size() < minimum || data.size() > maximum || data.size() % sizeof(std::uint32_t))
                 throw std::runtime_error("Invalid TES4 condition payload size");
             std::vector<std::size_t> result;
-            if ((data[0] & 4) != 0)
-                result.push_back(4); // comparison value is a GLOB FormID
-            const std::uint8_t mask = conditionParameterMask(uint16(data, 8));
-            if ((mask & 1) != 0)
-                result.push_back(12);
-            if ((mask & 2) != 0)
-                result.push_back(16);
-            if (data.size() >= 28 && uint32(data, 24) != 0)
-                result.push_back(24); // later-format run-on reference
+            if ((data[0] & CTF_UseGlobal) != 0)
+                result.push_back(comparison);
+            const auto mask = OblivionCondition::formParameters(uint16(data, function));
+            if (mask & OblivionCondition::First)
+                result.push_back(first);
+            if (mask & OblivionCondition::Second)
+                result.push_back(second);
+            if (data.size() >= runOn + sizeof(std::uint32_t) && uint32(data, runOn) != 0)
+                result.push_back(runOn);
             return result;
         }
 
@@ -96,9 +77,7 @@ namespace ESM4
 
     std::uint8_t conditionParameterFormIdMask(std::uint32_t function)
     {
-        if (function > std::numeric_limits<std::uint16_t>::max())
-            return 0;
-        return conditionParameterMask(static_cast<std::uint16_t>(function));
+        return OblivionCondition::formParameters(function);
     }
 
     bool mayContainFormIds(std::uint32_t recordType, std::uint32_t subRecordType)
@@ -216,14 +195,14 @@ namespace ESM4
             // TES4 writes abbreviated 24-byte built-in effects as well as
             // progressively extended 28-68 byte revisions. Missing tail
             // fields have no implied references.
-            if (data.size() < 24 || data.size() > 68 || data.size() % 4 != 0)
+            if (!MagicLayout::validEffectSize(data.size()))
                 throw std::runtime_error(
                     "Invalid TES4 MGEF/DATA payload size " + std::to_string(data.size()));
             std::vector<std::size_t> result;
             const std::uint32_t flags = uint32(data, 0);
-            if ((flags & ((1u << 16) | (1u << 17) | (1u << 18))) != 0)
-                result.push_back(8);
-            for (const std::size_t offset : { 24u, 32u, 36u, 40u, 44u, 48u, 52u })
+            if (MagicLayout::hasAssociatedForm(flags))
+                result.push_back(MagicLayout::AssociatedData);
+            for (const std::size_t offset : MagicLayout::OptionalForms)
                 if (offset + 4 <= data.size())
                     result.push_back(offset);
             return result;

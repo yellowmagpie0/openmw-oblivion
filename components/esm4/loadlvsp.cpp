@@ -1,7 +1,9 @@
+#include <components/esm4/tes4format.hpp>
 #include "loadlvsp.hpp"
 
 #include "common.hpp"
 #include "reader.hpp"
+#include "oblivionfields.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -43,7 +45,7 @@ namespace ESM4
 
     void LevelledSpell::load(Reader& reader)
     {
-        if (reader.hasFormVersion() || (reader.esmVersionF() != .8f && reader.esmVersionF() != 1.f))
+        if (!ESM4::isTes4Format(reader))
             reader.fail("LVSP semantic decoder supports TES4 only");
         *this = {};
         RawRecord::load(reader);
@@ -64,17 +66,16 @@ namespace ESM4
             }
             else if (sub.mType == ESM::fourCC("LVLO"))
             {
-                if (bytes.size() != 12)
-                    reader.fail("TES4 LVSP entry requires twelve bytes");
-                const auto word = [&](std::size_t offset) {
-                    return static_cast<std::uint16_t>(bytes[offset] | (std::uint16_t(bytes[offset + 1]) << 8));
-                };
-                const auto raw = std::uint32_t(bytes[4]) | (std::uint32_t(bytes[5]) << 8)
-                    | (std::uint32_t(bytes[6]) << 16) | (std::uint32_t(bytes[7]) << 24);
-                auto id = ESM::FormId::fromUint32(raw);
+                OblivionFields fields(bytes);
+                const auto level = fields.read<std::uint16_t>();
+                fields.bytes<2>(); // Reserved
+                auto id = ESM::FormId::fromUint32(fields.integer());
+                const auto count = fields.read<std::uint16_t>();
+                fields.bytes<2>();
+                fields.requireEnd();
                 const auto key = reader.resolveRawFormId(id);
                 reader.adjustFormId(id);
-                mEntries.push_back({word(0), id, key, word(8)});
+                mEntries.push_back({ level, id, key, count });
             }
         }
         if (!(mFlags & Rec_Deleted) && (!mChanceNone || !mListFlags))

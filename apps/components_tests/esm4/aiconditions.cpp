@@ -88,6 +88,14 @@ TEST(ESM4AIConditions, MissingAndUnsupportedAreNotSilentlyFalse)
 
 TEST(ESM4AIConditions, NamesNativeOblivionFunctions)
 {
+    EXPECT_EQ(ESM4::conditionFunctionName(68), "GetIsClass");
+    EXPECT_EQ(ESM4::conditionFunctionName(116), "GetCrimeGold");
+    EXPECT_EQ(ESM4::conditionFunctionName(127), "CanPayCrimeGold");
+    EXPECT_EQ(ESM4::conditionFunctionName(171), "IsPlayerInJail");
+    EXPECT_EQ(ESM4::conditionFunctionName(249), "GetPCFame");
+    EXPECT_EQ(ESM4::conditionFunctionName(251), "GetPCInfamy");
+    EXPECT_TRUE(ESM4::conditionFunctionName(-1).empty());
+    EXPECT_TRUE(ESM4::conditionFunctionName(201).empty());
     EXPECT_EQ(ESM4::conditionFunctionName(45), "GetDetected");
     EXPECT_EQ(ESM4::conditionFunctionName(143), "GetCurrentAIProcedure");
     EXPECT_EQ(ESM4::conditionFunctionName(180), "GetDetectionLevel");
