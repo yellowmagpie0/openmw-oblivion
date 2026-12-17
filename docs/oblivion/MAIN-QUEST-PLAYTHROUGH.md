@@ -45,3 +45,9 @@ par06 Bridge left Kathutet disabled in 037E8F even though his AI had reached the
 arrivalred failed both directions. arrivalfocus2 passed 68 enable-parent and AI tests. arrivalall passed 2,503 engine, 3,376 component and 664 Python tests. par07 recovered the greeting on loading Bridge. Repeated the hour wait and road from par04 Clear in par08 without an intervening reload. kath.py found Kathutet enabled with both placement and AI in 03687C. He approached and opened greeting 03C93C. The unrelated Haskill HUD label still appears.
 
 Resume at par08 Watch (`72173554f3d05a0c4bdecd0e41122804852a5cb75a054764f8f76fae239a55dd`) for the duel.
+
+## The Bands of the Chosen
+
+Asked about Mankar and chose battle. Defeated Kathutet with the Steel Claymore at normal difficulty and took the Bands and Purging Flame. Paradise scripts resurrected both Runts. They caught up at the entrance and killed Bendu several times. verify_paradise_bands.py passed with par08 Watch, Duel, Loot and log (including the first lock message), par09 Locked after replaying from Across, and par10 Loaded. Excluded par08 Equipped, a delayed save after dying and reloading.
+
+Resume at par08 Loot (`ff2eea30dd6931fe4af651b7a57eb4131e12a449c007f401ce96acbe00cd2733`) for a safer trip to the Forbidden Grotto.
