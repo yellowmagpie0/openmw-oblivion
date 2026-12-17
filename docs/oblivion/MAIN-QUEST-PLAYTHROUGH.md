@@ -109,3 +109,9 @@ Replaying KingsPassage (`ae13fe8b1ec4ecf34da1c3a3ea308a738897797a7d6fee084d6fc92
 The King killed the player on the default bridge crossing and at reduced difficulty on retries. Resumed from mis03 KingsPassage at close range. Won with the claymore using the in-game difficulty slider at −100 for this fight, restored it to 0 immediately and took the key and staff. At 0, two staff impacts hit both guardians for rates of 21 then 35.7 with 70 weakness, killing both. The standard verify_miscarcand_escape.py passed on KingsPassage, mis05 KingKey, Escaped, mis06 Loaded and the mis05 log, including both hidden walls.
 
 Resume at mis05 Escaped (`bff01249c92901a115aae3b6d48dd78f8a8d89e08e718a5fc30a11c7679270dc`). Clear the goblin and deliver the stone in the Great Hall.
+
+## Miscarcand complete
+
+Martin and Jauffre spoke in the Great Hall. Delivered the stone and agreed to seek the Countess’s support. verify_miscarcand_delivery.py passed on mis06 GreatHall, Assigned and log and def01 Loaded. The stone and inventory script were removed, fame rose by two to 12 and Defense of Bruma started at 10.
+
+Resume at mis06 Assigned (`fc880dd98be84c91677aa840a2b34ebc1aeec6438a8cc7e104562bf9d38e3f69`). Seek an audience at Castle Bruma and meet the council at the chapel.
