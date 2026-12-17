@@ -121,3 +121,9 @@ The first ending passed verify_dragonfires_finale.py (fire02 Wall), but the came
 lookred failed on looking. lookall passed 2,506 engine, 3,376 component and 664 Python tests. Fresh process fire03 loaded Temple. The scene logged movement, fighting and view switching locked with looking available. Mouse input after farewell followed Martin to the altar and then the fight overhead. Stages 50 to 54 took 8.0 seconds and 58 to 60 took 51.5 seconds. See journal scenes 199–206.
 
 Next check Ocato's commission and the completed state through reload.
+
+## Light the Dragonfires completed
+
+The shipped outro ran for 58 seconds. Told Ocato what happened, received the Champion title and discussed the armor. verify_dragonfires_finale.py passed with fire03 Finished (`baa9f31cf51ee478e223a73f3f84cb7748baed211c4bb5fc655dff7893080c35`) and cold fire04 Loaded against fire03/console.log. The journal shows the stage 100 ending under Finished. Baurus survived. 211 pictures.
+
+verify_dragonfires_survivors.py passed its two save checks but expected separate disable traces for 08FD02 and 08FD04. Both ACHRs have XESP 031C74. Local endguards.py passed the same two save checks and the ordered rumor, child cascade and parent disable events. Next collect the Imperial Dragon Armor from this commission.
