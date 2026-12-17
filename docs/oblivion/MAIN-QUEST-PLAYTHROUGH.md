@@ -190,3 +190,9 @@ Resume at burd12 Tower (`33821b25874a5b2999e33bda38390cb4c6a937959bf28fc551443c9
 Burd killed both lower-floor Dremora. All three companions defended Bendu against the second. Used the north door and rested before the ramp. The standard verify_bruma_rending_halls.py passed on burd12 Tower, the burd13 log, burd13 Ramp and burd14 Ramped. The party stayed together and distinct.
 
 Resume at burd13 Ramp (`88a98af0eb3120a913b55d3aca55223491321afa39611c569dd26e8c2601d089`). Take the curved ramps and blade corridor to the Fury Spike balcony.
+
+## Fury Spike balcony
+
+The blade hit Bendu for 27 damage and Burd for 35. Burd killed the scamp and both guards survived. The standard verify_bruma_hall_ascent.py passed on burd13 Ramp, both legs in the burd14 log, BeforeBlade, Swing, UpperExit, Balcony and burd15 Loaded. The gallery includes the party on the balcony.
+
+Resume at burd14 Balcony (`b5f0c78a394aa872a2999d8c9b2fc029dc04eec4d70b9962eb0a86efa2639ab7`). Climb to the Corridors of Dark Salvation.
