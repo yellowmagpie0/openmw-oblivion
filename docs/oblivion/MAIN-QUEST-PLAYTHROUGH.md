@@ -61,3 +61,9 @@ Resume at mist01 Restored (`89b5c4367a8b20545af9908d04085d35a352556f98df49271176
 Freed Casnar at stage 51. His AI reached the tomb, but his physical reference was still in the Hall while outside the active area. Check all four at the shrine. The standard verify_sancre_prison_key.py passed on mist01 Defeated, KastavKeyTaken, BeyondPrisonDoor and log. The key moved from Kastav to Bendu, unlocked the level 70 door and allowed passage.
 
 Resume at mist01 BeyondPrisonDoor (`4a8b7d4d3bb69fb4e0ee1d0fb0457afb1f1dfa8c898e297a51f5785dcf9145d5`). Find Valdemar in the prison and Alain in the catacombs.
+
+## Four Blades freed
+
+Valdemar took the ghost door and headed through the hub. Revisiting the Hall placed Casnar in the tomb. Alain killed Bendu on the first attempt. Reloaded mist01 Catacombs, equipped the steel claymore and spare armor and won. The stage 53 check from verify_sancre_shrine.py passed on div04 AlainFreed with four counted and one barrier remaining.
+
+Resume at div04 AlainFreed (`9bf7edd606fef7bb1f8dcca2e2c7c9b36a751e20b59cdad154d41c6bde36b841`). Return through the Hall and hub to the shrine.
