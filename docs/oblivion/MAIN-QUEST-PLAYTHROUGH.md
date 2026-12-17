@@ -55,3 +55,9 @@ For this Oblivion.esm-only run with the installed GOTY artwork, append [these ei
 Compared div03 Rielus and mist01 Restored. All eight archives mounted in order, the missing NIF error disappeared and the white flame replaced the yellow box (mist/before.png and mist01/frames/ghost.png). Player position, inventory and quests matched.
 
 Resume at mist01 Restored (`89b5c4367a8b20545af9908d04085d35a352556f98df492711760ff620b9c126`). Three Blades remain. Take the hub to the Hall of Judgement.
+
+## Kastav’s key
+
+Freed Casnar at stage 51. His AI reached the tomb, but his physical reference was still in the Hall while outside the active area. Check all four at the shrine. The standard verify_sancre_prison_key.py passed on mist01 Defeated, KastavKeyTaken, BeyondPrisonDoor and log. The key moved from Kastav to Bendu, unlocked the level 70 door and allowed passage.
+
+Resume at mist01 BeyondPrisonDoor (`4a8b7d4d3bb69fb4e0ee1d0fb0457afb1f1dfa8c898e297a51f5785dcf9145d5`). Find Valdemar in the prison and Alain in the catacombs.
