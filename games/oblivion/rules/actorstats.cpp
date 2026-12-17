@@ -1,3 +1,5 @@
+#include "characterdefaults.hpp"
+#include <components/esm4/actorvalueids.hpp>
 #include "actorstats.hpp"
 
 #include <algorithm>
@@ -74,19 +76,28 @@ namespace ESM4
             validateNpcAutoStatsSettings(settings);
             if (input.mLevel < 1 || input.mSpecialization > 2
                 || std::ranges::any_of(input.mFavoredAttributes, [](auto value) { return value > 7; })
-                || std::ranges::any_of(input.mMajorSkills, [](auto value) { return value < 12 || value > 32; })
+                || std::ranges::any_of(input.mMajorSkills, [](auto value) { return !ESM4::AV::isSkill(value); })
                 || std::ranges::any_of(input.mSkills,
-                    [](const auto& skill) { return skill.mGoverningAttribute > 7 || skill.mSpecialization > 2; })
+                    [](const auto& skill) {
+                        return !ESM4::AV::isAttribute(skill.mGoverningAttribute) || skill.mSpecialization > 2;
+                    })
                 || std::ranges::any_of(input.mRaceBonuses,
-                    [](const auto& bonus) { return bonus.mSkill != -1 && (bonus.mSkill < 12 || bonus.mSkill > 32); }))
+                    [](const auto& bonus) { return bonus.mSkill != -1 && !ESM4::AV::isSkill(bonus.mSkill); }))
                 throw std::invalid_argument("unsupported native NPC auto-calculation input");
             const auto rounded = [](double value) {
                 if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<float>::max())
                     throw std::invalid_argument("native NPC auto-calculation float overflow");
                 return static_cast<float>(value);
             };
-            const auto storeByte = [](float value) {
-                const double capped = std::min(double(value), 100.0);
+            // Native automatic stat progression, before race and class adjustments.
+            constexpr double majorSkillBase = 25;
+            constexpr double minorSkillBase = 5;
+            constexpr double specializationBase = 5;
+            constexpr float minorSkillPerLevel = .1f;
+            constexpr double specializationPerLevel = .5;
+            constexpr float minorAttributePerLevel = .2f;
+            const auto storeByte = [](float value, int cap) {
+                const double capped = std::min(double(value), double(cap));
                 const double lower = std::floor(capped);
                 const double fraction = capped - lower;
                 // Native FISTP uses nearest-even. Do not depend on the host fenv.
@@ -96,13 +107,13 @@ namespace ESM4
                 return static_cast<std::uint8_t>(static_cast<std::int32_t>(result));
             };
             const auto major = [&](std::size_t index) {
-                return std::ranges::find(input.mMajorSkills, index + 12) != input.mMajorSkills.end();
+                return std::ranges::find(input.mMajorSkills, ESM4::AV::skillId(index)) != input.mMajorSkills.end();
             };
             const auto gained = input.mLevel - 1;
             NpcAutoStats result{};
             for (std::size_t attribute = 0; attribute < result.mAttributes.size(); ++attribute)
             {
-                if (!player && attribute == 6)
+                if (!player && attribute == AV::Personality)
                 {
                     result.mAttributes[attribute] = input.mAuthoredPersonality;
                     continue;
@@ -114,18 +125,21 @@ namespace ESM4
                     value = rounded(double(value) + settings.mSecondaryAttributeBonus);
                 for (std::size_t skill = 0; skill < input.mSkills.size(); ++skill)
                     if (applyClass && input.mSkills[skill].mGoverningAttribute == attribute)
-                        value = rounded(double(value) + gained * (major(skill) ? 1.0 : double(.2f)));
-                result.mAttributes[attribute] = storeByte(value);
+                        value = rounded(double(value) + gained * (major(skill) ? 1.0 : double(minorAttributePerLevel)));
+                result.mAttributes[attribute] = storeByte(value, AttributeCap);
             }
             for (std::size_t skill = 0; skill < result.mSkills.size(); ++skill)
             {
-                float value = applyClass && major(skill) ? rounded(gained + 25.0) : rounded(gained * double(.1f) + 5);
+                float value = applyClass && major(skill)
+                    ? rounded(gained + majorSkillBase)
+                    : rounded(gained * double(minorSkillPerLevel) + minorSkillBase);
                 if (applyClass && input.mSkills[skill].mSpecialization == input.mSpecialization)
-                    value = rounded(double(rounded(double(value) + 5)) + gained * .5);
+                    value = rounded(
+                        double(rounded(double(value) + specializationBase)) + gained * specializationPerLevel);
                 for (const auto& bonus : input.mRaceBonuses)
-                    if (bonus.mSkill == static_cast<int>(skill + 12))
+                    if (bonus.mSkill == static_cast<int>(ESM4::AV::skillId(skill)))
                         value = rounded(double(value) + bonus.mBonus);
-                result.mSkills[skill] = storeByte(value);
+                result.mSkills[skill] = storeByte(value, AV::SkillCap);
             }
             return result;
         }

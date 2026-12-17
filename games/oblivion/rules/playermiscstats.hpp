@@ -13,6 +13,11 @@
 namespace ESM4
 {
     inline constexpr std::string_view PlayerMiscStatPrefix = "pc_misc_stat.";
+    // Selected GetPCMiscStat indices. Keep the numeric suffixes of existing save keys.
+    namespace MiscStat
+    {
+        enum Index { SkillIncreases = 2, PlacesFound = 7, BooksRead = 17, SkillBooksLearned = 18, Murders = 32 };
+    }
     inline constexpr std::int32_t PlayerMiscStatCount = 34;
 
     inline std::string playerMiscStatKey(std::int64_t index)

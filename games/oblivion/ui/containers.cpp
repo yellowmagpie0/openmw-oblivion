@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "windows.hpp"
 #include <apps/openmw/mwgui/container.hpp>
@@ -147,14 +148,15 @@ namespace Oblivion
                     return static_cast<int>(MWWorld::Game::getScriptActorValue(world, key, index, false).value_or(0));
                 };
                 const auto skill = [&](const ESM::FormKey& key) {
-                    return ESM4::effectiveCombatSkill(value(key, 31), value(key, 7), physical);
+                    return ESM4::effectiveCombatSkill(
+                        value(key, ESM4::AV::Sneak), value(key, ESM4::AV::Luck), physical);
                 };
                 const auto chance = ESM4::pickpocketChance(skill(ESM::FormKey::dynamic("player", 1)), skill(target),
                     amount, ESM4::buildPickpocketSettings(settings));
                 if (ESM4::pickpocketCheckSucceeds(*plan.mCheck, chance, Misc::Rng::roll0to99(world.getPrng())))
                 {
                     if (operation == ESM4::PickpocketOperation::Take)
-                        MWWorld::Game::usePlayerSkill(world, 31, 1);
+                        MWWorld::Game::usePlayerSkill(world, ESM4::AV::Sneak, 1);
                     return true;
                 }
                 if (!plan.mFailureCanBeDetected)
@@ -163,7 +165,8 @@ namespace Oblivion
                 mPickpocketDetected = true;
                 MWWorld::Game::recordPlayerFactionOffense(world, target, ESM4::FactionFlag::PlayerTheft);
                 const auto* npcClass = store.get<ESM4::Class>().search(mActor.get<ESM4::Npc>()->mBase->mClass);
-                if (ESM4::crimeReportEligible({ true, true, false, value(target, 36), npcClass && (npcClass->mData.mFlags & 2) }))
+                if (ESM4::crimeReportEligible({ true, true, false, value(target, ESM4::AV::Responsibility),
+                        npcClass && (npcClass->mData.mFlags & 2) }))
                 {
                     const auto player = world.getPlayerPtr();
                     const int bounty = player.getClass().getNpcStats(player).getBounty();

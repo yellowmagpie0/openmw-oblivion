@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "services.hpp"
@@ -126,13 +127,14 @@ namespace
                 ? ESM4::REC_ARMO : ESM4::REC_WEAP)) return reject("deleted-or-retyped-winner");
         definition->mBase = *itemKey;
         const auto settings = nativeRepairSettings(store);
-        const int skill = combat->getPlayerIntegerValue(12);
-        const int amount = ESM4::repairAmount(skill, combat->getPlayerIntegerValue(0), settings);
+        const int skill = combat->getPlayerIntegerValue(ESM4::AV::Armorer);
+        const int amount = ESM4::repairAmount(skill, combat->getPlayerIntegerValue(ESM4::AV::Strength), settings);
         const float before = item.getCellRef().getNativeItemCondition().value_or(definition->mMaxCondition);
         const auto after = ESM4::repairedCondition(before, definition->mMaxCondition, amount);
         if (!after) return reject("condition-or-amount");
-        const float chance = ESM4::repairHammerBreakChance(skill, combat->getPlayerIntegerValue(7), settings);
-        MWWorld::oblivionPlayerSkillProgressRequirement(store, player, 12);
+        const float chance
+            = ESM4::repairHammerBreakChance(skill, combat->getPlayerIntegerValue(ESM4::AV::Luck), settings);
+        MWWorld::oblivionPlayerSkillProgressRequirement(store, player, ESM4::AV::Armorer);
         auto debit = inventory.prepareItemRemoval(tool, 1);
         if (debit->getCount() != 1 || !debit->isValid()) return reject("hammer-debit");
         MWWorld::CellRef condition(item.getCellRef());
@@ -144,7 +146,7 @@ namespace
         if (broken && !debit->commit()) throw std::logic_error("native repair hammer debit changed");
         if (!item.getCellRef().swapNativeItemCondition(condition))
             throw std::logic_error("native repaired condition cannot publish");
-        MWWorld::Game::usePlayerSkill(*native, 12, 0);
+        MWWorld::Game::usePlayerSkill(*native, ESM4::AV::Armorer, 0);
         Log(Debug::Info) << "M13 repair committed: item=" << definition->mBase.serialize()
             << " condition=" << before << "->" << *after << " amount=" << amount
             << " roll=" << roll << " break_chance=" << chance << " hammer_broken=" << broken

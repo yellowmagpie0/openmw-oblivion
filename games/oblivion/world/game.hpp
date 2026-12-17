@@ -1,5 +1,6 @@
 #pragma once
 
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
@@ -445,7 +446,8 @@ namespace MWWorld
         static std::uint32_t equipmentSlots(const World& gameWorld, const Ptr& item, int sharedSlot);
         static void playerEquipmentChanged(World& gameWorld);
         static bool setPlayerHotkey(World& gameWorld, const ESM::RefId& sharedId, int hotkey);
-        static std::optional<std::array<ESM::RefId, 8>> playerItemHotkeys(const World& gameWorld);
+        static std::optional<std::array<ESM::RefId, Oblivion::InventoryHotkeyCount>> playerItemHotkeys(
+            const World& gameWorld);
         static std::optional<std::vector<std::pair<ESM::RefId, std::uint32_t>>>
             referenceEquipment(const World& gameWorld, const Ptr& actor);
         static std::optional<ESM4::ActorDrawState> captureActorDrawState(const World& gameWorld, const Ptr& actor);

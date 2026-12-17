@@ -1,6 +1,8 @@
 #ifndef OPENMW_COMPONENTS_ESM4_RUNTIMESTATE_H
 #define OPENMW_COMPONENTS_ESM4_RUNTIMESTATE_H
 
+#include <games/oblivion/rules/inventorylimits.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/bounditemsource.hpp>
 #include <games/oblivion/rules/magiccaster.hpp>
 #include <games/oblivion/rules/potionattributes.hpp>
@@ -118,19 +120,20 @@ namespace ESM4
         std::int32_t mCount = 0;
         // -1 identifies an item category without condition/charge. A value of
         // zero is a valid broken or discharged item.
-        double mCondition = -1; // Envelope: legacy int32 exact; version24 stores native binary32.
-        float mCharge = -1.f;
+        double mCondition
+            = Oblivion::NoItemCondition; // Envelope: legacy int32 exact; version24 stores native binary32.
+        float mCharge = Oblivion::NoItemCharge;
         // TES4 biped bits occupy the low 16 bits. M13 reserves the next three
         // bits for the weapon, ammunition, and portable-light pseudo-slots.
         std::uint32_t mEquippedSlots = 0;
         // Oblivion exposes eight quick keys. -1 means that no key is bound.
-        std::int8_t mHotkey = -1;
+        std::int8_t mHotkey = Oblivion::UnassignedHotkey;
         // A non-null owner survives theft/transfer until the item is sold to
         // a legitimate merchant. M15 consumes this identity for crime.
         ESM::FormKey mOwner;
         // Portable lights keep a fractional burn duration independently from
         // durability and enchantment charge. -1 selects the base duration.
-        float mRemainingUsageTime = -1.f;
+        float mRemainingUsageTime = Oblivion::NoUsageTime;
         // v41: native ownership extras of this exact inventory instance.
         std::optional<std::int32_t> mOwnershipRank = std::nullopt;
         ESM::FormKey mOwnershipGlobal = {};
@@ -431,7 +434,7 @@ namespace ESM4
         float mMagnitude = 5.f;
         float mDuration = 1.f;
         // v100: Health is a recoverable drain; Fatigue keeps its timed damage/restoration.
-        std::uint8_t mActorValue = 10;
+        std::uint8_t mActorValue = ESM4::AV::Fatigue;
         friend bool operator==(const RuntimeIngredientRestoration&, const RuntimeIngredientRestoration&) = default;
     };
 
@@ -476,7 +479,7 @@ namespace ESM4
         float mDelta = 0;
         float mRemaining = 0;
 
-        bool isDamageOverTime() const { return mActorValue == 8; }
+        bool isDamageOverTime() const { return mActorValue == ESM4::AV::Health; }
         void validate() const;
         friend bool operator==(const RuntimeMeleeEnchantmentModifier&, const RuntimeMeleeEnchantmentModifier&) = default;
     };
@@ -489,7 +492,7 @@ namespace ESM4
         ActorValueProcess mProcess = ActorValueProcess::Active;
         // TES4 AV0..71. Preserve each modifier's presence independently from
         // its value. Bases are resolved native values, never shared UI views.
-        std::array<ActorValueState, 72> mValues{};
+        std::array<ActorValueState, ESM4::AV::Count> mValues{};
         // v44: reference-owned crime gold; AV37 has no base-form field.
         // Absence preserves legacy scalar storage; readers never infer a realm.
         std::optional<CrimeBountyState> mBounty;

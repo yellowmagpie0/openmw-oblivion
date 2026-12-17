@@ -17,7 +17,6 @@
 #include <functional>
 #include <iomanip>
 #include <limits>
-#include <limits>
 #include <locale>
 #include <set>
 #include <sstream>
@@ -3024,7 +3023,7 @@ namespace ESM4
                     {
                         PotionAttributeState effect{nativeKey(), reader.float32(), reader.float32(), {}};
                         const auto modifierCount = reader.count();
-                        if (modifierCount > 8)
+                        if (modifierCount > ESM4::AV::AttributeCount)
                             throw std::runtime_error("TES4 potion attribute list exceeds the size limit");
                         for (std::uint32_t k = 0; k < modifierCount; ++k)
                             effect.mModifiers.push_back({reader.integer<std::uint8_t>(), reader.float32()});

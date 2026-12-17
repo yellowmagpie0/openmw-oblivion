@@ -1,3 +1,4 @@
+#include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -122,13 +123,14 @@ namespace MWWorld
         if (data.mAssociatedForm || data.mAssociatedData != ESM4::AV::Fatigue) return {};
         // ENIT's upper three bytes are padding in original records. Food and
         // non-food ingestion have different potency; never infer one from EFIT.
-        const auto flags = ingredient.mEnchantment.flags & 0xff;
-        if (effect.mId == ESM::fourCC("REFA") && flags == 3
-            && data.mFlags == 0x01000870 && data.mSchool == 5 && data.mResistanceActorValue == -1)
+        const auto flags = ESM4::EffectProfile::itemFlags(ingredient.mEnchantment.flags);
+        if (effect.mId == ESM::fourCC("REFA") && flags == ESM4::EffectProfile::ManualFood
+            && ESM4::EffectProfile::matchesRestoration(data, ESM4::EffectProfile::RestoreResource, ESM4::AV::Fatigue))
             return ESM4::IngredientFatigueProfile{};
-        if (effect.mId == ESM::fourCC("DGFA") && flags == 1
-            && data.mFlags == 0x01001c75 && data.mBaseCost == 4.4f
-            && data.mSchool == 2 && data.mResistanceActorValue == ESM4::AV::ResistMagic)
+        if (effect.mId == ESM::fourCC("DGFA") && flags == ESM4::EffectProfile::ManualValue
+            && data.mFlags == ESM4::EffectProfile::DamageFatigue
+            && data.mBaseCost == ESM4::EffectProfile::DamageFatigueCost
+            && data.mSchool == ESM4::EffectProfile::Destruction && data.mResistanceActorValue == ESM4::AV::ResistMagic)
             return ESM4::NoviceIngredientFatigueDamage;
         return {};
     }
@@ -137,7 +139,9 @@ namespace MWWorld
         const ESMStore& store, const ESM4::Ingredient& ingredient)
     {
         if ((ingredient.mFlags & ESM4::Rec_Deleted) || !ingredient.mScriptId.isZeroOrUnset()
-            || ingredient.mEffects.empty() || (ingredient.mEnchantment.flags & 0xff) != 1) return {};
+            || ingredient.mEffects.empty()
+            || ESM4::EffectProfile::itemFlags(ingredient.mEnchantment.flags) != ESM4::EffectProfile::ManualValue)
+            return {};
         const auto key = store.get<ESM4::Ingredient>().findFormKey(ESM::RefId(ingredient.mId));
         if (!key) return {};
         if (const auto* winner = store.getFormKeyIndex().winner(*key);
@@ -148,17 +152,19 @@ namespace MWWorld
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
         if (!definition || !definition->mData) return {};
         const auto& data = *definition->mData;
-        if (data.mFlags != 0x01000870 || data.mBaseCost != 10.f || data.mAssociatedForm
-            || data.mAssociatedData != ESM4::AV::Health || data.mSchool != 5 || data.mResistanceActorValue != -1) return {};
+        if (data.mBaseCost != ESM4::EffectProfile::RestoreHealthCost
+            || !ESM4::EffectProfile::matchesRestoration(data, ESM4::EffectProfile::RestoreResource, ESM4::AV::Health))
+            return {};
         return ESM4::NoviceIngredientHealthRestoration;
     }
 
     static bool supportsEnduranceFood(const ESMStore& store, const ESM4::Ingredient& ingredient)
     {
         const auto key = store.get<ESM4::Ingredient>().findFormKey(ESM::RefId(ingredient.mId));
-        if (!key
-            || (ingredient.mFlags & ESM4::Rec_Deleted) || !ingredient.mScriptId.isZeroOrUnset()
-            || ingredient.mEffects.empty() || (ingredient.mEnchantment.flags & 0xff) != 3) return false;
+        if (!key || (ingredient.mFlags & ESM4::Rec_Deleted) || !ingredient.mScriptId.isZeroOrUnset()
+            || ingredient.mEffects.empty()
+            || ESM4::EffectProfile::itemFlags(ingredient.mEnchantment.flags) != ESM4::EffectProfile::ManualFood)
+            return false;
         if (const auto* winner = store.getFormKeyIndex().winner(*key);
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR)) return false;
         const auto& effect = ingredient.mEffects.front();
@@ -167,8 +173,8 @@ namespace MWWorld
             || effect.mRange || effect.mArea || effect.mActorValue != ESM4::AV::Endurance || effect.mScriptEffect
             || !definition || !definition->mData) return false;
         const auto& data = *definition->mData;
-        return data.mFlags == 0x00100870 && data.mBaseCost == 38.f && !data.mAssociatedForm
-            && data.mAssociatedData == 0 && data.mSchool == 5 && data.mResistanceActorValue == -1;
+        return data.mBaseCost == ESM4::EffectProfile::RestoreAttributeCost
+            && ESM4::EffectProfile::matchesRestoration(data, ESM4::EffectProfile::RestoreAttribute, 0);
     }
 
     namespace
@@ -177,18 +183,19 @@ namespace MWWorld
         bool supportsDrainHealthFood(const ESMStore& store, const ESM4::Ingredient& ingredient)
         {
             const auto key = store.get<ESM4::Ingredient>().findFormKey(ESM::RefId(ingredient.mId));
-            if (!key
-                || (ingredient.mFlags & ESM4::Rec_Deleted) || ingredient.mEffects.empty()
-                || (ingredient.mEnchantment.flags & 0xff) != 3) return false;
+            if (!key || (ingredient.mFlags & ESM4::Rec_Deleted) || ingredient.mEffects.empty()
+                || ESM4::EffectProfile::itemFlags(ingredient.mEnchantment.flags) != ESM4::EffectProfile::ManualFood)
+                return false;
             if (const auto* winner = store.getFormKeyIndex().winner(*key);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR)) return false;
             const auto& effect = ingredient.mEffects.front();
             const auto* definition = ingredientEffectDefinition(store, effect.mId);
             return effect.mId == ESM::fourCC("DRHE") && effect.mRange == ESM4::SpellEffect::Self && !effect.mArea
                 && effect.mMagnitude && effect.mDuration && effect.mActorValue == ESM4::AV::Health
-                && !effect.mScriptEffect && definition && definition->mData
-                && !definition->mData->mAssociatedForm && definition->mData->mAssociatedData == ESM4::AV::Health
-                && definition->mData->mFlags == 0x01001c77 && definition->mData->mSchool == 2
+                && !effect.mScriptEffect && definition && definition->mData && !definition->mData->mAssociatedForm
+                && definition->mData->mAssociatedData == ESM4::AV::Health
+                && definition->mData->mFlags == ESM4::EffectProfile::DrainHealth
+                && definition->mData->mSchool == ESM4::EffectProfile::Destruction
                 && definition->mData->mResistanceActorValue == ESM4::AV::ResistMagic;
         }
     }
@@ -253,7 +260,7 @@ namespace MWWorld
         if (!scriptOwner.isNull()) scripts->retireConsumedInventoryOwner(scriptOwner);
         if (!(ingredient->mEnchantment.flags & 2))
         {
-            MWWorld::Game::usePlayerSkill(*native, 19, 1);
+            MWWorld::Game::usePlayerSkill(*native, ESM4::AV::Alchemy, 1);
             Log(Debug::Info) << "M16 Alchemy ingredient use: ingredient=" << key->serialize();
         }
         Log(Debug::Info) << "TES4 ingredient consumed: ingredient=" << key->serialize()
@@ -604,8 +611,9 @@ namespace MWWorld
 
         const ESM4::EffectSetting* resolveTravenImmolation(const ESMStore& store, const ESM4::Spell& spell)
         {
-            if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
-                || spell.mData->mType != ESM4::SpellData::Spell || spell.mData->mFlags != 0x1b || spell.mEffects.size() != 1)
+            constexpr unsigned immolationFlags = 0x1b;
+            if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Spell
+                || spell.mData->mFlags != immolationFlags || spell.mEffects.size() != 1)
                 return nullptr;
             const auto& effect = spell.mEffects.front();
             if (effect.mId != ESM::fourCC("FIDG") || effect.mActorValue != ESM4::AV::Health || effect.mRange || effect.mArea
@@ -613,7 +621,8 @@ namespace MWWorld
                 return nullptr;
             const auto* definition = ingredientEffectDefinition(store, effect.mId);
             if (!definition || !definition->mData || definition->mData->mAssociatedData != ESM4::AV::Health
-                || definition->mData->mSchool != 2 || definition->mData->mResistanceActorValue != ESM4::AV::ResistFire)
+                || definition->mData->mSchool != ESM4::EffectProfile::Destruction
+                || definition->mData->mResistanceActorValue != ESM4::AV::ResistFire)
                 return nullptr;
             return definition;
         }
@@ -686,8 +695,11 @@ namespace MWWorld
         }
         if (!definition || !definition->mData) return {};
         const auto& data = *definition->mData;
-        if (data.mAssociatedData != ESM4::AV::Health || data.mSchool != 2 || data.mResistanceActorValue != ESM4::AV::ResistFire
-            || (data.mFlags & 0x51) != 0x51 || (data.mFlags & 0x180)) return {};
+        if (data.mAssociatedData != ESM4::AV::Health || data.mSchool != ESM4::EffectProfile::Destruction
+            || data.mResistanceActorValue != ESM4::AV::ResistFire
+            || (data.mFlags & ESM4::EffectProfile::EnvironmentalFire) != ESM4::EffectProfile::EnvironmentalFire
+            || (data.mFlags & (ESM4::EffectProfile::NoMagnitude | ESM4::EffectProfile::NoDuration)))
+            return {};
         return OblivionEnvironmentalFire{spell.mFormKey, static_cast<float>(effect.mMagnitude),
             static_cast<float>(effect.mDuration), 0};
     }
@@ -826,8 +838,8 @@ namespace MWWorld
             || effect.mDuration || effect.mScriptEffect)
             return {};
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
-        if (!definition || !definition->mData || definition->mData->mSchool != 0
-            || definition->mData->mResistanceActorValue != -1)
+        if (!definition || !definition->mData || definition->mData->mSchool != ESM4::EffectProfile::Alteration
+            || definition->mData->mResistanceActorValue != ESM4::EffectProfile::NoResistance)
             return {};
         return resolveUtilityProjectile(*definition, effect, 0);
     }
@@ -1120,9 +1132,12 @@ namespace MWWorld
         if (isTimedShockStaff(enchantment))
         {
             const auto* weakness = ingredientEffectDefinition(store, ESM::fourCC("WKSH"));
-            if (!weakness || !weakness->mData || weakness->mData->mAssociatedData != enchantment.mEffects.back().mActorValue
-                || weakness->mData->mSchool != 2 || weakness->mData->mResistanceActorValue != ESM4::AV::ResistMagic
-                || (weakness->mData->mFlags & 0x41) != 0x41)
+            if (!weakness || !weakness->mData
+                || weakness->mData->mAssociatedData != enchantment.mEffects.back().mActorValue
+                || weakness->mData->mSchool != ESM4::EffectProfile::Destruction
+                || weakness->mData->mResistanceActorValue != ESM4::AV::ResistMagic
+                || (weakness->mData->mFlags & ESM4::EffectProfile::HostileProjectile)
+                    != ESM4::EffectProfile::HostileProjectile)
                 return {};
             // The flight carries the rate. Each recipient owns both durations after impact.
             auto launch = enchantment.mEffects.front();

@@ -1,3 +1,5 @@
+#include <components/esm4/effectprofiles.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include "oblivioncombatdata.hpp"
 
 #include <apps/openmw/mwworld/esmstore.hpp>
@@ -41,8 +43,10 @@ namespace MWWorld
                 const auto* setting = oblivionWeaponEffect(store, effect.mId);
                 if (!setting || !setting->mData || effect.mScriptEffect) return {};
                 const auto flags = setting->mData->mFlags;
-                costs.push_back({setting->mData->mBaseCost, effect.mMagnitude, effect.mArea, effect.mDuration,
-                    effect.mRange, bool(flags & 0x100), bool(flags & 0x200), bool(flags & 0x80), bool(flags & 0x400000)});
+                costs.push_back({ setting->mData->mBaseCost, effect.mMagnitude, effect.mArea, effect.mDuration,
+                    effect.mRange, bool(flags & ESM4::EffectProfile::NoMagnitude),
+                    bool(flags & ESM4::EffectProfile::NoArea), bool(flags & ESM4::EffectProfile::NoDuration),
+                    bool(flags & ESM4::EffectProfile::SkipAutoCost) });
             }
         return ESM4::weaponEnchantmentCost(manual ? std::optional(enchantment.mData->mCost) : std::nullopt,
             costs, ESM4::buildWeaponEnchantmentCostSettings(settings));
@@ -59,15 +63,18 @@ namespace MWWorld
         {
             if (effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch || effect.mArea || effect.mDuration) return {};
             const auto* setting = oblivionWeaponEffect(store, effect.mId);
-            if (!setting || !setting->mData || setting->mData->mResistanceActorValue != 64) return {};
+            if (!setting || !setting->mData || setting->mData->mResistanceActorValue != ESM4::AV::ResistMagic)
+                return {};
             switch (effect.mId)
             {
                 case ESM::fourCC("DGHE"):
-                    if (effect.mActorValue != 8 || setting->mData->mAssociatedData != 8) return {};
+                    if (effect.mActorValue != ESM4::AV::Health || setting->mData->mAssociatedData != ESM4::AV::Health)
+                        return {};
                     result.mHealthDamage += effect.mMagnitude;
                     break;
                 case ESM::fourCC("DGSP"):
-                    if (effect.mActorValue != 9 || setting->mData->mAssociatedData != 9) return {};
+                    if (effect.mActorValue != ESM4::AV::Magicka || setting->mData->mAssociatedData != ESM4::AV::Magicka)
+                        return {};
                     result.mMagickaDamage += effect.mMagnitude;
                     break;
                 // Shadowhunt's zero-duration Turn Undead and Weakness to Poison

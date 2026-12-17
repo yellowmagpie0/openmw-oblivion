@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
@@ -320,9 +321,11 @@ namespace MWMechanics
             auto* implementation = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
             const auto* combat = implementation ? MWMechanics::combatService(*implementation) : nullptr;
             const auto* values = combat ? combat->findActorValues(key) : nullptr;
-            if (values && ESM4::composeActorValue(values->mValues[47], values->mOwner, values->mProcess) > 0.f)
+            if (values
+                && ESM4::composeActorValue(values->mValues[ESM4::AV::Invisibility], values->mOwner, values->mProcess)
+                    > 0.f)
                 alpha = mController.mPtr == getPlayer() ? 0.25f : 0.f;
-            chameleon = values ? std::clamp(ESM4::composeActorValue(values->mValues[46],
+            chameleon = values ? std::clamp(ESM4::composeActorValue(values->mValues[ESM4::AV::Chameleon],
                 values->mOwner, values->mProcess), 0.f, 100.f) : 0.f;
             if (const auto* scripts = implementation ? MWWorld::scriptHost(*implementation) : nullptr)
                 visibility = std::min(visibility, scripts->scriptedActorAlpha(key));
@@ -366,7 +369,7 @@ namespace MWMechanics
             {
                 // Store fractional use in native skill progress each
                 // frame, rather than losing a partial second on load.
-                MWWorld::Game::usePlayerSkill(*native, 13, inwater ? 1 : 0, duration);
+                MWWorld::Game::usePlayerSkill(*native, ESM4::AV::Athletics, inwater ? 1 : 0, duration);
                 Log(Debug::Verbose) << "M16 Athletics use: usage=" << (inwater ? 1 : 0)
                     << " seconds=" << duration << " experience="
                     << cls.getNpcStats(mController.mPtr).getSkill(ESM::Skill::Athletics).getProgress();
@@ -519,8 +522,11 @@ namespace MWMechanics
         const float cost = counter ? 0.f : ESM4::attackFatigueCost(weaponWeight,
             !creature && strike.mKind >= ESM4::MeleeStrikeKind::StandingPower,
             ESM4::buildAttackFatigueSettings(settings));
-        const auto fatigue = [&] { return mController.mPtr == world->getPlayerPtr()
-            ? service->getPlayerValue(10) : service->getNonPlayerValue(mController.mPtr, 10); };
+        const auto fatigue = [&] {
+            return mController.mPtr == world->getPlayerPtr()
+                ? service->getPlayerValue(ESM4::AV::Fatigue)
+                : service->getNonPlayerValue(mController.mPtr, ESM4::AV::Fatigue);
+        };
         const float before = fatigue();
         MWWorld::Ptr selectedTarget;
         if (const auto* melee = service->findMeleeState(actor); !counter && melee && melee->mAiIntent)
@@ -767,7 +773,7 @@ namespace MWMechanics
         const auto actor = ESM::FormKey::dynamic("player", 1);
         const auto group = ESM4::requestedDodgeGroup(movementFlags);
         const auto mastery = MWWorld::resolveOblivionMeleeInputSettings(world->getStore()).mMastery;
-        if (!ESM4::blockingDodgeAllowed({service->getPlayerBaseValue(26), group,
+        if (!ESM4::blockingDodgeAllowed({service->getPlayerBaseValue(ESM4::AV::Acrobatics), group,
                 controls && controls->mBlock, MWBase::Environment::get().getWindowManager()->isGuiMode()
                     || !input->getControlSwitch("playercontrols") || !input->getControlSwitch("playerfighting")
                     || !input->getControlSwitch("playerjumping"),
@@ -1525,7 +1531,7 @@ namespace MWMechanics
                 }
                 else
                 {
-                    if (service->getPlayerValue(49) > 0)
+                    if (service->getPlayerValue(ESM4::AV::Silence) > 0)
                     {
                         windows->messageBox("You are silenced.");
                         return false;
@@ -1551,9 +1557,11 @@ namespace MWMechanics
                             return false;
                         }
                     }
-                    const std::uint8_t skill = touchCharm ? 23 : (open || buoyancy) ? 20 : target ? 22 : 25;
+                    constexpr unsigned pointsPerSpellRank = 25;
+                    const auto skill = touchCharm ? ESM4::AV::Illusion : (open || buoyancy) ? ESM4::AV::Alteration
+                        : target ? ESM4::AV::Destruction : ESM4::AV::Restoration;
                     if (!greaterPower && !talosPower && !summonHaskill && (spell->mData->mLevel > 4
-                        || service->getPlayerIntegerValue(skill) < int(spell->mData->mLevel * 25)))
+                        || service->getPlayerIntegerValue(skill) < int(spell->mData->mLevel * pointsPerSpellRank)))
                     {
                         windows->messageBox(open || buoyancy ? "Your Alteration skill is too low to cast this spell."
                             : touchCharm ? "Your Illusion skill is too low to cast this spell."
@@ -1564,7 +1572,7 @@ namespace MWMechanics
                     const auto description = MWWorld::describeOblivionPlayerSpell(*world, *spell);
                     if (!description.mCost) return false;
                     cost = world->getGodModeState() ? 0.f : *description.mCost;
-                    if (service->getPlayerValue(9) < cost)
+                    if (service->getPlayerValue(ESM4::AV::Magicka) < cost)
                     {
                         windows->messageBox("You do not have enough Magicka to cast this spell.");
                         return false;
@@ -1658,7 +1666,7 @@ namespace MWMechanics
                 ? 1.f : oblivionCombatSpellPower(*world, mController.mPtr);
             for (float& magnitude : magnitudes) magnitude *= power;
             auto skillUse = amounts && !target && !selfScroll && !greaterPower && !cast.mReleased && nextTime >= cast.mReleaseTime
-                ? MWWorld::prepareOblivionCharacterGenerationSkillUse(*world, 25, 1, 1.f)
+                ? MWWorld::prepareOblivionCharacterGenerationSkillUse(*world, ESM4::AV::Restoration, 1, 1.f)
                 : std::optional<ESM4::CharacterGenerationState>{};
             MWWorld::Ptr powerTarget;
             MWWorld::Ptr restorationRecipient;
@@ -1690,14 +1698,14 @@ namespace MWMechanics
                 // slot, after the saved release owner commits. Powers, scrolls
                 // and rejected releases do not train Restoration here.
                 if (update->mApplied && amounts && !scroll && !greaterPower)
-                    MWWorld::Game::usePlayerSkill(*world, 25, 1);
+                    MWWorld::Game::usePlayerSkill(*world, ESM4::AV::Restoration, 1);
                 if (update->mApplied && buoyancy)
-                    MWWorld::Game::usePlayerSkill(*world, 20, 1);
+                    MWWorld::Game::usePlayerSkill(*world, ESM4::AV::Alteration, 1);
                 if (update->mApplied && charmApplied)
-                    MWWorld::Game::usePlayerSkill(*world, 23, 1);
+                    MWWorld::Game::usePlayerSkill(*world, ESM4::AV::Illusion, 1);
                 Log(Debug::Info) << "M16 native cast release: spell=" << cast.mSpell.serialize()
-                    << " applied=" << update->mApplied << " health=" << service->getPlayerValue(8)
-                    << " magicka=" << service->getPlayerValue(9);
+                    << " applied=" << update->mApplied << " health=" << service->getPlayerValue(ESM4::AV::Health)
+                    << " magicka=" << service->getPlayerValue(ESM4::AV::Magicka);
                 if (!update->mApplied)
                     windows->messageBox((greaterPower || talosPower) ? "The power could not be released."
                         : scroll ? "The scroll could not be released."
@@ -1725,7 +1733,7 @@ namespace MWMechanics
                     const auto key = powerTarget.getCellRef().getFormKey();
                     const auto* targetLife = service->findActorLife(key);
                     if (targetLife && targetLife->mPhase == ESM4::ActorLifePhase::Alive
-                        && service->getNonPlayerIntegerValue(powerTarget, 34) > 0
+                        && service->getNonPlayerIntegerValue(powerTarget, ESM4::AV::Confidence) > 0
                         && !MWWorld::Game::isCombatTarget(*world, key, actor).value_or(false)
                         && MWWorld::Game::executeStartCombat(*world, powerTarget, mController.mPtr))
                         Log(Debug::Info) << "M16 Star of the West hostile response: actor=" << key.serialize()
@@ -2700,8 +2708,8 @@ namespace MWMechanics
             if (input.mHeldSeconds > settings.mPowerAttackDelay)
             {
                 input.mHeldSeconds = 0;
-                const int acrobatics = player ? service->getPlayerBaseValue(26)
-                    : service->getNonPlayerBaseValue(actor, 26, world->getStore());
+                const int acrobatics = player ? service->getPlayerBaseValue(ESM4::AV::Acrobatics)
+                    : service->getNonPlayerBaseValue(actor, ESM4::AV::Acrobatics, world->getStore());
                 if (!ESM4::heldPowerAttackAllowed(acrobatics, world->isSwimming(mController.mPtr),
                         airborneForInput(), settings))
                     input.mQueued = ESM4::MeleeQueuedStrike::Ordinary;
@@ -2722,8 +2730,8 @@ namespace MWMechanics
         }
         if (selected)
         {
-            const int acrobatics = player ? service->getPlayerBaseValue(26)
-                : service->getNonPlayerBaseValue(actor, 26, world->getStore());
+            const int acrobatics = player ? service->getPlayerBaseValue(ESM4::AV::Acrobatics)
+                : service->getNonPlayerBaseValue(actor, ESM4::AV::Acrobatics, world->getStore());
             if (!ESM4::airborneMeleeStartAllowed(acrobatics, airborneForInput(), settingsForInput()))
             {
                 Log(Debug::Verbose) << "M15 melee start rejected: actor=" << actor.serialize()

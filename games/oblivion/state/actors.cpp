@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/mechanics/combatprojection.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
@@ -380,11 +381,11 @@ namespace MWMechanics
                 throw std::invalid_argument("native scroll Chameleon requires an Oblivion v93+ save");
             if (state.mVersion < ESM4::SaveVersion::IngredientEndurance)
                 for (const auto& effect : actor.mIngredientRestoration)
-                    if (effect.mActorValue == 5)
+                    if (effect.mActorValue == ESM4::AV::Endurance)
                         throw std::invalid_argument("ingredient Endurance restoration requires an Oblivion v102+ save");
             if (state.mVersion < ESM4::SaveVersion::IngredientTarget)
                 for (const auto& effect : actor.mIngredientRestoration)
-                    if (effect.mActorValue != 10)
+                    if (effect.mActorValue != ESM4::AV::Fatigue)
                         throw std::invalid_argument("ingredient Health drain requires an Oblivion v100+ save");
             if (state.mVersion < ESM4::SaveVersion::IngredientPotency)
                 for (const auto& effect : actor.mIngredientRestoration)

@@ -1,6 +1,7 @@
 #ifndef OPENMW_ESM4_PLAYERMECHANICS_H
 #define OPENMW_ESM4_PLAYERMECHANICS_H
 
+#include <components/esm4/actorvalueids.hpp>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -14,8 +15,8 @@ namespace ESM4
 
     struct PlayerCharacterStats
     {
-        std::array<float, 8> mAttributes{};
-        std::array<float, 21> mSkills{};
+        std::array<float, ESM4::AV::AttributeCount> mAttributes{};
+        std::array<float, ESM4::AV::SkillCount> mSkills{};
         float mHealth = 0.f;
         float mMagicka = 0.f;
         float mFatigue = 0.f;

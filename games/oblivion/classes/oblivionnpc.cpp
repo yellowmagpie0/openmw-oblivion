@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "oblivionnpc.hpp"
 
@@ -243,7 +244,7 @@ namespace MWClass
                 const auto attrs = attributes(statsRecord->mData.attribs);
                 for (std::size_t i = 0; i < attrs.size(); ++i)
                     data->mNpcStats.setAttribute(ESM::Attribute::indexToRefId(static_cast<int>(i)), attrs[i]);
-                const std::array<std::uint8_t, 21> skills = { statsRecord->mData.skills.armorer,
+                const std::array<std::uint8_t, ESM4::AV::SkillCount> skills = { statsRecord->mData.skills.armorer,
                     statsRecord->mData.skills.athletics, statsRecord->mData.skills.blade, statsRecord->mData.skills.block,
                     statsRecord->mData.skills.blunt, statsRecord->mData.skills.handToHand,
                     statsRecord->mData.skills.heavyArmor, statsRecord->mData.skills.alchemy,

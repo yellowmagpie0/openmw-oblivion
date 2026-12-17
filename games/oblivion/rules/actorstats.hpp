@@ -1,6 +1,7 @@
 #ifndef OPENMW_ESM4_ACTORSTATS_H
 #define OPENMW_ESM4_ACTORSTATS_H
 
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/actor.hpp>
 
 #include <cstdint>
@@ -84,7 +85,7 @@ namespace ESM4
         std::array<std::uint32_t, 2> mFavoredAttributes;
         std::array<std::uint32_t, 7> mMajorSkills; // Native AVs 12..32.
         std::uint32_t mSpecialization;
-        std::array<NpcSkillDefinition, 21> mSkills; // Winning SKILs in AV order.
+        std::array<NpcSkillDefinition, ESM4::AV::SkillCount> mSkills; // Winning SKILs in AV order.
         std::array<NpcRaceSkillBonus, 7> mRaceBonuses; // Ordered, signed, duplicates retained.
     };
 
@@ -92,8 +93,8 @@ namespace ESM4
 
     struct ActorCharacterBaseStats
     {
-        std::array<std::uint8_t, 8> mAttributes;
-        std::array<std::uint8_t, 21> mSkills;
+        std::array<std::uint8_t, ESM4::AV::AttributeCount> mAttributes;
+        std::array<std::uint8_t, ESM4::AV::SkillCount> mSkills;
         friend bool operator==(const ActorCharacterBaseStats&, const ActorCharacterBaseStats&) = default;
     };
 

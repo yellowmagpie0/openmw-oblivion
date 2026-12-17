@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include "boundequipment.hpp"
 
 #include <games/oblivion/rules/inventorymechanics.hpp>
@@ -40,7 +41,8 @@ namespace ESM4
         for (const auto& item : inventory)
             if (item.mBoundSource)
             {
-                if (item.mCount != 1 || item.mHotkey != -1 || !owners.contains(item.mBoundSource->mSpell)
+                if (item.mCount != 1 || item.mHotkey != Oblivion::UnassignedHotkey
+                    || !owners.contains(item.mBoundSource->mSpell)
                     || !sources.emplace(*item.mBoundSource, &item).second)
                     throw std::invalid_argument("orphan or duplicate bound equipment instance");
             }
@@ -59,7 +61,7 @@ namespace ESM4
                 throw std::invalid_argument("invalid or duplicate bound equipment grant");
             for (const auto& item : grant.mItems)
             {
-                if (!canonicalContent(item.mBase) || item.mCount != 1 || item.mHotkey != -1
+                if (!canonicalContent(item.mBase) || item.mCount != 1 || item.mHotkey != Oblivion::UnassignedHotkey
                     || !item.mEquippedSlots || (item.mEquippedSlots & ~InventorySlotMask)
                     || (grantSlots & item.mEquippedSlots) || !item.mBoundSource
                     || item.mBoundSource->mSpell != grant.mSpell || !expected.insert(*item.mBoundSource).second)

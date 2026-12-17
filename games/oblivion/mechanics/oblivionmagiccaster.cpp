@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionmagiccaster.hpp"
 
@@ -35,7 +36,8 @@ namespace MWMechanics
         if (!values)
             throw std::invalid_argument("native combat spell power requires actor-value authority");
         if (!player)
-            (void)service->getNonPlayerValue(actor, 8); // Validate reference/base/owner identity before the constant branch.
+            (void)service->getNonPlayerValue(
+                actor, ESM4::AV::Health); // Validate reference/base/owner identity before the constant branch.
         // Original NPC5E5630 always returns one, including Creature. Player's
         // god-mode branch delegates to it before reading skills/equipment.
         if (!player || world.getGodModeState())
@@ -74,8 +76,11 @@ namespace MWMechanics
                 ((definition->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor) ? heavy : light)[i] = true;
             }
         }
-        return ESM4::playerCombatSpellPower({service->getPlayerIntegerValue(10), service->getPlayerBaseValue(10),
-            service->getPlayerIntegerValue(27), service->getPlayerIntegerValue(18),
-            ESM4::armorCoverage(light, armor), ESM4::armorCoverage(heavy, armor)}, casting);
+        return ESM4::playerCombatSpellPower(
+            { service->getPlayerIntegerValue(ESM4::AV::Fatigue), service->getPlayerBaseValue(ESM4::AV::Fatigue),
+                service->getPlayerIntegerValue(ESM4::AV::LightArmor),
+                service->getPlayerIntegerValue(ESM4::AV::HeavyArmor), ESM4::armorCoverage(light, armor),
+                ESM4::armorCoverage(heavy, armor) },
+            casting);
     }
 }

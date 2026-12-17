@@ -1,3 +1,5 @@
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/runtimelimits.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -1467,7 +1469,7 @@ namespace MWWorld
         // its price. Buying and cancelled/rejected offers award nothing.
         if (!buying)
         {
-            try { MWWorld::Game::usePlayerSkill(gameWorld, 29, 0); }
+            try { MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Mercantile, 0); }
             catch (...) { failure = std::current_exception(); }
         }
         try { debit->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
@@ -1491,7 +1493,7 @@ namespace MWWorld
             throw std::logic_error("Cannot request an interior reset during runtime restoration");
         gameWorld.ensureActiveSnapshot();
         auto& resets = activeSnapshot(gameWorld)->mPendingInteriorResets;
-        if (resets.size() >= 1'000'000 && !resets.contains(key))
+        if (resets.size() >= ESM4::sMaximumCollectionSize && !resets.contains(key))
             throw std::length_error("Native interior resets exceed the collection limit");
         resets.insert(key);
         return true;
@@ -1771,7 +1773,7 @@ namespace MWWorld
                         state.mCustomState["lockpick_auto_attempts"] = attempts + 1;
                         failed = Misc::Rng::rollProbability(gameWorld.mPrng) * 100.f >= chance;
                     }
-                    MWWorld::Game::usePlayerSkill(gameWorld, 30, 0);
+                    MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Security, 0);
                     if (failed)
                     {
                         MWWorld::Game::changePlayerInventory(gameWorld, *lockpick, -1);

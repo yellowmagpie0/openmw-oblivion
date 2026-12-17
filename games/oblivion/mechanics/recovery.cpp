@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/scene/idleresources.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -116,9 +117,11 @@ namespace MWWorld
         // Original8975C0 directly compares NiWorld rotation+84, without a
         // process/state gate. Missing Spine is true; both signed zeros are false.
         if (facing)
-            return ESM4::nativeIsFacingUp(spine ? std::optional(spine->mRotation.mValues[2][1]) : std::nullopt)
-                ? 1.0 : 0.0;
-        return !spine || spine->mRotation.mValues[2][2] > 0 ? 1.0 : 0.0;
+            return ESM4::nativeIsFacingUp(
+                       spine ? std::optional(spine->mRotation.mValues[ESM4::AV::Willpower][1]) : std::nullopt)
+                ? 1.0
+                : 0.0;
+        return !spine || spine->mRotation.mValues[ESM4::AV::Willpower][2] > 0 ? 1.0 : 0.0;
     }
 
     std::optional<Ptr> World::Game::actorQuerySubject(const World& gameWorld, const ESM::FormKey& actor)
@@ -529,7 +532,8 @@ namespace MWWorld
             values = service.findActorValues(key); life = service.findActorLife(key);
             if (!values || !life) throw std::logic_error("death cleanup lost actor authority");
         }
-        const auto fatigue = actor == gameWorld.getPlayerPtr() ? service.getPlayerValue(10) : service.getNonPlayerValue(actor, 10);
+        const auto fatigue = actor == gameWorld.getPlayerPtr() ? service.getPlayerValue(ESM4::AV::Fatigue)
+                                                               : service.getNonPlayerValue(actor, ESM4::AV::Fatigue);
         const auto paralysis = service.getProcessParalysis(key);
         auto raw = service.getProcessKnockedState(key);
         const auto hitGraph = service.getUpPlayback(key);
@@ -813,7 +817,8 @@ namespace MWWorld
         if (raw != 3 && raw != 5 && raw != 6) return false;
         const auto savedGraph = service.getUpPlayback(key);
         if (duration == 0 && !savedGraph) return false;
-        const float fatigue = actor == gameWorld.getPlayerPtr() ? service.getPlayerValue(10) : service.getNonPlayerValue(actor, 10);
+        const float fatigue = actor == gameWorld.getPlayerPtr() ? service.getPlayerValue(ESM4::AV::Fatigue)
+                                                                : service.getNonPlayerValue(actor, ESM4::AV::Fatigue);
         const bool incapacitated = (scriptHost(gameWorld) && scriptHost(gameWorld)->isUnconscious(key))
             || ESM4::requiresIncapacitation(fatigue, service.getProcessParalysis(key) != 0,
             life->mPhase == ESM4::ActorLifePhase::EssentialUnconscious);

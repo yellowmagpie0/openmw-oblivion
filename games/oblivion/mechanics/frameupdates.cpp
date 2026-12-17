@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include "combatprojection.hpp"
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -46,8 +47,8 @@ namespace MWMechanics
         float fatigueRestoration(const ESM4::RuntimeActorValues& values, float duration,
             const ESM4::FatigueRegenerationSettings& settings)
         {
-            const auto& fatigue = values.mValues[10];
-            const auto& endurance = values.mValues[5];
+            const auto& fatigue = values.mValues[ESM4::AV::Fatigue];
+            const auto& endurance = values.mValues[ESM4::AV::Endurance];
             const float maximumModifier = values.mOwner == ESM4::ActorValueOwner::Player
                 || values.mProcess == ESM4::ActorValueProcess::Active
                 ? fatigue.mModifiers[0].value_or(0.f) : 0.f;
@@ -61,7 +62,7 @@ namespace MWMechanics
             bool hasActiveMagicItem, const ESM4::MagickaRegenerationSettings& settings,
             const ESM4::RuntimeActorBaseOverride* base = nullptr)
         {
-            const auto& magicka = values.mValues[9];
+            const auto& magicka = values.mValues[ESM4::AV::Magicka];
             const auto integer = [&](std::uint8_t av) {
                 const auto& value = values.mValues[av];
                 return ESM4::composeIntegerActorValue(ESM4::combatBaseValue(value.mBase), value.mModifiers,
@@ -69,12 +70,14 @@ namespace MWMechanics
             };
             const float current = values.mOwner == ESM4::ActorValueOwner::Player
                 ? ESM4::composeActorValue(magicka, values.mOwner, values.mProcess)
-                : nonPlayerFloat(values, 9, base);
+                : nonPlayerFloat(values, ESM4::AV::Magicka, base);
             const float maximumModifier = values.mOwner == ESM4::ActorValueOwner::Player
                 || values.mProcess == ESM4::ActorValueProcess::Active
                 ? magicka.mModifiers[0].value_or(0.f) : 0.f;
-            return ESM4::magickaRegeneration({current, ESM4::combatBaseValue(magicka.mBase), maximumModifier,
-                integer(2), integer(57), duration, hasActiveMagicItem, true}, settings);
+            return ESM4::magickaRegeneration(
+                { current, ESM4::combatBaseValue(magicka.mBase), maximumModifier, integer(ESM4::AV::Willpower),
+                    integer(ESM4::AV::StuntedMagicka), duration, hasActiveMagicItem, true },
+                settings);
         }
 
         bool restoreResources(ESM4::RuntimeActorValues& values, const OblivionRestorationUpdate& input,
@@ -100,24 +103,27 @@ namespace MWMechanics
                 }
             };
             if (input.mRestoreHealth)
-                restore(8, ESM4::healthRestoration(current(8), ESM4::combatBaseValue(values.mValues[8].mBase), maximum(8)));
-            restore(9, magickaRestoration(values, input.mDuration, input.mHasActiveMagicItem, settings.mMagicka, base));
-            restore(10, fatigueRestoration(values, input.mDuration, settings.mFatigue));
+                restore(ESM4::AV::Health,
+                    ESM4::healthRestoration(current(ESM4::AV::Health),
+                        ESM4::combatBaseValue(values.mValues[ESM4::AV::Health].mBase), maximum(ESM4::AV::Health)));
+            restore(ESM4::AV::Magicka,
+                magickaRestoration(values, input.mDuration, input.mHasActiveMagicItem, settings.mMagicka, base));
+            restore(ESM4::AV::Fatigue, fatigueRestoration(values, input.mDuration, settings.mFatigue));
             return changed;
         }
 
         ESM4::MovementFatigueInput movementFatigueInput(const ESM4::RuntimeActorValues& values,
             std::int32_t encumbrance, std::uint8_t skill)
         {
-            return {ESM4::composeActorValue(values.mValues[10], values.mOwner, values.mProcess),
-                ESM4::composeActorValue(values.mValues[0], values.mOwner, values.mProcess), encumbrance,
-                ESM4::combatBaseValue(values.mValues[skill].mBase)};
+            return { ESM4::composeActorValue(values.mValues[ESM4::AV::Fatigue], values.mOwner, values.mProcess),
+                ESM4::composeActorValue(values.mValues[ESM4::AV::Strength], values.mOwner, values.mProcess),
+                encumbrance, ESM4::combatBaseValue(values.mValues[skill].mBase) };
         }
 
         void changeFatigueDamage(ESM4::RuntimeActorValues& values, float delta)
         {
-            values.mValues[10] = ESM4::changeActorValueModifier(
-                values.mValues[10], values.mOwner, 10, ESM4::ActorValueModifier::Damage, delta);
+            values.mValues[ESM4::AV::Fatigue] = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Fatigue],
+                values.mOwner, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, delta);
         }
 
         bool updateFatigue(ESM4::RuntimeActorValues& values, const OblivionFatigueUpdate& input,
@@ -126,8 +132,9 @@ namespace MWMechanics
             bool changed = false;
             if (input.mRunning && input.mCanSpend)
             {
-                const float debit = ESM4::runningFatigueDebit(movementFatigueInput(values, input.mEncumbrance, 13),
-                    input.mDuration, settings.mMovement, settings.mMastery);
+                const float debit
+                    = ESM4::runningFatigueDebit(movementFatigueInput(values, input.mEncumbrance, ESM4::AV::Athletics),
+                        input.mDuration, settings.mMovement, settings.mMastery);
                 if (debit > 0)
                 {
                     changeFatigueDamage(values, -debit);
@@ -139,12 +146,13 @@ namespace MWMechanics
             if (values.mOwner == ESM4::ActorValueOwner::Player
                 && values.mProcessAction == 5 && input.mCanSpend)
             {
-                const auto& skill = values.mValues[28];
+                const auto& skill = values.mValues[ESM4::AV::Marksman];
                 const auto marksman = ESM4::composeIntegerActorValue(
                     ESM4::combatBaseValue(skill.mBase), skill.mModifiers, values.mOwner, values.mProcess);
                 const float cost = ESM4::bowHoldFatigue(
                     marksman, true, true, input.mDuration, settings.mBow, settings.mMastery);
-                const float current = ESM4::composeActorValue(values.mValues[10], values.mOwner, values.mProcess);
+                const float current
+                    = ESM4::composeActorValue(values.mValues[ESM4::AV::Fatigue], values.mOwner, values.mProcess);
                 // Common expenditure5E07D0 suppresses current<=0 and limits
                 // this debit; direct fatigue damage has different semantics.
                 const float debit = current > 0 && cost > 0 ? std::min(current, cost) : 0;
@@ -169,8 +177,8 @@ namespace MWMechanics
         {
             const float magicka = magickaRestoration(values, input.mDuration, hasActiveMagicItem, settings.mMagicka, base);
             if (magicka > 0)
-                values.mValues[9] = ESM4::changeActorValueModifier(
-                    values.mValues[9], values.mOwner, 9, ESM4::ActorValueModifier::Damage, magicka);
+                values.mValues[ESM4::AV::Magicka] = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Magicka],
+                    values.mOwner, ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, magicka);
             // Evaluate Fatigue even when Magicka changed; both remain staged on failure.
             return updateFatigue(values, input, settings.mFatigue) || magicka > 0;
         }
@@ -180,8 +188,8 @@ namespace MWMechanics
         {
             if (!canSpend)
                 return false;
-            const float debit = ESM4::jumpingFatigueDebit(movementFatigueInput(values, encumbrance, 26),
-                settings.mMovement, settings.mMastery);
+            const float debit = ESM4::jumpingFatigueDebit(
+                movementFatigueInput(values, encumbrance, ESM4::AV::Acrobatics), settings.mMovement, settings.mMastery);
             if (debit <= 0)
                 return false;
             changeFatigueDamage(values, -debit);
@@ -197,8 +205,9 @@ namespace MWMechanics
                     ++it;
                 else
                 {
-                    values.mValues[61] = ESM4::changeActorValueModifier(values.mValues[61], values.mOwner, 61,
-                        ESM4::ActorValueModifier::Maximum, it->mMagnitude);
+                    values.mValues[ESM4::AV::ResistFire]
+                        = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::ResistFire], values.mOwner,
+                            ESM4::AV::ResistFire, ESM4::ActorValueModifier::Maximum, it->mMagnitude);
                     it = values.mFireWeakness.erase(it);
                 }
             }
@@ -210,8 +219,9 @@ namespace MWMechanics
                 effect.mRemaining -= elapsed;
                 if (!dead && effect.mRemaining > 0)
                     return false;
-                values.mValues[46] = ESM4::changeActorValueModifier(values.mValues[46],
-                    values.mOwner, 46, ESM4::ActorValueModifier::Maximum, -effect.mMagnitude);
+                values.mValues[ESM4::AV::Chameleon]
+                    = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Chameleon], values.mOwner,
+                        ESM4::AV::Chameleon, ESM4::ActorValueModifier::Maximum, -effect.mMagnitude);
                 return true;
             });
         }
@@ -255,7 +265,7 @@ namespace MWMechanics
     {
         if (!mActorValues.contains(actor))
             throw std::invalid_argument("native actor clock requires registered actor values");
-        if (!std::isfinite(time) || time > 100000.f)
+        if (!std::isfinite(time) || time > ESM4::ActorClockLimitSeconds)
             throw std::invalid_argument("invalid native actor manager time");
         const auto found = mActorUpdateTimes.find(actor);
         return ESM4::actorUpdateDuration(time, found == mActorUpdateTimes.end() ? -1.f : found->second);
@@ -269,7 +279,7 @@ namespace MWMechanics
             return;
         const float delta = fatigueRestoration(values, duration, settings);
         if (delta > 0)
-            changeNonPlayerValue(actor, 10, ESM4::ActorValueModifier::Damage, delta);
+            changeNonPlayerValue(actor, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, delta);
     }
 
     void OblivionCombatService::regeneratePlayerFatigue(MWWorld::Player& player, float duration,
@@ -282,8 +292,8 @@ namespace MWMechanics
         preparePlayerValues(candidate, baseSettings);
         const float delta = fatigueRestoration(candidate, duration, settings);
         if (delta > 0)
-            candidate.mValues[10] = ESM4::changeActorValueModifier(
-                candidate.mValues[10], candidate.mOwner, 10, ESM4::ActorValueModifier::Damage, delta);
+            candidate.mValues[ESM4::AV::Fatigue] = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Fatigue],
+                candidate.mOwner, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, delta);
         if (candidate != playerValues())
             publishPlayerValues(player, std::move(candidate), baseSettings);
     }
@@ -296,7 +306,7 @@ namespace MWMechanics
             return;
         const float delta = magickaRestoration(values, duration, hasActiveMagicItem, settings, findActorBase(values.mBase));
         if (delta > 0)
-            changeNonPlayerValue(actor, 9, ESM4::ActorValueModifier::Damage, delta);
+            changeNonPlayerValue(actor, ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, delta);
     }
 
     void OblivionCombatService::regeneratePlayerMagicka(MWWorld::Player& player, float duration,
@@ -310,8 +320,8 @@ namespace MWMechanics
         preparePlayerValues(candidate, baseSettings);
         const float delta = magickaRestoration(candidate, duration, hasActiveMagicItem, settings);
         if (delta > 0)
-            candidate.mValues[9] = ESM4::changeActorValueModifier(
-                candidate.mValues[9], candidate.mOwner, 9, ESM4::ActorValueModifier::Damage, delta);
+            candidate.mValues[ESM4::AV::Magicka] = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Magicka],
+                candidate.mOwner, ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, delta);
         if (candidate != playerValues())
             publishPlayerValues(player, std::move(candidate), baseSettings);
     }
@@ -334,8 +344,9 @@ namespace MWMechanics
         if (const auto* melee = findMeleeState(actor); melee && (busy(*melee) || melee->mDodge
                 || (melee->mFirstPerson && busy(*melee->mFirstPerson)))) return false;
         if (usesMagicka
-            && (ESM4::composeActorValue(values->mValues[49], values->mOwner, values->mProcess) > 0
-                || ESM4::composeActorValue(values->mValues[9], values->mOwner, values->mProcess) < cast.mCost))
+            && (ESM4::composeActorValue(values->mValues[ESM4::AV::Silence], values->mOwner, values->mProcess) > 0
+                || ESM4::composeActorValue(values->mValues[ESM4::AV::Magicka], values->mOwner, values->mProcess)
+                    < cast.mCost))
             return false;
         mSpellCasts.emplace(actor, std::move(cast));
         return true;
@@ -376,10 +387,10 @@ namespace MWMechanics
             return true;
         }
         auto victim = nonPlayerValues(target);
-        victim.mValues[10] = ESM4::changeActorValueModifier(victim.mValues[10], victim.mOwner,
-            10, ESM4::ActorValueModifier::Damage, -magnitude);
-        candidate.mValues[10] = ESM4::changeActorValueModifier(candidate.mValues[10], candidate.mOwner,
-            10, ESM4::ActorValueModifier::Damage, magnitude);
+        victim.mValues[ESM4::AV::Fatigue] = ESM4::changeActorValueModifier(victim.mValues[ESM4::AV::Fatigue],
+            victim.mOwner, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, -magnitude);
+        candidate.mValues[ESM4::AV::Fatigue] = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Fatigue],
+            candidate.mOwner, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, magnitude);
         preparePlayerValues(candidate, settings);
         const auto* base = findActorBase(victim.mBase);
         applyActorBase(victim, base);
@@ -442,14 +453,17 @@ namespace MWMechanics
                 if (!std::isfinite(value) || value < 0)
                     throw std::invalid_argument("native restoration cast requires finite nonnegative magnitudes");
             auto candidate = player ? playerValues() : nonPlayerValues(actor);
-            if (ESM4::composeActorValue(candidate.mValues[9], candidate.mOwner, candidate.mProcess) >= next.mCost)
+            if (ESM4::composeActorValue(candidate.mValues[ESM4::AV::Magicka], candidate.mOwner, candidate.mProcess)
+                >= next.mCost)
             {
-                candidate.mValues[9] = ESM4::changeActorValueModifier(candidate.mValues[9],
-                    candidate.mOwner, 9, ESM4::ActorValueModifier::Damage, -next.mCost);
+                candidate.mValues[ESM4::AV::Magicka]
+                    = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Magicka], candidate.mOwner,
+                        ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, -next.mCost);
                 for (std::size_t i = 0; i < amounts.size(); ++i)
                     if (amounts[i] > 0)
-                        candidate.mValues[8 + i] = ESM4::changeActorValueModifier(candidate.mValues[8 + i],
-                            candidate.mOwner, 8 + i, ESM4::ActorValueModifier::Damage, amounts[i]);
+                        candidate.mValues[ESM4::AV::Health + i]
+                            = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Health + i], candidate.mOwner,
+                                8 + i, ESM4::ActorValueModifier::Damage, amounts[i]);
                 if (player) publishPlayerValues(*player, std::move(candidate), settings);
                 else publishNonPlayerValues(actor, std::move(candidate));
                 applied = true;
@@ -474,8 +488,9 @@ namespace MWMechanics
             if (!std::isfinite(amounts[i]) || amounts[i] < 0.f)
                 throw std::invalid_argument("native potion restoration requires finite nonnegative magnitudes");
             if (amounts[i] > 0.f)
-                candidate.mValues[8 + i] = ESM4::changeActorValueModifier(candidate.mValues[8 + i],
-                    candidate.mOwner, 8 + i, ESM4::ActorValueModifier::Damage, amounts[i]);
+                candidate.mValues[ESM4::AV::Health + i]
+                    = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Health + i], candidate.mOwner, 8 + i,
+                        ESM4::ActorValueModifier::Damage, amounts[i]);
         }
         if (player)
             publishPlayerValues(*player, std::move(candidate), settings);
@@ -513,7 +528,8 @@ namespace MWMechanics
         ESM4::validateMagickaRegenerationSettings(settings.mMagicka);
         ESM4::validateFatigueRegenerationSettings(settings.mFatigue);
         auto candidates = mActorValues;
-        if (completedManagerTime && (!std::isfinite(*completedManagerTime) || *completedManagerTime > 100000.f))
+        if (completedManagerTime
+            && (!std::isfinite(*completedManagerTime) || *completedManagerTime > ESM4::ActorClockLimitSeconds))
             throw std::invalid_argument("invalid native completed manager time");
         auto updateTimes = mActorUpdateTimes;
         std::set<ESM::FormKey> affected;
@@ -632,16 +648,16 @@ namespace MWMechanics
             if (!dead && (!process || duration == 0)) return;
             for (auto it = values.mIngredientRestoration.begin(); it != values.mIngredientRestoration.end(); )
             {
-                if (it->mActorValue == 8 && it->mMagnitude < 0)
+                if (it->mActorValue == ESM4::AV::Health && it->mMagnitude < 0)
                 {
                     it->mElapsed = std::min(it->mDuration, it->mElapsed + duration);
                     if (!dead && it->mElapsed < it->mDuration) { ++it; continue; }
-                    values.mValues[8] = ESM4::changeActorValueModifier(values.mValues[8], values.mOwner, 8,
-                        ESM4::ActorValueModifier::Maximum, -it->mMagnitude);
+                    values.mValues[ESM4::AV::Health] = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Health],
+                        values.mOwner, ESM4::AV::Health, ESM4::ActorValueModifier::Maximum, -it->mMagnitude);
                 }
                 else if (!dead)
                 {
-                    const auto step = it->mActorValue == 8
+                    const auto step = it->mActorValue == ESM4::AV::Health
                         ? ESM4::advanceIngredientHealthRestoration(it->mElapsed, duration, {it->mMagnitude, it->mDuration})
                         : ESM4::advanceIngredientFatigue(it->mElapsed, duration, {it->mMagnitude, it->mDuration});
                     it->mElapsed = step.mElapsed;
@@ -665,8 +681,9 @@ namespace MWMechanics
                 const auto step = dead ? ESM4::ScrollChameleonStep{it->mElapsed, true}
                     : ESM4::advanceScrollChameleon(it->mElapsed, duration, it->mDuration);
                 if (!step.mExpired) { it->mElapsed = step.mElapsed; ++it; continue; }
-                values.mValues[46] = ESM4::changeActorValueModifier(values.mValues[46], values.mOwner, 46,
-                    ESM4::ActorValueModifier::Maximum, -it->mMagnitude);
+                values.mValues[ESM4::AV::Chameleon]
+                    = ESM4::changeActorValueModifier(values.mValues[ESM4::AV::Chameleon], values.mOwner,
+                        ESM4::AV::Chameleon, ESM4::ActorValueModifier::Maximum, -it->mMagnitude);
                 Log(Debug::Info) << "M16 Chameleon expired: scroll=" << it->mScroll.serialize()
                     << " elapsed=" << step.mElapsed << " magnitude=" << it->mMagnitude << " dead=" << dead;
                 it = values.mScrollChameleon.erase(it);
@@ -768,7 +785,8 @@ namespace MWMechanics
             {
                 advanceFireWeakness(candidate, deadOrEssential ? std::numeric_limits<float>::max() : elapsed);
                 advanceSpellChameleon(candidate, elapsed, deadOrEssential);
-                const float health = nonPlayerFloat(candidate, 8, findActorBase(candidate.mBase)) - poisonDamage;
+                const float health
+                    = nonPlayerFloat(candidate, ESM4::AV::Health, findActorBase(candidate.mBase)) - poisonDamage;
                 enchantment = advanceMeleeEnchantmentModifiers(candidate, elapsed, deadOrEssential, health);
                 advanceFortifyEffects(candidate, elapsed,
                     life && life->mPhase == ESM4::ActorLifePhase::Dead, findActorBase(candidate.mBase));
@@ -785,11 +803,12 @@ namespace MWMechanics
                 throw std::runtime_error("native paralysis frame changed during preparation");
             if (poisonDamage > 0 || enchantment.mDamage > 0)
             {
-                const float health = nonPlayerFloat(candidate, 8, findActorBase(candidate.mBase));
+                const float health = nonPlayerFloat(candidate, ESM4::AV::Health, findActorBase(candidate.mBase));
                 const auto killer = poisonDamage >= health || enchantment.mCaster.isNull()
                     ? ESM::FormKey::dynamic("player", 1) : enchantment.mCaster;
-                candidate.mValues[8] = ESM4::changeActorValueModifier(candidate.mValues[8], candidate.mOwner, 8,
-                    ESM4::ActorValueModifier::Damage, -(poisonDamage + enchantment.mDamage));
+                candidate.mValues[ESM4::AV::Health]
+                    = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Health], candidate.mOwner,
+                        ESM4::AV::Health, ESM4::ActorValueModifier::Damage, -(poisonDamage + enchantment.mDamage));
                 publishHealthChange(actor, std::move(candidate), actor.getClass().isEssential(actor), recovery,
                     false, killer);
             }
@@ -828,8 +847,10 @@ namespace MWMechanics
             MeleeEnchantmentDamage enchantment;
             if (processEffects)
             {
-                const float health = deadOrEssential ? 0.f
-                    : ESM4::composeActorValue(candidate.mValues[8], candidate.mOwner, candidate.mProcess) - poisonDamage;
+                const float health = deadOrEssential
+                    ? 0.f
+                    : ESM4::composeActorValue(candidate.mValues[ESM4::AV::Health], candidate.mOwner, candidate.mProcess)
+                        - poisonDamage;
                 enchantment = advanceMeleeEnchantmentModifiers(candidate, elapsed, dead, health);
                 advanceBuoyancy(candidate, elapsed, dead);
                 advanceFrostShell(candidate, elapsed, dead);
@@ -851,11 +872,13 @@ namespace MWMechanics
                 throw std::runtime_error("native paralysis frame changed during preparation");
             if ((poisonDamage > 0 || enchantment.mDamage > 0) && !godMode)
             {
-                const float health = ESM4::composeActorValue(candidate.mValues[8], candidate.mOwner, candidate.mProcess);
+                const float health = ESM4::composeActorValue(
+                    candidate.mValues[ESM4::AV::Health], candidate.mOwner, candidate.mProcess);
                 const auto killer = poisonDamage >= health || enchantment.mCaster.isNull()
                     ? ESM::FormKey::dynamic("player", 1) : enchantment.mCaster;
-                candidate.mValues[8] = ESM4::changeActorValueModifier(candidate.mValues[8], candidate.mOwner, 8,
-                    ESM4::ActorValueModifier::Damage, -(poisonDamage + enchantment.mDamage));
+                candidate.mValues[ESM4::AV::Health]
+                    = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Health], candidate.mOwner,
+                        ESM4::AV::Health, ESM4::ActorValueModifier::Damage, -(poisonDamage + enchantment.mDamage));
                 preparePlayerValues(candidate, settings.mFatigue.mPlayerBase);
                 publishHealthChange(ptr, std::move(candidate), ptr.getClass().isEssential(ptr), recovery,
                     false, killer);

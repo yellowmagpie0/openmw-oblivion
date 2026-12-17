@@ -1,6 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_CHARACTERGENSTATE_HPP
 #define OPENMW_COMPONENTS_ESM4_CHARACTERGENSTATE_HPP
 
+#include <components/esm4/actorvalueids.hpp>
 #include <array>
 #include <cmath>
 #include <optional>
@@ -13,7 +14,7 @@ namespace ESM4
     {
         bool mTracking = false;
         // Constructor allocates zeroed history; disabling tracking releases it.
-        std::optional<std::array<float, 21>> mSkillUses = std::array<float, 21>{};
+        std::optional<std::array<float, ESM4::AV::SkillCount>> mSkillUses = std::array<float, ESM4::AV::SkillCount>{};
         ESM::FormKey mRecommendedClass;
 
         void validate() const
@@ -43,11 +44,11 @@ namespace ESM4
         CharacterGenerationState state, unsigned skill, float amount)
     {
         state.validate();
-        if (skill < 12 || skill > 32 || !std::isfinite(amount))
+        if (!ESM4::AV::isSkill(skill) || !std::isfinite(amount))
             throw std::invalid_argument("invalid native chargen skill-use event");
         if (state.mTracking)
         {
-            float& value = (*state.mSkillUses)[skill - 12];
+            float& value = (*state.mSkillUses)[ESM4::AV::skillIndex(skill)];
             value += amount;
             state.validate();
         }

@@ -691,3 +691,16 @@ TEST(ESM4ActorValues, AllRecordIdsMatchScriptNamesAndDomains)
         EXPECT_EQ(ESM4::AV::isSkill(id), id >= 12 && id <= 32);
     }
 }
+
+TEST(ESM4ActorValues, SkillIndicesExcludeAttributesResourcesAndAiValues)
+{
+    for (unsigned i = 0; i < 21; ++i)
+    {
+        EXPECT_EQ(ESM4::AV::skillId(i), 12 + i);
+        EXPECT_EQ(ESM4::AV::skillIndex(12 + i), i);
+    }
+    EXPECT_THROW(ESM4::AV::skillId(21), std::out_of_range);
+    EXPECT_THROW(ESM4::AV::skillIndex(11), std::out_of_range);
+    EXPECT_THROW(ESM4::AV::skillIndex(33), std::out_of_range);
+    EXPECT_THROW(ESM4::AV::skillIndex(268), std::out_of_range);
+}

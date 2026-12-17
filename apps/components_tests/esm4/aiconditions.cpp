@@ -250,6 +250,11 @@ TEST(ESM4AIConditions, NativeListPreservesDeferredDispositionCallsAndRejectsUnav
     EXPECT_EQ(ESM4::evaluateNativeConditions(std::array{disposition, random}, context), ESM4::ConditionResult::False);
     EXPECT_EQ(calls, (std::vector<int>{76, 77}));
     calls.clear();
+    disposition.mOperator = ESM4::ConditionOperator::GreaterOrEqual;
+    EXPECT_EQ(ESM4::evaluateNativeConditions(std::array{ disposition, random }, context), ESM4::ConditionResult::False);
+    EXPECT_EQ(calls, (std::vector<int>{ 76, 77 }));
+    disposition.mOperator = ESM4::ConditionOperator::Greater;
+    calls.clear();
     EXPECT_EQ(ESM4::evaluateNativeConditions(std::array{random, disposition}, context), ESM4::ConditionResult::False);
     EXPECT_EQ(calls, (std::vector<int>{77}));
     disposition.mOr = true;
@@ -424,4 +429,20 @@ TEST(ESM4AIConditions, GetInCellUsesAsciiCaseInsensitiveEditorIdPrefix)
     }
     EXPECT_FALSE(ESM4::cellConditionMatches(nullptr, &parameter));
     EXPECT_FALSE(ESM4::cellConditionMatches(&actual, nullptr));
+}
+
+TEST(ESM4AIConditions, NativeComparisonBoundariesAndRuntimePursuit)
+{
+    const std::array equal{ true, false, false, true, false, true };
+    const std::array smaller{ false, true, false, false, true, true };
+    const std::array larger{ false, true, true, true, false, false };
+    for (std::uint8_t op = 0; op < equal.size(); ++op)
+    {
+        EXPECT_EQ(ESM4::nativeConditionComparison(3, 3, op), equal[op]);
+        EXPECT_EQ(ESM4::nativeConditionComparison(2, 3, op), smaller[op]);
+        EXPECT_EQ(ESM4::nativeConditionComparison(4, 3, op), larger[op]);
+    }
+    EXPECT_TRUE(ESM4::nativeConditionComparison(1, 0, 6));
+    EXPECT_EQ(ESM4::nativeRuntimeCurrentAiPackage(ESM4::AIPackageType::Pursue, false), 12);
+    EXPECT_EQ(ESM4::nativeRuntimeCurrentAiPackage(ESM4::AIPackageType::Pursue, true), 5);
 }

@@ -7,7 +7,7 @@ namespace ESM4
 {
     float normalizeActorManagerTime(float time) noexcept
     {
-        return !std::isfinite(time) || time > 100000.f ? 0.f : time;
+        return !std::isfinite(time) || time > ESM4::ActorClockLimitSeconds ? 0.f : time;
     }
 
     float advanceActorManagerTime(float time, float elapsed) noexcept
@@ -17,7 +17,7 @@ namespace ESM4
 
     float actorManagerTimeAfterHour(float time, float timeScale) noexcept
     {
-        const float elapsed = static_cast<float>(3600.0 / timeScale);
+        const float elapsed = static_cast<float>(SecondsPerGameHour / timeScale);
         return advanceActorManagerTime(time, elapsed);
     }
 
@@ -26,7 +26,10 @@ namespace ESM4
         if (!std::isfinite(time) || !std::isfinite(previousTime))
             throw std::invalid_argument("native actor update clock must be finite");
         if (previousTime > time || previousTime < 0.f)
-            return time > 0.f && time < .3f ? time : 0.f;
+        {
+            constexpr float startupWindowSeconds = .3f;
+            return time > 0.f && time < startupWindowSeconds ? time : 0.f;
+        }
         return static_cast<float>(double(time) - previousTime);
     }
 }

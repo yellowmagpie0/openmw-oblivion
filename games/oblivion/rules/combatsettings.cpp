@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/characterdefaults.hpp>
 #include "combatsettings.hpp"
 #include "combatstylepolicy.hpp"
 #include <components/esm4/loadgmst.hpp>
@@ -213,7 +214,7 @@ namespace ESM4
     std::uint32_t buildCharacterGenerationClassId(std::span<const GameSetting* const> settings)
     {
         return std::bit_cast<std::uint32_t>(Inputs(settings).number(
-            "iClassCharactergenClass", std::int32_t(143590)));
+            ESM4::TemporaryClassSetting, std::int32_t(ESM4::DefaultTemporaryClass)));
     }
 
     NpcAutoStatsSettings buildNpcAutoStatsSettings(std::span<const GameSetting* const> settings)

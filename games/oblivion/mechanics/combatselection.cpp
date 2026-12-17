@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -212,7 +213,7 @@ namespace MWMechanics
             return std::nullopt;
         const auto key = actor.getCellRef().getFormKey();
         if (!combat->findActorValues(key)) return std::nullopt;
-        const auto aggression = combat->getNonPlayerIntegerValue(actor, 33);
+        const auto aggression = combat->getNonPlayerIntegerValue(actor, ESM4::AV::Aggression);
         if (aggression <= 0)
             return 0;
         const auto targetKey = target == world.getPlayerPtr() ? ESM::FormKey::dynamic("player", 1)
@@ -232,7 +233,7 @@ namespace MWMechanics
         // on the Player supplies that friend's disposition through the caller.
         // Detection and target selection belong to the acquisition caller.
         const ESM4::FightScoreInput input{*disposition, friendDisposition.value_or(0), aggression, distance,
-            friendDisposition.has_value(), false, combat->getNonPlayerIntegerValue(actor, 36)};
+            friendDisposition.has_value(), false, combat->getNonPlayerIntegerValue(actor, ESM4::AV::Responsibility)};
         return ESM4::fightScore(input, ESM4::buildFightScoreSettings(settings));
     }
 
@@ -263,7 +264,7 @@ namespace MWMechanics
             return false;
         // Aggressive wildlife can detect an enemy without choosing to attack.
         // A zero-confidence actor keeps its package and cannot initiate melee.
-        if (combat->getNonPlayerIntegerValue(actor, 34) <= 0)
+        if (combat->getNonPlayerIntegerValue(actor, ESM4::AV::Confidence) <= 0)
             return false;
         const auto* state = ai->state(actor);
         if (state && state->mPackageType == ESM4::AIPackageType::Sleep
@@ -281,7 +282,7 @@ namespace MWMechanics
         const auto* playerLife = combat->findActorLife(playerKey);
         const bool canDefendPlayer = actor.getType() == ESM::REC_NPC_4 && player.isInCell()
             && playerLife && playerLife->mPhase == ESM4::ActorLifePhase::Alive
-            && combat->getNonPlayerIntegerValue(actor, 34) > 0
+            && combat->getNonPlayerIntegerValue(actor, ESM4::AV::Confidence) > 0
             && (actor.getCell() == player.getCell()
                 || (actor.getCell()->isExterior() && player.getCell()->isExterior()
                     && !actor.getCell()->getCell()->getWorldSpace().empty()
@@ -358,7 +359,7 @@ namespace MWMechanics
                 if (!score || (*score <= 0 && !defendingEscort) || !ai->detection(actor, target).mDetected)
                     continue;
                 if (*score <= 0
-                    && (!defendingFriend || combat->getNonPlayerIntegerValue(actor, 33) <= 0
+                    && (!defendingFriend || combat->getNonPlayerIntegerValue(actor, ESM4::AV::Aggression) <= 0
                         || MWWorld::Game::getDisposition(*nativeWorld, key, targetKey).value_or(100) >= *defendingFriend))
                     continue;
             }
@@ -538,7 +539,7 @@ namespace MWMechanics
                     if (visible || combat->findSpellCast(key)) ai->clearCombatRoute(actor);
                     else ai->approachCombatTarget(actor, target, duration);
                     stats.setAttackingOrSpell(visible && facing && style.mAttackChance != 0
-                        && combat->getNonPlayerValue(actor, 9) >= spell->mCost);
+                        && combat->getNonPlayerValue(actor, ESM4::AV::Magicka) >= spell->mCost);
                     return true;
                 }
         }

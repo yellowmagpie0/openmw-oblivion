@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "playeractions.hpp"
@@ -31,7 +32,8 @@ namespace MWWorld
         // the common actor update. Native nonplayers must bypass the TES3 debit.
         if (actor != gameWorld.getPlayerPtr())
         {
-            MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, 10); // Validate native ownership.
+            MWMechanics::combatService(gameWorld)->getNonPlayerValue(
+                actor, ESM4::AV::Fatigue); // Validate native ownership.
             return true;
         }
         const auto settings = resolveOblivionFatigueSettings(gameWorld.mStore);
@@ -128,7 +130,7 @@ namespace Oblivion
             {
                 // The physics jump and its native fatigue debit are admitted.
                 // A queued or rejected jump request does not reach this point.
-                MWWorld::Game::usePlayerSkill(world, 26, 0);
+                MWWorld::Game::usePlayerSkill(world, ESM4::AV::Acrobatics, 0);
                 Log(Debug::Info) << "M16 Acrobatics jump use: experience="
                     << ptr.getClass().getNpcStats(ptr).getSkill(ESM::Skill::Acrobatics).getProgress();
             }

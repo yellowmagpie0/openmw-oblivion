@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/inventorylimits.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -1676,14 +1678,14 @@ namespace MWWorld
             {
                 case ESM::fourCC("FOAT"):
                 case ESM::fourCC("DRAT"):
-                    return effect.mActorValue < 8;
+                    return ESM4::AV::isAttribute(effect.mActorValue);
                 case ESM::fourCC("DRHE"):
                 case ESM::fourCC("FOHE"):
-                    return effect.mActorValue == 8;
+                    return effect.mActorValue == ESM4::AV::Health;
                 case ESM::fourCC("FOSP"):
-                    return effect.mActorValue == 9;
+                    return effect.mActorValue == ESM4::AV::Magicka;
                 case ESM::fourCC("FOSK"):
-                    return effect.mActorValue >= 12 && effect.mActorValue <= 32;
+                    return ESM4::AV::isSkill(effect.mActorValue);
                 case ESM::fourCC("STMA"):
                 case ESM::fourCC("WKFI"):
                 case ESM::fourCC("WKFR"):
@@ -2017,7 +2019,7 @@ namespace MWWorld
             if (to)
             {
                 item.mEquippedSlots = 0;
-                item.mHotkey = -1;
+                item.mHotkey = Oblivion::UnassignedHotkey;
                 item.mNegativeCount = false;
                 if (item.mOwner.isNull() && !owner.isNull() && item.mBase != gold
                     && (!def || def->mType != ESM4::InventoryItemType::Ammunition))
@@ -2139,7 +2141,9 @@ namespace MWWorld
             if (!saved)
                 continue;
             saved->mCustomState[mapMarkerRevealKey] = std::int64_t(3);
-            auto& placesFound = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues[ESM4::playerMiscStatKey(7)];
+            auto& placesFound
+                = mWorld.runtimeStorage()
+                      ->mSnapshots.mActive->mPlayer.mActorValues[ESM4::playerMiscStatKey(ESM4::MiscStat::PlacesFound)];
             placesFound = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(placesFound), 1);
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             {
@@ -2515,8 +2519,10 @@ namespace MWWorld
             || target.isEmpty() || target.getClass().getCreatureStats(target).isDead())
             return;
         const auto* combat = MWMechanics::combatService(mWorld);
-        if (!combat || (target == mWorld.getPlayerPtr() ? combat->getPlayerValue(67)
-                                                        : combat->getNonPlayerValue(target, 67)) >= 100.f)
+        if (!combat
+            || (target == mWorld.getPlayerPtr() ? combat->getPlayerValue(ESM4::AV::ResistPoison)
+                                                : combat->getNonPlayerValue(target, ESM4::AV::ResistPoison))
+                >= 100.f)
             return;
         const auto program = mScripts.at(*ESM4::scriptedWeaponPoisonEffect(*potion));
         auto locals = ObScript::VirtualMachine::makeLocals(*program);
@@ -2545,7 +2551,7 @@ namespace MWWorld
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR))
             return false;
         const auto& effect = ingredient.mEffects.front();
-        if (!effect.mScriptEffect || effect.mActorValue != 8
+        if (!effect.mScriptEffect || effect.mActorValue != ESM4::AV::Health
             || !effect.mScriptEffect->mScript.isContent())
             return false;
         return consumeInstantScriptEffect(item, actor, effect, ESM::fourCC("FOAT"));
@@ -3653,8 +3659,9 @@ namespace MWWorld
                     else
                         custom.erase(ownedKey);
                     auto values = *current;
-                    values.mValues[64] = ESM4::changeActorValueModifier(values.mValues[64], values.mOwner,
-                        64, ESM4::ActorValueModifier::Maximum, adding ? -weakness->mWeakness : weakness->mWeakness);
+                    values.mValues[ESM4::AV::ResistMagic] = ESM4::changeActorValueModifier(
+                        values.mValues[ESM4::AV::ResistMagic], values.mOwner, ESM4::AV::ResistMagic,
+                        ESM4::ActorValueModifier::Maximum, adding ? -weakness->mWeakness : weakness->mWeakness);
                     combat->publishNonPlayerValues(actor, std::move(values));
                     state->mCustomState.swap(custom);
                     if (adding)
@@ -3702,8 +3709,9 @@ namespace MWWorld
                     if (health->mFortify != 0.f)
                     {
                         auto values = *current;
-                        values.mValues[8] = ESM4::changeActorValueModifier(values.mValues[8], values.mOwner,
-                            8, ESM4::ActorValueModifier::Maximum, adding ? health->mFortify : -health->mFortify);
+                        values.mValues[ESM4::AV::Health] = ESM4::changeActorValueModifier(
+                            values.mValues[ESM4::AV::Health], values.mOwner, ESM4::AV::Health,
+                            ESM4::ActorValueModifier::Maximum, adding ? health->mFortify : -health->mFortify);
                         combat->publishNonPlayerValues(actor, std::move(values));
                     }
                     state->mCustomState.swap(custom);
@@ -3782,8 +3790,9 @@ namespace MWWorld
             {
                 const auto& effect = spell->mEffects.front();
                 const auto* life = combat->findActorLife(objectKey());
-                if (life && effect.mId == ESM::fourCC("DGHE") && effect.mActorValue == 8 && effect.mRange == ESM4::SpellEffect::Self
-                    && effect.mArea == 0 && effect.mDuration == 0 && effect.mMagnitude > 0 && !effect.mScriptEffect)
+                if (life && effect.mId == ESM::fourCC("DGHE") && effect.mActorValue == ESM4::AV::Health
+                    && effect.mRange == ESM4::SpellEffect::Self && effect.mArea == 0 && effect.mDuration == 0
+                    && effect.mMagnitude > 0 && !effect.mScriptEffect)
                 {
                     // A zero-duration self effect applies damage through the actor's own lifecycle.
                     if (life->mPhase == ESM4::ActorLifePhase::Alive)
@@ -5669,7 +5678,7 @@ namespace MWWorld
             {
                 const auto skill = ESM4::actorValueIndex(lower(ObScript::valueString(argument(0))));
                 const auto count = ObScript::asInteger(argument(1));
-                if (!skill || *skill < 12 || *skill > 32 || count < 0
+                if (!skill || !ESM4::AV::isSkill(*skill) || count < 0
                     || count > std::numeric_limits<std::int32_t>::max())
                     throw std::invalid_argument("ModPCSkill requires a skill and nonnegative int32 level count");
                 if (count == 0) return std::int64_t(0);
@@ -6528,12 +6537,12 @@ namespace MWWorld
     void OblivionScriptManager::notifyPlayerMurder()
     {
         requireMutableRuntime();
-        const auto next = ESM4::recordPlayerMurder({ playerIsMurderer(), playerMiscStat(32) });
+        const auto next = ESM4::recordPlayerMurder({ playerIsMurderer(), playerMiscStat(ESM4::MiscStat::Murders) });
         if (!mWorld.runtimeStorage()->mSnapshots.mActive)
             mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
         auto values = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues;
         values[std::string(ESM4::PlayerMurdererKey)] = next.mMurderer ? 1.0 : 0.0;
-        values[ESM4::playerMiscStatKey(32)] = next.mMurders;
+        values[ESM4::playerMiscStatKey(ESM4::MiscStat::Murders)] = next.mMurders;
         mWorld.runtimeStorage()->mSnapshots.mActive->mPlayer.mActorValues.swap(values);
     }
 

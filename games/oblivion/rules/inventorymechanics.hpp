@@ -11,7 +11,7 @@ namespace ESM4
     inline constexpr std::uint32_t InventorySlotWeapon = 1u << 16;
     inline constexpr std::uint32_t InventorySlotAmmunition = 1u << 17;
     inline constexpr std::uint32_t InventorySlotLight = 1u << 18;
-    inline constexpr std::uint32_t InventorySlotMask = 0x7ffffu;
+    inline constexpr std::uint32_t InventorySlotMask = (InventorySlotLight << 1) - 1;
 
     enum class InventoryItemType : std::uint8_t
     {

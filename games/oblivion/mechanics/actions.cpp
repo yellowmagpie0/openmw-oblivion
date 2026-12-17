@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <games/oblivion/rules/ingredientuse.hpp>
@@ -414,12 +415,14 @@ namespace MWMechanics
                 prepared->mCondition = std::make_unique<MWWorld::CellRef>(reference);
                 prepared->mCondition->setNativeItemCondition(*after);
             }
-            const float current = player ? getPlayerValue(10) : getNonPlayerValue(actor, 10);
+            const float current
+                = player ? getPlayerValue(ESM4::AV::Fatigue) : getNonPlayerValue(actor, ESM4::AV::Fatigue);
             const float debit = canSpendFatigue(actor) && current > 0
                 ? std::min(current, prepared->mLaunch.mShotFatigueDebit) : 0;
             if (debit > 0)
-                prepared->mValues.mValues[10] = ESM4::changeActorValueModifier(
-                    prepared->mValues.mValues[10], values.mOwner, 10, ESM4::ActorValueModifier::Damage, -debit);
+                prepared->mValues.mValues[ESM4::AV::Fatigue]
+                    = ESM4::changeActorValueModifier(prepared->mValues.mValues[ESM4::AV::Fatigue], values.mOwner,
+                        ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, -debit);
         }
         prepared->mValues.mProcessAction = 3;
         if (player)
@@ -1970,10 +1973,12 @@ namespace MWMechanics
                 values.mValues[av].mModifiers, values.mOwner, values.mProcess)
                           : nonPlayerInteger(values, av, base);
         };
-        const float fatigue = player ? ESM4::composeActorValue(values.mValues[10], values.mOwner, values.mProcess)
-                                     : nonPlayerFloat(values, 10, base);
-        return VictimHitValues{integer(8), integer(10), integer(3), integer(7),
-            ESM4::combatFatigueRatio(fatigue, ESM4::combatBaseValue(values.mValues[10].mBase))};
+        const float fatigue = player
+            ? ESM4::composeActorValue(values.mValues[ESM4::AV::Fatigue], values.mOwner, values.mProcess)
+            : nonPlayerFloat(values, ESM4::AV::Fatigue, base);
+        return VictimHitValues{ integer(ESM4::AV::Health), integer(ESM4::AV::Fatigue), integer(ESM4::AV::Agility),
+            integer(ESM4::AV::Luck),
+            ESM4::combatFatigueRatio(fatigue, ESM4::combatBaseValue(values.mValues[ESM4::AV::Fatigue].mBase)) };
     }
 
     std::optional<float> OblivionCombatService::PreparedPhysicalContact::resourceActorValue(
@@ -2183,7 +2188,7 @@ namespace MWMechanics
             if (continuation || victim.isEmpty() || !player || victim != player->getPlayer()
                 || disease.mSpellType != 1 || disease.mEffects.empty()
                 || !std::all_of(disease.mEffects.begin(), disease.mEffects.end(), [](const auto& effect) {
-                    return effect.mCode == ESM::fourCC("DRAT") && effect.mValues.mActorValue < 8;
+                    return effect.mCode == ESM::fourCC("DRAT") && ESM4::AV::isAttribute(effect.mValues.mActorValue);
                 }))
                 throw std::invalid_argument("unsupported native contact disease grant");
         }
@@ -2198,10 +2203,10 @@ namespace MWMechanics
             if (delta >= 0 || !canSpendFatigue(ptr))
                 return;
             const float current = values.mOwner == ESM4::ActorValueOwner::Player
-                ? ESM4::composeActorValue(values.mValues[10], values.mOwner, values.mProcess)
-                : nonPlayerFloat(values, 10, findActorBase(values.mBase));
+                ? ESM4::composeActorValue(values.mValues[ESM4::AV::Fatigue], values.mOwner, values.mProcess)
+                : nonPlayerFloat(values, ESM4::AV::Fatigue, findActorBase(values.mBase));
             const float debit = ESM4::fatigueExpenditureDebit(current, delta);
-            change(values, ptr, 10, -debit);
+            change(values, ptr, ESM4::AV::Fatigue, -debit);
         };
         std::optional<ESM4::RuntimeActorValues> receiving;
         std::optional<ESM4::RuntimeActorLife> receivingLife;
@@ -2245,17 +2250,17 @@ namespace MWMechanics
             if (const auto& absorb = deltas.mWeaponAbsorb)
             {
                 const auto av = absorb->mActorValue;
-                const float debit = av == 8 ? -deltas.mVictimHealth : -deltas.mVictimMagicka;
-                if ((av != 8 && av != 9) || deltas.mEnchantmentChargeChanges.empty()
+                const float debit = av == ESM4::AV::Health ? -deltas.mVictimHealth : -deltas.mVictimMagicka;
+                if ((av != ESM4::AV::Health && av != ESM4::AV::Magicka) || deltas.mEnchantmentChargeChanges.empty()
                     || !std::isfinite(absorb->mAmount) || absorb->mAmount < 0 || absorb->mAmount > debit)
                     throw std::invalid_argument("invalid native weapon absorb transfer");
                 if (!(playerGodMode && receiving->mOwner == ESM4::ActorValueOwner::Player))
                     change(attacking, attacker, av, absorb->mAmount);
             }
             spendFatigue(*receiving, victim, deltas.mVictimBlockFatigue);
-            change(*receiving, victim, 8, deltas.mVictimHealth);
-            change(*receiving, victim, 9, deltas.mVictimMagicka);
-            change(*receiving, victim, 10, deltas.mVictimFatigue);
+            change(*receiving, victim, ESM4::AV::Health, deltas.mVictimHealth);
+            change(*receiving, victim, ESM4::AV::Magicka, deltas.mVictimMagicka);
+            change(*receiving, victim, ESM4::AV::Fatigue, deltas.mVictimFatigue);
             if (receiving->mOwner == ESM4::ActorValueOwner::Player)
                 preparePlayerValues(*receiving, playerBase);
             if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive && deltas.mVictimHealth < 0
@@ -2278,24 +2283,24 @@ namespace MWMechanics
                     if (effects->mSpeechcraft > 0)
                     {
                         applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
-                            nonPlayerValueIndex(victim.getType() == ESM::REC_CREA4, 32),
+                            nonPlayerValueIndex(victim.getType() == ESM::REC_CREA4, ESM4::AV::Speechcraft),
                             -effects->mSpeechcraft, effects->mAbsorbDuration});
                         applyTimedEnchantmentModifier(attacking, {effects->mEnchantment, victimKey,
-                            nonPlayerValueIndex(attacker.getType() == ESM::REC_CREA4, 32),
+                            nonPlayerValueIndex(attacker.getType() == ESM::REC_CREA4, ESM4::AV::Speechcraft),
                             effects->mSpeechcraft, effects->mAbsorbDuration});
                     }
                     if (effects->mSilenceDuration > 0)
                         applyTimedEnchantmentModifier(*receiving,
-                            {effects->mEnchantment, attackerKey, 49, 1, effects->mSilenceDuration});
+                            {effects->mEnchantment, attackerKey, ESM4::AV::Silence, 1, effects->mSilenceDuration});
                     if (effects->mHealthDamageRate > 0)
                         applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
-                            8, -effects->mHealthDamageRate, effects->mHealthDamageDuration});
+                            ESM4::AV::Health, -effects->mHealthDamageRate, effects->mHealthDamageDuration});
                     if (effects->mTurnUndeadDuration > 0)
                         applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
                             ESM4::RuntimeMeleeEnchantmentModifier::TurnUndead, 1, effects->mTurnUndeadDuration});
                     if (effects->mMagicWeakness > 0)
                         applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
-                            64, -effects->mMagicWeakness, effects->mMagicWeaknessDuration});
+                            ESM4::AV::ResistMagic, -effects->mMagicWeakness, effects->mMagicWeaknessDuration});
                 }
             }
             if (deltas.mVictimDefaultParalysisPower && receiving->mOwner != ESM4::ActorValueOwner::Player
@@ -2377,9 +2382,9 @@ namespace MWMechanics
                 throw std::invalid_argument("native timed contact knockback requires a native nonplayer victim");
             const auto& request = *deltas.mKnockback;
             const auto* base = findActorBase(receiving->mBase);
-            const float force = ESM4::damageKnockback(nonPlayerInteger(*receiving, 3, base),
-                nonPlayerInteger(*receiving, 7, base),
-                ESM4::combatFatigueRatio(nonPlayerFloat(*receiving, 10, base), request.mBaseFatigue),
+            const float force = ESM4::damageKnockback(nonPlayerInteger(*receiving, ESM4::AV::Agility, base),
+                nonPlayerInteger(*receiving, ESM4::AV::Luck, base),
+                ESM4::combatFatigueRatio(nonPlayerFloat(*receiving, ESM4::AV::Fatigue, base), request.mBaseFatigue),
                 request.mDamage, request.mSettings, request.mPhysical);
             const auto vector = ESM4::nativeKnockbackVector(request.mDelta, force);
             knockback.emplace();
@@ -2545,7 +2550,7 @@ namespace MWMechanics
                         *MWBase::Environment::get().getESMStore(), request.mExpectedPoison))
                     throw std::invalid_argument("invalid crafted poison contact definition or attacker");
                 if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive)
-                    receiving->mWeaponPoisonEffects.push_back({request.mExpectedPoison, attackerKey, 1, 5, 0});
+                    receiving->mWeaponPoisonEffects.push_back({request.mExpectedPoison, attackerKey});
             }
             found->mApplyPoison = true;
         }
@@ -3402,7 +3407,7 @@ namespace MWMechanics
                 || found->second.mReaction || (found->second.mFirstPerson
                     && (found->second.mFirstPerson->mStrike || found->second.mFirstPerson->mReaction)))))
             return false;
-        if (!ESM4::blockingDodgeAllowed({getPlayerBaseValue(26), dodge.mNativeGroup,
+        if (!ESM4::blockingDodgeAllowed({getPlayerBaseValue(ESM4::AV::Acrobatics), dodge.mNativeGroup,
                 true, false, false, true, true}, mastery)) return false;
         dodge.mActionId = 1; // Validate resources before allocating an identity.
         dodge.validate();
@@ -3866,7 +3871,9 @@ namespace MWMechanics
             || ESM::FormKey::deserialize(actor.serialize()) != actor)
             throw std::invalid_argument("GetUp playback requires native actor authority");
         if ((update.mKnockedState && (*update.mKnockedState < 0 || *update.mKnockedState > 6))
-            || (update.mClock && (!std::isfinite(*update.mClock) || *update.mClock < 0 || *update.mClock > 100000)))
+            || (update.mClock
+                && (!std::isfinite(*update.mClock) || *update.mClock < 0
+                    || *update.mClock > ESM4::ActorClockLimitSeconds)))
             throw std::invalid_argument("invalid GetUp playback process byte or clock");
         const auto oldPhysical = mGetUpPlayback.find(actor);
         std::optional<ESM4::ActionLedger> scriptedActions;

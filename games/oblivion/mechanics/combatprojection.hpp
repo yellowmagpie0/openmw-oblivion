@@ -1,5 +1,6 @@
 #pragma once
 
+#include <components/esm4/actorvalueids.hpp>
 #include "oblivioncombat.hpp"
 
 namespace MWMechanics
@@ -34,8 +35,8 @@ namespace MWMechanics
     class OblivionCombatService::PreparedNonPlayerView
     {
         std::optional<OblivionActorProjection> mProjection;
-        std::array<float, 21> mSkills{};
-        std::array<float, 21>* mSkillTarget = nullptr;
+        std::array<float, ESM4::AV::SkillCount> mSkills{};
+        std::array<float, ESM4::AV::SkillCount>* mSkillTarget = nullptr;
 
     public:
         PreparedNonPlayerView(const MWWorld::Ptr& actor, const ESM4::RuntimeActorValues& values,

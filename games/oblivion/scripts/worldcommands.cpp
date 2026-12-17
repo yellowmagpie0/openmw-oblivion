@@ -1,3 +1,5 @@
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/runtimelimits.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm3/loadmgef.hpp>
@@ -239,8 +241,10 @@ namespace MWWorld
         // Native 4F4830 -> 5E04C0 uses the signed integer AV69 getter even
         // for disabled actors. Its strictly-positive test differs from PARA.
         return values->mOwner == ESM4::ActorValueOwner::Player
-            ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(69) > 0
-            : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(key, 69, gameWorld.mStore) > 0;
+            ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::Vampirism) > 0
+            : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(
+                  key, ESM4::AV::Vampirism, gameWorld.mStore)
+                > 0;
     }
 
     std::optional<bool> World::Game::isCombatTarget(const World& gameWorld, const ESM::FormKey& actor, const ESM::FormKey& target)
@@ -298,8 +302,9 @@ namespace MWWorld
             if (actor.getType() == ESM::REC_CREA4 && MWMechanics::packageService(gameWorld))
                 if (const auto* ai = MWMechanics::packageService(gameWorld)->state(actor); ai && !ai->mRider.isNull())
                     admitted = false; // Creature+388 reads its actual rider pointer.
-            const auto speed = player ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(4)
-                                      : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(actor, 4);
+            const auto speed = player
+                ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::Speed)
+                : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(actor, ESM4::AV::Speed);
             if (admitted && speed == 0)
             {
                 const auto settings = [&] {
@@ -348,7 +353,7 @@ namespace MWWorld
         if (!admitted && !current) return true;
         if (admitted && !existing)
         {
-            if (targets.entries().size() >= 1'000'000)
+            if (targets.entries().size() >= ESM4::sMaximumCollectionSize)
                 throw std::length_error("native combat-controller target limit exceeded");
             targets.add({target, 200, 1, 0, 0});
         }
@@ -358,7 +363,7 @@ namespace MWWorld
         auto initial = activeSnapshot(gameWorld) ? nullptr
             : std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(gameWorld));
         auto controllers = activeSnapshot(gameWorld) ? activeSnapshot(gameWorld)->mCombatControllers : initial->mCombatControllers;
-        if (!controllers.contains(owner) && controllers.size() >= 1'000'000)
+        if (!controllers.contains(owner) && controllers.size() >= ESM4::sMaximumCollectionSize)
             throw std::length_error("native combat-controller owner limit exceeded");
         controllers.insert_or_assign(owner,
             std::vector<ESM4::CombatControllerTarget>(targets.entries().begin(), targets.entries().end()));
@@ -551,7 +556,7 @@ namespace MWWorld
     {
         if (!MWWorld::Game::getFactionReaction(gameWorld, from, to)) return false;
         if (activeSnapshot(gameWorld) && !activeSnapshot(gameWorld)->mFactionReactions.contains({from, to})
-            && activeSnapshot(gameWorld)->mFactionReactions.size() >= 1'000'000)
+            && activeSnapshot(gameWorld)->mFactionReactions.size() >= ESM4::sMaximumCollectionSize)
             throw std::length_error("Native faction reaction map exceeds the collection limit");
         auto prepared = std::make_unique<ESM4::RuntimeState>(
             activeSnapshot(gameWorld) ? *activeSnapshot(gameWorld) : MWWorld::Game::captureRuntimeState(gameWorld));
@@ -608,7 +613,8 @@ namespace MWWorld
             return result;
         }
         // RuntimeState's wire format bounds every collection at one million.
-        if (activeSnapshot(gameWorld) && activeSnapshot(gameWorld)->mDispositionModifiers.size() >= 1'000'000)
+        if (activeSnapshot(gameWorld)
+            && activeSnapshot(gameWorld)->mDispositionModifiers.size() >= ESM4::sMaximumCollectionSize)
             throw std::length_error("native disposition modifier map exceeds the runtime collection limit");
         auto prepared = std::make_unique<ESM4::RuntimeState>(
             activeSnapshot(gameWorld) ? *activeSnapshot(gameWorld) : MWWorld::Game::captureRuntimeState(gameWorld));
@@ -704,8 +710,9 @@ namespace MWWorld
         const auto integer = [&](std::uint8_t av) {
             return player ? combat.getPlayerIntegerValue(av) : combat.getNonPlayerIntegerValue(actor, av);
         };
-        const float fatigue = player ? combat.getPlayerValue(10) : combat.getNonPlayerValue(actor, 10);
-        const auto baseFatigue = ESM4::combatBaseValue(values->mValues[10].mBase);
+        const float fatigue
+            = player ? combat.getPlayerValue(ESM4::AV::Fatigue) : combat.getNonPlayerValue(actor, ESM4::AV::Fatigue);
+        const auto baseFatigue = ESM4::combatBaseValue(values->mValues[ESM4::AV::Fatigue].mBase);
         const float ratio = baseFatigue > 0 ? ESM4::combatFatigueRatio(fatigue, baseFatigue) : 1.f;
         auto knockback = ESM4::buildKnockbackSettings(settings);
         // PushActorAway passes the result of 547690 to the process without the melee cap.

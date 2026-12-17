@@ -357,22 +357,24 @@ namespace ESM4
         switch (input.mValue)
         {
             case DynamicActorValue::Health:
-                adjustment = integerAdjustment(double(attributes[5]) * settings.mHealthMultiplier);
+                adjustment = integerAdjustment(double(attributes[ESM4::AV::Endurance]) * settings.mHealthMultiplier);
                 break;
             case DynamicActorValue::Magicka:
-                adjustment = integerAdjustment(double(attributes[1]) * settings.mMagickaMultiplier + attributes[1]);
+                adjustment = integerAdjustment(double(attributes[ESM4::AV::Intelligence]) * settings.mMagickaMultiplier
+                    + attributes[ESM4::AV::Intelligence]);
                 scale = actorMagickaScale(input.mMagickaMultiplier);
                 break;
             case DynamicActorValue::Fatigue:
             {
                 // Original ADD instructions wrap before FILD and the float store.
-                const std::uint32_t sum = std::uint32_t(attributes[0]) + std::uint32_t(attributes[2])
-                    + std::uint32_t(attributes[3]) + std::uint32_t(attributes[5]);
+                const std::uint32_t sum = std::uint32_t(attributes[ESM4::AV::Strength])
+                    + std::uint32_t(attributes[ESM4::AV::Willpower]) + std::uint32_t(attributes[ESM4::AV::Agility])
+                    + std::uint32_t(attributes[ESM4::AV::Endurance]);
                 adjustment = static_cast<float>(std::bit_cast<std::int32_t>(sum));
                 break;
             }
             case DynamicActorValue::Encumbrance:
-                adjustment = std::max(0.f, stored(double(static_cast<float>(attributes[0]))
+                adjustment = std::max(0.f, stored(double(static_cast<float>(attributes[ESM4::AV::Strength]))
                     * settings.mStrengthEncumbranceMultiplier));
                 break;
             default:

@@ -3,6 +3,9 @@
 
 namespace ESM4
 {
+    inline constexpr float ActorClockLimitSeconds = 100000.f;
+    inline constexpr double SecondsPerGameHour = 3600.0;
+
     // Native manager setter: reset nonfinite values and times strictly above
     // 100000 seconds to +0. This is not a modulo operation. Finite negative
     // values (including -0) survive the original setter.

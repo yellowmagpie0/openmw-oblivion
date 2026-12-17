@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/projectilelimits.hpp>
+#include <games/oblivion/rules/actorclock.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include "getupslots.hpp"
@@ -219,10 +221,10 @@ namespace ESM4
             if (mOwner != ActorValueOwner::Player
                 && effect.mActorValue != AV::Health)
                 throw std::runtime_error("Invalid TES4 Fortify effect ownership");
-            if (!effect.mSpell.isContent() || effect.mActorValue > 9
+            if (!effect.mSpell.isContent() || effect.mActorValue > ESM4::AV::Magicka
                 || !fortifyEffects.emplace(effect.mSpell, effect.mActorValue).second
                 || !std::isfinite(effect.mMagnitude) || effect.mMagnitude == 0
-                || (effect.mMagnitude < 0 && effect.mActorValue >= 8)
+                || (effect.mMagnitude < 0 && effect.mActorValue >= ESM4::AV::Health)
                 || !std::isfinite(effect.mRemaining) || effect.mRemaining <= 0)
                 throw std::runtime_error("Invalid TES4 Fortify effect");
         }
@@ -350,7 +352,7 @@ namespace ESM4
         std::set<std::uint32_t> validatePhysicalBodies(const ESM::FormKey& base, const std::string& model,
             const std::string& assetHash, const std::vector<RuntimeRagdollBody>& bodies)
         {
-            if (base.isNull() || model.empty() || model.size() > 4096
+            if (base.isNull() || model.empty() || model.size() > ESM4::ProjectileModelPathBytes
                 || model.front() == '/' || model.back() == '/'
                 || model.find("//") != std::string::npos
                 || std::any_of(model.begin(), model.end(), [](unsigned char c) {
@@ -1377,10 +1379,10 @@ namespace ESM4
         checkSize(mNativeActorUpdateTimes.size(), "native actor update time map");
         if (mVersion < SaveVersion::ActorClocks && (mNativeActorManagerTime != 0.f || !mNativeActorUpdateTimes.empty()))
             throw std::runtime_error("TES4 native actor clocks require runtime-state version 16");
-        if (!std::isfinite(mNativeActorManagerTime) || mNativeActorManagerTime > 100000.f)
+        if (!std::isfinite(mNativeActorManagerTime) || mNativeActorManagerTime > ESM4::ActorClockLimitSeconds)
             throw std::runtime_error("Invalid TES4 native actor manager time");
         for (const auto& [actor, time] : mNativeActorUpdateTimes)
-            if (!nativeActors.contains(actor) || !std::isfinite(time) || time > 100000.f)
+            if (!nativeActors.contains(actor) || !std::isfinite(time) || time > ESM4::ActorClockLimitSeconds)
                 throw std::runtime_error("Invalid or dangling TES4 native actor update time");
         checkSize(mNativeActorBreath.size(), "native actor breath map");
         if (mVersion < SaveVersion::ActorBreath && !mNativeActorBreath.empty())

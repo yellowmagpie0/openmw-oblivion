@@ -1,3 +1,4 @@
+#include <components/esm4/effectprofiles.hpp>
 #include "ability.hpp"
 #include "actorvalueids.hpp"
 
@@ -134,9 +135,9 @@ namespace ESM4
         constexpr std::uint32_t editable = 0x0fe03c00;
         auto flags = (previous.mFlags & ~editable) | (authored.mFlags & editable);
         auto data = authored.mAssociatedData;
-        if (previous.mFlags & 0x01000000)
+        if (previous.mFlags & EffectProfile::StaticActorValue)
         {
-            flags |= 0x01000000;
+            flags |= EffectProfile::StaticActorValue;
             data = previous.mData;
         }
         flags &= ~0x00200000;
@@ -254,9 +255,13 @@ namespace ESM4
 
     ValueModifierEffectInputs resolveValueModifierEffectInputs(const SpellEffect& effect, LoadedEffectSetting setting)
     {
-        return {setting.mFlags & 0x01000000 ? setting.mData : effect.mActorValue,
-            setting.mFlags & 0x100 ? 1.f : static_cast<float>(std::bit_cast<std::int32_t>(effect.mMagnitude)),
-            setting.mFlags & 0x80 ? 0.f : static_cast<float>(std::bit_cast<std::int32_t>(effect.mDuration))};
+        return { setting.mFlags & EffectProfile::StaticActorValue ? setting.mData : effect.mActorValue,
+            setting.mFlags & EffectProfile::NoMagnitude
+                ? 1.f
+                : static_cast<float>(std::bit_cast<std::int32_t>(effect.mMagnitude)),
+            setting.mFlags & EffectProfile::NoDuration
+                ? 0.f
+                : static_cast<float>(std::bit_cast<std::int32_t>(effect.mDuration)) };
     }
 
     namespace
@@ -272,7 +277,7 @@ namespace ESM4
 
     bool valueModifierRequiresCurrent(std::uint32_t actorValue, std::uint32_t code, float delta)
     {
-        if (actorValue >= 72 || !std::isfinite(delta))
+        if (actorValue >= AV::Count || !std::isfinite(delta))
             throw std::invalid_argument("invalid native value-modifier clamp input");
         return actorValue <= AV::Speechcraft && actorValue != AV::Fatigue && code != ESM::fourCC("ABHE") && delta <= 0.f;
     }

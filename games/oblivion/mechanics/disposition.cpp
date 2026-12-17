@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
@@ -170,10 +171,11 @@ namespace MWWorld
         const auto charm = oblivionCharmModifier(saved(source), destination);
         const auto totalModifier = std::clamp<std::int64_t>(std::int64_t(modifierOverride.value_or(modifier)) + charm,
             std::numeric_limits<std::int32_t>::min(), std::numeric_limits<std::int32_t>::max());
-        const ESM4::DispositionInput input{integerValue(source, 6), integerValue(destination, 6), integerValue(source, 36),
-            reputation ? reputation->mFame : 0, reputation ? reputation->mInfamy : 0, bounty,
-            raceReaction, factionReaction, rank, *drawn == ESM4::ActorDrawState::Weapon, false, static_cast<std::int32_t>(totalModifier),
-            sourceCreature != nullptr};
+        const ESM4::DispositionInput input{ integerValue(source, ESM4::AV::Personality),
+            integerValue(destination, ESM4::AV::Personality), integerValue(source, ESM4::AV::Responsibility),
+            reputation ? reputation->mFame : 0, reputation ? reputation->mInfamy : 0, bounty, raceReaction,
+            factionReaction, rank, *drawn == ESM4::ActorDrawState::Weapon, false,
+            static_cast<std::int32_t>(totalModifier), sourceCreature != nullptr };
         return std::clamp(ESM4::dispositionScore(input, resolveOblivionDispositionSettings(gameWorld.mStore),
             ESM4::ActorValueConversionMode::Sse), 0, 100);
     }

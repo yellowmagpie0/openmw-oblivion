@@ -36,7 +36,8 @@ namespace MWWorld
 
         std::uint16_t checkedLevel(int level)
         {
-            if (level < 1 || level > 32767) throw std::invalid_argument("native leveled selection level out of range");
+            if (level < 1 || level > std::numeric_limits<std::int16_t>::max())
+                throw std::invalid_argument("native leveled selection level out of range");
             return level;
         }
         std::uint16_t difference(const ESMStore& store, bool actors)
@@ -47,7 +48,7 @@ namespace MWWorld
                 {
                     const auto* winning = store.get<ESM4::GameSetting>().search(row.mId);
                     const auto* value = winning ? std::get_if<std::int32_t>(&winning->mData) : nullptr;
-                    if (!value || *value < 0 || *value > 32767)
+                    if (!value || *value < 0 || *value > std::numeric_limits<std::int16_t>::max())
                         throw std::invalid_argument("invalid native leveled maximum difference setting");
                     return *value;
                 }
@@ -77,7 +78,8 @@ namespace MWWorld
             ESM::FormId mId;
             Recursion(std::set<ESM::FormId>& path, ESM::FormId id) : mPath(path), mId(id)
             {
-                if (path.size() >= 32 || !path.insert(id).second)
+                constexpr std::size_t maximumListDepth = 32;
+                if (path.size() >= maximumListDepth || !path.insert(id).second)
                     throw std::invalid_argument("cyclic or excessive native leveled-list nesting");
             }
             ~Recursion() { mPath.erase(mId); }
@@ -106,7 +108,8 @@ namespace MWWorld
             // Without EachInCount, expand the selected subtree once and multiply
             // the result. Multiplying its input would incorrectly repeat child rolls.
             const int rolls = each ? count : 1;
-            if (rolls > 100000) throw std::invalid_argument("excessive native leveled draw count");
+            constexpr int maximumDraws = 100000;
+            if (rolls > maximumDraws) throw std::invalid_argument("excessive native leveled draw count");
             for (int i = 0; i < rolls; ++i)
                 if (const auto selected = draw(*list, level, maxDifference, true, random))
                 {
@@ -288,7 +291,7 @@ namespace MWWorld
         const auto* isEmpty = empty == reference.mCustomState.end() ? nullptr : std::get_if<bool>(&empty->second);
         const auto* placed = store.get<ESM4::Reference>().search(reference.mKey);
         const auto* list = placed ? store.get<ESM4::LevelledCreature>().search(placed->mBaseObj) : nullptr;
-        if (!level || !isEmpty || *level < 1 || *level > 32767 || !list)
+        if (!level || !isEmpty || *level < 1 || *level > std::numeric_limits<std::int16_t>::max() || !list)
             throw std::invalid_argument("invalid saved native leveled actor selection");
         if (*isEmpty)
         {

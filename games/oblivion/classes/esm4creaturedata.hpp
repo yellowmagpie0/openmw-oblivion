@@ -1,6 +1,7 @@
 #ifndef OPENMW_MWCLASS_ESM4CREATUREDATA_H
 #define OPENMW_MWCLASS_ESM4CREATUREDATA_H
 
+#include <components/esm4/actorvalueids.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/movement.hpp>
 #include <apps/openmw/mwworld/customdata.hpp>
@@ -21,10 +22,10 @@ namespace MWClass
     {
         friend class ESM4Creature;
         friend class MWMechanics::OblivionCombatService;
-        std::optional<std::array<float, 21>> mNativeSkills;
+        std::optional<std::array<float, ESM4::AV::SkillCount>> mNativeSkills;
 
     public:
-        const std::optional<std::array<float, 21>>& getNativeSkills() const { return mNativeSkills; }
+        const std::optional<std::array<float, ESM4::AV::SkillCount>>& getNativeSkills() const { return mNativeSkills; }
         MWMechanics::CreatureStats mCreatureStats;
         std::optional<std::uint16_t> mNativeDamage;
         MWMechanics::Movement mMovement;

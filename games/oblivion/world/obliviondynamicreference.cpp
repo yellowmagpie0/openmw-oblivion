@@ -1,3 +1,5 @@
+#include <components/esm4/actorvalueids.hpp>
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionvisualability.hpp"
@@ -487,13 +489,14 @@ namespace MWWorld
                     if (value != 11) // Encumbrance is computed from the copy's own inventory.
                         copiedValues->mValues[value].mBase = values->mValues[value].mBase;
                 copiedValues->mNonPlayerFormHealth
-                    = static_cast<std::int32_t>(MWMechanics::combatService(gameWorld)->getScriptActorValue(source, 8, true, false, gameWorld.mStore));
+                    = static_cast<std::int32_t>(MWMechanics::combatService(gameWorld)->getScriptActorValue(
+                        source, ESM4::AV::Health, true, false, gameWorld.mStore));
                 copiedValues->validate();
             }
             saved.mInventory = MWWorld::Game::captureInventory(gameWorld, anchor);
             for (auto& item : saved.mInventory)
             {
-                item.mHotkey = -1;
+                item.mHotkey = Oblivion::UnassignedHotkey;
                 item.mScriptOwner = {};
                 item.mBoundSource.reset();
             }

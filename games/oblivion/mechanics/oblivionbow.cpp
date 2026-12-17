@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scene/projectiles.hpp"
@@ -151,11 +152,14 @@ namespace MWWorld
         activeSnapshot(gameWorld)->mNextArrowProjectile = serial + 1;
         activeSnapshot(gameWorld)->mVersion = ESM4::CurrentRuntimeStateVersion;
         animation.detachArrow();
-        Log(Debug::Info) << (player ? "M15 Player arrow released: id=" : "M15 actor arrow released: id=")
-            << serial << " draw=" << draw << (player ? std::string{} : " caster=" + caster.serialize())
-            << " bow=" << launch.mBow.serialize() << " ammo=" << launch.mAmmunition.serialize()
-            << " damage=" << arrow.mDamage << " speed=" << launch.mSpeed << " gravity=" << arrow.mGravityFactor
-            << " position=" << *position << " fatigue=" << (player ? MWMechanics::combatService(gameWorld)->getPlayerValue(10) : MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, 10));
+        Log(Debug::Info) << (player ? "M15 Player arrow released: id=" : "M15 actor arrow released: id=") << serial
+                         << " draw=" << draw << (player ? std::string{} : " caster=" + caster.serialize())
+                         << " bow=" << launch.mBow.serialize() << " ammo=" << launch.mAmmunition.serialize()
+                         << " damage=" << arrow.mDamage << " speed=" << launch.mSpeed
+                         << " gravity=" << arrow.mGravityFactor << " position=" << *position << " fatigue="
+                         << (player ? MWMechanics::combatService(gameWorld)->getPlayerValue(ESM4::AV::Fatigue)
+                                    : MWMechanics::combatService(gameWorld)->getNonPlayerValue(
+                                          actor, ESM4::AV::Fatigue));
         MWMechanics::combatService(gameWorld)->notifyBowRelease(*release, inventory);
         return true;
     }
@@ -372,7 +376,7 @@ namespace MWWorld
         // Draws, releases, static hits and nonplayer shots do not train here.
         for (const auto& notification : notifications)
             if (notification.mTrainMarksman)
-                MWWorld::Game::usePlayerSkill(gameWorld, 28, 0);
+                MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Marksman, 0);
         // Equipment, combat and script observers can save or change the scene.
         // All impact owners have been consumed before any such callback runs.
         for (auto& notification : notifications)
@@ -399,7 +403,7 @@ namespace MWWorld
             const auto* life = MWMechanics::combatService(gameWorld)->findActorLife(key);
             if (life && life->mPhase == ESM4::ActorLifePhase::Alive
                 && target.getRefData().isEnabled() && target.getCellRef().getCount() > 0
-                && MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(target, 34) > 0
+                && MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(target, ESM4::AV::Confidence) > 0
                 && !MWWorld::Game::isCombatTarget(gameWorld, key, casterKey).value_or(false))
                 MWWorld::Game::executeStartCombat(gameWorld, target, notification.mCaster);
             MWBase::Environment::get().getWindowManager()->setEnemy(target);

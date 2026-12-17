@@ -1,3 +1,5 @@
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/effectprofiles.hpp>
 #include "combatmagicprofile.hpp"
 
 #include <components/esm4/ability.hpp>
@@ -15,14 +17,16 @@ namespace ESM4
             || paralysis->mEffectCode != ESM::fourCC("PARA") || !paralysis->mData)
             return false;
         const auto& authored = *paralysis->mData;
-        if (authored.mSchool != 3 || authored.mResistanceActorValue != 66
+        if (authored.mSchool != EffectProfile::Illusion || authored.mResistanceActorValue != ESM4::AV::ResistParalysis
             || authored.mAssociatedForm || !std::isfinite(authored.mBaseCost))
             return false;
         // Original417420 initializer arguments: flags01000173, static AV48.
         // Full native self-cast matrices verify both compiled and vanilla
         // loaded01000D73 profiles. General authored flag variants stay guarded.
-        const auto ready = mergeLoadedEffectSetting({0x01000173, 48}, authored);
-        if (ready.mData != 48 || (ready.mFlags != 0x01000173 && ready.mFlags != 0x01000d73))
+        const auto ready
+            = mergeLoadedEffectSetting({ EffectProfile::CompiledParalysis, ESM4::AV::Paralysis }, authored);
+        if (ready.mData != ESM4::AV::Paralysis
+            || (ready.mFlags != EffectProfile::CompiledParalysis && ready.mFlags != EffectProfile::LoadedParalysis))
             return false;
         if (!spell)
             return true; // Original41D590 fallback: fixed cost0, one self PARA10.
@@ -31,8 +35,9 @@ namespace ESM4
             return false;
         // NoMagnitude supplies1 and compiled static data supplies AV48;
         // authored EFIT magnitude/actor-value fields do not select those values.
+        constexpr unsigned paralysisDurationSeconds = 10;
         const auto& effect = spell->mEffects.front();
-        return effect.mId == ESM::fourCC("PARA") && effect.mArea == 0 && effect.mDuration == 10
+        return effect.mId == ESM::fourCC("PARA") && effect.mArea == 0 && effect.mDuration == paralysisDurationSeconds
             && effect.mRange == 0 && !effect.mScriptEffect;
     }
 }

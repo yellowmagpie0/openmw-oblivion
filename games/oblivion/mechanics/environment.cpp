@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include "combatprojection.hpp"
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/player.hpp>
@@ -63,22 +64,26 @@ namespace MWMechanics
                     values.mValues[value].mModifiers, values.mOwner, values.mProcess)
                 : nonPlayerInteger(values, value, findActorBase(values.mBase));
         };
-        const float maximum = ESM4::swimBreathMaximum(integer(5), settings);
+        const float maximum = ESM4::swimBreathMaximum(integer(ESM4::AV::Endurance), settings);
         // WATR contact starts at the feet, independently of submersion or
         // Water Breathing. Combine it with drowning in one health transaction.
+        constexpr float fullResistance = 100.f;
         const float contact = waterDamagePerSecond == 0 ? 0.f
-            : waterDamagePerSecond * duration * std::max(0.f, 1.f - integer(71) / 100.f);
+                                                        : waterDamagePerSecond * duration
+                * std::max(0.f, 1.f - integer(ESM4::AV::ResistWaterDamage) / fullResistance);
         if (!std::isfinite(contact))
             throw std::overflow_error("water contact damage overflow");
         if (!needsAir)
             return OblivionBreathUpdateResult{maximum, maximum, contact, false};
         // Original HighProcess construction/reset stores 20 at process+238.
         // Older native saves have no timer until this process is first adopted.
-        const bool waterBreathing = static_cast<float>(integer(55)) + potionWaterBreathing != 0.f;
+        constexpr float initialBreathSeconds = 20.f;
+        const bool waterBreathing = static_cast<float>(integer(ESM4::AV::WaterBreathing)) + potionWaterBreathing != 0.f;
         const auto update = ESM4::updateSwimBreath(
-            findActorBreath(values.mActor).value_or(20.f), maximum, duration, waterBreathing);
+            findActorBreath(values.mActor).value_or(initialBreathSeconds), maximum, duration, waterBreathing);
         const float damage = update.mDrowning
-            ? ESM4::drowningDamage(ESM4::combatBaseValue(values.mValues[8].mBase), duration, settings) : 0.f;
+            ? ESM4::drowningDamage(ESM4::combatBaseValue(values.mValues[ESM4::AV::Health].mBase), duration, settings)
+            : 0.f;
         return OblivionBreathUpdateResult{update.mRemaining, maximum, damage + contact, update.mDrowning};
     }
 

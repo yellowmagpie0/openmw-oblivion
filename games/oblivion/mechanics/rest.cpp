@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionai.hpp"
@@ -21,7 +22,8 @@ namespace MWWorld
             throw std::logic_error("native rest requires the native actor authority");
         if (gameWorld.isPlayerInJail())
             throw std::logic_error("native jail sentence requires its dedicated transition");
-        MWMechanics::combatService(gameWorld)->getPlayerValue(8); // Never silently skip an unregistered Player.
+        MWMechanics::combatService(gameWorld)->getPlayerValue(
+            ESM4::AV::Health); // Never silently skip an unregistered Player.
         const float timeScale = gameWorld.mTimeManager->getGameTimeScale();
         if (!std::isfinite(timeScale))
             throw std::invalid_argument("native hourly rest requires a finite time scale");

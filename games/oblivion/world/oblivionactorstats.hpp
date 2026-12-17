@@ -1,6 +1,7 @@
 #ifndef OPENMW_MWWORLD_OBLIVIONACTORSTATS_H
 #define OPENMW_MWWORLD_OBLIVIONACTORSTATS_H
 
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm/formkey.hpp>
 #include <components/esm/refid.hpp>
 #include <games/oblivion/rules/actorvalues.hpp>
@@ -47,8 +48,8 @@ namespace MWWorld
     struct OblivionActorBaseStats
     {
         std::int16_t mLevel;
-        std::array<std::uint8_t, 8> mAttributes;
-        std::array<std::uint8_t, 21> mSkills;
+        std::array<std::uint8_t, ESM4::AV::AttributeCount> mAttributes;
+        std::array<std::uint8_t, ESM4::AV::SkillCount> mSkills;
         std::uint32_t mHealth;
         std::uint16_t mMagicka;
         std::uint16_t mFatigue;
@@ -57,7 +58,7 @@ namespace MWWorld
 
     ESM4::ACBS_TES4 oblivionActorLevelConfig(ESM4::ACBS_TES4 config, const ESM4::RuntimeActorLevel* levelOverride);
     std::string_view oblivionActorName(const ESM::FormKey& base, std::string_view authoredName);
-    const std::array<ESM::RefId, 21>& oblivionSkillIds();
+    const std::array<ESM::RefId, ESM4::AV::SkillCount>& oblivionSkillIds();
     // Resolve native winning GMSTs at the publication boundary. Shared TES3
     // aliases and previously cached settings cannot supply player formulas.
     ESM4::PlayerDynamicBaseSettings resolveOblivionPlayerDynamicBaseSettings(const ESMStore& store);

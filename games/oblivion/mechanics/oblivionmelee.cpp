@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -119,9 +120,9 @@ namespace MWMechanics
         // Resolve and validate the actual actor/base binding without importing
         // a shared animation flag or modifying its actor-value projection.
         if (player)
-            service->getPlayerValue(8);
+            service->getPlayerValue(ESM4::AV::Health);
         else
-            service->getNonPlayerValue(actor, 8);
+            service->getNonPlayerValue(actor, ESM4::AV::Health);
         return service->getProcessAction(player ? ESM::FormKey::dynamic("player", 1)
             : actor.getCellRef().getFormKey());
     }
@@ -158,8 +159,9 @@ namespace MWMechanics
             const auto* armor = world.getStore().get<ESM4::Armor>().search(id);
             if (!armor) continue;
             const bool heavy = armor->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor;
-            const auto skill = player ? service->getPlayerBaseValue(heavy ? 18 : 27)
-                : service->getNonPlayerBaseValue(key, heavy ? 18 : 27, world.getStore());
+            const auto skill = player ? service->getPlayerBaseValue(heavy ? ESM4::AV::HeavyArmor : ESM4::AV::LightArmor)
+                                      : service->getNonPlayerBaseValue(
+                                            key, heavy ? ESM4::AV::HeavyArmor : ESM4::AV::LightArmor, world.getStore());
             // Only the worn instance receives the perk, never spare copies or
             // the stored item weight. Recompute from live slots after unequip/load.
             result += ESM4::wornArmorWeight(weight, heavy, skill, true, settings->mArmor, settings->mMastery) - weight;
@@ -197,7 +199,7 @@ namespace MWMechanics
             throw std::invalid_argument("native armor query requires actor-value authority");
         const auto value = [&](std::uint8_t index) { return player ? service->getPlayerValue(index)
             : service->getNonPlayerValue(actor, index); };
-        const float defense = value(43);
+        const float defense = value(ESM4::AV::DefendBonus);
         if (actor.getType() == ESM::REC_CREA4)
             return defense; // Original Creature virtual5E0CD0 reads AV2B directly.
         const auto integer = [&](std::uint8_t index) {
@@ -268,7 +270,7 @@ namespace MWMechanics
         }
         float lightRating = 0, heavyRating = 0;
         std::set<ESM::FormId> seenArmor;
-        const auto luck = integer(7);
+        const auto luck = integer(ESM4::AV::Luck);
         for (unsigned slot = 0; slot < slots.size(); ++slot)
         {
             const auto& equipped = slots[slot];
@@ -279,14 +281,15 @@ namespace MWMechanics
             const float full = static_cast<float>(armor.mData.health);
             const float condition = equipped.mItem.getCellRef().getItemCondition(full);
             const float ratio = full == 0 ? 0 : static_cast<float>(double(condition) / full);
-            const float amount = ESM4::nativeEquippedArmorRating({armor.mData.armor, integer(isHeavy ? 18 : 27), luck, ratio},
+            const float amount = ESM4::nativeEquippedArmorRating(
+                { armor.mData.armor, integer(isHeavy ? ESM4::AV::HeavyArmor : ESM4::AV::LightArmor), luck, ratio },
                 rating, physical);
             auto& total = isHeavy ? heavyRating : lightRating;
             total = static_cast<float>(double(total) + amount);
         }
         const float itemRating = static_cast<float>(double(lightRating) + heavyRating);
-        const auto baseLight = player ? service->getPlayerBaseValue(27)
-            : service->getNonPlayerBaseValue(key, 27, world.getStore());
+        const auto baseLight = player ? service->getPlayerBaseValue(ESM4::AV::LightArmor)
+            : service->getNonPlayerBaseValue(key, ESM4::AV::LightArmor, world.getStore());
         const float mastered = ESM4::masteryArmorRating(itemRating, 0, baseLight,
             ESM4::armorCoverage(light, armorMastery), ESM4::armorCoverage(heavy, armorMastery),
             0, armorMastery, mastery);

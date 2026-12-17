@@ -11,9 +11,15 @@ namespace ESM4
         static constexpr int Duration = 5;
         static constexpr int Value = 3;
 
+        static constexpr float AlchemySkill = 5.f;
+        static constexpr float Intelligence = 40.f;
+        static constexpr float Luck = 50.f;
+        static constexpr float MortarQuality = 10.f;
+
         static bool supports(float skill, float intelligence, float luck, float mortarQuality)
         {
-            return skill == 5.f && intelligence == 40.f && luck == 50.f && mortarQuality == 10.f;
+            return skill == AlchemySkill && intelligence == Intelligence && luck == Luck
+                && mortarQuality == MortarQuality;
         }
     };
 }

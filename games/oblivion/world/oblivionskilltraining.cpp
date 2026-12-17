@@ -1,3 +1,6 @@
+#include "classprojection.hpp"
+#include <components/esm4/actorvalueids.hpp>
+#include <games/oblivion/rules/characterdefaults.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionskilltraining.hpp"
@@ -37,7 +40,7 @@ namespace MWWorld
 
         SkillContext skillContext(const ESMStore& store, const Ptr& player, unsigned skill)
         {
-            if (skill < 12 || skill > 32 || player.isEmpty())
+            if (!ESM4::AV::isSkill(skill) || player.isEmpty())
                 throw std::invalid_argument("invalid native Player skill");
             const ESM4::Skill* definition = nullptr;
             for (const auto& entry : store.get<ESM4::Skill>())
@@ -50,7 +53,7 @@ namespace MWWorld
                     definition = winning;
                 }
             }
-            if (!definition || definition->mData->mGoverningAttribute >= 8
+            if (!definition || definition->mData->mGoverningAttribute >= ESM4::AV::AttributeCount
                 || definition->mData->mSpecialization >= 3)
                 throw std::invalid_argument("native skill progression requires a valid winning skill definition");
             ESM4::SkillTrainingSettings settings;
@@ -58,7 +61,7 @@ namespace MWWorld
                 "fSkillUseMinorMult", "fSkillUseSpecMult"};
             const std::array settingTargets{&settings.mFactor, &settings.mExponent, &settings.mMajorMultiplier,
                 &settings.mMinorMultiplier, &settings.mSpecializationMultiplier};
-            std::uint32_t temporaryClass = 143590;
+            std::uint32_t temporaryClass = ESM4::DefaultTemporaryClass;
             for (const auto& entry : store.get<ESM4::GameSetting>())
             {
                 const auto* winning = store.get<ESM4::GameSetting>().search(entry.mId);
@@ -70,7 +73,7 @@ namespace MWWorld
                         if (!value) throw std::invalid_argument("native skill experience setting must be float");
                         *settingTargets[i] = *value;
                     }
-                if (Misc::StringUtils::ciEqual(winning->mEditorId, "iClassCharactergenClass"))
+                if (Misc::StringUtils::ciEqual(winning->mEditorId, ESM4::TemporaryClassSetting))
                 {
                     const auto* value = std::get_if<std::int32_t>(&winning->mData);
                     if (!value) throw std::invalid_argument("native temporary class setting must be integer");
@@ -91,10 +94,9 @@ namespace MWWorld
                 else
                 {
                     const auto* custom = store.get<ESM::Class>().find(classId);
-                    const auto& skillId = oblivionSkillIds()[skill - 12];
-                    for (std::size_t i = 0; i < 5; ++i)
-                        major |= custom->mData.mSkills[i][1] == skillId;
-                    major |= custom->mData.mSkills[0][0] == skillId || custom->mData.mSkills[1][0] == skillId;
+                    const auto& skillId = oblivionSkillIds()[ESM4::AV::skillIndex(skill)];
+                    MWWorld::visitOblivionMajors(custom->mData.mSkills,
+                        [&](std::size_t, const ESM::RefId& id) { major |= id == skillId; });
                     specialized = static_cast<std::uint32_t>(custom->mData.mSpecialization) == definition->mData->mSpecialization;
                 }
             }
@@ -105,7 +107,8 @@ namespace MWWorld
     float oblivionPlayerSkillProgressRequirement(const ESMStore& store, const Ptr& player, unsigned skill)
     {
         const auto context = skillContext(store, player, skill);
-        const auto& stat = player.getClass().getNpcStats(player).getSkill(oblivionSkillIds()[skill - 12]);
+        const auto& stat
+            = player.getClass().getNpcStats(player).getSkill(oblivionSkillIds()[ESM4::AV::skillIndex(skill)]);
         return ESM4::skillExperienceRequirement(stat.getBase(), context.mMajor, context.mSpecialized, context.mSettings);
     }
 
@@ -121,7 +124,7 @@ namespace MWWorld
 
         std::size_t available = 0;
         for (const auto& attribute : store.get<ESM::Attribute>())
-            available += stats.getAttribute(attribute.mId).getBase() < 100;
+            available += stats.getAttribute(attribute.mId).getBase() < ESM4::AttributeCap;
         if (choices.size() != std::min<std::size_t>(3, available))
             return false;
 
@@ -130,12 +133,13 @@ namespace MWWorld
         for (const auto& choice : choices)
         {
             const int index = ESM::Attribute::refIdToIndex(choice);
-            if (index < 0 || index >= 8 || std::count(choices.begin(), choices.end(), choice) != 1)
+            if (index < 0 || index >= ESM4::AV::AttributeCount
+                || std::count(choices.begin(), choices.end(), choice) != 1)
                 return false;
             const int base = static_cast<int>(stats.getAttribute(choice).getBase());
-            if (base >= 100)
+            if (base >= ESM4::AttributeCap)
                 return false;
-            const int value = std::min(100, base + stats.getLevelupAttributeMultiplier(choice));
+            const int value = std::min(ESM4::AttributeCap, base + stats.getLevelupAttributeMultiplier(choice));
             changes.push_back({ static_cast<std::uint8_t>(index), value });
             if (choice == ESM::Attribute::Endurance)
                 endurance = value;
@@ -177,7 +181,7 @@ namespace MWWorld
             || (book.getType() != ESM::REC_BOOK && book.getType() != ESM::REC_BOOK4)) return false;
         const auto* definition = gameWorld.mStore.get<ESM4::Book>().search(book.getCellRef().getRefId());
         if (!definition || (definition->mFlags & ESM4::Rec_Deleted)
-            || definition->mData.bookSkill < -1 || definition->mData.bookSkill > 20) return false;
+            || definition->mData.bookSkill < -1 || definition->mData.bookSkill >= ESM4::AV::SkillCount) return false;
         const auto key = gameWorld.mStore.get<ESM4::Book>().findFormKey(book.getCellRef().getRefId());
         if (!key || !key->isContent()) return false;
         if (const auto* winner = gameWorld.mStore.getFormKeyIndex().winner(*key);
@@ -191,7 +195,7 @@ namespace MWWorld
                 throw std::invalid_argument("native book reading requires Player actor values");
             gameWorld.ensureActiveSnapshot();
             auto counters = activeSnapshot(gameWorld)->mPlayer.mActorValues;
-            auto& reads = counters[ESM4::playerMiscStatKey(17)];
+            auto& reads = counters[ESM4::playerMiscStatKey(ESM4::MiscStat::BooksRead)];
             reads = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(reads), 1);
             const auto total = reads;
             // Ordinary books count each actual read without teaching a skill
@@ -200,7 +204,7 @@ namespace MWWorld
             Log(Debug::Info) << "M16 ordinary book read: book=" << key->serialize() << " total=" << total;
             return true;
         }
-        MWWorld::Game::updatePlayerSkill(gameWorld, 12 + definition->mData.bookSkill, 1, 0.f, *key);
+        MWWorld::Game::updatePlayerSkill(gameWorld, ESM4::AV::skillId(definition->mData.bookSkill), 1, 0.f, *key);
         return true;
     }
 
@@ -211,7 +215,7 @@ namespace MWWorld
             const auto* book = store.get<ESM4::Book>().search(key);
             const auto* winner = store.getFormKeyIndex().winner(key);
             if (!book || (book->mFlags & ESM4::Rec_Deleted) || book->mData.bookSkill < 0
-                || book->mData.bookSkill > 20
+                || book->mData.bookSkill >= ESM4::AV::SkillCount
                 || (winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_BOOK)))
                 throw std::invalid_argument("awarded native skill book no longer resolves");
         }
@@ -226,7 +230,7 @@ namespace MWWorld
             throw std::invalid_argument("native skill progression requires Player actor values");
         const auto context = skillContext(gameWorld.mStore, player, skill);
         auto& stats = player.getClass().getNpcStats(player);
-        auto& sharedSkill = stats.getSkill(oblivionSkillIds()[skill - 12]);
+        auto& sharedSkill = stats.getSkill(oblivionSkillIds()[ESM4::AV::skillIndex(skill)]);
         const auto base = combat->getPlayerBaseValue(skill);
         const bool readingBook = !skillBook.isNull();
         const bool ordinaryUse = !readingBook && count == 0;
@@ -263,7 +267,7 @@ namespace MWWorld
         auto counters = activeSnapshot(gameWorld)->mPlayer.mActorValues;
         if (ordinaryUse && count > 0)
         {
-            auto& increases = counters[ESM4::playerMiscStatKey(2)];
+            auto& increases = counters[ESM4::playerMiscStatKey(ESM4::MiscStat::SkillIncreases)];
             increases = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(increases), count);
         }
         // Prepare all allocations before native skill publication. The history
@@ -276,12 +280,12 @@ namespace MWWorld
                 auto& value = counters[ESM4::playerMiscStatKey(index)];
                 value = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(value), 1);
             };
-            increment(17); // Every actual read, including repeats and skill100.
+            increment(ESM4::MiscStat::BooksRead); // Every actual read, including repeats and skill100.
             if (count != 0)
             {
                 awardedBooks.insert(skillBook);
-                increment(18); // Learned skill books.
-                increment(2);  // Actual skill increases, not scripted ModPCSkill.
+                increment(ESM4::MiscStat::SkillBooksLearned); // Learned skill books.
+                increment(ESM4::MiscStat::SkillIncreases);  // Actual skill increases, not scripted ModPCSkill.
             }
         }
         auto& advances = counters["skill_advances." + std::to_string(skill)];

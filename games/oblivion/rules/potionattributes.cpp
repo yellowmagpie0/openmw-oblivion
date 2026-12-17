@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include "potionattributes.hpp"
 
 #include <algorithm>
@@ -19,10 +20,10 @@ namespace ESM4
     void PotionAttributeState::validate() const
     {
         if (!mPotion.isContent() || ESM::FormKey::deserialize(mPotion.serialize()) != mPotion
-            || mModifiers.empty() || mModifiers.size() > 8)
+            || mModifiers.empty() || mModifiers.size() > AV::AttributeCount)
             throw std::invalid_argument("invalid native potion attribute source");
         advancePotionAttributes(mElapsed, mDuration, 0.f);
-        std::array<bool, 8> seen{};
+        std::array<bool, AV::AttributeCount> seen{};
         for (const auto& modifier : mModifiers)
         {
             if (modifier.mAttribute >= seen.size() || seen[modifier.mAttribute]

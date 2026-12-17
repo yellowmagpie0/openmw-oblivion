@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionranged.hpp"
 
@@ -28,9 +29,9 @@ namespace MWMechanics
             throw std::invalid_argument("native bow query requires native actor authority");
         // Validate native binding before lazy shared inventory construction.
         if (player)
-            (void)service->getPlayerValue(8);
+            (void)service->getPlayerValue(ESM4::AV::Health);
         else
-            (void)service->getNonPlayerValue(actor, 8);
+            (void)service->getNonPlayerValue(actor, ESM4::AV::Health);
         auto& inventory = actor.getClass().getInventoryStore(actor);
         const auto bow = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
         const auto arrow = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
@@ -64,14 +65,15 @@ namespace MWMechanics
             return static_cast<std::int32_t>(value);
         };
         const auto actorKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
-        const auto baseFatigue = player ? service->getPlayerBaseValue(10)
-            : service->getNonPlayerBaseValue(actorKey, 10, store);
+        const auto baseFatigue = player ? service->getPlayerBaseValue(ESM4::AV::Fatigue)
+            : service->getNonPlayerBaseValue(actorKey, ESM4::AV::Fatigue, store);
         const auto integer = [&](std::uint8_t av) {
             return player ? service->getPlayerIntegerValue(av) : service->getNonPlayerIntegerValue(actor, av);
         };
         return MWWorld::resolveOblivionArrowLaunch(store, world.getGameProfile(),
-            {*bowKey, *arrowKey, player, playerBowTimer, truncated(28), truncated(7), truncated(3),
-                static_cast<float>(condition / definition->mData.health),
-                ESM4::combatFatigueRatio(current(10), baseFatigue), integer(28), integer(42)});
+            { *bowKey, *arrowKey, player, playerBowTimer, truncated(ESM4::AV::Marksman), truncated(ESM4::AV::Luck),
+                truncated(ESM4::AV::Agility), static_cast<float>(condition / definition->mData.health),
+                ESM4::combatFatigueRatio(current(ESM4::AV::Fatigue), baseFatigue), integer(ESM4::AV::Marksman),
+                integer(ESM4::AV::AttackBonus) });
     }
 }

@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/oblivioncondition.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/scene/climate.hpp>
@@ -855,9 +856,9 @@ namespace MWMechanics
                                          : ESM4::ConditionValue::missing();
         }
 
-        const std::array<ESM::RefId, 21>& actorValueSkills()
+        const std::array<ESM::RefId, ESM4::AV::SkillCount>& actorValueSkills()
         {
-            static const std::array<ESM::RefId, 21> skills = {
+            static const std::array<ESM::RefId, ESM4::AV::SkillCount> skills = {
                 ESM::Skill::Armorer,
                 ESM::Skill::Athletics,
                 ESM::Skill::LongBlade,
@@ -1888,7 +1889,7 @@ namespace MWMechanics
             const ESM4::Npc* npc = mWorld.getStore().search<ESM4::Npc>(subjectLocation->mBase);
             const ESM4::Creature* creature = mWorld.getStore().search<ESM4::Creature>(subjectLocation->mBase);
             const auto actorValue = [&]() -> ESM4::ConditionValue {
-                if (parameter.mNumber < 0 || parameter.mNumber >= 72)
+                if (parameter.mNumber < 0 || parameter.mNumber >= ESM4::AV::Count)
                     return ESM4::ConditionValue::unsupported();
                 try
                 {
@@ -1903,14 +1904,14 @@ namespace MWMechanics
                 const auto attribute = [](const ESM4::AttributeValues& values, std::int32_t index) {
                     switch (index)
                     {
-                        case 0: return static_cast<double>(values.strength);
-                        case 1: return static_cast<double>(values.intelligence);
-                        case 2: return static_cast<double>(values.willpower);
-                        case 3: return static_cast<double>(values.agility);
-                        case 4: return static_cast<double>(values.speed);
-                        case 5: return static_cast<double>(values.endurance);
-                        case 6: return static_cast<double>(values.personality);
-                        case 7: return static_cast<double>(values.luck);
+                        case ESM4::AV::Strength: return static_cast<double>(values.strength);
+                        case ESM4::AV::Intelligence: return static_cast<double>(values.intelligence);
+                        case ESM4::AV::Willpower: return static_cast<double>(values.willpower);
+                        case ESM4::AV::Agility: return static_cast<double>(values.agility);
+                        case ESM4::AV::Speed: return static_cast<double>(values.speed);
+                        case ESM4::AV::Endurance: return static_cast<double>(values.endurance);
+                        case ESM4::AV::Personality: return static_cast<double>(values.personality);
+                        case ESM4::AV::Luck: return static_cast<double>(values.luck);
                         default: return 0.0;
                     }
                 };
@@ -1946,14 +1947,14 @@ namespace MWMechanics
                 }
                 if (npc != nullptr && parameter.mNumber >= 12 && parameter.mNumber < 33)
                 {
-                    const std::array<std::uint8_t, 21> skills = { npc->mData.skills.armorer, npc->mData.skills.athletics,
-                        npc->mData.skills.blade, npc->mData.skills.block, npc->mData.skills.blunt,
-                        npc->mData.skills.handToHand, npc->mData.skills.heavyArmor, npc->mData.skills.alchemy,
-                        npc->mData.skills.alteration, npc->mData.skills.conjuration, npc->mData.skills.destruction,
-                        npc->mData.skills.illusion, npc->mData.skills.mysticism, npc->mData.skills.restoration,
-                        npc->mData.skills.acrobatics, npc->mData.skills.lightArmor, npc->mData.skills.marksman,
-                        npc->mData.skills.mercantile, npc->mData.skills.security, npc->mData.skills.sneak,
-                        npc->mData.skills.speechcraft };
+                    const std::array<std::uint8_t, ESM4::AV::SkillCount> skills
+                        = { npc->mData.skills.armorer, npc->mData.skills.athletics, npc->mData.skills.blade,
+                              npc->mData.skills.block, npc->mData.skills.blunt, npc->mData.skills.handToHand,
+                              npc->mData.skills.heavyArmor, npc->mData.skills.alchemy, npc->mData.skills.alteration,
+                              npc->mData.skills.conjuration, npc->mData.skills.destruction, npc->mData.skills.illusion,
+                              npc->mData.skills.mysticism, npc->mData.skills.restoration, npc->mData.skills.acrobatics,
+                              npc->mData.skills.lightArmor, npc->mData.skills.marksman, npc->mData.skills.mercantile,
+                              npc->mData.skills.security, npc->mData.skills.sneak, npc->mData.skills.speechcraft };
                     return value(skills[static_cast<std::size_t>(parameter.mNumber - 12)]);
                 }
                 return ESM4::ConditionValue::unsupported();
@@ -3048,7 +3049,7 @@ namespace MWMechanics
                     : nullptr;
             };
             const auto actorValue = [&]() -> ESM4::ConditionValue {
-                if (parameter.mNumber < 0 || parameter.mNumber >= 72)
+                if (parameter.mNumber < 0 || parameter.mNumber >= ESM4::AV::Count)
                     return ESM4::ConditionValue::unsupported();
                 if (dialogue && dialogue->mActorValue)
                     if (const auto projected = dialogue->mActorValue(subjectPtr,
@@ -7087,7 +7088,8 @@ namespace MWMechanics
                 auto candidate = *values;
                 const auto& effect = spell->mEffects.front();
                 const float magnitude = effect.mMagnitude
-                    * ESM4::nativeEffectResistanceMultiplier(combat->getNonPlayerValue(actor, 64), 0.f);
+                    * ESM4::nativeEffectResistanceMultiplier(
+                        combat->getNonPlayerValue(actor, ESM4::AV::ResistMagic), 0.f);
                 if (magnitude > 0.f)
                 {
                     auto& active = candidate.mFireWeakness;
@@ -7097,8 +7099,9 @@ namespace MWMechanics
                     const ESM4::RuntimeTimedSpellMagnitude applied{itemKey, magnitude, static_cast<float>(effect.mDuration)};
                     if (existing == active.end()) active.push_back(applied);
                     else *existing = applied;
-                    candidate.mValues[61] = ESM4::changeActorValueModifier(candidate.mValues[61], candidate.mOwner,
-                        61, ESM4::ActorValueModifier::Maximum, previous - magnitude);
+                    candidate.mValues[ESM4::AV::ResistFire]
+                        = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::ResistFire], candidate.mOwner,
+                            ESM4::AV::ResistFire, ESM4::ActorValueModifier::Maximum, previous - magnitude);
                     combat->publishNonPlayerValues(actor, std::move(candidate));
                 }
                 live.mState.mActionItem = {};
@@ -10395,8 +10398,10 @@ namespace MWMechanics
         ESM4::NativeDetectionInput input{};
         input.mDistance = distance;
         input.mLineOfSight = getLOS(observer, target);
-        input.mObserverSneak = ESM4::effectiveCombatSkill(value(observerKey, 31), value(observerKey, 7), physical);
-        input.mTargetSneak = ESM4::effectiveCombatSkill(value(targetKey, 31), value(targetKey, 7), physical);
+        input.mObserverSneak = ESM4::effectiveCombatSkill(
+            value(observerKey, ESM4::AV::Sneak), value(observerKey, ESM4::AV::Luck), physical);
+        input.mTargetSneak
+            = ESM4::effectiveCombatSkill(value(targetKey, ESM4::AV::Sneak), value(targetKey, ESM4::AV::Luck), physical);
         const auto& observerStats = mutableObserver.getClass().getCreatureStats(mutableObserver);
         const auto& targetStats = mutableTarget.getClass().getCreatureStats(mutableTarget);
         const auto& movement = mutableTarget.getClass().getMovementSettings(mutableTarget);
@@ -10416,10 +10421,11 @@ namespace MWMechanics
         const auto magnitude = [](const CreatureStats& stats, ESM::RefId effect) {
             return std::clamp(stats.getMagicEffects().getOrDefault(effect).getMagnitude(), 0.f, 100.f);
         };
-        input.mObserverBlindness = static_cast<std::int32_t>(std::clamp(
-            static_cast<double>(value(observerKey, 45)) + magnitude(observerStats, ESM::MagicEffect::Blind),
-            0.0, 100.0));
-        input.mTargetChameleon = std::clamp(value(targetKey, 46), 0, 100);
+        input.mObserverBlindness
+            = static_cast<std::int32_t>(std::clamp(static_cast<double>(value(observerKey, ESM4::AV::Blindness))
+                    + magnitude(observerStats, ESM::MagicEffect::Blind),
+                0.0, 100.0));
+        input.mTargetChameleon = std::clamp(value(targetKey, ESM4::AV::Chameleon), 0, 100);
         if (input.mTargetChameleon > 0)
             Log(Debug::Verbose) << "M16 Chameleon detection: observer=" << observerKey.serialize()
                 << " target=" << targetKey.serialize() << " magnitude=" << input.mTargetChameleon;
@@ -10430,7 +10436,7 @@ namespace MWMechanics
             if (boots != inventory.end())
                 input.mBootWeight = std::max(0.f, boots->getClass().getWeight(*boots));
         }
-        const auto noise = ESM4::sneakDetectionNoise(value(targetKey, 31, true), input.mTargetSneaking,
+        const auto noise = ESM4::sneakDetectionNoise(value(targetKey, ESM4::AV::Sneak, true), input.mTargetSneaking,
             input.mBootWeight, input.mTargetMoving, input.mTargetRunning, ESM4::buildCombatMasterySettings(settings));
         input.mBootWeight = noise.mBootWeight;
         input.mTargetMoving = noise.mMoving;
@@ -10471,8 +10477,8 @@ namespace MWMechanics
             });
         }
         input.mTargetLight = std::clamp(illumination, 0.0, 1.0) * 100;
-        const bool concealed = value(targetKey, 47) > 0 || magnitude(targetStats, ESM::MagicEffect::Invisibility) > 0
-            || input.mTargetChameleon >= 100;
+        const bool concealed = value(targetKey, ESM4::AV::Invisibility) > 0
+            || magnitude(targetStats, ESM::MagicEffect::Invisibility) > 0 || input.mTargetChameleon >= 100;
         const auto awareness = concealed ? -100
             : ESM4::nativeDetectionAwareness(input, ESM4::buildNativeDetectionSettings(settings));
         // Preserve the existing saved/public normalized vector contract. The

@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "brewing.hpp"
@@ -32,8 +33,9 @@ namespace Oblivion
                 if (i != ESM::Apparatus::MortarPestle && !tools[i].isEmpty())
                     return nullptr;
             const auto* mortar = tools[ESM::Apparatus::MortarPestle].get<ESM::Apparatus>()->mBase;
-            if (!ESM4::NoviceAlchemyPoison::supports(combat->getPlayerValue(19), combat->getPlayerValue(1),
-                    combat->getPlayerValue(7), mortar->mData.mQuality))
+            if (!ESM4::NoviceAlchemyPoison::supports(combat->getPlayerValue(ESM4::AV::Alchemy),
+                    combat->getPlayerValue(ESM4::AV::Intelligence), combat->getPlayerValue(ESM4::AV::Luck),
+                    mortar->mData.mQuality))
                 return nullptr;
             for (const auto& item : ingredients)
             {
@@ -41,7 +43,7 @@ namespace Oblivion
                 const auto* ingredient = world->getStore().get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
                 if (!ingredient || item.getCellRef().getCount() < 1 || ingredient->mEffects.empty()) return nullptr;
                 const auto& effect = ingredient->mEffects.front();
-                if (effect.mId != ESM::fourCC("DGHE") || effect.mActorValue != 8 || effect.mScriptEffect)
+                if (effect.mId != ESM::fourCC("DGHE") || effect.mActorValue != ESM4::AV::Health || effect.mScriptEffect)
                     return nullptr;
             }
 
@@ -90,7 +92,7 @@ namespace Oblivion
             match,
             [] {
                 auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
-                MWWorld::Game::usePlayerSkill(world, 19, 0);
+                MWWorld::Game::usePlayerSkill(world, ESM4::AV::Alchemy, 0);
             },
             [](size_t index) { return index == 0; },
             message,

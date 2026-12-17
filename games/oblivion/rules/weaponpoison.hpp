@@ -1,6 +1,8 @@
 #ifndef OPENMW_COMPONENTS_ESM4_WEAPONPOISON_H
 #define OPENMW_COMPONENTS_ESM4_WEAPONPOISON_H
 
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/alchemy.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <components/esm3/loadmgef.hpp>
@@ -26,8 +28,8 @@ namespace ESM4
         const auto& effect = potion.mEffects.mList.front().mData;
         return effect.mEffectID == ESM::MagicEffect::DamageHealth
             && effect.mSkill.empty() && effect.mAttribute.empty()
-            && effect.mRange == 0 && effect.mArea == 0 && effect.mDuration == 5
-            && effect.mMagnMin == 1 && effect.mMagnMax == 1;
+            && effect.mRange == 0 && effect.mArea == 0 && effect.mDuration == NoviceAlchemyPoison::Duration
+            && effect.mMagnMin == NoviceAlchemyPoison::Magnitude && effect.mMagnMax == NoviceAlchemyPoison::Magnitude;
     }
 
     // One landed application belongs to the recipient, independently of the
@@ -76,10 +78,11 @@ namespace ESM4
         if ((potion.mFlags & Rec_Deleted) || !potion.mScriptId.isZeroOrUnset()
             || potion.mEffects.size() != 1) return {};
         const auto& effect = potion.mEffects.front();
-        if (effect.mId != ESM::fourCC("DGHE") || effect.mMagnitude != 10
-            || effect.mArea || effect.mDuration || effect.mRange || effect.mActorValue != 8
+        constexpr unsigned supportedInstantDamage = 10;
+        if (effect.mId != ESM::fourCC("DGHE") || effect.mMagnitude != supportedInstantDamage
+            || effect.mArea || effect.mDuration || effect.mRange || effect.mActorValue != ESM4::AV::Health
             || effect.mScriptEffect) return {};
-        return 10.f;
+        return static_cast<float>(effect.mMagnitude);
     }
 
     inline std::optional<ESM::FormKey> scriptedWeaponPoisonEffect(const Potion& potion)

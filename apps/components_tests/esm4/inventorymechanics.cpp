@@ -569,3 +569,37 @@ TEST(ESM4InventoryMechanics, NativeHotkeysIncludeUnassignedAndEightInventorySlot
         EXPECT_TRUE(Oblivion::validHotkey(key));
     EXPECT_FALSE(Oblivion::validHotkey(8));
 }
+
+TEST(ESM4InventoryMechanics, ImportedAndAddedItemsClearInvalidHotkeys)
+{
+    for (auto invalid : { -2, 8, 127 })
+    {
+        ESM4::RuntimeInventoryItem item;
+        item.mBase = ESM::FormKey::content("mod.esp", 17);
+        item.mCount = 1;
+        item.mHotkey = invalid;
+        std::vector<ESM4::RuntimeInventoryItem> items;
+        ASSERT_TRUE(ESM4::addInventoryItem(items, item));
+        ASSERT_EQ(items.size(), 1u);
+        EXPECT_EQ(items.front().mHotkey, -1);
+        items.front().mHotkey = invalid;
+        ESM4::normalizeInventory(items);
+        EXPECT_EQ(items.front().mHotkey, -1);
+    }
+}
+
+TEST(ESM4InventoryMechanics, TimedModifierSentinelsAreNeverStatIndices)
+{
+    ESM4::RuntimeMeleeEnchantmentModifier modifier{ ESM::FormKey::content("mod.esp", 17),
+        ESM::FormKey::dynamic("player", 1), 49, 1, 3 };
+    for (auto target : { 49, 255 })
+    {
+        modifier.mActorValue = target;
+        modifier.mDelta = 1;
+        EXPECT_NO_THROW(modifier.validate());
+        modifier.mDelta = -1;
+        EXPECT_THROW(modifier.validate(), std::runtime_error);
+    }
+    modifier.mActorValue = 72;
+    EXPECT_THROW(modifier.validate(), std::runtime_error);
+}

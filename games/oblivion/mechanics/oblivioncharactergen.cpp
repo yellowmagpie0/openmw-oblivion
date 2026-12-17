@@ -1,3 +1,5 @@
+#include <components/esm4/actorvalueids.hpp>
+#include <games/oblivion/rules/characterdefaults.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include "oblivioncharactergen.hpp"
@@ -56,7 +58,7 @@ namespace MWWorld
             return world.getStore().get<ESM4::Class>().findFormKey(ESM::RefId(*managed)).value_or(ESM::FormKey{});
         }
 
-        std::array<const ESM4::Skill*, 21> skills(const ESMStore& store)
+        std::array<const ESM4::Skill*, ESM4::AV::SkillCount> skills(const ESMStore& store)
         {
             std::vector<const ESM4::Skill*> records;
             std::set<ESM::FormId> seen;
@@ -82,7 +84,7 @@ namespace MWWorld
         const auto* currentShared = world.getStore().get<ESM::Class>().search(currentId);
         if (!currentNative && !currentShared) throw std::invalid_argument("native class query has no current class");
         auto state = currentState(world);
-        const auto temporary = classSetting(world, "iClassCharactergenClass", 143590);
+        const auto temporary = classSetting(world, ESM4::TemporaryClassSetting, ESM4::DefaultTemporaryClass);
         if (currentKey && *currentKey == temporary)
         {
             if (!state.mSkillUses) throw std::invalid_argument("temporary class has no tutorial-use history");
@@ -140,13 +142,13 @@ namespace MWWorld
     {
         auto state = currentState(world);
         if (!state.mTracking) return std::nullopt;
-        if (skill < 12 || skill > 32 || usage < 0 || usage > 1 || !std::isfinite(factor) || factor < 0)
+        if (!ESM4::AV::isSkill(skill) || usage < 0 || usage > 1 || !std::isfinite(factor) || factor < 0)
             throw std::invalid_argument("unsupported native tutorial skill-use event");
         const auto* combat = MWMechanics::combatService(world);
         if (!combat) throw std::invalid_argument("tutorial skill use requires native Player values");
-        if (combat->getPlayerBaseValue(skill) >= 100) return std::nullopt;
+        if (combat->getPlayerBaseValue(skill) >= ESM4::AV::SkillCap) return std::nullopt;
         const auto definitions = skills(world.getStore());
-        const float amount = definitions[skill - 12]->mData->mUseValues[usage] * factor;
+        const float amount = definitions[ESM4::AV::skillIndex(skill)]->mData->mUseValues[usage] * factor;
         return ESM4::recordCharacterGenerationSkillUse(std::move(state), skill, amount);
     }
 
@@ -162,7 +164,7 @@ namespace MWWorld
         const auto found = std::find(ids.begin(), ids.end(), skill);
         if (found == ids.end()) return; // A TES3-only skill has no native use slot.
         if (const auto next = prepareOblivionCharacterGenerationSkillUse(*world,
-                12 + static_cast<unsigned>(found - ids.begin()), usage, factor))
+                ESM4::AV::skillId(static_cast<unsigned>(found - ids.begin())), usage, factor))
             Oblivion::playerState(world->getPlayer()).setCharacterGenerationState(*next);
     }
 }

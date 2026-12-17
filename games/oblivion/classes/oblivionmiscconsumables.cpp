@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmiscconsumables.hpp"
@@ -80,9 +81,9 @@ namespace MWWorld
                 const auto* life = combat->findActorLife(key);
                 if (!before || !life || life->mPhase != ESM4::ActorLifePhase::Alive) return;
 
-                const float current = combat->getPlayerValue(9);
-                const float maximum = ESM4::dynamicActorValueMaximum(combat->getPlayerBaseValue(9),
-                    before->mValues[9].mModifiers[0].value_or(0.f), before->mOwner, before->mProcess);
+                const float current = combat->getPlayerValue(ESM4::AV::Magicka);
+                const float maximum = ESM4::dynamicActorValueMaximum(combat->getPlayerBaseValue(ESM4::AV::Magicka),
+                    before->mValues[ESM4::AV::Magicka].mModifiers[0].value_or(0.f), before->mOwner, before->mProcess);
                 const auto& store = world.getStore();
                 if (current >= maximum)
                 {
@@ -95,8 +96,9 @@ namespace MWWorld
                 const float restoration = maximum - current;
                 if (!std::isfinite(restoration)) throw std::invalid_argument("invalid native Welkynd restoration");
                 auto candidate = *before;
-                candidate.mValues[9] = ESM4::changeActorValueModifier(candidate.mValues[9], candidate.mOwner,
-                    9, ESM4::ActorValueModifier::Damage, restoration);
+                candidate.mValues[ESM4::AV::Magicka]
+                    = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Magicka], candidate.mOwner,
+                        ESM4::AV::Magicka, ESM4::ActorValueModifier::Damage, restoration);
                 candidate.validate();
                 const auto settings = resolveOblivionPlayerDynamicBaseSettings(store);
                 auto debit = inventory.prepareItemRemoval(item, 1);

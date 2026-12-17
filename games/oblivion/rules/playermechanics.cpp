@@ -1,3 +1,5 @@
+#include <games/oblivion/rules/characterdefaults.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include "playermechanics.hpp"
 
 #include <algorithm>
@@ -15,7 +17,7 @@
 
 namespace
 {
-    std::array<float, 8> attributes(const ESM4::AttributeValues& value)
+    std::array<float, ESM4::AV::AttributeCount> attributes(const ESM4::AttributeValues& value)
     {
         return { static_cast<float>(value.strength), static_cast<float>(value.intelligence),
             static_cast<float>(value.willpower), static_cast<float>(value.agility), static_cast<float>(value.speed),
@@ -36,31 +38,36 @@ namespace
         std::string id = lower(sign->mEditorId);
         if (id.starts_with("birthsign"))
             id.erase(0, std::string_view("birthsign").size());
+        constexpr float attributeBonus = 10.f;
+        constexpr float steedSpeedBonus = 20.f;
+        constexpr float mageMagicka = 50.f;
+        constexpr float apprenticeMagicka = 100.f;
+        constexpr float atronachMagicka = 150.f;
         if (id == "warrior")
         {
-            result.mAttributes[0] += 10.f;
-            result.mAttributes[5] += 10.f;
+            result.mAttributes[ESM4::AV::Strength] += attributeBonus;
+            result.mAttributes[ESM4::AV::Endurance] += attributeBonus;
         }
         else if (id == "steed")
-            result.mAttributes[4] += 20.f;
+            result.mAttributes[ESM4::AV::Speed] += steedSpeedBonus;
         else if (id == "thief")
         {
-            result.mAttributes[3] += 10.f;
-            result.mAttributes[4] += 10.f;
-            result.mAttributes[7] += 10.f;
+            result.mAttributes[ESM4::AV::Agility] += attributeBonus;
+            result.mAttributes[ESM4::AV::Speed] += attributeBonus;
+            result.mAttributes[ESM4::AV::Luck] += attributeBonus;
         }
         else if (id == "lady")
         {
-            result.mAttributes[2] += 10.f;
-            result.mAttributes[5] += 10.f;
+            result.mAttributes[ESM4::AV::Willpower] += attributeBonus;
+            result.mAttributes[ESM4::AV::Endurance] += attributeBonus;
         }
         else if (id == "mage")
-            result.mMagicka += 50.f;
+            result.mMagicka += mageMagicka;
         else if (id == "apprentice")
-            result.mMagicka += 100.f;
+            result.mMagicka += apprenticeMagicka;
         else if (id == "atronach")
         {
-            result.mMagicka += 150.f;
+            result.mMagicka += atronachMagicka;
             result.mStuntedMagicka = true;
         }
     }
@@ -68,8 +75,8 @@ namespace
 
 int ESM4::playerSkillIndex(std::uint32_t nativeSkill)
 {
-    return nativeSkill >= Race::Skill_Armorer && nativeSkill <= Race::Skill_Speechcraft
-        ? static_cast<int>(nativeSkill - Race::Skill_Armorer)
+    return AV::isSkill(nativeSkill)
+        ? static_cast<int>(AV::skillIndex(nativeSkill))
         : -1;
 }
 
@@ -87,7 +94,10 @@ ESM4::PlayerCharacterStats ESM4::buildPlayerCharacterStats(
 {
     PlayerCharacterStats result;
     result.mAttributes = attributes(female ? race.mAttribFemale : race.mAttribMale);
-    result.mSkills.fill(5.f);
+    constexpr float favoredAttributeBonus = 5.f;
+    constexpr float specializationBonus = 5.f;
+    constexpr float majorSkillBonus = 20.f;
+    result.mSkills.fill(ESM4::InitialPlayerSkill);
 
     for (const auto& [nativeSkill, bonus] : race.mSkillBonus)
         if (const int index = playerSkillIndex(nativeSkill); index >= 0)
@@ -95,24 +105,28 @@ ESM4::PlayerCharacterStats ESM4::buildPlayerCharacterStats(
 
     for (const std::uint32_t attribute : characterClass.mData.mFavoredAttributes)
         if (attribute < result.mAttributes.size())
-            result.mAttributes[attribute] += 5.f;
+            result.mAttributes[attribute] += favoredAttributeBonus;
 
     for (std::size_t i = 0; i < result.mSkills.size(); ++i)
     {
-        const int specialization = i <= 6 ? 0 : (i <= 13 ? 1 : 2);
+        const int specialization = static_cast<int>(i / AV::SkillsPerSpecialization);
         if (specialization == static_cast<int>(characterClass.mData.mSpecialization))
-            result.mSkills[i] += 5.f;
+            result.mSkills[i] += specializationBonus;
     }
     for (const std::uint32_t nativeSkill : characterClass.mData.mMajorSkills)
         if (const int index = playerSkillIndex(nativeSkill); index >= 0)
-            result.mSkills[index] += 20.f;
+            result.mSkills[index] += majorSkillBonus;
 
     applyBirthSign(result, birthSign);
-    result.mHealth = result.mAttributes[5] * 2.f;
-    result.mMagicka += result.mAttributes[1] * 2.f;
-    result.mFatigue = result.mAttributes[0] + result.mAttributes[2] + result.mAttributes[3] + result.mAttributes[5];
-    result.mCapacity = result.mAttributes[0] * 5.f;
-    result.mBreathTime = 4.f + result.mAttributes[5] * 0.3f;
+    constexpr float capacityPerStrength = 5.f;
+    constexpr float baseBreathSeconds = 4.f;
+    constexpr float breathSecondsPerEndurance = 0.3f;
+    result.mHealth = result.mAttributes[ESM4::AV::Endurance] * 2.f;
+    result.mMagicka += result.mAttributes[ESM4::AV::Intelligence] * 2.f;
+    result.mFatigue = result.mAttributes[ESM4::AV::Strength] + result.mAttributes[ESM4::AV::Willpower]
+        + result.mAttributes[ESM4::AV::Agility] + result.mAttributes[ESM4::AV::Endurance];
+    result.mCapacity = result.mAttributes[ESM4::AV::Strength] * capacityPerStrength;
+    result.mBreathTime = baseBreathSeconds + result.mAttributes[ESM4::AV::Endurance] * breathSecondsPerEndurance;
     return result;
 }
 

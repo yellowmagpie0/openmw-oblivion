@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
@@ -90,7 +91,7 @@ namespace MWWorld
             return 0;
         // Validate the actual resident binding before issuing an identity.
         if (!player)
-            static_cast<void>(MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, 8));
+            static_cast<void>(MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, ESM4::AV::Health));
         return MWMechanics::combatService(gameWorld)->allocateAction(key);
     }
 
@@ -105,7 +106,7 @@ namespace MWWorld
         if (!MWMechanics::combatService(gameWorld)->isActionPending(id, key))
             return false;
         if (!player)
-            static_cast<void>(MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, 8));
+            static_cast<void>(MWMechanics::combatService(gameWorld)->getNonPlayerValue(actor, ESM4::AV::Health));
         return MWMechanics::combatService(gameWorld)->consumeAction(id, key);
     }
 
@@ -114,7 +115,7 @@ namespace MWWorld
         if (!MWMechanics::combatService(gameWorld)) return false;
         if (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
-        (void)MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(8);
+        (void)MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::Health);
         const auto settings = resolveOblivionMeleeInputSettings(gameWorld.mStore);
         const auto before = MWMechanics::combatService(gameWorld)->combatRandomState();
         const auto draw = MWMechanics::combatService(gameWorld)->drawNativeRandom();
@@ -129,7 +130,7 @@ namespace MWWorld
         if (!MWMechanics::combatService(gameWorld) || speaker.isEmpty() || speaker != gameWorld.getPlayerPtr()) return;
         if (gameWorld.mRetainedSimulation && !gameWorld.mRetainedSimulation->mDetached)
             throw std::logic_error("Outgoing World simulation is frozen before detachment");
-        (void)MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(8);
+        (void)MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::Health);
         // Player6608A0 repeats the native sneaking predicate. Cached process
         // F5 is the equipped-bow flag (658597..6585B1); recheck equipment after
         // animation callbacks before entering automatic response selection.
@@ -995,7 +996,7 @@ namespace MWWorld
         const auto* values = mData->mCombat->findActorValues(key);
         const auto* life = mData->mCombat->findActorLife(key);
         if (!values || !life) return nullptr;
-        if (!player) (void)mData->mCombat->getNonPlayerValue(victim, 8);
+        if (!player) (void)mData->mCombat->getNonPlayerValue(victim, ESM4::AV::Health);
         if (!supportsOblivionDefaultCombatParalysis(world.mStore)) return nullptr;
         float power = 1.f;
         if (life->mPhase == ESM4::ActorLifePhase::Alive
@@ -1249,7 +1250,8 @@ namespace MWWorld
                     MWMechanics::combatService(gameWorld)->combatRandomState(), draw.mNextState, draws};
                 const auto* receiving = MWMechanics::combatService(gameWorld)->findActorValues(ESM::FormKey::dynamic("player", 1));
                 if (!receiving || !receiving->mPassiveAbilities) return nullptr;
-                if (ESM4::diseaseTransferSucceeds(MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(63),
+                if (ESM4::diseaseTransferSucceeds(
+                        MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::ResistDisease),
                         policy.mBase, policy.mMultiplier, draw.mValue % 100)
                     && std::none_of(receiving->mPassiveAbilities->begin(), receiving->mPassiveAbilities->end(),
                         [&](const auto& owned) { return owned.mSpell == spell; }))
@@ -1496,8 +1498,10 @@ namespace MWWorld
             && deltas.mOrdinaryHitArguments->mDamagePath)
         {
             const auto& hit = *deltas.mOrdinaryHitArguments;
-            const unsigned skill = player ? hit.mUsedSkill : victim == gameWorld.getPlayerPtr() && hit.mActiveBlock ? 15 : 255;
-            if (skill != 255)
+            constexpr unsigned unusedSkill = 255;
+            const unsigned skill = player ? hit.mUsedSkill : victim == gameWorld.getPlayerPtr() && hit.mActiveBlock
+                ? static_cast<unsigned>(ESM4::AV::Block) : unusedSkill;
+            if (skill != unusedSkill)
                 if (auto next = prepareOblivionCharacterGenerationSkillUse(gameWorld, skill, 0, 1.f))
                 {
                     data->mHasCharacterGenerationChange = true;
@@ -1548,7 +1552,7 @@ namespace MWWorld
         if (forwardPower && !supportsOblivionDefaultCombatParalysis(gameWorld.mStore)) return std::nullopt;
         const bool enemyNotification = MWWorld::Game::supportsEnemyHitNotification(gameWorld, attacker, victim);
         const auto raw = *deltas.mOrdinaryHitArguments;
-        if (raw.mUsedSkill < 12 || raw.mUsedSkill > 32 || deltas.mKnockback
+        if (!ESM4::AV::isSkill(raw.mUsedSkill) || deltas.mKnockback
             || deltas.mAttackerReaction || deltas.mVictimReaction || deltas.mVictimCounterRequested
             || deltas.mVictimCounter || !deltas.mDisarms.empty())
             throw std::invalid_argument("ordinary hit requires an unfinished resource prefix");
@@ -1601,15 +1605,16 @@ namespace MWWorld
         const auto* receiving = combat->findActorValues(key(victim));
         const auto* life = combat->findActorLife(key(victim));
         if (!receiving || !life) return std::nullopt;
-        const float fatigue = victim == player ? combat->getPlayerValue(10) : combat->getNonPlayerValue(victim, 10);
-        ESM4::OrdinaryHitReactionInput input{raw.mHealth, raw.mFatigue,
-            preArmorDamage,
-            integer(victim, 10), integer(victim, 3), integer(victim, 7), integer(victim, 8),
-            ESM4::combatFatigueRatio(fatigue, ESM4::combatBaseValue(receiving->mValues[10].mBase)),
-            base(attacker, raw.mUsedSkill), base(victim, 4), 0,
+        const float fatigue = victim == player ? combat->getPlayerValue(ESM4::AV::Fatigue)
+                                               : combat->getNonPlayerValue(victim, ESM4::AV::Fatigue);
+        ESM4::OrdinaryHitReactionInput input{ raw.mHealth, raw.mFatigue, preArmorDamage,
+            integer(victim, ESM4::AV::Fatigue), integer(victim, ESM4::AV::Agility), integer(victim, ESM4::AV::Luck),
+            integer(victim, ESM4::AV::Health),
+            ESM4::combatFatigueRatio(fatigue, ESM4::combatBaseValue(receiving->mValues[ESM4::AV::Fatigue].mBase)),
+            base(attacker, raw.mUsedSkill), base(victim, ESM4::AV::Speed), 0,
             life->mPhase == ESM4::ActorLifePhase::Alive, false,
-            {0, 0, raw.mBlockAbsorbedFraction, raw.mBareHandBlock, raw.mActiveBlock, false, raw.mAttackerHasWeapon},
-            raw.mDamagePath};
+            { 0, 0, raw.mBlockAbsorbedFraction, raw.mBareHandBlock, raw.mActiveBlock, false, raw.mAttackerHasWeapon },
+            raw.mDamagePath };
         std::array<std::uint16_t, 3> draws;
         auto cursor = combat->combatRandomState();
         for (auto& value : draws) { const auto draw = ESM4::combatRandomDraw(cursor); value = draw.mValue; cursor = draw.mNextState; }
@@ -1671,8 +1676,8 @@ namespace MWWorld
                 throw std::runtime_error("ordinary hit Stagger cannot bind its current native resources");
         }
         // Query after speech/result callbacks and Stagger resource selection.
-        input.mBlock.mBaseBlock = base(victim, 15);
-        input.mBlock.mBaseHandToHand = base(victim, 17);
+        input.mBlock.mBaseBlock = base(victim, ESM4::AV::Block);
+        input.mBlock.mBaseHandToHand = base(victim, ESM4::AV::HandToHand);
         const auto lowerDraw = ESM4::combatRandomDraw(tail.mRandomTransition
             ? tail.mRandomTransition->mNextState : combat->combatRandomState());
         const std::array<std::uint16_t, 1> lowerDraws{lowerDraw.mValue};
@@ -1683,7 +1688,7 @@ namespace MWWorld
         // The caller's local4F suppresses general force even if Stagger had no
         // asset. Counter/BlockHit suppression instead uses actual action8.
         if (!block.mBlockedDispatch && !staggerSelected && victim != player
-            && combat->getProcessKnockedState(key(victim)) == 0 && integer(victim, 4) > 0)
+            && combat->getProcessKnockedState(key(victim)) == 0 && integer(victim, ESM4::AV::Speed) > 0)
         {
             const auto* actorPhysics = gameWorld.mPhysics ? gameWorld.mPhysics->getActor(victim) : nullptr;
             if (actorPhysics && actorPhysics->getCollisionMode())
@@ -1693,7 +1698,7 @@ namespace MWWorld
                 std::array<float, 3> delta;
                 for (std::size_t i = 0; i < delta.size(); ++i) delta[i] = static_cast<float>(double(to.pos[i]) - from.pos[i]);
                 tail.mKnockback = MWMechanics::OblivionKnockbackContact{delta, input.mPreArmorDamage,
-                    base(victim, 10), ESM4::buildKnockbackSettings(settings), physical};
+                    base(victim, ESM4::AV::Fatigue), ESM4::buildKnockbackSettings(settings), physical};
             }
         }
         auto continuation = prefixContact->prepareContinuation(tail, block.mBlockedDispatch,

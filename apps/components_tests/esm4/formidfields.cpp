@@ -118,3 +118,14 @@ TEST(Tes4FormIdFieldsTest, EveryNativeAndExtendedConditionKeepsItsRelocationSign
         EXPECT_EQ(ESM4::conditionParameterFormIdMask(id), expected[id]) << id;
     EXPECT_EQ(ESM4::conditionParameterFormIdMask(65536 + 68), 0);
 }
+
+TEST(Tes4FormIdFieldsTest, ExplicitRunOnAddsAReferenceOnlyWhenPresent)
+{
+    std::vector<std::uint8_t> bytes(28);
+    const auto offsets = [&] {
+        return ESM4::findFormIdOffsets(ESM::fourCC("INFO"), ESM::fourCC("CTDA"), bytes);
+    };
+    EXPECT_TRUE(offsets().empty());
+    put(bytes, 24, 0x1234);
+    EXPECT_EQ(offsets(), (std::vector<std::size_t>{ 24 }));
+}

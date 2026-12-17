@@ -1,3 +1,7 @@
+#include <games/oblivion/rules/characterdefaults.hpp>
+#include "classprojection.hpp"
+#include <components/esm4/actorvalueids.hpp>
+#include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionroles.hpp"
@@ -716,10 +720,9 @@ namespace
         result.mData.mSpecialization = std::min<std::uint32_t>(source.mData.mSpecialization, ESM::Class::Stealth);
         result.mData.mIsPlayable = (source.mData.mFlags & 1) != 0;
         result.mData.mServices = source.mData.mServices;
-        for (std::size_t i = 0; i < 5; ++i)
-            result.mData.mSkills[i][1] = skillId(source.mData.mMajorSkills[i]);
-        result.mData.mSkills[0][0] = skillId(source.mData.mMajorSkills[5]);
-        result.mData.mSkills[1][0] = skillId(source.mData.mMajorSkills[6]);
+        MWWorld::visitOblivionMajors(result.mData.mSkills, [&](std::size_t i, ESM::RefId& id) {
+            id = skillId(source.mData.mMajorSkills[i]);
+        });
         return result;
     }
 
@@ -867,7 +870,7 @@ namespace MWWorld
         result.reserve(items.size());
         for (const auto& item : items)
         {
-            if (!std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != -1)
+            if (!std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != Oblivion::NoItemCondition)
                 || item.mCondition > std::numeric_limits<float>::max())
                 throw std::invalid_argument("Invalid native inventory condition");
             const auto generatedId = OblivionInventory::sharedId(item.mBase);
@@ -1555,8 +1558,8 @@ namespace MWWorld
                 skill.mId = *id.getIf<ESM::SkillId>();
                 skill.mName = ESM4::playerSkillName(nativeIndex);
                 skill.mData.mAttribute = ESM::RefId(skillAttributes[nativeIndex]);
-                skill.mData.mSpecialization = nativeIndex <= 6 ? ESM::Class::Combat
-                    : (nativeIndex <= 13 ? ESM::Class::Magic : ESM::Class::Stealth);
+                skill.mData.mSpecialization = nativeIndex < ESM4::AV::SkillsPerSpecialization ? ESM::Class::Combat
+                    : (nativeIndex < 2 * ESM4::AV::SkillsPerSpecialization ? ESM::Class::Magic : ESM::Class::Stealth);
                 store.insertStatic(skill);
             }
         }
@@ -1724,20 +1727,23 @@ namespace MWWorld
         player.setIsMale((nativePlayer.mBaseConfig.tes4.flags & ESM4::Npc::TES4_Female) == 0);
         player.mNpdt.mLevel = std::max<std::int16_t>(1, nativePlayer.mBaseConfig.tes4.levelOrOffset);
         for (int i = 0; i < ESM::Skill::Length; ++i)
-            player.mNpdt.mSkills[ESM::Skill::indexToRefId(i)] = 5;
+            player.mNpdt.mSkills[ESM::Skill::indexToRefId(i)] = ESM4::InitialPlayerSkill;
         if (nativeRace != nullptr && nativeClass != nullptr)
         {
             const ESM4::PlayerCharacterStats built = ESM4::buildPlayerCharacterStats(
                 *nativeRace, *nativeClass, nullptr, !player.isMale());
             for (int i = 0; i < ESM::Attribute::Length; ++i)
-                player.mNpdt.mAttributes[ESM::Attribute::indexToRefId(i)]
-                    = static_cast<unsigned char>(std::clamp(built.mAttributes[i], 0.f, 255.f));
+                player.mNpdt.mAttributes[ESM::Attribute::indexToRefId(i)] = static_cast<unsigned char>(
+                    std::clamp(built.mAttributes[i], 0.f, float(std::numeric_limits<unsigned char>::max())));
             for (std::size_t i = 0; i < nativeSkillIds.size(); ++i)
-                player.mNpdt.mSkills[ESM::RefId(nativeSkillIds[i])]
-                    = static_cast<unsigned char>(std::clamp(built.mSkills[i], 0.f, 255.f));
-            player.mNpdt.mHealth = static_cast<std::uint16_t>(std::clamp(built.mHealth, 1.f, 65535.f));
-            player.mNpdt.mMana = static_cast<std::uint16_t>(std::clamp(built.mMagicka, 1.f, 65535.f));
-            player.mNpdt.mFatigue = static_cast<std::uint16_t>(std::clamp(built.mFatigue, 1.f, 65535.f));
+                player.mNpdt.mSkills[ESM::RefId(nativeSkillIds[i])] = static_cast<unsigned char>(
+                    std::clamp(built.mSkills[i], 0.f, float(std::numeric_limits<unsigned char>::max())));
+            player.mNpdt.mHealth = static_cast<std::uint16_t>(
+                std::clamp(built.mHealth, 1.f, float(std::numeric_limits<std::uint16_t>::max())));
+            player.mNpdt.mMana = static_cast<std::uint16_t>(
+                std::clamp(built.mMagicka, 1.f, float(std::numeric_limits<std::uint16_t>::max())));
+            player.mNpdt.mFatigue = static_cast<std::uint16_t>(
+                std::clamp(built.mFatigue, 1.f, float(std::numeric_limits<std::uint16_t>::max())));
             Log(Debug::Info) << "M12 player stats: race=" << player.mRace << " class=" << player.mClass
                              << " sex=" << (player.isMale() ? "male" : "female") << " health=" << built.mHealth
                              << " magicka=" << built.mMagicka << " fatigue=" << built.mFatigue

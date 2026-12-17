@@ -1,3 +1,5 @@
+#include <games/oblivion/world/classprojection.hpp>
+#include <components/esm4/effectprofiles.hpp>
 #include <gtest/gtest.h>
 
 #include <set>
@@ -157,4 +159,51 @@ TEST(ESM4PlayerMechanics, SkillBookAwardPreservesPartialExperienceAndDoesNotExha
     EXPECT_THROW(ESM4::trainBookSkill(-1, 0.f), std::invalid_argument);
     EXPECT_THROW(ESM4::trainBookSkill(35, -1.f), std::invalid_argument);
     EXPECT_THROW(ESM4::trainBookSkill(35, std::numeric_limits<float>::quiet_NaN()), std::invalid_argument);
+}
+
+TEST(ESM4PlayerMechanics, BirthSignBonusesAffectOnlyTheirAuthoredStats)
+{
+    const auto baseline = ESM4::buildPlayerCharacterStats(makeRace(), makeClass(), nullptr, false);
+    const auto check = [&](const char* id, float magicka, std::initializer_list<unsigned> attributes, float bonus) {
+        SCOPED_TRACE(id);
+        ESM4::BirthSign sign;
+        sign.mEditorId = id;
+        const auto actual = ESM4::buildPlayerCharacterStats(makeRace(), makeClass(), &sign, false);
+        auto expected = baseline.mAttributes;
+        for (auto index : attributes)
+            expected.at(index) += bonus;
+        EXPECT_EQ(actual.mAttributes, expected);
+        EXPECT_FLOAT_EQ(actual.mMagicka, baseline.mMagicka + magicka);
+        EXPECT_EQ(actual.mSkills, baseline.mSkills);
+        EXPECT_FLOAT_EQ(actual.mHealth, expected[5] * 2);
+        EXPECT_FLOAT_EQ(actual.mFatigue, expected[0] + expected[2] + expected[3] + expected[5]);
+    };
+    check("BirthSignSteed", 0, { 4 }, 20);
+    check("thief", 0, { 3, 4, 7 }, 10);
+    check("Lady", 0, { 2, 5 }, 10);
+    check("mage", 50, {}, 0);
+    check("apprentice", 100, {}, 0);
+}
+
+TEST(ESM4PlayerMechanics, ProjectsSevenMajorsWithoutReadingSpareMinorSkills)
+{
+    ESM::Class projected;
+    MWWorld::visitOblivionMajors(projected.mData.mSkills, [](std::size_t i, ESM::RefId& id) {
+        id = ESM::RefId::stringRefId("skill" + std::to_string(i));
+    });
+    for (unsigned i = 0; i < 5; ++i)
+    {
+        EXPECT_EQ(projected.mData.mSkills[i][1], ESM::RefId::stringRefId("skill" + std::to_string(i)));
+        if (i < 2)
+            EXPECT_EQ(projected.mData.mSkills[i][0], ESM::RefId::stringRefId("skill" + std::to_string(i + 5)));
+        else
+            EXPECT_TRUE(projected.mData.mSkills[i][0].empty());
+    }
+}
+
+TEST(ESM4PlayerMechanics, ItemProfilesIgnorePaddingOnly)
+{
+    EXPECT_EQ(ESM4::EffectProfile::itemFlags(0xabcdef01u), ESM4::EffectProfile::ManualValue);
+    EXPECT_EQ(ESM4::EffectProfile::itemFlags(0xffff0003u), ESM4::EffectProfile::ManualFood);
+    EXPECT_NE(ESM4::EffectProfile::itemFlags(0x83u), ESM4::EffectProfile::ManualFood);
 }

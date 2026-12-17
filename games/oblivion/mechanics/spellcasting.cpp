@@ -1,3 +1,5 @@
+#include <components/esm4/effectprofiles.hpp>
+#include <games/oblivion/rules/magicprojectilesettings.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/resource/keyframemanager.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -508,20 +510,7 @@ namespace MWWorld
             return result;
         }
 
-        float projectileSetting(const std::vector<const ESM4::GameSetting*>& settings,
-            std::string_view name, float fallback)
-        {
-            bool found = false;
-            for (const auto* setting : settings)
-                if (setting->mEditorId == name)
-                {
-                    const auto* value = std::get_if<float>(&setting->mData);
-                    if (found || !value || !std::isfinite(*value) || *value <= 0)
-                        throw std::invalid_argument("invalid or ambiguous native projectile setting");
-                    found = true; fallback = *value;
-                }
-            return fallback;
-        }
+
     }
 
     bool World::Game::releaseStaffProjectile(World& gameWorld, const Ptr& actor, const ESM::FormKey& enchantment, float chargeCost)
@@ -566,16 +555,15 @@ namespace MWWorld
             direction = aim - position;
         }
         if (direction.normalize() == 0) return false;
-        const auto settings = magicSettings(gameWorld.mStore);
-        // Verified original compiled defaults; the installed master has no overrides.
-        const float speed = projectileSetting(settings, "fMagicProjectileBaseSpeed", 1000.f)
+        const auto settings = ESM4::magicProjectileSettings(magicSettings(gameWorld.mStore));
+        const float speed = settings.mBaseSpeed
             * inputs->mDamage.mProjectileSpeedFactor;
         ESM4::MagicProjectileState projectile;
         projectile.mCaster = casterKey; projectile.mSource = enchantment;
         projectile.mCell = actor.getCell()->getCell()->getEsm4().mFormKey;
         projectile.mEffectCode = inputs->mDamage.mEffectCode; projectile.mMagnitude = inputs->mDamage.mMagnitude;
         for (std::size_t i = 0; i < 3; ++i) { projectile.mPosition[i] = position[i]; projectile.mVelocity[i] = direction[i] * speed; }
-        projectile.mMaximumDistance = projectileSetting(settings, "fMagicProjectileMaxDistance", 10000.f);
+        projectile.mMaximumDistance = settings.mMaximumDistance;
         projectile.mModel = inputs->mDamage.mModel;
         projectile.validate();
         gameWorld.ensureActiveSnapshot();
@@ -599,7 +587,8 @@ namespace MWWorld
     {
         const auto* physics = world.getRayCasting();
         if (!physics) return std::nullopt;
-        const float reach = projectileSetting(magicSettings(world.getStore()), "fMagicDefaultTouchDistance", 256.f);
+        const float reach
+            = ESM4::projectileSetting(magicSettings(world.getStore()), "fMagicDefaultTouchDistance", 256.f);
         osg::Vec3f origin = caster.getRefData().getPosition().asVec3();
         origin.z() += world.getHalfExtents(caster, true).z() * 1.7f;
         const auto& rotation = caster.getRefData().getPosition().rot;
@@ -778,8 +767,8 @@ namespace MWWorld
             const ESM::FormKey& caster, const ESM::FormKey& spell, const OblivionTargetDamage& damage,
             float power, const osg::Vec3f& position, const osg::Vec3f& direction)
         {
-            const auto settings = magicSettings(store);
-            const float speed = projectileSetting(settings, "fMagicProjectileBaseSpeed", 1000.f)
+            const auto settings = ESM4::magicProjectileSettings(magicSettings(store));
+            const float speed = settings.mBaseSpeed
                 * damage.mProjectileSpeedFactor;
             ESM4::MagicProjectileState projectile;
             projectile.mCaster = caster;
@@ -792,7 +781,7 @@ namespace MWWorld
                 projectile.mPosition[i] = position[i];
                 projectile.mVelocity[i] = direction[i] * speed;
             }
-            projectile.mMaximumDistance = projectileSetting(settings, "fMagicProjectileMaxDistance", 10000.f);
+            projectile.mMaximumDistance = settings.mMaximumDistance;
             projectile.mModel = damage.mModel;
             projectile.validate();
             return projectile;
@@ -854,7 +843,7 @@ namespace MWWorld
         struct ShrineBlessing
         {
             std::vector<ESM4::RuntimeFortifyEffect> mFortify;
-            std::array<float, 11> mRestoration{};
+            std::array<float, ESM4::AV::RestorableCount> mRestoration{};
             bool mCuresDisease = false;
             bool mCuresPoison = false;
             const ESM4::EffectSetting* mPresentation = nullptr;
@@ -875,19 +864,23 @@ namespace MWWorld
                 if (!definition || !definition->mData)
                     return {};
                 const auto& data = *definition->mData;
-                if (data.mSchool != 5 || data.mResistanceActorValue != -1 || data.mAssociatedForm)
+                if (data.mSchool != ESM4::EffectProfile::Restoration
+                    || data.mResistanceActorValue != ESM4::EffectProfile::NoResistance || data.mAssociatedForm)
                     return {};
 
                 const auto av = effect.mActorValue;
-                if ((effect.mId == ESM::fourCC("FOAT") && av < 8)
+                if ((effect.mId == ESM::fourCC("FOAT") && ESM4::AV::isAttribute(av))
                     || (effect.mId == ESM::fourCC("FOHE") && av == ESM4::AV::Health)
                     || (effect.mId == ESM::fourCC("FOSP") && av == ESM4::AV::Magicka))
                 {
-                    const bool attribute = av < 8;
-                    if (data.mFlags != (attribute ? 0x00101c72u : 0x01001c72u)
-                        || data.mAssociatedData != (attribute ? 0 : av)
-                        || effect.mMagnitude == 0 || effect.mDuration == 0
-                        || std::ranges::any_of(result.mFortify, [av](const auto& entry) { return entry.mActorValue == av; }))
+                    const bool attribute = ESM4::AV::isAttribute(av);
+                    if (data.mFlags
+                            != (attribute ? ESM4::EffectProfile::FortifyAttribute
+                                          : ESM4::EffectProfile::FortifyResource)
+                        || data.mAssociatedData != (attribute ? 0 : av) || effect.mMagnitude == 0
+                        || effect.mDuration == 0 || std::ranges::any_of(result.mFortify, [av](const auto& entry) {
+                               return entry.mActorValue == av;
+                           }))
                         return {};
                     if (result.mFortify.empty())
                         result.mPresentation = definition;
@@ -895,15 +888,15 @@ namespace MWWorld
                         static_cast<float>(effect.mMagnitude), static_cast<float>(effect.mDuration) });
                 }
                 else if (effect.mId == ESM::fourCC("CUDI") && effect.mMagnitude == 0 && effect.mDuration == 0
-                    && data.mFlags == 0x9f0 && data.mAssociatedData == 0)
+                    && data.mFlags == ESM4::EffectProfile::Cure && data.mAssociatedData == 0)
                     result.mCuresDisease = true;
                 else if (effect.mId == ESM::fourCC("CUPO") && effect.mMagnitude == 0
-                    && effect.mDuration == 0 && data.mFlags == 0x9f0 && data.mAssociatedData == 0)
+                    && effect.mDuration == 0 && data.mFlags == ESM4::EffectProfile::Cure && data.mAssociatedData == 0)
                     result.mCuresPoison = true;
                 else if (effect.mDuration == 0
-                    && ((effect.mId == ESM::fourCC("REAT") && av < 8
-                            && data.mFlags == 0x00100870 && data.mAssociatedData == 0)
-                        || (data.mFlags == 0x01000870 && data.mAssociatedData == av
+                    && ((effect.mId == ESM::fourCC("REAT") && av < ESM4::AV::Health
+                            && data.mFlags == ESM4::EffectProfile::RestoreAttribute && data.mAssociatedData == 0)
+                        || (data.mFlags == ESM4::EffectProfile::RestoreResource && data.mAssociatedData == av
                             && ((effect.mId == ESM::fourCC("REHE") && av == ESM4::AV::Health)
                                 || (effect.mId == ESM::fourCC("RESP") && av == ESM4::AV::Magicka)
                                 || (effect.mId == ESM::fourCC("REFA") && av == ESM4::AV::Fatigue)))))

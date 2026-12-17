@@ -882,7 +882,7 @@ namespace MWMechanics
         if (!phased && !contact->isEmpty() && (contact->getType() == ESM::REC_NPC_4 || contact->getType() == ESM::REC_CREA4)
             && result.mBlockAbsorbedFraction == 0 && !requestsAttackerRecoil
             && oblivionKnockedState(world, *contact) == 0
-            && service->getNonPlayerIntegerValue(*contact, 4) > 0)
+            && service->getNonPlayerIntegerValue(*contact, ESM4::AV::Speed) > 0)
         {
             const auto* physics = dynamic_cast<const MWPhysics::PhysicsSystem*>(world.getRayCasting());
             const auto* actorPhysics = physics ? physics->getActor(*contact) : nullptr;
@@ -926,7 +926,7 @@ namespace MWMechanics
             // Train after the strike is consumed, before an OnHit callback can
             // save or change actors. Rejected contacts and misses grant no use.
             if (trainedSkill >= 0) MWWorld::Game::usePlayerSkill(*nativeWorld, trainedSkill, 0);
-            if (trainedBlock) MWWorld::Game::usePlayerSkill(*nativeWorld, 15, 0);
+            if (trainedBlock) MWWorld::Game::usePlayerSkill(*nativeWorld, ESM4::AV::Block, 0);
             if (trainedArmor >= 0) MWWorld::Game::usePlayerSkill(*nativeWorld, trainedArmor, 0);
             if (instantWeaponEffect)
                 if (auto* scripts = MWWorld::scriptHost(*nativeWorld))
@@ -1491,7 +1491,8 @@ namespace MWMechanics
         if (resistance >= 100)
         {
             const auto hand = attacker == player ? service->getPlayerBaseValue(ESM4::AV::HandToHand)
-                : service->getNonPlayerBaseValue(attacker.getCellRef().getFormKey(), 17, world.getStore());
+                                                 : service->getNonPlayerBaseValue(attacker.getCellRef().getFormKey(),
+                                                       ESM4::AV::HandToHand, world.getStore());
             if (ESM4::combatMastery(hand, ESM4::buildCombatMasterySettings(settings))
                 < ESM4::CombatMastery::Journeyman)
             {
@@ -1632,8 +1633,10 @@ namespace MWMechanics
                 // its posture/mastery gate bypasses this second shield wear.
                 if (!oblivionBlockingPosture(world, attacker))
                     return result;
-                const auto block = attacker == world.getPlayerPtr() ? service.getPlayerBaseValue(ESM4::AV::Block)
-                    : service.getNonPlayerBaseValue(attacker.getCellRef().getFormKey(), 15, world.getStore());
+                const auto block = attacker == world.getPlayerPtr()
+                    ? service.getPlayerBaseValue(ESM4::AV::Block)
+                    : service.getNonPlayerBaseValue(
+                          attacker.getCellRef().getFormKey(), ESM4::AV::Block, world.getStore());
                 if (ESM4::combatMastery(block, ESM4::buildCombatMasterySettings(settings))
                     >= ESM4::CombatMastery::Journeyman)
                     return result;

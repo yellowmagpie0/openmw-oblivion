@@ -1,3 +1,5 @@
+#include "classprojection.hpp"
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionroles.hpp"
 #include "oblivionactorstats.hpp"
@@ -44,13 +46,13 @@ namespace MWWorld
         bool hasHealthEffect = false;
         for (const auto& effect : spell.mEffects)
         {
-            if (effect.mId == ESM::fourCC("RSPA") && effect.mActorValue == 66 && !effect.mRange
+            if (effect.mId == ESM::fourCC("RSPA") && effect.mActorValue == ESM4::AV::ResistParalysis && !effect.mRange
                 && !effect.mArea && !effect.mDuration && !effect.mScriptEffect)
             {
                 ability.mHasParalysisResistance = true;
                 continue;
             }
-            if (effect.mActorValue != 8 || effect.mRange || effect.mArea || effect.mScriptEffect)
+            if (effect.mActorValue != ESM4::AV::Health || effect.mRange || effect.mArea || effect.mScriptEffect)
                 return std::nullopt;
             // Grummite regeneration is an ongoing Ability4 even though its Restore Health EFIT has duration 1.
             if (effect.mDuration && (effect.mId != ESM::fourCC("REHE") || effect.mDuration != 1))
@@ -111,9 +113,10 @@ namespace MWWorld
         {
             if (effect.mRange || effect.mArea || !effect.mMagnitude || effect.mScriptEffect)
                 return std::nullopt;
-            if (effect.mId == ESM::fourCC("DGHE") && effect.mActorValue == 8)
+            if (effect.mId == ESM::fourCC("DGHE") && effect.mActorValue == ESM4::AV::Health)
                 ability.mDamagePerSecond = effect.mMagnitude;
-            else if (effect.mId == ESM::fourCC("WKMA") && effect.mActorValue == 64 && !effect.mDuration)
+            else if (effect.mId == ESM::fourCC("WKMA") && effect.mActorValue == ESM4::AV::ResistMagic
+                && !effect.mDuration)
                 ability.mWeakness = effect.mMagnitude;
             else
                 return std::nullopt;
@@ -144,13 +147,13 @@ namespace MWWorld
         return saved && saved->mFullName ? std::string_view(*saved->mFullName) : authoredName;
     }
 
-    const std::array<ESM::RefId, 21>& oblivionSkillIds()
+    const std::array<ESM::RefId, ESM4::AV::SkillCount>& oblivionSkillIds()
     {
         // ESM::Skill IDs are dynamically initialized in loadskil.cpp.
         // Keep this table function-local so it cannot copy those IDs
         // during static initialization before their backing strings
         // exist.
-        static const std::array<ESM::RefId, 21> ids = { ESM::Skill::Armorer, ESM::Skill::Athletics,
+        static const std::array<ESM::RefId, ESM4::AV::SkillCount> ids = { ESM::Skill::Armorer, ESM::Skill::Athletics,
             ESM::Skill::LongBlade, ESM::Skill::Block, ESM::Skill::BluntWeapon, ESM::Skill::HandToHand,
             ESM::Skill::HeavyArmor, ESM::Skill::Alchemy, ESM::Skill::Alteration, ESM::Skill::Conjuration,
             ESM::Skill::Destruction, ESM::Skill::Illusion, ESM::Skill::Mysticism, ESM::Skill::Restoration,
@@ -382,14 +385,14 @@ namespace MWWorld
         for (std::size_t i = 0; i < stats.mAttributes.size(); ++i)
             result.mValues[i].mBase = stats.mAttributes[i];
         result.mNonPlayerFormHealth = std::bit_cast<std::int32_t>(stats.mHealth);
-        result.mValues[8].mBase = static_cast<float>(*result.mNonPlayerFormHealth);
-        result.mValues[9].mBase = stats.mMagicka;
-        result.mValues[10].mBase = stats.mFatigue;
+        result.mValues[ESM4::AV::Health].mBase = static_cast<float>(*result.mNonPlayerFormHealth);
+        result.mValues[ESM4::AV::Magicka].mBase = stats.mMagicka;
+        result.mValues[ESM4::AV::Fatigue].mBase = stats.mFatigue;
         for (std::size_t i = 0; i < stats.mSkills.size(); ++i)
-            result.mValues[12 + i].mBase = stats.mSkills[i];
+            result.mValues[ESM4::AV::skillId(i)].mBase = stats.mSkills[i];
         const std::array<std::uint8_t, 4> settings{ai.aggression, ai.confidence, ai.energyLevel, ai.responsibility};
         for (std::size_t i = 0; i < settings.size(); ++i)
-            result.mValues[33 + i].mBase = settings[i];
+            result.mValues[ESM4::AV::Aggression + i].mBase = settings[i];
         const auto modifiers = ESM4::initialActorValueModifierStorage(result.mOwner, process);
         for (std::size_t av = 0; av < result.mValues.size(); ++av)
             result.mValues[av].mModifiers = modifiers[av];
@@ -431,16 +434,11 @@ namespace MWWorld
                 const auto found = std::find(ids.begin(), ids.end(), id);
                 if (found == ids.end())
                     throw std::invalid_argument("invalid native Player custom major skill");
-                return 12 + std::distance(ids.begin(), found);
+                return ESM4::AV::skillId(std::distance(ids.begin(), found));
             };
-            // The shared custom-class dialog projects seven majors into five
-            // major slots and the first two minor slots. Read only that
-            // established projection; the three spare minor slots are not
-            // native majors and must not affect the result.
-            for (std::size_t i = 0; i < 5; ++i)
-                translated.mData.mMajorSkills[i] = nativeSkill(custom->mData.mSkills[i][1]);
-            translated.mData.mMajorSkills[5] = nativeSkill(custom->mData.mSkills[0][0]);
-            translated.mData.mMajorSkills[6] = nativeSkill(custom->mData.mSkills[1][0]);
+            MWWorld::visitOblivionMajors(custom->mData.mSkills, [&](std::size_t i, const ESM::RefId& id) {
+                translated.mData.mMajorSkills[i] = nativeSkill(id);
+            });
             characterClass = &translated;
         }
         if (!race || !race->mTES4SkillBonuses || !characterClass)
@@ -527,18 +525,18 @@ namespace MWWorld
         result.mPlayerFormValues = {{std::bit_cast<std::int32_t>(health),
             npc->mBaseConfig.tes4.baseSpell, npc->mBaseConfig.tes4.fatigue, 0}};
         for (std::size_t i = 0; i < result.mPlayerFormValues->size(); ++i)
-            result.mValues[8 + i].mBase = static_cast<float>((*result.mPlayerFormValues)[i]);
+            result.mValues[ESM4::AV::Health + i].mBase = static_cast<float>((*result.mPlayerFormValues)[i]);
         const auto& s = npc->mData.skills;
-        const std::array<std::uint8_t, 21> skills{s.armorer, s.athletics, s.blade, s.block, s.blunt,
+        const std::array<std::uint8_t, ESM4::AV::SkillCount> skills{s.armorer, s.athletics, s.blade, s.block, s.blunt,
             s.handToHand, s.heavyArmor, s.alchemy, s.alteration, s.conjuration, s.destruction,
             s.illusion, s.mysticism, s.restoration, s.acrobatics, s.lightArmor, s.marksman,
             s.mercantile, s.security, s.sneak, s.speechcraft};
         for (std::size_t i = 0; i < skills.size(); ++i)
-            result.mValues[12 + i].mBase = skills[i];
+            result.mValues[ESM4::AV::skillId(i)].mBase = skills[i];
         const auto& ai = npc->mAIData;
         const std::array<std::uint8_t, 4> settings{ai.aggression, ai.confidence, ai.energyLevel, ai.responsibility};
         for (std::size_t i = 0; i < settings.size(); ++i)
-            result.mValues[33 + i].mBase = settings[i];
+            result.mValues[ESM4::AV::Aggression + i].mBase = settings[i];
         const auto modifiers = ESM4::initialActorValueModifierStorage(result.mOwner, result.mProcess);
         for (std::size_t av = 0; av < result.mValues.size(); ++av)
             result.mValues[av].mModifiers = modifiers[av];
@@ -648,8 +646,9 @@ namespace MWWorld
                 const auto inputs = ESM4::resolveValueModifierEffectInputs(effect, loaded);
                 const bool playerHealthAbility = source == PassiveAbilitySource::ActorValues && ability.mSpellType == 4
                     && (effect.mId == ESM::fourCC("DRHE") || effect.mId == ESM::fourCC("FOHE"));
-                if (inputs.mActorValue >= 72 || (inputs.mActorValue == 8 && !playerHealthAbility)
-                    || inputs.mDuration != 0 || !(loaded.mFlags & 2))
+                if (inputs.mActorValue >= ESM4::AV::Count
+                    || (inputs.mActorValue == ESM4::AV::Health && !playerHealthAbility) || inputs.mDuration != 0
+                    || !(loaded.mFlags & 2))
                     throw std::invalid_argument("unsupported native passive actor value or lifecycle");
                 ability.mEffects.push_back({static_cast<std::uint32_t>(index), effect.mId, loaded.mFlags, inputs});
             }
@@ -682,7 +681,7 @@ namespace MWWorld
             if (!std::all_of(spell->mEffects.begin(), spell->mEffects.end(), [](const ESM4::SpellEffect& effect) {
                     return effect.mId == ESM::fourCC("FTHR")
                         || effect.mId == ESM::fourCC("CHML")
-                        || (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue == 0);
+                        || (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue == ESM4::AV::Strength);
                 }))
                 continue;
             const auto key = spells.findFormKey(ESM::RefId(id));
@@ -745,7 +744,7 @@ namespace MWWorld
                 for (const auto& effect : ability.mEffects)
                     // VMOD's negative Endurance path can also kill/unconscious
                     // its owner. Do not admit that unimplemented lifecycle.
-                    if (effect.mValues.mActorValue == 5 && (effect.mFlags & 4)) return std::nullopt;
+                    if (effect.mValues.mActorValue == ESM4::AV::Endurance && (effect.mFlags & 4)) return std::nullopt;
             return inputs;
         }
         catch (const std::invalid_argument&) { return std::nullopt; }
@@ -840,7 +839,7 @@ namespace MWWorld
                 if (!disease || (disease->mFlags & ESM4::Rec_Deleted) || !disease->mData
                     || disease->mData->mType != ESM4::SpellData::Disease || disease->mEffects.empty()
                     || !std::all_of(disease->mEffects.begin(), disease->mEffects.end(), [](const auto& effect) {
-                        return effect.mId == ESM::fourCC("DRAT") && effect.mActorValue < 8;
+                        return effect.mId == ESM::fourCC("DRAT") && ESM4::AV::isAttribute(effect.mActorValue);
                     }))
                     return std::nullopt;
                 if (const auto* winner = store.getFormKeyIndex().winner(key);
@@ -892,7 +891,8 @@ namespace MWWorld
                 creature->mData.health, creature->mBaseConfig.tes4.baseSpell,
                 creature->mBaseConfig.tes4.fatigue, creature->mData.damage}, settings);
             for (std::size_t i = 0; i < result.mSkills.size(); ++i)
-                result.mSkills[i] = i < 7 ? values.mCombat : i < 14 ? values.mMagic : values.mStealth;
+                result.mSkills[i] = i < ESM4::AV::SkillsPerSpecialization ? values.mCombat
+                : i < 2 * ESM4::AV::SkillsPerSpecialization ? values.mMagic : values.mStealth;
             result.mHealth = values.mHealth;
             result.mMagicka = values.mMagicka;
             result.mFatigue = values.mFatigue;

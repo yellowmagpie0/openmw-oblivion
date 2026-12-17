@@ -1,3 +1,5 @@
+#include <components/esm4/effectprofiles.hpp>
+#include <games/oblivion/rules/magicprojectilesettings.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <games/oblivion/rules/combatstylepolicy.hpp>
 #include <components/esm4/loadgmst.hpp>
@@ -655,4 +657,55 @@ TEST(ESM4CombatSettings, DiseaseTransferUsesNativeDefaultsAndTypedWinningOverrid
     EXPECT_EQ(overridden.mBase, 10); EXPECT_EQ(overridden.mMultiplier, .5f);
     base.mData = std::int32_t{10};
     EXPECT_THROW(ESM4::buildDiseaseTransferSettings(settings), std::invalid_argument);
+}
+
+TEST(ESM4CombatSettings, MagicProjectileSpeedAndRangeRequireUnambiguousPositiveWinners)
+{
+    const auto defaults = ESM4::magicProjectileSettings({});
+    EXPECT_FLOAT_EQ(defaults.mBaseSpeed, 1000.f);
+    EXPECT_FLOAT_EQ(defaults.mMaximumDistance, 10000.f);
+    ESM4::GameSetting speed{}, range{};
+    speed.mEditorId = "fMagicProjectileBaseSpeed";
+    range.mEditorId = "fMagicProjectileMaxDistance";
+    speed.mData = 800.f;
+    range.mData = 9000.f;
+    const std::array winners{ &range, &speed };
+    const auto overridden = ESM4::magicProjectileSettings(winners);
+    EXPECT_FLOAT_EQ(overridden.mBaseSpeed, 800.f);
+    EXPECT_FLOAT_EQ(overridden.mMaximumDistance, 9000.f);
+    EXPECT_THROW(ESM4::magicProjectileSettings(std::array{ &speed, &speed }), std::invalid_argument);
+    speed.mData = 0.f;
+    EXPECT_THROW(ESM4::magicProjectileSettings(winners), std::invalid_argument);
+    speed.mData = 800;
+    EXPECT_THROW(ESM4::magicProjectileSettings(winners), std::invalid_argument);
+}
+
+TEST(ESM4CombatSettings, RestorationProfileRejectsDifferentEffectDefinitions)
+{
+    ESM4::EffectSettingData data;
+    data.mFlags = 0x01000870;
+    data.mSchool = 5;
+    data.mResistanceActorValue = -1;
+    data.mAssociatedData = 8;
+    const auto matches = [&] {
+        return ESM4::EffectProfile::matchesRestoration(data, ESM4::EffectProfile::RestoreResource, 8);
+    };
+    ASSERT_TRUE(matches());
+    for (unsigned bit = 0; bit < 32; ++bit)
+    {
+        data.mFlags ^= 1u << bit;
+        EXPECT_FALSE(matches());
+        data.mFlags ^= 1u << bit;
+    }
+    data.mAssociatedData = 9;
+    EXPECT_FALSE(matches());
+    data.mAssociatedData = 8;
+    data.mSchool = 2;
+    EXPECT_FALSE(matches());
+    data.mSchool = 5;
+    data.mResistanceActorValue = 64;
+    EXPECT_FALSE(matches());
+    data.mResistanceActorValue = -1;
+    data.mAssociatedForm = ESM::FormKey::content("mod.esp", 8);
+    EXPECT_FALSE(matches());
 }

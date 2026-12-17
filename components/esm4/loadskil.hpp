@@ -1,6 +1,7 @@
 #ifndef OPENMW_ESM4_LOADSKIL_H
 #define OPENMW_ESM4_LOADSKIL_H
 
+#include <components/esm4/actorvalueids.hpp>
 #include "loadrawrecord.hpp"
 
 #include <components/esm/defs.hpp>
@@ -33,7 +34,7 @@ namespace ESM4
 
     // Resolve the complete winning inventory by native AV, never FormId or
     // editor name. Missing/duplicate definitions must not use TES3 defaults.
-    std::array<const Skill*, 21> resolveSkillDefinitions(std::span<const Skill* const> skills);
+    std::array<const Skill*, ESM4::AV::SkillCount> resolveSkillDefinitions(std::span<const Skill* const> skills);
 }
 
 #endif

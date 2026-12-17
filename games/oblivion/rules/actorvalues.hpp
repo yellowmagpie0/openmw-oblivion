@@ -1,6 +1,7 @@
 #ifndef OPENMW_ESM4_ACTORVALUES_H
 #define OPENMW_ESM4_ACTORVALUES_H
 
+#include <components/esm4/actorvalueids.hpp>
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -21,7 +22,7 @@ namespace ESM4
     // Modifier containers after successful owner/process construction, before
     // form lookups or effects. Player arrays are allocated for every AV;
     // nonplayer containers are sparse, and Low has no Maximum container.
-    std::array<ActorValueModifiers, 72> initialActorValueModifierStorage(
+    std::array<ActorValueModifiers, ESM4::AV::Count> initialActorValueModifierStorage(
         ActorValueOwner owner, ActorValueProcess process);
 
     // Native scalar storage. Sparse-entry presence must survive serialization:
@@ -145,7 +146,13 @@ namespace ESM4
     std::optional<ActorBaseValueSet> prepareActorBaseValueFloatMod(
         ActorBaseKind kind, std::uint8_t actorValue, std::int32_t current, float delta, ActorValueConversionMode mode);
 
-    enum class DynamicActorValue : std::uint8_t { Health = 8, Magicka = 9, Fatigue = 10, Encumbrance = 11 };
+    enum class DynamicActorValue : std::uint8_t
+    {
+        Health = ESM4::AV::Health,
+        Magicka = ESM4::AV::Magicka,
+        Fatigue = ESM4::AV::Fatigue,
+        Encumbrance = ESM4::AV::Encumbrance
+    };
 
     struct PlayerDynamicBaseSettings
     {
@@ -159,7 +166,7 @@ namespace ESM4
         DynamicActorValue mValue;
         std::int32_t mFormValue;
         // These are current integer AV queries, not base/mastery attributes.
-        std::array<std::int32_t, 8> mCurrentAttributes;
+        std::array<std::int32_t, ESM4::AV::AttributeCount> mCurrentAttributes;
         float mMagickaMultiplier;
     };
 

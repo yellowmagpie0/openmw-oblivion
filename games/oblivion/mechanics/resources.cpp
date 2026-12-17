@@ -1,3 +1,4 @@
+#include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -87,8 +88,9 @@ namespace MWWorld
         const auto remaining = MWMechanics::combatService(gameWorld)->findActorBreath(key);
         if (!remaining)
             return std::nullopt;
-        const auto endurance = player ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(5)
-            : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(actor, 5);
+        const auto endurance = player
+            ? MWMechanics::combatService(gameWorld)->getPlayerIntegerValue(ESM4::AV::Endurance)
+            : MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(actor, ESM4::AV::Endurance);
         return std::pair{*remaining,
             ESM4::swimBreathMaximum(endurance, resolveOblivionSwimBreathSettings(gameWorld.mStore))};
     }
@@ -213,7 +215,7 @@ namespace MWWorld
                 if (state && alive)
                 {
                     const auto* reference = MWWorld::Game::findSavedReference(gameWorld, key);
-                    const double deficit = -state->mValues[8].mModifiers[damage].value_or(0.f);
+                    const double deficit = -state->mValues[ESM4::AV::Health].mModifiers[damage].value_or(0.f);
                     double restore = 0;
                     double harm = 0;
                     if (reference)
@@ -263,8 +265,8 @@ namespace MWWorld
                     if (!spell || !isOblivionFatigueDamageAbility(*spell))
                         continue;
                     const float damage = spell->mEffects.front().mMagnitude * duration;
-                    MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, 10, ESM4::ActorValueModifier::Damage,
-                        -damage, settings.mFatigue.mPlayerBase);
+                    MWMechanics::combatService(gameWorld)->changePlayerValue(*gameWorld.mPlayer, ESM4::AV::Fatigue,
+                        ESM4::ActorValueModifier::Damage, -damage, settings.mFatigue.mPlayerBase);
                 }
             }
         }
