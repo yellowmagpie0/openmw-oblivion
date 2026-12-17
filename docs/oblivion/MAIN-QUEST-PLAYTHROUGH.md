@@ -9,3 +9,9 @@ Follow one new character from the Imperial Prison through Light the Dragonfires.
 A guard and Bendu killed the two scamps. The standard verify_bruma_upper_tower.py passed on burd14 Balcony, burd15 High, log and Corridor, and burd16 Loaded. Burd and both guards stayed together after the upper door and reload.
 
 Resume at burd15 Corridor (`ece93a6a81ec21004b675e4373ef868806edf5441b1cd00773b5d8228d2db719`). Follow the southern ramps to the high balcony.
+
+## High balcony
+
+Each guard finished one of the two Dremora. The standard verify_bruma_corridors.py passed on burd15 Corridor, burd16 Middle, Upper, log and HighBalcony, and burd17 Loaded. All three companions survived and followed through the upper door.
+
+Resume at burd16 HighBalcony (`cfa8929744b3044fc6d078f69bf42598f180805361bc4f541fee624edb6d5cbb`). Recover the Sigil Key from the Keeper.
