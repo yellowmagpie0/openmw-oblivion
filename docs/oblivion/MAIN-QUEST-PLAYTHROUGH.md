@@ -91,3 +91,9 @@ Resume at mis01 MiscarcandEntrance (`d4dbcb2d7112ef0f0e88447cb00a4c0cd923199cd3a
 Dropped from the bridge, opened the lower gate and triggered the shortcut. In Sel Vanua an archer and then a zombie killed the player on separate attempts. Reloaded through the death prompt, switched to the claymore and reached the second switch through the northern gates. verify_miscarcand_passages.py passed on mis02 SelVanua, Morimath and console.log including both linked switches and the pressure plate.
 
 Resume at mis02 Morimath (`027967ea2ee368c4dfccce1f57b8668fdc9599af5dfe705c3dc90a960b86a5bb`). Reach the Great Welkynd Stone and check its guardians.
+
+## Great Welkynd Stone
+
+Reached the western gate, killed the zombie and took the stone. mis02 BeforeStone and Stone show the King and both guardians enabled in place by pickup. verify_miscarcand_stone.py passed on Stone, mis03 Loaded and the mis02 log, including the inventory script, MQ12 stage 30, guardian cells, light flag and both pit locks. The empty pedestal glowed again after restart despite 00C09D remaining disabled. Record for visual follow-up. An unrelated SECaldanaMonriusScript AddScriptPackage diagnostic during the earlier Sel Vanua retry reported uninitialized actor values. Neither blocked the quest.
+
+Resume at mis02 Stone (`7d542d85be9aa9d83b1dce214499aa35feb6ad11f23ae5fcb8cad1ee6f7b1ac5`). Fight through to the King's passage after a guardian killed the player during inspection.
