@@ -89,3 +89,11 @@ Ruma started combat before inviting Bendu in at stage 75. Raven killed him. Both
 avred failed the new cold SetAV test. avall passed 2,504 engine, 3,376 component and 664 Python tests. Replayed from win08 Loaded before the hand-in. avcheck.py verified native 5 on both references with no shadow value in av01 Assigned and av02 Loaded after restart. verify_great_stone_delivery.py passed again.
 
 Resume at av02 Loaded (`1d41926eb482bf6af665a702a2d710ebd5c9f45f25c01ff5f2ed004cb56f3584`). Repeat Paradise through the invitation and check the change to 50 at stage 80.
+
+## The invitation and speech
+
+Replayed the ritual in av03. Used −100 from the garden through the grotto on this repeat, back to zero before 03AFEC. Rechecked verify_paradise_prisoners.py with Forbidden, verify_paradise_inspection.py with Inspection, verify_paradise_cage.py with Raised and ally3.py with Ally. The same locked Bands warning appeared on removal.
+
+avcheck.py found aggression 5 on both siblings at Arrived, Terrace, Welcome and Palace. They escorted Bendu peacefully. Eleven speech records and no player Amulet in speechcheck.py. At stage 80 both now have 50. First Ruma OnStartCombat was after that stage. Screenshots 189–191.
+
+Resume at av03 Speech (`fcbd86befdf03ad1702b5441746564e60d670545061d01a25fdf2ee716ea8ae3`). Defeat Mankar, wait for the collapse and return the Amulet.
