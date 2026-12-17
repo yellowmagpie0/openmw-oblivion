@@ -8,6 +8,11 @@
 
 namespace MWWorld
 {
+    class World;
+    class Ptr;
+
+    bool prepareOblivionActorVisibility(World& world, const Ptr& actor);
+
     struct OblivionEnableReference
     {
         bool mEnabled = true;

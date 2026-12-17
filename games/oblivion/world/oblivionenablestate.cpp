@@ -3,6 +3,7 @@
 #include "oblivionenablestate.hpp"
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
+#include <apps/openmw/mwworld/scene.hpp>
 #include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include <algorithm>
 #include <span>
@@ -85,6 +86,27 @@ namespace MWWorld
                 return node;
             });
         }
+    }
+
+    bool prepareOblivionActorVisibility(World& world, const Ptr& actor)
+    {
+        // Resolving an offscreen arrival can load its source CellStore without
+        // inserting that cell into the scene. Its XESP flags still reflect
+        // initial content, even though low-process AI followed the live parent.
+        auto* scene = Game::scene(world);
+        if (!actor.isInCell() || !hasEnableParent(actor.getCellRef())
+            || (scene && scene->isCellActive(*actor.getCell())))
+            return actor.getRefData().isEnabled();
+
+        const auto current = Game::getReferenceEnabled(world, actor.getCellRef().getFormKey());
+        if (current && *current != actor.getRefData().isEnabled())
+        {
+            if (*current)
+                actor.getRefData().enable();
+            else
+                actor.getRefData().disable();
+        }
+        return actor.getRefData().isEnabled();
     }
 
     std::optional<bool> World::Game::getReferenceEnabled(const World& gameWorld, const ESM::FormKey& key,

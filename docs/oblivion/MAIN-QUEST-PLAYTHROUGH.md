@@ -37,3 +37,11 @@ Continue the lighting check from par04 Hill before resuming from par04 Clear.
 Use the body's diffuse-as-ambient fallback for untinted TES4 rigid parts with a single root and Prn attachment. Preserve authored nonzero ambient and vertex colors. headred failed before the change. The fallback alone in par05 and the sky change alone in cl08 still gave black heads. With both, cl10/frames/after.png shows the skin, teeth and mouths on both attackers on the same hill at dusk. skyhead was invalidated by the preceding commit during verification. The stable skyhead2 rerun passed 2,502 engine, 3,376 component and 664 Python tests.
 
 The winning route used the last staff charge and the claymore on a retry at normal difficulty. Resume at par04 Clear (`44b40ed66a3f7a55d283282a063ca27ef0632a4b811527026fe710b8181f0538`). Stage 20, no Bands. Kathutet has no saved reference here yet. Approach the bridge for the pre-duel check.
+
+## Missing bridge guard
+
+par06 Bridge left Kathutet disabled in 037E8F even though his AI had reached the bridge in 03687C. His inverted enable parent 03C38D was disabled by the ritual. Loading an inactive source cell for an AI arrival can produce initial enable flags without running the scene insertion hook. Check the current parent chain before accepting or rejecting the arrival, leaving active cells and roots alone.
+
+arrivalred failed both directions. arrivalfocus2 passed 68 enable-parent and AI tests. arrivalall passed 2,503 engine, 3,376 component and 664 Python tests. par07 recovered the greeting on loading Bridge. Repeated the hour wait and road from par04 Clear in par08 without an intervening reload. kath.py found Kathutet enabled with both placement and AI in 03687C. He approached and opened greeting 03C93C. The unrelated Haskill HUD label still appears.
+
+Resume at par08 Watch (`72173554f3d05a0c4bdecd0e41122804852a5cb75a054764f8f76fae239a55dd`) for the duel.

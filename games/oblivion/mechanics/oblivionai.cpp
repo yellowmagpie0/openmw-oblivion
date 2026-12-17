@@ -1,6 +1,7 @@
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/scene/climate.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/oblivionenablestate.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -9335,8 +9336,8 @@ namespace MWMechanics
                 try
                 {
                     const MWWorld::Ptr actor = ptrFor(live.mState.mActor);
-                    if (!actor.isEmpty() && !actor.mRef->isDeleted() && actor.getRefData().isEnabled()
-                        && actor.getCellRef().getCount() > 0
+                    if (!actor.isEmpty() && !actor.mRef->isDeleted() && actor.getCellRef().getCount() > 0
+                        && MWWorld::prepareOblivionActorVisibility(mWorld, actor)
                         && !actor.getClass().getCreatureStats(actor).isDead())
                         static_cast<void>(reconcileAbstractPosition(actor, live, true));
                 }

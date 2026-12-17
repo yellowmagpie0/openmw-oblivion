@@ -3262,6 +3262,35 @@ TEST(OblivionEnableParent, LoadedLinksScriptQueriesAndSavedFlagsFollowRootChange
     }
 }
 
+TEST(OblivionEnableParent, InactiveArrivalResolvesParentBeforeTestingVisibility)
+{
+    SwitchFixture f(false, true);
+    auto& world = f.mFixture.mWorld;
+    MWWorld::Ptr child, inverse;
+    f.mActor.getCell()->forEach([&](const MWWorld::Ptr& ptr) {
+        const auto id = ptr.getCellRef().getFormKey();
+        if (id == key(0xb08)) child = ptr;
+        if (id == key(0xb06)) inverse = ptr;
+        return true;
+    }, true);
+    ASSERT_FALSE(child.isEmpty());
+    ASSERT_FALSE(inverse.isEmpty());
+    world.getWorldModel().registerPtr(f.mActor);
+    // A cell loaded for an AI arrival still carries its initial flags.
+    f.mActor.getRefData().disable();
+    child.getRefData().enable();
+    inverse.getRefData().disable();
+    EXPECT_FALSE(MWWorld::prepareOblivionActorVisibility(world, child));
+    EXPECT_FALSE(child.getRefData().isEnabled());
+    EXPECT_TRUE(MWWorld::prepareOblivionActorVisibility(world, inverse));
+    EXPECT_TRUE(inverse.getRefData().isEnabled());
+    EXPECT_FALSE(MWWorld::prepareOblivionActorVisibility(world, f.mActor));
+
+    f.mActor.getRefData().enable();
+    EXPECT_TRUE(MWWorld::prepareOblivionActorVisibility(world, child));
+    EXPECT_FALSE(MWWorld::prepareOblivionActorVisibility(world, inverse));
+}
+
 TEST(OblivionEnableParent, DirectDisableKeepsAnEnabledChildAndItsActorState)
 {
     SwitchFixture f(false, true);
