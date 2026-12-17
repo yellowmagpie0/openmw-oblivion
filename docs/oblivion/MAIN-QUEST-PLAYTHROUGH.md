@@ -51,3 +51,9 @@ Resume at par08 Watch (`72173554f3d05a0c4bdecd0e41122804852a5cb75a054764f8f76fae
 Asked about Mankar and chose battle. Defeated Kathutet with the Steel Claymore at normal difficulty and took the Bands and Purging Flame. Paradise scripts resurrected both Runts. They caught up at the entrance and killed Bendu several times. verify_paradise_bands.py passed with par08 Watch, Duel, Loot and log (including the first lock message), par09 Locked after replaying from Across, and par10 Loaded. Excluded par08 Equipped, a delayed save after dying and reloading.
 
 Resume at par08 Loot (`ff2eea30dd6931fe4af651b7a57eb4131e12a449c007f401ce96acbe00cd2733`) for a safer trip to the Forbidden Grotto.
+
+## Across the Flooded Grotto
+
+Equipped the Bands in par12 after loading par08 Loot. Outran the resurrected Runts, used the outer door, waited an hour and crossed the water. The inner door glowed and admitted the player at stage 50. verify_paradise_grotto_door.py rejected the extra save from waiting. Local grotwait.py verified the exact Loot load, Autosave and Admitted writes by name, hash and single PID, no reload, plus the same log, item owner and journal checks.
+
+Resume at par12 Admitted (`9beebbe6fecc2072e017c8ec92e176012a6b632ff580ae02120177facff1b24e`). Find Eldamil.
