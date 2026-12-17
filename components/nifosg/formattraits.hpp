@@ -19,7 +19,7 @@ namespace NifOsg
 
         bool hasScabbardName(const Nif::NiAVObject& node) const;
         bool hasPhysicalTarget(const Nif::NiAVObject& node) const;
-        void inspectRoot(const Nif::NiAVObject* root);
+        void inspectRoot(const Nif::NiAVObject* root, bool singleRoot);
         struct MaterialChannels
         {
             osg::Vec3f mAmbient;
@@ -31,6 +31,7 @@ namespace NifOsg
         const bool mTes4Materials;
         const bool mScabbardNames;
         const bool mPhysicalHierarchy;
+        bool mRigidAttachment = false;
         std::unordered_set<const Nif::NiAVObject*> mPhysicalRoots;
         std::unordered_set<const Nif::NiAVObject*> mPhysicalNodes;
     };

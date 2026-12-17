@@ -657,7 +657,7 @@ namespace NifOsg
                 const Nif::NiAVObject* nifNode = dynamic_cast<const Nif::NiAVObject*>(r);
                 if (nifNode)
                 {
-                    mFormat.inspectRoot(nifNode);
+                    mFormat.inspectRoot(nifNode, numRoots == 1);
                     roots.emplace_back(nifNode);
                 }
             }

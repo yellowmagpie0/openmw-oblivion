@@ -9,6 +9,7 @@
 #include <components/testing/util.hpp>
 #include <components/sceneutil/util.hpp>
 #include <components/nif/physics.hpp>
+#include <components/nifosg/formattraits.hpp>
 #include <components/nifosg/matrixtransform.hpp>
 #include <components/nifosg/nifloader.hpp>
 #include <components/nifosg/autotransform.hpp>
@@ -52,6 +53,37 @@ namespace
     using namespace Nif::Testing;
 
     constexpr VFS::Path::NormalizedView testNif("test.nif");
+
+    TEST(NifOsgMaterials, OblivionRigidActorPartSharesSkinnedAmbient)
+    {
+        Nif::NiNode root{};
+        init(root);
+        Nif::NiMaterialProperty material{};
+        material.mDiffuse.set(0.7f, 0.5f, 0.3f);
+        material.mAmbient.set(0, 0, 0);
+        FormatTraits ordinary(0x14000004);
+        ordinary.inspectRoot(&root, true);
+        EXPECT_EQ(ordinary.channels(material, false, false).mAmbient, osg::Vec3f());
+        EXPECT_EQ(ordinary.channels(material, true, false).mAmbient, material.mDiffuse);
+
+        Nif::NiStringExtraData parent{};
+        init(parent);
+        parent.mName = "Prn";
+        parent.mData = "Bip01 Skull";
+        root.mExtraList.emplace_back(&parent);
+        FormatTraits attached(0x14000004);
+        attached.inspectRoot(&root, true);
+        EXPECT_EQ(attached.channels(material, false, false).mAmbient, material.mDiffuse);
+        EXPECT_EQ(attached.channels(material, false, true).mAmbient, osg::Vec3f());
+        FormatTraits multiple(0x14000004);
+        multiple.inspectRoot(&root, false);
+        EXPECT_EQ(multiple.channels(material, false, false).mAmbient, osg::Vec3f());
+        FormatTraits legacy(Nif::NIFFile::VER_MW);
+        legacy.inspectRoot(&root, true);
+        EXPECT_EQ(legacy.channels(material, false, false).mAmbient, osg::Vec3f());
+        material.mAmbient.set(0.1f, 0.2f, 0.3f);
+        EXPECT_EQ(attached.channels(material, false, false).mAmbient, material.mAmbient);
+    }
 
     TEST_F(NifOsgLoaderTest, OblivionZeroGlossMaterialPreservesDiffuseShading)
     {

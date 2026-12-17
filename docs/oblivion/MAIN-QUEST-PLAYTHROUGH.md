@@ -31,3 +31,9 @@ On the hill below the entry, both Clannfear Runts had black heads (par04/frames/
 skyred failed the new private material check. skyall passed 2,502 engine, 3,375 component and 664 Python tests. cl09 diagnostic shader stripes showed the restored white diffuse and authored gloss on the head and other meshes, replacing the unlit state seen in cl03. The normal render in cl08 still shows a silhouette at dusk because the head has zero authored ambient. No diagnostic shader or tracing code shipped.
 
 Continue the lighting check from par04 Hill before resuming from par04 Clear.
+
+## Lighting the attached head
+
+Use the body's diffuse-as-ambient fallback for untinted TES4 rigid parts with a single root and Prn attachment. Preserve authored nonzero ambient and vertex colors. headred failed before the change. The fallback alone in par05 and the sky change alone in cl08 still gave black heads. With both, cl10/frames/after.png shows the skin, teeth and mouths on both attackers on the same hill at dusk. skyhead was invalidated by the preceding commit during verification. The stable skyhead2 rerun passed 2,502 engine, 3,376 component and 664 Python tests.
+
+The winning route used the last staff charge and the claymore on a retry at normal difficulty. Resume at par04 Clear (`44b40ed66a3f7a55d283282a063ca27ef0632a4b811527026fe710b8181f0538`). Stage 20, no Bands. Kathutet has no saved reference here yet. Approach the bridge for the pre-duel check.

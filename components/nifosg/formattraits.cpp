@@ -1,6 +1,7 @@
 #include "formattraits.hpp"
 
 #include <components/misc/strings/algorithm.hpp>
+#include <components/nif/extra.hpp>
 #include <components/nif/niffile.hpp>
 #include <components/nif/node.hpp>
 #include <components/nif/physics.hpp>
@@ -37,8 +38,22 @@ namespace NifOsg
             && dynamic_cast<const Nif::bhkCollisionObject*>(node.mCollision.getPtr());
     }
 
-    void FormatTraits::inspectRoot(const Nif::NiAVObject* root)
+    void FormatTraits::inspectRoot(const Nif::NiAVObject* root, bool singleRoot)
     {
+        if (mTes4Materials && singleRoot)
+        {
+            for (const auto& extra : root->getExtraList())
+            {
+                if (extra.empty())
+                    continue;
+                const auto* parent = dynamic_cast<const Nif::NiStringExtraData*>(extra.getPtr());
+                if (parent && parent->mName == "Prn" && !parent->mData.empty())
+                {
+                    mRigidAttachment = true;
+                    break;
+                }
+            }
+        }
         if (!mPhysicalHierarchy)
             return;
         std::vector<const Nif::NiAVObject*> pending{ root };
@@ -66,9 +81,11 @@ namespace NifOsg
     FormatTraits::MaterialChannels FormatTraits::channels(const Nif::NiMaterialProperty& source,
         bool skinned, bool hasVertexColors) const
     {
-        // Untinted skinned shapes without authored vertex colors use diffuse as ambient.
-        const auto ambient = mTes4Materials && skinned && !hasVertexColors && source.mAmbient == osg::Vec3f()
-            ? source.mDiffuse : source.mAmbient;
+        // Rigid parts attached to a bone (e.g. a Clannfear head) share the
+        // skinned body's lighting even though they have no skin weights.
+        const bool useDiffuse = mTes4Materials && (skinned || mRigidAttachment) && !hasVertexColors
+            && source.mAmbient == osg::Vec3f();
+        const auto ambient = useDiffuse ? source.mDiffuse : source.mAmbient;
         const float glossiness = std::clamp(source.mGlossiness, 0.f, 128.f);
         // A zero exponent on the Argonian head otherwise lights the entire mesh.
         const auto specular = mTes4Materials && glossiness == 0.f ? osg::Vec3f() : source.mSpecular;
