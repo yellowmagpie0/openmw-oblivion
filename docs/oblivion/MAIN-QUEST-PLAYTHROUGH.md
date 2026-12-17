@@ -55,3 +55,9 @@ Resume from great03 Second. Cross the western bridge from the upper floor and se
 Reloaded great04 West after missing the lower exit. Stepped off the central lift at 470, took 016680 and dropped west off the broken span onto dry ground. great05 Edge and Smoke retained stage 20 at 360.58 and 407.67 seconds. Death callbacks 202–204 credit Bendu for 09C26B, 09C1F4 and 09C1F5. Door 017538 reached 0461F8 with 439 seconds left and 40.93 health.
 
 Resume at great05 North (`1dcc9863990b43885e0308eb2b0d751450fd01134ffe2d8c311cb266d10fb183`). Heal and climb to the rampart switch.
+
+## World Breaker
+
+Rode the lift, killed the guards, activated 00B516 and saw 09C233 play forward. Crossed the rampart, killed one guard and passed the second. Died in the central pool. Loaded great05 WorldBreaker from the death prompt, skirted the east rim and killed 09C227. Compared live-1-22 and live-1-32 inventory. Gained one 09C225 key and staff charge dropped from 176 to 32. Left three broken cuirasses and spare leather greaves on the Keeper. Door 0179B6 reached 01659E with 187 seconds remaining.
+
+Resume at great05 Vaults (`0914851aca44e7e92311a4358faeefa7dedb9af30f8dd9f742054e4893a8c939`). Cross the vaults and climb to the stone.
