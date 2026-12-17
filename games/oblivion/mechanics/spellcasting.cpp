@@ -3,6 +3,7 @@
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scene/projectiles.hpp"
 #include "../world/runtimestorage.hpp"
+#include <games/oblivion/mechanics/combatprojection.hpp>
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -1372,8 +1373,8 @@ namespace MWWorld
                 << " recipient=" << actorKey(recipient).serialize() << " magicka=" << magicka;
             return true;
         };
-        const auto applyProjectileDamage = [&](const ESM4::MagicProjectileState& projectile, const Ptr& recipient,
-                                              const Ptr& attacker, const ESM::FormKey& damageSource) {
+        const auto projectileDamage = [&](const ESM4::MagicProjectileState& projectile, const Ptr& recipient,
+                                          const Ptr& attacker) {
             const auto resistance = projectileDamageResistance(projectile.mEffectCode);
             if (resistance < 0)
                 throw std::logic_error("native projectile has no damage resistance rule");
@@ -1384,9 +1385,14 @@ namespace MWWorld
             const bool recipientIsPlayer = recipient == player;
             const auto role = recipientIsPlayer ? ESM4::PlayerDamageRole::Victim
                 : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
-            const float adjusted = ESM4::difficultyDamage(damage,
+            return ESM4::difficultyDamage(damage,
                 MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
                 ESM4::buildDifficultyDamageMultiplier(settings), role);
+        };
+        const auto applyProjectileDamage = [&](const ESM4::MagicProjectileState& projectile, const Ptr& recipient,
+                                              const Ptr& attacker, const ESM::FormKey& damageSource) {
+            const float adjusted = projectileDamage(projectile, recipient, attacker);
+            const bool recipientIsPlayer = recipient == player;
             auto adoption = MWMechanics::combatService(gameWorld)->guardLifeAdoption(recipient, recipientIsPlayer ? gameWorld.mPlayer.get() : nullptr);
             MWWorld::Game::adoptActorLife(gameWorld, recipient);
             const auto recovery = resolveOblivionEssentialRecoverySettings(gameWorld.mStore);
@@ -1540,25 +1546,31 @@ namespace MWWorld
                 }
                 continue;
             }
-            const ESM4::SpellEffect* instantArea = nullptr;
+            const ESM4::Enchantment* timedShock = nullptr;
+            const ESM4::SpellEffect* areaEffect = nullptr;
             const bool environmental = !caster.isEmpty() && caster.getType() == ESM::REC_ACTI4;
             if (environmental)
             {
                 if (const auto* spell = gameWorld.mStore.get<ESM4::Spell>().search(projectile.mSource))
-                    instantArea = instantEnvironmentalArea(*spell);
+                    areaEffect = instantEnvironmentalArea(*spell);
             }
             else if (const auto* enchantment = gameWorld.mStore.get<ESM4::Enchantment>().search(projectile.mSource);
                 enchantment && enchantment->mEffects.size() == 1 && enchantment->mEffects.front().mArea
                 && projectileDamageResistance(projectile.mEffectCode) >= 0)
-                instantArea = &enchantment->mEffects.front();
+                areaEffect = &enchantment->mEffects.front();
+            else if (enchantment && isTimedShockStaff(*enchantment))
+            {
+                timedShock = enchantment;
+                areaEffect = &enchantment->mEffects.front();
+            }
 
             // An activator can aim at a marker without a collision shape.
             // In that case the authored endpoint is the center of the area.
-            if (instantArea && (hit.mHit || (environmental && next.mDistance >= next.mMaximumDistance)))
+            if (areaEffect && (hit.mHit || (environmental && next.mDistance >= next.mMaximumDistance)))
             {
                 const auto serial = it->first;
                 const auto recipients = areaRecipients(gameWorld.mStore, projectile.mCell, hit.mHit ? hit.mHitPos : to,
-                    gameWorld.feetToGameUnits(static_cast<float>(instantArea->mArea)), hit.mHitObject, caster);
+                    gameWorld.feetToGameUnits(static_cast<float>(areaEffect->mArea)), hit.mHitObject, caster);
                 const auto flight = projectile;
                 it = projectiles.erase(it);
                 for (const auto& recipient : recipients)
@@ -1569,6 +1581,42 @@ namespace MWWorld
                     const auto& affected = reflected ? caster : recipient;
                     const auto& attacker = reflected ? recipient : caster;
                     const auto damageSource = reflected ? actorKey(recipient) : flight.mCaster;
+                    if (timedShock)
+                    {
+                        const bool isPlayer = affected == player;
+                        if (isPlayer && gameWorld.getGodModeState())
+                            continue;
+                        // Resolve damage before this hit changes Resist Shock. Subsequent hits
+                        // refresh the two timers independently for each caster and recipient.
+                        const float rate = projectileDamage(flight, affected, attacker);
+                        const auto& weakness = timedShock->mEffects.back();
+                        const float amount = weakness.mMagnitude * std::max(0.f, 1.f - actorValue(affected, 64) / 100.f);
+                        if (amount <= 0)
+                            continue;
+                        auto* combat = MWMechanics::combatService(gameWorld);
+                        auto adoption = combat->guardLifeAdoption(affected, isPlayer ? gameWorld.mPlayer.get() : nullptr);
+                        MWWorld::Game::adoptActorLife(gameWorld, affected);
+                        const auto* current = combat->findActorValues(actorKey(affected));
+                        if (!current)
+                            throw std::logic_error("timed shock recipient has no native actor values");
+                        auto values = *current;
+                        if (rate > 0)
+                            MWMechanics::CombatDetail::applyTimedEnchantmentModifier(values,
+                                {flight.mSource, damageSource, 8, -rate, static_cast<float>(areaEffect->mDuration)});
+                        MWMechanics::CombatDetail::applyTimedEnchantmentModifier(values,
+                            {flight.mSource, damageSource, 68, -amount, static_cast<float>(weakness.mDuration)});
+                        if (isPlayer)
+                            combat->publishPlayerValues(*gameWorld.mPlayer, std::move(values),
+                                resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore));
+                        else
+                            combat->publishNonPlayerValues(affected, std::move(values));
+                        adoption.commit();
+                        if (attacker == player)
+                            MWWorld::Game::recordPlayerFactionOffense(gameWorld, actorKey(affected), ESM4::FactionFlag::PlayerAttack);
+                        Log(Debug::Info) << "TES4 timed shock impact: id=" << serial << " target="
+                            << actorKey(affected).serialize() << " rate=" << rate << " weakness=" << amount;
+                        continue;
+                    }
                     const float damage = applyProjectileDamage(flight, affected, attacker, damageSource);
                     if (damage > 0 && attacker == player && affected != player
                         && !affected.getClass().getCreatureStats(affected).isDead())

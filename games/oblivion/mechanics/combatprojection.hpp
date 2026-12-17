@@ -23,6 +23,8 @@ namespace MWMechanics
         void advanceFrostShell(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false);
         void advanceFortifyEffects(ESM4::RuntimeActorValues& values, float elapsed, bool dead = false,
             const ESM4::RuntimeActorBaseOverride* base = nullptr);
+        void applyTimedEnchantmentModifier(
+            ESM4::RuntimeActorValues& values, ESM4::RuntimeMeleeEnchantmentModifier incoming);
         void changeMeleeEnchantmentModifier(ESM4::RuntimeActorValues& values, std::uint8_t av, float delta);
         OblivionActorProjectionInput actorProjection(const ESM4::RuntimeActorValues& values,
             const ESM4::RuntimeActorBaseOverride* base = nullptr, const ESM4::RuntimeActorLife* life = nullptr,

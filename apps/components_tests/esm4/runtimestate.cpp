@@ -7382,6 +7382,13 @@ TEST(ESM4RuntimeState, MeleeEnchantmentRetainsModifierOwnershipAndLifetime)
     const auto victim = state.mReferences.front().mKey;
     actor.mValues[32].mModifiers[0] = 5;
     actor.mMeleeEnchantmentModifiers.push_back({enchantment, victim, 32, 5, 3});
+    const auto staff = ESM::FormKey::content("oblivion.esm", 0x090c46);
+    actor.mValues[68].mModifiers[0] = -100;
+    actor.mMeleeEnchantmentModifiers.push_back({staff, victim, 8, -30, 1.25f});
+    actor.mMeleeEnchantmentModifiers.push_back({staff, victim, 68, -100, 1.25f});
+    auto invalid = actor;
+    invalid.mMeleeEnchantmentModifiers.back().mDelta = 100;
+    EXPECT_ANY_THROW(invalid.validate());
     state.mNativeActorValues.push_back(actor);
     const auto wire = state.serializeBinary();
     const auto loaded = ESM4::RuntimeState::deserializeBinary(wire);

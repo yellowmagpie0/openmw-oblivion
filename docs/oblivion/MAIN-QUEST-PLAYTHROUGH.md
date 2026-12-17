@@ -97,3 +97,9 @@ Resume at mis02 Morimath (`027967ea2ee368c4dfccce1f57b8668fdc9599af5dfe705c3dc90
 Reached the western gate, killed the zombie and took the stone. mis02 BeforeStone and Stone show the King and both guardians enabled in place by pickup. verify_miscarcand_stone.py passed on Stone, mis03 Loaded and the mis02 log, including the inventory script, MQ12 stage 30, guardian cells, light flag and both pit locks. The empty pedestal glowed again after restart despite 00C09D remaining disabled. Record for visual follow-up. An unrelated SECaldanaMonriusScript AddScriptPackage diagnostic during the earlier Sel Vanua retry reported uninitialized actor values. Neither blocked the quest.
 
 Resume at mis02 Stone (`7d542d85be9aa9d83b1dce214499aa35feb6ad11f23ae5fcb8cad1ee6f7b1ac5`). Fight through to the King's passage after a guardian killed the player during inspection.
+
+## King of Miscarcand staff
+
+This King rolled a Staff of Thunderbolts (0914C7). At mis03 KingsPassage he repeatedly selected missing hand-to-hand attacks. The staff resolver now admits paired timed area shock and weakness, with per-recipient timers and charge on release. The new regression failed at admission in thunderred2 and passed in thunderfocus3. thunderall passed 2,499 engine, 3,375 component and 664 Python tests.
+
+Replaying KingsPassage (`ae13fe8b1ec4ecf34da1c3a3ea308a738897797a7d6fee084d6fc92066f64b7c`) in shock01 equipped the staff. Two releases reduced charge from 3200 to 2912. Hit and shock02 cold load retained 19.36 health, 30 damage per second and 100 weakness with 0.445 seconds left. The next hit killed the player. The diagnostic branch verifies the encounter, not the escape. Resume at mis02 Stone and recover the key.

@@ -1,3 +1,4 @@
+#include <games/oblivion/mechanics/combatprojection.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
@@ -278,6 +279,58 @@ TEST(OblivionCombatMagicStore, StaffTargetDamageUsesWinningEnchantmentAndAsset)
     fixture.load("final.esp", {"oblivion.esm", "patch.esp"},
         {record(ESM4::REC_ENCH, 0x66c42, {}, true)});
     EXPECT_FALSE(resolveStaff(fixture));
+}
+
+TEST(OblivionCombatMagicStore, ThunderboltStaffRequiresBothTimedAreaEffects)
+{
+    const auto weakness = record(ESM4::REC_MGEF, 0x18ac,
+        sub(ESM::fourCC("EDID"), std::string("WKSH\0", 5))
+        + sub(ESM::fourCC("DATA"), bytes(16784511u) + bytes(0.1f) + bytes(68u) + bytes(2u)
+            + bytes(64) + std::string(44, '\0')));
+    const auto effect = [](std::uint32_t code, unsigned magnitude, unsigned area, unsigned duration, unsigned av) {
+        return sub(ESM::fourCC("EFID"), bytes(code)) + sub(ESM::fourCC("EFIT"),
+            bytes(code) + bytes(magnitude) + bytes(area) + bytes(duration) + bytes(2u) + bytes(av));
+    };
+    const auto enchantment = [&](unsigned area, unsigned duration, unsigned av) {
+        return record(ESM4::REC_ENCH, 0x66c42,
+            sub(ESM::fourCC("ENIT"), bytes(1u) + bytes(144u) + bytes(144u) + bytes(1u))
+            + effect(ESM::fourCC("SHDG"), 30, 10, 2, 8)
+            + effect(ESM::fourCC("WKSH"), 100, area, duration, av));
+    };
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {shockEffect(), staff(), enchantment(10, 2, 68)});
+    EXPECT_FALSE(resolveStaff(fixture));
+    fixture.load("patch.esp", {"oblivion.esm"}, {weakness});
+    const auto inputs = resolveStaff(fixture);
+    ASSERT_TRUE(inputs);
+    EXPECT_EQ(inputs->mDamage.mEffectCode, ESM::fourCC("SHDG"));
+    EXPECT_FLOAT_EQ(inputs->mDamage.mMagnitude, 30.f);
+    EXPECT_FLOAT_EQ(inputs->mAuthoredChargeCost, 144.f);
+    for (const auto& invalid : {enchantment(5, 2, 68), enchantment(10, 0, 68), enchantment(10, 2, 61)})
+    {
+        Fixture bad;
+        bad.load("oblivion.esm", {}, {shockEffect(), staff(), weakness, invalid});
+        EXPECT_FALSE(resolveStaff(bad));
+    }
+}
+
+TEST(OblivionCombatMagicStore, StaffRecastRefreshesWeaknessWithoutStackingTheSameCaster)
+{
+    using MWMechanics::CombatDetail::applyTimedEnchantmentModifier;
+    ESM4::RuntimeActorValues recipient;
+    recipient.mActor = ESM::FormKey::dynamic("player", 1);
+    recipient.mOwner = ESM4::ActorValueOwner::Player;
+    const auto staffKey = ESM::FormKey::content("oblivion.esm", 0x090c46);
+    const auto caster = ESM::FormKey::content("oblivion.esm", 0x018138);
+    applyTimedEnchantmentModifier(recipient, {staffKey, caster, 8, -30, 1});
+    applyTimedEnchantmentModifier(recipient, {staffKey, caster, 68, -100, 1});
+    applyTimedEnchantmentModifier(recipient, {staffKey, caster, 8, -60, 2});
+    applyTimedEnchantmentModifier(recipient, {staffKey, caster, 68, -100, 2});
+    ASSERT_EQ(recipient.mMeleeEnchantmentModifiers.size(), 2u);
+    EXPECT_FLOAT_EQ(recipient.mMeleeEnchantmentModifiers.front().mDelta, -60.f);
+    EXPECT_FLOAT_EQ(recipient.mMeleeEnchantmentModifiers.back().mRemaining, 2.f);
+    EXPECT_EQ(recipient.mValues[68].mModifiers[0], -100.f);
+    EXPECT_FALSE(recipient.mValues[8].mModifiers[0]);
 }
 
 TEST(OblivionCombatMagicStore, StaffRecognizesAreaDamageFatigue)

@@ -52,6 +52,7 @@ namespace MWWorld::SpellRules
     bool hasDemoralize(const ESM4::RuntimeReferenceState& reference);
     std::optional<AccessionSummon> readAccessionSummon(const ESM4::RuntimeReferenceState& reference);
     const ESM4::Enchantment* resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book);
+    bool isTimedShockStaff(const ESM4::Enchantment& enchantment);
     std::optional<OblivionTargetDamage> resolveStaffProjectile(
         const ESMStore& store, const ESM4::Enchantment& enchantment, const OblivionScriptManager* scripts);
     struct SharedPotionEffect

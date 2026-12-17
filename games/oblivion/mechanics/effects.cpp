@@ -1091,6 +1091,21 @@ namespace MWWorld
                 && effect.mScriptEffect->mFlags == 0 ? &effect : nullptr;
     }
 
+    bool SpellRules::isTimedShockStaff(const ESM4::Enchantment& enchantment)
+    {
+        if (enchantment.mEffects.size() != 2 || !enchantment.mData
+            || static_cast<OblivionEnchantmentType>(enchantment.mData->mType) != OblivionEnchantmentType::Staff)
+            return false;
+        const auto& shock = enchantment.mEffects.front();
+        const auto& weakness = enchantment.mEffects.back();
+        return shock.mId == ESM::fourCC("SHDG") && shock.mActorValue == 8
+            && weakness.mId == ESM::fourCC("WKSH") && weakness.mActorValue == 68
+            && shock.mRange == ESM4::SpellEffect::Target && weakness.mRange == shock.mRange
+            && shock.mArea && weakness.mArea == shock.mArea
+            && shock.mMagnitude && weakness.mMagnitude && shock.mDuration && weakness.mDuration
+            && !shock.mScriptEffect && !weakness.mScriptEffect;
+    }
+
     std::optional<OblivionTargetDamage> SpellRules::resolveStaffProjectile(
         const ESMStore& store, const ESM4::Enchantment& enchantment, const OblivionScriptManager* scripts)
     {
@@ -1100,6 +1115,18 @@ namespace MWWorld
             if (visual && scripts && scripts->supportsStartFinishEffect(effect->mScriptEffect->mScript))
                 return resolveUtilityProjectile(*visual, *effect, 0);
             return {};
+        }
+        if (isTimedShockStaff(enchantment))
+        {
+            const auto* weakness = ingredientEffectDefinition(store, ESM::fourCC("WKSH"));
+            if (!weakness || !weakness->mData || weakness->mData->mAssociatedData != 68
+                || weakness->mData->mSchool != 2 || weakness->mData->mResistanceActorValue != 64
+                || (weakness->mData->mFlags & 0x41) != 0x41)
+                return {};
+            // The flight carries the rate. Each recipient owns both durations after impact.
+            auto launch = enchantment.mEffects.front();
+            launch.mDuration = 0;
+            return resolveTargetDamage(store, {launch}, true, true);
         }
         return resolveTargetDamage(store, enchantment.mEffects, true, true);
     }

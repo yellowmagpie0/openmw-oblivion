@@ -800,11 +800,13 @@ class Tes4RuntimeStateTests(unittest.TestCase):
                         actor_value=49, delta=1., remaining=3.)
         fire = dict(modifier, enchantment="content:knights.esp:000dc4", actor_value=8, delta=-2., remaining=1.5)
         fear = dict(fire, actor_value=255, delta=1., remaining=5.)
-        recipient["melee_enchantment_modifiers"] = [modifier, fire, fear]
+        shock = dict(fire, enchantment="content:oblivion.esm:090c46", delta=-30.)
+        weakness = dict(shock, actor_value=68, delta=-100.)
+        recipient["melee_enchantment_modifiers"] = [modifier, fire, fear, shock, weakness]
         wire = state_io.encode_payload(state)
         loaded = state_io.decode_payload(wire)
         actor = next(a for a in loaded["native_actor_values"] if a["owner"] == 1)
-        self.assertEqual(actor["melee_enchantment_modifiers"], [modifier, fire, fear])
+        self.assertEqual(actor["melee_enchantment_modifiers"], [modifier, fire, fear, shock, weakness])
         self.assertEqual(state_io.encode_payload(loaded), wire)
         recipient["melee_enchantment_modifiers"].append(modifier)
         with self.assertRaises(state_io.RuntimeStateError):

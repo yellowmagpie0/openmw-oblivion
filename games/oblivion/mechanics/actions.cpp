@@ -68,27 +68,24 @@ namespace MWMechanics
 {
     using namespace CombatDetail;
 
-    namespace
+    void CombatDetail::applyTimedEnchantmentModifier(
+        ESM4::RuntimeActorValues& values, ESM4::RuntimeMeleeEnchantmentModifier incoming)
     {
-        void applyMeleeEnchantmentModifier(
-            ESM4::RuntimeActorValues& values, ESM4::RuntimeMeleeEnchantmentModifier incoming)
+        incoming.validate();
+        auto& effects = values.mMeleeEnchantmentModifiers;
+        const auto current = std::find_if(effects.begin(), effects.end(), [&](const auto& effect) {
+            return effect.mEnchantment == incoming.mEnchantment && effect.mOtherActor == incoming.mOtherActor
+                && effect.mActorValue == incoming.mActorValue;
+        });
+        if (current == effects.end())
         {
-            incoming.validate();
-            auto& effects = values.mMeleeEnchantmentModifiers;
-            const auto current = std::find_if(effects.begin(), effects.end(), [&](const auto& effect) {
-                return effect.mEnchantment == incoming.mEnchantment && effect.mOtherActor == incoming.mOtherActor
-                    && effect.mActorValue == incoming.mActorValue;
-            });
-            if (current == effects.end())
-            {
-                changeMeleeEnchantmentModifier(values, incoming.mActorValue, incoming.mDelta);
-                effects.push_back(std::move(incoming));
-            }
-            else
-            {
-                changeMeleeEnchantmentModifier(values, incoming.mActorValue, incoming.mDelta - current->mDelta);
-                *current = std::move(incoming);
-            }
+            changeMeleeEnchantmentModifier(values, incoming.mActorValue, incoming.mDelta);
+            effects.push_back(std::move(incoming));
+        }
+        else
+        {
+            changeMeleeEnchantmentModifier(values, incoming.mActorValue, incoming.mDelta - current->mDelta);
+            *current = std::move(incoming);
         }
     }
 
@@ -2280,24 +2277,24 @@ namespace MWMechanics
                 {
                     if (effects->mSpeechcraft > 0)
                     {
-                        applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
+                        applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
                             nonPlayerValueIndex(victim.getType() == ESM::REC_CREA4, 32),
                             -effects->mSpeechcraft, effects->mAbsorbDuration});
-                        applyMeleeEnchantmentModifier(attacking, {effects->mEnchantment, victimKey,
+                        applyTimedEnchantmentModifier(attacking, {effects->mEnchantment, victimKey,
                             nonPlayerValueIndex(attacker.getType() == ESM::REC_CREA4, 32),
                             effects->mSpeechcraft, effects->mAbsorbDuration});
                     }
                     if (effects->mSilenceDuration > 0)
-                        applyMeleeEnchantmentModifier(*receiving,
+                        applyTimedEnchantmentModifier(*receiving,
                             {effects->mEnchantment, attackerKey, 49, 1, effects->mSilenceDuration});
                     if (effects->mHealthDamageRate > 0)
-                        applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
+                        applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
                             8, -effects->mHealthDamageRate, effects->mHealthDamageDuration});
                     if (effects->mTurnUndeadDuration > 0)
-                        applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
+                        applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
                             ESM4::RuntimeMeleeEnchantmentModifier::TurnUndead, 1, effects->mTurnUndeadDuration});
                     if (effects->mMagicWeakness > 0)
-                        applyMeleeEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
+                        applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
                             64, -effects->mMagicWeakness, effects->mMagicWeaknessDuration});
                 }
             }
