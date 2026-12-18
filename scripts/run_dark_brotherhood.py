@@ -558,8 +558,12 @@ def main():
     seed = seed.resolve(strict=True)
     if start > steps.index(args.through):
         p.error('Already past requested chapter')
-    for chapter in steps[start:steps.index(args.through) + 1]:
+    source = seed
+    selected = steps[start:steps.index(args.through) + 1]
+    for chapter in selected:
         seed = run_chapter(out / chapter, seed, build, args.data.resolve(), chapter)
+    from oblivion_campaign_report import publish
+    publish(out, {name: CHAPTERS[name][1] for name in selected}, source)
 
 
 def run_chapter(out, seed, build, data, chapter):

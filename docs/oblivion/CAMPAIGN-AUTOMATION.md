@@ -14,6 +14,9 @@ python3 scripts/run_dark_brotherhood.py --output build/db-course-001 \
     --seed build/db-dec17/Start.omwsave
 ```
 
+On success the runner writes a self-contained `index.html` with screenshots
+and a machine-readable `results.json` covering only the chapters selected
+for this invocation. Use the process exit status in automation.
 The command stops on failure. To run only part of it, use
 `--through recruitment`, `road`, `rufio`, `sanctuary`, `family`,
 `boarding`, `captain` or `report`. To continue
@@ -34,7 +37,12 @@ by the engine. The driver uses movement controls and nearby activation.
 It never writes quest stages. The inventory, NPC schedules and location
 of an arbitrary alternate character are unlikely to match the route.
 
-On December 18, `build/dark-auto06` completed the four chapters in about
+On December 18, `build/dark-auto28` passed the entire scripted opening in
+one invocation from Bruma through the Black Band in about 30 minutes.
+All eight chapter hashes linked. The report generator was run afterward
+on those 14 earned saves. It rechecked every checkpoint hash.
+
+Earlier on December 18, `build/dark-auto06` completed the four chapters in about
 19 minutes with ten new verified checkpoints. Selena's murder, Lucien's
 visits, Rufio's death, the password, Black Door and Ocheeva's rewards
 passed. The roadside combat fallback was not exercised in that run.

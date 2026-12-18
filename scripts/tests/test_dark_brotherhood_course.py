@@ -86,3 +86,28 @@ class CourseTest(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             course.path(g, 'middle')
         g.kill.assert_not_called()
+
+    def test_report_checks_every_checkpoint_before_publishing(self):
+        from oblivion_campaign_report import publish
+        folder = self.out / 'road'
+        (folder / 'userdata').mkdir(parents=True)
+        source = self.out / 'source'
+        source.write_bytes(b'original')
+        events = []
+        for name in ['Bruma', 'Inn']:
+            save = folder / 'userdata' / (name + '.omwsave')
+            save.write_text(name)
+            events.append(dict(event='save-complete', save=str(save), save_sha256=course.digest(save)))
+        (folder / 'events.jsonl').write_text('\n'.join(map(json.dumps, events)))
+        info = dict(chapter='road', input_sha256=course.digest(source), sha256=course.digest(save),
+                    save='userdata/Inn.omwsave')
+        (folder / 'verified.json').write_text(json.dumps(info))
+        first = Path(events[0]['save'])
+        first.write_text('changed')
+        with self.assertRaisesRegex(ValueError, 'Checkpoint changed'):
+            publish(self.out, {'road': ['Bruma', 'Inn']}, source)
+        self.assertFalse((self.out / 'results.json').exists())
+        first.write_text('Bruma')
+        publish(self.out, {'road': ['Bruma', 'Inn']}, source)
+        self.assertIn('2 checkpoints', (self.out / 'index.html').read_text())
+        self.assertTrue(json.loads((self.out / 'results.json').read_text())['passed'])
