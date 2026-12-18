@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad` or `guest`. To continue
+`invitation`, `skingrad`, `guest` or `matilde`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -100,7 +100,9 @@ abbey passed in 72. The return through the well in 74 earned
 All 682 Python tests passed in `build/dark-auto-python11`.
 Fafnir’s greeting and key passed in 78 at stage 15. In 82 the runner equipped all three
 pieces of plain clothing and passed Matilde’s stage 20 introduction.
-Next is the private meeting in the cellar.
+An evening entrance (98) and the private cellar meeting (100) passed.
+The runner checks the game clock and sheathes the dagger for Matilde’s
+alliance. Next is Dovesi.
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.

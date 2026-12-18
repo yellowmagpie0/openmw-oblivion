@@ -29,6 +29,12 @@ local function read()
     op = a[2]
     if op == 'vault' or op == 'step' or op == 'dive' then
         point = util.vector3(tonumber(a[3]), tonumber(a[4]), tonumber(a[5]))
+    elseif op == 'clock' then
+        print('Course hour ' .. math.floor(core.getGameTime()/3600)%24)
+        finish()
+    elseif op == 'stance' then
+        print('Course drawn ' .. tostring(types.Actor.getStance(self) == types.Actor.STANCE.Weapon))
+        finish()
     elseif op == 'stand' or op == 'sneak' or op == 'idle' then
         sneak = op == 'sneak'
         finish()
@@ -85,13 +91,13 @@ local function frame(dt)
     end
     elapsed = elapsed + dt
     -- Let the player skirt an occupied waypoint while keeping activation range fixed.
-    if (op ~= 'talk' or actor.cell.name == self.cell.name)
-        and dist < (actor and 125 or (elapsed > 8 and 56 or 34)) and math.abs(diff.z) < (actor and 305 or 90) then
+    if (op ~= 'talk' and op ~= 'approach' or actor.cell.name == self.cell.name)
+        and dist < (actor and 125 or (elapsed > 8 and 56 or 34)) and math.abs(diff.z) < (op == 'approach' and 70 or actor and 305 or 90) then
         if op == 'use' or op == 'talk' then actor:activateBy(self) end
         finish()
         return
     end
-    if op == 'talk' then
+    if op == 'talk' or op == 'approach' then
         refresh = refresh - dt
         if refresh <= 0 then
             print('Course speaker ' .. actor.cell.name .. ' ' .. tostring(actor.position))

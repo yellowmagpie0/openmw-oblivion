@@ -186,6 +186,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Alliance', 'Matilde'):
+        from verify_dark_whodunit import inspect_state
+        return inspect_state(state, int(name == 'Matilde'), 20, alone=name == 'Alliance')
     if name == 'Guest':
         from verify_dark_whodunit import inspect_state
         equipped = {s['base'] for s in state['player']['inventory'] if s['equipped_slots']}
@@ -1410,9 +1413,18 @@ def skingrad(g):
     g.save('Doorman')
 
 
+def wait_until(g, hour):
+    pos = g.move('clock')
+    current = int(g.wait(pos, r'Course hour (\d+)')[1])
+    hours = (hour - current) % 24
+    if hours:
+        g.rest(hours)
+
+
 def guest(g):
     g.wait(0, 'Course player SkingradExteriorNE', 180)
     time.sleep(4)
+    wait_until(g, 18)
     g.key('Tab')
     time.sleep(.8)
     g.click(393,435)
@@ -1451,6 +1463,53 @@ def guest(g):
     g.shot('cover')
     g.click(988,655)
     g.save('Guest')
+
+
+def matilde(g):
+    g.wait(0, 'Course player SkingradSummitmistManor ', 180)
+    time.sleep(2)
+    g.walk([(5,-68,-655)])
+    g.move('approach 028b77', 35)
+    g.move('focus 028b77 63 105')
+    pos = g.mark()
+    g.key('c')
+    g.wait(pos, 'Charm applied: target=' + FORM + '028b77', 6)
+    time.sleep(.48)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
+        g.key('f')
+        pos = g.move('stance')
+        g.wait(pos, 'Course drawn false', 3)
+    pos = g.move('use 028b77', 5)
+    g.wait(pos, 'Native dialogue menu: .*info=' + FORM + '027981', 8)
+    time.sleep(.6)
+    g.key('1')
+    g.dialogue(pos, '027996')
+    g.key('1')
+    g.dialogue(pos, '02798f')
+    g.shot('alliance')
+    g.click(988,655)
+    g.walk([(-117,-133,-658), (-170,-422,-732), (-332,-356,-734)])
+    door(g, '02d271', 'SkingradSummitmistManorBasement')
+    for _ in range(20):
+        pos = g.move('locate 028b77')
+        if g.wait(pos, r'Course location (\w+)')[1] == 'SkingradSummitmistManorBasement':
+            break
+        time.sleep(2)
+    else:
+        raise RuntimeError('Matilde never came downstairs')
+    time.sleep(8)
+    g.save('Alliance')
+    g.key('f')
+    time.sleep(1)
+    g.move('approach 028b77', 40)
+    g.move('focus 028b77 60 96', 25)
+    g.shot('cellar')
+    g.move('sneak')
+    g.kill('028b77', 65)
+    g.key('f')
+    g.move('stand')
+    g.save('Matilde')
 
 
 CHAPTERS = {
@@ -1498,6 +1557,7 @@ CHAPTERS = {
     'invitation': (invitation, ['Regular', 'Whodunit']),
     'skingrad': (skingrad, ['Doorman']),
     'guest': (guest, ['Guest']),
+    'matilde': (matilde, ['Alliance', 'Matilde']),
 }
 
 

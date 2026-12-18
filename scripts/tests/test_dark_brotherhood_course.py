@@ -135,6 +135,19 @@ class CourseTest(unittest.TestCase):
                 self.assertEqual(game.kill.called, detected in log and hit in log)
                 game.save.assert_called_once_with('Grate')
 
+    def test_wait_for_evening_uses_the_game_clock(self):
+        import re
+        for start, hours in ((4, 14), (18, 0), (23, 19)):
+            with self.subTest(start=start):
+                game = Mock()
+                game.wait.return_value = re.match(r'(\d+)', str(start))
+                course.wait_until(game, 18)
+                game.move.assert_called_once_with('clock')
+                if hours:
+                    game.rest.assert_called_once_with(hours)
+                else:
+                    game.rest.assert_not_called()
+
     def test_ocheeva_can_be_in_another_room(self):
         from unittest.mock import patch
         import re
