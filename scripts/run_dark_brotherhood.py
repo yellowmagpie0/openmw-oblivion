@@ -186,6 +186,10 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('PrimoAlone', 'Primo', 'NelsAlone', 'Released'):
+        from verify_dark_whodunit import inspect_state
+        dead = dict(PrimoAlone=3, Primo=4, NelsAlone=4, Released=5)[name]
+        return inspect_state(state, dead, 30 if dead == 5 else 20, alone=name.endswith('Alone'))
     if name in ('NevilleAlone', 'Neville'):
         from verify_dark_whodunit import inspect_state
         return inspect_state(state, 3 if name == 'Neville' else 2, 20, alone=name == 'NevilleAlone')
@@ -1625,6 +1629,84 @@ def neville(g):
     g.save('Neville')
 
 
+def private_strike(g, ref, name):
+    g.move('focus ' + ref + ' 60 98')
+    g.move('sneak')
+    g.shot(name.lower())
+    g.save(name + 'Alone')
+    g.key('f')
+    time.sleep(1)
+    g.kill(ref, 55)
+    g.key('f')
+    g.move('stand')
+
+
+def primo(g):
+    g.wait(0, 'Course player SkingradSummitmistManorLivingQuarters', 180)
+    time.sleep(4)
+    g.walk([(276,-151,-415), (-8,-117,-415)])
+    for door_id in ('02ca6b', '02ca6c'):
+        try:
+            g.move('step 0 146 -415', 1.9)
+            break
+        except TimeoutError:
+            g.walk([(0,-134,-415)])
+            swing(g, door_id)
+    else:
+        g.walk([(0,146,-415)])
+    door(g, '02a41b', 'SkingradSummitmistManor ')
+    g.walk([(-164,271,-312), (-166,417,-394)])
+    pos = g.move('locate 028b76')
+    location = g.wait(pos, r'Course location \w+ \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)')
+    x, y, z = map(float, location.groups())
+    route = []
+    if z < -510 or (x < -250 and y < -100):
+        route = [(-335,415,-394), (-341,217,-504), (-332,3,-658)]
+        if z < -510:
+            route += [(-134,25,-656)]
+            if y > 200:
+                route += [(38,176,-674), (33,273,-732)]
+        else:
+            route += [(-338,-135,-572)]
+    elif x > 50:
+        route = [(-42,442,-394), (16,351,-396), (43,243,-396)]
+        if y < 100:
+            route += [(175,201,-394), (285,191,-396), (386,84,-394)]
+    g.walk(route)
+    pos = g.move('talk 028b76')
+    g.dialogue(pos, '028723')
+    g.shot('mead')
+    g.click(988,655)
+    g.walk(list(reversed(route)))
+    g.walk([(-140,371,-393)])
+    g.rest(2)
+    wait_for_room(g, '028b76', 'SkingradSummitmistManorBasement')
+    pos = g.move('locate 028b74')
+    z = float(g.wait(pos, r'Course location \w+ \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')[1])
+    if z < -510:
+        guarded(g, 'primo')
+    else:
+        g.walk([(-42,442,-394), (16,351,-396), (43,243,-396)])
+    g.move('approach 028b74')
+    private_strike(g, '028b74', 'Primo')
+    g.save('Primo')
+
+
+def nels(g):
+    g.wait(0, 'Course player SkingradSummitmistManor ', 180)
+    g.move('approach 02d271', 45)
+    door(g, '02d271', 'SkingradSummitmistManorBasement')
+    g.move('approach 028b76', 40)
+    private_strike(g, '028b76', 'Nels')
+    g.wait(0, 'setstage quest=' + FORM + '0253bf stage=30')
+    g.walk([(3197,2712,7136), (3199,2577,7136), (3191,2296,7274), (3195,2100,7408)])
+    door(g, '02ca6f', 'SkingradSummitmistManor ')
+    guarded(g, 'release')
+    door(g, '02be5c', 'SkingradExterior')
+    g.shot('released')
+    g.save('Released')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1674,6 +1756,8 @@ CHAPTERS = {
     'night': (night, ['Night']),
     'dovesi': (dovesi, ['DovesiAlone', 'Dovesi']),
     'neville': (neville, ['NevilleAlone', 'Neville']),
+    'primo': (primo, ['PrimoAlone', 'Primo']),
+    'nels': (nels, ['NelsAlone', 'Released']),
 }
 
 

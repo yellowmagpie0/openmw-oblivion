@@ -21,6 +21,8 @@ SCENES = {
     'night': ('An uneasy evening', 'night', 'The four remaining guests are still locked inside.'),
     'dovesi': ('A little rest', 'rest', 'Bendu persuades Dovesi to retire for the night.'),
     'neville': ('The other bedroom', 'neville', 'Neville retires upstairs while Primo and Nels remain below.'),
+    'primo': ('Down to the last two', 'mead', 'Nels goes to fetch mead, leaving Primo alone.'),
+    'nels': ('The last guest', 'released', 'After a final visit to the cellar, Bendu steps back onto the streets of Skingrad.'),
     'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
     'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),
