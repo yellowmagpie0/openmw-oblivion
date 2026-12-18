@@ -2061,7 +2061,7 @@ def purify(g, ref):
     g.shot('last-' + ref)
     g.key('f')
     time.sleep(1)
-    g.kill(ref, 53, reach=125)
+    g.kill(ref, 53, reach=82 if ref == '0250fc' else 125)
     time.sleep(1)
     g.move('stand')
     time.sleep(2)
@@ -2096,6 +2096,20 @@ def brothers(g):
     descend_quarters(g)
     for ref in PURGE[4:6]:
         purify(g, ref)
+
+
+def vigil(g):
+    g.wait(0, 'Course player CheydinhalSanctuaryQuarters', 180)
+    exit_room(g, '04bbfd')
+    wait_until(g, 1)
+    g.wait(0, 'actor=' + FORM + '0250fc package=' + FORM + '026f57 .*reason=(destination-reached|bounded-repath-exhausted)', 150)
+    pos = g.move('locate 0250fc')
+    g.wait(pos, 'Course location CheydinhalSanctuary ')
+    g.walk([(2636,996,6384), (2790,1001,6384), (2928,998,6384)])
+    stairs = json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs']
+    g.walk(stairs[:16])
+    g.move('sneak')
+    purify(g, '0250fc')
 
 
 CHAPTERS = {
@@ -2162,6 +2176,7 @@ CHAPTERS = {
     'betrayal': (betrayal, ['Purified025050']),
     'practice': (practice, ['Purified' + ref for ref in PURGE[1:4]]),
     'brothers': (brothers, ['Purified' + ref for ref in PURGE[4:6]]),
+    'vigil': (vigil, ['Purified0250fc']),
 }
 
 

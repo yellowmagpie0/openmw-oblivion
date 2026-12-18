@@ -31,6 +31,7 @@ SCENES = {
     'promotion': ('A summons', 'letter', 'Ocheeva promotes Bendu to Assassin. Lucien’s orders reveal Fort Farragut.'),
     'east-gate': ('Out of Cheydinhal', None, 'Bendu takes the east gate.'),
     'chamber': ('The inner gate', None, 'Two levers open the way through the fort.'),
+    'vigil': ('After midnight', 'last-0250fc', 'One last vigil in the Sanctuary.'),
     'brothers': ('Old debts', 'last-0250fe', 'The path through the living quarters ends at Vicente.'),
     'practice': ('The training room', 'last-025746', 'Three more names in the hall where the family once trained together.'),
     'betrayal': ('An old friend', 'last-025050', 'Bendu returns through the well to find Ocheeva.'),
