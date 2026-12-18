@@ -138,7 +138,30 @@ DarkLeafrotEntrance and Discovery and 20's DarkLeafrotJournalRead (`discovery.lo
 The study journal activated and advanced the quest to 20. After Celedaen spotted
 him, Bendu returned to DarkLeafrotHollow to try following his northbound patrol.
 
-Next, resolve Affairs of a Wizard. The later dead drops, traitor investigation
+On the second approach Bendu slipped the Sands of Resolve (036484) out of
+Celedaen's pocket. One scripted death credited Celedaen himself and advanced
+the quest to 30. See 21's Sands and `sandstest.log`. Bendu took Orders #2 and
+500 gold (719 to 1,219) from the Great Oak sack. The local `oak.py` adapts
+the direct-combat check for the stolen hourglass and self-kill. It passed on
+21's DarkBeforeGreatOakDrop and Kin and 22's KinRestored (`oakcheck.log`).
+
+### Swamp Fever
+
+The fever cost Bendu 50 carrying capacity and 20 maximum health. The guild's
+mandrake advertised Cure Disease but stayed on the cursor after use. Unscripted
+ingredients with that first effect now use the blessing path. The previous
+shrine lookup selected abilities and missed diseases. Both paths now select
+disease owners explicitly. The runtime check exercised the root only.
+
+All 2,511 engine tests passed (`build/db-dec17/fever-engine/verification.json`),
+including ingredient eligibility and removal of two saved diseases. Runtime
+SHA-256 was `180ffbc4fc1fedc3d6fe57320b38a28ef10a47a53d23bc255e5821ec335ed294`.
+The binary comparison in `compare.log` covers 22's Root and Rejected, 23's
+Cured and 24's Restored. One root and Swamp Fever disappeared together.
+Strength and Endurance recovered ten points each. Both abilities, equipment
+modifiers and existing health damage survived the cure and restart.
+
+Next, follow Orders #2 to Applewatch. The later dead drops, traitor investigation
 and Listener handoff remain ahead.
 
 ## Earlier campaign

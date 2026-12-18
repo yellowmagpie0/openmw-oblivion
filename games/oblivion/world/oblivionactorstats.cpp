@@ -548,8 +548,8 @@ namespace MWWorld
         return result;
     }
 
-    std::vector<MWMechanics::OblivionPassiveEffectIdentity> resolveOblivionPlayerPassiveRemovalOrder(
-        const ESMStore& store, std::span<const ESM4::RuntimePassiveAbility> abilities)
+    static std::vector<MWMechanics::OblivionPassiveEffectIdentity> passiveRemovalOrder(
+        const ESMStore& store, std::span<const ESM4::RuntimePassiveAbility> abilities, ESM4::SpellData::Type type)
     {
         struct Entry
         {
@@ -564,8 +564,8 @@ namespace MWWorld
             ability.validate();
             if (!seen.insert(ability.mSpell).second)
                 throw std::invalid_argument("duplicate native passive removal spell identity");
-            if (ability.mSpellType != ESM4::SpellData::Ability)
-                continue; // Character changes retain diseases and their applied modifiers.
+            if (ability.mSpellType != type)
+                continue;
             for (const auto& effect : ability.mEffects)
             {
                 const ESM4::EffectSetting* definition = nullptr;
@@ -596,6 +596,20 @@ namespace MWWorld
         for (const auto& entry : entries)
             result.push_back(entry.mIdentity);
         return result;
+    }
+
+    std::vector<MWMechanics::OblivionPassiveEffectIdentity> resolveOblivionPlayerPassiveRemovalOrder(
+        const ESMStore& store, std::span<const ESM4::RuntimePassiveAbility> abilities)
+    {
+        return passiveRemovalOrder(store, abilities, ESM4::SpellData::Ability);
+    }
+
+    std::vector<MWMechanics::OblivionPassiveEffectIdentity> resolveOblivionPlayerDiseaseRemovalOrder(
+        const ESMStore& store, const ESM4::RuntimeActorValues& values)
+    {
+        if (!values.mPassiveAbilities)
+            return {};
+        return passiveRemovalOrder(store, *values.mPassiveAbilities, ESM4::SpellData::Disease);
     }
 
     enum class PassiveAbilitySource { ActorValues, NpcCarry, Creature };

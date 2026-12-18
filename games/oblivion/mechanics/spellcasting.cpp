@@ -1018,12 +1018,9 @@ namespace MWWorld
             if (!blessing || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive)
                 return false;
 
-            std::vector<ESM4::RuntimePassiveAbility> diseases;
-            if (blessing->mCuresDisease && values->mPassiveAbilities)
-                for (const auto& ability : *values->mPassiveAbilities)
-                    if (ability.mSpellType == 1)
-                        diseases.push_back(ability);
-            const auto removals = resolveOblivionPlayerPassiveRemovalOrder(gameWorld.mStore, diseases);
+            std::vector<MWMechanics::OblivionPassiveEffectIdentity> removals;
+            if (blessing->mCuresDisease)
+                removals = resolveOblivionPlayerDiseaseRemovalOrder(gameWorld.mStore, *values);
             MWMechanics::combatService(gameWorld)->applyPlayerBlessing(*gameWorld.mPlayer, blessing->mFortify, blessing->mRestoration, removals,
                 resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore), gameWorld.getGodModeState(), {}, blessing->mCuresPoison);
             const auto& presentation = *blessing->mPresentation;

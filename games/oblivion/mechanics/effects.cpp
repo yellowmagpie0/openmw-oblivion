@@ -137,17 +137,38 @@ namespace MWWorld
         return {};
     }
 
-    std::optional<ESM4::IngredientFatigueProfile> resolveOblivionIngredientHealthRestoration(
+    static bool isManualIngredient(
         const ESMStore& store, const ESM4::Ingredient& ingredient)
     {
         if ((ingredient.mFlags & ESM4::Rec_Deleted) || !ingredient.mScriptId.isZeroOrUnset()
             || ingredient.mEffects.empty()
             || ESM4::EffectProfile::itemFlags(ingredient.mEnchantment.flags) != ESM4::EffectProfile::ManualValue)
-            return {};
+            return false;
         const auto key = store.get<ESM4::Ingredient>().findFormKey(ESM::RefId(ingredient.mId));
-        if (!key) return {};
+        if (!key) return false;
         if (const auto* winner = store.getFormKeyIndex().winner(*key);
-            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR)) return {};
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR)) return false;
+        return true;
+    }
+
+    bool SpellRules::ingredientCuresDisease(const ESMStore& store, const ESM4::Ingredient& ingredient)
+    {
+        if (!isManualIngredient(store, ingredient))
+            return false;
+        const auto& effect = ingredient.mEffects.front();
+        if (effect.mId != ESM::fourCC("CUDI") || effect.mRange != ESM4::SpellEffect::Self
+            || effect.mMagnitude || effect.mDuration || effect.mArea || effect.mScriptEffect)
+            return false;
+        const auto* definition = ingredientEffectDefinition(store, effect.mId);
+        return definition && definition->mData && definition->mData->mFlags == ESM4::EffectProfile::Cure
+            && !definition->mData->mAssociatedForm && definition->mData->mAssociatedData == 0;
+    }
+
+    std::optional<ESM4::IngredientFatigueProfile> resolveOblivionIngredientHealthRestoration(
+        const ESMStore& store, const ESM4::Ingredient& ingredient)
+    {
+        if (!isManualIngredient(store, ingredient))
+            return {};
         const auto& effect = ingredient.mEffects.front();
         if (effect.mId != ESM::fourCC("REHE") || !effect.mMagnitude || effect.mDuration
             || effect.mRange || effect.mArea || effect.mActorValue != ESM4::AV::Health || effect.mScriptEffect) return {};
@@ -231,8 +252,9 @@ namespace MWWorld
             : healthDrain ? std::optional{drainHealthFood}
             : healthRestoration ? healthRestoration
             : ingredient ? resolveOblivionIngredientFatigue(store, *ingredient) : std::nullopt;
-        if (!profile) return false;
-        const bool fatigueDamage = *profile == ESM4::NoviceIngredientFatigueDamage;
+        const bool cureDisease = !profile && ingredient && ingredientCuresDisease(store, *ingredient);
+        if (!profile && !cureDisease) return false;
+        const bool fatigueDamage = profile == ESM4::NoviceIngredientFatigueDamage;
         if ((healthDrain || fatigueDamage) && combat->getPlayerValue(ESM4::AV::ResistMagic) != 0.f)
             return false;
         if (fatigueDamage || healthRestoration)
@@ -249,23 +271,31 @@ namespace MWWorld
         const auto* before = combat->findActorValues(ESM::FormKey::dynamic("player", 1));
         const auto* life = combat->findActorLife(ESM::FormKey::dynamic("player", 1));
         if (!key || !before || !life || life->mPhase != ESM4::ActorLifePhase::Alive) return false;
-        auto candidate = *before;
-        candidate.mIngredientRestoration.push_back({ *key, 0.f, profile->mMagnitude, profile->mDuration,
-            attributeRestoration                   ? ESM4::AV::Endurance
-                : healthDrain || healthRestoration ? ESM4::AV::Health
-                                                   : ESM4::AV::Fatigue });
-        if (healthDrain)
-            candidate.mValues[ESM4::AV::Health] = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Health], candidate.mOwner, ESM4::AV::Health,
-                ESM4::ActorValueModifier::Maximum, profile->mMagnitude);
-        candidate.validate();
         const auto settings = resolveOblivionPlayerDynamicBaseSettings(store);
         auto debit = inventory.prepareItemRemoval(item, 1);
         if (debit->getCount() != 1 || !debit->isValid()) return false;
-        // Allocate/validate before publication. publishPlayerValues prepares the
-        // facade before its no-callback swap; the already validated debit then
-        // commits without allocation or callbacks. Observers see both owners.
+        // Both effect paths prepare the player before publication. Commit the
+        // validated debit without callbacks before notifying observers.
         MWBase::Environment::get().getWorldModel()->registerPtr(item);
-        combat->publishPlayerValues(world.getPlayer(), std::move(candidate), settings);
+        if (cureDisease)
+        {
+            const auto removals = resolveOblivionPlayerDiseaseRemovalOrder(store, *before);
+            if (!removals.empty())
+                combat->applyPlayerBlessing(world.getPlayer(), {}, {}, removals, settings, world.getGodModeState());
+        }
+        else
+        {
+            auto candidate = *before;
+            candidate.mIngredientRestoration.push_back({ *key, 0.f, profile->mMagnitude, profile->mDuration,
+                attributeRestoration                   ? ESM4::AV::Endurance
+                    : healthDrain || healthRestoration ? ESM4::AV::Health
+                                                       : ESM4::AV::Fatigue });
+            if (healthDrain)
+                candidate.mValues[ESM4::AV::Health] = ESM4::changeActorValueModifier(candidate.mValues[ESM4::AV::Health], candidate.mOwner, ESM4::AV::Health,
+                    ESM4::ActorValueModifier::Maximum, profile->mMagnitude);
+            candidate.validate();
+            combat->publishPlayerValues(world.getPlayer(), std::move(candidate), settings);
+        }
         if (!debit->commit()) throw std::logic_error("native ingredient debit changed during publication");
         if (!scriptOwner.isNull()) scripts->retireConsumedInventoryOwner(scriptOwner);
         if (!(ingredient->mEnchantment.flags & 2))
@@ -274,7 +304,8 @@ namespace MWWorld
             Log(Debug::Info) << "M16 Alchemy ingredient use: ingredient=" << key->serialize();
         }
         Log(Debug::Info) << "TES4 ingredient consumed: ingredient=" << key->serialize()
-            << " magnitude=" << profile->mMagnitude << " duration=" << profile->mDuration;
+            << " magnitude=" << (profile ? profile->mMagnitude : 0.f)
+            << " duration=" << (profile ? profile->mDuration : 0.f);
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notify();
         return true;

@@ -1812,6 +1812,47 @@ namespace
     }
 }
 
+TEST(OblivionMagicContent, MandrakeUsesOnlyFirstSelfCureWithWinningDiseaseDefinition)
+{
+    const auto cure = ESM::fourCC("CUDI");
+    const auto root = record(ESM4::REC_INGR, 0x33683,
+        sub(ESM::fourCC("DATA"), bytes(.1f))
+        + sub(ESM::fourCC("ENIT"), bytes(1u) + bytes(1u))
+        + sub(ESM::fourCC("EFID"), bytes(cure))
+        + sub(ESM::fourCC("EFIT"), bytes(cure) + bytes(0u) + bytes(0u) + bytes(0u) + bytes(0u) + bytes(8u))
+        + sub(ESM::fourCC("EFID"), bytes(ESM::fourCC("FOAT")))
+        + sub(ESM::fourCC("EFIT"), bytes(ESM::fourCC("FOAT")) + bytes(1u) + bytes(0u)
+            + bytes(10u) + bytes(0u) + bytes(0u)));
+    const auto definition = [](unsigned flags) {
+        return record(ESM4::REC_MGEF, 0x1860,
+            sub(ESM::fourCC("EDID"), std::string("CUDI\0", 5))
+            + sub(ESM::fourCC("DATA"), bytes(flags) + bytes(1400.f) + bytes(0u)
+                + bytes(5u) + bytes(-1) + std::string(44, '\0')));
+    };
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {root, definition(0x9f0)});
+    const auto key = ESM::FormKey::content("oblivion.esm", 0x33683);
+    const auto* ingredient = fixture.mStore.search<ESM4::Ingredient>(key);
+    ASSERT_NE(ingredient, nullptr);
+    const auto cures = [&](const auto& item) { return MWWorld::SpellRules::ingredientCuresDisease(fixture.mStore, item); };
+    EXPECT_TRUE(cures(*ingredient));
+    auto changed = *ingredient;
+    std::swap(changed.mEffects.front(), changed.mEffects.back());
+    EXPECT_FALSE(cures(changed));
+    changed = *ingredient;
+    changed.mScriptId = ESM::FormId{0x900, 1};
+    EXPECT_FALSE(cures(changed));
+    changed = *ingredient;
+    changed.mEffects.front().mDuration = 1;
+    EXPECT_FALSE(cures(changed));
+    changed = *ingredient;
+    changed.mEffects.front().mRange = 1;
+    EXPECT_FALSE(cures(changed));
+    const auto previous = *ingredient;
+    fixture.load("patch.esp", {"oblivion.esm"}, {definition(0)});
+    EXPECT_FALSE(cures(previous));
+}
+
 TEST(OblivionMagicContent, OriginalCairnFirstHealthEffectResolvesAndRechecksSavedProfile)
 {
     Fixture fixture;

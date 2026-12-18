@@ -7260,6 +7260,7 @@ namespace
                 : std::vector<ESM4::SpellEffect>{{ESM::fourCC("DRAT"), 5, 0, 0, 0, 1, {}}};
             store.getWritable<ESM4::Spell>().insertStatic(disease, spellKey);
             ESM4::EffectSetting effect{}; effect.mId = {0x997, 0}; effect.mEffectCode = ESM::fourCC("DRAT");
+            effect.mFullName = "Drain Attribute";
             effect.mData = ESM4::EffectSettingData{}; effect.mData->mSchool = 2;
             effect.preparePassiveValueModifierDefinition();
             store.getWritable<ESM4::EffectSetting>().insertStatic(effect, ESM::FormKey::content("headless.esm", 0x997));
@@ -7356,6 +7357,19 @@ namespace
             EXPECT_EQ(service.findActorValues(reference.mFormKey)->mLeveledContactSpells, known.mLeveledContactSpells);
             EXPECT_EQ(service.getPlayerValue(0), strength - (fever ? 10 : 0));
             EXPECT_EQ(service.getPlayerValue(5), endurance - (fever ? 10 : 0));
+
+            const auto removals = MWWorld::resolveOblivionPlayerDiseaseRemovalOrder(
+                store, *service.findActorValues(playerKey));
+            ASSERT_EQ(removals.size(), row.infected ? (swampFever ? 2u : 1u) : 0u);
+            service.applyPlayerBlessing(world.getPlayer(), {}, {}, removals,
+                MWWorld::resolveOblivionPlayerDynamicBaseSettings(store), false);
+            EXPECT_EQ(service.getPlayerValue(0), strength);
+            EXPECT_EQ(service.getPlayerValue(1), intelligence);
+            EXPECT_EQ(service.getPlayerValue(5), endurance);
+            EXPECT_EQ(service.getPlayerValue(8), health - 2);
+            EXPECT_EQ(service.findActorValues(playerKey)->mValues[11].mBase, encumbranceBase);
+            EXPECT_TRUE(MWWorld::resolveOblivionPlayerDiseaseRemovalOrder(
+                store, *service.findActorValues(playerKey)).empty());
         }
     }
 

@@ -130,6 +130,8 @@ namespace MWWorld
     // Unknown queried quantities or comparison metadata reject without mutation.
     std::vector<MWMechanics::OblivionPassiveEffectIdentity> resolveOblivionPlayerPassiveRemovalOrder(
         const ESMStore& store, std::span<const ESM4::RuntimePassiveAbility> abilities);
+    std::vector<MWMechanics::OblivionPassiveEffectIdentity> resolveOblivionPlayerDiseaseRemovalOrder(
+        const ESMStore& store, const ESM4::RuntimeActorValues& values);
 
     struct OblivionPlayerSpellInputs
     {

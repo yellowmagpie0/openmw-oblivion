@@ -36,6 +36,7 @@ namespace MWWorld::SpellRules
     };
 
     const ESM4::EffectSetting* ingredientEffectDefinition(const ESMStore& store, std::uint32_t code);
+    bool ingredientCuresDisease(const ESMStore& store, const ESM4::Ingredient& ingredient);
     float talosAttributeMagnitude(const ESM4::SpellEffect& effect);
     std::optional<std::array<float, 3>> resolveInstantRestoration(
         const ESMStore& store, const std::vector<ESM4::SpellEffect>& effects, std::uint32_t range = 0,
