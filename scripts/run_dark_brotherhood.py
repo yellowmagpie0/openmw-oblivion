@@ -186,6 +186,13 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Accident', 'Sufferthorn', 'SewerKey'):
+        from verify_dark_accidents import verify_state as verify_accident
+        return verify_accident(state, name != 'Accident', name == 'SewerKey')
+    if name in ('Baenlin', 'Cellar'):
+        stages = {q['quest']: q['stage'] for q in state['quests']}
+        require(stages[form(0x232D0)] == 100 and stages[form(0x232D1)] == 10, 'Missing Baenlin contract')
+        return
     if name == 'Stowaway':
         quest = next(q for q in state['quests'] if q['quest'] == form(0x232CF))
         require(quest['stage'] == 25 and quest['running'], 'Did not board via the crate')
@@ -233,6 +240,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Sufferthorn':
+            if e in loads:
+                starting_gold = count(state['player'], 0xF)
+            else:
+                require(count(state['player'], 0xF) == starting_gold + 50, 'Wrong accident reward')
         if e in loads and names[0] == 'Observed':
             recruited(state, False)
         elif path.stem == 'Observed':
@@ -316,6 +328,12 @@ def rufio(g):
     g.save('Password')
 
 
+def pick(g):
+    for x, delay in [(606, .46), (679, .55)]:
+        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
+        time.sleep(.5)
+
+
 def sanctuary(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player InnIllOmenBasement', 180)
@@ -329,9 +347,7 @@ def sanctuary(g):
     pos = g.move('use 00552e')
     g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '00552e')
     time.sleep(.7)
-    for x, delay in [(606, .46), (679, .55)]:
-        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
-        time.sleep(.5)
+    pick(g)
     g.wait(pos, 'result=teleport ref=' + FORM + '00552e', 10)
     g.wait(pos, 'Course player CheydinhalAbandonedHouse ')
     path(g, 'cellar')
@@ -454,12 +470,10 @@ def captain(g):
     g.save('Escape')
 
 
-def report(g):
+def return_to_vicente(g, hours):
     from oblivion_campaign_map import travel
-    g.wait(0, 'Course player ICWaterfront', 180)
-    time.sleep(5)
     travel(g, 'Cheydinhal - East Gate')
-    g.rest(2)
+    g.rest(hours)
     path(g, 'abandoned-house')
     door(g, '00552e', 'CheydinhalAbandonedHouse ')
     path(g, 'cellar')
@@ -475,13 +489,118 @@ def report(g):
     if cell == 'CheydinhalSanctuaryTrainingRoom':
         path(g, 'training')
         door(g, '04cf55', cell)
+    elif cell == 'CheydinhalSanctuaryQuarters':
+        pos = g.move('talk 01846c', 35)
+        g.wait(pos, 'Course player ' + cell, 60)
     elif cell != 'CheydinhalSanctuary':
         raise RuntimeError(f'Unexpected meeting location {cell}')
+
+
+def report(g):
+    g.wait(0, 'Course player ICWaterfront', 180)
+    time.sleep(5)
+    return_to_vicente(g, 2)
     pos = g.move('talk 0250fe', 35)
     g.dialogue(pos, '019132')
     g.shot('black-band')
     g.click(988, 655)
     g.save('Band')
+
+
+def accident_offer(g):
+    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    time.sleep(4)
+    pos = g.move('talk 0250fe')
+    g.dialogue(pos, '023e2f')
+    g.shot('vicente')
+    pos = g.mark()
+    g.click(939,410)
+    g.dialogue(pos,'023e47')
+    pos = g.mark()
+    g.key('2')
+    g.dialogue(pos,'023e48')
+    g.shot('accident')
+    g.click(988,655)
+    g.save('Baenlin')
+
+
+def cellar(g):
+    from oblivion_campaign_map import travel
+    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    if cell == 'CheydinhalSanctuaryTrainingRoom':
+        pos = g.move('talk 04cf80', 35)
+        g.wait(pos, 'Course player CheydinhalSanctuary ', 60)
+        path(g, 'training-exit')
+        door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
+    else:
+        pos = g.move('talk 02504f', 45)
+        g.wait(pos, 'Course player CheydinhalAbandonedHouseBasement', 60)
+    path(g, 'cellar-exit')
+    door(g, '0362d4', 'CheydinhalAbandonedHouse ')
+    path(g, 'house-exit')
+    door(g, '030444', 'CheydinhalExterior')
+    travel(g, 'Bruma East Gate')
+    path(g, 'baenlin')
+    g.save('Cellar')
+
+
+def accident(g):
+    g.wait(0, 'Course player BrumaExterior', 180)
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    hour = json.loads((g.out / load['live']).read_text())['clock']['hour']
+    hours = (20 - int(hour)) % 24
+    if hours:
+        g.rest(hours)
+    g.walk([(27912,148648,25730)])
+    g.move('sneak')
+    pos = g.move('use 01b92d')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '01b92d')
+    time.sleep(.7)
+    pick(g)
+    g.wait(pos, 'Course player BrumaBaenlinsBasement', 30)
+    path(g, 'basement-house')
+    pos = g.move('use 01b8a2')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '01b8a2')
+    time.sleep(.7)
+    g.x('mousemove', 641, 349, 'click', 1, 'sleep', '.46', 'click', 1)
+    g.wait(pos, 'Course player BrumaBaenlinsHouse', 30)
+    path(g, 'loft')
+    hatch = g.move('use 0174b1')
+    g.wait(hatch, 'result=animated ref=' + FORM + '0174b1')
+    time.sleep(2)
+    path(g, 'fastenings')
+    g.wait(pos, 'Native NPC furniture: actor=' + FORM + '02d6dd ref=' + FORM + '02d0a1 phase=3')
+    pos = g.move('use 02d6da')
+    g.wait(pos, 'messagebox text=.*fastenings')
+    time.sleep(.7)
+    g.shot('fastenings')
+    g.click(634, 390)
+    g.wait(pos, 'setstage quest=' + FORM + '0232d1 stage=20')
+    time.sleep(3)
+    path(g, 'slip-away')
+    door(g, '03040e', 'BrumaExterior')
+    g.move('stand')
+    g.save('Accident')
+
+
+def sufferthorn(g):
+    g.wait(0, 'Course player BrumaExterior', 180)
+    time.sleep(5)
+    return_to_vicente(g, 4)
+    pos = g.move('talk 0250fe', 35)
+    g.dialogue(pos, '023f7c')
+    g.shot('sufferthorn')
+    g.click(988, 655)
+    g.save('Sufferthorn')
+    pos = g.move('talk 0250fe')
+    g.dialogue(pos, '023e50')
+    g.shot('sewer-key')
+    pos = g.mark()
+    g.key('2')
+    g.dialogue(pos, '023e54')
+    g.click(988, 655)
+    g.save('SewerKey')
 
 
 CHAPTERS = {
@@ -493,6 +612,10 @@ CHAPTERS = {
     'boarding': (boarding, ['Stowaway']),
     'captain': (captain, ['Escape']),
     'report': (report, ['Band']),
+    'offer': (accident_offer, ['Baenlin']),
+    'cellar': (cellar, ['Cellar']),
+    'accident': (accident, ['Accident']),
+    'sufferthorn': (sufferthorn, ['Sufferthorn', 'SewerKey']),
 }
 
 

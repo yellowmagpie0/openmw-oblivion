@@ -19,7 +19,7 @@ and a machine-readable `results.json` covering only the chapters selected
 for this invocation. Use the process exit status in automation.
 The command stops on failure. To run only part of it, use
 `--through recruitment`, `road`, `rufio`, `sanctuary`, `family`,
-`boarding`, `captain` or `report`. To continue
+`boarding`, `captain`, `report`, `offer`, `cellar`, `accident` or `sufferthorn`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -57,8 +57,13 @@ The other escape save reached Vicente in the training room in
 `build/dark-auto27`. Both returns passed. All 677 Python tests passed
 in `build/dark-auto-python03`.
 The stage history includes hiding in the crate and entering the cabin.
-The next objective is Blood of the Damned at stage 10. The separate
-ending check below does not fill the gap.
+
+The same character continued from 28 in `build/dark-auto29` (offer and
+cellar), `build/dark-auto30` (Accidents Happen) and `build/dark-auto32`
+(Sufferthorn). The return required handling a third location for Vicente.
+Baenlin died by script, Gromm survived and the 50 gold, Sufferthorn,
+Slayer promotion, broadsheet and sewer key passed. Next is Scheduled
+for Execution at stage 10. The separate ending check does not fill the gap.
 
 ## Independent checkpoint checks
 

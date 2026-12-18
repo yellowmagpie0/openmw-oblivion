@@ -7,6 +7,10 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 SCENES = {
+    'sufferthorn': ('A promotion', 'sufferthorn', 'Bendu earns Sufferthorn, the rank of Slayer and a sewer key.'),
+    'accident': ('Loose fastenings', 'fastenings', 'The mounted head falls. Gromm survives.'),
+    'offer': ('Accidents Happen', 'accident', 'Vicente names Baenlin as the next target.'),
+    'cellar': ('Back in Bruma', None, 'Bendu scouts the cellar entrance.'),
     'recruitment': ('A visitor in Bruma', 'visitor', 'Lucien offers the Blade of Woe.'),
     'road': ('Along the Green Road', None, 'From Bay Roan Stables to the Inn of Ill Omen on foot.'),
     'rufio': ('The second visit', 'password', 'After Rufio’s death Lucien reveals the password.'),

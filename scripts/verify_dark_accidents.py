@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def verify(path, rewarded, next_contract):
-    state = load_save(path)
+    return verify_state(load_save(path), rewarded, next_contract)
+
+
+def verify_state(state, rewarded, next_contract):
     quests = {row["quest"]: row for row in state["quests"]}
     contract = quests[form(0x232D1)]
     stages = [10, 15, 20] + ([100] if rewarded else [])
