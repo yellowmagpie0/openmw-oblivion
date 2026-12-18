@@ -18,6 +18,8 @@ SCENES = {
     'skingrad': ('The doorman', 'doorman', 'Fafnir gives Bendu the key to Summitmist Manor.'),
     'guest': ('The sixth guest', 'cover', 'In a flax tunic and worn trousers, Bendu passes himself off as another treasure hunter.'),
     'matilde': ('An alliance', 'alliance', 'Matilde agrees to search the cellar with Bendu.'),
+    'night': ('An uneasy evening', 'night', 'The four remaining guests are still locked inside.'),
+    'dovesi': ('A little rest', 'rest', 'Bendu persuades Dovesi to retire for the night.'),
     'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
     'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),

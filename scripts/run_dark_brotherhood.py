@@ -186,6 +186,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Night', 'DovesiAlone', 'Dovesi'):
+        from verify_dark_whodunit import inspect_state
+        return inspect_state(state, 2 if name == 'Dovesi' else 1, 20, alone=name == 'DovesiAlone')
     if name in ('Alliance', 'Matilde'):
         from verify_dark_whodunit import inspect_state
         return inspect_state(state, int(name == 'Matilde'), 20, alone=name == 'Alliance')
@@ -1465,6 +1468,14 @@ def guest(g):
     g.save('Guest')
 
 
+def sheathe(g):
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
+        g.key('f')
+        pos = g.move('stance')
+        g.wait(pos, 'Course drawn false', 3)
+
+
 def matilde(g):
     g.wait(0, 'Course player SkingradSummitmistManor ', 180)
     time.sleep(2)
@@ -1475,11 +1486,7 @@ def matilde(g):
     g.key('c')
     g.wait(pos, 'Charm applied: target=' + FORM + '028b77', 6)
     time.sleep(.48)
-    pos = g.move('stance')
-    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
-        g.key('f')
-        pos = g.move('stance')
-        g.wait(pos, 'Course drawn false', 3)
+    sheathe(g)
     pos = g.move('use 028b77', 5)
     g.wait(pos, 'Native dialogue menu: .*info=' + FORM + '027981', 8)
     time.sleep(.6)
@@ -1510,6 +1517,75 @@ def matilde(g):
     g.key('f')
     g.move('stand')
     g.save('Matilde')
+
+
+def night(g):
+    g.wait(0, 'Course player SkingradSummitmistManorBasement', 180)
+    door(g, '02ca6f', 'SkingradSummitmistManor ')
+    guarded(g, 'staircase')
+    g.rest(24)
+    wait_until(g, 20)
+    for ref in ('028b74', '028b75', '028b76', '028b78'):
+        g.move('locate ' + ref)
+    g.shot('night')
+    g.save('Night')
+
+
+def wait_for_room(g, ref, cell, timeout=60):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        pos = g.move('locate ' + ref)
+        if g.wait(pos, r'Course location (\w+)')[1] == cell:
+            return
+        time.sleep(2)
+    raise TimeoutError(f'{ref} did not enter {cell}')
+
+
+def dovesi(g):
+    g.wait(0, 'Course player SkingradSummitmistManor ', 180)
+    guarded(g, 'bedrooms')
+    time.sleep(6)
+    g.rest(1)
+    g.move('locate 028b74')
+    wait_for_room(g, '028b78', 'SkingradSummitmistManor', 12)
+    sheathe(g)
+    g.move('step -100 178 -181')
+    g.move('focus 028b78 60 102')
+    pos = g.mark()
+    g.key('c')
+    g.wait(pos, 'Charm applied: target=' + FORM + '028b78', 6)
+    time.sleep(.65)
+    sheathe(g)
+    pos = g.move('use 028b78')
+    g.wait(pos, 'Native dialogue menu: .*info=' + FORM + '028225', 8)
+    time.sleep(.6)
+    g.key('1')
+    g.dialogue(pos, '085863')
+    g.shot('rest')
+    g.click(988,655)
+    g.walk([(-119,379,-389)])
+    g.rest(4)
+    guarded(g, 'bedrooms')
+    door(g, '02a418', 'SkingradSummitmistManorLivingQuarters')
+    wait_for_room(g, '028b78', 'SkingradSummitmistManorLivingQuarters')
+    wait_for_room(g, '028b74', 'SkingradSummitmistManor')
+    g.walk([(23,157,-416), (-4,-128,-416)])
+    g.wait(0, '028b78 package=' + FORM + '08586d .*reason=action-started', 45)
+    try:
+        g.move('step -128 -125 -416', 4)
+    except TimeoutError:
+        swing(g, '02ca6b')
+    guarded(g, 'dovesi')
+    g.save('DovesiAlone')
+    g.move('sneak')
+    g.move('aim 028b78 48')
+    g.shot('dovesi')
+    g.key('f')
+    time.sleep(1)
+    g.kill('028b78', 41)
+    g.key('f')
+    g.move('stand')
+    g.save('Dovesi')
 
 
 CHAPTERS = {
@@ -1558,6 +1634,8 @@ CHAPTERS = {
     'skingrad': (skingrad, ['Doorman']),
     'guest': (guest, ['Guest']),
     'matilde': (matilde, ['Alliance', 'Matilde']),
+    'night': (night, ['Night']),
+    'dovesi': (dovesi, ['DovesiAlone', 'Dovesi']),
 }
 
 
