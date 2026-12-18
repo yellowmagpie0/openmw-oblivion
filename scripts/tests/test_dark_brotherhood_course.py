@@ -111,3 +111,11 @@ class CourseTest(unittest.TestCase):
         publish(self.out, {'road': ['Bruma', 'Inn']}, source)
         self.assertIn('2 checkpoints', (self.out / 'index.html').read_text())
         self.assertTrue(json.loads((self.out / 'results.json').read_text())['passed'])
+
+    def test_guards_are_bypassed_without_retaliation(self):
+        g = Mock()
+        g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '
+                                'id=123 victim=dynamic:player:0000000000000001')
+        course.guarded(g, 'dungeon')
+        g.walk.assert_called_once()
+        g.kill.assert_not_called()

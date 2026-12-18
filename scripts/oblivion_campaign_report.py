@@ -7,6 +7,9 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 SCENES = {
+    'scales': ('The Scales of Pitiless Justice', 'scales', 'Vicente awards the Scales and sends Bendu to Chorrol.'),
+    'prison': ('Past the guards', 'prison', 'The prison cells lie ahead.'),
+    'dreth': ('An old acquaintance', 'dreth', 'Bendu kills Valen Dreth and escapes without killing a guard.'),
     'drain': ('The prison sewer', 'sewer', 'The sewer key opens the way back beneath the prison.'),
     'sewers': ('Behind the gate', 'gate', 'Bendu picks the lock on the sewer gate.'),
     'crossing': ('Into the dungeon', None, 'Bendu reaches the Imperial Prison.'),

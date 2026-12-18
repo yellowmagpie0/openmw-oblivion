@@ -186,7 +186,10 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name in ('Tunnels', 'LastSewer', 'Dungeon'):
+    if name in ('Dreth', 'Scales', 'Motierre'):
+        from verify_dark_execution import verify_state as execution
+        return execution(state, name != 'Dreth', name != 'Dreth', name == 'Motierre')
+    if name in ('Tunnels', 'LastSewer', 'Dungeon', 'Cells'):
         quest = next(q for q in state['quests'] if q['quest'] == form(0x239E1))
         require(quest['completed_stages'] == [10, 20] and quest['running'], 'Wrong prison entry')
         return
@@ -244,6 +247,12 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Scales':
+            if e in loads:
+                gold, infamy, stats = check_progress(state, 'Dreth')
+                reward = (gold + 50, infamy + 1, [v+d for v,d in zip(stats, (2,2,2,-2))])
+            else:
+                require(check_progress(state, path.stem) == reward, 'Incorrect Scales modifiers or reward')
         if names[0] == 'Sufferthorn':
             if e in loads:
                 starting_gold = count(state['player'], 0xF)
@@ -667,6 +676,74 @@ def crossing(g):
     g.save('Dungeon')
 
 
+def guarded(g, label):
+    """Keep moving past guards without retaliating, even when struck."""
+    g.walk(json.loads((DRIVER / 'paths.json').read_text())[label])
+
+
+def prison(g):
+    g.wait(0, 'Course player Dark04Dungeon03', 180)
+    guarded(g, 'dungeon')
+    door(g, '0943ae', 'Dark04Dungeon02')
+    guarded(g, 'passage')
+    swing(g, '0943b8')
+    guarded(g, 'arch')
+    swing(g, '094528')
+    guarded(g, 'exit')
+    door(g, '094696', 'Dark04Dungeon01')
+    g.shot('prison')
+    g.save('Cells')
+
+
+def dreth(g):
+    g.wait(0, 'Course player Dark04Dungeon01', 180)
+    guarded(g, 'cells')
+    pos = g.mark()
+    swing(g, '04c96a')
+    guarded(g, 'dreth')
+    g.wait(pos, 'Native dialogue menu: .*info=' + FORM + '025273', 210)
+    g.dialogue(pos, '025273')
+    g.shot('dreth')
+    g.key('1')
+    g.dialogue(pos, '025275')
+    g.click(988,655)
+    guarded(g, 'keys')
+    for ref in ('062d09', '00c8b5'):
+        g.move('use ' + ref)
+    guarded(g, 'bars')
+    swing(g, '04c966')
+    pos = g.mark()
+    g.kill('02df7b', 64)
+    g.wait(pos, 'setstage quest=' + FORM + '0239e1 stage=40')
+    g.key('f')
+    guarded(g, 'bastion')
+    door(g, '0907be', 'ICImperialLegionHQTheBastion')
+    guarded(g, 'outside')
+    door(g, '083916', 'ICImperialLegionHQ05')
+    g.save('Dreth')
+
+
+def scales(g):
+    g.wait(0, 'Course player ICImperialLegionHQ05', 180)
+    time.sleep(5)
+    return_to_vicente(g, 1)
+    pos = g.move('talk 0250fe', 35)
+    g.dialogue(pos, '0251b9')
+    g.shot('scales')
+    g.click(988, 655)
+    time.sleep(2)
+    g.save('Scales')
+    pos = g.move('talk 0250fe')
+    g.dialogue(pos, '0253b7')
+    g.click(939,410)
+    g.dialogue(pos,'023e73')
+    g.shot('motierre')
+    g.key('2')
+    g.dialogue(pos,'0253d7')
+    g.click(988,655)
+    g.save('Motierre')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -683,6 +760,9 @@ CHAPTERS = {
     'drain': (prison_sewer, ['Tunnels']),
     'sewers': (sewers, ['LastSewer']),
     'crossing': (crossing, ['Dungeon']),
+    'prison': (prison, ['Cells']),
+    'dreth': (dreth, ['Dreth']),
+    'scales': (scales, ['Scales', 'Motierre']),
 }
 
 

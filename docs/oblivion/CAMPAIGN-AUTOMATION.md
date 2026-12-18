@@ -20,7 +20,7 @@ for this invocation. Use the process exit status in automation.
 The command stops on failure. To run only part of it, use
 `--through recruitment`, `road`, `rufio`, `sanctuary`, `family`,
 `boarding`, `captain`, `report`, `offer`, `cellar`, `accident`, `sufferthorn`,
-`drain`, `sewers` or `crossing`. To continue
+`drain`, `sewers`, `crossing`, `prison`, `dreth` or `scales`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -67,7 +67,11 @@ Slayer promotion, broadsheet and sewer key passed. The prison route continued wi
 sewer key in `build/dark-auto34/drain`, the three-pin gate in
 `build/dark-auto35/sewers` and the final crossing in
 `build/dark-auto36/crossing`. Scheduled for Execution reached stage 20.
-The next leg crosses the guarded dungeon. The separate ending check does not fill the gap.
+The guarded route passed in `build/dark-auto37/prison`. After allowing the
+guard conversation to finish, `build/dark-auto38/dreth` verified the
+escape, death attribution and surviving guards. `build/dark-auto39/scales`
+verified the Scales, attribute changes, gold, infamy and handoff to
+The Assassinated Man at stage 10. Next is Motierre in Chorrol. The separate ending check does not fill the gap.
 
 ## Independent checkpoint checks
 
