@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk` or `promotion`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate` or `farragut`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -114,7 +114,7 @@ verified both Shadowhunt and the Rose equipped. The stakeout in 124 verified all
 armor pieces unequipped, the single Rose hit and stage 20. The finger and correct
 Imperial Watch Office Key passed in 125. In 129 the lockpick flag,
 finger in the desk and stage 40 passed. Run 130 verified the 550 gold,
-infamy, promotion, sealed orders and Fort Farragut marker. Next is Lucien.
+infamy, promotion, sealed orders and Fort Farragut marker. Runs 132 and 133 continued via the well and east gate to Fort Farragut with the Silver Dagger. Next are the two gates and Lucien.
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.

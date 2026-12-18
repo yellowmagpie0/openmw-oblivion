@@ -192,6 +192,11 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('EastGate', 'Farragut'):
+        from verify_dark_retirement import inspect_state
+        if name == 'Farragut':
+            require(state['player']['cell'] == form(0x2FB2C), 'Outside Fort Farragut')
+        return inspect_state(state, 100, orders=True)
     if name in ('Promotion', 'Orders'):
         from verify_dark_retirement import inspect_state
         return inspect_state(state, 100, orders=name == 'Orders')
@@ -906,7 +911,7 @@ def equip_weapon(g, name, *, ammo=False):
                 g.x('mousemove', x, y)
                 time.sleep(.7)
                 image = screen()
-                if not any(matches(line) for line in reader.read(image.crop((95,418,610,700)), 6).splitlines()):
+                if not any(matches(line) for line in reader.read(image.crop((95,343,610,700)), 6).splitlines()):
                     continue
                 g.click(x, y)
                 g.click(77, 535)
@@ -1960,6 +1965,31 @@ def promotion(g):
     g.save('Orders')
 
 
+def east_gate(g):
+    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    if cell == 'CheydinhalSanctuaryTrainingRoom':
+        guarded(g, 'leave-training')
+        door(g, '04cf80', 'CheydinhalSanctuary ')
+        guarded(g, 'well-out')
+        door(g, '026e69', 'CheydinhalExterior')
+    else:
+        exit_by_well(g)
+    path(g, 'east-gate')
+    door(g, '007a6c', 'CheydinhalEastGate')
+    g.shot('gate')
+    g.save('EastGate')
+
+
+def farragut(g):
+    g.wait(0, 'Course player CheydinhalEastGate', 180)
+    time.sleep(4)
+    equip_weapon(g, 'Silver Dagger')
+    path(g, 'farragut')
+    g.shot('fort')
+    door(g, '0174f5', 'FortFarragut ')
+    g.save('Farragut')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2017,6 +2047,8 @@ CHAPTERS = {
     'signet': (signet, ['Signet']),
     'desk': (desk, ['Desk']),
     'promotion': (promotion, ['Promotion', 'Orders']),
+    'east-gate': (east_gate, ['EastGate']),
+    'farragut': (farragut, ['Farragut']),
 }
 
 
