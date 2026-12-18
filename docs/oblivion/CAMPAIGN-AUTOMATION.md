@@ -80,6 +80,9 @@ The Assassinated Man at stage 10. From that save,
 `build/dark-auto43`, `build/dark-auto45/payment` and `build/dark-auto48/orders`
 verified the staged death, Hides-His-Heart’s survival, revival, Gray Mare
 escort, Cruelty’s Heart, promotion, well key and refusal of vampirism.
+Runs 136 (report, sufferthorn, scales) and 137 (payment) rechecked the four
+returns using the actual arrival hour. Payment also exercised the longer
+route around the wall at the foot of the stairs.
 The Lonely Wanderer continued via `build/dark-auto50/talos`, both
 hotel interviews in `build/dark-auto52`, `build/dark-auto54/gardens`,
 `build/dark-auto57/faelian` and `build/dark-auto58/shadowhunt`.

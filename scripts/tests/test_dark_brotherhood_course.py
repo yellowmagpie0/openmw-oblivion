@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_dark_brotherhood as course
@@ -153,6 +153,22 @@ class CourseTest(unittest.TestCase):
                 course.grate(game)
                 self.assertEqual(game.kill.called, detected in log and hit in log)
                 game.save.assert_called_once_with('Grate')
+
+    @patch('oblivion_campaign_map.travel')
+    @patch.object(course, 'door')
+    @patch.object(course, 'path')
+    def test_vicente_meeting_adapts_to_arrival_time(self, path, door, travel):
+        for hour in (8, 11, 16):
+            with self.subTest(hour=hour):
+                game = Mock()
+                game.wait.side_effect = [(None, hour), None, (None, 'CheydinhalSanctuaryQuarters'), None]
+                course.return_to_vicente(game)
+                if hour < 16:
+                    game.rest.assert_called_once_with(16 - hour)
+                else:
+                    game.rest.assert_not_called()
+                game.move.assert_called_with('talk 01846c', 35)
+                game.walk.assert_called_once()
 
     def test_wait_for_evening_uses_the_game_clock(self):
         import re

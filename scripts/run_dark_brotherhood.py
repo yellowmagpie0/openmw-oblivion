@@ -607,11 +607,11 @@ def captain(g):
     g.save('Escape')
 
 
-def return_to_sanctuary(g, hours=0):
+def return_to_sanctuary(g, *, meeting_hour=None):
     from oblivion_campaign_map import travel
     travel(g, 'Cheydinhal - East Gate')
-    if hours:
-        g.rest(hours)
+    if meeting_hour is not None:
+        wait_until(g, meeting_hour)
     path(g, 'abandoned-house')
     door(g, '00552e', 'CheydinhalAbandonedHouse ')
     path(g, 'cellar')
@@ -621,8 +621,8 @@ def return_to_sanctuary(g, hours=0):
     path(g, 'ocheeva')
 
 
-def return_to_vicente(g, hours):
-    return_to_sanctuary(g, hours)
+def return_to_vicente(g):
+    return_to_sanctuary(g, meeting_hour=16)
     # Arrive for Vicente's afternoon meeting instead of following him on the stairs.
     meeting = 'actor=' + FORM + '0250fe package=' + FORM + '0588f7'
     g.wait(0, meeting + ' .*reason=destination-reached', 60)
@@ -634,6 +634,10 @@ def return_to_vicente(g, hours):
     elif cell == 'CheydinhalSanctuaryQuarters':
         pos = g.move('talk 01846c', 35)
         g.wait(pos, 'Course player ' + cell, 60)
+        # Clear the inside corner at the foot of the stairs before tracking Vicente.
+        g.walk([(2420,520,6385), (2410,295,6330), (2420,70,6257),
+                (2190,-85,6257), (2010,-155,6257), (1760,-182,6257),
+                (1570,-370,6257), (1400,-620,6257)])
     elif cell != 'CheydinhalSanctuary':
         raise RuntimeError(f'Unexpected meeting location {cell}')
 
@@ -641,7 +645,7 @@ def return_to_vicente(g, hours):
 def report(g):
     g.wait(0, 'Course player ICWaterfront', 180)
     time.sleep(5)
-    return_to_vicente(g, 2)
+    return_to_vicente(g)
     pos = g.move('talk 0250fe', 35)
     g.dialogue(pos, '019132')
     g.shot('black-band')
@@ -729,7 +733,7 @@ def accident(g):
 def sufferthorn(g):
     g.wait(0, 'Course player BrumaExterior', 180)
     time.sleep(5)
-    return_to_vicente(g, 4)
+    return_to_vicente(g)
     pos = g.move('talk 0250fe', 35)
     g.dialogue(pos, '023f7c')
     g.shot('sufferthorn')
@@ -874,7 +878,7 @@ def dreth(g):
 def scales(g):
     g.wait(0, 'Course player ICImperialLegionHQ05', 180)
     time.sleep(5)
-    return_to_vicente(g, 1)
+    return_to_vicente(g)
     pos = g.move('talk 0250fe', 35)
     g.dialogue(pos, '0251b9')
     g.shot('scales')
@@ -1013,7 +1017,7 @@ def payment(g):
     g.wait(0, 'Course player ChorrolTheGreyMare', 180)
     g.walk([(249,55,-460), (103,-203,-458)])
     door(g, '01c648', 'ChorrolExterior')
-    return_to_vicente(g, 5)
+    return_to_vicente(g)
     pos = g.move('talk 0250fe', 35)
     g.dialogue(pos, '02d393')
     g.shot('eliminator')
