@@ -54,8 +54,37 @@ then 10's WandererReloaded (`talos.log`).
 The CLI expects a present witness at stage 20. Briefing predates his appearance by
 17 seconds (`hotel.log` and 09 console). The stage 30 save includes him.
 
-Next, follow Ocheeva's first contract from WandererReloaded. The remaining
-sanctuary work, dead drops and Listener succession still need this run's evidence.
+
+### Ocheeva's first two contracts
+
+In 10, Augusta and Atraena each responded to Voice of the Emperor. Bendu
+picked Lorkmir's level 70 lock and waited inside. Faelian arrived alone.
+The silver dagger killed him in one strike. The direct route omitted the
+skooma exchange and house key (10 → 18 → 19 → 40 → 100). The local
+`direct.py` adapts the Wanderer save check for those differences. It checked
+Private, Unseen, Shadowhunt, DarkCleanMedicineAccepted and 11's MedicineReloaded
+(`medicine.log`, before the subsequent movement helper failed in the inventory).
+Bendu received Shadowhunt, 50 gold, one infamy and Roderick's Poison.
+
+In 11 the well exit was obstructed by a skeleton (088FA7). The Black Door
+still worked. Teinaava's clue, M’raaj-Dar's 85-gold invisibility potion and
+the walk north from Anvil led to DarkFortSutchAbbeyEntrance. Laenafil saw
+Bendu on the first entry. After waiting a day outside in 12, he heard all
+eight lines and passed the mercenaries unseen. In 13 Ulmug guarded the
+cabinet. Bendu used invisibility and opened it from the darker side.
+`verify_dark_medicine_unseen.inspect` passed on 12's DarkSutchPastMercenaries
+and 13's Dose after the exchange. Ulmug saw him leaving despite Chameleon.
+Bendu killed Roderick directly and escaped through the abbey.
+
+The regular reward check passed in `manor.log`. Local `seen.py` uses the
+detected-route verifier with the extra stage 30 and swapped bottle counts.
+It checked 13's Dose, Seen, DarkRoderickDead, Regular and DarkSutchWhodunitAccepted
+and 14's DarkWhodunitRestored. The medicine stayed with Bendu. Ocheeva awarded
+50 gold and one infamy, without The Deceiver’s Finery. The unseen escape and
+bonus in the earlier campaign below are not results of this run.
+
+Next, begin Whodunit? from DarkWhodunitRestored. Permanent Retirement,
+the Purification, the dead drops and the Listener handoff remain ahead.
 
 ## Earlier campaign
 
