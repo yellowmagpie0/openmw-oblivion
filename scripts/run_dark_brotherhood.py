@@ -196,7 +196,27 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name == 'Silencer':
+    if name in ('Hollow', 'Leafrot'):
+        accepted = name == 'Leafrot'
+        refs = {r['key']: r for r in state['references']}
+        rock = refs[form(0x31B43)]
+        require(count(rock, 0x2FB3E) == int(not accepted)
+                and count(state['player'], 0x2FB3E) == int(accepted), 'Wrong first note owner')
+        quests = {q['quest']: q for q in state['quests']}
+        for key, running, stages in ((0x30203, not accepted, [10, 100] if accepted else [10]),
+                                     (0x7BF2, accepted, [10] if accepted else [])):
+            quest = quests[form(key)]
+            require(quest['running'] == running and quest['stage'] == (stages[-1] if stages else 0)
+                    and [v['stage'] for v in quest.get('journal', [])] == stages, 'Wrong first drop journal')
+        actor = next(a for a in state['actor_ai'] if a['actor'] == form(0x36484))
+        require(refs[form(0x2FD77)]['enabled'] != accepted, 'Unexpected Lucien state')
+        if accepted:
+            require(refs[form(0x36484)]['enabled'] and actor['package'] == form(0x3648A), 'Celedaen inactive')
+            require(refs[form(0x15245)]['custom_state'].get('native.map_marker.reveal', 0) & 1, 'Leafrot hidden')
+        else:
+            require(form(0x36484) not in refs and actor['package'] == 'null', 'Celedaen already active')
+        return
+    if name in ('Silencer', 'RedEyes'):
         from verify_dark_purification import inspect_state, TARGETS
         return inspect_state(state, TARGETS, rewarded=True)
     if name.startswith('Purified'):
@@ -2140,6 +2160,39 @@ def silencer(g):
     g.save('Silencer')
 
 
+def shadowmere(g):
+    g.wait(0, 'Course player FortFarragut ', 180)
+    g.walk([(-328,-3232,-142), (-336,-3036,-144)])
+    door(g, '094d1b', 'FortFarragutExterior')
+    g.move('vault 131657 101528 11262', 25)
+    g.walk([(131432,101430,11204), (131387,100950,11101), (131360,100677,10998),
+            (131333,100392,10920), (131306,100029,10977)])
+    path(g, 'shadowmere')
+    g.move('aim 032bf5 75')
+    g.shot('shadowmere')
+    g.save('RedEyes')
+
+
+def hero_hill(g):
+    g.wait(0, 'Course player FortFarragutExterior', 180)
+    path(g, 'hero-hill')
+    g.save('Hollow')
+
+
+def rock(g):
+    g.wait(0, 'Course player HeroHill ', 180)
+    time.sleep(3)
+    pos = g.move('aim 031b43 14')
+    g.key('space')
+    g.wait(pos, 'kind=loot result=opened ref=' + FORM + '031b43')
+    time.sleep(.8)
+    g.shot('hollow-rock')
+    g.click(1000,638)
+    g.wait(pos, 'setstage quest=' + FORM + '007bf2 stage=10')
+    time.sleep(1)
+    g.save('Leafrot')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2206,6 +2259,9 @@ CHAPTERS = {
     'brothers': (brothers, ['Purified' + ref for ref in PURGE[4:6]]),
     'vigil': (vigil, ['Purified0250fc']),
     'silencer': (silencer, ['Silencer']),
+    'shadowmere': (shadowmere, ['RedEyes']),
+    'hero-hill': (hero_hill, ['Hollow']),
+    'rock': (rock, ['Leafrot']),
 }
 
 
