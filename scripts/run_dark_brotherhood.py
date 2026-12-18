@@ -186,6 +186,8 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name == 'Contract':
+        return verify_state(state, True)
     stages = dict(Bruma=10, Road=10, Inn=10, Rufio=20, Password=30,
                   AbandonedHouse=30, BlackDoor=40, Welcomed=100)
     quest = next(q for q in state['quests'] if q['quest'] == form(0x224EB))
@@ -349,11 +351,62 @@ def sanctuary(g):
     g.save('Welcomed')
 
 
+def family(g):
+    g.wait(0, 'Course player CheydinhalSanctuary', 180)
+    time.sleep(5)
+    g.key('Tab')
+    time.sleep(.6)
+    g.click(257, 434)
+    g.x('mousemove', 239, 520)
+    time.sleep(.7)
+    from oblivion_campaign_map import Text, screen
+    reader = Text()
+    try:
+        label = reader.read(screen().crop((205, 556, 395, 574)))
+        if label != 'Rusty Iron War Axe':
+            raise RuntimeError(f'Unexpected spare weapon {label}')
+    finally:
+        reader.delete(reader.api)
+    g.shot('spare-axe')
+    pos = g.mark()
+    g.click(239, 520)
+    g.click(675, 485)
+    g.wait(pos, 'inventory weapon dropped: base=' + FORM + '090613', 5)
+    time.sleep(1)
+    for attempt in range(3):
+        pos = g.mark()
+        g.key("Escape")
+        try:
+            g.wait(pos, 'Course player ', 3)
+            break
+        except TimeoutError:
+            if attempt == 2:
+                raise
+    g.walk([(1790,1440,6385), (2129,1309,6389), (2409,1112,6385), (2789,955,6385)])
+    path(g, 'vicente-stairs')
+    pos = g.move('use 01846b')
+    g.wait(pos, 'result=animated ref=' + FORM + '01846b')
+    time.sleep(2)
+    path(g, 'quarters')
+    pos = g.move('use 0250fe')
+    g.dialogue(pos, '022500')
+    pos = g.mark()
+    g.click(939,410)
+    g.dialogue(pos,'023e45')
+    g.shot('first-contract')
+    pos = g.mark()
+    g.key("2")
+    g.dialogue(pos,'023e4b')
+    g.click(988,655)
+    g.save('Contract')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
     'rufio': (rufio, ['Rufio', 'Password']),
     'sanctuary': (sanctuary, ['AbandonedHouse', 'BlackDoor', 'Welcomed']),
+    'family': (family, ['Contract']),
 }
 
 

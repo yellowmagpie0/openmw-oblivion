@@ -15,7 +15,7 @@ python3 scripts/run_dark_brotherhood.py --output build/db-course-001 \
 ```
 
 The command stops on failure. To run only part of it, use
-`--through recruitment`, `road`, `rufio` or `sanctuary`. To continue
+`--through recruitment`, `road`, `rufio`, `sanctuary` or `family`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -37,8 +37,10 @@ On December 18, `build/dark-auto06` completed the four chapters in about
 19 minutes with ten new verified checkpoints. Selena's murder, Lucien's
 visits, Rufio's death, the password, Black Door and Ocheeva's rewards
 passed. The roadside combat fallback was not exercised in that run.
-Coverage ends with Welcome to the Family at stage 10. Continue with
-Vicente's contract. The separate ending check below does not fill the gap.
+Resuming that exact Sanctuary save in `build/dark-auto15` dropped the spare
+rusty axe, completed Welcome to the Family and started A Watery Grave
+at stage 10. The tooltip and dropped item ID must both match. The next
+route is the Imperial City Waterfront and the pirate ship. The separate ending check below does not fill the gap.
 
 ## Independent checkpoint checks
 
