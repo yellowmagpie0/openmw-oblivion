@@ -210,8 +210,24 @@ Shaleez with a null killer and stage 20. On the rebuilt runtime, 28's Waiting
 and 29's BreathRestored have a living Shaleez, 85 health, 14.8 seconds of breath,
 one owned 047AD6 and stage 10. The second process found her still submerged.
 
-Next, follow Shaleez into the west passage. Fort Redman, subsequent drops,
-the traitor investigation and Listener handoff remain ahead.
+### Final Justice
+
+The west passage proved too deep for Bendu. On the fixed build he returned
+to 26's entrance save and waited outside until morning. In 32, from 31's
+FreshDive, he left spare weapons and iron at the door, swam east and killed
+Shaleez with a single concealed dagger strike at the campfire. This time
+the death advanced stage 20 with player credit. He swam back out with 106
+health, passed Fisherman’s Rock and rounded the west wall of Fort Redman.
+
+All five saves passed `scripts/verify_dark_final_justice.py` from 32's Ready
+to 33's HonorRestored (`build/db-dec17/justice32.log`). The leaning coffin
+paid 500 gold (2,319 to 2,819) and supplied Orders #5 and the schedule.
+The fresh process retained the pickup flags, Infamy 13, Final Justice 100
+and A Matter of Honor 10 with Alval enabled. The private journal has 173
+full frames through the schedule.
+
+Next, intercept Alval at Olav’s in Bruma. The mountain contract, last drop,
+traitor investigation and Listener handoff remain ahead.
 
 ## Earlier campaign
 
