@@ -1568,8 +1568,11 @@ def guest(g):
                 for y in (521, 479, 562):
                     g.x('mousemove', x, y)
                     time.sleep(.65)
-                    label = reader.read(screen().crop((95,418,630,700)), 6)
-                    if name in re.sub('[^a-z]', '', label.lower()):
+                    image = screen()
+                    # Isolate the item name when the world behind the inventory confuses OCR.
+                    title = reader.read(image.crop((x-40, y+34, x+115, y+61)))
+                    label = reader.read(image.crop((95,418,630,700)), 6)
+                    if any(name in re.sub('[^a-z]', '', text.lower()) for text in (title, label)):
                         break
                 else:
                     continue
