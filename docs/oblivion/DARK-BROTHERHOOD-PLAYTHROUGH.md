@@ -93,8 +93,20 @@ It checked each private encounter, the release and report, 50 gold, one infamy
 and five two-point increases through Blessing, Rose and 15's RoseRestored.
 The journal in `build/db-dec17/journal/index.html` has 71 frames through the briefing.
 
-Next, take Shadowhunt and the Rose to Leyawiin from 15's Black. Permanent Retirement,
-the Purification, the dead drops and the Listener handoff remain ahead.
+### Permanent Retirement
+
+In 15 Bendu watched Phillida approach the pond in armor. He fired the Rose from
+Shadowhunt after Phillida changed on the bank. The first shot hit. His escort
+remained beside him. The death script uses Kill without assigning a killer.
+This checks the quest outcome and leaves general guard behavior unverified.
+Bendu took the finger and office key, picked the desk's three tumblers and left
+the finger inside. Ocheeva awarded 550 gold, one infamy and the Assassin rank.
+Reading Lucien's orders revealed Fort Farragut.
+
+`verify_dark_retirement.py` passed on Quarry, Felled, Signet, Delivered, Promotion,
+Orders and 16's DarkSealedOrdersRestored (`lettercheck.log`). Continue from
+DarkFarragutRoadStart through the fort. The Purification, dead drops and Listener
+handoff remain ahead.
 
 ## Earlier campaign
 
