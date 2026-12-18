@@ -99,6 +99,16 @@ class CourseTest(unittest.TestCase):
                 self.game.move('step 1 2 3', interrupt=re.compile('hit (\\w+)'))
         self.assertEqual(commands, ['1 step 1 2 3', '2 idle', '3 step 1 2 3'])
 
+    @patch.object(course, 'guarded', side_effect=TimeoutError)
+    def test_lucien_can_interrupt_the_approach(self, guarded):
+        game = Mock()
+        game.since.return_value = 'Native dialogue menu: actor=' + course.FORM + '02fd77 info=' + course.FORM + '02fd92'
+        course.mandate(game)
+        game.save.assert_called_once_with('Mandate')
+        game.since.return_value = ''
+        with self.assertRaises(TimeoutError):
+            course.mandate(game)
+
     def test_unrelated_combat_cannot_mask_a_stall(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0493b8 '

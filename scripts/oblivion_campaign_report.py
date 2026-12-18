@@ -30,6 +30,8 @@ SCENES = {
     'desk': ('A message for the Watch', 'message', 'Phillida’s successor will find the finger in his desk.'),
     'promotion': ('A summons', 'letter', 'Ocheeva promotes Bendu to Assassin. Lucien’s orders reveal Fort Farragut.'),
     'east-gate': ('Out of Cheydinhal', None, 'Bendu takes the east gate.'),
+    'chamber': ('The inner gate', None, 'Two levers open the way through the fort.'),
+    'mandate': ('The Purification', 'mandate', 'Lucien demands the lives of the Cheydinhal family.'),
     'farragut': ('Of Secret and Shadow', 'fort', 'The road leads to Lucien’s refuge at Fort Farragut.'),
     'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),

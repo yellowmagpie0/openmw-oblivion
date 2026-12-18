@@ -192,6 +192,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Chamber', 'Mandate'):
+        from verify_dark_purification_orders import inspect_state
+        return inspect_state(state, name == 'Mandate')
     if name in ('EastGate', 'Farragut'):
         from verify_dark_retirement import inspect_state
         if name == 'Farragut':
@@ -389,7 +392,7 @@ def path(g, label):
         pos = g.mark()
         hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
-            if label == 'sewers':
+            if label in ('sewers', 'pit'):
                 g.move('step ' + ' '.join(map(str, point)), interrupt=hit)
             else:
                 g.walk([point])
@@ -403,7 +406,7 @@ def path(g, label):
                 g.move('stand')
                 g.walk([(147, -39, -52), (140, -215, -52)])
                 time.sleep(1)
-            if label == 'sewers':
+            if label in ('sewers', 'pit'):
                 pos = g.move('stance')
                 if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
                     g.key('f')
@@ -1994,6 +1997,35 @@ def farragut(g):
     g.save('Farragut')
 
 
+def chamber(g):
+    g.wait(0, 'Course player FortFarragut ', 180)
+    for route, lever, gate in (('lever', '06bddd', '06bc55'), ('pit', '017c7a', '002405')):
+        path(g, route)
+        pos = g.move('use ' + lever)
+        g.wait(pos, 'activate-script ref=' + FORM + gate + ' activator=' + FORM + lever)
+    g.save('Chamber')
+
+
+def mandate(g):
+    g.wait(0, 'Course player FortFarragut ', 180)
+    pos = g.mark()
+    try:
+        guarded(g, 'lucien')
+    except TimeoutError:
+        # Lucien can freeze movement with his greeting just short of the last step.
+        if 'actor=' + FORM + '02fd77 info=' + FORM + '02fd92' not in g.since(pos):
+            raise
+    g.dialogue(pos, '02fd92')
+    g.key('3')
+    g.dialogue(pos, '032bee')
+    for y, info in ((432, '02fd9c'), (410, '091913'), (455, '091914')):
+        g.click(939, y)
+        g.dialogue(pos, info)
+    g.shot('mandate')
+    g.click(988, 655)
+    g.save('Mandate')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2053,6 +2085,8 @@ CHAPTERS = {
     'promotion': (promotion, ['Promotion', 'Orders']),
     'east-gate': (east_gate, ['EastGate']),
     'farragut': (farragut, ['Farragut']),
+    'chamber': (chamber, ['Chamber']),
+    'mandate': (mandate, ['Mandate']),
 }
 
 
