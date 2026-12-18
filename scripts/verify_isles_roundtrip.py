@@ -43,7 +43,7 @@ def check_locked_door(state):
     assert door['base'] == prefix + '07eb60' and door['lock_level'] == 99
 
 
-def verify(run, expected_input, check_state=check_ending):
+def verify(run, expected_input, check_state=check_ending, *, check_input=None):
     report = json.loads((run / 'scenario.json').read_text())
     assert report['passed'] and report['actions_complete'] and report['exit_code'] == 0
     events = [json.loads(line) for line in (run / 'events.jsonl').read_text().splitlines()]
@@ -59,8 +59,9 @@ def verify(run, expected_input, check_state=check_ending):
         assert digest(path) == event['save_sha256'] and digest(live_path) == event['live_sha256']
         live = json.loads(live_path.read_text())
         disk = load_save(path)
-        check_state(live)
-        check_state(disk)
+        check = check_input if event is loaded and check_input is not None else check_state
+        check(live)
+        check(disk)
         if event is saved:
             assert path.resolve().is_relative_to((run / 'userdata').resolve())
             assert disk == live, 'Saved snapshot differs from authoritative runtime state'
