@@ -186,6 +186,13 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name == 'Stowaway':
+        quest = next(q for q in state['quests'] if q['quest'] == form(0x232CF))
+        require(quest['stage'] == 25 and quest['running'], 'Did not board via the crate')
+        return
+    if name in ('Escape', 'Band'):
+        from verify_dark_watery_grave import verify_state as verify_pirates
+        return verify_pirates(state, name == 'Band')
     if name == 'Contract':
         return verify_state(state, True)
     stages = dict(Bruma=10, Road=10, Inn=10, Rufio=20, Password=30,
@@ -245,18 +252,18 @@ def path(g, label):
     points = json.loads((DRIVER / 'paths.json').read_text())[label]
     for point in points:
         pos = g.mark()
+        hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
             g.walk([point])
         except TimeoutError:
-            if 'melee hit committed: actor=content:' not in g.since(pos):
+            if not hit.search(g.since(pos)):
                 raise
-        if 'melee hit committed: actor=content:' in g.since(pos):
-            attack = re.search(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player', g.since(pos))
-            if attack:
-                g.key('f')
-                g.kill(attack[1], 55)
-                g.key('f')
-                g.walk([point])
+        attack = hit.search(g.since(pos))
+        if attack:
+            g.key('f')
+            g.kill(attack[1], 55)
+            g.key('f')
+            g.walk([point])
 
 
 def door(g, ref, cell):
@@ -401,12 +408,91 @@ def family(g):
     g.save('Contract')
 
 
+def boarding(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    path(g, 'quarters-exit')
+    door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
+    path(g, 'cellar-exit')
+    door(g, '0362d4', 'CheydinhalAbandonedHouse ')
+    path(g, 'house-exit')
+    door(g, '030444', 'CheydinhalExterior')
+    travel(g, 'Imperial City Waterfront')
+    path(g, 'waterfront')
+    pos = g.mark()
+    try:
+        g.move('step 16095 48867 315', 5)
+    except TimeoutError:
+        if 'hide in this crate' not in g.since(pos):
+            raise
+    g.wait(pos, 'messagebox text=.*hide in this crate')
+    g.shot('crate')
+    g.click(526, 397)
+    g.wait(pos, 'Course player ICWaterfrontMarieElenaLowerDeck', 60)
+    g.move('idle')
+    g.save('Stowaway')
+
+
+def captain(g):
+    g.wait(0, 'Course player ICWaterfrontMarieElenaLowerDeck', 180)
+    path(g, 'lower')
+    door(g, '03eda5', 'ICWaterfrontMarieElenaMidDeck')
+    g.move('sneak')
+    path(g, 'middle')
+    door(g, '03ede1', 'ICWaterfrontMarieElenaCaptainsCabin')
+    g.move('sneak')
+    g.walk([(-509,48,-157), (-285,14,-161), (-48,-20,-112), (-56,-116,-112), (80,-149,-112)])
+    g.move('focus 049356 62 125')
+    g.shot('captain')
+    pos = g.mark()
+    g.kill('049356', 55)
+    g.wait(pos, 'setstage quest=' + FORM + '0232cf stage=30')
+    g.move('stand')
+    g.key('f')
+    g.walk([(-56,-116,-112), (-48,-20,-112), (-285,14,-161), (-537,29,-159), (-610,20,-160)])
+    door(g, '03ed58', 'ICWaterfront')
+    g.save('Escape')
+
+
+def report(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player ICWaterfront', 180)
+    time.sleep(5)
+    travel(g, 'Cheydinhal - East Gate')
+    g.rest(2)
+    path(g, 'abandoned-house')
+    door(g, '00552e', 'CheydinhalAbandonedHouse ')
+    path(g, 'cellar')
+    door(g, '003894', 'CheydinhalAbandonedHouseBasement')
+    path(g, 'black-door')
+    door(g, '0362ce', 'CheydinhalSanctuary ')
+    path(g, 'ocheeva')
+    # Arrive for Vicente's afternoon meeting instead of following him on the stairs.
+    meeting = 'actor=' + FORM + '0250fe package=' + FORM + '0588f7'
+    g.wait(0, meeting + ' .*reason=destination-reached', 60)
+    pos = g.move('locate 0250fe')
+    cell = g.wait(pos, r'Course location (\w+)')[1]
+    if cell == 'CheydinhalSanctuaryTrainingRoom':
+        path(g, 'training')
+        door(g, '04cf55', cell)
+    elif cell != 'CheydinhalSanctuary':
+        raise RuntimeError(f'Unexpected meeting location {cell}')
+    pos = g.move('talk 0250fe', 35)
+    g.dialogue(pos, '019132')
+    g.shot('black-band')
+    g.click(988, 655)
+    g.save('Band')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
     'rufio': (rufio, ['Rufio', 'Password']),
     'sanctuary': (sanctuary, ['AbandonedHouse', 'BlackDoor', 'Welcomed']),
     'family': (family, ['Contract']),
+    'boarding': (boarding, ['Stowaway']),
+    'captain': (captain, ['Escape']),
+    'report': (report, ['Band']),
 }
 
 

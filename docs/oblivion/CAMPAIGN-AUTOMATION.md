@@ -15,7 +15,8 @@ python3 scripts/run_dark_brotherhood.py --output build/db-course-001 \
 ```
 
 The command stops on failure. To run only part of it, use
-`--through recruitment`, `road`, `rufio`, `sanctuary` or `family`. To continue
+`--through recruitment`, `road`, `rufio`, `sanctuary`, `family`,
+`boarding`, `captain` or `report`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -39,8 +40,17 @@ visits, Rufio's death, the password, Black Door and Ocheeva's rewards
 passed. The roadside combat fallback was not exercised in that run.
 Resuming that exact Sanctuary save in `build/dark-auto15` dropped the spare
 rusty axe, completed Welcome to the Family and started A Watery Grave
-at stage 10. The tooltip and dropped item ID must both match. The next
-route is the Imperial City Waterfront and the pirate ship. The separate ending check below does not fill the gap.
+at stage 10. The tooltip and dropped item ID must both match.
+The next run, `build/dark-auto23`, proceeded unassisted from Bruma through
+the escape from the Marie Elena. Vicente's meeting location differed on
+the return. After adding a cell check and pathfinding, `build/dark-auto26`
+resumed the verified escape, reported the kill and earned the Black Band.
+The other escape save reached Vicente in the training room in
+`build/dark-auto27`. Both returns passed. All 677 Python tests passed
+in `build/dark-auto-python03`.
+The stage history includes hiding in the crate and entering the cabin.
+The next objective is Blood of the Damned at stage 10. The separate
+ending check below does not fill the gap.
 
 ## Independent checkpoint checks
 

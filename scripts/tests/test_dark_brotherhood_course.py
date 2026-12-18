@@ -57,3 +57,32 @@ class CourseTest(unittest.TestCase):
                      player=dict(reference='player', inventory=[]))
         with self.assertRaisesRegex(ValueError, 'blade'):
             course.check_progress(state, 'Rufio')
+
+    def test_boarding_requires_crate_stage(self):
+        from verify_noon_inscription import form
+        quest = dict(quest=form(0x232CF), stage=10, running=True)
+        with self.assertRaisesRegex(ValueError, 'crate'):
+            course.check_progress(dict(quests=[quest]), 'Stowaway')
+        quest['stage'] = 25
+        course.check_progress(dict(quests=[quest]), 'Stowaway')
+
+    def test_retaliation_resumes_interrupted_step(self):
+        from unittest.mock import patch
+        g = Mock()
+        g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0493b8 '
+                                'id=123 victim=dynamic:player:0000000000000001')
+        g.walk.side_effect = [TimeoutError(), None]
+        with patch.object(Path, 'read_text', return_value='{"middle":[[1,2,3]]}'):
+            course.path(g, 'middle')
+        g.kill.assert_called_once_with('0493b8', 55)
+        self.assertEqual(g.walk.call_count, 2)
+        self.assertEqual(g.walk.call_args_list[0], g.walk.call_args_list[1])
+
+    def test_unrelated_combat_cannot_mask_a_stall(self):
+        g = Mock()
+        g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0493b8 '
+                                'id=123 victim=content:oblivion.esm:0493b7')
+        g.walk.side_effect = TimeoutError()
+        with self.assertRaises(TimeoutError):
+            course.path(g, 'middle')
+        g.kill.assert_not_called()

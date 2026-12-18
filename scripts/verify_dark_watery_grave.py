@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def verify(path, rewarded):
-    state = load_save(path)
+    verify_state(load_save(path), rewarded)
+
+
+def verify_state(state, rewarded):
     player = state["player"]
     quests = {q["quest"]: q for q in state["quests"]}
     contract = quests[form(0x232CF)]

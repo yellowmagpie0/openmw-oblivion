@@ -7,6 +7,7 @@ local util = require('openmw.util')
 local nearby = require('openmw.nearby')
 local types = require('openmw.types')
 local controls = require('openmw.interfaces').Controls
+local route, waypoint, refresh, elapsed
 local reach, seen, op, point, actor, height, last, stuck
 local poll, trace, sneak = 0, 0, false
 
@@ -21,6 +22,7 @@ local function read()
     local line = f:read('*l')
     f:close()
     if not line or line == seen then return end
+    refresh, elapsed = 0, 0
     seen, last, stuck, point, actor = line, self.position, 0, nil, nil
     local a = {}
     for s in line:gmatch('%S+') do a[#a+1] = s end
@@ -37,6 +39,9 @@ local function read()
         if not actor or not actor:isValid() then
             op = nil
             print('Course unavailable ' .. seen)
+        elseif op == 'locate' then
+            print('Course location ' .. actor.cell.name)
+            finish()
         end
     end
 end
@@ -78,10 +83,30 @@ local function frame(dt)
         end
         return
     end
-    if dist < (actor and 125 or 34) and math.abs(diff.z) < (actor and 305 or 90) then
-        if op == 'use' then actor:activateBy(self) end
+    elapsed = elapsed + dt
+    -- Let the player skirt an occupied waypoint while keeping activation range fixed.
+    if (op ~= 'talk' or actor.cell.name == self.cell.name)
+        and dist < (actor and 125 or (elapsed > 8 and 56 or 34)) and math.abs(diff.z) < (actor and 305 or 90) then
+        if op == 'use' or op == 'talk' then actor:activateBy(self) end
         finish()
         return
+    end
+    if op == 'talk' then
+        refresh = refresh - dt
+        if refresh <= 0 then
+            print('Course speaker ' .. actor.cell.name .. ' ' .. tostring(actor.position))
+            if actor.cell.name ~= self.cell.name then
+                op = nil
+                print('Course unavailable ' .. seen)
+                return
+            end
+            local _, points = nearby.findPath(self.position, actor.position, {destinationTolerance=80})
+            route, waypoint, refresh = points, 1, 1
+        end
+        while route and waypoint <= #route and (route[waypoint] - self.position):length() < 50 do
+            waypoint = waypoint + 1
+        end
+        if route and route[waypoint] then diff = route[waypoint] - self.position end
     end
     local yaw = math.atan2(diff.x, diff.y) - self.rotation:getYaw()
     yaw = math.atan2(math.sin(yaw), math.cos(yaw))
