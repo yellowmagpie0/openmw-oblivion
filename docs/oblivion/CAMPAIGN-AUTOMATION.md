@@ -23,8 +23,8 @@ The command stops on failure. To run only part of it, use
 `drain`, `sewers`, `crossing`, `prison`, `dreth`, `scales`, `chorrol`,
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
-`abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw` or
-`invitation`. To continue
+`abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
+`invitation` or `skingrad`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -97,7 +97,8 @@ The regular route is tested. The unseen bonus route is still manual. The escape 
 abbey passed in 72. The return through the well in 74 earned
 50 gold and one infamy without the bonus and opened Whodunit? at stage 10.
 `build/brotherhood-journal-3` joins the 42 chapters and checks all 55 saves.
-Next is Summitmist Manor.
+All 682 Python tests passed in `build/dark-auto-python11`.
+Fafnir’s greeting and key passed in 78 at stage 15. Next is Matilde.
 
 ## Combining resumed runs
 

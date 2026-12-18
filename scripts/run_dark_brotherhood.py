@@ -186,6 +186,11 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name == 'Doorman':
+        contract = next(q for q in state['quests'] if q['quest'] == form(0x253BF))
+        require(contract['running'] and contract['stage'] == 15 and contract['completed_stages'] == [10,15]
+                and count(state['player'], 0x837D1) == 1, 'Missing Summitmist key or briefing')
+        return
     if name in ('Regular', 'Whodunit'):
         from verify_dark_medicine import inspect_state
         return inspect_state(state, 100, next_contract=name == 'Whodunit')
@@ -1366,6 +1371,34 @@ def invitation(g):
     g.save('Whodunit')
 
 
+def skingrad(g):
+    from oblivion_campaign_map import travel
+    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    if cell == 'CheydinhalSanctuary':
+        pos = g.move('locate 025050')
+        location = g.wait(pos, r'Course location (\w+) \(([-.0-9]+), ([-.0-9]+)')
+        if float(location[2]) > 3840 and 600 < float(location[3]) < 1600:
+            g.walk([(3986,1044,6390)])
+            path(g, 'office-return')
+            door(g, '026e69', 'CheydinhalExterior')
+        else:
+            leave_sanctuary(g)
+    else:
+        leave_sanctuary(g)
+    travel(g, 'Skingrad - East Gate')
+    pos = g.mark()
+    path(g, 'summitmist')
+    try:
+        g.move('step -65387 7435 6620', 10)
+    except TimeoutError:
+        if 'Native dialogue menu: actor=' + FORM + '0837d2' not in g.since(pos):
+            raise
+    g.dialogue(pos, '0837e7')
+    g.shot('doorman')
+    g.click(988,655)
+    g.save('Doorman')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1409,6 +1442,7 @@ CHAPTERS = {
     'roderick': (roderick, ['Roderick']),
     'withdraw': (withdraw, ['Abbey']),
     'invitation': (invitation, ['Regular', 'Whodunit']),
+    'skingrad': (skingrad, ['Doorman']),
 }
 
 
