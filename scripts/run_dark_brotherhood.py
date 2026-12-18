@@ -196,6 +196,9 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name == 'Silencer':
+        from verify_dark_purification import inspect_state, TARGETS
+        return inspect_state(state, TARGETS, rewarded=True)
     if name.startswith('Purified'):
         from verify_dark_purification import inspect_state
         n = PURGE.index(name.removeprefix('Purified')) + 1
@@ -342,6 +345,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Silencer':
+            if e in loads:
+                infamy = check_progress(state, 'Purified0250fc')
+            else:
+                require(check_progress(state, 'Silencer') == infamy + 1, 'Missing Purification infamy')
         if names[0].startswith('Purified'):
             if e in loads:
                 from verify_dark_purification import inspect_state
@@ -2112,6 +2120,26 @@ def vigil(g):
     purify(g, '0250fc')
 
 
+def silencer(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    guarded(g, 'well-exit')
+    door(g, '026e69', 'CheydinhalExterior')
+    travel(g, 'Fort Farragut')
+    path(g, 'hollow')
+    g.walk([(131333,100392,10920), (131360,100677,10998), (131387,100950,11101),
+            (131435,101448,11210), (131740,101354,11267)])
+    g.move('vault 131604 101084 11393', 25)
+    door(g, '002906', 'FortFarragut ')
+    pos = g.move('talk 02fd77', 35)
+    g.dialogue(pos, '02fdb3')
+    g.key('3')
+    g.dialogue(pos, '032bf3')
+    g.shot('silencer')
+    g.click(988,655)
+    g.save('Silencer')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2177,6 +2205,7 @@ CHAPTERS = {
     'practice': (practice, ['Purified' + ref for ref in PURGE[1:4]]),
     'brothers': (brothers, ['Purified' + ref for ref in PURGE[4:6]]),
     'vigil': (vigil, ['Purified0250fc']),
+    'silencer': (silencer, ['Silencer']),
 }
 
 

@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers` or `vigil`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil` or `silencer`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -122,7 +122,11 @@ Runs 139 and 140 verified the two levers, gates, Lucien’s orders, gifts, rank
 and target flags. Run 144 verified Ocheeva’s death, attribution,
 counter and unchanged infamy. Run 149 verified three more in the training room.
 Run 151 verified Teinaava and Vicente in the living quarters. Run 154 verified Telaendril,
-player attribution for all seven deaths, stage 20 and the final counter of eight. Next is the report.
+player attribution for all seven deaths, stage 20 and the final counter of eight. Run 156 verified the hollow tree return,
+infamy, Shadowmere and Hero Hill handoff. Next is the first dead drop.
+The linked report in `build/brotherhood-journal-6/index.html` covers 65 chapters
+and 90 saves across multiple invocations. All 686 Python tests passed through
+Mandate in `build/dark-auto-python12`.
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.
