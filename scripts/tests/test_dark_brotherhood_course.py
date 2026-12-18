@@ -120,6 +120,19 @@ class CourseTest(unittest.TestCase):
         g.walk.assert_called_once()
         g.kill.assert_not_called()
 
+    def test_fort_grate_only_retaliates_after_detection_and_a_hit(self):
+        from unittest.mock import patch
+        detected = 'setstage quest=content:oblivion.esm:0253bd stage=35'
+        hit = 'melee hit committed: actor=content:oblivion.esm:0314db id=1 victim=dynamic:player'
+        for log in ('', hit, detected, detected + '\n' + hit):
+            with self.subTest(log=log), patch.object(course, 'swing'), patch.object(
+                    Path, 'read_text', return_value='{"mercenaries":[[1,2,3]]}'):
+                game = Mock()
+                game.since.return_value = log
+                course.grate(game)
+                self.assertEqual(game.kill.called, detected in log and hit in log)
+                game.save.assert_called_once_with('Grate')
+
     def test_ocheeva_can_be_in_another_room(self):
         from unittest.mock import patch
         import re

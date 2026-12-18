@@ -186,7 +186,10 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name == 'Voices':
+    if name == 'Grate' and next(q for q in state['quests'] if q['quest'] == form(0x253BD))['stage'] == 35:
+        from verify_dark_medicine import inspect_state
+        return inspect_state(state, 35)
+    if name in ('Voices', 'Grate'):
         from verify_dark_medicine_unseen import inspect_state
         return inspect_state(state, 15, inside=True)
     if name in ('Inside', 'Passage'):
@@ -1265,6 +1268,28 @@ def mercenaries(g):
     g.save('Voices')
 
 
+def grate(g):
+    g.wait(0, 'Course player FortSutchInterior', 180)
+    g.move('sneak')
+    detected = False
+    for point in json.loads((DRIVER / 'paths.json').read_text())['mercenaries']:
+        pos = g.mark()
+        g.move('step ' + ' '.join(map(str, point)), 28)
+        if not detected and 'setstage quest=' + FORM + '0253bd stage=35' in g.since(0):
+            g.move('stand')
+            detected = True
+        hit = re.search(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player', g.since(pos))
+        if detected and hit:
+            g.key('f')
+            g.kill(hit[1], 55)
+            g.key('f')
+            g.walk([point])
+    g.move('aim 0951f3 55')
+    g.shot('grate')
+    swing(g, '0951f3')
+    g.save('Grate')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1303,6 +1328,7 @@ CHAPTERS = {
     'abbey': (abbey, ['Inside']),
     'flooded': (flooded, ['Passage']),
     'mercenaries': (mercenaries, ['Voices']),
+    'grate': (grate, ['Grate']),
 }
 
 
