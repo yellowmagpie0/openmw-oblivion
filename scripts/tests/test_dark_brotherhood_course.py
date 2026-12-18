@@ -1,0 +1,41 @@
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import run_dark_brotherhood as course
+
+
+class CourseTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name)
+        self.game = course.Game(self.out, Mock())
+        self.game.process.poll.return_value = None
+
+    def test_driver_uses_private_files(self):
+        course.setup(self.out, Path('/game'), Path('/build'))
+        cfg = (self.out / 'config/openmw.cfg').read_text()
+        self.assertIn(f'user-data="{self.out}/userdata"', cfg)
+        self.assertNotIn('campaign.omwscripts', cfg)
+        self.assertTrue((self.out / 'observer/scripts/bruma_player.lua').is_file())
+
+    def test_stale_arrival_does_not_complete_later_step(self):
+        self.game.log.write_text('Course arrived 1 step 1 2 3\n')
+        with self.assertRaises(TimeoutError):
+            self.game.wait(self.game.mark(), 'Course arrived', .01)
+
+    def test_reject_death_despite_later_arrival(self):
+        self.game.log.write_text('native death callback: id=1 actor=dynamic:player\nCourse arrived 1\n')
+        with self.assertRaises(RuntimeError):
+            self.game.wait(0, 'Course arrived')
+
+    def test_no_reloading_mid_segment(self):
+        event = {'event': 'load-complete'}
+        (self.out / 'events.jsonl').write_text((json.dumps(event) + '\n') * 2)
+        with self.assertRaisesRegex(ValueError, 'extra load'):
+            course.verify_run(self.out, self.out / 'seed', ['Knife'])

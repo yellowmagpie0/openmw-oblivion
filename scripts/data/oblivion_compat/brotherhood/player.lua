@@ -1,0 +1,104 @@
+-- Drive the local player only. Read a new instruction after each acknowledgement.
+local self = require('openmw.self')
+local core = require('openmw.core')
+local vfs = require('openmw.vfs')
+local camera = require('openmw.camera')
+local util = require('openmw.util')
+local nearby = require('openmw.nearby')
+local types = require('openmw.types')
+local controls = require('openmw.interfaces').Controls
+local reach, seen, op, point, actor, height, last, stuck
+local poll, trace, sneak = 0, 0, false
+
+local function finish()
+    self.controls.movement, self.controls.sideMovement, self.controls.jump = 0, 0, false
+    op = nil
+    print('Course arrived ' .. seen)
+end
+
+local function read()
+    local f = vfs.open('course.txt')
+    local line = f:read('*l')
+    f:close()
+    if not line or line == seen then return end
+    seen, last, stuck, point, actor = line, self.position, 0, nil, nil
+    local a = {}
+    for s in line:gmatch('%S+') do a[#a+1] = s end
+    op = a[2]
+    if op == 'step' or op == 'dive' then
+        point = util.vector3(tonumber(a[3]), tonumber(a[4]), tonumber(a[5]))
+    elseif op == 'stand' or op == 'sneak' or op == 'idle' then
+        sneak = op == 'sneak'
+        finish()
+    else
+        actor = nearby.getObjectByFormId(core.getFormId('Oblivion.esm', tonumber(a[3], 16)))
+        height = tonumber(a[4]) or 50
+        reach = tonumber(a[5]) or 96
+        if not actor or not actor:isValid() then
+            op = nil
+            print('Course unavailable ' .. seen)
+        end
+    end
+end
+
+local function frame(dt)
+    if core.isWorldPaused() then return end
+    poll, trace = poll - dt, trace - dt
+    if trace <= 0 then
+        trace = 1
+        print('Course player ' .. self.cell.name .. ' ' .. tostring(self.position) .. ' hp=' ..
+            types.Actor.stats.dynamic.health(self).current)
+    end
+    if poll <= 0 then
+        poll = .08
+        read()
+    end
+    controls.overrideMovementControls(op ~= nil or sneak)
+    if not op and not sneak then return end
+    local c = self.controls
+    c.movement, c.sideMovement, c.sneak, c.run, c.jump = 0, 0, sneak, not sneak, false
+    if not op then return end
+    if actor and not actor:isValid() then
+        print('Course unavailable ' .. seen)
+        op = nil
+        return
+    end
+    local diff = (point or actor.position) - self.position
+    local dist = math.sqrt(diff.x^2 + diff.y^2)
+    if op == 'focus' or op == 'aim' then
+        local v = camera.getViewTransform():apply(actor.position + util.vector3(0, 0, height))
+        local yaw = math.atan2(v.x, -v.z)
+        local pitch = -math.atan2(v.y, math.sqrt(v.x^2 + v.z^2))
+        c.yawChange = util.clamp(yaw, -dt*8, dt*8)
+        c.pitchChange = util.clamp(pitch, -dt*5, dt*5)
+        if op == 'focus' and dist > reach then
+            c.movement = math.abs(yaw) < .5 and .75 or 0
+        elseif math.abs(yaw) < .08 and math.abs(pitch) < .10 then
+            finish()
+        end
+        return
+    end
+    if dist < (actor and 125 or 34) and math.abs(diff.z) < (actor and 305 or 90) then
+        if op == 'use' then actor:activateBy(self) end
+        finish()
+        return
+    end
+    local yaw = math.atan2(diff.x, diff.y) - self.rotation:getYaw()
+    yaw = math.atan2(math.sin(yaw), math.cos(yaw))
+    c.yawChange = util.clamp(yaw, -dt*7, dt*7)
+    c.movement = math.abs(yaw) < .75 and 1 or 0
+    if (self.position - last):length() > 18 then last, stuck = self.position, 0 end
+    stuck = stuck + dt
+    if stuck > 1.8 then
+        c.sideMovement = math.floor(stuck/1.6)%2 == 0 and .85 or -.85
+        c.jump = stuck%1.6 < .25
+    end
+    if types.Actor.isSwimming(self) then
+        local goal = op == 'dive' and camera.getPosition() + diff
+            or self.position + util.vector3(diff.x, diff.y, math.max(150, dist*.8))
+        local v = camera.getViewTransform():apply(goal)
+        c.pitchChange = util.clamp(-math.atan2(v.y, math.sqrt(v.x^2 + v.z^2)), -dt*4, dt*4)
+        c.jump = op ~= 'dive'
+    end
+end
+return {engineHandlers = {onFrame = frame}}
