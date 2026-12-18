@@ -22,7 +22,9 @@ The command stops on failure. To run only part of it, use
 `boarding`, `captain`, `report`, `offer`, `cellar`, `accident`, `sufferthorn`,
 `drain`, `sewers`, `crossing`, `prison`, `dreth`, `scales`, `chorrol`,
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
-`atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`, `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick` or `withdraw`. To continue
+`atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
+`abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw` or
+`invitation`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -92,7 +94,10 @@ Laenafil spotted Bendu after the conversation in 68 and again in 70.
 In 70 he fought back and opened the grate at stage 35. The upper chambers and
 direct kill in 71 passed at stage 40 with the medicine still in the cabinet.
 The regular route is tested. The unseen bonus route is still manual. The escape to the
-abbey passed in 72. Next is Ocheeva’s payment.
+abbey passed in 72. The return through the well in 74 earned
+50 gold and one infamy without the bonus and opened Whodunit? at stage 10.
+`build/brotherhood-journal-3` joins the 42 chapters and checks all 55 saves.
+Next is Summitmist Manor.
 
 ## Combining resumed runs
 

@@ -186,6 +186,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Regular', 'Whodunit'):
+        from verify_dark_medicine import inspect_state
+        return inspect_state(state, 100, next_contract=name == 'Whodunit')
     if name == 'Abbey':
         from verify_dark_medicine import inspect_state
         return inspect_state(state, 40, escaped=True)
@@ -279,6 +282,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Regular':
+            if e in loads:
+                gold, infamy = check_progress(state, 'Abbey')
+            else:
+                require(check_progress(state, path.stem) == (gold + 50, infamy + 1), 'Wrong Bad Medicine payment')
         if names[0] == 'Shadowhunt':
             if e in loads:
                 gold, infamy = check_progress(state, 'Unseen')
@@ -943,7 +951,7 @@ def payment(g):
     g.save('Keeper')
 
 
-def approach_ocheeva(g, here):
+def approach_ocheeva(g, here, *, well=False):
     from_foyer = here == 'CheydinhalSanctuary'
     if here == 'CheydinhalSanctuaryQuarters':
         exit_room(g, '04bbfd')
@@ -960,18 +968,22 @@ def approach_ocheeva(g, here):
             pos = g.move('talk ' + ref, 45)
             g.wait(pos, 'Course player ' + there, 60)
     if there == 'CheydinhalSanctuary' and float(location[2]) > 3840 and 600 < float(location[3]) < 1600:
-        if from_foyer:
-            g.walk([(1790,1440,6385), (2129,1309,6389), (2409,1112,6385), (2789,955,6385)])
+        if well:
+            g.walk(list(reversed(json.loads((DRIVER / 'paths.json').read_text())['office-return'])))
         else:
-            g.walk([(2789,955,6385)])
-        g.walk(json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs'][:10])
-        g.walk([(3745,1056,6385)])
+            if from_foyer:
+                g.walk([(1790,1440,6385), (2129,1309,6389), (2409,1112,6385), (2789,955,6385)])
+            else:
+                g.walk([(2789,955,6385)])
+            g.walk(json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs'][:10])
+            g.walk([(3745,1056,6385)])
         try:
             g.move('step 3930 1056 6385', 4)
         except TimeoutError:
             swing(g, '04bbc4')
             g.move('step 3930 1056 6385')
-        g.walk([(4075,1100,6385)])
+        if not well:
+            g.walk([(4075,1100,6385)])
 
 
 def orders(g):
@@ -1326,6 +1338,34 @@ def withdraw(g):
     g.save('Abbey')
 
 
+def return_by_well(g):
+    from oblivion_campaign_map import travel
+    travel(g, 'Cheydinhal - East Gate')
+    path(g, 'well')
+    door(g, '01e550', 'CheydinhalSanctuary ')
+    approach_ocheeva(g, 'CheydinhalSanctuary', well=True)
+
+
+def invitation(g):
+    g.wait(0, 'Course player FortSutchAbbeyExterior', 180)
+    time.sleep(5)
+    return_by_well(g)
+    pos = g.move('talk 025050', 50)
+    g.dialogue(pos, '034896')
+    g.shot('regular')
+    g.click(988,655)
+    g.save('Regular')
+    pos = g.move('talk 025050')
+    g.dialogue(pos, '0275be')
+    g.click(939,410)
+    g.dialogue(pos, '0275bf')
+    g.key('2')
+    g.dialogue(pos, '0275ca')
+    g.shot('invitation')
+    g.click(988,655)
+    g.save('Whodunit')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1368,6 +1408,7 @@ CHAPTERS = {
     'ward': (ward, ['Ward']),
     'roderick': (roderick, ['Roderick']),
     'withdraw': (withdraw, ['Abbey']),
+    'invitation': (invitation, ['Regular', 'Whodunit']),
 }
 
 
