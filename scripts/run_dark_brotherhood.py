@@ -192,6 +192,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Promotion', 'Orders'):
+        from verify_dark_retirement import inspect_state
+        return inspect_state(state, 100, orders=name == 'Orders')
     if name in ('Swim', 'Felled', 'Signet', 'Desk'):
         from verify_dark_retirement import inspect_state
         return inspect_state(state, dict(Swim=10, Felled=20, Signet=30, Desk=40)[name])
@@ -323,6 +326,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Promotion':
+            if e in loads:
+                gold, infamy = check_progress(state, 'Desk')
+            else:
+                require(check_progress(state, path.stem) == (gold + 550, infamy + 1), 'Wrong retirement payment')
         if names[0] == 'AtSanctuary' and e in saves:
             if path.stem == 'AtSanctuary':
                 gold, infamy, skills = check_progress(state, path.stem)
@@ -1903,6 +1911,55 @@ def desk(g):
     g.save('Desk')
 
 
+def promotion(g):
+    from oblivion_campaign_map import Text, screen
+    g.wait(0, 'Course player ICImperialLegionHQExit01', 180)
+    time.sleep(4)
+    return_by_well(g)
+    pos = g.move('talk 025050', 50)
+    g.dialogue(pos, '035e00')
+    g.shot('promotion')
+    g.click(988,655)
+    g.save('Promotion')
+    pos = g.move('talk 025050')
+    g.dialogue(pos, '035e02')
+    g.shot('sealed')
+    g.click(988,655)
+    time.sleep(1)
+    g.key('Tab')
+    time.sleep(.7)
+    g.click(574,435)
+    time.sleep(.7)
+    g.shot('letters')
+    reader = Text()
+    try:
+        for x in (241,157,199,283,325,367,409,451):
+            for y in (562,478,520):
+                g.x('mousemove', x,y)
+                time.sleep(.7)
+                tooltip = reader.read(screen().crop((95,418,630,700)), 6)
+                if 'ordersfromlucienlachance' in re.sub('[^a-z]', '', tooltip.lower()):
+                    break
+            else:
+                continue
+            break
+        else:
+            raise RuntimeError('Cannot find Lucien’s orders')
+    finally:
+        reader.delete(reader.api)
+    g.click(x,y)
+    g.click(75,531)
+    time.sleep(.7)
+    g.shot('letter')
+    g.x('mousemove', 728,445, 'click', '--repeat', 9, '--delay', 120, 5)
+    g.shot('signature')
+    g.click(905,152)
+    time.sleep(.6)
+    g.key('Escape')
+    g.wait(pos, 'setstage quest=' + FORM + '0253c2 stage=30', 7)
+    g.save('Orders')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1959,6 +2016,7 @@ CHAPTERS = {
     'phillida': (phillida, ['Swim', 'Felled']),
     'signet': (signet, ['Signet']),
     'desk': (desk, ['Desk']),
+    'promotion': (promotion, ['Promotion', 'Orders']),
 }
 
 
