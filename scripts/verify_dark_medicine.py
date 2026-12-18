@@ -10,7 +10,7 @@ def inspect(path, stage, next_contract=False):
     return inspect_state(load_save(path), stage, next_contract)
 
 
-def inspect_state(state, stage, next_contract=False):
+def inspect_state(state, stage, next_contract=False, *, escaped=False):
     player = state["player"]
     quests = {quest["quest"]: quest for quest in state["quests"]}
     medicine = quests[form(0x253BD)]
@@ -22,7 +22,9 @@ def inspect_state(state, stage, next_contract=False):
     require((life["phase"] != 0) == (stage >= 40)
             and life["killer"] == (player["reference"] if stage >= 40 else "null"),
             f"Unexpected Roderick death state at stage {stage}")
-    if stage < 100:
+    if escaped:
+        require(stage == 40 and player["cell"] == form(0xA81E), "Unexpected abbey exit")
+    elif stage < 100:
         require(player["cell"] == form(0x30FCE), "Player is outside Fort Sutch")
     cabinet = next(ref for ref in state["references"] if ref["key"] == form(0x31014))
     require(count(player, 0x30FD6) == 1 and count(cabinet, 0x30FD7) == 1 and count(cabinet, 0x30FD6) == 0,

@@ -186,6 +186,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name == 'Abbey':
+        from verify_dark_medicine import inspect_state
+        return inspect_state(state, 40, escaped=True)
     if name == 'Roderick':
         from verify_dark_medicine import inspect_state
         return inspect_state(state, 40)
@@ -1314,6 +1317,15 @@ def roderick(g):
     g.save('Roderick')
 
 
+def withdraw(g):
+    g.wait(0, 'Course player FortSutchInterior', 180)
+    path(g, 'withdraw')
+    door(g, '04b761', 'FortSutchAbbeyExterior')
+    time.sleep(2)
+    g.shot('outside')
+    g.save('Abbey')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1355,6 +1367,7 @@ CHAPTERS = {
     'grate': (grate, ['Grate']),
     'ward': (ward, ['Ward']),
     'roderick': (roderick, ['Roderick']),
+    'withdraw': (withdraw, ['Abbey']),
 }
 
 

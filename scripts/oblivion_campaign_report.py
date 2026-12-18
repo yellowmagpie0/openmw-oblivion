@@ -13,6 +13,7 @@ SCENES = {
     'grate': ('Under the fort', 'grate', 'Bendu opens the grate leading to the upper chambers.'),
     'ward': ('The upper chambers', None, 'The path climbs toward the medicine cabinet.'),
     'roderick': ('Bad Medicine', 'roderick', 'With his cover blown, Bendu kills Roderick directly.'),
+    'withdraw': ('Back into the open', 'outside', 'Bendu retraces the flooded passage to the abbey.'),
     'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
     'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),
