@@ -639,6 +639,12 @@ def return_to_sanctuary(g, *, meeting_hour=None):
     path(g, 'ocheeva')
 
 
+def descend_quarters(g):
+    g.walk([(2420,520,6385), (2410,295,6330), (2420,70,6257),
+            (2190,-85,6257), (2010,-155,6257), (1760,-182,6257),
+            (1570,-370,6257), (1400,-620,6257)])
+
+
 def return_to_vicente(g):
     return_to_sanctuary(g, meeting_hour=16)
     # Arrive for Vicente's afternoon meeting instead of following him on the stairs.
@@ -653,9 +659,7 @@ def return_to_vicente(g):
         pos = g.move('talk 01846c', 35)
         g.wait(pos, 'Course player ' + cell, 60)
         # Clear the inside corner at the foot of the stairs before tracking Vicente.
-        g.walk([(2420,520,6385), (2410,295,6330), (2420,70,6257),
-                (2190,-85,6257), (2010,-155,6257), (1760,-182,6257),
-                (1570,-370,6257), (1400,-620,6257)])
+        descend_quarters(g)
     elif cell != 'CheydinhalSanctuary':
         raise RuntimeError(f'Unexpected meeting location {cell}')
 
@@ -2083,6 +2087,17 @@ def practice(g):
         purify(g, ref)
 
 
+def brothers(g):
+    g.wait(0, 'Course player CheydinhalSanctuaryTrainingRoom', 180)
+    guarded(g, 'practice-exit')
+    door(g, '04cf80', 'CheydinhalSanctuary ')
+    guarded(g, 'to-quarters')
+    door(g, '01846c', 'CheydinhalSanctuaryQuarters')
+    descend_quarters(g)
+    for ref in PURGE[4:6]:
+        purify(g, ref)
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2146,6 +2161,7 @@ CHAPTERS = {
     'mandate': (mandate, ['Mandate']),
     'betrayal': (betrayal, ['Purified025050']),
     'practice': (practice, ['Purified' + ref for ref in PURGE[1:4]]),
+    'brothers': (brothers, ['Purified' + ref for ref in PURGE[4:6]]),
 }
 
 

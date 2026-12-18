@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal` or `practice`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice` or `brothers`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -121,7 +121,7 @@ infamy, promotion, sealed orders and Fort Farragut marker. Runs 132 and 133 cont
 Runs 139 and 140 verified the two levers, gates, Lucien’s orders, gifts, rank
 and target flags. Run 144 verified Ocheeva’s death, attribution,
 counter and unchanged infamy. Run 149 verified three more in the training room.
-Next are Teinaava, Vicente and the final target.
+Run 151 verified Teinaava and Vicente in the living quarters. One target remains.
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.
