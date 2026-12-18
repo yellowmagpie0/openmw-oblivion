@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def inspect(path, stage, *, orders=False):
-    state = load_save(path)
+    return inspect_state(load_save(path), stage, orders=orders)
+
+
+def inspect_state(state, stage, *, orders=False):
     player = state["player"]
     refs = {row["key"]: row for row in state["references"]}
     quests = {row["quest"]: row for row in state["quests"]}
@@ -15,11 +18,11 @@ def inspect(path, stage, *, orders=False):
     stages = [s for s in (10, 20, 30, 40, 100) if s <= stage]
     require(contract["stage"] == stage and contract["running"] == (stage < 100)
             and contract["completed_stages"] == stages and [row["stage"] for row in contract["journal"]] == stages,
-            f"Unexpected Permanent Retirement journal in {path.name}")
+            f"Unexpected Permanent Retirement journal at stage {stage}")
     phillida = form(0x15EB0)
     life = next(row for row in state["native_actor_life"] if row["actor"] == phillida)
     require(life["phase"] == int(stage >= 20) and count(player, 0x3266D) == int(stage == 10),
-            f"Unexpected Rose or life state in {path.name}")
+            f"Unexpected Rose or life state at stage {stage}")
     if stage == 10:
         actor = next(row for row in state["actor_ai"] if row["actor"] == phillida)
         require(actor["package"] == form(0x1778E6), "Phillida is outside his swim package")
@@ -31,7 +34,7 @@ def inspect(path, stage, *, orders=False):
                       and row["unit"].startswith(form(0x35E0A) + "@"))
         require(script["locals"][1]["value"] == 1, "The Rose hit script did not run")
     require(count(player, 0x1778DB) == int(stage == 30) and count(refs[phillida], 0x1778DB) == int(stage == 20),
-            f"Unexpected finger owner in {path.name}")
+            f"Unexpected finger owner at stage {stage}")
     if stage >= 30:
         require(count(player, 0x86967) == 1, "Missing Imperial Watch Office Key")
     if stage >= 40:

@@ -192,6 +192,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Swim', 'Felled'):
+        from verify_dark_retirement import inspect_state
+        return inspect_state(state, 10 if name == 'Swim' else 20)
     if name == 'Pond':
         equipped = {s['base'] for s in state['player']['inventory'] if s['equipped_slots']}
         require({form(0x34897), form(0x3266D)} <= equipped, 'Missing Shadowhunt or Rose of Sithis')
@@ -1783,6 +1786,35 @@ def pond(g):
     g.save('Pond')
 
 
+def phillida(g):
+    g.wait(0, 'Course player LeyawiinExterior15', 180)
+    time.sleep(4)
+    wait_until(g, 15)
+    g.walk([(93829,-143554,73)])
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(1)
+    g.move('sneak')
+    g.move('aim 015eb0 55')
+    g.shot('lookout')
+    g.wait(0, '015eb0 package=' + FORM + '1778e6 .*reason=package-selected', 180)
+    # Restore first person after the idle camera starts during the stakeout.
+    g.x('mousemove_relative', '8', '0')
+    time.sleep(5)
+    g.move('aim 015eb0 49')
+    g.shot('quarry')
+    g.save('Swim')
+    pos = g.move('aim 015eb0 49')
+    g.x('mousedown', 1, 'sleep', '1.55', 'mouseup', 1)
+    g.wait(pos, 'Player arrow released: .*bow=' + FORM + '034897 ammo=' + FORM + '03266d', 6)
+    g.wait(pos, 'Player arrow impact: .*target=' + FORM + '015eb0', 6)
+    g.wait(pos, 'setstage quest=' + FORM + '0253c1 stage=20')
+    g.move('stand')
+    g.key('f')
+    g.save('Felled')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1836,6 +1868,7 @@ CHAPTERS = {
     'nels': (nels, ['NelsAlone', 'Released']),
     'rose': (rose, ['AtSanctuary', 'Blessing', 'Rose']),
     'pond': (pond, ['Pond']),
+    'phillida': (phillida, ['Swim', 'Felled']),
 }
 
 
