@@ -8,6 +8,7 @@ from verify_isles_roundtrip import digest
 
 SCENES = {
     'anvil': ('West to Anvil', 'anvil', 'Bendu reaches Horse Whisperer Stables.'),
+    'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
     'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),
     'potion': ('Provisions', 'purchase', 'Bendu buys a weak potion of invisibility for 85 gold.'),

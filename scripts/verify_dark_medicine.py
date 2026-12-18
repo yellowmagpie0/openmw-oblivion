@@ -7,18 +7,21 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def inspect(path, stage, next_contract=False):
-    state = load_save(path)
+    return inspect_state(load_save(path), stage, next_contract)
+
+
+def inspect_state(state, stage, next_contract=False):
     player = state["player"]
     quests = {quest["quest"]: quest for quest in state["quests"]}
     medicine = quests[form(0x253BD)]
     stages = [value for value in (10, 12, 15, 35, 40, 100) if value <= stage]
     require(medicine["stage"] == stage and medicine["running"] == (stage < 100)
             and medicine["completed_stages"] == stages and [entry["stage"] for entry in medicine["journal"]] == stages,
-            f"Unexpected Bad Medicine journal in {path.name}")
+            f"Unexpected Bad Medicine journal at stage {stage}")
     life = next(actor for actor in state["native_actor_life"] if actor["actor"] == form(0x314DD))
     require((life["phase"] != 0) == (stage >= 40)
             and life["killer"] == (player["reference"] if stage >= 40 else "null"),
-            f"Unexpected Roderick death state in {path.name}")
+            f"Unexpected Roderick death state at stage {stage}")
     if stage < 100:
         require(player["cell"] == form(0x30FCE), "Player is outside Fort Sutch")
     cabinet = next(ref for ref in state["references"] if ref["key"] == form(0x31014))

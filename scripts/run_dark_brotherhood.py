@@ -186,6 +186,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name == 'Inside':
+        from verify_dark_medicine import inspect_state
+        return inspect_state(state, 15)
     if name in ('Hint', 'Invisibility', 'Anvil', 'Sutch'):
         quest = next(q for q in state['quests'] if q['quest'] == form(0x253BD))
         require(quest['completed_stages'] == [10,12] and count(state['player'], 0x30FD6) == 1, 'Missing clue or poison')
@@ -1221,6 +1224,24 @@ def west(g):
     g.save('Sutch')
 
 
+def abbey(g):
+    g.wait(0, 'Course player FortSutchAbbeyExterior', 180)
+    time.sleep(4)
+    g.rest(24)
+    g.move('vault -190980 10130 3873', 30)
+    time.sleep(.9)
+    g.move('aim 04b762 0')
+    g.shot('hatch')
+    pos = g.move('use 04b762')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '04b762')
+    time.sleep(.7)
+    for x, delay in [(566, .46), (641, .55), (716, .46)]:
+        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
+        time.sleep(.5)
+    g.wait(pos, 'Course player FortSutchInterior', 60)
+    g.save('Inside')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1256,6 +1277,7 @@ CHAPTERS = {
     'potion': (potion, ['Invisibility']),
     'anvil': (anvil, ['Anvil']),
     'west': (west, ['Sutch']),
+    'abbey': (abbey, ['Inside']),
 }
 
 

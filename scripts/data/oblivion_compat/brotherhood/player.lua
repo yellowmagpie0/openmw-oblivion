@@ -27,7 +27,7 @@ local function read()
     local a = {}
     for s in line:gmatch('%S+') do a[#a+1] = s end
     op = a[2]
-    if op == 'step' or op == 'dive' then
+    if op == 'vault' or op == 'step' or op == 'dive' then
         point = util.vector3(tonumber(a[3]), tonumber(a[4]), tonumber(a[5]))
     elseif op == 'stand' or op == 'sneak' or op == 'idle' then
         sneak = op == 'sneak'
@@ -117,6 +117,9 @@ local function frame(dt)
     if stuck > 1.8 then
         c.sideMovement = math.floor(stuck/1.6)%2 == 0 and .85 or -.85
         c.jump = stuck%1.6 < .25
+    end
+    if op == 'vault' and c.movement > 0 and dist > 110 and dist < 222 then
+        c.jump = elapsed%1.3 < .35
     end
     if types.Actor.isSwimming(self) then
         local goal = op == 'dive' and camera.getPosition() + diff
