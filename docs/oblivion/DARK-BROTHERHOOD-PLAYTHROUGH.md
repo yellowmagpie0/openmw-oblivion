@@ -83,7 +83,17 @@ and 14's DarkWhodunitRestored. The medicine stayed with Bendu. Ocheeva awarded
 50 gold and one infamy, without The Deceiver’s Finery. The unseen escape and
 bonus in the earlier campaign below are not results of this run.
 
-Next, begin Whodunit? from DarkWhodunitRestored. Permanent Retirement,
+### Whodunit?
+
+In 14 Bendu wore common clothes and won over Matilde and Dovesi with Voice of the
+Emperor. He caught Matilde in the cellar and Dovesi and Neville asleep upstairs.
+Nels went for mead, leaving Primo alone. Bendu followed Nels downstairs last.
+The eleven-save `verify_dark_whodunit.py` run passed (`rosecheck.log`).
+It checked each private encounter, the release and report, 50 gold, one infamy
+and five two-point increases through Blessing, Rose and 15's RoseRestored.
+The journal in `build/db-dec17/journal/index.html` has 71 frames through the briefing.
+
+Next, take Shadowhunt and the Rose to Leyawiin from 15's Black. Permanent Retirement,
 the Purification, the dead drops and the Listener handoff remain ahead.
 
 ## Earlier campaign
