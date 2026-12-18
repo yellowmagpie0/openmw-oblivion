@@ -24,6 +24,7 @@ SCENES = {
     'primo': ('Down to the last two', 'mead', 'Nels goes to fetch mead, leaving Primo alone.'),
     'nels': ('The last guest', 'released', 'After a final visit to the cellar, Bendu steps back onto the streets of Skingrad.'),
     'rose': ('The Rose of Sithis', 'blessing', 'Ocheeva awards the Night Mother’s Blessing and gives Bendu a single arrow.'),
+    'pond': ('The Leyawiin pond', 'pond', 'Bendu readies Shadowhunt and the Rose of Sithis.'),
     'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
     'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),

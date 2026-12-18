@@ -192,6 +192,11 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name == 'Pond':
+        equipped = {s['base'] for s in state['player']['inventory'] if s['equipped_slots']}
+        require({form(0x34897), form(0x3266D)} <= equipped, 'Missing Shadowhunt or Rose of Sithis')
+        from verify_dark_whodunit import inspect_state
+        return inspect_state(state, 5, 100, handoff=True)
     if name in ('AtSanctuary', 'Blessing', 'Rose'):
         from verify_dark_whodunit import inspect_state
         return inspect_state(state, 5, 30 if name == 'AtSanctuary' else 100, handoff=name == 'Rose')
@@ -871,7 +876,7 @@ def scales(g):
     g.save('Motierre')
 
 
-def equip_weapon(g, name):
+def equip_weapon(g, name, *, ammo=False):
     from difflib import SequenceMatcher
     from oblivion_campaign_map import Text, screen
 
@@ -885,7 +890,7 @@ def equip_weapon(g, name):
     g.click(268, 433)
     reader = Text()
     try:
-        for x in (155, 197, 239, 281):
+        for x in (155, 197, 239, 281, 324, 366):
             for y in (519, 476, 562, 605):
                 g.x('mousemove', x, y)
                 time.sleep(.7)
@@ -897,7 +902,7 @@ def equip_weapon(g, name):
                 g.x('mousemove', 655, 400)
                 time.sleep(.7)
                 title = reader.read(screen().crop((95,390,520,414)))
-                if not matches(title):
+                if not ammo and not matches(title):
                     raise RuntimeError(f'Equipped {title} instead of {name}')
                 g.key('Escape')
                 return
@@ -1426,13 +1431,14 @@ def invitation(g):
     g.save('Whodunit')
 
 
-def skingrad(g):
-    from oblivion_campaign_map import travel
+def exit_by_well(g):
     cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
     if cell == 'CheydinhalSanctuary':
         pos = g.move('locate 025050')
         location = g.wait(pos, r'Course location (\w+) \(([-.0-9]+), ([-.0-9]+)')
         if float(location[2]) > 3840 and 600 < float(location[3]) < 1600:
+            if float(location[3]) < 900:
+                g.walk([(4142,883,6384)])
             g.walk([(3986,1044,6390)])
             path(g, 'office-return')
             door(g, '026e69', 'CheydinhalExterior')
@@ -1440,6 +1446,11 @@ def skingrad(g):
             leave_sanctuary(g)
     else:
         leave_sanctuary(g)
+
+
+def skingrad(g):
+    from oblivion_campaign_map import travel
+    exit_by_well(g)
     travel(g, 'Skingrad - East Gate')
     pos = g.mark()
     path(g, 'summitmist')
@@ -1761,6 +1772,17 @@ def rose(g):
     g.save('Rose')
 
 
+def pond(g):
+    from oblivion_campaign_map import travel
+    exit_by_well(g)
+    travel(g, 'Leyawiin - North East Gate')
+    guarded(g, 'pond')
+    equip_weapon(g, 'Shadowhunt')
+    equip_weapon(g, 'Rose of Sithis', ammo=True)
+    g.shot('pond')
+    g.save('Pond')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1813,6 +1835,7 @@ CHAPTERS = {
     'primo': (primo, ['PrimoAlone', 'Primo']),
     'nels': (nels, ['NelsAlone', 'Released']),
     'rose': (rose, ['AtSanctuary', 'Blessing', 'Rose']),
+    'pond': (pond, ['Pond']),
 }
 
 
