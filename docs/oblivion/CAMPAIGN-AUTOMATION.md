@@ -84,6 +84,24 @@ hotel interviews in `build/dark-auto52`, `build/dark-auto54/gardens`,
 The private visit, direct kill without a skooma trade, Shadowhunt,
 50 gold, one infamy and poison passed. Next is Bad Medicine at stage 10. The separate ending check does not fill the gap.
 
+## Combining resumed runs
+
+Supply the original seed and each run directory in chronological order.
+The report includes only chapters with `verified.json`. Failed attempts
+are retained in the original directories. Duplicate chapters, gaps, a
+different input hash or an altered checkpoint fail the command. No game
+is launched by this reporting step.
+
+```sh
+python3 scripts/oblivion_campaign_report.py --output build/combined-001 \
+    --seed build/db-dec17/Start.omwsave build/db-course-001 build/db-course-002
+```
+
+The December 18 local `build/brotherhood-journal-1/index.html` links 30
+chapters and 42 saves from Bruma through the Bad Medicine assignment
+across 20 invocations. It includes the initial uninterrupted run and
+resumptions from earned checkpoints as the route was extended.
+
 ## Independent checkpoint checks
 
 These Linux integration tests play **segments from earned saves**. Running

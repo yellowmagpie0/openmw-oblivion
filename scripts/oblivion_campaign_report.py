@@ -40,16 +40,22 @@ SCENES = {
 }
 
 
-def publish(out, chapters, source):
+def publish(out, chapters, source, *, directories=None):
     previous = digest(source)
     rows = []
     scenes = []
     for name, expected in chapters.items():
-        directory = out / name
+        directory = directories[name] if directories else out / name
+        if not rows or directory.parent != last_run:
+            scenes.append(f'<h3>Run · {escape(directory.parent.name)}</h3>')
+            last_run = directory.parent
         info = json.loads((directory / 'verified.json').read_text())
         if info['chapter'] != name or info['input_sha256'] != previous:
             raise ValueError(f'Broken input chain at {name}')
         events = [json.loads(line) for line in (directory / 'events.jsonl').read_text().splitlines()]
+        loads = [e for e in events if e['event'] == 'load-complete']
+        if len(loads) != 1 or loads[0]['save_sha256'] != previous:
+            raise ValueError(f'Unexpected load at {name}')
         saves = [e for e in events if e['event'] == 'save-complete' and Path(e['save']).stem != 'Autosave']
         if not expected or [Path(e['save']).stem for e in saves] != expected:
             raise ValueError(f'Unexpected saves at {name}')
@@ -60,7 +66,7 @@ def publish(out, chapters, source):
         previous = info['sha256']
         if previous != saves[-1]['save_sha256'] or (directory / info['save']).resolve() != path:
             raise ValueError(f'Broken output chain at {name}')
-        rows.append(dict(chapter=name, input_sha256=info['input_sha256'], sha256=previous, saves=expected))
+        rows.append(dict(chapter=name, run=directory.parent.name, input_sha256=info['input_sha256'], sha256=previous, saves=expected))
         title, image, caption = SCENES[name]
         photo = ''
         if image:
@@ -84,3 +90,34 @@ small{{letter-spacing:.15em;text-transform:uppercase}}summary{{cursor:pointer}}i
 {''.join(scenes)}</main></html>"""
     (out / 'index.html').write_text(page, encoding='utf-8')
     (out / 'results.json').write_text(json.dumps(dict(passed=True, chapters=rows), indent=2) + '\n')
+
+
+def combine(out, runs, source, chapters):
+    """Require contiguous chapter names in the supplied run order and recheck every hash."""
+    selected = {}
+    for run in runs:
+        for name in chapters:
+            if (run / name / 'verified.json').is_file():
+                if name in selected:
+                    raise ValueError(f'Duplicate chapter {name}')
+                selected[name] = run / name
+    if not selected:
+        raise ValueError('No verified chapters')
+    names = list(chapters)
+    first = names.index(next(iter(selected)))
+    if list(selected) != names[first:first + len(selected)]:
+        raise ValueError('Missing or out-of-order chapters')
+    out.mkdir(parents=True)
+    publish(out, {n: chapters[n] for n in selected}, source, directories=selected)
+
+
+if __name__ == '__main__':
+    import argparse
+    from run_dark_brotherhood import CHAPTERS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--seed', type=Path, required=True)
+    parser.add_argument('runs', nargs='+', type=Path)
+    args = parser.parse_args()
+    combine(args.output.resolve(), [run.resolve(strict=True) for run in args.runs],
+            args.seed, {name: chapter[1] for name, chapter in CHAPTERS.items()})

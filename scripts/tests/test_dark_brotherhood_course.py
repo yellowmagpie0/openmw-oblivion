@@ -93,7 +93,7 @@ class CourseTest(unittest.TestCase):
         (folder / 'userdata').mkdir(parents=True)
         source = self.out / 'source'
         source.write_bytes(b'original')
-        events = []
+        events = [dict(event='load-complete', save_sha256=course.digest(source))]
         for name in ['Bruma', 'Inn']:
             save = folder / 'userdata' / (name + '.omwsave')
             save.write_text(name)
@@ -102,7 +102,7 @@ class CourseTest(unittest.TestCase):
         info = dict(chapter='road', input_sha256=course.digest(source), sha256=course.digest(save),
                     save='userdata/Inn.omwsave')
         (folder / 'verified.json').write_text(json.dumps(info))
-        first = Path(events[0]['save'])
+        first = Path(events[1]['save'])
         first.write_text('changed')
         with self.assertRaisesRegex(ValueError, 'Checkpoint changed'):
             publish(self.out, {'road': ['Bruma', 'Inn']}, source)
@@ -136,3 +136,14 @@ class CourseTest(unittest.TestCase):
         leave.assert_not_called()
         g.move.assert_any_call('talk 04cf55', 45)
         g.save.assert_called_once_with('Wanderer')
+
+    def test_combined_report_rejects_missing_and_repeated_chapters(self):
+        from oblivion_campaign_report import combine
+        chapters = dict(first=['one'], middle=['two'], last=['three'])
+        run = self.out / 'run'
+        for name in ('first', 'last'):
+            (run / name).mkdir(parents=True)
+            (run / name / 'verified.json').touch()
+        for runs, message in (([run], 'Missing'), ([run, run], 'Duplicate')):
+            with self.assertRaisesRegex(ValueError, message):
+                combine(self.out / 'report', runs, self.out / 'seed', chapters)
