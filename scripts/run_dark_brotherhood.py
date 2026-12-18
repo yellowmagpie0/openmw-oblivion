@@ -127,7 +127,7 @@ class Game:
         self.wait(pos, 'Course saved ' + name, 60)
         print('Saved', name, flush=True)
 
-    def kill(self, ref, height, attempts=16):
+    def kill(self, ref, height, attempts=16, *, reach=None):
         pos = self.mark()
         death = f'actor={FORM}{ref} killer=dynamic:player'
         for attempt in range(attempts):
@@ -136,7 +136,8 @@ class Game:
             if attempt == 1 and 'melee selection: actor=dynamic:player' not in self.since(pos):
                 self.key('f')
                 time.sleep(1)
-            self.move(f'focus {ref} {height} ' + ('125' if ref in ('003461', '025001') else '96'))
+            distance = reach or (125 if ref in ('003461', '025001') else 96)
+            self.move(f'focus {ref} {height} {distance}')
             self.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
         self.wait(pos, death, 3)
 
@@ -2056,7 +2057,7 @@ def purify(g, ref):
     g.shot('last-' + ref)
     g.key('f')
     time.sleep(1)
-    g.kill(ref, 53)
+    g.kill(ref, 53, reach=125)
     time.sleep(1)
     g.move('stand')
     time.sleep(2)
@@ -2070,6 +2071,16 @@ def betrayal(g):
     time.sleep(3)
     return_by_well(g, hour=16)
     purify(g, '025050')
+
+
+def practice(g):
+    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    guarded(g, 'hall')
+    door(g, '04cf55', 'CheydinhalSanctuaryTrainingRoom')
+    for route, ref in zip(('practice', 'dummy', 'alcove'), PURGE[1:4]):
+        g.move("sneak")
+        guarded(g, route)
+        purify(g, ref)
 
 
 CHAPTERS = {
@@ -2134,6 +2145,7 @@ CHAPTERS = {
     'chamber': (chamber, ['Chamber']),
     'mandate': (mandate, ['Mandate']),
     'betrayal': (betrayal, ['Purified025050']),
+    'practice': (practice, ['Purified' + ref for ref in PURGE[1:4]]),
 }
 
 
