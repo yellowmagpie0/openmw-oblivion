@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo` or `nels`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels` or `rose`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -106,7 +106,10 @@ alliance. The second evening in 101 and Dovesi’s private bedroom
 encounter in 106 passed. In 108 Neville’s conversation triggered
 his trip upstairs. Both private encounter saves passed. In 115 Bendu talked to Nels at dinner,
 then found Primo alone. In 116 he followed Nels to the cellar and left
-through the front door with all five private encounters verified. Next is the reward.
+through the front door with all five private encounters verified. The payment, five
+Blessing skill increases and Rose of Sithis passed in 117.
+The combined journal `build/brotherhood-journal-4` covers 51 chapters and
+71 earned saves. Next is Permanent Retirement.
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.

@@ -186,6 +186,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('AtSanctuary', 'Blessing', 'Rose'):
+        from verify_dark_whodunit import inspect_state
+        return inspect_state(state, 5, 30 if name == 'AtSanctuary' else 100, handoff=name == 'Rose')
     if name in ('PrimoAlone', 'Primo', 'NelsAlone', 'Released'):
         from verify_dark_whodunit import inspect_state
         dead = dict(PrimoAlone=3, Primo=4, NelsAlone=4, Released=5)[name]
@@ -306,6 +309,12 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'AtSanctuary' and e in saves:
+            if path.stem == 'AtSanctuary':
+                gold, infamy, skills = check_progress(state, path.stem)
+                reward = (gold + 50, infamy + 1, tuple(skill + 2 for skill in skills))
+            else:
+                require(check_progress(state, path.stem) == reward, 'Wrong Summitmist payment or blessing')
         if names[0] == 'Regular':
             if e in loads:
                 gold, infamy = check_progress(state, 'Abbey')
@@ -1707,6 +1716,29 @@ def nels(g):
     g.save('Released')
 
 
+def rose(g):
+    g.wait(0, 'Course player SkingradExteriorNE', 180)
+    time.sleep(4)
+    return_by_well(g)
+    g.save('AtSanctuary')
+    pos = g.move('talk 025050', 50)
+    g.dialogue(pos, '0275c1')
+    g.shot('blessing')
+    g.click(988,655)
+    g.save('Blessing')
+    pos = g.move('talk 025050')
+    g.dialogue(pos, '035df0')
+    g.click(939,410)
+    g.dialogue(pos, '035df1')
+    g.key('2')
+    g.dialogue(pos, '035df3')
+    g.key('1')
+    g.dialogue(pos, '032be9')
+    g.shot('rose')
+    g.click(988,655)
+    g.save('Rose')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1758,6 +1790,7 @@ CHAPTERS = {
     'neville': (neville, ['NevilleAlone', 'Neville']),
     'primo': (primo, ['PrimoAlone', 'Primo']),
     'nels': (nels, ['NelsAlone', 'Released']),
+    'rose': (rose, ['AtSanctuary', 'Blessing', 'Rose']),
 }
 
 
