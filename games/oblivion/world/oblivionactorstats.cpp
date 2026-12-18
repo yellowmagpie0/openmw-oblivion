@@ -612,7 +612,7 @@ namespace MWWorld
         return passiveRemovalOrder(store, *values.mPassiveAbilities, ESM4::SpellData::Disease);
     }
 
-    enum class PassiveAbilitySource { ActorValues, NpcCarry, Creature };
+    enum class PassiveAbilitySource { ActorValues, Npc, Creature };
 
     static bool isInnateWaterWalking(const ESM4::SpellEffect& effect)
     {
@@ -647,7 +647,7 @@ namespace MWWorld
                 if (health && health->mHasParalysisResistance && effect.mId == ESM::fourCC("REHE"))
                     continue; // The resident Health update owns this lane.
                 if (effect.mRange != ESM4::SpellEffect::Self || effect.mArea != 0 || effect.mScriptEffect
-                    || (source != PassiveAbilitySource::NpcCarry && effect.mId == ESM::fourCC("FTHR"))
+                    || (source != PassiveAbilitySource::Npc && effect.mId == ESM::fourCC("FTHR"))
                     || !ESM4::compiledPassiveValueModifierDefinition(effect.mId))
                     throw std::invalid_argument("unsupported native passive effect class, range or area");
                 const ESM4::EffectSetting* definition = nullptr;
@@ -683,7 +683,7 @@ namespace MWWorld
         return resolveOblivionPassiveAbilityInputs(store, spells, PassiveAbilitySource::ActorValues);
     }
 
-    std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcCarryAbilityInputs(
+    std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcPassiveAbilityInputs(
         const ESMStore& store, const ESM::FormKey& base)
     {
         const auto* npc = store.search<ESM4::Npc>(base);
@@ -691,31 +691,43 @@ namespace MWWorld
             return std::nullopt;
         const auto& spells = store.get<ESM4::Spell>();
         std::vector<ESM::FormKey> abilities;
-        for (const auto id : npc->mSpell)
-        {
-            const auto* spell = spells.search(id);
-            if (!spell || !spell->mData || spell->mData->mType != ESM4::SpellData::Ability || (spell->mFlags & ESM4::Rec_Deleted)
-                || spell->mEffects.empty())
-                continue;
-            if (!std::all_of(spell->mEffects.begin(), spell->mEffects.end(), [](const ESM4::SpellEffect& effect) {
-                    return effect.mId == ESM::fourCC("FTHR")
-                        || effect.mId == ESM::fourCC("CHML")
-                        || (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue == ESM4::AV::Strength);
-                }))
-                continue;
-            const auto key = spells.findFormKey(ESM::RefId(id));
-            if (!key)
-                return std::nullopt;
-            if (const auto* winner = store.getFormKeyIndex().winner(*key);
-                winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL))
-                return std::nullopt;
-            abilities.push_back(*key);
-        }
+        const auto collect = [&](const std::vector<ESM::FormId>& ids, bool racial) {
+            for (const auto id : ids)
+            {
+                const auto* spell = spells.search(id);
+                if (!spell || !spell->mData || spell->mData->mType != ESM4::SpellData::Ability
+                    || (spell->mFlags & ESM4::Rec_Deleted) || spell->mEffects.empty())
+                    continue;
+                // Keep each ability intact. A race can also grant unrelated
+                // spells, powers and abilities with unsupported effect types.
+                if (!std::all_of(spell->mEffects.begin(), spell->mEffects.end(), [racial](const auto& effect) {
+                        if (effect.mId == ESM::fourCC("WABR"))
+                            return effect.mRange == ESM4::SpellEffect::Self && !effect.mArea && !effect.mScriptEffect
+                                && !effect.mDuration && !effect.mMagnitude;
+                        return !racial && (effect.mId == ESM::fourCC("FTHR") || effect.mId == ESM::fourCC("CHML")
+                            || (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue == ESM4::AV::Strength));
+                    }))
+                    continue;
+                const auto key = spells.findFormKey(ESM::RefId(id));
+                if (!key)
+                    return false;
+                if (const auto* winner = store.getFormKeyIndex().winner(*key);
+                    winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL))
+                    return false;
+                abilities.push_back(*key);
+            }
+            return true;
+        };
+        if (!collect(npc->mSpell, false))
+            return std::nullopt;
+        if (const auto* race = store.get<ESM4::Race>().search(npc->mRace);
+            race && !(race->mFlags & ESM4::Rec_Deleted) && !collect(race->mBonusSpells, true))
+            return std::nullopt;
         if (abilities.empty())
             return std::vector<ESM4::PassiveAbilityInput>{};
         try
         {
-            return resolveOblivionPassiveAbilityInputs(store, abilities, PassiveAbilitySource::NpcCarry);
+            return resolveOblivionPassiveAbilityInputs(store, abilities, PassiveAbilitySource::Npc);
         }
         catch (const std::invalid_argument&)
         {

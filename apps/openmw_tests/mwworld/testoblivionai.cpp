@@ -12,6 +12,7 @@
 */
 #include <games/oblivion/mechanics/actors.hpp>
 #include <gtest/gtest.h>
+#include <components/esm4/actorvalueids.hpp>
 
 #include <array>
 
@@ -1308,6 +1309,81 @@ TEST(OblivionAiTest, ExteriorTargetApproachCanFollowLinkedCellsInTheSameWorld)
 
     ASSERT_TRUE(service.setNodeEnabled({ first.mFormKey, 1 }, false));
     EXPECT_FALSE(MWMechanics::shorterOblivionPathgridApproach(service, key(1), start, target, {}, key(2), exterior));
+}
+
+TEST(OblivionActorBreathTest, ActivatingAnExistingNpcAppliesRacialWaterBreathingOnce)
+{
+    TestingOpenMW::NativeWorldFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    auto& combat = *MWMechanics::combatService(world);
+    MWClass::Npc::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
+    world.setupPlayer();
+
+    const auto stable = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
+    constexpr auto code = ESM::fourCC("WABR");
+    constexpr auto av = ESM4::AV::WaterBreathing;
+    ESM4::EffectSetting effect{};
+    effect.mId = {0x910, 0};
+    effect.mEffectCode = code;
+    effect.mData.emplace();
+    effect.preparePassiveValueModifierDefinition();
+    store.getWritable<ESM4::EffectSetting>().insertStatic(effect, stable(0x910));
+
+    ESM4::Spell breath{};
+    breath.mId = {0x912, 0};
+    breath.mFormKey = stable(0x912);
+    breath.mData = ESM4::SpellData{4, 0, 0, 0, {}};
+    breath.mEffects = {{code, 0, 0, 0, ESM4::SpellEffect::Self, av, {}}};
+    store.getWritable<ESM4::Spell>().insertStatic(breath, breath.mFormKey);
+    auto mixed = breath;
+    mixed.mId = {0x916, 0};
+    mixed.mFormKey = stable(0x916);
+    mixed.mEffects.push_back({ESM::fourCC("FOAT"), 15, 0, 0, 0, 0, {}});
+    store.getWritable<ESM4::Spell>().insertStatic(mixed, mixed.mFormKey);
+
+    ESM4::Race race{};
+    race.mId = {0x915, 0};
+    race.mBonusSpells = {mixed.mId, breath.mId, breath.mId};
+    race.mAttribMale = race.mAttribFemale = {40, 40, 40, 40, 40, 40, 40, 40};
+    store.getWritable<ESM4::Race>().insertStatic(race, stable(0x915));
+    auto npc = *store.search<ESM4::Npc>(stable(0x800));
+    npc.mId = {0x913, 0};
+    npc.mFormKey = stable(0x913);
+    npc.mRace = race.mId;
+    npc.mData.attribs.strength = 45;
+    npc.mInventory.clear();
+    npc.mSpell.clear();
+    store.getWritable<ESM4::Npc>().insertStatic(npc, npc.mFormKey);
+    ESM4::ActorCharacter reference{};
+    reference.mId = {0x914, 0};
+    reference.mFormKey = stable(0x914);
+    reference.mBaseObj = npc.mId;
+    reference.mBaseKey = npc.mFormKey;
+    store.getWritable<ESM4::ActorCharacter>().insertStatic(reference, reference.mFormKey);
+    MWWorld::LiveCellRef<ESM4::Npc> live(reference, store.search<ESM4::Npc>(npc.mFormKey));
+    const MWWorld::Ptr actor(&live);
+    combat.initializeNonPlayerActor(actor, store, {}, ESM4::ActorValueProcess::Low, {});
+    ASSERT_FALSE(combat.findActorValues(reference.mFormKey)->mPassiveAbilities);
+
+    const auto activate = [&] {
+        combat.initializeNonPlayerActor(actor, store, {}, ESM4::ActorValueProcess::Active, {}, true);
+    };
+    activate();
+    const auto applied = *combat.findActorValues(reference.mFormKey);
+    ASSERT_TRUE(applied.mPassiveAbilities);
+    ASSERT_EQ(applied.mPassiveAbilities->size(), 1u);
+    EXPECT_EQ(applied.mPassiveAbilities->front().mSpell, breath.mFormKey);
+    EXPECT_EQ(combat.getNonPlayerValue(actor, av), 1.f);
+    activate();
+    EXPECT_EQ(*combat.findActorValues(reference.mFormKey), applied);
+
+    const auto submerged = combat.updateNonPlayerBreath(actor, 60.f, true, false, {4, .3f, .2f}, {});
+    ASSERT_TRUE(submerged);
+    EXPECT_FALSE(submerged->mDrowning);
+    EXPECT_EQ(submerged->mRemaining, submerged->mMaximum);
+    EXPECT_EQ(submerged->mDamage, 0.f);
 }
 
 TEST(OblivionActorCarryAbilityTest, AppliesAuthoredStrengthOnceWhenAnExistingNpcBecomesActive)

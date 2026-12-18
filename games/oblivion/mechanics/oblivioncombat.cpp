@@ -1068,15 +1068,15 @@ namespace MWMechanics
         }
         life.validate();
         const bool creature = actor.getType() == ESM::REC_CREA4;
-        // Older creature saves can have unknown passive ownership. NPC saves
-        // from before direct carry ability support never installed these grants.
+        // Older creature saves can have unknown passive ownership. Older NPC
+        // saves may lack direct or racial grants. Reconcile on activation.
         if (creature && !oldValues)
             values.mPassiveAbilities.emplace();
         if ((!oldValues || activate) && (!creature || values.mPassiveAbilities)
             && values.mProcess == ESM4::ActorValueProcess::Active && life.mPhase == ESM4::ActorLifePhase::Alive)
         {
             const auto abilities = creature ? MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, baseKey)
-                                            : MWWorld::resolveOblivionNpcCarryAbilityInputs(store, baseKey);
+                                            : MWWorld::resolveOblivionNpcPassiveAbilityInputs(store, baseKey);
             if (abilities && !abilities->empty())
             {
                 if (!values.mPassiveAbilities)

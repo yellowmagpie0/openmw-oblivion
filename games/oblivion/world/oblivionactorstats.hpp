@@ -110,8 +110,8 @@ namespace MWWorld
 
     bool oblivionCreatureHasWaterWalking(const ESMStore& store, const ESM4::Creature& creature);
 
-    // Direct NPC Ability4 carrying effects supported by the passive-value owner.
-    std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcCarryAbilityInputs(
+    // Supported direct NPC abilities and racial Water Breathing.
+    std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcPassiveAbilityInputs(
         const ESMStore& store, const ESM::FormKey& base);
 
     struct OblivionCreatureContactSpellSource

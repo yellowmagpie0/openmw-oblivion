@@ -184,8 +184,34 @@ five credited deaths, the final script counter of six, gold 1,319 to 1,819,
 Infamy 10 to 11, the emptied well and the training room and guard changes.
 The private journal has 152 images through the departure from Skingrad.
 
-Next, return to Bruma for Broken Vows. The remaining drops, investigation
-and Listener handoff still need this character's run.
+### Broken Vows and the Flooded Mine
+
+Bendu entered J’Ghasta’s hidden training room, named Sithis and fought him
+in the passage. He swam south from the Waterfront and took Orders #4 and
+500 gold under the Old Bridge. All five saves passed
+`scripts/verify_dark_broken_vows.py` from 25's DarkJghastaTrainingRoom through
+26's JusticeRestored (`boxcheck.log`). The box stayed stocked until collection.
+
+A scamp followed Bendu to the mine. He killed it and went inside. On this
+visit Shaleez swam east to west and died during her patrol. This triggered
+Final Justice stage 20 without a player encounter. The surface-only input
+driver also lacked a dive command. Switching to the existing diving driver
+in 27 and standing still at the entrance reproduced the death.
+
+NPC activation now includes racial Water Breathing through the existing
+passive ability owner. The check uses the winning spell and effect data.
+All 2,512 engine tests passed in `build/db-dec17/breath-engine`, including
+a submerged NPC with repeated activation. The runtime SHA-256 was
+`ebda2e9c87e10715c82ab68e312e593270b4a2c43758f09eaf99e0b12b38900c`.
+
+The four-save comparison (`checkair.log`) starts with 26's DarkFloodedMineEntrance.
+After 48 seconds at the entrance, 27's Waiting shows zero breath, a dead
+Shaleez with a null killer and stage 20. On the rebuilt runtime, 28's Waiting
+and 29's BreathRestored have a living Shaleez, 85 health, 14.8 seconds of breath,
+one owned 047AD6 and stage 10. The second process found her still submerged.
+
+Next, follow Shaleez into the west passage. Fort Redman, subsequent drops,
+the traitor investigation and Listener handoff remain ahead.
 
 ## Earlier campaign
 
