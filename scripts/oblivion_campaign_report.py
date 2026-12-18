@@ -8,6 +8,8 @@ from verify_isles_roundtrip import digest
 
 SCENES = {
     'anvil': ('West to Anvil', 'anvil', 'Bendu reaches Horse Whisperer Stables.'),
+    'flooded': ('The flooded passage', 'passage', 'Bendu reaches the mercenaries through the tunnels.'),
+    'mercenaries': ('On watch', 'watch', 'Bendu overhears the mercenaries without being seen.'),
     'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
     'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),

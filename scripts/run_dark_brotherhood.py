@@ -186,7 +186,10 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name == 'Inside':
+    if name == 'Voices':
+        from verify_dark_medicine_unseen import inspect_state
+        return inspect_state(state, 15, inside=True)
+    if name in ('Inside', 'Passage'):
         from verify_dark_medicine import inspect_state
         return inspect_state(state, 15)
     if name in ('Hint', 'Invisibility', 'Anvil', 'Sutch'):
@@ -1242,6 +1245,26 @@ def abbey(g):
     g.save('Inside')
 
 
+def flooded(g):
+    g.wait(0, 'Course player FortSutchInterior', 180)
+    guarded(g, 'flooded')
+    g.move('sneak')
+    g.move('aim 0314db 55')
+    g.shot('passage')
+    g.save('Passage')
+
+
+def mercenaries(g):
+    g.wait(0, 'Course player FortSutchInterior', 180)
+    g.move('sneak')
+    guarded(g, 'listen')
+    g.wait(0, 'conversation-response info=' + FORM + '045f8b', 30)
+    g.shot('watch')
+    g.wait(0, 'conversation-response info=' + FORM + '045f92', 145)
+    time.sleep(16)
+    g.save('Voices')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1278,6 +1301,8 @@ CHAPTERS = {
     'anvil': (anvil, ['Anvil']),
     'west': (west, ['Sutch']),
     'abbey': (abbey, ['Inside']),
+    'flooded': (flooded, ['Passage']),
+    'mercenaries': (mercenaries, ['Voices']),
 }
 
 

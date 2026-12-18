@@ -22,7 +22,7 @@ The command stops on failure. To run only part of it, use
 `boarding`, `captain`, `report`, `offer`, `cellar`, `accident`, `sufferthorn`,
 `drain`, `sewers`, `crossing`, `prison`, `dreth`, `scales`, `chorrol`,
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
-`atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west` or `abbey`. To continue
+`atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`, `abbey`, `flooded` or `mercenaries`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -86,7 +86,9 @@ The private visit, direct kill without a skooma trade, Shadowhunt,
 64 (Anvil) and 65 (highwayman and Fort Sutch Abbey). The combined journal
 in `build/brotherhood-journal-2` covers 34 chapters. All 681 Python tests
 passed in `build/dark-auto-python10`. The abbey vault and manual lockpick
-passed in `build/dark-auto66` with stage 15 and Roderick alive. Next is the flooded passage.
+passed in `build/dark-auto66` with stage 15 and Roderick alive. The tunnels in 67 and mercenary
+conversation in 69 passed with all eight responses and no detection.
+Next is the grate. The first attempt (68) was spotted after the conversation.
 
 ## Combining resumed runs
 
