@@ -1266,7 +1266,9 @@ namespace MWGui
 
         MWBase::LuaManager::ActorControls* playerControls
             = MWBase::Environment::get().getLuaManager()->getActorControls(player);
-        bool triedToMove = playerControls
+        // A greeting can pause movement mid-stride and give the player heavy items.
+        // Held controls in menus must not append a warning to dialogue every frame.
+        const bool triedToMove = !isGuiMode() && playerControls
             && (playerControls->mMovement != 0 || playerControls->mSideMovement != 0 || playerControls->mJump);
         if (mRuntime->mMessageBoxManager && triedToMove && playerCls.getEncumbrance(player) > playerCls.getCapacity(player))
         {

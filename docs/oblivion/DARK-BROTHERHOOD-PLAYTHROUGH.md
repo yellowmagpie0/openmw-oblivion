@@ -15,7 +15,18 @@ view now frames him above all three choices. Compare `build/db-dec17/shots/visit
 with `db17-02.png` in the same directory. The 42 selected engine tests passed in
 `build/db-dec17/cam1` with runtime SHA-256
 `a608019e3ca6448e2cc3da33be8f7adc972f68c9fb9a9e62ccc3ec2730b341bd`.
-Resume at the first greeting from `db17-02` BeforeVisit, then pursue Rufio.
+All 2,510 engine tests passed on 3f4878043c in `build/db-dec17/cam-all`.
+
+Bendu used the Blade of Woe on sleeping Rufio. `db17-03` reloaded the password,
+stages 10/20/30 and death credit. Both front-door tumblers opened manually.
+One Black Door answer took him inside. Ocheeva's gifts tipped him over capacity
+while walking, filling her dialogue with movement warnings. Reloading
+`db17-03` DarkSanctuaryEntered into `db17-04` and walking through the same greeting
+kept her text visible for the whole conversation. The warning appeared once
+back in gameplay. Compare `ocheeva.png`, `greet1.png`, `greet2.png` and `weight.png`
+in the shots directory. All 2,510 engine tests passed in `build/db-dec17/weight`.
+The runtime SHA-256 was `fd21e75e2fd4b9d85e746f149d9f33c5259b0d31fdbedc93653c44ae44872152`.
+Next, lighten the load and speak to Vicente from DarkOcheevaWelcome.
 
 ## Earlier campaign
 
