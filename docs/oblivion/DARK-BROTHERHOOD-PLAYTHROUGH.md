@@ -5,7 +5,10 @@
 This separate run starts from the main quest's Bruma guild checkpoint
 (`build/mq-dec16/azura01/user/saves/Bendu_Olo/Dust.omwsave`, private copy
 `build/db-dec17/Start.omwsave`). The historical completion below belongs to the earlier run.
-The goal remains one continuous save chain through the first Listener payment.
+**Completed.** One save chain reached Listener, earned the first 200 gold
+and verified the weekly reset after a restart. The run used difficulty
+−100 and earned the regular Bad Medicine reward. See [Whispers of Death](#whispers-of-death)
+for the final save and local journal.
 
 Bendu waited until the mages separated and killed Selena in the bedroom with one
 concealed blow. `verify_dark_recruitment.py` passed on the source, `db17-01` Observed
@@ -289,7 +292,50 @@ checks passed during the animation and after all four entered
 existed and passed separately on DarkNightMotherCrypt (`inside40.log`).
 Logs here are under `build/db-dec17`.
 
-Next, finish the confrontation, Listener promotion and first weekly payment.
+### Honor Thy Mother
+
+The crypt played five exchanges and Mathieu’s confession. He killed
+Banus and Belisarius. Bendu attacked from behind, killed Mathieu and
+left Arquen alive. Both saves in 40 (`battle40.log`) passed the attack
+and defeat inspections in `scripts/verify_dark_crypt_battle.py` with
+ghost protection enabled. The Night Mother retained 345 health.
+41 loaded BellamontDefeated and reached the greeting again. Named passed
+the protected stage 50 and Listener inspections (`named41.log`).
+
+The private Listener checks use 3,819 starting gold and Bendu’s last
+reply 090796. After the trip back, Return had the enchanted 0918FF
+instead of 022BA8, rank 7 and Infamy 27. One equipment discrepancy
+remains. UnequipItem logged success at 03:38:56, but Arquen still had
+a torch in slot 18 in Return and Whispers. The original unequipped
+assertion failed (`return41.log`). A separate check expecting that
+equipped torch passed both saves (`night41.log`). Arquen gave guidance
+normally, completing Honor Thy Mother and starting Whispers of Death.
+
+### Whispers of Death
+
+In 41 the statue named Haderus in Sentinel (086710, 08671E, 08672F,
+086733). The Listener checks used those installed responses instead of
+the earlier random assignment. Names passed in Bravil (`list41.log`).
+DarkWhispersDelivery, Paid and Repeat passed in Cheydinhal (`gold41.log`).
+The three recruits were enabled. Arquen still carried the equipped torch
+in the delivery save. Greeting 00A09F awarded 200 gold on day 66, from
+3,819 to 4,019. Greeting 00A0A0 refused a second payment.
+
+42 started from Repeat. Restored, DaySix and NextWeek passed the
+Listener checks (`rearm42.log`). After six 24-hour waits the assignment
+was still paid. On day 73 the seventh wait reset Speak to zero and
+restored the statue marker. Whispers remained active at 10 and gold
+stayed at 4,019. The resumable endpoint is
+`build/bruma-integration/replay/db17-42/user/saves/Bendu_Olo/NextWeek.omwsave`.
+
+The offline journal contains 243 live screenshots across 23 chapters.
+The editable captions and generator are in `build/db-dec17`. The local
+export beside this checkout is `../oblivion-dark-brotherhood-2026-12-17/`
+with a matching ZIP. All frame dimensions, internal links, checksums
+and the archive passed validation. No game data or images went into Git.
+
+This closes the continuous replay. Follow up separately on Arquen’s torch,
+the Applewatch greeting camera and the timing of Ungolim’s encounter.
 
 ## Earlier campaign
 
