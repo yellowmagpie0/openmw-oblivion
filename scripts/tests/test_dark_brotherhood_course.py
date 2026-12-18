@@ -80,6 +80,25 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(g.walk.call_args_list[1].args, ([(147, -39, -52), (140, -215, -52)],))
         self.assertEqual(g.walk.call_args_list[0], g.walk.call_args_list[2])
 
+    def test_sewer_hit_interrupts_only_the_current_leg(self):
+        import re
+        from unittest.mock import patch
+        self.game.log.write_text('hit before walk\n')
+        commands = []
+
+        def send(path, line):
+            commands.append(line)
+            with self.game.log.open('a') as log:
+                if line.startswith('1 '):
+                    log.write('hit during walk\n')
+                else:
+                    log.write('Course arrived ' + line + '\n')
+
+        with patch.object(course, 'write', side_effect=send):
+            for _ in range(2):
+                self.game.move('step 1 2 3', interrupt=re.compile('hit (\\w+)'))
+        self.assertEqual(commands, ['1 step 1 2 3', '2 idle', '3 step 1 2 3'])
+
     def test_unrelated_combat_cannot_mask_a_stall(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0493b8 '

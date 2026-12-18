@@ -113,6 +113,10 @@ The combined journal `build/brotherhood-journal-4` covers 51 chapters and
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.
+Run 96 passed all 13 chapters through drain from Bruma, including the ship.
+Bendu became overencumbered in the second sewer. Run 120 passed from
+the same drain save after dropping the spare steel claymore and
+interrupting movement when struck. Bendu reached the last sewer with 82 HP.
 
 ## Combining resumed runs
 

@@ -89,13 +89,19 @@ class Game:
         window = subprocess.check_output(['xdotool', 'search', '--onlyvisible', '--name', 'OpenMW'], text=True).splitlines()[-1]
         subprocess.run(['import', '-window', window, self.out / (name + '.png')], check=True, timeout=15)
 
-    def move(self, command, timeout=18):
+    def move(self, command, timeout=18, *, interrupt=None):
         self.serial += 1
         line = f'{self.serial} {command}'
         pos = self.mark()
         print(line, flush=True)
         write(self.out / 'observer/course.txt', line)
-        event = self.wait(pos, r'Course (arrived|unavailable) ' + re.escape(line) + r'(?=\s|$)', timeout)
+        pattern = r'Course (arrived|unavailable) ' + re.escape(line) + r'(?=\s|$)'
+        if interrupt:
+            pattern += '|' + interrupt.pattern
+        event = self.wait(pos, pattern, timeout)
+        if event[1] is None:
+            self.move('idle')
+            return pos
         if event[1] != 'arrived':
             raise RuntimeError(line)
         return pos
@@ -362,7 +368,10 @@ def path(g, label):
         pos = g.mark()
         hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
-            g.walk([point])
+            if label == 'sewers':
+                g.move('step ' + ' '.join(map(str, point)), interrupt=hit)
+            else:
+                g.walk([point])
         except TimeoutError:
             if not hit.search(g.since(pos)):
                 raise
@@ -373,7 +382,13 @@ def path(g, label):
                 g.move('stand')
                 g.walk([(147, -39, -52), (140, -215, -52)])
                 time.sleep(1)
-            g.key('f')
+            if label == 'sewers':
+                pos = g.move('stance')
+                if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+                    g.key('f')
+                    time.sleep(.6)
+            else:
+                g.key('f')
             g.kill(attack[1], 55)
             g.key('f')
             g.walk([point])
@@ -762,6 +777,8 @@ def swing(g, ref):
 
 def sewers(g):
     g.wait(0, 'Course player Dark04Sewers02', 180)
+    time.sleep(4)
+    discard_spare(g, 'Steel Claymore', '0229b8', weapon=True)
     path(g, 'sewers')
     pos = g.move('use 06bbc5')
     g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '06bbc5')
@@ -1168,36 +1185,41 @@ def shadowhunt(g):
     g.save('Medicine')
 
 
-def clue(g):
+def discard_spare(g, item, base, *, weapon=False):
     from oblivion_campaign_map import Text, screen
-    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
-    time.sleep(4)
     g.key('Tab')
     time.sleep(.8)
-    g.click(393,435)
-    g.shot('armor')
+    g.click(268 if weapon else 393,435)
+    kind = 'weapon' if weapon else 'armor'
+    g.shot(kind)
     reader = Text()
     try:
         for y in (562,519,476,605):
-            for x in (155,198,239,281):
+            for x in (155,198,239,281,325,367,409):
                 g.x('mousemove', x,y)
                 time.sleep(.65)
                 tooltip = reader.read(screen().crop((95,418,610,700)), 6)
-                if 'rusty iron greaves' in tooltip.lower():
+                if item.lower() in tooltip.lower():
                     break
             else:
                 continue
             break
         else:
-            raise RuntimeError('Cannot find spare greaves')
+            raise RuntimeError(f'Cannot find {item}')
     finally:
         reader.delete(reader.api)
     pos = g.mark()
     g.click(x,y)
     g.click(670,480)
-    g.wait(pos, 'inventory armor dropped: base=' + FORM + '0661c3', 5)
+    g.wait(pos, f'inventory {kind} dropped: base=' + FORM + base, 5)
     time.sleep(.8)
     g.key('Escape')
+
+
+def clue(g):
+    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    time.sleep(4)
+    discard_spare(g, 'Rusty Iron Greaves', '0661c3')
     g.walk([(3930,1056,6385)])
     path(g, 'teinaava')
     pos = g.move('talk 0250fd')
