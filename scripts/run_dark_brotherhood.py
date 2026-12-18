@@ -186,6 +186,10 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Tunnels', 'LastSewer', 'Dungeon'):
+        quest = next(q for q in state['quests'] if q['quest'] == form(0x239E1))
+        require(quest['completed_stages'] == [10, 20] and quest['running'], 'Wrong prison entry')
+        return
     if name in ('Accident', 'Sufferthorn', 'SewerKey'):
         from verify_dark_accidents import verify_state as verify_accident
         return verify_accident(state, name != 'Accident', name == 'SewerKey')
@@ -603,6 +607,66 @@ def sufferthorn(g):
     g.save('SewerKey')
 
 
+def prison_sewer(g):
+    from oblivion_campaign_map import travel
+    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    if cell != 'CheydinhalSanctuary':
+        ref = {'CheydinhalSanctuaryTrainingRoom':'04cf80', 'CheydinhalSanctuaryQuarters':'04bbfd'}[cell]
+        if ref == '04bbfd':
+            g.walk([(1634,-369,6257), (1702,-215,6257), (2035,-122,6257), (2370,-60,6257),
+                    (2587,115,6257), (2561,275,6270), (2492,422,6377), (2480,575,6385)])
+        pos = g.move('talk ' + ref, 45)
+        g.wait(pos, 'Course player CheydinhalSanctuary ', 60)
+        path(g, 'foyer' if ref == '04bbfd' else 'training-exit')
+        door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
+    else:
+        pos = g.move('talk 02504f', 55)
+        g.wait(pos, 'Course player CheydinhalAbandonedHouseBasement', 60)
+    path(g, 'cellar-exit')
+    door(g, '0362d4', 'CheydinhalAbandonedHouse ')
+    path(g, 'house-exit')
+    door(g, '030444', 'CheydinhalExterior')
+    travel(g, 'Imperial Prison Sewer')
+    g.walk([(47079,82968,335)])
+    g.shot('sewer')
+    door(g, '04f61f', 'Dark04Sewers03')
+    path(g, 'drain')
+    door(g, '06ba77', 'Dark04Sewers02')
+    g.save('Tunnels')
+
+
+def swing(g, ref):
+    pos = g.move('use ' + ref)
+    g.wait(pos, 'result=animated ref=' + FORM + ref)
+    time.sleep(2)
+
+
+def sewers(g):
+    g.wait(0, 'Course player Dark04Sewers02', 180)
+    path(g, 'sewers')
+    pos = g.move('use 06bbc5')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '06bbc5')
+    time.sleep(.7)
+    g.shot('gate')
+    for x, delay in [(566, .46), (641, .55), (716, .46)]:
+        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
+        time.sleep(.5)
+    g.wait(pos, 'result=animated ref=' + FORM + '06bbc5', 10)
+    time.sleep(2)
+    path(g, 'gate')
+    door(g, '06ba7b', 'Dark04Sewers01')
+    g.save('LastSewer')
+
+
+def crossing(g):
+    g.wait(0, 'Course player Dark04Sewers01', 180)
+    path(g, 'catchment')
+    swing(g, '06ba0a')
+    path(g, 'climb')
+    door(g, '09419a', 'Dark04Dungeon03')
+    g.save('Dungeon')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -616,6 +680,9 @@ CHAPTERS = {
     'cellar': (cellar, ['Cellar']),
     'accident': (accident, ['Accident']),
     'sufferthorn': (sufferthorn, ['Sufferthorn', 'SewerKey']),
+    'drain': (prison_sewer, ['Tunnels']),
+    'sewers': (sewers, ['LastSewer']),
+    'crossing': (crossing, ['Dungeon']),
 }
 
 

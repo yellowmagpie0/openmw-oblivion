@@ -7,6 +7,9 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 SCENES = {
+    'drain': ('The prison sewer', 'sewer', 'The sewer key opens the way back beneath the prison.'),
+    'sewers': ('Behind the gate', 'gate', 'Bendu picks the lock on the sewer gate.'),
+    'crossing': ('Into the dungeon', None, 'Bendu reaches the Imperial Prison.'),
     'sufferthorn': ('A promotion', 'sufferthorn', 'Bendu earns Sufferthorn, the rank of Slayer and a sewer key.'),
     'accident': ('Loose fastenings', 'fastenings', 'The mounted head falls. Gromm survives.'),
     'offer': ('Accidents Happen', 'accident', 'Vicente names Baenlin as the next target.'),
