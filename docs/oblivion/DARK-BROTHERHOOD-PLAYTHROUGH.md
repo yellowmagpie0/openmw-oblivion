@@ -122,7 +122,23 @@ to report directly. The ten-save `verify_dark_purification.py` check passed
 (`silencer.log`), from DarkPurificationSanctuary through the seven DarkPurified
 saves, Silencer and 18's DarkShadowmereOrdersRestored.
 
-Next, find the first dead drop at Hero Hill. The dead drops, traitor investigation
+### Hero Hill and Leafrot
+
+Shadowmere stood outside the main doors (`red18.png`). Bendu walked to Hero
+Hill and took the first note. Local `drop.py` passed against 18's Hollow and
+Leafrot and 19's DarkFirstDeadDropRestored (`firstnote3.log`). Before the drop,
+Celedaen had an AI row with no package and no saved reference override. His
+original ACHR flags were 0xC00. The note enabled him with package 03648A and
+disabled Lucien. The check covers both journals, note ownership and map reveal.
+
+Bendu waited overnight, swam across the river (Trek249 to Trek266) and caught
+Swamp Fever from a rat on the far side. He discarded two cuirasses (Bitten)
+and entered Leafrot Cave. `verify_dark_wizard_journal.py` passed on 19's
+DarkLeafrotEntrance and Discovery and 20's DarkLeafrotJournalRead (`discovery.log`).
+The study journal activated and advanced the quest to 20. After Celedaen spotted
+him, Bendu returned to DarkLeafrotHollow to try following his northbound patrol.
+
+Next, resolve Affairs of a Wizard. The later dead drops, traitor investigation
 and Listener handoff remain ahead.
 
 ## Earlier campaign
