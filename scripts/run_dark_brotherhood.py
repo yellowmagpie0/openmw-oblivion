@@ -186,10 +186,13 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name == 'Grate' and next(q for q in state['quests'] if q['quest'] == form(0x253BD))['stage'] == 35:
+    if name == 'Roderick':
+        from verify_dark_medicine import inspect_state
+        return inspect_state(state, 40)
+    if name in ('Grate', 'Ward') and next(q for q in state['quests'] if q['quest'] == form(0x253BD))['stage'] == 35:
         from verify_dark_medicine import inspect_state
         return inspect_state(state, 35)
-    if name in ('Voices', 'Grate'):
+    if name in ('Voices', 'Grate', 'Ward'):
         from verify_dark_medicine_unseen import inspect_state
         return inspect_state(state, 15, inside=True)
     if name in ('Inside', 'Passage'):
@@ -1290,6 +1293,27 @@ def grate(g):
     g.save('Grate')
 
 
+def ward(g):
+    g.wait(0, 'Course player FortSutchInterior', 180)
+    path(g, 'ward')
+    g.shot('ward')
+    g.save('Ward')
+
+
+def roderick(g):
+    g.wait(0, 'Course player FortSutchInterior', 180)
+    path(g, 'roderick')
+    g.key('f')
+    time.sleep(1)
+    g.move('focus 0314dd 22 105')
+    g.move('aim 0314dd 46')
+    g.shot('roderick')
+    g.kill('0314dd', 46)
+    g.key('f')
+    g.wait(0, 'setstage quest=' + FORM + '0253bd stage=40')
+    g.save('Roderick')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1329,6 +1353,8 @@ CHAPTERS = {
     'flooded': (flooded, ['Passage']),
     'mercenaries': (mercenaries, ['Voices']),
     'grate': (grate, ['Grate']),
+    'ward': (ward, ['Ward']),
+    'roderick': (roderick, ['Roderick']),
 }
 
 
