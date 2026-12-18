@@ -71,12 +71,14 @@ class CourseTest(unittest.TestCase):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0493b8 '
                                 'id=123 victim=dynamic:player:0000000000000001')
-        g.walk.side_effect = [TimeoutError(), None]
-        with patch.object(Path, 'read_text', return_value='{"middle":[[1,2,3]]}'):
+        g.walk.side_effect = [TimeoutError(), None, None]
+        with patch.object(Path, "read_text", return_value='{"middle":[[1,2,3]]}'), patch("time.sleep"):
             course.path(g, 'middle')
         g.kill.assert_called_once_with('0493b8', 55)
-        self.assertEqual(g.walk.call_count, 2)
-        self.assertEqual(g.walk.call_args_list[0], g.walk.call_args_list[1])
+        g.move.assert_called_once_with("stand")
+        self.assertEqual(g.walk.call_count, 3)
+        self.assertEqual(g.walk.call_args_list[1].args, ([(147, -39, -52), (140, -215, -52)],))
+        self.assertEqual(g.walk.call_args_list[0], g.walk.call_args_list[2])
 
     def test_unrelated_combat_cannot_mask_a_stall(self):
         g = Mock()

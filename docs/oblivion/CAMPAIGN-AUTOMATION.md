@@ -101,6 +101,9 @@ All 682 Python tests passed in `build/dark-auto-python11`.
 Fafnir’s greeting and key passed in 78 at stage 15. In 82 the runner equipped all three
 pieces of plain clothing and passed Matilde’s stage 20 introduction.
 Next is the private meeting in the cellar.
+A fresh Bruma replay (76) reached the ship but stalled at two pirates in
+the doorway. Retreating down the passage when struck passed in 94 and 95
+from the boarding saves in 76 and 28 with different first attackers.
 
 ## Combining resumed runs
 

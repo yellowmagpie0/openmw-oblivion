@@ -346,6 +346,11 @@ def path(g, label):
                 raise
         attack = hit.search(g.since(pos))
         if attack:
+            if label == 'middle':
+                # Draw the crew through the narrow doorway before closing to dagger range.
+                g.move('stand')
+                g.walk([(147, -39, -52), (140, -215, -52)])
+                time.sleep(1)
             g.key('f')
             g.kill(attack[1], 55)
             g.key('f')
