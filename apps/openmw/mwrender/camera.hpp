@@ -51,7 +51,7 @@ namespace MWRender
 
         /// Update the view matrix of \a cam
         void updateCamera(osg::Camera* cam);
-        void frameSeatedSpeaker(const MWWorld::Ptr& speaker, const osg::Vec3f& head);
+        void frameDialogueSpeaker(const MWWorld::Ptr& speaker, const osg::Vec3f& head, bool seated);
         void clearDialogueView() { mDialogueView.reset(); }
 
         /// Reset to defaults

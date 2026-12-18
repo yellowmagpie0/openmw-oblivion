@@ -1,3 +1,4 @@
+#include <games/oblivion/scene/rules.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -311,6 +312,18 @@ namespace
         if (!MWWorld::Game::initializePlayerActor(world)) throw std::runtime_error("cannot initialize saveable menu Player");
     }
 
+}
+
+TEST(OblivionDialogueMenu, CloseGreetingsNeedRoomEvenWhenFacingThePlayer)
+{
+    using Oblivion::needsDialoguePortrait;
+    EXPECT_TRUE(needsDialoguePortrait(0.f, false, 0.f, 0.f));
+    EXPECT_TRUE(needsDialoguePortrait(12.f, false, 1.f, 1.f));
+    EXPECT_TRUE(needsDialoguePortrait(12.f, true, 1.f, 1.f));
+    EXPECT_FALSE(needsDialoguePortrait(80.f, false, -1.f, 60.f));
+    EXPECT_FALSE(needsDialoguePortrait(80.f, true, 1.f, 10.f));
+    EXPECT_TRUE(needsDialoguePortrait(80.f, true, -1.f, 10.f));
+    EXPECT_TRUE(needsDialoguePortrait(80.f, true, 1.f, 60.f));
 }
 
 TEST(OblivionDialogueMenu, ScriptCrimeGoldCommandsRouteActorBountyAndPreserveFractionalDeltaAcrossSave)

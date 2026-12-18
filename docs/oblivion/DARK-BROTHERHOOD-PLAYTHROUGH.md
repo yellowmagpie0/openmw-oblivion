@@ -1,5 +1,24 @@
 # Dark Brotherhood playthrough
 
+## December 17 replay from before recruitment
+
+This separate run starts from the main quest's Bruma guild checkpoint
+(`build/mq-dec16/azura01/user/saves/Bendu_Olo/Dust.omwsave`, private copy
+`build/db-dec17/Start.omwsave`). The historical completion below belongs to the earlier run.
+The goal remains one continuous save chain through the first Listener payment.
+
+Bendu waited until the mages separated and killed Selena in the bedroom with one
+concealed blow. `verify_dark_recruitment.py` passed on the source, `db17-01` Observed
+and the fresh `db17-probe` BeforeVisit resave under `build/bruma-integration/replay`.
+Lucien's scripted approach put the camera against his face. The close dialogue
+view now frames him above all three choices. Compare `build/db-dec17/shots/visitor.png`
+with `db17-02.png` in the same directory. The 42 selected engine tests passed in
+`build/db-dec17/cam1` with runtime SHA-256
+`a608019e3ca6448e2cc3da33be8f7adc972f68c9fb9a9e62ccc3ec2730b341bd`.
+Resume at the first greeting from `db17-02` BeforeVisit, then pursue Rufio.
+
+## Earlier campaign
+
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart. The playthrough used difficulty −100.
 
 **Completed course** — Bendu finished the continuous course from recruitment through the first Whispers of Death payment. The weekly assignment became available again on day 63. Separate replays verified the undetected Bad Medicine bonus and handoff, Alval Uvani’s mead allergy, and a successful shot with the earned Shadowhunt and the Rose of Sithis.

@@ -40,7 +40,7 @@ namespace Oblivion
 
 namespace MWRender
 {
-    void Camera::frameSeatedSpeaker(const MWWorld::Ptr& speaker, const osg::Vec3f& head)
+    void Camera::frameDialogueSpeaker(const MWWorld::Ptr& speaker, const osg::Vec3f& head, bool seated)
     {
         clearDialogueView();
         const auto& position = speaker.getRefData().getPosition();
@@ -50,15 +50,12 @@ namespace MWRender
         const float eyeHeightDifference = std::abs(toPlayer.z());
         toPlayer.z() = 0.f;
         const float horizontalDistance = toPlayer.normalize();
-        // A standing player can face a seated speaker from above the desk.
-        // Keep the player's viewpoint only if it also gives a clear angle on the face.
-        if (front * toPlayer > 0.65f && eyeHeightDifference < horizontalDistance * 0.55f)
+        if (!Oblivion::needsDialoguePortrait(horizontalDistance, seated, front * toPlayer, eyeHeightDifference))
             return;
 
-        // A bench fixes the actor's heading. Find room for a view of the face
-        // without moving either participant or rotating the seat.
+        // Find room in front of the face without moving either participant.
         const auto* physics = MWBase::Environment::get().getWorld()->getRayCasting();
-        const float distance = std::clamp((head.z() - position.pos[2]) * 0.95f, 38.f, 60.f);
+        const float distance = std::clamp((head.z() - position.pos[2]) * 0.95f, Oblivion::MinPortraitDistance, 60.f);
         const osg::Vec3f side(front.y(), -front.x(), 0.f);
         const float nearSide = side * toPlayer >= 0.f ? 1.f : -1.f;
         for (const float angle : { 0.f, nearSide * 0.65f, -nearSide * 0.65f })

@@ -47,12 +47,12 @@ namespace
                     head.z() += 1.8f * world->getHalfExtents(actor, true).z();
                 const osg::Vec3d offset = osg::Vec3d(feet + (head - feet) * 0.83f) - camera->getPosition();
                 const auto distance = std::hypot(offset.x(), offset.y());
+                auto* native = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
                 if (distance > 0.01)
                 {
                     const float yaw = static_cast<float>(std::atan2(offset.x(), offset.y()));
                     const float pitch = -static_cast<float>(std::atan2(offset.z(), distance));
                     const auto player = world->getPlayerPtr();
-                    auto* native = dynamic_cast<MWWorld::World*>(static_cast<MWBase::World*>(world));
                     // A chair owns body rotation. Turn the seated look offset toward
                     // the speaker so the next furniture sample keeps the same view.
                     const float bodyYaw = native && MWWorld::Game::rotateFurnitureView(*native, yaw, true)
@@ -60,9 +60,9 @@ namespace
                     world->rotateObject(player, { pitch, 0.f, bodyYaw });
                     camera->setYaw(-bodyYaw);
                     camera->setPitch(-pitch);
-                    if (native && MWWorld::Game::getSitting(*native, actor.getCellRef().getFormKey(), actor) == 3)
-                        camera->frameSeatedSpeaker(actor, head);
                 }
+                const bool seated = native && MWWorld::Game::getSitting(*native, actor.getCellRef().getFormKey(), actor) == 3;
+                camera->frameDialogueSpeaker(actor, head, seated);
             }
         }
     }
