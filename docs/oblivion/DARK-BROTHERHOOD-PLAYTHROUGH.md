@@ -258,8 +258,38 @@ Bendu swung. DarkHavilsteinDefeated recorded player credit and stage 20
 so the older verifier’s assumption of an existing chest there needs separate
 handling. The enabled reference was present after the kill.
 
-Next, verify Nornal’s submerged drop, then finish the last contract,
-traitor investigation and Listener handoff.
+### Nornal to the Black Hand
+
+After Gnoll, Bendu passed Muck Valley Cavern on the walk to Nornal. He
+drowned on the first attempt. From DarkNornalWaterline he made separate
+dives to pick the gate and fetch Orders #7. He drowned again on the way out,
+then resumed from the underwater Kiss save and swam lower under the arch.
+The Coldest Sleep inspections passed from DarkHavilsteinDefeated through
+38's Dry (3,319 to 3,819 gold, Infamy 14 to 15, `checkcold38.log`).
+
+Ungolim fired from the arch near the statue around 08:35, outside the
+evening window described in the orders. Bendu rushed him with the dagger.
+Lucien interrupted almost immediately after the kill (03:05:25 in 38's
+console log). There was no intervening stage 20 save. The Kiss inspections
+passed at DarkLuckyOldLady, AnvilLead and 39's FollowingRestored
+(Infamy 16, zero bounty, `checkkiss38.log`).
+
+Bendu watched Enilroth deliver Orders #8, questioned him and left him alive
+with his 503 gold. The barrel had one note and no gold (`checkpond.log`).
+Ulfgar surrendered the key. Bendu picked the inner lock, slipped by the dog,
+read the diary and took it. Testimony through Diary passed the Following a
+Lead checks (`checklead.log`). The forced greeting at Applewatch briefly
+framed the door. Direct conversation showed Arquen normally.
+
+Bendu wore the Black Hand robes and hood and accepted the ritual after
+midnight. Speaker, DarkRitualHandoff and 40's DarkRitualReloaded passed
+the remaining inspections (Infamy 17, `testhandoff2.log`). The entrance
+checks passed during the animation and after all four entered
+(`entrance40.log` first two checks). The third check ran before the file
+existed and passed separately on DarkNightMotherCrypt (`inside40.log`).
+Logs here are under `build/db-dec17`.
+
+Next, finish the confrontation, Listener promotion and first weekly payment.
 
 ## Earlier campaign
 
