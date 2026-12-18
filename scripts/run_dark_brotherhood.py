@@ -186,6 +186,12 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Hint', 'Invisibility', 'Anvil', 'Sutch'):
+        quest = next(q for q in state['quests'] if q['quest'] == form(0x253BD))
+        require(quest['completed_stages'] == [10,12] and count(state['player'], 0x30FD6) == 1, 'Missing clue or poison')
+        if name != 'Hint':
+            require(count(state['player'], 0x9847D) == 1, 'Missing invisibility potion')
+        return
     wanderer = dict(Hotel=10, Augusta=18, Atraena=19, Hideout=19, Private=19, Unseen=40, Shadowhunt=100, Medicine=100)
     if name in wanderer:
         from verify_dark_wanderer import inspect_state
@@ -1097,6 +1103,124 @@ def shadowhunt(g):
     g.save('Medicine')
 
 
+def clue(g):
+    from oblivion_campaign_map import Text, screen
+    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    time.sleep(4)
+    g.key('Tab')
+    time.sleep(.8)
+    g.click(393,435)
+    g.shot('armor')
+    reader = Text()
+    try:
+        for y in (562,519,476,605):
+            for x in (155,198,239,281):
+                g.x('mousemove', x,y)
+                time.sleep(.65)
+                tooltip = reader.read(screen().crop((95,418,610,700)), 6)
+                if 'rusty iron greaves' in tooltip.lower():
+                    break
+            else:
+                continue
+            break
+        else:
+            raise RuntimeError('Cannot find spare greaves')
+    finally:
+        reader.delete(reader.api)
+    pos = g.mark()
+    g.click(x,y)
+    g.click(670,480)
+    g.wait(pos, 'inventory armor dropped: base=' + FORM + '0661c3', 5)
+    time.sleep(.8)
+    g.key('Escape')
+    g.walk([(3930,1056,6385)])
+    path(g, 'teinaava')
+    pos = g.move('talk 0250fd')
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '0250fd')
+    time.sleep(.7)
+    g.shot('teinaava')
+    g.click(939,410)
+    g.dialogue(pos,'00c083')
+    g.shot('clue')
+    g.click(988,655)
+    g.save('Hint')
+
+
+def potion(g):
+    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    pos = g.move('locate 025745')
+    cell = g.wait(pos, r'Course location (\w+)')[1]
+    if cell == 'CheydinhalSanctuaryQuarters':
+        path(g, 'merchant-door')
+        door(g, '01846c', cell)
+        path(g, 'merchant')
+    elif cell == 'CheydinhalSanctuaryTrainingRoom':
+        g.walk([(2790,1001,6384), (2409,1112,6385), (2129,1309,6389), (2000,1565,6388)])
+        g.walk(json.loads((DRIVER / 'paths.json').read_text())['training'][3:])
+        pos = g.move('use 04cf55')
+        g.wait(pos, 'Course player ' + cell)
+    pos = g.move('talk 025745', 40)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '025745')
+    time.sleep(.7)
+    g.click(939,410)
+    g.shot('barter')
+    from oblivion_campaign_map import Text, screen
+    reader = Text()
+    try:
+        for y in (451, 409, 367, 325, 493, 283):
+            g.x('mousemove', 850, y)
+            time.sleep(.7)
+            text = reader.read(screen().crop((615, y-150, 1080, y+166)), 6)
+            print('Shop', y, text, flush=True)
+            if 'invisib' in text.lower():
+                break
+        else:
+            raise RuntimeError('Invisibility potion not found')
+    finally:
+        reader.delete(reader.api)
+    g.click(850, y)
+    time.sleep(.7)
+    g.shot('purchase')
+    g.click(1130,618)
+    g.wait(pos, 'merchant trade committed: merchant=' + FORM + '025745 .*item=' + FORM + '09847d count=1 gold=85 buying=true', 6)
+    g.key('Escape')
+    time.sleep(1)
+    g.click(988,655)
+    g.save('Invisibility')
+
+
+def anvil(g):
+    from oblivion_campaign_map import travel
+    leave_sanctuary(g)
+    travel(g, 'Horse Whisperer Stables')
+    g.shot('anvil')
+    g.save('Anvil')
+
+
+def west(g):
+    g.wait(0, 'Course player AnvilMainEntrance', 180)
+    pos = g.mark()
+    for label in ('anvil', 'fort'):
+        for coords in json.loads((DRIVER / 'paths.json').read_text())[label]:
+            try:
+                g.walk([coords])
+            except TimeoutError:
+                if 'Native dialogue menu: actor=' + FORM + '0c5361' not in g.since(pos):
+                    raise
+                g.shot('highwayman')
+                g.key('1')
+                g.wait(pos, 'Native dialogue menu: actor=' + FORM + '0c5361 .*goodbye=1')
+                g.click(988,655)
+                g.key('f')
+                time.sleep(1)
+                g.kill('0c5361', 62)
+                g.key('f')
+                pos = g.mark()
+                g.walk([coords])
+    g.shot('fort')
+    g.save('Sutch')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1128,6 +1252,10 @@ CHAPTERS = {
     'gardens': (gardens, ['Hideout']),
     'faelian': (faelian, ['Private', 'Unseen']),
     'shadowhunt': (shadowhunt, ['Shadowhunt', 'Medicine']),
+    'clue': (clue, ['Hint']),
+    'potion': (potion, ['Invisibility']),
+    'anvil': (anvil, ['Anvil']),
+    'west': (west, ['Sutch']),
 }
 
 

@@ -22,7 +22,7 @@ The command stops on failure. To run only part of it, use
 `boarding`, `captain`, `report`, `offer`, `cellar`, `accident`, `sufferthorn`,
 `drain`, `sewers`, `crossing`, `prison`, `dreth`, `scales`, `chorrol`,
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
-`atraena`, `gardens`, `faelian` or `shadowhunt`. To continue
+`atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil` or `west`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -82,7 +82,10 @@ The Lonely Wanderer continued via `build/dark-auto50/talos`, both
 hotel interviews in `build/dark-auto52`, `build/dark-auto54/gardens`,
 `build/dark-auto57/faelian` and `build/dark-auto58/shadowhunt`.
 The private visit, direct kill without a skooma trade, Shadowhunt,
-50 gold, one infamy and poison passed. Next is Bad Medicine at stage 10. The separate ending check does not fill the gap.
+50 gold, one infamy and poison passed. Bad Medicine continued via 60 (Teinaava’s clue), 63 (invisibility purchase),
+64 (Anvil) and 65 (highwayman and Fort Sutch Abbey). The combined journal
+in `build/brotherhood-journal-2` covers 34 chapters. All 681 Python tests
+passed in `build/dark-auto-python10`. Next is the abbey trapdoor.
 
 ## Combining resumed runs
 

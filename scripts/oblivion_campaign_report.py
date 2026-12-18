@@ -7,6 +7,10 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 SCENES = {
+    'anvil': ('West to Anvil', 'anvil', 'Bendu reaches Horse Whisperer Stables.'),
+    'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
+    'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),
+    'potion': ('Provisions', 'purchase', 'Bendu buys a weak potion of invisibility for 85 gold.'),
     'shadowhunt': ('Shadowhunt', 'shadowhunt', 'Ocheeva awards the enchanted bow and hands over Roderick’s poison.'),
     'gardens': ('Elven Gardens', 'hard', 'Bendu picks the lock to Lorkmir’s house.'),
     'faelian': ('A private visit', 'faelian', 'Bendu waits for Faelian inside the house.'),
