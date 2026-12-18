@@ -27,6 +27,7 @@ SCENES = {
     'pond': ('The Leyawiin pond', 'pond', 'Bendu readies Shadowhunt and the Rose of Sithis.'),
     'phillida': ('Permanent Retirement', 'quarry', 'Bendu waits until Phillida removes his armor. One arrow finds its mark.'),
     'signet': ('Proof of the contract', 'imperialwatchofficekey', 'Bendu takes the finger and the Imperial Watch Office Key.'),
+    'desk': ('A message for the Watch', 'message', 'Phillida’s successor will find the finger in his desk.'),
     'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
     'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),

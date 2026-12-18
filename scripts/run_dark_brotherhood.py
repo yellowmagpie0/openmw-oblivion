@@ -192,9 +192,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name in ('Swim', 'Felled', 'Signet'):
+    if name in ('Swim', 'Felled', 'Signet', 'Desk'):
         from verify_dark_retirement import inspect_state
-        return inspect_state(state, dict(Swim=10, Felled=20, Signet=30)[name])
+        return inspect_state(state, dict(Swim=10, Felled=20, Signet=30, Desk=40)[name])
     if name == 'Pond':
         equipped = {s['base'] for s in state['player']['inventory'] if s['equipped_slots']}
         require({form(0x34897), form(0x3266D)} <= equipped, 'Missing Shadowhunt or Rose of Sithis')
@@ -1851,6 +1851,58 @@ def signet(g):
     g.save('Signet')
 
 
+def desk(g):
+    from oblivion_campaign_map import travel, Text, screen
+    g.wait(0, 'Course player Leyawiin(?:CastleEntrance|Exterior15)', 180)
+    time.sleep(4)
+    travel(g, 'Imperial City Prison')
+    g.walk([(36382,77147,2986), (36165,77445,2961)])
+    door(g, '02c415', 'ICImperialLegionHQMessHall')
+    swing(g, '054698')
+    g.walk([(-105,582,-276), (-125,763,-276), (-184,849,-276), (-118,944,-276)])
+    g.move('sneak')
+    g.move('aim 08696e 28')
+    g.shot('desk')
+    pos = g.move('use 08696e')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '08696e')
+    time.sleep(.7)
+    for x, delay in [(566, .46), (641, .55), (716, .46)]:
+        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
+        time.sleep(.5)
+    g.wait(pos, 'result=opened ref=' + FORM + '08696e', 8)
+    time.sleep(.7)
+    g.click(574,435)
+    time.sleep(.8)
+    g.shot('contents')
+    reader = Text()
+    try:
+        for x in (325,283,367,241,199,157,409,451,493,535):
+            for y in (478,520,562):
+                g.x('mousemove', x,y)
+                time.sleep(.65)
+                label = reader.read(screen().crop((100, y+30, 785, y+55)), 7)
+                print(x,y,label,flush=True)
+                if 'fingerofadamusphillida' in re.sub('[^a-z]', '', label.lower()):
+                    break
+            else:
+                continue
+            break
+        else:
+            raise RuntimeError('Finger not found')
+    finally:
+        reader.delete(reader.api)
+    g.shot('finger')
+    g.click(x,y)
+    g.click(816,530)
+    g.shot('message')
+    g.click(1088,639)
+    g.wait(pos, 'setstage quest=' + FORM + '0253c1 stage=40')
+    g.move('stand')
+    g.walk([(-155,852,-276), (-121,740,-276), (-104,608,-276)])
+    door(g, '0546ac', 'ICImperialLegionHQExit01')
+    g.save('Desk')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1906,6 +1958,7 @@ CHAPTERS = {
     'pond': (pond, ['Pond']),
     'phillida': (phillida, ['Swim', 'Felled']),
     'signet': (signet, ['Signet']),
+    'desk': (desk, ['Desk']),
 }
 
 
