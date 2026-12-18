@@ -119,3 +119,20 @@ class CourseTest(unittest.TestCase):
         course.guarded(g, 'dungeon')
         g.walk.assert_called_once()
         g.kill.assert_not_called()
+
+    def test_ocheeva_can_be_in_another_room(self):
+        from unittest.mock import patch
+        import re
+        g = Mock()
+        g.move.side_effect = [10, 20, 30]
+        events = {
+            0: 'Course player CheydinhalSanctuary (0, 0, 0)',
+            10: 'Course location CheydinhalSanctuaryTrainingRoom (2500, 1200, 6385)',
+            20: 'Course player CheydinhalSanctuaryTrainingRoom (0, 0, 0)',
+        }
+        g.wait.side_effect = lambda pos, pattern, *_: re.search(pattern, events[pos])
+        with patch.object(course, 'exit_room') as leave:
+            course.orders(g)
+        leave.assert_not_called()
+        g.move.assert_any_call('talk 04cf55', 45)
+        g.save.assert_called_once_with('Wanderer')

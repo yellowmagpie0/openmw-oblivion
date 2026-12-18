@@ -186,6 +186,13 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    motierre_stages = dict(Staged=30, Flight=40, Following=50, Safe=60, Payment=100, Keeper=100, Wanderer=100)
+    if name in motierre_stages:
+        from verify_dark_assassinated import verify_state as motierre
+        return motierre(state, motierre_stages[name], name == 'Wanderer', declined=name == 'Keeper')
+    if name == 'Chorrol':
+        require(count(state['player'], 0x28277) == count(state['player'], 0x28276) == 1, 'Missing supplies')
+        return
     if name in ('Dreth', 'Scales', 'Motierre'):
         from verify_dark_execution import verify_state as execution
         return execution(state, name != 'Dreth', name != 'Dreth', name == 'Motierre')
@@ -247,6 +254,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Payment':
+            if e in loads:
+                infamy = check_progress(state, 'Safe')
+            else:
+                require(check_progress(state, path.stem) == infamy + 1, 'Missing Motierre infamy')
         if names[0] == 'Scales':
             if e in loads:
                 gold, infamy, stats = check_progress(state, 'Dreth')
@@ -616,16 +628,19 @@ def sufferthorn(g):
     g.save('SewerKey')
 
 
-def prison_sewer(g):
-    from oblivion_campaign_map import travel
+def exit_room(g, ref):
+    if ref == '04bbfd':
+        g.walk([(1634,-369,6257), (1702,-215,6257), (2035,-122,6257), (2370,-60,6257),
+                (2587,115,6257), (2561,275,6270), (2492,422,6377), (2480,575,6385)])
+    pos = g.move('talk ' + ref, 45)
+    g.wait(pos, 'Course player CheydinhalSanctuary ', 60)
+
+
+def leave_sanctuary(g):
     cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
     if cell != 'CheydinhalSanctuary':
         ref = {'CheydinhalSanctuaryTrainingRoom':'04cf80', 'CheydinhalSanctuaryQuarters':'04bbfd'}[cell]
-        if ref == '04bbfd':
-            g.walk([(1634,-369,6257), (1702,-215,6257), (2035,-122,6257), (2370,-60,6257),
-                    (2587,115,6257), (2561,275,6270), (2492,422,6377), (2480,575,6385)])
-        pos = g.move('talk ' + ref, 45)
-        g.wait(pos, 'Course player CheydinhalSanctuary ', 60)
+        exit_room(g, ref)
         path(g, 'foyer' if ref == '04bbfd' else 'training-exit')
         door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
     else:
@@ -635,6 +650,20 @@ def prison_sewer(g):
     door(g, '0362d4', 'CheydinhalAbandonedHouse ')
     path(g, 'house-exit')
     door(g, '030444', 'CheydinhalExterior')
+
+
+def chorrol(g):
+    from oblivion_campaign_map import travel
+    leave_sanctuary(g)
+    travel(g, 'Chorrol South Gate')
+    path(g, 'chorrol')
+    g.shot('house')
+    g.save('Chorrol')
+
+
+def prison_sewer(g):
+    from oblivion_campaign_map import travel
+    leave_sanctuary(g)
     travel(g, 'Imperial Prison Sewer')
     g.walk([(47079,82968,335)])
     g.shot('sewer')
@@ -744,6 +773,180 @@ def scales(g):
     g.save('Motierre')
 
 
+def equip_weapon(g, name):
+    from difflib import SequenceMatcher
+    from oblivion_campaign_map import Text, screen
+
+    def matches(label):
+        key = ''.join(c for c in name.lower() if c.isalpha())
+        text = ''.join(c for c in label.lower() if c.isalpha())
+        return key in text or SequenceMatcher(None, key, text).ratio() > .85
+
+    g.key('Tab')
+    time.sleep(.7)
+    g.click(268, 433)
+    reader = Text()
+    try:
+        for x in (155, 197, 239, 281):
+            for y in (519, 476, 562, 605):
+                g.x('mousemove', x, y)
+                time.sleep(.7)
+                image = screen()
+                if not any(matches(line) for line in reader.read(image.crop((95,418,610,700)), 6).splitlines()):
+                    continue
+                g.click(x, y)
+                g.click(77, 535)
+                g.x('mousemove', 655, 400)
+                time.sleep(.7)
+                title = reader.read(screen().crop((95,390,520,414)))
+                if not matches(title):
+                    raise RuntimeError(f'Equipped {title} instead of {name}')
+                g.key('Escape')
+                return
+        raise RuntimeError(f'Cannot find {name}')
+    finally:
+        reader.delete(reader.api)
+
+
+def stage_death(g):
+    g.wait(0, 'Course player ChorrolExterior', 180)
+    time.sleep(4)
+    pos = g.move('use 02acf5')
+    g.dialogue(pos, '0253b6')
+    g.key('1')
+    g.dialogue(pos, '04cacf')
+    g.shot('briefing')
+    g.click(988,655)
+    time.sleep(.8)
+    equip_weapon(g, 'Languorwine Blade')
+    g.wait(pos, 'inventory equip event: item=' + FORM + '028277')
+    g.key('f')
+    g.move('focus 0234d6 65 110')
+    g.wait(pos, 'conversation-response info=' + FORM + '0282a6', 110)
+    g.move('focus 0234d6 62 100')
+    strike = g.mark()
+    g.x('mousedown', 1, 'sleep', '.4', 'mouseup', 1, 'sleep', 1)
+    if 'melee selection: actor=dynamic:player' not in g.since(strike) and '0253b9 stage=30' not in g.since(strike):
+        g.key('f')
+        time.sleep(1)
+        g.move('focus 0234d6 62 100')
+        g.x('mousedown', 1, 'sleep', '.4', 'mouseup', 1)
+    g.wait(pos, 'setstage quest=' + FORM + '0253b9 stage=30', 8)
+    time.sleep(1)
+    g.key('f')
+    g.save('Staged')
+    guarded(g, 'flee')
+    door(g, '02acf6', 'ChorrolExterior')
+    guarded(g, 'south')
+    door(g, '002d89', r' +\(')
+    g.wait(pos, 'setstage quest=' + FORM + '0253b9 stage=40')
+    g.save('Flight')
+
+
+def antidote(g):
+    g.wait(0, r'Course player  \(', 180)
+    time.sleep(4)
+    g.rest(24)
+    equip_weapon(g, 'Silver Dagger')
+    g.walk([(-64643,91838,14185)])
+    door(g, '00092f', 'ChorrolExterior')
+    guarded(g, 'chapel')
+    door(g, '000d30', 'ChorrolChapelOfStendarr')
+    guarded(g, 'crypt')
+    door(g, '01de2d', 'ChorrolChapelUndercroft')
+    guarded(g, 'revive')
+    g.move('focus 02c0c7 36 112')
+    g.shot('antidote')
+    pos = g.move('use 02c0c7')
+    g.wait(pos, 'setstage quest=' + FORM + '0253b9 stage=45')
+    g.wait(pos, 'Native NPC furniture: actor=' + FORM + '02c0c7 phase=0')
+    time.sleep(1)
+    pos = g.move('use 02c0c7')
+    g.dialogue(pos, '02f08d')
+    g.click(988,655)
+    g.save('Following')
+
+
+def escort(g):
+    g.wait(0, 'Course player ChorrolChapelUndercroft', 180)
+    time.sleep(4)
+    g.key('f')
+    g.kill('03660a', 62)
+    g.key('f')
+    guarded(g, 'escape-crypt')
+    door(g, '0278af', 'ChorrolChapelOfStendarr')
+    guarded(g, 'leave-chapel')
+    door(g, '01c855', 'ChorrolExterior')
+    guarded(g, 'mare')
+    pos = g.mark()
+    door(g, '0342b6', 'ChorrolTheGreyMare')
+    g.walk([(248,14,-459)])
+    time.sleep(2)
+    if '0253b9 stage=60' not in g.since(pos):
+        g.rest(10)
+    g.dialogue(pos, '02ee2d')
+    g.shot('safe')
+    g.click(988,655)
+    g.save('Safe')
+
+
+def payment(g):
+    g.wait(0, 'Course player ChorrolTheGreyMare', 180)
+    g.walk([(249,55,-460), (103,-203,-458)])
+    door(g, '01c648', 'ChorrolExterior')
+    return_to_vicente(g, 5)
+    pos = g.move('talk 0250fe', 35)
+    g.dialogue(pos, '02d393')
+    g.shot('eliminator')
+    g.click(988,655)
+    g.save('Payment')
+    pos = g.move('talk 0250fe')
+    g.dialogue(pos, '0008af')
+    g.key('1')
+    g.dialogue(pos, '0008f0')
+    g.click(988,655)
+    g.save('Keeper')
+
+
+def orders(g):
+    here = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    if here == 'CheydinhalSanctuaryQuarters':
+        exit_room(g, '04bbfd')
+        here = 'CheydinhalSanctuary'
+    pos = g.move('locate 025050')
+    location = g.wait(pos, r'Course location (\w+) \(([-.0-9]+), ([-.0-9]+)')
+    there = location[1]
+    if here != there:
+        if here != 'CheydinhalSanctuary':
+            ref = {'CheydinhalSanctuaryTrainingRoom':'04cf80', 'CheydinhalSanctuaryQuarters':'04bbfd'}[here]
+            exit_room(g, ref)
+        if there != 'CheydinhalSanctuary':
+            ref = {'CheydinhalSanctuaryTrainingRoom':'04cf55', 'CheydinhalSanctuaryQuarters':'01846c'}[there]
+            pos = g.move('talk ' + ref, 45)
+            g.wait(pos, 'Course player ' + there, 60)
+    if there == 'CheydinhalSanctuary' and float(location[2]) > 3840 and 900 < float(location[3]) < 1600:
+        g.walk([(2789,955,6385)])
+        g.walk(json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs'][:10])
+        g.walk([(3745,1056,6385)])
+        try:
+            g.move('step 3930 1056 6385', 4)
+        except TimeoutError:
+            swing(g, '04bbc4')
+            g.move('step 3930 1056 6385')
+        g.walk([(4075,1100,6385)])
+    pos = g.move('talk 025050', 50)
+    g.dialogue(pos, '0008d3')
+    g.shot('orders')
+    g.click(939,410)
+    g.dialogue(pos, '02f87f')
+    g.key('2')
+    g.dialogue(pos, '02f880')
+    g.key('1')
+    g.dialogue(pos, '04ce49')
+    g.click(988,655)
+    g.save('Wanderer')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -763,6 +966,12 @@ CHAPTERS = {
     'prison': (prison, ['Cells']),
     'dreth': (dreth, ['Dreth']),
     'scales': (scales, ['Scales', 'Motierre']),
+    'chorrol': (chorrol, ['Chorrol']),
+    'witness': (stage_death, ['Staged', 'Flight']),
+    'antidote': (antidote, ['Following']),
+    'escort': (escort, ['Safe']),
+    'payment': (payment, ['Payment', 'Keeper']),
+    'orders': (orders, ['Wanderer']),
 }
 
 

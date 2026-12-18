@@ -7,6 +7,12 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 SCENES = {
+    'payment': ('Eliminator', 'eliminator', 'Vicente awards Cruelty’s Heart. Bendu declines his offer of vampirism.'),
+    'orders': ('Ocheeva’s orders', 'orders', 'The Lonely Wanderer begins.'),
+    'antidote': ('The antidote', 'antidote', 'Motierre wakes in the undercroft and joins Bendu.'),
+    'escort': ('Safe at the Gray Mare', 'safe', 'The two reach the inn alive.'),
+    'witness': ('A convincing death', 'briefing', 'Hides-His-Heart witnesses the ruse and survives.'),
+    'chorrol': ('The Assassinated Man', 'house', 'Bendu reaches Motierre’s house with the blade and antidote.'),
     'scales': ('The Scales of Pitiless Justice', 'scales', 'Vicente awards the Scales and sends Bendu to Chorrol.'),
     'prison': ('Past the guards', 'prison', 'The prison cells lie ahead.'),
     'dreth': ('An old acquaintance', 'dreth', 'Bendu kills Valen Dreth and escapes without killing a guard.'),

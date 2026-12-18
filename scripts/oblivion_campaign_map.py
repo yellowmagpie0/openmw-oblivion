@@ -35,9 +35,10 @@ class Text:
         if bind('BaseAPIInit3', num, ptr, c.c_char_p, c.c_char_p)(self.api, None, b'eng'):
             self.delete(self.api)
             raise RuntimeError('Install English Tesseract data')
-        bind('BaseAPISetPageSegMode', None, ptr, num)(self.api, 7)
+        self.segment = bind('BaseAPISetPageSegMode', None, ptr, num)
 
-    def read(self, im):
+    def read(self, im, mode=7):
+        self.segment(self.api, mode)
         from PIL import Image, ImageOps
         gray = ImageOps.invert(ImageOps.grayscale(im))
         gray = ImageOps.autocontrast(gray.resize((im.width * 3, im.height * 3), Image.Resampling.BICUBIC))

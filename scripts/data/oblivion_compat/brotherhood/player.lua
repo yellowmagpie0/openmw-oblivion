@@ -40,7 +40,7 @@ local function read()
             op = nil
             print('Course unavailable ' .. seen)
         elseif op == 'locate' then
-            print('Course location ' .. actor.cell.name)
+            print('Course location ' .. actor.cell.name .. ' ' .. tostring(actor.position))
             finish()
         end
     end

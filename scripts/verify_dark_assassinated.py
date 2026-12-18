@@ -7,13 +7,16 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def verify(path, stage, next_contract=False):
-    state = load_save(path)
+    return verify_state(load_save(path), stage, next_contract)
+
+
+def verify_state(state, stage, next_contract=False, *, declined=False):
     player = state["player"]
     quests = {row["quest"]: row for row in state["quests"]}
     quest = quests[form(0x253B9)]
     stages = [s for s in (10, 20, 30, 40, 45, 50, 60, 100) if s <= stage]
     require(quest["completed_stages"] == stages and [j["stage"] for j in quest["journal"]] == stages
-            and quest["running"] == (stage < 100), f"Incorrect Motierre journal in {path.name}")
+            and quest["running"] == (stage < 100), f"Incorrect Motierre journal at stage {stage}")
     life = {row["actor"]: row for row in state["native_actor_life"]}
     require(life[form(0x2F255)]["phase"] == 0, "Hides-His-Heart died")
     original = life[form(0x234D6)]
@@ -39,8 +42,11 @@ def verify(path, stage, next_contract=False):
                 "The blade or antidote is still a quest object")
         base = next(row for row in state["native_actor_bases"] if row["base"] == form(7))
         require(dict(base["factions"]).get(form(0x2F872)) == 2, "Missing Eliminator promotion")
-        require(quests[form(0x253BA)]["stage"] == (100 if next_contract else 10),
+        require(quests[form(0x253BA)]["stage"] == (100 if next_contract else 20 if declined else 10),
                 "Incorrect My Brother's Keeper handoff")
+    if declined:
+        require(quests[form(0x4CE4C)]["stage"] == 10 and form(0x8F0) in state["spoken_dialogue_infos"],
+                "Missing response to Vicente and Darkness Eternal")
     if next_contract:
         require(quests[form(0x253BB)]["stage"] == 10, "Missing Ocheeva's Lonely Wanderer contract")
     stats = next(row for row in state["native_actor_values"] if row["actor"] == player["reference"])

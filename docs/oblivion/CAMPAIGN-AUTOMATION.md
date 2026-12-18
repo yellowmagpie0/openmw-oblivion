@@ -20,7 +20,8 @@ for this invocation. Use the process exit status in automation.
 The command stops on failure. To run only part of it, use
 `--through recruitment`, `road`, `rufio`, `sanctuary`, `family`,
 `boarding`, `captain`, `report`, `offer`, `cellar`, `accident`, `sufferthorn`,
-`drain`, `sewers`, `crossing`, `prison`, `dreth` or `scales`. To continue
+`drain`, `sewers`, `crossing`, `prison`, `dreth`, `scales`, `chorrol`,
+`witness`, `antidote`, `escort`, `payment` or `orders`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -71,7 +72,12 @@ The guarded route passed in `build/dark-auto37/prison`. After allowing the
 guard conversation to finish, `build/dark-auto38/dreth` verified the
 escape, death attribution and surviving guards. `build/dark-auto39/scales`
 verified the Scales, attribute changes, gold, infamy and handoff to
-The Assassinated Man at stage 10. Next is Motierre in Chorrol. The separate ending check does not fill the gap.
+The Assassinated Man at stage 10. From that save,
+`build/dark-auto40/chorrol`, `build/dark-auto42/witness`, both chapters in
+`build/dark-auto43`, `build/dark-auto45/payment` and `build/dark-auto48/orders`
+verified the staged death, Hides-His-Heart’s survival, revival, Gray Mare
+escort, Cruelty’s Heart, promotion, well key and refusal of vampirism.
+The next objective is The Lonely Wanderer at stage 10. The separate ending check does not fill the gap.
 
 ## Independent checkpoint checks
 
