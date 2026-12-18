@@ -26,7 +26,36 @@ kept her text visible for the whole conversation. The warning appeared once
 back in gameplay. Compare `ocheeva.png`, `greet1.png`, `greet2.png` and `weight.png`
 in the shots directory. All 2,510 engine tests passed in `build/db-dec17/weight`.
 The runtime SHA-256 was `fd21e75e2fd4b9d85e746f149d9f33c5259b0d31fdbedc93653c44ae44872152`.
-Next, lighten the load and speak to Vicente from DarkOcheevaWelcome.
+
+### Vicente's contracts
+
+The same character continued on difficulty −100. The private checkpoints below
+are in `build/bruma-integration/replay/db17-*/user/saves/Bendu_Olo`. Logs and
+the illustrated journal are under `build/db-dec17`.
+
+| Restart | Save check | Evidence |
+| --- | --- | --- |
+| 04 → 05 | Sanctuary gifts and first contract | `next.log` |
+| 06 → 07 | Tussaud killed aboard ship, Black Band retained | `ring.log` |
+| 07 → 08 | Baenlin's accident, Gromm spared, Sufferthorn and Slayer | `prison.log` |
+| 08 → 09 | Dreth killed, prison guards alive, Scales modifiers, gold and infamy | `chorrol.log` |
+
+The prison check used `scales.py` with `verify_dark_execution.verify` for
+DarkCleanDrethEscape, Scales and MarkedReloaded. It covers retention across
+restart. This run didn't exercise dropping and recovering the Scales.
+
+For The Assassinated Man, Bendu staged the death in front of Hides-His-Heart,
+waited a day, revived François and escorted him to the Gray Mare. The camera
+looked down at him during his farewell (`shots/mare.png`), but the text was
+legible and stage 60 fired. Vicente promoted Bendu to Eliminator and gave him
+Cruelty's Heart and the well key. `motierre.py` ran `verify_dark_assassinated.verify` on
+09's DarkMotierreStaged, DarkBeforeAntidote, Following, DarkCleanMotierreSafe and Payment,
+then 10's WandererReloaded (`talos.log`).
+The CLI expects a present witness at stage 20. Briefing predates his appearance by
+17 seconds (`hotel.log` and 09 console). The stage 30 save includes him.
+
+Next, follow Ocheeva's first contract from WandererReloaded. The remaining
+sanctuary work, dead drops and Listener succession still need this run's evidence.
 
 ## Earlier campaign
 
