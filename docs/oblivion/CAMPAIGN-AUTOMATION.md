@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation` or `skingrad`. To continue
+`invitation`, `skingrad` or `guest`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -98,7 +98,9 @@ abbey passed in 72. The return through the well in 74 earned
 50 gold and one infamy without the bonus and opened Whodunit? at stage 10.
 `build/brotherhood-journal-3` joins the 42 chapters and checks all 55 saves.
 All 682 Python tests passed in `build/dark-auto-python11`.
-Fafnir’s greeting and key passed in 78 at stage 15. Next is Matilde.
+Fafnir’s greeting and key passed in 78 at stage 15. In 82 the runner equipped all three
+pieces of plain clothing and passed Matilde’s stage 20 introduction.
+Next is the private meeting in the cellar.
 
 ## Combining resumed runs
 

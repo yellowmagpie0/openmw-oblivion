@@ -186,6 +186,12 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name == 'Guest':
+        from verify_dark_whodunit import inspect_state
+        equipped = {s['base'] for s in state['player']['inventory'] if s['equipped_slots']}
+        require(set(map(form, (0x2C0FA, 0x27318, 0x28733))) <= equipped, 'Missing party clothes')
+        require(state['player']['cell'] == form(0x27D53), 'Outside Summitmist Manor')
+        return inspect_state(state, 0, 20)
     if name == 'Doorman':
         contract = next(q for q in state['quests'] if q['quest'] == form(0x253BF))
         require(contract['running'] and contract['stage'] == 15 and contract['completed_stages'] == [10,15]
@@ -1399,6 +1405,49 @@ def skingrad(g):
     g.save('Doorman')
 
 
+def guest(g):
+    g.wait(0, 'Course player SkingradExteriorNE', 180)
+    time.sleep(4)
+    g.key('Tab')
+    time.sleep(.8)
+    g.click(393,435)
+    g.shot('armor')
+    # Check each tooltip again after equipping reorders the grid.
+    from oblivion_campaign_map import Text, screen
+    reader = Text()
+    try:
+        for name in ('flaxtunic', 'sackclothpants', 'buckledshoes'):
+            for x in (325, 367, 283, 241, 199, 157, 409):
+                for y in (521, 479, 562):
+                    g.x('mousemove', x, y)
+                    time.sleep(.65)
+                    label = reader.read(screen().crop((95,418,630,700)), 6)
+                    if name in re.sub('[^a-z]', '', label.lower()):
+                        break
+                else:
+                    continue
+                break
+            else:
+                raise RuntimeError('Missing apparel ' + name)
+            g.click(x,y)
+            time.sleep(.8)
+            g.click(75,531)
+            time.sleep(.8)
+            g.shot(name)
+    finally:
+        reader.delete(reader.api)
+    g.key('Escape')
+    time.sleep(1)
+    pos = g.move('use 02be5d')
+    g.dialogue(pos, '0275cc')
+    g.shot('matilde')
+    g.key('2')
+    g.dialogue(pos, '0275c7')
+    g.shot('cover')
+    g.click(988,655)
+    g.save('Guest')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1443,6 +1492,7 @@ CHAPTERS = {
     'withdraw': (withdraw, ['Abbey']),
     'invitation': (invitation, ['Regular', 'Whodunit']),
     'skingrad': (skingrad, ['Doorman']),
+    'guest': (guest, ['Guest']),
 }
 
 
