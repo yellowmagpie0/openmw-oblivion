@@ -549,9 +549,10 @@ namespace MWMechanics
             const MWWorld::Ptr& victim, const ESM::FormKey& weapon)
         {
             if (victim.isEmpty()) return;
-            bool provokedIdleCreature = false;
+            const bool npc = victim.getType() == ESM::REC_NPC_4;
+            bool provokedIdleDefender = false;
             if (auto* combat = MWMechanics::combatService(world); combat && attacker == world.getPlayerPtr()
-                && victim.getType() == ESM::REC_CREA4 && victim.getRefData().isEnabled()
+                && (npc || victim.getType() == ESM::REC_CREA4) && victim.getRefData().isEnabled()
                 && attacker.getRefData().isEnabled() && victim.getCellRef().getCount() > 0)
             {
                 const auto source = ESM::FormKey::dynamic("player", 1);
@@ -561,20 +562,22 @@ namespace MWMechanics
                 if (sourceLife && targetLife && sourceLife->mPhase == ESM4::ActorLifePhase::Alive
                     && targetLife->mPhase == ESM4::ActorLifePhase::Alive
                     && !MWWorld::Game::hasCombatController(world, target).value_or(false)
+                    && (!npc || !MWWorld::Game::getIgnoreFriendlyHits(world, target).value_or(false))
                     && combat->getNonPlayerIntegerValue(victim, ESM4::AV::Confidence) > 0)
                 {
                     // An idle defender needs a controller before OnHit so an
                     // authored StopCombat or redirect can override provocation.
-                    provokedIdleCreature = MWWorld::Game::executeStartCombat(world, victim, attacker)
+                    provokedIdleDefender = MWWorld::Game::executeStartCombat(world, victim, attacker)
                         && MWWorld::Game::isCombatTarget(world, target, source).value_or(false);
-                    if (provokedIdleCreature)
-                        Log(Debug::Info) << "M15 idle Creature provoked: actor=" << target.serialize()
+                    if (provokedIdleDefender)
+                        Log(Debug::Info) << "M15 idle " << (npc ? "NPC" : "Creature")
+                                         << " provoked: actor=" << target.serialize()
                                          << " target=" << source.serialize();
                 }
             }
             if (auto* scripts = MWWorld::scriptHost(world))
                 scripts->dispatchWeaponHit(victim, attacker, weapon);
-            if (provokedIdleCreature) return; // Keep the script's resulting controller state.
+            if (provokedIdleDefender) return; // Keep the script's resulting controller state.
 
             // A committed attack on the controller's intended opponent is a
             // hostile act. Let a surviving native defender acquire that actor
@@ -586,7 +589,7 @@ namespace MWMechanics
             if (victim == world.getPlayerPtr() || attacker.isEmpty()
                 || !victim.getRefData().isEnabled() || !attacker.getRefData().isEnabled()
                 || victim.getCellRef().getCount() == 0 || attacker.getCellRef().getCount() == 0
-                || (victim.getType() != ESM::REC_NPC_4 && victim.getType() != ESM::REC_CREA4))
+                || (!npc && victim.getType() != ESM::REC_CREA4))
                 return;
             auto* combat = MWMechanics::combatService(world);
             if (!combat) return;
@@ -598,8 +601,7 @@ namespace MWMechanics
             // Scripted receivers with IgnoreFriendlyHits can bypass escalation.
             const bool playerIntervened = attacker == world.getPlayerPtr()
                 && MWWorld::Game::hasCombatController(world, target).value_or(false)
-                && (victim.getType() != ESM::REC_NPC_4
-                    || !MWWorld::Game::getIgnoreFriendlyHits(world, target).value_or(false));
+                && (!npc || !MWWorld::Game::getIgnoreFriendlyHits(world, target).value_or(false));
             if (!sourceLife || !targetLife || sourceLife->mPhase != ESM4::ActorLifePhase::Alive
                 || targetLife->mPhase != ESM4::ActorLifePhase::Alive
                 || !(MWWorld::Game::isCombatTarget(world, source, target).value_or(false)

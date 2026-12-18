@@ -226,8 +226,40 @@ The fresh process retained the pickup flags, Infamy 13, Final Justice 100
 and A Matter of Honor 10 with Alval enabled. The private journal has 173
 full frames through the schedule.
 
-Next, intercept Alval at Olav’s in Bruma. The mountain contract, last drop,
-traitor investigation and Listener handoff remain ahead.
+### A Matter of Honor and Gnoll Mountain
+
+Alval appeared at Olav’s on Fredas. His upstairs room required a key. Bendu
+went south to Leyawiin and caught him on his doorstep on Sundas. His sleep
+package reached the door near the end of its window. When the dinner package
+took over he remained outside. Two dagger hits killed him. The Market District
+stump held 500 gold and Orders #6. Five saves passed the inspection function
+in `scripts/verify_dark_matter_of_honor.py` from 33's Fredas to 34's ColdRestored
+(`build/db-dec17/checkhonor33.log`). This run did not repeat the older failed
+crouch branch. Gold reached 3,319 and Infamy 14.
+
+Bendu walked from Wildeye Stables via Two Decker Camp, turned west above
+the eastern gate and fought two scamps. On the first summit attempt Redmaw
+attacked but Havilstein took multiple hits without fighting back. Idle NPCs
+lacked the response already available to creatures. A surviving, confident
+NPC now acquires the player on a committed melee hit unless friendly hits
+are ignored. OnHit can stop the new fight. This practical response does
+not model all assault, faction or crime rules.
+
+The new idle case failed on the old code (`idle-red`). The first full run
+(`idle-engine`) exposed an older assertion expecting passivity. The updated
+script test also exercises StopCombat for an idle receiver across restore.
+All 2,513 engine tests passed in `build/db-dec17/idle-final`. Runtime SHA-256
+was `53fc385bc0dc1de04921d97e16c6c5f715bb87b9186a25e2ff869b8d29d7d3ad`.
+
+From 34's ReachedTrail, 35's Retaliation saved one player target after
+Havilstein turned and hit Bendu with his axe. In 36 he struck again before
+Bendu swung. DarkHavilsteinDefeated recorded player credit and stage 20
+(`provoke2.log`). The disabled chest was absent from the two stage 10 saves,
+so the older verifier’s assumption of an existing chest there needs separate
+handling. The enabled reference was present after the kill.
+
+Next, verify Nornal’s submerged drop, then finish the last contract,
+traitor investigation and Listener handoff.
 
 ## Earlier campaign
 

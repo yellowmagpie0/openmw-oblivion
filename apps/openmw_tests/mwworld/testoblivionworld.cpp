@@ -35733,7 +35733,7 @@ TEST(OblivionWorldTest, ImmuneMeleeContactConsumesOncePreservesDefenderAndPublis
     }
 }
 
-TEST(OblivionWorldTest, PlayerMeleeHonorsIgnoreFriendlyHitsDuringAnotherFight)
+static void checkPlayerMeleeResponse(bool alreadyFighting, int confidence)
 {
     for (const bool ignored : {false, true})
     {
@@ -35763,10 +35763,11 @@ TEST(OblivionWorldTest, PlayerMeleeHonorsIgnoreFriendlyHitsDuringAnotherFight)
         service.initializeConstructedActorProcess(playerKey);
         service.initializeConstructedActorProcess(allyKey);
         ASSERT_TRUE(MWWorld::Game::executeActorValueCommand(world, ally, 34, ESM4::ActorValueCommand::Set,
-            ESM4::ActorValueCommandSource::Script, 75));
+            ESM4::ActorValueCommandSource::Script, confidence));
         ASSERT_TRUE(MWWorld::Game::setIgnoreFriendlyHits(world, allyKey, ignored));
-        ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, ally, opponent));
-        ASSERT_TRUE(MWWorld::Game::isCombatTarget(world, allyKey, opponentKey).value_or(false));
+        if (alreadyFighting)
+            ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, ally, opponent));
+        ASSERT_EQ(MWWorld::Game::isCombatTarget(world, allyKey, opponentKey).value_or(false), alreadyFighting);
         ASSERT_FALSE(MWWorld::Game::isCombatTarget(world, allyKey, playerKey).value_or(false));
 
         ESM4::Skill handToHand{};
@@ -35799,9 +35800,20 @@ TEST(OblivionWorldTest, PlayerMeleeHonorsIgnoreFriendlyHitsDuringAnotherFight)
         ASSERT_TRUE(hit);
         EXPECT_EQ(hit->mVictim, ally);
         EXPECT_LT(service.getNonPlayerValue(ally, 8), health);
-        EXPECT_TRUE(MWWorld::Game::isCombatTarget(world, allyKey, opponentKey).value_or(false));
-        EXPECT_EQ(MWWorld::Game::isCombatTarget(world, allyKey, playerKey).value_or(false), !ignored);
+        EXPECT_EQ(MWWorld::Game::isCombatTarget(world, allyKey, opponentKey).value_or(false), alreadyFighting);
+        EXPECT_EQ(MWWorld::Game::isCombatTarget(world, allyKey, playerKey).value_or(false), !ignored && confidence > 0);
     }
+}
+
+TEST(OblivionWorldTest, PlayerMeleeHonorsIgnoreFriendlyHitsDuringAnotherFight)
+{
+    checkPlayerMeleeResponse(true, 75);
+}
+
+TEST(OblivionWorldTest, PlayerMeleeProvokesIdleNpcUnlessIgnoredOrWithoutConfidence)
+{
+    checkPlayerMeleeResponse(false, 75);
+    checkPlayerMeleeResponse(false, 0);
 }
 
 TEST(OblivionWorldTest, UnarmedWeaponBlockKeepsFullDamageAndSeparatesGeneralHitAdmission)

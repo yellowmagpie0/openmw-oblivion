@@ -4187,7 +4187,7 @@ TEST(OblivionMeleeScripts, OnHitWithFiltersTheWeaponAndKeepsTheAttackingReferenc
 
 TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCannotReplayAfterRestore)
 {
-    for (const bool shifted : {false, true}) for (unsigned scenario = 0; scenario < 10; ++scenario)
+    for (const bool shifted : {false, true}) for (unsigned scenario = 0; scenario < 11; ++scenario)
     {
         SCOPED_TRACE(shifted);
         SCOPED_TRACE(scenario);
@@ -4195,7 +4195,8 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
         const bool hostile = scenario == 3 || scenario == 5 || scenario == 6;
         const bool killInScript = scenario == 5;
         const bool playerHit = scenario >= 7;
-        const bool stopInScript = scenario == 9;
+        const bool idleDefender = scenario == 8 || scenario == 10;
+        const bool stopInScript = scenario == 9 || scenario == 10;
         const bool matching = scenario != 1;
         const std::string script = "scn ActivationReceiver\nshort calls\nBegin OnHit "
             + std::string(playerHit || !matching ? "player" : "HitSourceRef")
@@ -4312,7 +4313,7 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
             combat.setNonPlayerBaseValue(f.mActor, 34, 100, residents);
             if (playerHit)
             {
-                if (scenario != 8) { ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, f.mActor,npcSource)); }
+                if (!idleDefender) { ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, f.mActor,npcSource)); }
             }
             else if (hostile) ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, attacker, f.mActor));
             else combat.engage(actor, victim); // An undirected graph edge is insufficient.
@@ -4333,7 +4334,7 @@ TEST(OblivionMeleeScripts, AcquiredHitPublishesDamageBeforeFilteredCallbackAndCa
         const int expected = matching && !miss ? 1 : 0;
         EXPECT_EQ(scripts.scriptVariable(victim, 1), expected);
         EXPECT_EQ(f.stage(), expected ? 20 : stageBefore);
-        const bool responds = (hostile && !miss && !killInScript) || (playerHit && scenario == 7);
+        const bool responds = (hostile && !miss && !killInScript) || (playerHit && !stopInScript);
         EXPECT_EQ(MWWorld::Game::isCombatTarget(world, victim, actor).value_or(false), responds);
         if (responds) { EXPECT_EQ(MWWorld::Game::getCombatTarget(world, victim), actor); }
         if (killInScript) { EXPECT_EQ(combat.findActorLife(victim)->mPhase, ESM4::ActorLifePhase::Dead); }
