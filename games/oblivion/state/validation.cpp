@@ -334,7 +334,7 @@ namespace MWWorld
                         + reference.mOwner->serialize());
             }
             for (const auto name : {"obscript.dead", "locked", "obscript.animation_scripted", "obscript.door_default_open",
-                     "native.dialogue.talked_to_player"})
+                     "native.dialogue.talked_to_player", ESM4::PlayerProvokedKey})
                 if (const auto value = reference.mCustomState.find(name); value != reference.mCustomState.end()
                     && !std::holds_alternative<bool>(value->second))
                     throw std::invalid_argument("TES4 runtime-state " + std::string(name) + " is not boolean");

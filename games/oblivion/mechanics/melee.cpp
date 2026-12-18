@@ -5,6 +5,8 @@
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <components/esm4/actorvalueids.hpp>
+#include <games/oblivion/rules/playermurderstate.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
@@ -569,6 +571,17 @@ namespace MWMechanics
                     // authored StopCombat or redirect can override provocation.
                     provokedIdleDefender = MWWorld::Game::executeStartCombat(world, victim, attacker)
                         && MWWorld::Game::isCombatTarget(world, target, source).value_or(false);
+                    if (provokedIdleDefender && npc)
+                    {
+                        // Retaliation is not evidence that the victim started the fight.
+                        // Record it before OnHit so StopCombat can end the relationship.
+                        auto* saved = MWWorld::Game::findSavedReference(world, target);
+                        if (!saved && !world.getContentFiles().empty())
+                            saved = &MWWorld::activeSnapshot(world)->mReferences.emplace_back(
+                                MWWorld::Game::captureLiveReference(world, victim, ESM::FormKeyResolver(world.getContentFiles())));
+                        if (saved)
+                            saved->mCustomState[ESM4::PlayerProvokedKey] = true;
+                    }
                     if (provokedIdleDefender)
                         Log(Debug::Info) << "M15 idle " << (npc ? "NPC" : "Creature")
                                          << " provoked: actor=" << target.serialize()

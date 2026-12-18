@@ -35802,6 +35802,23 @@ static void checkPlayerMeleeResponse(bool alreadyFighting, int confidence)
         EXPECT_LT(service.getNonPlayerValue(ally, 8), health);
         EXPECT_EQ(MWWorld::Game::isCombatTarget(world, allyKey, opponentKey).value_or(false), alreadyFighting);
         EXPECT_EQ(MWWorld::Game::isCombatTarget(world, allyKey, playerKey).value_or(false), !ignored && confidence > 0);
+        const auto retaliating = [&] {
+            const auto* ref = MWWorld::Game::findSavedReference(world, allyKey);
+            return ref && ref->mCustomState.contains("native.combat.player_provoked");
+        };
+        const bool provoked = !alreadyFighting && !ignored && confidence > 0;
+        EXPECT_EQ(retaliating(), provoked);
+        if (provoked)
+        {
+            const auto snapshot = MWWorld::Game::captureRuntimeState(world);
+            const auto saved = std::ranges::find(snapshot.mReferences, allyKey, &ESM4::RuntimeReferenceState::mKey);
+            ASSERT_NE(saved, snapshot.mReferences.end());
+            EXPECT_TRUE(saved->mCustomState.contains("native.combat.player_provoked"));
+            ASSERT_TRUE(MWWorld::Game::executeStopCombat(world, ally));
+            EXPECT_FALSE(retaliating());
+            ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, ally, player));
+            EXPECT_FALSE(retaliating());
+        }
     }
 }
 

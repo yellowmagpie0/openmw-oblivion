@@ -375,6 +375,12 @@ namespace MWWorld
         }
         if (initial) gameWorld.runtimeStorage()->mSnapshots.mActive.swap(initial);
         activeSnapshot(gameWorld)->mCombatControllers.swap(controllers);
+        if (!existing && admitted && target == ESM::FormKey::dynamic("player", 1))
+        {
+            // A fresh hostile acquisition must not inherit an old, discarded controller's cause.
+            if (auto* ref = MWWorld::Game::findSavedReference(gameWorld, owner))
+                ref->mCustomState.erase(ESM4::PlayerProvokedKey);
+        }
         if (!current && admitted && !player)
         {
             MWWorld::Game::updateBoundEquipment(gameWorld, actor, true);
@@ -402,6 +408,8 @@ namespace MWWorld
         MWMechanics::combatService(gameWorld)->stopCombat(key);
         MWMechanics::combatService(gameWorld)->cancelActorActions(key);
         activeSnapshot(gameWorld)->mCombatControllers.swap(controllers);
+        if (auto* ref = MWWorld::Game::findSavedReference(gameWorld, key))
+            ref->mCustomState.erase(ESM4::PlayerProvokedKey);
         return true;
     }
 
@@ -444,6 +452,11 @@ namespace MWWorld
         activeSnapshot(gameWorld)->mCombatControllers.swap(controllers);
         for (const auto& owner : cancelled)
         {
+            if (!MWWorld::Game::isCombatTarget(gameWorld, owner, player).value_or(false))
+            {
+                if (auto* ref = MWWorld::Game::findSavedReference(gameWorld, owner))
+                    ref->mCustomState.erase(ESM4::PlayerProvokedKey);
+            }
             MWMechanics::combatService(gameWorld)->cancelActorActions(owner);
             MWMechanics::combatService(gameWorld)->clearMeleeAiIntent(owner);
         }

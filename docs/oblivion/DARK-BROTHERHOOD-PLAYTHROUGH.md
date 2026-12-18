@@ -337,6 +337,19 @@ and the archive passed validation. No game data or images went into Git.
 This closes the continuous replay. Follow up separately on Arquen’s torch,
 the Applewatch greeting camera and the timing of Ungolim’s encounter.
 
+## December 18 unattended recruitment regression
+
+In `build/dark-auto04`, Selena retaliated after the first melee hit. Her
+death on the next hit no longer counted as murder, blocking Lucien.
+The engine now remembers when the player provokes an idle NPC until
+combat ends. Hostility remains an approximation using combat targets,
+fight scores and factions. This change covers player melee provocation.
+
+Both focused tests and all 2,513 engine tests passed in
+`build/db-dec17/provoke-test` and `build/db-dec17/provoke-all`.
+Starting again from the same Bruma save, `build/dark-auto05` verified
+the murder, sleep visit and stage 10 with the Blade of Woe.
+
 ## Earlier campaign
 
 Follow one character from recruitment in Bruma through the sanctuary contracts, the dead drops, Honor Thy Mother and the first repeatable Whispers of Death assignment. Carry each accepted save into the next quest. Exercise the original handoff dialogue and check journal, rewards and persistent changes across a restart. The playthrough used difficulty −100.

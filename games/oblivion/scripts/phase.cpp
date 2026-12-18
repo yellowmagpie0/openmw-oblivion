@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
@@ -103,9 +104,17 @@ namespace MWWorld
     bool OblivionScriptManager::isPlayerMurder(const ESM4::RuntimeActorDeathEvent& event)
     {
         const auto player = ESM::FormKey::dynamic("player", 1);
-        if (event.mKiller != player || event.mActor == player
-            || MWWorld::Game::isCombatTarget(mWorld, event.mActor, player).value_or(false))
+        if (event.mKiller != player || event.mActor == player)
             return false;
+        if (MWWorld::Game::isCombatTarget(mWorld, event.mActor, player).value_or(false))
+        {
+            const auto* defender = MWWorld::Game::findSavedReference(mWorld, event.mActor);
+            if (!defender)
+                return false;
+            const auto cause = defender->mCustomState.find(ESM4::PlayerProvokedKey);
+            if (cause == defender->mCustomState.end() || cause->second != ESM4::RuntimeValue(true))
+                return false;
+        }
         const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, event.mActor);
         if (!base || !mStore.search<ESM4::Npc>(*base))
             return false;

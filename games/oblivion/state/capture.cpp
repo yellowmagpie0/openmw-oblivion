@@ -363,6 +363,7 @@ namespace MWWorld
                 captured.insert(reference.mKey);
             for (const ESM4::RuntimeReferenceState& reference : activeSnapshot(*this)->mReferences)
                 if ((reference.mKey.isDynamic() || reference.mCustomState.contains(mapMarkerRevealKey)
+                        || reference.mCustomState.contains(ESM4::PlayerProvokedKey)
                         || reference.mCustomState.contains("native.fire.spell")
                         || !readOblivionCharms(reference).empty()
                         || reference.mCustomState.contains("native.package.lock_projection_pending")

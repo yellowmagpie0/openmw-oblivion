@@ -9,6 +9,9 @@ namespace ESM4
 {
     inline constexpr std::string_view PlayerMurdererKey = "crime.murderer";
 
+    // Stored on the defender for the lifetime of its target relationship with the player.
+    inline constexpr char PlayerProvokedKey[] = "native.combat.player_provoked";
+
     inline bool playerMurdererValue(double value)
     {
         if (value != 0.0 && value != 1.0)
