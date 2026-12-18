@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber` or `mandate`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate` or `betrayal`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -119,7 +119,8 @@ Imperial Watch Office Key passed in 125. In 129 the lockpick flag,
 finger in the desk and stage 40 passed. Run 130 verified the 550 gold,
 infamy, promotion, sealed orders and Fort Farragut marker. Runs 132 and 133 continued via the well and east gate to Fort Farragut with the Silver Dagger.
 Runs 139 and 140 verified the two levers, gates, Lucien’s orders, gifts, rank
-and target flags. Next is the Purification.
+and target flags. Run 144 verified Ocheeva’s death, attribution,
+counter and unchanged infamy. Six targets remain.
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.

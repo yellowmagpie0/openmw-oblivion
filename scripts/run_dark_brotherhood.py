@@ -189,9 +189,16 @@ def recruit(g):
     g.save('Knife')
 
 
+PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
+
+
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name.startswith('Purified'):
+        from verify_dark_purification import inspect_state
+        n = PURGE.index(name.removeprefix('Purified')) + 1
+        return inspect_state(state, {FORM + ref for ref in PURGE[:n]})
     if name in ('Chamber', 'Mandate'):
         from verify_dark_purification_orders import inspect_state
         return inspect_state(state, name == 'Mandate')
@@ -334,6 +341,13 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0].startswith('Purified'):
+            if e in loads:
+                from verify_dark_purification import inspect_state
+                n = PURGE.index(names[0].removeprefix('Purified'))
+                infamy = inspect_state(state, {FORM + ref for ref in PURGE[:n]})
+            else:
+                require(check_progress(state, path.stem) == infamy, 'Infamy changed before reporting')
         if names[0] == 'Promotion':
             if e in loads:
                 gold, infamy = check_progress(state, 'Desk')
@@ -1047,6 +1061,8 @@ def approach_ocheeva(g, here, *, well=False):
             ref = {'CheydinhalSanctuaryTrainingRoom':'04cf80', 'CheydinhalSanctuaryQuarters':'04bbfd'}[here]
             exit_room(g, ref)
         if there != 'CheydinhalSanctuary':
+            if well:
+                g.walk(list(reversed(json.loads((DRIVER / 'paths.json').read_text())['office-return']))[:6])
             ref = {'CheydinhalSanctuaryTrainingRoom':'04cf55', 'CheydinhalSanctuaryQuarters':'01846c'}[there]
             pos = g.move('talk ' + ref, 45)
             g.wait(pos, 'Course player ' + there, 60)
@@ -1426,9 +1442,11 @@ def withdraw(g):
     g.save('Abbey')
 
 
-def return_by_well(g):
+def return_by_well(g, *, hour=None):
     from oblivion_campaign_map import travel
     travel(g, 'Cheydinhal - East Gate')
+    if hour is not None:
+        wait_until(g, hour)
     path(g, 'well')
     door(g, '01e550', 'CheydinhalSanctuary ')
     approach_ocheeva(g, 'CheydinhalSanctuary', well=True)
@@ -2026,6 +2044,30 @@ def mandate(g):
     g.save('Mandate')
 
 
+def purify(g, ref):
+    sheathe(g)
+    g.move('approach ' + ref, 45)
+    g.move('sneak')
+    g.move('focus ' + ref + ' 55 100')
+    g.shot('last-' + ref)
+    g.key('f')
+    time.sleep(1)
+    g.kill(ref, 53)
+    time.sleep(1)
+    g.move('stand')
+    time.sleep(2)
+    g.save('Purified' + ref)
+
+
+def betrayal(g):
+    g.wait(0, 'Course player FortFarragut ', 180)
+    g.walk([(-199,-3325,-144), (-328,-3232,-142), (-336,-3036,-144)])
+    door(g, '094d1b', 'FortFarragutExterior')
+    time.sleep(3)
+    return_by_well(g, hour=16)
+    purify(g, '025050')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2087,6 +2129,7 @@ CHAPTERS = {
     'farragut': (farragut, ['Farragut']),
     'chamber': (chamber, ['Chamber']),
     'mandate': (mandate, ['Mandate']),
+    'betrayal': (betrayal, ['Purified025050']),
 }
 
 

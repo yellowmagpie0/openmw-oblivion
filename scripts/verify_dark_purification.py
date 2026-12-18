@@ -10,13 +10,16 @@ TARGETS = {form(i) for i in (0x25050, 0x250FE, 0x25744, 0x25746, 0x250FD, 0x250F
 
 
 def inspect(path, expected_dead, rewarded=False):
-    state = load_save(path)
+    return inspect_state(load_save(path), expected_dead, rewarded)
+
+
+def inspect_state(state, expected_dead, rewarded=False):
     player = state["player"]
     lives = {v["actor"]: v for v in state["native_actor_life"] if v["actor"] in TARGETS}
     require(lives.keys() == TARGETS, "Missing a sanctuary actor")
     require({k for k, v in lives.items() if v["phase"] == 1} == expected_dead
             and all(lives[k]["killer"] == player["reference"] for k in expected_dead),
-            f"Unexpected Purification deaths in {path.name}")
+            f"Unexpected Purification deaths for {expected_dead}")
     quests = {v["quest"]: v for v in state["quests"]}
     contract = quests[form(0x2FF1C)]
     stages = [10] if len(expected_dead) < 7 else [10, 20]
@@ -24,7 +27,7 @@ def inspect(path, expected_dead, rewarded=False):
         stages.append(100)
     require(contract["running"] != rewarded and contract["stage"] == stages[-1]
             and [v["stage"] for v in contract["journal"]] == stages,
-            f"Unexpected Purification journal in {path.name}")
+            f"Unexpected Purification journal for {expected_dead}")
     script = next(v for v in state["script_instances"] if v["context"] == form(0x2FF1C)
                   and v["unit"].startswith(form(0xFC108) + "@"))
     require(script["locals"][0]["value"] == (8 if expected_dead == TARGETS else len(expected_dead)),
