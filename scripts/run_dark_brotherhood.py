@@ -192,9 +192,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name in ('Swim', 'Felled'):
+    if name in ('Swim', 'Felled', 'Signet'):
         from verify_dark_retirement import inspect_state
-        return inspect_state(state, 10 if name == 'Swim' else 20)
+        return inspect_state(state, dict(Swim=10, Felled=20, Signet=30)[name])
     if name == 'Pond':
         equipped = {s['base'] for s in state['player']['inventory'] if s['equipped_slots']}
         require({form(0x34897), form(0x3266D)} <= equipped, 'Missing Shadowhunt or Rose of Sithis')
@@ -1815,6 +1815,42 @@ def phillida(g):
     g.save('Felled')
 
 
+def signet(g):
+    from oblivion_campaign_map import Text, screen
+    g.wait(0, 'Course player LeyawiinExterior15', 180)
+    g.walk([(94196,-143558,80), (94286,-143482,80)])
+    pos = g.move('aim 015eb0 10')
+    g.key('space')
+    g.wait(pos, 'activation focus: result=object ref=' + FORM + '015eb0', 6)
+    time.sleep(.9)
+    g.shot('effects')
+    reader = Text()
+    try:
+        for item in ('fingerofadamusphillida', 'imperialwatchofficekey'):
+            for x in (706,748,665):
+                for y in (571,530,486,443):
+                    g.x('mousemove', x, y)
+                    time.sleep(.7)
+                    tooltip = reader.read(screen().crop((455, y+22, 880, y+65)), 6)
+                    print(x, y, tooltip, flush=True)
+                    if item in re.sub('[^a-z]', '', tooltip.lower()):
+                        break
+                else:
+                    continue
+                break
+            else:
+                raise RuntimeError('Cannot find ' + item)
+            g.shot(item)
+            g.click(x,y)
+            g.click(470,585)
+            time.sleep(.8)
+    finally:
+        reader.delete(reader.api)
+    g.click(1088,639)
+    g.wait(pos, 'setstage quest=' + FORM + '0253c1 stage=30', 10)
+    g.save('Signet')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1869,6 +1905,7 @@ CHAPTERS = {
     'rose': (rose, ['AtSanctuary', 'Blessing', 'Rose']),
     'pond': (pond, ['Pond']),
     'phillida': (phillida, ['Swim', 'Felled']),
+    'signet': (signet, ['Signet']),
 }
 
 
