@@ -1264,7 +1264,11 @@ def clue(g):
     g.wait(0, 'Course player CheydinhalSanctuary ', 180)
     time.sleep(4)
     discard_spare(g, 'Rusty Iron Greaves', '0661c3')
-    g.walk([(3930,1056,6385)])
+    # A patrolling Dark Guardian can occupy the office threshold.
+    try:
+        g.move("step 3930 1056 6385", 5)
+    except TimeoutError:
+        g.walk([(4040,1110,6385), (3960,1110,6385), (3830,1060,6385)])
     path(g, 'teinaava')
     pos = g.move('talk 0250fd')
     g.wait(pos, 'Native dialogue menu: actor=' + FORM + '0250fd')
