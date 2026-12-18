@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def verify(path, accepted):
-    state = load_save(path)
+    verify_state(load_save(path), accepted)
+
+
+def verify_state(state, accepted):
     stages = {row["quest"]: (row["stage"], row["running"]) for row in state["quests"]}
     player = state["player"]
     require(stages[form(0x224EB)] == (100, False), "A Knife in the Dark is incomplete")

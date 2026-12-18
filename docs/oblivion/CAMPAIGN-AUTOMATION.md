@@ -1,11 +1,53 @@
 # Unattended campaign checks
 
+## Continuous Brotherhood opening
+
+Run from the checkout on a Linux GPU worker with headless gamescope,
+Xwayland, xdotool, ImageMagick (import), Pillow and libtesseract with English
+data. Use the same Oblivion GOTY install and OpenMW build as below. The
+private seed is Bendu's pre-recruitment Bruma Mages Guild basement save
+from the December 17 replay. Keep the original observer declarations.
+This course uses English UI, 1280×720 and difficulty −100.
+
+```sh
+python3 scripts/run_dark_brotherhood.py --output build/db-course-001 \
+    --seed build/db-dec17/Start.omwsave
+```
+
+The command stops on failure. To run only part of it, use
+`--through recruitment`, `road`, `rufio` or `sanctuary`. To continue
+a verified chapter in a fresh output directory, for example after Rufio,
+run the following command.
+
+```sh
+python3 scripts/run_dark_brotherhood.py --output build/db-course-002 \
+    --resume build/db-course-001/rufio
+```
+
+Each chapter loads the previous verified save in a fresh process. Its
+`verified.json` links the input and output SHA-256 hashes. Retain the
+whole run for provenance. Inspect `display.log`, `process.log`, the
+screenshots and `events.jsonl` if a chapter fails. Travel selects a
+place by reading the map list and checks the exact destination reported
+by the engine. The driver uses movement controls and nearby activation.
+It never writes quest stages. The inventory, NPC schedules and location
+of an arbitrary alternate character are unlikely to match the route.
+
+On December 18, `build/dark-auto06` completed the four chapters in about
+19 minutes with ten new verified checkpoints. Selena's murder, Lucien's
+visits, Rufio's death, the password, Black Door and Ocheeva's rewards
+passed. The roadside combat fallback was not exercised in that run.
+Coverage ends with Welcome to the Family at stage 10. Continue with
+Vicente's contract. The separate ending check below does not fill the gap.
+
+## Independent checkpoint checks
+
 These Linux integration tests play **segments from earned saves**. Running
 all four is not a new prison-to-ending playthrough. The previous campaigns
 combined scripted controls and operator decisions. Their screenshots, logs
 and save verifiers alone cannot replay those decisions.
 
-## Run
+### Run
 
 Use a private worker with the built Oblivion fork, its resources, installed
 GOTY data, Xvfb, xdotool and the screenshot tools used by

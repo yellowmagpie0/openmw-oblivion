@@ -39,3 +39,21 @@ class CourseTest(unittest.TestCase):
         (self.out / 'events.jsonl').write_text((json.dumps(event) + '\n') * 2)
         with self.assertRaisesRegex(ValueError, 'extra load'):
             course.verify_run(self.out, self.out / 'seed', ['Knife'])
+
+    def test_resume_links_to_final_verified_save(self):
+        path = self.out / 'userdata/Knife.omwsave'
+        path.parent.mkdir()
+        path.write_bytes(b'first')
+        info = dict(chapter='recruitment', save=str(path.relative_to(self.out)), sha256=course.digest(path))
+        (self.out / 'verified.json').write_text(json.dumps(info))
+        self.assertEqual(course.continuation(self.out), (1, path))
+        path.write_bytes(b'second')
+        with self.assertRaisesRegex(ValueError, 'changed'):
+            course.continuation(self.out)
+
+    def test_stage_alone_does_not_prove_the_contract(self):
+        from verify_noon_inscription import form
+        state = dict(quests=[dict(quest=form(0x224EB), running=True, stage=20)],
+                     player=dict(reference='player', inventory=[]))
+        with self.assertRaisesRegex(ValueError, 'blade'):
+            course.check_progress(state, 'Rufio')

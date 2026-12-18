@@ -9,6 +9,7 @@ import sys
 import time
 import traceback
 
+from verify_isles_roundtrip import digest
 from run_oblivion_campaigns import ROOT, DATA, manifest
 from oblivion_compat import expand_value
 
@@ -129,7 +130,7 @@ class Game:
             if attempt == 1 and 'melee selection: actor=dynamic:player' not in self.since(pos):
                 self.key('f')
                 time.sleep(1)
-            self.move(f'focus {ref} {height} ' + ('125' if ref == '003461' else '96'))
+            self.move(f'focus {ref} {height} ' + ('125' if ref in ('003461', '025001') else '96'))
             self.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
         self.wait(pos, death, 3)
 
@@ -182,9 +183,27 @@ def recruit(g):
     g.save('Knife')
 
 
+def check_progress(state, name):
+    from verify_noon_inscription import form, count, require
+    from verify_dark_sanctuary import verify_state
+    stages = dict(Bruma=10, Road=10, Inn=10, Rufio=20, Password=30,
+                  AbandonedHouse=30, BlackDoor=40, Welcomed=100)
+    quest = next(q for q in state['quests'] if q['quest'] == form(0x224EB))
+    expected = stages[name]
+    require(quest['stage'] == expected and quest['running'] == (expected < 100),
+            'Wrong Knife stage at ' + name)
+    require(count(state['player'], 0x22BA8) == 1, 'Lost the blade')
+    if expected >= 20:
+        victim = next(a for a in state['native_actor_life'] if a['actor'] == form(0x25001))
+        require(victim['phase'] == 1 and victim['killer'] == state['player']['reference'], 'Wrong Rufio kill')
+    if expected >= 30:
+        require(form(0x22BA9) in state['spoken_dialogue_infos'], 'Missing password dialogue')
+    if name == 'Welcomed':
+        verify_state(state, False)
+
+
 def verify_run(out, seed, names):
     """Only accept saves newly earned in this process, in order."""
-    from verify_isles_roundtrip import digest
     from verify_noon_inscription import load_save, require, form, count
     from verify_dark_recruitment import verify as recruited
     events = [json.loads(line) for line in (out / 'events.jsonl').read_text().splitlines()]
@@ -213,13 +232,133 @@ def verify_run(out, seed, names):
             knife = next(q for q in state['quests'] if q['quest'] == form(0x224EB))
             require(knife['running'] and knife['stage'] == 10 and count(state['player'], 0x22BA8) == 1,
                     'Missing contract or Blade of Woe')
+        elif e in saves:
+            check_progress(state, path.stem)
         print('Verified', path.name, flush=True)
         del state
     return Path(saves[-1]['save'])
 
 
-def play(out, seed, build):
-    env = dict(os.environ, OPENMW_M15_EVENTS=str(out / 'events.jsonl'), OPENMW_M15_EPOCH='1',
+def path(g, label):
+    points = json.loads((DRIVER / 'paths.json').read_text())[label]
+    for point in points:
+        pos = g.mark()
+        try:
+            g.walk([point])
+        except TimeoutError:
+            if 'melee hit committed: actor=content:' not in g.since(pos):
+                raise
+        if 'melee hit committed: actor=content:' in g.since(pos):
+            attack = re.search(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player', g.since(pos))
+            if attack:
+                g.key('f')
+                g.kill(attack[1], 55)
+                g.key('f')
+                g.walk([point])
+
+
+def door(g, ref, cell):
+    pos = g.move('use ' + ref)
+    g.wait(pos, 'result=teleport ref=' + FORM + ref)
+    g.wait(pos, 'Course player ' + cell, 90)
+
+
+def inn(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player BrumaMagesGuildBasement', 180)
+    path(g, 'basement')
+    door(g, '04d4a3', 'BrumaMagesGuild ')
+    path(g, 'guild')
+    door(g, '0054a0', 'BrumaExterior')
+    g.save('Bruma')
+    travel(g, 'Bay Roan Stables')
+    g.save('Road')
+    path(g, 'green-road')
+    door(g, '031370', 'InnIllOmen ')
+    path(g, 'trapdoor')
+    door(g, '04bc2b', 'InnIllOmenBasement')
+    g.save('Inn')
+
+
+def rufio(g):
+    g.wait(0, 'Course player InnIllOmenBasement', 180)
+    path(g, 'inn-hall')
+    pos = g.move('use 04bc51')
+    g.wait(pos, 'result=animated ref=' + FORM + '04bc51')
+    time.sleep(1.6)
+    path(g, 'rufio')
+    g.move('sneak')
+    g.key('f')
+    time.sleep(.9)
+    pos = g.mark()
+    g.kill('025001', 43)
+    g.wait(pos, 'setstage quest=' + FORM + '0224eb stage=20')
+    g.move('stand')
+    g.key('f')
+    time.sleep(1)
+    g.save('Rufio')
+    path(g, 'bed')
+    g.bed('18d26b', '022504')
+    pos = g.mark()
+    g.key('1')
+    g.dialogue(pos, '022ba9')
+    g.shot('password')
+    g.click(988, 655)
+    g.save('Password')
+
+
+def sanctuary(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player InnIllOmenBasement', 180)
+    path(g, 'inn-exit')
+    door(g, '04bc32', 'InnIllOmen ')
+    path(g, 'inn-lobby')
+    door(g, '024fe0', 'InnOfIllOmenExterior')
+    travel(g, 'Cheydinhal - East Gate')
+    path(g, 'abandoned-house')
+    g.save('AbandonedHouse')
+    pos = g.move('use 00552e')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '00552e')
+    time.sleep(.7)
+    for x, delay in [(606, .46), (679, .55)]:
+        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
+        time.sleep(.5)
+    g.wait(pos, 'result=teleport ref=' + FORM + '00552e', 10)
+    g.wait(pos, 'Course player CheydinhalAbandonedHouse ')
+    path(g, 'cellar')
+    door(g, '003894', 'CheydinhalAbandonedHouseBasement')
+    path(g, 'black-door')
+    pos = g.move('use 0362ce')
+    g.wait(pos, 'messagebox text=.*color of night')
+    time.sleep(.6)
+    g.shot('riddle')
+    g.click(642, 401)
+    g.wait(pos, 'Course player CheydinhalSanctuary', 60)
+    g.save('BlackDoor')
+    for point in json.loads((DRIVER / 'paths.json').read_text())['ocheeva']:
+        if 'Native dialogue menu' in g.since(pos):
+            break
+        try:
+            g.walk([point])
+        except TimeoutError:
+            if 'Native dialogue menu' not in g.since(pos):
+                raise
+    g.dialogue(pos, '0224f5')
+    g.shot('ocheeva')
+    g.click(988, 655)
+    g.save('Welcomed')
+
+
+CHAPTERS = {
+    'recruitment': (recruit, ['Observed', 'Knife']),
+    'road': (inn, ['Bruma', 'Road', 'Inn']),
+    'rufio': (rufio, ['Rufio', 'Password']),
+    'sanctuary': (sanctuary, ['AbandonedHouse', 'BlackDoor', 'Welcomed']),
+}
+
+
+def play(out, seed, build, chapter):
+    env = dict(os.environ, OPENMW_LOGLEVEL='VERBOSE', OPENMW_M15_EVENTS=str(out / 'events.jsonl'), OPENMW_M15_EPOCH='1',
                OPENMW_M15_RUN_ID='brotherhood', OPENMW_SUPPRESS_ERROR_DIALOG='1',
                SDL_VIDEODRIVER='x11', ALSOFT_DRIVERS='null', XDG_DATA_HOME=str(out / 'data'),
                XDG_CONFIG_HOME=str(out / 'config'), XDG_CACHE_HOME=str(out / 'cache'))
@@ -229,7 +368,7 @@ def play(out, seed, build):
                                    cwd=build, env=env, stdout=log, stderr=subprocess.STDOUT)
         g = Game(out, process)
         try:
-            recruit(g)
+            CHAPTERS[chapter][0](g)
         except Exception:
             traceback.print_exc()
             g.shot('failure')
@@ -246,28 +385,58 @@ def play(out, seed, build):
     write(out / 'finished.txt', 'completed')
 
 
+def continuation(directory):
+    info = json.loads((directory / 'verified.json').read_text())
+    chapter = info['chapter']
+    seed = (directory / info['save']).resolve(strict=True)
+    if (not seed.is_relative_to(directory / 'userdata')
+            or seed.stem != CHAPTERS[chapter][1][-1] or digest(seed) != info['sha256']):
+        raise ValueError('Resume save has changed since verification')
+    return list(CHAPTERS).index(chapter) + 1, seed
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--seed', type=Path, default=ROOT / 'build/db-dec17/Start.omwsave')
     p.add_argument('--build', type=Path, default=ROOT / 'build')
     p.add_argument('--data', type=Path, default=Path.home() / '.local/share/Steam/steamapps/common/Oblivion/Data')
+    p.add_argument('--through', choices=CHAPTERS, default=list(CHAPTERS)[-1])
+    p.add_argument('--resume', type=Path, help='Directory of the preceding verified chapter')
     p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
     args = p.parse_args()
-    out, seed, build = args.output.resolve(), args.seed.resolve(strict=True), args.build.resolve()
+    out, build = args.output.resolve(), args.build.resolve()
+    seed = args.seed.resolve()
     if os.getenv('OPENMW_OBSCRIPT_EVENTS'):
         p.error('Unset OPENMW_OBSCRIPT_EVENTS')
     if args.inside:
-        return play(out, seed, build)
+        return play(out, seed, build, args.through)
     out.mkdir(parents=True)
-    setup(out, args.data.resolve(), build)
+    steps = list(CHAPTERS)
+    start = 0
+    if args.resume:
+        start, seed = continuation(args.resume.resolve())
+    seed = seed.resolve(strict=True)
+    if start > steps.index(args.through):
+        p.error('Already past requested chapter')
+    for chapter in steps[start:steps.index(args.through) + 1]:
+        seed = run_chapter(out / chapter, seed, build, args.data.resolve(), chapter)
+
+
+def run_chapter(out, seed, build, data, chapter):
+    out.mkdir()
+    setup(out, data, build)
     with (out / 'display.log').open('wb') as log:
         subprocess.run(['gamescope', '--backend', 'headless', '-W', '1280', '-H', '720', '-w', '1280',
-                        '-h', '720', '-r', '30', '--', sys.executable, Path(__file__).resolve(), *sys.argv[1:], '--inside'],
+                        '-h', '720', '-r', '30', '--', sys.executable, Path(__file__).resolve(), '--output', out, '--build', build,
+                        '--seed', seed, '--through', chapter, '--inside'],
                        stdout=log, stderr=subprocess.STDOUT, check=True)
     if not (out / 'finished.txt').exists():
         raise RuntimeError(f'See {out}/display.log')
-    verify_run(out, seed, ['Observed', 'Knife'])
+    result = verify_run(out, seed, CHAPTERS[chapter][1])
+    write(out / 'verified.json', json.dumps(dict(chapter=chapter, input_sha256=digest(seed),
+          save=str(result.relative_to(out)), sha256=digest(result))))
+    return result
 
 
 if __name__ == '__main__':
