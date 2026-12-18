@@ -104,9 +104,26 @@ the finger inside. Ocheeva awarded 550 gold, one infamy and the Assassin rank.
 Reading Lucien's orders revealed Fort Farragut.
 
 `verify_dark_retirement.py` passed on Quarry, Felled, Signet, Delivered, Promotion,
-Orders and 16's DarkSealedOrdersRestored (`lettercheck.log`). Continue from
-DarkFarragutRoadStart through the fort. The Purification, dead drops and Listener
-handoff remain ahead.
+Orders and 16's DarkSealedOrdersRestored (`lettercheck.log`).
+
+### Of Secret and Shadow and The Purification
+
+Bendu entered by the main gate, climbed out of the pit and reached the second
+lever. He answered Lucien with silence (032BEE). The three-save gate, gift and
+faction check passed on 16's DarkFarragutChamberGate and Mandate, then 17's
+DarkPurificationRestored (`mandate.log`). He left through the hollow tree.
+
+In 17 he used the silver dagger on Ocheeva, Gogron, Antoinetta, M’raaj-Dar,
+Teinaava and Vicente. Telaendril went into Cheydinhal on her Thursday schedule
+(LastOne). After six hours of waiting she returned (Vigil). She died on the lower
+stairs and the quest advanced. The script counter went from six to eight.
+He jumped into the hollow tree from the north and used the trapdoor (002906)
+to report directly. The ten-save `verify_dark_purification.py` check passed
+(`silencer.log`), from DarkPurificationSanctuary through the seven DarkPurified
+saves, Silencer and 18's DarkShadowmereOrdersRestored.
+
+Next, find the first dead drop at Hero Hill. The dead drops, traitor investigation
+and Listener handoff remain ahead.
 
 ## Earlier campaign
 
