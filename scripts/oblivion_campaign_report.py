@@ -20,6 +20,7 @@ SCENES = {
     'matilde': ('An alliance', 'alliance', 'Matilde agrees to search the cellar with Bendu.'),
     'night': ('An uneasy evening', 'night', 'The four remaining guests are still locked inside.'),
     'dovesi': ('A little rest', 'rest', 'Bendu persuades Dovesi to retire for the night.'),
+    'neville': ('The other bedroom', 'neville', 'Neville retires upstairs while Primo and Nels remain below.'),
     'abbey': ('Through the abbey', 'hatch', 'The locked trapdoor leads beneath Fort Sutch.'),
     'west': ('Fort Sutch', 'fort', 'The road north leads to the abbey entrance.'),
     'clue': ('Bad Medicine', 'clue', 'Teinaava shares a way into Fort Sutch.'),

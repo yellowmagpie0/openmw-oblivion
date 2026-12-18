@@ -186,6 +186,9 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('NevilleAlone', 'Neville'):
+        from verify_dark_whodunit import inspect_state
+        return inspect_state(state, 3 if name == 'Neville' else 2, 20, alone=name == 'NevilleAlone')
     if name in ('Night', 'DovesiAlone', 'Dovesi'):
         from verify_dark_whodunit import inspect_state
         return inspect_state(state, 2 if name == 'Dovesi' else 1, 20, alone=name == 'DovesiAlone')
@@ -1588,6 +1591,40 @@ def dovesi(g):
     g.save('Dovesi')
 
 
+def neville(g):
+    g.wait(0, 'Course player SkingradSummitmistManorLivingQuarters', 180)
+    time.sleep(4)
+    wait_until(g, 6)
+    wait_until(g, 12)
+    guarded(g, 'bedroom-exit')
+    door(g, '02a41b', 'SkingradSummitmistManor ')
+    wait_until(g, 22)
+    g.walk([(-164,271,-312), (-166,417,-394), (-42,442,-394), (16,351,-396)])
+    g.walk([(43,243,-396), (175,201,-394), (285,191,-396)])
+    g.wait(0, 'conversation-response info=' + FORM + '0852c1', 50)
+    g.shot('conversation')
+    g.wait(0, '028b75 package=' + FORM + '0852f6 .*reason=action-started', 90)
+    g.walk([(16,351,-396), (-42,442,-394)])
+    guarded(g, 'bedrooms')
+    door(g, '02a418', 'SkingradSummitmistManorLivingQuarters')
+    g.walk([(4,-126,-415)])
+    try:
+        g.move('step 185 -141 -416', 4)
+    except TimeoutError:
+        swing(g, '02ca6c')
+    guarded(g, 'neville')
+    g.save('NevilleAlone')
+    g.move('sneak')
+    g.move('aim 028b75 40')
+    g.shot('neville')
+    g.key('f')
+    time.sleep(1)
+    g.kill('028b75', 55)
+    g.key('f')
+    g.move('stand')
+    g.save('Neville')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -1636,6 +1673,7 @@ CHAPTERS = {
     'matilde': (matilde, ['Alliance', 'Matilde']),
     'night': (night, ['Night']),
     'dovesi': (dovesi, ['DovesiAlone', 'Dovesi']),
+    'neville': (neville, ['NevilleAlone', 'Neville']),
 }
 
 

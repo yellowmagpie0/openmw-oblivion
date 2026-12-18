@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night` or `dovesi`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi` or `neville`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -103,7 +103,8 @@ pieces of plain clothing and passed Matilde’s stage 20 introduction.
 An evening entrance (98) and the private cellar meeting (100) passed.
 The runner checks the game clock and sheathes the dagger for Matilde’s
 alliance. The second evening in 101 and Dovesi’s private bedroom
-encounter in 106 passed. Next is Neville.
+encounter in 106 passed. In 108 Neville’s conversation triggered
+his trip upstairs. Both private encounter saves passed. Next is Primo.
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.
