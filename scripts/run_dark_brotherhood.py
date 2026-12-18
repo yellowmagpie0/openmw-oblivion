@@ -186,6 +186,10 @@ def recruit(g):
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    wanderer = dict(Hotel=10, Augusta=18, Atraena=19, Hideout=19, Private=19, Unseen=40, Shadowhunt=100, Medicine=100)
+    if name in wanderer:
+        from verify_dark_wanderer import inspect_state
+        return inspect_state(state, wanderer[name], private=name == "Private", next_contract=name == "Medicine", direct=True)
     motierre_stages = dict(Staged=30, Flight=40, Following=50, Safe=60, Payment=100, Keeper=100, Wanderer=100)
     if name in motierre_stages:
         from verify_dark_assassinated import verify_state as motierre
@@ -254,6 +258,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Shadowhunt':
+            if e in loads:
+                gold, infamy = check_progress(state, 'Unseen')
+            else:
+                require(check_progress(state, path.stem) == (gold + 50, infamy + 1), 'Wrong Shadowhunt payment')
         if names[0] == 'Payment':
             if e in loads:
                 infamy = check_progress(state, 'Safe')
@@ -495,10 +504,11 @@ def captain(g):
     g.save('Escape')
 
 
-def return_to_vicente(g, hours):
+def return_to_sanctuary(g, hours=0):
     from oblivion_campaign_map import travel
     travel(g, 'Cheydinhal - East Gate')
-    g.rest(hours)
+    if hours:
+        g.rest(hours)
     path(g, 'abandoned-house')
     door(g, '00552e', 'CheydinhalAbandonedHouse ')
     path(g, 'cellar')
@@ -506,6 +516,10 @@ def return_to_vicente(g, hours):
     path(g, 'black-door')
     door(g, '0362ce', 'CheydinhalSanctuary ')
     path(g, 'ocheeva')
+
+
+def return_to_vicente(g, hours):
+    return_to_sanctuary(g, hours)
     # Arrive for Vicente's afternoon meeting instead of following him on the stairs.
     meeting = 'actor=' + FORM + '0250fe package=' + FORM + '0588f7'
     g.wait(0, meeting + ' .*reason=destination-reached', 60)
@@ -908,8 +922,8 @@ def payment(g):
     g.save('Keeper')
 
 
-def orders(g):
-    here = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+def approach_ocheeva(g, here):
+    from_foyer = here == 'CheydinhalSanctuary'
     if here == 'CheydinhalSanctuaryQuarters':
         exit_room(g, '04bbfd')
         here = 'CheydinhalSanctuary'
@@ -924,8 +938,11 @@ def orders(g):
             ref = {'CheydinhalSanctuaryTrainingRoom':'04cf55', 'CheydinhalSanctuaryQuarters':'01846c'}[there]
             pos = g.move('talk ' + ref, 45)
             g.wait(pos, 'Course player ' + there, 60)
-    if there == 'CheydinhalSanctuary' and float(location[2]) > 3840 and 900 < float(location[3]) < 1600:
-        g.walk([(2789,955,6385)])
+    if there == 'CheydinhalSanctuary' and float(location[2]) > 3840 and 600 < float(location[3]) < 1600:
+        if from_foyer:
+            g.walk([(1790,1440,6385), (2129,1309,6389), (2409,1112,6385), (2789,955,6385)])
+        else:
+            g.walk([(2789,955,6385)])
         g.walk(json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs'][:10])
         g.walk([(3745,1056,6385)])
         try:
@@ -934,6 +951,11 @@ def orders(g):
             swing(g, '04bbc4')
             g.move('step 3930 1056 6385')
         g.walk([(4075,1100,6385)])
+
+
+def orders(g):
+    here = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    approach_ocheeva(g, here)
     pos = g.move('talk 025050', 50)
     g.dialogue(pos, '0008d3')
     g.shot('orders')
@@ -945,6 +967,134 @@ def orders(g):
     g.dialogue(pos, '04ce49')
     g.click(988,655)
     g.save('Wanderer')
+
+
+def talos(g):
+    from oblivion_campaign_map import travel
+    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    if cell == 'CheydinhalSanctuary':
+        pos = g.move('locate 025050')
+        location = g.wait(pos, r'Course location (\w+) \(([-.0-9]+), ([-.0-9]+)')
+        if float(location[2]) > 3840 and 900 < float(location[3]) < 1600:
+            g.walk([(4075,1100,6385), (3930,1056,6385), (3745,1056,6385),
+                    (3630,1212,6385), (3545,1379,6385), (3540,1476,6385)])
+            g.walk([(3440,1556,6385), (3289,1543,6384), (3120,1506,6388)])
+    leave_sanctuary(g)
+    travel(g, 'Imperial City Talos Plaza District')
+    path(g, 'talos')
+    door(g, '02c3ac', 'ICTalosPlazaTheTiberSeptimHotel')
+    path(g, 'hotel')
+    g.shot('hotel')
+    g.save('Hotel')
+
+
+def charm(g, ref, response, y):
+    g.move('focus ' + ref + ' 64 108')
+    pos = g.mark()
+    g.key('c')
+    g.wait(pos, 'Charm applied: target=' + FORM + ref, 6)
+    time.sleep(.7)
+    pos = g.move('use ' + ref)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + ref)
+    time.sleep(.7)
+    g.shot('host-' + ref)
+    g.click(940, y)
+    g.dialogue(pos, response)
+    g.shot('clue-' + ref)
+    g.click(988, 655)
+
+
+def augusta(g):
+    g.wait(0, 'Course player ICTalosPlazaTheTiberSeptimHotel', 180)
+    time.sleep(4)
+    g.key('Tab')
+    time.sleep(.8)
+    g.shot('magic')
+    g.click(916, 399)
+    g.key('Escape')
+    time.sleep(.8)
+    charm(g, '02f878', '02ff10', 469)
+    g.save('Augusta')
+
+
+def atraena(g):
+    g.wait(0, 'Course player ICTalosPlazaTheTiberSeptimHotel', 180)
+    time.sleep(4)
+    g.rest(24)
+    g.rest(9)
+    g.walk([(903,1705,175)])
+    charm(g, '02f879', '02ff13', 410)
+    g.save('Atraena')
+
+
+def gardens(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player ICTalosPlazaTheTiberSeptimHotel', 180)
+    path(g, 'lobby')
+    door(g, '02b092', 'ICTalosPlazaDistrict')
+    travel(g, 'Imperial City Elven Gardens District')
+    path(g, 'gardens')
+    g.move('sneak')
+    pos = g.move('use 02c3c5')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '02c3c5')
+    time.sleep(.7)
+    g.shot('hard')
+    for x, delay in [(526,.46), (602,.55), (678,.46), (754,.55)]:
+        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
+        time.sleep(.5)
+    g.wait(pos, 'Course player ICElvenGardensLorkmirsHouse', 30)
+    g.move('stand')
+    g.save('Hideout')
+
+
+def faelian(g):
+    g.wait(0, 'Course player ICElvenGardensLorkmirsHouse', 180)
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    hour = json.loads((g.out / load['live']).read_text())['clock']['hour']
+    g.rest((12 - int(hour)) % 24 or 24)
+    g.move('sneak')
+    g.walk([(594,20,-270)])
+    # He can stop at the entrance instead of crossing the room.
+    g.wait(0, 'actor=' + FORM + '02f877 package=' + FORM + '02f882 .*reason=door-transition-complete', 90)
+    for _ in range(45):
+        time.sleep(2)
+        pos = g.move('locate 02f877')
+        if 'Course location ICElvenGardensLorkmirsHouse ' in g.since(pos):
+            break
+    else:
+        raise RuntimeError('Faelian did not enter the house')
+    g.save('Private')
+    g.move('focus 02f877 63 108')
+    g.shot('faelian')
+    pos = g.mark()
+    g.kill('02f877', 63)
+    g.wait(pos, 'setstage quest=' + FORM + '0253bb stage=40')
+    g.move('stand')
+    g.key('f')
+    pos = g.move('talk 02c20d', 30)
+    g.wait(pos, 'Course player ICElvenGardensDistrict', 90)
+    g.save('Unseen')
+
+
+def shadowhunt(g):
+    g.wait(0, 'Course player ICElvenGardensDistrict', 180)
+    time.sleep(5)
+    return_to_sanctuary(g)
+    approach_ocheeva(g, 'CheydinhalSanctuary')
+    pos = g.move('talk 025050', 50)
+    g.dialogue(pos, '02ff08')
+    g.shot('shadowhunt')
+    g.click(988,655)
+    g.save('Shadowhunt')
+    pos = g.move('talk 025050')
+    g.dialogue(pos, '03005b')
+    g.click(939,410)
+    g.dialogue(pos, '03005c')
+    g.key('2')
+    g.dialogue(pos, '03005d')
+    g.click(988,655)
+    g.save('Medicine')
 
 
 CHAPTERS = {
@@ -972,6 +1122,12 @@ CHAPTERS = {
     'escort': (escort, ['Safe']),
     'payment': (payment, ['Payment', 'Keeper']),
     'orders': (orders, ['Wanderer']),
+    'talos': (talos, ['Hotel']),
+    'augusta': (augusta, ['Augusta']),
+    'atraena': (atraena, ['Atraena']),
+    'gardens': (gardens, ['Hideout']),
+    'faelian': (faelian, ['Private', 'Unseen']),
+    'shadowhunt': (shadowhunt, ['Shadowhunt', 'Medicine']),
 }
 
 

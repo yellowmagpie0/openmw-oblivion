@@ -7,15 +7,18 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def inspect(path, stage, private=False, next_contract=False):
-    state = load_save(path)
+    return inspect_state(load_save(path), stage, private, next_contract)
+
+
+def inspect_state(state, stage, private=False, next_contract=False, *, direct=False):
     player = state["player"]
     quests = {row["quest"]: row for row in state["quests"]}
     quest = quests[form(0x253BB)]
-    stages = [value for value in (10, 18, 19, 20, 25, 40, 100) if value <= stage]
+    stages = [value for value in (10, 18, 19, 20, 25, 40, 100) if value <= stage and not (direct and value in (20, 25))]
     require(quest["stage"] == stage and quest["running"] == (stage < 100)
             and quest["completed_stages"] == stages and [j["stage"] for j in quest["journal"]] == stages,
-            f"Incorrect private-kill journal in {path.name}")
-    require(count(player, 0x4E0A9) == int(stage == 20) and count(player, 0x17833) == int(stage >= 25),
+            f"Incorrect private-kill journal at stage {stage}")
+    require(count(player, 0x4E0A9) == int(stage == 20) and count(player, 0x17833) == int(not direct and stage >= 25),
             "Incorrect skooma or house key count")
     if private:
         actor = next(row for row in state["actor_ai"] if row["actor"] == form(0x2F877))

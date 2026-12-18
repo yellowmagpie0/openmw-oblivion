@@ -7,6 +7,12 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 SCENES = {
+    'shadowhunt': ('Shadowhunt', 'shadowhunt', 'Ocheeva awards the enchanted bow and hands over Roderick’s poison.'),
+    'gardens': ('Elven Gardens', 'hard', 'Bendu picks the lock to Lorkmir’s house.'),
+    'faelian': ('A private visit', 'faelian', 'Bendu waits for Faelian inside the house.'),
+    'augusta': ('The innkeeper', 'clue-02f878', 'Voice of the Emperor persuades Augusta to share what she knows.'),
+    'atraena': ('Atraena’s secret', 'clue-02f879', 'Atraena points Bendu toward Lorkmir’s house.'),
+    'talos': ('The Tiber Septim Hotel', 'hotel', 'Bendu seeks information about Faelian.'),
     'payment': ('Eliminator', 'eliminator', 'Vicente awards Cruelty’s Heart. Bendu declines his offer of vampirism.'),
     'orders': ('Ocheeva’s orders', 'orders', 'The Lonely Wanderer begins.'),
     'antidote': ('The antidote', 'antidote', 'Motierre wakes in the undercroft and joins Bendu.'),

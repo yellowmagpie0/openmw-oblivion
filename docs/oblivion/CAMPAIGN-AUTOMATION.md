@@ -21,7 +21,8 @@ The command stops on failure. To run only part of it, use
 `--through recruitment`, `road`, `rufio`, `sanctuary`, `family`,
 `boarding`, `captain`, `report`, `offer`, `cellar`, `accident`, `sufferthorn`,
 `drain`, `sewers`, `crossing`, `prison`, `dreth`, `scales`, `chorrol`,
-`witness`, `antidote`, `escort`, `payment` or `orders`. To continue
+`witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
+`atraena`, `gardens`, `faelian` or `shadowhunt`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -77,7 +78,11 @@ The Assassinated Man at stage 10. From that save,
 `build/dark-auto43`, `build/dark-auto45/payment` and `build/dark-auto48/orders`
 verified the staged death, Hides-His-Heart’s survival, revival, Gray Mare
 escort, Cruelty’s Heart, promotion, well key and refusal of vampirism.
-The next objective is The Lonely Wanderer at stage 10. The separate ending check does not fill the gap.
+The Lonely Wanderer continued via `build/dark-auto50/talos`, both
+hotel interviews in `build/dark-auto52`, `build/dark-auto54/gardens`,
+`build/dark-auto57/faelian` and `build/dark-auto58/shadowhunt`.
+The private visit, direct kill without a skooma trade, Shadowhunt,
+50 gold, one infamy and poison passed. Next is Bad Medicine at stage 10. The separate ending check does not fill the gap.
 
 ## Independent checkpoint checks
 
