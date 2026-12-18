@@ -161,8 +161,31 @@ Cured and 24's Restored. One root and Swamp Fever disappeared together.
 Strength and Endurance recovered ten points each. Both abilities, equipment
 modifiers and existing health damage survived the cure and restart.
 
-Next, follow Orders #2 to Applewatch. The later dead drops, traitor investigation
-and Listener handoff remain ahead.
+### Next of Kin
+
+Bendu reached Applewatch at night, waited for Perennia to come out to the
+garden and accepted her list and 100 gold. He killed her there and picked
+the private door in Talos Plaza after midnight. After killing Matthias he
+escaped Styrbjorn and Marguerite Diel through the north gate without fighting back.
+Sibylla attacked in Muck Valley Cavern. The first Flare struck a rat, the
+second killed her. Blood Lung reduced maximum health to 100. A second root
+from the Leyawiin guild basement restored 110. Clear retained the Warrior
+birthsign and Night Mother's Blessing.
+
+Andreas attacked after reply 002DD6 at the Drunken Dragon. The guard stayed out
+of the fight. Caelia left the Three Sisters as Bendu reached her room.
+He waited overnight and spoke with her there the next morning. Reply 002DDA
+ended peacefully. His dagger strike then triggered stage 30. The Skingrad
+well paid 500 gold and supplied Orders #3.
+
+`scripts/verify_dark_next_of_kin.py` passed across nine saves, from 24's GiftList
+to 25's VowsRestored (`build/db-dec17/checkkin24.log`). The check covers all
+five credited deaths, the final script counter of six, gold 1,319 to 1,819,
+Infamy 10 to 11, the emptied well and the training room and guard changes.
+The private journal has 152 images through the departure from Skingrad.
+
+Next, return to Bruma for Broken Vows. The remaining drops, investigation
+and Listener handoff still need this character's run.
 
 ## Earlier campaign
 
