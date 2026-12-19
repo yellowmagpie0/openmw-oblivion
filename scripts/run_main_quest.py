@@ -6,6 +6,7 @@ import time
 
 from oblivion_campaign_map import travel
 from oblivion_campaign_runtime import DATA, FORM, ROOT, run_course, verified_states
+from verify_kvatch_gate_closure import fame, verify_events
 from verify_weynon_amulet_handoff import AMULET, DELIVER, FIND_HEIR, HOUSE, count, form, require
 
 
@@ -274,11 +275,45 @@ def stone(g):
     g.save('Stone')
 
 
+def close_gate(g):
+    g.wait(0, 'Course player OblivionMqKvatchCitadelLord ', 180)
+    time.sleep(4)
+    pos = g.move('use 032d44')
+    g.wait(pos, 'setstage quest=' + FORM + '0224d8 stage=50', 100)
+    time.sleep(5)
+    g.shot('collapse')
+    g.save('GateClosed')
+
+
+def closure_award(log):
+    trace = log.read_text(errors='replace')
+    awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
+                        r'item=content:oblivion.esm:([0-9a-f]+) count=1\b', trace)
+    require(len(awards) == 1, 'Expected one leveled Sigil Stone')
+    closed = f'closed-oblivion-gate ref={form(0x1E8A3)} exit={form(0x1E8A5)}'
+    stage = f'setstage quest={form(0x224D8)} stage=50'
+    require(trace.count(closed) == trace.count(stage) == 1, 'Missing or repeated gate closure')
+    verify_events(log, [f'playgroup ref={form(0x32D44)} group=unequip played=true',
+                        f'item={FORM}{awards[0]} count=1', closed,
+                        f'gate-collapse ref={form(0x1E8A3)} played=true', stage])
+    return int(awards[0], 16)
+
+
 def check_siege(state, checkpoint):
     quests = {q['quest']: q for q in state['quests']}
     siege = [0, 5, 8, 10]
-    if checkpoint in ('KeeperKey', 'Back', 'Ramp', 'Summit', 'Stone'):
+    if checkpoint in ('KeeperKey', 'Back', 'Ramp', 'Summit', 'Stone', 'GateClosed'):
         siege += [30, 40]
+    if checkpoint == 'GateClosed':
+        siege.append(50)
+        gate = next(r for r in state['references'] if r['key'] == form(0x1E8A3))
+        anchor = next(a for a in state['script_instances'] if a['context'] == form(0x32D44)
+                      and a['unit'].startswith(form(0x1E899) + '@'))
+        require(gate['custom_state']['obscript.destroyed'] and anchor['locals'][0]['value'] == 0
+                and anchor['locals'][3]['value'] == 1, 'Incomplete gate destruction')
+        require(state['quest_book_flags'].get(form(0x93EF5)) is False, 'Key still a quest item')
+        require(math.dist(state['player']['position'][:3], (-144786, -16707, 11400)) < 220,
+                'Missed the Kvatch gate exit')
     for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), siege)]:
         q = quests[quest]
         require(q['running'] and q['stage'] == stages[-1] and q['completed_stages'] == stages,
@@ -365,7 +400,15 @@ def check_delivery(state, checkpoint):
 
 
 def verify_run(out, seed, names):
+    if names == ['GateClosed']:
+        award = closure_award(out / 'process.log')
     for path, state, saving in verified_states(out, seed, names):
+        if names == ['GateClosed']:
+            if not saving:
+                old_count, old_fame = count(state['player'], award), fame(state)
+            else:
+                require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
+                        'Incorrect Sigil Stone or fame reward')
         if names[0] not in ('BeforeJauffre', 'Camp', 'Hill') and (saving or names[0] != 'Barricade'):
             check_siege(state, path.stem)
         elif names[0] in ('Hill', 'Barricade'):
@@ -401,6 +444,7 @@ CHAPTERS = {
     'unlock': (unlock, ['Ramp']),
     'summit': (summit, ['Summit']),
     'stone': (stone, ['Stone']),
+    'closure': (close_gate, ['GateClosed']),
 }
 
 

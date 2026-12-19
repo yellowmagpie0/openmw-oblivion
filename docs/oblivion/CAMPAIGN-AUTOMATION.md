@@ -5,7 +5,7 @@
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Sigil Stone approach.
+The main quest currently covers the shore through the Kvatch gate closure.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -308,7 +308,9 @@ the remaining loot. Runs 18 and 20 checked the return and the door unlocked
 with the key. The linked journal in `build/main-journal-3` covers these
 13 chapters. Run 21 climbed the lift and reached the summit. Run 22
 followed the ramp to avoid the central drop, defeated both guards and
-verified the player within reach of the stone. Next is gate closure.
+verified the player within reach of the stone. Run 23 checked a single leveled
+reward, fame, the destroyed gate and the return to Kvatch at stage 50.
+Next is the counterattack.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

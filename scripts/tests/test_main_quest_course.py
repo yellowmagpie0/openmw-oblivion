@@ -51,3 +51,21 @@ class DeliveryTest(unittest.TestCase):
         guards.pop()
         with self.assertRaisesRegex(ValueError, 'guards'):
             course.check_siege(self.state, 'Stone')
+
+    def test_gate_award_occurs_once_and_before_return(self):
+        from tempfile import TemporaryDirectory
+        award = f'additem owner=dynamic:player:01 list={form(0x5E1D9)} item={form(0x41FD5)} count=1'
+        events = [f'playgroup ref={form(0x32D44)} group=unequip played=true', award,
+                  f'closed-oblivion-gate ref={form(0x1E8A3)} exit={form(0x1E8A5)}',
+                  f'gate-collapse ref={form(0x1E8A3)} played=true', f'setstage quest={form(0x224D8)} stage=50']
+        with TemporaryDirectory() as tmp:
+            log = Path(tmp) / 'process.log'
+            log.write_text('\n'.join(events))
+            self.assertEqual(course.closure_award(log), 0x41FD5)
+            log.write_text('\n'.join(events + [award]))
+            with self.assertRaisesRegex(ValueError, 'one leveled'):
+                course.closure_award(log)
+            events[1], events[2] = events[2], events[1]
+            log.write_text('\n'.join(events))
+            with self.assertRaisesRegex(ValueError, 'out-of-order'):
+                course.closure_award(log)
