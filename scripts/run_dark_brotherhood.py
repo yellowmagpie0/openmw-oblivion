@@ -219,9 +219,9 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
-    if name in ('Keeper', 'Basement', 'Diary'):
+    if name in ('Keeper', 'Basement', 'Diary', 'Speaker'):
         from verify_dark_following_a_lead import inspect_state
-        return inspect_state(state, {'Keeper': 25, 'Basement': 26, 'Diary': 30}[name])
+        return inspect_state(state, {'Keeper': 25, 'Basement': 26, 'Diary': 30, 'Speaker': 40}[name])
     if name in ('Delivered', 'Testimony'):
         from verify_dark_enilroth_delivery import COURIER, inspect_state
         require(next(v for v in state['native_actor_life'] if v['actor'] == COURIER)['phase'] == 0,
@@ -503,10 +503,10 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
-        if names[0] in ('Keeper', 'Basement', 'Diary'):
+        if names[0] in ('Keeper', 'Basement', 'Diary', 'Speaker'):
             from verify_dark_following_a_lead import inspect_state
             if e in loads:
-                reward = inspect_state(state, {'Keeper': 20, 'Basement': 25, 'Diary': 26}[names[0]])
+                reward = inspect_state(state, {'Keeper': 20, 'Basement': 25, 'Diary': 26, 'Speaker': 30}[names[0]])
             else:
                 require(check_progress(state, path.stem) == reward, 'Unexpected investigation reward')
         if names[0] == 'Delivered' and e in saves:
@@ -3193,6 +3193,25 @@ def diary(g):
     g.save('Diary')
 
 
+def speaker(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player AnvilLighthouseBasement', 180)
+    guarded(g, 'escapeCellar')
+    door(g, '053f1d', 'AnvilExteriorLighthouse ')
+    time.sleep(3)
+    travel(g, 'Applewatch')
+    g.walk([(6058,150231,26890),(5841,150183,26932),(5688,150127,26972)])
+    pos = g.move('use 031415')
+    g.dialogue(pos, '00566f')
+    g.shot('speaker')
+    g.click(939,410)
+    g.dialogue(pos, '005676')
+    g.shot('lucien')
+    g.click(988,655)
+    g.wait(pos, 'Course player ApplewatchInterior')
+    g.save('Speaker')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3481,6 +3500,7 @@ CHAPTERS = {
     'keeper': (keeper, ['Keeper']),
     'basement': (basement, ['Basement']),
     'diary': (diary, ['Diary']),
+    'speaker': (speaker, ['Speaker']),
 }
 
 
