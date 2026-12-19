@@ -134,12 +134,18 @@ class Game:
             if death in self.since(pos):
                 return
             if attempt == 1 and 'melee selection: actor=dynamic:player' not in self.since(pos):
-                self.key('f')
-                time.sleep(1)
+                # Being staggered also prevents an attack. Keep the dagger out in that case.
+                stance = self.move('stance')
+                if self.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+                    self.key('f')
+                    time.sleep(1)
             distance = reach or (125 if ref in ('003461', '025001') else 96)
             if reach and attempt >= 2:
                 distance = min(distance, 82)
             self.move(f'focus {ref} {height} {distance}')
+            if ref == '031002' and attempt == 0:
+                time.sleep(.35)
+                self.shot('sibylla')
             self.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
         self.wait(pos, death, 3)
 
@@ -198,7 +204,7 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    family = ('GiftList', 'Perennia', 'Matthias')
+    family = ('GiftList', 'Perennia', 'Matthias', 'Sibylla')
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
@@ -500,7 +506,7 @@ def path(g, label):
         pos = g.mark()
         hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
-            if label in ('sewers', 'pit', 'study', 'journal', 'inner'):
+            if label in ('sewers', 'pit', 'study', 'journal', 'inner', 'rat-run'):
                 g.move('step ' + ' '.join(map(str, point)), interrupt=hit)
             else:
                 g.walk([point])
@@ -514,14 +520,14 @@ def path(g, label):
                 g.move('stand')
                 g.walk([(147, -39, -52), (140, -215, -52)])
                 time.sleep(1)
-            if label in ('sewers', 'pit', 'study', 'journal', 'inner'):
+            if label in ('sewers', 'pit', 'study', 'journal', 'inner', 'rat-run'):
                 pos = g.move('stance')
                 if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
                     g.key('f')
                     time.sleep(.6)
             else:
                 g.key('f')
-            g.kill(attack[1], 55)
+            g.kill(attack[1], 18 if attack[1] in ('054044', '054045', '054046') else 55)
             g.key('f')
             g.walk([point])
 
@@ -2412,6 +2418,24 @@ def waterside(g):
     trek(g, 'Waterside')
 
 
+def sibylla(g):
+    g.wait(0, 'Course player MuckValleyCavernExterior', 180)
+    g.walk([(95905,63934,3205), (96022,63703,3304), (96134,63475,3404)])
+    door(g, '01570d', 'MuckValleyCavern ')
+    pos = g.mark()
+    path(g, 'rat-run')
+    death = 'actor=' + FORM + '031002 killer=dynamic:player'
+    if death not in g.since(pos):
+        g.move('aim 031002 55')
+        g.move('approach 031002', 30)
+        sheathe(g)
+        g.key('f')
+        time.sleep(1)
+        g.kill('031002', 55, reach=112)
+    g.wait(pos, death)
+    g.save('Sibylla')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2657,6 +2681,7 @@ CHAPTERS = {
     'waterside': (waterside, ['Waterside']),
     'lowlands': (lambda g: trek(g, 'Lowlands'), ['Lowlands']),
     'muck': (lambda g: trek(g, 'Muck'), ['Muck']),
+    'sibylla': (sibylla, ['Sibylla']),
 }
 
 

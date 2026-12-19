@@ -221,6 +221,22 @@ class CourseTest(unittest.TestCase):
         g.move.assert_any_call('talk 04cf55', 45)
         g.save.assert_called_once_with('Wanderer')
 
+    @patch('run_dark_brotherhood.time.sleep')
+    def test_interrupted_swing_only_draws_a_sheathed_weapon(self, sleep):
+        for drawn in ('true', 'false'):
+            with self.subTest(drawn=drawn):
+                g = Mock()
+                g.wait.return_value = {1: drawn}
+                g.since.side_effect = ['', '', '', 'actor=' + course.FORM + '031002 killer=dynamic:player']
+                course.Game.kill(g, '031002', 55)
+                g.move.assert_any_call('stance')
+                if drawn == 'true':
+                    g.key.assert_not_called()
+                else:
+                    g.key.assert_called_once_with('f')
+                g.shot.assert_called_once_with('sibylla')
+                self.assertEqual(g.x.call_count, 2)
+
     def test_follow_telaendril_on_the_correct_floor(self):
         import re
         for height, last in ((6392.875, [3639, 877, 6384]), (6129, [3892, -51, 6256])):
