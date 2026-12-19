@@ -173,7 +173,8 @@ Wrong gold, reply and strict torch expectations failed as expected.
 Run 272 verified a different petition from
 the earlier playthrough. In-memory variants rejected missing and ambiguous
 assignments. Rechecked 45 and 261 after separating their two
-Keeper validations. Next is the Sanctuary payment. All 690
+Keeper validations. Run 273 verified the return, 200 gold and
+repeat refusal. Next is the weekly reset. All 690
 Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
 The linked journal at `build/brotherhood-journal-11/index.html` covers 128 chapters
 and 164 saves over multiple invocations.

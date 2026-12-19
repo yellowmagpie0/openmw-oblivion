@@ -219,10 +219,12 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
-    if name == 'Petition':
-        from verify_dark_listener import PLAZA, inspect_state
-        return inspect_state(state, 100, PLAZA, label=name, starting_gold=3819, reply=0x90796,
-                             speak=4, sanctuary_clean=True, assignment=None)
+    if name in ('Petition', 'Reported', 'Paid', 'Repeat'):
+        from verify_dark_listener import PLAZA, SANCTUARY, inspect_state
+        return inspect_state(state, 100, PLAZA if name == 'Petition' else SANCTUARY,
+                             label=name, starting_gold=3819, reply=0x90796, sanctuary_clean=True,
+                             speak=4 if name in ('Petition', 'Reported') else 5,
+                             already_paid=name == 'Repeat', assignment=None)
     if name in ('Named', 'Listener', 'Whispers'):
         from verify_dark_listener import CRYPT, SANCTUARY, inspect_state
         if name == 'Named':
@@ -3355,6 +3357,30 @@ def petition(g):
     g.save('Petition')
 
 
+def stipend(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player BravilPlaza', 180)
+    time.sleep(4)
+    travel(g, 'Cheydinhal - East Gate')
+    path(g, 'well')
+    door(g, '01e550', 'CheydinhalSanctuary ')
+    guarded(g, 'speakerReturn')
+    g.save('Reported')
+    pos = g.move('talk 003987', 45)
+    g.dialogue(pos, '00a09f')
+    g.wait(pos, 'additem owner=dynamic:player:.* item=' + FORM + '00000f count=200')
+    g.shot('paid')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('Paid')
+    pos = g.move('talk 003987', 45)
+    g.dialogue(pos, '00a0a0')
+    g.shot('refusal')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('Repeat')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3649,6 +3675,7 @@ CHAPTERS = {
     'bellamont': (bellamont, ['Betrayal', 'Defeat']),
     'listener': (listener, ['Named', 'Listener', 'Whispers']),
     'petition': (petition, ['Petition']),
+    'stipend': (stipend, ['Reported', 'Paid', 'Repeat']),
 }
 
 
