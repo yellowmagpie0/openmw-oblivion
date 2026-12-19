@@ -1,8 +1,10 @@
 """Play the main quest from Bendu's earned Imperial City sewer exit."""
+import json
+import math
 import time
 
 from oblivion_campaign_map import travel
-from oblivion_campaign_runtime import FORM, ROOT, run_course, verified_states
+from oblivion_campaign_runtime import DATA, FORM, ROOT, run_course, verified_states
 from verify_weynon_amulet_handoff import AMULET, DELIVER, FIND_HEIR, HOUSE, count, form, require
 
 
@@ -51,6 +53,17 @@ def camp(g):
     g.save('Camp')
 
 
+def route(name):
+    return json.loads((DATA / 'main_quest_paths.json').read_text())[name]
+
+
+def climb(g):
+    g.wait(0, 'Course player KvatchEncampment ', 180)
+    g.walk(route('kvatch'))
+    g.shot('hill')
+    g.save('Hill')
+
+
 def check_camp(state):
     quests = {q['quest']: q for q in state['quests']}
     require(quests[FIND_HEIR]['stage'] == 10 and quests[FIND_HEIR]['running'], 'Lost Find the Heir')
@@ -81,7 +94,12 @@ def check_delivery(state, checkpoint):
 
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
-        if names[0] == 'Camp':
+        if names[0] == 'Hill':
+            check_camp(state)
+            if saving:
+                require(math.dist(state['player']['position'][:3], route('kvatch')[-1]) < 80,
+                        'Short of the Kvatch barricade')
+        elif names[0] == 'Camp':
             if saving:
                 check_camp(state)
             else:
@@ -96,6 +114,7 @@ def verify_run(out, seed, names):
 CHAPTERS = {
     'weynon': (weynon, ['BeforeJauffre', 'Delivered']),
     'camp': (camp, ['Camp']),
+    'hill': (climb, ['Hill']),
 }
 
 

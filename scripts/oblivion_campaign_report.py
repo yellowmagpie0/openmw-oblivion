@@ -7,6 +7,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'hill': ('The climb', 'hill', 'The road winds up the hillside toward the barricade.'),
     'camp': ('Refugees at Kvatch', 'refugee', 'A survivor warns Bendu about the road to the city.'),
     'weynon': ('The Emperor’s last request', 'amulet', 'Bendu brings the Amulet of Kings to Jauffre at Weynon Priory.'),
 }
