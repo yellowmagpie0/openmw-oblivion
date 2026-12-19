@@ -60,8 +60,14 @@ def travel(game, destination):
         for _ in range(6):
             game.x('mousemove', 660, 410)
             time.sleep(.3)
-            label = reader.read(screen().crop((1184, 239, 1242, 257)))
-            label = ''.join(ch for ch in label.lower() if ch.isalpha())
+            button = screen().crop((1184, 239, 1242, 257))
+            label = ''.join(ch for ch in reader.read(button).lower() if ch.isalpha())
+            if label not in ('world', 'local'):
+                # Separate gold lettering from bright snow behind the translucent button.
+                from PIL import ImageChops
+                red, _, blue = button.convert('RGB').split()
+                gold = reader.read(ImageChops.subtract(red, blue))
+                label = ''.join(ch for ch in gold.lower() if ch.isalpha())
             if SequenceMatcher(None, label, 'local').ratio() >= .72:
                 break
             if SequenceMatcher(None, label, 'world').ratio() >= .72:
