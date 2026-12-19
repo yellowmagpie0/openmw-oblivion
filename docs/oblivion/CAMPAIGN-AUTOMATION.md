@@ -18,7 +18,7 @@ On success the runner writes a self-contained `index.html` with screenshots
 and a machine-readable `results.json` covering only the chapters selected
 for this invocation. Use the process exit status in automation.
 The command stops on failure. Use `--through rufio` to stop after Rufio
-or `--through well` to finish Next of Kin. Run
+or `--through stump` to finish A Matter of Honor. Run
 `python3 scripts/run_dark_brotherhood.py --help` for every chapter name
 in play order. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
@@ -138,10 +138,20 @@ six consecutive chapters from the stables to the Drunken Dragon. Run 223
 verified Andreas’s reply, attack and fourth credited death. Run 229 fought off
 the mudcrab and two scamps before travelling to the Three Sisters. Run 230 met
 Caelia in her room and verified stage 30. Run 231 verified the well reward and
-opened Broken Vows. Run 233 passed the training room and J’Ghasta’s defeat after queuing a stop during forced dialogue. Run 234 verified the Waterfront, swim, stocked box and 500 gold plus one Infamy at Old Bridge. Run 235 reached the Flooded Mine at dawn and checked Shaleez’s Water Breathing. Run 236 reached the campfire through the eastern passage and verified player credit. Run 237 verified the return dive and trail to Fort Redman, the coffin stocking flags, 500 gold, orders and schedule. Run 242 verified Bendu at Olav’s on Fredas with Alval alive and still travelling. Run 243 found him at the West Gate and verified the death and stage 20. The earlier doorstep route has manual evidence only. Next is the Market District stump.
-All 689 Python tests passed through Next of Kin in `build/dark-auto-python15`.
-The linked journal at `build/brotherhood-journal-9/index.html` covers 100 chapters
-and 129 saves over multiple invocations.
+opened Broken Vows. Run 233 passed the training room and J’Ghasta’s defeat after
+queuing a stop during forced dialogue. Run 234 verified the Waterfront, swim,
+stocked box and 500 gold plus one Infamy at Old Bridge. Run 235 reached the
+Flooded Mine at dawn and checked Shaleez’s Water Breathing. Run 236 reached the
+campfire through the eastern passage and verified player credit. Run 237
+verified the return dive and trail to Fort Redman, the coffin stocking flags,
+500 gold, orders and schedule. Run 242 verified Bendu at Olav’s on Fredas with
+Alval alive and still travelling. Run 243 found him at the West Gate and
+verified the death and stage 20. The earlier doorstep route has manual evidence
+only. Run 245 crossed the Market District exterior cells, collected the stump
+reward and opened The Coldest Sleep. Next is Gnoll Mountain.
+All 690 Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
+The linked journal at `build/brotherhood-journal-10/index.html` covers 112 chapters
+and 145 saves over multiple invocations.
 On replay, 184 passed through Ocheeva. Run 197 cleared the training room after
 moving closer to Gogron before striking.
 Run 200 cleared the brothers. Runs 208 and 210 verified Telaendril in the

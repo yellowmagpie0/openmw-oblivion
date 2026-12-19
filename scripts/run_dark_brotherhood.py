@@ -213,9 +213,10 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
-    if name in ('Fredas', 'Alval'):
+    if name in ('Fredas', 'Alval', 'Stump', 'Cold'):
         from verify_dark_matter_of_honor import inspect_state
-        return inspect_state(state, 10 if name == 'Fredas' else 20)[:2]
+        stage = {'Fredas': 10, 'Cold': 100}.get(name, 20)
+        return inspect_state(state, stage, at_stump=name == 'Stump')[:2]
     if name in ('Fisherman', 'Redman', 'BlankenmarchReturn', 'Coffin', 'Honor'):
         import math
         from verify_dark_final_justice import inspect_state
@@ -468,6 +469,13 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Stump':
+            if e in loads:
+                gold, infamy = check_progress(state, 'Alval')
+            else:
+                reward = path.stem == 'Cold'
+                require(check_progress(state, path.stem) == (gold + 500 * reward, infamy + int(reward)),
+                        'Unexpected Market District reward')
         if names[0] in ('Shaleez', 'BlankenmarchReturn', 'Fisherman', 'Redman', 'Coffin'):
             if e in loads:
                 gold, infamy = check_progress(state, 'Mine' if names[0] == 'Shaleez' else 'Shaleez')
@@ -2843,6 +2851,25 @@ def alval(g):
     g.save('Alval')
 
 
+def stump(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player LeyawiinExterior(15|24)', 180)
+    time.sleep(4)
+    sheathe(g)
+    travel(g, 'Imperial City Market District')
+    g.move('approach 01c5cf', 90)
+    g.save('Stump')
+    pos = g.move('aim 01c5cf 25')
+    g.key('space')
+    g.wait(pos, 'kind=loot result=opened ref=' + FORM + '01c5cf')
+    time.sleep(.8)
+    g.shot('stump')
+    g.click(1000,638)
+    g.wait(pos, 'setstage quest=' + FORM + '02ff24 stage=10')
+    time.sleep(1)
+    g.save('Cold')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3111,6 +3138,7 @@ CHAPTERS = {
     'coffin': (coffin, ['Coffin', 'Honor']),
     'olavs': (olavs, ['Fredas']),
     'alval': (alval, ['Alval']),
+    'stump': (stump, ['Stump', 'Cold']),
 }
 
 

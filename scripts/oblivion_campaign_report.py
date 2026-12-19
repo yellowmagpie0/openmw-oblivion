@@ -69,6 +69,7 @@ SCENES = {
     'coffin': ('A leaning coffin', 'coffin', 'The orders come with a schedule for Alval Uvani.'),
     'olavs': ('Fredas in Bruma', 'fredas', 'Alval’s schedule sends Bendu to Olav’s Tap and Tack.'),
     'alval': ('Sundas in Leyawiin', 'alval', 'Bendu tracks Alval through Leyawiin.'),
+    'stump': ('The hollow stump', 'stump', 'The sixth set of orders sends Bendu north to Gnoll Mountain.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),

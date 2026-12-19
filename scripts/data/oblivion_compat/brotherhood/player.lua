@@ -114,7 +114,7 @@ local function frame(dt)
         refresh = refresh - dt
         if refresh <= 0 then
             print('Course speaker ' .. actor.cell.name .. ' ' .. tostring(actor.position))
-            if actor.cell.name ~= self.cell.name then
+            if not self.cell:isInSameSpace(actor) then
                 op = nil
                 print('Course unavailable ' .. seen)
                 return
