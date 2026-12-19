@@ -1895,6 +1895,17 @@ def pond(g):
     g.save('Pond')
 
 
+def wait_for_phillida(g):
+    import math
+    for _ in range(100):
+        pos = g.move('locate 015eb0')
+        location = g.wait(pos, r'Course location (\w*) \(([-.0-9]+), ([-.0-9]+)')
+        if math.hypot(float(location[2]) - 94200, float(location[3]) + 143451) < 185:
+            return
+        time.sleep(1)
+    raise TimeoutError('Phillida did not reach the pond')
+
+
 def phillida(g):
     g.wait(0, 'Course player LeyawiinExterior15', 180)
     time.sleep(4)
@@ -1908,6 +1919,10 @@ def phillida(g):
     g.move('aim 015eb0 55')
     g.shot('lookout')
     g.wait(0, '015eb0 package=' + FORM + '1778e6 .*reason=package-selected', 180)
+    wait_for_phillida(g)
+    g.move("stand")
+    g.walk([(93980,-143558,75), (94135,-143558,78)])
+    g.move("sneak")
     # Restore first person after the idle camera starts during the stakeout.
     g.x('mousemove_relative', '8', '0')
     time.sleep(5)
