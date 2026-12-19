@@ -41,10 +41,12 @@ def inspect_state(state, phase, label="campaign"):
         require(refs[MARKER]["enabled"] and refs[MARKER]["custom_state"].get("native.map_marker.reveal", 0) & 1,
                 f"Nornal marker is missing in {label}")
 
-    chest = refs[CHEST]
-    require(chest["enabled"] == defeated and chest["cell"] == NORNAL
-            and count(chest, ORDERS) == int(not collected) and count(chest, 15) == (0 if collected else 500),
-            f"Unexpected Nornal chest contents in {label}")
+    # An unloaded, disabled reference need not have a serialized override yet.
+    chest = refs.get(CHEST)
+    if defeated or chest is not None:
+        require(chest is not None and chest["enabled"] == defeated and chest["cell"] == NORNAL
+                and count(chest, ORDERS) == int(not collected) and count(chest, 15) == (0 if collected else 500),
+                f"Unexpected Nornal chest contents in {label}")
     require((player["cell"] == NORNAL) == (phase >= 2), f"Unexpected player cell in {label}")
     require(count(player, ORDERS) == int(collected), f"Unexpected carried dead drop orders in {label}")
     stats = next(v for v in state["native_actor_values"] if v["actor"] == player["reference"])

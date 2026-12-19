@@ -148,7 +148,7 @@ verified the return dive and trail to Fort Redman, the coffin stocking flags,
 Alval alive and still travelling. Run 243 found him at the West Gate and
 verified the death and stage 20. The earlier doorstep route has manual evidence
 only. Run 245 crossed the Market District exterior cells, collected the stump
-reward and opened The Coldest Sleep. Run 248 verified seven chapters from Wildeye to Gnoll Mountain and one pursuing scamp. Run 249 checked a living Havilstein and no enabled chest before combat, then credited death, marker and stocked chest. The old standalone phase 0 expects a serialized disabled chest, absent from 248. Next is Nornal.
+reward and opened The Coldest Sleep. Run 248 verified seven chapters from Wildeye to Gnoll Mountain and one pursuing scamp. Run 249 checked a living Havilstein and no enabled chest before combat, then credited death, marker and stocked chest. The standalone verifier now accepts an absent or disabled chest before the kill. Both cases, premature activation and a missing active chest were checked against 248 and 249 and in-memory variants. Next is Nornal.
 All 690 Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
 The linked journal at `build/brotherhood-journal-10/index.html` covers 112 chapters
 and 145 saves over multiple invocations.

@@ -483,13 +483,8 @@ def verify_run(out, seed, names):
         if names[0] == 'Havilstein':
             if e in loads:
                 check_progress(state, 'Gnoll')
-                life = next(v for v in state['native_actor_life'] if v['actor'] == form(0x188F44))
-                require(life['phase'] == 0, 'Havilstein already dead')
-                require(not any(v['key'] == form(0x1755B) and v['enabled'] for v in state['references']),
-                        'Nornal chest already enabled')
-                gold = count(state['player'], 15)
-                infamy = next(v['reputation']['infamy'] for v in state['native_actor_values']
-                              if v['actor'] == state['player']['reference'])
+                from verify_dark_coldest_sleep import inspect_state
+                gold, infamy = inspect_state(state, 0)
             else:
                 require(check_progress(state, 'Havilstein') == (gold, infamy), 'Unexpected reward on the summit')
         if names[0] == 'Stump':
