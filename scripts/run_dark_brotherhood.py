@@ -213,6 +213,15 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name == 'Mine':
+        from verify_dark_final_justice import inspect_state
+        target = form(0x3018F)
+        life = next(v for v in state['native_actor_life'] if v['actor'] == target)
+        stats = next(v for v in state['native_actor_values'] if v['actor'] == target)
+        require(life['phase'] == 0 and stats['values'][55][1] == 1 and
+                sum(a['spell'] == form(0x47AD6) for a in stats['passive_abilities']) == 1,
+                'Shaleez dead or missing racial Water Breathing')
+        return inspect_state(state, 10)
     if name in ('Training', 'Duel', 'Waterfront', 'Bridge', 'Justice'):
         from verify_dark_broken_vows import inspect_state
         return inspect_state(state, {'Training': 10, 'Justice': 100}.get(name, 20))
@@ -2667,6 +2676,31 @@ def bridge(g):
     g.save('Justice')
 
 
+def mine(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player PellGateExterior04', 180)
+    time.sleep(4)
+    travel(g, 'Bay Roan Stables')
+    pos = g.mark()
+    for point in json.loads((DRIVER / 'paths.json').read_text())['mine-trail']:
+        g.move('trek ' + ' '.join(map(str, point)), 30)
+    g.walk([(67946,-21525,735), (67965,-21397,661)])
+    time.sleep(3)
+    if re.search('melee hit committed: actor=' + FORM + '18adf6 .*victim=dynamic:player', g.since(pos)):
+        sheathe(g)
+        g.key('f')
+        time.sleep(1)
+        g.kill('18adf6', 40, reach=106)
+        time.sleep(2)
+        sheathe(g)
+    wait_until(g, 6)
+    g.walk([(67988,-21317,584)])
+    door(g, '01752d', 'FloodedMine ')
+    time.sleep(4)
+    g.shot('mine')
+    g.save('Mine')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2927,6 +2961,7 @@ CHAPTERS = {
     'duel': (duel, ['Training', 'Duel']),
     'waterfront': (waterfront, ['Waterfront']),
     'bridge': (bridge, ['Bridge', 'Justice']),
+    'mine': (mine, ['Mine']),
 }
 
 

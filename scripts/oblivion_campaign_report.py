@@ -61,6 +61,7 @@ SCENES = {
     'duel': ('Broken Vows', 'duel', 'Beneath the house in Bruma, Bendu names Sithis and J’Ghasta answers with his fists.'),
     'waterfront': ('Back at the docks', 'waterfront', 'Bendu returns to the Waterfront to swim south.'),
     'bridge': ('Under the Old Bridge', 'bridge', 'The box holds five hundred gold and orders to find Shaleez.'),
+    'mine': ('The Flooded Mine', 'mine', 'At dawn Bendu enters the mine where Shaleez has taken refuge.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),
