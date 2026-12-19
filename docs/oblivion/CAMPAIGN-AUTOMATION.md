@@ -1,5 +1,32 @@
 # Unattended campaign checks
 
+## CTest integration
+
+On a provisioned Linux build with testing and Oblivion enabled, configure
+one or both private save paths. Omit a seed to leave that test unregistered
+in a new build. Clear a previously configured path with an empty value.
+The main quest currently covers the shore through the first gate.
+
+```sh
+cmake -S . -B build -DBUILD_TESTING=ON \
+    -DOPENMW_BROTHERHOOD_SEED="$PWD/build/db-dec17/Start.omwsave" \
+    -DOPENMW_MAIN_QUEST_SEED="$PWD/build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave"
+ctest --test-dir build -L oblivion-campaign --no-tests=error --output-on-failure
+```
+
+Use `-R '^oblivion-dark-brotherhood$'` or `-R '^oblivion-main-quest$'`
+for one test. Set `OPENMW_CAMPAIGN_DATA` for a different game directory
+or `OPENMW_CAMPAIGN_PYTHON` for the Python interpreter with Pillow. CTest
+runs campaigns serially with two retries per chapter and a 24-hour limit
+per campaign. Collect `build/campaign-tests/` as a private artifact. Each
+run creates a separate directory and prints its path.
+
+The December 19 CTest smoke run in `build/campaign-ctest-check` used
+the existing engine and resources. The five main quest chapters passed
+in 516 seconds. Registration checks covered neither seed, one seed and
+both seeds. All 701 Python tests passed before the CTest changes in
+`build/dark-auto-python18`.
+
 ## Unattended test job
 
 Run on a worker with the private seed, game data and dependencies below.

@@ -683,6 +683,10 @@ if (BUILD_OPENMW OR BUILD_OPENMW_TESTS)
     add_subdirectory( apps/openmw )
 endif()
 
+if (BUILD_TESTING AND BUILD_OPENMW AND OPENMW_WITH_OBLIVION AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    include(OblivionCampaignTests)
+endif()
+
 if (BUILD_ESMTOOL OR (BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS OR BUILD_COMPONENTS_TESTS)
     add_subdirectory(games/oblivion/rules)
     add_subdirectory(games/oblivion/obscript)

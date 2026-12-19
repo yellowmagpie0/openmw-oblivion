@@ -7,6 +7,7 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
 
@@ -248,7 +249,9 @@ def continuation(directory, chapters):
 
 def run_course(script, description, campaign, title, chapters, verify_run, default_seed, difficulty):
     p = argparse.ArgumentParser(description=description)
-    p.add_argument('--output', type=Path, required=True)
+    outputs = p.add_mutually_exclusive_group(required=True)
+    outputs.add_argument('--output', type=Path)
+    outputs.add_argument('--output-parent', type=Path, help='Create a unique job directory here')
     p.add_argument('--seed', type=Path, default=default_seed)
     p.add_argument('--build', type=Path, default=ROOT / 'build')
     p.add_argument('--data', type=Path, default=Path.home() / '.local/share/Steam/steamapps/common/Oblivion/Data')
@@ -258,15 +261,24 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     p.add_argument('--chapter-timeout', type=int, default=1800, help='Wall time limit per game in seconds')
     p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
     args = p.parse_args()
-    out, build = args.output.resolve(), args.build.resolve()
+    build = args.build.resolve()
     seed = args.seed.resolve()
     if args.retries < 0 or args.chapter_timeout < 1:
         p.error('Retries must be nonnegative and the chapter timeout must be positive')
     if os.getenv('OPENMW_OBSCRIPT_EVENTS'):
         p.error('Unset OPENMW_OBSCRIPT_EVENTS')
     if args.inside:
-        return play(out, seed, build, chapters[args.through][0], campaign)
-    out.mkdir(parents=True)
+        if not args.output:
+            p.error('The internal game process needs an existing output directory')
+        return play(args.output.resolve(), seed, build, chapters[args.through][0], campaign)
+    if args.output_parent:
+        parent = args.output_parent.resolve()
+        parent.mkdir(parents=True, exist_ok=True)
+        out = Path(tempfile.mkdtemp(prefix=campaign + '-', dir=parent))
+    else:
+        out = args.output.resolve()
+        out.mkdir(parents=True)
+    print(f'Campaign output {out}', flush=True)
     steps = list(chapters)
     start = 0
     if args.resume:
