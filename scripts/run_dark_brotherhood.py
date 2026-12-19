@@ -219,6 +219,12 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
+    if name in ('Waterline', 'OpenGate', 'Kiss', 'Dry'):
+        from verify_dark_coldest_sleep import inspect_state
+        if name == 'OpenGate':
+            gate = next(v for v in state['references'] if v['key'] == form(0x25D59))
+            require(gate['custom_state'].get('locked') is False, 'Gate is still locked')
+        return inspect_state(state, 2 if name in ('Waterline', 'OpenGate') else 3)
     if name == 'Havilstein':
         from verify_dark_coldest_sleep import inspect_state
         return inspect_state(state, 1)
@@ -486,6 +492,13 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] in ('Waterline', 'OpenGate'):
+            if e in loads:
+                gold, infamy = check_progress(state, 'Havilstein' if names[0] == 'Waterline' else 'Waterline')
+            else:
+                reward = path.stem in ('Kiss', 'Dry')
+                require(check_progress(state, path.stem) == (gold + 500 * reward, infamy + int(reward)),
+                        'Unexpected Nornal reward')
         if names[0] == 'Havilstein':
             if e in loads:
                 check_progress(state, 'Gnoll')
@@ -2959,6 +2972,48 @@ def arch(g):
     g.save('Arch')
 
 
+def waterline(g):
+    g.wait(0, 'Course player NornalExterior', 180)
+    door(g, '0175a8', 'Nornal ')
+    guarded(g, 'nornal')
+    g.shot('waterline')
+    g.save('Waterline')
+
+
+def submerged(g):
+    g.wait(0, 'Course player Nornal ', 180)
+    g.walk([(-2880,-28,-95)])
+    g.move('dive -3585 -31 -310')
+    pos = g.move('aim 025d59 20')
+    g.key('space')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '025d59')
+    time.sleep(.7)
+    g.shot('pins')
+    for x, delay in [(566, .46), (641, .55), (716, .46)]:
+        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
+        time.sleep(.45)
+    g.wait(pos, 'result=lockpick_manual_opened ref=' + FORM + '025d59', 4)
+    g.walk([(-3310,-32,-70)])
+    time.sleep(3)
+    g.save('OpenGate')
+    g.move('dive -3570 -33 -289')
+    g.move('dive -3980 -37 -285')
+    pos = g.move('aim 01755b -12')
+    g.key('space')
+    g.wait(pos, 'kind=loot result=opened ref=' + FORM + '01755b')
+    time.sleep(.7)
+    g.shot('sunken')
+    g.click(1000,638)
+    g.wait(pos, 'setstage quest=' + FORM + '02ff26 stage=10')
+    g.move('dive -3530 -31 -255')
+    g.walk([(-3310,-31,-70)])
+    g.save('Kiss')
+    g.move('dive -2950 -31 -240')
+    g.walk([(-2690,-33,-32)])
+    time.sleep(3)
+    g.save('Dry')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3239,6 +3294,8 @@ CHAPTERS = {
     'southbound': (southbound, ['Southbound']),
     'ruins': (lambda g: trek(g, 'Ruins'), ['Ruins']),
     'arch': (arch, ['Arch']),
+    'waterline': (waterline, ['Waterline']),
+    'sunken': (submerged, ['OpenGate', 'Kiss', 'Dry']),
 }
 
 
