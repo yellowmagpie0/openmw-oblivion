@@ -204,7 +204,7 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    family = ('GiftList', 'Perennia', 'Matthias', 'Sibylla')
+    family = ('GiftList', 'Perennia', 'Matthias', 'Sibylla', 'Andreas')
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
@@ -2464,6 +2464,28 @@ def niben(g):
     trek(g, 'Niben')
 
 
+def andreas(g):
+    g.wait(0, 'Course player TheDrunkenDragonExterior', 180)
+    door(g, '031387', 'TheDrunkenDragonInn ')
+    sheathe(g)
+    g.walk([(-37,-134,0), (71,-5,0), (157,8,1), (396,60,1), (425,139,1)])
+    pos = g.move('aim 031025 117')
+    g.key('space')
+    g.dialogue(pos, '002dd4')
+    g.shot('andreas')
+    g.key('2')
+    g.dialogue(pos, '002dd6')
+    g.shot('reply')
+    g.click(988,655)
+    g.walk([(189,-35,1)])
+    g.wait(pos, 'melee hit committed: actor=' + FORM + '031025 .*victim=dynamic:player')
+    g.key('f')
+    time.sleep(1)
+    g.kill('031025', 55, reach=105)
+    time.sleep(1)
+    g.save('Andreas')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2717,6 +2739,7 @@ CHAPTERS = {
     'highroad': (lambda g: trek(g, 'HighRoad'), ['HighRoad']),
     'blackwood': (lambda g: trek(g, 'Blackwood'), ['Blackwood']),
     'dragon': (lambda g: trek(g, 'Dragon'), ['Dragon']),
+    'andreas': (andreas, ['Andreas']),
 }
 
 

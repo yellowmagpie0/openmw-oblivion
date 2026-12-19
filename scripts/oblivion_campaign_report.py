@@ -54,6 +54,7 @@ SCENES = {
     'highroad': ('High ground', 'highroad', 'Bendu follows the ridge above the marsh.'),
     'blackwood': ('Through Blackwood', 'blackwood', 'Beyond the trees lies a steep descent.'),
     'dragon': ('The Drunken Dragon', 'dragon', 'The inn comes into view at the top of the last climb.'),
+    'andreas': ('Looking for a room?', 'andreas', 'A word about Perennia brings Andreas out from behind the bar.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),
