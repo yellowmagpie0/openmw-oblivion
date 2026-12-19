@@ -213,9 +213,9 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
-    if name in ('Training', 'Duel'):
+    if name in ('Training', 'Duel', 'Waterfront', 'Bridge', 'Justice'):
         from verify_dark_broken_vows import inspect_state
-        return inspect_state(state, 10 if name == 'Training' else 20)
+        return inspect_state(state, {'Training': 10, 'Justice': 100}.get(name, 20))
     if name in ('Well', 'Vows'):
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, 5, collected=name == 'Vows', at_well=True)
@@ -445,6 +445,13 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] in ('Waterfront', 'Bridge'):
+            if e in loads:
+                gold, infamy = check_progress(state, 'Duel')
+            else:
+                reward = path.stem == 'Justice'
+                require(check_progress(state, path.stem) == (gold + 500 * reward, infamy + int(reward)),
+                        'Unexpected Old Bridge reward')
         if names[0] == 'Training':
             if e in loads:
                 totals = check_progress(state, 'Vows')
@@ -2627,6 +2634,39 @@ def duel(g):
     g.save('Duel')
 
 
+def waterfront(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player BrumaJGhastasHouseTrainingRoom', 180)
+    sheathe(g)
+    g.walk([(1410,1661,6962), (1206,1662,6964)])
+    door(g, '0661ce', 'BrumaJGhastasHouse ')
+    g.walk(reversed(json.loads((DRIVER / 'paths.json').read_text())['trapdoor'][:-1]))
+    door(g, '03040f', 'BrumaExterior')
+    travel(g, 'Imperial City Waterfront')
+    g.walk([(17536,44544,295), (17536,44160,310), (17350,43937,482)])
+    g.shot('waterfront')
+    g.save('Waterfront')
+
+
+def bridge(g):
+    g.wait(0, 'Course player ICWaterfront03', 180)
+    g.move('vault 17282 43609 484')
+    g.walk([(17021,43418,292)])
+    for point in json.loads((DRIVER / 'paths.json').read_text())['swim-south']:
+        g.move('trek ' + ' '.join(map(str, point)), 35)
+    g.walk([(16978,27254,26), (16986,27070,18)])
+    g.save('Bridge')
+    pos = g.move('aim 0191f4 12')
+    g.key('space')
+    g.wait(pos, 'kind=loot result=opened ref=' + FORM + '0191f4')
+    time.sleep(.8)
+    g.shot('bridge')
+    g.click(1000,638)
+    g.wait(pos, 'setstage quest=' + FORM + '02ff20 stage=10')
+    time.sleep(1)
+    g.save('Justice')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2885,6 +2925,8 @@ CHAPTERS = {
     'caelia': (caelia, ['Caelia']),
     'well': (well, ['Well', 'Vows']),
     'duel': (duel, ['Training', 'Duel']),
+    'waterfront': (waterfront, ['Waterfront']),
+    'bridge': (bridge, ['Bridge', 'Justice']),
 }
 
 
