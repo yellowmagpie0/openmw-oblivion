@@ -213,6 +213,9 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name == 'Shaleez':
+        from verify_dark_final_justice import inspect_state
+        return inspect_state(state, 20)
     if name == 'Mine':
         from verify_dark_final_justice import inspect_state
         target = form(0x3018F)
@@ -2701,6 +2704,26 @@ def mine(g):
     g.save('Mine')
 
 
+def shaleez(g):
+    g.wait(0, 'Course player FloodedMine ', 180)
+    sheathe(g)
+    guarded(g, 'shallows')
+    for point in ('1000 328 -90', '1033 1264 -192', '1488 1240 -224', '1755 1154 -162'):
+        g.move('dive ' + point)
+    guarded(g, 'campfire')
+    g.move('sneak')
+    g.move('aim 03018f 58')
+    g.shot('shaleez')
+    g.walk([(3860,1674,153), (4041,1674,160)])
+    g.move('focus 03018f 58 94')
+    g.key('f')
+    time.sleep(1)
+    g.kill('03018f', 58)
+    g.move('stand')
+    time.sleep(1)
+    g.save('Shaleez')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2962,6 +2985,7 @@ CHAPTERS = {
     'waterfront': (waterfront, ['Waterfront']),
     'bridge': (bridge, ['Bridge', 'Justice']),
     'mine': (mine, ['Mine']),
+    'shaleez': (shaleez, ['Shaleez']),
 }
 
 
