@@ -213,10 +213,41 @@ def key(g):
     g.save('KeeperKey')
 
 
+def backtrack(g):
+    g.wait(0, 'Course player OblivionMqKvatchSmallTower01 ', 180)
+    time.sleep(4)
+    g.rest(1)
+    g.walk(route('descent'))
+    cross(g, '033b6f', '')
+    g.walk(route('return'))
+    g.shot('back')
+    cross(g, '033b67', 'OblivionMqKvatchCitadelHall02')
+    g.save('Back')
+
+
+def unlock(g):
+    g.wait(0, 'Course player OblivionMqKvatchCitadelHall02 ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(.8)
+    for ref in ('08daa8', '08daa7'):
+        g.kill(ref, 48)
+    time.sleep(1)
+    march(g, route('locked'))
+    pos = g.move('use 085f69')
+    g.wait(pos, 'result=animated ref=' + FORM + '085f69')
+    time.sleep(1.4)
+    g.shot('unlocked')
+    march(g, route('ramp'))
+    cross(g, '085fa4', 'OblivionMqKvatchCitadel')
+    g.save('Ramp')
+
+
 def check_siege(state, checkpoint):
     quests = {q['quest']: q for q in state['quests']}
     siege = [0, 5, 8, 10]
-    if checkpoint == 'KeeperKey':
+    if checkpoint in ('KeeperKey', 'Back', 'Ramp'):
         siege += [30, 40]
     for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), siege)]:
         q = quests[quest]
@@ -230,6 +261,13 @@ def check_siege(state, checkpoint):
         end = 37 if checkpoint == 'Bridge' else 75
         require(math.dist(player['position'][:3], route('deadlands')[end]) < 80,
                 'Missed the Deadlands trail checkpoint')
+        return
+    if checkpoint in ('Back', 'Ramp'):
+        require(player['cell'] == form(0x85E4F if checkpoint == 'Back' else 0x1D0C8)
+                and count(player, 0x93EF5) == 1, 'Missing tower key or incorrect return location')
+        if checkpoint == 'Ramp':
+            lock = next(r for r in state['references'] if r['key'] == form(0x85F69))
+            require(lock['custom_state']['locked'] is False, 'Sigil Keep door still locked')
         return
     if checkpoint in ('KeeperDefeated', 'KeeperKey'):
         taken = checkpoint == 'KeeperKey'
@@ -288,7 +326,7 @@ def check_delivery(state, checkpoint):
 
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
-        if names[0] in ('AtGate', 'Bridge', 'Feast', 'Landing', 'HighBridge', 'KeeperDefeated', 'KeeperKey') or (names[0] == 'Barricade' and saving):
+        if names[0] in ('AtGate', 'Bridge', 'Feast', 'Landing', 'HighBridge', 'KeeperDefeated', 'KeeperKey', 'Back', 'Ramp') or (names[0] == 'Barricade' and saving):
             check_siege(state, path.stem)
         elif names[0] in ('Hill', 'Barricade'):
             check_camp(state)
@@ -319,9 +357,12 @@ CHAPTERS = {
     'ascent': (ascent, ['HighBridge', 'Reaper']),
     'keeper': (keeper, ['KeeperDefeated']),
     'key': (key, ['KeeperKey']),
+    'backtrack': (backtrack, ['Back']),
+    'unlock': (unlock, ['Ramp']),
 }
 
 
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
-               ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0)
+               ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
+               difficulty_overrides={'unlock': -100})

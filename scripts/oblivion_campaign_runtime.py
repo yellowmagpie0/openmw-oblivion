@@ -252,7 +252,7 @@ def continuation(directory, chapters):
     return list(chapters).index(chapter) + 1, seed
 
 
-def run_course(script, description, campaign, title, chapters, verify_run, default_seed, difficulty):
+def run_course(script, description, campaign, title, chapters, verify_run, default_seed, difficulty, *, difficulty_overrides=None):
     p = argparse.ArgumentParser(description=description)
     outputs = p.add_mutually_exclusive_group(required=True)
     outputs.add_argument('--output', type=Path)
@@ -294,8 +294,9 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     selected = {name: chapters[name][1] for name in steps[start:steps.index(args.through) + 1]}
 
     def attempt(directory, checkpoint, chapter):
+        level = (difficulty_overrides or {}).get(chapter, difficulty)
         return run_chapter(directory, checkpoint, build, args.data.resolve(), chapter,
-                           script, selected[chapter], verify_run, difficulty, args.chapter_timeout)
+                           script, selected[chapter], verify_run, level, args.chapter_timeout)
 
     run_selection(out, seed, selected, attempt, args.retries, title)
 
@@ -360,6 +361,6 @@ def run_chapter(out, seed, build, data, chapter, script, names, verify_run, diff
     if status or not (out / 'finished.txt').exists():
         raise RuntimeError(f'See {out}/display.log')
     result = verify_run(out, seed, names)
-    write(out / 'verified.json', json.dumps(dict(chapter=chapter, input_sha256=digest(seed),
+    write(out / 'verified.json', json.dumps(dict(chapter=chapter, difficulty=difficulty, input_sha256=digest(seed),
           save=str(result.relative_to(out)), sha256=digest(result))))
     return result

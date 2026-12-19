@@ -5,7 +5,7 @@
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Sigil Keeper’s key.
+The main quest currently covers the shore through the citadel ramp.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -285,7 +285,9 @@ resumptions from earned checkpoints as the route was extended.
 ## Main quest from the shore
 
 Use the same worker and the Warrior save earned in the December 16 prison
-playthrough. This route starts **after** the tutorial, at difficulty zero.
+playthrough. This route starts **after** the tutorial, at difficulty zero. The
+`unlock` chapter uses −100 for the pair of scamps blocking the doorway.
+The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
 
@@ -302,7 +304,9 @@ quests at the barricade and entry into the Kvatch gate. Run 11 crossed the
 Deadlands using Minor Heal and reached the Blood Feast. Runs 13 and 14
 reached the high bridge and second tower. Runs 15 and 17 verified the
 Keeper’s defeat, Menien’s instructions and the key transfer without taking
-the remaining loot. Next is the return to the locked door.
+the remaining loot. Runs 18 and 20 checked the return and the door unlocked
+with the key. The linked journal in `build/main-journal-3` covers these
+13 chapters. Next is the climb to the stone.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

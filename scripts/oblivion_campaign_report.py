@@ -7,6 +7,8 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'backtrack': ('Back across the bridge', 'back', 'Bendu brings the key to the citadel.'),
+    'unlock': ('The locked passage', 'unlocked', 'The key opens the way toward the Sigillum Sanguis.'),
     'keeper': ('The Sigil Keeper', 'keeper', 'A Dremora confronts Bendu on the winding stair.'),
     'key': ('The prisoner', 'menien', 'Menien tells Bendu how to close the gate.'),
 
@@ -166,7 +168,7 @@ SCENES = {
 
 def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood', failures=()):
     catalog = MAIN_SCENES if title == 'Main quest' else SCENES
-    difficulty = '0' if title == 'Main quest' else '−100'
+    historical_level = 0 if title == 'Main quest' else -100
     heading = escape(title)
     previous = digest(source)
     rows = []
@@ -193,13 +195,14 @@ def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood'
         previous = info['sha256']
         if previous != saves[-1]['save_sha256'] or (directory / info['save']).resolve() != path:
             raise ValueError(f'Broken output chain at {name}')
-        rows.append(dict(chapter=name, run=directory.parent.name, input_sha256=info['input_sha256'], sha256=previous, saves=expected))
+        level = int(info.get('difficulty', historical_level))
+        rows.append(dict(chapter=name, run=directory.parent.name, difficulty=level, input_sha256=info['input_sha256'], sha256=previous, saves=expected))
         title, image, caption = catalog[name]
         photo = ''
         if image:
             data = base64.b64encode((directory / (image + '.png')).read_bytes()).decode()
             photo = f'<img src="data:image/png;base64,{data}" alt="{escape(title)}">'
-        scenes.append(f'<section><small>{len(rows):02} / {escape(name)}</small><h2>{escape(title)}</h2>'
+        scenes.append(f'<section><small>{len(rows):02} / {escape(name)} · Difficulty {level}</small><h2>{escape(title)}</h2>'
                       f'{photo}<p>{escape(caption)}</p><details><summary>{escape(" · ".join(expected))}</summary>'
                       f'<code>SHA-256 {previous}</code></details></section>')
     count = sum(len(entry['saves']) for entry in rows)
@@ -213,7 +216,7 @@ section{{margin-top:2em;padding-top:1.5em;border-top:1px solid #60463d}}
 small,summary,code{{font:14px/1.5 monospace;color:#dfb788;overflow-wrap:anywhere}}
 small{{letter-spacing:.15em;text-transform:uppercase}}summary{{cursor:pointer}}img{{width:100%;display:block}}
 </style><main><small>Oblivion · Bendu Olo</small><h1>{heading}</h1>
-<p>{len(rows)} verified chapters · {count} checkpoints · Difficulty {difficulty} · {len(failures)} retried attempts</p>
+<p>{len(rows)} verified chapters · {count} checkpoints · {len(failures)} retried attempts</p>
 {''.join(scenes)}</main></html>"""
     (out / 'index.html').write_text(page, encoding='utf-8')
     (out / 'results.json').write_text(json.dumps(dict(passed=True, chapters=rows, failures=failures), indent=2) + '\n')
