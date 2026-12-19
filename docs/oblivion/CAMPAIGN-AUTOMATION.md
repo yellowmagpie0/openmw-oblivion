@@ -148,10 +148,20 @@ verified the return dive and trail to Fort Redman, the coffin stocking flags,
 Alval alive and still travelling. Run 243 found him at the West Gate and
 verified the death and stage 20. The earlier doorstep route has manual evidence
 only. Run 245 crossed the Market District exterior cells, collected the stump
-reward and opened The Coldest Sleep. Run 248 verified seven chapters from Wildeye to Gnoll Mountain and one pursuing scamp. Run 249 checked a living Havilstein and no enabled chest before combat, then credited death, marker and stocked chest. The standalone verifier now accepts an absent or disabled chest before the kill. Both cases, premature activation and a missing active chest were checked against 248 and 249 and in-memory variants. Runs 253 and 254 verified the approach to Nornal after correcting the terrain heights. Runs 255 and 256 reached the waterline, picked the gate and collected the orders in two dives with no health loss. Run 257 verified the Bravil ambush and intervention through Following a Lead. Next is Enilroth.
-All 690 Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
-The linked journal at `build/brotherhood-journal-10/index.html` covers 112 chapters
-and 145 saves over multiple invocations.
+reward and opened The Coldest Sleep. Run 248 verified seven chapters from
+Wildeye to Gnoll Mountain and one pursuing scamp. Run 249 checked a living
+Havilstein and no enabled chest before combat, then credited death, marker and
+stocked chest. The standalone verifier now accepts an absent or disabled chest
+before the kill. Both cases, premature activation and a missing active chest
+were checked against 248 and 249 and in-memory variants. Runs 253 and 254
+verified the approach to Nornal after correcting the terrain heights. Runs 255
+and 256 reached the waterline, picked the gate and collected the orders in two
+dives with no health loss. Run 257 verified the Bravil ambush and intervention
+through Following a Lead. Run 260 saved the delivery at the barrel and verified
+Enilroth’s testimony and unchanged possessions. Next is the lighthouse. All 690
+Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
+The linked journal at `build/brotherhood-journal-11/index.html` covers 128 chapters
+and 164 saves over multiple invocations.
 On replay, 184 passed through Ocheeva. Run 197 cleared the training room after
 moving closer to Gogron before striking.
 Run 200 cleared the brothers. Runs 208 and 210 verified Telaendril in the

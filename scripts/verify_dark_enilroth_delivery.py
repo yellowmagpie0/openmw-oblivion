@@ -12,7 +12,10 @@ ORDERS = 0x396B
 
 
 def inspect(path, move, stage, *, at_barrel=False):
-    state = load_save(path)
+    return inspect_state(load_save(path), move, stage, at_barrel=at_barrel, label=path.name)
+
+
+def inspect_state(state, move, stage, *, at_barrel=False, label="campaign"):
     refs = {r["key"]: r for r in state["references"]}
     courier, barrel = refs[COURIER], refs[BARREL]
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)
@@ -21,28 +24,28 @@ def inspect(path, move, stage, *, at_barrel=False):
     supplied = move == 1
     expected = [10] if stage == 10 else [10, 20]
     require(quest["running"] and quest["stage"] == stage and quest["completed_stages"] == expected
-            and [j["stage"] for j in quest["journal"]] == expected, f"Unexpected quest journal in {path.name}")
+            and [j["stage"] for j in quest["journal"]] == expected, f"Unexpected quest journal in {label}")
     require(script["locals"][1]["value"] == 1 and script["locals"][14]["value"] == move,
-            f"Unexpected supply or package completion flag in {path.name}")
+            f"Unexpected supply or package completion flag in {label}")
     require((count(courier, ORDERS), count(barrel, ORDERS), count(barrel, 15)) == (int(supplied), int(not supplied), 0),
-            f"Incorrect courier or barrel inventory in {path.name}")
+            f"Incorrect courier or barrel inventory in {label}")
     if at_barrel:
         require(courier["cell"] == barrel["cell"]
                 and math.dist(courier["position"][:2], barrel["position"][:2]) <= 64
                 and abs(courier["position"][2] - barrel["position"][2]) <= 64,
-                f"Courier outside delivery reach in {path.name}")
+                f"Courier outside delivery reach in {label}")
     if supplied and not at_barrel:
         ai = next(a for a in state["actor_ai"] if a["actor"] == COURIER)
         require(ai["package"] == PACKAGE and ai["interruption_reason"] == "target-unresolved"
                 and math.dist(courier["position"][:3], barrel["position"][:3]) > 5000,
-                f"Missing original delivery failure in {path.name}")
+                f"Missing original delivery failure in {label}")
     if stage == 20:
         heard = state["spoken_dialogue_infos"]
         require(form(0x3630F) in heard and any(form(i) in heard for i in (0x5402E, 0x5402F, 0x54030))
-                and refs[form(0x3969)]["enabled"], f"Missing Enilroth's testimony or diary in {path.name}")
+                and refs[form(0x3969)]["enabled"], f"Missing Enilroth's testimony or diary in {label}")
         # The stock lighthouse marker already has FNAM 03. Only a changed reference needs a save entry.
         marker = refs.get(form(0x5402D))
-        require(marker is None or (marker["enabled"] and not marker["deleted"]), f"Disabled lighthouse in {path.name}")
+        require(marker is None or (marker["enabled"] and not marker["deleted"]), f"Disabled lighthouse in {label}")
     # All other possessions and equipped slots should survive delivery and load.
     return sorted((s for s in courier["inventory"] if s["base"] != form(ORDERS)),
                   key=lambda stack: (stack["base"], stack["equipped_slots"]))

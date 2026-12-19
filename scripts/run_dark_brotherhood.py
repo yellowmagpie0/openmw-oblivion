@@ -219,6 +219,11 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
+    if name in ('Delivered', 'Testimony'):
+        from verify_dark_enilroth_delivery import COURIER, inspect_state
+        require(next(v for v in state['native_actor_life'] if v['actor'] == COURIER)['phase'] == 0,
+                'Enilroth died during the investigation')
+        return inspect_state(state, 2, 10, at_barrel=True) if name == 'Delivered' else inspect_state(state, 0, 20)
     if name in ('Lady', 'Lead'):
         from verify_dark_kiss_before_dying import inspect_state
         return inspect_state(state, 10 if name == 'Lady' else 100)
@@ -495,6 +500,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Delivered' and e in saves:
+            if path.stem == 'Delivered':
+                possessions = check_progress(state, 'Delivered')
+            else:
+                require(check_progress(state, 'Testimony') == possessions, 'Courier possessions changed')
         if names[0] == 'Lead':
             if e in loads:
                 gold, infamy, bounty = check_progress(state, 'Lady')
@@ -3058,6 +3068,32 @@ def ungolim(g):
     g.save('Lead')
 
 
+def enilroth(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player BravilPlaza', 180)
+    time.sleep(4)
+    sheathe(g)
+    travel(g, 'Anvil Main Gate')
+    pos = g.mark()
+    guarded(g, 'barrel')
+    g.move('sneak')
+    g.walk([(-186132,-27692,212)])
+    g.move('aim 0262ce 72')
+    g.wait(pos, 'package-delivery source=' + FORM + '03630b destination=' + FORM + '0262ce item=' +
+           FORM + '00396b count=1', 240)
+    g.save('Delivered')
+    g.shot('delivery')
+    g.move('stand')
+    pos = g.move('talk 03630b', 40)
+    g.dialogue(pos, '03630f')
+    g.key('1')
+    g.dialogue(pos, '05402e')
+    g.shot('testimony')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('Testimony')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3342,6 +3378,7 @@ CHAPTERS = {
     'sunken': (submerged, ['OpenGate', 'Kiss', 'Dry']),
     'lady': (lady, ['Lady']),
     'ungolim': (ungolim, ['Lead']),
+    'enilroth': (enilroth, ['Delivered', 'Testimony']),
 }
 
 
