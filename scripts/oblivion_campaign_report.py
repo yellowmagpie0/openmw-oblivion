@@ -83,6 +83,8 @@ SCENES = {
     'arch': ('The entrance to Nornal', 'arch', 'A stone door leads into the flooded ruins.'),
     'waterline': ('Below Nornal', 'waterline', 'The stone steps disappear into the water.'),
     'sunken': ('A sunken chest', 'sunken', 'Bendu dives beneath the arch and recovers the seventh set of orders.'),
+    'lady': ('The Lucky Old Lady', 'lady', 'Ungolim waits near the statue in Bravil.'),
+    'ungolim': ('The Speaker returns', 'lucien', 'Lucien confronts Bendu with the truth about the dead drops.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),

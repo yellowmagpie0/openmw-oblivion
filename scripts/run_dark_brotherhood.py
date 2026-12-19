@@ -219,6 +219,9 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
+    if name in ('Lady', 'Lead'):
+        from verify_dark_kiss_before_dying import inspect_state
+        return inspect_state(state, 10 if name == 'Lady' else 100)
     if name in ('Waterline', 'OpenGate', 'Kiss', 'Dry'):
         from verify_dark_coldest_sleep import inspect_state
         if name == 'OpenGate':
@@ -492,6 +495,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Lead':
+            if e in loads:
+                gold, infamy, bounty = check_progress(state, 'Lady')
+            else:
+                require(check_progress(state, 'Lead') == (gold, infamy + 1, bounty), 'Unexpected ambush outcome')
         if names[0] in ('Waterline', 'OpenGate'):
             if e in loads:
                 gold, infamy = check_progress(state, 'Havilstein' if names[0] == 'Waterline' else 'Waterline')
@@ -3014,6 +3022,42 @@ def submerged(g):
     g.save('Dry')
 
 
+def lady(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player Nornal ', 180)
+    g.walk(reversed(json.loads((DRIVER / 'paths.json').read_text())['nornal']))
+    door(g, '01665a', 'NornalExterior')
+    travel(g, 'Bravil')
+    guarded(g, 'lady')
+    g.move('locate 03630c')
+    g.move('aim 03630c 70')
+    g.shot('lady')
+    g.save('Lady')
+
+
+def ungolim(g):
+    g.wait(0, 'Course player BravilPlaza', 180)
+    pos = g.mark()
+    g.walk([(64870,-33975,577), (64875,-33515,590)])
+    stance = g.move('stance')
+    if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(1)
+    g.kill('03630c', 60, reach=105)
+    g.dialogue(pos, '036305')
+    g.shot('lucien')
+    g.key('1')
+    g.dialogue(pos, '0262d5')
+    g.key('3')
+    g.dialogue(pos, '0262da')
+    g.shot('speaker')
+    g.click(988,655)
+    time.sleep(1)
+    if 'Native dialogue menu: actor=' + FORM + '0034b0 info=' + FORM + '03630e' in g.since(pos):
+        g.click(988,655)
+    g.save('Lead')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3296,6 +3340,8 @@ CHAPTERS = {
     'arch': (arch, ['Arch']),
     'waterline': (waterline, ['Waterline']),
     'sunken': (submerged, ['OpenGate', 'Kiss', 'Dry']),
+    'lady': (lady, ['Lady']),
+    'ungolim': (ungolim, ['Lead']),
 }
 
 
