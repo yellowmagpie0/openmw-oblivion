@@ -1841,9 +1841,18 @@ def nels(g):
     g.wait(0, 'Course player SkingradSummitmistManor ', 180)
     g.move('approach 02d271', 45)
     door(g, '02d271', 'SkingradSummitmistManorBasement')
-    g.move('approach 028b76', 40)
+    pos = g.move('locate 028b76')
+    location = g.wait(pos, r'Course location SkingradSummitmistManorBasement \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    if float(location[1]) < 7200:
+        g.walk([(3191,2296,7274), (3199,2577,7136), (3197,2712,7136)])
+        aisle = [(3390,2689,7136), (3460,2582,7136), (3455,2328,7136), (3448,2103,7136), (3471,1915,7136)]
+        g.walk(aisle)
+    else:
+        g.move('approach 028b76', 40)
     private_strike(g, '028b76', 'Nels')
     g.wait(0, 'setstage quest=' + FORM + '0253bf stage=30')
+    if float(location[1]) < 7200:
+        g.walk(reversed(aisle))
     g.walk([(3197,2712,7136), (3199,2577,7136), (3191,2296,7274), (3195,2100,7408)])
     door(g, '02ca6f', 'SkingradSummitmistManor ')
     guarded(g, 'release')
