@@ -24,6 +24,15 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(course.checkpoint_key(['Payment', 'Keeper'], 'Keeper'), 'Keeper')
         self.assertEqual(course.checkpoint_key(['Keeper'], 'Keeper'), 'Ulfgar')
 
+    def test_inn_and_bruma_trapdoors_use_separate_interiors(self):
+        g = Mock()
+        g.since.return_value = ''
+        with patch('oblivion_campaign_map.travel'), patch.object(course, 'door'):
+            course.inn(g)
+        self.assertEqual(g.walk.call_args.args[0], [[1650, 1900, 7046]])
+        routes = json.loads((course.DRIVER / 'paths.json').read_text())
+        self.assertEqual(routes['jghasta-trapdoor'][0], [191, -171, -18])
+
     def test_driver_uses_private_files(self):
         course.setup(self.out, Path('/game'), Path('/build'))
         cfg = (self.out / 'config/openmw.cfg').read_text()

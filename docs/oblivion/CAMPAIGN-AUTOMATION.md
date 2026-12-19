@@ -7,8 +7,10 @@ Listener, the first payment and the next weekly reset. Stop at
 `--through listener` for the end of Honor Thy Mother or `--through stipend`
 to include payment and a repeat refusal. The last chapter uses seven
 24-hour waits. The December 19 journal links 182 verified saves from
-multiple invocations. An uninterrupted replay of all 139 chapters remains
-unverified. Arquen can retain her equipped torch after the crypt, which
+multiple invocations. An uninterrupted replay of all 139 chapters remains unverified.
+Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
+through Rufio and the password after separating the two routes.
+Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
 
