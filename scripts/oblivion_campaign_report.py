@@ -2,6 +2,7 @@
 import base64
 from html import escape
 import json
+import os
 from pathlib import Path
 
 from verify_isles_roundtrip import digest
@@ -209,6 +210,8 @@ def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood'
                       f'{photo}<p>{escape(caption)}</p><details><summary>{escape(" · ".join(expected))}</summary>'
                       f'<code>SHA-256 {previous}</code></details></section>')
     count = sum(len(entry['saves']) for entry in rows)
+    runs = len({d.parent for d in directories.values()}) if directories else 1
+    scope = f'{runs} linked runs' if runs > 1 else '1 run'
     page = f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{heading} | Unattended playthrough</title>
@@ -219,16 +222,22 @@ section{{margin-top:2em;padding-top:1.5em;border-top:1px solid #60463d}}
 small,summary,code{{font:14px/1.5 monospace;color:#dfb788;overflow-wrap:anywhere}}
 small{{letter-spacing:.15em;text-transform:uppercase}}summary{{cursor:pointer}}img{{width:100%;display:block}}
 </style><main><small>Oblivion · Bendu Olo</small><h1>{heading}</h1>
-<p>{len(rows)} verified chapters · {count} checkpoints · {len(failures)} retried attempts</p>
+<p>{len(rows)} verified chapters · {count} checkpoints · {scope} · {len(failures)} recorded failed attempts</p>
 {''.join(scenes)}</main></html>"""
     (out / 'index.html').write_text(page, encoding='utf-8')
-    (out / 'results.json').write_text(json.dumps(dict(passed=True, chapters=rows, failures=failures), indent=2) + '\n')
+    (out / 'results.json').write_text(json.dumps(dict(passed=True, runs=runs, chapters=rows, failures=failures), indent=2) + '\n')
 
 
 def combine(out, runs, source, chapters, *, title='Dark Brotherhood'):
     """Require contiguous chapter names in the supplied run order and recheck every hash."""
     selected = {}
+    failures = []
     for run in runs:
+        progress = run / 'progress.json'
+        if progress.is_file():
+            for failure in json.loads(progress.read_text())['failures']:
+                evidence = os.path.relpath(run / failure['evidence'], out)
+                failures.append(dict(failure, run=run.name, evidence=evidence))
         for name in chapters:
             if (run / name / 'verified.json').is_file():
                 if name in selected:
@@ -241,7 +250,7 @@ def combine(out, runs, source, chapters, *, title='Dark Brotherhood'):
     if list(selected) != names[first:first + len(selected)]:
         raise ValueError('Missing or out-of-order chapters')
     out.mkdir(parents=True)
-    publish(out, {n: chapters[n] for n in selected}, source, directories=selected, title=title)
+    publish(out, {n: chapters[n] for n in selected}, source, directories=selected, title=title, failures=failures)
 
 
 if __name__ == '__main__':

@@ -1,5 +1,12 @@
 # Unattended campaign checks
 
+Combined reports show how many runs supplied verified chapters and list
+recorded failed attempts from the supplied progress files. Historical runs
+without progress files have no retry history. The linked journals in
+`build/brotherhood-journal-13` and `build/main-journal-4` cover 139 and 16
+chapters respectively across 104 and 14 runs. These are development records.
+Use the exit status of a fresh CTest run for unattended acceptance.
+
 ## CTest integration
 
 On a provisioned Linux build with testing and Oblivion enabled, configure

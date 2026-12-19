@@ -185,6 +185,15 @@ class CourseTest(unittest.TestCase):
         self.assertIn('2 checkpoints', (self.out / 'index.html').read_text())
         self.assertTrue(json.loads((self.out / 'results.json').read_text())['passed'])
 
+        from oblivion_campaign_report import combine
+        failure = dict(chapter='road', attempt=1, evidence='failed/road/1', reason='timeout')
+        (self.out / 'progress.json').write_text(json.dumps(dict(failures=[failure])))
+        report = self.out / 'combined'
+        combine(report, [self.out], source, {'road': ['Bruma', 'Inn']})
+        result = json.loads((report / 'results.json').read_text())
+        self.assertEqual(result['runs'], 1)
+        self.assertEqual(result['failures'], [dict(failure, run=self.out.name, evidence='../failed/road/1')])
+
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '
