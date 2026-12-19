@@ -58,6 +58,7 @@ SCENES = {
     'sisters': ('The Three Sisters Inn', 'sisters', 'The last name takes Bendu back across Leyawiin.'),
     'caelia': ('A message for Mother', 'caelia', 'Caelia asks Bendu to pass her love to Perennia.'),
     'well': ('The courtyard well', 'well', 'Five hundred gold and the next orders await Bendu at Castle Skingrad.'),
+    'duel': ('Broken Vows', 'duel', 'Beneath the house in Bruma, Bendu names Sithis and J’Ghasta answers with his fists.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),

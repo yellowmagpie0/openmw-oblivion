@@ -99,6 +99,21 @@ class CourseTest(unittest.TestCase):
                 self.game.move('step 1 2 3', interrupt=re.compile('hit (\\w+)'))
         self.assertEqual(commands, ['1 step 1 2 3', '2 idle', '3 step 1 2 3'])
 
+    def test_forced_dialogue_queues_stop_while_player_lua_is_paused(self):
+        import re
+        self.game.log.write_text('')
+        commands = []
+
+        def send(path, line):
+            commands.append(line)
+            if line.startswith('1 '):
+                self.game.log.write_text('Native dialogue menu: info=05178e')
+
+        with patch.object(course, 'write', side_effect=send):
+            self.game.move('step 1 2 3', interrupt=re.compile('Native dialogue menu: .*05178e'))
+        self.assertEqual(commands, ['1 step 1 2 3', '2 idle'])
+        self.assertEqual(self.game.serial, 2)
+
     @patch.object(course, 'guarded', side_effect=TimeoutError)
     def test_lucien_can_interrupt_the_approach(self, guarded):
         game = Mock()

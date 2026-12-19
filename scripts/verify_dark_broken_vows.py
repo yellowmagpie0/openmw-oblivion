@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def inspect(path, stage, *, missing_stock=False):
-    state = load_save(path)
+    return inspect_state(load_save(path), stage, missing_stock=missing_stock)
+
+
+def inspect_state(state, stage, *, missing_stock=False):
     player = state["player"]
     refs = {ref["key"]: ref for ref in state["references"]}
     quests = {quest["quest"]: quest for quest in state["quests"]}

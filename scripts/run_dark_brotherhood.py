@@ -100,7 +100,12 @@ class Game:
             pattern += '|' + interrupt.pattern
         event = self.wait(pos, pattern, timeout)
         if event[1] is None:
-            self.move('idle')
+            if event.group().startswith('Native dialogue menu:'):
+                # Player Lua pauses until the forced conversation closes.
+                self.serial += 1
+                write(self.out / 'observer/course.txt', f'{self.serial} idle')
+            else:
+                self.move('idle')
             return pos
         if event[1] != 'arrived':
             raise RuntimeError(line)
@@ -208,6 +213,9 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name in ('Training', 'Duel'):
+        from verify_dark_broken_vows import inspect_state
+        return inspect_state(state, 10 if name == 'Training' else 20)
     if name in ('Well', 'Vows'):
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, 5, collected=name == 'Vows', at_well=True)
@@ -437,6 +445,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Training':
+            if e in loads:
+                totals = check_progress(state, 'Vows')
+            else:
+                require(check_progress(state, path.stem) == totals, 'Unexpected reward in Bruma')
         if names[0] == 'Well':
             if e in loads:
                 gold, infamy = check_progress(state, 'Caelia')
@@ -2583,6 +2596,37 @@ def well(g):
     g.save('Vows')
 
 
+def duel(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player SkingradCastleCourtyard', 180)
+    g.walk([(1102,832,1052), (1376,740,1018), (1593,871,1010)])
+    door(g, '01c83f', ' ')
+    travel(g, 'Bruma East Gate')
+    guarded(g, 'jghasta')
+    door(g, '0303fe', 'BrumaJGhastasHouse ')
+    guarded(g, 'trapdoor')
+    door(g, '0661cb', 'BrumaJGhastasHouseTrainingRoom')
+    g.save('Training')
+    greeting = re.compile('Native dialogue menu: .*info=' + FORM + '05178e')
+    pos = g.mark()
+    for point in ('1410 1661 6962', '1634 1664 6846', '2008 1729 6836'):
+        g.move('step ' + point, interrupt=greeting)
+        if greeting.search(g.since(pos)):
+            break
+    g.dialogue(pos, '05178e')
+    g.key('2')
+    g.dialogue(pos, '05179c')
+    g.shot('duel')
+    g.click(988,655)
+    g.wait(pos, 'melee hit committed: actor=' + FORM + '030149 .*victim=dynamic:player')
+    sheathe(g)
+    g.key('f')
+    time.sleep(1)
+    g.kill('030149', 65, reach=100)
+    time.sleep(1)
+    g.save('Duel')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2840,6 +2884,7 @@ CHAPTERS = {
     'sisters': (sisters, ['Sisters']),
     'caelia': (caelia, ['Caelia']),
     'well': (well, ['Well', 'Vows']),
+    'duel': (duel, ['Training', 'Duel']),
 }
 
 
