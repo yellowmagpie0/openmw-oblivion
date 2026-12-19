@@ -204,6 +204,9 @@ def check_progress(state, name):
         require(quest['stage'] == 10 and quest['running'] and count(state['player'], 0x2FB3E) == 1,
                 'Lost the first assignment')
         return
+    if name in ('CaveEntrance', 'Discovery'):
+        from verify_dark_wizard_journal import inspect_state
+        return inspect_state(state, name == 'Discovery')
     if name in ('Hollow', 'Leafrot'):
         accepted = name == 'Leafrot'
         refs = {r['key']: r for r in state['references']}
@@ -443,7 +446,7 @@ def path(g, label):
         pos = g.mark()
         hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
-            if label in ('sewers', 'pit'):
+            if label in ('sewers', 'pit', 'study', 'journal'):
                 g.move('step ' + ' '.join(map(str, point)), interrupt=hit)
             else:
                 g.walk([point])
@@ -457,7 +460,7 @@ def path(g, label):
                 g.move('stand')
                 g.walk([(147, -39, -52), (140, -215, -52)])
                 time.sleep(1)
-            if label in ('sewers', 'pit'):
+            if label in ('sewers', 'pit', 'study', 'journal'):
                 pos = g.move('stance')
                 if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
                     g.key('f')
@@ -2290,6 +2293,25 @@ def foothills(g):
     trek(g, 'Foothills')
 
 
+def study(g):
+    g.wait(0, 'Course player LeafrotCaveExterior', 180)
+    g.walk([(178944,-46464,1408)])
+    door(g, '031b41', 'LeafrotCave ')
+    g.save('CaveEntrance')
+    path(g, 'study')
+    path(g, 'journal')
+    pos = g.move('aim 03647f 0')
+    g.key('space')
+    g.wait(pos, 'kind=read result=read ref=' + FORM + '03647f')
+    time.sleep(1)
+    g.shot('journal')
+    g.x('mousemove', 744,602, 'click', '--repeat', 4, '--delay', 550, 1)
+    g.shot('hourglass')
+    g.click(957,602)
+    g.wait(pos, 'setstage quest=' + FORM + '007bf2 stage=20')
+    g.save('Discovery')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2368,6 +2390,7 @@ CHAPTERS = {
     'summit': (lambda g: trek(g, 'Summit'), ['Summit']),
     'valley': (lambda g: trek(g, 'Valley'), ['Valley']),
     'leafrot-trail': (lambda g: trek(g, 'LeafrotTrail'), ['LeafrotTrail']),
+    'study': (study, ['CaveEntrance', 'Discovery']),
 }
 
 

@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def inspect(path, read):
-    state = load_save(path)
+    return inspect_state(load_save(path), read)
+
+
+def inspect_state(state, read):
     player = state["player"]
     require(player["cell"] in (form(0x31B27), form(0x33D33)), "Expected Bendu inside Leafrot Cave")
     quests = {v["quest"]: v for v in state["quests"]}
