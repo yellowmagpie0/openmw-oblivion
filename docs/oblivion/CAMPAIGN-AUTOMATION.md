@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river`, `bank`, `foothills`, `summit`, `valley`, `leafrot-trail`, `study`, `inner`, `sands`, `oak`, `mountain`, `farm`, `gifts`, `matthias`, `waterside`, `lowlands`, `muck`, `sibylla` or `riders`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river`, `bank`, `foothills`, `summit`, `valley`, `leafrot-trail`, `study`, `inner`, `sands`, `oak`, `mountain`, `farm`, `gifts`, `matthias`, `waterside`, `lowlands`, `muck`, `sibylla`, `riders`, `niben`, `marsh`, `blankenmarch`, `highroad`, `blackwood` or `dragon`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -132,7 +132,7 @@ activation script. Run 189 cleared the skeleton and verified entry to Leafrot Ho
 Run 194 verified the combat outcome after detection. The hourglass
 branch was checked against the earlier manual Sands save only. Run 196 verified the return to Chorrol,
 Dar-Ma’s greeting, the 500 gold and second orders. Runs 203 and 206 passed the
-mountain descent to Applewatch. Run 212 verified Perennia’s gift list, 100 gold and first credited death. Run 215 picked the private door, reached Matthias by pathfinding around the chair and escaped to Elven Gardens. Run 216 verified all three sections of the trail to Muck Valley in one invocation. Run 219 verified Sibylla and the third credited death after fixing the stagger response seen in 218. Run 220 retraced the cave and reached Five Riders Stables. Next is the road to the Drunken Dragon.
+mountain descent to Applewatch. Run 212 verified Perennia’s gift list, 100 gold and first credited death. Run 215 picked the private door, reached Matthias by pathfinding around the chair and escaped to Elven Gardens. Run 216 verified all three sections of the trail to Muck Valley in one invocation. Run 219 verified Sibylla and the third credited death after fixing the stagger response seen in 218. Run 220 retraced the cave and reached Five Riders Stables. Run 222 verified six consecutive chapters from the stables to the Drunken Dragon. Next is Andreas.
 All 688 Python tests passed through Perennia in `build/dark-auto-python14`.
 The linked journal at `build/brotherhood-journal-8/index.html` covers 84 chapters
 and 112 saves over multiple invocations.

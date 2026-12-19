@@ -215,12 +215,13 @@ def check_progress(state, name):
         require(math.dist(state['player']['position'][:3], (83033, -138193, 479)) < 170,
                 'Missed Five Riders Stables')
         return
-    if name in ('Waterside', 'Lowlands', 'Muck'):
+    valley = ('Waterside', 'Lowlands', 'Muck')
+    if name in valley + ('Niben', 'Marsh', 'Blankenmarch', 'HighRoad', 'Blackwood', 'Dragon'):
         import math
         from verify_dark_next_of_kin import inspect_state
-        inspect_state(state, 2)
+        inspect_state(state, 2 if name in valley else 3)
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
-        require(math.dist(state['player']['position'][:3], goal) < 170, 'Short of Muck Valley trail checkpoint')
+        require(math.dist(state['player']['position'][:3], goal) < 170, f'Short of {name} trail checkpoint')
         return
     if name in ('Mountain', 'Farm'):
         import math
@@ -2456,6 +2457,13 @@ def five_riders(g):
     g.save('FiveRiders')
 
 
+def niben(g):
+    g.wait(0, 'Course player LeyawiinStables', 180)
+    time.sleep(4)
+    wait_until(g, 6)
+    trek(g, 'Niben')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2703,6 +2711,12 @@ CHAPTERS = {
     'muck': (lambda g: trek(g, 'Muck'), ['Muck']),
     'sibylla': (sibylla, ['Sibylla']),
     'riders': (five_riders, ['FiveRiders']),
+    'niben': (niben, ['Niben']),
+    'marsh': (lambda g: trek(g, 'Marsh'), ['Marsh']),
+    'blankenmarch': (lambda g: trek(g, 'Blankenmarch'), ['Blankenmarch']),
+    'highroad': (lambda g: trek(g, 'HighRoad'), ['HighRoad']),
+    'blackwood': (lambda g: trek(g, 'Blackwood'), ['Blackwood']),
+    'dragon': (lambda g: trek(g, 'Dragon'), ['Dragon']),
 }
 
 
