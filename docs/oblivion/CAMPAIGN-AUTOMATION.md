@@ -267,7 +267,9 @@ Run `build/main-auto3` loaded Shore, checked the amulet before meeting
 Jauffre, delivered it and verified Find the Heir at 10. Run 4 continued
 through the warning at the Kvatch camp. Use `--campaign main` with the
 report command to combine these runs. The linked journal is in
-`build/main-journal-1`. Next is the barricade.
+`build/main-journal-2`. Run 5 climbed the hill. Run 7 verified both
+quests at the barricade and entry into the Kvatch gate. Next is the
+trail through the Deadlands.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

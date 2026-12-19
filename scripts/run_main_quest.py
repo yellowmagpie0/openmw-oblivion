@@ -1,6 +1,7 @@
 """Play the main quest from Bendu's earned Imperial City sewer exit."""
 import json
 import math
+import re
 import time
 
 from oblivion_campaign_map import travel
@@ -64,6 +65,58 @@ def climb(g):
     g.save('Hill')
 
 
+def barricade(g):
+    g.wait(0, 'Course player kvatchStrongHold ', 180)
+    greeting = re.compile('Native dialogue menu: .*info=' + FORM + '024853')
+    pos = g.mark()
+    for step in ('step -145332 -20078 11300', 'step -145174 -20082 11313'):
+        g.move(step, interrupt=greeting)
+        if greeting.search(g.since(pos)):
+            break
+    g.dialogue(pos, '024853')
+    g.key('2')
+    g.dialogue(pos, '098143')
+    g.shot('topics')
+    g.click(939,458)
+    g.dialogue(pos, '01e8aa')
+    g.shot('martin')
+    g.click(939,410)
+    g.dialogue(pos, '098144')
+    g.key('1')
+    g.dialogue(pos, '028030')
+    g.shot('savlian')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('Barricade')
+
+
+def gate(g):
+    g.wait(0, 'Course player kvatchStrongHold ', 180)
+    g.walk(route('gate'))
+    g.move('aim 01e8a3 175')
+    g.shot('gate')
+    g.save('AtGate')
+    pos = g.move('use 01e8a3')
+    g.wait(pos, 'result=teleport ref=' + FORM + '01e8a3')
+    g.wait(pos, 'Course player OblivionMQKvatchEntrance ', 90)
+    g.save('InsideGate')
+
+
+def check_siege(state, checkpoint):
+    quests = {q['quest']: q for q in state['quests']}
+    for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), [0, 5, 8, 10])]:
+        q = quests[quest]
+        require(q['running'] and q['stage'] == stages[-1] and q['completed_stages'] == stages,
+                'Missing Savlian quest handoff')
+    require({form(i) for i in (0x24853, 0x98143, 0x1E8AA, 0x98144, 0x28030)}
+            <= set(state['spoken_dialogue_infos']), 'Incomplete barricade conversation')
+    player = state['player']
+    require(player['cell'] == form(0x1E895 if checkpoint == 'InsideGate' else 0xDB46),
+            'Wrong side of the Kvatch gate')
+    if checkpoint == 'AtGate':
+        require(math.dist(player['position'][:3], route('gate')[-1]) < 80, 'Short of the gate')
+
+
 def check_camp(state):
     quests = {q['quest']: q for q in state['quests']}
     require(quests[FIND_HEIR]['stage'] == 10 and quests[FIND_HEIR]['running'], 'Lost Find the Heir')
@@ -94,7 +147,9 @@ def check_delivery(state, checkpoint):
 
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
-        if names[0] == 'Hill':
+        if names[0] == 'AtGate' or (names[0] == 'Barricade' and saving):
+            check_siege(state, path.stem)
+        elif names[0] in ('Hill', 'Barricade'):
             check_camp(state)
             if saving:
                 require(math.dist(state['player']['position'][:3], route('kvatch')[-1]) < 80,
@@ -115,6 +170,8 @@ CHAPTERS = {
     'weynon': (weynon, ['BeforeJauffre', 'Delivered']),
     'camp': (camp, ['Camp']),
     'hill': (climb, ['Hill']),
+    'barricade': (barricade, ['Barricade']),
+    'gate': (gate, ['AtGate', 'InsideGate']),
 }
 
 
