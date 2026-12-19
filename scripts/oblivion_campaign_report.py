@@ -47,6 +47,7 @@ SCENES = {
     'lowlands': ('Down into the valley', 'lowlands', 'The trail turns south below the ridge.'),
     'muck': ('Muck Valley', 'muck', 'The last stretch climbs toward Sibylla’s cave.'),
     'sibylla': ('The third name', 'sibylla', 'The tunnels descend into Sibylla’s lair. Two more names remain on Perennia’s list.'),
+    'riders': ('Five Riders Stables', 'riders', 'Back in daylight, Bendu heads south to Leyawiin to pick up the trail of Andreas.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),

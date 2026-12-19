@@ -208,6 +208,13 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name == 'FiveRiders':
+        import math
+        from verify_dark_next_of_kin import inspect_state
+        inspect_state(state, 3)
+        require(math.dist(state['player']['position'][:3], (83033, -138193, 479)) < 170,
+                'Missed Five Riders Stables')
+        return
     if name in ('Waterside', 'Lowlands', 'Muck'):
         import math
         from verify_dark_next_of_kin import inspect_state
@@ -2436,6 +2443,19 @@ def sibylla(g):
     g.save('Sibylla')
 
 
+def five_riders(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player MuckValleyCavern ', 180)
+    points = json.loads((DRIVER / 'paths.json').read_text())['rat-run']
+    g.walk(reversed(points[:-1]))
+    g.walk([(-2941,-1529,1030)])
+    door(g, '0155f3', 'MuckValleyCavernExterior')
+    sheathe(g)
+    travel(g, 'Five Riders Stables')
+    g.shot('riders')
+    g.save('FiveRiders')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2682,6 +2702,7 @@ CHAPTERS = {
     'lowlands': (lambda g: trek(g, 'Lowlands'), ['Lowlands']),
     'muck': (lambda g: trek(g, 'Muck'), ['Muck']),
     'sibylla': (sibylla, ['Sibylla']),
+    'riders': (five_riders, ['FiveRiders']),
 }
 
 
