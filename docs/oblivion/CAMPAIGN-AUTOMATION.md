@@ -159,7 +159,10 @@ and 256 reached the waterline, picked the gate and collected the orders in two
 dives with no health loss. Run 257 verified the Bravil ambush and intervention
 through Following a Lead. Run 260 saved the delivery at the barrel and verified
 Enilroth’s testimony and unchanged possessions. Run 261 waited for the
-night watch, climbed the tower and verified the key transfer. Next is the cellar. All 690
+night watch, climbed the tower and verified the key transfer. Run 262 verified
+cellar entry. Run 265 defended against the dog and took the diary after
+reading all 11 pages. Run 264 had advanced the journal without taking it
+and failed inventory validation. Next is Applewatch. All 690
 Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
 The linked journal at `build/brotherhood-journal-11/index.html` covers 128 chapters
 and 164 saves over multiple invocations.

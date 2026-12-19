@@ -219,9 +219,9 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
-    if name == 'Keeper':
+    if name in ('Keeper', 'Basement', 'Diary'):
         from verify_dark_following_a_lead import inspect_state
-        return inspect_state(state, 25)
+        return inspect_state(state, {'Keeper': 25, 'Basement': 26, 'Diary': 30}[name])
     if name in ('Delivered', 'Testimony'):
         from verify_dark_enilroth_delivery import COURIER, inspect_state
         require(next(v for v in state['native_actor_life'] if v['actor'] == COURIER)['phase'] == 0,
@@ -503,10 +503,10 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
-        if names[0] == 'Keeper':
+        if names[0] in ('Keeper', 'Basement', 'Diary'):
             from verify_dark_following_a_lead import inspect_state
             if e in loads:
-                reward = inspect_state(state, 20)
+                reward = inspect_state(state, {'Keeper': 20, 'Basement': 25, 'Diary': 26}[names[0]])
             else:
                 require(check_progress(state, path.stem) == reward, 'Unexpected investigation reward')
         if names[0] == 'Delivered' and e in saves:
@@ -3132,6 +3132,67 @@ def keeper(g):
     g.save('Keeper')
 
 
+def basement(g):
+    g.wait(0, 'Course player AnvilExteriorLighthouse ', 180)
+    paths = json.loads((DRIVER / 'paths.json').read_text())
+    door(g, '035dbe', 'AnvilLighthouseUpperRoom')
+    g.walk(reversed(paths['lantern']))
+    door(g, '00967f', 'AnvilLighthouse ')
+    g.walk(reversed(paths['spiral']))
+    door(g, '00967d', 'AnvilUlfgarFogEyesHouse')
+    g.walk([(-174,141,24)])
+    door(g, '035db4', 'AnvilExteriorLighthouse ')
+    guarded(g, 'cellarEntry')
+    g.move('aim 053f1f 0')
+    g.shot('entry')
+    pos = g.mark()
+    door(g, '053f1f', 'AnvilLighthouseBasement')
+    g.wait(pos, 'setstage quest=' + FORM + '030060 stage=26')
+    g.save('Basement')
+
+
+def diary(g):
+    g.wait(0, 'Course player AnvilLighthouseBasement', 180)
+    guarded(g, 'innerDoor')
+    g.walk([(-150,962,-57)])
+    pos = g.move('use 083913')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '083913')
+    time.sleep(.7)
+    g.shot('pins')
+    for x, delay in [(566, .46), (641, .55), (716, .46)]:
+        g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
+        time.sleep(.5)
+    g.wait(pos, 'result=animated ref=' + FORM + '083913', 5)
+    time.sleep(2)
+    attack = re.compile('melee hit committed: actor=' + FORM + '18afcf .*victim=dynamic:player')
+    g.move('sneak')
+    for step in ('step -268 957 -57', 'step -358 959 -57'):
+        if not attack.search(g.since(pos)):
+            g.move(step, interrupt=attack)
+        if attack.search(g.since(pos)):
+            g.move('stand')
+            g.kill('18afcf', 32)
+            time.sleep(2)
+            sheathe(g)
+            pos = g.move('sneak')
+            g.move(step)
+    g.move('focus 003969 5')
+    g.shot('desk')
+    pos = g.move('aim 003969 0')
+    g.key('space')
+    g.wait(pos, 'kind=read result=read ref=' + FORM + '003969')
+    time.sleep(.7)
+    g.shot('diary')
+    g.x('mousemove', 744,602, 'click', '--repeat', 5, '--delay', 650, 1)
+    g.wait(pos, 'native book page: .*first=11 pages=11')
+    g.shot('lastpage')
+    g.click(336,602)
+    g.wait(pos, 'kind=take result=taken ref=' + FORM + '003969')
+    g.wait(pos, 'setstage quest=' + FORM + '030060 stage=30')
+    g.move('stand')
+    g.save('Diary')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3418,6 +3479,8 @@ CHAPTERS = {
     'ungolim': (ungolim, ['Lead']),
     'enilroth': (enilroth, ['Delivered', 'Testimony']),
     'keeper': (keeper, ['Keeper']),
+    'basement': (basement, ['Basement']),
+    'diary': (diary, ['Diary']),
 }
 
 

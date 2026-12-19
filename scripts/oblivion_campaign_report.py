@@ -85,6 +85,8 @@ SCENES = {
     'sunken': ('A sunken chest', 'sunken', 'Bendu dives beneath the arch and recovers the seventh set of orders.'),
     'lady': ('The Lucky Old Lady', 'lady', 'Ungolim waits near the statue in Bravil.'),
     'ungolim': ('The Speaker returns', 'lucien', 'Lucien confronts Bendu with the truth about the dead drops.'),
+    'basement': ('Below the beacon', 'entry', 'The keeper’s key opens a cellar beneath the tower.'),
+    'diary': ('The traitor’s diary', 'diary', 'Behind a second lock Bendu finds the evidence Lucien needs.'),
     'keeper': ('The night watch', 'beacon', 'At dusk Bendu climbs the lighthouse for the cellar key.'),
     'enilroth': ('The courier', 'delivery', 'Bendu watches the barrel at the pond before questioning Enilroth.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
