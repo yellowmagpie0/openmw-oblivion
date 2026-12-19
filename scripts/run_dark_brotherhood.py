@@ -219,6 +219,9 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
+    if name == 'Keeper':
+        from verify_dark_following_a_lead import inspect_state
+        return inspect_state(state, 25)
     if name in ('Delivered', 'Testimony'):
         from verify_dark_enilroth_delivery import COURIER, inspect_state
         require(next(v for v in state['native_actor_life'] if v['actor'] == COURIER)['phase'] == 0,
@@ -500,6 +503,12 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Keeper':
+            from verify_dark_following_a_lead import inspect_state
+            if e in loads:
+                reward = inspect_state(state, 20)
+            else:
+                require(check_progress(state, path.stem) == reward, 'Unexpected investigation reward')
         if names[0] == 'Delivered' and e in saves:
             if path.stem == 'Delivered':
                 possessions = check_progress(state, 'Delivered')
@@ -3094,6 +3103,35 @@ def enilroth(g):
     g.save('Testimony')
 
 
+def keeper(g):
+    g.wait(0, 'Course player AnvilArenaCenter', 180)
+    guarded(g, 'docks')
+    door(g, '006b97', 'AnvilDockGate')
+    guarded(g, 'beacon')
+    wait_until(g, 19)
+    g.move('aim 035d3b 350')
+    g.shot('beacon')
+    g.walk([(-196554,-37645,896)])
+    door(g, '035d3b', 'AnvilUlfgarFogEyesHouse')
+    guarded(g, 'keepersHouse')
+    door(g, '035db6', 'AnvilLighthouse ')
+    guarded(g, 'spiral')
+    door(g, '035dbd', 'AnvilLighthouseUpperRoom')
+    guarded(g, 'lantern')
+    door(g, '0096c8', 'AnvilExteriorLighthouse ')
+    g.move('locate 00bc82')
+    pos = g.move('talk 00bc82', 50)
+    g.dialogue(pos, '054032')
+    g.key('1')
+    g.dialogue(pos, '054034')
+    g.key('2')
+    g.dialogue(pos, '054037')
+    g.shot('keeper')
+    g.click(988,655)
+    g.wait(pos, 'setstage quest=' + FORM + '030060 stage=25')
+    g.save('Keeper')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3379,6 +3417,7 @@ CHAPTERS = {
     'lady': (lady, ['Lady']),
     'ungolim': (ungolim, ['Lead']),
     'enilroth': (enilroth, ['Delivered', 'Testimony']),
+    'keeper': (keeper, ['Keeper']),
 }
 
 

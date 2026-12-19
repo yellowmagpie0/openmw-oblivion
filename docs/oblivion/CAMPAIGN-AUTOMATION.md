@@ -158,7 +158,8 @@ verified the approach to Nornal after correcting the terrain heights. Runs 255
 and 256 reached the waterline, picked the gate and collected the orders in two
 dives with no health loss. Run 257 verified the Bravil ambush and intervention
 through Following a Lead. Run 260 saved the delivery at the barrel and verified
-Enilroth’s testimony and unchanged possessions. Next is the lighthouse. All 690
+Enilroth’s testimony and unchanged possessions. Run 261 waited for the
+night watch, climbed the tower and verified the key transfer. Next is the cellar. All 690
 Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
 The linked journal at `build/brotherhood-journal-11/index.html` covers 128 chapters
 and 164 saves over multiple invocations.
