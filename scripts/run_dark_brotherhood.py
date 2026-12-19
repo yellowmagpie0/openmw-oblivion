@@ -198,6 +198,10 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    family = ('GiftList', 'Perennia')
+    if name in family:
+        from verify_dark_next_of_kin import inspect_state
+        return inspect_state(state, family.index(name))
     if name in ('Mountain', 'Farm'):
         import math
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
@@ -403,6 +407,11 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'GiftList':
+            if e in loads:
+                initial_gold = count(state['player'], 15)
+            else:
+                require(count(state['player'], 15) == initial_gold + 100, 'Missing gift money')
         if names[0] == 'Oak':
             from verify_dark_chorrol_drop import inspect_state
             if e in loads:
@@ -2242,6 +2251,34 @@ def vigil(g):
     purify(g, '0250fc')
 
 
+def perennia(g):
+    g.wait(0, 'Course player AppleWatchExterior ', 180)
+    time.sleep(4)
+    sheathe(g)
+    wait_until(g, 7)
+    greeting = re.compile('Native dialogue menu: .*info=' + FORM + '002dac')
+    pos = g.move('step 5650 150287 26955', interrupt=greeting)
+    if not greeting.search(g.since(pos)):
+        g.move('focus 0034b6 55 110', 35, interrupt=greeting)
+    if not greeting.search(g.since(pos)):
+        g.move('talk 0034b6', interrupt=greeting)
+    g.dialogue(pos, '002dac')
+    g.key('1')
+    g.dialogue(pos, '002db8')
+    g.shot('gifts')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('GiftList')
+    g.move('sneak')
+    g.move('focus 0034b6 55 95')
+    g.key('f')
+    time.sleep(1)
+    g.kill('0034b6', 55)
+    g.move('stand')
+    time.sleep(1)
+    g.save('Perennia')
+
+
 def silencer(g):
     from oblivion_campaign_map import travel
     cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
@@ -2562,6 +2599,7 @@ CHAPTERS = {
     'oak': (oak, ['Oak', 'Kin']),
     'mountain': (mountain, ['Mountain']),
     'farm': (lambda g: trek(g, 'Farm'), ['Farm']),
+    'gifts': (perennia, ['GiftList', 'Perennia']),
 }
 
 

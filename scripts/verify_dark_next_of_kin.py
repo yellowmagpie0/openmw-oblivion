@@ -10,7 +10,10 @@ FAMILY = [form(v) for v in (0x34B6, 0x31000, 0x31002, 0x31025, 0x4F130)]
 
 
 def inspect(path, defeated, collected=False, at_well=False):
-    state = load_save(path)
+    return inspect_state(load_save(path), defeated, collected, at_well)
+
+
+def inspect_state(state, defeated, collected=False, at_well=False):
     player = state["player"]
     refs = {v["key"]: v for v in state["references"]}
     quests = {v["quest"]: v for v in state["quests"]}
@@ -21,10 +24,10 @@ def inspect(path, defeated, collected=False, at_well=False):
     if collected:
         stages.append(100)
     require(kin["running"] != collected and kin["stage"] == stages[-1]
-            and [entry["stage"] for entry in kin["journal"]] == stages, f"Wrong Next of Kin journal in {path.name}")
+            and [entry["stage"] for entry in kin["journal"]] == stages, "Wrong Next of Kin journal")
     dead = {v["actor"] for v in state["native_actor_life"] if v["actor"] in FAMILY and v["phase"] == 1
             and v["killer"] == player["reference"]}
-    require(dead == set(FAMILY[:defeated]), f"Unexpected credited deaths in {path.name}")
+    require(dead == set(FAMILY[:defeated]), "Unexpected credited deaths")
     script = next(v for v in state["script_instances"] if v["context"] == kin["quest"]
                   and v["unit"].startswith(form(0x2DA9) + "@"))
     require(script["locals"][3]["value"] == 1
