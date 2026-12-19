@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def inspect(path, collected):
-    state = load_save(path)
+    return inspect_state(load_save(path), collected, 666, False)
+
+
+def inspect_state(state, collected, initial_gold, stolen):
     player = state["player"]
     refs = {ref["key"]: ref for ref in state["references"]}
     quests = {quest["quest"]: quest for quest in state["quests"]}
@@ -16,12 +19,12 @@ def inspect(path, collected):
     require(wizard["running"] != collected and wizard["stage"] == stages[-1]
             and [entry["stage"] for entry in wizard["journal"]] == stages, "Unexpected wizard journal")
     life = next(v for v in state["native_actor_life"] if v["actor"] == form(0x36484))
-    require(life["phase"] == 1 and life["killer"] == player["reference"], "Missing Celedaen combat death")
+    require(life["phase"] == 1 and life["killer"] == (life["actor"] if stolen else player["reference"]), "Wrong Celedaen death")
     sack = refs[form(0x31B44)]
     require(sack["enabled"] and count(sack, 0x31B2A) == int(not collected)
             and count(sack, 15) == (0 if collected else 500), "Unexpected contents of Chorrol sack")
-    require(count(player, 15) == (1166 if collected else 666) and count(player, 0x31B2A) == int(collected)
-            and count(player, 0x2FB3E) == 1 and count(player, 0x2FB3F) == 0, "Unexpected reward or orders")
+    require(count(player, 15) == (initial_gold + 500 * int(collected)) and count(player, 0x31B2A) == int(collected)
+            and count(player, 0x2FB3E) == 1 and count(player, 0x2FB3F) == int(stolen), "Unexpected reward or orders")
     kin = quests[form(0x3005F)]
     require(kin["stage"] == (10 if collected else 0) and kin["running"] == collected,
             "Unexpected Next of Kin handoff")

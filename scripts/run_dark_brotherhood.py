@@ -393,6 +393,17 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Oak':
+            from verify_dark_chorrol_drop import inspect_state
+            if e in loads:
+                check_progress(state, 'Sands')
+                initial_gold = count(state['player'], 15)
+                stolen = bool(count(state['player'], 0x2FB3F))
+            elif path.stem == 'Oak':
+                raw, modifier = inspect_state(state, False, initial_gold, stolen)
+            else:
+                require(inspect_state(state, True, initial_gold, stolen) == (raw, modifier + 1),
+                        'Wrong Great Oak infamy increase')
         if names[0] == 'Silencer':
             if e in loads:
                 infamy = check_progress(state, 'Purified0250fc')
@@ -450,7 +461,7 @@ def verify_run(out, seed, names):
             knife = next(q for q in state['quests'] if q['quest'] == form(0x224EB))
             require(knife['running'] and knife['stage'] == 10 and count(state['player'], 0x22BA8) == 1,
                     'Missing contract or Blade of Woe')
-        elif e in saves:
+        elif e in saves and names[0] != 'Oak':
             check_progress(state, path.stem)
         print('Verified', path.name, flush=True)
         del state
@@ -2387,6 +2398,41 @@ def sands(g):
     g.save('Sands')
 
 
+def oak(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player LeafrotCave02', 180)
+    guarded(g, 'out-hollow')
+    door(g, '033d74', 'LeafrotCave ')
+    guarded(g, 'out-leafrot')
+    door(g, '031b2f', 'LeafrotCaveExterior')
+    travel(g, 'Chorrol South Gate')
+    start = g.mark()
+    greeting = 'Native dialogue menu: actor=' + FORM + '0280fa info=' + FORM + '02809c'
+    for point in json.loads((DRIVER / 'paths.json').read_text())['great-oak']:
+        pos = g.mark()
+        try:
+            g.walk([point])
+        except TimeoutError:
+            if greeting not in g.since(start):
+                raise
+            g.key('2')
+            g.dialogue(pos, '02869c')
+            g.shot('dar-ma')
+            g.click(988,655)
+            start = g.mark()
+            g.walk([point])
+    g.save('Oak')
+    pos = g.move('aim 031b44 14')
+    g.key('space')
+    g.wait(pos, 'kind=loot result=opened ref=' + FORM + '031b44')
+    time.sleep(.8)
+    g.shot('oak')
+    g.click(1000,638)
+    g.wait(pos, 'setstage quest=' + FORM + '03005f stage=10')
+    time.sleep(1)
+    g.save('Kin')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2468,6 +2514,7 @@ CHAPTERS = {
     'study': (study, ['CaveEntrance', 'Discovery']),
     'inner': (inner, ['InnerCave']),
     'sands': (sands, ['Sands']),
+    'oak': (oak, ['Oak', 'Kin']),
 }
 
 
