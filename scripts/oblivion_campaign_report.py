@@ -50,7 +50,7 @@ SCENES = {
     'camp': ('A place to rest', 'camp', 'A last stop before the river crossing.'),
     'rock': ('The hollowed-out rock', 'hollow-rock', 'The first dead drop points to Leafrot Cave.'),
     'silencer': ('Silencer', 'silencer', 'Lucien promises Shadowmere and leaves the next orders at Hero Hill.'),
-    'vigil': ('After midnight', 'last-0250fc', 'One last vigil in the Sanctuary.'),
+    'vigil': ('Telaendril', 'last-0250fc', 'One last vigil in the Sanctuary.'),
     'brothers': ('Old debts', 'last-0250fe', 'The path through the living quarters ends at Vicente.'),
     'practice': ('The training room', 'last-025746', 'Three more names in the hall where the family once trained together.'),
     'betrayal': ('An old friend', 'last-025050', 'Bendu returns through the well to find Ocheeva.'),

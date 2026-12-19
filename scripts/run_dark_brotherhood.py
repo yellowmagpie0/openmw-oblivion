@@ -2225,22 +2225,39 @@ def brothers(g):
 
 def vigil(g):
     g.wait(0, 'Course player CheydinhalSanctuaryQuarters', 180)
+    pos = g.move('locate 0250fc')
+    if g.wait(pos, r'Course location (\w*) ')[1] == 'CheydinhalSanctuaryQuarters':
+        g.move('sneak')
+        purify(g, '0250fc')
+        return
     exit_room(g, '04bbfd')
     wait_until(g, 1)
     g.wait(0, 'actor=' + FORM + '0250fc package=' + FORM + '026f57 .*reason=(destination-reached|bounded-repath-exhausted)', 150)
     pos = g.move('locate 0250fc')
-    g.wait(pos, 'Course location CheydinhalSanctuary ')
+    landing = g.wait(pos, r'Course location CheydinhalSanctuary .*?, .*?, ([0-9.]+)')
     g.walk([(2636,996,6384), (2790,1001,6384), (2928,998,6384)])
     stairs = json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs']
-    g.walk(stairs[:16])
+    g.walk(stairs[:11 if float(landing[1]) > 6320 else 16])
     g.move('sneak')
     purify(g, '0250fc')
 
 
 def silencer(g):
     from oblivion_campaign_map import travel
-    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
-    guarded(g, 'well-exit')
+    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    if cell == 'CheydinhalSanctuaryQuarters':
+        g.walk([(1420,-975,6257), (1630,-710,6257)])
+        exit_room(g, '04bbfd')
+        g.walk([(2636,996,6384), (2790,1001,6384), (2928,998,6384)])
+        g.walk(json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs'][:10])
+        guarded(g, 'office-return')
+    else:
+        height = g.wait(0, r'Course player CheydinhalSanctuary .*?, .*?, ([0-9.]+)')[1]
+        if float(height) > 6320:
+            g.walk([(3640,877,6384)])
+            guarded(g, 'office-return')
+        else:
+            guarded(g, 'well-exit')
     door(g, '026e69', 'CheydinhalExterior')
     travel(g, 'Fort Farragut')
     path(g, 'hollow')

@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river`, `bank`, `foothills`, `summit`, `valley`, `leafrot-trail`, `study`, `inner`, `sands` or `oak`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river`, `bank`, `foothills`, `summit`, `valley`, `leafrot-trail`, `study`, `inner`, `sands`, `oak`, `mountain` or `farm`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -131,11 +131,16 @@ Run 179 verified the final four trail chapters in one invocation. Run 187 verifi
 activation script. Run 189 cleared the skeleton and verified entry to Leafrot Hollow.
 Run 194 verified the combat outcome after detection. The hourglass
 branch was checked against the earlier manual Sands save only. Run 196 verified the return to Chorrol,
-Dar-Ma’s greeting, the 500 gold and second orders. Next is Next of Kin.
+Dar-Ma’s greeting, the 500 gold and second orders. Runs 203 and 206 passed the
+mountain descent to Applewatch. Next is Perennia’s gift list.
+All 687 Python tests passed through the Great Oak in `build/dark-auto-python13`.
 The linked journal at `build/brotherhood-journal-7/index.html` covers 81 chapters
 and 108 saves over multiple invocations.
 On replay, 184 passed through Ocheeva. Run 197 cleared the training room after
 moving closer to Gogron before striking.
+Run 200 cleared the brothers. Runs 208 and 210 verified Telaendril in the
+living quarters and after returning downstairs respectively, through Lucien’s reward.
+The upper landing seen in 209 has route selection coverage only.
 The linked report in `build/brotherhood-journal-6/index.html` covers 65 chapters
 and 90 saves across multiple invocations. All 686 Python tests passed through
 Mandate in `build/dark-auto-python12`.

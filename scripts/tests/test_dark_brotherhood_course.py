@@ -221,6 +221,21 @@ class CourseTest(unittest.TestCase):
         g.move.assert_any_call('talk 04cf55', 45)
         g.save.assert_called_once_with('Wanderer')
 
+    def test_follow_telaendril_on_the_correct_floor(self):
+        import re
+        for height, last in ((6392.875, [3639, 877, 6384]), (6129, [3892, -51, 6256])):
+            with self.subTest(height=height):
+                g = Mock()
+                g.move.side_effect = [1, 2, 3]
+                logs = {0: '', 1: 'Course location CheydinhalExterior09 (124695, 91650, 7188)',
+                        2: f'Course location CheydinhalSanctuary (4161, 466, {height})'}
+                g.wait.side_effect = lambda pos, pattern, *_: re.search(pattern, logs[pos])
+                with patch.object(course, 'exit_room'), patch.object(course, 'wait_until'), \
+                        patch.object(course, 'purify') as attack:
+                    course.vigil(g)
+                self.assertEqual(g.walk.call_args.args[0][-1], last)
+                attack.assert_called_once_with(g, '0250fc')
+
     def test_combined_report_rejects_missing_and_repeated_chapters(self):
         from oblivion_campaign_report import combine
         chapters = dict(first=['one'], middle=['two'], last=['three'])
