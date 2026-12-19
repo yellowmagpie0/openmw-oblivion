@@ -213,6 +213,9 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name == 'Havilstein':
+        from verify_dark_coldest_sleep import inspect_state
+        return inspect_state(state, 1)
     if name in ('Wildeye', 'Pines', 'TwoDecker', 'Pass', 'EasternGate', 'Snowline', 'Gnoll'):
         import math
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
@@ -477,6 +480,18 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Havilstein':
+            if e in loads:
+                check_progress(state, 'Gnoll')
+                life = next(v for v in state['native_actor_life'] if v['actor'] == form(0x188F44))
+                require(life['phase'] == 0, 'Havilstein already dead')
+                require(not any(v['key'] == form(0x1755B) and v['enabled'] for v in state['references']),
+                        'Nornal chest already enabled')
+                gold = count(state['player'], 15)
+                infamy = next(v['reputation']['infamy'] for v in state['native_actor_values']
+                              if v['actor'] == state['player']['reference'])
+            else:
+                require(check_progress(state, 'Havilstein') == (gold, infamy), 'Unexpected reward on the summit')
         if names[0] == 'Stump':
             if e in loads:
                 gold, infamy = check_progress(state, 'Alval')
@@ -2907,6 +2922,22 @@ def gnoll_trail(g, name):
     g.save(name)
 
 
+def havilstein(g):
+    g.wait(0, 'Course player GnollMountain', 180)
+    g.move('sneak')
+    g.move('aim 188f44 65')
+    g.shot('havilstein')
+    stance = g.move('stance')
+    if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(1)
+    g.kill('066a0e', 32, reach=106)
+    g.move('stand')
+    g.kill('188f44', 60, attempts=24, reach=100)
+    time.sleep(2)
+    g.save('Havilstein')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3183,6 +3214,7 @@ CHAPTERS = {
     'easterngate': (lambda g: gnoll_trail(g, 'EasternGate'), ['EasternGate']),
     'snowline': (lambda g: gnoll_trail(g, 'Snowline'), ['Snowline']),
     'gnoll': (lambda g: gnoll_trail(g, 'Gnoll'), ['Gnoll']),
+    'havilstein': (havilstein, ['Havilstein']),
 }
 
 

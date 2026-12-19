@@ -77,6 +77,7 @@ SCENES = {
     'easterngate': ('Above the gate', 'easterngate', 'The climb turns west into scamp territory.'),
     'snowline': ('High in the Jeralls', 'snowline', 'The trail narrows above the valley.'),
     'gnoll': ('Gnoll Mountain', 'gnoll', 'Bendu closes in on Havilstein’s camp.'),
+    'havilstein': ('The Coldest Sleep', 'havilstein', 'Redmaw guards Havilstein’s camp on Gnoll Mountain.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),

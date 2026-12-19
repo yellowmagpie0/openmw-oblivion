@@ -12,7 +12,10 @@ ORDERS = 0x301AD
 
 
 def inspect(path, phase):
-    state = load_save(path)
+    return inspect_state(load_save(path), phase, path.name)
+
+
+def inspect_state(state, phase, label="campaign"):
     player = state["player"]
     refs = {ref["key"]: ref for ref in state["references"]}
     quests = {quest["quest"]: quest for quest in state["quests"]}
@@ -23,27 +26,27 @@ def inspect(path, phase):
     quest = quests[COLDEST_SLEEP]
     require(quest["stage"] == stage and quest["running"] != collected
             and [entry["stage"] for entry in quest["journal"]] == [s for s in (10, 20, 100) if s <= stage],
-            f"Unexpected Coldest Sleep journal in {path.name}")
+            f"Unexpected Coldest Sleep journal in {label}")
     next_quest = quests[KISS_BEFORE_DYING]
     require(next_quest["stage"] == (10 if collected else 0) and next_quest["running"] == collected,
-            f"Unexpected A Kiss Before Dying handoff in {path.name}")
+            f"Unexpected A Kiss Before Dying handoff in {label}")
     require(refs[HAVILSTEIN]["enabled"] and refs[form(0x66A0E)]["enabled"], "Missing summit actors")
     life = next(v for v in state["native_actor_life"] if v["actor"] == HAVILSTEIN)
     require(life["phase"] == int(defeated) and (not defeated or life["killer"] == player["reference"]),
-            f"Unexpected Havilstein life or death credit in {path.name}")
+            f"Unexpected Havilstein life or death credit in {label}")
     if defeated:
         deaths = next(v["count"] for v in state["native_death_counts"] if v["base"] == form(0x301AC))
         require(deaths == 1 and all(v["actor"] != HAVILSTEIN for v in state["pending_death_events"]),
-                f"Unexpected Havilstein death callback count in {path.name}")
+                f"Unexpected Havilstein death callback count in {label}")
         require(refs[MARKER]["enabled"] and refs[MARKER]["custom_state"].get("native.map_marker.reveal", 0) & 1,
-                f"Nornal marker is missing in {path.name}")
+                f"Nornal marker is missing in {label}")
 
     chest = refs[CHEST]
     require(chest["enabled"] == defeated and chest["cell"] == NORNAL
             and count(chest, ORDERS) == int(not collected) and count(chest, 15) == (0 if collected else 500),
-            f"Unexpected Nornal chest contents in {path.name}")
-    require((player["cell"] == NORNAL) == (phase >= 2), f"Unexpected player cell in {path.name}")
-    require(count(player, ORDERS) == int(collected), f"Unexpected carried dead drop orders in {path.name}")
+            f"Unexpected Nornal chest contents in {label}")
+    require((player["cell"] == NORNAL) == (phase >= 2), f"Unexpected player cell in {label}")
+    require(count(player, ORDERS) == int(collected), f"Unexpected carried dead drop orders in {label}")
     stats = next(v for v in state["native_actor_values"] if v["actor"] == player["reference"])
     return count(player, 15), stats["reputation"]["infamy"]
 
