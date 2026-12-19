@@ -102,6 +102,39 @@ def gate(g):
     g.save('InsideGate')
 
 
+def march(g, points):
+    # Keep moving past the scamps on the open trail. Cast Minor Heal
+    # between strides when hurt, leaving enough time for the cast animation.
+    last_heal = 0
+    for point in points:
+        pos = g.move('step ' + ' '.join(map(str, point)))
+        health = re.findall(r'Course player .* hp=([0-9.]+)', g.since(pos))
+        if health and float(health[-1]) < 100 and time.monotonic() - last_heal > 3:
+            g.x('keydown', 'c', 'sleep', '.29', 'keyup', 'c')
+            last_heal = time.monotonic()
+
+
+def deadlands(g):
+    g.wait(0, 'Course player OblivionMQKvatchEntrance ', 180)
+    g.shot('deadlands')
+    points = route('deadlands')
+    march(g, points[:38])
+    g.shot('bridge')
+    g.save('Bridge')
+    march(g, points[38:76])
+    g.save('Slope')
+
+
+def blood_feast(g):
+    g.wait(0, 'Course player ', 180)
+    march(g, route('deadlands')[76:])
+    g.shot('tower')
+    pos = g.move('use 0220a0')
+    g.wait(pos, 'result=teleport ref=' + FORM + '0220a0')
+    g.wait(pos, 'Course player OblivionMqKvatchCitadel ', 90)
+    g.save('Feast')
+
+
 def check_siege(state, checkpoint):
     quests = {q['quest']: q for q in state['quests']}
     for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), [0, 5, 8, 10])]:
@@ -111,6 +144,15 @@ def check_siege(state, checkpoint):
     require({form(i) for i in (0x24853, 0x98143, 0x1E8AA, 0x98144, 0x28030)}
             <= set(state['spoken_dialogue_infos']), 'Incomplete barricade conversation')
     player = state['player']
+    require(player['actor_values']['health.current'] > 0, 'Lost player in the Deadlands')
+    if checkpoint in ('Bridge', 'Slope'):
+        end = 37 if checkpoint == 'Bridge' else 75
+        require(math.dist(player['position'][:3], route('deadlands')[end]) < 80,
+                'Missed the Deadlands trail checkpoint')
+        return
+    if checkpoint == 'Feast':
+        require(player['cell'] == form(0x01d0c8), 'Expected the Blood Feast')
+        return
     require(player['cell'] == form(0x1E895 if checkpoint == 'InsideGate' else 0xDB46),
             'Wrong side of the Kvatch gate')
     if checkpoint == 'AtGate':
@@ -147,7 +189,7 @@ def check_delivery(state, checkpoint):
 
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
-        if names[0] == 'AtGate' or (names[0] == 'Barricade' and saving):
+        if names[0] in ('AtGate', 'Bridge', 'Feast') or (names[0] == 'Barricade' and saving):
             check_siege(state, path.stem)
         elif names[0] in ('Hill', 'Barricade'):
             check_camp(state)
@@ -172,6 +214,8 @@ CHAPTERS = {
     'hill': (climb, ['Hill']),
     'barricade': (barricade, ['Barricade']),
     'gate': (gate, ['AtGate', 'InsideGate']),
+    'deadlands': (deadlands, ['Bridge', 'Slope']),
+    'feast': (blood_feast, ['Feast']),
 }
 
 

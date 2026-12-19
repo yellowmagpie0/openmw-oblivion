@@ -7,6 +7,8 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'deadlands': ('The Deadlands', 'bridge', 'Bendu fights along the trail toward the citadel.'),
+    'feast': ('The Blood Feast', 'tower', 'The path ends at the doors of the great tower.'),
     'barricade': ('The barricade', 'savlian', 'Savlian explains what it will take to reach the chapel.'),
     'gate': ('Into Oblivion', 'gate', 'Bendu steps through the gate outside Kvatch.'),
     'hill': ('The climb', 'hill', 'The road winds up the hillside toward the barricade.'),
