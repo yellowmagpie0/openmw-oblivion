@@ -10,6 +10,8 @@ to include payment and a repeat refusal. The last chapter uses seven
 multiple invocations. An uninterrupted replay of all 139 chapters remains unverified.
 Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
 through Rufio and the password after separating the two routes.
+Run 278 cleared 30 chapters in one invocation. Run 280 resumed Shadowhunt
+and verified the clue and potion before the merchant’s breakfast shift.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

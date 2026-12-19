@@ -1364,6 +1364,8 @@ def clue(g):
     g.wait(0, 'Course player CheydinhalSanctuary ', 180)
     time.sleep(4)
     discard_spare(g, 'Rusty Iron Greaves', '0661c3')
+    # Visit during Teinaava's reading shift, before M'raaj-Dar leaves for breakfast at 04:00.
+    wait_until(g, 2)
     # A patrolling Dark Guardian can occupy the office threshold.
     try:
         g.move("step 3930 1056 6385", 5)
