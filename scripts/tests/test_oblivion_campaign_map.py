@@ -1,0 +1,27 @@
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import oblivion_campaign_map as campaign_map
+
+
+class MapTest(unittest.TestCase):
+    @patch.object(campaign_map.time, 'sleep')
+    @patch.object(campaign_map, 'screen')
+    @patch.object(campaign_map, 'Text')
+    def test_last_row_and_arrival_confirmation(self, reader, screen, sleep):
+        screen.return_value.crop.side_effect = lambda box: box
+        labels = {(1184, 239, 1242, 257): '— Local', (822, 242, 1142, 259): 'Wildeye Stables'}
+        reader.return_value.read.side_effect = lambda box: labels.get(box, '')
+        game = Mock()
+        game.wait.return_value = {1: 'Wildeye Stables'}
+        campaign_map.travel(game, 'Wildeye Stables')
+        game.click.assert_any_call(935, 250)
+        game.wait.assert_called_with(game.mark.return_value, 'Course player ', 90)
+
+        game.wait.return_value = {1: 'Whitmond Farm'}
+        with self.assertRaisesRegex(RuntimeError, 'Wrong destination'):
+            campaign_map.travel(game, 'Wildeye Stables')
+        self.assertEqual(reader.return_value.delete.call_count, 2)

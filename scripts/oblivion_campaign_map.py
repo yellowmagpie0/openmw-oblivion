@@ -60,7 +60,7 @@ def travel(game, destination):
         for _ in range(6):
             game.x('mousemove', 660, 410)
             time.sleep(.3)
-            label = reader.read(screen().crop((1180, 234, 1252, 258)))
+            label = reader.read(screen().crop((1184, 239, 1242, 257)))
             label = ''.join(ch for ch in label.lower() if ch.isalpha())
             if SequenceMatcher(None, label, 'local').ratio() >= .72:
                 break
@@ -73,7 +73,8 @@ def travel(game, destination):
         for _ in range(22):
             time.sleep(.45)
             image = screen()
-            for y in range(76, 257, 18):
+            # At the scroll limit the last page can be offset by a partial row.
+            for y in (*range(76, 257, 18), 250):
                 label = reader.read(image.crop((822, y-8, 1142, y+9)))
                 if SequenceMatcher(None, destination.lower(), label.lower()).ratio() > .90:
                     pos = game.mark()
