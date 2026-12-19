@@ -213,6 +213,14 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name in ('Wildeye', 'Pines', 'TwoDecker', 'Pass', 'EasternGate', 'Snowline', 'Gnoll'):
+        import math
+        goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
+        require(math.dist(state['player']['position'][:3], goal) < 170, 'Short of Gnoll Mountain checkpoint')
+        quest = next(q for q in state['quests'] if q['quest'] == form(0x2FF24))
+        require(quest['stage'] == 10 and quest['running'] and count(state['player'], 0x30195) == 1,
+                'Lost the sixth assignment')
+        return
     if name in ('Fredas', 'Alval', 'Stump', 'Cold'):
         from verify_dark_matter_of_honor import inspect_state
         stage = {'Fredas': 10, 'Cold': 100}.get(name, 20)
@@ -2870,6 +2878,35 @@ def stump(g):
     g.save('Cold')
 
 
+def wildeye(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player ICMarketDistrict04', 180)
+    time.sleep(4)
+    travel(g, 'Wildeye Stables')
+    wait_until(g, 6)
+    trek(g, 'Wildeye')
+
+
+def gnoll_trail(g, name):
+    g.wait(0, 'Course player ', 180)
+    hit = re.compile('melee hit committed: actor=' + FORM + '(18ae25|18ae23) .*victim=dynamic:player')
+    pos = 0
+    for point in json.loads((DRIVER / 'paths.json').read_text())[name]:
+        command = 'trek ' + ' '.join(map(str, point))
+        g.move(command, 25, interrupt=hit)
+        attack = hit.search(g.since(pos))
+        if attack:
+            sheathe(g)
+            g.key('f')
+            time.sleep(1)
+            g.kill(attack[1], 42, reach=105)
+            g.move(command, 25)
+            sheathe(g)
+        pos = g.mark()
+    g.shot(name.lower())
+    g.save(name)
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3139,6 +3176,13 @@ CHAPTERS = {
     'olavs': (olavs, ['Fredas']),
     'alval': (alval, ['Alval']),
     'stump': (stump, ['Stump', 'Cold']),
+    'wildeye': (wildeye, ['Wildeye']),
+    'pines': (lambda g: trek(g, 'Pines'), ['Pines']),
+    'twodecker': (lambda g: trek(g, 'TwoDecker'), ['TwoDecker']),
+    'pass': (lambda g: trek(g, 'Pass'), ['Pass']),
+    'easterngate': (lambda g: gnoll_trail(g, 'EasternGate'), ['EasternGate']),
+    'snowline': (lambda g: gnoll_trail(g, 'Snowline'), ['Snowline']),
+    'gnoll': (lambda g: gnoll_trail(g, 'Gnoll'), ['Gnoll']),
 }
 
 
