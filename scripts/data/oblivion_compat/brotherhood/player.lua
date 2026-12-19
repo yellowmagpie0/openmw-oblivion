@@ -110,16 +110,16 @@ local function frame(dt)
         finish()
         return
     end
-    if op == 'talk' or op == 'approach' then
+    if op == 'talk' or op == 'approach' or (op == 'trek' and elapsed > 9) then
         refresh = refresh - dt
         if refresh <= 0 then
-            print('Course speaker ' .. actor.cell.name .. ' ' .. tostring(actor.position))
-            if not self.cell:isInSameSpace(actor) then
+            if actor then print('Course speaker ' .. actor.cell.name .. ' ' .. tostring(actor.position)) end
+            if actor and not self.cell:isInSameSpace(actor) then
                 op = nil
                 print('Course unavailable ' .. seen)
                 return
             end
-            local _, points = nearby.findPath(self.position, actor.position, {destinationTolerance=80})
+            local _, points = nearby.findPath(self.position, point or actor.position, {destinationTolerance=actor and 80 or 0})
             route, waypoint, refresh = points, 1, 1
         end
         while route and waypoint <= #route and (route[waypoint] - self.position):length() < 50 do

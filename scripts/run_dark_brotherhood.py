@@ -213,6 +213,12 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name in ('Southbound', 'Ruins', 'Arch'):
+        import math
+        from verify_dark_coldest_sleep import inspect_state
+        goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
+        require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
+        return inspect_state(state, 1)
     if name == 'Havilstein':
         from verify_dark_coldest_sleep import inspect_state
         return inspect_state(state, 1)
@@ -2933,6 +2939,26 @@ def havilstein(g):
     g.save('Havilstein')
 
 
+def southbound(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player GnollMountain', 180)
+    time.sleep(4)
+    sheathe(g)
+    travel(g, 'Muck Valley Cavern')
+    trek(g, 'Southbound')
+
+
+def arch(g):
+    g.wait(0, 'Course player ', 180)
+    points = json.loads((DRIVER / 'paths.json').read_text())['Arch']
+    for point in points[:11]:
+        g.move('trek ' + ' '.join(map(str, point)), 30)
+    g.walk(points[11:])
+    g.move('aim 0175a8 68')
+    g.shot('arch')
+    g.save('Arch')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3210,6 +3236,9 @@ CHAPTERS = {
     'snowline': (lambda g: gnoll_trail(g, 'Snowline'), ['Snowline']),
     'gnoll': (lambda g: gnoll_trail(g, 'Gnoll'), ['Gnoll']),
     'havilstein': (havilstein, ['Havilstein']),
+    'southbound': (southbound, ['Southbound']),
+    'ruins': (lambda g: trek(g, 'Ruins'), ['Ruins']),
+    'arch': (arch, ['Arch']),
 }
 
 
