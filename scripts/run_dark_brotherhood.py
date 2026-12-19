@@ -204,10 +204,16 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    family = ('GiftList', 'Perennia', 'Matthias', 'Sibylla', 'Andreas')
+    family = ('GiftList', 'Perennia', 'Matthias', 'Sibylla', 'Andreas', 'Caelia')
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name == 'Sisters':
+        import math
+        from verify_dark_next_of_kin import inspect_state
+        inspect_state(state, 4)
+        require(math.dist(state['player']['position'][:3], (0,-361,1)) < 130, 'Missed Three Sisters Inn')
+        return
     if name == 'FiveRiders':
         import math
         from verify_dark_next_of_kin import inspect_state
@@ -2486,6 +2492,64 @@ def andreas(g):
     g.save('Andreas')
 
 
+def sisters(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player TheDrunkenDragonInn ', 180)
+    sheathe(g)
+    guarded(g, 'dragon-exit')
+    pos = g.mark()
+    door(g, '031389', 'TheDrunkenDragonExterior')
+    # The mudcrab and two scamps can follow Bendu up the road at different speeds.
+    hit = re.compile('melee hit committed: actor=' + FORM + '(06de01|18ada0|18ada1) .*victim=dynamic:player')
+    for point in (None, (127791,-89611,6219), (127777,-89815,6169), (127658,-90026,6085)):
+        if point:
+            g.move('trek ' + ' '.join(map(str, point)), interrupt=hit)
+        time.sleep(4 if point else 5)
+        for _ in range(3):
+            attack = hit.search(g.since(pos))
+            if not attack:
+                break
+            stance = g.move('stance')
+            if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+                g.key('f')
+                time.sleep(1)
+            g.kill(attack[1], 32 if attack[1] == '06de01' else 42, reach=110)
+            pos = g.mark()
+            time.sleep(2)
+    sheathe(g)
+    travel(g, 'Leyawiin - Castle')
+    guarded(g, 'three-sisters')
+    g.move('aim 033e33 90')
+    g.shot('sisters')
+    door(g, '033e33', 'LeyawiinThreeSistersInn ')
+    g.save('Sisters')
+
+
+def caelia(g):
+    g.wait(0, 'Course player LeyawiinThreeSistersInn ', 180)
+    guarded(g, 'caelia-stairs')
+    wait_until(g, 10)
+    door(g, '03850e', 'LeyawiinThreeSistersInnRoom01 ')
+    pos = g.move('locate 04f130')
+    g.wait(pos, 'Course location LeyawiinThreeSistersInnRoom01 ')
+    pos = g.move('talk 04f130')
+    g.dialogue(pos, '002dd9')
+    g.key('2')
+    g.dialogue(pos, '002dda')
+    g.shot('caelia')
+    g.click(988,655)
+    time.sleep(1)
+    g.move('sneak')
+    g.move('focus 04f130 57 94')
+    sheathe(g)
+    g.key('f')
+    time.sleep(1)
+    g.kill('04f130', 57)
+    g.move('stand')
+    g.wait(pos, 'setstage quest=' + FORM + '03005f stage=30')
+    g.save('Caelia')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2740,6 +2804,8 @@ CHAPTERS = {
     'blackwood': (lambda g: trek(g, 'Blackwood'), ['Blackwood']),
     'dragon': (lambda g: trek(g, 'Dragon'), ['Dragon']),
     'andreas': (andreas, ['Andreas']),
+    'sisters': (sisters, ['Sisters']),
+    'caelia': (caelia, ['Caelia']),
 }
 
 
