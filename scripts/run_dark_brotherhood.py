@@ -1702,7 +1702,10 @@ def dovesi(g):
     g.shot('rest')
     g.click(988,655)
     g.walk([(-119,379,-389)])
+    # The prior Follow package can still have almost seven hours left.
     g.rest(4)
+    if "028b78 package=" + FORM + "08586d" not in g.since(0):
+        wait_until(g, 6)
     guarded(g, 'bedrooms')
     door(g, '02a418', 'SkingradSummitmistManorLivingQuarters')
     wait_for_room(g, '028b78', 'SkingradSummitmistManorLivingQuarters')
