@@ -196,7 +196,7 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name in ('Ridge', 'Plateau', 'Camp', 'River'):
+    if name in ('Ridge', 'Plateau', 'Camp', 'River', 'Bank'):
         import math
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Trek stopped short')
@@ -2238,6 +2238,27 @@ def river(g):
     trek(g, 'River')
 
 
+def bank(g):
+    g.wait(0, 'Course player ', 180)
+    g.walk([(157472,-6432,-100), (157756,-6787,-65), (158015,-7100,67)])
+    time.sleep(2)
+    discard_spare(g, 'Rusty Iron Cuirass', '0661c1')
+    points = json.loads((DRIVER / 'paths.json').read_text())['Bank']
+    for i, point in enumerate(points[3:], 3):
+        pos = g.mark()
+        hit = re.compile('melee hit committed: actor=' + FORM + '06de56 .*victim=dynamic:player')
+        action = 'vault ' if i == 7 else 'step '
+        g.move(action + ' '.join(map(str, point)), 24, interrupt=hit)
+        if hit.search(g.since(pos)):
+            sheathe(g)
+            g.key('f')
+            time.sleep(1)
+            g.kill('06de56', 30)
+            g.walk([point])
+    g.shot('bank')
+    g.save('Bank')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2311,6 +2332,7 @@ CHAPTERS = {
     'plateau': (lambda g: trek(g, 'Plateau'), ['Plateau']),
     'camp': (lambda g: trek(g, 'Camp'), ['Camp']),
     'river': (river, ['River']),
+    'bank': (bank, ['Bank']),
 }
 
 

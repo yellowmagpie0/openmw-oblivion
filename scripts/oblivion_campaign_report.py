@@ -35,6 +35,7 @@ SCENES = {
     'hero-hill': ('Hero Hill', None, 'Bendu follows the trail south from the fort.'),
     'ridge': ('Southbound', 'ridge', 'Bendu leaves Hero Hill on foot.'),
     'plateau': ('The high trail', 'plateau', 'The trail turns east above the valley.'),
+    'bank': ('The far bank', 'bank', 'Bendu sheds a spare cuirass for the climb.'),
     'river': ('First light', 'river', 'Bendu takes to the water on the way to Leafrot.'),
     'camp': ('A place to rest', 'camp', 'A last stop before the river crossing.'),
     'rock': ('The hollowed-out rock', 'hollow-rock', 'The first dead drop points to Leafrot Cave.'),
