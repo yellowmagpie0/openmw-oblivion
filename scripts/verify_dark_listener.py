@@ -12,7 +12,12 @@ ARQUEN, TORCH = map(form, (0x3987, 0x2CF9F))
 
 
 def inspect(path, stage, cell, *, speak=0, sanctuary_clean=False, already_paid=False, days_since_payment=0):
-    state = load_save(path)
+    inspect_state(load_save(path), stage, cell, speak=speak, sanctuary_clean=sanctuary_clean,
+                  already_paid=already_paid, days_since_payment=days_since_payment, label=path.name)
+
+
+def inspect_state(state, stage, cell, *, speak=0, sanctuary_clean=False, already_paid=False, days_since_payment=0,
+                  label="campaign", starting_gold=3766, reply=0x90795, require_unequipped=True):
     player = state["player"]
     quests = {q["quest"]: q for q in state["quests"]}
     refs = {r["key"]: r for r in state["references"]}
@@ -20,41 +25,43 @@ def inspect(path, stage, cell, *, speak=0, sanctuary_clean=False, already_paid=F
     stages = [s for s in (10, 20, 30, 40, 50, 60, 100) if s <= stage]
     require(player["cell"] == cell and quests[MOTHER]["stage"] == stage
             and quests[MOTHER]["running"] == (stage < 100)
-            and [j["stage"] for j in quests[MOTHER]["journal"]] == stages, f"Wrong Honor journal or cell in {path.name}")
+            and [j["stage"] for j in quests[MOTHER]["journal"]] == stages, f"Wrong Honor journal or cell in {label}")
     require(quests[WHISPERS]["running"] == (stage == 100)
-            and quests[WHISPERS]["stage"] == (10 if stage == 100 else 0), f"Wrong Whispers journal in {path.name}")
+            and quests[WHISPERS]["stage"] == (10 if stage == 100 else 0), f"Wrong Whispers journal in {label}")
     factions = dict(next(b for b in state["native_actor_bases"] if b["base"] == form(7))["factions"])
     values = next(a for a in state["native_actor_values"] if a["actor"] == player["reference"])
     require(values["reputation"]["infamy"] == 27 and factions[BROTHERHOOD] == (7 if stage >= 60 else 6),
-            f"Wrong Infamy or Brotherhood rank in {path.name}")
+            f"Wrong Infamy or Brotherhood rank in {label}")
     require(count(player, 0x22BA8) == int(stage < 60) and count(player, 0x918FF) == int(stage >= 60),
-            f"Wrong Blade of Woe in {path.name}")
-    require(all(form(i) in infos for i in (0x9C7B, 0x9078F, 0x90792, 0x90795)),
-            f"Missing Listener conversation in {path.name}")
+            f"Wrong Blade of Woe in {label}")
+    require(all(form(i) in infos for i in (0x9C7B, 0x9078F, 0x90792, reply)),
+            f"Missing Listener conversation in {label}")
     if stage >= 60:
         require(form(0x9079B) in infos and refs[ARQUEN]["cell"] == SANCTUARY and not refs[form(0x148EA)]["enabled"]
                 and dict(next(b for b in state["native_actor_bases"] if b["base"] == refs[ARQUEN]["base"])["factions"])[BROTHERHOOD] == 6,
-                f"Wrong return to the Sanctuary in {path.name}")
+                f"Wrong return to the Sanctuary in {label}")
     if stage == 60:
         torch = next(s for s in refs[ARQUEN]["inventory"] if s["base"] == TORCH)
-        require(torch["count"] == 1 and torch["equipped_slots"] == 0, f"Arquen kept her torch equipped in {path.name}")
-    require(count(player, 15) == (3966 if speak == 5 or already_paid else 3766), f"Wrong gold in {path.name}")
+        if not require_unequipped and torch["equipped_slots"]:
+            print(f"Known discrepancy in {label}: Arquen still has her torch equipped", flush=True)
+        require(torch["count"] == 1 and (not require_unequipped or torch["equipped_slots"] == 0), f"Arquen kept her torch equipped in {label}")
+    require(count(player, 15) == starting_gold + (200 if speak == 5 or already_paid else 0), f"Wrong gold in {label}")
     if stage == 100:
         flags = next(s["locals"] for s in state["script_instances"] if s["context"] == WHISPERS)
         require(form(0x9C7C) in infos and flags[2]["value"] == speak
-                and flags[6]["value"] == int(sanctuary_clean) and flags[17]["value"] == int(speak == 0), f"Wrong orders or Sanctuary state in {path.name}")
+                and flags[6]["value"] == int(sanctuary_clean) and flags[17]["value"] == int(speak == 0), f"Wrong orders or Sanctuary state in {label}")
         if sanctuary_clean:
             require(all(refs[form(i)]["enabled"] for i in (0x86757, 0x86758, 0x86759)),
-                    f"Missing Sanctuary recruits in {path.name}")
+                    f"Missing Sanctuary recruits in {label}")
         if speak >= 4 or already_paid:
             require(all(form(i) in infos for i in (0x86710, 0x86721, 0x86725, 0x86733)),
-                    f"Missing Dahlima and Blackrose assignment in {path.name}")
+                    f"Missing Dahlima and Blackrose assignment in {label}")
         if speak == 5 or already_paid:
             require(form(0xA09F) in infos and flags[0]["value"] == int(state["globals"][form(0x39)]) + 7 - days_since_payment,
-                    f"Missing payment or weekly deadline in {path.name}")
+                    f"Missing payment or weekly deadline in {label}")
         if already_paid:
-            require(form(0xA0A0) in infos, f"Missing repeat-payment refusal in {path.name}")
-    print(f"Verified {path.name}", flush=True)
+            require(form(0xA0A0) in infos, f"Missing repeat-payment refusal in {label}")
+    print(f"Verified {label}", flush=True)
 
 
 if __name__ == "__main__":

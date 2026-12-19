@@ -85,6 +85,7 @@ SCENES = {
     'sunken': ('A sunken chest', 'sunken', 'Bendu dives beneath the arch and recovers the seventh set of orders.'),
     'lady': ('The Lucky Old Lady', 'lady', 'Ungolim waits near the statue in Bravil.'),
     'ungolim': ('The Speaker returns', 'lucien', 'Lucien confronts Bendu with the truth about the dead drops.'),
+    'listener': ('The Listener', 'named', 'The Night Mother chooses Bendu and blesses the Blade of Woe.'),
     'bellamont': ('The confession', 'betrayal', 'Mathieu reveals his plan. Bendu strikes before Arquen falls.'),
     'crypt': ('Beneath the Lucky Old Lady', 'statue', 'Arquen’s prayer reveals the way into the crypt.'),
     'ritual': ('The Black Hand', 'ritual', 'Dressed as a Speaker, Bendu agrees to awaken the Night Mother.'),

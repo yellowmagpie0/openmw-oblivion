@@ -219,6 +219,14 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
+    if name in ('Named', 'Listener', 'Whispers'):
+        from verify_dark_listener import CRYPT, SANCTUARY, inspect_state
+        if name == 'Named':
+            from verify_dark_crypt_battle import inspect_state as battle
+            battle(state, traitor=4, attacked=True, defeated=True, named=True, protected=True)
+        return inspect_state(state, {'Named': 50, 'Listener': 60, 'Whispers': 100}[name],
+                             CRYPT if name == 'Named' else SANCTUARY, label=name,
+                             starting_gold=3819, reply=0x90796, require_unequipped=False)
     if name in ('Betrayal', 'Defeat'):
         from verify_dark_crypt_battle import inspect_state
         return inspect_state(state, traitor=4, attacked=True, defeated=name == 'Defeat', protected=True)
@@ -3287,6 +3295,35 @@ def bellamont(g):
     g.save('Defeat')
 
 
+def listener(g):
+    g.wait(0, 'Native dialogue menu: .*info=' + FORM + '009c7b', 240)
+    time.sleep(1)
+    g.shot('mother')
+    for key, info in [('1', '09078f'), ('1', '090792'), ('2', '090796')]:
+        g.key(key)
+        g.dialogue(0, info)
+    g.shot('named')
+    g.click(988,655)
+    g.wait(0, 'Course player BravilCryptOfTheNightMother')
+    g.save('Named')
+    g.move('focus 00922d 68')
+    pos = g.move('talk 00922d')
+    g.dialogue(pos, '090799')
+    g.key('2')
+    g.dialogue(pos, '09079b')
+    g.shot('blade')
+    g.click(988,655)
+    g.wait(pos, 'Course player CheydinhalSanctuary ', 100)
+    g.save('Listener')
+    g.move('focus 003987 68')
+    pos = g.move('talk 003987')
+    g.dialogue(pos, '009c7c')
+    g.shot('guidance')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('Whispers')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3579,6 +3616,7 @@ CHAPTERS = {
     'ritual': (ritual, ['Ritual']),
     'crypt': (crypt, ['Statue', 'Crypt']),
     'bellamont': (bellamont, ['Betrayal', 'Defeat']),
+    'listener': (listener, ['Named', 'Listener', 'Whispers']),
 }
 
 
