@@ -174,9 +174,51 @@ def ascent(g):
     g.save('Reaper')
 
 
+def keeper(g):
+    g.wait(0, 'Course player OblivionMqKvatchSmallTower01 ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(1)
+    greeting = re.compile('Native dialogue menu: .*info=' + FORM + '098145')
+    for point in [(143,-320,1524), (253,-239,1576), (333,-92,1668), (368,10,1732), (337,145,1826)]:
+        g.move('step ' + ' '.join(map(str, point)), interrupt=greeting)
+        if greeting.search(g.since(pos)):
+            break
+    g.dialogue(pos, '098145')
+    g.shot('keeper')
+    g.click(988,655)
+    g.walk([(337,145,1826), (291,228,1894)])
+    g.kill('0878d5', 58)
+    time.sleep(1)
+    g.save('KeeperDefeated')
+
+
+def key(g):
+    g.wait(0, 'Course player OblivionMqKvatchSmallTower01 ', 180)
+    g.walk([(14,334,2012), (-3,109,2001)])
+    pos = g.move('use 0878d3')
+    g.dialogue(pos, '089938')
+    g.shot('menien')
+    g.click(988,655)
+    time.sleep(1)
+    pos = g.move('use 0878d5')
+    time.sleep(1)
+    g.shot('loot')
+    g.click(665,487)
+    g.wait(pos, 'inventory add event: item=' + FORM + '093ef5', 5)
+    g.click(1082,638)
+    g.wait(pos, 'setstage quest=' + FORM + '0224d8 stage=40')
+    time.sleep(1)
+    g.save('KeeperKey')
+
+
 def check_siege(state, checkpoint):
     quests = {q['quest']: q for q in state['quests']}
-    for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), [0, 5, 8, 10])]:
+    siege = [0, 5, 8, 10]
+    if checkpoint == 'KeeperKey':
+        siege += [30, 40]
+    for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), siege)]:
         q = quests[quest]
         require(q['running'] and q['stage'] == stages[-1] and q['completed_stages'] == stages,
                 'Missing Savlian quest handoff')
@@ -188,6 +230,18 @@ def check_siege(state, checkpoint):
         end = 37 if checkpoint == 'Bridge' else 75
         require(math.dist(player['position'][:3], route('deadlands')[end]) < 80,
                 'Missed the Deadlands trail checkpoint')
+        return
+    if checkpoint in ('KeeperDefeated', 'KeeperKey'):
+        taken = checkpoint == 'KeeperKey'
+        keeper = next(a for a in state['native_actor_life'] if a['actor'] == form(0x878D5))
+        body = next(a for a in state['references'] if a['key'] == form(0x878D5))
+        require(player['cell'] == form(0x33B5E) and keeper['phase'] == 1 and keeper['killer'] == player['reference'],
+                'Wrong Sigil Keeper death or location')
+        require(count(player, 0x93EF5) == int(taken) and count(body, 0x93EF5) == int(not taken)
+                and all(count(body, i) == 1 for i in (0x3E9B9, 0x3E9BD, 0x3E9BC, 0x3E9C2)),
+                'Unexpected Sigil Keeper loot')
+        require(form(0x98145) in state['spoken_dialogue_infos']
+                and (not taken or form(0x89938) in state['spoken_dialogue_infos']), 'Missing tower dialogue')
         return
     if checkpoint in ('Landing', 'HighBridge', 'Reaper'):
         cells = {'Landing': 0x1D0C8, 'HighBridge': 0x21072, 'Reaper': 0x33B5E}
@@ -234,7 +288,7 @@ def check_delivery(state, checkpoint):
 
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
-        if names[0] in ('AtGate', 'Bridge', 'Feast', 'Landing', 'HighBridge') or (names[0] == 'Barricade' and saving):
+        if names[0] in ('AtGate', 'Bridge', 'Feast', 'Landing', 'HighBridge', 'KeeperDefeated', 'KeeperKey') or (names[0] == 'Barricade' and saving):
             check_siege(state, path.stem)
         elif names[0] in ('Hill', 'Barricade'):
             check_camp(state)
@@ -263,6 +317,8 @@ CHAPTERS = {
     'feast': (blood_feast, ['Feast']),
     'corridors': (corridors, ['Landing']),
     'ascent': (ascent, ['HighBridge', 'Reaper']),
+    'keeper': (keeper, ['KeeperDefeated']),
+    'key': (key, ['KeeperKey']),
 }
 
 

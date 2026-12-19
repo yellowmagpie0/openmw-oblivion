@@ -7,6 +7,9 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'keeper': ('The Sigil Keeper', 'keeper', 'A Dremora confronts Bendu on the winding stair.'),
+    'key': ('The prisoner', 'menien', 'Menien tells Bendu how to close the gate.'),
+
     'corridors': ('The lower halls', 'corridor', 'Bendu finds a way up through the corridors of the citadel.'),
     'ascent': ('The high bridge', 'crossing', 'A narrow bridge leads across the chasm to the second tower.'),
     'deadlands': ('The Deadlands', 'bridge', 'Bendu fights along the trail toward the citadel.'),
