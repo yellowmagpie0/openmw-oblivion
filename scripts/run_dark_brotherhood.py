@@ -137,6 +137,8 @@ class Game:
                 self.key('f')
                 time.sleep(1)
             distance = reach or (125 if ref in ('003461', '025001') else 96)
+            if reach and attempt >= 2:
+                distance = min(distance, 82)
             self.move(f'focus {ref} {height} {distance}')
             self.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
         self.wait(pos, death, 3)
@@ -2163,7 +2165,14 @@ def mandate(g):
 
 def purify(g, ref):
     sheathe(g)
-    g.move('approach ' + ref, 45)
+    try:
+        g.move('approach ' + ref, 45)
+    except TimeoutError:
+        if ref != '0250fe':
+            raise
+        # Pass the wine cabinet from the east if entering from the table.
+        g.walk([(2005,-825,6256), (1929,-1090,6256), (1829,-1110,6256)])
+        g.move('approach ' + ref, 30)
     g.move('sneak')
     g.move('focus ' + ref + ' 55 100')
     g.shot('last-' + ref)
