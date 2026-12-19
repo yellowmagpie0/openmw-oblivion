@@ -149,7 +149,8 @@ SCENES = {
 }
 
 
-def publish(out, chapters, source, *, directories=None):
+def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood'):
+    heading = escape(title)
     previous = digest(source)
     rows = []
     scenes = []
@@ -187,14 +188,14 @@ def publish(out, chapters, source, *, directories=None):
     count = sum(len(entry['saves']) for entry in rows)
     page = f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dark Brotherhood | Unattended playthrough</title>
+<title>{heading} | Unattended playthrough</title>
 <style>
 body{{max-width:920px;padding:4vw;margin:auto;background:#171414;color:#eee6db;font:19px/1.55 Georgia,serif}}
 h1,h2{{margin:.2em 0 .6em;font-weight:normal}}h1{{font-size:clamp(36px,6vw,65px)}}
 section{{margin-top:2em;padding-top:1.5em;border-top:1px solid #60463d}}
 small,summary,code{{font:14px/1.5 monospace;color:#dfb788;overflow-wrap:anywhere}}
 small{{letter-spacing:.15em;text-transform:uppercase}}summary{{cursor:pointer}}img{{width:100%;display:block}}
-</style><main><small>Oblivion · Bendu Olo</small><h1>Dark Brotherhood</h1>
+</style><main><small>Oblivion · Bendu Olo</small><h1>{heading}</h1>
 <p>{len(rows)} verified chapters · {count} checkpoints · Difficulty −100</p>
 {''.join(scenes)}</main></html>"""
     (out / 'index.html').write_text(page, encoding='utf-8')

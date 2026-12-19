@@ -1,0 +1,284 @@
+"""Isolated rendered campaigns with chained saves and runtime evidence."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+import traceback
+
+from verify_isles_roundtrip import digest
+from run_oblivion_campaigns import ROOT, DATA, manifest
+from oblivion_compat import expand_value
+
+DRIVER = DATA / 'brotherhood'
+FORM = 'content:oblivion.esm:'
+
+
+def write(path, line):
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(line + '\n')
+    tmp.replace(path)
+
+
+def setup(out, data, build, difficulty=-100):
+    variables = dict(resources=str(build / 'resources'), output=str(out), oblivion_data=str(data),
+                     observer_data=str(out / 'observer'))
+    for item in expand_value(manifest('brotherhood')['files'], variables):
+        path = out / item['path']
+        if path.name not in ('openmw.cfg', 'settings.cfg', 'bruma.omwscripts',
+                             'tutorial-passage-observer.omwscripts', 'tutorial_passage_observer.lua'):
+            continue
+        path.parent.mkdir(exist_ok=True, parents=True)
+        content = item['content'].replace('content=campaign.omwscripts\n', '').replace('content=roundtrip.omwscripts\n', '')
+        if path.name == 'settings.cfg':
+            content = ('[Video]\nresolution x = 1280\nresolution y = 720\nfullscreen = false\n'
+                       f'framerate limit = 30\nvsync = false\n[Game]\ndifficulty = {difficulty}\n'
+                       '[Models]\nload unsupported nif files = true\n')
+        path.write_text(content)
+    for name in ('menu', 'player'):
+        (out / f'observer/scripts/bruma_{name}.lua').write_bytes((DRIVER / f'{name}.lua').read_bytes())
+    for name in ('course', 'save'):
+        (out / f'observer/{name}.txt').touch()
+
+
+class Game:
+    def __init__(self, out, process):
+        self.out = out
+        self.process = process
+        self.log = out / 'process.log'
+        self.serial = 0
+
+    def mark(self):
+        return self.log.stat().st_size
+
+    def since(self, pos):
+        with self.log.open('rb') as f:
+            f.seek(pos)
+            return f.read().decode(errors='replace')
+
+    def wait(self, pos, pattern, timeout=30):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end:
+            if self.process.poll() is not None:
+                raise RuntimeError(f'Game exited during {pattern}')
+            lines = self.since(pos)
+            failure = re.search(r'Failed to load saved game|onFrame failed|native death callback: .*actor=dynamic:player', lines)
+            if failure:
+                raise RuntimeError(failure.group())
+            found = re.search(pattern, lines)
+            if found:
+                return found
+            time.sleep(.15)
+        raise TimeoutError(pattern)
+
+    def x(self, *args):
+        subprocess.run(['xdotool', *map(str, args)], check=True, timeout=20)
+
+    def key(self, key):
+        self.x('keydown', key, 'sleep', '.18', 'keyup', key)
+        time.sleep(.25)
+
+    def click(self, x, y):
+        self.x('mousemove', x, y, 'sleep', '.12', 'click', 1)
+        time.sleep(.35)
+
+    def shot(self, name):
+        window = subprocess.check_output(['xdotool', 'search', '--onlyvisible', '--name', 'OpenMW'], text=True).splitlines()[-1]
+        subprocess.run(['import', '-window', window, self.out / (name + '.png')], check=True, timeout=15)
+
+    def move(self, command, timeout=18, *, interrupt=None):
+        self.serial += 1
+        line = f'{self.serial} {command}'
+        pos = self.mark()
+        print(line, flush=True)
+        write(self.out / 'observer/course.txt', line)
+        pattern = r'Course (arrived|unavailable) ' + re.escape(line) + r'(?=\s|$)'
+        if interrupt:
+            pattern += '|' + interrupt.pattern
+        event = self.wait(pos, pattern, timeout)
+        if event[1] is None:
+            if event.group().startswith('Native dialogue menu:'):
+                # Player Lua pauses until the forced conversation closes.
+                self.serial += 1
+                write(self.out / 'observer/course.txt', f'{self.serial} idle')
+            else:
+                self.move('idle')
+            return pos
+        if event[1] != 'arrived':
+            raise RuntimeError(line)
+        return pos
+
+    def walk(self, points):
+        for coords in points:
+            self.move('step ' + ' '.join(map(str, coords)))
+
+    def rest(self, hours):
+        pos = self.mark()
+        self.key('t')
+        self.wait(pos, 'native wait eligibility')
+        time.sleep(.55)
+        if hours > 1:
+            self.x('mousemove', 759, 379, 'click', '--repeat', hours - 1, '--delay', 120, 1)
+        self.click(662, 408)
+        self.wait(pos, f'completed={hours} total={hours}\\b', 150)
+        time.sleep(1)
+
+    def save(self, name):
+        pos = self.mark()
+        write(self.out / 'observer/save.txt', name)
+        self.wait(pos, 'Course saved ' + name, 60)
+        print('Saved', name, flush=True)
+
+    def kill(self, ref, height, attempts=16, *, reach=None):
+        pos = self.mark()
+        death = f'actor={FORM}{ref} killer=dynamic:player'
+        for attempt in range(attempts):
+            if death in self.since(pos):
+                return
+            if attempt == 1 and 'melee selection: actor=dynamic:player' not in self.since(pos):
+                # Being staggered also prevents an attack. Keep the dagger out in that case.
+                stance = self.move('stance')
+                if self.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+                    self.key('f')
+                    time.sleep(1)
+            distance = reach or (125 if ref in ('003461', '025001') else 96)
+            if reach and attempt >= 2:
+                distance = min(distance, 82)
+            self.move(f'focus {ref} {height} {distance}')
+            if ref == '031002' and attempt == 0:
+                time.sleep(.35)
+                self.shot('sibylla')
+            self.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
+        self.wait(pos, death, 3)
+
+    def dialogue(self, pos, info):
+        self.wait(pos, 'Native dialogue menu: .*info=' + FORM + info, 60)
+        time.sleep(.55)
+
+    def bed(self, ref, info):
+        pos = self.move('use ' + ref)
+        self.wait(pos, 'native bed rest: .*opened=true')
+        time.sleep(.7)
+        self.key('Return')
+        event = self.wait(pos, r'Native dialogue menu: |Playing "music/special/success.mp3"', 45)
+        if event.group().startswith('Playing'):
+            time.sleep(1)
+            self.shot('level-' + ref)
+            for x, y in ((506, 458), (702, 458), (702, 479), (825, 551)):
+                self.click(x, y)
+        self.dialogue(pos, info)
+
+
+def verified_states(out, seed, names):
+    """Yield input and saves only after checking sequence, hashes and live snapshots."""
+    from verify_noon_inscription import load_save, require
+    events = [json.loads(line) for line in (out / 'events.jsonl').read_text().splitlines()]
+    loads = [e for e in events if e['event'] == 'load-complete']
+    require(len(loads) == 1 and loads[0]['save_sha256'] == digest(seed), 'Incorrect source or extra load')
+    saves = [e for e in events if e['event'] == 'save-complete' and Path(e['save']).stem != 'Autosave']
+    require([Path(e['save']).stem for e in saves] == names, 'Unexpected checkpoints')
+    previous = -1
+    for e in loads + saves:
+        path = Path(e['save'])
+        require(e['pid'] == loads[0]['pid'] and e['tick'] > previous and e['result'] == 'committed',
+                'Invalid event sequence')
+        previous = e['tick']
+        if e in saves:
+            require(path.resolve().is_relative_to(out / 'userdata'), 'Unexpected save location')
+        live = out / e['live']
+        require(e['save_sha256'] == digest(path) and e['live_sha256'] == digest(live), 'Evidence hash mismatch')
+        state = load_save(path)
+        if e in saves:
+            require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        yield path, state, e in saves
+        del state
+
+
+def play(out, seed, build, action, campaign):
+    env = dict(os.environ, OPENMW_LOGLEVEL='VERBOSE', OPENMW_M15_EVENTS=str(out / 'events.jsonl'), OPENMW_M15_EPOCH='1',
+               OPENMW_M15_RUN_ID=campaign, OPENMW_SUPPRESS_ERROR_DIALOG='1',
+               SDL_VIDEODRIVER='x11', ALSOFT_DRIVERS='null', XDG_DATA_HOME=str(out / 'data'),
+               XDG_CONFIG_HOME=str(out / 'config'), XDG_CACHE_HOME=str(out / 'cache'))
+    with (out / 'process.log').open('wb') as log:
+        process = subprocess.Popen([build / 'openmw', '--replace=config', '--config', out / 'config',
+                                    '--game-profile=oblivion', '--no-grab', '--load-savegame', seed],
+                                   cwd=build, env=env, stdout=log, stderr=subprocess.STDOUT)
+        g = Game(out, process)
+        try:
+            action(g)
+        except Exception:
+            traceback.print_exc()
+            g.shot('failure')
+            raise
+        finally:
+            write(out / 'observer/save.txt', 'quit')
+            try:
+                process.wait(15)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+        if process.returncode:
+            raise RuntimeError(f'Engine exit {process.returncode}')
+    write(out / 'finished.txt', 'completed')
+
+
+def continuation(directory, chapters):
+    info = json.loads((directory / 'verified.json').read_text())
+    chapter = info['chapter']
+    seed = (directory / info['save']).resolve(strict=True)
+    if (not seed.is_relative_to(directory / 'userdata')
+            or seed.stem != chapters[chapter][1][-1] or digest(seed) != info['sha256']):
+        raise ValueError('Resume save has changed since verification')
+    return list(chapters).index(chapter) + 1, seed
+
+
+def run_course(script, description, campaign, title, chapters, verify_run, default_seed, difficulty):
+    p = argparse.ArgumentParser(description=description)
+    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--seed', type=Path, default=default_seed)
+    p.add_argument('--build', type=Path, default=ROOT / 'build')
+    p.add_argument('--data', type=Path, default=Path.home() / '.local/share/Steam/steamapps/common/Oblivion/Data')
+    p.add_argument('--through', choices=chapters, default=list(chapters)[-1])
+    p.add_argument('--resume', type=Path, help='Directory of the preceding verified chapter')
+    p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
+    args = p.parse_args()
+    out, build = args.output.resolve(), args.build.resolve()
+    seed = args.seed.resolve()
+    if os.getenv('OPENMW_OBSCRIPT_EVENTS'):
+        p.error('Unset OPENMW_OBSCRIPT_EVENTS')
+    if args.inside:
+        return play(out, seed, build, chapters[args.through][0], campaign)
+    out.mkdir(parents=True)
+    steps = list(chapters)
+    start = 0
+    if args.resume:
+        start, seed = continuation(args.resume.resolve(), chapters)
+    seed = seed.resolve(strict=True)
+    if start > steps.index(args.through):
+        p.error('Already past requested chapter')
+    source = seed
+    selected = steps[start:steps.index(args.through) + 1]
+    for chapter in selected:
+        seed = run_chapter(out / chapter, seed, build, args.data.resolve(), chapter,
+                           script, chapters[chapter][1], verify_run, difficulty)
+    from oblivion_campaign_report import publish
+    publish(out, {name: chapters[name][1] for name in selected}, source, title=title)
+
+
+def run_chapter(out, seed, build, data, chapter, script, names, verify_run, difficulty):
+    out.mkdir()
+    setup(out, data, build, difficulty)
+    with (out / 'display.log').open('wb') as log:
+        subprocess.run(['gamescope', '--backend', 'headless', '-W', '1280', '-H', '720', '-w', '1280',
+                        '-h', '720', '-r', '30', '--', sys.executable, Path(script).resolve(), '--output', out, '--build', build,
+                        '--seed', seed, '--through', chapter, '--inside'],
+                       stdout=log, stderr=subprocess.STDOUT, check=True)
+    if not (out / 'finished.txt').exists():
+        raise RuntimeError(f'See {out}/display.log')
+    result = verify_run(out, seed, names)
+    write(out / 'verified.json', json.dumps(dict(chapter=chapter, input_sha256=digest(seed),
+          save=str(result.relative_to(out)), sha256=digest(result))))
+    return result

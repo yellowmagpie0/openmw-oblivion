@@ -1,175 +1,10 @@
 """Unattended, player-controlled Brotherhood course on an isolated Linux display."""
-import argparse
 import json
-import os
-from pathlib import Path
 import re
-import subprocess
-import sys
 import time
-import traceback
 
-from verify_isles_roundtrip import digest
-from run_oblivion_campaigns import ROOT, DATA, manifest
-from oblivion_compat import expand_value
-
-DRIVER = DATA / 'brotherhood'
-FORM = 'content:oblivion.esm:'
-
-
-def write(path, line):
-    tmp = path.with_suffix('.tmp')
-    tmp.write_text(line + '\n')
-    tmp.replace(path)
-
-
-def setup(out, data, build):
-    variables = dict(resources=str(build / 'resources'), output=str(out), oblivion_data=str(data),
-                     observer_data=str(out / 'observer'))
-    for item in expand_value(manifest('brotherhood')['files'], variables):
-        path = out / item['path']
-        if path.name not in ('openmw.cfg', 'settings.cfg', 'bruma.omwscripts',
-                             'tutorial-passage-observer.omwscripts', 'tutorial_passage_observer.lua'):
-            continue
-        path.parent.mkdir(exist_ok=True, parents=True)
-        content = item['content'].replace('content=campaign.omwscripts\n', '').replace('content=roundtrip.omwscripts\n', '')
-        if path.name == 'settings.cfg':
-            content = ('[Video]\nresolution x = 1280\nresolution y = 720\nfullscreen = false\n'
-                       'framerate limit = 30\nvsync = false\n[Game]\ndifficulty = -100\n'
-                       '[Models]\nload unsupported nif files = true\n')
-        path.write_text(content)
-    for name in ('menu', 'player'):
-        (out / f'observer/scripts/bruma_{name}.lua').write_bytes((DRIVER / f'{name}.lua').read_bytes())
-    for name in ('course', 'save'):
-        (out / f'observer/{name}.txt').touch()
-
-
-class Game:
-    def __init__(self, out, process):
-        self.out = out
-        self.process = process
-        self.log = out / 'process.log'
-        self.serial = 0
-
-    def mark(self):
-        return self.log.stat().st_size
-
-    def since(self, pos):
-        with self.log.open('rb') as f:
-            f.seek(pos)
-            return f.read().decode(errors='replace')
-
-    def wait(self, pos, pattern, timeout=30):
-        end = time.monotonic() + timeout
-        while time.monotonic() < end:
-            if self.process.poll() is not None:
-                raise RuntimeError(f'Game exited during {pattern}')
-            lines = self.since(pos)
-            failure = re.search(r'Failed to load saved game|onFrame failed|native death callback: .*actor=dynamic:player', lines)
-            if failure:
-                raise RuntimeError(failure.group())
-            found = re.search(pattern, lines)
-            if found:
-                return found
-            time.sleep(.15)
-        raise TimeoutError(pattern)
-
-    def x(self, *args):
-        subprocess.run(['xdotool', *map(str, args)], check=True, timeout=20)
-
-    def key(self, key):
-        self.x('keydown', key, 'sleep', '.18', 'keyup', key)
-        time.sleep(.25)
-
-    def click(self, x, y):
-        self.x('mousemove', x, y, 'sleep', '.12', 'click', 1)
-        time.sleep(.35)
-
-    def shot(self, name):
-        window = subprocess.check_output(['xdotool', 'search', '--onlyvisible', '--name', 'OpenMW'], text=True).splitlines()[-1]
-        subprocess.run(['import', '-window', window, self.out / (name + '.png')], check=True, timeout=15)
-
-    def move(self, command, timeout=18, *, interrupt=None):
-        self.serial += 1
-        line = f'{self.serial} {command}'
-        pos = self.mark()
-        print(line, flush=True)
-        write(self.out / 'observer/course.txt', line)
-        pattern = r'Course (arrived|unavailable) ' + re.escape(line) + r'(?=\s|$)'
-        if interrupt:
-            pattern += '|' + interrupt.pattern
-        event = self.wait(pos, pattern, timeout)
-        if event[1] is None:
-            if event.group().startswith('Native dialogue menu:'):
-                # Player Lua pauses until the forced conversation closes.
-                self.serial += 1
-                write(self.out / 'observer/course.txt', f'{self.serial} idle')
-            else:
-                self.move('idle')
-            return pos
-        if event[1] != 'arrived':
-            raise RuntimeError(line)
-        return pos
-
-    def walk(self, points):
-        for coords in points:
-            self.move('step ' + ' '.join(map(str, coords)))
-
-    def rest(self, hours):
-        pos = self.mark()
-        self.key('t')
-        self.wait(pos, 'native wait eligibility')
-        time.sleep(.55)
-        if hours > 1:
-            self.x('mousemove', 759, 379, 'click', '--repeat', hours - 1, '--delay', 120, 1)
-        self.click(662, 408)
-        self.wait(pos, f'completed={hours} total={hours}\\b', 150)
-        time.sleep(1)
-
-    def save(self, name):
-        pos = self.mark()
-        write(self.out / 'observer/save.txt', name)
-        self.wait(pos, 'Course saved ' + name, 60)
-        print('Saved', name, flush=True)
-
-    def kill(self, ref, height, attempts=16, *, reach=None):
-        pos = self.mark()
-        death = f'actor={FORM}{ref} killer=dynamic:player'
-        for attempt in range(attempts):
-            if death in self.since(pos):
-                return
-            if attempt == 1 and 'melee selection: actor=dynamic:player' not in self.since(pos):
-                # Being staggered also prevents an attack. Keep the dagger out in that case.
-                stance = self.move('stance')
-                if self.wait(stance, r'Course drawn (true|false)')[1] == 'false':
-                    self.key('f')
-                    time.sleep(1)
-            distance = reach or (125 if ref in ('003461', '025001') else 96)
-            if reach and attempt >= 2:
-                distance = min(distance, 82)
-            self.move(f'focus {ref} {height} {distance}')
-            if ref == '031002' and attempt == 0:
-                time.sleep(.35)
-                self.shot('sibylla')
-            self.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
-        self.wait(pos, death, 3)
-
-    def dialogue(self, pos, info):
-        self.wait(pos, 'Native dialogue menu: .*info=' + FORM + info, 60)
-        time.sleep(.55)
-
-    def bed(self, ref, info):
-        pos = self.move('use ' + ref)
-        self.wait(pos, 'native bed rest: .*opened=true')
-        time.sleep(.7)
-        self.key('Return')
-        event = self.wait(pos, r'Native dialogue menu: |Playing "music/special/success.mp3"', 45)
-        if event.group().startswith('Playing'):
-            time.sleep(1)
-            self.shot('level-' + ref)
-            for x, y in ((506, 458), (702, 458), (702, 479), (825, 551)):
-                self.click(x, y)
-        self.dialogue(pos, info)
+from oblivion_campaign_runtime import (DRIVER, FORM, ROOT, Game, digest, setup, verified_states,
+                                       continuation as resume_course, run_course)
 
 
 def recruit(g):
@@ -513,99 +348,82 @@ def checkpoint_key(names, stem):
 
 def verify_run(out, seed, names):
     """Only accept saves newly earned in this process, in order."""
-    from verify_noon_inscription import load_save, require, form, count
+    from verify_noon_inscription import require, form, count
     from verify_dark_recruitment import verify as recruited
-    events = [json.loads(line) for line in (out / 'events.jsonl').read_text().splitlines()]
-    loads = [e for e in events if e['event'] == 'load-complete']
-    require(len(loads) == 1 and loads[0]['save_sha256'] == digest(seed), 'Incorrect source or extra load')
-    saves = [e for e in events if e['event'] == 'save-complete' and Path(e['save']).stem != 'Autosave']
-    require([Path(e['save']).stem for e in saves] == names, 'Unexpected checkpoints')
-    previous = -1
-    for e in loads + saves:
-        path = Path(e['save'])
-        require(e['pid'] == loads[0]['pid'] and e['tick'] > previous and e['result'] == 'committed',
-                'Invalid event sequence')
-        previous = e['tick']
-        if e in saves:
-            require(path.resolve().is_relative_to(out / 'userdata'), 'Unexpected save location')
-        live = out / e['live']
-        require(e['save_sha256'] == digest(path) and e['live_sha256'] == digest(live), 'Evidence hash mismatch')
-        state = load_save(path)
-        if e in saves:
-            require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+    for path, state, saving in verified_states(out, seed, names):
         if names[0] in ('Keeper', 'Basement', 'Diary', 'Speaker', 'Ritual'):
             from verify_dark_following_a_lead import inspect_state
-            if e in loads:
+            if not saving:
                 reward = inspect_state(state, {'Keeper': 20, 'Basement': 25, 'Diary': 26, 'Speaker': 30, 'Ritual': 40}[names[0]])
             else:
                 gold, infamy = reward
                 require(check_progress(state, checkpoint_key(names, path.stem)) == (gold, infamy + int(path.stem == 'Ritual')),
                         'Unexpected investigation reward')
-        if names[0] == 'Delivered' and e in saves:
+        if names[0] == 'Delivered' and saving:
             if path.stem == 'Delivered':
                 possessions = check_progress(state, 'Delivered')
             else:
                 require(check_progress(state, 'Testimony') == possessions, 'Courier possessions changed')
         if names[0] == 'Lead':
-            if e in loads:
+            if not saving:
                 gold, infamy, bounty = check_progress(state, 'Lady')
             else:
                 require(check_progress(state, 'Lead') == (gold, infamy + 1, bounty), 'Unexpected ambush outcome')
         if names[0] in ('Waterline', 'OpenGate'):
-            if e in loads:
+            if not saving:
                 gold, infamy = check_progress(state, 'Havilstein' if names[0] == 'Waterline' else 'Waterline')
             else:
                 reward = path.stem in ('Kiss', 'Dry')
                 require(check_progress(state, path.stem) == (gold + 500 * reward, infamy + int(reward)),
                         'Unexpected Nornal reward')
         if names[0] == 'Havilstein':
-            if e in loads:
+            if not saving:
                 check_progress(state, 'Gnoll')
                 from verify_dark_coldest_sleep import inspect_state
                 gold, infamy = inspect_state(state, 0)
             else:
                 require(check_progress(state, 'Havilstein') == (gold, infamy), 'Unexpected reward on the summit')
         if names[0] == 'Stump':
-            if e in loads:
+            if not saving:
                 gold, infamy = check_progress(state, 'Alval')
             else:
                 reward = path.stem == 'Cold'
                 require(check_progress(state, path.stem) == (gold + 500 * reward, infamy + int(reward)),
                         'Unexpected Market District reward')
         if names[0] in ('Shaleez', 'BlankenmarchReturn', 'Fisherman', 'Redman', 'Coffin'):
-            if e in loads:
+            if not saving:
                 gold, infamy = check_progress(state, 'Mine' if names[0] == 'Shaleez' else 'Shaleez')
             else:
                 reward = path.stem == 'Honor'
                 require(check_progress(state, path.stem) == (gold + 500 * reward, infamy + int(reward)),
                         'Unexpected Fort Redman reward')
         if names[0] in ('Waterfront', 'Bridge'):
-            if e in loads:
+            if not saving:
                 gold, infamy = check_progress(state, 'Duel')
             else:
                 reward = path.stem == 'Justice'
                 require(check_progress(state, path.stem) == (gold + 500 * reward, infamy + int(reward)),
                         'Unexpected Old Bridge reward')
         if names[0] == 'Training':
-            if e in loads:
+            if not saving:
                 totals = check_progress(state, 'Vows')
             else:
                 require(check_progress(state, path.stem) == totals, 'Unexpected reward in Bruma')
         if names[0] == 'Well':
-            if e in loads:
+            if not saving:
                 gold, infamy = check_progress(state, 'Caelia')
             elif path.stem == 'Well':
                 require(check_progress(state, 'Well') == (gold, infamy), 'Unexpected reward before the well')
             else:
                 require(check_progress(state, 'Vows') == (gold + 500, infamy + 1), 'Unexpected well reward')
         if names[0] == 'GiftList':
-            if e in loads:
+            if not saving:
                 initial_gold = count(state['player'], 15)
             else:
                 require(count(state['player'], 15) == initial_gold + 100, 'Missing gift money')
         if names[0] == 'Oak':
             from verify_dark_chorrol_drop import inspect_state
-            if e in loads:
+            if not saving:
                 check_progress(state, 'Sands')
                 initial_gold = count(state['player'], 15)
                 stolen = bool(count(state['player'], 0x2FB3F))
@@ -615,55 +433,55 @@ def verify_run(out, seed, names):
                 require(inspect_state(state, True, initial_gold, stolen) == (raw, modifier + 1),
                         'Wrong Great Oak infamy increase')
         if names[0] == 'Silencer':
-            if e in loads:
+            if not saving:
                 infamy = check_progress(state, 'Purified0250fc')
             else:
                 require(check_progress(state, 'Silencer') == infamy + 1, 'Missing Purification infamy')
         if names[0].startswith('Purified'):
-            if e in loads:
+            if not saving:
                 from verify_dark_purification import inspect_state
                 n = PURGE.index(names[0].removeprefix('Purified'))
                 infamy = inspect_state(state, {FORM + ref for ref in PURGE[:n]})
             else:
                 require(check_progress(state, path.stem) == infamy, 'Infamy changed before reporting')
         if names[0] == 'Promotion':
-            if e in loads:
+            if not saving:
                 gold, infamy = check_progress(state, 'Desk')
             else:
                 require(check_progress(state, path.stem) == (gold + 550, infamy + 1), 'Wrong retirement payment')
-        if names[0] == 'AtSanctuary' and e in saves:
+        if names[0] == 'AtSanctuary' and saving:
             if path.stem == 'AtSanctuary':
                 gold, infamy, skills = check_progress(state, path.stem)
                 reward = (gold + 50, infamy + 1, tuple(skill + 2 for skill in skills))
             else:
                 require(check_progress(state, path.stem) == reward, 'Wrong Summitmist payment or blessing')
         if names[0] == 'Regular':
-            if e in loads:
+            if not saving:
                 gold, infamy = check_progress(state, 'Abbey')
             else:
                 require(check_progress(state, path.stem) == (gold + 50, infamy + 1), 'Wrong Bad Medicine payment')
         if names[0] == 'Shadowhunt':
-            if e in loads:
+            if not saving:
                 gold, infamy = check_progress(state, 'Unseen')
             else:
                 require(check_progress(state, path.stem) == (gold + 50, infamy + 1), 'Wrong Shadowhunt payment')
         if names[0] == 'Payment':
-            if e in loads:
+            if not saving:
                 infamy = check_progress(state, 'Safe')
             else:
                 require(check_progress(state, path.stem) == infamy + 1, 'Missing Motierre infamy')
         if names[0] == 'Scales':
-            if e in loads:
+            if not saving:
                 gold, infamy, stats = check_progress(state, 'Dreth')
                 reward = (gold + 50, infamy + 1, [v+d for v,d in zip(stats, (2,2,2,-2))])
             else:
                 require(check_progress(state, path.stem) == reward, 'Incorrect Scales modifiers or reward')
         if names[0] == 'Sufferthorn':
-            if e in loads:
+            if not saving:
                 starting_gold = count(state['player'], 0xF)
             else:
                 require(count(state['player'], 0xF) == starting_gold + 50, 'Wrong accident reward')
-        if e in loads and names[0] == 'Observed':
+        if not saving and names[0] == 'Observed':
             recruited(state, False)
         elif path.stem == 'Observed':
             recruited(state, True)
@@ -671,11 +489,11 @@ def verify_run(out, seed, names):
             knife = next(q for q in state['quests'] if q['quest'] == form(0x224EB))
             require(knife['running'] and knife['stage'] == 10 and count(state['player'], 0x22BA8) == 1,
                     'Missing contract or Blade of Woe')
-        elif e in saves and names[0] != 'Oak':
+        elif saving and names[0] != 'Oak':
             check_progress(state, checkpoint_key(names, path.stem))
         print('Verified', path.name, flush=True)
         del state
-    return Path(saves[-1]['save'])
+    return path
 
 
 def path(g, label):
@@ -3692,91 +3510,10 @@ CHAPTERS = {
 }
 
 
-def play(out, seed, build, chapter):
-    env = dict(os.environ, OPENMW_LOGLEVEL='VERBOSE', OPENMW_M15_EVENTS=str(out / 'events.jsonl'), OPENMW_M15_EPOCH='1',
-               OPENMW_M15_RUN_ID='brotherhood', OPENMW_SUPPRESS_ERROR_DIALOG='1',
-               SDL_VIDEODRIVER='x11', ALSOFT_DRIVERS='null', XDG_DATA_HOME=str(out / 'data'),
-               XDG_CONFIG_HOME=str(out / 'config'), XDG_CACHE_HOME=str(out / 'cache'))
-    with (out / 'process.log').open('wb') as log:
-        process = subprocess.Popen([build / 'openmw', '--replace=config', '--config', out / 'config',
-                                    '--game-profile=oblivion', '--no-grab', '--load-savegame', seed],
-                                   cwd=build, env=env, stdout=log, stderr=subprocess.STDOUT)
-        g = Game(out, process)
-        try:
-            CHAPTERS[chapter][0](g)
-        except Exception:
-            traceback.print_exc()
-            g.shot('failure')
-            raise
-        finally:
-            write(out / 'observer/save.txt', 'quit')
-            try:
-                process.wait(15)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
-        if process.returncode:
-            raise RuntimeError(f'Engine exit {process.returncode}')
-    write(out / 'finished.txt', 'completed')
-
-
 def continuation(directory):
-    info = json.loads((directory / 'verified.json').read_text())
-    chapter = info['chapter']
-    seed = (directory / info['save']).resolve(strict=True)
-    if (not seed.is_relative_to(directory / 'userdata')
-            or seed.stem != CHAPTERS[chapter][1][-1] or digest(seed) != info['sha256']):
-        raise ValueError('Resume save has changed since verification')
-    return list(CHAPTERS).index(chapter) + 1, seed
-
-
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--output', type=Path, required=True)
-    p.add_argument('--seed', type=Path, default=ROOT / 'build/db-dec17/Start.omwsave')
-    p.add_argument('--build', type=Path, default=ROOT / 'build')
-    p.add_argument('--data', type=Path, default=Path.home() / '.local/share/Steam/steamapps/common/Oblivion/Data')
-    p.add_argument('--through', choices=CHAPTERS, default=list(CHAPTERS)[-1])
-    p.add_argument('--resume', type=Path, help='Directory of the preceding verified chapter')
-    p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
-    args = p.parse_args()
-    out, build = args.output.resolve(), args.build.resolve()
-    seed = args.seed.resolve()
-    if os.getenv('OPENMW_OBSCRIPT_EVENTS'):
-        p.error('Unset OPENMW_OBSCRIPT_EVENTS')
-    if args.inside:
-        return play(out, seed, build, args.through)
-    out.mkdir(parents=True)
-    steps = list(CHAPTERS)
-    start = 0
-    if args.resume:
-        start, seed = continuation(args.resume.resolve())
-    seed = seed.resolve(strict=True)
-    if start > steps.index(args.through):
-        p.error('Already past requested chapter')
-    source = seed
-    selected = steps[start:steps.index(args.through) + 1]
-    for chapter in selected:
-        seed = run_chapter(out / chapter, seed, build, args.data.resolve(), chapter)
-    from oblivion_campaign_report import publish
-    publish(out, {name: CHAPTERS[name][1] for name in selected}, source)
-
-
-def run_chapter(out, seed, build, data, chapter):
-    out.mkdir()
-    setup(out, data, build)
-    with (out / 'display.log').open('wb') as log:
-        subprocess.run(['gamescope', '--backend', 'headless', '-W', '1280', '-H', '720', '-w', '1280',
-                        '-h', '720', '-r', '30', '--', sys.executable, Path(__file__).resolve(), '--output', out, '--build', build,
-                        '--seed', seed, '--through', chapter, '--inside'],
-                       stdout=log, stderr=subprocess.STDOUT, check=True)
-    if not (out / 'finished.txt').exists():
-        raise RuntimeError(f'See {out}/display.log')
-    result = verify_run(out, seed, CHAPTERS[chapter][1])
-    write(out / 'verified.json', json.dumps(dict(chapter=chapter, input_sha256=digest(seed),
-          save=str(result.relative_to(out)), sha256=digest(result))))
-    return result
+    return resume_course(directory, CHAPTERS)
 
 
 if __name__ == '__main__':
-    main()
+    run_course(__file__, __doc__, 'brotherhood', 'Dark Brotherhood', CHAPTERS, verify_run,
+               ROOT / 'build/db-dec17/Start.omwsave', -100)

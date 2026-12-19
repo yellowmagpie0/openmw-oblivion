@@ -101,7 +101,7 @@ class CourseTest(unittest.TestCase):
                 else:
                     log.write('Course arrived ' + line + '\n')
 
-        with patch.object(course, 'write', side_effect=send):
+        with patch('oblivion_campaign_runtime.write', side_effect=send):
             for _ in range(2):
                 self.game.move('step 1 2 3', interrupt=re.compile('hit (\\w+)'))
         self.assertEqual(commands, ['1 step 1 2 3', '2 idle', '3 step 1 2 3'])
@@ -116,7 +116,7 @@ class CourseTest(unittest.TestCase):
             if line.startswith('1 '):
                 self.game.log.write_text('Native dialogue menu: info=05178e')
 
-        with patch.object(course, 'write', side_effect=send):
+        with patch('oblivion_campaign_runtime.write', side_effect=send):
             self.game.move('step 1 2 3', interrupt=re.compile('Native dialogue menu: .*05178e'))
         self.assertEqual(commands, ['1 step 1 2 3', '2 idle'])
         self.assertEqual(self.game.serial, 2)
