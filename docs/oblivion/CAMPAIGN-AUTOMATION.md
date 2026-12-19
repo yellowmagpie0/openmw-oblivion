@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river` or `bank`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river`, `bank`, `foothills`, `summit`, `valley` or `leafrot-trail`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -127,7 +127,7 @@ infamy, Shadowmere and Hero Hill handoff. Runs 158 and 159 verified Shadowmereâ€
 location, both sides of the first note transfer, Celedaenâ€™s activation and
 the Leafrot map marker. Runs 161 and 164 verified three more trail saves on the way to Leafrot.
 Run 169 cleared the ledge and verified the midstream save. Run 174 passed the rat and far bank.
-Next is the climb to Leafrot Cave.
+Run 179 verified the final four trail chapters in one invocation. Next is the cave.
 The linked report in `build/brotherhood-journal-6/index.html` covers 65 chapters
 and 90 saves across multiple invocations. All 686 Python tests passed through
 Mandate in `build/dark-auto-python12`.

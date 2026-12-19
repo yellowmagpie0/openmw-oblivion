@@ -196,7 +196,7 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    if name in ('Ridge', 'Plateau', 'Camp', 'River', 'Bank'):
+    if name in ('Ridge', 'Plateau', 'Camp', 'River', 'Bank', 'Foothills', 'Summit', 'Valley', 'LeafrotTrail'):
         import math
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Trek stopped short')
@@ -2268,6 +2268,13 @@ def bank(g):
     g.save('Bank')
 
 
+def foothills(g):
+    g.wait(0, 'Course player ', 180)
+    g.move('vault 160056 -8326 878', 25)
+    g.move('vault 160361 -8557 1067', 25)
+    trek(g, 'Foothills')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2342,6 +2349,10 @@ CHAPTERS = {
     'camp': (lambda g: trek(g, 'Camp'), ['Camp']),
     'river': (river, ['River']),
     'bank': (bank, ['Bank']),
+    'foothills': (foothills, ['Foothills']),
+    'summit': (lambda g: trek(g, 'Summit'), ['Summit']),
+    'valley': (lambda g: trek(g, 'Valley'), ['Valley']),
+    'leafrot-trail': (lambda g: trek(g, 'LeafrotTrail'), ['LeafrotTrail']),
 }
 
 
