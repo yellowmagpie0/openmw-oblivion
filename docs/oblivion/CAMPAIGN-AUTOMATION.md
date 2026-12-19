@@ -1,6 +1,16 @@
 # Unattended campaign checks
 
-## Continuous Brotherhood opening
+## Dark Brotherhood from Bruma through the weekly reset
+
+The default command plays 139 chapters from before recruitment through
+Listener, the first payment and the next weekly reset. Stop at
+`--through listener` for the end of Honor Thy Mother or `--through stipend`
+to include payment and a repeat refusal. The last chapter uses seven
+24-hour waits. The December 19 journal links 182 verified saves from
+multiple invocations. An uninterrupted replay of all 139 chapters remains
+unverified. Arquen can retain her equipped torch after the crypt, which
+the campaign reports separately. The standalone Listener verifier still
+requires it unequipped.
 
 Run from the checkout on a Linux GPU worker with headless gamescope,
 Xwayland, xdotool, ImageMagick (import), Pillow and libtesseract with English
@@ -174,10 +184,10 @@ Run 272 verified a different petition from
 the earlier playthrough. In-memory variants rejected missing and ambiguous
 assignments. Rechecked 45 and 261 after separating their two
 Keeper validations. Run 273 verified the return, 200 gold and
-repeat refusal. Next is the weekly reset. All 690
-Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
-The linked journal at `build/brotherhood-journal-11/index.html` covers 128 chapters
-and 164 saves over multiple invocations.
+repeat refusal. Run 274 verified day six and the weekly reset without a
+second payment. All 692 Python tests passed in `build/dark-auto-python17`.
+The linked journal at `build/brotherhood-journal-12/index.html` covers 139 chapters
+and 182 saves over multiple invocations.
 On replay, 184 passed through Ocheeva. Run 197 cleared the training room after
 moving closer to Gogron before striking.
 Run 200 cleared the brothers. Runs 208 and 210 verified Telaendril in the
@@ -258,11 +268,10 @@ only. They do not exercise the earlier choices that led to each ending.
 
 ## Extending coverage
 
-For continuous coverage, connect verified segments using only the previous
-segment's output. Start with the Sanctuary return through the first weekly
-payment. Gate dialogue on its actual response, allow for different petitioners,
-and detect failure before advancing. A separate seed after a failure is a
-new test, not a continuation. The Fighters, Mages and Thieves Guilds and
+For the main quest, start with the new-game sewer course. Preserve the
+original seed and require each subsequent chapter to load the previous
+verified save. An unrelated ending save starts a separate test.
+The Fighters, Mages and Thieves Guilds and
 Knights of the Nine need new or restored checkpoints and route scripts.
 
 ## First live evidence

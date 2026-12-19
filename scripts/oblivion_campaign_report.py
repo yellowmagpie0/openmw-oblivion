@@ -85,6 +85,7 @@ SCENES = {
     'sunken': ('A sunken chest', 'sunken', 'Bendu dives beneath the arch and recovers the seventh set of orders.'),
     'lady': ('The Lucky Old Lady', 'lady', 'Ungolim waits near the statue in Bravil.'),
     'ungolim': ('The Speaker returns', 'lucien', 'Lucien confronts Bendu with the truth about the dead drops.'),
+    'week': ('Seven days later', 'week', 'The Sanctuary is ready for the next message from Bravil.'),
     'stipend': ('The Listener’s share', 'paid', 'Arquen takes the message and pays Bendu 200 gold for the week.'),
     'petition': ('The first whisper', 'petition', 'In Bravil the Listener learns where to send a Speaker.'),
     'listener': ('The Listener', 'named', 'The Night Mother chooses Bendu and blesses the Blade of Woe.'),

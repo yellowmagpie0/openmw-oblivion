@@ -219,12 +219,13 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
-    if name in ('Petition', 'Reported', 'Paid', 'Repeat'):
+    if name in ('Petition', 'Reported', 'Paid', 'Repeat', 'DaySix', 'NextWeek'):
         from verify_dark_listener import PLAZA, SANCTUARY, inspect_state
         return inspect_state(state, 100, PLAZA if name == 'Petition' else SANCTUARY,
                              label=name, starting_gold=3819, reply=0x90796, sanctuary_clean=True,
-                             speak=4 if name in ('Petition', 'Reported') else 5,
-                             already_paid=name == 'Repeat', assignment=None)
+                             speak={'Petition': 4, 'Reported': 4, 'NextWeek': 0}.get(name, 5),
+                             already_paid=name in ('Repeat', 'DaySix', 'NextWeek'), assignment=None,
+                             days_since_payment={'DaySix': 6, 'NextWeek': 7}.get(name, 0))
     if name in ('Named', 'Listener', 'Whispers'):
         from verify_dark_listener import CRYPT, SANCTUARY, inspect_state
         if name == 'Named':
@@ -3381,6 +3382,17 @@ def stipend(g):
     g.save('Repeat')
 
 
+def next_week(g):
+    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    time.sleep(4)
+    for _ in range(6):
+        g.rest(24)
+    g.save('DaySix')
+    g.rest(24)
+    g.shot('week')
+    g.save('NextWeek')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3676,6 +3688,7 @@ CHAPTERS = {
     'listener': (listener, ['Named', 'Listener', 'Whispers']),
     'petition': (petition, ['Petition']),
     'stipend': (stipend, ['Reported', 'Paid', 'Repeat']),
+    'week': (next_week, ['DaySix', 'NextWeek']),
 }
 
 
