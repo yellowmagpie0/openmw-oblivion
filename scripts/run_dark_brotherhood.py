@@ -204,9 +204,11 @@ def check_progress(state, name):
         require(quest['stage'] == 10 and quest['running'] and count(state['player'], 0x2FB3E) == 1,
                 'Lost the first assignment')
         return
-    if name in ('CaveEntrance', 'Discovery'):
+    if name in ('CaveEntrance', 'Discovery', 'InnerCave'):
+        if name == 'InnerCave':
+            require(state['player']['cell'] == form(0x33D33), 'Outside Leafrot Hollow')
         from verify_dark_wizard_journal import inspect_state
-        return inspect_state(state, name == 'Discovery')
+        return inspect_state(state, name != 'CaveEntrance')
     if name in ('Hollow', 'Leafrot'):
         accepted = name == 'Leafrot'
         refs = {r['key']: r for r in state['references']}
@@ -446,7 +448,7 @@ def path(g, label):
         pos = g.mark()
         hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
-            if label in ('sewers', 'pit', 'study', 'journal'):
+            if label in ('sewers', 'pit', 'study', 'journal', 'inner'):
                 g.move('step ' + ' '.join(map(str, point)), interrupt=hit)
             else:
                 g.walk([point])
@@ -460,7 +462,7 @@ def path(g, label):
                 g.move('stand')
                 g.walk([(147, -39, -52), (140, -215, -52)])
                 time.sleep(1)
-            if label in ('sewers', 'pit', 'study', 'journal'):
+            if label in ('sewers', 'pit', 'study', 'journal', 'inner'):
                 pos = g.move('stance')
                 if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
                     g.key('f')
@@ -2312,6 +2314,24 @@ def study(g):
     g.save('Discovery')
 
 
+def inner(g):
+    g.wait(0, 'Course player LeafrotCave ', 180)
+    g.walk([(-2593,764,1132)])
+    path(g, 'inner')
+    try:
+        g.move('step -1971 -650 1132', 5)
+    except TimeoutError:
+        # A skeleton can block the narrow doorway without attacking.
+        pos = g.move('aim 033d6f 55')
+        for _ in range(6):
+            g.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
+            if 'killer=dynamic:player' in g.since(pos):
+                break
+        g.move('step -1971 -650 1132')
+    door(g, '033d6f', 'LeafrotCave02')
+    g.save('InnerCave')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2391,6 +2411,7 @@ CHAPTERS = {
     'valley': (lambda g: trek(g, 'Valley'), ['Valley']),
     'leafrot-trail': (lambda g: trek(g, 'LeafrotTrail'), ['LeafrotTrail']),
     'study': (study, ['CaveEntrance', 'Discovery']),
+    'inner': (inner, ['InnerCave']),
 }
 
 

@@ -39,6 +39,7 @@ SCENES = {
     'summit': ('Over the ridge', 'summit', 'The trail doubles back among the rocks.'),
     'valley': ('Through the valley', 'valley', 'Bendu turns south once more.'),
     'leafrot-trail': ('Leafrot Cave', 'leafrottrail', 'The necromancer’s hiding place comes into view.'),
+    'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),
     'study': ('The wizard’s journal', 'hourglass', 'Celedaen has entrusted his life to an hourglass.'),
     'bank': ('The far bank', 'bank', 'Bendu sheds a spare cuirass for the climb.'),
     'river': ('First light', 'river', 'Bendu takes to the water on the way to Leafrot.'),
