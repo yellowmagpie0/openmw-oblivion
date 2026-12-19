@@ -219,6 +219,9 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
+    if name in ('Statue', 'Crypt'):
+        from verify_dark_crypt_entrance import inspect_state
+        return inspect_state(state, 30, party_inside=True, player_inside=name == 'Crypt')
     if name in ('Keeper', 'Basement', 'Diary', 'Speaker', 'Ritual'):
         from verify_dark_following_a_lead import inspect_state
         if name == 'Ritual':
@@ -3242,6 +3245,26 @@ def ritual(g):
     g.save('Ritual')
 
 
+def crypt(g):
+    g.wait(0, 'Native dialogue menu: .*info=' + FORM + '00566e', 240)
+    time.sleep(1)
+    g.shot('prayer')
+    g.click(988,655)
+    g.move('aim 0148eb 140')
+    g.wait(0, 'playgroup ref=' + FORM + '0148eb group=equip played=true', 180)
+    time.sleep(4)
+    g.shot('statue')
+    g.wait(0, 'moveto ref=' + FORM + '003988 marker=' + FORM + '0096dc', 100)
+    time.sleep(2)
+    g.save('Statue')
+    g.move('focus 0148ea 5')
+    pos = g.move('aim 0148ea 5')
+    g.key('space')
+    g.wait(pos, 'result=teleport ref=' + FORM + '0148ea')
+    g.wait(pos, 'Course player BravilCryptOfTheNightMother', 90)
+    g.save('Crypt')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3532,6 +3555,7 @@ CHAPTERS = {
     'diary': (diary, ['Diary']),
     'speaker': (speaker, ['Speaker']),
     'ritual': (ritual, ['Ritual']),
+    'crypt': (crypt, ['Statue', 'Crypt']),
 }
 
 

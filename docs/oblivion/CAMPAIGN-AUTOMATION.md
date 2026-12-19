@@ -164,7 +164,7 @@ cellar entry. Run 265 defended against the dog and took the diary after
 reading all 11 pages. Run 264 had advanced the journal without taking it
 and failed inventory validation. Run 266 verified the promotion, robe and
 hood at Applewatch. Run 267 checked both equipped pieces, the
-midnight agreement and the party in Bravil. Next is the crypt. All 690
+midnight agreement and the party in Bravil. Run 268 verified both opening animations,\nthe party below and entry. Next is the betrayal. All 690
 Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
 The linked journal at `build/brotherhood-journal-11/index.html` covers 128 chapters
 and 164 saves over multiple invocations.
