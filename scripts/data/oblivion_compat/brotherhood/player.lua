@@ -76,6 +76,19 @@ local function frame(dt)
     end
     local diff = (point or actor.position) - self.position
     local dist = math.sqrt(diff.x^2 + diff.y^2)
+    if op == 'trail' then
+        local yaw = math.atan2(diff.x, diff.y) - self.rotation:getYaw()
+        yaw = math.atan2(math.sin(yaw), math.cos(yaw))
+        sneak = diff:length() < 215
+        c.sneak, c.run = sneak, not sneak
+        c.yawChange = util.clamp(yaw, -dt*8, dt*8)
+        c.movement = math.abs(yaw) < .65 and 1 or 0
+        if diff:length() < 165 and actor.cell.name == self.cell.name then
+            actor:activateBy(self)
+            finish()
+        end
+        return
+    end
     if op == 'focus' or op == 'aim' then
         local v = camera.getViewTransform():apply(actor.position + util.vector3(0, 0, height))
         local yaw = math.atan2(v.x, -v.z)

@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river`, `bank`, `foothills`, `summit`, `valley`, `leafrot-trail`, `study` or `inner`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river`, `bank`, `foothills`, `summit`, `valley`, `leafrot-trail`, `study`, `inner` or `sands`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -129,7 +129,8 @@ the Leafrot map marker. Runs 161 and 164 verified three more trail saves on the 
 Run 169 cleared the ledge and verified the midstream save. Run 174 passed the rat and far bank.
 Run 179 verified the final four trail chapters in one invocation. Run 187 verified the entrance and journal, including stage 20 and the book’s
 activation script. Run 189 cleared the skeleton and verified entry to Leafrot Hollow.
-Next is stealing the hourglass.
+Run 194 verified the combat outcome after detection. The hourglass
+branch was checked against the earlier manual Sands save only. Next is the Great Oak.
 The linked report in `build/brotherhood-journal-6/index.html` covers 65 chapters
 and 90 saves across multiple invocations. All 686 Python tests passed through
 Mandate in `build/dark-auto-python12`.

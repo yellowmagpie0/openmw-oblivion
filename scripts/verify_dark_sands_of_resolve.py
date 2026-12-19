@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require
 
 
 def inspect(path, succeeded):
-    state = load_save(path)
+    return inspect_state(load_save(path), succeeded)
+
+
+def inspect_state(state, succeeded):
     refs = {ref["key"]: ref for ref in state["references"]}
     player = state["player"]
     celedaen = refs[form(0x36484)]

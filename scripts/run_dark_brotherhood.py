@@ -204,6 +204,21 @@ def check_progress(state, name):
         require(quest['stage'] == 10 and quest['running'] and count(state['player'], 0x2FB3E) == 1,
                 'Lost the first assignment')
         return
+    if name == 'Sands':
+        from verify_dark_sands_of_resolve import inspect_state
+        life = next(v for v in state['native_actor_life'] if v['actor'] == form(0x36484))
+        if count(state['player'], 0x2FB3F):
+            inspect_state(state, True)
+            require(life['killer'] == life['actor'], 'Missing scripted self-kill')
+        else:
+            quest = next(q for q in state['quests'] if q['quest'] == form(0x7BF2))
+            require(life['phase'] == 1 and life['killer'] == state['player']['reference'],
+                    'Missing combat kill after detection')
+            require(quest['stage'] == 30 and quest['running']
+                    and [v['stage'] for v in quest['journal']] == [10,20,30], 'Wrong wizard journal')
+            require(next(v for v in state['references'] if v['key'] == form(0x31B44))['enabled'],
+                    'Great Oak drop not enabled')
+        return
     if name in ('CaveEntrance', 'Discovery', 'InnerCave'):
         if name == 'InnerCave':
             require(state['player']['cell'] == form(0x33D33), 'Outside Leafrot Hollow')
@@ -2332,6 +2347,46 @@ def inner(g):
     g.save('InnerCave')
 
 
+def sands(g):
+    g.wait(0, 'Course player LeafrotCave02', 180)
+    guarded(g, 'ledge')
+    last_y = None
+    end = time.monotonic() + 140
+    while time.monotonic() < end:
+        pos = g.move('locate 036484')
+        loc = g.wait(pos, r'Course location LeafrotCave02 \(([-.0-9]+), ([-.0-9]+)')
+        x, y = map(float, loc.groups())
+        if last_y is not None and abs(x) < 110 and 425 < y < 530 and y > last_y + 5:
+            break
+        last_y = y
+        time.sleep(.24)
+    else:
+        raise TimeoutError('Celedaen did not pass heading north')
+    guarded(g, 'patrol')
+    pos = g.move('trail 036484', 35)
+    time.sleep(1.6)
+    g.x('mousemove', 665,486)
+    time.sleep(1)
+    g.shot('sands')
+    paused = g.mark()
+    time.sleep(1.3)
+    if 'Course player ' not in g.since(paused):
+        g.click(665,486)
+        g.click(470,585)
+        time.sleep(.6)
+        if 'inventory add event: item=' + FORM + '02fb3f' in g.since(pos):
+            g.click(1088,639)
+    if 'inventory add event: item=' + FORM + '02fb3f' not in g.since(pos):
+        # If detected, finish the contract in combat instead of reloading.
+        g.move('stand')
+        g.move('focus 036484 55 95')
+        g.shot('duel')
+        g.kill('036484', 55)
+    g.wait(pos, 'setstage quest=' + FORM + '007bf2 stage=30')
+    g.move('stand')
+    g.save('Sands')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2412,6 +2467,7 @@ CHAPTERS = {
     'leafrot-trail': (lambda g: trek(g, 'LeafrotTrail'), ['LeafrotTrail']),
     'study': (study, ['CaveEntrance', 'Discovery']),
     'inner': (inner, ['InnerCave']),
+    'sands': (sands, ['Sands']),
 }
 
 
