@@ -25,3 +25,15 @@ class MapTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'Wrong destination'):
             campaign_map.travel(game, 'Wildeye Stables')
         self.assertEqual(reader.return_value.delete.call_count, 2)
+
+    @patch.object(campaign_map.time, 'sleep')
+    @patch.object(campaign_map, 'screen')
+    @patch.object(campaign_map, 'Text')
+    def test_offset_penultimate_destination(self, reader, screen, sleep):
+        screen.return_value.crop.side_effect = lambda box: box
+        labels = {(1184, 239, 1242, 257): 'Local', (822, 224, 1142, 241): 'Weynon Priory'}
+        reader.return_value.read.side_effect = lambda box: labels.get(box, '')
+        game = Mock()
+        game.wait.return_value = {1: 'Weynon Priory'}
+        campaign_map.travel(game, 'Weynon Priory')
+        game.click.assert_any_call(935, 232)

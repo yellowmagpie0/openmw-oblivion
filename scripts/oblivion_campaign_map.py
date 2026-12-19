@@ -80,7 +80,8 @@ def travel(game, destination):
             time.sleep(.45)
             image = screen()
             # At the scroll limit the last page can be offset by a partial row.
-            for y in (*range(76, 257, 18), 250):
+            rows = (*range(76, 257, 18), 250, 232)
+            for y in rows:
                 label = reader.read(image.crop((822, y-8, 1142, y+9)))
                 if SequenceMatcher(None, destination.lower(), label.lower()).ratio() > .90:
                     pos = game.mark()
