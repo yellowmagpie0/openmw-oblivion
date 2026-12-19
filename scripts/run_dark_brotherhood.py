@@ -2169,7 +2169,7 @@ def purify(g, ref):
     g.shot('last-' + ref)
     g.key('f')
     time.sleep(1)
-    g.kill(ref, 53, reach=82 if ref == '0250fc' else 125)
+    g.kill(ref, 53, reach=82 if ref in ('0250fc', '025744') else 125)
     time.sleep(1)
     g.move('stand')
     time.sleep(2)

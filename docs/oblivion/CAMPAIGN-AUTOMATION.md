@@ -134,7 +134,8 @@ branch was checked against the earlier manual Sands save only. Run 196 verified 
 Dar-Ma’s greeting, the 500 gold and second orders. Next is Next of Kin.
 The linked journal at `build/brotherhood-journal-7/index.html` covers 81 chapters
 and 108 saves over multiple invocations.
-On replay 184 passed through Ocheeva but stalled fighting Gogron in practice.
+On replay, 184 passed through Ocheeva. Run 197 cleared the training room after
+moving closer to Gogron before striking.
 The linked report in `build/brotherhood-journal-6/index.html` covers 65 chapters
 and 90 saves across multiple invocations. All 686 Python tests passed through
 Mandate in `build/dark-auto-python12`.
