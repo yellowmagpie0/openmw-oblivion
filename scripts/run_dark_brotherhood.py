@@ -237,12 +237,12 @@ def check_progress(state, name):
     if name in ('Statue', 'Crypt'):
         from verify_dark_crypt_entrance import inspect_state
         return inspect_state(state, 30, party_inside=True, player_inside=name == 'Crypt')
-    if name in ('Keeper', 'Basement', 'Diary', 'Speaker', 'Ritual'):
+    if name in ('Ulfgar', 'Basement', 'Diary', 'Speaker', 'Ritual'):
         from verify_dark_following_a_lead import inspect_state
         if name == 'Ritual':
             equipped = {item['base'] for item in state['player']['inventory'] if item['equipped_slots']}
             require({form(0x651D2), form(0x651D3)} <= equipped, 'Missing Black Hand attire')
-        return inspect_state(state, {'Keeper': 25, 'Basement': 26, 'Diary': 30, 'Speaker': 40, 'Ritual': 100}[name])
+        return inspect_state(state, {'Ulfgar': 25, 'Basement': 26, 'Diary': 30, 'Speaker': 40, 'Ritual': 100}[name])
     if name in ('Delivered', 'Testimony'):
         from verify_dark_enilroth_delivery import COURIER, inspect_state
         require(next(v for v in state['native_actor_life'] if v['actor'] == COURIER)['phase'] == 0,
@@ -502,6 +502,12 @@ def check_progress(state, name):
         verify_state(state, False)
 
 
+def checkpoint_key(names, stem):
+    # Keep both historical Keeper.omwsave files resumable. Only the lighthouse
+    # chapter starts with Keeper. The earlier one follows Payment.
+    return 'Ulfgar' if names[0] == stem == 'Keeper' else stem
+
+
 def verify_run(out, seed, names):
     """Only accept saves newly earned in this process, in order."""
     from verify_noon_inscription import load_save, require, form, count
@@ -530,7 +536,7 @@ def verify_run(out, seed, names):
                 reward = inspect_state(state, {'Keeper': 20, 'Basement': 25, 'Diary': 26, 'Speaker': 30, 'Ritual': 40}[names[0]])
             else:
                 gold, infamy = reward
-                require(check_progress(state, path.stem) == (gold, infamy + int(path.stem == 'Ritual')),
+                require(check_progress(state, checkpoint_key(names, path.stem)) == (gold, infamy + int(path.stem == 'Ritual')),
                         'Unexpected investigation reward')
         if names[0] == 'Delivered' and e in saves:
             if path.stem == 'Delivered':
@@ -663,7 +669,7 @@ def verify_run(out, seed, names):
             require(knife['running'] and knife['stage'] == 10 and count(state['player'], 0x22BA8) == 1,
                     'Missing contract or Blade of Woe')
         elif e in saves and names[0] != 'Oak':
-            check_progress(state, path.stem)
+            check_progress(state, checkpoint_key(names, path.stem))
         print('Verified', path.name, flush=True)
         del state
     return Path(saves[-1]['save'])

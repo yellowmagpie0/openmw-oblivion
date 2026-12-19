@@ -17,6 +17,13 @@ class CourseTest(unittest.TestCase):
         self.game = course.Game(self.out, Mock())
         self.game.process.poll.return_value = None
 
+    def test_checkpoint_keys_are_unique_across_chapters(self):
+        keys = [course.checkpoint_key(names, stem)
+                for _, names in course.CHAPTERS.values() for stem in names]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(course.checkpoint_key(['Payment', 'Keeper'], 'Keeper'), 'Keeper')
+        self.assertEqual(course.checkpoint_key(['Keeper'], 'Keeper'), 'Ulfgar')
+
     def test_driver_uses_private_files(self):
         course.setup(self.out, Path('/game'), Path('/build'))
         cfg = (self.out / 'config/openmw.cfg').read_text()
