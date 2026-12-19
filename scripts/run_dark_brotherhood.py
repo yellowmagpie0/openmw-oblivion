@@ -202,6 +202,13 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name in ('Waterside', 'Lowlands', 'Muck'):
+        import math
+        from verify_dark_next_of_kin import inspect_state
+        inspect_state(state, 2)
+        goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
+        require(math.dist(state['player']['position'][:3], goal) < 170, 'Short of Muck Valley trail checkpoint')
+        return
     if name in ('Mountain', 'Farm'):
         import math
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
@@ -2396,6 +2403,15 @@ def trek(g, name):
     g.save(name)
 
 
+def waterside(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player ICElvenGardensDistrict', 180)
+    time.sleep(4)
+    sheathe(g)
+    travel(g, 'Black Waterside Stables')
+    trek(g, 'Waterside')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2638,6 +2654,9 @@ CHAPTERS = {
     'farm': (lambda g: trek(g, 'Farm'), ['Farm']),
     'gifts': (perennia, ['GiftList', 'Perennia']),
     'matthias': (matthias, ['Matthias']),
+    'waterside': (waterside, ['Waterside']),
+    'lowlands': (lambda g: trek(g, 'Lowlands'), ['Lowlands']),
+    'muck': (lambda g: trek(g, 'Muck'), ['Muck']),
 }
 
 
