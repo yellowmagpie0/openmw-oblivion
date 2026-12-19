@@ -219,9 +219,12 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
-    if name in ('Keeper', 'Basement', 'Diary', 'Speaker'):
+    if name in ('Keeper', 'Basement', 'Diary', 'Speaker', 'Ritual'):
         from verify_dark_following_a_lead import inspect_state
-        return inspect_state(state, {'Keeper': 25, 'Basement': 26, 'Diary': 30, 'Speaker': 40}[name])
+        if name == 'Ritual':
+            equipped = {item['base'] for item in state['player']['inventory'] if item['equipped_slots']}
+            require({form(0x651D2), form(0x651D3)} <= equipped, 'Missing Black Hand attire')
+        return inspect_state(state, {'Keeper': 25, 'Basement': 26, 'Diary': 30, 'Speaker': 40, 'Ritual': 100}[name])
     if name in ('Delivered', 'Testimony'):
         from verify_dark_enilroth_delivery import COURIER, inspect_state
         require(next(v for v in state['native_actor_life'] if v['actor'] == COURIER)['phase'] == 0,
@@ -503,12 +506,14 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
-        if names[0] in ('Keeper', 'Basement', 'Diary', 'Speaker'):
+        if names[0] in ('Keeper', 'Basement', 'Diary', 'Speaker', 'Ritual'):
             from verify_dark_following_a_lead import inspect_state
             if e in loads:
-                reward = inspect_state(state, {'Keeper': 20, 'Basement': 25, 'Diary': 26, 'Speaker': 30}[names[0]])
+                reward = inspect_state(state, {'Keeper': 20, 'Basement': 25, 'Diary': 26, 'Speaker': 30, 'Ritual': 40}[names[0]])
             else:
-                require(check_progress(state, path.stem) == reward, 'Unexpected investigation reward')
+                gold, infamy = reward
+                require(check_progress(state, path.stem) == (gold, infamy + int(path.stem == 'Ritual')),
+                        'Unexpected investigation reward')
         if names[0] == 'Delivered' and e in saves:
             if path.stem == 'Delivered':
                 possessions = check_progress(state, 'Delivered')
@@ -1768,10 +1773,7 @@ def wait_until(g, hour):
         g.rest(hours)
 
 
-def guest(g):
-    g.wait(0, 'Course player SkingradExteriorNE', 180)
-    time.sleep(4)
-    wait_until(g, 18)
+def dress(g, names, columns):
     g.key('Tab')
     time.sleep(.8)
     g.click(393,435)
@@ -1780,8 +1782,8 @@ def guest(g):
     from oblivion_campaign_map import Text, screen
     reader = Text()
     try:
-        for name in ('flaxtunic', 'sackclothpants', 'buckledshoes'):
-            for x in (325, 367, 283, 241, 199, 157, 409):
+        for name in names:
+            for x in columns:
                 for y in (521, 479, 562):
                     g.x('mousemove', x, y)
                     time.sleep(.65)
@@ -1805,6 +1807,13 @@ def guest(g):
         reader.delete(reader.api)
     g.key('Escape')
     time.sleep(1)
+
+
+def guest(g):
+    g.wait(0, 'Course player SkingradExteriorNE', 180)
+    time.sleep(4)
+    wait_until(g, 18)
+    dress(g, ('flaxtunic', 'sackclothpants', 'buckledshoes'), (325, 367, 283, 241, 199, 157, 409))
     pos = g.move('use 02be5d')
     g.dialogue(pos, '0275cc')
     g.shot('matilde')
@@ -3212,6 +3221,27 @@ def speaker(g):
     g.save('Speaker')
 
 
+def ritual(g):
+    g.wait(0, 'Course player ApplewatchInterior', 180)
+    time.sleep(4)
+    dress(g, ('blackhandrobe', 'blackhandhood'), (283, 241, 325, 199, 367, 157, 409))
+    wait_until(g, 0)
+    g.walk([(156,-324,-156)])
+    g.move('focus 003987 63')
+    g.shot('midnight')
+    pos = g.move('talk 003987')
+    g.dialogue(pos, '005670')
+    g.shot('topics')
+    g.click(939,433)
+    g.dialogue(pos, '00567a')
+    g.key('2')
+    g.dialogue(pos, '00567c')
+    g.shot('ritual')
+    g.click(988,655)
+    g.wait(pos, 'moveto ref=' + FORM + '003988 marker=' + FORM + '005680', 90)
+    g.save('Ritual')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3501,6 +3531,7 @@ CHAPTERS = {
     'basement': (basement, ['Basement']),
     'diary': (diary, ['Diary']),
     'speaker': (speaker, ['Speaker']),
+    'ritual': (ritual, ['Ritual']),
 }
 
 
