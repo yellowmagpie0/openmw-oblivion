@@ -138,7 +138,7 @@ six consecutive chapters from the stables to the Drunken Dragon. Run 223
 verified Andreas’s reply, attack and fourth credited death. Run 229 fought off
 the mudcrab and two scamps before travelling to the Three Sisters. Run 230 met
 Caelia in her room and verified stage 30. Run 231 verified the well reward and
-opened Broken Vows. Run 233 passed the training room and J’Ghasta’s defeat after queuing a stop during forced dialogue. Run 234 verified the Waterfront, swim, stocked box and 500 gold plus one Infamy at Old Bridge. Run 235 reached the Flooded Mine at dawn and checked Shaleez’s Water Breathing. Run 236 reached the campfire through the eastern passage and verified player credit. Next is Fort Redman.
+opened Broken Vows. Run 233 passed the training room and J’Ghasta’s defeat after queuing a stop during forced dialogue. Run 234 verified the Waterfront, swim, stocked box and 500 gold plus one Infamy at Old Bridge. Run 235 reached the Flooded Mine at dawn and checked Shaleez’s Water Breathing. Run 236 reached the campfire through the eastern passage and verified player credit. Run 237 verified the return dive and trail to Fort Redman, the coffin stocking flags, 500 gold, orders and schedule. Next is Alval Uvani.
 All 689 Python tests passed through Next of Kin in `build/dark-auto-python15`.
 The linked journal at `build/brotherhood-journal-9/index.html` covers 100 chapters
 and 129 saves over multiple invocations.

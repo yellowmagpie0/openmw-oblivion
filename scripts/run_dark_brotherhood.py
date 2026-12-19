@@ -213,6 +213,14 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name in ('Fisherman', 'Redman', 'BlankenmarchReturn', 'Coffin', 'Honor'):
+        import math
+        from verify_dark_final_justice import inspect_state
+        if name in ('Fisherman', 'Redman', 'BlankenmarchReturn'):
+            goal = ((109164,-120857,2104) if name == 'BlankenmarchReturn' else
+                    json.loads((DRIVER / 'paths.json').read_text())[name][-1])
+            require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Fort Redman trail point')
+        return inspect_state(state, 100 if name == 'Honor' else 20, at_coffin=name == 'Coffin')
     if name == 'Shaleez':
         from verify_dark_final_justice import inspect_state
         return inspect_state(state, 20)
@@ -457,6 +465,13 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] in ('Shaleez', 'BlankenmarchReturn', 'Fisherman', 'Redman', 'Coffin'):
+            if e in loads:
+                gold, infamy = check_progress(state, 'Mine' if names[0] == 'Shaleez' else 'Shaleez')
+            else:
+                reward = path.stem == 'Honor'
+                require(check_progress(state, path.stem) == (gold + 500 * reward, infamy + int(reward)),
+                        'Unexpected Fort Redman reward')
         if names[0] in ('Waterfront', 'Bridge'):
             if e in loads:
                 gold, infamy = check_progress(state, 'Duel')
@@ -2724,6 +2739,35 @@ def shaleez(g):
     g.save('Shaleez')
 
 
+def leave_mine(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player FloodedMine ', 180)
+    sheathe(g)
+    guarded(g, 'leave-fire')
+    for point in ('1755 1154 -162', '1488 1240 -224', '1033 1264 -192', '1022 742 -182'):
+        g.move('dive ' + point)
+    guarded(g, 'leave-mine')
+    door(g, '015e4f', 'FloodedMineExterior')
+    travel(g, 'Blankenmarch')
+    g.shot('return')
+    g.save('BlankenmarchReturn')
+
+
+def coffin(g):
+    g.wait(0, 'Course player ', 180)
+    guarded(g, 'coffin')
+    g.save('Coffin')
+    pos = g.move('aim 01922a -20')
+    g.key('space')
+    g.wait(pos, 'kind=loot result=opened ref=' + FORM + '01922a')
+    time.sleep(.8)
+    g.shot('coffin')
+    g.click(1000,638)
+    g.wait(pos, 'setstage quest=' + FORM + '02ff22 stage=10')
+    time.sleep(1)
+    g.save('Honor')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2986,6 +3030,10 @@ CHAPTERS = {
     'bridge': (bridge, ['Bridge', 'Justice']),
     'mine': (mine, ['Mine']),
     'shaleez': (shaleez, ['Shaleez']),
+    'return': (leave_mine, ['BlankenmarchReturn']),
+    'fisherman': (lambda g: trek(g, 'Fisherman'), ['Fisherman']),
+    'redman': (lambda g: trek(g, 'Redman'), ['Redman']),
+    'coffin': (coffin, ['Coffin', 'Honor']),
 }
 
 
