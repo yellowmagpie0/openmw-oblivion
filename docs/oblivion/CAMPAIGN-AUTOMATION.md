@@ -166,6 +166,11 @@ in `build/brotherhood-journal-2` covers 34 chapters. All 681 Python tests
 passed in `build/dark-auto-python10`. The abbey vault and manual lockpick
 passed in `build/dark-auto66` with stage 15 and Roderick alive. The tunnels in 67 and mercenary
 conversation in 69 passed with all eight responses and no detection.
+Run 286 found Laenafil at the flooded passage before the conversation.
+Run 290 showed that leaving the cell and waiting did not clear her. The
+abbey chapter now requests a retry from outside when her patrol blocks
+the passage. Run 291 verified entry and passage from the same west save.
+Run 287 independently passed the conversation and grate.
 Laenafil spotted Bendu after the conversation in 68 and again in 70.
 In 70 he fought back and opened the grate at stage 35. The upper chambers and
 direct kill in 71 passed at stage 40 with the medicine still in the cabinet.

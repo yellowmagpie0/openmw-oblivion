@@ -194,6 +194,21 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(result['runs'], 1)
         self.assertEqual(result['failures'], [dict(failure, run=self.out.name, evidence='../failed/road/1')])
 
+    @patch('run_dark_brotherhood.time.sleep')
+    def test_abbey_only_commits_a_clear_passage(self, sleep):
+        for y, clear in [('-2176.8', False), ('806.0', True)]:
+            with self.subTest(y=y):
+                g = Mock()
+                g.wait.side_effect = [None, None, None, (None, y)]
+                if clear:
+                    course.abbey(g)
+                    g.save.assert_called_once_with('Inside')
+                else:
+                    with self.assertRaisesRegex(course.RetryableAction, 'Laenafil'):
+                        course.abbey(g)
+                    g.save.assert_not_called()
+                g.move.assert_called_with('locate 0314db')
+
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '

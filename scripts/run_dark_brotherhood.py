@@ -3,7 +3,7 @@ import json
 import re
 import time
 
-from oblivion_campaign_runtime import (DRIVER, FORM, ROOT, Game, digest, setup, verified_states,
+from oblivion_campaign_runtime import (DRIVER, FORM, ROOT, Game, RetryableAction, digest, setup, verified_states,
                                        continuation as resume_course, run_course)
 
 
@@ -1478,6 +1478,12 @@ def abbey(g):
         g.x('mousemove', x, 347, 'click', 1, 'sleep', delay, 'click', 1)
         time.sleep(.5)
     g.wait(pos, 'Course player FortSutchInterior', 60)
+    # A wandering guard can block the flooded tunnel. Retry from outside
+    # before committing an entry that cannot reach the conversation unseen.
+    pos = g.move('locate 0314db')
+    location = g.wait(pos, r'Course location FortSutchInterior \([-.0-9]+, ([-.0-9]+)')
+    if float(location[1]) <= -900:
+        raise RetryableAction('Laenafil guarding the flooded passage')
     g.save('Inside')
 
 
