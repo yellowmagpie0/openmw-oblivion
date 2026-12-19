@@ -222,6 +222,21 @@ chapters and 42 saves from Bruma through the Bad Medicine assignment
 across 20 invocations. It includes the initial uninterrupted run and
 resumptions from earned checkpoints as the route was extended.
 
+## Main quest from the shore
+
+Use the same worker and the Warrior save earned in the December 16 prison
+playthrough. This route starts **after** the tutorial, at difficulty zero.
+It shares the Brotherhood runner’s display isolation, movement, map reader,
+hash checks, resume protocol and HTML generator.
+
+```sh
+python3 scripts/run_main_quest.py --output build/main-course-001
+```
+
+Run `build/main-auto3` loaded Shore, checked the amulet before meeting
+Jauffre, delivered it and verified Find the Heir at 10. Next is Kvatch.
+The original sewer integration and the armor pilot remain separate checks.
+
 ## Independent checkpoint checks
 
 These Linux integration tests play **segments from earned saves**. Running

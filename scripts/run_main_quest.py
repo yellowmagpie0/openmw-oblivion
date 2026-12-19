@@ -1,0 +1,68 @@
+"""Play the main quest from Bendu's earned Imperial City sewer exit."""
+import time
+
+from oblivion_campaign_map import travel
+from oblivion_campaign_runtime import FORM, ROOT, run_course, verified_states
+from verify_weynon_amulet_handoff import AMULET, DELIVER, FIND_HEIR, HOUSE, count, form, require
+
+
+def weynon(g):
+    g.wait(0, 'Course player ICPrisonSewerExit01 ', 180)
+    time.sleep(4)
+    g.shot('shore')
+    travel(g, 'Weynon Priory')
+    # A door's origin is above the floor. Walk into activation range using the
+    # same pathfinding and activation command as a conversation.
+    pos = g.move('talk 02461d', 60)
+    g.wait(pos, 'result=teleport ref=' + FORM + '02461d')
+    g.wait(pos, 'Course player WeynonPrioryHouse ', 90)
+    g.walk([(-34,-94,-476), (-30,148,-278), (11,216,-278), (169,214,-152),
+            (318,205,-152), (265,17,-152), (264,-177,-150), (268,-286,-152), (258,-450,-152)])
+    g.save('BeforeJauffre')
+    pos = g.move('talk 01cb98', 45)
+    g.dialogue(pos, '01dc8a')
+    for answer in ('092d81', '01e74a', '01e74b', '092d85', '01e74f', '01e74c', '01e74e'):
+        g.key('1')
+        g.dialogue(pos, answer)
+        if answer == '01e74a':
+            g.shot('amulet')
+    g.shot('heir')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('Delivered')
+
+
+def check_delivery(state, checkpoint):
+    player = state['player']
+    quests = {q['quest']: q for q in state['quests']}
+    tutorial, delivery, heir = (quests[k] for k in (form(0x1E723), DELIVER, FIND_HEIR))
+    require(tutorial['stage'] == 100 and not tutorial['running'], 'Tutorial unfinished')
+    require(player['actor_values']['health.current'] > 0, 'Player dead')
+    require(player['birthsign'] == form(0x1FD9D) and player['class'] == form(0x23787),
+            'Expected Warrior birthsign and class')
+    stage = {'Shore': 20, 'BeforeJauffre': 40, 'Delivered': 100}[checkpoint]
+    finished = stage == 100
+    require(player['cell'] == (form(0x5E3D) if stage == 20 else HOUSE), 'Wrong location')
+    require(count(player, AMULET) == int(not finished), 'Unexpected Amulet of Kings inventory')
+    require(delivery['stage'] == stage and delivery['running'] == (not finished), 'Wrong delivery state')
+    require(heir['stage'] == (10 if finished else 0) and heir['running'] == finished, 'Wrong heir state')
+    if finished:
+        require({form(0x1E74A), form(0x1E74E)} <= set(state['spoken_dialogue_infos'])
+                and delivery['journal'][-1]['stage'] == 100 and heir['journal'][-1]['stage'] == 10,
+                'Missing handoff or news of Martin')
+
+
+def verify_run(out, seed, names):
+    for path, state, saving in verified_states(out, seed, names):
+        check_delivery(state, path.stem if saving else 'Shore')
+        print('Verified', path.name, flush=True)
+        del state
+    return path
+
+
+CHAPTERS = {'weynon': (weynon, ['BeforeJauffre', 'Delivered'])}
+
+
+if __name__ == '__main__':
+    run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
+               ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0)

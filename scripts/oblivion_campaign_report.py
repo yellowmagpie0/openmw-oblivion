@@ -7,6 +7,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 SCENES = {
+    'weynon': ('The Emperor’s last request', 'amulet', 'Bendu brings the Amulet of Kings to Jauffre at Weynon Priory.'),
     'anvil': ('West to Anvil', 'anvil', 'Bendu reaches Horse Whisperer Stables.'),
     'flooded': ('The flooded passage', 'passage', 'Bendu reaches the mercenaries through the tunnels.'),
     'mercenaries': ('On watch', 'watch', 'Bendu overhears the mercenaries without being seen.'),
