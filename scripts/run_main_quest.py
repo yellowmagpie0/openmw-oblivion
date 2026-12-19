@@ -135,6 +135,45 @@ def blood_feast(g):
     g.save('Feast')
 
 
+def cross(g, ref, cell):
+    pos = g.move('use ' + ref)
+    g.wait(pos, 'result=teleport ref=' + FORM + ref)
+    g.wait(pos, 'Course player ' + cell + ' ', 90)
+
+
+def corridors(g):
+    g.wait(0, 'Course player OblivionMqKvatchCitadel ', 180)
+    time.sleep(4)
+    g.rest(1)
+    g.walk(route('hall'))
+    cross(g, '01d126', 'OblivionMqKvatchCitadelHall01')
+    g.shot('corridor')
+    g.walk(route('corridor')[:5])
+    g.walk([(752,1276,515)])
+    pos = g.move('aim 093ee0 -125')
+    g.key('space')
+    g.wait(pos, 'result=animated ref=' + FORM + '093ee0')
+    time.sleep(1.5)
+    g.walk(route('corridor')[5:])
+    cross(g, '093edf', 'OblivionMqKvatchCitadel')
+    g.save('Landing')
+
+
+def ascent(g):
+    g.wait(0, 'Course player OblivionMqKvatchCitadel ', 180)
+    time.sleep(4)
+    g.rest(1)
+    g.walk(route('citadel'))
+    cross(g, '01d580', 'OblivionMqKvatchCitadelHall02')
+    march(g, route('ascent'))
+    cross(g, '085fa5', '')
+    g.shot('crossing')
+    g.save('HighBridge')
+    g.walk(route('crossing'))
+    cross(g, '033b64', 'OblivionMqKvatchSmallTower01')
+    g.save('Reaper')
+
+
 def check_siege(state, checkpoint):
     quests = {q['quest']: q for q in state['quests']}
     for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), [0, 5, 8, 10])]:
@@ -149,6 +188,12 @@ def check_siege(state, checkpoint):
         end = 37 if checkpoint == 'Bridge' else 75
         require(math.dist(player['position'][:3], route('deadlands')[end]) < 80,
                 'Missed the Deadlands trail checkpoint')
+        return
+    if checkpoint in ('Landing', 'HighBridge', 'Reaper'):
+        cells = {'Landing': 0x1D0C8, 'HighBridge': 0x21072, 'Reaper': 0x33B5E}
+        require(player['cell'] == form(cells[checkpoint]), 'Wrong tower checkpoint')
+        if checkpoint == 'Landing':
+            require(player['position'][2] > 300, 'Did not reach the upper level')
         return
     if checkpoint == 'Feast':
         require(player['cell'] == form(0x01d0c8), 'Expected the Blood Feast')
@@ -189,7 +234,7 @@ def check_delivery(state, checkpoint):
 
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
-        if names[0] in ('AtGate', 'Bridge', 'Feast') or (names[0] == 'Barricade' and saving):
+        if names[0] in ('AtGate', 'Bridge', 'Feast', 'Landing', 'HighBridge') or (names[0] == 'Barricade' and saving):
             check_siege(state, path.stem)
         elif names[0] in ('Hill', 'Barricade'):
             check_camp(state)
@@ -216,6 +261,8 @@ CHAPTERS = {
     'gate': (gate, ['AtGate', 'InsideGate']),
     'deadlands': (deadlands, ['Bridge', 'Slope']),
     'feast': (blood_feast, ['Feast']),
+    'corridors': (corridors, ['Landing']),
+    'ascent': (ascent, ['HighBridge', 'Reaper']),
 }
 
 

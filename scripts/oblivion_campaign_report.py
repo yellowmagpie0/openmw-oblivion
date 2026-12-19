@@ -7,6 +7,8 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'corridors': ('The lower halls', 'corridor', 'Bendu finds a way up through the corridors of the citadel.'),
+    'ascent': ('The high bridge', 'crossing', 'A narrow bridge leads across the chasm to the second tower.'),
     'deadlands': ('The Deadlands', 'bridge', 'Bendu fights along the trail toward the citadel.'),
     'feast': ('The Blood Feast', 'tower', 'The path ends at the doors of the great tower.'),
     'barricade': ('The barricade', 'savlian', 'Savlian explains what it will take to reach the chapel.'),

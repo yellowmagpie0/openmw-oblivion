@@ -5,7 +5,7 @@
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Blood Feast entrance.
+The main quest currently covers the shore through the high bridge.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -296,7 +296,8 @@ through the warning at the Kvatch camp. Use `--campaign main` with the
 report command to combine these runs. The linked journal is in
 `build/main-journal-2`. Run 5 climbed the hill. Run 7 verified both
 quests at the barricade and entry into the Kvatch gate. Run 11 crossed the
-Deadlands using Minor Heal and reached the Blood Feast. Next is the ascent.
+Deadlands using Minor Heal and reached the Blood Feast. Runs 13 and 14
+reached the high bridge and second tower. Next is the Sigil Keeper.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
