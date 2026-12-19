@@ -39,6 +39,8 @@ SCENES = {
     'summit': ('Over the ridge', 'summit', 'The trail doubles back among the rocks.'),
     'valley': ('Through the valley', 'valley', 'Bendu turns south once more.'),
     'leafrot-trail': ('Leafrot Cave', 'leafrottrail', 'The necromancer’s hiding place comes into view.'),
+    'mountain': ('Below Cloud Ruler Temple', 'mountain', 'Bendu takes the mountain trail west.'),
+    'farm': ('Applewatch', 'farm', 'The Draconis family farm lies at the foot of the mountain.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),

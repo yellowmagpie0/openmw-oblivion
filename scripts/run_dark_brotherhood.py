@@ -198,6 +198,14 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
+    if name in ('Mountain', 'Farm'):
+        import math
+        goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
+        require(math.dist(state['player']['position'][:3], goal) < 170, 'Short of Applewatch route checkpoint')
+        quest = next(q for q in state['quests'] if q['quest'] == form(0x3005F))
+        require(quest['stage'] == 10 and quest['running'] and count(state['player'], 0x31B2A) == 1,
+                'Lost the second assignment')
+        return
     if name in ('Ridge', 'Plateau', 'Camp', 'River', 'Bank', 'Foothills', 'Summit', 'Valley', 'LeafrotTrail'):
         import math
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
@@ -2289,7 +2297,10 @@ def trek(g, name):
     for i, point in enumerate(points):
         # Tight turns around rocks need the same precision as interior paths.
         tight = name == 'Camp' and i + 1 < len(points) and math.dist(point, points[i + 1]) < 275
-        g.move(('step ' if tight else 'trek ') + ' '.join(map(str, point)), 24)
+        action = 'step ' if tight else 'trek '
+        if name == 'Farm' and i in (18, 19):
+            action = 'vault '
+        g.move(action + ' '.join(map(str, point)), 24)
     g.shot(name.lower())
     g.save(name)
 
@@ -2442,6 +2453,14 @@ def oak(g):
     g.save('Kin')
 
 
+def mountain(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player ChorrolExterior10', 180)
+    time.sleep(4)
+    travel(g, 'Cloud Ruler Temple')
+    trek(g, 'Mountain')
+
+
 CHAPTERS = {
     'recruitment': (recruit, ['Observed', 'Knife']),
     'road': (inn, ['Bruma', 'Road', 'Inn']),
@@ -2524,6 +2543,8 @@ CHAPTERS = {
     'inner': (inner, ['InnerCave']),
     'sands': (sands, ['Sands']),
     'oak': (oak, ['Oak', 'Kin']),
+    'mountain': (mountain, ['Mountain']),
+    'farm': (lambda g: trek(g, 'Farm'), ['Farm']),
 }
 
 
