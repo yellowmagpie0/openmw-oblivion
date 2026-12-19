@@ -1,0 +1,81 @@
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import oblivion_campaign_runtime as runtime
+
+
+class SelectionTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.out = Path(folder.name)
+        self.source = self.out / 'start'
+        self.source.write_text('beginning')
+        self.calls = []
+
+    def attempt(self, directory, seed, chapter):
+        directory.mkdir()
+        self.calls.append((chapter, seed.read_text()))
+        if chapter == 'second' and len(self.calls) == 2:
+            (directory / 'partial').write_text('never resume here')
+            raise runtime.RetryableAction('blocked door')
+        result = directory / 'checkpoint'
+        result.write_text(chapter)
+        info = dict(sha256=runtime.digest(result), input_sha256=runtime.digest(seed))
+        (directory / 'verified.json').write_text(json.dumps(info))
+        return result
+
+    def run_pair(self, attempt, retries=1):
+        runtime.run_selection(self.out, self.source, {'first': ['A'], 'second': ['B']},
+                              attempt, retries, 'Main quest')
+
+    @patch('oblivion_campaign_report.publish')
+    def test_retry_uses_only_last_verified_save(self, publish):
+        self.run_pair(self.attempt)
+        self.assertEqual(self.calls, [('first', 'beginning'), ('second', 'first'), ('second', 'first')])
+        self.assertTrue((self.out / 'failed/second/1/partial').exists())
+        progress = json.loads((self.out / 'progress.json').read_text())
+        self.assertTrue(progress['passed'])
+        self.assertEqual(progress['completed'], ['first', 'second'])
+        self.assertEqual(publish.call_args.kwargs['failures'][0]['reason'], 'blocked door')
+
+    def test_exhaustion_records_failure(self):
+        with self.assertRaises(runtime.RetryableAction):
+            self.run_pair(self.attempt, 0)
+        result = json.loads((self.out / 'results.json').read_text())
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['completed'], ['first'])
+        self.assertTrue((self.out / result['failures'][0]['evidence'] / 'partial').exists())
+
+    def test_semantic_failure_is_final(self):
+        action = Mock(side_effect=ValueError('missing amulet'))
+        with self.assertRaisesRegex(ValueError, 'missing amulet'):
+            self.run_pair(action, 2)
+        action.assert_called_once()
+        self.assertEqual(json.loads((self.out / 'results.json').read_text())['status'], 'failed')
+
+    def test_tampered_seed_cannot_be_retried(self):
+        def corrupt(directory, seed, chapter):
+            directory.mkdir()
+            seed.write_text('changed')
+            raise runtime.RetryableAction('blocked door')
+
+        with self.assertRaisesRegex(ValueError, 'Input changed'):
+            self.run_pair(corrupt)
+
+    def test_time_limit_kills_private_session(self):
+        process = Mock(pid=123)
+        process.wait.side_effect = runtime.subprocess.TimeoutExpired('gamescope', 5)
+        with patch.object(runtime, 'setup'), patch.object(runtime.subprocess, 'Popen') as start, \
+                patch.object(runtime.os, 'killpg') as stop:
+            start.return_value.__enter__.return_value = process
+            with self.assertRaises(runtime.subprocess.TimeoutExpired):
+                runtime.run_chapter(self.out / 'chapter', self.source, self.out, self.out,
+                                    'first', __file__, ['A'], Mock(), 0, 5)
+            self.assertTrue(start.call_args.kwargs['start_new_session'])
+            stop.assert_called_once_with(123, runtime.signal.SIGKILL)

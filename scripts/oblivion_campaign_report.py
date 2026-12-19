@@ -155,8 +155,9 @@ SCENES = {
 }
 
 
-def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood'):
+def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood', failures=()):
     catalog = MAIN_SCENES if title == 'Main quest' else SCENES
+    difficulty = '0' if title == 'Main quest' else '−100'
     heading = escape(title)
     previous = digest(source)
     rows = []
@@ -203,10 +204,10 @@ section{{margin-top:2em;padding-top:1.5em;border-top:1px solid #60463d}}
 small,summary,code{{font:14px/1.5 monospace;color:#dfb788;overflow-wrap:anywhere}}
 small{{letter-spacing:.15em;text-transform:uppercase}}summary{{cursor:pointer}}img{{width:100%;display:block}}
 </style><main><small>Oblivion · Bendu Olo</small><h1>{heading}</h1>
-<p>{len(rows)} verified chapters · {count} checkpoints · Difficulty −100</p>
+<p>{len(rows)} verified chapters · {count} checkpoints · Difficulty {difficulty} · {len(failures)} retried attempts</p>
 {''.join(scenes)}</main></html>"""
     (out / 'index.html').write_text(page, encoding='utf-8')
-    (out / 'results.json').write_text(json.dumps(dict(passed=True, chapters=rows), indent=2) + '\n')
+    (out / 'results.json').write_text(json.dumps(dict(passed=True, chapters=rows, failures=failures), indent=2) + '\n')
 
 
 def combine(out, runs, source, chapters, *, title='Dark Brotherhood'):

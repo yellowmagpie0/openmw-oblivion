@@ -1,5 +1,31 @@
 # Unattended campaign checks
 
+## Unattended test job
+
+Run on a worker with the private seed, game data and dependencies below.
+Use a new output directory for each job. The process exits zero after
+all selected chapters and the final report pass. No interactive input
+or model connection is needed.
+
+```sh
+python3 scripts/run_dark_brotherhood.py --output build/db-job-001 --retries 2
+```
+
+Both campaign runners default to zero retries. With `--retries 2`, a
+player death, an unavailable interaction or a timed-out action gets up
+to two more attempts in a fresh game from the same hash-checked input.
+Each failed attempt moves to `failed/CHAPTER/NUMBER`. Engine crashes,
+mismatched evidence, quest failures and the wall time limit stop the job.
+The wall time limit defaults to 1800 seconds per game process and can
+be set with `--chapter-timeout`. Allow several hours for the full job.
+
+Read `progress.json` for the current chapter, completed chapters and
+retry history. Archive the entire output directory even on failure.
+`results.json` records success or failure and the retries. A successful
+run with retries is distinguishable from a clean first-attempt pass.
+Run 281 exercised recovery with an injected interruption in a private
+test wrapper. Attempt two completed the clue from the original input.
+
 ## Dark Brotherhood from Bruma through the weekly reset
 
 The default command plays 139 chapters from before recruitment through

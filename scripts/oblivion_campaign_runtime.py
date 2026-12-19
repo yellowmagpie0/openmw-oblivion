@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -44,6 +45,10 @@ def setup(out, data, build, difficulty=-100):
         (out / f'observer/{name}.txt').touch()
 
 
+class RetryableAction(RuntimeError):
+    """A player action can be attempted again from the verified input."""
+
+
 class Game:
     def __init__(self, out, process):
         self.out = out
@@ -67,6 +72,8 @@ class Game:
             lines = self.since(pos)
             failure = re.search(r'Failed to load saved game|onFrame failed|native death callback: .*actor=dynamic:player', lines)
             if failure:
+                if failure.group().startswith('native death callback:'):
+                    raise RetryableAction(failure.group())
                 raise RuntimeError(failure.group())
             found = re.search(pattern, lines)
             if found:
@@ -108,7 +115,7 @@ class Game:
                 self.move('idle')
             return pos
         if event[1] != 'arrived':
-            raise RuntimeError(line)
+            raise RetryableAction(line)
         return pos
 
     def walk(self, points):
@@ -209,9 +216,11 @@ def play(out, seed, build, action, campaign):
         g = Game(out, process)
         try:
             action(g)
-        except Exception:
+        except Exception as error:
             traceback.print_exc()
             g.shot('failure')
+            if isinstance(error, (RetryableAction, TimeoutError)) and process.poll() is None:
+                write(out / 'retryable.txt', str(error))
             raise
         finally:
             write(out / 'observer/save.txt', 'quit')
@@ -220,6 +229,8 @@ def play(out, seed, build, action, campaign):
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait()
+            if process.returncode:
+                (out / 'retryable.txt').unlink(missing_ok=True)
         if process.returncode:
             raise RuntimeError(f'Engine exit {process.returncode}')
     write(out / 'finished.txt', 'completed')
@@ -243,10 +254,14 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     p.add_argument('--data', type=Path, default=Path.home() / '.local/share/Steam/steamapps/common/Oblivion/Data')
     p.add_argument('--through', choices=chapters, default=list(chapters)[-1])
     p.add_argument('--resume', type=Path, help='Directory of the preceding verified chapter')
+    p.add_argument('--retries', type=int, default=0, help='Extra attempts per stalled action or death')
+    p.add_argument('--chapter-timeout', type=int, default=1800, help='Wall time limit per game in seconds')
     p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
     args = p.parse_args()
     out, build = args.output.resolve(), args.build.resolve()
     seed = args.seed.resolve()
+    if args.retries < 0 or args.chapter_timeout < 1:
+        p.error('Retries must be nonnegative and the chapter timeout must be positive')
     if os.getenv('OPENMW_OBSCRIPT_EVENTS'):
         p.error('Unset OPENMW_OBSCRIPT_EVENTS')
     if args.inside:
@@ -259,24 +274,73 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     seed = seed.resolve(strict=True)
     if start > steps.index(args.through):
         p.error('Already past requested chapter')
-    source = seed
-    selected = steps[start:steps.index(args.through) + 1]
-    for chapter in selected:
-        seed = run_chapter(out / chapter, seed, build, args.data.resolve(), chapter,
-                           script, chapters[chapter][1], verify_run, difficulty)
+    selected = {name: chapters[name][1] for name in steps[start:steps.index(args.through) + 1]}
+
+    def attempt(directory, checkpoint, chapter):
+        return run_chapter(directory, checkpoint, build, args.data.resolve(), chapter,
+                           script, selected[chapter], verify_run, difficulty, args.chapter_timeout)
+
+    run_selection(out, seed, selected, attempt, args.retries, title)
+
+
+def run_selection(out, seed, selected, attempt, retries, title):
     from oblivion_campaign_report import publish
-    publish(out, {name: chapters[name][1] for name in selected}, source, title=title)
+    source = seed
+    previous = digest(seed)
+    progress = dict(passed=False, status='running', completed=[], failures=[])
+    try:
+        for chapter in selected:
+            for number in range(1, retries + 2):
+                progress.update(chapter=chapter, attempt=number, input_sha256=previous)
+                write(out / 'progress.json', json.dumps(progress))
+                if digest(seed) != previous:
+                    raise ValueError(f'Input changed before {chapter}')
+                directory = out / chapter
+                print(f'{chapter} attempt {number}', flush=True)
+                try:
+                    result = attempt(directory, seed, chapter)
+                except RetryableAction as error:
+                    failed = out / 'failed' / chapter / str(number)
+                    failed.parent.mkdir(parents=True, exist_ok=True)
+                    directory.rename(failed)
+                    progress['failures'].append(dict(chapter=chapter, attempt=number, reason=str(error),
+                                                     evidence=str(failed.relative_to(out))))
+                    if number > retries:
+                        raise
+                    continue
+                info = json.loads((directory / 'verified.json').read_text())
+                if info['input_sha256'] != previous or digest(result) != info['sha256']:
+                    raise ValueError(f'Broken checkpoint at {chapter}')
+                seed, previous = result, info['sha256']
+                progress['completed'].append(chapter)
+                break
+        publish(out, selected, source, title=title, failures=progress['failures'])
+    except Exception as error:
+        progress.update(status='failed', error=str(error))
+        write(out / 'results.json', json.dumps(progress, indent=2))
+        raise
+    else:
+        progress.update(status='passed', passed=True)
+    finally:
+        write(out / 'progress.json', json.dumps(progress))
 
 
-def run_chapter(out, seed, build, data, chapter, script, names, verify_run, difficulty):
+def run_chapter(out, seed, build, data, chapter, script, names, verify_run, difficulty, timeout):
     out.mkdir()
     setup(out, data, build, difficulty)
     with (out / 'display.log').open('wb') as log:
-        subprocess.run(['gamescope', '--backend', 'headless', '-W', '1280', '-H', '720', '-w', '1280',
+        command = ['gamescope', '--backend', 'headless', '-W', '1280', '-H', '720', '-w', '1280',
                         '-h', '720', '-r', '30', '--', sys.executable, Path(script).resolve(), '--output', out, '--build', build,
-                        '--seed', seed, '--through', chapter, '--inside'],
-                       stdout=log, stderr=subprocess.STDOUT, check=True)
-    if not (out / 'finished.txt').exists():
+                        '--seed', seed, '--through', chapter, '--inside']
+        with subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, start_new_session=True) as display:
+            try:
+                status = display.wait(timeout)
+            except BaseException:
+                os.killpg(display.pid, signal.SIGKILL)
+                raise
+    if (out / 'retryable.txt').exists():
+        raise RetryableAction((out / 'retryable.txt').read_text().strip())
+    if status or not (out / 'finished.txt').exists():
         raise RuntimeError(f'See {out}/display.log')
     result = verify_run(out, seed, names)
     write(out / 'verified.json', json.dumps(dict(chapter=chapter, input_sha256=digest(seed),
