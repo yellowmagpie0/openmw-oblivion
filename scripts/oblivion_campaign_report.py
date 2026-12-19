@@ -42,6 +42,7 @@ SCENES = {
     'mountain': ('Below Cloud Ruler Temple', 'mountain', 'Bendu takes the mountain trail west.'),
     'farm': ('Applewatch', 'farm', 'The Draconis family farm lies at the foot of the mountain.'),
     'gifts': ('A mother’s errand', 'gifts', 'Perennia entrusts Bendu with the names of her children and a hundred gold for gifts.'),
+    'matthias': ('Behind a locked door', 'matthias', 'Bendu slips upstairs in Talos Plaza after midnight, then escapes through the north gate.'),
     'oak': ('The Great Oak', 'oak', 'Five hundred gold and a new set of orders await in Chorrol.'),
     'sands': ('The Sands of Resolve', 'sands', 'Bendu follows Celedaen on his northbound patrol.'),
     'inner': ('Leafrot Hollow', None, 'Beyond the study lies Celedaen’s patrol.'),

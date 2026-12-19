@@ -198,7 +198,7 @@ PURGE = ['025050', '025744', '025746', '025745', '0250fd', '0250fe', '0250fc']
 def check_progress(state, name):
     from verify_noon_inscription import form, count, require
     from verify_dark_sanctuary import verify_state
-    family = ('GiftList', 'Perennia')
+    family = ('GiftList', 'Perennia', 'Matthias')
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
@@ -2279,6 +2279,43 @@ def perennia(g):
     g.save('Perennia')
 
 
+def matthias(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player AppleWatchExterior ', 180)
+    time.sleep(4)
+    sheathe(g)
+    travel(g, 'Imperial City Talos Plaza District')
+    wait_until(g, 0)
+    guarded(g, 'draconis')
+    g.walk([(20058,61121,3531)])
+    house = 'ICTalosPlazaMatthiasDraconisHouse'
+    door(g, '02c3b1', house + ' ')
+    guarded(g, 'draconis-stairs')
+    g.move('sneak')
+    pos = g.move('use 037dd5')
+    g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '037dd5')
+    time.sleep(.7)
+    g.x('mousemove', 641, 347, 'click', 1, 'sleep', .46, 'click', 1)
+    g.wait(pos, 'result=lockpick_manual_opened ref=' + FORM + '037dd5', 8)
+    g.wait(pos, 'Course player ' + house + 'Upstairs ', 60)
+    g.move('locate 031000')
+    g.move('approach 031000', 35)
+    g.move('focus 031000 55 115')
+    g.shot('matthias')
+    g.key('f')
+    time.sleep(1)
+    g.kill('031000', 55, reach=115)
+    g.move('stand')
+    g.walk([(2050,2032,7120), (2220,2040,7120), (2350,2030,7120), (2416,1981,7120)])
+    door(g, '037de7', house + ' ')
+    guarded(g, 'downstairs')
+    door(g, '02c28e', 'ICTalosPlazaDistrict')
+    guarded(g, 'north-gate')
+    g.walk([(22292,67223,3657)])
+    door(g, '02c390', 'ICElvenGardensDistrict')
+    g.save('Matthias')
+
+
 def silencer(g):
     from oblivion_campaign_map import travel
     cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
@@ -2600,6 +2637,7 @@ CHAPTERS = {
     'mountain': (mountain, ['Mountain']),
     'farm': (lambda g: trek(g, 'Farm'), ['Farm']),
     'gifts': (perennia, ['GiftList', 'Perennia']),
+    'matthias': (matthias, ['Matthias']),
 }
 
 
