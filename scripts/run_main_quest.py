@@ -32,6 +32,33 @@ def weynon(g):
     g.save('Delivered')
 
 
+def camp(g):
+    g.wait(0, 'Course player WeynonPrioryHouse ', 180)
+    g.walk([(270,-250,-150), (320,15,-152), (318,205,-152), (169,214,-152),
+            (11,216,-278), (-30,148,-278), (-34,-94,-476), (-35,-256,-476)])
+    pos = g.move('use 0260e5')
+    g.wait(pos, 'Course player WeynonPrioryExterior ', 90)
+    time.sleep(3)
+    g.rest(1)
+    travel(g, 'Kvatch')
+    g.dialogue(pos, '032d3d')
+    g.shot('refugee')
+    for answer in ('032d41', '032d42', '05d2cc'):
+        g.key('1')
+        g.dialogue(pos, answer)
+    g.click(988,655)
+    time.sleep(2)
+    g.save('Camp')
+
+
+def check_camp(state):
+    quests = {q['quest']: q for q in state['quests']}
+    require(quests[FIND_HEIR]['stage'] == 10 and quests[FIND_HEIR]['running'], 'Lost Find the Heir')
+    require(quests[form(0x224D8)]['stage'] == 0 and
+            {form(i) for i in (0x32D3D, 0x32D41, 0x32D42, 0x5D2CC)} <= set(state['spoken_dialogue_infos']),
+            'Missing Kvatch warning')
+
+
 def check_delivery(state, checkpoint):
     player = state['player']
     quests = {q['quest']: q for q in state['quests']}
@@ -54,13 +81,22 @@ def check_delivery(state, checkpoint):
 
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
-        check_delivery(state, path.stem if saving else 'Shore')
+        if names[0] == 'Camp':
+            if saving:
+                check_camp(state)
+            else:
+                check_delivery(state, 'Delivered')
+        else:
+            check_delivery(state, path.stem if saving else 'Shore')
         print('Verified', path.name, flush=True)
         del state
     return path
 
 
-CHAPTERS = {'weynon': (weynon, ['BeforeJauffre', 'Delivered'])}
+CHAPTERS = {
+    'weynon': (weynon, ['BeforeJauffre', 'Delivered']),
+    'camp': (camp, ['Camp']),
+}
 
 
 if __name__ == '__main__':

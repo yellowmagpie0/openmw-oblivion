@@ -6,8 +6,12 @@ from pathlib import Path
 
 from verify_isles_roundtrip import digest
 
-SCENES = {
+MAIN_SCENES = {
+    'camp': ('Refugees at Kvatch', 'refugee', 'A survivor warns Bendu about the road to the city.'),
     'weynon': ('The Emperor’s last request', 'amulet', 'Bendu brings the Amulet of Kings to Jauffre at Weynon Priory.'),
+}
+
+SCENES = {
     'anvil': ('West to Anvil', 'anvil', 'Bendu reaches Horse Whisperer Stables.'),
     'flooded': ('The flooded passage', 'passage', 'Bendu reaches the mercenaries through the tunnels.'),
     'mercenaries': ('On watch', 'watch', 'Bendu overhears the mercenaries without being seen.'),
@@ -151,6 +155,7 @@ SCENES = {
 
 
 def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood'):
+    catalog = MAIN_SCENES if title == 'Main quest' else SCENES
     heading = escape(title)
     previous = digest(source)
     rows = []
@@ -178,7 +183,7 @@ def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood'
         if previous != saves[-1]['save_sha256'] or (directory / info['save']).resolve() != path:
             raise ValueError(f'Broken output chain at {name}')
         rows.append(dict(chapter=name, run=directory.parent.name, input_sha256=info['input_sha256'], sha256=previous, saves=expected))
-        title, image, caption = SCENES[name]
+        title, image, caption = catalog[name]
         photo = ''
         if image:
             data = base64.b64encode((directory / (image + '.png')).read_bytes()).decode()
@@ -203,7 +208,7 @@ small{{letter-spacing:.15em;text-transform:uppercase}}summary{{cursor:pointer}}i
     (out / 'results.json').write_text(json.dumps(dict(passed=True, chapters=rows), indent=2) + '\n')
 
 
-def combine(out, runs, source, chapters):
+def combine(out, runs, source, chapters, *, title='Dark Brotherhood'):
     """Require contiguous chapter names in the supplied run order and recheck every hash."""
     selected = {}
     for run in runs:
@@ -219,16 +224,22 @@ def combine(out, runs, source, chapters):
     if list(selected) != names[first:first + len(selected)]:
         raise ValueError('Missing or out-of-order chapters')
     out.mkdir(parents=True)
-    publish(out, {n: chapters[n] for n in selected}, source, directories=selected)
+    publish(out, {n: chapters[n] for n in selected}, source, directories=selected, title=title)
 
 
 if __name__ == '__main__':
     import argparse
-    from run_dark_brotherhood import CHAPTERS
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--campaign', choices=['brotherhood', 'main'], default='brotherhood')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seed', type=Path, required=True)
     parser.add_argument('runs', nargs='+', type=Path)
     args = parser.parse_args()
+    if args.campaign == 'main':
+        from run_main_quest import CHAPTERS
+        title = 'Main quest'
+    else:
+        from run_dark_brotherhood import CHAPTERS
+        title = 'Dark Brotherhood'
     combine(args.output.resolve(), [run.resolve(strict=True) for run in args.runs],
-            args.seed, {name: chapter[1] for name, chapter in CHAPTERS.items()})
+            args.seed, {name: chapter[1] for name, chapter in CHAPTERS.items()}, title=title)

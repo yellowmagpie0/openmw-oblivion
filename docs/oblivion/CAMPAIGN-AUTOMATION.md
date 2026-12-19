@@ -234,7 +234,10 @@ python3 scripts/run_main_quest.py --output build/main-course-001
 ```
 
 Run `build/main-auto3` loaded Shore, checked the amulet before meeting
-Jauffre, delivered it and verified Find the Heir at 10. Next is Kvatch.
+Jauffre, delivered it and verified Find the Heir at 10. Run 4 continued
+through the warning at the Kvatch camp. Use `--campaign main` with the
+report command to combine these runs. The linked journal is in
+`build/main-journal-1`. Next is the barricade.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
