@@ -17,7 +17,8 @@ def inspect(path, stage, cell, *, speak=0, sanctuary_clean=False, already_paid=F
 
 
 def inspect_state(state, stage, cell, *, speak=0, sanctuary_clean=False, already_paid=False, days_since_payment=0,
-                  label="campaign", starting_gold=3766, reply=0x90795, require_unequipped=True):
+                  label="campaign", starting_gold=3766, reply=0x90795, require_unequipped=True,
+                  assignment=(0x86721, 0x86725)):
     player = state["player"]
     quests = {q["quest"]: q for q in state["quests"]}
     refs = {r["key"]: r for r in state["references"]}
@@ -54,8 +55,16 @@ def inspect_state(state, stage, cell, *, speak=0, sanctuary_clean=False, already
             require(all(refs[form(i)]["enabled"] for i in (0x86757, 0x86758, 0x86759)),
                     f"Missing Sanctuary recruits in {label}")
         if speak >= 4 or already_paid:
-            require(all(form(i) in infos for i in (0x86710, 0x86721, 0x86725, 0x86733)),
-                    f"Missing Dahlima and Blackrose assignment in {label}")
+            if assignment is None:
+                # A first visit must yield exactly one city and one petitioner.
+                pair = []
+                for choices in (range(0x86711, 0x86724), range(0x86724, 0x86733)):
+                    selected = [i for i in choices if form(i) in infos]
+                    require(len(selected) == 1, f"Missing or ambiguous assignment in {label}")
+                    pair.append(selected[0])
+                assignment = tuple(pair)
+            require(all(form(i) in infos for i in (0x86710, *assignment, 0x86733)),
+                    f"Missing statue assignment in {label}")
         if speak == 5 or already_paid:
             require(form(0xA09F) in infos and flags[0]["value"] == int(state["globals"][form(0x39)]) + 7 - days_since_payment,
                     f"Missing payment or weekly deadline in {label}")

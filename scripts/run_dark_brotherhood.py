@@ -219,6 +219,10 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
+    if name == 'Petition':
+        from verify_dark_listener import PLAZA, inspect_state
+        return inspect_state(state, 100, PLAZA, label=name, starting_gold=3819, reply=0x90796,
+                             speak=4, sanctuary_clean=True, assignment=None)
     if name in ('Named', 'Listener', 'Whispers'):
         from verify_dark_listener import CRYPT, SANCTUARY, inspect_state
         if name == 'Named':
@@ -3324,6 +3328,27 @@ def listener(g):
     g.save('Whispers')
 
 
+def petition(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    guarded(g, 'leaveArquen')
+    door(g, '026e69', 'CheydinhalExterior')
+    time.sleep(3)
+    travel(g, 'Bravil')
+    guarded(g, 'petition')
+    g.move('focus 06bd12 122')
+    pos = g.move('aim 06bd12 175')
+    g.key('space')
+    for topic in ('086708', '086707', '086706', '086705'):
+        g.wait(pos, 'say topic=' + FORM + topic + ' info=', 60)
+        if topic == '086708':
+            g.move('aim 06bd12 320')
+        if topic == '086706':
+            g.shot('petition')
+    time.sleep(2)
+    g.save('Petition')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3617,6 +3642,7 @@ CHAPTERS = {
     'crypt': (crypt, ['Statue', 'Crypt']),
     'bellamont': (bellamont, ['Betrayal', 'Defeat']),
     'listener': (listener, ['Named', 'Listener', 'Whispers']),
+    'petition': (petition, ['Petition']),
 }
 
 

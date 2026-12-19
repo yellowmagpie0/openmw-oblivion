@@ -170,7 +170,9 @@ both victims, player credit, Arquen and the protected Night Mother.
 Run 271 verified the Listener, changed blade and
 Whispers handoff. Arquen still had her torch equipped, reported separately.
 Wrong gold, reply and strict torch expectations failed as expected.
-Next is the weekly assignment. All 690
+Run 272 verified a different petition from
+the earlier playthrough. In-memory variants rejected missing and ambiguous
+assignments. Next is the Sanctuary payment. All 690
 Python tests passed through A Matter of Honor in `build/dark-auto-python16`.
 The linked journal at `build/brotherhood-journal-11/index.html` covers 128 chapters
 and 164 saves over multiple invocations.
