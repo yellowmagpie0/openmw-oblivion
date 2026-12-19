@@ -17,14 +17,10 @@ python3 scripts/run_dark_brotherhood.py --output build/db-course-001 \
 On success the runner writes a self-contained `index.html` with screenshots
 and a machine-readable `results.json` covering only the chapters selected
 for this invocation. Use the process exit status in automation.
-The command stops on failure. To run only part of it, use
-`--through recruitment`, `road`, `rufio`, `sanctuary`, `family`,
-`boarding`, `captain`, `report`, `offer`, `cellar`, `accident`, `sufferthorn`,
-`drain`, `sewers`, `crossing`, `prison`, `dreth`, `scales`, `chorrol`,
-`witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
-`atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
-`abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau`, `camp`, `river`, `bank`, `foothills`, `summit`, `valley`, `leafrot-trail`, `study`, `inner`, `sands`, `oak`, `mountain`, `farm`, `gifts`, `matthias`, `waterside`, `lowlands`, `muck`, `sibylla`, `riders`, `niben`, `marsh`, `blankenmarch`, `highroad`, `blackwood`, `dragon`, `andreas`, `sisters` or `caelia`. To continue
+The command stops on failure. Use `--through rufio` to stop after Rufio
+or `--through well` to finish Next of Kin. Run
+`python3 scripts/run_dark_brotherhood.py --help` for every chapter name
+in play order. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -132,10 +128,20 @@ activation script. Run 189 cleared the skeleton and verified entry to Leafrot Ho
 Run 194 verified the combat outcome after detection. The hourglass
 branch was checked against the earlier manual Sands save only. Run 196 verified the return to Chorrol,
 Dar-Ma’s greeting, the 500 gold and second orders. Runs 203 and 206 passed the
-mountain descent to Applewatch. Run 212 verified Perennia’s gift list, 100 gold and first credited death. Run 215 picked the private door, reached Matthias by pathfinding around the chair and escaped to Elven Gardens. Run 216 verified all three sections of the trail to Muck Valley in one invocation. Run 219 verified Sibylla and the third credited death after fixing the stagger response seen in 218. Run 220 retraced the cave and reached Five Riders Stables. Run 222 verified six consecutive chapters from the stables to the Drunken Dragon. Run 223 verified Andreas’s reply, attack and fourth credited death. Run 229 fought off the mudcrab and two scamps before travelling to the Three Sisters. Run 230 met Caelia in her room and verified stage 30. Next is the Skingrad well.
-All 688 Python tests passed through Perennia in `build/dark-auto-python14`.
-The linked journal at `build/brotherhood-journal-8/index.html` covers 84 chapters
-and 112 saves over multiple invocations.
+mountain descent to Applewatch. Run 212 verified Perennia’s gift list, 100 gold
+and first credited death. Run 215 picked the private door, reached Matthias by
+pathfinding around the chair and escaped to Elven Gardens. Run 216 verified all
+three sections of the trail to Muck Valley in one invocation. Run 219 verified
+Sibylla and the third credited death after fixing the stagger response seen in
+218. Run 220 retraced the cave and reached Five Riders Stables. Run 222 verified
+six consecutive chapters from the stables to the Drunken Dragon. Run 223
+verified Andreas’s reply, attack and fourth credited death. Run 229 fought off
+the mudcrab and two scamps before travelling to the Three Sisters. Run 230 met
+Caelia in her room and verified stage 30. Run 231 verified the well reward and
+opened Broken Vows. Next is J’Ghasta.
+All 689 Python tests passed through Next of Kin in `build/dark-auto-python15`.
+The linked journal at `build/brotherhood-journal-9/index.html` covers 100 chapters
+and 129 saves over multiple invocations.
 On replay, 184 passed through Ocheeva. Run 197 cleared the training room after
 moving closer to Gogron before striking.
 Run 200 cleared the brothers. Runs 208 and 210 verified Telaendril in the

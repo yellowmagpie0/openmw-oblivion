@@ -208,6 +208,9 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name in ('Well', 'Vows'):
+        from verify_dark_next_of_kin import inspect_state
+        return inspect_state(state, 5, collected=name == 'Vows', at_well=True)
     if name == 'Sisters':
         import math
         from verify_dark_next_of_kin import inspect_state
@@ -434,6 +437,13 @@ def verify_run(out, seed, names):
         state = load_save(path)
         if e in saves:
             require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+        if names[0] == 'Well':
+            if e in loads:
+                gold, infamy = check_progress(state, 'Caelia')
+            elif path.stem == 'Well':
+                require(check_progress(state, 'Well') == (gold, infamy), 'Unexpected reward before the well')
+            else:
+                require(check_progress(state, 'Vows') == (gold + 500, infamy + 1), 'Unexpected well reward')
         if names[0] == 'GiftList':
             if e in loads:
                 initial_gold = count(state['player'], 15)
@@ -2550,6 +2560,29 @@ def caelia(g):
     g.save('Caelia')
 
 
+def well(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player LeyawiinThreeSistersInnRoom01 ', 180)
+    sheathe(g)
+    door(g, '03850f', 'LeyawiinThreeSistersInn ')
+    g.walk(reversed(json.loads((DRIVER / 'paths.json').read_text())['caelia-stairs']))
+    g.walk([(12,-434,2)])
+    door(g, '03850b', 'LeyawiinCathedral')
+    travel(g, 'Castle Skingrad')
+    door(g, '0288f5', 'SkingradCastleCourtyard')
+    g.walk([(1593,871,1010), (1376,740,1018), (1102,832,1052), (1080,737,1050)])
+    g.save('Well')
+    pos = g.move('aim 031001 25')
+    g.key('space')
+    g.wait(pos, 'kind=loot result=opened ref=' + FORM + '031001')
+    time.sleep(.8)
+    g.shot('well')
+    g.click(1000,638)
+    g.wait(pos, 'setstage quest=' + FORM + '02ff1e stage=10')
+    time.sleep(1)
+    g.save('Vows')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -2806,6 +2839,7 @@ CHAPTERS = {
     'andreas': (andreas, ['Andreas']),
     'sisters': (sisters, ['Sisters']),
     'caelia': (caelia, ['Caelia']),
+    'well': (well, ['Well', 'Vows']),
 }
 
 
