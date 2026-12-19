@@ -10,7 +10,10 @@ ALVAL = form(0x359C4)
 
 
 def inspect(path, stage, *, at_stump=False):
-    state = load_save(path)
+    return inspect_state(load_save(path), stage, at_stump=at_stump)
+
+
+def inspect_state(state, stage, *, at_stump=False):
     player = state["player"]
     refs = {ref["key"]: ref for ref in state["references"]}
     quests = {quest["quest"]: quest for quest in state["quests"]}
@@ -18,7 +21,7 @@ def inspect(path, stage, *, at_stump=False):
     collected = stage == 100
     require(honor["stage"] == stage and honor["running"] != collected
             and [e["stage"] for e in honor["journal"]] == [s for s in (10, 20, 100) if s <= stage],
-            f"Unexpected A Matter of Honor journal in {path.name}")
+            "Unexpected A Matter of Honor journal")
     alval_life = next(v for v in state["native_actor_life"] if v["actor"] == ALVAL)
     if stage == 10:
         require(alval_life["phase"] == 0 and player["cell"] == form(0x302F4), "Expected a living Alval at the inn")

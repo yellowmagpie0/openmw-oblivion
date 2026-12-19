@@ -213,6 +213,9 @@ def check_progress(state, name):
     if name in family:
         from verify_dark_next_of_kin import inspect_state
         return inspect_state(state, family.index(name))
+    if name in ('Fredas', 'Alval'):
+        from verify_dark_matter_of_honor import inspect_state
+        return inspect_state(state, 10 if name == 'Fredas' else 20)[:2]
     if name in ('Fisherman', 'Redman', 'BlankenmarchReturn', 'Coffin', 'Honor'):
         import math
         from verify_dark_final_justice import inspect_state
@@ -2768,6 +2771,78 @@ def coffin(g):
     g.save('Honor')
 
 
+def olavs(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player FortRedmanExterior', 180)
+    hit = re.compile('melee hit committed: actor=' + FORM + '(06de09|0c46cf) .*victim=dynamic:player')
+    for attempt in range(2):
+        pos = g.mark() if attempt else 0
+        time.sleep(8 if not attempt else 4)
+        attack = hit.search(g.since(pos))
+        if not attack:
+            break
+        stance = g.move('stance')
+        if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+            g.key('f')
+            time.sleep(1)
+        g.kill(attack[1], 30 if attack[1] == '06de09' else 55, reach=110)
+    guarded(g, 'leave-redman')
+    sheathe(g)
+    start = g.mark()
+    travel(g, 'Bruma East Gate')
+    g.move('approach 030400', 40)
+    door(g, '030400', 'BrumaOlavsTapAndTack')
+    wait_until(g, 17)
+    # The schedule names Olav's on Fredas. He can still be on the road.
+    fredas = re.compile('actor=' + FORM + '0359c4 package=' + FORM + '(0661fe|0c56e6|0c56ed|0c56ee) ')
+    for day in range(7):
+        if fredas.search(g.since(start)):
+            break
+        if day < 6:
+            start = g.mark()
+            g.rest(24)
+    else:
+        raise RuntimeError('No Fredas package for Alval')
+    pos = g.move('locate 0359c4')
+    if 'Course location BrumaOlavsTapAndTack ' in g.since(pos):
+        g.move('aim 0359c4 60')
+    g.shot('fredas')
+    g.save('Fredas')
+
+
+def alval(g):
+    from oblivion_campaign_map import travel
+    g.wait(0, 'Course player BrumaOlavsTapAndTack', 180)
+    time.sleep(4)
+    wait_until(g, 18)
+    door(g, '03037c', 'BrumaExterior')
+    travel(g, 'Leyawiin - Castle')
+    guarded(g, 'uvani')
+    g.move('sneak')
+    door(g, '033e24', 'LeyawiinAlvalUvanisHouse')
+    g.move('stand')
+    wait_until(g, 17)
+    g.move('sneak')
+    door(g, '033e12', 'LeyawiinExterior15')
+    pos = g.move('locate 0359c4')
+    location = g.wait(pos, r'Course location (\w*) ')[1]
+    if location == 'LeyawiinExterior24':
+        g.move('stand')
+        travel(g, 'Leyawiin - West Gate')
+        g.move('sneak')
+    elif location != 'LeyawiinExterior15':
+        raise RuntimeError(f'Alval left Leyawiin: {location}')
+    g.move('focus 0359c4 62 96')
+    g.shot('alval')
+    sheathe(g)
+    g.key('f')
+    time.sleep(1)
+    g.kill('0359c4', 62, reach=96)
+    g.move('stand')
+    time.sleep(1)
+    g.save('Alval')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3034,6 +3109,8 @@ CHAPTERS = {
     'fisherman': (lambda g: trek(g, 'Fisherman'), ['Fisherman']),
     'redman': (lambda g: trek(g, 'Redman'), ['Redman']),
     'coffin': (coffin, ['Coffin', 'Honor']),
+    'olavs': (olavs, ['Fredas']),
+    'alval': (alval, ['Alval']),
 }
 
 
