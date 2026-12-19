@@ -79,3 +79,18 @@ class SelectionTest(unittest.TestCase):
                                     'first', __file__, ['A'], Mock(), 0, 5)
             self.assertTrue(start.call_args.kwargs['start_new_session'])
             stop.assert_called_once_with(123, runtime.signal.SIGKILL)
+
+    def test_modal_shutdown_preserves_retry_but_crash_does_not(self):
+        (self.out / 'observer').mkdir()
+        for code, retry in ((-9, True), (-11, False), (1, False)):
+            with self.subTest(code=code), patch.object(runtime.subprocess, 'Popen') as start, \
+                    patch.object(runtime.Game, 'shot'):
+                process = start.return_value
+                process.poll.return_value = None
+                process.returncode = code
+                if code < 0:
+                    process.wait.side_effect = [runtime.subprocess.TimeoutExpired('openmw', 15), code]
+                action = Mock(side_effect=runtime.RetryableAction('death'))
+                with patch.object(runtime.traceback, 'print_exc'), self.assertRaises(runtime.RetryableAction):
+                    runtime.play(self.out, self.source, self.out, action, 'main')
+                self.assertEqual((self.out / 'retryable.txt').exists(), retry)

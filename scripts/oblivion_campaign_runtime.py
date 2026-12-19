@@ -228,10 +228,15 @@ def play(out, seed, build, action, campaign):
             try:
                 process.wait(15)
             except subprocess.TimeoutExpired:
+                # A modal prompt (including player death) can pause Lua quit polling.
+                # Only preserve a retry that the driver already requested before cleanup.
                 process.kill()
                 process.wait()
-            if process.returncode:
-                (out / 'retryable.txt').unlink(missing_ok=True)
+                if process.returncode != -signal.SIGKILL:
+                    (out / 'retryable.txt').unlink(missing_ok=True)
+            else:
+                if process.returncode:
+                    (out / 'retryable.txt').unlink(missing_ok=True)
         if process.returncode:
             raise RuntimeError(f'Engine exit {process.returncode}')
     write(out / 'finished.txt', 'completed')
