@@ -868,8 +868,13 @@ def sufferthorn(g):
 
 def exit_room(g, ref):
     if ref == '04bbfd':
-        g.walk([(1634,-369,6257), (1702,-215,6257), (2035,-122,6257), (2370,-60,6257),
-                (2587,115,6257), (2561,275,6270), (2492,422,6377), (2480,575,6385)])
+        # Vicente sometimes meets us by the upper door instead of downstairs.
+        pos = g.mark()
+        location = g.wait(pos, r'Course player CheydinhalSanctuaryQuarters \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)\)')
+        x, y, z = map(float, location.groups())
+        if not (x > 2300 and y > 400 and z > 6360):
+            g.walk([(1634,-369,6257), (1702,-215,6257), (2035,-122,6257), (2370,-60,6257),
+                    (2587,115,6257), (2561,275,6270), (2492,422,6377), (2480,575,6385)])
     pos = g.move('talk ' + ref, 45)
     g.wait(pos, 'Course player CheydinhalSanctuary ', 60)
 

@@ -33,6 +33,17 @@ class CourseTest(unittest.TestCase):
         routes = json.loads((course.DRIVER / 'paths.json').read_text())
         self.assertEqual(routes['jghasta-trapdoor'][0], [191, -171, -18])
 
+    def test_quarters_exit_uses_current_floor(self):
+        import re
+        for coords, downstairs in [('2525.36, 606.13, 6385', False), ('1547.46, -753.77, 6257', True)]:
+            with self.subTest(position=coords):
+                g = Mock()
+                log = f'Course player CheydinhalSanctuaryQuarters ({coords})'
+                g.wait.side_effect = lambda pos, pattern, *args: re.search(pattern, log)
+                course.exit_room(g, '04bbfd')
+                self.assertEqual(g.walk.called, downstairs)
+                g.move.assert_called_once_with('talk 04bbfd', 45)
+
     def test_driver_uses_private_files(self):
         course.setup(self.out, Path('/game'), Path('/build'))
         cfg = (self.out / 'config/openmw.cfg').read_text()

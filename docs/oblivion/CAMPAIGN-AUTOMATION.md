@@ -65,6 +65,9 @@ Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
 through Rufio and the password after separating the two routes.
 Run 278 cleared 30 chapters in one invocation. Run 280 resumed Shadowhunt
 and verified the clue and potion before the merchant’s breakfast shift.
+Run 282 stopped after three attempts on drain because Vicente had met
+Bendu by the upstairs door. Runs 283 and 284 rechecked the route from both
+the upstairs and downstairs starts through the sewer checkpoint.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
