@@ -180,6 +180,17 @@ class CourseTest(unittest.TestCase):
                 game.move.assert_called_with('talk 01846c', 35)
                 game.walk.assert_called_once()
 
+    def test_neville_needs_a_real_conversation_even_after_waiting(self):
+        game = Mock()
+        game.wait.side_effect = [TimeoutError(), True]
+        course.wait_for_conversation(game)
+        game.rest.assert_called_once_with(6)
+        game.reset_mock()
+        game.wait.side_effect = TimeoutError()
+        with self.assertRaises(TimeoutError):
+            course.wait_for_conversation(game)
+        self.assertEqual(game.rest.call_count, 3)
+
     def test_wait_for_evening_uses_the_game_clock(self):
         import re
         for start, hours in ((4, 14), (18, 0), (23, 19)):

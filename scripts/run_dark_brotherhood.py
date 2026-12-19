@@ -1729,6 +1729,17 @@ def dovesi(g):
     g.save('Dovesi')
 
 
+def wait_for_conversation(g):
+    response = 'conversation-response info=' + FORM + '0852c1'
+    for _ in range(3):
+        try:
+            g.wait(0, response, 14)
+            return
+        except TimeoutError:
+            g.rest(6)
+    g.wait(0, response, 40)
+
+
 def neville(g):
     g.wait(0, 'Course player SkingradSummitmistManorLivingQuarters', 180)
     time.sleep(4)
@@ -1739,7 +1750,7 @@ def neville(g):
     wait_until(g, 22)
     g.walk([(-164,271,-312), (-166,417,-394), (-42,442,-394), (16,351,-396)])
     g.walk([(43,243,-396), (175,201,-394), (285,191,-396)])
-    g.wait(0, 'conversation-response info=' + FORM + '0852c1', 50)
+    wait_for_conversation(g)
     g.shot('conversation')
     g.wait(0, '028b75 package=' + FORM + '0852f6 .*reason=action-started', 90)
     g.walk([(16,351,-396), (-42,442,-394)])
