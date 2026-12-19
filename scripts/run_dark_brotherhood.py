@@ -219,6 +219,9 @@ def check_progress(state, name):
         goal = json.loads((DRIVER / 'paths.json').read_text())[name][-1]
         require(math.dist(state['player']['position'][:3], goal) < 170, 'Missed Nornal trail checkpoint')
         return inspect_state(state, 1)
+    if name in ('Betrayal', 'Defeat'):
+        from verify_dark_crypt_battle import inspect_state
+        return inspect_state(state, traitor=4, attacked=True, defeated=name == 'Defeat', protected=True)
     if name in ('Statue', 'Crypt'):
         from verify_dark_crypt_entrance import inspect_state
         return inspect_state(state, 30, party_inside=True, player_inside=name == 'Crypt')
@@ -3265,6 +3268,25 @@ def crypt(g):
     g.save('Crypt')
 
 
+def bellamont(g):
+    g.wait(0, 'Course player BravilCryptOfTheNightMother', 180)
+    g.move('aim 00922d 72')
+    time.sleep(3)
+    g.shot('mother')
+    g.wait(0, 'say topic=.*info=' + FORM + '0096e3', 180)
+    g.move('aim 00398b 70')
+    g.shot('betrayal')
+    for victim in ('003989', '003988'):
+        g.wait(0, 'actor=' + FORM + victim + ' killer=' + FORM + '00398b', 60)
+    time.sleep(1)
+    g.wait(0, 'startcombat actor=' + FORM + '003987', 45)
+    g.save('Betrayal')
+    pos = g.mark()
+    g.kill('00398b', 60)
+    g.wait(pos, 'setstage quest=' + FORM + '030062 stage=40')
+    g.save('Defeat')
+
+
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
@@ -3556,6 +3578,7 @@ CHAPTERS = {
     'speaker': (speaker, ['Speaker']),
     'ritual': (ritual, ['Ritual']),
     'crypt': (crypt, ['Statue', 'Crypt']),
+    'bellamont': (bellamont, ['Betrayal', 'Defeat']),
 }
 
 

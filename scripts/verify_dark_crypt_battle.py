@@ -12,40 +12,44 @@ DAGGER, TORCH = map(form, (0x3DB7D, 0x2CF9F))
 
 
 def inspect(path, *, traitor, attacked=False, defeated=False, named=False, protected=False):
-    state = load_save(path)
+    inspect_state(load_save(path), traitor=traitor, attacked=attacked, defeated=defeated, named=named,
+                  protected=protected, label=path.name)
+
+
+def inspect_state(state, *, traitor, attacked=False, defeated=False, named=False, protected=False, label="campaign"):
     actors = {a["actor"]: a for a in state["native_actor_life"]}
     refs = {r["key"]: r for r in state["references"]}
     mother = next(q for q in state["quests"] if q["quest"] == MOTHER)
     stage = 50 if named else 40 if defeated else 30
     require(mother["running"] and mother["stage"] == stage
-            and mother["completed_stages"] == list(range(10, stage + 1, 10)), f"Wrong journal in {path.name}")
+            and mother["completed_stages"] == list(range(10, stage + 1, 10)), f"Wrong journal in {label}")
     require(state["player"]["cell"] == CRYPT and all(refs[a]["cell"] == CRYPT
-            for a in (ARQUEN, MATHIEU, NIGHT_MOTHER, *VICTIMS)), f"Missing crypt participants in {path.name}")
+            for a in (ARQUEN, MATHIEU, NIGHT_MOTHER, *VICTIMS)), f"Missing crypt participants in {label}")
     flags = next(s["locals"] for s in state["script_instances"] if s["context"] == MOTHER)
     require(flags[2]["value"] == 5 and flags[3]["value"] == traitor
-            and flags[4]["value"] == (3 if defeated else 2 if attacked else 0), f"Wrong scene state in {path.name}")
+            and flags[4]["value"] == (3 if defeated else 2 if attacked else 0), f"Wrong scene state in {label}")
     require(all(form(i) in state["spoken_dialogue_infos"] for i in range(0x96DE, 0x96E4)),
-            f"Missing accusation or confession in {path.name}")
+            f"Missing accusation or confession in {label}")
     if named:
-        require(form(0x9C7B) in state["spoken_dialogue_infos"], f"Missing Night Mother greeting in {path.name}")
+        require(form(0x9C7B) in state["spoken_dialogue_infos"], f"Missing Night Mother greeting in {label}")
     for victim in VICTIMS:
         require(actors[victim]["phase"] == int(attacked)
                 and actors[victim]["killer"] == (MATHIEU if attacked else "null"),
-                f"Wrong victim or killer in {path.name}")
+                f"Wrong victim or killer in {label}")
     require(actors[ARQUEN]["phase"] == actors[NIGHT_MOTHER]["phase"] == 0
-            and actors[MATHIEU]["phase"] == int(defeated), f"Wrong survivor in {path.name}")
+            and actors[MATHIEU]["phase"] == int(defeated), f"Wrong survivor in {label}")
     require(actors[MATHIEU]["killer"] == (state["player"]["reference"] if defeated else "null"),
-            f"Wrong credit for Mathieu in {path.name}")
+            f"Wrong credit for Mathieu in {label}")
     require(any(s["base"] == TORCH and s["count"] == 1 and s["equipped_slots"] == 1 << 18
-                for s in refs[ARQUEN]["inventory"]), f"Arquen's torch missing in {path.name}")
+                for s in refs[ARQUEN]["inventory"]), f"Arquen's torch missing in {label}")
     dagger = next(s for s in refs[MATHIEU]["inventory"] if s["base"] == DAGGER)
     require(0 <= dagger["charge"] < 300 if attacked else dagger["charge"] == 300,
-            f"Unexpected Dagger of Numbing charge in {path.name}")
+            f"Unexpected Dagger of Numbing charge in {label}")
     if protected:
         values = next(a["values"] for a in state["native_actor_values"] if a["actor"] == NIGHT_MOTHER)
         require(refs[NIGHT_MOTHER]["custom_state"].get("obscript.ghost") is True
-                and values[8] == [345, None, None, None], f"Protected Night Mother lost health in {path.name}")
-    print(f"Verified {path.name}", flush=True)
+                and values[8] == [345, None, None, None], f"Protected Night Mother lost health in {label}")
+    print(f"Verified {label}", flush=True)
 
 
 if __name__ == "__main__":
