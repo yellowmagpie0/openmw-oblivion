@@ -33,3 +33,21 @@ class DeliveryTest(unittest.TestCase):
         self.state['player']['inventory'].clear()
         with self.assertRaisesRegex(ValueError, 'Amulet'):
             course.check_delivery(self.state, 'BeforeJauffre')
+
+    def test_stone_requires_both_guards_and_reach(self):
+        player = self.state['player']
+        player.update(reference='player', cell=form(0x1D4D5), position=[4, -60, 281],
+                      inventory=[dict(base=form(0x93EF5), count=1)])
+        guards = [dict(actor=form(i), phase=1, killer='player') for i in (0x93EF7, 0x93EF8)]
+        self.state.update(native_actor_life=guards,
+                          spoken_dialogue_infos=list(map(form, (0x24853, 0x98143, 0x1E8AA, 0x98144, 0x28030))),
+                          quests=[dict(quest=course.FIND_HEIR, running=True, stage=40, completed_stages=[10, 40]),
+                                  dict(quest=form(0x224D8), running=True, stage=40,
+                                       completed_stages=[0, 5, 8, 10, 30, 40])])
+        course.check_siege(self.state, 'Stone')
+        player['position'][2] = 0
+        with self.assertRaisesRegex(ValueError, 'reach'):
+            course.check_siege(self.state, 'Stone')
+        guards.pop()
+        with self.assertRaisesRegex(ValueError, 'guards'):
+            course.check_siege(self.state, 'Stone')

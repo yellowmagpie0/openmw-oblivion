@@ -5,7 +5,7 @@
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the citadel ramp.
+The main quest currently covers the shore through the Sigil Stone approach.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -286,7 +286,7 @@ resumptions from earned checkpoints as the route was extended.
 
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
-`unlock` chapter uses −100 for the pair of scamps blocking the doorway.
+`unlock` and `stone` chapters use −100 for the scamps guarding the door and the stone.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -306,7 +306,9 @@ reached the high bridge and second tower. Runs 15 and 17 verified the
 Keeper’s defeat, Menien’s instructions and the key transfer without taking
 the remaining loot. Runs 18 and 20 checked the return and the door unlocked
 with the key. The linked journal in `build/main-journal-3` covers these
-13 chapters. Next is the climb to the stone.
+13 chapters. Run 21 climbed the lift and reached the summit. Run 22
+followed the ramp to avoid the central drop, defeated both guards and
+verified the player within reach of the stone. Next is gate closure.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

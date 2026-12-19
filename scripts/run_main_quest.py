@@ -244,10 +244,40 @@ def unlock(g):
     g.save('Ramp')
 
 
+def summit(g):
+    g.wait(0, 'Course player OblivionMqKvatchCitadel ', 180)
+    g.walk(route('lift'))
+    cross(g, '0c529f', 'OblivionMqKvatchCitadel')
+    g.shot('lift')
+    g.walk(route('summit'))
+    cross(g, '01daa4', 'OblivionMqKvatchCitadelLord')
+    g.save('Summit')
+
+
+def stone(g):
+    g.wait(0, 'Course player OblivionMqKvatchCitadelLord ', 180)
+    time.sleep(4)
+    g.rest(1)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(.8)
+    g.walk(route('sigillum'))
+    g.kill('093ef8', 58)
+    g.walk(route('stone'))
+    g.kill('093ef7', 58)
+    time.sleep(2)
+    g.key('f')
+    g.walk([(47, -313, 236), (10, -200, 236)])
+    g.move('focus 032d44 0 75')
+    g.shot('stone')
+    g.save('Stone')
+
+
 def check_siege(state, checkpoint):
     quests = {q['quest']: q for q in state['quests']}
     siege = [0, 5, 8, 10]
-    if checkpoint in ('KeeperKey', 'Back', 'Ramp'):
+    if checkpoint in ('KeeperKey', 'Back', 'Ramp', 'Summit', 'Stone'):
         siege += [30, 40]
     for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), siege)]:
         q = quests[quest]
@@ -261,6 +291,16 @@ def check_siege(state, checkpoint):
         end = 37 if checkpoint == 'Bridge' else 75
         require(math.dist(player['position'][:3], route('deadlands')[end]) < 80,
                 'Missed the Deadlands trail checkpoint')
+        return
+    if checkpoint in ('Summit', 'Stone'):
+        require(player['cell'] == form(0x1D4D5) and count(player, 0x93EF5) == 1,
+                'Expected the Sigillum Sanguis and the key')
+        if checkpoint == 'Stone':
+            guards = [a for a in state['native_actor_life'] if a['actor'] in (form(0x93EF8), form(0x93EF7))]
+            require(len(guards) == 2 and all(a['phase'] == 1 and a['killer'] == player['reference'] for a in guards),
+                    'Upper guards not defeated by the player')
+            require(math.hypot(*player['position'][:2]) < 100 and player['position'][2] > 230,
+                    'Out of reach of the Sigil Stone')
         return
     if checkpoint in ('Back', 'Ramp'):
         require(player['cell'] == form(0x85E4F if checkpoint == 'Back' else 0x1D0C8)
@@ -326,7 +366,7 @@ def check_delivery(state, checkpoint):
 
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
-        if names[0] in ('AtGate', 'Bridge', 'Feast', 'Landing', 'HighBridge', 'KeeperDefeated', 'KeeperKey', 'Back', 'Ramp') or (names[0] == 'Barricade' and saving):
+        if names[0] not in ('BeforeJauffre', 'Camp', 'Hill') and (saving or names[0] != 'Barricade'):
             check_siege(state, path.stem)
         elif names[0] in ('Hill', 'Barricade'):
             check_camp(state)
@@ -359,10 +399,12 @@ CHAPTERS = {
     'key': (key, ['KeeperKey']),
     'backtrack': (backtrack, ['Back']),
     'unlock': (unlock, ['Ramp']),
+    'summit': (summit, ['Summit']),
+    'stone': (stone, ['Stone']),
 }
 
 
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
-               difficulty_overrides={'unlock': -100})
+               difficulty_overrides={'unlock': -100, 'stone': -100})

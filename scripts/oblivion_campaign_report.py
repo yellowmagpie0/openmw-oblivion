@@ -7,6 +7,8 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'summit': ('Above the fire', 'lift', 'The lift brings Bendu to the last spiral of the citadel.'),
+    'stone': ('The Sigil Stone', 'stone', 'With the guards defeated, the stone is within reach.'),
     'backtrack': ('Back across the bridge', 'back', 'Bendu brings the key to the citadel.'),
     'unlock': ('The locked passage', 'unlocked', 'The key opens the way toward the Sigillum Sanguis.'),
     'keeper': ('The Sigil Keeper', 'keeper', 'A Dremora confronts Bendu on the winding stair.'),
