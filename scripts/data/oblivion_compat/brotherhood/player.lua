@@ -27,7 +27,7 @@ local function read()
     local a = {}
     for s in line:gmatch('%S+') do a[#a+1] = s end
     op = a[2]
-    if op == 'vault' or op == 'step' or op == 'dive' then
+    if op == 'trek' or op == 'vault' or op == 'step' or op == 'dive' then
         point = util.vector3(tonumber(a[3]), tonumber(a[4]), tonumber(a[5]))
     elseif op == 'clock' then
         print('Course hour ' .. math.floor(core.getGameTime()/3600)%24)
@@ -92,7 +92,7 @@ local function frame(dt)
     elapsed = elapsed + dt
     -- Let the player skirt an occupied waypoint while keeping activation range fixed.
     if (op ~= 'talk' and op ~= 'approach' or actor.cell.name == self.cell.name)
-        and dist < (actor and 125 or (elapsed > 8 and 56 or 34)) and math.abs(diff.z) < (op == 'approach' and 70 or actor and 305 or 90) then
+        and dist < (actor and 125 or op == 'trek' and 100 or (elapsed > 8 and 56 or 34)) and math.abs(diff.z) < (op == 'approach' and 70 or actor and 305 or 90) then
         if op == 'use' or op == 'talk' then actor:activateBy(self) end
         finish()
         return

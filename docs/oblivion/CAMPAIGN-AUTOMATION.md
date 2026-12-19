@@ -24,7 +24,7 @@ The command stops on failure. To run only part of it, use
 `witness`, `antidote`, `escort`, `payment`, `orders`, `talos`, `augusta`,
 `atraena`, `gardens`, `faelian`, `shadowhunt`, `clue`, `potion`, `anvil`, `west`,
 `abbey`, `flooded`, `mercenaries`, `grate`, `ward`, `roderick`, `withdraw`,
-`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill` or `rock`. To continue
+`invitation`, `skingrad`, `guest`, `matilde`, `night`, `dovesi`, `neville`, `primo`, `nels`, `rose`, `pond`, `phillida`, `signet`, `desk`, `promotion`, `east-gate`, `farragut`, `chamber`, `mandate`, `betrayal`, `practice`, `brothers`, `vigil`, `silencer`, `shadowmere`, `hero-hill`, `rock`, `ridge`, `plateau` or `camp`. To continue
 a verified chapter in a fresh output directory, for example after Rufio,
 run the following command.
 
@@ -125,7 +125,8 @@ Run 151 verified Teinaava and Vicente in the living quarters. Run 154 verified T
 player attribution for all seven deaths, stage 20 and the final counter of eight. Run 156 verified the hollow tree return,
 infamy, Shadowmere and Hero Hill handoff. Runs 158 and 159 verified Shadowmere’s
 location, both sides of the first note transfer, Celedaen’s activation and
-the Leafrot map marker. Next is the journey to Leafrot.
+the Leafrot map marker. Runs 161 and 164 verified three more trail saves on the way to Leafrot.
+Next are the ledge and river crossing.
 The linked report in `build/brotherhood-journal-6/index.html` covers 65 chapters
 and 90 saves across multiple invocations. All 686 Python tests passed through
 Mandate in `build/dark-auto-python12`.
