@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'bunks': ('The dormitory', 'bunks', 'The shrine guards close in as the passage opens into the dormitory.'),
     'quarters': ('The upper gate', 'upper-gate', 'The way out leads through the living quarters.'),
     'rescue': ('The forbidden book', 'xarxes', 'With Jeelius free, the Mysterium Xarxes leaves the lectern.'),
     'recovery': ('Breaking cover', 'possessions', 'The initiate turns on Ruma and Harrow and recovers the surrendered gear.'),
