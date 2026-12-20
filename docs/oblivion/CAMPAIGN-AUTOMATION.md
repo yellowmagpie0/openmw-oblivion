@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through taking the Mysterium Xarxes.
+The main quest currently covers the shore through entry into the shrine living quarters.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -349,7 +349,7 @@ resumptions from earned checkpoints as the route was extended.
 
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
-`unlock`, `stone`, `plaza` and `recovery` chapters use −100 for combat.
+`unlock`, `stone`, `plaza`, `recovery` and `quarters` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -445,6 +445,8 @@ Ruma’s invitation and ritual dagger pickup at stage 50.
 Run 84 descended the stairs to reach Harrow. The recovered inventory
 matched every stack held by the player and Harrow before the fight.
 Run 85 freed Jeelius and took the Xarxes with the priest still alive.
+Run 86 passed through the upper gate with the book and checked that
+Jeelius was still alive on arrival in the living quarters.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

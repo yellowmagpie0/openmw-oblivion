@@ -1116,6 +1116,19 @@ def rescue(g):
     g.save('Xarxes')
 
 
+def quarters(g):
+    g.wait(0, 'Course player LakeArriusShrineDagon ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    g.walk(route('escape'))
+    g.kill('036651', 55)
+    g.walk(route('gate-top'))
+    g.shot('upper-gate')
+    cross(g, '022c36', 'LakeArriusShrineAntechamber02')
+    g.save('Quarters')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1293,6 +1306,16 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'Quarters':
+            from verify_shrine_ceremony import JEELIUS, SHRINE
+            quest = next(q for q in state['quests'] if q['quest'] == SHRINE)
+            life = next(a for a in state['native_actor_life'] if a['actor'] == JEELIUS)
+            require(life['phase'] == 0 and {51, 60} <= set(quest['completed_stages']), 'Jeelius or book lost')
+            require(state['player']['cell'] == form(0x22DCC) and count(state['player'], 0x5599) == 1,
+                    'Failed to reach the quarters with the Xarxes')
+            if saving:
+                verify_events(out / 'process.log', ['actor=' + FORM + '036651 killer=dynamic:player',
+                              'result=teleport ref=' + FORM + '022c36'])
         elif path.stem == 'Released':
             from verify_shrine_ceremony import JEELIUS, SHRINE, verify_state
             verify_state(state, True)
@@ -1500,10 +1523,11 @@ CHAPTERS = {
     'ceremony': (ceremony, ['Altar']),
     'recovery': (recovery, ['Recovered']),
     'rescue': (rescue, ['Released', 'Xarxes']),
+    'quarters': (quarters, ['Quarters']),
 }
 
 
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
-               difficulty_overrides={'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100})
+               difficulty_overrides={'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100})
