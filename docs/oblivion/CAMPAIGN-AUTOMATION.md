@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-26` cover 139 and 64
-chapters respectively across 104 and 45 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-27` cover 139 and 65
+chapters respectively across 104 and 46 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through entry to Gutted Mine.
+The main quest currently covers the shore through the front workings of Gutted Mine.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -547,7 +547,9 @@ after Mels refused and waited until dawn. Run 145 verified the offering,
 four responses, restored controls, quest tracking and access to Gutted Mine.
 Run 146 reloaded Accepted and entered the mine with all five followers
 alive. The Python gate before that extension passed all 734 tests in
-`build/dark-auto-python24`. Next are the front workings.
+`build/dark-auto-python24`. Run 148 started the second fight from
+farther back after a stall in 147. All three death counts and the rope
+activation passed. Next is the lower passage.
 
 The original sewer integration and the armor pilot remain separate checks.
 

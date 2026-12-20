@@ -67,6 +67,19 @@ class DeliveryTest(unittest.TestCase):
                     g.rest.assert_called_once_with(6)
                 g.save.assert_called_once_with('Dawn')
 
+    def test_workings_checks_which_brother_died_as_well_as_the_total(self):
+        from verify_gutted_mine import AZURA, BRETHREN, DAEDRA
+        state = dict(quests=[dict(quest=AZURA, stage=20), dict(quest=DAEDRA, stage=15)],
+                     script_instances=[dict(context=AZURA, unit='/quest/', locals=[dict(value=1)])],
+                     native_death_counts=[dict(base=BRETHREN[form(0x98209)], count=1)],
+                     player=dict(cell=form(0x15C40)), native_crime={})
+        course.check_workings(state, {}, 1)
+        with self.assertRaisesRegex(ValueError, 'number of freed'):
+            course.check_workings(state, {}, 2)
+        state['native_death_counts'][0]['base'] = BRETHREN[form(0x9820B)]
+        with self.assertRaisesRegex(ValueError, 'death count'):
+            course.check_workings(state, {}, 1)
+
     def test_burd_can_change_rooms_during_the_approach(self):
         from unittest.mock import Mock, patch
         for destination in ('BrumaCastleGreatHall', 'BrumaCastleBarracks'):

@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'workings': ('A hidden passage', 'rope', 'Three of the afflicted are at rest. A pull rope opens the way deeper into the mine.'),
     'gutted': ('Gutted Mine', 'mine', 'Beyond the snowfields lies the door Azura unsealed.'),
     'petition': ('The afflicted brethren', 'azura', 'Azura takes the glow dust and asks Bendu to free five followers trapped in Gutted Mine.'),
     'dawn': ('The first light', 'mels', 'Mels Maryon explains when Azura will hear a petition.'),

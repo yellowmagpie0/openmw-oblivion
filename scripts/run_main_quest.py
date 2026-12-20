@@ -1654,6 +1654,45 @@ def gutted(g):
     g.save('MineEntry')
 
 
+def workings(g):
+    g.wait(0, 'Course player GuttedMine ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    g.walk([(-1290,71,418), (-1080,128,350), (-904,79,260), (-654,68,130), (-455,64,92), (-327,114,100)])
+    g.kill('098209', 58, 24)
+    g.rest(1)
+    g.save('FirstBrother')
+    g.walk([(-327,114,100), (-23,207,0), (348,276,-92), (493,315,-100), (640,344,-90),
+            (808,427,-98), (987,410,-94), (1110,357,-94), (1275,324,-100), (1446,366,-92),
+            (1528,568,-100), (1661,736,-94)])
+    g.kill('09820b', 58, 24, reach=125)
+    g.rest(1)
+    g.save('SecondBrother')
+    g.walk([(1906,1173,-94), (2055,1140,-98)])
+    g.kill('09820a', 58, 24)
+    g.walk([(2203,1236,-78), (2327,1063,-96)])
+    pos = g.move('use 07047f')
+    g.wait(pos, 'activate-script ref=' + FORM + '06e79a activator=' + FORM + '07047f')
+    g.shot('rope')
+    g.rest(1)
+    g.save('PullRope')
+
+
+def check_workings(state, crime, total):
+    from verify_gutted_mine import AZURA, BRETHREN, DAEDRA
+    quests = {q['quest']: q for q in state['quests']}
+    require(quests[AZURA]['stage'] == 20 and quests[DAEDRA]['stage'] == 15, 'Unexpected mine quest progress')
+    script = next(s for s in state['script_instances'] if s['context'] == AZURA and '/quest/' in s['unit'])
+    require(script['locals'][0]['value'] == total, 'Incorrect number of freed brethren')
+    counts = {d['base']: d['count'] for d in state['native_death_counts']}
+    slain = {FORM + ref for ref in ('098209', '09820b', '09820a')[:total]}
+    for ref, base in BRETHREN.items():
+        require(counts.get(base, 0) == int(ref in slain), 'Incorrect death count for ' + ref)
+    require(state['native_crime'] == crime and state['player']['cell'] == FORM + '015c40',
+            'Unexpected crime or departure from Gutted Mine')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1841,6 +1880,11 @@ def verify_run(out, seed, names):
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
         elif path.stem == 'Offering' and not saving:
             source = state
+        elif saving and path.stem in ('FirstBrother', 'SecondBrother', 'PullRope'):
+            total = {'FirstBrother': 1, 'SecondBrother': 2, 'PullRope': 3}[path.stem]
+            check_workings(state, crime, total)
+        elif path.stem == 'MineEntry' and not saving:
+            crime = state['native_crime']
         elif path.stem == 'MineEntry' and saving:
             from verify_gutted_mine import check
             require(state['player']['cell'] == FORM + '015c40', 'Expected Gutted Mine')
@@ -2213,6 +2257,7 @@ CHAPTERS = {
     'dawn': (dawn, ['Dawn']),
     'petition': (petition, ['Accepted']),
     'gutted': (gutted, ['MineEntry']),
+    'workings': (workings, ['FirstBrother', 'SecondBrother', 'PullRope']),
 }
 
 
