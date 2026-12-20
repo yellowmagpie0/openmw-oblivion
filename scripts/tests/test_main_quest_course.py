@@ -148,6 +148,18 @@ class DeliveryTest(unittest.TestCase):
             course.scamps(g)
         g.save.assert_not_called()
 
+    def test_turret_skips_previous_and_allied_kills(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.return_value = (None, 'true')
+        earlier, ally, target = course.TURRET_ENEMIES
+        g.since.return_value = f'native death callback: actor={ally} killer={form(0x3A842)}'
+        with patch.object(course, 'defeated_on_load', return_value={earlier}), \
+                patch.object(course, 'fight_with_allies') as fight, patch.object(course, 'defend_detail'):
+            course.turret(g)
+        fight.assert_called_once_with(g, target, 45)
+        g.save.assert_called_once_with('NorthRoad')
+
     def test_bridge_rechecks_guards_after_regrouping(self):
         from unittest.mock import MagicMock, patch
         from oblivion_campaign_runtime import RetryableAction

@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'turret': ('Under fire', 'north', 'The three guards survive the run past the turret and regroup on the north road.'),
     'bruma-bridge': ('Over the lava', 'bridge', 'All three companions make it across the bridge and past four more Daedra.'),
     'bruma-gate': ('Across the threshold', 'party', 'Burd and two guards regroup with Bendu on the far side. Three guards remain outside Bruma.'),
     'scamps': ('The advance', 'road', 'Bendu intercepts the scamps on the road so Burd and his men can reach the gate.'),

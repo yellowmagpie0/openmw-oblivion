@@ -1966,6 +1966,35 @@ def bruma_bridge(g):
     g.save('GuardDetail')
 
 
+TURRET_ENEMIES = tuple(map(form, (0x55A6E, 0x55A6F, 0x17695D)))
+
+
+def turret(g):
+    g.wait(0, 'Course player ', 180)
+    defeated = defeated_on_load(g)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    g.walk([(73953,68159,309), (73973,68492,294), (74212,68629,346), (74467,68964,424),
+            (74575,69142,465), (74893,69292,451), (75008,69466,446), (75229,69740,433)])
+    g.walk([(75118,70425,387), (74928,70962,301), (74938,71683,363)])
+    living = tuple(enemy for enemy in TURRET_ENEMIES if enemy not in defeated)
+    g.walk([(74881,72130,485)])
+    for enemy in reversed(living):
+        death = re.compile('native death callback: .*actor=' + enemy + ' killer=')
+        if not death.search(g.since(0)):
+            g.move('approach ' + enemy[-6:], 45, interrupt=death)
+            fight_with_allies(g, enemy, 45)
+    g.move("trek 74697 72673 647", 50)
+    g.walk([(74369,73158,763)])
+    g.rest(1)
+    g.move('aim 036264 79')
+    g.shot('north')
+    if living:
+        defend_detail(g, living)
+    g.save('NorthRoad')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2171,6 +2200,11 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'NorthRoad':
+            from verify_bruma_gate_tower import check_party as check_road_party
+            check_road_party(path, form(0x54F20))
+            lives = {a['actor']: a['phase'] for a in state['native_actor_life']}
+            require(all(lives.get(k) == 1 for k in TURRET_ENEMIES), 'Turret encounter incomplete')
         elif path.stem == 'GuardDetail':
             from verify_bruma_gate_tower import BRIDGE, check_party as check_bridge_party
             check_bridge_party(path, BRIDGE)
@@ -2643,6 +2677,7 @@ CHAPTERS = {
     'scamps': (scamps, ['Approach']),
     'bruma-gate': (bruma_gate, ['Party']),
     'bruma-bridge': (bruma_bridge, ['GuardDetail']),
+    'turret': (turret, ['NorthRoad']),
 }
 
 
@@ -2651,4 +2686,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100})
+                                     'bruma-bridge': -100, 'turret': -100})
