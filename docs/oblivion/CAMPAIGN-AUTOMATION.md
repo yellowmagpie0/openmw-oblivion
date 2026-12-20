@@ -139,6 +139,11 @@ and saved at the inn on the first attempt. Both runs accepted a stale
 travel package a day late. Run 355 used the pre-wait autosave calendar,
 waited six more days, found Alval at Olav’s and verified the kill at
 Leyawiin’s West Gate. The new date check accepts 242 and rejects 353.
+Run 391 reached the statue at 19:53. Hans joined the fight and prevented
+Lucien’s greeting in three attempts. Probe 399 confirmed the engagement.
+Runs 400 and 401 left Nornal around 13:00 from different Dry saves.
+Both verified Ungolim, the unchanged bounty and Lucien’s handoff on
+the first attempt, reaching the statue at 22:55 and 23:21.
 Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at

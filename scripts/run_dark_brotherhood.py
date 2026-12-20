@@ -3146,6 +3146,8 @@ def lady(g):
     g.wait(0, 'Course player Nornal ', 180)
     g.walk(reversed(json.loads((DRIVER / 'paths.json').read_text())['nornal']))
     door(g, '01665a', 'NornalExterior')
+    # Reach the statue after the evening meal, while Ungolim is still there.
+    wait_until(g, 13)
     travel(g, 'Bravil')
     guarded(g, 'lady')
     g.move('locate 03630c')
