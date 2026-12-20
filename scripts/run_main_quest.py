@@ -213,7 +213,7 @@ def keeper(g):
     # Stay on the outer edge of the spiral so the Keeper cannot pin us
     # against the lip of the upper platform.
     g.walk([(337,145,1826), (291,228,1894), (242,302,1952)])
-    g.kill('0878d5', 58)
+    g.kill('0878d5', 58, reach=132)
     time.sleep(1)
     g.save('KeeperDefeated')
 

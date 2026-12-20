@@ -4,7 +4,7 @@ Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
 `build/brotherhood-journal-13` and `build/main-journal-40` cover 139 and 75
-chapters respectively across 104 and 50 runs. These are development records.
+chapters respectively across 104 and 51 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -553,6 +553,9 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 16 stopped on the spiral ramp after nine chapters. Runs 177 and 178
+started swinging at the Keeper from farther back and verified his defeat
+from the same save. Run 177 also verified the key pickup.
 CTest 14 passed 33 chapters. A mudcrab stayed in the side passage
 instead of following Baurus. Run 153 replayed the same Sluice save and
 verified all three deaths and the escort after clearing that passage.
