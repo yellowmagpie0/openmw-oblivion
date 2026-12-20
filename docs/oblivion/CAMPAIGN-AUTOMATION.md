@@ -97,6 +97,8 @@ extra days for Telaendril to return.
 Run 325 verified the kill after Telaendril had already left town on load.
 The runner checks her saved location and follows her on the correct
 floor when she returns.
+Run 327 reached Lucien from the quarters via the abandoned house after
+the passage to the well repeatedly blocked the player in 325.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

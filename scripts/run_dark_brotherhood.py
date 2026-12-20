@@ -2462,10 +2462,7 @@ def silencer(g):
     cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
     if cell == 'CheydinhalSanctuaryQuarters':
         g.walk([(1420,-975,6257), (1630,-710,6257)])
-        exit_room(g, '04bbfd')
-        g.walk([(2636,996,6384), (2790,1001,6384), (2928,998,6384)])
-        g.walk(json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs'][:10])
-        guarded(g, 'office-return')
+        leave_sanctuary(g)
     else:
         height = g.wait(0, r'Course player CheydinhalSanctuary .*?, .*?, ([0-9.]+)')[1]
         if float(height) > 6320:
@@ -2473,7 +2470,7 @@ def silencer(g):
             guarded(g, 'office-return')
         else:
             guarded(g, 'well-exit')
-    door(g, '026e69', 'CheydinhalExterior')
+        door(g, '026e69', 'CheydinhalExterior')
     travel(g, 'Fort Farragut')
     path(g, 'hollow')
     g.walk([(131333,100392,10920), (131360,100677,10998), (131387,100950,11101),
