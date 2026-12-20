@@ -33,6 +33,12 @@ class CourseTest(unittest.TestCase):
         routes = json.loads((course.DRIVER / 'paths.json').read_text())
         self.assertEqual(routes['jghasta-trapdoor'][0], [191, -171, -18])
 
+    def test_lighthouse_route_passes_either_side_of_the_beacon(self):
+        self.assertEqual(course.lighthouse_route(-195616, -38323), [])
+        self.assertEqual(course.lighthouse_route(-195342, -38088), [(-195450,-38374,2521), (-195327,-38213,2521)])
+        self.assertEqual(course.lighthouse_route(-195671, -37945),
+                         [(-195783,-38252,2521), (-195774,-38061,2521)])
+
     def test_fredas_uses_the_calendar_at_olavs(self):
         g = Mock(out=self.out)
         save = dict(event='save-complete', save='/saves/Autosave.omwsave', live='before.json')

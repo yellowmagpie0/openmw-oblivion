@@ -149,6 +149,9 @@ tooltip area only when the original crop missed an item.
 Run 362 defeated Nels but could not leave his end of the cellar by
 walking through the shelves. Run 366 followed the north aisle back
 from his position and verified Released on the first attempt.
+Run 355 missed the keeper while he was heading to worship. Run 367
+set out at 19 but could not cross the burning beacon. Run 368 took the
+shorter route around the gallery, obtained the key and returned to the door.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

@@ -3162,12 +3162,28 @@ def enilroth(g):
     g.save('Testimony')
 
 
+def lighthouse_route(x, y):
+    import math
+    # Follow the shorter side of the gallery around the beacon. Stop one
+    # waypoint short so the keeper himself cannot block the last step.
+    ring = [(-195631,-38374,2521), (-195450,-38374,2521), (-195327,-38213,2521),
+            (-195351,-38031,2521), (-195493,-37914,2521), (-195671,-37945,2521),
+            (-195774,-38061,2521), (-195783,-38252,2521)]
+    index = min(range(len(ring)), key=lambda i: math.dist(ring[i][:2], (x, y)))
+    if index > len(ring) // 2:
+        return ring[:0:-1][:len(ring) - index - 1]
+    return ring[1:index]
+
+
 def keeper(g):
     g.wait(0, 'Course player AnvilArenaCenter', 180)
+    # Set out for the docks when Ulfgar starts his lighthouse watch.
+    # Waiting at the beacon instead can leave him en route to morning worship.
+    time.sleep(4)
+    wait_until(g, 19)
     guarded(g, 'docks')
     door(g, '006b97', 'AnvilDockGate')
     guarded(g, 'beacon')
-    wait_until(g, 19)
     g.move('aim 035d3b 350')
     g.shot('beacon')
     g.walk([(-196554,-37645,896)])
@@ -3178,8 +3194,11 @@ def keeper(g):
     door(g, '035dbd', 'AnvilLighthouseUpperRoom')
     guarded(g, 'lantern')
     door(g, '0096c8', 'AnvilExteriorLighthouse ')
-    g.move('locate 00bc82')
-    pos = g.move('talk 00bc82', 50)
+    pos = g.move('locate 00bc82')
+    location = g.wait(pos, r'Course location AnvilExteriorLighthouse \(([-.0-9]+), ([-.0-9]+)')
+    gallery = lighthouse_route(float(location[1]), float(location[2]))
+    g.walk(gallery)
+    pos = g.move('use 00bc82', 50)
     g.dialogue(pos, '054032')
     g.key('1')
     g.dialogue(pos, '054034')
@@ -3188,6 +3207,9 @@ def keeper(g):
     g.shot('keeper')
     g.click(988,655)
     g.wait(pos, 'setstage quest=' + FORM + '030060 stage=25')
+    if gallery:
+        g.walk(reversed(gallery))
+        g.walk([(-195631,-38374,2521)])
     g.save('Keeper')
 
 
