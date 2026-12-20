@@ -1795,6 +1795,19 @@ def ritual(g):
     g.save('Ritual')
 
 
+def assignment(g):
+    # Jauffre seeks the player out after Martin asks for help at Bruma.
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.wait(0, 'Native dialogue menu: actor=' + FORM + '01cb98 info=' + FORM + '026ea7 choices=1', 135)
+    g.wait(0, '_00026ea7_4.mp3', 50)
+    g.shot('jauffre')
+    g.key('1')
+    g.dialogue(0, '026efb')
+    g.click(987,656)
+    time.sleep(1)
+    g.save('Assigned')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1996,6 +2009,16 @@ def verify_run(out, seed, names):
             from verify_azuras_star import STAR
             require(count(state['player'], STAR) == 0, 'Already carrying the Star')
             source = state
+        elif path.stem in ('Ritual', 'Assigned') and not saving:
+            from verify_bruma_gate_meeting import verify_save
+            crime, reputation = state['native_crime'], fame(state)
+            verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'Assigned':
+            from verify_bruma_gate_meeting import BRUMA_GATE, GATE_PARENT, verify_save
+            verify_save(state, path, 20, crime, reputation)
+            verify_events(out / 'process.log', [
+                '01cb98 info=' + form(0x26EA7) + ' choices=1', '_00026ea7_4.mp3',
+                f'setstage quest={BRUMA_GATE} stage=20', f'enable ref={GATE_PARENT}', '_00026efb_1.mp3'])
         elif path.stem == 'Star' and not saving:
             source = state
         elif saving and path.stem in ('BeforeMartin', 'Ritual'):
@@ -2415,6 +2438,7 @@ CHAPTERS = {
     'mine-mouth': (mine_mouth, ['MineMouth']),
     'star': (star, ['Star']),
     'ritual': (ritual, ['BeforeMartin', 'Ritual']),
+    'assignment': (assignment, ['Assigned']),
 }
 
 
