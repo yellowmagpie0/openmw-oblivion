@@ -1042,6 +1042,31 @@ def initiation(g):
     g.save('AtShrine')
 
 
+def ceremony(g):
+    g.wait(0, 'Course player LakeArriusShrineDagon ', 180)
+    g.walk(route('sermon'))
+    g.move('aim 03392d 55')
+    time.sleep(2)
+    g.shot('sermon')
+    g.wait(0, 'setstage quest=' + FORM + '01e728 stage=50', 160)
+    greeting = re.compile('Native dialogue menu: actor=' + FORM + '01fb2e ')
+    for point in route('ruma'):
+        if greeting.search(g.since(0)):
+            break
+        g.move('step ' + ' '.join(map(str, point)), interrupt=greeting)
+    g.dialogue(0, '024e51')
+    g.key('1')
+    g.dialogue(0, '024e9b')
+    g.click(987,654)
+    time.sleep(1)
+    g.walk([(6422,-1423,-516)])
+    pos = g.move('use 022c29')
+    g.wait(pos, 'result=taken ref=' + FORM + '022c29')
+    g.walk([(6344,-1426,-504), (6422,-1423,-516), (6507,-1429,-488)])
+    g.move('focus 024e3b')
+    g.save('Altar')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1219,6 +1244,22 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'Altar':
+            from verify_shrine_ceremony import JEELIUS, SHRINE, verify_state
+            verify_state(state, False)
+            require(count(state['player'], 0x25224) == 1, 'Missing ritual dagger')
+            if saving:
+                verify_events(out / 'process.log', [
+                    f'setstage quest={SHRINE} stage=45', f'setunconscious actor={JEELIUS} value=true',
+                    'group=speech_handsinair played=true', f'setstage quest={SHRINE} stage=48',
+                    'result=teleport ref=' + FORM + '0c9ec9', f'setstage quest={SHRINE} stage=49',
+                    f'setstage quest={SHRINE} stage=50', 'mq06_mq06rumayes_00024e9b_1.mp3'])
+        elif path.stem == 'AtShrine' and not saving:
+            from verify_harrow_escort import HARROW, SHRINE
+            quest = next(q for q in state['quests'] if q['quest'] == SHRINE)
+            escort = next(r for r in state['references'] if r['key'] == HARROW)
+            require(quest['stage'] == 40 and state['player']['cell'] == escort['cell'] == form(0x338EB),
+                    'Lost Harrow on arrival')
         elif path.stem in ('Initiate', 'AtShrine'):
             from verify_harrow_escort import HARROW, SHRINE, verify_state
             verify_state(before, state, path.stem == 'AtShrine')
@@ -1380,6 +1421,7 @@ CHAPTERS = {
     'arrius': (arrius, ['BeforeLake', 'Password']),
     'password': (password, ['Harrow']),
     'initiation': (initiation, ['Initiate', 'AtShrine']),
+    'ceremony': (ceremony, ['Altar']),
 }
 
 

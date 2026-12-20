@@ -11,7 +11,10 @@ JEELIUS, ALTAR, MANKAR, SANCTUARY, PARADISE = map(form, (0x24E3B, 0x24E43, 0x339
 
 
 def verify_save(path, released):
-    state = load_save(path)
+    verify_state(load_save(path), released)
+
+
+def verify_state(state, released):
     quest = next(q for q in state["quests"] if q["quest"] == SHRINE)
     require(quest["running"] and quest["stage"] == (51 if released else 50)
             and {45, 48, 49, 50} <= set(quest["completed_stages"]), "Ceremony stages are incomplete")

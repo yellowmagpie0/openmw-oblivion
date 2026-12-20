@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Harrow’s escort to Dagon Shrine.
+The main quest currently covers the shore through the Dagon Shrine ceremony.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -440,7 +440,8 @@ CTest 09 saved before Martin followed the player indoors. Run 81
 passed from the same Defended save after waiting for both follow
 orders and Martin’s arrival.
 Run 80 verified the initiation, surrendered gear and Harrow’s arrival
-after crossing both doors. The shrine ceremony is next.
+after crossing both doors. Run 82 passed the sermon, portal,
+Ruma’s invitation and ritual dagger pickup at stage 50.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
