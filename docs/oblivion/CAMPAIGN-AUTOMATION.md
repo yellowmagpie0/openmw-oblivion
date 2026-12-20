@@ -104,6 +104,9 @@ Runs 328 and 329 verified the cellar route from the quarters and from
 the training room with the shared sanctuary exit.
 Run 331 opened the hollow rock on the first attempt from the save that
 missed it three times in 327. The runner lets the camera settle first.
+In run 330 the map reader missed the east gate. The same Rufio save
+reached the east gate in 332 and the west gate in the separate
+`build/map-west-01` probe. Its captured label read “Gast Gate”.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

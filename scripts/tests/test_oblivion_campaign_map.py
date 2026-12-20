@@ -50,3 +50,13 @@ class MapTest(unittest.TestCase):
         game.wait.return_value = {1: 'Cheydinhal - West Gate'}
         campaign_map.travel(game, 'Cheydinhal - West Gate')
         game.click.assert_any_call(935, 94)
+
+    def test_noisy_gate_labels_must_favor_the_requested_direction(self):
+        east = 'Cheydinhal - East Gate'
+        west = 'Cheydinhal - West Gate'
+        for label in ('Cheydinhal - Gast Gate', east):
+            self.assertTrue(campaign_map.matches_place(east, label))
+            self.assertFalse(campaign_map.matches_place(west, label))
+        self.assertFalse(campaign_map.matches_place(east, west))
+        for target in (east, west):
+            self.assertFalse(campaign_map.matches_place(target, 'Cheydinhal - st Gate'))

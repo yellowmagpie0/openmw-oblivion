@@ -52,6 +52,20 @@ class Text:
             self.release(raw)
 
 
+def matches_place(destination, label):
+    target, text = destination.lower(), label.lower()
+    score = SequenceMatcher(None, target, text).ratio()
+    if score <= .90:
+        return False
+    # Both Cheydinhal gates can clear the threshold. OCR sometimes reads
+    # "East" as "Gast", so compare alternatives instead of requiring exact text.
+    for first, second in (('east', 'west'), ('west', 'east'), ('north', 'south'), ('south', 'north')):
+        if target.endswith(' ' + first + ' gate'):
+            alternative = target.removesuffix(first + ' gate') + second + ' gate'
+            return score > SequenceMatcher(None, alternative, text).ratio()
+    return True
+
+
 def travel(game, destination):
     reader = Text()
     try:
@@ -83,10 +97,7 @@ def travel(game, destination):
             rows = (*range(76, 257, 18), 250, 232)
             for y in rows:
                 label = reader.read(image.crop((822, y-8, 1142, y+9)))
-                # Opposite gates in one city can exceed the fuzzy match threshold.
-                if destination.endswith(' Gate') and destination.split()[-2].lower() not in label.lower():
-                    continue
-                if SequenceMatcher(None, destination.lower(), label.lower()).ratio() > .90:
+                if matches_place(destination, label):
                     pos = game.mark()
                     game.click(935, y)
                     game.click(1213, 53)
