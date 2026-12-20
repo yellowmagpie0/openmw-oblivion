@@ -262,6 +262,7 @@ class CourseTest(unittest.TestCase):
                         course.abbey(g)
                     g.save.assert_not_called()
                 g.move.assert_called_with('locate 0314db')
+                g.rest.assert_not_called()
 
     @patch('run_dark_brotherhood.time.sleep')
     @patch.object(course, 'door')

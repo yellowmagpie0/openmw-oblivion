@@ -1523,7 +1523,6 @@ def west(g):
 def abbey(g):
     g.wait(0, 'Course player FortSutchAbbeyExterior', 180)
     time.sleep(4)
-    g.rest(24)
     g.move('vault -190980 10130 3873', 30)
     time.sleep(.9)
     g.move('aim 04b762 0')

@@ -253,6 +253,10 @@ Run 286 found Laenafil at the flooded passage before the conversation.
 Run 290 showed that leaving the cell and waiting did not clear her. The
 abbey chapter now requests a retry from outside when her patrol blocks
 the passage. Run 291 verified entry and passage from the same west save.
+Brotherhood CTest 3 reached Sutch after 34 chapters but found Laenafil
+in the tunnel three times after waiting a day outside. Runs 371 and 372
+entered immediately from that same Sutch save and found her clear of the
+tunnel both times. Run 371 also verified Passage and Voices unseen.
 Run 287 independently passed the conversation and grate.
 Run 287 later stopped below Matilde after three attempts. Run 292 used
 the stairs to meet her on the upper floor and led her downstairs. Run 293
