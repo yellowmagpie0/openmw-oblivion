@@ -1694,6 +1694,13 @@ def matilde(g):
     g.wait(0, 'Course player SkingradSummitmistManor ', 180)
     time.sleep(2)
     g.walk([(5,-68,-655)])
+    pos = g.move('locate 028b77')
+    location = g.wait(pos, r'Course location SkingradSummitmistManor \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    upstairs = float(location[1]) > -510
+    if upstairs:
+        stairs = json.loads((DRIVER / 'paths.json').read_text())['staircase'][3:]
+        g.walk(stairs)
+        g.walk([(-161, 420, -394)])
     g.move('approach 028b77', 35)
     g.move('focus 028b77 63 105')
     pos = g.mark()
@@ -1710,6 +1717,9 @@ def matilde(g):
     g.dialogue(pos, '02798f')
     g.shot('alliance')
     g.click(988,655)
+    if upstairs:
+        g.walk([(-161, 420, -394)])
+        g.walk(reversed(stairs))
     g.walk([(-117,-133,-658), (-170,-422,-732), (-332,-356,-734)])
     door(g, '02d271', 'SkingradSummitmistManorBasement')
     for _ in range(20):
