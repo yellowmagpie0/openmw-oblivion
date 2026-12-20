@@ -152,6 +152,9 @@ from his position and verified Released on the first attempt.
 Run 355 missed the keeper while he was heading to worship. Run 367
 set out at 19 but could not cross the burning beacon. Run 368 took the
 shorter route around the gallery, obtained the key and returned to the door.
+In 366 Cingor attacked on the way to the pond. Run 369 waited for
+the final dagger swing to finish before sheathing, verified zero bounty
+at Pond and landed the Rose on Phillida. Swim and Felled both passed.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

@@ -39,6 +39,24 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(course.lighthouse_route(-195671, -37945),
                          [(-195783,-38252,2521), (-195774,-38061,2521)])
 
+    @patch.object(course.time, 'sleep')
+    @patch('oblivion_campaign_map.travel')
+    @patch.object(course, 'exit_by_well')
+    @patch.object(course, 'equip_weapon')
+    @patch.object(course, 'sheathe')
+    def test_pond_preserves_the_rose_until_after_an_ambush(self, sheathe, equip, leave, travel, sleep):
+        for victim in ('dynamic:player', 'another'):
+            g = Mock()
+            g.wait.return_value = (None, 'false')
+            g.since.return_value = f'melee hit committed: actor={course.FORM}0359bd id=1 victim={victim}'
+            equip.side_effect = lambda *args, **kwargs: self.assertEqual(g.kill.called, victim == 'dynamic:player')
+            course.pond(g)
+            if victim == 'dynamic:player':
+                g.kill.assert_called_once_with('0359bd', 55, reach=120)
+            else:
+                g.kill.assert_not_called()
+            equip.assert_called_with(g, 'Rose of Sithis', ammo=True)
+
     def test_fredas_uses_the_calendar_at_olavs(self):
         g = Mock(out=self.out)
         save = dict(event='save-complete', save='/saves/Autosave.omwsave', live='before.json')

@@ -2093,6 +2093,14 @@ def pond(g):
     exit_by_well(g)
     travel(g, 'Leyawiin - North East Gate')
     guarded(g, 'pond')
+    # Save the Rose for Phillida. Defend with the dagger if Cingor ambushes us.
+    if re.search('melee hit committed: actor=' + FORM + '0359bd .*victim=dynamic:player', g.since(0)):
+        pos = g.move('stance')
+        if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+            g.key('f')
+        g.kill('0359bd', 55, reach=120)
+        time.sleep(2)
+        sheathe(g)
     equip_weapon(g, 'Shadowhunt')
     equip_weapon(g, 'Rose of Sithis', ammo=True)
     g.shot('pond')
