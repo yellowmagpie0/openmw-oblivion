@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the southern plaza battle.
+The main quest currently covers the shore through Martin’s recruitment and the end of the siege.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -328,7 +328,10 @@ stage 20, Bridge and Slope. The earlier linked journal had no encounter.
 Run 25 reloaded the closed gate without a second award and followed
 Savlian into the southern plaza at stage 65. Run 29 verified
 all six attackers dead, Savlian alive and stage 80. The runner checks for
-allied kills before swinging. Next is finding Martin in the chapel.
+allied kills before swinging. Run 31 descended the west ramp,
+recruited Martin and completed the siege. The linked journal in
+`build/main-journal-5` covers 20 chapters and 28 saves. Next is the escort
+back to Weynon Priory.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

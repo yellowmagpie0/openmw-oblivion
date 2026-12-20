@@ -8,6 +8,8 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'chapel': ('Sanctuary', 'chapel', 'The way is clear for the survivors sheltering in the chapel.'),
+    'martin': ('The Emperor’s son', 'martin', 'Martin agrees to leave Kvatch with Bendu.'),
     'plaza': ('The southern plaza', 'battle', 'Savlian leads the charge as Bendu makes for the west ramp.'),
     'counterattack': ('Into the city', 'plaza', 'Bendu joins Savlian’s men in the southern plaza.'),
     'closure': ('Back at Kvatch', 'collapse', 'The Sigil Stone is ours. The road into the city lies open.'),

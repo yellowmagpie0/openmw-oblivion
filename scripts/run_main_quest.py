@@ -361,6 +361,42 @@ def plaza(g):
     g.save('Cleared')
 
 
+def chapel(g):
+    start = g.wait(0, r'Course player KvatchEntranceGate \([-.0-9]+, [-.0-9]+, ([-.0-9]+)', 180)
+    time.sleep(2)
+    if float(start[1]) > 11850:
+        g.walk(route('roof')[2::-1] + route('plaza')[10:7:-1])
+    pos = g.move('talk 028a7a', 65)
+    g.dialogue(pos, '024851')
+    g.click(988, 655)
+    time.sleep(1)
+    g.save('Survivors')
+    pos = g.move('talk 07214e', 65)
+    g.wait(pos, 'Course player KvatchChapelofAkatosh ', 90)
+    g.shot('chapel')
+    g.save('Chapel')
+
+
+def martin(g):
+    g.wait(0, 'Course player KvatchChapelofAkatosh ', 180)
+    pos = g.move('talk 01e745', 45)
+    g.dialogue(pos, '092a6e')
+    for key, answer in [('2', '082dc8'), ('1', '082dc5'), ('1', '082dc9'), ('1', '01e8d4'),
+                        ('2', '092268'), ('1', '092269'), ('1', '01e8d7')]:
+        g.key(key)
+        g.dialogue(pos, answer)
+    g.shot('martin')
+    g.click(988, 655)
+    time.sleep(1)
+    g.save('Martin')
+    pos = g.move('talk 028a7a', 45)
+    g.dialogue(pos, '028865')
+    g.shot('victory')
+    g.click(988, 655)
+    time.sleep(1)
+    g.save('SiegeWon')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -382,7 +418,11 @@ def check_siege(state, checkpoint):
         require({form(0x98154), form(0x1778CF)} <= set(state['spoken_dialogue_infos']),
                 'Incomplete encounter with Ilend')
         siege.append(20)
-    returned = checkpoint in ('GateClosed', 'GateReloaded', 'March', 'Plaza', 'Cleared')
+    recruited = checkpoint in ('Martin', 'SiegeWon')
+    chapel = recruited or checkpoint == 'Chapel'
+    safe = chapel or checkpoint == 'Survivors'
+    cleared = safe or checkpoint == 'Cleared'
+    returned = cleared or checkpoint in ('GateClosed', 'GateReloaded', 'March', 'Plaza')
     if returned or checkpoint in ('KeeperKey', 'Back', 'Ramp', 'Summit', 'Stone'):
         siege += [30, 40]
     if returned:
@@ -400,24 +440,36 @@ def check_siege(state, checkpoint):
             require({form(0x1E8A7), form(0x1E8AC)} <= set(state['spoken_dialogue_infos']),
                     'Missing orders to retake the plaza')
             siege.append(60)
-            if checkpoint in ('Plaza', 'Cleared'):
+            if cleared or checkpoint == 'Plaza':
                 siege.append(65)
-                require(state['player']['cell'] == form(0x71F8C), 'Outside the southern plaza')
-    if checkpoint == 'Cleared':
+                require(state['player']['cell'] == form(0x2A24B if chapel else 0x71F8C), 'Wrong Kvatch cell')
+    if cleared:
         siege += [70, 80]
         life = {a['actor']: a['phase'] for a in state['native_actor_life']}
         require(life[SAVLIAN] == 0 and all(life[actor] == 1 for actor in ATTACKERS),
                 'Incomplete plaza battle')
         require(form(0x28003) in state['spoken_dialogue_infos'], 'Missing plaza briefing')
-    for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), siege)]:
+    if safe:
+        siege.append(90)
+        require(form(0x24851) in state['spoken_dialogue_infos'], 'Missing victory report')
+    heir = [10, 40]
+    if recruited:
+        heir += [50, 60]
+        require(form(0x1E8D7) in state['spoken_dialogue_infos'] and quests[form(0x1E726)]['stage'] == 5,
+                'Martin did not agree to leave')
+    if checkpoint == 'SiegeWon':
+        siege.append(100)
+        require(form(0x28865) in state['spoken_dialogue_infos'] and quests[form(0x28C72)]['stage'] == 10,
+                'Missing castle briefing')
+    for quest, stages in [(FIND_HEIR, heir), (form(0x224D8), siege)]:
         q = quests[quest]
-        require(q['running'] and q['stage'] == stages[-1] and q['completed_stages'] == stages,
+        require(q['running'] == (stages[-1] != 100) and q['stage'] == stages[-1] and q['completed_stages'] == stages,
                 'Missing Savlian quest handoff')
     require({form(i) for i in (0x24853, 0x98143, 0x1E8AA, 0x98144, 0x28030)}
             <= set(state['spoken_dialogue_infos']), 'Incomplete barricade conversation')
     player = state['player']
     require(player['actor_values']['health.current'] > 0, 'Lost player in the Deadlands')
-    if checkpoint in ('Plaza', 'Cleared'):
+    if cleared or checkpoint == 'Plaza':
         return
     if checkpoint in ('Bridge', 'Slope'):
         end = 37 if checkpoint == 'Bridge' else 75
@@ -548,6 +600,8 @@ CHAPTERS = {
     'closure': (close_gate, ['GateClosed']),
     'counterattack': (counterattack, ['GateReloaded', 'March', 'Plaza']),
     'plaza': (plaza, ['Cleared']),
+    'chapel': (chapel, ['Survivors', 'Chapel']),
+    'martin': (martin, ['Martin', 'SiegeWon']),
 }
 
 
