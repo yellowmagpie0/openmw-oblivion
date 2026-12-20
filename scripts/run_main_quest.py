@@ -793,6 +793,13 @@ def check_wheel(state):
             'Escort lost at the wheel')
 
 
+def defeated_on_load(g):
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    lives = json.loads((g.out / load['live']).read_text())['native_actor_life']
+    return {a['actor'] for a in lives if a['phase'] == 1}
+
+
 def works(g):
     g.wait(0, 'Course player ImperialSewersElvenGardens01 ', 180)
     pos = g.move('stance')
@@ -807,12 +814,16 @@ def works(g):
         time.sleep(1)
     g.wait(0, transition.pattern)
     pos = g.mark()
+    # Other actors can clear the passage before the wheel checkpoint.
+    defeated = defeated_on_load(g)
     g.walk(route('works'))
-    fight_with_allies(g, form(0x6AF1D), 20)
+    if form(0x6AF1D) not in defeated:
+        fight_with_allies(g, form(0x6AF1D), 20)
     g.walk([(5729,1182,5404), (5729,1053,5404), (5731,877,5404), (5727,681,5404)])
-    fight_with_allies(g, form(0x6B60C), 20)
+    if form(0x6B60C) not in defeated:
+        fight_with_allies(g, form(0x6B60C), 20)
     g.walk([(5716,436,5422), (5705,224,5422), (5719,64,5422), (5721,-130,5422), (5739,-307,5422)])
-    g.wait(pos, transition.pattern, 60)
+    follow_baurus(g, pos, transition)
     g.shot('passage')
     cross(g, '06af16', 'ImperialSewersElvenGardens03')
     g.save('Works')

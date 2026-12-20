@@ -17,6 +17,21 @@ class DeliveryTest(unittest.TestCase):
                     dict(quest=course.FIND_HEIR, stage=10, running=True, journal=[dict(stage=10)])],
             spoken_dialogue_infos=[form(0x1E74A), form(0x1E74E)])
 
+    def test_passage_skips_crab_defeated_before_loading(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock, patch
+        with TemporaryDirectory() as tmp, patch.object(course, 'fight_with_allies') as fight:
+            g = Mock(out=Path(tmp))
+            g.wait.return_value = (None, 'true')
+            g.since.return_value = 'actor=' + form(0x32A17) + ' package=' + form(0x22B8F) + ' reason=door-transition-complete'
+            (g.out / 'events.jsonl').write_text(json.dumps(dict(event='load-complete', live='initial.json')))
+            (g.out / 'initial.json').write_text(json.dumps(dict(native_actor_life=[
+                dict(actor=form(0x6AF1D), phase=1), dict(actor=form(0x6B60C), phase=0)])))
+            course.works(g)
+            fight.assert_called_once_with(g, form(0x6B60C), 20)
+            g.save.assert_called_once_with('Works')
+
     def test_dialogue_required_even_when_journal_is_complete(self):
         course.check_delivery(self.state, 'Delivered')
         self.state['spoken_dialogue_infos'].pop()

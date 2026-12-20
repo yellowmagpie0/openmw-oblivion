@@ -472,6 +472,10 @@ Run 94 verified the secret passage, book and escape at stage 70.
 Jeelius’s offscreen AI crossed into a new exterior cell ahead of his
 reference in 93. Check the exit door, destination and continued movement
 in this case. The standalone lake-only verifier still rejects it.
+CTest 10 reached 33 chapters without retries. Another actor had
+killed the first mudcrab before Sluice. Run 97 read life phases from
+the load snapshot and followed Baurus through the second door after
+96 left him behind. The same Sluice save passed Works.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
