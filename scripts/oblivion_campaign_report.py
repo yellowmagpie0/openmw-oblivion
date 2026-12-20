@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'basement': ('The first Commentary', 'lead', 'Astav’s book gives Baurus a lead at the Arcane University.'),
     'surveillance': ('A quiet word', 'warning', 'Baurus warns Bendu about the man watching him from across the room.'),
     'briefing': ('The Path of Dawn', 'briefing', 'Jauffre sends Bendu to find Baurus in the Imperial City.'),
     'boarding-house': ('Luther Broad’s', 'baurus', 'Baurus waits at the bar under the gaze of another patron.'),

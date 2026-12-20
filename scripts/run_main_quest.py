@@ -624,6 +624,40 @@ def surveillance(g):
     g.save('Standing')
 
 
+def basement(g):
+    g.wait(0, 'Course player ICElvenGardensLutherBroadsBoardingHouse ', 180)
+    g.walk([(30, -80, -226), (-98, -81, -226), (-168, -22, -226), (-238, 65, -226),
+            (-232, 158, -226), (-194, 254, -226), (-166, 355, -226)])
+    cross(g, '047cc5', 'ICElvenGardensLutherBroadsBasement')
+    g.wait(0, 'setstage quest=' + FORM + '01e727 stage=31', 60)
+    greeting = re.compile('Native dialogue menu: .*info=' + FORM + '022b1a')
+    for x, y, z in [(427, 221, 1984), (353, 329, 1984), (40, 345, 1888), (-40, 299, 1888),
+                    (-46, 203, 1888), (-130, -18, 1888), (-132, -113, 1888), (-212, -116, 1888)]:
+        if greeting.search(g.since(0)):
+            break
+        g.move(f'step {x} {y} {z}', interrupt=greeting)
+    g.dialogue(0, '022b1a')
+    g.shot('ambush')
+    g.click(988, 655)
+    time.sleep(1)
+    pos = g.move('talk 022b0c')
+    time.sleep(1)
+    g.shot('loot')
+    g.click(706, 444)
+    g.wait(pos, 'setstage quest=' + FORM + '01e727 stage=35', 8)
+    g.click(1084, 638)
+    time.sleep(1)
+    pos = g.move('talk 032a17')
+    g.dialogue(pos, '022b1d')
+    for info in ('022b1e', '022b20', '022b22', '022b23'):
+        g.key('1')
+        g.dialogue(pos, info)
+    g.shot('lead')
+    g.click(988, 655)
+    time.sleep(1)
+    g.save('Lead')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -789,7 +823,10 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Standing':
+        if path.stem == 'Lead':
+            from verify_luther_broads_basement import verify_state
+            verify_state(state)
+        elif path.stem == 'Standing':
             from verify_luther_broads_surveillance import verify_state
             verify_state(state)
             require(form(0x22B16) in state['spoken_dialogue_infos']
@@ -863,6 +900,7 @@ CHAPTERS = {
     'briefing': (briefing, ['Dawn']),
     'boarding-house': (boarding_house, ['Inn']),
     'surveillance': (surveillance, ['Standing']),
+    'basement': (basement, ['Lead']),
 }
 
 

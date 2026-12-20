@@ -20,7 +20,10 @@ def require(condition, message):
 
 
 def verify(path, fighting=False):
-    state = load_save(path)
+    verify_state(load_save(path), fighting)
+
+
+def verify_state(state, fighting=False):
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)
     refs = {row["key"]: row for row in state["references"]}
     life = {row["actor"]: row for row in state["native_actor_life"]}
