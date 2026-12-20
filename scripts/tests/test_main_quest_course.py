@@ -21,6 +21,20 @@ class DeliveryTest(unittest.TestCase):
         from oblivion_campaign_report import MAIN_SCENES
         self.assertEqual(set(course.CHAPTERS), set(MAIN_SCENES))
 
+    def test_athletics_gains_count_rollovers_only(self):
+        trace = ''.join(f'Athletics use: usage=0 seconds=.07 experience={value}\n'
+                        for value in ('19.1', '19.2', '5e-05', '20', '.0001'))
+        self.assertEqual(course.athletics_gains(trace), 2)
+
+    def test_training_skips_the_hill_when_ready(self):
+        from unittest.mock import MagicMock, patch
+        g = MagicMock()
+        (g.out / "events.jsonl").read_text.return_value = '{"event":"load-complete","save":"Dust.omwsave"}'
+        with patch('verify_azura_offering.level_progress', return_value=10), patch.object(course, 'cross') as cross:
+            course.training(g)
+        cross.assert_called_once_with(g, '04d4a3', 'BrumaMagesGuild')
+        g.save.assert_called_once_with('Trained')
+
     def test_burd_can_change_rooms_during_the_approach(self):
         from unittest.mock import Mock, patch
         for destination in ('BrumaCastleGreatHall', 'BrumaCastleBarracks'):

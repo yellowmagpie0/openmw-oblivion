@@ -1,6 +1,7 @@
 """Play the main quest from Bendu's earned Imperial City sewer exit."""
 import json
 import math
+from pathlib import Path
 import re
 import time
 
@@ -1480,12 +1481,19 @@ def enrollment(g):
     g.save('Member')
 
 
+GUILD_STAIRS = [(-180,111,-352), (-328,110,-352), (-486,115,-352), (-469,-45,-352),
+                (-465,-170,-352), (-671,-184,-422), (-685,-18,-508), (-665,136,-576), (-528,118,-576)]
+
+
+def enter_basement(g):
+    g.walk(GUILD_STAIRS)
+    cross(g, '049186', 'BrumaMagesGuildBasement')
+
+
 def glow_dust(g):
     g.wait(0, 'Course player BrumaMagesGuild ', 180)
-    g.walk([(-64,414,-352), (-187,304,-352), (-180,111,-352), (-328,110,-352),
-            (-486,115,-352), (-469,-45,-352), (-465,-170,-352), (-671,-184,-422),
-            (-685,-18,-508), (-665,136,-576), (-528,118,-576), (-515,109,-576)])
-    cross(g, '049186', 'BrumaMagesGuildBasement')
+    g.walk([(-64,414,-352), (-187,304,-352)])
+    enter_basement(g)
     g.walk([(-602,-16,-128), (-458,-8,-128), (-296,-11,-128), (14,-13,-128),
             (166,-21,-128), (164,78,-128)])
     pos = g.move('use 04d4a5')
@@ -1498,6 +1506,39 @@ def glow_dust(g):
     g.wait(pos, 'result=taken ref=' + FORM + '053b7d')
     time.sleep(1)
     g.save('Dust')
+
+
+def athletics_gains(trace):
+    # Native Athletics use logs the fractional experience remaining after
+    # each gain. Confirm the level progress independently in the save.
+    values = [float(x) for x in re.findall(r'Athletics use: .*?experience=([0-9.e+-]+)', trace)]
+    return sum(a > b + 1 for a, b in zip(values, values[1:]))
+
+
+def training(g):
+    from verify_azura_offering import level_progress
+    g.wait(0, 'Course player BrumaMagesGuildBasement ', 180)
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    needed = 10 - level_progress(Path(load['save']))
+    g.walk([(51,542,-128), (166,239,-128), (164,78,-128), (166,-21,-128),
+            (14,-13,-128), (-296,-11,-128), (-458,-8,-128), (-602,-16,-128)])
+    cross(g, '04d4a3', 'BrumaMagesGuild')
+    if needed > 0:
+        g.walk(reversed(GUILD_STAIRS))
+        g.walk([(64,-224,-342)])
+        cross(g, '0054a0', 'BrumaExterior')
+        hill = route('bruma-guild')
+        for lap in range(12):
+            g.walk(reversed(hill))
+            if lap == 0:
+                g.shot('castle')
+            g.walk(hill)
+            if athletics_gains(g.since(0)) >= needed:
+                break
+        cross(g, '030409', 'BrumaMagesGuild')
+    g.shot('guild')
+    g.save('Trained')
 
 
 def closure_award(log):
@@ -1685,6 +1726,12 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif path.stem == 'Trained':
+            from verify_azura_glow_dust import verify_checkpoint
+            from verify_azura_offering import level_progress
+            require(level_progress(path) >= 10, 'Not ready to level up')
+            if saving:
+                verify_checkpoint(path, crime)
         elif path.stem == 'Dust':
             from verify_azura_glow_dust import DUST, PLACED_DUST
             sample = next(r for r in state['references'] if r['key'] == PLACED_DUST)
@@ -1692,6 +1739,7 @@ def verify_run(out, seed, names):
                     'The placed glow dust did not transfer to the player')
             if saving:
                 require(state['native_crime'] == crime, 'Crime changed during guild pickup')
+            crime = state['native_crime']
         elif path.stem == 'Member':
             crime = state['native_crime']
             from verify_azura_glow_dust import GUILD, GUILD_HALL, JOIN, DUST
@@ -1993,6 +2041,7 @@ CHAPTERS = {
     'artifact': (artifact, ['Briefed', 'ShrineLead']),
     'enrollment': (enrollment, ['Member']),
     'glow-dust': (glow_dust, ['Dust']),
+    'training': (training, ['Trained']),
 }
 
 
