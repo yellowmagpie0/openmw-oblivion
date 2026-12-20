@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'first-edition': ('The sponsor', 'sponsor', 'Gwinas gives up the third volume and a meeting note.'),
     'scholar': ('The second volume', 'scholar', 'Tar-Meena provides another Commentary and suggests a bookseller.'),
     'basement': ('The first Commentary', 'lead', 'Astav’s book gives Baurus a lead at the Arcane University.'),
     'surveillance': ('A quiet word', 'warning', 'Baurus warns Bendu about the man watching him from across the room.'),

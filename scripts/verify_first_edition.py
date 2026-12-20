@@ -15,7 +15,10 @@ def note_count(owner):
 
 
 def verify_save(path):
-    state = load_save(path)
+    verify_state(load_save(path))
+
+
+def verify_state(state):
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)
     require(quest["running"] and quest["stage"] == 72, "Expected the lead back to Baurus")
     require({45, 50, 60, 70, 71, 72} <= set(quest["completed_stages"]), "Missing bookstore progress")

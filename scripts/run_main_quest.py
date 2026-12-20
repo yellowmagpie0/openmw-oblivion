@@ -682,6 +682,46 @@ def scholar(g):
     g.save('Scholar')
 
 
+def first_edition(g):
+    g.wait(0, 'Course player ICArcaneUniversityArchMagesTowerLobby ', 180)
+    g.walk([(-192,218,-360), (-124,302,-360)])
+    cross(g, '049d05', 'ICTheArcaneUniversity01')
+    time.sleep(3)
+    travel(g, 'Imperial City Market District')
+    g.walk(route('bookshop'))
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if not 9 <= hour < 17:
+        g.rest((9 - hour) % 24)
+    cross(g, '02c3dd', 'ICMarketDistrictFirstEdition')
+    g.walk([(12,407,-204), (-152,204,-208)])
+    pos = g.move('talk 01d158', 45)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '01d158 ' )
+    time.sleep(.55)
+    g.click(976, 471)
+    g.dialogue(pos, '022b3c')
+    g.key('1')
+    g.dialogue(pos, '022b44')
+    g.click(937, 526)
+    g.dialogue(pos, '022b46')
+    g.click(988, 654)
+    time.sleep(1)
+    g.walk([(12,407,-204)])
+    g.wait(pos, 'additem owner=' + FORM + '022b02 item=' + FORM + '022b06', 120)
+    pos = g.move('talk 022b02', 45)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '022b02 ' )
+    time.sleep(.55)
+    g.click(951, 418)
+    g.dialogue(pos, '022b4c')
+    for key, info in zip('32111', ('022b57', '095329', '09532b', '09532d', '09532e')):
+        g.key(key)
+        g.dialogue(pos, info)
+    g.shot('sponsor')
+    g.click(987, 654)
+    time.sleep(1)
+    g.save('Sponsor')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -847,7 +887,12 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Scholar':
+        if path.stem == 'Sponsor':
+            from verify_first_edition import verify_route, verify_state
+            verify_state(state)
+            if saving:
+                verify_route(out / 'process.log')
+        elif path.stem == 'Scholar':
             from verify_tar_meena_briefing import verify_state
             verify_state(state)
         elif path.stem == 'Lead':
@@ -929,6 +974,7 @@ CHAPTERS = {
     'surveillance': (surveillance, ['Standing']),
     'basement': (basement, ['Lead']),
     'scholar': (scholar, ['Scholar']),
+    'first-edition': (first_edition, ['Sponsor']),
 }
 
 
