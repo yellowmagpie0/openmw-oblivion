@@ -1245,6 +1245,40 @@ def handoff(g):
     g.save('BookDelivered')
 
 
+def spies(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    pos = g.move('locate 01cb98')
+    cell = g.wait(pos, r'Course location (\w+)')[1]
+    if cell == 'CloudRulerTempleWestWing':
+        pos = g.move('talk 03fe81', 45)
+        g.wait(pos, 'Course player CloudRulerTempleWestWing ', 90)
+    pos = g.move('talk 01cb98', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '01cb98 ')
+    time.sleep(1)
+    g.click(928,555)
+    g.dialogue(pos, '020075')
+    g.wait(pos, '_00020075_2.mp3')
+    g.key('1')
+    g.dialogue(pos, '020076')
+    g.wait(pos, '_00020076_3.mp3')
+    g.shot('orders')
+    g.click(987,656)
+    time.sleep(1)
+    g.save('Orders')
+    exit_door = '000b77' if cell == 'CloudRulerTempleWestWing' else '031468'
+    pos = g.move('talk ' + exit_door, 60)
+    g.wait(pos, 'Course player CloudRulerTempleExterior', 90)
+    pos = g.move('talk 0375a0', 120)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '0375a0 ')
+    time.sleep(1)
+    g.click(926,437)
+    g.dialogue(pos, '020077')
+    g.wait(pos, '_00020077_2.mp3')
+    g.click(987,654)
+    time.sleep(1)
+    g.save('Runestone')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1422,6 +1456,16 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem in ('Orders', 'Runestone'):
+            from verify_spies_briefing import JAUFFRE, STEFFAN, SPIES, JEARL, verify_state
+            verify_state(state, [10, 20] if path.stem == 'Orders' else [10, 20, 25], path)
+            if saving and path.stem == 'Runestone':
+                verify_events(out / 'process.log', [
+                    f'actor={JAUFFRE} info=' + FORM + '020075 choices=1', '_00020075_2.mp3',
+                    f'setstage quest={SPIES} stage=20', f'enable ref={JEARL}',
+                    f'actor={JAUFFRE} info=' + FORM + '020076', '_00020076_3.mp3',
+                    f'setstage quest={SPIES} stage=25', f'actor={STEFFAN} info=' + FORM + '020077',
+                    '_00020077_2.mp3'])
         elif path.stem in ('GreatHall', 'BookDelivered'):
             from verify_martin_xarxes import BOOK, DESK_BOOK, SHRINE, SPIES, check_transfer, verify_state
             verify_state(state, path.stem == 'BookDelivered', form(0x313AE))
@@ -1680,6 +1724,7 @@ CHAPTERS = {
     'flight': (flight, ['Rear']),
     'daylight': (daylight, ['Daylight']),
     'handoff': (handoff, ['GreatHall', 'BookDelivered']),
+    'spies': (spies, ['Orders', 'Runestone']),
 }
 
 

@@ -10,7 +10,10 @@ SPIES, JAUFFRE, STEFFAN, JEARL = map(form, (0x1E729, 0x1CB98, 0x375A0, 0x36286))
 
 
 def verify_checkpoint(path, expected_stages):
-    state = load_save(path)
+    verify_state(load_save(path), expected_stages, path)
+
+
+def verify_state(state, expected_stages, path):
     quests = {q["quest"]: q for q in state["quests"]}
     refs = {r["key"]: r for r in state["references"]}
     player = state["player"]

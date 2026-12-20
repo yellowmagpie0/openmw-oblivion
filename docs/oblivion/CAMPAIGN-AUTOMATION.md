@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through completing Dagon Shrine.
+The main quest currently covers the shore through Steffan’s runestone lead.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -478,6 +478,9 @@ the load snapshot and followed Baurus through the second door after
 96 left him behind. The same Sluice save passed Works.
 Run 98 returned the book to Martin in the Great Hall and checked the
 desk copy, script retirement, one fame award and Spies at 10.
+Run 100 found Jauffre in the west wing and took the direct exit to
+the ramparts after 99 stalled near the stairs. It verified both
+briefings, Jearl’s activation and Spies through 25.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
