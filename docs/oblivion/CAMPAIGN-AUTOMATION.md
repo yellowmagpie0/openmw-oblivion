@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the southern plaza entrance.
+The main quest currently covers the shore through the southern plaza battle.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -298,7 +298,7 @@ resumptions from earned checkpoints as the route was extended.
 
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
-`unlock` and `stone` chapters use −100 for the scamps guarding the door and the stone.
+`unlock`, `stone` and `plaza` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -326,7 +326,9 @@ CTest run 03 reached a surviving Ilend on the first bridge. Run 24
 replayed the failing input and verified the return-to-barricade answer,
 stage 20, Bridge and Slope. The earlier linked journal had no encounter.
 Run 25 reloaded the closed gate without a second award and followed
-Savlian into the southern plaza at stage 65. Next is the plaza battle.
+Savlian into the southern plaza at stage 65. Run 29 verified
+all six attackers dead, Savlian alive and stage 80. The runner checks for
+allied kills before swinging. Next is finding Martin in the chapel.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

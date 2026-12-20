@@ -86,3 +86,11 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(g.move.call_args_list, [call(step, interrupt=course.ILEND), call(step)])
         self.assertEqual(g.key.call_args_list, [call('1'), call('1')])
         self.assertEqual([c.args[1] for c in g.dialogue.call_args_list], ['09811c', '098154', '1778cf'])
+
+    def test_stop_swinging_when_savlian_finishes_the_dremora(self):
+        from unittest.mock import Mock
+        g = Mock()
+        g.since.side_effect = ['', f'native death callback: id=60 actor={form(0x7200E)} killer={form(0x28A7A)}']
+        course.defend_plaza(g, form(0x7200E))
+        g.move.assert_called_once()
+        g.x.assert_not_called()

@@ -7,6 +7,7 @@ import time
 from oblivion_campaign_map import travel
 from oblivion_campaign_runtime import DATA, FORM, ROOT, run_course, verified_states
 from verify_kvatch_gate_closure import fame, verify_events
+from verify_kvatch_plaza_clearance import ATTACKERS, SAVLIAN
 from verify_weynon_amulet_handoff import AMULET, DELIVER, FIND_HEIR, HOUSE, count, form, require
 
 
@@ -327,6 +328,39 @@ def counterattack(g):
     g.save('Plaza')
 
 
+def defend_plaza(g, actor):
+    # Savlian or a guard may finish the Dremora while we approach.
+    death = re.compile(r'native death callback: .*actor=' + re.escape(actor) + ' killer=')
+    for _ in range(16):
+        if death.search(g.since(0)):
+            return
+        g.move(f'focus {actor[-6:]} 58 96', interrupt=death)
+        if death.search(g.since(0)):
+            return
+        g.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
+    g.wait(0, death, 3)
+
+
+def plaza(g):
+    g.wait(0, 'Course player KvatchEntranceGate ', 180)
+    pos = g.move('talk 028a7a', 40)
+    g.dialogue(pos, '028003')
+    g.click(988, 655)
+    time.sleep(1)
+    g.key('f')
+    g.walk(route('plaza')[:6])
+    g.shot('battle')
+    g.walk(route('plaza')[6:])
+    if 'actor=' + FORM + '07200e killer=' not in g.since(0):
+        g.walk(route('roof'))
+    for actor in reversed(ATTACKERS):
+        defend_plaza(g, actor)
+    g.wait(0, 'setstage quest=' + FORM + '0224d8 stage=80', 100)
+    g.key('f')
+    g.shot('cleared')
+    g.save('Cleared')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -348,7 +382,7 @@ def check_siege(state, checkpoint):
         require({form(0x98154), form(0x1778CF)} <= set(state['spoken_dialogue_infos']),
                 'Incomplete encounter with Ilend')
         siege.append(20)
-    returned = checkpoint in ('GateClosed', 'GateReloaded', 'March', 'Plaza')
+    returned = checkpoint in ('GateClosed', 'GateReloaded', 'March', 'Plaza', 'Cleared')
     if returned or checkpoint in ('KeeperKey', 'Back', 'Ramp', 'Summit', 'Stone'):
         siege += [30, 40]
     if returned:
@@ -366,9 +400,15 @@ def check_siege(state, checkpoint):
             require({form(0x1E8A7), form(0x1E8AC)} <= set(state['spoken_dialogue_infos']),
                     'Missing orders to retake the plaza')
             siege.append(60)
-            if checkpoint == 'Plaza':
+            if checkpoint in ('Plaza', 'Cleared'):
                 siege.append(65)
                 require(state['player']['cell'] == form(0x71F8C), 'Outside the southern plaza')
+    if checkpoint == 'Cleared':
+        siege += [70, 80]
+        life = {a['actor']: a['phase'] for a in state['native_actor_life']}
+        require(life[SAVLIAN] == 0 and all(life[actor] == 1 for actor in ATTACKERS),
+                'Incomplete plaza battle')
+        require(form(0x28003) in state['spoken_dialogue_infos'], 'Missing plaza briefing')
     for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), siege)]:
         q = quests[quest]
         require(q['running'] and q['stage'] == stages[-1] and q['completed_stages'] == stages,
@@ -377,7 +417,7 @@ def check_siege(state, checkpoint):
             <= set(state['spoken_dialogue_infos']), 'Incomplete barricade conversation')
     player = state['player']
     require(player['actor_values']['health.current'] > 0, 'Lost player in the Deadlands')
-    if checkpoint == 'Plaza':
+    if checkpoint in ('Plaza', 'Cleared'):
         return
     if checkpoint in ('Bridge', 'Slope'):
         end = 37 if checkpoint == 'Bridge' else 75
@@ -507,10 +547,11 @@ CHAPTERS = {
     'stone': (stone, ['Stone']),
     'closure': (close_gate, ['GateClosed']),
     'counterattack': (counterattack, ['GateReloaded', 'March', 'Plaza']),
+    'plaza': (plaza, ['Cleared']),
 }
 
 
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
-               difficulty_overrides={'unlock': -100, 'stone': -100})
+               difficulty_overrides={'unlock': -100, 'stone': -100, 'plaza': -100})
