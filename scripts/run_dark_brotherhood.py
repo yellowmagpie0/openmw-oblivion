@@ -2338,12 +2338,21 @@ def brothers(g):
         purify(g, ref)
 
 
+def leaving_quarters(g):
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    actors = json.loads((g.out / load['live']).read_text())['actor_ai']
+    telaendril = next(a for a in actors if a['actor'] == FORM + '0250fc')
+    return telaendril['door'] == FORM + '04bbfd' and telaendril['phase'] in (2, 3)
+
+
 def vigil(g):
     g.wait(0, 'Course player CheydinhalSanctuaryQuarters', 180)
     pos = g.move('locate 0250fc')
     # Wait outside the quarters for her evening meal so the bed cannot block a strike.
     sleeping = 'Native NPC furniture: actor=' + FORM + '0250fc ref=' + FORM + '04bbd6 phase=3'
-    if g.wait(pos, r'Course location (\w*) ')[1] == 'CheydinhalSanctuaryQuarters':
+    quarters = g.wait(pos, r'Course location (\w*) ')[1] == 'CheydinhalSanctuaryQuarters'
+    if quarters and (sleeping in g.since(0) or not leaving_quarters(g)):
         if sleeping in g.since(0):
             exit_room(g, '04bbfd')
             wait_until(g, 21)
@@ -2355,12 +2364,29 @@ def vigil(g):
         return
     exit_room(g, '04bbfd')
     wait_until(g, 1)
-    g.wait(0, 'actor=' + FORM + '0250fc package=' + FORM + '026f57 .*reason=(destination-reached|bounded-repath-exhausted)', 150)
+    # A weekend trip can run past midnight. Watch for either her
+    # sanctuary patrol or her return to the quarters for dinner.
+    actor = 'actor=' + FORM + '0250fc package=' + FORM
+    patrol = actor + '026f57 .*reason=(destination-reached|bounded-repath-exhausted)'
+    dinner = actor + '026f56 .*reason=action-started'
+    for night in range(4):
+        try:
+            g.wait(0, patrol + '|' + dinner, 90)
+            break
+        except TimeoutError:
+            if night == 3:
+                raise
+            g.rest(24)
     pos = g.move('locate 0250fc')
-    landing = g.wait(pos, r'Course location CheydinhalSanctuary .*?, .*?, ([0-9.]+)')
+    landing = g.wait(pos, r'Course location (CheydinhalSanctuary(?:Quarters)?) .*?, .*?, ([0-9.]+)')
+    if landing[1] == 'CheydinhalSanctuaryQuarters':
+        door(g, '01846c', 'CheydinhalSanctuaryQuarters')
+        descend_quarters(g)
+        purify(g, '0250fc')
+        return
     g.walk([(2636,996,6384), (2790,1001,6384), (2928,998,6384)])
     stairs = json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs']
-    g.walk(stairs[:11 if float(landing[1]) > 6320 else 16])
+    g.walk(stairs[:11 if float(landing[2]) > 6320 else 16])
     g.move('sneak')
     purify(g, '0250fc')
 

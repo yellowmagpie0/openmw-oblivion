@@ -91,6 +91,9 @@ Run 315 verified both brothers after detouring around the wall when
 the first fight ended near the stairs.
 Run 316 crossed the river from the same camp after three failures in
 312. Surface swimming uses direct steps to avoid routing back to land.
+Run 322 verified the final Purification kill from 315 after a weekend
+departure. The runner checks the active door and can wait up to three
+extra days for Telaendril to return.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

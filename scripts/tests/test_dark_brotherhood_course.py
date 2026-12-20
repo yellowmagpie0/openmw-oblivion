@@ -375,6 +375,19 @@ class CourseTest(unittest.TestCase):
         wait.assert_called_once_with(g, 21)
         attack.assert_called_once_with(g, '0250fc')
 
+    def test_wait_for_telaendril_to_return_from_weekend_trip(self):
+        g = Mock()
+        cell = 'CheydinhalSanctuaryQuarters'
+        g.wait.side_effect = [None, (None, cell), TimeoutError(), None, (None, cell, '6257')]
+        g.since.return_value = ''
+        with patch.object(course, 'leaving_quarters', return_value=True), patch.object(course, 'exit_room'), \
+                patch.object(course, 'wait_until'), patch.object(course, 'door') as door, \
+                patch.object(course, 'purify') as attack:
+            course.vigil(g)
+        g.rest.assert_called_once_with(24)
+        door.assert_called_once_with(g, '01846c', cell)
+        attack.assert_called_once_with(g, '0250fc')
+
     def test_follow_telaendril_on_the_correct_floor(self):
         import re
         for height, last in ((6392.875, [3639, 877, 6384]), (6129, [3892, -51, 6256])):
