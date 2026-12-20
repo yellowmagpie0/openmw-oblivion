@@ -868,10 +868,25 @@ def check_works(state):
 
 def follow_baurus(g, pos, stop):
     crossed = False
-    for _ in range(180):
+    climbed = False
+    for _ in range(300):
         trace = g.since(pos)
         if stop.search(trace):
             break
+        if not climbed:
+            # Pathfinding can cut the corner and drop us under the high stairs.
+            hall = re.findall(r'Course player ImperialSewersElvenGardens03 \(([-.0-9]+), ([-.0-9]+),', trace)
+            if hall and math.hypot(float(hall[-1][0]) - 5680, float(hall[-1][1]) + 3840) < 185:
+                # Protect Baurus from flankers before taking the high stairs.
+                defeated = defeated_on_load(g)
+                for enemy in (form(0xCB1FF), form(0xCB200)):
+                    if enemy not in defeated:
+                        g.move("locate " + enemy[-6:])
+                        fight_with_allies(g, enemy, 45)
+                g.walk([(5699,-3564,5422), (5566,-3815,5422), (5715,-3839,5423), (5888,-3834,5519), (6066,-3828,5651),
+                        (6205,-3855,5751), (6246,-3970,5758)])
+                climbed = True
+                continue
         # If Baurus stops on the stairs, pass on the left and give him
         # room to catch up across the bridge before falling in behind him.
         if not crossed:
@@ -890,6 +905,8 @@ def follow_baurus(g, pos, stop):
 def lower_hall(g):
     g.wait(0, 'Course player ImperialSewersElvenGardens03 ', 180)
     transition = re.compile('actor=' + FORM + '032a17 package=' + FORM + '022b8f .*reason=door-transition-complete')
+    # Clear the doorway so Baurus can pass us after the first fight.
+    g.walk([(5764,-825,5421), (5906,-884,5423)])
     follow_baurus(g, 0, transition)
     cross(g, '06af26', 'ImperialSewersElvenGardens01')
     g.save('South')

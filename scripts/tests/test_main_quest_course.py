@@ -162,7 +162,7 @@ class DeliveryTest(unittest.TestCase):
         import json
         from tempfile import TemporaryDirectory
         from unittest.mock import Mock, patch
-        with TemporaryDirectory() as tmp, patch.object(course, 'fight_with_allies') as fight:
+        with TemporaryDirectory() as tmp, patch.object(course, 'fight_with_allies') as fight, patch.object(course.time, 'sleep'):
             g = Mock(out=Path(tmp))
             g.wait.return_value = (None, 'true')
             g.since.return_value = 'actor=' + form(0x32A17) + ' package=' + form(0x22B8F) + ' reason=door-transition-complete'
@@ -235,6 +235,18 @@ class DeliveryTest(unittest.TestCase):
             course.follow_baurus(game, 17, door)
         self.assertEqual(game.move.call_count, 84)
         game.wait.assert_called_once_with(17, door.pattern)
+
+    def test_lower_hall_defends_the_stairs_once_and_skips_a_dead_goblin(self):
+        import re
+        from unittest.mock import Mock, patch
+        game = Mock()
+        hall = 'Course player ImperialSewersElvenGardens03 (5570, -3890, 5423)'
+        game.since.side_effect = [hall, hall, 'door-transition-complete']
+        with patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies') as fight, \
+                patch.object(course, 'defeated_on_load', return_value={form(0xCB200)}):
+            course.follow_baurus(game, 0, re.compile('door-transition-complete'))
+        self.assertEqual([action.args[1] for action in fight.call_args_list], [form(0xCB1FF)])
+        self.assertEqual(game.walk.call_count, 1)
 
     def test_pass_baurus_only_after_a_stall_on_the_sewer_stairs(self):
         import re
