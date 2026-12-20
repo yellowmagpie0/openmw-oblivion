@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Kvatch gate closure.
+The main quest currently covers the shore through the southern plaza entrance.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -325,7 +325,8 @@ reward, fame, the destroyed gate and the return to Kvatch at stage 50.
 CTest run 03 reached a surviving Ilend on the first bridge. Run 24
 replayed the failing input and verified the return-to-barricade answer,
 stage 20, Bridge and Slope. The earlier linked journal had no encounter.
-Next is the counterattack.
+Run 25 reloaded the closed gate without a second award and followed
+Savlian into the southern plaza at stage 65. Next is the plaza battle.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

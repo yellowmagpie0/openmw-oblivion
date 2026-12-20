@@ -305,6 +305,28 @@ def close_gate(g):
     g.save('GateClosed')
 
 
+def counterattack(g):
+    g.wait(0, 'Course player kvatchStrongHold ', 180)
+    time.sleep(2)
+    g.save('GateReloaded')
+    points = route('gate')
+    g.walk(points[8:13][::-1])
+    pos = g.move('talk 028a7a', 55)
+    g.dialogue(pos, '01e8a7')
+    g.key('1')
+    g.dialogue(pos, '01e8ac')
+    g.shot('march')
+    g.click(988, 655)
+    time.sleep(1)
+    g.save('March')
+    g.move('trek -144900 -19144 11301', 40)
+    g.walk(points[8:] + [[-144859, -16208, 11424], [-144860, -15955, 11460]])
+    g.wait(pos, 'setstage quest=' + FORM + '0224d8 stage=65', 45)
+    cross(g, '0147db', 'KvatchEntranceGate')
+    g.shot('plaza')
+    g.save('Plaza')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -326,9 +348,10 @@ def check_siege(state, checkpoint):
         require({form(0x98154), form(0x1778CF)} <= set(state['spoken_dialogue_infos']),
                 'Incomplete encounter with Ilend')
         siege.append(20)
-    if checkpoint in ('KeeperKey', 'Back', 'Ramp', 'Summit', 'Stone', 'GateClosed'):
+    returned = checkpoint in ('GateClosed', 'GateReloaded', 'March', 'Plaza')
+    if returned or checkpoint in ('KeeperKey', 'Back', 'Ramp', 'Summit', 'Stone'):
         siege += [30, 40]
-    if checkpoint == 'GateClosed':
+    if returned:
         siege.append(50)
         gate = next(r for r in state['references'] if r['key'] == form(0x1E8A3))
         anchor = next(a for a in state['script_instances'] if a['context'] == form(0x32D44)
@@ -336,8 +359,16 @@ def check_siege(state, checkpoint):
         require(gate['custom_state']['obscript.destroyed'] and anchor['locals'][0]['value'] == 0
                 and anchor['locals'][3]['value'] == 1, 'Incomplete gate destruction')
         require(state['quest_book_flags'].get(form(0x93EF5)) is False, 'Key still a quest item')
-        require(math.dist(state['player']['position'][:3], (-144786, -16707, 11400)) < 220,
-                'Missed the Kvatch gate exit')
+        if checkpoint in ('GateClosed', 'GateReloaded'):
+            require(math.dist(state['player']['position'][:3], (-144786, -16707, 11400)) < 220,
+                    'Missed the Kvatch gate exit')
+        else:
+            require({form(0x1E8A7), form(0x1E8AC)} <= set(state['spoken_dialogue_infos']),
+                    'Missing orders to retake the plaza')
+            siege.append(60)
+            if checkpoint == 'Plaza':
+                siege.append(65)
+                require(state['player']['cell'] == form(0x71F8C), 'Outside the southern plaza')
     for quest, stages in [(FIND_HEIR, [10, 40]), (form(0x224D8), siege)]:
         q = quests[quest]
         require(q['running'] and q['stage'] == stages[-1] and q['completed_stages'] == stages,
@@ -346,6 +377,8 @@ def check_siege(state, checkpoint):
             <= set(state['spoken_dialogue_infos']), 'Incomplete barricade conversation')
     player = state['player']
     require(player['actor_values']['health.current'] > 0, 'Lost player in the Deadlands')
+    if checkpoint == 'Plaza':
+        return
     if checkpoint in ('Bridge', 'Slope'):
         end = 37 if checkpoint == 'Bridge' else 75
         require(math.dist(player['position'][:3], route('deadlands')[end]) < 80,
@@ -424,6 +457,10 @@ def check_delivery(state, checkpoint):
 
 
 def verify_run(out, seed, names):
+    if names[0] == 'GateReloaded':
+        trace = (out / 'process.log').read_text(errors='replace')
+        require('closed-oblivion-gate' not in trace and 'list=' + FORM + '05e1d9' not in trace
+                and 'setstage quest=' + FORM + '0224d8 stage=50' not in trace, 'Replayed gate closure')
     if names == ['GateClosed']:
         award = closure_award(out / 'process.log')
     for path, state, saving in verified_states(out, seed, names):
@@ -469,6 +506,7 @@ CHAPTERS = {
     'summit': (summit, ['Summit']),
     'stone': (stone, ['Stone']),
     'closure': (close_gate, ['GateClosed']),
+    'counterattack': (counterattack, ['GateReloaded', 'March', 'Plaza']),
 }
 
 
