@@ -173,6 +173,10 @@ tried to sheathe mid-swing. Run 413 cleared both before travelling, then
 verified Oak and Kin on the first attempt. Run 412 verified both saves
 without either pursuer. All 752 Python tests passed before this change
 in `build/dark-auto-python27`.
+Brotherhood CTest 10 reached the first contract but two residents
+blocked the same stop in the hall on three attempts. Removing that
+intermediate stop let Bendu walk past them and reach the ship. Run
+425 verified Stowaway from the same Contract save on the first try.
 Brotherhood CTest 9 later reached 48 chapters and failed three times
 when Primo stood at the western landing. Run 422 approached him on
 that side of the railing and descended the stairs directly. Primo,
