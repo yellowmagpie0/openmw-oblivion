@@ -123,6 +123,10 @@ from farther away. The same Tunnels input passed through LastSewer.
 Run 342 found Shaleez blocking the approach three times. Run 345
 checked her location before advancing to the campfire and passed from
 the same Mine save.
+Brotherhood CTest 01 reached the inn but travel was denied on all
+three attempts. Probe 347 captured the enemies nearby warning and 349
+confirmed a Green Road bandit in pursuit. Run 351 fought the bandit
+and passed through Welcomed from the same Password checkpoint.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

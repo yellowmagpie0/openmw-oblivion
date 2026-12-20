@@ -598,6 +598,18 @@ def sanctuary(g):
     door(g, '04bc32', 'InnIllOmen ')
     path(g, 'inn-lobby')
     door(g, '024fe0', 'InnOfIllOmenExterior')
+    # A Green Road bandit may still be pursuing when we leave the inn.
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    engagements = json.loads((g.out / load['live']).read_text())['native_combat_engagements']
+    for ref in ('0a70e1', '0a70e2'):
+        if any(a['first'] == FORM + ref and a['second'].startswith('dynamic:player') for a in engagements):
+            g.move('approach ' + ref, 150)
+            g.key('f')
+            time.sleep(1)
+            g.kill(ref, 55)
+            time.sleep(1.5)
+            sheathe(g)
     travel(g, 'Cheydinhal - East Gate')
     path(g, 'abandoned-house')
     g.save('AbandonedHouse')
