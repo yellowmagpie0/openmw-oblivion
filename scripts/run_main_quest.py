@@ -1571,6 +1571,18 @@ def guild_rest(g):
     g.save('Offering')
 
 
+def shrine_road(g):
+    g.wait(0, 'Course player BrumaMagesGuild ', 180)
+    g.walk(reversed(GUILD_STAIRS))
+    g.walk([(64,-224,-342)])
+    cross(g, '0054a0', 'BrumaExterior')
+    travel(g, 'Lake Arrius Caverns')
+    g.walk(route('azura'))
+    g.move('aim 098206 250')
+    g.shot('statue')
+    g.save('Arrival')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1756,6 +1768,17 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif path.stem == 'Offering' and not saving:
+            source = state
+        elif path.stem == 'Arrival':
+            from verify_azura_offering import verify_offering
+            from verify_azuras_shrine_arrival import ALTAR, SHRINE
+            if saving:
+                verify_offering(path, state, source, False)
+                refs = {r['key']: r for r in state['references']}
+                require(refs[SHRINE]['custom_state'].get('native.map_marker.reveal') == 3 and
+                        math.dist(state['player']['position'][:3], refs[ALTAR]['position'][:3]) < 1400,
+                        'Did not discover the shrine and reach the altar')
         elif saving and path.stem in ('LevelTwo', 'Offering'):
             from verify_azura_glow_dust import verify_checkpoint
             from verify_azura_offering import level_progress
@@ -2091,6 +2114,7 @@ CHAPTERS = {
     'glow-dust': (glow_dust, ['Dust']),
     'training': (training, ['Trained']),
     'guild-rest': (guild_rest, ['LevelTwo', 'Offering']),
+    'shrine-road': (shrine_road, ['Arrival']),
 }
 
 
