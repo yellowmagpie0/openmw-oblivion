@@ -87,6 +87,8 @@ pathfinding turned downhill on all three attempts in 309.
 Run 298 verified 49 chapters from Bruma before the upstairs route to
 the cellar stalled. Runs 313 and 314 verified Nels alone and release
 from the manor starting upstairs and downstairs respectively.
+Run 315 verified both brothers after detouring around the wall when
+the first fight ended near the stairs.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

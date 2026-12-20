@@ -2287,7 +2287,13 @@ def purify(g, ref):
     except TimeoutError:
         if ref != '0250fe':
             raise
-        # Pass the wine cabinet from the east if entering from the table.
+        # Return around the west end of the wall if the previous fight
+        # finished by the stairs. The cabinet is accessible from the south.
+        pos = g.mark()
+        location = g.wait(pos, r'Course player CheydinhalSanctuaryQuarters \([-.0-9]+, ([-.0-9]+), ')
+        if float(location[1]) > -300:
+            g.walk([(2010,-155,6257), (1760,-182,6257), (1570,-370,6257), (1400,-620,6257),
+                    (1634,-775,6257)])
         g.walk([(2005,-825,6256), (1929,-1090,6256), (1829,-1110,6256)])
         g.move('approach ' + ref, 30)
     g.move('sneak')
