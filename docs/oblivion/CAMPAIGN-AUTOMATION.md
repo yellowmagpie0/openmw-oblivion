@@ -169,6 +169,10 @@ tried to sheathe mid-swing. Run 413 cleared both before travelling, then
 verified Oak and Kin on the first attempt. Run 412 verified both saves
 without either pursuer. All 752 Python tests passed before this change
 in `build/dark-auto-python27`.
+Brotherhood CTest 9 later reached 48 chapters and failed three times
+when Primo stood at the western landing. Run 422 approached him on
+that side of the railing and descended the stairs directly. Primo,
+NelsAlone and Released passed without retries.
 Brotherhood CTest 9 cleared 30 chapters before two attempts stalled
 beside the seated reader. The third loaded the revised path along
 the eastern side of the room and verified Hint and Invisibility. This

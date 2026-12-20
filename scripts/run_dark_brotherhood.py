@@ -2055,10 +2055,11 @@ def primo(g):
     g.rest(2)
     wait_for_room(g, '028b76', 'SkingradSummitmistManorBasement')
     pos = g.move('locate 028b74')
-    z = float(g.wait(pos, r'Course location \w+ \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')[1])
+    location = g.wait(pos, r'Course location \w+ \(([-.0-9]+), [-.0-9]+, ([-.0-9]+)')
+    x, z = map(float, location.groups())
     if z < -510:
         guarded(g, 'primo')
-    else:
+    elif x > -100:
         g.walk([(-42,442,-394), (16,351,-396), (43,243,-396)])
     g.move('approach 028b74')
     private_strike(g, '028b74', 'Primo')
@@ -2066,10 +2067,13 @@ def primo(g):
 
 
 def nels(g):
-    start = g.wait(0, r'Course player SkingradSummitmistManor \([-.0-9]+, [-.0-9]+, ([-.0-9]+)', 180)
-    if float(start[1]) > -510:
+    start = g.wait(0, r'Course player SkingradSummitmistManor \(([-.0-9]+), [-.0-9]+, ([-.0-9]+)', 180)
+    x, z = map(float, start.groups())
+    if z > -510:
         # From the gallery, a direct approach heads into the wall above the cellar.
-        g.walk([(43,243,-396), (16,351,-396), (-42,442,-394), (-161,420,-394)])
+        # Primo can already be at the stair landing, west of the railing.
+        if x > -100:
+            g.walk([(43,243,-396), (16,351,-396), (-42,442,-394), (-161,420,-394)])
         guarded_stairs = json.loads((DRIVER / 'paths.json').read_text())['staircase']
         g.walk(reversed(guarded_stairs))
     else:
