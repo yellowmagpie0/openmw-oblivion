@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-8` cover 139 and 31
-chapters respectively across 104 and 12 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-10` cover 139 and 35
+chapters respectively across 104 and 16 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -392,6 +392,9 @@ and checked both characters reached the next cell alive.
 Run 66 verified the south passage, Baurus at the Lower Hall and the stage
 76 dialogue. The player stops following to deal with a pursuing mudcrab.
 All 715 Python tests passed before this chapter in build/dark-auto-python21.
+CTest 07 stopped in the chapel after clearing the tower. Run 67 detected
+Savlian still outside and verified both Martin and the siege victory
+after waiting for Savlian to enter.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

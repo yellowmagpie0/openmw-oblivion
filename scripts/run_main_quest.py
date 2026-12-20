@@ -420,6 +420,10 @@ def martin(g):
     g.click(988, 655)
     time.sleep(1)
     g.save('Martin')
+    # Savlian can still be crossing the plaza when Martin agrees to leave.
+    pos = g.move('locate 028a7a')
+    if g.wait(pos, r'Course location (\w*) ')[1] != 'KvatchChapelofAkatosh':
+        g.wait(pos, 'actor=' + FORM + '028a7a package=' + FORM + '024859 .*reason=door-transition-complete', 120)
     pos = g.move('talk 028a7a', 45)
     g.dialogue(pos, '028865')
     g.shot('victory')
