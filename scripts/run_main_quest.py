@@ -1772,6 +1772,29 @@ def star(g):
     g.save('Star')
 
 
+def ritual(g):
+    g.wait(0, 'Course player AzuraShrineExterior ', 180)
+    time.sleep(3)
+    travel(g, 'Cloud Ruler Temple')
+    g.walk(route('return-temple'))
+    cross(g, '031494', 'CloudRulerTempleGreatHall')
+    g.save('BeforeMartin')
+    pos = g.move('talk 01e745', 60)
+    g.dialogue(pos, '026d5d')
+    g.click(967,409)
+    g.dialogue(pos, '026d6d')
+    g.wait(pos, '_00026d6d_2.mp3')
+    g.shot('decision')
+    g.key('2')
+    g.dialogue(pos, '026d6b')
+    g.key('1')
+    g.dialogue(pos, '026ef4')
+    g.shot('ritual')
+    g.click(987,656)
+    time.sleep(1)
+    g.save('Ritual')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1973,6 +1996,21 @@ def verify_run(out, seed, names):
             from verify_azuras_star import STAR
             require(count(state['player'], STAR) == 0, 'Already carrying the Star')
             source = state
+        elif path.stem == 'Star' and not saving:
+            source = state
+        elif saving and path.stem in ('BeforeMartin', 'Ritual'):
+            from verify_martin_artifact import BRUMA_GATE, DAEDRA, MARTIN, STAR, WISP_PARENT, verify_state
+            verify_state(path, source, path.stem == 'Ritual')
+            if path.stem == 'Ritual':
+                removal = f"removeitem owner={source['player']['reference']} item={form(STAR)} count=1"
+                verify_events(out / 'process.log', [
+                    'Fast travelled to Cloud Ruler Temple', f'result=teleport ref={form(0x31494)}',
+                    f'actor={MARTIN} info={form(0x26D6D)} choices=2', '_00026d6d_2.mp3', removal,
+                    f'setstage quest={DAEDRA} stage=30', f'setstage quest={DAEDRA} stage=100',
+                    f'disable ref={WISP_PARENT}', '_00026d6b_1.mp3', f'setstage quest={BRUMA_GATE} stage=10',
+                    '_00026ef4_1.mp3'])
+                require((out / 'process.log').read_text(errors='replace').count(removal) == 1,
+                        'Repeated artifact handoff')
         elif path.stem == 'Star' and saving:
             from verify_azuras_star import AZURA, DAEDRA, STAR, check
             verify_events(out / 'process.log', ['result=teleport ref=' + form(0x15C4B),
@@ -2376,6 +2414,7 @@ CHAPTERS = {
     'last-brethren': (last_brethren, ['FourthBrother', 'Freed']),
     'mine-mouth': (mine_mouth, ['MineMouth']),
     'star': (star, ['Star']),
+    'ritual': (ritual, ['BeforeMartin', 'Ritual']),
 }
 
 

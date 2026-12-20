@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-32` cover 139 and 69
-chapters respectively across 104 and 46 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-33` cover 139 and 70
+chapters respectively across 104 and 47 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through receiving Azura’s Star.
+The main quest currently covers the shore through completing Blood of the Daedra.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -574,7 +574,8 @@ used −100 and rested only after both deaths. All five counts, memorial
 lights, crime, health and stage 30 passed. Run 161 repeated those checks
 after reloading and walking back to the entrance. Run 162 walked back from the
 mine and verified the two responses, Star, Fame and both quest journals.
-Next is the handoff to Martin.
+Run 163 gave the Star to Martin exactly once, completed Blood of the Daedra
+and opened Bruma Gate at stage 10. Next is the muster with Burd.
 
 The original sewer integration and the armor pilot remain separate checks.
 

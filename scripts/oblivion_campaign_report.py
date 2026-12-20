@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'ritual': ('Blood of the Daedra', 'decision', 'Martin needs a Daedric artifact for the ritual. Bendu offers him Azura’s Star.'),
     'star': ('Azura’s Star', 'lights', 'Memorial lights burn at the shrine. Azura entrusts her Star to Bendu.'),
     'mine-mouth': ('The way out', 'exit', 'With the five brethren at rest, Bendu climbs back to the mine entrance.'),
     'last-brethren': ('The fourth brother', 'orc', 'An afflicted Orc guards the approach to the last chamber.'),
