@@ -178,6 +178,10 @@ Run 285 became overencumbered twice in the first sewer before recovering
 on attempt three. Run 294 discarded the spare Steel Claymore on entry and
 verified Tunnels from the same input on attempt one. Older checkpoints
 still carrying the sword discard it in the next cell.
+Run 292 found Dovesi on the balcony. Run 295 reached her but the solitude
+check caught Neville in the living quarters. Runs 296 and 297 passed
+DovesiAlone and Dovesi from the balcony and staircase starts respectively
+after waiting for Neville’s search when necessary.
 Laenafil spotted Bendu after the conversation in 68 and again in 70.
 In 70 he fought back and opened the grate at stage 35. The upper chambers and
 direct kill in 71 passed at stage 40 with the medicine still in the cabinet.

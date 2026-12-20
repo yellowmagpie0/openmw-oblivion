@@ -1780,7 +1780,15 @@ def dovesi(g):
     g.move('locate 028b74')
     wait_for_room(g, '028b78', 'SkingradSummitmistManor', 12)
     sheathe(g)
-    g.move('step -100 178 -181')
+    pos = g.move('locate 028b78')
+    location = g.wait(pos, r'Course location SkingradSummitmistManor \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    balcony = float(location[1]) < -300
+    if balcony:
+        steps = [(-164, 271, -312), (-166, 417, -394), (-42, 442, -394),
+                 (16, 351, -396), (43, 243, -396)]
+        g.walk(steps)
+    else:
+        g.move('step -100 178 -181')
     g.move('focus 028b78 60 102')
     pos = g.mark()
     g.key('c')
@@ -1794,11 +1802,18 @@ def dovesi(g):
     g.dialogue(pos, '085863')
     g.shot('rest')
     g.click(988,655)
+    if balcony:
+        g.walk(steps[-2:0:-1])
     g.walk([(-119,379,-389)])
     # The prior Follow package can still have almost seven hours left.
     g.rest(4)
     if "028b78 package=" + FORM + "08586d" not in g.since(0):
         wait_until(g, 6)
+    # Neville can get stuck upstairs during his meal. Check again when his 03:00 search starts.
+    pos = g.move('locate 028b75')
+    if g.wait(pos, r'Course location (\w+)')[1] == 'SkingradSummitmistManorLivingQuarters':
+        wait_until(g, 3)
+        wait_for_room(g, '028b75', 'SkingradSummitmistManor')
     guarded(g, 'bedrooms')
     door(g, '02a418', 'SkingradSummitmistManorLivingQuarters')
     wait_for_room(g, '028b78', 'SkingradSummitmistManorLivingQuarters')
