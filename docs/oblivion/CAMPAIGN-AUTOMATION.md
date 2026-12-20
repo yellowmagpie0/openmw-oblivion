@@ -332,6 +332,9 @@ reward, fame, the destroyed gate and the return to Kvatch at stage 50.
 CTest run 03 reached a surviving Ilend on the first bridge. Run 24
 replayed the failing input and verified the return-to-barricade answer,
 stage 20, Bridge and Slope. The earlier linked journal had no encounter.
+CTest run 04 reached Landing but the game denied the wait on the next
+level. Run 32 started at the same Landing and passed HighBridge, Reaper
+and KeeperDefeated without waiting on the exposed landing.
 Run 25 reloaded the closed gate without a second award and followed
 Savlian into the southern plaza at stage 65. Run 29 verified
 all six attackers dead, Savlian alive and stage 80. The runner checks for

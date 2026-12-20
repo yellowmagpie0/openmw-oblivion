@@ -184,7 +184,6 @@ def corridors(g):
 def ascent(g):
     g.wait(0, 'Course player OblivionMqKvatchCitadel ', 180)
     time.sleep(4)
-    g.rest(1)
     g.walk(route('citadel'))
     cross(g, '01d580', 'OblivionMqKvatchCitadelHall02')
     march(g, route('ascent'))
