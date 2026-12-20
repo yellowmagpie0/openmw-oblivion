@@ -151,6 +151,10 @@ Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
 the door. The reload, stump and next contract passed without retries.
+Runs 413 and 414 could not keep pace with Perennia after receiving the
+gift list. Run 417 waited for her to reach the garden, then verified both
+saves from the same Farm checkpoint. Run 418 repeated the check with
+the earlier Farm save. Neither needed a retry.
 Run 405 stopped at Leafrot after 17 verified chapters. Probe 410 showed
 a skeleton archer inside and a pursuing mudcrab outside. In 411 Bendu
 tried to sheathe mid-swing. Run 413 cleared both before travelling, then

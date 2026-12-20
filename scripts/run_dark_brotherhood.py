@@ -2508,6 +2508,9 @@ def perennia(g):
     g.click(988,655)
     time.sleep(1)
     g.save('GiftList')
+    # Let Perennia finish her walk back to the garden before sneaking up.
+    g.wait(0, '0034b6 package=' + FORM + '06c462 .*reason=arrival-complete', 60)
+    g.move('focus 0034b6 55 85', 45)
     g.move('sneak')
     g.move('focus 0034b6 55 95')
     g.key('f')
