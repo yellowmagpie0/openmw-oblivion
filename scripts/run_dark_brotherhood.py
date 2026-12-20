@@ -2659,6 +2659,8 @@ def well(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player LeyawiinThreeSistersInnRoom01 ', 180)
     sheathe(g)
+    # Leave after dark to avoid combat outside the inn.
+    wait_until(g, 1)
     door(g, '03850f', 'LeyawiinThreeSistersInn ')
     g.walk(reversed(json.loads((DRIVER / 'paths.json').read_text())['caelia-stairs']))
     g.walk([(12,-434,2)])

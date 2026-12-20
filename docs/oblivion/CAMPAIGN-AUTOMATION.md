@@ -110,6 +110,10 @@ reached the east gate in 332 and the west gate in the separate
 Run 331 stalled at the same crest three times. Run 334 passed the crest
 and saved Camp with an intermediate waypoint. Its outer process exited
 143, so the chapter verifier was run separately and passed both saves.
+In 316 leaving the inn at 10 a.m. blocked travel three times. Probe
+335 captured the enemies nearby warning, 336 waited eight seconds and
+337 tried leaving the square. Runs 338 and 339 left at 1 a.m. and
+verified Well and Vows from the Caelia saves of 316 and 230.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
