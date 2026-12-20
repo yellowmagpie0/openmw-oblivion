@@ -11,7 +11,10 @@ PLACES_FOUND = "pc_misc_stat.7"
 
 
 def discovery_start(path):
-    state = load_save(path)
+    return discovery_count(load_save(path))
+
+
+def discovery_count(state):
     shrine = next(q for q in state["quests"] if q["quest"] == SHRINE)
     marker = next(r for r in state["references"] if r["key"] == CAVE)
     require(shrine["running"] and shrine["stage"] == 10
@@ -21,7 +24,10 @@ def discovery_start(path):
 
 
 def verify_save(path, admitted, expected_places_found=1):
-    state = load_save(path)
+    verify_state(load_save(path), admitted, expected_places_found)
+
+
+def verify_state(state, admitted, expected_places_found):
     player = state["player"]
     quests = {q["quest"]: q for q in state["quests"]}
     refs = {r["key"]: r for r in state["references"]}

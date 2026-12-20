@@ -967,6 +967,26 @@ def noon(g):
     g.save('Shrine')
 
 
+def arrius(g):
+    g.wait(0, 'Course player ICPalace06 ', 180)
+    time.sleep(3)
+    travel(g, 'Cheydinhal - West Gate')
+    cross(g, '007a6a', 'CheydinhalStable01')
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if not 7 <= hour <= 14:
+        g.rest((8 - hour) % 24)
+    g.walk(route('arrius'))
+    g.save('BeforeLake')
+    g.walk(route('lakeside'))
+    g.move('focus 01e902')
+    time.sleep(1)
+    g.shot('cave')
+    cross(g, '01e902', 'LakeArriusCaverns')
+    g.walk(route('cavern'))
+    g.save('Password')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1132,7 +1152,19 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem in ('Night', 'Glowing', 'Shrine'):
+        if path.stem == 'BeforeLake':
+            from verify_lake_arrius_passage import discovery_count
+            places = discovery_count(state) + 1
+        elif path.stem == 'Password':
+            from verify_lake_arrius_passage import CAVE, PLACES_FOUND, SHRINE, verify_state
+            if saving:
+                verify_events(out / 'process.log', ['Fast travelled to Cheydinhal - West Gate',
+                              'result=teleport ref=' + FORM + '007a6a', 'discovered ref=' + CAVE,
+                              'result=teleport ref=' + FORM + '01e902', f'setstage quest={SHRINE} stage=20'])
+            else:
+                places = state['player']['actor_values'][PLACES_FOUND]
+            verify_state(state, False, places)
+        elif path.stem in ('Night', 'Glowing', 'Shrine'):
             from verify_noon_inscription import verify_course, verify_light, verify_state
             if path.stem == 'Shrine':
                 verify_state(state)
@@ -1275,6 +1307,7 @@ CHAPTERS = {
     'gallery': (gallery, ['Gallery', 'Ambush', 'Fourth']),
     'cipher': (cipher, ['Hint', 'HintTwo', 'Cipher']),
     'noon': (noon, ['Night', 'Glowing', 'Shrine']),
+    'arrius': (arrius, ['BeforeLake', 'Password']),
 }
 
 
