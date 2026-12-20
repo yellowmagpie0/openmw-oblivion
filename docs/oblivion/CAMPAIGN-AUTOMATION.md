@@ -143,6 +143,11 @@ Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
 the door. The reload, stump and next contract passed without retries.
+Brotherhood CTest 5 passed 44 chapters before Matilde’s 19:00 dinner
+interrupted her basement trip. Waiting afterward failed in 392. Run 393
+resumed at Doorman, entered at 17:00 and verified the private alliance
+and Matilde’s death on the first attempt. For old late Guest saves,
+resume one chapter earlier at `skingrad`.
 Run 344 climbed past Matilde three times. Run 356 crossed the landing
 before approaching the table, retraced the route and verified Alliance
 and Matilde from the same Guest checkpoint on the first attempt.

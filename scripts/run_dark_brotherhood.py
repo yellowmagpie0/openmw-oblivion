@@ -1733,7 +1733,8 @@ def dress(g, names, columns):
 def guest(g):
     g.wait(0, 'Course player SkingradExteriorNE', 180)
     time.sleep(4)
-    wait_until(g, 18)
+    # Leave time for Matilde to reach the cellar before her 19:00 dinner.
+    wait_until(g, 17)
     dress(g, ('flaxtunic', 'sackclothpants', 'buckledshoes'), (325, 367, 283, 241, 199, 157, 409))
     pos = g.move('use 02be5d')
     g.dialogue(pos, '0275cc')
@@ -1789,13 +1790,7 @@ def matilde(g):
         g.walk(reversed(stairs))
     g.walk([(-117,-133,-658), (-170,-422,-732), (-332,-356,-734)])
     door(g, '02d271', 'SkingradSummitmistManorBasement')
-    for _ in range(20):
-        pos = g.move('locate 028b77')
-        if g.wait(pos, r'Course location (\w+)')[1] == 'SkingradSummitmistManorBasement':
-            break
-        time.sleep(2)
-    else:
-        raise RuntimeError('Matilde never came downstairs')
+    wait_for_room(g, '028b77', 'SkingradSummitmistManorBasement')
     time.sleep(8)
     g.save('Alliance')
     g.key('f')
