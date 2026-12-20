@@ -1998,6 +1998,34 @@ def turret(g):
     g.save('NorthRoad')
 
 
+WEST_ENEMIES = (form(0x17695E), form(0x55D9C))
+
+
+def west_road(g):
+    g.wait(0, 'Course player ', 180)
+    defeated = defeated_on_load(g)
+    g.walk([(73993,73728,831), (73426,74139,812), (73255,74486,782),
+            (73170,74690,758), (72874,74716,712), (72633,74924,691), (72183,75301,647)])
+    if WEST_ENEMIES[0] not in defeated:
+        fight_with_allies(g, WEST_ENEMIES[0], 45)
+    g.walk([(71525,75360,617), (71037,75696,637), (70474,75798,741),
+            (70038,75911,867), (69688,75940,928), (69400,76083,947)])
+    g.walk([(68968,76136,921), (68368,76119,929), (67686,76069,1041)])
+    if WEST_ENEMIES[1] not in defeated:
+        death = re.compile("native death callback: .*actor=" + WEST_ENEMIES[1] + " killer=")
+        if not death.search(g.since(0)):
+            g.move("approach 055d9c", 45, interrupt=death)
+        fight_with_allies(g, WEST_ENEMIES[1])
+    g.move("trek 67686 76069 1041", 45)
+    living = tuple(k for k in WEST_ENEMIES if k not in defeated)
+    if living:
+        defend_detail(g, living)
+    g.rest(1)
+    g.move('aim 036264 79')
+    g.shot('west')
+    g.save('WestRoad')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2203,11 +2231,13 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
-        elif path.stem == 'NorthRoad':
+        elif path.stem in ('NorthRoad', 'WestRoad'):
             from verify_bruma_gate_tower import check_party as check_road_party
-            check_road_party(path, form(0x54F20))
+            cell, enemies = ((0x54F20, TURRET_ENEMIES) if path.stem == 'NorthRoad'
+                             else (0x54C26, WEST_ENEMIES))
+            check_road_party(path, form(cell))
             lives = {a['actor']: a['phase'] for a in state['native_actor_life']}
-            require(all(lives.get(k) == 1 for k in TURRET_ENEMIES), 'Turret encounter incomplete')
+            require(all(lives.get(k) == 1 for k in enemies), f'{path.stem} encounter incomplete')
         elif path.stem == 'GuardDetail':
             from verify_bruma_gate_tower import BRIDGE, check_party as check_bridge_party
             check_bridge_party(path, BRIDGE)
@@ -2681,6 +2711,7 @@ CHAPTERS = {
     'bruma-gate': (bruma_gate, ['Party']),
     'bruma-bridge': (bruma_bridge, ['GuardDetail']),
     'turret': (turret, ['NorthRoad']),
+    'west-road': (west_road, ['WestRoad']),
 }
 
 
@@ -2689,4 +2720,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100})
