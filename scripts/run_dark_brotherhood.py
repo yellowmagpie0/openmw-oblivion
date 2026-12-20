@@ -1888,11 +1888,25 @@ def neville_route(g, spoken):
     # DarkConvoScript starts the exchange within 300 units of Neville.
     # When he is downstairs, waiting on the balcony never triggers it.
     if FORM + '0852c1' not in spoken:
-        pos = g.move('locate 028b75')
-        location = g.wait(pos, r'Course location (\w+) \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
-        if location[1] == 'SkingradSummitmistManor' and float(location[2]) < -510:
-            route = json.loads((DRIVER / 'paths.json').read_text())['primo'][1:]
-            return route + [[220, 462, -732]]
+        for attempt in range(3):
+            pos = g.move('locate 028b75')
+            location = g.wait(pos, r'Course location (\w+) \([-.0-9]+, ([-.0-9]+), ([-.0-9]+)')
+            if location[1] != 'SkingradSummitmistManor':
+                break
+            if float(location[3]) < -510:
+                if float(location[2]) < -200:
+                    return json.loads((DRIVER / 'paths.json').read_text())['staircase'][:1:-1] + [[-145,-310,-732]]
+                route = json.loads((DRIVER / 'paths.json').read_text())['primo'][1:]
+                return route + [[220, 462, -732]]
+            # Neville cannot reach the bedrooms from the south end of the balcony.
+            # Let him resume wandering before getting close enough to start the scene.
+            if float(location[2]) >= -200:
+                break
+            if attempt < 2:
+                g.rest(24)
+                time.sleep(2)
+        else:
+            raise TimeoutError('Neville stayed on the south balcony')
     return [(-42,442,-394), (16,351,-396), (43,243,-396), (175,201,-394), (285,191,-396)]
 
 

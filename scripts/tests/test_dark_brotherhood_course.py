@@ -320,11 +320,24 @@ class CourseTest(unittest.TestCase):
         self.assertTrue(all(command.startswith('step ') for command in commands if command.endswith(' -100')))
         game.save.assert_called_once_with('River')
 
-    def test_neville_route_reaches_the_conversation_trigger_downstairs(self):
+    @patch.object(course.time, "sleep")
+    def test_neville_route_reaches_the_conversation_trigger_downstairs(self, sleep):
         game = Mock()
-        game.wait.return_value = (None, 'SkingradSummitmistManor', '-731.13')
+        game.wait.return_value = (None, 'SkingradSummitmistManor', '606', '-731.13')
         route = course.neville_route(game, [])
         self.assertLess(sum((a-b)**2 for a, b in zip(route[-1], (316,606,-731))), 300**2)
+        game.reset_mock()
+        balcony = (None, 'SkingradSummitmistManor', '-409', '-395')
+        game.wait.side_effect = [balcony, (None, 'SkingradSummitmistManor', '420', '-731')]
+        route = course.neville_route(game, [])
+        game.rest.assert_called_once_with(24)
+        self.assertLess(sum((a-b)**2 for a, b in zip(route[-1], (253,420,-731))), 300**2)
+        game.wait.side_effect = [(None, "SkingradSummitmistManor", "-406", "-732")]
+        route = course.neville_route(game, [])
+        self.assertLess(sum((a-b)**2 for a, b in zip(route[-1], (-149,-406,-732))), 300**2)
+        game.wait.side_effect = [balcony] * 3
+        with self.assertRaises(TimeoutError):
+            course.neville_route(game, [])
         game.reset_mock()
         route = course.neville_route(game, [course.FORM + '0852c1'])
         game.move.assert_not_called()

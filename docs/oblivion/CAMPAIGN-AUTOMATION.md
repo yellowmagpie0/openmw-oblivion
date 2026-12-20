@@ -137,6 +137,10 @@ Leyawiin’s West Gate. The new date check accepts 242 and rejects 353.
 Run 344 climbed past Matilde three times. Run 356 crossed the landing
 before approaching the table, retraced the route and verified Alliance
 and Matilde from the same Guest checkpoint on the first attempt.
+Run 356 could not start Neville’s conversation from across the balcony.
+Runs 357–361 found that triggering it at the south end or during his
+early morning meal could strand him. Run 362 waited until the next
+evening and verified the conversation and both Neville checkpoints.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
