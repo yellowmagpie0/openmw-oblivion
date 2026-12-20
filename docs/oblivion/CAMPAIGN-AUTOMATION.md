@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-4` cover 139 and 16
-chapters respectively across 104 and 14 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-8` cover 139 and 31
+chapters respectively across 104 and 12 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -375,6 +375,9 @@ Run 51 waited for the shop to open and Gwinas to collect the third book.
 The job verifies the peaceful handoff of book and note at stage 72.
 The merchants’ opening greetings vary, so it checks the speaker before
 selecting the topic and then checks each quest response.
+CTest 06 exhausted three attempts at the stone. Runs 54 and 55 passed
+from both Summit saves, fighting the guard on the eastern gallery or
+the upper walkway according to his current floor.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

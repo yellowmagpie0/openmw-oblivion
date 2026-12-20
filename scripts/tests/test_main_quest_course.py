@@ -52,6 +52,18 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'guards'):
             course.check_siege(self.state, 'Stone')
 
+    def test_guard_on_gallery_is_fought_before_climbing_to_stone(self):
+        from unittest.mock import Mock, call, patch
+        for z in (-187, 220):
+            with self.subTest(z=z), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.side_effect = [None, (None, 'true'), (None, str(z))]
+                course.stone(g)
+                climb = g.mock_calls.index(call.walk(course.route('stone')))
+                attack = g.mock_calls.index(call.kill('093ef7', 58))
+                self.assertEqual(attack < climb, z < 0)
+                g.save.assert_called_once_with('Stone')
+
     def test_gate_award_occurs_once_and_before_return(self):
         from tempfile import TemporaryDirectory
         award = f'additem owner=dynamic:player:01 list={form(0x5E1D9)} item={form(0x41FD5)} count=1'

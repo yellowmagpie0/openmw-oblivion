@@ -285,8 +285,20 @@ def stone(g):
         time.sleep(.8)
     g.walk(route('sigillum'))
     g.kill('093ef8', 58)
-    g.walk(route('stone'))
-    g.kill('093ef7', 58)
+    # A guard who has descended to the eastern gallery will lure us off
+    # the upper walkway if we charge him from the stone.
+    pos = g.move('locate 093ef7')
+    location = g.wait(pos, r'Course location \w+ \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    if float(location[1]) < 0:
+        east = [[-x, y, z] for x, y, z in route('sigillum')[-1:-5:-1]]
+        g.walk(east)
+        g.kill('093ef7', 58)
+        g.walk(east[::-1])
+        g.walk(route('sigillum')[-1:])
+        g.walk(route('stone'))
+    else:
+        g.walk(route('stone'))
+        g.kill('093ef7', 58)
     time.sleep(2)
     g.key('f')
     g.walk([(47, -313, 236), (10, -200, 236)])
