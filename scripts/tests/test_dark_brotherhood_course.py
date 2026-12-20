@@ -209,6 +209,23 @@ class CourseTest(unittest.TestCase):
                     g.save.assert_not_called()
                 g.move.assert_called_with('locate 0314db')
 
+    @patch('run_dark_brotherhood.time.sleep')
+    @patch.object(course, 'door')
+    @patch.object(course, 'path')
+    @patch.object(course, 'discard_spare')
+    def test_claymore_discarded_once_across_sewer_checkpoints(self, discard, path, door, sleep):
+        from verify_noon_inscription import form
+        g = Mock(out=self.out)
+        with patch('oblivion_campaign_map.travel'), patch.object(course, 'leave_sanctuary'):
+            course.prison_sewer(g)
+        discard.assert_called_once_with(g, 'Steel Claymore', '0229b8', weapon=True)
+        (self.out / 'events.jsonl').write_text(json.dumps(dict(event='load-complete', live='loaded')))
+        for old in [False, True]:
+            inventory = [dict(base=form(0x229B8), count=1)] if old else []
+            (self.out / 'loaded').write_text(json.dumps(dict(player=dict(inventory=inventory))))
+            course.sewers(g)
+            self.assertEqual(discard.call_count, 1 + int(old))
+
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '

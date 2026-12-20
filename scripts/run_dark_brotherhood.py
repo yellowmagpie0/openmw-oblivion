@@ -911,6 +911,8 @@ def prison_sewer(g):
     g.walk([(47079,82968,335)])
     g.shot('sewer')
     door(g, '04f61f', 'Dark04Sewers03')
+    time.sleep(2)
+    discard_spare(g, 'Steel Claymore', '0229b8', weapon=True)
     path(g, 'drain')
     door(g, '06ba77', 'Dark04Sewers02')
     g.save('Tunnels')
@@ -925,7 +927,12 @@ def swing(g, ref):
 def sewers(g):
     g.wait(0, 'Course player Dark04Sewers02', 180)
     time.sleep(4)
-    discard_spare(g, 'Steel Claymore', '0229b8', weapon=True)
+    # Older Tunnels checkpoints still carry the spare weapon.
+    from verify_noon_inscription import count
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    if count(json.loads((g.out / load['live']).read_text())['player'], 0x229B8):
+        discard_spare(g, 'Steel Claymore', '0229b8', weapon=True)
     path(g, 'sewers')
     pos = g.move('use 06bbc5')
     g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '06bbc5')
