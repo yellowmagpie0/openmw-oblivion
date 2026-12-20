@@ -2743,6 +2743,8 @@ def sisters(g):
     g.move('aim 033e33 90')
     g.shot('sisters')
     door(g, '033e33', 'LeyawiinThreeSistersInn ')
+    # Step clear of the landing before saving, even if the door spawned us farther back.
+    g.walk([(0,-361,1)])
     g.save('Sisters')
 
 

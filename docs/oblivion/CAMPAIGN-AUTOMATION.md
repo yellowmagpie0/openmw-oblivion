@@ -151,6 +151,10 @@ Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
 the door. The reload, stump and next contract passed without retries.
+Run 417 passed 14 chapters but saved just inside Three Sisters Inn at
+y = −496, five units outside the checkpoint tolerance. Run 419 took a
+step inside after travelling from the same Andreas save and verified
+Sisters without a retry.
 Runs 413 and 414 could not keep pace with Perennia after receiving the
 gift list. Run 417 waited for her to reach the garden, then verified both
 saves from the same Farm checkpoint. Run 418 repeated the check with
