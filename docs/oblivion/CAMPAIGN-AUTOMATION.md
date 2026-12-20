@@ -389,6 +389,9 @@ of 55. Runs 377 and 378 dropped the claymore, iron mace and steel bow
 from the same SewerKey save and reached Tunnels carrying 220.35, below
 the reduced capacity of 225. Neither replay took the penalty.
 Run 379 continued through the escort and payment without retries.
+Run 379 then stalled three times trying to fight Ulen across furniture.
+Waiting outside in 381 shifted the fight inside the hotel. Run 382 waited
+in the open lobby, defeated Ulen there and verified Hotel on the first try.
 Run 96 passed all 13 chapters through drain from Bruma, including the ship.
 Bendu became overencumbered in the second sewer. Run 120 passed from
 the same drain save after dropping the spare steel claymore and

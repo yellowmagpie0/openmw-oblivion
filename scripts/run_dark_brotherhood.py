@@ -514,6 +514,9 @@ def path(g, label):
         except TimeoutError:
             if not hit.search(g.since(pos)):
                 raise
+        # Let a pursuer catch up in the open lobby, away from the counter.
+        if label == 'hotel' and point == [904, 1201, 172]:
+            time.sleep(8)
         # Give pursuing creatures time to catch up on the wide ledge.
         # Turning to fight on the narrow crossing can knock Bendu into the channel.
         if label == 'sewers' and point == [897, 1963, 6876]:

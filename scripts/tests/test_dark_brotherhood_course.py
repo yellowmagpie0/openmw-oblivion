@@ -147,6 +147,17 @@ class CourseTest(unittest.TestCase):
         quest['stage'] = 25
         course.check_progress(dict(quests=[quest]), 'Stowaway')
 
+    def test_wait_for_pursuit_in_the_open_lobby(self):
+        from unittest.mock import patch
+        g = Mock()
+        g.since.side_effect = ['', 'melee hit committed: actor=content:oblivion.esm:01fc5e '
+                                   'id=123 victim=dynamic:player:0000000000000001']
+        with patch.object(Path, 'read_text', return_value='{"hotel":[[1,2,3],[904, 1201, 172]]}'), patch('time.sleep') as pause:
+            course.path(g, 'hotel')
+        pause.assert_called_once_with(8)
+        g.kill.assert_called_once_with('01fc5e', 55)
+        self.assertEqual(g.walk.call_args_list[-1].args, ([[904, 1201, 172]],))
+
     def test_retaliation_resumes_interrupted_step(self):
         from unittest.mock import patch
         g = Mock()
