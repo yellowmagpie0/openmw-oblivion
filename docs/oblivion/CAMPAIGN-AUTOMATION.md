@@ -77,6 +77,8 @@ Bendu by the upstairs door. Runs 283 and 284 rechecked the route from both
 the upstairs and downstairs starts through the sewer checkpoint.
 Runs 307 and 308 verified the Purification from a save with Telaendril
 asleep. The runner waits outside until her meal and returns to the quarters.
+Run 309 reached Shadowmere by jumping the rock south of Fort Farragut
+after all three walking attempts in 308 stalled there.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

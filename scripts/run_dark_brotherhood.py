@@ -2443,7 +2443,8 @@ def shadowmere(g):
     door(g, '094d1b', 'FortFarragutExterior')
     g.move('vault 131657 101528 11262', 25)
     g.walk([(131432,101430,11204), (131387,100950,11101), (131360,100677,10998),
-            (131333,100392,10920), (131306,100029,10977)])
+            (131333,100392,10920)])
+    g.move('vault 131306 100029 10977', 25)
     path(g, 'shadowmere')
     g.move('aim 032bf5 75')
     g.shot('shadowmere')
