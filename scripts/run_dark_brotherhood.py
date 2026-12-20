@@ -1850,7 +1850,10 @@ def dovesi(g):
     g.save('Dovesi')
 
 
-def wait_for_conversation(g):
+def wait_for_conversation(g, spoken=()):
+    # This scene can already have played during the alliance with Matilde.
+    if FORM + '0852c1' in spoken:
+        return
     response = 'conversation-response info=' + FORM + '0852c1'
     for _ in range(3):
         try:
@@ -1871,7 +1874,10 @@ def neville(g):
     wait_until(g, 22)
     g.walk([(-164,271,-312), (-166,417,-394), (-42,442,-394), (16,351,-396)])
     g.walk([(43,243,-396), (175,201,-394), (285,191,-396)])
-    wait_for_conversation(g)
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    spoken = json.loads((g.out / load['live']).read_text())['spoken_dialogue_infos']
+    wait_for_conversation(g, spoken)
     g.shot('conversation')
     g.wait(0, '028b75 package=' + FORM + '0852f6 .*reason=action-started', 90)
     g.walk([(16,351,-396), (-42,442,-394)])

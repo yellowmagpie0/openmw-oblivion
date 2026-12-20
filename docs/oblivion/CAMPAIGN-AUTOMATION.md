@@ -184,6 +184,9 @@ DovesiAlone and Dovesi from the balcony and staircase starts respectively
 after waiting for Neville’s search when necessary.
 Run 294 reached the Motierre assignment. Run 299 cleared the furniture
 in Vicente’s quarters and answered Dar-Ma before continuing to the house.
+Run 296 waited for a conversation that already played in Matilde’s chapter.
+Run 300 checked its saved dialogue ID and passed both Neville checkpoints.
+The runner still waits for the scene if the input has no such record.
 Laenafil spotted Bendu after the conversation in 68 and again in 70.
 In 70 he fought back and opened the grate at stage 35. The upper chambers and
 direct kill in 71 passed at stage 40 with the medicine still in the cabinet.

@@ -292,6 +292,14 @@ class CourseTest(unittest.TestCase):
             course.wait_for_conversation(game)
         self.assertEqual(game.rest.call_count, 3)
 
+    def test_neville_remembers_the_scene_from_matildes_chapter(self):
+        game = Mock()
+        course.wait_for_conversation(game, [course.FORM + '0852c1'])
+        game.wait.assert_not_called()
+        game.rest.assert_not_called()
+        course.wait_for_conversation(game, [course.FORM + '0852c9'])
+        game.wait.assert_called_once()
+
     def test_wait_for_evening_uses_the_game_clock(self):
         import re
         for start, hours in ((4, 14), (18, 0), (23, 19)):
