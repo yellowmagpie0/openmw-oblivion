@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'works': ('The passage', 'passage', 'Together we clear the way to the next stretch of sewer.'),
     'wheel': ('The sluice gate', 'wheel', 'Baurus turns the wheel and opens the way through the sewers.'),
     'drain': ('Below the gardens', 'meeting', 'Baurus leads the way to the Elven Gardens sewer grate.'),
     'first-edition': ('The sponsor', 'sponsor', 'Gwinas gives up the third volume and a meeting note.'),

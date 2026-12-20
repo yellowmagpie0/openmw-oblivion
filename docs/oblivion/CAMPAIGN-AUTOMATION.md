@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Elven Gardens sluice gate.
+The main quest currently covers the shore through the Elven Gardens sewer passage.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -384,6 +384,8 @@ Run 56 followed Baurus from the Market District into the sewer, checking
 his escort package, door, proximity and journal stage 75.
 Run 57 saved before the wheel finished turning. Run 58 verified Baurus’s
 activation and both completed animation poses.
+Run 62 followed Baurus to the next gate, verified three enemies dead
+and checked both characters reached the next cell alive.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

@@ -339,7 +339,7 @@ def counterattack(g):
     g.save('Plaza')
 
 
-def fight_with_allies(g, actor):
+def fight_with_allies(g, actor, height=58):
     # Stop closing in as soon as an ally defeats the target.
     death = re.compile(r'native death callback: .*actor=' + re.escape(actor) + ' killer=')
     for attempt in range(16):
@@ -351,7 +351,7 @@ def fight_with_allies(g, actor):
             if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
                 g.key('f')
                 time.sleep(.8)
-        g.move(f'focus {actor[-6:]} 58 96', interrupt=death)
+        g.move(f'focus {actor[-6:]} {height} 96', interrupt=death)
         if death.search(g.since(0)):
             return
         g.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
@@ -791,6 +791,46 @@ def check_wheel(state):
             'Escort lost at the wheel')
 
 
+def works(g):
+    g.wait(0, 'Course player ImperialSewersElvenGardens01 ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(.8)
+    transition = re.compile('actor=' + FORM + '032a17 package=' + FORM + '022b8f .*reason=door-transition-complete')
+    for _ in range(100):
+        if transition.search(g.since(0)):
+            break
+        g.move('approach 032a17', 35, interrupt=transition)
+        time.sleep(1)
+    g.wait(0, transition.pattern)
+    pos = g.mark()
+    g.walk(route('works'))
+    fight_with_allies(g, form(0x6AF1D), 20)
+    g.walk([(5729,1182,5404), (5729,1053,5404), (5731,877,5404), (5727,681,5404)])
+    fight_with_allies(g, form(0x6B60C), 20)
+    g.walk([(5716,436,5422), (5705,224,5422), (5719,64,5422), (5721,-130,5422), (5739,-307,5422)])
+    g.wait(pos, transition.pattern, 60)
+    g.shot('passage')
+    cross(g, '06af16', 'ImperialSewersElvenGardens03')
+    g.save('Works')
+
+
+def check_works(state):
+    from verify_baurus_lower_hall import verify_wheel
+    from verify_baurus_sewer_escort import BAURUS, QUEST
+    verify_wheel(state)
+    player = state['player']
+    quest = next(q for q in state['quests'] if q['quest'] == QUEST)
+    life = {a['actor']: a['phase'] for a in state['native_actor_life']}
+    ai = next(a for a in state['actor_ai'] if a['actor'] == BAURUS)
+    require(quest['running'] and quest['stage'] == 75 and player['cell'] == ai['cell'] == form(0x6ADD3)
+            and player['actor_values']['health.current'] > 0 and life[BAURUS] == 0,
+            'Lost Baurus in the sewer passage')
+    require(all(life[form(ref)] == 1 for ref in (0x6AF1B, 0x6AF1D, 0x6B60C)),
+            'Passage still guarded')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -956,7 +996,9 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Sluice':
+        if path.stem == 'Works':
+            check_works(state)
+        elif path.stem == 'Sluice':
             check_wheel(state)
             if saving:
                 from verify_baurus_lower_hall import GATE, WHEEL, verify_events as sewer_events
@@ -1059,6 +1101,7 @@ CHAPTERS = {
     'first-edition': (first_edition, ['Sponsor']),
     'drain': (drain, ['Drain']),
     'wheel': (wheel, ['Sluice']),
+    'works': (works, ['Works']),
 }
 
 
