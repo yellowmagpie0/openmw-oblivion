@@ -505,6 +505,11 @@ journal entry at stage 80 and no bounty.
 Run 113 followed Jauffre to the West Wing, verified the warning to
 Bruma and checked that the orders became an ordinary scroll.
 
+CTest 12 passed 23 chapters and stalled at the cabinet doorway three
+times. The snapshot from 125 showed Brother Piner sleeping there. Run
+126 waited for his morning schedule and verified the party at the temple.
+Run 127 passed from an earlier save without the wait.
+
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

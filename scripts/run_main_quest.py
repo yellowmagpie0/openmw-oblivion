@@ -540,6 +540,14 @@ def amulet(g):
 
 def temple_road(g):
     g.wait(0, 'Course player WeynonPrioryHouse ', 180)
+    # Brother Piner can start his overnight sleep package in the cabinet doorway.
+    # His morning schedule takes him out of the room.
+    pos = g.move('locate 01cb97')
+    loc = g.wait(pos, r'Course location (\w*) \(([-.0-9]+), ([-.0-9]+)')
+    if loc[1] == 'WeynonPrioryHouse' and math.dist((float(loc[2]), float(loc[3])), (488, 265)) < 110:
+        pos = g.move('clock')
+        hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+        g.rest((7 - hour) % 24 or 1)
     g.walk([(480, 385, -152), (488, 254, -152), (488, 157, -152), (321, 202, -152),
             (169, 214, -152), (11, 216, -278), (-30, 148, -278), (-34, -94, -476), (-35, -256, -476)])
     cross(g, '0260e5', 'WeynonPrioryExterior')
