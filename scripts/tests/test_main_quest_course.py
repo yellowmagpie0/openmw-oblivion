@@ -109,8 +109,13 @@ class DeliveryTest(unittest.TestCase):
             (g.out / 'initial.json').write_text(json.dumps(dict(native_actor_life=[
                 dict(actor=form(0x6AF1D), phase=1), dict(actor=form(0x6B60C), phase=0)])))
             course.works(g)
-            fight.assert_called_once_with(g, form(0x6B60C), 20)
+            self.assertEqual([call.args for call in fight.call_args_list],
+                             [(g, form(0x6AF1B), 20), (g, form(0x6B60C), 20)])
             g.save.assert_called_once_with('Works')
+            fight.reset_mock()
+            g.since.return_value += ' native death callback: actor=' + form(0x6AF1B) + ' killer=' + form(0x32A17)
+            course.works(g)
+            fight.assert_called_once_with(g, form(0x6B60C), 20)
 
     def test_dialogue_required_even_when_journal_is_complete(self):
         course.check_delivery(self.state, 'Delivered')

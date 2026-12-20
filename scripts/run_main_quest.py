@@ -827,6 +827,14 @@ def works(g):
     pos = g.mark()
     # Other actors can clear the passage before the wheel checkpoint.
     defeated = defeated_on_load(g)
+    # The first mudcrab sometimes stays in the side passage instead of
+    # following Baurus to the gate. Clear it before turning south.
+    crab = form(0x6AF1B)
+    death = re.compile('native death callback: .*actor=' + crab + ' killer=')
+    if crab not in defeated and not death.search(g.since(0)):
+        g.move('approach 06af1b', 45, interrupt=death)
+        fight_with_allies(g, crab, 20)
+        g.move('trek 4957 2850 5423', 35)
     g.walk(route('works'))
     if form(0x6AF1D) not in defeated:
         fight_with_allies(g, form(0x6AF1D), 20)
