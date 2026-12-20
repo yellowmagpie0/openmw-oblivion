@@ -1251,7 +1251,15 @@ def bunks(g):
     fight_in_quarters(g, '094e90')
     g.walk(route('bunks'))
     g.shot('bunks')
-    fight_in_quarters(g, '094e9a', '094e97')
+    fight_in_quarters(g, '094e9a')
+    pos = g.move('locate 094e97')
+    y = float(g.wait(pos, r'Course location \w+ \([-.0-9]+, ([-.0-9]+),')[1])
+    # Follow the bend instead of walking into the wall below the bunks.
+    if y > 3400:
+        g.walk(route('flight')[:2])
+    fight_in_quarters(g, '094e97')
+    if y > 3400:
+        g.walk([(8556,3424,-244), (8655,3059,-246), (8525,2685,-238)])
     # The third guard can follow Jeelius down the ramp. Stay on the
     # escape route instead of chasing him through the wall.
     pos = g.move('locate 094e98')

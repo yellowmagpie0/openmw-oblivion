@@ -634,6 +634,10 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 21 passed the rescue and twice followed a guard into a wall.
+The third attempt passed when the guard moved closer. Run 227 followed
+the bend to the farther guard and verified Bunks without retrying.
+
 Run 217 then lost Jeelius after pursuers blocked the wait in the
 quarters. Run 219 waited near the entrance and verified Bunks, Rear
 and Daylight. Issuing wait immediately on load sometimes lost input
