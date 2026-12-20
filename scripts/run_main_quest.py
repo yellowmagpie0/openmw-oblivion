@@ -1239,13 +1239,16 @@ def fight_in_quarters(g, *refs):
 
 def bunks(g):
     g.wait(0, 'Course player LakeArriusShrineAntechamber02 ', 180)
+    # Wait while the cultists are still on the far side of the gate,
+    # before approaching the first guard activates combat.
+    g.move('stance')
+    time.sleep(.6)
+    g.rest(1)
     pos = g.move('stance')
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
         g.key('f')
     g.walk(route('dormitory'))
     fight_in_quarters(g, '094e90')
-    # Let the priest leave the quarters before fighting further down the passage.
-    g.rest(1)
     g.walk(route('bunks'))
     g.shot('bunks')
     fight_in_quarters(g, '094e9a', '094e97')

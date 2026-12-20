@@ -611,6 +611,12 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+Run 217 then lost Jeelius after pursuers blocked the wait in the
+quarters. Run 219 waited near the entrance and verified Bunks, Rear
+and Daylight. Issuing wait immediately on load sometimes lost input
+in 219 and 220. After waiting for the driver to respond, 221 and 222
+verified Bunks from both Quarters saves. Run 222 retried one fight.
+
 CTest 20 passed 44 chapters without retries, including noon. Jeelius
 died between the altar and the quarters. Runs 211–216 showed the risk
 of fighting in the crowd and the cultists’ normal route west. Runs 217
