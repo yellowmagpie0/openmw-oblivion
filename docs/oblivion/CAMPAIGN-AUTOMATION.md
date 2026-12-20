@@ -127,6 +127,11 @@ Brotherhood CTest 01 reached the inn but travel was denied on all
 three attempts. Probe 347 captured the enemies nearby warning and 349
 confirmed a Green Road bandit in pursuit. Run 351 fought the bandit
 and passed through Welcomed from the same Password checkpoint.
+Run 383 verified the hotel interviews through Voices without retries.
+Run 373 reached the coffin but could not travel after three tries.
+Probes 384 and 385 found the bandit still pursuing after both fish died.
+386 defeated both fish, continued south beyond Fisherman’s Rock, travelled
+to Bruma and verified Fredas at the inn on the first attempt.
 Run 346 could not travel from Fort Redman in three attempts. Probe 352
 found a pursuing slaughterfish. Runs 353 and 354 walked farther south
 before travelling. Run 354 activated the door of Olav’s within reach
