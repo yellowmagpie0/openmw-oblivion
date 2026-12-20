@@ -89,6 +89,8 @@ the cellar stalled. Runs 313 and 314 verified Nels alone and release
 from the manor starting upstairs and downstairs respectively.
 Run 315 verified both brothers after detouring around the wall when
 the first fight ended near the stairs.
+Run 316 crossed the river from the same camp after three failures in
+312. Surface swimming uses direct steps to avoid routing back to land.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

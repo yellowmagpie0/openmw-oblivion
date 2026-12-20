@@ -2504,6 +2504,9 @@ def trek(g, name):
         # Tight turns around rocks need the same precision as interior paths.
         tight = name == 'Camp' and i + 1 < len(points) and math.dist(point, points[i + 1]) < 275
         action = 'step ' if tight else 'trek '
+        # At swimming speed the nine-second trek fallback steers back to shore.
+        if name == 'River' and point[2] == -100:
+            action = 'step '
         if name == 'Farm' and i in (18, 19):
             action = 'vault '
         g.move(action + ' '.join(map(str, point)), 24)

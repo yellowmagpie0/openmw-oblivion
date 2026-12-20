@@ -281,6 +281,15 @@ class CourseTest(unittest.TestCase):
                 game.move.assert_called_with('talk 01846c', 35)
                 game.walk.assert_called_once()
 
+    def test_river_crossing_keeps_swimming_toward_the_far_bank(self):
+        game = Mock()
+        course.trek(game, 'River')
+        commands = [call.args[0] for call in game.move.call_args_list]
+        self.assertIn('trek 152436 -2930 -49', commands)
+        self.assertIn('step 153489 -3074 -100', commands)
+        self.assertTrue(all(command.startswith('step ') for command in commands if command.endswith(' -100')))
+        game.save.assert_called_once_with('River')
+
     def test_neville_route_reaches_the_conversation_trigger_downstairs(self):
         game = Mock()
         game.wait.return_value = (None, 'SkingradSummitmistManor', '-731.13')
