@@ -240,6 +240,25 @@ class CourseTest(unittest.TestCase):
         g.kill.assert_called_once_with('01fc5e', 55)
         self.assertEqual(g.walk.call_args_list[-1].args, ([[904, 1201, 172]],))
 
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'sheathe')
+    @patch.object(course, 'return_to_vicente')
+    def test_waterfront_defends_only_against_a_pursuing_attacker(self, back, sheathe, sleep):
+        for actor, victim, defend in [('0493b7', 'dynamic:player', True), ('0493b8', 'dynamic:player', True),
+                                      ('048966', 'dynamic:player', True), ('049193', 'dynamic:player', True),
+                                      ('0493b7', 'another', False), ('012345', 'dynamic:player', False)]:
+            with self.subTest(actor=actor, victim=victim):
+                g = Mock()
+                g.wait.return_value = (None, 'false')
+                g.since.side_effect = ['', f'melee hit committed: actor={course.FORM}{actor} id=1 victim={victim}', '']
+                course.report(g)
+                if defend:
+                    g.kill.assert_called_once_with(actor, 55)
+                else:
+                    g.kill.assert_not_called()
+                back.assert_called_with(g)
+                g.save.assert_called_once_with('Band')
+
     def test_retaliation_resumes_interrupted_step(self):
         from unittest.mock import patch
         g = Mock()

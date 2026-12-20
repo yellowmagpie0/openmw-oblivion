@@ -151,6 +151,10 @@ Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
 the door. The reload, stump and next contract passed without retries.
+Brotherhood CTest 7 failed to travel after Escape. Probe 404 found the
+dock pirate engaged. In 406 the first mate joined her. Attempt two
+defended against both and verified the Black Band. Run 407 verified the
+same handoff from the earlier Escape save without attacking anyone.
 Brotherhood CTest 6 failed at the same occupied turn on all three exits
 from the sanctuary. After moving west earlier, runs 397 and 398 verified
 Stowaway on the first attempt from the Contract saves of CTests 6 and 5.

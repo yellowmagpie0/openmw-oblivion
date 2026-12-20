@@ -788,7 +788,25 @@ def return_to_vicente(g):
 
 def report(g):
     g.wait(0, 'Course player ICWaterfront', 180)
-    time.sleep(5)
+    # The dock pirate may spot us on deck and block travel from the ship.
+    time.sleep(6)
+    if "combat melee weapon equipped: actor=" + FORM + "048966 " in g.since(0):
+        g.move("approach 048966", 50)
+    # Defend only against pirates who actually hit Bendu on the waterfront.
+    for attempt in range(4):
+        pos = g.mark() if attempt else 0
+        time.sleep(5)
+        attack = re.search(r'melee hit committed: actor=content:oblivion.esm:(048966|049193|0493b[78]) .*victim=dynamic:player',
+                           g.since(pos))
+        if not attack:
+            break
+        stance = g.move('stance')
+        if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+            g.key('f')
+            time.sleep(1)
+        g.kill(attack[1], 55)
+        time.sleep(2)
+        sheathe(g)
     return_to_vicente(g)
     pos = g.move('talk 0250fe', 35)
     g.dialogue(pos, '019132')
