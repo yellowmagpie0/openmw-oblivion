@@ -2172,8 +2172,8 @@ def verify_run(out, seed, names):
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
         elif path.stem == 'GuardDetail':
-            from verify_bruma_gate_tower import BRIDGE, check_party
-            check_party(path, BRIDGE)
+            from verify_bruma_gate_tower import BRIDGE, check_party as check_bridge_party
+            check_bridge_party(path, BRIDGE)
         elif path.stem == 'Party':
             from verify_bruma_gate_entry import BRUMA_GATE, GATE, check
             check(path, 35)

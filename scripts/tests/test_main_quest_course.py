@@ -25,6 +25,21 @@ class DeliveryTest(unittest.TestCase):
         names = [name.casefold() for _, saves in course.CHAPTERS.values() for name in saves]
         self.assertEqual(len(names), len(set(names)))
 
+    def test_temple_and_bridge_party_checks_dispatch_independently(self):
+        from unittest.mock import call, patch
+        from verify_bruma_gate_tower import BRIDGE
+        temple = Path('TempleBound.omwsave')
+        arrival = Path('TempleArrival.omwsave')
+        bridge = Path('GuardDetail.omwsave')
+        with patch.object(course, 'verified_states') as states, patch.object(course, 'check_party') as escort, \
+                patch('verify_bruma_gate_tower.check_party') as guards:
+            states.return_value = [(temple, self.state, False), (arrival, self.state, True)]
+            course.verify_run(None, None, [arrival.stem])
+            states.return_value = [(bridge, self.state, True)]
+            course.verify_run(None, None, [bridge.stem])
+        self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
+        guards.assert_called_once_with(bridge, BRIDGE)
+
     def test_athletics_gains_count_rollovers_only(self):
         trace = ''.join(f'Athletics use: usage=0 seconds=.07 experience={value}\n'
                         for value in ('19.1', '19.2', '5e-05', '20', '.0001'))

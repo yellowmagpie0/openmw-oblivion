@@ -581,6 +581,10 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 18 reached TempleBound, where the new bridge import shadowed
+the escort verifier. With separate names both Defended and TempleBound
+from that process passed reinspection, as did Party and GuardDetail
+from 192. Regression coverage exercises both branches.
 CTest 17 stopped at the Lower Hall after 34 chapters. Run 196 reproduced
 the blocked entrance. Run 197 cleared the doorway, fought the two goblins
 with Baurus before climbing and verified both South and Hall from the
