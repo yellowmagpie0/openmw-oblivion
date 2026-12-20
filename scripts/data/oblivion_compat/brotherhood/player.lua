@@ -113,7 +113,7 @@ local function frame(dt)
         c.yawChange = util.clamp(yaw, -dt*8, dt*8)
         c.pitchChange = util.clamp(pitch, -dt*5, dt*5)
         if op ~= 'aim' and dist > reach then
-            c.movement = math.abs(yaw) < .5 and .75 or 0
+            c.movement = math.abs(yaw) < .5 and (op == 'defend' and 1 or .75) or 0
         elseif math.abs(yaw) < .08 and math.abs(pitch) < .10 then
             if op == 'defend' then print('Course in reach ' .. seen) end
             finish()

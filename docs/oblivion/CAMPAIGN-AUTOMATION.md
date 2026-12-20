@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-38` cover 139 and 74
-chapters respectively across 104 and 51 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-40` cover 139 and 75
+chapters respectively across 104 and 50 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the advance on Bruma Gate.
+The main quest currently covers the shore through the crossing at Bruma Gate.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -413,7 +413,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren` and `scamps` chapters use −100 for combat.
+`last-brethren`, `scamps` and `bruma-gate` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -591,7 +591,10 @@ closed Burd’s farewell before approaching the gate. Stage 30, all guards,
 the storm and the gate script passed. Runs 169 and 170 verified the
 second-line save. Run 171 lost Bendu at zero difficulty.
 Run 172 at −100 resumed the speech from line three, heard all replies and
-cleared three dynamically spawned scamps without guard losses. Next is the crossing.
+cleared three dynamically spawned scamps without guard losses. Runs 173 and 174 lost guards.
+175 verified the crossing after intercepting the scamps at full speed.
+176 replayed both chapters without retries, verifying all six survived
+and split three on each side. Next is the broken bridge.
 
 The original sewer integration and the armor pilot remain separate checks.
 
