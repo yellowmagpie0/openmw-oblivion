@@ -417,6 +417,8 @@ gear during the ambush and the key and fourth volume at stage 90.
 CTest 08 verified 31 chapters before exhausting the outdoor follow loop.
 Run 71 passed the grate from that save. A focused test exercises the
 longer escort with a door transition after 84 follow commands.
+Run 73 stopped on the market street so Baurus could approach through
+the district gate, then verified the sewer handoff.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

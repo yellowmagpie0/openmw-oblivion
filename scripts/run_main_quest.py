@@ -744,7 +744,8 @@ def drain(g):
     cross(g, '02c246', 'ICMarketDistrict04')
     greeting = re.compile('Native dialogue menu: actor=' + FORM + '032a17 info=' + FORM + '022b8b')
     pos = g.mark()
-    for point in route('market-gate'):
+    # Wait on the market street, leaving the doorway clear for Baurus.
+    for point in route('market-gate')[:-4]:
         if greeting.search(g.since(pos)):
             break
         g.move('step ' + ' '.join(map(str, point)), interrupt=greeting)
