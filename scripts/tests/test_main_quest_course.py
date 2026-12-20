@@ -45,6 +45,28 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(g.walk.call_args_list[0].args[0] == course.GUILD_STAIRS, height > -500)
                 self.assertEqual([c.args[0] for c in g.save.call_args_list], ['LevelTwo', 'Offering'])
 
+    def test_dawn_only_uses_voice_after_refusal_and_waits_across_midnight(self):
+        from unittest.mock import Mock, patch
+        for refusal, hour in ((False, 5), (True, 23)):
+            g = Mock()
+            answers = iter(['098204', '01ebe9'] if refusal else ['01ebe9'])
+
+            def respond(pos, pattern, *args):
+                if '098204' in pattern:
+                    return None, next(answers)
+                if 'Course hour' in pattern:
+                    return None, str(hour)
+
+            g.wait.side_effect = respond
+            with self.subTest(refusal=refusal), patch.object(course.time, 'sleep'):
+                course.dawn(g)
+                self.assertEqual('c' in [c.args[0] for c in g.key.call_args_list], refusal)
+                if hour == 5:
+                    g.rest.assert_not_called()
+                else:
+                    g.rest.assert_called_once_with(6)
+                g.save.assert_called_once_with('Dawn')
+
     def test_burd_can_change_rooms_during_the_approach(self):
         from unittest.mock import Mock, patch
         for destination in ('BrumaCastleGreatHall', 'BrumaCastleBarracks'):

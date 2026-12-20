@@ -1583,6 +1583,46 @@ def shrine_road(g):
     g.save('Arrival')
 
 
+def dawn(g):
+    g.wait(0, 'Course player AzuraShrineExterior ', 180)
+    g.move('approach 097864')
+    for attempt in range(2):
+        if attempt:
+            # Mels refused. Use the Imperial Voice of the Emperor power.
+            g.key('Tab')
+            time.sleep(1)
+            g.click(910,400)
+            g.key('Escape')
+            pos = g.move('focus 097864 56')
+            g.key('c')
+            g.wait(pos, 'native cast release: spell=' + FORM + '047add applied=1')
+            time.sleep(1.8)
+        pos = g.move('use 097864')
+        g.dialogue(pos, '0981f1')
+        g.click(969,409)
+        response = g.wait(pos, 'Native dialogue menu: .*info=' + FORM + '(098204|01ebe9)')[1]
+        if response == '01ebe9':
+            time.sleep(.6)
+            g.key('1')
+            g.dialogue(pos, '01ebe4')
+            g.shot('mels')
+            g.click(986,655)
+            break
+        g.click(986,655)
+        time.sleep(1)
+    else:
+        raise TimeoutError('Mels refused to discuss Azura')
+    time.sleep(1)
+    g.walk([(111363,137353,21849)])
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if hour != 5:
+        g.rest((5 - hour) % 24)
+    g.move('aim 098206 0')
+    g.shot('dawn')
+    g.save('Dawn')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1770,10 +1810,17 @@ def verify_run(out, seed, names):
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
         elif path.stem == 'Offering' and not saving:
             source = state
+        elif path.stem == 'Dawn' and saving:
+            from verify_azura_offering import verify_offering
+            verify_offering(path, state, source, False)
+            require(5 <= state['clock']['hour'] < 7 and FORM + '01ebe4' in state['spoken_dialogue_infos'],
+                    'Missing briefing or outside the dawn offering window')
         elif path.stem == 'Arrival':
             from verify_azura_offering import verify_offering
             from verify_azuras_shrine_arrival import ALTAR, SHRINE
-            if saving:
+            if not saving:
+                source = state
+            else:
                 verify_offering(path, state, source, False)
                 refs = {r['key']: r for r in state['references']}
                 require(refs[SHRINE]['custom_state'].get('native.map_marker.reveal') == 3 and
@@ -2115,6 +2162,7 @@ CHAPTERS = {
     'training': (training, ['Trained']),
     'guild-rest': (guild_rest, ['LevelTwo', 'Offering']),
     'shrine-road': (shrine_road, ['Arrival']),
+    'dawn': (dawn, ['Dawn']),
 }
 
 

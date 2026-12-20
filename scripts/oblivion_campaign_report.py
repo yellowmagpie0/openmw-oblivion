@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'dawn': ('The first light', 'mels', 'Mels Maryon explains when Azura will hear a petition.'),
     'shrine-road': ('The high road', 'statue', 'Above Lake Arrius, the mountain path leads to the shrine of Azura.'),
     'guild-rest': ('A night at the guild', 'level', 'A short sleep in the guild dormitory brings Bendu to level two.'),
     'training': ('Ready for the mountains', 'guild', 'Back at the guild, Bendu has earned enough experience to advance a level.'),
