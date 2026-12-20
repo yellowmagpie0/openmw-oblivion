@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-34` cover 139 and 71
-chapters respectively across 104 and 48 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-35` cover 139 and 72
+chapters respectively across 104 and 49 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Jauffre’s orders for Bruma.
+The main quest currently covers the shore through the muster at Bruma Gate.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -577,7 +577,9 @@ mine and verified the two responses, Star, Fame and both quest journals.
 Run 163 gave the Star to Martin exactly once, completed Blood of the Daedra
 and opened Bruma Gate at stage 10. All 739 Python tests passed before the next
 chapter in `build/dark-auto-python25`. Run 164 reloaded Ritual and verified
-Jauffre’s approach, stage 20 and the guard detail. Next is the muster with Burd.
+Jauffre’s approach, stage 20 and the guard detail. Run 166 walked down from the temple and
+closed Burd’s farewell before approaching the gate. Stage 30, all guards,
+the storm and the gate script passed. Next is the assault.
 
 The original sewer integration and the armor pilot remain separate checks.
 

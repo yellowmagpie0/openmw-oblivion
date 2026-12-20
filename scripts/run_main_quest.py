@@ -1808,6 +1808,26 @@ def assignment(g):
     g.save('Assigned')
 
 
+def muster(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.walk([(0,-208,-383)])
+    cross(g, '031468', 'CloudRulerTempleExterior')
+    g.rest(1)
+    g.walk(route('muster'))
+    pos = g.move('talk 036264', 45)
+    g.dialogue(pos, '026ee9')
+    g.wait(pos, '_00026ee9_2.mp3')
+    g.shot('burd')
+    g.key('2')
+    g.dialogue(pos, '03a854')
+    g.click(987,656)
+    time.sleep(2)
+    g.walk([(30200,146441,25648), (30157,146030,25659), (30120,145740,25642)])
+    g.move('aim 026eba 240')
+    g.shot('storm')
+    g.save('Muster')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2013,6 +2033,18 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'Muster' and saving:
+            from verify_bruma_gate_meeting import BRUMA_GATE, BURD, GATE, verify_save
+            verify_save(state, path, 30, crime, reputation)
+            log = out / 'process.log'
+            verify_events(log, [
+                f'result=teleport ref={form(0x31468)}', f'setstage quest={BRUMA_GATE} stage=30',
+                f'actor={BURD} info={form(0x26EE9)} choices=2', '_00026ee9_2.mp3',
+                f'actor={BURD} info={form(0x3A854)} choices=0 goodbye=1',
+                f'setweather weather={form(0x836D5)} override=true applied=true'])
+            verify_events(log, [f'ref={GATE} group=specialidle played=true'])
+            require(not any('ObScript diagnostic:' in line and form(0x981BF) in line
+                            for line in log.read_text(errors='replace').splitlines()), 'Gate script stopped')
         elif path.stem == 'Assigned':
             from verify_bruma_gate_meeting import BRUMA_GATE, GATE_PARENT, verify_save
             verify_save(state, path, 20, crime, reputation)
@@ -2439,6 +2471,7 @@ CHAPTERS = {
     'star': (star, ['Star']),
     'ritual': (ritual, ['BeforeMartin', 'Ritual']),
     'assignment': (assignment, ['Assigned']),
+    'muster': (muster, ['Muster']),
 }
 
 
