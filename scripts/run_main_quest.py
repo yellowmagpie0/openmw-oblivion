@@ -1623,6 +1623,28 @@ def dawn(g):
     g.save('Dawn')
 
 
+def petition(g):
+    g.wait(0, 'Course player AzuraShrineExterior ', 180)
+    pos = g.move('aim 098206 0')
+    g.key('space')
+    g.wait(pos, 'Do you wish to offer Glow Dust')
+    time.sleep(.7)
+    g.click(613,380)
+    g.wait(pos, '_0002c6c1_1.mp3')
+    g.shot('azura')
+    g.wait(pos, 'setstage quest=' + FORM + '0146a2 stage=20', 90)
+    g.wait(pos, 'showmap ref=' + FORM + '01752a flags=1')
+    g.walk([(111382,137650,21845)])
+    g.key('j')
+    time.sleep(1)
+    g.click(222,167)
+    g.click(521,645)
+    g.shot('petition')
+    g.key('Escape')
+    time.sleep(1)
+    g.save('Accepted')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1809,6 +1831,15 @@ def verify_run(out, seed, names):
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
         elif path.stem == 'Offering' and not saving:
+            source = state
+        elif path.stem == 'Accepted' and saving:
+            from verify_azura_offering import verify_offering
+            verify_offering(path, state, source, True)
+            verify_events(out / 'process.log', [
+                'Do you wish to offer Glow Dust', 'item=' + FORM + '01ebe8 count=1',
+                'disableplayercontrols movement=true', *[f'_0002c6c{i}_1.mp3' for i in range(1, 5)],
+                'enableplayercontrols movement=true', 'setstage quest=' + FORM + '0146a2 stage=20'])
+        elif path.stem == 'Dawn' and not saving:
             source = state
         elif path.stem == 'Dawn' and saving:
             from verify_azura_offering import verify_offering
@@ -2163,6 +2194,7 @@ CHAPTERS = {
     'guild-rest': (guild_rest, ['LevelTwo', 'Offering']),
     'shrine-road': (shrine_road, ['Arrival']),
     'dawn': (dawn, ['Dawn']),
+    'petition': (petition, ['Accepted']),
 }
 
 
