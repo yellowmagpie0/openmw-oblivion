@@ -1868,6 +1868,18 @@ def wait_for_conversation(g, spoken=()):
     g.wait(0, response, 40)
 
 
+def neville_route(g, spoken):
+    # DarkConvoScript starts the exchange within 300 units of Neville.
+    # When he is downstairs, waiting on the balcony never triggers it.
+    if FORM + '0852c1' not in spoken:
+        pos = g.move('locate 028b75')
+        location = g.wait(pos, r'Course location (\w+) \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+        if location[1] == 'SkingradSummitmistManor' and float(location[2]) < -510:
+            route = json.loads((DRIVER / 'paths.json').read_text())['primo'][1:]
+            return route + [[220, 462, -732]]
+    return [(-42,442,-394), (16,351,-396), (43,243,-396), (175,201,-394), (285,191,-396)]
+
+
 def neville(g):
     g.wait(0, 'Course player SkingradSummitmistManorLivingQuarters', 180)
     time.sleep(4)
@@ -1876,15 +1888,16 @@ def neville(g):
     guarded(g, 'bedroom-exit')
     door(g, '02a41b', 'SkingradSummitmistManor ')
     wait_until(g, 22)
-    g.walk([(-164,271,-312), (-166,417,-394), (-42,442,-394), (16,351,-396)])
-    g.walk([(43,243,-396), (175,201,-394), (285,191,-396)])
+    g.walk([(-164,271,-312), (-166,417,-394)])
     load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
                 if e['event'] == 'load-complete')
     spoken = json.loads((g.out / load['live']).read_text())['spoken_dialogue_infos']
+    route = neville_route(g, spoken)
+    g.walk(route)
     wait_for_conversation(g, spoken)
     g.shot('conversation')
     g.wait(0, '028b75 package=' + FORM + '0852f6 .*reason=action-started', 90)
-    g.walk([(16,351,-396), (-42,442,-394)])
+    g.walk(route[::-1])
     guarded(g, 'bedrooms')
     door(g, '02a418', 'SkingradSummitmistManorLivingQuarters')
     g.walk([(4,-126,-415)])

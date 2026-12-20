@@ -281,6 +281,16 @@ class CourseTest(unittest.TestCase):
                 game.move.assert_called_with('talk 01846c', 35)
                 game.walk.assert_called_once()
 
+    def test_neville_route_reaches_the_conversation_trigger_downstairs(self):
+        game = Mock()
+        game.wait.return_value = (None, 'SkingradSummitmistManor', '-731.13')
+        route = course.neville_route(game, [])
+        self.assertLess(sum((a-b)**2 for a, b in zip(route[-1], (316,606,-731))), 300**2)
+        game.reset_mock()
+        route = course.neville_route(game, [course.FORM + '0852c1'])
+        game.move.assert_not_called()
+        self.assertEqual(route[-1], (285,191,-396))
+
     def test_neville_needs_a_real_conversation_even_after_waiting(self):
         game = Mock()
         game.wait.side_effect = [TimeoutError(), True]

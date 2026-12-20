@@ -79,6 +79,9 @@ Runs 307 and 308 verified the Purification from a save with Telaendril
 asleep. The runner waits outside until her meal and returns to the quarters.
 Run 309 reached Shadowmere by jumping the rock south of Fort Farragut
 after all three walking attempts in 308 stalled there.
+Run 311 resumed the Dovesi save from 301. When Neville was downstairs,
+walking down to trigger his conversation with Nels passed both private
+encounter checks.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
