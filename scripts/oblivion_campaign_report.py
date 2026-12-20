@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'artifact': ('Modern Heretics', 'heretics', 'Martin needs a Daedric artifact. A book on his desk points the way to Azura’s shrine.'),
     'warning': ('A warning for Bruma', 'warning', 'In the morning, Jauffre hears what the spies planned for Cloud Ruler Temple.'),
     'search': ('Under the floorboards', 'scroll', 'In Jearl’s basement, orders from the Mythic Dawn reveal the plot against Bruma.'),
     'authorization': ('Castle Bruma', 'permission', 'Captain Burd authorizes a search of Jearl’s home.'),

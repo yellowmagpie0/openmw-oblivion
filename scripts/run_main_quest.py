@@ -1417,6 +1417,32 @@ def warning(g):
     g.save('Warning')
 
 
+def artifact(g):
+    cell = g.wait(0, r'Course player CloudRulerTemple(GreatHall|WestWing) ', 180)[1]
+    if cell == 'WestWing':
+        g.walk([(144,269,-130), (169,397,-108), (167,483,-44), (206,565,0), (274,635,0)])
+        pos = g.move('use 03fe82')
+        g.wait(pos, 'Course player CloudRulerTempleGreatHall ', 90)
+    pos = g.move('talk 01e745', 60)
+    g.dialogue(pos, '02006e')
+    g.wait(pos, '_0002006e_7.mp3', 60)
+    g.shot('ritual')
+    g.click(965,412)
+    g.dialogue(pos, '026efa')
+    g.wait(pos, '_00026efa_2.mp3', 60)
+    g.click(985,652)
+    time.sleep(1)
+    g.save('Briefed')
+    g.walk([(41,111,-383)])
+    pos = g.move('use 181cf0')
+    g.wait(pos, 'showmap ref=' + FORM + '03b363 flags=1')
+    time.sleep(1)
+    g.shot('heretics')
+    g.click(956,604)
+    time.sleep(1)
+    g.save('ShrineLead')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1602,6 +1628,9 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif path.stem in ('Briefed', 'ShrineLead'):
+            from verify_martins_daedric_artifact_lead import verify_checkpoint
+            verify_checkpoint(path, path.stem == 'ShrineLead')
         elif path.stem == 'Warning':
             from verify_jauffres_spy_report import verify_report
             verify_report(path, rooms=(form(0x313AE), form(0x3FE50)))
@@ -1888,6 +1917,7 @@ CHAPTERS = {
     'authorization': (authorization, ['Authorized']),
     'search': (search, ['Evidence']),
     'warning': (warning, ['Warning']),
+    'artifact': (artifact, ['Briefed', 'ShrineLead']),
 }
 
 

@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-18` cover 139 and 55
-chapters respectively across 104 and 36 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-19` cover 139 and 56
+chapters respectively across 104 and 37 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the report to Jauffre.
+The main quest currently covers the shore through the lead to Azura’s shrine.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -507,6 +507,8 @@ Run 110 checked the unlocked hatch, one copy of the orders, a resolved
 journal entry at stage 80 and no bounty.
 Run 113 followed Jauffre to the West Wing, verified the warning to
 Bruma and checked that the orders became an ordinary scroll.
+Run 129 completed Spies, started Blood of the Daedra and verified the
+shrine reveal after reading Modern Heretics. Both books stayed on the desk.
 
 CTest 12 passed 23 chapters and stalled at the cabinet doorway three
 times. The snapshot from 125 showed Brother Piner sleeping there. Run
