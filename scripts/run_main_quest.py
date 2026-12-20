@@ -1750,6 +1750,28 @@ def mine_mouth(g):
     g.save('MineMouth')
 
 
+def star(g):
+    g.wait(0, 'Course player GuttedMine ', 180)
+    cross(g, '015c4b', 'GuttedMineExterior')
+    time.sleep(3)
+    if re.search('melee hit committed: actor=' + FORM + '0a700b .*victim=dynamic:player', g.since(0)):
+        pos = g.move('stance')
+        if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+            g.key('f')
+        g.kill('0a700b', 30, reach=118)
+    g.walk(reversed(route('gutted')))
+    g.walk([(111348,137445,21848), (111389,137373,21849)])
+    from run_dark_brotherhood import sheathe
+    sheathe(g)
+    pos = g.move('aim 098206 0')
+    g.key('space')
+    g.wait(pos, '_0002c6c5_1.mp3')
+    g.shot('lights')
+    g.wait(pos, 'setstage quest=' + FORM + '01e72a stage=20', 75)
+    g.walk([(111382,137654,21845)])
+    g.save('Star')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1947,6 +1969,18 @@ def verify_run(out, seed, names):
             from verify_gutted_mine import check
             crime = state['native_crime']
             check(path, True, crime)
+        elif path.stem == 'MineMouth' and not saving:
+            from verify_azuras_star import STAR
+            require(count(state['player'], STAR) == 0, 'Already carrying the Star')
+            source = state
+        elif path.stem == 'Star' and saving:
+            from verify_azuras_star import AZURA, DAEDRA, STAR, check
+            verify_events(out / 'process.log', ['result=teleport ref=' + form(0x15C4B),
+                          'disableplayercontrols movement=true', '_0002c6c5_1.mp3', '_0002c6c6_1.mp3',
+                          'enableplayercontrols movement=true', f'setstage quest={AZURA} stage=100',
+                          f'setstage quest={DAEDRA} stage=20',
+                          f"additem owner={source['player']['reference']} item={form(STAR)} count=1"])
+            check(path, source)
         elif path.stem == 'MineMouth' and saving:
             from verify_gutted_mine import check
             check(path, True, crime)
@@ -2341,6 +2375,7 @@ CHAPTERS = {
     'lower-mine': (lower_mine, ['Deep']),
     'last-brethren': (last_brethren, ['FourthBrother', 'Freed']),
     'mine-mouth': (mine_mouth, ['MineMouth']),
+    'star': (star, ['Star']),
 }
 
 
