@@ -1046,7 +1046,10 @@ def noon(g):
     if hour != 10:
         g.rest((10 - hour) % 24)
     g.wait(pos, 'playgroup ref=' + FORM + '024e4a group=forward played=true', 360)
+    # Recenter after the idle camera pans away during the long wait.
+    g.x('mousemove_relative', 8, 0)
     time.sleep(4)
+    g.move('aim 024e4a 0')
     g.shot('noon')
     g.save('Glowing')
     g.key('space')

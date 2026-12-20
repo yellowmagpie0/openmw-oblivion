@@ -596,6 +596,11 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 19 passed the Lower Hall and stopped after 37 chapters when the
+idle camera turned away from the tomb. Run 206 first reproduced the
+problem with aiming alone. Its retry used mouse input to restore first
+person and verified Night, Glowing and Shrine from the same Cipher save.
+
 CTest 18 reached TempleBound, where the new bridge import shadowed
 the escort verifier. With separate names both Defended and TempleBound
 from that process passed reinspection, as did Party and GuardDetail
