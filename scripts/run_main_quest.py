@@ -1850,6 +1850,22 @@ def muster(g):
     g.save('Muster')
 
 
+def speech(g):
+    g.wait(0, 'Course player BrumaTamrielExterior03 ', 180)
+    g.walk([(30157,146030,25659), (30120,146301,25658)])
+    pos = g.move('talk 036264', 45)
+    g.dialogue(pos, '03a844')
+    g.key('1')
+    g.dialogue(pos, '03a853')
+    g.click(987,656)
+    time.sleep(1)
+    g.wait(pos, '_00046303_1.mp3 lip=', 70)
+    g.move('aim 036264 55')
+    g.shot('speech')
+    g.wait(pos, '_00046304_1.mp3 lip=')
+    g.save('Speech')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2055,6 +2071,16 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'Muster' and not saving:
+            from verify_bruma_gate_entry import check
+            check(path, 30)
+        elif path.stem == 'Speech':
+            from verify_bruma_gate_entry import BRUMA_GATE, BURD, LINES, check
+            check(path, 32)
+            if saving:
+                verify_events(out / 'process.log', [
+                    f'actor={BURD} info={form(0x3A844)} choices=2', f'setstage quest={BRUMA_GATE} stage=31',
+                    f'setstage quest={BRUMA_GATE} stage=32', *[f'_{i:08x}_1.mp3 lip=' for i in LINES[:2]]])
         elif path.stem == 'Muster' and saving:
             from verify_bruma_gate_meeting import BRUMA_GATE, BURD, GATE, verify_save
             verify_save(state, path, 30, crime, reputation)
@@ -2494,6 +2520,7 @@ CHAPTERS = {
     'ritual': (ritual, ['BeforeMartin', 'Ritual']),
     'assignment': (assignment, ['Assigned']),
     'muster': (muster, ['Muster']),
+    'speech': (speech, ['Speech']),
 }
 
 

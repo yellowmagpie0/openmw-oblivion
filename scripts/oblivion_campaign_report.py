@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'speech': ('Burd’s address', 'speech', 'Captain Burd turns to his men and begins his orders for the assault.'),
     'muster': ('The Bruma guard', 'storm', 'Burd holds the line as the storm gathers beyond the barricades.'),
     'assignment': ('A gate outside Bruma', 'jauffre', 'Jauffre asks Bendu to show Captain Burd how to close an Oblivion Gate.'),
     'ritual': ('Blood of the Daedra', 'decision', 'Martin needs a Daedric artifact for the ritual. Bendu offers him Azura’s Star.'),
