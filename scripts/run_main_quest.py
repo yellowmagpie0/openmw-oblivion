@@ -838,7 +838,10 @@ def works(g):
     g.walk(route('works'))
     if form(0x6AF1D) not in defeated:
         fight_with_allies(g, form(0x6AF1D), 20)
-    g.walk([(5729,1182,5404), (5729,1053,5404), (5731,877,5404), (5727,681,5404)])
+    # Stay within sight until Baurus rounds the corner after the fight.
+    g.walk([(5729,1182,5404)])
+    time.sleep(10)
+    g.walk([(5729,1053,5404), (5731,877,5404), (5727,681,5404)])
     if form(0x6B60C) not in defeated:
         fight_with_allies(g, form(0x6B60C), 20)
     g.walk([(5716,436,5422), (5705,224,5422), (5719,64,5422), (5721,-130,5422), (5739,-307,5422)])

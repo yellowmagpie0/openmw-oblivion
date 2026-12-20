@@ -565,6 +565,11 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 17 stalled twice in Works after Baurus stopped by the second
+mudcrab. Run 193 and attempt three both passed after waiting at the
+corner for him to catch up. This run changed during execution and
+cannot certify a single revision. The prior Python gate passed all 745
+tests in `build/dark-auto-python26` before the Works change.
 CTest 16 stopped on the spiral ramp after nine chapters. Runs 177 and 178
 started swinging at the Keeper from farther back and verified his defeat
 from the same save. Run 177 also verified the key pickup.
