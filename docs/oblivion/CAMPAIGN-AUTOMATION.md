@@ -151,6 +151,11 @@ Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
 the door. The reload, stump and next contract passed without retries.
+Brotherhood CTest 8 cleared 15 chapters before a guard blocked the same
+prison corridor three times. In run 408 staying on one side also failed.
+Crossing from wall to wall on the landing led past him without striking
+back and verified Cells and Dreth. Run 409 repeated the passage from the
+same Dungeon save without a retry.
 Brotherhood CTest 7 failed to travel after Escape. Probe 404 found the
 dock pirate engaged. In 406 the first mate joined her. Attempt two
 defended against both and verified the Black Band. Run 407 verified the
