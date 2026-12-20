@@ -83,6 +83,9 @@ def travel(game, destination):
             rows = (*range(76, 257, 18), 250, 232)
             for y in rows:
                 label = reader.read(image.crop((822, y-8, 1142, y+9)))
+                # Opposite gates in one city can exceed the fuzzy match threshold.
+                if destination.endswith(' Gate') and destination.split()[-2].lower() not in label.lower():
+                    continue
                 if SequenceMatcher(None, destination.lower(), label.lower()).ratio() > .90:
                     pos = game.mark()
                     game.click(935, y)

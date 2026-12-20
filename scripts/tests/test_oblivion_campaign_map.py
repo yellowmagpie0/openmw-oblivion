@@ -37,3 +37,16 @@ class MapTest(unittest.TestCase):
         game.wait.return_value = {1: 'Weynon Priory'}
         campaign_map.travel(game, 'Weynon Priory')
         game.click.assert_any_call(935, 232)
+
+    @patch.object(campaign_map.time, 'sleep')
+    @patch.object(campaign_map, 'screen')
+    @patch.object(campaign_map, 'Text')
+    def test_skip_other_gate_in_same_city(self, reader, screen, sleep):
+        screen.return_value.crop.side_effect = lambda box: box
+        labels = {(1184, 239, 1242, 257): 'Local', (822, 68, 1142, 85): 'Cheydinhal - East Gate',
+                  (822, 86, 1142, 103): 'Cheydinhal — West Gate'}
+        reader.return_value.read.side_effect = lambda box: labels.get(box, '')
+        game = Mock()
+        game.wait.return_value = {1: 'Cheydinhal - West Gate'}
+        campaign_map.travel(game, 'Cheydinhal - West Gate')
+        game.click.assert_any_call(935, 94)
