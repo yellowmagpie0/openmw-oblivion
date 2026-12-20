@@ -82,6 +82,8 @@ after all three walking attempts in 308 stalled there.
 Run 311 resumed the Dovesi save from 301. When Neville was downstairs,
 walking down to trigger his conversation with Nels passed both private
 encounter checks.
+Run 312 verified the camp after adding a waypoint on the rock where
+pathfinding turned downhill on all three attempts in 309.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
