@@ -139,6 +139,10 @@ and saved at the inn on the first attempt. Both runs accepted a stale
 travel package a day late. Run 355 used the pre-wait autosave calendar,
 waited six more days, found Alval at Olav’s and verified the kill at
 Leyawiin’s West Gate. The new date check accepts 242 and rejects 353.
+Run 387 found Alval already inside his house. Runs 388 and 389 exposed
+the blocked approach and a sheathing attempt during the last swing.
+390 followed the aisle to dinner, struck from a crouch and sheathed at
+the door. The reload, stump and next contract passed without retries.
 Run 344 climbed past Matilde three times. Run 356 crossed the landing
 before approaching the table, retraced the route and verified Alliance
 and Matilde from the same Guest checkpoint on the first attempt.

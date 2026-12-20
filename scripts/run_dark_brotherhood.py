@@ -2971,21 +2971,38 @@ def alval(g):
     g.move('stand')
     wait_until(g, 17)
     g.move('sneak')
-    door(g, '033e12', 'LeyawiinExterior15')
-    pos = g.move('locate 0359c4')
-    location = g.wait(pos, r'Course location (\w*) ')[1]
+    house = 'LeyawiinAlvalUvanisHouse'
+    location = g.wait(g.move('locate 0359c4'), r'Course location (\w*) ')[1]
+    if location != house:
+        door(g, '033e12', 'LeyawiinExterior15')
+        location = g.wait(g.move('locate 0359c4'), r'Course location (\w*) ')[1]
+        if location == house:
+            # Alval can pass us at the door on his way to dinner.
+            door(g, '033e24', house)
     if location == 'LeyawiinExterior24':
         g.move('stand')
         travel(g, 'Leyawiin - West Gate')
         g.move('sneak')
-    elif location != 'LeyawiinExterior15':
+    elif location not in ('LeyawiinExterior15', house):
         raise RuntimeError(f'Alval left Leyawiin: {location}')
+    if location == house:
+        aisle = [(-141,-94,0), (-267,6,0), (-432,15,0), (-590,22,0), (-725,19,0), (-747,-187,0)]
+        g.move('stand')
+        g.walk(aisle[:-1])
+        g.move('sneak')
+        g.walk(aisle[-1:])
     g.move('focus 0359c4 62 96')
     g.shot('alval')
     sheathe(g)
     g.key('f')
     time.sleep(1)
     g.kill('0359c4', 62, reach=96)
+    if location == house:
+        g.move('stand')
+        g.walk(list(reversed(aisle)) + [(-32,-218,0)])
+        sheathe(g)
+        g.move('sneak')
+        door(g, '033e12', 'LeyawiinExterior15')
     g.move('stand')
     time.sleep(1)
     g.save('Alval')

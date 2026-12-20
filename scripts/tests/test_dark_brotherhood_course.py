@@ -75,6 +75,33 @@ class CourseTest(unittest.TestCase):
             call('06de04', 30, reach=110), call('06de09', 30, reach=110), call('0c46cf', 55, reach=110)])
         travel.assert_called_once_with(g, 'Bruma East Gate')
 
+    @patch.object(course.time, 'sleep')
+    @patch('oblivion_campaign_map.travel')
+    @patch.object(course, 'wait_until')
+    @patch.object(course, 'sheathe')
+    @patch.object(course, 'guarded')
+    @patch.object(course, 'door')
+    def test_alval_tracks_both_sides_of_the_door(self, door, guarded, sheathe, wait, travel, sleep):
+        house = 'LeyawiinAlvalUvanisHouse'
+        street = 'LeyawiinExterior15'
+        gate = 'LeyawiinExterior24'
+        for locations, doors in [
+            ([house], [house, street]),
+            ([street, house], [house, street, house, street]),
+            ([street, street], [house, street]),
+            ([gate, gate], [house, street]),
+        ]:
+            with self.subTest(locations=locations):
+                door.reset_mock()
+                g = Mock()
+                g.wait.side_effect = [None] + [(None, cell) for cell in locations]
+                course.alval(g)
+                self.assertEqual([c.args[2] for c in door.call_args_list][1:], doors)
+                g.kill.assert_called_once_with('0359c4', 62, reach=96)
+                g.save.assert_called_once_with('Alval')
+                self.assertEqual(travel.call_args.args[1], 'Leyawiin - West Gate' if gate in locations
+                                 else 'Leyawiin - Castle')
+
     def test_fredas_uses_the_calendar_at_olavs(self):
         g = Mock(out=self.out)
         save = dict(event='save-complete', save='/saves/Autosave.omwsave', live='before.json')
