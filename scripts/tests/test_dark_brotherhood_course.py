@@ -33,6 +33,26 @@ class CourseTest(unittest.TestCase):
         routes = json.loads((course.DRIVER / 'paths.json').read_text())
         self.assertEqual(routes['jghasta-trapdoor'][0], [191, -171, -18])
 
+    @patch.object(course.time, 'sleep')
+    @patch('oblivion_campaign_map.travel')
+    @patch.object(course, 'door')
+    @patch.object(course, 'sheathe')
+    def test_oak_only_fights_active_pursuers(self, sheathe, door, travel, sleep):
+        (self.out / 'events.jsonl').write_text(json.dumps({'event': 'load-complete', 'live': 'load.json'}))
+        for targets in ([], ['0462c8'], ['06de9a'], ['0462c8', '06de9a']):
+            with self.subTest(targets=targets):
+                g = Mock(out=self.out)
+                engagements = [
+                    {'first': course.FORM + ref,
+                     'second': 'dynamic:player:1' if ref in targets else course.FORM + '000001'}
+                    for ref in ('0462c8', '06de9a')
+                ]
+                (self.out / 'load.json').write_text(json.dumps({'native_combat_engagements': engagements}))
+                course.oak(g)
+                self.assertEqual([attack.args[0] for attack in g.kill.call_args_list], targets)
+                travel.assert_called_with(g, 'Chorrol South Gate')
+                g.save.assert_called_with('Kin')
+
     def test_lighthouse_route_passes_either_side_of_the_beacon(self):
         self.assertEqual(course.lighthouse_route(-195616, -38323), [])
         self.assertEqual(course.lighthouse_route(-195342, -38088), [(-195450,-38374,2521), (-195327,-38213,2521)])

@@ -151,6 +151,12 @@ Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
 the door. The reload, stump and next contract passed without retries.
+Run 405 stopped at Leafrot after 17 verified chapters. Probe 410 showed
+a skeleton archer inside and a pursuing mudcrab outside. In 411 Bendu
+tried to sheathe mid-swing. Run 413 cleared both before travelling, then
+verified Oak and Kin on the first attempt. Run 412 verified both saves
+without either pursuer. All 752 Python tests passed before this change
+in `build/dark-auto-python27`.
 Brotherhood CTest 8 cleared 15 chapters before a guard blocked the same
 prison corridor three times. In run 408 staying on one side also failed.
 Crossing from wall to wall on the landing led past him without striking

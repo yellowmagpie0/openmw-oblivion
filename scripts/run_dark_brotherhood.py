@@ -599,6 +599,13 @@ def pick(g):
         time.sleep(.5)
 
 
+def pursuers_on_load(g):
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    engagements = json.loads((g.out / load['live']).read_text())['native_combat_engagements']
+    return {a['first'] for a in engagements if a['second'].startswith('dynamic:player')}
+
+
 def sanctuary(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player InnIllOmenBasement', 180)
@@ -607,11 +614,9 @@ def sanctuary(g):
     path(g, 'inn-lobby')
     door(g, '024fe0', 'InnOfIllOmenExterior')
     # A Green Road bandit may still be pursuing when we leave the inn.
-    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
-                if e['event'] == 'load-complete')
-    engagements = json.loads((g.out / load['live']).read_text())['native_combat_engagements']
+    pursuers = pursuers_on_load(g)
     for ref in ('0a70e1', '0a70e2'):
-        if any(a['first'] == FORM + ref and a['second'].startswith('dynamic:player') for a in engagements):
+        if FORM + ref in pursuers:
             g.move('approach ' + ref, 150)
             g.key('f')
             time.sleep(1)
@@ -3632,8 +3637,24 @@ def oak(g):
     g.wait(0, 'Course player LeafrotCave02', 180)
     guarded(g, 'out-hollow')
     door(g, '033d74', 'LeafrotCave ')
-    guarded(g, 'out-leafrot')
+    pursuers = pursuers_on_load(g)
+    # The skeleton archer can block the narrow bend on the way back.
+    if FORM + '0462c8' in pursuers:
+        route = json.loads((DRIVER / 'paths.json').read_text())['out-leafrot']
+        g.walk(route[:3])
+        g.move('approach 0462c8', 40)
+        g.kill('0462c8', 52)
+        g.move('trek -2667 446 1134', 40)
+        g.walk(route[10:])
+    else:
+        guarded(g, 'out-leafrot')
     door(g, '031b2f', 'LeafrotCaveExterior')
+    # A mudcrab from the trail may still prevent travel outside.
+    if FORM + '06de9a' in pursuers:
+        g.move('approach 06de9a', 120)
+        g.kill('06de9a', 30)
+        time.sleep(1.5)  # Finish the swing before putting the blade away.
+    sheathe(g)
     travel(g, 'Chorrol South Gate')
     start = g.mark()
     greeting = 'Native dialogue menu: actor=' + FORM + '0280fa info=' + FORM + '02809c'
