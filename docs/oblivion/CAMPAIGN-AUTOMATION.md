@@ -161,6 +161,9 @@ Summit on the first attempt from that save.
 The pursuer from the bank followed Bendu into the valley in 370. After
 three timeouts, 373 fought off the pursuer, skirted the rock and verified
 Valley from the same Summit save on the first attempt.
+Run 373 needed all three attempts to leave the Waterfront. Moving the
+first deep-water waypoint closer let 380 swim south and collect the
+next contract on the first attempt from the same save.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
@@ -385,6 +388,7 @@ Probe 376 saved after combat with 245.35 carried and Strength 45 instead
 of 55. Runs 377 and 378 dropped the claymore, iron mace and steel bow
 from the same SewerKey save and reached Tunnels carrying 220.35, below
 the reduced capacity of 225. Neither replay took the penalty.
+Run 379 continued through the escort and payment without retries.
 Run 96 passed all 13 chapters through drain from Bruma, including the ship.
 Bendu became overencumbered in the second sewer. Run 120 passed from
 the same drain save after dropping the spare steel claymore and
