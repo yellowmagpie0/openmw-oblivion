@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'surveillance': ('A quiet word', 'warning', 'Baurus warns Bendu about the man watching him from across the room.'),
     'briefing': ('The Path of Dawn', 'briefing', 'Jauffre sends Bendu to find Baurus in the Imperial City.'),
     'boarding-house': ('Luther Broad’s', 'baurus', 'Baurus waits at the bar under the gaze of another patron.'),
     'welcome': ('The heir of the Septims', 'speech', 'Martin addresses the Blades outside Cloud Ruler Temple.'),

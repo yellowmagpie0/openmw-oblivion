@@ -16,7 +16,10 @@ def require(condition, message):
 
 
 def verify_save(path):
-    state = load_save(path)
+    verify_state(load_save(path))
+
+
+def verify_state(state):
     quest = next(q for q in state["quests"] if q["quest"] == form("01e727"))
     require(quest["running"] and quest["stage"] in (25, 30), "Unexpected Path of Dawn stage")
     require(any(j["stage"] == 25 and j["entries"] == [0] and not j["unresolved"]

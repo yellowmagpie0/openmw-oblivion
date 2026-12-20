@@ -605,6 +605,25 @@ def boarding_house(g):
     g.save('Inn')
 
 
+def surveillance(g):
+    g.wait(0, 'Course player ICElvenGardensLutherBroadsBoardingHouse ', 180)
+    g.walk([(304, -206, -226), (184, -165, -226), (30, -80, -226)])
+    pos = g.move('use 0549e1')
+    g.wait(pos, 'Native Player furniture: phase=3 ref=' + FORM + '0549e1')
+    g.dialogue(pos, '022b13')
+    g.shot('warning')
+    g.key('3')
+    g.dialogue(pos, '022b16')
+    g.click(988, 655)
+    g.wait(pos, 'setstage quest=' + FORM + '01e727 stage=30', 60)
+    g.wait(pos, 'actor=' + FORM + '022b0c .*reason=door-transition-complete', 75)
+    # Activate away from the stool, after the watcher has followed Baurus.
+    g.move('aim 047cc5 460')
+    g.key('space')
+    g.wait(pos, 'Native Player furniture: phase=0', 10)
+    g.save('Standing')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -770,7 +789,13 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Dawn':
+        if path.stem == 'Standing':
+            from verify_luther_broads_surveillance import verify_state
+            verify_state(state)
+            require(form(0x22B16) in state['spoken_dialogue_infos']
+                    and next(q for q in state['quests'] if q['quest'] == form(0x1E727))['stage'] == 30,
+                    'Missing agreement with Baurus')
+        elif path.stem == 'Dawn':
             from verify_path_of_dawn_briefing import verify_state
             verify_state(state)
             require({form(0x37CF1), form(0x1EFE3)} <= set(state['spoken_dialogue_infos']),
@@ -837,6 +862,7 @@ CHAPTERS = {
     'welcome': (welcome, ['Reception']),
     'briefing': (briefing, ['Dawn']),
     'boarding-house': (boarding_house, ['Inn']),
+    'surveillance': (surveillance, ['Standing']),
 }
 
 

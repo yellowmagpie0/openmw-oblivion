@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through arrival at Luther Broad’s boarding house.
+The main quest currently covers the shore through Baurus’s warning at Luther Broad’s.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -364,7 +364,9 @@ Runs 40 and 41 deferred membership, checked the assignment with the
 briefing verifier and found Baurus and Astav in the boarding house.
 CTest run 05 stopped in the plaza. Runs 44 and 45 replayed both
 problem inputs successfully by fighting on the street before climbing
-and checking whether the Dremora had descended. Next is Baurus’s signal.
+and checking whether the Dremora had descended. Run 47
+verified the seated conversation, Astav following Baurus and the player
+standing up. Next is the cellar.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
