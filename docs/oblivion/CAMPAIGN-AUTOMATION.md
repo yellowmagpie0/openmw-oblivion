@@ -127,6 +127,10 @@ Brotherhood CTest 01 reached the inn but travel was denied on all
 three attempts. Probe 347 captured the enemies nearby warning and 349
 confirmed a Green Road bandit in pursuit. Run 351 fought the bandit
 and passed through Welcomed from the same Password checkpoint.
+Run 346 could not travel from Fort Redman in three attempts. Probe 352
+found a pursuing slaughterfish. Runs 353 and 354 walked farther south
+before travelling. Run 354 activated the door of Olav’s within reach
+and verified Fredas from the same Honor save on the first attempt.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

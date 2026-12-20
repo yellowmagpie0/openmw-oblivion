@@ -2864,8 +2864,9 @@ def olavs(g):
     sheathe(g)
     start = g.mark()
     travel(g, 'Bruma East Gate')
-    g.move('approach 030400', 40)
-    door(g, '030400', 'BrumaOlavsTapAndTack')
+    pos = g.move('talk 030400', 60)
+    g.wait(pos, 'result=teleport ref=' + FORM + '030400')
+    g.wait(pos, 'Course player BrumaOlavsTapAndTack ', 90)
     wait_until(g, 17)
     # The schedule names Olav's on Fredas. He can still be on the road.
     fredas = re.compile('actor=' + FORM + '0359c4 package=' + FORM + '(0661fe|0c56e6|0c56ed|0c56ee) ')
