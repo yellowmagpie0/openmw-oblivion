@@ -102,6 +102,8 @@ the passage to the well repeatedly blocked the player in 325.
 Run 323 stopped after accepting the Baenlin contract in the quarters.
 Runs 328 and 329 verified the cellar route from the quarters and from
 the training room with the shared sanctuary exit.
+Run 331 opened the hollow rock on the first attempt from the save that
+missed it three times in 327. The runner lets the camera settle first.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

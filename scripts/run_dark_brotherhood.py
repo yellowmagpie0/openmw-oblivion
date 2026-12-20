@@ -2498,6 +2498,8 @@ def rock(g):
     g.wait(0, 'Course player HeroHill ', 180)
     time.sleep(3)
     pos = g.move('aim 031b43 14')
+    # Let the interaction ray catch up with the final camera rotation.
+    time.sleep(.8)
     g.key('space')
     g.wait(pos, 'kind=loot result=opened ref=' + FORM + '031b43')
     time.sleep(.8)
