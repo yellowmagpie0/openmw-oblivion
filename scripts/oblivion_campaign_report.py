@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'flight': ('Through the living quarters', 'rear', 'Beyond the last bunkroom a tunnel leads back to the caverns.'),
     'bunks': ('The dormitory', 'bunks', 'The shrine guards close in as the passage opens into the dormitory.'),
     'quarters': ('The upper gate', 'upper-gate', 'The way out leads through the living quarters.'),
     'rescue': ('The forbidden book', 'xarxes', 'With Jeelius free, the Mysterium Xarxes leaves the lectern.'),

@@ -1145,6 +1145,8 @@ def bunks(g):
         g.key('f')
     g.walk(route('dormitory'))
     fight_in_quarters(g, '094e90')
+    # Let the priest leave the quarters before fighting further down the passage.
+    g.rest(1)
     g.walk(route('bunks'))
     g.shot('bunks')
     fight_in_quarters(g, '094e9a', '094e97')
@@ -1155,6 +1157,28 @@ def bunks(g):
     if math.dist(tuple(map(float, loc.groups())), (8525,2685,-238)) < 750:
         fight_in_quarters(g, '094e98')
     g.save('Bunks')
+
+
+def flight(g):
+    g.wait(0, 'Course player LakeArriusShrineAntechamber02 ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    # The guards can leave their posts in pursuit of Jeelius. Fight those
+    # who intercept the player and keep moving toward the rear exit.
+    hit = re.compile('melee hit committed: actor=' + FORM + r'(\w+).*victim=dynamic:player')
+    for point in route('flight'):
+        for _ in range(8):
+            pos = g.move('step ' + ' '.join(map(str, point)), interrupt=hit)
+            attacker = hit.search(g.since(pos))
+            if not attacker:
+                break
+            fight_with_allies(g, FORM + attacker[1])
+        else:
+            raise TimeoutError('Could not break through the guards')
+    g.shot('rear')
+    cross(g, '022dce', 'LakeArriusCaverns')
+    g.save('Rear')
 
 
 def closure_award(log):
@@ -1334,6 +1358,15 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'Rear':
+            from verify_shrine_ceremony import JEELIUS, SHRINE
+            quest = next(q for q in state['quests'] if q['quest'] == SHRINE)
+            life = next(a for a in state['native_actor_life'] if a['actor'] == JEELIUS)
+            require(life['phase'] == 0 and {51, 60} <= set(quest['completed_stages']), 'Rescue or theft lost')
+            require(state['player']['cell'] == form(0x1E8CD) and count(state['player'], 0x5599) == 1,
+                    'Failed to reach the rear exit with the Xarxes')
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + FORM + '022dce'])
         elif path.stem in ('Quarters', 'Bunks'):
             from verify_shrine_ceremony import JEELIUS, SHRINE
             quest = next(q for q in state['quests'] if q['quest'] == SHRINE)
@@ -1557,10 +1590,11 @@ CHAPTERS = {
     'rescue': (rescue, ['Released', 'Xarxes']),
     'quarters': (quarters, ['Quarters']),
     'bunks': (bunks, ['Bunks']),
+    'flight': (flight, ['Rear']),
 }
 
 
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
-               difficulty_overrides={'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100})
+               difficulty_overrides={'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100})

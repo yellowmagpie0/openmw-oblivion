@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the shrine dormitory.
+The main quest currently covers the shore through the rear door of the shrine living quarters.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -359,7 +359,7 @@ resumptions from earned checkpoints as the route was extended.
 
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
-`unlock`, `stone`, `plaza`, `recovery`, `quarters` and `bunks` chapters use −100 for combat.
+`unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks` and `flight` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -459,6 +459,9 @@ Run 86 passed through the upper gate with the book and checked that
 Jeelius was still alive on arrival in the living quarters.
 Run 88 checked the nearer guards and Jeelius’s survival. A third
 guard can pursue Jeelius into the lower passage before Bendu arrives.
+Run 89 failed because guards killed Jeelius. Runs 90 and 91 waited
+one hour after the first guard and fought through the quarters.
+Jeelius had passed door 01e900 by Bunks and was still alive at Rear.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
