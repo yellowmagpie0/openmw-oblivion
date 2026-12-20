@@ -69,3 +69,20 @@ class DeliveryTest(unittest.TestCase):
             log.write_text('\n'.join(events))
             with self.assertRaisesRegex(ValueError, 'out-of-order'):
                 course.closure_award(log)
+
+    def test_ilend_interrupt_resumes_the_same_step(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        point = (634, 462, 392)
+        step = 'step 634 462 392'
+        g.since.return_value = ''
+        course.bridge_step(g, point)
+        g.move.assert_called_once_with(step, interrupt=course.ILEND)
+        g.key.assert_not_called()
+        g.reset_mock()
+        g.since.return_value = f'Native dialogue menu: actor={form(0x98138)} info={form(0x9811C)} choices=1'
+        with patch('run_main_quest.time.sleep'):
+            course.bridge_step(g, point)
+        self.assertEqual(g.move.call_args_list, [call(step, interrupt=course.ILEND), call(step)])
+        self.assertEqual(g.key.call_args_list, [call('1'), call('1')])
+        self.assertEqual([c.args[1] for c in g.dialogue.call_args_list], ['09811c', '098154', '1778cf'])

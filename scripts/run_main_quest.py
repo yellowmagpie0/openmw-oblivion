@@ -103,12 +103,32 @@ def gate(g):
     g.save('InsideGate')
 
 
+ILEND = re.compile(f'Native dialogue menu: actor={FORM}098138 info={FORM}09811c ')
+
+
+def bridge_step(g, point):
+    command = 'step ' + ' '.join(map(str, point))
+    pos = g.move(command, interrupt=ILEND)
+    if ILEND.search(g.since(pos)):
+        # Send Ilend to reinforce the barricade, then finish the interrupted step.
+        g.dialogue(pos, '09811c')
+        g.key('1')
+        g.dialogue(pos, '098154')
+        g.key('1')
+        g.dialogue(pos, '1778cf')
+        g.shot('ilend')
+        g.click(988, 655)
+        time.sleep(1)
+        g.move(command)
+    return pos
+
+
 def march(g, points):
     # Keep moving past the scamps on the open trail. Cast Minor Heal
     # between strides when hurt, leaving enough time for the cast animation.
     last_heal = 0
     for point in points:
-        pos = g.move('step ' + ' '.join(map(str, point)))
+        pos = bridge_step(g, point)
         health = re.findall(r'Course player .* hp=([0-9.]+)', g.since(pos))
         if health and float(health[-1]) < 100 and time.monotonic() - last_heal > 3:
             g.x('keydown', 'c', 'sleep', '.29', 'keyup', 'c')
@@ -302,6 +322,10 @@ def closure_award(log):
 def check_siege(state, checkpoint):
     quests = {q['quest']: q for q in state['quests']}
     siege = [0, 5, 8, 10]
+    if form(0x9811C) in state['spoken_dialogue_infos']:
+        require({form(0x98154), form(0x1778CF)} <= set(state['spoken_dialogue_infos']),
+                'Incomplete encounter with Ilend')
+        siege.append(20)
     if checkpoint in ('KeeperKey', 'Back', 'Ramp', 'Summit', 'Stone', 'GateClosed'):
         siege += [30, 40]
     if checkpoint == 'GateClosed':
