@@ -396,6 +396,43 @@ def martin(g):
     g.save('SiegeWon')
 
 
+def escort(g):
+    start = g.wait(0, r'Course player KvatchChapelofAkatosh \([-.0-9]+, [-.0-9]+, ([-.0-9]+)', 180)
+    time.sleep(3)
+    if float(start[1]) < -1200:
+        # The undercroft stairs rise away from the front door.
+        g.walk([(7, 66, -1386), (282, 83, -1252), (497, 87, -1150), (603, 90, -1152),
+                (563, 238, -1152), (417, 257, -1152), (329, 222, -1152), (197, 231, -1108),
+                (88, 242, -1108), (-25, 265, -1108), (-106, 165, -1108), (-136, 43, -1108)])
+    pos = g.move('talk 02a297', 45)
+    g.wait(pos, 'Course player KvatchEntranceGate ', 90)
+    time.sleep(3)
+    g.save('OutsideChapel')
+    pos = g.move('talk 07214f', 80)
+    g.wait(pos, 'Course player KvatchOblivionGateNEW ', 90)
+    time.sleep(3)
+    g.move('aim 01e745 60')
+    g.shot('escort')
+    g.save('CityExit')
+    travel(g, 'Weynon Priory')
+    g.wait(pos, 'setstage quest=' + FORM + '01e726 stage=7', 30)
+    g.save('Return')
+
+
+def check_escort(state, name):
+    player = state['player']
+    cells = {'OutsideChapel': 0x71F8C, 'CityExit': 0x14766, 'Return': 0xF32B}
+    require(player['cell'] == form(cells[name]) and player['actor_values']['health.current'] > 0,
+            'Unexpected escort location or health')
+    martin = next(a for a in state['actor_ai'] if a['actor'] == form(0x1E745))
+    require(martin['target'] == player['reference'] and martin['cell'] == player['cell'],
+            'Lost Martin during the escort')
+    quests = {q['quest']: q for q in state['quests']}
+    require(quests[form(0x224D8)]['stage'] == 100 and quests[FIND_HEIR]['stage'] == 60
+            and quests[form(0x1E726)]['completed_stages'] == ([5, 7] if name == 'Return' else [5]),
+            'Unexpected quest progress during escort')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -561,7 +598,9 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if names[0] not in ('BeforeJauffre', 'Camp', 'Hill') and (saving or names[0] != 'Barricade'):
+        if path.stem in ('OutsideChapel', 'CityExit', 'Return'):
+            check_escort(state, path.stem)
+        elif names[0] not in ('BeforeJauffre', 'Camp', 'Hill') and (saving or names[0] != 'Barricade'):
             check_siege(state, path.stem)
         elif names[0] in ('Hill', 'Barricade'):
             check_camp(state)
@@ -601,6 +640,7 @@ CHAPTERS = {
     'plaza': (plaza, ['Cleared']),
     'chapel': (chapel, ['Survivors', 'Chapel']),
     'martin': (martin, ['Martin', 'SiegeWon']),
+    'escort': (escort, ['OutsideChapel', 'CityExit', 'Return']),
 }
 
 
