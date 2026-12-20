@@ -658,6 +658,30 @@ def basement(g):
     g.save('Lead')
 
 
+def scholar(g):
+    g.wait(0, 'Course player ICElvenGardensLutherBroadsBasement ', 180)
+    g.walk(route('basement-exit'))
+    cross(g, '047f2f', 'ICElvenGardensLutherBroadsBoardingHouse')
+    g.walk(route('inn-exit'))
+    cross(g, '02c210', 'ICElvenGardensDistrict02')
+    time.sleep(3)
+    travel(g, 'Imperial City, The Arcane University')
+    g.walk(route('university'))
+    cross(g, '003884', 'ICArcaneUniversityArchMagesTowerLobby')
+    pos = g.move('talk 034ebc', 45)
+    g.dialogue(pos, '0c099d')
+    g.shot('topics')
+    g.click(971, 434)
+    g.dialogue(pos, '024e7f')
+    for info in ('022b41', '022b42', '022b43'):
+        g.key('1')
+        g.dialogue(pos, info)
+    g.shot('scholar')
+    g.click(985, 656)
+    time.sleep(1)
+    g.save('Scholar')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -823,7 +847,10 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Lead':
+        if path.stem == 'Scholar':
+            from verify_tar_meena_briefing import verify_state
+            verify_state(state)
+        elif path.stem == 'Lead':
             from verify_luther_broads_basement import verify_state
             verify_state(state)
         elif path.stem == 'Standing':
@@ -901,6 +928,7 @@ CHAPTERS = {
     'boarding-house': (boarding_house, ['Inn']),
     'surveillance': (surveillance, ['Standing']),
     'basement': (basement, ['Lead']),
+    'scholar': (scholar, ['Scholar']),
 }
 
 

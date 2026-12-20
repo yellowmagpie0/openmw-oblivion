@@ -25,7 +25,10 @@ def require(condition, message):
 
 
 def verify_save(path):
-    state = load_save(path)
+    verify_state(load_save(path))
+
+
+def verify_state(state):
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)
     require(quest["running"] and quest["stage"] == 40, "Expected the First Edition lead")
     entries = [(j["stage"], j["entries"], j["unresolved"]) for j in quest["journal"]]

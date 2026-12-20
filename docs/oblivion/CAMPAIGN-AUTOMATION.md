@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the first Commentary.
+The main quest currently covers the shore through Tar-Meena’s briefing.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -367,7 +367,8 @@ problem inputs successfully by fighting on the street before climbing
 and checking whether the Dremora had descended. Run 47
 verified the seated conversation, Astav following Baurus and the player
 standing up. Run 48 checked Baurus’s kill, the unique book and the
-lead to Tar-Meena at 36.
+lead to Tar-Meena at 36. Run 49 verified Volume 2 in the player’s
+inventory and Volume 3 still in the bookseller’s chest.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
