@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'drain': ('Below the gardens', 'meeting', 'Baurus leads the way to the Elven Gardens sewer grate.'),
     'first-edition': ('The sponsor', 'sponsor', 'Gwinas gives up the third volume and a meeting note.'),
     'scholar': ('The second volume', 'scholar', 'Tar-Meena provides another Commentary and suggests a bookseller.'),
     'basement': ('The first Commentary', 'lead', 'Astav’s book gives Baurus a lead at the Arcane University.'),

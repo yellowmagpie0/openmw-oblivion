@@ -64,6 +64,25 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(attack < climb, z < 0)
                 g.save.assert_called_once_with('Stone')
 
+    def test_baurus_can_meet_us_on_either_side_of_the_gate(self):
+        from tempfile import TemporaryDirectory
+        from verify_baurus_sewer_escort import BAURUS, ENTRANCE, QUEST, verify_route
+        door = 'M5 door activation: result=teleport ref='
+        dialogue = 'Native dialogue menu: actor=' + BAURUS + ' info='
+        meeting = [dialogue + form(0x22B8B), 'setstage quest=' + QUEST + ' stage=75',
+                   dialogue + form(0x22CF0)]
+        gate = door + form(0x2C394)
+        with TemporaryDirectory() as tmp:
+            log = Path(tmp) / 'process.log'
+            for middle in ([gate, *meeting], [*meeting, gate], meeting, [gate]):
+                log.write_text('\n'.join([door + form(0x2C246), *middle, door + ENTRANCE,
+                                          'Loading cell ImperialSewersElvenGardens01']))
+                if len(middle) == 4:
+                    verify_route(log)
+                else:
+                    with self.assertRaisesRegex(ValueError, 'Missing'):
+                        verify_route(log)
+
     def test_gate_award_occurs_once_and_before_return(self):
         from tempfile import TemporaryDirectory
         award = f'additem owner=dynamic:player:01 list={form(0x5E1D9)} item={form(0x41FD5)} count=1'

@@ -15,7 +15,10 @@ GO_TO_WHEEL = form(0x9589D)
 
 
 def verify_save(path):
-    state = load_save(path)
+    return verify_state(load_save(path))
+
+
+def verify_state(state):
     player = state["player"]
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)
     require(quest["running"] and quest["stage"] == 75 and player["cell"] == SEWER,
@@ -39,8 +42,10 @@ def verify_save(path):
 
 def verify_route(path):
     door = "M5 door activation: result=teleport ref="
+    # Baurus can intercept the player on either side of the district gate.
+    verify_events(path, [door + form(0x2C246), door + form(0x2C394), door + ENTRANCE])
     verify_events(path, [
-        door + form(0x2C246), door + form(0x2C394),
+        door + form(0x2C246),
         "Native dialogue menu: actor=" + BAURUS + " info=" + form(0x22B8B),
         "setstage quest=" + QUEST + " stage=75",
         "Native dialogue menu: actor=" + BAURUS + " info=" + form(0x22CF0),

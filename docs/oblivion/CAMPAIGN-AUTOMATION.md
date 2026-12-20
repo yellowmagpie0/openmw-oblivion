@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through First Edition.
+The main quest currently covers the shore through the Elven Gardens sewer entrance.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -380,6 +380,8 @@ selecting the topic and then checks each quest response.
 CTest 06 exhausted three attempts at the stone. Runs 54 and 55 passed
 from both Summit saves, fighting the guard on the eastern gallery or
 the upper walkway according to his current floor.
+Run 56 followed Baurus from the Market District into the sewer, checking
+his escort package, door, proximity and journal stage 75.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

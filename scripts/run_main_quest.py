@@ -734,6 +734,41 @@ def first_edition(g):
     g.save('Sponsor')
 
 
+def drain(g):
+    g.wait(0, 'Course player ICMarketDistrictFirstEdition ', 180)
+    g.walk([(12,407,-204)])
+    cross(g, '02c246', 'ICMarketDistrict04')
+    greeting = re.compile('Native dialogue menu: actor=' + FORM + '032a17 info=' + FORM + '022b8b')
+    pos = g.mark()
+    for point in route('market-gate'):
+        if greeting.search(g.since(pos)):
+            break
+        g.move('step ' + ' '.join(map(str, point)), interrupt=greeting)
+    g.dialogue(pos, '022b8b')
+    g.click(948, 441)
+    g.dialogue(pos, '022cf0')
+    g.shot('meeting')
+    g.click(983, 656)
+    time.sleep(1)
+    transition = re.compile('actor=' + FORM + '032a17 package=' + FORM + '09589d .*reason=door-transition-complete')
+    g.walk(route('market-gate')[-4:])
+    g.wait(pos, transition.pattern, 60)
+    cross(g, '02c394', 'ICElvenGardensDistrict02')
+    # Stay close enough to keep the escort moving until he goes underground.
+    pos = g.mark()
+    for _ in range(60):
+        if transition.search(g.since(pos)):
+            break
+        g.move('approach 032a17', 35, interrupt=transition)
+        time.sleep(1)
+    g.wait(pos, transition.pattern)
+    g.walk([(26998,69437,3600)])
+    cross(g, '022cea', 'ImperialSewersElvenGardens01')
+    g.walk(route('drain'))
+    g.shot('drain')
+    g.save('Drain')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -899,7 +934,12 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Sponsor':
+        if path.stem == 'Drain':
+            from verify_baurus_sewer_escort import verify_route, verify_state
+            verify_state(state)
+            if saving:
+                verify_route(out / 'process.log')
+        elif path.stem == 'Sponsor':
             from verify_first_edition import verify_route, verify_state
             verify_state(state)
             if saving:
@@ -987,6 +1027,7 @@ CHAPTERS = {
     'basement': (basement, ['Lead']),
     'scholar': (scholar, ['Scholar']),
     'first-edition': (first_edition, ['Sponsor']),
+    'drain': (drain, ['Drain']),
 }
 
 
