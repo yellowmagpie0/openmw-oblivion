@@ -1740,6 +1740,12 @@ MINE_DRIFT = [(-327,114,100), (-23,207,0), (348,276,-92), (493,315,-100), (640,3
             (1528,568,-100), (1661,736,-94)]
 
 
+def open_mine_wall(g):
+    pos = g.move('use 07047f')
+    g.wait(pos, 'activate-script ref=' + FORM + '06e79a activator=' + FORM + '07047f')
+    g.shot('rope')
+
+
 def workings(g):
     g.wait(0, 'Course player GuttedMine ', 180)
     pos = g.move('stance')
@@ -1750,15 +1756,25 @@ def workings(g):
     g.rest(1)
     g.save('FirstBrother')
     g.walk(MINE_DRIFT)
-    g.kill('09820b', 58, 24, reach=125)
-    g.rest(1)
+    # One brother sometimes wanders behind the movable wall.
+    pos = g.move('locate 09820b')
+    behind_wall = float(g.wait(pos, r'Course location GuttedMine \(([-.0-9]+),')[1]) > 2400
+    if behind_wall:
+        g.walk([(1780,950,-96), (1982,970,-90), (2185,988,-90), (2327,1063,-96)])
+        open_mine_wall(g)
+        time.sleep(3)
+        g.walk([(2426,846,-92), (2550,816,-100)])
+        g.kill('09820b', 25, 24, reach=78)
+    else:
+        g.kill('09820b', 58, 24, reach=125)
+        g.rest(1)
     g.save('SecondBrother')
-    g.walk([(1906,1173,-94), (2055,1140,-98)])
+    if not behind_wall:
+        g.walk([(1906,1173,-94), (2055,1140,-98)])
     g.kill('09820a', 58, 24)
     g.walk([(2203,1236,-78), (2327,1063,-96)])
-    pos = g.move('use 07047f')
-    g.wait(pos, 'activate-script ref=' + FORM + '06e79a activator=' + FORM + '07047f')
-    g.shot('rope')
+    if not behind_wall:
+        open_mine_wall(g)
     g.rest(1)
     g.save('PullRope')
 

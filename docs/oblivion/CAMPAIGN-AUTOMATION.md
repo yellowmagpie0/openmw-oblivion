@@ -690,6 +690,10 @@ retained the level, attributes, health and offering upstairs. Run 140 climbed fr
 and verified discovery with the dust intact. Run 144 used Voice of the Emperor
 after Mels refused and waited until dawn. Run 145 verified the offering,
 four responses, restored controls, quest tracking and access to Gutted Mine.
+Run 224 found the second brother inside the movable wall. In 225 the
+rope alone was insufficient. Waiting longer in 226 did not dislodge him.
+The third attempt opened the passage and crossed to the other side
+before attacking. All three death checks and PullRope passed.
 Run 146 reloaded Accepted and entered the mine with all five followers
 alive. The Python gate before that extension passed all 734 tests in
 `build/dark-auto-python24`. Run 148 started the second fight from

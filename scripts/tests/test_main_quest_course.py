@@ -25,6 +25,20 @@ class DeliveryTest(unittest.TestCase):
         names = [name.casefold() for _, saves in course.CHAPTERS.values() for name in saves]
         self.assertEqual(len(names), len(set(names)))
 
+    def test_mine_opens_wall_early_only_for_a_trapped_brother(self):
+        from unittest.mock import Mock, call, patch
+        for x, early in [('1885.47', False), ('2486.32', True)]:
+            with self.subTest(x=x), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.side_effect = [None, (None, 'true'), (None, x), None]
+                course.workings(g)
+                rope = call.move('use 07047f')
+                self.assertEqual(g.method_calls.count(rope), 1)
+                self.assertEqual(g.method_calls.index(rope) < g.method_calls.index(call.save('SecondBrother')), early)
+                self.assertEqual([k.args[0] for k in g.kill.call_args_list], ['098209', '09820b', '09820a'])
+                self.assertEqual(g.save.call_args_list, [
+                    call('FirstBrother'), call('SecondBrother'), call('PullRope')])
+
     def test_temple_and_bridge_party_checks_dispatch_independently(self):
         from unittest.mock import call, patch
         from verify_bruma_gate_tower import BRIDGE
