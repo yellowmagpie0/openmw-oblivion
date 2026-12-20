@@ -285,6 +285,10 @@ Run 285 became overencumbered twice in the first sewer before recovering
 on attempt three. Run 294 discarded the spare Steel Claymore on entry and
 verified Tunnels from the same input on attempt one. Older checkpoints
 still carrying the sword discard it in the next cell.
+Run 393 reached the bedroom at 04:06 after Primo joined Dovesi. Run 394
+watched Neville leave as his 03:00 search started and checked all three
+other guests at the bedside. Dovesi was alone at 03:16. Both saves
+passed on the first attempt from the same Night checkpoint.
 Run 292 found Dovesi on the balcony. Run 295 reached her but the solitude
 check caught Neville in the living quarters. Runs 296 and 297 passed
 DovesiAlone and Dovesi from the balcony and staircase starts respectively

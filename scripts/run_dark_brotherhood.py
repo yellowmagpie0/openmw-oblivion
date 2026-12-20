@@ -1867,8 +1867,12 @@ def dovesi(g):
     # Neville can get stuck upstairs during his meal. Check again when his 03:00 search starts.
     pos = g.move('locate 028b75')
     if g.wait(pos, r'Course location (\w+)')[1] == 'SkingradSummitmistManorLivingQuarters':
-        wait_until(g, 3)
-        wait_for_room(g, '028b75', 'SkingradSummitmistManor')
+        # Waiting to 03:xx can leave only seconds before Primo arrives at 04:00.
+        # Let the hour turn while watching for Neville to leave instead.
+        hour = int(g.wait(g.move('clock'), r'Course hour (\d+)')[1])
+        if hour < 2:
+            g.rest(2 - hour)
+        wait_for_room(g, '028b75', 'SkingradSummitmistManor', 180)
     guarded(g, 'bedrooms')
     door(g, '02a418', 'SkingradSummitmistManorLivingQuarters')
     wait_for_room(g, '028b78', 'SkingradSummitmistManorLivingQuarters')
@@ -1880,6 +1884,11 @@ def dovesi(g):
     except TimeoutError:
         swing(g, '02ca6b')
     guarded(g, 'dovesi')
+    # Recheck solitude at the bedside after opening the bedroom door.
+    for guest in ('028b74', '028b75', '028b76'):
+        pos = g.move('locate ' + guest)
+        if g.wait(pos, r'Course location (\w+)')[1] == 'SkingradSummitmistManorLivingQuarters':
+            raise TimeoutError(f'{guest} entered the living quarters before the ambush')
     g.save('DovesiAlone')
     g.move('sneak')
     g.move('aim 028b78 48')

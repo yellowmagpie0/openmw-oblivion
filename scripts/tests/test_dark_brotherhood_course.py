@@ -132,6 +132,25 @@ class CourseTest(unittest.TestCase):
                 self.assertEqual([43, 243, -396] in walked[1], detour)
                 self.assertEqual(walked[1][::-1], walked[2])
 
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'sheathe')
+    @patch.object(course, 'door')
+    @patch.object(course, 'guarded')
+    @patch.object(course, 'wait_for_room')
+    def test_wait_for_neville_and_abort_if_primo_returns(self, room, guarded, door, sheathe, sleep):
+        from unittest.mock import call
+        g = Mock()
+        upstairs = 'SkingradSummitmistManorLivingQuarters'
+        g.since.return_value = f'028b78 package={course.FORM}08586d'
+        g.wait.side_effect = [None, (None, '-180'), None, None, (None, upstairs), (None, '1'),
+                              None, (None, upstairs)]
+        with self.assertRaisesRegex(TimeoutError, '028b74 entered'):
+            course.dovesi(g)
+        self.assertEqual(g.rest.call_args_list, [call(1), call(4), call(1)])
+        room.assert_any_call(g, '028b75', 'SkingradSummitmistManor', 180)
+        g.save.assert_not_called()
+        g.kill.assert_not_called()
+
     def test_quarters_exit_uses_current_floor(self):
         import re
         for coords, downstairs in [('2525.36, 606.13, 6385', False), ('1547.46, -753.77, 6257', True)]:
