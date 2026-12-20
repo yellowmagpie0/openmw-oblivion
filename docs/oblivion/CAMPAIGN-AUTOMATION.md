@@ -611,6 +611,12 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 20 passed 44 chapters without retries, including noon. Jeelius
+died between the altar and the quarters. Runs 211–216 showed the risk
+of fighting in the crowd and the cultists’ normal route west. Runs 217
+and 218 waited until both cleared the shared ramp before releasing
+Jeelius. Both verified Released, Xarxes and Quarters on the first try.
+
 CTest 19 passed the Lower Hall and stopped after 37 chapters when the
 idle camera turned away from the tomb. Run 206 first reproduced the
 problem with aiming alone. Its retry used mouse input to restore first

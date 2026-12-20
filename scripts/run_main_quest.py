@@ -1179,6 +1179,18 @@ def recovery(g):
 
 def rescue(g):
     g.wait(0, 'Course player LakeArriusShrineDagon ', 180)
+    # Let the cultists take the western passage before Jeelius runs
+    # up the same ramp. Fighting in the crowd risks hitting him.
+    for ref in ('024f40', '024f41'):
+        for _ in range(40):
+            pos = g.move('locate ' + ref)
+            loc = g.wait(pos, r'Course location (\w+) \(([-.0-9]+),')
+            if loc[1] != 'LakeArriusShrineDagon' or float(loc[2]) < 4600:
+                break
+            time.sleep(2)
+        else:
+            raise TimeoutError('Cultist still on the ramp: ' + ref)
+    g.x('mousemove_relative', 8, 0)
     pos = g.move('stance')
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
         g.key('f')
