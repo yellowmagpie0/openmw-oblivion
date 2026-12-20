@@ -789,19 +789,7 @@ def accident_offer(g):
 
 def cellar(g):
     from oblivion_campaign_map import travel
-    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
-    if cell == 'CheydinhalSanctuaryTrainingRoom':
-        pos = g.move('talk 04cf80', 35)
-        g.wait(pos, 'Course player CheydinhalSanctuary ', 60)
-        path(g, 'training-exit')
-        door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
-    else:
-        pos = g.move('talk 02504f', 45)
-        g.wait(pos, 'Course player CheydinhalAbandonedHouseBasement', 60)
-    path(g, 'cellar-exit')
-    door(g, '0362d4', 'CheydinhalAbandonedHouse ')
-    path(g, 'house-exit')
-    door(g, '030444', 'CheydinhalExterior')
+    leave_sanctuary(g)
     travel(g, 'Bruma East Gate')
     path(g, 'baenlin')
     g.save('Cellar')

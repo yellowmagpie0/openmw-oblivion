@@ -99,6 +99,9 @@ The runner checks her saved location and follows her on the correct
 floor when she returns.
 Run 327 reached Lucien from the quarters via the abandoned house after
 the passage to the well repeatedly blocked the player in 325.
+Run 323 stopped after accepting the Baenlin contract in the quarters.
+Runs 328 and 329 verified the cellar route from the quarters and from
+the training room with the shared sanctuary exit.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
