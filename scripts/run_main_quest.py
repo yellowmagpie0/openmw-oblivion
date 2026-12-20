@@ -1866,6 +1866,35 @@ def speech(g):
     g.save('Speech')
 
 
+def scamps(g):
+    from oblivion_campaign_runtime import RetryableAction
+    from verify_bruma_gate_entry import BURD, GUARDS
+    g.wait(0, 'Course player BrumaTamrielExterior03 ', 180)
+    g.key('f')
+    g.walk([(30143,145597,25629), (30168,144870,25589), (30160,144093,25569)])
+    g.wait(0, 'setstage quest=' + FORM + '01e72c stage=33', 60)
+    g.walk([(30107,143323,25581), (30180,142902,25574)])
+    spawn = r'Native PlaceAtMe actor=(dynamic:native-reference:\w+) base=' + FORM + '03e9cb requested=' + FORM + '03ecf1'
+    for _ in range(140):
+        trace = g.since(0)
+        if any(f'actor={ref} killer=' in trace for ref in (BURD, *GUARDS)):
+            raise RetryableAction('Lost a guard on the road to Bruma Gate')
+        attackers = set(re.findall(spawn, trace))
+        if len(attackers) >= 3 and all(f'actor={ref} killer=' in trace for ref in attackers):
+            break
+        pos = g.move('defend 03e9cb')
+        if 'Course in reach ' in g.since(pos):
+            g.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
+        else:
+            time.sleep(.5)
+    else:
+        raise TimeoutError('Gate reinforcements still active')
+    g.move('aim 026eba 160')
+    g.shot('road')
+    g.rest(1)
+    g.save('Approach')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2071,6 +2100,15 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'Approach' and saving:
+            from verify_bruma_gate_entry import BRUMA_GATE, BURD, GUARDS, LINES, REPLIES
+            quest = next(q for q in state['quests'] if q['quest'] == BRUMA_GATE)
+            life = {a['actor']: a['phase'] for a in state['native_actor_life']}
+            require(quest['stage'] == 33 and all(life[r] == 0 for r in (BURD, *GUARDS)),
+                    'Failed to keep the detail alive')
+            verify_events(out / 'process.log', [f'_{i:08x}_1.mp3 lip=' for i in LINES[2:]]
+                          + [f'setstage quest={BRUMA_GATE} stage=33']
+                          + [f'_{i:08x}_1.mp3' for i in REPLIES] + [f'requested={form(0x3ECF1)}'])
         elif path.stem == 'Muster' and not saving:
             from verify_bruma_gate_entry import check
             check(path, 30)
@@ -2521,6 +2559,7 @@ CHAPTERS = {
     'assignment': (assignment, ['Assigned']),
     'muster': (muster, ['Muster']),
     'speech': (speech, ['Speech']),
+    'scamps': (scamps, ['Approach']),
 }
 
 
@@ -2528,4 +2567,4 @@ if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
-                                     'last-brethren': -100})
+                                     'last-brethren': -100, 'scamps': -100})

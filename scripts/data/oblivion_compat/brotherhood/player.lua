@@ -29,6 +29,19 @@ local function read()
     op = a[2]
     if op == 'trek' or op == 'vault' or op == 'step' or op == 'dive' then
         point = util.vector3(tonumber(a[3]), tonumber(a[4]), tonumber(a[5]))
+    elseif op == 'defend' then
+        -- Gate reinforcements have dynamic references. Only approach a
+        -- living actor of the requested base, never a nearby ally.
+        local base = core.getFormId('Oblivion.esm', tonumber(a[3], 16))
+        local nearest = 2200
+        for _, candidate in ipairs(nearby.actors) do
+            if candidate.recordId == base and not types.Actor.isDead(candidate) then
+                local distance = (candidate.position - self.position):length()
+                if distance < nearest then nearest, actor = distance, candidate end
+            end
+        end
+        height, reach = 45, 110
+        if not actor then finish() end
     elseif op == 'clock' then
         print('Course hour ' .. math.floor(core.getGameTime()/3600)%24)
         finish()
@@ -89,15 +102,20 @@ local function frame(dt)
         end
         return
     end
-    if op == 'focus' or op == 'aim' then
+    if op == 'defend' and types.Actor.isDead(actor) then
+        finish()
+        return
+    end
+    if op == 'focus' or op == 'aim' or op == 'defend' then
         local v = camera.getViewTransform():apply(actor.position + util.vector3(0, 0, height))
         local yaw = math.atan2(v.x, -v.z)
         local pitch = -math.atan2(v.y, math.sqrt(v.x^2 + v.z^2))
         c.yawChange = util.clamp(yaw, -dt*8, dt*8)
         c.pitchChange = util.clamp(pitch, -dt*5, dt*5)
-        if op == 'focus' and dist > reach then
+        if op ~= 'aim' and dist > reach then
             c.movement = math.abs(yaw) < .5 and .75 or 0
         elseif math.abs(yaw) < .08 and math.abs(pitch) < .10 then
+            if op == 'defend' then print('Course in reach ' .. seen) end
             finish()
         end
         return

@@ -112,6 +112,27 @@ class DeliveryTest(unittest.TestCase):
                     *([call('mousemove', 706, 488)] if scroll else []), call('click', 1)])
                 reader.delete.assert_called_once_with(reader.api)
 
+    def test_scamps_do_not_swing_when_an_ally_finishes_the_target(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        spawns = ''.join(f'Native PlaceAtMe actor=dynamic:native-reference:{n} base={form(0x3E9CB)} '
+                         f'requested={form(0x3ECF1)}\n' for n in range(3))
+        kills = ''.join(f'actor=dynamic:native-reference:{n} killer={form(0x36264)}\n' for n in range(3))
+        g.since.side_effect = [spawns, 'Course arrived 6 defend 03e9cb', spawns + kills]
+        with patch.object(course.time, 'sleep'):
+            course.scamps(g)
+        g.x.assert_not_called()
+        g.save.assert_called_once_with('Approach')
+
+    def test_guard_loss_retries_before_committing_the_advance(self):
+        from unittest.mock import Mock
+        from oblivion_campaign_runtime import RetryableAction
+        g = Mock()
+        g.since.return_value = 'actor=' + form(0x3A842) + ' killer=dynamic:native-reference:12'
+        with self.assertRaisesRegex(RetryableAction, 'Lost a guard'):
+            course.scamps(g)
+        g.save.assert_not_called()
+
     def test_burd_can_change_rooms_during_the_approach(self):
         from unittest.mock import Mock, patch
         for destination in ('BrumaCastleGreatHall', 'BrumaCastleBarracks'):
