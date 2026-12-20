@@ -1541,6 +1541,36 @@ def training(g):
     g.save('Trained')
 
 
+def guild_rest(g):
+    height = float(g.wait(0, r'Course player BrumaMagesGuild .*?, .*?, ([-0-9.]+)', 180)[1])
+    if height > -500:
+        enter_basement(g)
+    else:
+        # No training trip needed, still at the foot of the stairs.
+        cross(g, '049186', 'BrumaMagesGuildBasement')
+    g.walk([(-602,-16,-128), (-458,-8,-128), (-443,-84,-128)])
+    pos = g.move('use 04d4a7')
+    g.wait(pos, 'result=animated ref=' + FORM + '04d4a7')
+    time.sleep(2)
+    g.walk([(-439,-283,-128), (-268,-594,-128), (-275,-620,-128)])
+    pos = g.move('use 04fa41')
+    g.wait(pos, 'native bed rest: .*opened=true')
+    time.sleep(.7)
+    g.click(665,407)
+    g.wait(pos, 'sleeping=true completed=1 total=1')
+    g.wait(pos, 'Playing "music/special/success.mp3"')
+    time.sleep(1)
+    g.shot('level')
+    for x, y in ((510,459), (698,480), (697,457), (818,553)):
+        g.click(x,y)
+    g.wait(pos, 'Native player level advanced: level=2 remaining=')
+    time.sleep(1)
+    g.save('LevelTwo')
+    g.walk([(-268,-594,-128), (-439,-283,-128), (-444,-112,-128), (-458,-8,-128), (-602,-16,-128)])
+    cross(g, '04d4a3', 'BrumaMagesGuild')
+    g.save('Offering')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1726,10 +1756,28 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif saving and path.stem in ('LevelTwo', 'Offering'):
+            from verify_azura_glow_dust import verify_checkpoint
+            from verify_azura_offering import level_progress
+            require(state['player']['actor_values']['level'] == 2 and level_progress(path) == progress - 10,
+                    'Rest did not consume exactly one level')
+            stats = state['player']['actor_values']
+            current = [stats[attr + '.base'] for attr in ('strength', 'speed', 'endurance', 'health')]
+            if path.stem == 'LevelTwo':
+                require(all(a > b for a, b in zip(current, before_rest)), 'Missing level-up gains')
+                leveled = current
+            else:
+                require(current == leveled, 'Lost level-up gains on returning upstairs')
+                verify_checkpoint(path, crime, level=2)
         elif path.stem == 'Trained':
             from verify_azura_glow_dust import verify_checkpoint
             from verify_azura_offering import level_progress
-            require(level_progress(path) >= 10, 'Not ready to level up')
+            progress = level_progress(path)
+            if not saving:
+                crime = state['native_crime']
+                stats = state['player']['actor_values']
+                before_rest = [stats[attr + '.base'] for attr in ('strength', 'speed', 'endurance', 'health')]
+            require(progress >= 10, 'Not ready to level up')
             if saving:
                 verify_checkpoint(path, crime)
         elif path.stem == 'Dust':
@@ -2042,6 +2090,7 @@ CHAPTERS = {
     'enrollment': (enrollment, ['Member']),
     'glow-dust': (glow_dust, ['Dust']),
     'training': (training, ['Trained']),
+    'guild-rest': (guild_rest, ['LevelTwo', 'Offering']),
 }
 
 

@@ -35,6 +35,16 @@ class DeliveryTest(unittest.TestCase):
         cross.assert_called_once_with(g, '04d4a3', 'BrumaMagesGuild')
         g.save.assert_called_once_with('Trained')
 
+    def test_guild_rest_starts_on_either_floor(self):
+        from unittest.mock import Mock, patch
+        for height in (-341, -575):
+            g = Mock()
+            g.wait.return_value = (None, str(height))
+            with self.subTest(height=height), patch.object(course.time, 'sleep'):
+                course.guild_rest(g)
+                self.assertEqual(g.walk.call_args_list[0].args[0] == course.GUILD_STAIRS, height > -500)
+                self.assertEqual([c.args[0] for c in g.save.call_args_list], ['LevelTwo', 'Offering'])
+
     def test_burd_can_change_rooms_during_the_approach(self):
         from unittest.mock import Mock, patch
         for destination in ('BrumaCastleGreatHall', 'BrumaCastleBarracks'):
