@@ -478,6 +478,56 @@ def check_priory(state):
             and all(life[form(i)] == 1 for i in (0x1E90F, 0x1EE21, 0x1E90C)), 'Unexpected priory casualties')
 
 
+def amulet(g):
+    g.wait(0, 'Course player WeynonPrioryChapel ', 180)
+    pos = g.move('talk 0260e9')
+    g.wait(pos, 'Course player WeynonPrioryExterior ', 90)
+    pos = g.move('talk 02461d', 45)
+    g.wait(pos, 'Course player WeynonPrioryHouse ', 90)
+    g.wait(pos, 'setstage quest=' + FORM + '01e726 stage=27', 90)
+    greeting = re.compile('Native dialogue menu: .*info=' + FORM + '090b4f')
+    for x, y, z in [(-34, -94, -476), (-30, 148, -278), (11, 216, -278), (169, 214, -152),
+                    (318, 205, -152), (390, 132, -152), (486, 130, -152), (488, 211, -152),
+                    (488, 265, -152), (488, 350, -152), (370, 424, -152)]:
+        if greeting.search(g.since(pos)):
+            break
+        g.move(f'step {x} {y} {z}', interrupt=greeting)
+    g.dialogue(pos, '090b4f')
+    g.key('1')
+    g.dialogue(pos, '01ee2d')
+    g.key('1')
+    g.dialogue(pos, '01ee2e')
+    g.shot('amulet')
+    g.click(988, 655)
+    time.sleep(3)
+    g.save('TempleBound')
+
+
+def temple_road(g):
+    g.wait(0, 'Course player WeynonPrioryHouse ', 180)
+    g.walk([(480, 385, -152), (488, 254, -152), (488, 157, -152), (321, 202, -152),
+            (169, 214, -152), (11, 216, -278), (-30, 148, -278), (-34, -94, -476), (-35, -256, -476)])
+    cross(g, '0260e5', 'WeynonPrioryExterior')
+    time.sleep(5)
+    travel(g, 'Cloud Ruler Temple')
+    time.sleep(4)
+    g.shot('temple')
+    g.save('TempleArrival')
+
+
+def check_party(state, name):
+    player = state['player']
+    cell = form(0x260DF if name == 'TempleBound' else 0x44AD)
+    quest = next(q for q in state['quests'] if q['quest'] == form(0x1E726))
+    require(quest['running'] and quest['completed_stages'] == [5, 7, 10, 20, 27, 30]
+            and form(0x1EE2E) in state['spoken_dialogue_infos'], 'Missing report of the stolen amulet')
+    actors = {a['actor']: a for a in state['actor_ai']}
+    martin, jauffre = actors[form(0x1E745)], actors[form(0x1CB98)]
+    require(player['cell'] == martin['cell'] == jauffre['cell'] == cell
+            and martin['target'] == player['reference'] and jauffre['target'] == form(0x1E745),
+            'The escort party separated')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -643,7 +693,9 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Defended':
+        if path.stem in ('TempleBound', 'TempleArrival'):
+            check_party(state, path.stem)
+        elif path.stem == 'Defended':
             check_priory(state)
         elif path.stem in ('OutsideChapel', 'CityExit', 'Return'):
             check_escort(state, path.stem)
@@ -689,6 +741,8 @@ CHAPTERS = {
     'martin': (martin, ['Martin', 'SiegeWon']),
     'escort': (escort, ['OutsideChapel', 'CityExit', 'Return']),
     'defense': (defend_priory, ['Defended']),
+    'amulet': (amulet, ['TempleBound']),
+    'temple-road': (temple_road, ['TempleArrival']),
 }
 
 
