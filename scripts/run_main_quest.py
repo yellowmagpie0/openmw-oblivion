@@ -831,6 +831,38 @@ def check_works(state):
             'Passage still guarded')
 
 
+def follow_baurus(g, pos, stop):
+    for _ in range(180):
+        if stop.search(g.since(pos)):
+            break
+        g.move('approach 032a17', 120, interrupt=stop)
+        time.sleep(1)
+    g.wait(pos, stop.pattern)
+
+
+def lower_hall(g):
+    g.wait(0, 'Course player ImperialSewersElvenGardens03 ', 180)
+    transition = re.compile('actor=' + FORM + '032a17 package=' + FORM + '022b8f .*reason=door-transition-complete')
+    follow_baurus(g, 0, transition)
+    cross(g, '06af26', 'ImperialSewersElvenGardens01')
+    g.save('South')
+    meeting = re.compile('Native dialogue menu: actor=' + FORM + '032a17 info=' + FORM + '022ceb choices=3')
+    # Baurus sometimes walks past a mudcrab that attacks us from behind.
+    start = g.mark()
+    crab = re.compile('melee selection: actor=' + FORM + '06af1f')
+    hazard = re.compile(crab.pattern + '|' + meeting.pattern)
+    follow_baurus(g, start, hazard)
+    if not meeting.search(g.since(start)):
+        fight_with_allies(g, form(0x6AF1F), 20)
+        follow_baurus(g, start, meeting)
+    g.shot('decision')
+    g.key('3')
+    g.dialogue(0, '022cf4')
+    g.click(985, 654)
+    time.sleep(1)
+    g.save('Hall')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -996,7 +1028,22 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Works':
+        if path.stem == 'South':
+            from verify_baurus_lower_hall import BAURUS, SEWER, verify_wheel
+            verify_wheel(state)
+            ai = next(a for a in state['actor_ai'] if a['actor'] == BAURUS)
+            require(state['player']['cell'] == ai['cell'] == SEWER and ai['last_transition_door'] == form(0x6AF26),
+                    'Baurus did not lead us back through the south passage')
+        elif path.stem == 'Hall':
+            from verify_baurus_lower_hall import verify_state, verify_events as sewer_events
+            verify_state(state)
+            if saving:
+                sewer_events([out / 'process.log'], [
+                    'result=teleport ref=' + form(0x6AF26),
+                    'setstage quest=' + form(0x1E727) + ' stage=76',
+                    'Native dialogue menu: actor=' + form(0x32A17) + ' info=' + form(0x22CEB) + ' choices=3',
+                    'Native dialogue menu: actor=' + form(0x32A17) + ' info=' + form(0x22CF4)])
+        elif path.stem == 'Works':
             check_works(state)
         elif path.stem == 'Sluice':
             check_wheel(state)
@@ -1102,6 +1149,7 @@ CHAPTERS = {
     'drain': (drain, ['Drain']),
     'wheel': (wheel, ['Sluice']),
     'works': (works, ['Works']),
+    'lower-hall': (lower_hall, ['South', 'Hall']),
 }
 
 

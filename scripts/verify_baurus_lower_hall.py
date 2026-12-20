@@ -16,7 +16,10 @@ LOWER_HALL = (2123.490, 929.407, 5408)
 
 
 def verify_save(path):
-    state = load_save(path)
+    verify_state(load_save(path))
+
+
+def verify_state(state):
     player = state["player"]
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)
     require(quest["running"] and quest["stage"] == 76, "Expected the meeting decision at stage 76")

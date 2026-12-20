@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Elven Gardens sewer passage.
+The main quest currently covers the shore through the Lower Hall rendezvous.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -389,6 +389,9 @@ Run 57 saved before the wheel finished turning. Run 58 verified Baurus’s
 activation and both completed animation poses.
 Run 62 followed Baurus to the next gate, verified three enemies dead
 and checked both characters reached the next cell alive.
+Run 66 verified the south passage, Baurus at the Lower Hall and the stage
+76 dialogue. The player stops following to deal with a pursuing mudcrab.
+All 715 Python tests passed before this chapter in build/dark-auto-python21.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
