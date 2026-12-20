@@ -17,6 +17,23 @@ class DeliveryTest(unittest.TestCase):
                     dict(quest=course.FIND_HEIR, stage=10, running=True, journal=[dict(stage=10)])],
             spoken_dialogue_infos=[form(0x1E74A), form(0x1E74E)])
 
+    def test_every_chapter_has_a_journal_scene(self):
+        from oblivion_campaign_report import MAIN_SCENES
+        self.assertEqual(set(course.CHAPTERS), set(MAIN_SCENES))
+
+    def test_burd_can_change_rooms_during_the_approach(self):
+        from unittest.mock import Mock, patch
+        for destination in ('BrumaCastleGreatHall', 'BrumaCastleBarracks'):
+            g = Mock()
+            cells = iter(['BrumaCastleBarracks', destination])
+            g.wait.side_effect = lambda pos, pattern, *args: (None, next(cells) if 'location' in pattern else 'false')
+            with self.subTest(destination=destination), patch.object(course.time, 'sleep'):
+                course.authorization(g)
+                commands = [call.args[0] for call in g.move.call_args_list]
+                self.assertEqual('use 03d94d' in commands, destination == 'BrumaCastleBarracks')
+                self.assertEqual(commands[-1], 'talk 036264')
+                g.save.assert_called_once_with('Authorized')
+
     def test_passage_skips_crab_defeated_before_loading(self):
         import json
         from tempfile import TemporaryDirectory

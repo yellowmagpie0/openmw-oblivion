@@ -10,7 +10,7 @@ from verify_spies_briefing import SPIES
 BURD, BARRACKS, BASEMENT, HATCH, ORDERS = map(form, (0x36264, 0x2DB9A, 0x1E6A3, 0x1E6EA, 0x6719D))
 
 
-def verify(path, stage):
+def verify(path, stage, *, allow_hall=False):
     state = load_save(path)
     player = state["player"]
     quest = next(row for row in state["quests"] if row["quest"] == SPIES)
@@ -25,7 +25,8 @@ def verify(path, stage):
                 and refs[BURD]["custom_state"].get("native.dialogue.talked_to_player"),
                 f"{path}: missing spy deaths or Burd's authorization")
     if stage == 70:
-        require(player["cell"] == BARRACKS, f"{path}: missing barracks conversation")
+        rooms = (BARRACKS, form(0x35FC5)) if allow_hall else (BARRACKS,)
+        require(player["cell"] in rooms, f"{path}: missing castle conversation")
     if stage == 80:
         require(player["cell"] == BASEMENT and refs[HATCH]["lock_level"] <= 0,
                 f"{path}: basement inaccessible")

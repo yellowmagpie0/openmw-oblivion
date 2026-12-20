@@ -1324,6 +1324,39 @@ def ambush(g):
     g.save('Encounter')
 
 
+def authorization(g):
+    g.wait(0, 'Course player ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
+        g.key('f')
+    g.walk(route('bruma-north'))
+    pos = g.move('use 1771bb')
+    g.wait(pos, 'Course player BrumaExterior', 90)
+    g.walk(route('castle-bruma'))
+    pos = g.move('use 0303f0')
+    g.wait(pos, 'Course player BrumaCastleGreatHall ', 90)
+    # Burd can leave the barracks for the hall while we climb the stairs.
+    pos = g.move('locate 036264')
+    if g.wait(pos, r'Course location (\w+)')[1] == 'BrumaCastleBarracks':
+        g.walk([(660,-455,-512), (491,-365,-540), (261,-397,-574), (116,-305,-576),
+                (112,-137,-576), (-10,230,-576), (-8,412,-576), (-5,603,-576), (5,746,-576)])
+        pos = g.move('locate 036264')
+        if g.wait(pos, r'Course location (\w+)')[1] == 'BrumaCastleBarracks':
+            pos = g.move('use 03d94d')
+            g.wait(pos, 'Course player BrumaCastleBarracks ', 90)
+    pos = g.move('talk 036264', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '036264 ')
+    time.sleep(1)
+    g.click(930,436)
+    g.dialogue(pos, '02008d')
+    g.key('1')
+    g.dialogue(pos, '038bc6')
+    g.shot('permission')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('Authorized')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1509,6 +1542,9 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif path.stem == 'Authorized':
+            from verify_brumas_spy_orders import verify
+            verify(path, 70, allow_hall=True)
         elif path.stem == 'Encounter':
             from verify_runestone_encounter import check_encounter
             check_encounter(state)
@@ -1786,6 +1822,7 @@ CHAPTERS = {
     'spies': (spies, ['Orders', 'Runestone']),
     'hestra': (hestra, ['Armed']),
     'ambush': (ambush, ['FirstSpy', 'Encounter']),
+    'authorization': (authorization, ['Authorized']),
 }
 
 
