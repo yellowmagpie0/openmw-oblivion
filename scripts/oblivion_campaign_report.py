@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'recovery': ('Breaking cover', 'possessions', 'The initiate turns on Ruma and Harrow and recovers the surrendered gear.'),
     'ceremony': ('The sermon', 'sermon', 'Mankar Camoran addresses the congregation before departing for Paradise.'),
     'initiation': ('The initiate', 'harrow', 'Harrow takes custody of the gear and accompanies the new initiate to the shrine.'),
     'password': ('The doorkeeper', 'password', 'A whispered answer opens the gate to the Mythic Dawn.'),

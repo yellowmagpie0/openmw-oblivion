@@ -1067,6 +1067,29 @@ def ceremony(g):
     g.save('Altar')
 
 
+def recovery(g):
+    from run_dark_brotherhood import equip_weapon
+    g.wait(0, 'Course player LakeArriusShrineDagon ', 180)
+    time.sleep(2)
+    equip_weapon(g, 'Silver Dagger')
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(1)
+    g.kill('01fb2e', 55)
+    # Approach down the stairs so the altar ledge cannot block the dagger.
+    g.walk([(6422,-1423,-516), (6425,-1568,-512), (6423,-1697,-618)])
+    g.kill('03391b', 55)
+    time.sleep(1)
+    pos = g.move('use 03391b')
+    time.sleep(1)
+    g.shot('possessions')
+    g.click(1000,638)
+    g.wait(pos, 'inventory add event: item=' + FORM + '022b83')
+    time.sleep(1)
+    g.save('Recovered')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1244,7 +1267,20 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'Recovered':
+            from verify_harrow_escort import HARROW, counts
+            from verify_shrine_ceremony import JEELIUS
+            refs = {r['key']: r for r in state['references']}
+            require(refs[JEELIUS]['custom_state'].get('obscript.unconscious'), 'Captive released too early')
+            require(count(state['player'], 0x9588D) == 1, 'Missing recovered belongings')
+            if saving:
+                verify_events(out / 'process.log', ['actor=' + FORM + '01fb2e killer=dynamic:player',
+                              f'actor={HARROW} killer=dynamic:player', 'inventory add event: item=' + FORM + '022b83'])
+                require(counts(state['player']['inventory']) == belongings, 'Equipment lost or duplicated')
         elif path.stem == 'Altar':
+            from verify_harrow_escort import HARROW, counts
+            harrow = next(r for r in state['references'] if r['key'] == HARROW)
+            belongings = counts(state['player']['inventory']) + counts(harrow['inventory'])
             from verify_shrine_ceremony import JEELIUS, SHRINE, verify_state
             verify_state(state, False)
             require(count(state['player'], 0x25224) == 1, 'Missing ritual dagger')
@@ -1422,10 +1458,11 @@ CHAPTERS = {
     'password': (password, ['Harrow']),
     'initiation': (initiation, ['Initiate', 'AtShrine']),
     'ceremony': (ceremony, ['Altar']),
+    'recovery': (recovery, ['Recovered']),
 }
 
 
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
-               difficulty_overrides={'unlock': -100, 'stone': -100, 'plaza': -100})
+               difficulty_overrides={'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100})
