@@ -2975,18 +2975,20 @@ def wait_for_fredas(g):
 def olavs(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player FortRedmanExterior', 180)
-    hit = re.compile('melee hit committed: actor=' + FORM + '(06de04|06de09|0c46cf) .*victim=dynamic:player')
-    for attempt in range(3):
+    # The bandit can catch us several seconds after the last mudcrab.
+    pursuers = ('06de04', '06de09', '12f668', '0c46cf')
+    hit = re.compile('melee hit committed: actor=' + FORM + '(' + '|'.join(pursuers) + ') .*victim=dynamic:player')
+    for attempt in range(len(pursuers)):
         pos = g.mark() if attempt else 0
-        time.sleep(8 if not attempt else 4)
-        attack = hit.search(g.since(pos))
-        if not attack:
+        try:
+            attack = g.wait(pos, hit, 15)
+        except TimeoutError:
             break
         stance = g.move('stance')
         if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
             g.key('f')
             time.sleep(1)
-        g.kill(attack[1], 30 if attack[1] in ('06de04', '06de09') else 55, reach=110)
+        g.kill(attack[1], 55 if attack[1] == '0c46cf' else 30, reach=110)
     guarded(g, 'leave-redman')
     sheathe(g)
     travel(g, 'Bruma East Gate')

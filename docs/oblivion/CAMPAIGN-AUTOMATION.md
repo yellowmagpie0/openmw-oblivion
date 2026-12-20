@@ -131,6 +131,10 @@ three attempts. Probe 347 captured the enemies nearby warning and 349
 confirmed a Green Road bandit in pursuit. Run 351 fought the bandit
 and passed through Welcomed from the same Password checkpoint.
 Run 383 verified the hotel interviews through Voices without retries.
+Run 421 failed three times leaving Fort Redman. Probe 423 found a
+pursuing bandit still in range at the end of the retreat. Run 424
+handled two mudcrabs and the late bandit and verified Fredas on the
+first attempt.
 Run 373 reached the coffin but could not travel after three tries.
 Probes 384 and 385 found the bandit still pursuing after both fish died.
 386 defeated both fish, continued south beyond Fisherman’s Rock, travelled

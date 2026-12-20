@@ -104,18 +104,28 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'wait_for_fredas')
     @patch.object(course, 'sheathe')
     @patch.object(course, 'guarded')
-    def test_redman_handles_both_fish_before_travel(self, guarded, sheathe, fredas, travel, sleep):
+    def test_redman_handles_mudcrabs_and_a_late_bandit(self, guarded, sheathe, fredas, travel, sleep):
         from unittest.mock import call
-        g = Mock()
-        g.wait.return_value = (None, 'true')
-        g.since.side_effect = [
-            f'melee hit committed: actor={course.FORM}{ref} id=1 victim=dynamic:player'
-            for ref in ('06de04', '06de09', '0c46cf')
-        ] + ['']
-        course.olavs(g)
-        self.assertEqual(g.kill.call_args_list, [
-            call('06de04', 30, reach=110), call('06de09', 30, reach=110), call('0c46cf', 55, reach=110)])
-        travel.assert_called_once_with(g, 'Bruma East Gate')
+        for enemies in ([], ['06de04'], ['06de09', '12f668', '0c46cf']):
+            with self.subTest(enemies=enemies):
+                g = Mock()
+                g.since.return_value = ''
+                arrivals = iter(enemies)
+
+                def wait(pos, pattern, timeout=None):
+                    if isinstance(pattern, str):
+                        return (None, 'true')
+                    self.assertGreater(timeout, 8)
+                    ref = next(arrivals, None)
+                    if not ref:
+                        raise TimeoutError
+                    return pattern.search(f'melee hit committed: actor={course.FORM}{ref} id=1 victim=dynamic:player')
+
+                g.wait.side_effect = wait
+                course.olavs(g)
+                self.assertEqual(g.kill.call_args_list, [
+                    call(ref, 55 if ref == '0c46cf' else 30, reach=110) for ref in enemies])
+                travel.assert_called_with(g, 'Bruma East Gate')
 
     @patch.object(course.time, 'sleep')
     @patch('oblivion_campaign_map.travel')
