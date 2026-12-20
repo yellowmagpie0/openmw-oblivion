@@ -987,6 +987,35 @@ def arrius(g):
     g.save('Password')
 
 
+def password(g):
+    g.wait(0, 'Course player LakeArriusCaverns ', 180)
+    pos = g.mark()
+    greeting = re.compile('Native dialogue menu: actor=' + FORM + '01f10a ')
+    for point in [(685,806,0), (797,900,0), (846,1005,7)]:
+        if greeting.search(g.since(pos)):
+            break
+        g.move('step ' + ' '.join(map(str, point)), interrupt=greeting)
+    g.dialogue(pos, '036408')
+    g.shot('password')
+    g.key('1')
+    g.dialogue(pos, '01f10b')
+    g.wait(pos, '_0001f10b_3.mp3', 60)
+    time.sleep(6)
+    g.click(987,654)
+    g.wait(pos, 'result=animated ref=' + FORM + '022865', 60)
+    # He can speak again while the gate opens, before movement resumes.
+    try:
+        g.wait(pos, 'Native dialogue menu: .*info=' + FORM + '01fb2f', 6)
+    except TimeoutError:
+        g.move('step 970 1030 7', interrupt=greeting)
+        g.dialogue(pos, '01fb2f')
+    time.sleep(4)
+    g.click(985,658)
+    time.sleep(1)
+    g.walk([(1070,1031,-5), (1212,1031,-35), (1387,1023,-38)])
+    g.save('Harrow')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1164,6 +1193,13 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'Harrow':
+            from verify_lake_arrius_passage import PLACES_FOUND, verify_gate, verify_state
+            if saving:
+                verify_gate(out / 'process.log')
+            else:
+                places = state['player']['actor_values'][PLACES_FOUND]
+            verify_state(state, True, places)
         elif path.stem in ('Night', 'Glowing', 'Shrine'):
             from verify_noon_inscription import verify_course, verify_light, verify_state
             if path.stem == 'Shrine':
@@ -1308,6 +1344,7 @@ CHAPTERS = {
     'cipher': (cipher, ['Hint', 'HintTwo', 'Cipher']),
     'noon': (noon, ['Night', 'Glowing', 'Shrine']),
     'arrius': (arrius, ['BeforeLake', 'Password']),
+    'password': (password, ['Harrow']),
 }
 
 

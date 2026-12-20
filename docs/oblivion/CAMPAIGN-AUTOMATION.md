@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through entry into Lake Arrius Caverns.
+The main quest currently covers the shore through the Lake Arrius password.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -434,6 +434,8 @@ verified the handoff to Dagon Shrine at stage 10.
 Run 77 passed from the Shrine checkpoint via the west gate after 76
 selected the east gate. It checked one new discovery and stage 20 in
 the cavern. All 720 Python tests passed in build/dark-auto-python22.
+Run 79 handled the doorkeeper’s second greeting during the opening
+animation, then verified the player past the open gate at stage 30.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

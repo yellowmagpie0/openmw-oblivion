@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'password': ('The doorkeeper', 'password', 'A whispered answer opens the gate to the Mythic Dawn.'),
     'arrius': ('Lake Arrius', 'cave', 'The long climb north of Cheydinhal ends at a hidden cavern.'),
     'noon': ('The noon inscription', 'noon', 'Sunlight reveals the way to the shrine at Lake Arrius.'),
     'cipher': ('Green Emperor Way', 'cipher', 'After two days of study, Tar-Meena deciphers the clue.'),
