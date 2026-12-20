@@ -2873,8 +2873,12 @@ def mine(g):
     for point in json.loads((DRIVER / 'paths.json').read_text())['mine-trail']:
         g.move('trek ' + ' '.join(map(str, point)), 30)
     g.walk([(67946,-21525,735), (67965,-21397,661)])
-    time.sleep(3)
-    if re.search('melee hit committed: actor=' + FORM + '18adf6 .*victim=dynamic:player', g.since(pos)):
+    # A slow pursuer can prevent waiting well before its first hit.
+    try:
+        g.wait(pos, 'melee hit committed: actor=' + FORM + '18adf6 .*victim=dynamic:player', 35)
+    except TimeoutError:
+        pass
+    else:
         sheathe(g)
         g.key('f')
         time.sleep(1)

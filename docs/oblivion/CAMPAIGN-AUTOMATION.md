@@ -151,6 +151,10 @@ Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
 the door. The reload, stump and next contract passed without retries.
+Run 419 reached Flooded Mine but died after trying to wait before a
+pursuer caught up. The first hit came 15 seconds after arrival. Its
+retry passed. Run 420 watched for up to 35 seconds and verified Mine
+on its first attempt.
 Run 417 passed 14 chapters but saved just inside Three Sisters Inn at
 y = −496, five units outside the checkpoint tolerance. Run 419 took a
 step inside after travelling from the same Andreas save and verified

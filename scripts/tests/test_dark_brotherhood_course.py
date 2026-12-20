@@ -53,6 +53,28 @@ class CourseTest(unittest.TestCase):
                 travel.assert_called_with(g, 'Chorrol South Gate')
                 g.save.assert_called_with('Kin')
 
+    @patch.object(course.time, 'sleep')
+    @patch('oblivion_campaign_map.travel')
+    @patch.object(course, 'door')
+    @patch.object(course, 'sheathe')
+    @patch.object(course, 'wait_until')
+    def test_mine_watch_allows_a_late_attack_or_a_quiet_arrival(self, wait, sheathe, door, travel, sleep):
+        for attacked in (True, False):
+            with self.subTest(attacked=attacked):
+                g = Mock()
+                g.wait.side_effect = [None, None if attacked else TimeoutError()]
+                course.mine(g)
+                start, pattern, seconds = g.wait.call_args.args
+                self.assertIs(start, g.mark.return_value)
+                self.assertIn('18adf6', pattern)
+                self.assertGreater(seconds, 15)
+                if attacked:
+                    g.kill.assert_called_once_with('18adf6', 40, reach=106)
+                else:
+                    g.kill.assert_not_called()
+                wait.assert_called_with(g, 6)
+                g.save.assert_called_with('Mine')
+
     def test_lighthouse_route_passes_either_side_of_the_beacon(self):
         self.assertEqual(course.lighthouse_route(-195616, -38323), [])
         self.assertEqual(course.lighthouse_route(-195342, -38088), [(-195450,-38374,2521), (-195327,-38213,2521)])
