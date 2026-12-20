@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-14` cover 139 and 48
-chapters respectively across 104 and 29 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-15` cover 139 and 52
+chapters respectively across 104 and 33 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Hestra Runestone.
+The main quest currently covers the shore through the runestone ambush.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -490,6 +490,8 @@ both bound items and the remaining duration of the boon.
 CTest 11 reached the Keeper before the fight stalled at the lip of
 the ramp. Run 105 used the outer edge and reduced difficulty from the
 same Reaper input. Run 106 also passed through the key from CTest 10.
+Run 107 verified both deaths, the recovered keys and zero bounty.
+
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

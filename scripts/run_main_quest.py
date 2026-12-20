@@ -1304,6 +1304,26 @@ def hestra(g):
     g.save('Armed')
 
 
+def ambush(g):
+    g.wait(0, 'Course player ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    # Let each spy initiate combat. A premature strike would incur a bounty.
+    for actor in ('036286', '036287'):
+        g.wait(0, 'melee hit committed: actor=' + FORM + actor + ' .*victim=dynamic:player', 540)
+        g.kill(actor, 55)
+        if actor == '036286':
+            g.save('FirstSpy')
+    pos = g.move('use 036286')
+    time.sleep(1)
+    g.shot('keys')
+    g.click(1003,637)
+    g.wait(pos, 'setstage quest=' + FORM + '01e729 stage=45')
+    time.sleep(1)
+    g.save('Encounter')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1481,9 +1501,20 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'FirstSpy':
+            from verify_runestone_encounter import JEARL, SPIES, check_armed
+            boon = check_armed(state)
+            require(boon['displaced_inventory'] == armed['displaced_inventory']
+                    and boon['remaining_seconds'] <= armed['remaining_seconds'], 'Boon changed on reload')
+            quest = next(q for q in state['quests'] if q['quest'] == SPIES)
+            life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
+            require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif path.stem == 'Encounter':
+            from verify_runestone_encounter import check_encounter
+            check_encounter(state)
         elif path.stem == 'Armed':
             from verify_runestone_encounter import check_armed
-            check_armed(state)
+            armed = check_armed(state)
         elif path.stem in ('Orders', 'Runestone'):
             from verify_spies_briefing import JAUFFRE, STEFFAN, SPIES, JEARL, verify_state
             verify_state(state, [10, 20] if path.stem == 'Orders' else [10, 20, 25], path)
@@ -1754,6 +1785,7 @@ CHAPTERS = {
     'handoff': (handoff, ['GreatHall', 'BookDelivered']),
     'spies': (spies, ['Orders', 'Runestone']),
     'hestra': (hestra, ['Armed']),
+    'ambush': (ambush, ['FirstSpy', 'Encounter']),
 }
 
 

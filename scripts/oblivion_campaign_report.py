@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'ambush': ('The dusk patrol', 'keys', 'The spies fall at Hestra. Jearl’s keys point back to Bruma.'),
     'hestra': ('At dusk', 'hestra', 'The Hestra Runestone offers a conjured weapon and gauntlets for the ambush.'),
     'spies': ('Eyes on the temple', 'orders', 'Jauffre orders an investigation. Steffan points to the runestone below the temple.'),
     'handoff': ('The forbidden pages', 'martin', 'Martin accepts the Mysterium Xarxes at Cloud Ruler Temple.'),
