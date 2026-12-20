@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through recovering the gear at Dagon Shrine.
+The main quest currently covers the shore through taking the Mysterium Xarxes.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -444,6 +444,7 @@ after crossing both doors. Run 82 passed the sermon, portal,
 Ruma’s invitation and ritual dagger pickup at stage 50.
 Run 84 descended the stairs to reach Harrow. The recovered inventory
 matched every stack held by the player and Harrow before the fight.
+Run 85 freed Jeelius and took the Xarxes with the priest still alive.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

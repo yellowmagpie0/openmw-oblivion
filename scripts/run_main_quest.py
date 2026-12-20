@@ -1090,6 +1090,32 @@ def recovery(g):
     g.save('Recovered')
 
 
+def rescue(g):
+    g.wait(0, 'Course player LakeArriusShrineDagon ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
+        g.key('f')
+        time.sleep(1)
+    g.walk([(6425,-1568,-512), (6422,-1423,-516), (6507,-1429,-488)])
+    pos = g.move('focus 024e3b')
+    time.sleep(.8)
+    g.shot('prisoner')
+    g.key('space')
+    g.wait(pos, 'messagebox text=Do you want to release the prisoner')
+    time.sleep(.6)
+    g.click(613,372)
+    g.wait(pos, 'Native NPC furniture: actor=' + FORM + '024e3b phase=0')
+    g.save('Released')
+    g.walk([(6237,-1421,-486), (6050,-1390,-492)])
+    pos = g.move('use 01e746')
+    g.wait(pos, 'result=read ref=' + FORM + '01e746')
+    time.sleep(.8)
+    g.shot('xarxes')
+    g.click(336,603)
+    g.wait(pos, 'result=taken ref=' + FORM + '01e746')
+    g.save('Xarxes')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1267,6 +1293,20 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'Released':
+            from verify_shrine_ceremony import JEELIUS, SHRINE, verify_state
+            verify_state(state, True)
+            verify_events(out / 'process.log', [
+                'messagebox text=Do you want to release the prisoner?', f'setunconscious actor={JEELIUS} value=false',
+                f'setstage quest={SHRINE} stage=51', f'Native NPC furniture: actor={JEELIUS} phase=0'])
+        elif path.stem == 'Xarxes':
+            from verify_shrine_ceremony import JEELIUS, SHRINE
+            quest = next(q for q in state['quests'] if q['quest'] == SHRINE)
+            life = next(a for a in state['native_actor_life'] if a['actor'] == JEELIUS)
+            book = next(r['custom_state'] for r in state['references'] if r['key'] == form(0x1E746))
+            require(life['phase'] == 0 and {51, 60} <= set(quest['completed_stages']), 'Rescue or theft failed')
+            require(book['read'] and book['taken'] and book['count'] == 0 and count(state['player'], 0x5599) == 1,
+                    'Missing or duplicate Mysterium Xarxes')
         elif path.stem == 'Recovered':
             from verify_harrow_escort import HARROW, counts
             from verify_shrine_ceremony import JEELIUS
@@ -1459,6 +1499,7 @@ CHAPTERS = {
     'initiation': (initiation, ['Initiate', 'AtShrine']),
     'ceremony': (ceremony, ['Altar']),
     'recovery': (recovery, ['Recovered']),
+    'rescue': (rescue, ['Released', 'Xarxes']),
 }
 
 
