@@ -2338,21 +2338,21 @@ def brothers(g):
         purify(g, ref)
 
 
-def leaving_quarters(g):
+def staying_in_quarters(g):
+    # The nearby-object API cannot locate her once she travels out of town.
     load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
                 if e['event'] == 'load-complete')
     actors = json.loads((g.out / load['live']).read_text())['actor_ai']
     telaendril = next(a for a in actors if a['actor'] == FORM + '0250fc')
-    return telaendril['door'] == FORM + '04bbfd' and telaendril['phase'] in (2, 3)
+    leaving = telaendril['door'] == FORM + '04bbfd' and telaendril['phase'] in (2, 3)
+    return telaendril['cell'] == FORM + '04b94f' and not leaving
 
 
 def vigil(g):
     g.wait(0, 'Course player CheydinhalSanctuaryQuarters', 180)
-    pos = g.move('locate 0250fc')
     # Wait outside the quarters for her evening meal so the bed cannot block a strike.
     sleeping = 'Native NPC furniture: actor=' + FORM + '0250fc ref=' + FORM + '04bbd6 phase=3'
-    quarters = g.wait(pos, r'Course location (\w*) ')[1] == 'CheydinhalSanctuaryQuarters'
-    if quarters and (sleeping in g.since(0) or not leaving_quarters(g)):
+    if staying_in_quarters(g):
         if sleeping in g.since(0):
             exit_room(g, '04bbfd')
             wait_until(g, 21)
@@ -2381,7 +2381,8 @@ def vigil(g):
     landing = g.wait(pos, r'Course location (CheydinhalSanctuary(?:Quarters)?) .*?, .*?, ([0-9.]+)')
     if landing[1] == 'CheydinhalSanctuaryQuarters':
         door(g, '01846c', 'CheydinhalSanctuaryQuarters')
-        descend_quarters(g)
+        if float(landing[2]) < 6320:
+            descend_quarters(g)
         purify(g, '0250fc')
         return
     g.walk([(2636,996,6384), (2790,1001,6384), (2928,998,6384)])

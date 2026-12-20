@@ -94,6 +94,9 @@ Run 316 crossed the river from the same camp after three failures in
 Run 322 verified the final Purification kill from 315 after a weekend
 departure. The runner checks the active door and can wait up to three
 extra days for Telaendril to return.
+Run 325 verified the kill after Telaendril had already left town on load.
+The runner checks her saved location and follows her on the correct
+floor when she returns.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

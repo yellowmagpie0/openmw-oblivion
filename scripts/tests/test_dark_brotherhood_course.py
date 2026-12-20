@@ -365,9 +365,17 @@ class CourseTest(unittest.TestCase):
                 g.shot.assert_called_once_with('sibylla')
                 self.assertEqual(g.x.call_count, 2)
 
+    def telaendril_state(self, cell, door, phase):
+        event = dict(event='load-complete', live='live.json')
+        (self.out / 'events.jsonl').write_text(json.dumps(event))
+        actor = dict(actor=course.FORM + '0250fc', cell=course.FORM + cell,
+                     door=course.FORM + door if door != 'null' else door, phase=phase)
+        (self.out / 'live.json').write_text(json.dumps(dict(actor_ai=[actor])))
+
     def test_avoid_fighting_across_telaendrils_bed(self):
         g = Mock()
-        g.wait.side_effect = [None, (None, 'CheydinhalSanctuaryQuarters')]
+        g.out = self.out
+        self.telaendril_state('04b94f', 'null', 6)
         g.since.return_value = f'Native NPC furniture: actor={course.FORM}0250fc ref={course.FORM}04bbd6 phase=3'
         with patch.object(course, 'exit_room'), patch.object(course, 'door'), \
                 patch.object(course, 'wait_until') as wait, patch.object(course, 'purify') as attack:
@@ -378,9 +386,11 @@ class CourseTest(unittest.TestCase):
     def test_wait_for_telaendril_to_return_from_weekend_trip(self):
         g = Mock()
         cell = 'CheydinhalSanctuaryQuarters'
-        g.wait.side_effect = [None, (None, cell), TimeoutError(), None, (None, cell, '6257')]
+        g.out = self.out
+        self.telaendril_state('04b94f', '04bbfd', 2)
+        g.wait.side_effect = [None, TimeoutError(), None, (None, cell, '6257')]
         g.since.return_value = ''
-        with patch.object(course, 'leaving_quarters', return_value=True), patch.object(course, 'exit_room'), \
+        with patch.object(course, 'exit_room'), \
                 patch.object(course, 'wait_until'), patch.object(course, 'door') as door, \
                 patch.object(course, 'purify') as attack:
             course.vigil(g)
@@ -388,18 +398,31 @@ class CourseTest(unittest.TestCase):
         door.assert_called_once_with(g, '01846c', cell)
         attack.assert_called_once_with(g, '0250fc')
 
+    def test_meet_telaendril_at_the_upper_door_after_return(self):
+        self.telaendril_state('005e12', '007a6c', 2)
+        g = Mock(out=self.out)
+        g.wait.side_effect = [None, None, (None, 'CheydinhalSanctuaryQuarters', '6400')]
+        with patch.object(course, 'exit_room'), patch.object(course, 'wait_until'), \
+                patch.object(course, 'door'), patch.object(course, 'purify') as attack:
+            course.vigil(g)
+        g.walk.assert_not_called()
+        attack.assert_called_once_with(g, '0250fc')
+
     def test_follow_telaendril_on_the_correct_floor(self):
         import re
         for height, last in ((6392.875, [3639, 877, 6384]), (6129, [3892, -51, 6256])):
             with self.subTest(height=height):
                 g = Mock()
-                g.move.side_effect = [1, 2, 3]
-                logs = {0: '', 1: 'Course location CheydinhalExterior09 (124695, 91650, 7188)',
+                g.out = self.out
+                self.telaendril_state('005e12', '007a6c', 2)
+                g.move.side_effect = [2, 3]
+                logs = {0: '',
                         2: f'Course location CheydinhalSanctuary (4161, 466, {height})'}
                 g.wait.side_effect = lambda pos, pattern, *_: re.search(pattern, logs[pos])
                 with patch.object(course, 'exit_room'), patch.object(course, 'wait_until'), \
                         patch.object(course, 'purify') as attack:
                     course.vigil(g)
+                g.move.assert_any_call('locate 0250fc')
                 self.assertEqual(g.walk.call_args.args[0][-1], last)
                 attack.assert_called_once_with(g, '0250fc')
 
