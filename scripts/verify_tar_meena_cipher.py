@@ -8,7 +8,10 @@ from verify_tar_meena_briefing import BOOKS, LOBBY, QUEST, TAR_MEENA, book_count
 
 
 def verify_checkpoint(path, stage):
-    state = load_save(path)
+    verify_state(load_save(path), stage)
+
+
+def verify_state(state, stage):
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)
     require(quest["running"] and quest["stage"] == stage, f"Expected Path of Dawn stage {stage}")
     stages = [entry["stage"] for entry in quest["journal"] if entry["entries"] and not entry["unresolved"]]

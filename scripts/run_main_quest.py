@@ -901,6 +901,39 @@ def gallery(g):
     g.save('Fourth')
 
 
+def cipher(g):
+    g.wait(0, 'Course player ImperialSewersElvenGardens02 ', 180)
+    g.walk(route('gallery-exit'))
+    cross(g, '022b85', 'ImperialSewersElvenGardens01')
+    g.walk(route('ules'))
+    cross(g, '09ea58', 'ICElvenGardensFathisUlesHouseBasement')
+    g.walk(route('ules-basement'))
+    cross(g, '047e3c', 'ICElvenGardensFathisUlesHouse')
+    g.walk(route('ules-house'))
+    cross(g, '02c1f2', 'ICElvenGardensDistrict04')
+    time.sleep(3)
+    travel(g, 'Imperial City, The Arcane University')
+    g.walk(route('university'))
+    cross(g, '003884', 'ICArcaneUniversityArchMagesTowerLobby')
+    for save, info, last in [('Hint', '024e6c', 5), ('HintTwo', '024e6b', 5), ('Cipher', '024e81', 4)]:
+        if save != 'Hint':
+            g.rest(24)
+        pos = g.move('talk 034ebc', 45)
+        g.wait(pos, 'Native dialogue menu: actor=' + FORM + '034ebc ')
+        time.sleep(.6)
+        g.click(955, 482)
+        if save == 'Cipher':
+            g.dialogue(pos, '022b3f')
+            g.key('1')
+        g.dialogue(pos, info)
+        g.wait(pos, f'_00{info}_{last}\\.lip', 90)
+        time.sleep(4)
+        g.shot(save.lower())
+        g.click(985, 656)
+        time.sleep(1)
+        g.save(save)
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1066,7 +1099,12 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem in ('Gallery', 'Ambush', 'Fourth'):
+        if path.stem in ('Hint', 'HintTwo', 'Cipher'):
+            from verify_tar_meena_cipher import verify_course, verify_state
+            verify_state(state, {'Hint': 91, 'HintTwo': 92, 'Cipher': 93}[path.stem])
+            if saving and path.stem == 'Cipher':
+                verify_course(out / 'process.log')
+        elif path.stem in ('Gallery', 'Ambush', 'Fourth'):
             from verify_sponsor_meeting import verify_route, verify_state
             verify_state(state, 'handoff' if path.stem == 'Fourth' else path.stem.lower())
             if saving and path.stem == 'Fourth':
@@ -1194,6 +1232,7 @@ CHAPTERS = {
     'works': (works, ['Works']),
     'lower-hall': (lower_hall, ['South', 'Hall']),
     'gallery': (gallery, ['Gallery', 'Ambush', 'Fourth']),
+    'cipher': (cipher, ['Hint', 'HintTwo', 'Cipher']),
 }
 
 

@@ -8,7 +8,8 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
-    'gallery': ('The fourth volume', 'gallery', 'From the gallery we watch Baurus meet the Sponsor.'),
+    'cipher': ('Green Emperor Way', 'cipher', 'After two days of study, Tar-Meena deciphers the clue.'),
+    'gallery': ('The fourth volume', 'commentary', 'Raven Camoran carries the last book and the Sunken Sewers key.'),
     'lower-hall': ('The Lower Hall', 'decision', 'Baurus pauses at the rendezvous to plan the meeting.'),
     'works': ('The passage', 'passage', 'Together we clear the way to the next stretch of sewer.'),
     'wheel': ('The sluice gate', 'wheel', 'Baurus turns the wheel and opens the way through the sewers.'),
