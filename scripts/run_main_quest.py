@@ -1693,6 +1693,13 @@ def check_workings(state, crime, total):
             'Unexpected crime or departure from Gutted Mine')
 
 
+def lower_mine(g):
+    g.wait(0, 'Course player GuttedMine ', 180)
+    g.walk(route('lower-mine'))
+    g.shot('passage')
+    g.save('Deep')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1880,6 +1887,13 @@ def verify_run(out, seed, names):
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
         elif path.stem == 'Offering' and not saving:
             source = state
+        elif path.stem == 'PullRope' and not saving:
+            crime = state['native_crime']
+            check_workings(state, crime, 3)
+        elif path.stem == 'Deep' and saving:
+            check_workings(state, crime, 3)
+            require(math.dist(state['player']['position'][:3], route('lower-mine')[-1]) < 100,
+                    'Did not reach the lower mine')
         elif saving and path.stem in ('FirstBrother', 'SecondBrother', 'PullRope'):
             total = {'FirstBrother': 1, 'SecondBrother': 2, 'PullRope': 3}[path.stem]
             check_workings(state, crime, total)
@@ -2258,6 +2272,7 @@ CHAPTERS = {
     'petition': (petition, ['Accepted']),
     'gutted': (gutted, ['MineEntry']),
     'workings': (workings, ['FirstBrother', 'SecondBrother', 'PullRope']),
+    'lower-mine': (lower_mine, ['Deep']),
 }
 
 
