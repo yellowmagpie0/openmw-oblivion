@@ -365,7 +365,7 @@ resumptions from earned checkpoints as the route was extended.
 
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
-`unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks` and `flight` chapters use −100 for combat.
+`keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks` and `flight` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -483,6 +483,9 @@ the ramparts after 99 stalled near the stairs. It verified both
 briefings, Jearl’s activation and Spies through 25.
 Run 101 descended from the west rampart, waited for dusk and verified
 both bound items and the remaining duration of the boon.
+CTest 11 reached the Keeper before the fight stalled at the lip of
+the ramp. Run 105 used the outer edge and reduced difficulty from the
+same Reaper input. Run 106 also passed through the key from CTest 10.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

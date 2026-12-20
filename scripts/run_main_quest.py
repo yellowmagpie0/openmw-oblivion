@@ -209,7 +209,9 @@ def keeper(g):
     g.dialogue(pos, '098145')
     g.shot('keeper')
     g.click(988,655)
-    g.walk([(337,145,1826), (291,228,1894)])
+    # Stay on the outer edge of the spiral so the Keeper cannot pin us
+    # against the lip of the upper platform.
+    g.walk([(337,145,1826), (291,228,1894), (242,302,1952)])
     g.kill('0878d5', 58)
     time.sleep(1)
     g.save('KeeperDefeated')
@@ -1758,4 +1760,4 @@ CHAPTERS = {
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
-               difficulty_overrides={'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100})
+               difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100})
