@@ -134,6 +134,9 @@ and saved at the inn on the first attempt. Both runs accepted a stale
 travel package a day late. Run 355 used the pre-wait autosave calendar,
 waited six more days, found Alval at Olav’s and verified the kill at
 Leyawiin’s West Gate. The new date check accepts 242 and rejects 353.
+Run 344 climbed past Matilde three times. Run 356 crossed the landing
+before approaching the table, retraced the route and verified Alliance
+and Matilde from the same Guest checkpoint on the first attempt.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

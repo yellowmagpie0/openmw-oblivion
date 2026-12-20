@@ -47,6 +47,22 @@ class CourseTest(unittest.TestCase):
                 course.wait_for_fredas(g)
                 self.assertEqual([c.args[0] for c in g.rest.call_args_list], waits)
 
+    @patch.object(course.time, 'sleep')
+    def test_matilde_approach_retraces_the_landing(self, sleep):
+        import re
+        for y, detour in [(121, True), (410, False)]:
+            with self.subTest(y=y):
+                g = Mock()
+                line = f'Course location SkingradSummitmistManor (-4, {y}, -395)'
+                g.wait.side_effect = lambda pos, pattern, *args: re.search(pattern, line)
+                walked = []
+                g.walk.side_effect = lambda points: walked.append(list(points))
+                with patch.object(course, 'sheathe'), patch.object(course, 'door', side_effect=StopIteration):
+                    with self.assertRaises(StopIteration):
+                        course.matilde(g)
+                self.assertEqual([43, 243, -396] in walked[1], detour)
+                self.assertEqual(walked[1][::-1], walked[2])
+
     def test_quarters_exit_uses_current_floor(self):
         import re
         for coords, downstairs in [('2525.36, 606.13, 6385', False), ('1547.46, -753.77, 6257', True)]:
