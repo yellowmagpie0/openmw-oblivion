@@ -146,6 +146,9 @@ overencumbered. The input weighed 249.35 against 250 capacity. Runs
 364 and 365 dropped two spare weapons through inventory, defeated the
 zombie and verified Safe at the Grey Mare. Run 365 used the expanded
 tooltip area only when the original crop missed an item.
+Run 362 defeated Nels but could not leave his end of the cellar by
+walking through the shelves. Run 366 followed the north aisle back
+from his position and verified Released on the first attempt.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
