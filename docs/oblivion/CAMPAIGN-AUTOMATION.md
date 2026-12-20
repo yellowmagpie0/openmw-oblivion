@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Lower Hall rendezvous.
+The main quest currently covers the shore through the fourth Commentary.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -407,6 +407,8 @@ All 715 Python tests passed before this chapter in build/dark-auto-python21.
 CTest 07 stopped in the chapel after clearing the tower. Run 67 detected
 Savlian still outside and verified both Martin and the siege victory
 after waiting for Savlian to enter.
+Run 70 verified Baurus’s meeting from the gallery, Raven’s temporary
+gear during the ambush and the key and fourth volume at stage 90.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

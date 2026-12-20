@@ -15,7 +15,10 @@ ROBE, RAVEN_POWER = form(0x24DE2), form(0x97C1F)
 
 
 def verify(path, moment):
-    state = load_save(path)
+    verify_state(load_save(path), moment)
+
+
+def verify_state(state, moment):
     player = state["player"]
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)
     refs = {r["key"]: r for r in state["references"]}
@@ -52,6 +55,24 @@ def verify(path, moment):
     require(not any(i["base"] == BOOKS[3] for i in refs[RAVEN]["inventory"]), "Raven still has the fourth book")
 
 
+def verify_route(paths):
+    verify_events(paths, [
+        "setstage quest=" + QUEST + " stage=78",
+        "M5 door activation: result=teleport ref=" + form(0x22B88),
+        "Loading cell ImperialSewersElvenGardens02",
+        re.compile(r"Native NPC furniture: actor=" + re.escape(BAURUS)
+                   + r"(?: ref=" + re.escape(form(0x22DA5)) + r")? phase=3\b"),
+        "setstage quest=" + QUEST + " stage=79",
+        "setstage quest=" + QUEST + " stage=80",
+        "sayto topic=" + form(0x22CC6) + " info=" + form(0x22CF6),
+        "setstage quest=" + QUEST + " stage=85",
+        "Native NPC furniture: actor=" + BAURUS + " phase=0",
+        "sayto topic=" + form(0xD2) + " info=" + form(0x65555),
+        "M7 inventory add event: item=" + BOOKS[3],
+        "setstage quest=" + QUEST + " stage=90",
+    ])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("save", type=Path, nargs="+")
@@ -67,21 +88,7 @@ if __name__ == "__main__":
     if args.ambush_save:
         verify(args.ambush_save, "ambush")
     if args.route_log:
-        verify_events(args.route_log, [
-            "setstage quest=" + QUEST + " stage=78",
-            "M5 door activation: result=teleport ref=" + form(0x22B88),
-            "Loading cell ImperialSewersElvenGardens02",
-            re.compile(r"Native NPC furniture: actor=" + re.escape(BAURUS)
-                       + r"(?: ref=" + re.escape(form(0x22DA5)) + r")? phase=3\b"),
-            "setstage quest=" + QUEST + " stage=79",
-            "setstage quest=" + QUEST + " stage=80",
-            "sayto topic=" + form(0x22CC6) + " info=" + form(0x22CF6),
-            "setstage quest=" + QUEST + " stage=85",
-            "Native NPC furniture: actor=" + BAURUS + " phase=0",
-            "sayto topic=" + form(0xD2) + " info=" + form(0x65555),
-            "M7 inventory add event: item=" + BOOKS[3],
-            "setstage quest=" + QUEST + " stage=90",
-        ])
+        verify_route(args.route_log)
     if args.restart_log:
         verify_events([args.restart_log], [
             "Loading cell ImperialSewersElvenGardens02",

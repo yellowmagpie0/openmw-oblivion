@@ -867,6 +867,45 @@ def lower_hall(g):
     g.save('Hall')
 
 
+def gallery(g):
+    g.wait(0, 'Course player ImperialSewersElvenGardens01 ', 180)
+    pos = g.move('talk 032a17')
+    g.dialogue(pos, '022cec')
+    for key, info in zip('212', ('022cf3', '0a31bf', '0a31c1')):
+        g.key(key)
+        g.dialogue(pos, info)
+    g.click(987, 654)
+    time.sleep(1)
+    g.walk([(2363,1000,5428), (2106,798,5430), (2101,664,5488), (2101,523,5584),
+            (2100,391,5680), (2102,257,5736), (1956,230,5764), (1829,248,5764),
+            (1735,329,5764), (1684,455,5764)])
+    cross(g, '022b88', 'ImperialSewersElvenGardens02')
+    g.save('Gallery')
+    g.move('aim 032a17 45')
+    g.wait(pos, 'setstage quest=' + FORM + '01e727 stage=80', 100)
+    g.shot('gallery')
+    g.wait(pos, 'setstage quest=' + FORM + '01e727 stage=85', 120)
+    time.sleep(.7)
+    g.save('Ambush')
+    g.walk([(1465,3388,6396), (1324,3388,6396), (1159,3389,6396), (1107,3311,6356),
+            (1108,3197,6278), (1102,3089,6206), (1101,2967,6120), (1104,2848,6062)])
+    for ref in ('022ef7', '022ef8', '022ccc'):
+        g.wait(pos, 'native death callback: .*actor=' + FORM + ref + ' killer=', 60)
+    pos = g.move('use 022ccc')
+    time.sleep(1)
+    for name, y in (('raven', 572), ('commentary', 444)):
+        g.x('mousemove', 706, y)
+        time.sleep(.6)
+        g.shot(name)
+        g.x('click', 1)
+        g.click(470, 585)
+        time.sleep(1)
+    g.wait(pos, 'setstage quest=' + FORM + '01e727 stage=90', 8)
+    g.click(1076, 638)
+    time.sleep(1)
+    g.save('Fourth')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1032,7 +1071,12 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'South':
+        if path.stem in ('Gallery', 'Ambush', 'Fourth'):
+            from verify_sponsor_meeting import verify_route, verify_state
+            verify_state(state, 'handoff' if path.stem == 'Fourth' else path.stem.lower())
+            if saving and path.stem == 'Fourth':
+                verify_route([out / 'process.log'])
+        elif path.stem == 'South':
             from verify_baurus_lower_hall import BAURUS, SEWER, verify_wheel
             verify_wheel(state)
             ai = next(a for a in state['actor_ai'] if a['actor'] == BAURUS)
@@ -1154,6 +1198,7 @@ CHAPTERS = {
     'wheel': (wheel, ['Sluice']),
     'works': (works, ['Works']),
     'lower-hall': (lower_hall, ['South', 'Hall']),
+    'gallery': (gallery, ['Gallery', 'Ambush', 'Fourth']),
 }
 
 
