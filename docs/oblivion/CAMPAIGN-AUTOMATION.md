@@ -161,6 +161,10 @@ tried to sheathe mid-swing. Run 413 cleared both before travelling, then
 verified Oak and Kin on the first attempt. Run 412 verified both saves
 without either pursuer. All 752 Python tests passed before this change
 in `build/dark-auto-python27`.
+Brotherhood CTest 9 cleared 30 chapters before two attempts stalled
+beside the seated reader. The third loaded the revised path along
+the eastern side of the room and verified Hint and Invisibility. This
+is development evidence because the route changed during the run.
 Brotherhood CTest 8 cleared 15 chapters before a guard blocked the same
 prison corridor three times. In run 408 staying on one side also failed.
 Crossing from wall to wall on the landing led past him without striking
