@@ -141,6 +141,11 @@ Run 356 could not start Neville’s conversation from across the balcony.
 Runs 357–361 found that triggering it at the south end or during his
 early morning meal could strand him. Run 362 waited until the next
 evening and verified the conversation and both Neville checkpoints.
+CTest 02 reached Following but all three crypt attempts ended
+overencumbered. The input weighed 249.35 against 250 capacity. Runs
+364 and 365 dropped two spare weapons through inventory, defeated the
+zombie and verified Safe at the Grey Mare. Run 365 used the expanded
+tooltip area only when the original crop missed an item.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

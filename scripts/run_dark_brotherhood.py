@@ -1144,10 +1144,27 @@ def antidote(g):
     g.save('Following')
 
 
+def lighten_load(g):
+    from verify_noon_inscription import count
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    player = json.loads((g.out / load['live']).read_text())['player']
+    values = player['actor_values']
+    capacity = 5 * (values['strength.base'] + values.get('strength.modifier', 0))
+    # Leave room for a five-point Strength penalty during the zombie fight.
+    if capacity - values['encumbrance'] < 25:
+        for item, base in [('Iron Mace', '000d82'), ('Steel War Axe', '0229bd')]:
+            if count(player, int(base, 16)):
+                discard_spare(g, item, base, weapon=True)
+
+
 def escort(g):
     g.wait(0, 'Course player ChorrolChapelUndercroft', 180)
     time.sleep(4)
-    g.key('f')
+    lighten_load(g)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
     g.kill('03660a', 62)
     g.key('f')
     guarded(g, 'escape-crypt')
@@ -1383,7 +1400,11 @@ def discard_spare(g, item, base, *, weapon=False):
             for x in (155,198,239,281,325,367,409):
                 g.x('mousemove', x,y)
                 time.sleep(.65)
-                tooltip = reader.read(screen().crop((95,418,610,700)), 6)
+                image = screen()
+                tooltip = reader.read(image.crop((95,418,610,700)), 6)
+                # Long weapon tooltips can open above the inventory grid.
+                if weapon and item.lower() not in tooltip.lower():
+                    tooltip = reader.read(image.crop((95,343,610,700)), 6)
                 if item.lower() in tooltip.lower():
                     break
             else:

@@ -256,6 +256,24 @@ class CourseTest(unittest.TestCase):
             course.sewers(g)
             self.assertEqual(discard.call_count, 1 + int(old))
 
+    @patch.object(course, 'discard_spare')
+    def test_crypt_allows_for_strength_loss_and_missing_spares(self, discard):
+        from verify_noon_inscription import form
+        g = Mock(out=self.out)
+        (self.out / 'events.jsonl').write_text(json.dumps(dict(event='load-complete', live='loaded')))
+        for modifier, spares, drops in [(0, [0xD82, 0x229BD], 0), (-5, [0xD82, 0x229BD], 2),
+                                        (-5, [0x229BD], 1), (-5, [], 0)]:
+            with self.subTest(modifier=modifier, spares=spares):
+                values = {'strength.base': 55, 'strength.modifier': modifier, 'encumbrance': 249.35}
+                inventory = [dict(base=form(base), count=1) for base in spares]
+                player = dict(actor_values=values, inventory=inventory)
+                (self.out / 'loaded').write_text(json.dumps(dict(player=player)))
+                discard.reset_mock()
+                course.lighten_load(g)
+                self.assertEqual(discard.call_count, drops)
+                if drops:
+                    discard.assert_called_with(g, 'Steel War Axe', '0229bd', weapon=True)
+
     @patch('run_dark_brotherhood.time.sleep')
     @patch('oblivion_campaign_map.travel')
     @patch.object(course, 'leave_sanctuary')
