@@ -2316,8 +2316,16 @@ def brothers(g):
 def vigil(g):
     g.wait(0, 'Course player CheydinhalSanctuaryQuarters', 180)
     pos = g.move('locate 0250fc')
+    # Wait outside the quarters for her evening meal so the bed cannot block a strike.
+    sleeping = 'Native NPC furniture: actor=' + FORM + '0250fc ref=' + FORM + '04bbd6 phase=3'
     if g.wait(pos, r'Course location (\w*) ')[1] == 'CheydinhalSanctuaryQuarters':
-        g.move('sneak')
+        if sleeping in g.since(0):
+            exit_room(g, '04bbfd')
+            wait_until(g, 21)
+            door(g, '01846c', 'CheydinhalSanctuaryQuarters')
+            descend_quarters(g)
+        else:
+            g.move('sneak')
         purify(g, '0250fc')
         return
     exit_room(g, '04bbfd')

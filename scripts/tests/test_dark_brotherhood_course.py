@@ -346,6 +346,16 @@ class CourseTest(unittest.TestCase):
                 g.shot.assert_called_once_with('sibylla')
                 self.assertEqual(g.x.call_count, 2)
 
+    def test_avoid_fighting_across_telaendrils_bed(self):
+        g = Mock()
+        g.wait.side_effect = [None, (None, 'CheydinhalSanctuaryQuarters')]
+        g.since.return_value = f'Native NPC furniture: actor={course.FORM}0250fc ref={course.FORM}04bbd6 phase=3'
+        with patch.object(course, 'exit_room'), patch.object(course, 'door'), \
+                patch.object(course, 'wait_until') as wait, patch.object(course, 'purify') as attack:
+            course.vigil(g)
+        wait.assert_called_once_with(g, 21)
+        attack.assert_called_once_with(g, '0250fc')
+
     def test_follow_telaendril_on_the_correct_floor(self):
         import re
         for height, last in ((6392.875, [3639, 877, 6384]), (6129, [3892, -51, 6256])):
