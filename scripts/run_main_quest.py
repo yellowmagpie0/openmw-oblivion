@@ -759,13 +759,7 @@ def drain(g):
     g.wait(pos, transition.pattern, 60)
     cross(g, '02c394', 'ICElvenGardensDistrict02')
     # Stay close enough to keep the escort moving until he goes underground.
-    pos = g.mark()
-    for _ in range(60):
-        if transition.search(g.since(pos)):
-            break
-        g.move('approach 032a17', 35, interrupt=transition)
-        time.sleep(1)
-    g.wait(pos, transition.pattern)
+    follow_baurus(g, g.mark(), transition)
     g.walk([(26998,69437,3600)])
     cross(g, '022cea', 'ImperialSewersElvenGardens01')
     g.walk(route('drain'))

@@ -64,6 +64,17 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(attack < climb, z < 0)
                 g.save.assert_called_once_with('Stone')
 
+    def test_follow_baurus_until_a_late_door_transition(self):
+        import re
+        from unittest.mock import Mock, patch
+        game = Mock()
+        door = re.compile('door-transition-complete')
+        game.since.side_effect = [''] * 84 + [door.pattern]
+        with patch.object(course.time, 'sleep'):
+            course.follow_baurus(game, 17, door)
+        self.assertEqual(game.move.call_count, 84)
+        game.wait.assert_called_once_with(17, door.pattern)
+
     def test_baurus_can_meet_us_on_either_side_of_the_gate(self):
         from tempfile import TemporaryDirectory
         from verify_baurus_sewer_escort import BAURUS, ENTRANCE, QUEST, verify_route

@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-10` cover 139 and 35
-chapters respectively across 104 and 16 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-11` cover 139 and 36
+chapters respectively across 104 and 17 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -412,6 +412,9 @@ Savlian still outside and verified both Martin and the siege victory
 after waiting for Savlian to enter.
 Run 70 verified Baurus’s meeting from the gallery, Raven’s temporary
 gear during the ambush and the key and fourth volume at stage 90.
+CTest 08 verified 31 chapters before exhausting the outdoor follow loop.
+Run 71 passed the grate from that save. A focused test exercises the
+longer escort with a door transition after 84 follow commands.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
