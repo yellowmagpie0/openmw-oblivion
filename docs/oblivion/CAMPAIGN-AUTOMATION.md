@@ -362,6 +362,9 @@ at Cloud Ruler Temple. Run 39
 verified the welcome, Martin’s speech and the handoff to The Path of Dawn.
 Runs 40 and 41 deferred membership, checked the assignment with the
 briefing verifier and found Baurus and Astav in the boarding house.
+CTest run 05 stopped in the plaza. Runs 44 and 45 replayed both
+problem inputs successfully by fighting on the street before climbing
+and checking whether the Dremora had descended. Next is Baurus’s signal.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

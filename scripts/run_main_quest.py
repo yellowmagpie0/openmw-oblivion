@@ -356,10 +356,24 @@ def plaza(g):
     g.walk(route('plaza')[:6])
     g.shot('battle')
     g.walk(route('plaza')[6:])
-    if 'actor=' + FORM + '07200e killer=' not in g.since(0):
-        g.walk(route('roof'))
+    # Finish the street fight before climbing. The roof parapet prevents
+    # a direct approach to a surviving enemy in the square below.
     for actor in reversed(ATTACKERS):
+        if actor == form(0x7200E) or f'actor={actor} killer=' in g.since(0):
+            continue
+        death = re.compile(r'native death callback: .*actor=' + re.escape(actor) + ' killer=')
+        g.move(f'approach {actor[-6:]}', 40, interrupt=death)
         fight_with_allies(g, actor)
+    if 'actor=' + FORM + '07200e killer=' not in g.since(0):
+        pos = g.move('locate 07200e')
+        location = g.wait(pos, r'Course location \w+ \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+        if float(location[1]) > 11850:
+            g.move('trek -145563 -13120 11709', 40)
+            g.walk(route('roof'))
+        else:
+            death = re.compile(r'native death callback: .*actor=' + re.escape(form(0x7200E)) + ' killer=')
+            g.move('approach 07200e', 40, interrupt=death)
+        fight_with_allies(g, form(0x7200E))
     g.wait(0, 'setstage quest=' + FORM + '0224d8 stage=80', 100)
     g.key('f')
     g.shot('cleared')
