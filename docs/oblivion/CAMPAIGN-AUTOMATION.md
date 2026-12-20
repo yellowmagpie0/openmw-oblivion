@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-30` cover 139 and 67
-chapters respectively across 104 and 44 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-31` cover 139 and 68
+chapters respectively across 104 and 45 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through clearing Gutted Mine.
+The main quest currently covers the shore through the return to the entrance of Gutted Mine.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -571,7 +571,8 @@ from main-gzh2kr0o.
 The last two brethren attacked together. Runs 151–158 did not clear them
 at zero difficulty. Run 159 could not rest between the fights. Run 160
 used −100 and rested only after both deaths. All five counts, memorial
-lights, crime, health and stage 30 passed. Next is the return to Azura.
+lights, crime, health and stage 30 passed. Run 161 repeated those checks
+after reloading and walking back to the entrance. Next is the return to Azura.
 
 The original sewer integration and the armor pilot remain separate checks.
 

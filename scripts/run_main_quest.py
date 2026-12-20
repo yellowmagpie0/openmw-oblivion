@@ -1662,18 +1662,24 @@ def gutted(g):
     g.save('MineEntry')
 
 
+MINE_RAMP = [(-1290,71,418), (-1080,128,350), (-904,79,260), (-654,68,130), (-455,64,92), (-327,114,100)]
+
+
+MINE_DRIFT = [(-327,114,100), (-23,207,0), (348,276,-92), (493,315,-100), (640,344,-90),
+            (808,427,-98), (987,410,-94), (1110,357,-94), (1275,324,-100), (1446,366,-92),
+            (1528,568,-100), (1661,736,-94)]
+
+
 def workings(g):
     g.wait(0, 'Course player GuttedMine ', 180)
     pos = g.move('stance')
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
         g.key('f')
-    g.walk([(-1290,71,418), (-1080,128,350), (-904,79,260), (-654,68,130), (-455,64,92), (-327,114,100)])
+    g.walk(MINE_RAMP)
     g.kill('098209', 58, 24)
     g.rest(1)
     g.save('FirstBrother')
-    g.walk([(-327,114,100), (-23,207,0), (348,276,-92), (493,315,-100), (640,344,-90),
-            (808,427,-98), (987,410,-94), (1110,357,-94), (1275,324,-100), (1446,366,-92),
-            (1528,568,-100), (1661,736,-94)])
+    g.walk(MINE_DRIFT)
     g.kill('09820b', 58, 24, reach=125)
     g.rest(1)
     g.save('SecondBrother')
@@ -1728,6 +1734,20 @@ def last_brethren(g):
     time.sleep(1)
     g.rest(1)
     g.save('Freed')
+
+
+def mine_mouth(g):
+    g.wait(0, 'Course player GuttedMine ', 180)
+    g.walk([(1307,2153,-416), (1410,2305,-420), (1436,2533,-420)])
+    g.walk(reversed(route('lower-mine')))
+    g.walk([(2327,1063,-96), (2203,1236,-78), (2055,1140,-98), (1906,1173,-94),
+            (1785,999,-98), (1762,800,-96)])
+    g.walk(reversed(MINE_DRIFT))
+    g.walk(reversed(MINE_RAMP))
+    g.walk([(-1386,88,425)])
+    g.move('aim 015c4b 55')
+    g.shot('exit')
+    g.save('MineMouth')
 
 
 def closure_award(log):
@@ -1923,6 +1943,14 @@ def verify_run(out, seed, names):
         elif path.stem == 'Deep' and not saving:
             crime = state['native_crime']
             check_workings(state, crime, 3)
+        elif path.stem == 'Freed' and not saving:
+            from verify_gutted_mine import check
+            crime = state['native_crime']
+            check(path, True, crime)
+        elif path.stem == 'MineMouth' and saving:
+            from verify_gutted_mine import check
+            check(path, True, crime)
+            require(math.dist(state['player']['position'][:3], (-1386,88,425)) < 100, 'Missed the exit')
         elif path.stem == 'Freed' and saving:
             from verify_gutted_mine import check
             check(path, True, crime)
@@ -2312,6 +2340,7 @@ CHAPTERS = {
     'workings': (workings, ['FirstBrother', 'SecondBrother', 'PullRope']),
     'lower-mine': (lower_mine, ['Deep']),
     'last-brethren': (last_brethren, ['FourthBrother', 'Freed']),
+    'mine-mouth': (mine_mouth, ['MineMouth']),
 }
 
 
