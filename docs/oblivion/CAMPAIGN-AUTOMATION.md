@@ -87,6 +87,9 @@ pathfinding turned downhill on all three attempts in 309.
 Run 298 verified 49 chapters from Bruma before the upstairs route to
 the cellar stalled. Runs 313 and 314 verified Nels alone and release
 from the manor starting upstairs and downstairs respectively.
+Run 396 stopped three times beside a member standing between the pillar
+and the stairs. Run 403 took the northern side from the same Practice
+save and verified both brothers on the first attempt.
 Run 315 verified both brothers after detouring around the wall when
 the first fight ended near the stairs.
 Run 316 crossed the river from the same camp after three failures in
