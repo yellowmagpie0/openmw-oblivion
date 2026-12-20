@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-19` cover 139 and 56
-chapters respectively across 104 and 37 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-20` cover 139 and 58
+chapters respectively across 104 and 39 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the lead to Azura’s shrine.
+The main quest currently covers the shore through obtaining glow dust in Bruma.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -537,6 +537,9 @@ CTest 13 passed 34 chapters before Baurus stopped on the stairs on
 three attempts. Run 131 could not wait in the sewer. Probe 134 passed
 on the left and let him catch up. Run 135 used this route from Works
 and verified the stage 76 meeting and decision.
+
+Runs 130 and 136 joined the Bruma guild and transferred a single sample
+of glow dust with unchanged crime. This route still needs level two.
 
 The original sewer integration and the armor pilot remain separate checks.
 

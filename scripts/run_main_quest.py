@@ -1480,6 +1480,26 @@ def enrollment(g):
     g.save('Member')
 
 
+def glow_dust(g):
+    g.wait(0, 'Course player BrumaMagesGuild ', 180)
+    g.walk([(-64,414,-352), (-187,304,-352), (-180,111,-352), (-328,110,-352),
+            (-486,115,-352), (-469,-45,-352), (-465,-170,-352), (-671,-184,-422),
+            (-685,-18,-508), (-665,136,-576), (-528,118,-576), (-515,109,-576)])
+    cross(g, '049186', 'BrumaMagesGuildBasement')
+    g.walk([(-602,-16,-128), (-458,-8,-128), (-296,-11,-128), (14,-13,-128),
+            (166,-21,-128), (164,78,-128)])
+    pos = g.move('use 04d4a5')
+    g.wait(pos, 'result=animated ref=' + FORM + '04d4a5')
+    time.sleep(2)
+    g.walk([(166,239,-128), (51,542,-128), (-8,519,-128)])
+    g.move('aim 053b7d 0')
+    g.shot('dust')
+    pos = g.move('use 053b7d')
+    g.wait(pos, 'result=taken ref=' + FORM + '053b7d')
+    time.sleep(1)
+    g.save('Dust')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1665,7 +1685,15 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif path.stem == 'Dust':
+            from verify_azura_glow_dust import DUST, PLACED_DUST
+            sample = next(r for r in state['references'] if r['key'] == PLACED_DUST)
+            require(count(state['player'], DUST) == 1 and sample['deleted'] and sample['custom_state']['count'] == 0,
+                    'The placed glow dust did not transfer to the player')
+            if saving:
+                require(state['native_crime'] == crime, 'Crime changed during guild pickup')
         elif path.stem == 'Member':
+            crime = state['native_crime']
             from verify_azura_glow_dust import GUILD, GUILD_HALL, JOIN, DUST
             player = state['player']
             join = next(q for q in state['quests'] if q['quest'] == JOIN)
@@ -1964,6 +1992,7 @@ CHAPTERS = {
     'warning': (warning, ['Warning']),
     'artifact': (artifact, ['Briefed', 'ShrineLead']),
     'enrollment': (enrollment, ['Member']),
+    'glow-dust': (glow_dust, ['Dust']),
 }
 
 

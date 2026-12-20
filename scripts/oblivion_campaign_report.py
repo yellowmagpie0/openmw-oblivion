@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'glow-dust': ('A pinch of light', 'dust', 'One sample of glow dust from the guild will serve as an offering to Azura.'),
     'enrollment': ('Bruma Mages Guild', 'jeanne', 'Jeanne Frasoric welcomes a new associate to the guild.'),
     'artifact': ('Modern Heretics', 'heretics', 'Martin needs a Daedric artifact. A book on his desk points the way to Azura’s shrine.'),
     'warning': ('A warning for Bruma', 'warning', 'In the morning, Jauffre hears what the spies planned for Cloud Ruler Temple.'),
