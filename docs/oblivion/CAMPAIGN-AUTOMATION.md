@@ -436,6 +436,9 @@ selected the east gate. It checked one new discovery and stage 20 in
 the cavern. All 720 Python tests passed in build/dark-auto-python22.
 Run 79 handled the doorkeeper’s second greeting during the opening
 animation, then verified the player past the open gate at stage 30.
+CTest 09 saved before Martin followed the player indoors. Run 81
+passed from the same Defended save after waiting for both follow
+orders and Martin’s arrival.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

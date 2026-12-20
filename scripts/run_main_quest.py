@@ -529,7 +529,10 @@ def amulet(g):
     g.dialogue(pos, '01ee2e')
     g.shot('amulet')
     g.click(988, 655)
-    time.sleep(3)
+    # Martin can still be in the courtyard when Jauffre finishes speaking.
+    for actor, package in [('01e745', '064c4b'), ('01cb98', '01ee32')]:
+        g.wait(pos, 'actor=' + FORM + actor + ' package=' + FORM + package + ' .*reason=intent-resolved', 90)
+    g.wait(pos, 'actor=' + FORM + '01e745 package=' + FORM + '064c4b .*reason=destination-reached', 120)
     g.save('TempleBound')
 
 
