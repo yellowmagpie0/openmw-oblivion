@@ -1443,6 +1443,31 @@ def artifact(g):
     g.save('ShrineLead')
 
 
+def enrollment(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.walk([(0,-208,-383)])
+    cross(g, '031468', 'CloudRulerTempleExterior')
+    travel(g, 'Castle Bruma')
+    g.walk(route('bruma-guild'))
+    cross(g, '030409', 'BrumaMagesGuild')
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if hour != 9:
+        g.rest((9 - hour) % 24)
+    pos = g.move('talk 00bf55', 90)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '00bf55 ')
+    time.sleep(1)
+    g.click(992,409)
+    g.dialogue(pos, '02d27b')
+    g.key('1')
+    g.dialogue(pos, '02d286')
+    g.wait(pos, '_0002d286_3.mp3')
+    g.shot('jeanne')
+    g.click(987,654)
+    time.sleep(1)
+    g.save('Member')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1628,6 +1653,14 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif path.stem == 'Member':
+            from verify_azura_glow_dust import GUILD, GUILD_HALL, JOIN, DUST
+            player = state['player']
+            join = next(q for q in state['quests'] if q['quest'] == JOIN)
+            factions = next(b['factions'] for b in state['native_actor_bases'] if b['base'] == form(7))
+            require(player['cell'] == GUILD_HALL and [GUILD, 0] in factions and join['stage'] == 50
+                    and count(player, 0x2229C) == 1 and count(player, 0x26D8B) == 1
+                    and count(player, DUST) == 0, 'Expected membership, key and charter before collecting glow dust')
         elif path.stem in ('Briefed', 'ShrineLead'):
             from verify_martins_daedric_artifact_lead import verify_checkpoint
             verify_checkpoint(path, path.stem == 'ShrineLead')
@@ -1918,6 +1951,7 @@ CHAPTERS = {
     'search': (search, ['Evidence']),
     'warning': (warning, ['Warning']),
     'artifact': (artifact, ['Briefed', 'ShrineLead']),
+    'enrollment': (enrollment, ['Member']),
 }
 
 
