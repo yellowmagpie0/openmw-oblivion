@@ -1204,7 +1204,11 @@ def approach_ocheeva(g, here, *, well=False):
         try:
             g.move('step 3930 1056 6385', 4)
         except TimeoutError:
-            swing(g, '04bbc4')
+            # The office door opens into the corridor. Step back while it swings
+            # so it cannot pin the player against the wall beside the hinge.
+            pos = g.move('use 04bbc4')
+            g.wait(pos, 'result=animated ref=' + FORM + '04bbc4')
+            g.walk([(3647, 1061, 6385), (3745, 1056, 6385)])
             g.move('step 3930 1056 6385')
         if not well:
             g.walk([(4075,1100,6385)])
