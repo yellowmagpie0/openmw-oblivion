@@ -2689,14 +2689,16 @@ def duel(g):
     guarded(g, 'jghasta')
     door(g, '0303fe', 'BrumaJGhastasHouse ')
     guarded(g, 'jghasta-trapdoor')
-    door(g, '0661cb', 'BrumaJGhastasHouseTrainingRoom')
+    # J'Ghasta can start talking before the first player update downstairs.
     g.save('Training')
     greeting = re.compile('Native dialogue menu: .*info=' + FORM + '05178e')
-    pos = g.mark()
+    pos = g.move('use 0661cb')
+    g.wait(pos, 'result=teleport ref=' + FORM + '0661cb')
+    g.wait(pos, 'Course player BrumaJGhastasHouseTrainingRoom|' + greeting.pattern, 90)
     for point in ('1410 1661 6962', '1634 1664 6846', '2008 1729 6836'):
-        g.move('step ' + point, interrupt=greeting)
         if greeting.search(g.since(pos)):
             break
+        g.move('step ' + point, interrupt=greeting)
     g.dialogue(pos, '05178e')
     g.key('2')
     g.dialogue(pos, '05179c')

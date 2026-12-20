@@ -114,6 +114,9 @@ In 316 leaving the inn at 10 a.m. blocked travel three times. Probe
 335 captured the enemies nearby warning, 336 waited eight seconds and
 337 tried leaving the square. Runs 338 and 339 left at 1 a.m. and
 verified Well and Vows from the Caelia saves of 316 and 230.
+J’Ghasta greeted Bendu before the first training room player update
+in 340. Run 341 took the Training checkpoint at the trapdoor,
+handled the immediate greeting and verified the duel.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
