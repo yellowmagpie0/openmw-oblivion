@@ -1247,14 +1247,19 @@ def handoff(g):
     g.save('BookDelivered')
 
 
-def spies(g):
-    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+def approach_jauffre(g):
     pos = g.move('locate 01cb98')
     cell = g.wait(pos, r'Course location (\w+)')[1]
     if cell == 'CloudRulerTempleWestWing':
         pos = g.move('talk 03fe81', 45)
         g.wait(pos, 'Course player CloudRulerTempleWestWing ', 90)
     pos = g.move('talk 01cb98', 60)
+    return pos, cell
+
+
+def spies(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    pos, cell = approach_jauffre(g)
     g.wait(pos, 'Native dialogue menu: actor=' + FORM + '01cb98 ')
     time.sleep(1)
     g.click(928,555)
@@ -1378,6 +1383,30 @@ def search(g):
     g.click(345,146)
     time.sleep(1)
     g.save('Evidence')
+
+
+def warning(g):
+    g.wait(0, 'Course player BrumaJearlsHouseBasement ', 180)
+    g.walk([(341,0,-128), (65,-22,-128), (-61,8,-86)])
+    cross(g, '01e6ab', 'BrumaJearlsHouse')
+    g.walk([(227,-328,-194), (279,-225,-206), (361,-113,-206), (383,3,-206)])
+    cross(g, '0303d3', 'BrumaExterior07')
+    travel(g, 'Cloud Ruler Temple')
+    g.walk(route('return-temple'))
+    cross(g, '031494', 'CloudRulerTempleGreatHall')
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if hour != 8:
+        g.rest((8 - hour) % 24)
+    pos, _ = approach_jauffre(g)
+    g.dialogue(pos, '02006b')
+    g.key('1')
+    g.dialogue(pos, '020085')
+    g.wait(pos, '_00020085_3.mp3')
+    g.shot('warning')
+    g.click(987,654)
+    time.sleep(1)
+    g.save('Warning')
 
 
 def closure_award(log):
@@ -1565,6 +1594,9 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
+        elif path.stem == 'Warning':
+            from verify_jauffres_spy_report import verify_report
+            verify_report(path, rooms=(form(0x313AE), form(0x3FE50)))
         elif path.stem in ('Authorized', 'Evidence'):
             from verify_brumas_spy_orders import verify
             verify(path, 70 if path.stem == 'Authorized' else 80, allow_hall=True)
@@ -1847,6 +1879,7 @@ CHAPTERS = {
     'ambush': (ambush, ['FirstSpy', 'Encounter']),
     'authorization': (authorization, ['Authorized']),
     'search': (search, ['Evidence']),
+    'warning': (warning, ['Warning']),
 }
 
 

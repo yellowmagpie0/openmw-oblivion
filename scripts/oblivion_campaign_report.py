@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'warning': ('A warning for Bruma', 'warning', 'In the morning, Jauffre hears what the spies planned for Cloud Ruler Temple.'),
     'search': ('Under the floorboards', 'scroll', 'In Jearl’s basement, orders from the Mythic Dawn reveal the plot against Bruma.'),
     'authorization': ('Castle Bruma', 'permission', 'Captain Burd authorizes a search of Jearl’s home.'),
     'ambush': ('The dusk patrol', 'keys', 'The spies fall at Hestra. Jearl’s keys point back to Bruma.'),

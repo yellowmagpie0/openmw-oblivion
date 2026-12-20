@@ -9,7 +9,7 @@ from verify_lake_arrius_passage import count, form, load_save, require, verify_e
 from verify_spies_briefing import JAUFFRE, SPIES
 
 
-def verify_report(path):
+def verify_report(path, *, rooms=(form(0xADD),)):
     state = load_save(path)
     player = state["player"]
     quest = next(q for q in state["quests"] if q["quest"] == SPIES)
@@ -20,8 +20,8 @@ def verify_report(path):
     require(count(player, 0xC026) == 1 and state["quest_book_flags"].get(form(0xC026)) is False,
             f"{path}: the reported orders should remain as an ordinary scroll")
     jauffre = next(r for r in state["references"] if r["key"] == JAUFFRE)
-    require(player["cell"] == jauffre["cell"] == form(0xADD) and jauffre["enabled"] and not jauffre["deleted"],
-            f"{path}: expected Jauffre and the player in the temple's East Wing")
+    require(player["cell"] == jauffre["cell"] in rooms and jauffre["enabled"] and not jauffre["deleted"],
+            f"{path}: expected Jauffre and the player in the expected temple room")
     for blade in state["references"]:
         if blade["key"] in (form(0x375A0), form(0x375A1)) and blade["cell"] == jauffre["cell"]:
             require(math.dist(jauffre["position"][:3], blade["position"][:3]) >= 48,

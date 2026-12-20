@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-17` cover 139 and 54
-chapters respectively across 104 and 35 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-18` cover 139 and 55
+chapters respectively across 104 and 36 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the search of Jearl’s house.
+The main quest currently covers the shore through the report to Jauffre.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -502,6 +502,8 @@ Run 108 reached Burd but failed to publish the journal. Run 109
 verified permission to search Jearl’s house and published the report.
 Run 110 checked the unlocked hatch, one copy of the orders, a resolved
 journal entry at stage 80 and no bounty.
+Run 113 followed Jauffre to the West Wing, verified the warning to
+Bruma and checked that the orders became an ordinary scroll.
 
 The original sewer integration and the armor pilot remain separate checks.
 
