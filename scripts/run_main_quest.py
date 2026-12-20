@@ -1645,6 +1645,15 @@ def petition(g):
     g.save('Accepted')
 
 
+def gutted(g):
+    g.wait(0, 'Course player AzuraShrineExterior ', 180)
+    g.walk(route('gutted'))
+    g.move('aim 017529 50')
+    g.shot('mine')
+    cross(g, '017529', 'GuttedMine')
+    g.save('MineEntry')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1831,6 +1840,14 @@ def verify_run(out, seed, names):
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
         elif path.stem == 'Offering' and not saving:
+            source = state
+        elif path.stem == 'MineEntry' and saving:
+            from verify_gutted_mine import check
+            require(state['player']['cell'] == FORM + '015c40', 'Expected Gutted Mine')
+            check(path, False, source['native_crime'])
+        elif path.stem == 'Accepted' and not saving:
+            from verify_azura_offering import verify_offering
+            verify_offering(path, state, state, True)
             source = state
         elif path.stem == 'Accepted' and saving:
             from verify_azura_offering import verify_offering
@@ -2195,6 +2212,7 @@ CHAPTERS = {
     'shrine-road': (shrine_road, ['Arrival']),
     'dawn': (dawn, ['Dawn']),
     'petition': (petition, ['Accepted']),
+    'gutted': (gutted, ['MineEntry']),
 }
 
 

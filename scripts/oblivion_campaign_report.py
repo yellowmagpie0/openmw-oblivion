@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'gutted': ('Gutted Mine', 'mine', 'Beyond the snowfields lies the door Azura unsealed.'),
     'petition': ('The afflicted brethren', 'azura', 'Azura takes the glow dust and asks Bendu to free five followers trapped in Gutted Mine.'),
     'dawn': ('The first light', 'mels', 'Mels Maryon explains when Azura will hear a petition.'),
     'shrine-road': ('The high road', 'statue', 'Above Lake Arrius, the mountain path leads to the shrine of Azura.'),
