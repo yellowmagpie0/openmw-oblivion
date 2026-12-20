@@ -107,6 +107,20 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(game.move.call_count, 84)
         game.wait.assert_called_once_with(17, door.pattern)
 
+    def test_pass_baurus_only_after_a_stall_on_the_sewer_stairs(self):
+        import re
+        from unittest.mock import Mock, patch
+        sample = 'Course player ImperialSewersElvenGardens01 (3545.5, 880.8, 5313)\n'
+        for trace, expected in [(sample * 11, 0), (sample * 12, 1),
+                                (sample.replace('Gardens01', 'Gardens03') * 12, 0),
+                                (sample * 11 + sample.replace('880.8', '1020.0'), 0)]:
+            with self.subTest(trace=trace), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.since.side_effect = [trace, trace, 'meeting']
+                course.follow_baurus(g, 0, re.compile('meeting'))
+                self.assertEqual(g.walk.call_count, expected)
+                g.wait.assert_called_once_with(0, 'meeting')
+
     def test_baurus_can_meet_us_on_either_side_of_the_gate(self):
         from tempfile import TemporaryDirectory
         from verify_baurus_sewer_escort import BAURUS, ENTRANCE, QUEST, verify_route

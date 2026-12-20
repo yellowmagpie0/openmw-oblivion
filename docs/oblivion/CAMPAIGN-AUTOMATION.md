@@ -533,6 +533,11 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 13 passed 34 chapters before Baurus stopped on the stairs on
+three attempts. Run 131 could not wait in the sewer. Probe 134 passed
+on the left and let him catch up. Run 135 used this route from Works
+and verified the stage 76 meeting and decision.
+
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

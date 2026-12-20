@@ -855,9 +855,21 @@ def check_works(state):
 
 
 def follow_baurus(g, pos, stop):
+    crossed = False
     for _ in range(180):
-        if stop.search(g.since(pos)):
+        trace = g.since(pos)
+        if stop.search(trace):
             break
+        # If Baurus stops on the stairs, pass on the left and give him
+        # room to catch up across the bridge before falling in behind him.
+        if not crossed:
+            steps = re.findall(r'Course player ImperialSewersElvenGardens01 \(([-.0-9]+), ([-.0-9]+),', trace)
+            if len(steps) >= 12 and all(math.hypot(float(x) - 3547, float(y) - 880) < 55 for x, y in steps[-12:]):
+                g.walk([(3491,886,5313), (3487,1044,5408), (3510,1110,5408),
+                        (3532,1223,5492), (3291,1215,5462), (3142,1151,5422)])
+                time.sleep(8)
+                crossed = True
+                continue
         g.move('approach 032a17', 120, interrupt=stop)
         time.sleep(1)
     g.wait(pos, stop.pattern)
