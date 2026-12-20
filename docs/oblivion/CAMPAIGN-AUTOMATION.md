@@ -155,6 +155,9 @@ shorter route around the gallery, obtained the key and returned to the door.
 In 366 Cingor attacked on the way to the pond. Run 369 waited for
 the final dagger swing to finish before sheathing, verified zero bounty
 at Pond and landed the Rose on Phillida. Swim and Felled both passed.
+Run 369 timed out on the first uphill turn after Foothills three times.
+Run 370 walked east around the rocks before turning uphill and verified
+Summit on the first attempt from that save.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

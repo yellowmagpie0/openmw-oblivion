@@ -3475,6 +3475,14 @@ def bank(g):
     g.save('Bank')
 
 
+def summit(g):
+    g.wait(0, 'Course player ', 180)
+    # Skirt the outcrop on its east side before turning uphill.
+    g.walk([(163816,-11490,797), (163943,-11578,797), (164001,-11631,792),
+            (164072,-11781,855), (164099,-11854,851), (164094,-11932,827), (164049,-11991,828)])
+    trek(g, 'Summit')
+
+
 def foothills(g):
     g.wait(0, 'Course player ', 180)
     g.move('vault 160056 -8326 878', 25)
@@ -3677,7 +3685,7 @@ CHAPTERS = {
     'river': (river, ['River']),
     'bank': (bank, ['Bank']),
     'foothills': (foothills, ['Foothills']),
-    'summit': (lambda g: trek(g, 'Summit'), ['Summit']),
+    'summit': (summit, ['Summit']),
     'valley': (lambda g: trek(g, 'Valley'), ['Valley']),
     'leafrot-trail': (lambda g: trek(g, 'LeafrotTrail'), ['LeafrotTrail']),
     'study': (study, ['CaveEntrance', 'Discovery']),
