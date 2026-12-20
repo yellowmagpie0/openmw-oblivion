@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-29` cover 139 and 66
-chapters respectively across 104 and 43 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-30` cover 139 and 67
+chapters respectively across 104 and 44 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the lower passage of Gutted Mine.
+The main quest currently covers the shore through clearing Gutted Mine.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -407,7 +407,8 @@ resumptions from earned checkpoints as the route was extended.
 
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
-`keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks` and `flight` chapters use −100 for combat.
+`keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
+`last-brethren` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -567,6 +568,10 @@ Run 150 passed all five chapters from Arrival through Deep with no retries.
 Its ShrineDawn checkpoint keeps the Path of Dawn verifier separate. Both
 the Blades briefing and the subsequent inn checkpoint passed reinspection
 from main-gzh2kr0o.
+The last two brethren attacked together. Runs 151–158 did not clear them
+at zero difficulty. Run 159 could not rest between the fights. Run 160
+used −100 and rested only after both deaths. All five counts, memorial
+lights, crime, health and stage 30 passed. Next is the return to Azura.
 
 The original sewer integration and the armor pilot remain separate checks.
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'last-brethren': ('The fourth brother', 'orc', 'An afflicted Orc guards the approach to the last chamber.'),
     'lower-mine': ('Below the workings', 'passage', 'Bendu descends through the opened passage in search of the last two brethren.'),
     'workings': ('A hidden passage', 'rope', 'Three of the afflicted are at rest. A pull rope opens the way deeper into the mine.'),
     'gutted': ('Gutted Mine', 'mine', 'Beyond the snowfields lies the door Azura unsealed.'),

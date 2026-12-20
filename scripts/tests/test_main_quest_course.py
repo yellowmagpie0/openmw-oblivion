@@ -84,6 +84,19 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'death count'):
             course.check_workings(state, {}, 1)
 
+    def test_last_brethren_rests_only_after_both_fights(self):
+        from unittest.mock import Mock, patch
+        for joined in (False, True):
+            g = Mock()
+            g.wait.return_value = (None, 'true')
+            g.since.return_value = ('melee hit committed: actor=' + form(0x98208) +
+                                    ' id=10 victim=dynamic:player') if joined else ''
+            with self.subTest(joined=joined), patch.object(course.time, 'sleep'):
+                course.last_brethren(g)
+                self.assertEqual('approach 098208' in [c.args[0] for c in g.move.call_args_list], not joined)
+                self.assertEqual([c[0] for c in g.method_calls if c[0] in ('kill', 'rest', 'save')],
+                                 ['kill', 'save', 'kill', 'rest', 'save'])
+
     def test_burd_can_change_rooms_during_the_approach(self):
         from unittest.mock import Mock, patch
         for destination in ('BrumaCastleGreatHall', 'BrumaCastleBarracks'):

@@ -1694,7 +1694,7 @@ def check_workings(state, crime, total):
     script = next(s for s in state['script_instances'] if s['context'] == AZURA and '/quest/' in s['unit'])
     require(script['locals'][0]['value'] == total, 'Incorrect number of freed brethren')
     counts = {d['base']: d['count'] for d in state['native_death_counts']}
-    slain = {FORM + ref for ref in ('098209', '09820b', '09820a')[:total]}
+    slain = {FORM + ref for ref in ('098209', '09820b', '09820a', '098207')[:total]}
     for ref, base in BRETHREN.items():
         require(counts.get(base, 0) == int(ref in slain), 'Incorrect death count for ' + ref)
     require(state['native_crime'] == crime and state['player']['cell'] == FORM + '015c40',
@@ -1706,6 +1706,28 @@ def lower_mine(g):
     g.walk(route('lower-mine'))
     g.shot('passage')
     g.save('Deep')
+
+
+def last_brethren(g):
+    g.wait(0, 'Course player GuttedMine ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    g.walk([(1436,2533,-420), (1410,2305,-420)])
+    g.move('aim 098207 60')
+    g.shot('orc')
+    g.kill('098207', 58, reach=124)
+    g.save('FourthBrother')
+    # The fifth brother can join the fight or stay in the far chamber.
+    attack = 'melee hit committed: actor=' + FORM + '098208 .*victim=dynamic:player'
+    if not re.search(attack, g.since(0)):
+        g.move('approach 098208', 40, interrupt=re.compile(attack))
+    g.wait(0, attack, 12)
+    g.kill('098208', 58, reach=115)
+    g.wait(0, 'setstage quest=' + FORM + '0146a2 stage=30')
+    time.sleep(1)
+    g.rest(1)
+    g.save('Freed')
 
 
 def closure_award(log):
@@ -1898,6 +1920,14 @@ def verify_run(out, seed, names):
         elif path.stem == 'PullRope' and not saving:
             crime = state['native_crime']
             check_workings(state, crime, 3)
+        elif path.stem == 'Deep' and not saving:
+            crime = state['native_crime']
+            check_workings(state, crime, 3)
+        elif path.stem == 'Freed' and saving:
+            from verify_gutted_mine import check
+            check(path, True, crime)
+        elif path.stem == 'FourthBrother' and saving:
+            check_workings(state, crime, 4)
         elif path.stem == 'Deep' and saving:
             check_workings(state, crime, 3)
             require(math.dist(state['player']['position'][:3], route('lower-mine')[-1]) < 100,
@@ -2281,10 +2311,12 @@ CHAPTERS = {
     'gutted': (gutted, ['MineEntry']),
     'workings': (workings, ['FirstBrother', 'SecondBrother', 'PullRope']),
     'lower-mine': (lower_mine, ['Deep']),
+    'last-brethren': (last_brethren, ['FourthBrother', 'Freed']),
 }
 
 
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
-               difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100})
+               difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
+                                     'last-brethren': -100})
