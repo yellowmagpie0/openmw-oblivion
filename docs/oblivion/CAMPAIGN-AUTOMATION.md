@@ -117,6 +117,9 @@ verified Well and Vows from the Caelia saves of 316 and 230.
 J’Ghasta greeted Bendu before the first training room player update
 in 340. Run 341 took the Training checkpoint at the trapdoor,
 handled the immediate greeting and verified the duel.
+Run 333 stalled at the second sewer crossing three times. In 343
+Bendu waited on the wider ledge and struck the two pursuing creatures
+from farther away. The same Tunnels input passed through LastSewer.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

@@ -509,6 +509,10 @@ def path(g, label):
         except TimeoutError:
             if not hit.search(g.since(pos)):
                 raise
+        # Give pursuing creatures time to catch up on the wide ledge.
+        # Turning to fight on the narrow crossing can knock Bendu into the channel.
+        if label == 'sewers' and point == [897, 1963, 6876]:
+            time.sleep(6)
         attack = hit.search(g.since(pos))
         if attack:
             if label == 'middle':
@@ -523,7 +527,10 @@ def path(g, label):
                     time.sleep(.6)
             else:
                 g.key('f')
-            g.kill(attack[1], 18 if attack[1] in ('054044', '054045', '054046') else 55)
+            if label == 'sewers' and attack[1] in ('06bc08', '06bc09'):
+                g.kill(attack[1], 55, reach=132)
+            else:
+                g.kill(attack[1], 18 if attack[1] in ('054044', '054045', '054046') else 55)
             g.key('f')
             g.walk([point])
 
