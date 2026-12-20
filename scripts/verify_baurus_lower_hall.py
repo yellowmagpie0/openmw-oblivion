@@ -31,6 +31,11 @@ def verify_save(path):
             "Baurus must be available in the player's cell")
     require(dist(actor["position"][:3], LOWER_HALL) < 300 and dist(player["position"][:3], LOWER_HALL) < 350,
             "Both characters must have arrived at the Lower Hall rendezvous")
+    verify_wheel(state)
+
+
+def verify_wheel(state):
+    refs = {r["key"]: r for r in state["references"]}
     for key in (WHEEL, GATE):
         pose = refs[key]["custom_state"]
         require(pose["obscript.animation_group"].lower() == "forward" and pose["obscript.animation_progress"] == 1,

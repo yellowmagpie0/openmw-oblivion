@@ -769,6 +769,28 @@ def drain(g):
     g.save('Drain')
 
 
+def wheel(g):
+    g.wait(0, 'Course player ImperialSewersElvenGardens01 ', 180)
+    g.walk(route('wheel'))
+    g.move('aim 0830ae 0')
+    g.wait(0, 'playgroup ref=' + FORM + '0830ac group=Forward played=true', 100)
+    time.sleep(12)
+    g.shot('wheel')
+    g.save('Sluice')
+
+
+def check_wheel(state):
+    from verify_baurus_lower_hall import verify_wheel
+    from verify_baurus_sewer_escort import BAURUS, QUEST, SEWER
+    verify_wheel(state)
+    quest = next(q for q in state['quests'] if q['quest'] == QUEST)
+    life = next(a for a in state['native_actor_life'] if a['actor'] == BAURUS)
+    player = state['player']
+    require(quest['running'] and quest['stage'] == 75 and player['cell'] == SEWER
+            and player['actor_values']['health.current'] > 0 and life['phase'] == 0,
+            'Escort lost at the wheel')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -934,7 +956,15 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Drain':
+        if path.stem == 'Sluice':
+            check_wheel(state)
+            if saving:
+                from verify_baurus_lower_hall import GATE, WHEEL, verify_events as sewer_events
+                sewer_events([out / 'process.log'], [
+                    'actor=' + FORM + '032a17 package=' + FORM + '09589a phase=6->7',
+                    'playgroup ref=' + WHEEL + ' group=Forward played=true',
+                    'playgroup ref=' + GATE + ' group=Forward played=true'])
+        elif path.stem == 'Drain':
             from verify_baurus_sewer_escort import verify_route, verify_state
             verify_state(state)
             if saving:
@@ -1028,6 +1058,7 @@ CHAPTERS = {
     'scholar': (scholar, ['Scholar']),
     'first-edition': (first_edition, ['Sponsor']),
     'drain': (drain, ['Drain']),
+    'wheel': (wheel, ['Sluice']),
 }
 
 
