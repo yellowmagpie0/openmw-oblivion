@@ -226,6 +226,24 @@ class CourseTest(unittest.TestCase):
             course.sewers(g)
             self.assertEqual(discard.call_count, 1 + int(old))
 
+    @patch('run_dark_brotherhood.time.sleep')
+    @patch('oblivion_campaign_map.travel')
+    @patch.object(course, 'leave_sanctuary')
+    def test_chorrol_can_reply_to_dar_ma_and_resume(self, leave, travel, sleep):
+        greeting = f'Native dialogue menu: actor={course.FORM}0280fa info={course.FORM}02809c choices=2'
+        points = json.loads((course.DRIVER / 'paths.json').read_text())['chorrol']
+        for interrupted in [False, True]:
+            g = Mock()
+            g.since.side_effect = [greeting if interrupted else ''] + [''] * (len(points) - 1)
+            course.chorrol(g)
+            self.assertEqual(g.move.call_count, len(points) + int(interrupted))
+            if interrupted:
+                g.key.assert_called_once_with('2')
+                self.assertEqual(g.move.call_args_list[0].args, g.move.call_args_list[1].args)
+            else:
+                g.key.assert_not_called()
+            g.save.assert_called_once_with('Chorrol')
+
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '

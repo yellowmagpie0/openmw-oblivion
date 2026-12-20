@@ -873,6 +873,8 @@ def exit_room(g, ref):
         location = g.wait(pos, r'Course player CheydinhalSanctuaryQuarters \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)\)')
         x, y, z = map(float, location.groups())
         if not (x > 2300 and y > 400 and z > 6360):
+            if y < -950:
+                g.move("step 1660 -833 6257", 35)
             g.walk([(1634,-369,6257), (1702,-215,6257), (2035,-122,6257), (2370,-60,6257),
                     (2587,115,6257), (2561,275,6270), (2492,422,6377), (2480,575,6385)])
     pos = g.move('talk ' + ref, 45)
@@ -899,7 +901,18 @@ def chorrol(g):
     from oblivion_campaign_map import travel
     leave_sanctuary(g)
     travel(g, 'Chorrol South Gate')
-    path(g, 'chorrol')
+    greeting = re.compile(f'Native dialogue menu: actor={FORM}0280fa info={FORM}02809c ')
+    for point in json.loads((DRIVER / 'paths.json').read_text())['chorrol']:
+        command = 'step ' + ' '.join(map(str, point))
+        pos = g.move(command, interrupt=greeting)
+        if greeting.search(g.since(pos)):
+            g.dialogue(pos, '02809c')
+            g.key('2')
+            g.dialogue(pos, '02869c')
+            g.shot('dar-ma')
+            g.click(988, 655)
+            time.sleep(1)
+            g.move(command)
     g.shot('house')
     g.save('Chorrol')
 
