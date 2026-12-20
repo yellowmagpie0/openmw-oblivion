@@ -16,7 +16,10 @@ def count(owner, base):
 
 
 def verify_save(path, carried=(1, 1, 1, 1)):
-    state = load_save(path)
+    return verify_state(load_save(path), carried)
+
+
+def verify_state(state, carried=(1, 1, 1, 1)):
     quests = {q["quest"]: q for q in state["quests"]}
     refs = {r["key"]: r for r in state["references"]}
     dawn, shrine = quests[QUEST], quests[SHRINE]
@@ -75,14 +78,17 @@ def verify_course(log):
 
 def verify_approach(afternoon, glowing):
     for path, lit in ((afternoon, False), (glowing, True)):
-        state = load_save(path)
-        hour = state["clock"]["hour"]
-        dawn = next(q for q in state["quests"] if q["quest"] == QUEST)
-        tomb = next(r for r in state["references"] if r["key"] == TOMB)
-        require(dawn["running"] and dawn["stage"] == 93, "Quest advanced before reading the stone")
-        require((11.8 < hour < 12.5) == lit, "Incorrect inscription window")
-        require((tomb["custom_state"].get("obscript.animation_group") == "forward") == lit,
-                "Incorrect inscription animation")
+        verify_light(load_save(path), lit)
+
+
+def verify_light(state, lit):
+    hour = state["clock"]["hour"]
+    dawn = next(q for q in state["quests"] if q["quest"] == QUEST)
+    tomb = next(r for r in state["references"] if r["key"] == TOMB)
+    require(dawn["running"] and dawn["stage"] == 93, "Quest advanced before reading the stone")
+    require((11.8 < hour < 12.5) == lit, "Incorrect inscription window")
+    require((tomb["custom_state"].get("obscript.animation_group") == "forward") == lit,
+            "Incorrect inscription animation")
 
 
 if __name__ == "__main__":

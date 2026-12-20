@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-11` cover 139 and 36
-chapters respectively across 104 and 17 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-12` cover 139 and 38
+chapters respectively across 104 and 19 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Tar-Meena’s decoded clue.
+The main quest currently covers the shore through The Path of Dawn.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -426,6 +426,8 @@ Run 73 stopped on the market street so Baurus could approach through
 the district gate, then verified the sewer handoff.
 Run 74 left through Fathis Ules’s house and checked the three cipher
 conversations, both 24-hour waits and the journal through stage 93.
+Run 75 tried the tomb at night, waited for the map to light up and
+verified the handoff to Dagon Shrine at stage 10.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

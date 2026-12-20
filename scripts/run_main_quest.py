@@ -934,6 +934,39 @@ def cipher(g):
         g.save(save)
 
 
+def noon(g):
+    g.wait(0, 'Course player ICArcaneUniversityArchMagesTowerLobby ', 180)
+    g.walk([(-150,311,-356)])
+    cross(g, '049d05', 'ICTheArcaneUniversity01')
+    time.sleep(3)
+    travel(g, 'Imperial City Palace')
+    g.walk([(24711,63421,3271), (24891,63173,3294), (24880,62946,3272), (24918,62749,3272),
+            (24857,62609,3272), (24999,62554,3272), (25150,62570,3272), (25153,62338,3272),
+            (25315,62341,3272), (25441,62193,3272)])
+    g.move('focus 024e4a 0 173')
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if 10 <= hour <= 12:
+        g.rest(14 - hour)
+    g.shot('unlit')
+    pos = g.mark()
+    g.key('space')
+    g.wait(pos, 'event=onactivate unit=' + FORM + '024dcb')
+    g.save('Night')
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    # Stop short of noon. Let the tomb script light the map in real time.
+    if hour != 10:
+        g.rest((10 - hour) % 24)
+    g.wait(pos, 'playgroup ref=' + FORM + '024e4a group=forward played=true', 360)
+    time.sleep(4)
+    g.shot('noon')
+    g.save('Glowing')
+    g.key('space')
+    g.wait(pos, 'setstage quest=' + FORM + '01e728 stage=10')
+    g.save('Shrine')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1099,7 +1132,15 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem in ('Hint', 'HintTwo', 'Cipher'):
+        if path.stem in ('Night', 'Glowing', 'Shrine'):
+            from verify_noon_inscription import verify_course, verify_light, verify_state
+            if path.stem == 'Shrine':
+                verify_state(state)
+                if saving:
+                    verify_course(out / 'process.log')
+            else:
+                verify_light(state, path.stem == 'Glowing')
+        elif path.stem in ('Hint', 'HintTwo', 'Cipher'):
             from verify_tar_meena_cipher import verify_course, verify_state
             verify_state(state, {'Hint': 91, 'HintTwo': 92, 'Cipher': 93}[path.stem])
             if saving and path.stem == 'Cipher':
@@ -1233,6 +1274,7 @@ CHAPTERS = {
     'lower-hall': (lower_hall, ['South', 'Hall']),
     'gallery': (gallery, ['Gallery', 'Ambush', 'Fourth']),
     'cipher': (cipher, ['Hint', 'HintTwo', 'Cipher']),
+    'noon': (noon, ['Night', 'Glowing', 'Shrine']),
 }
 
 

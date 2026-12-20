@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'noon': ('The noon inscription', 'noon', 'Sunlight reveals the way to the shrine at Lake Arrius.'),
     'cipher': ('Green Emperor Way', 'cipher', 'After two days of study, Tar-Meena deciphers the clue.'),
     'gallery': ('The fourth volume', 'commentary', 'Raven Camoran carries the last book and the Sunken Sewers key.'),
     'lower-hall': ('The Lower Hall', 'decision', 'Baurus pauses at the rendezvous to plan the meeting.'),
