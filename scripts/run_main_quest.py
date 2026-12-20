@@ -1206,6 +1206,45 @@ def daylight(g):
     g.save('Daylight')
 
 
+def handoff(g):
+    g.wait(0, 'Course player LakeArriusExterior02 ', 180)
+    time.sleep(3)
+    travel(g, 'Cloud Ruler Temple')
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if hour != 10:
+        g.rest((10 - hour) % 24)
+    greeting = re.compile('Native dialogue menu: actor=' + FORM + '01cb98 info=' + FORM + '020073')
+    for point in route('return-temple'):
+        step = 'step ' + ' '.join(map(str, point))
+        if not greeting.search(g.since(pos)):
+            g.move(step, interrupt=greeting)
+        if greeting.search(g.since(pos)):
+            g.dialogue(pos, '020073')
+            for answer in ('08b616', '08b617'):
+                g.key('1')
+                g.dialogue(pos, answer)
+            g.click(983,654)
+            time.sleep(1)
+            pos = g.mark()
+            g.move(step)
+    cross(g, '031494', 'CloudRulerTempleGreatHall')
+    g.save('GreatHall')
+    pos = g.move('talk 01e745', 50)
+    g.dialogue(pos, '08b604')
+    g.wait(pos, '_0008b604_2.mp3')
+    g.key('1')
+    g.dialogue(pos, '08b618')
+    g.wait(pos, '_0008b618_2.mp3')
+    g.key('1')
+    g.dialogue(pos, '08b619')
+    g.wait(pos, '_0008b619_4.mp3', 60)
+    g.shot('martin')
+    g.click(981,656)
+    time.sleep(2)
+    g.save('BookDelivered')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1383,6 +1422,18 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem in ('GreatHall', 'BookDelivered'):
+            from verify_martin_xarxes import BOOK, DESK_BOOK, SHRINE, SPIES, check_transfer, verify_state
+            verify_state(state, path.stem == 'BookDelivered', form(0x313AE))
+            if path.stem == 'GreatHall':
+                great_hall = state
+            elif saving:
+                check_transfer(great_hall, state)
+                verify_events(out / 'process.log', [
+                    'Fast travelled to Cloud Ruler Temple', 'result=teleport ref=' + FORM + '031494',
+                    '_0008b604_2.mp3', f'removeitem owner=dynamic:player:0000000000000001 item={BOOK} count=1',
+                    '_0008b618_2.mp3', f'setstage quest={SHRINE} stage=100', f'setstage quest={SPIES} stage=10',
+                    f'enable ref={DESK_BOOK}', '_0008b619_4.mp3'])
         elif path.stem == 'Daylight':
             from verify_shrine_escape import SHRINE, verify_state
             position = verify_state(state, allow_onward=True)
@@ -1628,6 +1679,7 @@ CHAPTERS = {
     'bunks': (bunks, ['Bunks']),
     'flight': (flight, ['Rear']),
     'daylight': (daylight, ['Daylight']),
+    'handoff': (handoff, ['GreatHall', 'BookDelivered']),
 }
 
 

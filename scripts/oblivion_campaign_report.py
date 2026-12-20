@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'handoff': ('The forbidden pages', 'martin', 'Martin accepts the Mysterium Xarxes at Cloud Ruler Temple.'),
     'daylight': ('Back at the lake', 'daylight', 'The hidden passage opens. Jeelius and the book are out of the shrine.'),
     'flight': ('Through the living quarters', 'rear', 'Beyond the last bunkroom a tunnel leads back to the caverns.'),
     'bunks': ('The dormitory', 'bunks', 'The shrine guards close in as the passage opens into the dormitory.'),

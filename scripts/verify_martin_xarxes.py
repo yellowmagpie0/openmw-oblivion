@@ -10,12 +10,15 @@ SPIES, MARTIN, BOOK, DESK_BOOK = map(form, (0x1E729, 0x1E745, 0x5599, 0x8B607))
 
 
 def verify_save(path, delivered):
-    state = load_save(path)
+    return verify_state(load_save(path), delivered, form(0xADD))
+
+
+def verify_state(state, delivered, cell):
     player = state["player"]
     refs = {ref["key"]: ref for ref in state["references"]}
     quests = {quest["quest"]: quest for quest in state["quests"]}
-    require(player["cell"] == form(0xADD) and player["actor_values"]["health.current"] > 0,
-            "Player did not reach the east wing alive")
+    require(player["cell"] == cell and player["actor_values"]["health.current"] > 0,
+            "Player did not reach the handoff alive")
     require(refs[MARTIN]["cell"] == player["cell"] and refs[MARTIN]["enabled"] and not refs[MARTIN]["deleted"],
             "Martin is missing from the handoff")
     require(count(player, 0x5599) == (0 if delivered else 1), "Incorrect carried Xarxes count")
