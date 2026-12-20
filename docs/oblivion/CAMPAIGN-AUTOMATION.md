@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-28` cover 139 and 66
-chapters respectively across 104 and 47 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-29` cover 139 and 66
+chapters respectively across 104 and 43 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -550,6 +550,10 @@ alive. The Python gate before that extension passed all 734 tests in
 `build/dark-auto-python24`. Run 148 started the second fight from
 farther back after a stall in 147. All three death counts and the rope
 activation passed. Run 149 reloaded the rope save and reached the lower mine with all three deaths intact.
+Run 150 passed all five chapters from Arrival through Deep with no retries.
+Its ShrineDawn checkpoint keeps the Path of Dawn verifier separate. Both
+the Blades briefing and the subsequent inn checkpoint passed reinspection
+from main-gzh2kr0o.
 
 The original sewer integration and the armor pilot remain separate checks.
 

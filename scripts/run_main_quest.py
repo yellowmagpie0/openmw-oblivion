@@ -1620,7 +1620,7 @@ def dawn(g):
         g.rest((5 - hour) % 24)
     g.move('aim 098206 0')
     g.shot('dawn')
-    g.save('Dawn')
+    g.save('ShrineDawn')
 
 
 def petition(g):
@@ -1914,9 +1914,9 @@ def verify_run(out, seed, names):
                 'Do you wish to offer Glow Dust', 'item=' + FORM + '01ebe8 count=1',
                 'disableplayercontrols movement=true', *[f'_0002c6c{i}_1.mp3' for i in range(1, 5)],
                 'enableplayercontrols movement=true', 'setstage quest=' + FORM + '0146a2 stage=20'])
-        elif path.stem == 'Dawn' and not saving:
+        elif path.stem == 'ShrineDawn' and not saving:
             source = state
-        elif path.stem == 'Dawn' and saving:
+        elif path.stem == 'ShrineDawn' and saving:
             from verify_azura_offering import verify_offering
             verify_offering(path, state, source, False)
             require(5 <= state['clock']['hour'] < 7 and FORM + '01ebe4' in state['spoken_dialogue_infos'],
@@ -2268,7 +2268,7 @@ CHAPTERS = {
     'training': (training, ['Trained']),
     'guild-rest': (guild_rest, ['LevelTwo', 'Offering']),
     'shrine-road': (shrine_road, ['Arrival']),
-    'dawn': (dawn, ['Dawn']),
+    'dawn': (dawn, ['ShrineDawn']),
     'petition': (petition, ['Accepted']),
     'gutted': (gutted, ['MineEntry']),
     'workings': (workings, ['FirstBrother', 'SecondBrother', 'PullRope']),

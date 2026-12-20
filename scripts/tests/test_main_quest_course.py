@@ -21,6 +21,10 @@ class DeliveryTest(unittest.TestCase):
         from oblivion_campaign_report import MAIN_SCENES
         self.assertEqual(set(course.CHAPTERS), set(MAIN_SCENES))
 
+    def test_checkpoint_names_identify_one_verification_branch(self):
+        names = [name.casefold() for _, saves in course.CHAPTERS.values() for name in saves]
+        self.assertEqual(len(names), len(set(names)))
+
     def test_athletics_gains_count_rollovers_only(self):
         trace = ''.join(f'Athletics use: usage=0 seconds=.07 experience={value}\n'
                         for value in ('19.1', '19.2', '5e-05', '20', '.0001'))
@@ -65,7 +69,7 @@ class DeliveryTest(unittest.TestCase):
                     g.rest.assert_not_called()
                 else:
                     g.rest.assert_called_once_with(6)
-                g.save.assert_called_once_with('Dawn')
+                g.save.assert_called_once_with('ShrineDawn')
 
     def test_workings_checks_which_brother_died_as_well_as_the_total(self):
         from verify_gutted_mine import AZURA, BRETHREN, DAEDRA
