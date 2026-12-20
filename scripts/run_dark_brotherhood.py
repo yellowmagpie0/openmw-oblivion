@@ -1,4 +1,5 @@
 """Unattended, player-controlled Brotherhood course on an isolated Linux display."""
+from datetime import date
 import json
 import re
 import time
@@ -108,6 +109,10 @@ def check_progress(state, name):
         return
     if name in ('Fredas', 'Alval', 'Stump', 'Cold'):
         from verify_dark_matter_of_honor import inspect_state
+        if name == 'Fredas':
+            clock = state['clock']
+            require(days_to_fredas(clock) == 0 and 16 <= clock['hour'] < 24,
+                    'Missed Alval’s Fredas dinner at Olav’s')
         stage = {'Fredas': 10, 'Cold': 100}.get(name, 20)
         return inspect_state(state, stage, at_stump=name == 'Stump')[:2]
     if name in ('Fisherman', 'Redman', 'BlankenmarchReturn', 'Coffin', 'Honor'):
@@ -2845,6 +2850,26 @@ def coffin(g):
     g.save('Honor')
 
 
+def days_to_fredas(clock):
+    # TES4 package schedules use Gregorian weekdays and zero-based months.
+    today = date(clock['year'], clock['month'] + 1, clock['day'])
+    return (4 - today.weekday()) % 7
+
+
+def wait_for_fredas(g):
+    # A travel package can still be active a day late. Use the calendar at
+    # Olav's, recorded by the automatic save immediately before waiting.
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    g.rest((17 - hour) % 24 or 1)
+    save = next(e for e in map(json.loads, reversed((g.out / 'events.jsonl').read_text().splitlines()))
+                if e['event'] == 'save-complete' and e['save'].endswith('/Autosave.omwsave'))
+    clock = json.loads((g.out / save['live']).read_text())['clock']
+    days = (days_to_fredas(clock) - int(hour > 17)) % 7
+    for _ in range(days):
+        g.rest(24)
+
+
 def olavs(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player FortRedmanExterior', 180)
@@ -2862,22 +2887,11 @@ def olavs(g):
         g.kill(attack[1], 30 if attack[1] == '06de09' else 55, reach=110)
     guarded(g, 'leave-redman')
     sheathe(g)
-    start = g.mark()
     travel(g, 'Bruma East Gate')
     pos = g.move('talk 030400', 60)
     g.wait(pos, 'result=teleport ref=' + FORM + '030400')
     g.wait(pos, 'Course player BrumaOlavsTapAndTack ', 90)
-    wait_until(g, 17)
-    # The schedule names Olav's on Fredas. He can still be on the road.
-    fredas = re.compile('actor=' + FORM + '0359c4 package=' + FORM + '(0661fe|0c56e6|0c56ed|0c56ee) ')
-    for day in range(7):
-        if fredas.search(g.since(start)):
-            break
-        if day < 6:
-            start = g.mark()
-            g.rest(24)
-    else:
-        raise RuntimeError('No Fredas package for Alval')
+    wait_for_fredas(g)
     pos = g.move('locate 0359c4')
     if 'Course location BrumaOlavsTapAndTack ' in g.since(pos):
         g.move('aim 0359c4 60')

@@ -130,7 +130,10 @@ and passed through Welcomed from the same Password checkpoint.
 Run 346 could not travel from Fort Redman in three attempts. Probe 352
 found a pursuing slaughterfish. Runs 353 and 354 walked farther south
 before travelling. Run 354 activated the door of Olav’s within reach
-and verified Fredas from the same Honor save on the first attempt.
+and saved at the inn on the first attempt. Both runs accepted a stale
+travel package a day late. Run 355 used the pre-wait autosave calendar,
+waited six more days, found Alval at Olav’s and verified the kill at
+Leyawiin’s West Gate. The new date check accepts 242 and rejects 353.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

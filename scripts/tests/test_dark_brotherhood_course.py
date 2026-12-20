@@ -33,6 +33,20 @@ class CourseTest(unittest.TestCase):
         routes = json.loads((course.DRIVER / 'paths.json').read_text())
         self.assertEqual(routes['jghasta-trapdoor'][0], [191, -171, -18])
 
+    def test_fredas_uses_the_calendar_at_olavs(self):
+        g = Mock(out=self.out)
+        save = dict(event='save-complete', save='/saves/Autosave.omwsave', live='before.json')
+        (self.out / 'events.jsonl').write_text(json.dumps(save))
+        for day, hour, waits in [(21, 8, [9]), (21, 17, [1]), (22, 9, [8] + [24] * 6),
+                                 (20, 20, [21]), (21, 19, [22] + [24] * 6)]:
+            with self.subTest(day=day, hour=hour):
+                clock = dict(year=433, month=9, day=day, hour=hour)
+                (self.out / 'before.json').write_text(json.dumps(dict(clock=clock)))
+                g.reset_mock()
+                g.wait.return_value = (None, str(hour))
+                course.wait_for_fredas(g)
+                self.assertEqual([c.args[0] for c in g.rest.call_args_list], waits)
+
     def test_quarters_exit_uses_current_floor(self):
         import re
         for coords, downstairs in [('2525.36, 606.13, 6385', False), ('1547.46, -753.77, 6257', True)]:
