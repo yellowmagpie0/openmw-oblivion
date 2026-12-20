@@ -1357,6 +1357,29 @@ def authorization(g):
     g.save('Authorized')
 
 
+def search(g):
+    cell = g.wait(0, r'Course player BrumaCastle(GreatHall|Barracks) ', 180)[1]
+    if cell == 'Barracks':
+        pos = g.move('talk 03d978', 60)
+        g.wait(pos, 'Course player BrumaCastleGreatHall ', 90)
+    pos = g.move('talk 036044', 60)
+    g.wait(pos, 'Course player BrumaExterior', 90)
+    g.walk(route('jearl'))
+    pos = g.move('use 0303fa')
+    g.wait(pos, 'Course player BrumaJearlsHouse ', 90)
+    g.walk([(383,3,-206), (361,-113,-206), (279,-225,-206), (227,-328,-194)])
+    pos = g.move('use 01e6ea')
+    g.wait(pos, 'Course player BrumaJearlsHouseBasement ', 90)
+    g.walk([(-61,8,-86), (65,-22,-128), (341,0,-128), (400,70,-128)])
+    pos = g.move('use 06719d')
+    g.wait(pos, 'setstage quest=' + FORM + '01e729 stage=80')
+    time.sleep(1)
+    g.shot('scroll')
+    g.click(345,146)
+    time.sleep(1)
+    g.save('Evidence')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1542,9 +1565,9 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == SPIES)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEARL)
             require(life['phase'] == 1 and quest['stage'] == 35, 'Jearl still active')
-        elif path.stem == 'Authorized':
+        elif path.stem in ('Authorized', 'Evidence'):
             from verify_brumas_spy_orders import verify
-            verify(path, 70, allow_hall=True)
+            verify(path, 70 if path.stem == 'Authorized' else 80, allow_hall=True)
         elif path.stem == 'Encounter':
             from verify_runestone_encounter import check_encounter
             check_encounter(state)
@@ -1823,6 +1846,7 @@ CHAPTERS = {
     'hestra': (hestra, ['Armed']),
     'ambush': (ambush, ['FirstSpy', 'Encounter']),
     'authorization': (authorization, ['Authorized']),
+    'search': (search, ['Evidence']),
 }
 
 
