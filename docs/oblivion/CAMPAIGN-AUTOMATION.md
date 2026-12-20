@@ -160,6 +160,9 @@ overencumbered. The input weighed 249.35 against 250 capacity. Runs
 364 and 365 dropped two spare weapons through inventory, defeated the
 zombie and verified Safe at the Grey Mare. Run 365 used the expanded
 tooltip area only when the original crop missed an item.
+Run 394 verified Neville and Primo, then approached Nels from across
+the shelves three times. Run 395 stayed on the stair side when Nels
+was directly ahead and verified solitude and release on the first try.
 Run 362 defeated Nels but could not leave his end of the cellar by
 walking through the shelves. Run 366 followed the north aisle back
 from his position and verified Released on the first attempt.

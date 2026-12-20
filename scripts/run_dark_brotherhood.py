@@ -2053,19 +2053,22 @@ def nels(g):
         g.move('approach 02d271', 45)
     door(g, '02d271', 'SkingradSummitmistManorBasement')
     pos = g.move('locate 028b76')
-    location = g.wait(pos, r'Course location SkingradSummitmistManorBasement \([-.0-9]+, ([-.0-9]+), ([-.0-9]+)')
-    if float(location[2]) < 7200:
+    location = g.wait(pos, r'Course location SkingradSummitmistManorBasement \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)')
+    x, y, z = map(float, location.groups())
+    if z < 7200:
         g.walk([(3191,2296,7274), (3199,2577,7136), (3197,2712,7136)])
         aisle = [(3390,2689,7136), (3460,2582,7136), (3455,2328,7136), (3448,2103,7136), (3471,1915,7136)]
         # When Nels is by the north racks, stay on his side of the shelves.
-        if float(location[1]) > 2600:
+        if y > 2600 and x < 3280:
+            aisle = []  # He is directly ahead at the foot of the stairs.
+        elif y > 2600:
             aisle = [(3390,2689,7136), (3450,2790,7136)]
         g.walk(aisle)
     else:
         g.move('approach 028b76', 40)
     private_strike(g, '028b76', 'Nels')
     g.wait(0, 'setstage quest=' + FORM + '0253bf stage=30')
-    if float(location[2]) < 7200:
+    if z < 7200:
         g.walk(reversed(aisle))
     g.walk([(3197,2712,7136), (3199,2577,7136), (3191,2296,7274), (3195,2100,7408)])
     door(g, '02ca6f', 'SkingradSummitmistManor ')

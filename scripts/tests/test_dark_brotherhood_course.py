@@ -151,6 +151,24 @@ class CourseTest(unittest.TestCase):
         g.save.assert_not_called()
         g.kill.assert_not_called()
 
+    @patch.object(course, 'door')
+    @patch.object(course, 'guarded')
+    @patch.object(course, 'private_strike')
+    def test_nels_uses_his_side_of_the_shelves_then_retraces_it(self, strike, guarded, door):
+        import re
+        for x, y, count in [(3094, 2903, 0), (3357, 2919, 2), (3689, 1843, 5)]:
+            with self.subTest(x=x, y=y):
+                g = Mock()
+                line = (f'Course player SkingradSummitmistManor (63, 490, -731)\n'
+                        f'Course location SkingradSummitmistManorBasement ({x}, {y}, 7137)')
+                g.wait.side_effect = lambda pos, pattern, *args: re.search(pattern, line)
+                paths = []
+                g.walk.side_effect = lambda points: paths.append(list(points))
+                course.nels(g)
+                self.assertEqual(len(paths[1]), count)
+                self.assertEqual(paths[1][::-1], paths[2])
+                g.save.assert_called_once_with('Released')
+
     def test_quarters_exit_uses_current_floor(self):
         import re
         for coords, downstairs in [('2525.36, 606.13, 6385', False), ('1547.46, -753.77, 6257', True)]:
