@@ -1915,6 +1915,37 @@ def bruma_gate(g):
     g.save('Party')
 
 
+def bruma_bridge(g):
+    from verify_bruma_gate_tower import GATE_ENEMIES
+    g.wait(0, 'Course player MQ10BrumaEntrance ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    g.walk([(68200,65910,450), (68900,65820,449), (69820,65698,442), (70244,65550,447)])
+    defend_detail(g, GATE_ENEMIES[:2])
+    g.rest(1)
+    g.walk([(70499,65460,458), (71159,65654,486), (71527,65948,464),
+            (72098,66019,442), (72427,66078,350), (72731,66125,261),
+            (73072,66306,209), (73703,66676,204), (73889,66836,228)])
+    # Take the southern scamp first. Circle the ridge before closing on the other.
+    fight_with_allies(g, GATE_ENEMIES[3], 45)
+    defend_detail(g, GATE_ENEMIES[3:])
+    g.walk([(74074,67547,274), (73935,68007,216)])
+    g.walk([(73953,68159,309), (73973,68492,294), (74212,68629,346)])
+    g.walk([(74467,68964,424), (74575,69142,465), (74893,69292,451)])
+    fight_with_allies(g, GATE_ENEMIES[2], 45)
+    defend_detail(g, GATE_ENEMIES[2:])
+    g.walk([(74575,69142,465), (74467,68964,424), (74212,68629,346)])
+    g.walk([(73973,68492,294), (73953,68159,309), (73935,68007,216)])
+    g.rest(1)
+    g.move('aim 036264 79')
+    time.sleep(4)  # Let the guards finish casting after the rest.
+    g.shot('bridge')
+    # The turret approach can draw another scamp while we regroup.
+    defend_detail(g, GATE_ENEMIES)
+    g.save('GuardDetail')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2120,6 +2151,9 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'GuardDetail':
+            from verify_bruma_gate_tower import BRIDGE, check_party
+            check_party(path, BRIDGE)
         elif path.stem == 'Party':
             from verify_bruma_gate_entry import BRUMA_GATE, GATE, check
             check(path, 35)
@@ -2588,6 +2622,7 @@ CHAPTERS = {
     'speech': (speech, ['Speech']),
     'scamps': (scamps, ['Approach']),
     'bruma-gate': (bruma_gate, ['Party']),
+    'bruma-bridge': (bruma_bridge, ['GuardDetail']),
 }
 
 
@@ -2595,4 +2630,5 @@ if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
-                                     'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100})
+                                     'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
+                                     'bruma-bridge': -100})
