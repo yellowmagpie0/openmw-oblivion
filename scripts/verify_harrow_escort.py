@@ -21,7 +21,10 @@ def counts(items):
 
 
 def verify_save(before, path, at_shrine):
-    state = load_save(path)
+    verify_state(before, load_save(path), at_shrine)
+
+
+def verify_state(before, state, at_shrine):
     refs = {r["key"]: r for r in state["references"]}
     quest = next(q for q in state["quests"] if q["quest"] == SHRINE)
     require(quest["running"] and quest["stage"] == 40 and 41 not in quest["completed_stages"],

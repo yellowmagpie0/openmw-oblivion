@@ -1019,6 +1019,29 @@ def password(g):
     g.save('Harrow')
 
 
+def initiation(g):
+    g.wait(0, 'Course player LakeArriusCaverns ', 180)
+    greeting = re.compile('Native dialogue menu: actor=' + FORM + '03391b ')
+    if not greeting.search(g.since(0)):
+        g.move('step 1503 1018 -29', interrupt=greeting)
+    g.dialogue(0, '01f146')
+    g.wait(0, '_0001f146_5.mp3')
+    g.shot('harrow')
+    g.key('1')
+    g.dialogue(0, '01f168')
+    g.click(987,654)
+    time.sleep(2)
+    g.save('Initiate')
+    transition = 'actor=' + FORM + '03391b .*reason=door-transition-complete'
+    for path, door, cell in [('initiate', '090871', 'LakeArriusShrineAntechamber01'),
+                             ('antechamber', '01f14e', 'LakeArriusShrineDagon')]:
+        pos = g.mark()
+        g.walk(route(path))
+        cross(g, door, cell)
+        g.wait(pos, transition, 150)
+    g.save('AtShrine')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1196,7 +1219,15 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem in ('Initiate', 'AtShrine'):
+            from verify_harrow_escort import HARROW, SHRINE, verify_state
+            verify_state(before, state, path.stem == 'AtShrine')
+            if path.stem == 'AtShrine':
+                verify_events(out / 'process.log', [f'actor={HARROW} info=' + FORM + '01f146',
+                              '_0001f146_5.mp3', f'setstage quest={SHRINE} stage=40', f'destination={HARROW}',
+                              'result=teleport ref=' + FORM + '090871', 'result=teleport ref=' + FORM + '01f14e'])
         elif path.stem == 'Harrow':
+            before = state
             from verify_lake_arrius_passage import PLACES_FOUND, verify_gate, verify_state
             if saving:
                 verify_gate(out / 'process.log')
@@ -1348,6 +1379,7 @@ CHAPTERS = {
     'noon': (noon, ['Night', 'Glowing', 'Shrine']),
     'arrius': (arrius, ['BeforeLake', 'Password']),
     'password': (password, ['Harrow']),
+    'initiation': (initiation, ['Initiate', 'AtShrine']),
 }
 
 
