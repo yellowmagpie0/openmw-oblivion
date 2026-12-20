@@ -18,7 +18,10 @@ def require(condition, message):
 
 
 def verify_save(path):
-    state = load_save(path)
+    verify_state(load_save(path))
+
+
+def verify_state(state):
     quests = {q["quest"]: q for q in state["quests"]}
     priory = quests[form("01e726")]
     dawn = quests[form("01e727")]

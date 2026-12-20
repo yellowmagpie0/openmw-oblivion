@@ -8,6 +8,8 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'briefing': ('The Path of Dawn', 'briefing', 'Jauffre sends Bendu to find Baurus in the Imperial City.'),
+    'boarding-house': ('Luther Broad’s', 'baurus', 'Baurus waits at the bar under the gaze of another patron.'),
     'welcome': ('The heir of the Septims', 'speech', 'Martin addresses the Blades outside Cloud Ruler Temple.'),
     'amulet': ('The empty hiding place', 'amulet', 'Jauffre finds the Amulet of Kings missing from the secret room.'),
     'temple-road': ('Cloud Ruler Temple', 'temple', 'The three arrive together in the Jerall Mountains.'),

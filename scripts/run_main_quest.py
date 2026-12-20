@@ -562,6 +562,35 @@ def check_reception(state):
             and quests[form(0x1E727)]['stage'] == 10, 'Missing handoff to the Path of Dawn')
 
 
+def briefing(g):
+    g.wait(0, 'Course player CloudRulerTempleExterior02 ', 180)
+    pos = g.move('talk 01cb98', 45)
+    g.dialogue(pos, '037cea')
+    g.key('2')
+    g.dialogue(pos, '037cf1')
+    g.shot('blades')
+    g.click(939, 410)
+    g.dialogue(pos, '01efe3')
+    g.shot('briefing')
+    g.click(988, 655)
+    time.sleep(1)
+    g.save('Dawn')
+
+
+def boarding_house(g):
+    g.wait(0, 'Course player CloudRulerTempleExterior(02)? ', 180)
+    time.sleep(4)
+    travel(g, 'Imperial City Elven Gardens District')
+    g.walk([(23973, 71543, 3321), (24090, 71369, 3331), (24210, 71179, 3333),
+            (24374, 70911, 3539), (24661, 70834, 3535), (24800, 70603, 3534),
+            (24917, 70412, 3534), (25059, 70173, 3534), (25400, 70224, 3536), (25435, 70377, 3536)])
+    cross(g, '02c3b8', 'ICElvenGardensLutherBroadsBoardingHouse')
+    time.sleep(3)
+    g.move('aim 032a17 47')
+    g.shot('baurus')
+    g.save('Inn')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -727,7 +756,19 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem == 'Reception':
+        if path.stem == 'Dawn':
+            from verify_path_of_dawn_briefing import verify_state
+            verify_state(state)
+            require({form(0x37CF1), form(0x1EFE3)} <= set(state['spoken_dialogue_infos']),
+                    'Missing Blades decision or briefing')
+        elif path.stem == 'Inn':
+            require(state['player']['cell'] == form(0x2C1BE)
+                    and next(q for q in state['quests'] if q['quest'] == form(0x1E727))['stage'] == 20,
+                    'Wrong inn or missed the briefing')
+            actors = {a['actor']: a for a in state['actor_ai']}
+            require(all(actors[form(i)]['cell'] == form(0x2C1BE) for i in (0x32A17, 0x22B0C)),
+                    'Missing Baurus or Astav')
+        elif path.stem == 'Reception':
             check_reception(state)
         elif path.stem in ('TempleBound', 'TempleArrival'):
             check_party(state, path.stem)
@@ -780,6 +821,8 @@ CHAPTERS = {
     'amulet': (amulet, ['TempleBound']),
     'temple-road': (temple_road, ['TempleArrival']),
     'welcome': (welcome, ['Reception']),
+    'briefing': (briefing, ['Dawn']),
+    'boarding-house': (boarding_house, ['Inn']),
 }
 
 

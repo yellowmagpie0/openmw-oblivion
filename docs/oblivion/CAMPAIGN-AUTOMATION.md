@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the opening of The Path of Dawn.
+The main quest currently covers the shore through arrival at Luther Broad’s boarding house.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -360,6 +360,8 @@ runner checks the actual stance when an attacker survives. Run 37 checked
 Jauffre’s report of the theft and both followers arriving with the player
 at Cloud Ruler Temple. Run 39
 verified the welcome, Martin’s speech and the handoff to The Path of Dawn.
+Runs 40 and 41 deferred membership, checked the assignment with the
+briefing verifier and found Baurus and Astav in the boarding house.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
