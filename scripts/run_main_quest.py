@@ -1279,6 +1279,29 @@ def spies(g):
     g.save('Runestone')
 
 
+def hestra(g):
+    player = g.wait(0, r'Course player CloudRulerTempleExterior\d* \(([-.0-9]+), ([-.0-9]+)', 180)
+    x, y = float(player[1]), float(player[2])
+    # Steffan patrols both ramparts. Retrace the occupied side to the gate.
+    if x < 14300 or x > 14600:
+        steps = route('west-rampart' if x < 14300 else 'east-rampart')
+        start = min(range(len(steps)), key=lambda i: math.dist(steps[i][:2], (x,y)))
+        g.walk(steps[start:])
+    g.walk(route('hestra'))
+    g.move('approach 06637d', 45)
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if hour != 17:
+        g.rest((17 - hour) % 24)
+    pos = g.move('use 06637d')
+    g.wait(pos, 'messagebox text=The stone stirs')
+    time.sleep(.8)
+    g.shot('hestra')
+    g.click(667,380)
+    time.sleep(2)
+    g.save('Armed')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1456,6 +1479,9 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'Armed':
+            from verify_runestone_encounter import check_armed
+            check_armed(state)
         elif path.stem in ('Orders', 'Runestone'):
             from verify_spies_briefing import JAUFFRE, STEFFAN, SPIES, JEARL, verify_state
             verify_state(state, [10, 20] if path.stem == 'Orders' else [10, 20, 25], path)
@@ -1725,6 +1751,7 @@ CHAPTERS = {
     'daylight': (daylight, ['Daylight']),
     'handoff': (handoff, ['GreatHall', 'BookDelivered']),
     'spies': (spies, ['Orders', 'Runestone']),
+    'hestra': (hestra, ['Armed']),
 }
 
 

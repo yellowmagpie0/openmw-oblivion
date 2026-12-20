@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Steffan’s runestone lead.
+The main quest currently covers the shore through the Hestra Runestone.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -481,6 +481,8 @@ desk copy, script retirement, one fame award and Spies at 10.
 Run 100 found Jauffre in the west wing and took the direct exit to
 the ramparts after 99 stalled near the stairs. It verified both
 briefings, Jearl’s activation and Spies through 25.
+Run 101 descended from the west rampart, waited for dusk and verified
+both bound items and the remaining duration of the boon.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks
