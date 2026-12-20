@@ -479,6 +479,10 @@ All 715 Python tests passed before this chapter in build/dark-auto-python21.
 CTest 07 stopped in the chapel after clearing the tower. Run 67 detected
 Savlian still outside and verified both Martin and the siege victory
 after waiting for Savlian to enter.
+CTest 15 passed 35 chapters. Raven’s scroll and book swapped places, so
+all three attempts missed stage 90. Runs 167 and 168 identified the key
+and fourth volume by tooltip and verified the handoff from the CTest and
+original Hall saves respectively.
 Run 70 verified Baurus’s meeting from the gallery, Raven’s temporary
 gear during the ambush and the key and fourth volume at stage 90.
 CTest 08 verified 31 chapters before exhausting the outdoor follow loop.

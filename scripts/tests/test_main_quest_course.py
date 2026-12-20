@@ -97,6 +97,21 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual([c[0] for c in g.method_calls if c[0] in ('kill', 'rest', 'save')],
                                  ['kill', 'save', 'kill', 'rest', 'save'])
 
+    def test_raven_tooltips_prevent_taking_a_scroll_in_place_of_the_book(self):
+        from unittest.mock import Mock, call, patch
+        for scroll in (False, True):
+            g = Mock()
+            with self.subTest(scroll=scroll), patch('oblivion_campaign_map.Text') as text, \
+                    patch('oblivion_campaign_map.screen'), patch.object(course.time, 'sleep'):
+                reader = text.return_value
+                reader.read.side_effect = (['. Sunken Sewers Key ='] + ['Minor Gnervation |'] * scroll
+                                           + ['Mythic Dawn Commentaries 4 |'])
+                course.loot_raven(g)
+                self.assertEqual(g.x.call_args_list, [
+                    call('mousemove', 706, 572), call('click', 1), call('mousemove', 706, 444),
+                    *([call('mousemove', 706, 488)] if scroll else []), call('click', 1)])
+                reader.delete.assert_called_once_with(reader.api)
+
     def test_burd_can_change_rooms_during_the_approach(self):
         from unittest.mock import Mock, patch
         for destination in ('BrumaCastleGreatHall', 'BrumaCastleBarracks'):

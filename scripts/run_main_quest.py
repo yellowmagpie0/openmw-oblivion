@@ -907,6 +907,34 @@ def lower_hall(g):
     g.save('Hall')
 
 
+def loot_raven(g):
+    from oblivion_campaign_map import Text, screen
+    reader = Text()
+    try:
+        # A scroll can trade places with the fourth volume. Recheck the
+        # tooltip after taking the key because the grid can reorder.
+        for name, title, rows in [('raven', 'sunken sewers key', (572,530,488,444)),
+                                  ('commentary', 'mythic dawn commentaries 4', (444,488,530,572))]:
+            for x in (706,664,748):
+                for y in rows:
+                    g.x('mousemove', x, y)
+                    time.sleep(.6)
+                    label = reader.read(screen().crop((x-146, y+32, x+141, y+55)))
+                    if title in label.lower():
+                        break
+                else:
+                    continue
+                break
+            else:
+                raise TimeoutError('Could not identify ' + title)
+            g.shot(name)
+            g.x('click', 1)
+            g.click(470, 585)
+            time.sleep(1)
+    finally:
+        reader.delete(reader.api)
+
+
 def gallery(g):
     g.wait(0, 'Course player ImperialSewersElvenGardens01 ', 180)
     pos = g.move('talk 032a17')
@@ -933,13 +961,7 @@ def gallery(g):
         g.wait(pos, 'native death callback: .*actor=' + FORM + ref + ' killer=', 60)
     pos = g.move('use 022ccc')
     time.sleep(1)
-    for name, y in (('raven', 572), ('commentary', 444)):
-        g.x('mousemove', 706, y)
-        time.sleep(.6)
-        g.shot(name)
-        g.x('click', 1)
-        g.click(470, 585)
-        time.sleep(1)
+    loot_raven(g)
     g.wait(pos, 'setstage quest=' + FORM + '01e727 stage=90', 8)
     g.click(1076, 638)
     time.sleep(1)
