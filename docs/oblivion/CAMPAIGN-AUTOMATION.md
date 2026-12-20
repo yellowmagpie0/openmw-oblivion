@@ -107,6 +107,9 @@ missed it three times in 327. The runner lets the camera settle first.
 In run 330 the map reader missed the east gate. The same Rufio save
 reached the east gate in 332 and the west gate in the separate
 `build/map-west-01` probe. Its captured label read “Gast Gate”.
+Run 331 stalled at the same crest three times. Run 334 passed the crest
+and saved Camp with an intermediate waypoint. Its outer process exited
+143, so the chapter verifier was run separately and passed both saves.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.
