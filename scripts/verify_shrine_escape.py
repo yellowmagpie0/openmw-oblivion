@@ -8,7 +8,10 @@ from verify_lake_arrius_passage import SHRINE, count, form, load_save, require, 
 
 
 def verify_escape(path):
-    state = load_save(path)
+    return verify_state(load_save(path))
+
+
+def verify_state(state, *, allow_onward=False):
     player = state["player"]
     shrine = next(q for q in state["quests"] if q["quest"] == SHRINE)
     require(shrine["running"] and shrine["stage"] == 70
@@ -23,12 +26,22 @@ def verify_escape(path):
     jeelius = form(0x24E3B)
     priest = refs[jeelius]
     life = next(actor for actor in state["native_actor_life"] if actor["actor"] == jeelius)
-    require(priest["enabled"] and not priest["deleted"] and priest["cell"] == lake and life["phase"] == 0
+    require(priest["enabled"] and not priest["deleted"] and life["phase"] == 0
             and priest["custom_state"].get("obscript.unconscious") is False, "Jeelius did not escape alive")
     movement = next(actor for actor in state["actor_ai"] if actor["actor"] == jeelius)
-    require(movement["last_transition_door"] == form(0x1E900) and movement["cell"] == lake
-            and movement["destination_cell"] == form(0x153B8) and not movement["interruption_reason"],
-            "Jeelius lost his onward route after crossing the cave door")
+    if allow_onward:
+        # During a long escape Jeelius may already be on the road or inside the temple.
+        door = movement["last_transition_door"]
+        # Offscreen travel advances the AI ahead of the last materialized reference.
+        temple = form(0x153B8)
+        on_road = (door == form(0x1E900) and movement["destination_cell"] == temple
+                   and movement["phase"] == 2 and movement["cell"] != form(0x1E8CD))
+        arrived = door == form(0x2C3FB) and movement["cell"] == priest["cell"] == temple
+        require((on_road or arrived) and not movement["interruption_reason"], "Jeelius lost his onward route")
+    else:
+        require(movement["last_transition_door"] == form(0x1E900) and movement["cell"] == priest["cell"] == lake
+                and movement["destination_cell"] == form(0x153B8) and not movement["interruption_reason"],
+                "Jeelius lost his onward route after crossing the cave door")
     wall = refs[form(0x9087A)]["custom_state"]
     require(wall.get("obscript.animation_group") == "forward" and wall.get("obscript.animation_progress") == 1,
             "The secret passage did not stay open")

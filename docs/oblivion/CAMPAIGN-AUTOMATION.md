@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-13` cover 139 and 41
-chapters respectively across 104 and 22 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-14` cover 139 and 48
+chapters respectively across 104 and 29 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the rear door of the shrine living quarters.
+The main quest currently covers the shore through escaping Lake Arrius.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -462,6 +462,10 @@ guard can pursue Jeelius into the lower passage before Bendu arrives.
 Run 89 failed because guards killed Jeelius. Runs 90 and 91 waited
 one hour after the first guard and fought through the quarters.
 Jeelius had passed door 01e900 by Bunks and was still alive at Rear.
+Run 94 verified the secret passage, book and escape at stage 70.
+Jeelius’s offscreen AI crossed into a new exterior cell ahead of his
+reference in 93. Check the exit door, destination and continued movement
+in this case. The standalone lake-only verifier still rejects it.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

@@ -1181,6 +1181,20 @@ def flight(g):
     g.save('Rear')
 
 
+def daylight(g):
+    g.wait(0, 'Course player LakeArriusCaverns ', 180)
+    g.move('approach 007ea0', 45)
+    pos = g.move('use 007ea0')
+    g.wait(pos, 'playgroup ref=' + FORM + '09087a group=forward played=true')
+    time.sleep(4)
+    g.walk(route('daylight'))
+    cross(g, '01e900', 'LakeArriusExterior02')
+    g.wait(pos, 'setstage quest=' + FORM + '01e728 stage=70')
+    time.sleep(2)
+    g.shot('daylight')
+    g.save('Daylight')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -1358,10 +1372,21 @@ def verify_run(out, seed, names):
             else:
                 places = state['player']['actor_values'][PLACES_FOUND]
             verify_state(state, False, places)
+        elif path.stem == 'Daylight':
+            from verify_shrine_escape import SHRINE, verify_state
+            position = verify_state(state, allow_onward=True)
+            if saving and escape_door == form(0x1E900):
+                require(math.dist(priest_position, position) >= 80, 'Jeelius stopped on the road')
+            if saving:
+                verify_events(out / 'process.log', ['playgroup ref=' + FORM + '09087a group=forward played=true',
+                              'result=teleport ref=' + FORM + '01e900', f'setstage quest={SHRINE} stage=70'])
         elif path.stem == 'Rear':
             from verify_shrine_ceremony import JEELIUS, SHRINE
             quest = next(q for q in state['quests'] if q['quest'] == SHRINE)
             life = next(a for a in state['native_actor_life'] if a['actor'] == JEELIUS)
+            movement = next(a for a in state['actor_ai'] if a['actor'] == JEELIUS)
+            priest_position = movement['last_valid_position'][:3]
+            escape_door = movement['last_transition_door']
             require(life['phase'] == 0 and {51, 60} <= set(quest['completed_stages']), 'Rescue or theft lost')
             require(state['player']['cell'] == form(0x1E8CD) and count(state['player'], 0x5599) == 1,
                     'Failed to reach the rear exit with the Xarxes')
@@ -1591,6 +1616,7 @@ CHAPTERS = {
     'quarters': (quarters, ['Quarters']),
     'bunks': (bunks, ['Bunks']),
     'flight': (flight, ['Rear']),
+    'daylight': (daylight, ['Daylight']),
 }
 
 
