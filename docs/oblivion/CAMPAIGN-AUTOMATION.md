@@ -380,6 +380,11 @@ Mandate in `build/dark-auto-python12`.
 A fresh Bruma replay (76) reached the ship but stalled at two pirates in
 the doorway. Retreating down the passage when struck passed in 94 and 95
 from the boarding saves in 76 and 28 with different first attackers.
+Brotherhood CTest 4 reached the prison drain but stopped three times.
+Probe 376 saved after combat with 245.35 carried and Strength 45 instead
+of 55. Runs 377 and 378 dropped the claymore, iron mace and steel bow
+from the same SewerKey save and reached Tunnels carrying 220.35, below
+the reduced capacity of 225. Neither replay took the penalty.
 Run 96 passed all 13 chapters through drain from Bruma, including the ship.
 Bendu became overencumbered in the second sewer. Run 120 passed from
 the same drain save after dropping the spare steel claymore and

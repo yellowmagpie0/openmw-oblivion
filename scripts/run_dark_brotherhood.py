@@ -937,7 +937,11 @@ def prison_sewer(g):
     g.shot('sewer')
     door(g, '04f61f', 'Dark04Sewers03')
     time.sleep(2)
+    # The first sewer encounter can cost ten Strength (50 carry weight).
+    # The claymore, mace and bow together free 51 without removing the axe.
     discard_spare(g, 'Steel Claymore', '0229b8', weapon=True)
+    discard_spare(g, 'Iron Mace', '000d82', weapon=True)
+    discard_spare(g, 'Steel Bow', '0229b7', weapon=True)
     path(g, 'drain')
     door(g, '06ba77', 'Dark04Sewers02')
     g.save('Tunnels')

@@ -273,13 +273,16 @@ class CourseTest(unittest.TestCase):
         g = Mock(out=self.out)
         with patch('oblivion_campaign_map.travel'), patch.object(course, 'leave_sanctuary'):
             course.prison_sewer(g)
-        discard.assert_called_once_with(g, 'Steel Claymore', '0229b8', weapon=True)
+        self.assertEqual([c.args[1:] for c in discard.call_args_list], [
+            ('Steel Claymore', '0229b8'), ('Iron Mace', '000d82'), ('Steel Bow', '0229b7')])
+        self.assertTrue(all(c.kwargs['weapon'] for c in discard.call_args_list))
+        discard.reset_mock()
         (self.out / 'events.jsonl').write_text(json.dumps(dict(event='load-complete', live='loaded')))
         for old in [False, True]:
             inventory = [dict(base=form(0x229B8), count=1)] if old else []
             (self.out / 'loaded').write_text(json.dumps(dict(player=dict(inventory=inventory))))
             course.sewers(g)
-            self.assertEqual(discard.call_count, 1 + int(old))
+            self.assertEqual(discard.call_count, int(old))
 
     @patch.object(course, 'discard_spare')
     def test_crypt_allows_for_strength_loss_and_missing_spares(self, discard):
