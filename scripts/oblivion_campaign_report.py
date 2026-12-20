@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'welcome': ('The heir of the Septims', 'speech', 'Martin addresses the Blades outside Cloud Ruler Temple.'),
     'amulet': ('The empty hiding place', 'amulet', 'Jauffre finds the Amulet of Kings missing from the secret room.'),
     'temple-road': ('Cloud Ruler Temple', 'temple', 'The three arrive together in the Jerall Mountains.'),
     'defense': ('The priory under attack', 'defense', 'Eronor’s warning sends Bendu racing to the chapel to help Jauffre.'),

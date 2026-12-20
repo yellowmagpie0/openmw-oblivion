@@ -528,6 +528,40 @@ def check_party(state, name):
             'The escort party separated')
 
 
+def welcome(g):
+    g.wait(0, 'Course player CloudRulerTempleExterior02 ', 180)
+    steps = route('temple')
+    stage = 'setstage quest=' + FORM + '01e726 stage='
+    g.walk(steps[:8])
+    g.wait(0, stage + '35', 45)
+    g.shot('gates')
+    g.wait(0, stage + '40', 150)
+    g.walk(steps[8:-1])
+    g.wait(0, stage + '41', 120)
+    g.walk(steps[-1:])
+    g.move('aim 01e745 60')
+    g.wait(0, stage + '43', 120)
+    g.shot('speech')
+    g.wait(0, stage + '45', 120)
+    g.dialogue(0, '01efe0')
+    g.key('1')
+    g.dialogue(0, '01efe1')
+    g.key('1')
+    g.dialogue(0, '01efe2')
+    g.click(988, 655)
+    time.sleep(1)
+    g.save('Reception')
+
+
+def check_reception(state):
+    quests = {q['quest']: q for q in state['quests']}
+    priory = quests[form(0x1E726)]
+    require(not priory['running'] and priory['stage'] == 100 and priory['completed_stages'] ==
+            [5, 7, 10, 20, 27, 30, 35, 36, 40, 41, 42, 43, 44, 45, 50, 100], 'Incomplete reception')
+    require(state['player']['cell'] == form(0x44AD) and form(0x1EFE2) in state['spoken_dialogue_infos']
+            and quests[form(0x1E727)]['stage'] == 10, 'Missing handoff to the Path of Dawn')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -693,7 +727,9 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem in ('TempleBound', 'TempleArrival'):
+        if path.stem == 'Reception':
+            check_reception(state)
+        elif path.stem in ('TempleBound', 'TempleArrival'):
             check_party(state, path.stem)
         elif path.stem == 'Defended':
             check_priory(state)
@@ -743,6 +779,7 @@ CHAPTERS = {
     'defense': (defend_priory, ['Defended']),
     'amulet': (amulet, ['TempleBound']),
     'temple-road': (temple_road, ['TempleArrival']),
+    'welcome': (welcome, ['Reception']),
 }
 
 
