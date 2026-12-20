@@ -596,6 +596,9 @@ the load snapshot and followed Baurus through the second door after
 96 left him behind. The same Sluice save passed Works.
 Run 98 returned the book to Martin in the Great Hall and checked the
 desk copy, script retirement, one fame award and Spies at 10.
+Run 223 reached the stakeout from Daylight but the idle camera
+prevented targeting the second spy three times. Run 224 restored
+first person after each attack and verified both saves on the first try.
 Run 100 found Jauffre in the west wing and took the direct exit to
 the ramparts after 99 stalled near the stairs. It verified both
 briefings, Jearl’s activation and Spies through 25.

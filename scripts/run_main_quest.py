@@ -1406,6 +1406,8 @@ def ambush(g):
     # Let each spy initiate combat. A premature strike would incur a bounty.
     for actor in ('036286', '036287'):
         g.wait(0, 'melee hit committed: actor=' + FORM + actor + ' .*victim=dynamic:player', 540)
+        # The long stakeout can switch to the rotating idle camera.
+        g.x('mousemove_relative', 8, 0, 'sleep', '.6')
         g.kill(actor, 55)
         if actor == '036286':
             g.save('FirstSpy')
