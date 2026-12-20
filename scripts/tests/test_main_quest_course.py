@@ -91,6 +91,6 @@ class DeliveryTest(unittest.TestCase):
         from unittest.mock import Mock
         g = Mock()
         g.since.side_effect = ['', f'native death callback: id=60 actor={form(0x7200E)} killer={form(0x28A7A)}']
-        course.defend_plaza(g, form(0x7200E))
+        course.fight_with_allies(g, form(0x7200E))
         g.move.assert_called_once()
         g.x.assert_not_called()

@@ -327,12 +327,18 @@ def counterattack(g):
     g.save('Plaza')
 
 
-def defend_plaza(g, actor):
-    # Savlian or a guard may finish the Dremora while we approach.
+def fight_with_allies(g, actor):
+    # Stop closing in as soon as an ally defeats the target.
     death = re.compile(r'native death callback: .*actor=' + re.escape(actor) + ' killer=')
-    for _ in range(16):
+    for attempt in range(16):
         if death.search(g.since(0)):
             return
+        if attempt in (1, 4, 8):
+            # A hit can interrupt drawing the weapon after dialogue.
+            pos = g.move('stance')
+            if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+                g.key('f')
+                time.sleep(.8)
         g.move(f'focus {actor[-6:]} 58 96', interrupt=death)
         if death.search(g.since(0)):
             return
@@ -353,7 +359,7 @@ def plaza(g):
     if 'actor=' + FORM + '07200e killer=' not in g.since(0):
         g.walk(route('roof'))
     for actor in reversed(ATTACKERS):
-        defend_plaza(g, actor)
+        fight_with_allies(g, actor)
     g.wait(0, 'setstage quest=' + FORM + '0224d8 stage=80', 100)
     g.key('f')
     g.shot('cleared')
@@ -431,6 +437,45 @@ def check_escort(state, name):
     require(quests[form(0x224D8)]['stage'] == 100 and quests[FIND_HEIR]['stage'] == 60
             and quests[form(0x1E726)]['completed_stages'] == ([5, 7] if name == 'Return' else [5]),
             'Unexpected quest progress during escort')
+
+
+def defend_priory(g):
+    g.wait(0, 'Course player ', 180)
+    g.dialogue(0, '01ee23')
+    for info in ('01ee29', '01ee28', '01ee2a'):
+        g.key('1')
+        g.dialogue(0, info)
+    g.shot('warning')
+    g.click(988, 655)
+    time.sleep(1)
+    g.key('f')
+    time.sleep(1)
+    fight_with_allies(g, form(0x1E90F))
+    g.key('f')
+    g.walk([(-56984, 86345, 13356), (-56884, 86604, 13387), (-56661, 86684, 13427),
+            (-56358, 86700, 13543), (-56112, 86810, 13571), (-55919, 86997, 13537)])
+    pos = g.move('talk 01de21', 35)
+    g.wait(pos, 'Course player WeynonPrioryChapel ', 90)
+    g.shot('defense')
+    g.dialogue(pos, '01ee25')
+    g.key('1')
+    g.dialogue(pos, '01ee2b')
+    g.click(988, 655)
+    time.sleep(1)
+    g.save('Defended')
+
+
+def check_priory(state):
+    quests = {q['quest']: q for q in state['quests']}
+    require(quests[FIND_HEIR]['completed_stages'] == [10, 40, 50, 60, 100]
+            and not quests[FIND_HEIR]['running']
+            and quests[form(0x1E726)]['completed_stages'] == [5, 7, 10, 20],
+            'Incomplete warning or chapel defense')
+    require({form(0x1EE2A), form(0x1EE2B)} <= set(state['spoken_dialogue_infos']),
+            'Missing Eronor or Jauffre conversation')
+    life = {a['actor']: a['phase'] for a in state['native_actor_life']}
+    require(state['player']['cell'] == form(0x260DE) and life[form(0x1CB98)] == life[form(0x1E745)] == 0
+            and all(life[form(i)] == 1 for i in (0x1E90F, 0x1EE21, 0x1E90C)), 'Unexpected priory casualties')
 
 
 def closure_award(log):
@@ -598,7 +643,9 @@ def verify_run(out, seed, names):
             else:
                 require(count(state['player'], award) == old_count + 1 and fame(state) == old_fame + 1,
                         'Incorrect Sigil Stone or fame reward')
-        if path.stem in ('OutsideChapel', 'CityExit', 'Return'):
+        if path.stem == 'Defended':
+            check_priory(state)
+        elif path.stem in ('OutsideChapel', 'CityExit', 'Return'):
             check_escort(state, path.stem)
         elif names[0] not in ('BeforeJauffre', 'Camp', 'Hill') and (saving or names[0] != 'Barricade'):
             check_siege(state, path.stem)
@@ -641,6 +688,7 @@ CHAPTERS = {
     'chapel': (chapel, ['Survivors', 'Chapel']),
     'martin': (martin, ['Martin', 'SiegeWon']),
     'escort': (escort, ['OutsideChapel', 'CityExit', 'Return']),
+    'defense': (defend_priory, ['Defended']),
 }
 
 

@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Martin’s return to Weynon Priory.
+The main quest currently covers the shore through the defense of Weynon Priory.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -350,7 +350,10 @@ all six attackers dead, Savlian alive and stage 80. The runner checks for
 allied kills before swinging. Run 31 descended the west ramp,
 recruited Martin and completed the siege. The linked journal in
 `build/main-journal-5` covers 20 chapters and 28 saves. Run 34 followed the chapel stairs and verified Martin’s
-escort through both doors and fast travel to Weynon Priory.
+escort through both doors and fast travel to Weynon Priory. Run 36
+verified Eronor’s warning, Find the Heir complete and Jauffre alive at
+stage 20. A hit can interrupt drawing a weapon after dialogue. The
+runner checks the actual stance when an attacker survives.
 The original sewer integration and the armor pilot remain separate checks.
 
 ## Independent checkpoint checks

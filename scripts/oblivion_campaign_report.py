@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'defense': ('The priory under attack', 'defense', 'Eronor’s warning sends Bendu racing to the chapel to help Jauffre.'),
     'escort': ('Leaving Kvatch', 'escort', 'Martin follows Bendu through the city gates and on to Weynon Priory.'),
     'chapel': ('Sanctuary', 'chapel', 'The way is clear for the survivors sheltering in the chapel.'),
     'martin': ('The Emperor’s son', 'martin', 'Martin agrees to leave Kvatch with Bendu.'),
