@@ -158,6 +158,9 @@ at Pond and landed the Rose on Phillida. Swim and Felled both passed.
 Run 369 timed out on the first uphill turn after Foothills three times.
 Run 370 walked east around the rocks before turning uphill and verified
 Summit on the first attempt from that save.
+The pursuer from the bank followed Bendu into the valley in 370. After
+three timeouts, 373 fought off the pursuer, skirted the rock and verified
+Valley from the same Summit save on the first attempt.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

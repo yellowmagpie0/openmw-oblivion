@@ -354,6 +354,26 @@ class CourseTest(unittest.TestCase):
                 game.move.assert_called_with('talk 01846c', 35)
                 game.walk.assert_called_once()
 
+    @patch('run_dark_brotherhood.time.sleep')
+    @patch.object(course, 'sheathe')
+    def test_pursuit_across_the_summit_resumes_the_interrupted_leg(self, sheathe, sleep):
+        for action in ('vault ', 'trek '):
+            g = Mock()
+            g.since.return_value = 'melee hit committed: actor=' + course.FORM + '06de56 id=1 victim=dynamic:player'
+            course.defend_crossing(g, [1, 2, 3], action)
+            g.kill.assert_called_once_with('06de56', 30)
+            if action == 'trek ':
+                g.move.assert_called_with('trek 1 2 3', 24)
+            else:
+                g.walk.assert_called_once_with([[1, 2, 3]])
+
+    def test_crossing_does_not_attack_a_bystander(self):
+        g = Mock()
+        g.since.return_value = 'melee hit committed: actor=' + course.FORM + '06de56 id=1 victim=content:oblivion.esm:123456'
+        course.defend_crossing(g, [1, 2, 3], 'trek ')
+        g.kill.assert_not_called()
+        self.assertEqual(g.move.call_count, 1)
+
     def test_river_crossing_keeps_swimming_toward_the_far_bank(self):
         game = Mock()
         course.trek(game, 'River')

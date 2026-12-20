@@ -2596,7 +2596,10 @@ def trek(g, name):
             action = 'step '
         if name == 'Farm' and i in (18, 19):
             action = 'vault '
-        g.move(action + ' '.join(map(str, point)), 24)
+        if name == 'Valley':
+            defend_crossing(g, point, action)
+        else:
+            g.move(action + ' '.join(map(str, point)), 24)
     g.shot(name.lower())
     g.save(name)
 
@@ -3453,6 +3456,22 @@ def river(g):
     trek(g, 'River')
 
 
+def defend_crossing(g, point, action):
+    # An attacker from the bank can still be following us beyond the summit.
+    hit = re.compile('melee hit committed: actor=' + FORM + '06de56 .*victim=dynamic:player')
+    command = action + ' '.join(map(str, point))
+    pos = g.move(command, 24, interrupt=hit)
+    if hit.search(g.since(pos)):
+        sheathe(g)
+        g.key('f')
+        time.sleep(1)
+        g.kill('06de56', 30)
+        if action == 'trek ':
+            g.move(command, 24)
+        else:
+            g.walk([point])
+
+
 def bank(g):
     g.wait(0, 'Course player ', 180)
     g.walk([(157472,-6432,-100), (157756,-6787,-65), (158015,-7100,67)])
@@ -3460,16 +3479,7 @@ def bank(g):
     discard_spare(g, 'Rusty Iron Cuirass', '0661c1')
     points = json.loads((DRIVER / 'paths.json').read_text())['Bank']
     for i, point in enumerate(points[3:], 3):
-        pos = g.mark()
-        hit = re.compile('melee hit committed: actor=' + FORM + '06de56 .*victim=dynamic:player')
-        action = 'vault ' if i == 7 else 'step '
-        g.move(action + ' '.join(map(str, point)), 24, interrupt=hit)
-        if hit.search(g.since(pos)):
-            sheathe(g)
-            g.key('f')
-            time.sleep(1)
-            g.kill('06de56', 30)
-            g.walk([point])
+        defend_crossing(g, point, 'vault ' if i == 7 else 'step ')
     g.shot('bank')
     g.save('Bank')
 
