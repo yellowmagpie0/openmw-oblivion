@@ -120,6 +120,9 @@ handled the immediate greeting and verified the duel.
 Run 333 stalled at the second sewer crossing three times. In 343
 Bendu waited on the wider ledge and struck the two pursuing creatures
 from farther away. The same Tunnels input passed through LastSewer.
+Run 342 found Shaleez blocking the approach three times. Run 345
+checked her location before advancing to the campfire and passed from
+the same Mine save.
 Arquen can retain her equipped torch after the crypt, which
 the campaign reports separately. The standalone Listener verifier still
 requires it unequipped.

@@ -2788,7 +2788,13 @@ def shaleez(g):
     g.move('sneak')
     g.move('aim 03018f 58')
     g.shot('shaleez')
-    g.walk([(3860,1674,153), (4041,1674,160)])
+    # Shaleez can already be standing between Bendu and the campfire.
+    for x, z in ((3860, 153), (4041, 160)):
+        pos = g.move('locate 03018f')
+        target = g.wait(pos, r'Course location FloodedMine \(([-.0-9]+),')
+        if float(target[1]) < x + 80:
+            break
+        g.move(f'step {x} 1674 {z}')
     g.move('focus 03018f 58 94')
     g.key('f')
     time.sleep(1)
