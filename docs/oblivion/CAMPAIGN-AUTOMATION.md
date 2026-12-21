@@ -645,6 +645,11 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+The morning crowd in the Elven Gardens stalled CTest 23 twice. The
+third attempt and runs 261 and 262 passed without waiting. Run 263
+paused the driver for 16 seconds in the street and verified one in-game
+hour of waiting and Drain from the same Sponsor save.
+
 CTest 23 stopped twice against the parapet below the Kvatch roof.
 Run 254 retraced the street approach from Cleared and verified
 Survivors and Chapel on its first attempt. CTest picked up that change

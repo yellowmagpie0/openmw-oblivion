@@ -401,6 +401,20 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(attack < climb, z < 0)
                 g.save.assert_called_once_with('Stone')
 
+    def test_wait_for_the_crowd_only_once_when_baurus_stops_on_the_street(self):
+        import re
+        from unittest.mock import Mock, patch
+        sample = 'Course player ICElvenGardensDistrict02 (27307.1, 70405.1, 3609)\n'
+        for trace, expected in [(sample * 11, 0), (sample * 12, 1),
+                                (sample * 11 + sample.replace('27307', '27370'), 0),
+                                (sample.replace('27307', '26640') * 12, 0)]:
+            with self.subTest(trace=trace), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.since.side_effect = [trace, trace, 'transition']
+                course.follow_baurus(g, 0, re.compile('transition'))
+                self.assertEqual(g.rest.call_count, expected)
+                g.wait.assert_called_once_with(0, 'transition')
+
     def test_follow_baurus_until_a_late_door_transition(self):
         import re
         from unittest.mock import Mock, patch

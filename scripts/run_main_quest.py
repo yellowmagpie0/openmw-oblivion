@@ -885,12 +885,24 @@ def check_works(state):
 
 
 def follow_baurus(g, pos, stop):
+    waited = False
     crossed = False
     climbed = False
     for _ in range(300):
         trace = g.since(pos)
         if stop.search(trace):
             break
+        if not waited:
+            # Give the morning crowd time to disperse if it pins Baurus
+            # against the wall outside the market district.
+            street = re.findall(r'Course player ICElvenGardensDistrict02 \(([-.0-9]+), ([-.0-9]+),', trace)
+            if len(street) >= 12:
+                x, y = map(float, street[-1])
+                if 26900 < x < 27800 and 70200 < y < 70600 and all(
+                        math.hypot(float(a) - x, float(b) - y) < 30 for a, b in street[-12:]):
+                    g.rest(1)
+                    waited = True
+                    continue
         if not climbed:
             # Pathfinding can cut the corner and drop us under the high stairs.
             hall = re.findall(r'Course player ImperialSewersElvenGardens03 \(([-.0-9]+), ([-.0-9]+),', trace)
