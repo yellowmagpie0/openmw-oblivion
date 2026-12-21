@@ -13,7 +13,7 @@ NORTH_DOOR = form(0x5622C)
 DREMORA = (form(0x561CF), form(0x56214))
 
 
-def verify(source, log, checkpoint, reload_save):
+def check_fight(source, log):
     tower = check_party(source, TOWER)
     lives = {a["actor"]: a["phase"] for a in tower["native_actor_life"]}
     require(all(lives[k] == 0 for k in DREMORA), f"{source}: expected both Dremora alive")
@@ -22,21 +22,29 @@ def verify(source, log, checkpoint, reload_save):
     for guard in PARTY:
         require(any(f"NPC Player defense: actor={guard} target={enemy} " in events[:crossing]
                     for enemy in DREMORA), f"{log}: {guard} did not defend the player in the tower")
-    for path in (checkpoint, reload_save):
-        state = check_party(path, HALLS)
-        lives = {a["actor"]: a for a in state["native_actor_life"]}
-        require(all(lives[k]["phase"] == 1 for k in DREMORA)
-                and any(lives[k]["killer"] in PARTY for k in DREMORA),
-                f"{path}: missing tower deaths or guard kill")
-        player = state["player"]
-        health = player["actor_values"]
-        require(health["health.current"] == health["health.base"] + health["health.modifier"],
-                f"{path}: player did not recover")
-        require(math.dist(player["position"][:3], (1574, -1641, 1610)) < 150,
-                f"{path}: player did not reach the foot of the ramp")
-        positions = [ref["position"][:3] for ref in state["references"] if ref["key"] in PARTY]
-        require(all(math.dist(a, b) > 35 for a, b in combinations([player["position"][:3], *positions], 2)),
-                f"{path}: overlapping party members")
+
+
+def verify(source, log, checkpoint, reload_save):
+    check_fight(source, log)
+    check_ramp(checkpoint)
+    check_ramp(reload_save)
+
+
+def check_ramp(path):
+    state = check_party(path, HALLS)
+    lives = {a["actor"]: a for a in state["native_actor_life"]}
+    require(all(lives[k]["phase"] == 1 for k in DREMORA)
+            and any(lives[k]["killer"] in PARTY for k in DREMORA),
+            f"{path}: missing tower deaths or guard kill")
+    player = state["player"]
+    health = player["actor_values"]
+    require(health["health.current"] == health["health.base"] + health["health.modifier"],
+            f"{path}: player did not recover")
+    require(math.dist(player["position"][:3], (1574, -1641, 1610)) < 150,
+            f"{path}: player did not reach the foot of the ramp")
+    positions = [ref["position"][:3] for ref in state["references"] if ref["key"] in PARTY]
+    require(all(math.dist(a, b) > 35 for a, b in combinations([player["position"][:3], *positions], 2)),
+            f"{path}: overlapping party members")
 
 
 if __name__ == "__main__":

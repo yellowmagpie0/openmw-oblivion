@@ -85,6 +85,20 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_ramp_rechecks_party_but_requires_fight_only_on_arrival(self):
+        from unittest.mock import call, patch
+        tower = Path('Tower.omwsave')
+        ramp = Path('HallsRamp.omwsave')
+        with patch.object(course, 'verified_states') as states, patch('verify_bruma_gate_tower.check_party'), \
+                patch('verify_bruma_rending_halls.check_fight') as fight, \
+                patch('verify_bruma_rending_halls.check_ramp') as party:
+            states.return_value = [(tower, self.state, False), (ramp, self.state, True)]
+            course.verify_run(Path('first'), tower, ['HallsRamp'])
+            states.return_value = [(ramp, self.state, False)]
+            course.verify_run(Path('second'), ramp, ['Next'])
+        fight.assert_called_once_with(tower, Path('first/process.log'))
+        self.assertEqual(party.call_args_list, [call(ramp), call(ramp)])
+
     def test_athletics_gains_count_rollovers_only(self):
         trace = ''.join(f'Athletics use: usage=0 seconds=.07 experience={value}\n'
                         for value in ('19.1', '19.2', '5e-05', '20', '.0001'))

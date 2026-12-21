@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-14` and `build/main-journal-44` cover 139 and 79
-chapters respectively across 12 and 55 runs. These are development records.
+`build/brotherhood-journal-14` and `build/main-journal-46` cover 139 and 80
+chapters respectively across 12 and 56 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Fury Spike inside Bruma Gate.
+The main quest currently covers the shore through the Rending Halls entrance inside Bruma Gate.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -502,7 +502,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road` and `fury-spike` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike` and `rending-halls` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -767,7 +767,11 @@ alive on its first attempt. Run 237 entered the Fury Spike and waited for
 all three followers inside. In 235 a cliffside scamp kept the detail in
 combat outside. Run 239 stalled twice equipping arrows. Using Flare
 cleared the cliff and verified Tower. Run 240 repeated this from the same
-WestRoad save without a retry. Next are the Rending Halls.
+WestRoad save without a retry. Run 243 verified all three
+guards defending, Burd killing the first Dremora, the player killing the
+second and the full detail at the ramp. The name check caught a collision
+with the Kvatch ramp. Run 244 verified the distinct HallsRamp save on
+the first attempt. Next is the ascent.
 
 The original sewer integration and the armor pilot remain separate checks.
 

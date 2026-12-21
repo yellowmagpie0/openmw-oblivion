@@ -2162,6 +2162,31 @@ def fury_spike(g):
     g.save('Tower')
 
 
+def rending_halls(g):
+    from verify_bruma_gate_tower import PARTY
+    from verify_bruma_rending_halls import DREMORA
+    g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
+    g.walk([(-1076,0,-232), (-823,82,-250), (-591,287,-246)])
+    # Hold the first Dremora in front of the detail until the guards strike.
+    death = re.compile('native death callback: .*actor=' + DREMORA[0] + ' killer=')
+    if not death.search(g.since(0)):
+        g.move('focus 0561cf 60', interrupt=death)
+        g.wait(0, death, 45)
+    g.walk([(-491,431,-246), (-382,552,-246), (-114,796,-250), (3,940,-250)])
+    fight_with_allies(g, DREMORA[1], 60)
+    g.walk([(3,940,-250), (6,1089,-230), (9,1273,-250)])
+    g.move('aim 05622c 90')
+    g.shot('north-door')
+    pos = g.mark()
+    cross(g, '05622c', 'MQ10BrumaHall01')
+    for actor in PARTY:
+        g.wait(pos, 'actor=' + actor + ' .*reason=door-transition-complete', 45)
+    g.rest(1)
+    g.walk([(2588,-1567,1512), (2376,-1714,1514), (2193,-1722,1514), (2024,-1697,1514),
+            (1837,-1671,1514), (1703,-1672,1548), (1574,-1641,1610)])
+    g.save('HallsRamp')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2367,6 +2392,11 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'HallsRamp':
+            from verify_bruma_rending_halls import check_fight, check_ramp
+            if saving:
+                check_fight(seed, out / 'process.log')
+            check_ramp(path)
         elif path.stem == 'Tower':
             from verify_bruma_gate_tower import TOWER, check_party as check_tower_party
             check_tower_party(path, TOWER)
@@ -2854,6 +2884,7 @@ CHAPTERS = {
     'turret': (turret, ['NorthRoad']),
     'west-road': (west_road, ['WestRoad']),
     'fury-spike': (fury_spike, ['Tower']),
+    'rending-halls': (rending_halls, ['HallsRamp']),
 }
 
 
@@ -2862,4 +2893,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100})
