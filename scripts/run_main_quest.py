@@ -1996,14 +1996,26 @@ def bruma_bridge(g):
             (72098,66019,442), (72427,66078,350), (72731,66125,261),
             (73072,66306,209), (73703,66676,204), (73889,66836,228)])
     # Take the southern scamp first. Circle the ridge before closing on the other.
+    # The southern scamp can patrol well east of the bridge. Run to
+    # intercept it before switching to the slower aimed approach.
+    death = re.compile('native death callback: .*actor=' + GATE_ENEMIES[3] + ' killer=')
+    if not death.search(g.since(0)):
+        g.move('approach 06d70b', 50, interrupt=death)
     fight_with_allies(g, GATE_ENEMIES[3], 45)
     defend_detail(g, GATE_ENEMIES[3:])
+    g.move('trek 74074 67547 274', 50)
     g.walk([(74074,67547,274), (73935,68007,216)])
     g.walk([(73953,68159,309), (73973,68492,294), (74212,68629,346)])
-    g.walk([(74467,68964,424), (74575,69142,465), (74893,69292,451)])
+    # Stay with the detail if the other scamp has come down the ridge.
+    pos = g.move('locate 06d70a')
+    loc = g.wait(pos, r'Course location .*?\(([-.0-9]+), ([-.0-9]+),')
+    climb = math.dist(tuple(map(float, loc.groups())), (74212,68629)) > 550
+    if climb:
+        g.walk([(74467,68964,424), (74575,69142,465), (74893,69292,451)])
     fight_with_allies(g, GATE_ENEMIES[2], 45)
     defend_detail(g, GATE_ENEMIES[2:])
-    g.walk([(74575,69142,465), (74467,68964,424), (74212,68629,346)])
+    if climb:
+        g.walk([(74575,69142,465), (74467,68964,424), (74212,68629,346)])
     g.walk([(73973,68492,294), (73953,68159,309), (73935,68007,216)])
     g.rest(1)
     g.move('aim 036264 79')

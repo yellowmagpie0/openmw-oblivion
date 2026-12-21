@@ -192,13 +192,19 @@ class DeliveryTest(unittest.TestCase):
         from unittest.mock import MagicMock, patch
         from oblivion_campaign_runtime import RetryableAction
         from verify_bruma_gate_tower import GATE_ENEMIES
-        g = MagicMock()
-        kills = ''.join(f'actor={ref} killer={form(0x36264)}\n' for ref in GATE_ENEMIES)
-        g.since.side_effect = [kills, kills, kills, kills + f'actor={form(0x3A841)} killer={form(0x55A6E)}']
-        with patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies'):
-            with self.assertRaisesRegex(RetryableAction, 'Lost a guard'):
-                course.bruma_bridge(g)
-        g.save.assert_not_called()
+        import re
+        kills = ''.join(f'native death callback: actor={ref} killer={form(0x36264)}\n' for ref in GATE_ENEMIES)
+        for x, y, climb in [(73901, 68944, False), (75111, 68508, True)]:
+            g = MagicMock()
+            g.wait.side_effect = lambda pos, pattern, *args: (
+                re.search(pattern, f'Course location  ({x}, {y}, 375)') if 'location' in pattern else (None, 'true'))
+            g.since.side_effect = [kills] * 4 + [kills + f'actor={form(0x3A841)} killer={form(0x55A6E)}']
+            with self.subTest(climb=climb), patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies'):
+                with self.assertRaisesRegex(RetryableAction, 'Lost a guard'):
+                    course.bruma_bridge(g)
+                self.assertEqual(any((74893,69292,451) in c.args[0] for c in g.walk.call_args_list), climb)
+                g.shot.assert_called_once_with('bridge')
+                g.save.assert_not_called()
 
     def test_burd_can_change_rooms_during_the_approach(self):
         from unittest.mock import Mock, patch

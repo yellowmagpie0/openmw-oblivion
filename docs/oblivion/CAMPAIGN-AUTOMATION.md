@@ -646,6 +646,12 @@ CTest 21 passed the rescue and twice followed a guard into a wall.
 The third attempt passed when the guard moved closer. Run 227 followed
 the bend to the farther guard and verified Bunks without retrying.
 
+Run 226 reached the bridge but the southern scamp ranged too far
+east for a slow approach. Run 229 caught it but lost a guard when
+the other scamp came down the ridge. Run 231 verified the bridge
+and turret without a retry. Run 232 verified the uphill variant
+after one guard casualty and an automatic retry.
+
 Run 217 then lost Jeelius after pursuers blocked the wait in the
 quarters. Run 219 waited near the entrance and verified Bunks, Rear
 and Daylight. Issuing wait immediately on load sometimes lost input
