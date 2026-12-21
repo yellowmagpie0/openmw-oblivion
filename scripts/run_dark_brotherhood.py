@@ -928,11 +928,16 @@ def exit_room(g, ref):
 
 
 def leave_sanctuary(g):
-    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
+    start = g.wait(0, r'Course player (CheydinhalSanctuary\w*) \(([-.0-9]+), ([-.0-9]+),', 180)
+    cell = start[1]
     if cell != 'CheydinhalSanctuary':
         ref = {'CheydinhalSanctuaryTrainingRoom':'04cf80', 'CheydinhalSanctuaryQuarters':'04bbfd'}[cell]
         exit_room(g, ref)
         path(g, 'foyer' if ref == '04bbfd' else 'training-exit')
+        door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
+    elif 2200 <= float(start[2]) <= 2750 and float(start[3]) >= 1900:
+        # From the training room landing, the straight line hits the wall.
+        path(g, 'training-exit')
         door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
     else:
         pos = g.move('talk 02504f', 55)

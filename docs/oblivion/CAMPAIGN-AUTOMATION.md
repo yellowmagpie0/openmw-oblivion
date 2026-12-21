@@ -73,6 +73,9 @@ CTest 11 reached 61 chapters with one retry, then missed Gogron on
 all three attempts when he left for dinner at 18:00. Run 428 started
 from that 17:35 checkpoint, waited for the next training session and
 verified all three training room kills on its first attempt.
+CTest 17 stopped after nine chapters at the sanctuary wall on all
+three attempts. Run 446 took the training room corridor from the
+landing to the Black Door and reached Baenlin’s cellar without retries.
 CTest 15 passed 61 chapters without retries before arriving while
 M’raaj-Dar was still asleep. Run 443 waited for his training shift and
 verified the next five kills. Run 444 repeated the wait and verified

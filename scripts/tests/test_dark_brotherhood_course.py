@@ -580,6 +580,21 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(commands[-1], 'use 002d89')
         self.assertEqual([c.args[0] for c in g.save.call_args_list], ['Staged', 'Flight'])
 
+    @patch.object(course, 'door')
+    @patch.object(course, 'path')
+    def test_black_door_from_training_landing_and_main_hall(self, path, door):
+        for x, y, landing in [(2644, 2109, True), (2644, 1542, False), (1600, 1940, False)]:
+            with self.subTest(x=x, y=y):
+                g = Mock()
+                g.wait.return_value = (None, 'CheydinhalSanctuary', str(x), str(y))
+                path.reset_mock()
+                course.leave_sanctuary(g)
+                self.assertEqual(path.call_args_list[0].args[1], 'training-exit' if landing else 'cellar-exit')
+                if landing:
+                    g.move.assert_not_called()
+                else:
+                    g.move.assert_called_once_with('talk 02504f', 55)
+
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '
