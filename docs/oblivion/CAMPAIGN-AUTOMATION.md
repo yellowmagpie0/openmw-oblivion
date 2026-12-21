@@ -604,6 +604,10 @@ verified the seated conversation, Astav following Baurus and the player
 standing up. Run 48 checked Baurus’s kill, the unique book and the
 lead to Tar-Meena at 36. Run 49 verified Volume 2 in the player’s
 inventory and Volume 3 still in the bookseller’s chest.
+CTest 28 tried the shop door while Phintias was still on the stairs.
+Run 286 mistook another merchant’s arrival for his. Run 287 waited
+for Phintias to unlock First Edition 12 seconds after the last wait
+hour and reached Sponsor without retrying.
 Run 51 waited for the shop to open and Gwinas to collect the third book.
 The job verifies the peaceful handoff of book and note at stage 72.
 The merchants’ opening greetings vary, so it checks the speaker before

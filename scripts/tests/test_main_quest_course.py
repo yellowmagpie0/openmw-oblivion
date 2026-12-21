@@ -20,6 +20,22 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual([k.args[0] for k in g.kill.call_args_list], [attacker] if attacker else [])
                 self.assertEqual([k.args[0] for k in g.save.call_args_list], ['Released', 'Xarxes'])
 
+    def test_first_edition_waits_for_the_current_opening_only(self):
+        from unittest.mock import Mock, patch
+        service = 'actor=' + form(0x1D158) + ' package=' + form(0x1DC57)
+        start = service + ' phase=0->1 reason=package-selected\n'
+        unlocked = service + ' door=' + form(0x2C3DD) + ' locked=0'
+        for trace, pending in [('', False), (start + unlocked, False),
+                               (unlocked + start + 'another service-location-reached', True)]:
+            with self.subTest(pending=pending), patch.object(course.time, 'sleep'), patch.object(
+                    course, 'travel'), patch.object(course, 'cross'):
+                g = Mock()
+                g.wait.return_value = (None, '1')
+                g.since.return_value = trace
+                course.first_edition(g)
+                self.assertEqual(unlocked in [c.args[1] for c in g.wait.call_args_list], pending)
+                g.save.assert_called_once_with('Sponsor')
+
     def test_works_stops_for_attacking_crab(self):
         from unittest.mock import Mock, patch
         for early in (True, False):

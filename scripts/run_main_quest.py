@@ -727,6 +727,15 @@ def first_edition(g):
     hour = int(g.wait(pos, r'Course hour (\d+)')[1])
     if not 9 <= hour < 17:
         g.rest((9 - hour) % 24)
+    # Waking from a wait can leave Phintias on the stairs. Let him
+    # finish opening the shop before trying the door.
+    service = 'actor=' + FORM + '01d158 package=' + FORM + '01dc57'
+    unlock = service + ' door=' + FORM + '02c3dd locked=0'
+    now = g.mark()
+    trace = g.since(0)
+    start = trace.rfind(service + ' phase=0->1')
+    if start >= 0 and unlock not in trace[start:]:
+        g.wait(now, unlock, 60)
     cross(g, '02c3dd', 'ICMarketDistrictFirstEdition')
     g.walk([(12,407,-204), (-152,204,-208)])
     pos = g.move('talk 01d158', 45)
