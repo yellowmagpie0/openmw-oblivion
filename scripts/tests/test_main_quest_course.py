@@ -39,6 +39,20 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(g.save.call_args_list, [
                     call('FirstBrother'), call('SecondBrother'), call('PullRope')])
 
+    def test_spies_meets_jauffre_before_steffan_using_the_correct_exit(self):
+        from unittest.mock import Mock, patch
+        for room, steps in [
+            ('GreatHall', ['01cb98', '031468']),
+            ('WestWing', ['03fe81', '01cb98', '000b77']),
+            ('Exterior02', ['031468', '01cb98']),
+        ]:
+            with self.subTest(room=room), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.return_value = (None, 'CloudRulerTemple' + room)
+                course.spies(g)
+                self.assertEqual([m.args[0] for m in g.move.call_args_list],
+                                 ['locate 01cb98'] + ['talk ' + ref for ref in steps + ['0375a0']])
+
     def test_temple_and_bridge_party_checks_dispatch_independently(self):
         from unittest.mock import call, patch
         from verify_bruma_gate_tower import BRIDGE

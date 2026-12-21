@@ -1344,19 +1344,22 @@ def handoff(g):
     g.save('BookDelivered')
 
 
-def approach_jauffre(g):
+def approach_jauffre(g, *, follow_outside=False):
     pos = g.move('locate 01cb98')
     cell = g.wait(pos, r'Course location (\w+)')[1]
     if cell == 'CloudRulerTempleWestWing':
         pos = g.move('talk 03fe81', 45)
         g.wait(pos, 'Course player CloudRulerTempleWestWing ', 90)
+    elif follow_outside and cell.startswith('CloudRulerTempleExterior'):
+        pos = g.move('talk 031468', 60)
+        g.wait(pos, 'Course player CloudRulerTempleExterior', 90)
     pos = g.move('talk 01cb98', 60)
     return pos, cell
 
 
 def spies(g):
     g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
-    pos, cell = approach_jauffre(g)
+    pos, cell = approach_jauffre(g, follow_outside=True)
     g.wait(pos, 'Native dialogue menu: actor=' + FORM + '01cb98 ')
     time.sleep(1)
     g.click(928,555)
@@ -1369,9 +1372,10 @@ def spies(g):
     g.click(987,656)
     time.sleep(1)
     g.save('Orders')
-    exit_door = '000b77' if cell == 'CloudRulerTempleWestWing' else '031468'
-    pos = g.move('talk ' + exit_door, 60)
-    g.wait(pos, 'Course player CloudRulerTempleExterior', 90)
+    if not cell.startswith('CloudRulerTempleExterior'):
+        exit_door = '000b77' if cell == 'CloudRulerTempleWestWing' else '031468'
+        pos = g.move('talk ' + exit_door, 60)
+        g.wait(pos, 'Course player CloudRulerTempleExterior', 90)
     pos = g.move('talk 0375a0', 120)
     g.wait(pos, 'Native dialogue menu: actor=' + FORM + '0375a0 ')
     time.sleep(1)
