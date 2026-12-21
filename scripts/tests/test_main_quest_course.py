@@ -242,17 +242,28 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'death count'):
             course.check_workings(state, {}, 1)
 
+        state['script_instances'][0]['locals'][0]['value'] = 4
+        state['native_death_counts'] = [dict(base=BRETHREN[form(ref)], count=1)
+                                        for ref in (0x98209, 0x9820B, 0x9820A, 0x98208)]
+        course.check_workings(state, {}, 4)
+        state['native_death_counts'][-1]['base'] = BRETHREN[form(0x98207)]
+        course.check_workings(state, {}, 4)
+        state['native_death_counts'].append(dict(base=BRETHREN[form(0x98208)], count=1))
+        with self.assertRaisesRegex(ValueError, 'death count'):
+            course.check_workings(state, {}, 4)
+
     def test_fourth_brother_interrupts_the_approach(self):
         from unittest.mock import Mock, patch
         attack = 'melee hit committed: actor=' + form(0x98207) + ' id=8 victim=dynamic:player'
         for delay in (0, 1, 2):
             g = Mock()
             g.wait.return_value = (None, 'true')
-            g.since.side_effect = [''] * delay + [attack] * (2 - delay) + [attack.replace('098207', '098208')]
+            g.since.side_effect = [''] * delay + [attack] * (3 - delay) + [attack.replace('098207', '098208')]
             with self.subTest(delay=delay), patch.object(course.time, 'sleep'):
                 course.last_brethren(g)
                 steps = [c for c in g.move.call_args_list if c.args[0].startswith('step ')]
                 self.assertEqual(len(steps), delay)
+                self.assertNotIn('locate 098207', [c.args[0] for c in g.move.call_args_list])
                 for step in steps:
                     self.assertRegex(attack, step.kwargs['interrupt'])
                 self.assertEqual(g.kill.call_args_list[0].args[0], '098207')
@@ -261,11 +272,16 @@ class DeliveryTest(unittest.TestCase):
         from unittest.mock import Mock, patch
         for joined in (False, True):
             g = Mock()
-            g.wait.return_value = (None, 'true')
+            g.wait.return_value = (None, '385' if not joined else '1400')
             g.since.return_value = ('melee hit committed: actor=' + form(0x98208) +
                                     ' id=10 victim=dynamic:player') if joined else ''
             with self.subTest(joined=joined), patch.object(course.time, 'sleep'):
                 course.last_brethren(g)
+                order = ['098207', '098208']
+                self.assertEqual([k.args[0] for k in g.kill.call_args_list], order if joined else order[::-1])
+                self.assertIn('locate 098207', [c.args[0] for c in g.move.call_args_list])
+                self.assertEqual('step 376 2419 -420' in [c.args[0] for c in g.move.call_args_list], not joined)
+                self.assertEqual([c.args[0] for c in g.move.call_args_list].count('use 06e79b'), 0 if joined else 3)
                 self.assertEqual('approach 098208' in [c.args[0] for c in g.move.call_args_list], not joined)
                 self.assertEqual([c[0] for c in g.method_calls if c[0] in ('kill', 'rest', 'save')],
                                  ['kill', 'save', 'kill', 'rest', 'save'])

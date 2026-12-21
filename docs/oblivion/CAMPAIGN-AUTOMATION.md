@@ -778,6 +778,11 @@ first step three times. Run 271 interrupted the walk but the fifth did
 not strike first even when approached from the front. Run 272 engaged
 him directly and verified both fights, unchanged crime, the lights,
 full health and the walk back to the mine exit without retries.
+Run 274 then found the orc beyond the loose planks. Run 277 stopped
+at the barrier. Runs 278 and 279 defeated the sentry first and pushed
+the planks three times. Run 280 also required forward, backward and
+unequip in order and verified both fights and the return through the
+opened passage after reload without retrying.
 The last two brethren attacked together. Combat probes between runs 151 and 158 did not clear them
 at zero difficulty. Run 159 could not rest between the fights. Run 160
 used −100 and rested only after both deaths. All five counts, memorial

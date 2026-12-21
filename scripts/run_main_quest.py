@@ -1845,6 +1845,9 @@ def check_workings(state, crime, total):
     require(script['locals'][0]['value'] == total, 'Incorrect number of freed brethren')
     counts = {d['base']: d['count'] for d in state['native_death_counts']}
     slain = {FORM + ref for ref in ('098209', '09820b', '09820a', '098207')[:total]}
+    if total == 4 and counts.get(BRETHREN[FORM + '098208']) == 1:
+        slain.remove(FORM + '098207')
+        slain.add(FORM + '098208')
     for ref, base in BRETHREN.items():
         require(counts.get(base, 0) == int(ref in slain), 'Incorrect death count for ' + ref)
     require(state['native_crime'] == crime and state['player']['cell'] == FORM + '015c40',
@@ -1868,15 +1871,35 @@ def last_brethren(g):
         if close.search(g.since(0)):
             break
         g.move(step, interrupt=close)
+
+    def fight_sentry():
+        attack = re.compile('melee hit committed: actor=' + FORM + '098208 .*victim=dynamic:player')
+        if not attack.search(g.since(0)):
+            g.move('approach 098208', 40, interrupt=attack)
+        g.kill('098208', 58, reach=115)
+
+    west = False
+    if not close.search(g.since(0)):
+        pos = g.move('locate 098207')
+        west = float(g.wait(pos, r'Course location GuttedMine \(([-.0-9]+),')[1]) < 700
+    if west:
+        # The other vampire guards the bend on the way to the orc.
+        fight_sentry()
+        g.save('FourthBrother')
+        g.move('step 799 2321 -420')
+        for group in ('forward', 'backward', 'unequip'):
+            pos = g.move('use 06e79b')
+            g.wait(pos, 'playgroup ref=' + FORM + f'06e79b group={group} played=true')
+            time.sleep(1.5)
+        g.move('step 519 2327 -420', interrupt=close)
+        if not close.search(g.since(0)):
+            g.move('step 376 2419 -420', interrupt=close)
     g.move('aim 098207 60')
     g.shot('orc')
     g.kill('098207', 58, reach=124)
-    g.save('FourthBrother')
-    # The fifth brother can join the fight or stay in the far chamber.
-    attack = 'melee hit committed: actor=' + FORM + '098208 .*victim=dynamic:player'
-    if not re.search(attack, g.since(0)):
-        g.move('approach 098208', 40, interrupt=re.compile(attack))
-    g.kill('098208', 58, reach=115)
+    if not west:
+        g.save('FourthBrother')
+        fight_sentry()
     g.wait(0, 'setstage quest=' + FORM + '0146a2 stage=30')
     time.sleep(1)
     g.rest(1)
@@ -1884,7 +1907,9 @@ def last_brethren(g):
 
 
 def mine_mouth(g):
-    g.wait(0, 'Course player GuttedMine ', 180)
+    start = g.wait(0, r'Course player GuttedMine \(([-.0-9]+),', 180)
+    if float(start[1]) < 700:
+        g.walk([(519,2327,-416), (799,2321,-412), (1003,2315,-418), (1131,2212,-402)])
     g.walk([(1307,2153,-416), (1410,2305,-420), (1436,2533,-420)])
     g.walk(reversed(route('lower-mine')))
     g.walk([(2327,1063,-96), (2203,1236,-78), (2055,1140,-98), (1906,1173,-94),
