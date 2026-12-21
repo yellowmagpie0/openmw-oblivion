@@ -26,6 +26,22 @@ class CourseTest(unittest.TestCase):
                     g.rest.assert_not_called()
                 self.assertEqual([c.args[1] for c in purify.call_args_list], course.PURGE[1:4])
 
+    @patch.object(course, 'guarded')
+    @patch.object(course, 'door')
+    @patch.object(course, 'purify')
+    def test_wait_for_mraaj_dar_only_until_his_shift(self, purify, door, guarded):
+        for room, hour in [('CheydinhalSanctuaryQuarters', 16), ('CheydinhalSanctuary', 17)]:
+            with self.subTest(room=room):
+                g = Mock()
+                g.wait.side_effect = [None, (None, '16'), (None, room), (None, str(hour)), None]
+                course.practice(g)
+                if hour == 16:
+                    g.rest.assert_called_once_with(1)
+                else:
+                    g.rest.assert_not_called()
+                self.assertIn('06c66d .*reason=destination-reached', g.wait.call_args.args[1])
+                purify.assert_called_with(g, '025745')
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

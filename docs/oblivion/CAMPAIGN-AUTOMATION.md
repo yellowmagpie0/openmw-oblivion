@@ -73,6 +73,10 @@ CTest 11 reached 61 chapters with one retry, then missed Gogron on
 all three attempts when he left for dinner at 18:00. Run 428 started
 from that 17:35 checkpoint, waited for the next training session and
 verified all three training room kills on its first attempt.
+CTest 15 passed 61 chapters without retries before arriving while
+M’raaj-Dar was still asleep. Run 443 waited for his training shift and
+verified the next five kills. Run 444 repeated the wait and verified
+all six remaining kills through Vigil without retries.
 Run 428 continued through both brothers, then the full-day wait
 skipped Telaendril’s stay before her next trip. Runs 429–432 missed her
 in transit. Runs 433 and 434 verified the seventh kill on her return

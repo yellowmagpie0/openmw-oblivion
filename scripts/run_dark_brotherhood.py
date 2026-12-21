@@ -2451,6 +2451,15 @@ def practice(g):
     for route, ref in zip(('practice', 'dummy', 'alcove'), PURGE[1:4]):
         g.move("sneak")
         guarded(g, route)
+        if ref == '025745':
+            # M'raaj-Dar sleeps in the quarters until his 17:00 shift.
+            pos = g.move('locate ' + ref)
+            cell = g.wait(pos, r'Course location (\w+)')[1]
+            if cell in ('CheydinhalSanctuaryQuarters', 'CheydinhalSanctuary'):
+                hour = int(g.wait(g.move('clock'), r'Course hour (\d+)')[1])
+                if hour < 17:
+                    g.rest(17 - hour)
+                g.wait(pos, 'actor=' + FORM + ref + ' package=' + FORM + '06c66d .*reason=destination-reached', 100)
         purify(g, ref)
 
 
