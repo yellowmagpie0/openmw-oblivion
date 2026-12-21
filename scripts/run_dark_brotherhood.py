@@ -913,8 +913,10 @@ def exit_room(g, ref):
         if not (x > 2300 and y > 400 and z > 6360):
             if y < -950:
                 g.move("step 1660 -833 6257", 35)
-            g.walk([(1634,-369,6257), (1702,-215,6257), (2035,-122,6257), (2370,-60,6257),
-                    (2587,115,6257), (2561,275,6270), (2492,422,6377), (2480,575,6385)])
+            if y < -300:
+                g.walk([(1634,-369,6257), (1702,-215,6257)])
+            g.walk([(2035,-122,6257), (2370,-60,6257), (2587,115,6257),
+                    (2561,275,6270), (2492,422,6377), (2480,575,6385)])
     pos = g.move('talk ' + ref, 45)
     g.wait(pos, 'Course player CheydinhalSanctuary ', 60)
 
@@ -2592,7 +2594,10 @@ def silencer(g):
     from oblivion_campaign_map import travel
     cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
     if cell == 'CheydinhalSanctuaryQuarters':
-        g.walk([(1420,-975,6257), (1630,-710,6257)])
+        # A returning Telaendril can meet us in the corridor beyond the beds.
+        location = g.wait(0, r'Course player CheydinhalSanctuaryQuarters \([-.0-9]+, ([-.0-9]+), ')
+        if float(location[1]) < -300:
+            g.walk([(1420,-975,6257), (1630,-710,6257)])
         leave_sanctuary(g)
     else:
         height = g.wait(0, r'Course player CheydinhalSanctuary .*?, .*?, ([0-9.]+)')[1]

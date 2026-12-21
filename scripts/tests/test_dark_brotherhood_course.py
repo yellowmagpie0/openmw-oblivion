@@ -237,15 +237,27 @@ class CourseTest(unittest.TestCase):
                 self.assertEqual(paths[1][::-1], paths[2])
                 g.save.assert_called_once_with('Released')
 
+    def test_silencer_only_passes_the_beds_from_the_lower_room(self):
+        for y, detour in [(-1201, True), (-82, False), (610, False)]:
+            with self.subTest(y=y), patch.object(course, 'leave_sanctuary', side_effect=StopIteration):
+                g = Mock()
+                g.wait.side_effect = [(None, 'CheydinhalSanctuaryQuarters'), (None, str(y))]
+                with self.assertRaises(StopIteration):
+                    course.silencer(g)
+                self.assertEqual(g.walk.called, detour)
+
     def test_quarters_exit_uses_current_floor(self):
         import re
-        for coords, downstairs in [('2525.36, 606.13, 6385', False), ('1547.46, -753.77, 6257', True)]:
+        for coords, downstairs in [('2525.36, 606.13, 6385', False), ('1547.46, -753.77, 6257', True),
+                                   ('1989.46, -82.61, 6257', True)]:
             with self.subTest(position=coords):
                 g = Mock()
                 log = f'Course player CheydinhalSanctuaryQuarters ({coords})'
                 g.wait.side_effect = lambda pos, pattern, *args: re.search(pattern, log)
                 course.exit_room(g, '04bbfd')
                 self.assertEqual(g.walk.called, downstairs)
+                if coords.startswith('1989'):
+                    self.assertEqual(g.walk.call_args_list[0].args[0][0], (2035, -122, 6257))
                 g.move.assert_called_once_with('talk 04bbfd', 45)
 
     def test_driver_uses_private_files(self):

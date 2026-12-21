@@ -77,6 +77,9 @@ skipped Telaendril’s stay before her next trip. Runs 429–432 missed her
 in transit. Runs 433 and 434 verified the seventh kill on her return
 by waiting for a meal. Run 433 rechecked her floor after entering.
 Both reached the corridor instead of the earlier bedside position.
+Both then walked into the wall on their way out. Run 435 followed
+the corridor straight to the stairs, cleared both sanctuary exits and
+reached Fort Farragut before catching on the approach to the tree.
 Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
 through Rufio and the password after separating the two routes.
 Run 278 cleared 30 chapters in one invocation. Run 280 resumed Shadowhunt
