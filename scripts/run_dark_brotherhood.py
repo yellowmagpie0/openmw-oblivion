@@ -801,7 +801,8 @@ def report(g):
     g.wait(0, 'Course player ICWaterfront', 180)
     # The dock pirate may spot us on deck and block travel from the ship.
     time.sleep(6)
-    if "combat melee weapon equipped: actor=" + FORM + "048966 " in g.since(0):
+    if ("combat melee weapon equipped: actor=" + FORM + "048966 " in g.since(0)
+            or FORM + '048966' in pursuers_on_load(g)):
         g.move("approach 048966", 50)
     # Defend only against pirates who actually hit Bendu on the waterfront.
     for attempt in range(4):

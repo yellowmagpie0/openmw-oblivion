@@ -232,6 +232,9 @@ prison corridor three times. In run 408 staying on one side also failed.
 Crossing from wall to wall on the landing led past him without striking
 back and verified Cells and Dreth. Run 409 repeated the passage from the
 same Dungeon save without a retry.
+CTest 19 failed to travel three times with a pirate already in combat
+on reload. Run 449 checked the saved engagement, defended after the
+first hit and reached the Black Band without a retry.
 Brotherhood CTest 7 failed to travel after Escape. Probe 404 found the
 dock pirate engaged. In 406 the first mate joined her. Attempt two
 defended against both and verified the Black Band. Run 407 verified the

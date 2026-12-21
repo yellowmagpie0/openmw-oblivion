@@ -363,15 +363,19 @@ class CourseTest(unittest.TestCase):
     @patch.object(course.time, 'sleep')
     @patch.object(course, 'sheathe')
     @patch.object(course, 'return_to_vicente')
-    def test_waterfront_defends_only_against_a_pursuing_attacker(self, back, sheathe, sleep):
+    @patch.object(course, 'pursuers_on_load')
+    def test_waterfront_defends_only_against_a_pursuing_attacker(self, pursuers, back, sheathe, sleep):
         for actor, victim, defend in [('0493b7', 'dynamic:player', True), ('0493b8', 'dynamic:player', True),
                                       ('048966', 'dynamic:player', True), ('049193', 'dynamic:player', True),
-                                      ('0493b7', 'another', False), ('012345', 'dynamic:player', False)]:
+                                      ('0493b7', 'another', False), ('048966', 'another', False),
+                                      ('012345', 'dynamic:player', False)]:
             with self.subTest(actor=actor, victim=victim):
                 g = Mock()
                 g.wait.return_value = (None, 'false')
                 g.since.side_effect = ['', f'melee hit committed: actor={course.FORM}{actor} id=1 victim={victim}', '']
+                pursuers.return_value = {course.FORM + actor}
                 course.report(g)
+                self.assertEqual('approach 048966' in [c.args[0] for c in g.move.call_args_list], actor == '048966')
                 if defend:
                     g.kill.assert_called_once_with(actor, 55)
                 else:
