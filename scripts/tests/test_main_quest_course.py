@@ -85,6 +85,21 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_chapel_approach_from_roof_parapet_and_plaza(self):
+        from unittest.mock import Mock, patch
+        plaza = course.route('plaza')
+        for xyz, expected in [((-145536, -13320, 11693), plaza[11:7:-1]),
+                              ((-145904, -12878, 11936), course.route('roof')[2::-1] + plaza[10:7:-1]),
+                              ((-144441, -14319, 11504), None)]:
+            with self.subTest(position=xyz), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.return_value.groups.return_value = tuple(map(str, xyz))
+                course.chapel(g)
+                if expected:
+                    g.walk.assert_called_once_with(expected)
+                else:
+                    g.walk.assert_not_called()
+
     def test_detail_crossing_requires_each_follower_after_activation_begins(self):
         from unittest.mock import Mock, call, patch
         from verify_bruma_gate_tower import PARTY

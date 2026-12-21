@@ -645,6 +645,11 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 23 stopped twice against the parapet below the Kvatch roof.
+Run 254 retraced the street approach from Cleared and verified
+Survivors and Chapel on its first attempt. CTest picked up that change
+on its third attempt, so this is a mixed-revision run.
+
 CTest 22 exhausted all three attempts at the Lower Hall after 34 chapters.
 Baurus could stop below the stairs or the player could slide underneath
 while passing him. Run 241 also reached the first goblin just as the

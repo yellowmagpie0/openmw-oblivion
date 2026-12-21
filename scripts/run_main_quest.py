@@ -396,10 +396,14 @@ def plaza(g):
 
 
 def chapel(g):
-    start = g.wait(0, r'Course player KvatchEntranceGate \([-.0-9]+, [-.0-9]+, ([-.0-9]+)', 180)
+    start = g.wait(0, r'Course player KvatchEntranceGate \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)', 180)
     time.sleep(2)
-    if float(start[1]) > 11850:
+    x, y, z = map(float, start.groups())
+    if z > 11850:
         g.walk(route('roof')[2::-1] + route('plaza')[10:7:-1])
+    elif math.hypot(x + 145563, y + 13120) < 320 and z > 11650:
+        # A street kill can leave us against the parapet below the roof.
+        g.walk(route('plaza')[11:7:-1])
     pos = g.move('talk 028a7a', 65)
     g.dialogue(pos, '024851')
     g.click(988, 655)
