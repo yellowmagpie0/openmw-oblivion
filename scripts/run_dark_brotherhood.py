@@ -2093,8 +2093,8 @@ def primo(g):
 
 
 def nels(g):
-    start = g.wait(0, r'Course player SkingradSummitmistManor \(([-.0-9]+), [-.0-9]+, ([-.0-9]+)', 180)
-    x, z = map(float, start.groups())
+    start = g.wait(0, r'Course player SkingradSummitmistManor \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)', 180)
+    x, y, z = map(float, start.groups())
     if z > -510:
         # From the gallery, a direct approach heads into the wall above the cellar.
         # Primo can already be at the stair landing, west of the railing.
@@ -2102,6 +2102,9 @@ def nels(g):
             g.walk([(43,243,-396), (16,351,-396), (-42,442,-394), (-161,420,-394)])
         guarded_stairs = json.loads((DRIVER / 'paths.json').read_text())['staircase']
         g.walk(reversed(guarded_stairs))
+    elif y > 150:
+        # Cut around the foot of the stairs instead of climbing above the door.
+        g.walk([(-134,25,-656), (-117,-133,-658), (-170,-422,-732), (-332,-356,-734)])
     else:
         g.move('approach 02d271', 45)
     door(g, '02d271', 'SkingradSummitmistManorBasement')

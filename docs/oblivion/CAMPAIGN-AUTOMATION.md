@@ -219,6 +219,10 @@ Brotherhood CTest 9 later reached 48 chapters and failed three times
 when Primo stood at the western landing. Run 422 approached him on
 that side of the railing and descended the stairs directly. Primo,
 NelsAlone and Released passed without retries.
+CTest 18 stopped after 49 chapters on the floor above the cellar
+door. Runs 447 and 448 skirted the foot of the stairs from both
+sides of the ground floor and verified NelsAlone and Released on
+the first attempt.
 Brotherhood CTest 9 cleared 30 chapters before two attempts stalled
 beside the seated reader. The third loaded the revised path along
 the eastern side of the room and verified Hint and Invisibility. This

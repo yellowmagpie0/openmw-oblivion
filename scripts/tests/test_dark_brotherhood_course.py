@@ -249,8 +249,9 @@ class CourseTest(unittest.TestCase):
                 paths = []
                 g.walk.side_effect = lambda points: paths.append(list(points))
                 course.nels(g)
-                self.assertEqual(len(paths[1]), count)
-                self.assertEqual(paths[1][::-1], paths[2])
+                self.assertEqual(paths[0][0], (-134, 25, -656))
+                self.assertEqual(len(paths[2]), count)
+                self.assertEqual(paths[2][::-1], paths[3])
                 g.save.assert_called_once_with('Released')
 
     def test_silencer_only_passes_the_beds_from_the_lower_room(self):
