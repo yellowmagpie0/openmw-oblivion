@@ -252,7 +252,7 @@ def continuation(directory, chapters):
     return list(chapters).index(chapter) + 1, seed
 
 
-def run_course(script, description, campaign, title, chapters, verify_run, default_seed, difficulty, *, difficulty_overrides=None):
+def run_course(script, description, campaign, title, chapters, verify_run, default_seed, difficulty, *, difficulty_overrides=None, timeout_overrides=None):
     p = argparse.ArgumentParser(description=description)
     outputs = p.add_mutually_exclusive_group(required=True)
     outputs.add_argument('--output', type=Path)
@@ -263,12 +263,12 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     p.add_argument('--through', choices=chapters, default=list(chapters)[-1])
     p.add_argument('--resume', type=Path, help='Directory of the preceding verified chapter')
     p.add_argument('--retries', type=int, default=0, help='Extra attempts per stalled action or death')
-    p.add_argument('--chapter-timeout', type=int, default=1800, help='Wall time limit per game in seconds')
+    p.add_argument('--chapter-timeout', type=int, help='Override the wall time limit per game in seconds')
     p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
     args = p.parse_args()
     build = args.build.resolve()
     seed = args.seed.resolve()
-    if args.retries < 0 or args.chapter_timeout < 1:
+    if args.retries < 0 or (args.chapter_timeout is not None and args.chapter_timeout < 1):
         p.error('Retries must be nonnegative and the chapter timeout must be positive')
     if os.getenv('OPENMW_OBSCRIPT_EVENTS'):
         p.error('Unset OPENMW_OBSCRIPT_EVENTS')
@@ -295,8 +295,9 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
 
     def attempt(directory, checkpoint, chapter):
         level = (difficulty_overrides or {}).get(chapter, difficulty)
+        timeout = args.chapter_timeout or (timeout_overrides or {}).get(chapter, 1800)
         return run_chapter(directory, checkpoint, build, args.data.resolve(), chapter,
-                           script, selected[chapter], verify_run, level, args.chapter_timeout)
+                           script, selected[chapter], verify_run, level, timeout)
 
     run_selection(out, seed, selected, attempt, args.retries, title)
 

@@ -34,6 +34,19 @@ class SelectionTest(unittest.TestCase):
         runtime.run_selection(self.out, self.source, {'first': ['A'], 'second': ['B']},
                               attempt, retries, 'Main quest')
 
+    def test_explicit_timeout_overrides_both_chapter_and_default_limits(self):
+        chapters = {'training': (None, ['A']), 'sleep': (None, ['B'])}
+        for extra, expected in [([], [4500, 1800]), (['--chapter-timeout', '60'], [60, 60])]:
+            out = self.out / str(expected[0])
+            with patch.object(sys, 'argv', ['play', '--output', str(out), *extra]), patch.object(
+                    runtime, 'run_selection') as select, patch.object(runtime, 'run_chapter') as run:
+                runtime.run_course(__file__, 'Test', 'main', 'Main quest', chapters, Mock(),
+                                   self.source, 0, timeout_overrides={'training': 4500})
+                attempt = select.call_args.args[3]
+                for chapter in chapters:
+                    attempt(out / chapter, self.source, chapter)
+                self.assertEqual([c.args[-1] for c in run.call_args_list], expected)
+
     @patch('oblivion_campaign_report.publish')
     def test_retry_uses_only_last_verified_save(self, publish):
         self.run_pair(self.attempt)

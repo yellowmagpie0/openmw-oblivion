@@ -188,6 +188,19 @@ class DeliveryTest(unittest.TestCase):
                         for value in ('19.1', '19.2', '5e-05', '20', '.0001'))
         self.assertEqual(course.athletics_gains(trace), 2)
 
+    def test_training_continues_past_twelve_laps_until_three_gains(self):
+        from unittest.mock import MagicMock, patch
+        g = MagicMock()
+        (g.out / 'events.jsonl').read_text.return_value = '{"event":"load-complete","save":"Dust.omwsave"}'
+        gain = 'Athletics use: experience=20\nAthletics use: experience=.01\n'
+        g.since.side_effect = [gain * 2] * 13 + [gain * 3]
+        with patch('verify_azura_offering.level_progress', return_value=7), patch.object(course, 'cross'):
+            course.training(g)
+        hill = course.route('bruma-guild')
+        self.assertEqual(sum(c.args[0] == hill for c in g.walk.call_args_list), 13)
+        self.assertEqual([c.args[0] for c in g.shot.call_args_list], ['castle', 'guild'])
+        g.save.assert_called_once_with('Trained')
+
     def test_training_skips_the_hill_when_ready(self):
         from unittest.mock import MagicMock, patch
         g = MagicMock()

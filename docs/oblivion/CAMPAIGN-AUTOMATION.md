@@ -50,8 +50,9 @@ player death, an unavailable interaction or a timed-out action gets up
 to two more attempts in a fresh game from the same hash-checked input.
 Each failed attempt moves to `failed/CHAPTER/NUMBER`. Engine crashes,
 mismatched evidence, quest failures and the wall time limit stop the job.
-The wall time limit defaults to 1800 seconds per game process and can
-be set with `--chapter-timeout`. Allow several hours for the full job.
+The wall time limit defaults to 1800 seconds per game process except for
+Castle Hill training, which allows 4500 seconds. An explicit
+`--chapter-timeout` overrides both. Allow several hours for the full job.
 
 Read `progress.json` for the current chapter, completed chapters and
 retry history. Archive the entire output directory even on failure.
@@ -764,6 +765,10 @@ retained the level, attributes, health and offering upstairs. Run 140 climbed fr
 and verified discovery with the dust intact. Run 144 used Voice of the Emperor
 after Mels refused and waited until dawn. Run 145 verified the offering,
 four responses, restored controls, quest tracking and access to Gutted Mine.
+Main CTest 25 arrived at 7 of 10 major skill gains and stopped at 9
+after 12 laps. Run 281 trained until the third Athletics increase on
+lap 17, verified progress in the save, then reached level two and
+retained the offering without retries.
 Main CTest 24 stopped at the ramp after 64 chapters. Run 273 rejoined
 the nearest point after the first fight but stalled at a rock by the rope.
 Run 274 approached the third vampire from the south but needed two retries

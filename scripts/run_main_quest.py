@@ -1654,13 +1654,15 @@ def training(g):
         g.walk([(64,-224,-342)])
         cross(g, '0054a0', 'BrumaExterior')
         hill = route('bruma-guild')
-        for lap in range(12):
+        # Skill use depends on time running, not distance. The chapter
+        # timeout bounds training even if skill progression stops.
+        lap = 0
+        while athletics_gains(g.since(0)) < needed:
             g.walk(reversed(hill))
             if lap == 0:
                 g.shot('castle')
             g.walk(hill)
-            if athletics_gains(g.since(0)) >= needed:
-                break
+            lap += 1
         cross(g, '030409', 'BrumaMagesGuild')
     g.shot('guild')
     g.save('Trained')
@@ -3316,6 +3318,7 @@ CHAPTERS = {
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
+               timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
                                      'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100})
