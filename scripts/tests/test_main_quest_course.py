@@ -285,11 +285,32 @@ class DeliveryTest(unittest.TestCase):
                     self.assertRegex(attack, step.kwargs['interrupt'])
                 self.assertEqual(g.kill.call_args_list[0].args[0], '098207')
 
+    def test_north_alcove_takes_the_bend_without_breaking_planks(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.return_value = (None, '963', '2601')
+        g.since.return_value = ''
+        with patch.object(course.time, 'sleep'):
+            course.last_brethren(g)
+        moves = [c.args[0] for c in g.move.call_args_list]
+        self.assertIn('step 1238 2630 -404', moves)
+        self.assertNotIn('use 06e79b', moves)
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098208', '098207'])
+
+    def test_return_to_mine_exit_starts_on_the_correct_side(self):
+        from unittest.mock import Mock
+        for x, y, first in [(1103, 2607, 1124), (403, 2510, 519), (1103, 2107, 1307)]:
+            g = Mock()
+            g.wait.return_value = (None, str(x), str(y))
+            course.mine_mouth(g)
+            self.assertEqual(g.walk.call_args_list[0].args[0][0][0], first)
+            g.save.assert_called_once_with('MineMouth')
+
     def test_last_brethren_rests_only_after_both_fights(self):
         from unittest.mock import Mock, patch
         for joined in (False, True):
             g = Mock()
-            g.wait.return_value = (None, '385' if not joined else '1400')
+            g.wait.return_value = (None, '385' if not joined else '1400', '2601')
             g.since.return_value = ('melee hit committed: actor=' + form(0x98208) +
                                     ' id=10 victim=dynamic:player') if joined else ''
             with self.subTest(joined=joined), patch.object(course.time, 'sleep'):

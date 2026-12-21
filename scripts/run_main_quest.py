@@ -1888,14 +1888,23 @@ def last_brethren(g):
             g.move('approach 098208', 40, interrupt=attack)
         g.kill('098208', 58, reach=115)
 
-    west = False
+    west = north = False
     if not close.search(g.since(0)):
         pos = g.move('locate 098207')
-        west = float(g.wait(pos, r'Course location GuttedMine \(([-.0-9]+),')[1]) < 700
-    if west:
+        loc = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
+        x, y = float(loc[1]), float(loc[2])
+        west = x < 700
+        north = 700 <= x < 1250 and y > 2450
+    if west or north:
         # The other vampire guards the bend on the way to the orc.
         fight_sentry()
         g.save('FourthBrother')
+    if north:
+        for step in ('step 1436 2533 -420', 'step 1238 2630 -404', 'step 1124 2613 -420'):
+            if close.search(g.since(0)):
+                break
+            g.move(step, interrupt=close)
+    if west:
         g.move('step 799 2321 -420')
         for group in ('forward', 'backward', 'unequip'):
             pos = g.move('use 06e79b')
@@ -1907,7 +1916,7 @@ def last_brethren(g):
     g.move('aim 098207 60')
     g.shot('orc')
     g.kill('098207', 58, reach=124)
-    if not west:
+    if not (west or north):
         g.save('FourthBrother')
         fight_sentry()
     g.wait(0, 'setstage quest=' + FORM + '0146a2 stage=30')
@@ -1917,10 +1926,14 @@ def last_brethren(g):
 
 
 def mine_mouth(g):
-    start = g.wait(0, r'Course player GuttedMine \(([-.0-9]+),', 180)
-    if float(start[1]) < 700:
-        g.walk([(519,2327,-416), (799,2321,-412), (1003,2315,-418), (1131,2212,-402)])
-    g.walk([(1307,2153,-416), (1410,2305,-420), (1436,2533,-420)])
+    start = g.wait(0, r'Course player GuttedMine \(([-.0-9]+), ([-.0-9]+),', 180)
+    x, y = float(start[1]), float(start[2])
+    if 700 <= x < 1250 and y > 2450:
+        g.walk([(1124,2613,-420), (1238,2630,-404), (1436,2533,-420)])
+    else:
+        if x < 700:
+            g.walk([(519,2327,-416), (799,2321,-412), (1003,2315,-418), (1131,2212,-402)])
+        g.walk([(1307,2153,-416), (1410,2305,-420), (1436,2533,-420)])
     g.walk(reversed(route('lower-mine')))
     g.walk([(2327,1063,-96), (2203,1236,-78), (2055,1140,-98), (1906,1173,-94),
             (1785,999,-98), (1762,800,-96)])

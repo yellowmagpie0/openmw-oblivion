@@ -787,6 +787,9 @@ all three deaths and the rope on the first attempt from CTests 24 and 23.
 CTest 26 found the third brother below the timber supports three times.
 Run 282 went back around the posts and verified the first three kills,
 the rope and the lower passage without retries.
+Run 282 found the orc in the northern alcove. Run 283 took the
+sentry first, retried the final fight and stopped on the direct return.
+Following the bend back from the alcove verified the walk to MineMouth.
 Run 224 found the second brother inside the movable wall. In 225 the
 rope alone was insufficient. Waiting longer in 226 did not dislodge him.
 The third attempt opened the passage and crossed to the other side
