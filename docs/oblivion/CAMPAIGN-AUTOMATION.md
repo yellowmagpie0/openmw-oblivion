@@ -68,6 +68,10 @@ Listener, the first payment and the next weekly reset. Stop at
 to include payment and a repeat refusal. The last chapter uses seven
 24-hour waits. The December 20 journal links 182 verified saves from
 multiple invocations. An uninterrupted replay of all 139 chapters remains unverified.
+CTest 11 reached 61 chapters with one retry, then missed Gogron on
+all three attempts when he left for dinner at 18:00. Run 428 started
+from that 17:35 checkpoint, waited for the next training session and
+verified all three training room kills on its first attempt.
 Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
 through Rufio and the password after separating the two routes.
 Run 278 cleared 30 chapters in one invocation. Run 280 resumed Shadowhunt

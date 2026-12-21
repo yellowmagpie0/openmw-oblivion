@@ -2421,6 +2421,11 @@ def betrayal(g):
 
 def practice(g):
     g.wait(0, 'Course player CheydinhalSanctuary ', 180)
+    # At 18:00 Gogron leaves for dinner. A late start can put him
+    # through two doors between drawing the dagger and striking.
+    hour = int(g.wait(g.move('clock'), r'Course hour (\d+)')[1])
+    if hour >= 17:
+        wait_until(g, 16)
     guarded(g, 'hall')
     door(g, '04cf55', 'CheydinhalSanctuaryTrainingRoom')
     for route, ref in zip(('practice', 'dummy', 'alcove'), PURGE[1:4]):

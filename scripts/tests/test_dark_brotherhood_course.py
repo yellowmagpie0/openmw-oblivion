@@ -10,6 +10,22 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    @patch.object(course, 'guarded')
+    @patch.object(course, 'door')
+    @patch.object(course, 'purify')
+    def test_training_room_accounts_for_gogrons_dinner(self, purify, door, guarded):
+        for hour, hours in [(16, 0), (17, 23), (18, 22), (23, 17)]:
+            with self.subTest(hour=hour):
+                g = Mock()
+                g.wait.return_value = (None, str(hour))
+                purify.reset_mock()
+                course.practice(g)
+                if hours:
+                    g.rest.assert_called_once_with(hours)
+                else:
+                    g.rest.assert_not_called()
+                self.assertEqual([c.args[1] for c in purify.call_args_list], course.PURGE[1:4])
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
