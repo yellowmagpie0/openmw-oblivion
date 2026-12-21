@@ -330,7 +330,9 @@ class DeliveryTest(unittest.TestCase):
         import re
         from unittest.mock import Mock, patch
         sample = 'Course player ImperialSewersElvenGardens01 (3545.5, 880.8, 5313)\n'
-        for trace, expected in [(sample * 11, 0), (sample * 12, 1),
+        for trace, expected in [(sample * 11, 0), (sample * 12, 2),
+                                (sample.replace('880.8', '652.1') * 12, 3),
+                                (sample.replace('880.8', '652.1') * 11 + sample, 0),
                                 (sample.replace('Gardens01', 'Gardens03') * 12, 0),
                                 (sample * 11 + sample.replace('880.8', '1020.0'), 0)]:
             with self.subTest(trace=trace), patch.object(course.time, 'sleep'):
@@ -338,6 +340,8 @@ class DeliveryTest(unittest.TestCase):
                 g.since.side_effect = [trace, trace, 'meeting']
                 course.follow_baurus(g, 0, re.compile('meeting'))
                 self.assertEqual(g.walk.call_count, expected)
+                vaults = [c.args[0] for c in g.move.call_args_list if c.args[0].startswith('vault')]
+                self.assertEqual(vaults, ['vault 3500 1127 5409'] if expected else [])
                 g.wait.assert_called_once_with(0, 'meeting')
 
     def test_baurus_can_meet_us_on_either_side_of_the_gate(self):

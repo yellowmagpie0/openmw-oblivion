@@ -342,7 +342,7 @@ def counterattack(g):
     g.save('Plaza')
 
 
-def fight_with_allies(g, actor, height=58):
+def fight_with_allies(g, actor, height=58, *, timeout=18):
     # Stop closing in as soon as an ally defeats the target.
     death = re.compile(r'native death callback: .*actor=' + re.escape(actor) + ' killer=')
     for attempt in range(16):
@@ -354,7 +354,7 @@ def fight_with_allies(g, actor, height=58):
             if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
                 g.key('f')
                 time.sleep(.8)
-        g.move(f'focus {actor[-6:]} {height} 96', interrupt=death)
+        g.move(f'focus {actor[-6:]} {height} 96', timeout, interrupt=death)
         if death.search(g.since(0)):
             return
         g.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
@@ -893,7 +893,7 @@ def follow_baurus(g, pos, stop):
                 for enemy in (form(0xCB1FF), form(0xCB200)):
                     if enemy not in defeated:
                         g.move("locate " + enemy[-6:])
-                        fight_with_allies(g, enemy, 45)
+                        fight_with_allies(g, enemy, 45, timeout=35)
                 g.walk([(5699,-3564,5422), (5566,-3815,5422), (5715,-3839,5423), (5888,-3834,5519), (6066,-3828,5651),
                         (6205,-3855,5751), (6246,-3970,5758)])
                 climbed = True
@@ -902,9 +902,15 @@ def follow_baurus(g, pos, stop):
         # room to catch up across the bridge before falling in behind him.
         if not crossed:
             steps = re.findall(r'Course player ImperialSewersElvenGardens01 \(([-.0-9]+), ([-.0-9]+),', trace)
-            if len(steps) >= 12 and all(math.hypot(float(x) - 3547, float(y) - 880) < 55 for x, y in steps[-12:]):
-                g.walk([(3491,886,5313), (3487,1044,5408), (3510,1110,5408),
-                        (3532,1223,5492), (3291,1215,5462), (3142,1151,5422)])
+            if len(steps) >= 12 and any(
+                    all(math.hypot(float(x) - 3547, float(y) - landing) < 55 for x, y in steps[-12:])
+                    for landing in (652, 880)):
+                if float(steps[-1][1]) < 750:
+                    g.walk([(3458,693,5313), (3458,792,5313)])
+                # Clear the lip before sidestepping can knock us under the stairs.
+                g.walk([(3491,886,5313), (3488,990,5372)])
+                g.move('vault 3500 1127 5409')
+                g.walk([(3532,1223,5492), (3291,1215,5462), (3142,1151,5422)])
                 time.sleep(8)
                 crossed = True
                 continue

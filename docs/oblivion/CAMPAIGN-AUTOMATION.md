@@ -642,6 +642,12 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 22 exhausted all three attempts at the Lower Hall after 34 chapters.
+Baurus could stop below the stairs or the player could slide underneath
+while passing him. Run 241 also reached the first goblin just as the
+approach timed out. Run 242 allowed a longer approach, jumped past
+the stair lip and verified South and Hall on the first attempt.
+
 CTest 22 took damage waiting at the sewer bend and retried Works.
 Run 238 verified Works on the first attempt from the same wheel save.
 The course now interrupts the wait and approach on a mudcrab attack.
