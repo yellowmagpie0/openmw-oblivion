@@ -309,6 +309,22 @@ class CourseTest(unittest.TestCase):
         quest['stage'] = 25
         course.check_progress(dict(quests=[quest]), 'Stowaway')
 
+    @patch('run_dark_brotherhood.time.sleep')
+    def test_sewer_climb_draws_pursuit_to_the_lower_landing(self, sleep):
+        g = Mock()
+        g.since.return_value = ''
+        stops = []
+        def pause(seconds):
+            stops.append(g.walk.call_args.args[0][0])
+            ref = '06bc14' if len(stops) == 1 else '06bc10'
+            g.since.return_value = f'melee hit committed: actor=content:oblivion.esm:{ref} id=5 victim=dynamic:player'
+        sleep.side_effect = pause
+        g.kill.side_effect = lambda *args: setattr(g.since, 'return_value', '')
+        course.path(g, 'climb')
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['06bc14', '06bc10'])
+        self.assertEqual(stops, [[-2020, 681, 6542], [-2045, 899, 6542]])
+        self.assertEqual(g.walk.call_args.args[0], [[-2620, 1116, 6878]])
+
     def test_hollow_tree_path_jumps_the_shelf(self):
         g = Mock()
         g.since.return_value = ''

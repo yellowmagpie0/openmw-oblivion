@@ -522,6 +522,9 @@ def path(g, label):
             time.sleep(8)
         # Give pursuing creatures time to catch up on the wide ledge.
         # Turning to fight on the narrow crossing can knock Bendu into the channel.
+        if label == 'climb' and point in ([-2020, 681, 6542], [-2045, 899, 6542]):
+            # Separate the pursuers before the final climb.
+            time.sleep(10)
         if label == 'sewers' and point == [897, 1963, 6876]:
             time.sleep(6)
         attack = hit.search(g.since(pos))
