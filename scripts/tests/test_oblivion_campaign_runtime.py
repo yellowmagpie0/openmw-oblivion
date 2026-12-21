@@ -34,6 +34,18 @@ class SelectionTest(unittest.TestCase):
         runtime.run_selection(self.out, self.source, {'first': ['A'], 'second': ['B']},
                               attempt, retries, 'Main quest')
 
+    def test_counter_only_interrupts_for_target_hitting_the_player(self):
+        for actor in ('098209', '09820a'):
+            game = Mock()
+            hit = f'melee hit committed: actor={runtime.FORM}{actor} id=3 victim=dynamic:player'
+            death = f'actor={runtime.FORM}098209 killer=dynamic:player'
+            game.since.side_effect = ['', hit, death]
+            runtime.Game.kill(game, '098209', 58, counter=True)
+            first = game.move.call_args_list[0]
+            self.assertEqual(bool(first.kwargs['interrupt'].search(hit)), actor == '098209')
+            self.assertEqual(game.move.call_count, 2 if actor == '098209' else 1)
+            game.x.assert_called_once()
+
     def test_explicit_timeout_overrides_both_chapter_and_default_limits(self):
         chapters = {'training': (None, ['A']), 'sleep': (None, ['B'])}
         for extra, expected in [([], [4500, 1800]), (['--chapter-timeout', '60'], [60, 60])]:

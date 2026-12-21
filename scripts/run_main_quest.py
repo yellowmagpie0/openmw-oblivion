@@ -1826,7 +1826,14 @@ def workings(g):
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
         g.key('f')
     g.walk(MINE_RAMP)
-    g.kill('098209', 58, 24)
+    pos = g.move('locate 098209')
+    first = float(g.wait(pos, r'Course location GuttedMine \(([-.0-9]+),')[1])
+    hit = re.compile('melee hit committed: actor=' + FORM + '098209 .*victim=dynamic:player')
+    for x, y, z in MINE_DRIFT[1:]:
+        if x >= first - 120 or hit.search(g.since(0)):
+            break
+        g.move(f'step {x} {y} {z}', interrupt=hit)
+    g.kill('098209', 58, 24, counter=True)
     g.rest(1)
     g.save('FirstBrother')
     # The first fight can carry us well past the ramp. Rejoin the
@@ -1838,6 +1845,7 @@ def workings(g):
     # One brother sometimes wanders behind the movable wall.
     pos = g.move('locate 09820b')
     behind_wall = float(g.wait(pos, r'Course location GuttedMine \(([-.0-9]+),')[1]) > 2400
+    joined = False
     if behind_wall:
         g.walk([(1780,950,-96), (1982,970,-90), (2185,988,-90), (2327,1063,-96)])
         open_mine_wall(g)
@@ -1846,10 +1854,12 @@ def workings(g):
         g.kill('09820b', 25, 24, reach=78)
     else:
         g.kill('09820b', 58, 24)
-        g.rest(1)
+        joined = bool(re.search('melee hit committed: actor=' + FORM + '09820a .*victim=dynamic:player', g.since(0)))
+        if not joined:
+            g.rest(1)
     g.save('SecondBrother')
     lower = False
-    if not behind_wall:
+    if not behind_wall and not joined:
         pos = g.move('locate 09820a')
         third = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
         x, y = float(third[1]), float(third[2])
@@ -1863,7 +1873,9 @@ def workings(g):
         else:
             g.walk([(1906,1173,-94), (2055,1140,-98)])
     g.kill('09820a', 58, 24)
-    if lower:
+    if joined:
+        g.walk([(2073,841,-102), (2074,991,-100), (2055,1140,-98)])
+    elif lower:
         g.walk([(1785,999,-98), (1906,1173,-94), (2042,1258,-98)])
     g.walk([(2203,1236,-78), (2327,1063,-96)])
     if not behind_wall:

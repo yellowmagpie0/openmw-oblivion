@@ -140,7 +140,7 @@ class Game:
         self.wait(pos, 'Course saved ' + name, 60)
         print('Saved', name, flush=True)
 
-    def kill(self, ref, height, attempts=16, *, reach=None):
+    def kill(self, ref, height, attempts=16, *, reach=None, counter=False):
         pos = self.mark()
         death = f'actor={FORM}{ref} killer=dynamic:player'
         for attempt in range(attempts):
@@ -155,7 +155,16 @@ class Game:
             distance = reach or (125 if ref in ('003461', '025001') else 96)
             if reach and attempt >= 2:
                 distance = min(distance, 82)
-            self.move(f'focus {ref} {height} {distance}')
+            command = f'focus {ref} {height} {distance}'
+            if counter:
+                # A rock can stop us just short of the preferred distance
+                # while the opponent is already landing blows.
+                hit = re.compile('melee hit committed: actor=' + FORM + ref + ' .*victim=dynamic:player')
+                start = self.move(command, interrupt=hit)
+                if hit.search(self.since(start)):
+                    self.move(f'aim {ref} {height}')
+            else:
+                self.move(command)
             if ref == '031002' and attempt == 0:
                 time.sleep(.35)
                 self.shot('sibylla')
