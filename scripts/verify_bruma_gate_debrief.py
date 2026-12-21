@@ -28,22 +28,29 @@ def verify(burd_save, reported, reloaded, burd_log, report_log):
 
     for path in (reported, reloaded):
         state = load_save(path)
-        player = state["player"]
-        gate = next(ref for ref in state["references"] if ref["key"] == GATE)
-        verify_quest(state, path, BRUMA_GATE, 100, False, [55, 60, 100])
-        verify_quest(state, path, ALLIES, 10, True, [10])
-        verify_quest(state, path, DIVINES, 5, True, [5])
-        require({BURD_REPLY, REPORT, FOLLOW_UP} <= set(state["spoken_dialogue_infos"]),
-                f"{path}: missing dialogue history")
-        require(player["cell"] == HALL and player["actor_values"]["health.current"] > 0,
-                f"{path}: expected the living player in the Great Hall")
-        require(gate["custom_state"].get("obscript.destroyed") and fame(state) == fame(source),
-                f"{path}: gate collapse or Fame changed during the report")
-
+        check_report(state, path, fame(source))
     verify_events(burd_log, [
         f"setstage quest={BRUMA_GATE} stage=55",
         f"Native dialogue menu: actor={BURD} info={BURD_REPLY}",
     ])
+    check_dialogue(report_log)
+
+
+def check_report(state, path, expected_fame):
+    player = state["player"]
+    gate = next(ref for ref in state["references"] if ref["key"] == GATE)
+    verify_quest(state, path, BRUMA_GATE, 100, False, [55, 60, 100])
+    verify_quest(state, path, ALLIES, 10, True, [10])
+    verify_quest(state, path, DIVINES, 5, True, [5])
+    require({BURD_REPLY, REPORT, FOLLOW_UP} <= set(state["spoken_dialogue_infos"]),
+            f"{path}: missing dialogue history")
+    require(player["cell"] == HALL and player["actor_values"]["health.current"] > 0,
+            f"{path}: expected the living player in the Great Hall")
+    require(gate["custom_state"].get("obscript.destroyed") and fame(state) == expected_fame,
+            f"{path}: gate collapse or Fame changed during the report")
+
+
+def check_dialogue(report_log):
     verify_events(report_log, [
         f"setstage quest={BRUMA_GATE} stage=60", f"setstage quest={BRUMA_GATE} stage=100",
         f"setstage quest={ALLIES} stage=10", *(f"addtopic topic={topic}" for topic in ALLY_TOPICS),

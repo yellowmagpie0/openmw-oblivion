@@ -2366,6 +2366,36 @@ def burd_debrief(g):
     g.save('Debrief')
 
 
+def report_gate(g):
+    from run_dark_brotherhood import wait_until
+    g.wait(0, 'Course player BrumaOblivionGateMQ10 ', 180)
+    time.sleep(3)
+    travel(g, 'Cloud Ruler Temple')
+    g.walk(route('return-temple'))
+    cross(g, '031494', 'CloudRulerTempleGreatHall')
+    wait_until(g, 10)
+    pos = g.move('locate 01cb98')
+    cell = g.wait(pos, r'Course location (\w+)')[1]
+    if cell == 'CloudRulerTempleEastWing':
+        g.walk([(650,285,-383)])
+        cross(g, '000afe', cell)
+        pos = g.move('talk 01cb98', 60)
+    else:
+        pos, cell = approach_jauffre(g, follow_outside=True)
+    g.dialogue(pos, '026ea8')
+    g.shot('report')
+    g.key('1')
+    g.dialogue(pos, '02711b')
+    g.shot('divines')
+    g.click(987,656)
+    time.sleep(1)
+    if cell != 'CloudRulerTempleGreatHall':
+        ref = {'CloudRulerTempleEastWing': '000afd', 'CloudRulerTempleWestWing': '03fe82'}.get(cell, '031494')
+        pos = g.move('talk ' + ref, 60)
+        g.wait(pos, 'Course player CloudRulerTempleGreatHall ', 90)
+    g.save('GateReport')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2571,7 +2601,13 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'GateReport':
+            from verify_bruma_gate_debrief import check_dialogue, check_report
+            check_report(state, path, debrief_fame if saving else fame(state))
+            if saving:
+                check_dialogue(out / 'process.log')
         elif path.stem == 'Debrief':
+            debrief_fame = fame(state)
             from verify_bruma_gate_debrief import BRUMA_GATE, BURD, BURD_REPLY, verify_quest
             verify_quest(state, path, BRUMA_GATE, 55, True, [50, 55])
             require(BURD_REPLY in state['spoken_dialogue_infos'], 'Missing Burd debrief')
@@ -3147,6 +3183,7 @@ CHAPTERS = {
     'sigil-climb': (sigil_climb, ['BrumaStone']),
     'bruma-collapse': (bruma_collapse, ['BrumaClosed']),
     'debrief': (burd_debrief, ['Debrief']),
+    'gate-report': (report_gate, ['GateReport']),
 }
 
 
