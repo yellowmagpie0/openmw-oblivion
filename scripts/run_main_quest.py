@@ -952,14 +952,18 @@ def lower_hall(g):
 
 
 def loot_raven(g):
+    # A scroll can trade places with the fourth volume. Recheck the
+    # tooltip after taking the key because the grid can reorder.
+    loot_by_title(g, [('raven', 'sunken sewers key', (572,530,488,444)),
+                      ('commentary', 'mythic dawn commentaries 4', (444,488,530,572))])
+
+
+def loot_by_title(g, items, columns=(706,664,748)):
     from oblivion_campaign_map import Text, screen
     reader = Text()
     try:
-        # A scroll can trade places with the fourth volume. Recheck the
-        # tooltip after taking the key because the grid can reorder.
-        for name, title, rows in [('raven', 'sunken sewers key', (572,530,488,444)),
-                                  ('commentary', 'mythic dawn commentaries 4', (444,488,530,572))]:
-            for x in (706,664,748):
+        for name, title, rows in items:
+            for x in columns:
                 for y in rows:
                     g.x('mousemove', x, y)
                     time.sleep(.6)
@@ -2274,6 +2278,30 @@ def dark_salvation(g):
     g.save('HighBalcony')
 
 
+def sigil_keeper(g):
+    from verify_bruma_sigil_keeper import KEEPER, PARTY
+    g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
+    g.walk([(-745,139,5298), (-763,-17,5380), (-718,-198,5480), (-611,-414,5536),
+            (-494,-525,5536), (-268,-699,5536), (-58,-732,5536), (165,-728,5536)])
+    # Take the first blow before the guards close in.
+    g.move('focus 09504b 55 96')
+    for guard in PARTY:
+        g.wait(0, f'NPC Player defense: actor={guard} target={KEEPER}', 10)
+    fight_with_allies(g, KEEPER, 55)
+    time.sleep(1)
+    g.move('use 09504b')
+    time.sleep(1)
+    loot_by_title(g, [('keeper-loot', 'sigil key', (530,488,572,444))], columns=(664,706))
+    g.click(1082,638)
+    time.sleep(1)
+    g.rest(1)
+    g.save('SigilKey')
+    g.walk([(165,-728,5536), (-268,-699,5536), (-494,-525,5536)])
+    cross_with_detail(g, '05622a', 'MQ10BrumaCitadelLord')
+    g.shot('sigillum')
+    g.save('Sigillum')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2479,12 +2507,24 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem in ('SigilKey', 'Sigillum'):
+            from verify_bruma_sigil_keeper import CHAMBER, TOWER, check_entry, check_key, check_reload
+            from verify_bruma_gate_tower import check_party as check_sigil_party
+            inside = path.stem == 'Sigillum'
+            cell = CHAMBER if inside else TOWER
+            check_sigil_party(path, cell, 40 if inside else 35)
+            check_key(state, path, cell, True)
+            if inside:
+                (check_entry if saving else check_reload)(out / 'process.log')
         elif path.stem == 'High':
             from verify_bruma_upper_tower import TOWER, check_landing as check_upper
             check_upper(state, path, TOWER, (-600, 390, 2987), 400, True)
         elif path.stem in ('Corridor', 'Middle', 'Upper', 'HighBalcony'):
             from verify_bruma_corridors import check_stop
             check_stop(path, path.stem)
+            if path.stem == 'HighBalcony':
+                from verify_bruma_sigil_keeper import TOWER, check_key
+                check_key(state, path, TOWER, False)
             if saving and path.stem == 'Corridor':
                 from verify_bruma_upper_tower import check_crossing
                 check_crossing(out / 'process.log')
@@ -3011,6 +3051,7 @@ CHAPTERS = {
     'blade-crossing': (blade_crossing, ['Swing', 'UpperExit', 'Balcony']),
     'upper-tower': (upper_tower, ['High', 'Corridor']),
     'dark-salvation': (dark_salvation, ['Middle', 'Upper', 'HighBalcony']),
+    'sigil-keeper': (sigil_keeper, ['SigilKey', 'Sigillum']),
 }
 
 
@@ -3019,4 +3060,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100})

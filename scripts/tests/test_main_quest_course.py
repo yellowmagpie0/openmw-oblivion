@@ -223,6 +223,24 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual([c[0] for c in g.method_calls if c[0] in ('kill', 'rest', 'save')],
                                  ['kill', 'save', 'kill', 'rest', 'save'])
 
+    def test_sigil_keeper_requires_transfer_of_the_only_key(self):
+        from verify_bruma_sigil_keeper import DOOR, KEEPER, SIGIL_KEY, TOWER, check_key
+        key = dict(base=SIGIL_KEY, count=1)
+        keeper = dict(key=KEEPER, inventory=[key])
+        lock = dict(key=DOOR, custom_state=dict(locked=True))
+        life = dict(actor=KEEPER, phase=0)
+        state = dict(player=dict(inventory=[]), references=[keeper, lock], native_actor_life=[life])
+        check_key(state, 'HighBalcony', TOWER, False)
+        life['phase'] = 1
+        state['player']['inventory'].append(key)
+        with self.assertRaisesRegex(ValueError, 'duplicate Sigil Key'):
+            check_key(state, 'SigilKey', TOWER, True)
+        keeper['inventory'].clear()
+        check_key(state, 'SigilKey', TOWER, True)
+        lock['custom_state']['locked'] = False
+        with self.assertRaisesRegex(ValueError, 'door lock'):
+            check_key(state, 'SigilKey', TOWER, True)
+
     def test_raven_tooltips_prevent_taking_a_scroll_in_place_of_the_book(self):
         from unittest.mock import Mock, call, patch
         for scroll in (False, True):
