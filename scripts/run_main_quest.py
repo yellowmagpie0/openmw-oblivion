@@ -804,11 +804,14 @@ def check_wheel(state):
             'Escort lost at the wheel')
 
 
-def defeated_on_load(g):
+def actors_on_load(g):
     load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
                 if e['event'] == 'load-complete')
-    lives = json.loads((g.out / load['live']).read_text())['native_actor_life']
-    return {a['actor'] for a in lives if a['phase'] == 1}
+    return json.loads((g.out / load['live']).read_text())['native_actor_life']
+
+
+def defeated_on_load(g):
+    return {a['actor'] for a in actors_on_load(g) if a['phase'] == 1}
 
 
 def works(g):
@@ -2187,6 +2190,27 @@ def rending_halls(g):
     g.save('HallsRamp')
 
 
+def hall_ascent(g):
+    from verify_bruma_hall_ascent import HALL_ENEMIES
+    g.wait(0, 'Course player MQ10BrumaHall01 ', 180)
+    g.walk(route('hall-chamber'))
+    # Both flanking placements can roll empty. Fight only actual spawns.
+    alive = {a['actor'] for a in actors_on_load(g) if a['phase'] == 0}
+    for enemy in HALL_ENEMIES[1:3]:
+        if enemy in alive:
+            fight_with_allies(g, enemy, 45, timeout=35)
+    g.walk([(490,-330,2272), (364,-220,2280), (166,-191,2272), (-44,-1,2272), (-295,66,2282)])
+    fight_with_allies(g, HALL_ENEMIES[0], 45, timeout=35)
+    g.rest(1)
+    g.walk([(-143,34,2278)])
+    pos = g.move('use 056269')
+    g.wait(pos, 'result=animated ref=' + FORM + '056269')
+    g.walk(route('hall-blade'))
+    g.move('aim 056251 0')
+    g.shot('blade')
+    g.save('BeforeBlade')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2392,6 +2416,14 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'BeforeBlade':
+            from verify_bruma_hall_ascent import HALLS, HALL_ENEMIES, check_encounters, check_party as check_hall_party
+            check_hall_party(path, HALLS)
+            check_encounters(state, path, HALL_ENEMIES[:3])
+            require(math.dist(state['player']['position'][:3], (-2028, -1200, 3048)) < 100,
+                    'Expected the upper corridor approach')
+            if saving:
+                verify_events(out / 'process.log', ['result=animated ref=' + form(0x56269)])
         elif path.stem == 'HallsRamp':
             from verify_bruma_rending_halls import check_fight, check_ramp
             if saving:
@@ -2885,6 +2917,7 @@ CHAPTERS = {
     'west-road': (west_road, ['WestRoad']),
     'fury-spike': (fury_spike, ['Tower']),
     'rending-halls': (rending_halls, ['HallsRamp']),
+    'hall-ascent': (hall_ascent, ['BeforeBlade']),
 }
 
 
@@ -2893,4 +2926,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100})

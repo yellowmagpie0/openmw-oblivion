@@ -15,10 +15,10 @@ BLADE = form(0x56251)
 TRIGGER = form(0x165C0A)
 
 
-def check_encounters(state, path):
+def check_encounters(state, path, enemies=HALL_ENEMIES):
     lives = {a["actor"]: a["phase"] for a in state["native_actor_life"]}
     refs = {r["key"]: r for r in state["references"]}
-    for key in HALL_ENEMIES:
+    for key in enemies:
         if lives.get(key) == 1:
             continue
         ref = refs.get(key)

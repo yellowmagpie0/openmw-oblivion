@@ -85,6 +85,21 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_chamber_checks_spawn_rolls_and_leaves_last_fight_for_exit(self):
+        from verify_bruma_hall_ascent import HALL_ENEMIES, OPTIONAL_ENEMIES, check_encounters
+        first, second, third, last = HALL_ENEMIES
+        ref = dict(key=third, base=OPTIONAL_ENEMIES[third], custom_state={})
+        state = dict(references=[ref], native_actor_life=[dict(actor=k, phase=1) for k in (first, second)])
+        with self.assertRaisesRegex(ValueError, third):
+            check_encounters(state, 'chamber', HALL_ENEMIES[:3])
+        ref['custom_state']['native.levelled_actor.empty'] = True
+        check_encounters(state, 'chamber', HALL_ENEMIES[:3])
+        with self.assertRaisesRegex(ValueError, last):
+            check_encounters(state, 'exit')
+        state['native_actor_life'].append(dict(actor=third, phase=0))
+        with self.assertRaisesRegex(ValueError, third):
+            check_encounters(state, 'chamber', HALL_ENEMIES[:3])
+
     def test_ramp_rechecks_party_but_requires_fight_only_on_arrival(self):
         from unittest.mock import call, patch
         tower = Path('Tower.omwsave')
