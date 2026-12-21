@@ -85,6 +85,17 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_blade_checkpoint_requires_a_moving_blade(self):
+        from verify_bruma_hall_ascent import BLADE, check_swing
+        animation = {'obscript.animation_group': 'unequip', 'obscript.animation_playing': True,
+                     'obscript.animation_progress': .125}
+        state = dict(references=[dict(key=BLADE, custom_state=animation)])
+        check_swing(state, 'Swing')
+        for progress, playing in [(0, True), (1, True), (.5, False)]:
+            animation.update({'obscript.animation_progress': progress, 'obscript.animation_playing': playing})
+            with self.assertRaisesRegex(ValueError, 'mid-swing'):
+                check_swing(state, 'Swing')
+
     def test_chamber_checks_spawn_rolls_and_leaves_last_fight_for_exit(self):
         from verify_bruma_hall_ascent import HALL_ENEMIES, OPTIONAL_ENEMIES, check_encounters
         first, second, third, last = HALL_ENEMIES

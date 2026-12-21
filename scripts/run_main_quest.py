@@ -2211,6 +2211,36 @@ def hall_ascent(g):
     g.save('BeforeBlade')
 
 
+def blade_crossing(g):
+    from verify_bruma_hall_ascent import BLADE, HALL_ENEMIES, PARTY, TRIGGER
+    g.wait(0, 'Course player MQ10BrumaHall01 ', 180)
+    g.walk([(-1847,-1206,3048), (-1734,-1313,3048)])
+    g.wait(0, f'activate-script ref={BLADE} activator={TRIGGER}')
+    g.wait(0, f'playgroup ref={BLADE} group=unequip played=true')
+    g.save('Swing')
+    g.shot('swing')
+    time.sleep(8)
+    g.walk([(-1298,-1329,3040), (-1216,-1222,3050), (-1101,-1220,3050), (-965,-1217,3050)])
+    # The last patrol can still be around the corner, behind the pillar.
+    death = re.compile('native death callback: .*actor=' + HALL_ENEMIES[-1] + ' killer=')
+    contact = re.compile(death.pattern + '|melee selection: actor=' + HALL_ENEMIES[-1])
+    for x, y in [(-316,-1194), (-162,-1208), (-5,-1182)]:
+        if contact.search(g.since(0)):
+            break
+        g.move(f'step {x} {y} 3050', interrupt=contact)
+    fight_with_allies(g, HALL_ENEMIES[-1], 45, timeout=35)
+    g.walk([(-11,-819,3036),
+            (-12,-654,3052), (-16,-436,3162), (-10,-273,3164), (18,-1,3178),
+            (3,114,3178), (329,90,3178), (502,79,3176), (498,210,3178)])
+    g.rest(1)
+    g.save('UpperExit')
+    pos = g.mark()
+    cross(g, '056280', 'MQ10BrumaCitadel')
+    for actor in PARTY:
+        g.wait(pos, 'actor=' + actor + ' .*reason=door-transition-complete', 45)
+    g.save('Balcony')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2416,6 +2446,20 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'Swing':
+            from verify_bruma_hall_ascent import BLADE, TRIGGER, check_swing
+            check_swing(state, path)
+            if saving:
+                verify_events(out / 'process.log', [f'playgroup ref={BLADE} group=unequip played=true',
+                                                   f'activate-script ref={BLADE} activator={TRIGGER}'])
+        elif path.stem in ('UpperExit', 'Balcony'):
+            from verify_bruma_hall_ascent import HALLS, TOWER, check_landing
+            if path.stem == 'UpperExit':
+                check_landing(path, HALLS, (498, 210, 3178))
+            else:
+                check_landing(path, TOWER, (878, 161, 2355))
+                if saving:
+                    verify_events(out / 'process.log', ['result=teleport ref=' + form(0x56280)])
         elif path.stem == 'BeforeBlade':
             from verify_bruma_hall_ascent import HALLS, HALL_ENEMIES, check_encounters, check_party as check_hall_party
             check_hall_party(path, HALLS)
@@ -2918,6 +2962,7 @@ CHAPTERS = {
     'fury-spike': (fury_spike, ['Tower']),
     'rending-halls': (rending_halls, ['HallsRamp']),
     'hall-ascent': (hall_ascent, ['BeforeBlade']),
+    'blade-crossing': (blade_crossing, ['Swing', 'UpperExit', 'Balcony']),
 }
 
 
@@ -2926,4 +2971,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100})

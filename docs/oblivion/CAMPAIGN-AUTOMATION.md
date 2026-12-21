@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-14` and `build/main-journal-46` cover 139 and 80
-chapters respectively across 12 and 56 runs. These are development records.
+`build/brotherhood-journal-14` and `build/main-journal-47` cover 139 and 82
+chapters respectively across 12 and 58 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the blade approach in the Rending Halls.
+The main quest currently covers the shore through the Fury Spike balcony.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -502,7 +502,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls` and `hall-ascent` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent` and `blade-crossing` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -774,7 +774,11 @@ with the Kvatch ramp. Run 244 verified the distinct HallsRamp save on
 the first attempt. All 758 Python checks passed at this point in
 `build/dark-auto-python29`. Run 245 cleared two enemies in the chamber,
 verified an empty spawn, opened the west gate and reached BeforeBlade.
-Next is the crossing.
+Run 246 stalled against a pillar. Run 247 followed the patrol and
+verified Swing, UpperExit and Balcony. Run 248 followed the corridor
+around the pillar and verified all three on its first attempt. Swing
+checks a moving blade. The separate trap damage test remains in
+[the ascent course](BRUMA-HALL-ASCENT.md). Next is the upper tower.
 
 The original sewer integration and the armor pilot remain separate checks.
 

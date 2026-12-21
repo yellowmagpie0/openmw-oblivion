@@ -37,6 +37,13 @@ def check_landing(path, cell, landing):
     check_encounters(state, path)
 
 
+def check_swing(crossing, swinging_blade):
+    animation = next(r["custom_state"] for r in crossing["references"] if r["key"] == BLADE)
+    require(animation["obscript.animation_group"] == "unequip" and animation["obscript.animation_playing"]
+            and 0 < animation["obscript.animation_progress"] < 1,
+            f"{swinging_blade}: missing mid-swing animation state")
+
+
 def verify(source, approach_log, before_blade, crossing_log, swinging_blade, upper_exit, balcony, reload_save):
     start = check_party(source, HALLS)
     require(math.dist(start["player"]["position"][:3], (1574, -1641, 1610)) < 150,
@@ -60,10 +67,7 @@ def verify(source, approach_log, before_blade, crossing_log, swinging_blade, upp
     require(f"playgroup ref={BLADE} group=unequip played=true" in events.lower(),
             f"{crossing_log}: blade animation did not start")
     crossing = load_save(swinging_blade)
-    animation = next(r["custom_state"] for r in crossing["references"] if r["key"] == BLADE)
-    require(animation["obscript.animation_group"] == "unequip" and animation["obscript.animation_playing"]
-            and 0 < animation["obscript.animation_progress"] < 1,
-            f"{swinging_blade}: missing mid-swing animation state")
+    check_swing(crossing, swinging_blade)
     check_landing(upper_exit, HALLS, (498, 210, 3178))
     for path in (balcony, reload_save):
         check_landing(path, TOWER, (878, 161, 2355))

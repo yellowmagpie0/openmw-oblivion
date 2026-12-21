@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'blade-crossing': ('The blade corridor', 'swing', 'The party waits for the blade to swing past before crossing.'),
     'hall-ascent': ('Above the chamber', 'blade', 'The guards follow the rising passage to a suspended blade.'),
     'rending-halls': ('The Rending Halls', 'north-door', 'The detail fights through two Dremora to the north door.'),
     'fury-spike': ('The Fury Spike', 'spike', 'Burd and his two guards reach the citadel together.'),
