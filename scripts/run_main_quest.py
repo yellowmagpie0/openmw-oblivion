@@ -2352,6 +2352,20 @@ def bruma_collapse(g):
     g.save('BrumaClosed')
 
 
+def burd_debrief(g):
+    g.wait(0, 'Course player BrumaOblivionGateMQ10 ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
+        g.key('f')
+        time.sleep(1)
+    pos = g.move('talk 036264', 45)
+    g.dialogue(pos, '026eec')
+    g.shot('debrief')
+    g.click(987,656)
+    time.sleep(1)
+    g.save('Debrief')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2557,6 +2571,13 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'Debrief':
+            from verify_bruma_gate_debrief import BRUMA_GATE, BURD, BURD_REPLY, verify_quest
+            verify_quest(state, path, BRUMA_GATE, 55, True, [50, 55])
+            require(BURD_REPLY in state['spoken_dialogue_infos'], 'Missing Burd debrief')
+            if saving:
+                verify_events(out / 'process.log', [f'setstage quest={BRUMA_GATE} stage=55',
+                              f'Native dialogue menu: actor={BURD} info={BURD_REPLY}'])
         elif path.stem == 'BrumaClosed':
             from verify_bruma_gate_closure import check_return
             check_return(state, path)
@@ -3125,6 +3146,7 @@ CHAPTERS = {
     'sigil-keeper': (sigil_keeper, ['SigilKey', 'Sigillum']),
     'sigil-climb': (sigil_climb, ['BrumaStone']),
     'bruma-collapse': (bruma_collapse, ['BrumaClosed']),
+    'debrief': (burd_debrief, ['Debrief']),
 }
 
 
