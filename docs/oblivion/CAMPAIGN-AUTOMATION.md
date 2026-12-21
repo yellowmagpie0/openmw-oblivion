@@ -347,6 +347,9 @@ in `build/brotherhood-journal-2` covers 34 chapters. All 681 Python tests
 passed in `build/dark-auto-python10`. The abbey vault and manual lockpick
 passed in `build/dark-auto66` with stage 15 and Roderick alive. The tunnels in 67 and mercenary
 conversation in 69 passed with all eight responses and no detection.
+CTest 13 stalled three times at Teinaava’s chair. Runs 439 and 440
+approached from the open side and verified Hint and Invisibility on
+the first try from both CTest 13 and CTest 12.
 Run 286 found Laenafil at the flooded passage before the conversation.
 Run 290 showed that leaving the cell and waiting did not clear her. The
 abbey chapter now requests a retry from outside when her patrol blocks
