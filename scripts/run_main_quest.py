@@ -1852,7 +1852,11 @@ def last_brethren(g):
     pos = g.move('stance')
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
         g.key('f')
-    g.walk([(1436,2533,-420), (1410,2305,-420)])
+    close = re.compile('melee hit committed: actor=' + FORM + '098207 .*victim=dynamic:player')
+    for step in ('step 1436 2533 -420', 'step 1410 2305 -420'):
+        if close.search(g.since(0)):
+            break
+        g.move(step, interrupt=close)
     g.move('aim 098207 60')
     g.shot('orc')
     g.kill('098207', 58, reach=124)
@@ -1861,7 +1865,6 @@ def last_brethren(g):
     attack = 'melee hit committed: actor=' + FORM + '098208 .*victim=dynamic:player'
     if not re.search(attack, g.since(0)):
         g.move('approach 098208', 40, interrupt=re.compile(attack))
-    g.wait(0, attack, 12)
     g.kill('098208', 58, reach=115)
     g.wait(0, 'setstage quest=' + FORM + '0146a2 stage=30')
     time.sleep(1)

@@ -759,6 +759,11 @@ Run 150 passed all five chapters from Arrival through Deep with no retries.
 Its ShrineDawn checkpoint keeps the Path of Dawn verifier separate. Both
 the Blades briefing and the subsequent inn checkpoint passed reinspection
 from main-gzh2kr0o.
+CTest 23 stopped after 66 chapters when the fourth vampire blocked the
+first step three times. Run 271 interrupted the walk but the fifth did
+not strike first even when approached from the front. Run 272 engaged
+him directly and verified both fights, unchanged crime, the lights,
+full health and the walk back to the mine exit without retries.
 The last two brethren attacked together. Combat probes between runs 151 and 158 did not clear them
 at zero difficulty. Run 159 could not rest between the fights. Run 160
 used −100 and rested only after both deaths. All five counts, memorial
