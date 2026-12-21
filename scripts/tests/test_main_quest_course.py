@@ -223,6 +223,20 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual([c[0] for c in g.method_calls if c[0] in ('kill', 'rest', 'save')],
                                  ['kill', 'save', 'kill', 'rest', 'save'])
 
+    def test_sigil_climb_stays_on_gallery_until_contact(self):
+        from unittest.mock import Mock, patch
+        upper = course.route('sigil-top')
+        for contact in (0, 2, 4):
+            with self.subTest(contact=contact), patch.object(course, 'fight_with_allies') as fight:
+                g = Mock()
+                g.since.side_effect = [''] * contact + ['melee selection: actor=' + course.SIGIL_DEFENDERS[2]]
+                course.sigil_climb(g)
+                self.assertEqual([c.args[1] for c in fight.call_args_list], list(course.SIGIL_DEFENDERS))
+                steps = [c.args[0] for c in g.move.call_args_list if c.args[0].startswith('step')]
+                self.assertEqual(steps, ['step %s %s %s' % tuple(xyz) for xyz in upper[2:2 + contact]])
+                self.assertEqual(g.walk.call_args.args[0], upper[2 + contact:])
+                g.save.assert_called_once_with('BrumaStone')
+
     def test_sigil_keeper_requires_transfer_of_the_only_key(self):
         from verify_bruma_sigil_keeper import DOOR, KEEPER, SIGIL_KEY, TOWER, check_key
         key = dict(base=SIGIL_KEY, count=1)

@@ -2302,6 +2302,34 @@ def sigil_keeper(g):
     g.save('Sigillum')
 
 
+SIGIL_DEFENDERS = tuple(map(form, (0x95058, 0x95056, 0x95055)))
+
+
+def sigil_climb(g):
+    g.wait(0, 'Course player MQ10BrumaCitadelLord ', 180)
+    g.walk(route('sigil-floor'))
+    fight_with_allies(g, SIGIL_DEFENDERS[0], 55)
+    # An upper patrol can see the party here and prevent waiting.
+    g.walk(route('sigil-gallery'))
+    fight_with_allies(g, SIGIL_DEFENDERS[1], 55)
+    upper = route('sigil-top')
+    g.walk([(-462,932,-190), (-595,764,-106), (-697,666,-6), *upper[:2]])
+    # Stay on the outside of the gallery until the patrol is in reach.
+    # Charging straight across the center drops us two floors.
+    contact = re.compile(r'(?:melee selection:|native death callback: .*) actor=' + SIGIL_DEFENDERS[2])
+    index = 2
+    while index < 6 and not contact.search(g.since(0)):
+        x, y, z = upper[index]
+        g.move(f'step {x} {y} {z}', interrupt=contact)
+        index += 1
+    fight_with_allies(g, SIGIL_DEFENDERS[2], 55)
+    g.walk(upper[index:])
+    g.rest(1)
+    g.move('aim 0c4705 0')
+    g.shot('summit')
+    g.save('BrumaStone')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2507,6 +2535,13 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'BrumaStone':
+            from verify_bruma_sigil_keeper import CHAMBER, check_party as check_chamber
+            check_chamber(path, CHAMBER, 40)
+            require(math.dist(state['player']['position'][:3], (1, 32, 339)) < 200,
+                    'Player did not reach the Bruma Sigil Stone')
+            dead = {a['actor'] for a in state['native_actor_life'] if a['phase'] == 1}
+            require(all(actor in dead for actor in SIGIL_DEFENDERS), 'Sigil chamber defenders still alive')
         elif path.stem in ('SigilKey', 'Sigillum'):
             from verify_bruma_sigil_keeper import CHAMBER, TOWER, check_entry, check_key, check_reload
             from verify_bruma_gate_tower import check_party as check_sigil_party
@@ -3052,6 +3087,7 @@ CHAPTERS = {
     'upper-tower': (upper_tower, ['High', 'Corridor']),
     'dark-salvation': (dark_salvation, ['Middle', 'Upper', 'HighBalcony']),
     'sigil-keeper': (sigil_keeper, ['SigilKey', 'Sigillum']),
+    'sigil-climb': (sigil_climb, ['BrumaStone']),
 }
 
 
@@ -3060,4 +3096,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100})

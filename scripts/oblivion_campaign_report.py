@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'sigil-climb': ('The heart of the gate', 'summit', 'Above the gallery, the Sigil Stone hangs over the fire.'),
     'sigil-keeper': ('The Sigil Keeper', 'sigillum', 'The Keeper’s key opens the Sigillum Sanguis.'),
     'dark-salvation': ('Above the Corridors', 'balcony', 'Burd leads his guards back into the Fury Spike above the two Dremora.'),
     'upper-tower': ('The high landing', 'high', 'Two scamps guard the way to the Corridors of Dark Salvation.'),

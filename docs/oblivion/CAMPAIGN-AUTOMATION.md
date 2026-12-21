@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Bruma Sigillum Sanguis entrance.
+The main quest currently covers the shore through the Bruma Sigil Stone approach.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -502,7 +502,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation` and `sigil-keeper` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper` and `sigil-climb` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -790,7 +790,11 @@ back on the high balcony. Runs 251 and 252 missed the key or waited
 for an event the item does not emit. Runs 253 and 255 exposed incomplete
 guard defense and missing recovery. Run 256 retried a tooltip miss and
 verified all three guards defending, the unique key transfer, healing,
-the lock, stage 40 and chamber climate. Next is the Sigil Stone.
+the lock, stage 40 and chamber climate. Run 257 fell through the central
+opening, 258 stopped short and 259 could not rest near a patrol.
+Run 260 followed the upper gallery without resting downstairs and
+verified the three route defenders and party at the stone on its first
+attempt. Next is gate closure.
 
 The original sewer integration and the armor pilot remain separate checks.
 
