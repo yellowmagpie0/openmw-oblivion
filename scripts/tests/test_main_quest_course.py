@@ -8,6 +8,18 @@ from verify_noon_inscription import form
 
 
 class DeliveryTest(unittest.TestCase):
+    def test_rescue_defends_only_against_cultists_who_hit_the_player(self):
+        from unittest.mock import Mock, patch
+        for attacker in (None, '024f40', '024f41'):
+            with self.subTest(attacker=attacker), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.return_value = (None, 'LakeArriusShrineDagon', '4300')
+                g.since.return_value = 'melee hit committed: actor=' + course.FORM + (
+                    attacker or '024e3b') + ' id=1 victim=dynamic:player'
+                course.rescue(g)
+                self.assertEqual([k.args[0] for k in g.kill.call_args_list], [attacker] if attacker else [])
+                self.assertEqual([k.args[0] for k in g.save.call_args_list], ['Released', 'Xarxes'])
+
     def test_works_stops_for_attacking_crab(self):
         from unittest.mock import Mock, patch
         for early in (True, False):

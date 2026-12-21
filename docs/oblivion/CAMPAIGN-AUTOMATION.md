@@ -738,6 +738,9 @@ died between the altar and the quarters. Runs 211–216 showed the risk
 of fighting in the crowd and the cultists’ normal route west. Runs 217
 and 218 waited until both cleared the shared ramp before releasing
 Jeelius. Both verified Released, Xarxes and Quarters on the first try.
+CTest 27 died waiting for an attacking cultist on three attempts.
+Run 285 defended against 024f40, let 024f41 leave and verified the
+rescue, the book and the quarters on the first attempt.
 
 CTest 19 passed the Lower Hall and stopped after 37 chapters when the
 idle camera turned away from the tomb. Run 206 first reproduced the

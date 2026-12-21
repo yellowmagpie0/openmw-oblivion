@@ -1221,8 +1221,24 @@ def rescue(g):
     g.wait(0, 'Course player LakeArriusShrineDagon ', 180)
     # Let the cultists take the western passage before Jeelius runs
     # up the same ramp. Fighting in the crowd risks hitting him.
-    for ref in ('024f40', '024f41'):
+    cultists = ('024f40', '024f41')
+    defeated = set()
+    for ref in cultists:
         for _ in range(40):
+            # Occasionally a cultist stays to attack instead of fleeing.
+            trace = g.since(0)
+            for actor in cultists:
+                if actor in defeated or not re.search(
+                        'melee hit committed: actor=' + FORM + actor + ' .*victim=dynamic:player', trace):
+                    continue
+                stance = g.move('stance')
+                if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+                    g.key('f')
+                    time.sleep(1)
+                g.kill(actor, 55, reach=120)
+                defeated.add(actor)
+            if ref in defeated:
+                break
             pos = g.move('locate ' + ref)
             loc = g.wait(pos, r'Course location (\w+) \(([-.0-9]+),')
             if loc[1] != 'LakeArriusShrineDagon' or float(loc[2]) < 4600:
