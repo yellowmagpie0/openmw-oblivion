@@ -1955,7 +1955,7 @@ def star(g):
             g.key('f')
         g.kill('0a700b', 30, reach=118)
     g.walk(reversed(route('gutted')))
-    g.walk([(111348,137445,21848), (111389,137373,21849)])
+    g.walk([(111348,137445,21848), (111363,137353,21849)])
     from run_dark_brotherhood import sheathe
     sheathe(g)
     pos = g.move('aim 098206 0')

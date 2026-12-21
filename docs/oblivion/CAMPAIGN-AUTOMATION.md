@@ -819,6 +819,9 @@ used −100 and rested only after both deaths. All five counts, memorial
 lights, crime, health and stage 30 passed. Run 161 repeated those checks
 after reloading and walking back to the entrance. Run 162 walked back from the
 mine and verified the two responses, Star, Fame and both quest journals.
+Run 283 missed the shrine activation three times. Run 284 returned
+to the original offering spot and verified the Star and Martin’s
+ritual without retries.
 Run 163 gave the Star to Martin exactly once, completed Blood of the Daedra
 and opened Bruma Gate at stage 10. All 739 Python tests passed before the next
 chapter in `build/dark-auto-python25`. Run 164 reloaded Ritual and verified
