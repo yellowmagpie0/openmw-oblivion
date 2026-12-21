@@ -1555,9 +1555,18 @@ def west(g):
     g.save('Sutch')
 
 
+BLOCKED_PASSAGE = 'Laenafil guarding the flooded passage'
+
+
 def abbey(g):
     g.wait(0, 'Course player FortSutchAbbeyExterior', 180)
     time.sleep(4)
+    # Each retry reloads the same exterior save. Advance a day for each
+    # blocked patrol, preserving the time of night for the next entry.
+    progress = json.loads((g.out.parent / 'progress.json').read_text())
+    for failure in progress['failures']:
+        if failure['chapter'] == 'abbey' and failure['reason'] == BLOCKED_PASSAGE:
+            g.rest(24)
     g.move('vault -190980 10130 3873', 30)
     time.sleep(.9)
     g.move('aim 04b762 0')
@@ -1574,7 +1583,7 @@ def abbey(g):
     pos = g.move('locate 0314db')
     location = g.wait(pos, r'Course location FortSutchInterior \([-.0-9]+, ([-.0-9]+)')
     if float(location[1]) <= -900:
-        raise RetryableAction('Laenafil guarding the flooded passage')
+        raise RetryableAction(BLOCKED_PASSAGE)
     g.save('Inside')
 
 

@@ -448,10 +448,25 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(result['failures'], [dict(failure, run=self.out.name, evidence='../failed/road/1')])
 
     @patch('run_dark_brotherhood.time.sleep')
+    def test_abbey_advances_one_day_per_blocked_patrol(self, sleep):
+        from unittest.mock import call
+        failures = [dict(chapter='west', reason='timeout'), dict(chapter='abbey', reason='vault')]
+        for days in range(3):
+            g = Mock()
+            g.out = self.out / 'abbey'
+            (self.out / 'progress.json').write_text(json.dumps(dict(failures=failures)))
+            g.wait.side_effect = [None, None, None, (None, '2445')]
+            course.abbey(g)
+            self.assertEqual(g.rest.call_args_list, [call(24)] * days)
+            failures.append(dict(chapter='abbey', reason=course.BLOCKED_PASSAGE))
+
+    @patch('run_dark_brotherhood.time.sleep')
     def test_abbey_only_commits_a_clear_passage(self, sleep):
         for y, clear in [('-2176.8', False), ('806.0', True)]:
             with self.subTest(y=y):
                 g = Mock()
+                g.out = self.out / 'abbey'
+                (self.out / 'progress.json').write_text(json.dumps(dict(failures=[])))
                 g.wait.side_effect = [None, None, None, (None, y)]
                 if clear:
                     course.abbey(g)

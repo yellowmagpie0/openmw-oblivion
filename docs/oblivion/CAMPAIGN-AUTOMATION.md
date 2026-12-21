@@ -355,6 +355,12 @@ Brotherhood CTest 3 reached Sutch after 34 chapters but found Laenafil
 in the tunnel three times after waiting a day outside. Runs 371 and 372
 entered immediately from that same Sutch save and found her clear of the
 tunnel both times. Run 371 also verified Passage and Voices unseen.
+CTest 12 found her in the same spot on three immediate entries. Run
+437 found her there after 12 hours but clear after 24. Run 438 verified
+the automatic retry from the same Sutch save. After the first blocked
+entry it waited one day, picked the lock and reached Voices unseen.
+Each blocked patrol adds one day on the next attempt from the original
+checkpoint. Other failures do not change the schedule.
 Run 287 independently passed the conversation and grate.
 Run 287 later stopped below Matilde after three attempts. Run 292 used
 the stairs to meet her on the upper floor and led her downstairs. Run 293
