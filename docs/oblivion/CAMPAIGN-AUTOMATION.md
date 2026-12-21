@@ -72,6 +72,11 @@ CTest 11 reached 61 chapters with one retry, then missed Gogron on
 all three attempts when he left for dinner at 18:00. Run 428 started
 from that 17:35 checkpoint, waited for the next training session and
 verified all three training room kills on its first attempt.
+Run 428 continued through both brothers, then the full-day wait
+skipped Telaendril’s stay before her next trip. Runs 429–432 missed her
+in transit. Runs 433 and 434 verified the seventh kill on her return
+by waiting for a meal. Run 433 rechecked her floor after entering.
+Both reached the corridor instead of the earlier bedside position.
 Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
 through Rufio and the password after separating the two routes.
 Run 278 cleared 30 chapters in one invocation. Run 280 resumed Shadowhunt

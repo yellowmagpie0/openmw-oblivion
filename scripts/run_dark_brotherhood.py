@@ -2403,7 +2403,10 @@ def purify(g, ref):
     g.shot('last-' + ref)
     g.key('f')
     time.sleep(1)
-    g.kill(ref, 53, reach=82 if ref in ('0250fc', '025744') else 125)
+    # At the quarters landing Telaendril may keep walking at dagger
+    # range. Strike before closing the last step if she keeps moving.
+    reach = {'0250fc': 100, '025744': 82}.get(ref, 125)
+    g.kill(ref, 53, reach=reach)
     time.sleep(1)
     g.move('stand')
     time.sleep(2)
@@ -2476,6 +2479,7 @@ def vigil(g):
     actor = 'actor=' + FORM + '0250fc package=' + FORM
     patrol = actor + '026f57 .*reason=(destination-reached|bounded-repath-exhausted)'
     dinner = actor + '026f56 .*reason=action-started'
+    returning = False
     for night in range(4):
         try:
             g.wait(0, patrol + '|' + dinner, 90)
@@ -2483,11 +2487,28 @@ def vigil(g):
         except TimeoutError:
             if night == 3:
                 raise
+            # A full day can skip her entire stay between two trips.
+            # Once she starts heading home, meet her at dinner instead.
+            if actor + '026f57 ' in g.since(0):
+                # Leave the quarters door clear and give her time to
+                # reach the quarters before entering.
+                g.walk([(2636,996,6384), (2790,1001,6384)])
+                pos = g.mark()
+                wait_until(g, 21)
+                g.wait(pos, actor + '026f5[46] .*reason=action-started', 90)
+                returning = True
+                break
             g.rest(24)
     pos = g.move('locate 0250fc')
     landing = g.wait(pos, r'Course location (CheydinhalSanctuary(?:Quarters)?) .*?, .*?, ([0-9.]+)')
     if landing[1] == 'CheydinhalSanctuaryQuarters':
         door(g, '01846c', 'CheydinhalSanctuaryQuarters')
+        if returning:
+            # The unloaded position can still be on the landing.
+            # Wait for her to finish walking down to the table.
+            time.sleep(16)
+            pos = g.move('locate 0250fc')
+            landing = g.wait(pos, r'Course location (CheydinhalSanctuaryQuarters) .*?, .*?, ([0-9.]+)')
         if float(landing[2]) < 6320:
             descend_quarters(g)
         purify(g, '0250fc')

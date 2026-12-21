@@ -687,6 +687,23 @@ class CourseTest(unittest.TestCase):
         door.assert_called_once_with(g, '01846c', cell)
         attack.assert_called_once_with(g, '0250fc')
 
+    @patch.object(course.time, 'sleep')
+    def test_intercept_telaendril_before_she_leaves_again(self, sleep):
+        from unittest.mock import call
+        self.telaendril_state('005e12', '007a6c', 2)
+        g = Mock(out=self.out)
+        g.since.return_value = f'actor={course.FORM}0250fc package={course.FORM}026f57 phase=1->2'
+        g.wait.side_effect = [None, TimeoutError(), None, (None, 'CheydinhalSanctuaryQuarters', '6384'),
+                              (None, 'CheydinhalSanctuaryQuarters', '6257')]
+        with patch.object(course, 'exit_room'), patch.object(course, 'wait_until') as wait, \
+                patch.object(course, 'door'), patch.object(course, 'purify') as attack:
+            course.vigil(g)
+        self.assertEqual(wait.call_args_list, [call(g, 1), call(g, 21)])
+        g.wait.assert_any_call(g.mark.return_value,
+                               f'actor={course.FORM}0250fc package={course.FORM}026f5[46] .*reason=action-started', 90)
+        g.rest.assert_not_called()
+        attack.assert_called_once_with(g, '0250fc')
+
     def test_meet_telaendril_at_the_upper_door_after_return(self):
         self.telaendril_state('005e12', '007a6c', 2)
         g = Mock(out=self.out)
