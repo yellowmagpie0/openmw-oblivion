@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Bruma Sigil Stone approach.
+The main quest currently covers the shore through the collapse of Bruma Gate.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -799,7 +799,8 @@ the lock, stage 40 and chamber climate. Run 257 fell through the central
 opening, 258 stopped short and 259 could not rest near a patrol.
 Run 260 followed the upper gallery without resting downstairs and
 verified the three route defenders and party at the stone on its first
-attempt. Next is gate closure.
+attempt. Run 264 verified one stone, two Fame, gate destruction,
+stage 50 and all six guards alive outside. Next is Burd’s debrief.
 
 The original sewer integration and the armor pilot remain separate checks.
 

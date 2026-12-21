@@ -223,6 +223,20 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual([c[0] for c in g.method_calls if c[0] in ('kill', 'rest', 'save')],
                                  ['kill', 'save', 'kill', 'rest', 'save'])
 
+    def test_bruma_collapse_requires_one_stone_before_the_collapse(self):
+        from tempfile import TemporaryDirectory
+        from verify_bruma_gate_closure import check_award
+        reward = f'additem owner=dynamic:player:01 list={form(0x5E1D9)} item={form(0x42089)} count=1'
+        collapse = f'gate-collapse ref={form(0x26EBA)} played=true'
+        with TemporaryDirectory() as tmp:
+            log = Path(tmp) / 'process.log'
+            log.write_text('\n'.join([reward, collapse]))
+            self.assertEqual(check_award(log), form(0x42089))
+            for events in [[collapse, reward], [reward, reward, collapse], [reward + '0', collapse]]:
+                log.write_text('\n'.join(events))
+                with self.assertRaises(ValueError):
+                    check_award(log)
+
     def test_sigil_climb_stays_on_gallery_until_contact(self):
         from unittest.mock import Mock, patch
         upper = course.route('sigil-top')

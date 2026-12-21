@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'bruma-collapse': ('Back in the snow', 'bruma-collapse', 'The gate falls. Burd and all five guards survive.'),
     'sigil-climb': ('The heart of the gate', 'summit', 'Above the gallery, the Sigil Stone hangs over the fire.'),
     'sigil-keeper': ('The Sigil Keeper', 'sigillum', 'The Keeper’s key opens the Sigillum Sanguis.'),
     'dark-salvation': ('Above the Corridors', 'balcony', 'Burd leads his guards back into the Fury Spike above the two Dremora.'),

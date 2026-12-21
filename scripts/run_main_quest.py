@@ -2342,6 +2342,16 @@ def sigil_climb(g):
     g.save('BrumaStone')
 
 
+def bruma_collapse(g):
+    g.wait(0, 'Course player MQ10BrumaCitadelLord ', 180)
+    time.sleep(4)
+    pos = g.move('use 0c4705')
+    g.wait(pos, 'setstage quest=' + FORM + '01e72c stage=50', 100)
+    time.sleep(5)
+    g.shot('bruma-collapse')
+    g.save('BrumaClosed')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2547,7 +2557,21 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'BrumaClosed':
+            from verify_bruma_gate_closure import check_return
+            check_return(state, path)
+            if saving:
+                require(count(state['player'], bruma_award) == before_stones + 1 and fame(state) == before_fame + 2,
+                        'Incorrect Bruma Sigil Stone or fame reward')
+            else:
+                trace = (out / 'process.log').read_text(errors='replace')
+                require('closed-oblivion-gate' not in trace and 'list=' + FORM + '05e1d9' not in trace
+                        and 'setstage quest=' + FORM + '01e72c stage=50' not in trace, 'Replayed Bruma gate closure')
         elif path.stem == 'BrumaStone':
+            if not saving:
+                from verify_bruma_gate_closure import check_award
+                bruma_award = int(check_award(out / 'process.log')[-6:], 16)
+                before_stones, before_fame = count(state['player'], bruma_award), fame(state)
             from verify_bruma_sigil_keeper import CHAMBER, check_party as check_chamber
             check_chamber(path, CHAMBER, 40)
             require(math.dist(state['player']['position'][:3], (1, 32, 339)) < 200,
@@ -3100,6 +3124,7 @@ CHAPTERS = {
     'dark-salvation': (dark_salvation, ['Middle', 'Upper', 'HighBalcony']),
     'sigil-keeper': (sigil_keeper, ['SigilKey', 'Sigillum']),
     'sigil-climb': (sigil_climb, ['BrumaStone']),
+    'bruma-collapse': (bruma_collapse, ['BrumaClosed']),
 }
 
 
