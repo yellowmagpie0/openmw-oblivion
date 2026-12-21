@@ -840,10 +840,21 @@ def works(g):
         fight_with_allies(g, form(0x6AF1D), 20)
     # Stay within sight until Baurus rounds the corner after the fight.
     g.walk([(5729,1182,5404)])
-    time.sleep(10)
-    g.walk([(5729,1053,5404), (5731,877,5404), (5727,681,5404)])
+    # The last crab can catch us at the corner and block the approach.
+    # React to the first swing rather than waiting there under attack.
+    hit = re.compile('melee selection: actor=' + FORM + '06b60c ')
     if form(0x6B60C) not in defeated:
+        try:
+            g.wait(pos, hit, 10)
+        except TimeoutError:
+            for x, y in [(5729,1053), (5731,877), (5727,681)]:
+                g.move(f'step {x} {y} 5404', interrupt=hit)
+                if hit.search(g.since(pos)):
+                    break
         fight_with_allies(g, form(0x6B60C), 20)
+    else:
+        time.sleep(10)
+        g.walk([(5729,1053,5404), (5731,877,5404), (5727,681,5404)])
     g.walk([(5716,436,5422), (5705,224,5422), (5719,64,5422), (5721,-130,5422), (5739,-307,5422)])
     follow_baurus(g, pos, transition)
     g.shot('passage')

@@ -642,6 +642,10 @@ times. The snapshot from 125 showed Brother Piner sleeping there. Run
 126 waited for his morning schedule and verified the party at the temple.
 Run 127 passed from an earlier save without the wait.
 
+CTest 22 took damage waiting at the sewer bend and retried Works.
+Run 238 verified Works on the first attempt from the same wheel save.
+The course now interrupts the wait and approach on a mudcrab attack.
+
 CTest 21 reached 49 chapters before Jauffre was outside for all three
 briefing attempts. Run 228 followed him out from the Great Hall, met
 Steffan and verified Orders through Armed without a retry.

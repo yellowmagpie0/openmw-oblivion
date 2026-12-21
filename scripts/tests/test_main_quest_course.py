@@ -8,6 +8,23 @@ from verify_noon_inscription import form
 
 
 class DeliveryTest(unittest.TestCase):
+    def test_works_stops_for_attacking_crab(self):
+        from unittest.mock import Mock, patch
+        for early in (True, False):
+            with self.subTest(early=early), patch.object(course, 'defeated_on_load',
+                    return_value={form(0x6AF1B), form(0x6AF1D)}), patch.object(
+                    course, 'fight_with_allies') as fight, patch.object(course, 'follow_baurus'), patch.object(course, 'cross'):
+                g = Mock()
+                transition = f'actor={form(0x32A17)} package={form(0x22B8F)} reason=door-transition-complete'
+                hit = f'melee selection: actor={form(0x6B60C)} group=handtohandattackleft'
+                g.since.side_effect = [transition, hit]
+                g.wait.side_effect = [None, (None, 'true'), None, hit if early else TimeoutError()]
+                course.works(g)
+                self.assertRegex(hit, g.wait.call_args.args[1])
+                steps = [c.args[0] for c in g.move.call_args_list if c.args[0].startswith('step')]
+                self.assertEqual(steps, [] if early else ['step 5729 1053 5404'])
+                fight.assert_called_once_with(g, form(0x6B60C), 20)
+
     def setUp(self):
         self.state = dict(
             player=dict(cell=course.HOUSE, birthsign=form(0x1FD9D), inventory=[],
