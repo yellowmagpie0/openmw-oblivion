@@ -1802,7 +1802,12 @@ def workings(g):
     g.kill('098209', 58, 24)
     g.rest(1)
     g.save('FirstBrother')
-    g.walk(MINE_DRIFT)
+    # The first fight can carry us well past the ramp. Rejoin the
+    # drift near the fight instead of retracing it through the rocks.
+    player = g.wait(g.mark(), r'Course player GuttedMine \(([-.0-9]+), ([-.0-9]+),')
+    xy = float(player[1]), float(player[2])
+    nearest = min(range(len(MINE_DRIFT)), key=lambda i: math.dist(MINE_DRIFT[i][:2], xy))
+    g.walk(MINE_DRIFT[nearest:])
     # One brother sometimes wanders behind the movable wall.
     pos = g.move('locate 09820b')
     behind_wall = float(g.wait(pos, r'Course location GuttedMine \(([-.0-9]+),')[1]) > 2400
@@ -1813,11 +1818,17 @@ def workings(g):
         g.walk([(2426,846,-92), (2550,816,-100)])
         g.kill('09820b', 25, 24, reach=78)
     else:
-        g.kill('09820b', 58, 24, reach=125)
+        g.kill('09820b', 58, 24)
         g.rest(1)
     g.save('SecondBrother')
     if not behind_wall:
-        g.walk([(1906,1173,-94), (2055,1140,-98)])
+        pos = g.move('locate 09820a')
+        third = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
+        if float(third[1]) > 2160 and float(third[2]) < 1100:
+            # Reach the low side of the rock by the rope from the south.
+            g.walk([(1780,950,-96), (1982,970,-90), (2100,980,-96)])
+        else:
+            g.walk([(1906,1173,-94), (2055,1140,-98)])
     g.kill('09820a', 58, 24)
     g.walk([(2203,1236,-78), (2327,1063,-96)])
     if not behind_wall:

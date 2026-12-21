@@ -44,11 +44,18 @@ class DeliveryTest(unittest.TestCase):
 
     def test_mine_opens_wall_early_only_for_a_trapped_brother(self):
         from unittest.mock import Mock, call, patch
-        for x, early in [('1885.47', False), ('2486.32', True)]:
+        for x, third, start in [('1885.47', (None, '1900', '1122'), 0),
+                                ('1843', (None, '2266', '982'), 5), ('2486.32', None, 0)]:
             with self.subTest(x=x), patch.object(course.time, 'sleep'):
                 g = Mock()
-                g.wait.side_effect = [None, (None, 'true'), (None, x), None]
+                early = third is None
+                player = (None, '839', '598') if start else (None, '-300', '100')
+                g.wait.side_effect = [None, (None, 'true'), player, (None, x), third, None]
                 course.workings(g)
+                self.assertEqual(g.walk.call_args_list[1], call(course.MINE_DRIFT[start:]))
+                if not early:
+                    self.assertEqual(g.walk.call_args_list[2].args[0][-1],
+                                     (2100,980,-96) if start else (2055,1140,-98))
                 rope = call.move('use 07047f')
                 self.assertEqual(g.method_calls.count(rope), 1)
                 self.assertEqual(g.method_calls.index(rope) < g.method_calls.index(call.save('SecondBrother')), early)

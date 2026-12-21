@@ -755,6 +755,11 @@ retained the level, attributes, health and offering upstairs. Run 140 climbed fr
 and verified discovery with the dust intact. Run 144 used Voice of the Emperor
 after Mels refused and waited until dawn. Run 145 verified the offering,
 four responses, restored controls, quest tracking and access to Gutted Mine.
+Main CTest 24 stopped at the ramp after 64 chapters. Run 273 rejoined
+the nearest point after the first fight but stalled at a rock by the rope.
+Run 274 approached the third vampire from the south but needed two retries
+in the second fight. With a steady reach of 96, runs 275 and 276 verified
+all three deaths and the rope on the first attempt from CTests 24 and 23.
 Run 224 found the second brother inside the movable wall. In 225 the
 rope alone was insufficient. Waiting longer in 226 did not dislodge him.
 The third attempt opened the passage and crossed to the other side
