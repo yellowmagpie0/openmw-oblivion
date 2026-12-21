@@ -2254,6 +2254,22 @@ def upper_tower(g):
     g.save('Corridor')
 
 
+def dark_salvation(g):
+    from verify_bruma_corridors import LOWER_CHURL, UPPER_CHURL
+    g.wait(0, 'Course player MQ10BrumaHall02 ', 180)
+    g.walk(route('lower-corridor'))
+    fight_with_allies(g, LOWER_CHURL, 55)
+    g.save('Middle')
+    g.walk(route('upper-corridor'))
+    fight_with_allies(g, UPPER_CHURL, 55)
+    g.walk([(1196,-45,856), (1628,122,864)])
+    g.rest(1)
+    g.save('Upper')
+    cross_with_detail(g, '0562ab', 'MQ10BrumaCitadel')
+    g.shot('balcony')
+    g.save('HighBalcony')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2459,16 +2475,17 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
-        elif path.stem in ('High', 'Corridor'):
-            from verify_bruma_upper_tower import CORRIDORS, TOWER, check_landing as check_upper, check_crossing
-            if path.stem == 'High':
-                check_upper(state, path, TOWER, (-600, 390, 2987), 400, True)
-            else:
-                from verify_bruma_gate_tower import check_party as check_detail
-                check_detail(path, CORRIDORS)
-                check_upper(state, path, CORRIDORS, (1700, 149, -672), 400, True)
-                if saving:
-                    check_crossing(out / 'process.log')
+        elif path.stem == 'High':
+            from verify_bruma_upper_tower import TOWER, check_landing as check_upper
+            check_upper(state, path, TOWER, (-600, 390, 2987), 400, True)
+        elif path.stem in ('Corridor', 'Middle', 'Upper', 'HighBalcony'):
+            from verify_bruma_corridors import check_stop
+            check_stop(path, path.stem)
+            if saving and path.stem == 'Corridor':
+                from verify_bruma_upper_tower import check_crossing
+                check_crossing(out / 'process.log')
+            if saving and path.stem == 'HighBalcony':
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(0x562AB) + ' destination=FormId:0x105619b'])
         elif path.stem == 'Swing':
             from verify_bruma_hall_ascent import BLADE, TRIGGER, check_swing
             check_swing(state, path)
@@ -2989,6 +3006,7 @@ CHAPTERS = {
     'hall-ascent': (hall_ascent, ['BeforeBlade']),
     'blade-crossing': (blade_crossing, ['Swing', 'UpperExit', 'Balcony']),
     'upper-tower': (upper_tower, ['High', 'Corridor']),
+    'dark-salvation': (dark_salvation, ['Middle', 'Upper', 'HighBalcony']),
 }
 
 
@@ -2997,4 +3015,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100})

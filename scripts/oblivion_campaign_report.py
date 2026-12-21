@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'dark-salvation': ('Above the Corridors', 'balcony', 'Burd leads his guards back into the Fury Spike above the two Dremora.'),
     'upper-tower': ('The high landing', 'high', 'Two scamps guard the way to the Corridors of Dark Salvation.'),
     'blade-crossing': ('The blade corridor', 'swing', 'The party waits for the blade to swing past before crossing.'),
     'hall-ascent': ('Above the chamber', 'blade', 'The guards follow the rising passage to a suspended blade.'),
