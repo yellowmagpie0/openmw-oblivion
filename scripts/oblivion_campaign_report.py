@@ -8,6 +8,9 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
+    'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'sancre-entry': ('Sancre Tor', 'ruins', 'Jauffre’s key opens the ruined fortress.'),
     'divines': ('Blood of the Divines', 'sancre', 'Jauffre entrusts the key to Sancre Tor to the champion of Kvatch.'),
     'gate-report': ('A call for allies', 'report', 'Jauffre hears that the Bruma gate has fallen.'),
     'debrief': ('Burd’s report', 'debrief', 'Burd has seen how a gate can be closed.'),

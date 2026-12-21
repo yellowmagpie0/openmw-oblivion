@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-14` and `build/main-journal-50` cover 139 and 90
-chapters respectively across 12 and 66 runs. These are development records.
+`build/brotherhood-journal-14` and `build/main-journal-51` cover 139 and 93
+chapters respectively across 12 and 67 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Sancre Tor key at Cloud Ruler Temple.
+The main quest currently covers the shore through the keyed entrance to Sancre Tor.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -516,7 +516,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper` and `sigil-climb` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge` and `sancre-entry` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -825,7 +825,10 @@ Allies for Bruma at 10 and Blood of the Divines at 5 without a retry.
 Run 267 missed Jauffre as he left the Great Hall. Run 268 reached him
 in the West Wing but stalled below the stairs. Run 269 retraced the
 steps and verified Martin’s request and the key at stage 20 without
-retrying. Next is the road to Sancre Tor.
+retrying. Run 270 walked west from the temple with two ridge checkpoints
+and entered Sancre Tor on the first attempt. The route verifies discovery,
+stage 30, the locked door, one key removal, teleport and survival inside.
+Next is the first trapped Blade.
 
 The original sewer integration and the armor pilot remain separate checks.
 

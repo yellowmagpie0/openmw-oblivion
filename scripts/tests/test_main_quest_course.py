@@ -56,6 +56,20 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(g.save.call_args_list, [
                     call('FirstBrother'), call('SecondBrother'), call('PullRope')])
 
+    def test_sancre_road_keeps_every_waypoint_and_saves_before_unlocking(self):
+        from unittest.mock import Mock, call
+        g = Mock()
+        for chapter in ('sancre-road', 'sancre-ridge', 'sancre-entry'):
+            course.CHAPTERS[chapter][0](g)
+        road = course.route('sancre-road')
+        sections = [c.args[0] for c in g.walk.call_args_list[-3:]]
+        self.assertEqual(sum(sections, []), road)
+        self.assertEqual([section[-1] for section in sections], [road[89], road[179], road[-1]])
+        self.assertEqual([c for c in g.method_calls if c[0] in ('save', 'move')], [
+            call.move('use 031468'), call.save('Foothills'), call.save('SancreRidge'),
+            call.move('aim 092e65 90'), call.save('SancreApproach'),
+            call.move('use 092e65'), call.save('SancreEntry')])
+
     def test_follow_jauffre_to_either_wing_and_return_with_the_key(self):
         from unittest.mock import Mock, patch
         for wing, doors in [('WestWing', ['03fe81', '03fe82']), ('EastWing', ['000afe', '000afd'])]:

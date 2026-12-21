@@ -2423,6 +2423,33 @@ def divines(g):
     g.save('SancreKey')
 
 
+def sancre_road(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.walk([(0,-208,-383)])
+    cross(g, '031468', 'CloudRulerTempleExterior')
+    g.walk(route('return-temple')[-2:0:-1])
+    g.walk(route('sancre-road')[:90])
+    g.shot('foothills')
+    g.save('Foothills')
+
+
+def sancre_ridge(g):
+    g.wait(0, 'Course player ', 180)
+    g.walk(route('sancre-road')[90:180])
+    g.shot('ridge')
+    g.save('SancreRidge')
+
+
+def sancre_entry(g):
+    g.wait(0, 'Course player ', 180)
+    g.walk(route('sancre-road')[180:])
+    g.move('aim 092e65 90')
+    g.shot('ruins')
+    g.save('SancreApproach')
+    cross(g, '092e65', 'SancreTor01')
+    g.save('SancreEntry')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2628,6 +2655,23 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem in ('Foothills', 'SancreRidge'):
+            from verify_sancre_entry import KEY as sancre_key, QUEST as divines_quest
+            goal = route('sancre-road')[89 if path.stem == 'Foothills' else 179]
+            player = state['player']
+            require(math.dist(player['position'][:3], goal) < 120 and player['actor_values']['health.current'] > 0,
+                    'Did not reach the Sancre Tor road checkpoint alive')
+            quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
+            require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
+                    'Lost the Sancre Tor assignment or key')
+        elif path.stem in ('SancreApproach', 'SancreEntry'):
+            from verify_sancre_entry import KEY_REMOVAL, MARKER, QUEST as divines_quest, verify_save as verify_sancre
+            verify_sancre(path, path.stem == 'SancreEntry')
+            if saving and path.stem == 'SancreEntry':
+                log = out / 'process.log'
+                verify_events(log, [f'discovered ref={MARKER}', f'setstage quest={divines_quest} stage=30',
+                                    KEY_REMOVAL, 'door activation: result=teleport ref=' + form(0x92E65)])
+                require(log.read_text(errors='replace').count(KEY_REMOVAL) == 1, 'Expected one key removal')
         elif path.stem in ('DivineBlood', 'SancreKey'):
             from verify_sancre_entry import KEY as sancre_key, QUEST as divines_quest
             taken = path.stem == 'SancreKey'
@@ -3227,6 +3271,9 @@ CHAPTERS = {
     'debrief': (burd_debrief, ['Debrief']),
     'gate-report': (report_gate, ['GateReport']),
     'divines': (divines, ['DivineBlood', 'SancreKey']),
+    'sancre-road': (sancre_road, ['Foothills']),
+    'sancre-ridge': (sancre_ridge, ['SancreRidge']),
+    'sancre-entry': (sancre_entry, ['SancreApproach', 'SancreEntry']),
 }
 
 
@@ -3235,4 +3282,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100})
