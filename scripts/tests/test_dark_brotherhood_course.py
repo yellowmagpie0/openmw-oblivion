@@ -309,6 +309,13 @@ class CourseTest(unittest.TestCase):
         quest['stage'] = 25
         course.check_progress(dict(quests=[quest]), 'Stowaway')
 
+    def test_hollow_tree_path_jumps_the_shelf(self):
+        g = Mock()
+        g.since.return_value = ''
+        course.path(g, 'hollow')
+        g.move.assert_called_once_with('vault 131520 99782 10854', 25)
+        self.assertEqual(g.walk.call_args.args[0], [[131306, 100029, 10977]])
+
     def test_wait_for_pursuit_in_the_open_lobby(self):
         from unittest.mock import patch
         g = Mock()

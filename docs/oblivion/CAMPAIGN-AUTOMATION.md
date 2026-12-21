@@ -80,6 +80,8 @@ Both reached the corridor instead of the earlier bedside position.
 Both then walked into the wall on their way out. Run 435 followed
 the corridor straight to the stairs, cleared both sanctuary exits and
 reached Fort Farragut before catching on the approach to the tree.
+Run 435 retried successfully. Run 436 jumped the shelf and verified
+Silencer and RedEyes without retries from the other corridor save.
 Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
 through Rufio and the password after separating the two routes.
 Run 278 cleared 30 chapters in one invocation. Run 280 resumed Shadowhunt

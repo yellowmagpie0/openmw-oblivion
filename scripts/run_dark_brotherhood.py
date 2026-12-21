@@ -507,7 +507,10 @@ def path(g, label):
         pos = g.mark()
         hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
-            if label in ('sewers', 'pit', 'study', 'journal', 'inner', 'rat-run'):
+            if label == 'hollow' and point == [131520, 99782, 10854]:
+                # Clear the rock shelf before the trunk pins us against it.
+                g.move('vault ' + ' '.join(map(str, point)), 25)
+            elif label in ('sewers', 'pit', 'study', 'journal', 'inner', 'rat-run'):
                 g.move('step ' + ' '.join(map(str, point)), interrupt=hit)
             else:
                 g.walk([point])
