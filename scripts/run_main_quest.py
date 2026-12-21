@@ -2063,10 +2063,16 @@ def west_road(g):
     defeated = defeated_on_load(g)
     g.walk([(73993,73728,831), (73426,74139,812), (73255,74486,782),
             (73170,74690,758), (72874,74716,712), (72633,74924,691), (72183,75301,647)])
+    # The patrol can start on either side of the rise. Follow the road
+    # before closing in if the scamp is already near the spikes.
+    rise = [(71525,75360,617), (71037,75696,637), (70474,75798,741)]
     if WEST_ENEMIES[0] not in defeated:
+        pos = g.move('locate 17695e')
+        if float(g.wait(pos, r'Course location .*?\(([-.0-9]+),')[1]) < 70500:
+            g.walk(rise)
+            rise = []
         fight_with_allies(g, WEST_ENEMIES[0], 45)
-    g.walk([(71525,75360,617), (71037,75696,637), (70474,75798,741),
-            (70038,75911,867), (69688,75940,928), (69400,76083,947)])
+    g.walk(rise + [(70038,75911,867), (69688,75940,928), (69400,76083,947)])
     g.walk([(68968,76136,921), (68368,76119,929), (67686,76069,1041)])
     if WEST_ENEMIES[1] not in defeated:
         death = re.compile("native death callback: .*actor=" + WEST_ENEMIES[1] + " killer=")

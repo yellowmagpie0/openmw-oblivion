@@ -646,6 +646,11 @@ CTest 21 passed the rescue and twice followed a guard into a wall.
 The third attempt passed when the guard moved closer. Run 227 followed
 the bend to the farther guard and verified Bunks without retrying.
 
+Run 231 missed the first west road patrol three times when it
+started beyond the rise. Run 233 used the patrol position to decide
+when to leave the road. After one guard loss it retried and verified
+WestRoad with all six guards alive.
+
 Run 226 reached the bridge but the southern scamp ranged too far
 east for a slow approach. Run 229 caught it but lost a guard when
 the other scamp came down the ridge. Run 231 verified the bridge
