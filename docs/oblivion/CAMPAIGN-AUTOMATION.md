@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-44` cover 139 and 79
-chapters respectively across 104 and 55 runs. These are development records.
+`build/brotherhood-journal-14` and `build/main-journal-44` cover 139 and 79
+chapters respectively across 12 and 55 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -66,7 +66,7 @@ The default command plays 139 chapters from before recruitment through
 Listener, the first payment and the next weekly reset. Stop at
 `--through listener` for the end of Honor Thy Mother or `--through stipend`
 to include payment and a repeat refusal. The last chapter uses seven
-24-hour waits. The December 19 journal links 182 verified saves from
+24-hour waits. The December 20 journal links 182 verified saves from
 multiple invocations. An uninterrupted replay of all 139 chapters remains unverified.
 Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
 through Rufio and the password after separating the two routes.
@@ -154,7 +154,10 @@ the first attempt, reaching the statue at 22:55 and 23:21.
 Run 424 reached the statue while Ungolim was shooting from the next
 cell. In 426 he crossed back before the save. Run 427 moved closer
 and waited for him to be clearly inside the plaza. Lady and Lead both
-passed without retries from the same Dry checkpoint.
+passed without retries from the same Dry checkpoint. Run 427 finished
+all 14 remaining chapters on the first attempt through NextWeek. Journal
+14 follows CTest 5 through Skingrad and resumes at Guest in run 393.
+It includes 19 failed attempts from the contributing runs.
 Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
