@@ -409,6 +409,9 @@ in Vicente’s quarters and answered Dar-Ma before continuing to the house.
 CTest 16 stopped three times when Dar-Ma instead greeted Bendu on
 the escape. Run 445 answered her on the south road, resumed the
 interrupted step and verified Staged, Flight and Following without retries.
+CTest 20 received the greeting on the next day’s chapel walk instead.
+Run 450 resumed there and verified Following and Safe. Run 451 verified
+Oak and Kin using the same handler. Neither run needed a retry.
 Run 296 waited for a conversation that already played in Matilde’s chapter.
 Run 300 checked its saved dialogue ID and passed both Neville checkpoints.
 The runner still waits for the scene if the input has no such record.

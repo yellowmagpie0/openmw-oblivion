@@ -950,10 +950,17 @@ def leave_sanctuary(g):
 
 
 def walk_chorrol(g, route):
+    start = g.mark()
     greeting = re.compile(f'Native dialogue menu: actor={FORM}0280fa info={FORM}02809c ')
     for point in json.loads((DRIVER / 'paths.json').read_text())[route]:
         command = 'step ' + ' '.join(map(str, point))
-        pos = g.move(command, interrupt=greeting)
+        try:
+            pos = g.move(command, interrupt=greeting)
+        except TimeoutError:
+            # The greeting may have opened between two movement commands.
+            if not greeting.search(g.since(start)):
+                raise
+            pos = start
         if greeting.search(g.since(pos)):
             g.dialogue(pos, '02809c')
             g.key('2')
@@ -961,6 +968,7 @@ def walk_chorrol(g, route):
             g.shot('dar-ma')
             g.click(988, 655)
             time.sleep(1)
+            start = g.mark()
             g.move(command)
 
 
@@ -1175,7 +1183,7 @@ def antidote(g):
     equip_weapon(g, 'Silver Dagger')
     g.walk([(-64643,91838,14185)])
     door(g, '00092f', 'ChorrolExterior')
-    guarded(g, 'chapel')
+    walk_chorrol(g, 'chapel')
     door(g, '000d30', 'ChorrolChapelOfStendarr')
     guarded(g, 'crypt')
     door(g, '01de2d', 'ChorrolChapelUndercroft')
@@ -1219,7 +1227,7 @@ def escort(g):
     door(g, '0278af', 'ChorrolChapelOfStendarr')
     guarded(g, 'leave-chapel')
     door(g, '01c855', 'ChorrolExterior')
-    guarded(g, 'mare')
+    walk_chorrol(g, 'mare')
     pos = g.mark()
     door(g, '0342b6', 'ChorrolTheGreyMare')
     g.walk([(248,14,-459)])
@@ -3750,21 +3758,7 @@ def oak(g):
         time.sleep(1.5)  # Finish the swing before putting the blade away.
     sheathe(g)
     travel(g, 'Chorrol South Gate')
-    start = g.mark()
-    greeting = 'Native dialogue menu: actor=' + FORM + '0280fa info=' + FORM + '02809c'
-    for point in json.loads((DRIVER / 'paths.json').read_text())['great-oak']:
-        pos = g.mark()
-        try:
-            g.walk([point])
-        except TimeoutError:
-            if greeting not in g.since(start):
-                raise
-            g.key('2')
-            g.dialogue(pos, '02869c')
-            g.shot('dar-ma')
-            g.click(988,655)
-            start = g.mark()
-            g.walk([point])
+    walk_chorrol(g, 'great-oak')
     g.save('Oak')
     pos = g.move('aim 031b44 14')
     g.key('space')

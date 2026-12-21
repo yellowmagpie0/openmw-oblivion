@@ -80,6 +80,7 @@ class CourseTest(unittest.TestCase):
                     for ref in ('0462c8', '06de9a')
                 ]
                 (self.out / 'load.json').write_text(json.dumps({'native_combat_engagements': engagements}))
+                g.since.return_value = ''
                 course.oak(g)
                 self.assertEqual([attack.args[0] for attack in g.kill.call_args_list], targets)
                 travel.assert_called_with(g, 'Chorrol South Gate')
@@ -599,6 +600,23 @@ class CourseTest(unittest.TestCase):
                     g.move.assert_not_called()
                 else:
                     g.move.assert_called_once_with('talk 02504f', 55)
+
+    @patch('run_dark_brotherhood.time.sleep')
+    def test_chorrol_handles_a_greeting_between_steps_but_preserves_other_timeouts(self, sleep):
+        greeting = f'Native dialogue menu: actor={course.FORM}0280fa info={course.FORM}02809c choices=2'
+        for route in ('chapel', 'mare', 'great-oak'):
+            points = json.loads((course.DRIVER / 'paths.json').read_text())[route]
+            g = Mock()
+            g.move.side_effect = [1, TimeoutError()] + [2] * (len(points) - 1)
+            g.since.side_effect = ['', greeting, greeting] + [''] * (len(points) - 2)
+            course.walk_chorrol(g, route)
+            g.key.assert_called_once_with('2')
+            self.assertEqual(g.move.call_args_list[1].args, g.move.call_args_list[2].args)
+            g = Mock()
+            g.move.side_effect = TimeoutError()
+            g.since.return_value = ''
+            with self.assertRaises(TimeoutError):
+                course.walk_chorrol(g, route)
 
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
