@@ -566,6 +566,20 @@ class CourseTest(unittest.TestCase):
                 g.key.assert_not_called()
             g.save.assert_called_once_with('Chorrol')
 
+    @patch('run_dark_brotherhood.time.sleep')
+    @patch.object(course, 'equip_weapon')
+    def test_dar_ma_can_greet_the_player_during_the_escape(self, equip, sleep):
+        g = Mock()
+        greeting = f'Native dialogue menu: actor={course.FORM}0280fa info={course.FORM}02809c choices=2'
+        points = json.loads((course.DRIVER / 'paths.json').read_text())['south']
+        g.since.side_effect = ['melee selection: actor=dynamic:player', '', '', greeting] + [''] * (len(points) - 3)
+        course.stage_death(g)
+        commands = [c.args[0] for c in g.move.call_args_list]
+        self.assertEqual(commands.count('step ' + ' '.join(map(str, points[2]))), 2)
+        self.assertEqual(g.dialogue.call_args.args[1], '02869c')
+        self.assertEqual(commands[-1], 'use 002d89')
+        self.assertEqual([c.args[0] for c in g.save.call_args_list], ['Staged', 'Flight'])
+
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '

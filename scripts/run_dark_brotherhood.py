@@ -943,12 +943,9 @@ def leave_sanctuary(g):
     door(g, '030444', 'CheydinhalExterior')
 
 
-def chorrol(g):
-    from oblivion_campaign_map import travel
-    leave_sanctuary(g)
-    travel(g, 'Chorrol South Gate')
+def walk_chorrol(g, route):
     greeting = re.compile(f'Native dialogue menu: actor={FORM}0280fa info={FORM}02809c ')
-    for point in json.loads((DRIVER / 'paths.json').read_text())['chorrol']:
+    for point in json.loads((DRIVER / 'paths.json').read_text())[route]:
         command = 'step ' + ' '.join(map(str, point))
         pos = g.move(command, interrupt=greeting)
         if greeting.search(g.since(pos)):
@@ -959,6 +956,13 @@ def chorrol(g):
             g.click(988, 655)
             time.sleep(1)
             g.move(command)
+
+
+def chorrol(g):
+    from oblivion_campaign_map import travel
+    leave_sanctuary(g)
+    travel(g, 'Chorrol South Gate')
+    walk_chorrol(g, 'chorrol')
     g.shot('house')
     g.save('Chorrol')
 
@@ -1152,7 +1156,7 @@ def stage_death(g):
     g.save('Staged')
     guarded(g, 'flee')
     door(g, '02acf6', 'ChorrolExterior')
-    guarded(g, 'south')
+    walk_chorrol(g, 'south')
     door(g, '002d89', r' +\(')
     g.wait(pos, 'setstage quest=' + FORM + '0253b9 stage=40')
     g.save('Flight')
