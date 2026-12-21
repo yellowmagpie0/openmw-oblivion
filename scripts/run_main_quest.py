@@ -1823,15 +1823,23 @@ def workings(g):
         g.kill('09820b', 58, 24)
         g.rest(1)
     g.save('SecondBrother')
+    lower = False
     if not behind_wall:
         pos = g.move('locate 09820a')
         third = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
-        if float(third[1]) > 2160 and float(third[2]) < 1100:
+        x, y = float(third[1]), float(third[2])
+        lower = x < 1850 and y < 900
+        if lower:
+            # Follow the passage around the timber supports in both directions.
+            g.walk([(1785,999,-98)])
+        elif x > 2160 and y < 1100:
             # Reach the low side of the rock by the rope from the south.
             g.walk([(1780,950,-96), (1982,970,-90), (2100,980,-96)])
         else:
             g.walk([(1906,1173,-94), (2055,1140,-98)])
     g.kill('09820a', 58, 24)
+    if lower:
+        g.walk([(1785,999,-98), (1906,1173,-94), (2042,1258,-98)])
     g.walk([(2203,1236,-78), (2327,1063,-96)])
     if not behind_wall:
         open_mine_wall(g)

@@ -784,6 +784,9 @@ the nearest point after the first fight but stalled at a rock by the rope.
 Run 274 approached the third vampire from the south but needed two retries
 in the second fight. With a steady reach of 96, runs 275 and 276 verified
 all three deaths and the rope on the first attempt from CTests 24 and 23.
+CTest 26 found the third brother below the timber supports three times.
+Run 282 went back around the posts and verified the first three kills,
+the rope and the lower passage without retries.
 Run 224 found the second brother inside the movable wall. In 225 the
 rope alone was insufficient. Waiting longer in 226 did not dislodge him.
 The third attempt opened the passage and crossed to the other side
