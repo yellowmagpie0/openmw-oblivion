@@ -3188,7 +3188,18 @@ def lady(g):
     wait_until(g, 13)
     travel(g, 'Bravil')
     guarded(g, 'lady')
-    g.move('locate 03630c')
+    # Ungolim can strafe across the northern cell boundary while shooting.
+    # Move back towards the statue so he retreats further into the plaza.
+    for attempt in range(30):
+        pos = g.move('locate 03630c')
+        loc = g.wait(pos, r'Course location (\w+) \([-.0-9]+, ([-.0-9]+),')
+        if loc[1] == 'BravilPlaza' and float(loc[2]) < -32830:
+            break
+        if attempt == 0:
+            g.walk([(64870,-33975,577), (64875,-33515,590)])
+        time.sleep(1)
+    else:
+        raise TimeoutError('Ungolim did not enter the plaza')
     g.move('aim 03630c 70')
     g.shot('lady')
     g.save('Lady')

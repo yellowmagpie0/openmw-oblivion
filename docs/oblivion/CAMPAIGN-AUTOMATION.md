@@ -151,6 +151,10 @@ Lucien’s greeting in three attempts. Probe 399 confirmed the engagement.
 Runs 400 and 401 left Nornal around 13:00 from different Dry saves.
 Both verified Ungolim, the unchanged bounty and Lucien’s handoff on
 the first attempt, reaching the statue at 22:55 and 23:21.
+Run 424 reached the statue while Ungolim was shooting from the next
+cell. In 426 he crossed back before the save. Run 427 moved closer
+and waited for him to be clearly inside the plaza. Lady and Lead both
+passed without retries from the same Dry checkpoint.
 Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
