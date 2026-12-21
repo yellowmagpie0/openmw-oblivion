@@ -85,6 +85,17 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_detail_crossing_requires_each_follower_after_activation_begins(self):
+        from unittest.mock import Mock, call, patch
+        from verify_bruma_gate_tower import PARTY
+        game = Mock()
+        game.mark.return_value = 72
+        with patch.object(course, 'cross') as cross:
+            course.cross_with_detail(game, '056232', 'MQ10BrumaHall02')
+            cross.assert_called_once_with(game, '056232', 'MQ10BrumaHall02')
+        self.assertEqual(game.wait.call_args_list, [
+            call(72, 'actor=' + guard + ' .*reason=door-transition-complete', 45) for guard in PARTY])
+
     def test_blade_checkpoint_requires_a_moving_blade(self):
         from verify_bruma_hall_ascent import BLADE, check_swing
         animation = {'obscript.animation_group': 'unequip', 'obscript.animation_playing': True,

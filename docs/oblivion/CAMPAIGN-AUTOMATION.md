@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Fury Spike balcony.
+The main quest currently covers the shore through the Corridors of Dark Salvation entrance.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -502,7 +502,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent` and `blade-crossing` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing` and `upper-tower` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -778,7 +778,9 @@ Run 246 stalled against a pillar. Run 247 followed the patrol and
 verified Swing, UpperExit and Balcony. Run 248 followed the corridor
 around the pillar and verified all three on its first attempt. Swing
 checks a moving blade. The separate trap damage test remains in
-[the ascent course](BRUMA-HALL-ASCENT.md). Next is the upper tower.
+[the ascent course](BRUMA-HALL-ASCENT.md). Run 249 verified Balcony, both defenders dead on the high landing
+and all three followers through the door in one attempt. Next is
+the Corridors of Dark Salvation climb.
 
 The original sewer integration and the armor pilot remain separate checks.
 

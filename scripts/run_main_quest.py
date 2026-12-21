@@ -2109,6 +2109,14 @@ def west_road(g):
     g.save('WestRoad')
 
 
+def cross_with_detail(g, ref, cell):
+    from verify_bruma_gate_tower import PARTY
+    pos = g.mark()
+    cross(g, ref, cell)
+    for actor in PARTY:
+        g.wait(pos, 'actor=' + actor + ' .*reason=door-transition-complete', 45)
+
+
 def fury_spike(g):
     g.wait(0, 'Course player ', 180)
     defeated = defeated_on_load(g)
@@ -2156,17 +2164,12 @@ def fury_spike(g):
     g.walk([(65359,71262,1164), (65664,71226,1308), (65957,71378,1336), (66400,71541,1520)])
     g.move('aim 055fca 90')
     g.shot('spike')
-    pos = g.mark()
-    cross(g, '055fca', 'MQ10BrumaCitadel')
-    from verify_bruma_gate_tower import PARTY
-    for actor in PARTY:
-        g.wait(pos, 'actor=' + actor + ' .*reason=door-transition-complete', 45)
+    cross_with_detail(g, '055fca', 'MQ10BrumaCitadel')
     g.rest(1)
     g.save('Tower')
 
 
 def rending_halls(g):
-    from verify_bruma_gate_tower import PARTY
     from verify_bruma_rending_halls import DREMORA
     g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
     g.walk([(-1076,0,-232), (-823,82,-250), (-591,287,-246)])
@@ -2180,10 +2183,7 @@ def rending_halls(g):
     g.walk([(3,940,-250), (6,1089,-230), (9,1273,-250)])
     g.move('aim 05622c 90')
     g.shot('north-door')
-    pos = g.mark()
-    cross(g, '05622c', 'MQ10BrumaHall01')
-    for actor in PARTY:
-        g.wait(pos, 'actor=' + actor + ' .*reason=door-transition-complete', 45)
+    cross_with_detail(g, '05622c', 'MQ10BrumaHall01')
     g.rest(1)
     g.walk([(2588,-1567,1512), (2376,-1714,1514), (2193,-1722,1514), (2024,-1697,1514),
             (1837,-1671,1514), (1703,-1672,1548), (1574,-1641,1610)])
@@ -2212,7 +2212,7 @@ def hall_ascent(g):
 
 
 def blade_crossing(g):
-    from verify_bruma_hall_ascent import BLADE, HALL_ENEMIES, PARTY, TRIGGER
+    from verify_bruma_hall_ascent import BLADE, HALL_ENEMIES, TRIGGER
     g.wait(0, 'Course player MQ10BrumaHall01 ', 180)
     g.walk([(-1847,-1206,3048), (-1734,-1313,3048)])
     g.wait(0, f'activate-script ref={BLADE} activator={TRIGGER}')
@@ -2234,11 +2234,24 @@ def blade_crossing(g):
             (3,114,3178), (329,90,3178), (502,79,3176), (498,210,3178)])
     g.rest(1)
     g.save('UpperExit')
-    pos = g.mark()
-    cross(g, '056280', 'MQ10BrumaCitadel')
-    for actor in PARTY:
-        g.wait(pos, 'actor=' + actor + ' .*reason=door-transition-complete', 45)
+    cross_with_detail(g, '056280', 'MQ10BrumaCitadel')
     g.save('Balcony')
+
+
+def upper_tower(g):
+    from verify_bruma_upper_tower import DEFENDERS
+    g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
+    g.walk([(711,94,2354), (688,231,2354), (630,392,2418), (550,492,2488),
+            (447,621,2576), (277,697,2672)])
+    fight_with_allies(g, DEFENDERS[0], 45)
+    g.walk([(148,738,2744), (12,742,2818), (-97,742,2874), (-261,729,2962),
+            (-446,596,2986), (-589,411,2986)])
+    fight_with_allies(g, DEFENDERS[1], 45)
+    g.move('aim 056232 100')
+    g.shot('high')
+    g.save('High')
+    cross_with_detail(g, '056232', 'MQ10BrumaHall02')
+    g.save('Corridor')
 
 
 def closure_award(log):
@@ -2446,6 +2459,16 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem in ('High', 'Corridor'):
+            from verify_bruma_upper_tower import CORRIDORS, TOWER, check_landing as check_upper, check_crossing
+            if path.stem == 'High':
+                check_upper(state, path, TOWER, (-600, 390, 2987), 400, True)
+            else:
+                from verify_bruma_gate_tower import check_party as check_detail
+                check_detail(path, CORRIDORS)
+                check_upper(state, path, CORRIDORS, (1700, 149, -672), 400, True)
+                if saving:
+                    check_crossing(out / 'process.log')
         elif path.stem == 'Swing':
             from verify_bruma_hall_ascent import BLADE, TRIGGER, check_swing
             check_swing(state, path)
@@ -2457,7 +2480,9 @@ def verify_run(out, seed, names):
             if path.stem == 'UpperExit':
                 check_landing(path, HALLS, (498, 210, 3178))
             else:
+                from verify_bruma_upper_tower import check_landing as check_balcony
                 check_landing(path, TOWER, (878, 161, 2355))
+                check_balcony(state, path, TOWER, (878, 161, 2355), 450, False)
                 if saving:
                     verify_events(out / 'process.log', ['result=teleport ref=' + form(0x56280)])
         elif path.stem == 'BeforeBlade':
@@ -2963,6 +2988,7 @@ CHAPTERS = {
     'rending-halls': (rending_halls, ['HallsRamp']),
     'hall-ascent': (hall_ascent, ['BeforeBlade']),
     'blade-crossing': (blade_crossing, ['Swing', 'UpperExit', 'Balcony']),
+    'upper-tower': (upper_tower, ['High', 'Corridor']),
 }
 
 
@@ -2971,4 +2997,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100})

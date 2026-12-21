@@ -26,15 +26,19 @@ def check_landing(state, path, cell, landing, radius, defenders_dead):
     require(all(lives.get(actor) == expected_phase for actor in DEFENDERS), f"{path}: unexpected defender state")
 
 
-def verify(balcony, upper_landing, run_log, corridors, reload_save):
-    check_landing(check_party(balcony, TOWER), balcony, TOWER, (878, 161, 2355), 450, False)
-    check_landing(load_save(upper_landing), upper_landing, TOWER, (-600, 390, 2987), 400, True)
+def check_crossing(run_log):
     events = run_log.read_text(encoding="utf-8", errors="replace")
     before, crossing, _ = events.partition(f"result=teleport ref={UPPER_DOOR} destination=FormId:0x1056198")
     require(crossing, f"{run_log}: missing door to the Corridors of Dark Salvation")
     deaths = [line for line in before.splitlines() if "native death callback:" in line]
     for actor in DEFENDERS:
         require(any(f" actor={actor} " in line for line in deaths), f"{run_log}: missing fight with {actor}")
+
+
+def verify(balcony, upper_landing, run_log, corridors, reload_save):
+    check_landing(check_party(balcony, TOWER), balcony, TOWER, (878, 161, 2355), 450, False)
+    check_landing(load_save(upper_landing), upper_landing, TOWER, (-600, 390, 2987), 400, True)
+    check_crossing(run_log)
     for path in (corridors, reload_save):
         check_landing(check_party(path, CORRIDORS), path, CORRIDORS, (1700, 149, -672), 400, True)
 
