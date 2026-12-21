@@ -56,6 +56,17 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(g.save.call_args_list, [
                     call('FirstBrother'), call('SecondBrother'), call('PullRope')])
 
+    def test_follow_jauffre_to_either_wing_and_return_with_the_key(self):
+        from unittest.mock import Mock, patch
+        for wing, doors in [('WestWing', ['03fe81', '03fe82']), ('EastWing', ['000afe', '000afd'])]:
+            with self.subTest(wing=wing), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.return_value = (None, 'CloudRulerTemple' + wing)
+                course.divines(g)
+                self.assertEqual([c.args[0].split()[-1] for c in g.move.call_args_list],
+                                 ['01e745', '01cb98', doors[0], '01cb98', doors[1]])
+                self.assertEqual([c.args[0] for c in g.save.call_args_list], ['DivineBlood', 'SancreKey'])
+
     def test_spies_meets_jauffre_before_steffan_using_the_correct_exit(self):
         from unittest.mock import Mock, patch
         for room, steps in [

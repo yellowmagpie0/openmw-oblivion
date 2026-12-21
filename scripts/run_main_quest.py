@@ -1384,12 +1384,15 @@ def handoff(g):
     g.save('BookDelivered')
 
 
-def approach_jauffre(g, *, follow_outside=False):
+def approach_jauffre(g, *, follow_outside=False, follow_east=False):
     pos = g.move('locate 01cb98')
     cell = g.wait(pos, r'Course location (\w+)')[1]
     if cell == 'CloudRulerTempleWestWing':
         pos = g.move('talk 03fe81', 45)
         g.wait(pos, 'Course player CloudRulerTempleWestWing ', 90)
+    elif follow_east and cell == 'CloudRulerTempleEastWing':
+        g.walk([(650,285,-383)])
+        cross(g, '000afe', cell)
     elif follow_outside and cell.startswith('CloudRulerTempleExterior'):
         pos = g.move('talk 031468', 60)
         g.wait(pos, 'Course player CloudRulerTempleExterior', 90)
@@ -2374,14 +2377,7 @@ def report_gate(g):
     g.walk(route('return-temple'))
     cross(g, '031494', 'CloudRulerTempleGreatHall')
     wait_until(g, 10)
-    pos = g.move('locate 01cb98')
-    cell = g.wait(pos, r'Course location (\w+)')[1]
-    if cell == 'CloudRulerTempleEastWing':
-        g.walk([(650,285,-383)])
-        cross(g, '000afe', cell)
-        pos = g.move('talk 01cb98', 60)
-    else:
-        pos, cell = approach_jauffre(g, follow_outside=True)
+    pos, cell = approach_jauffre(g, follow_outside=True, follow_east=True)
     g.dialogue(pos, '026ea8')
     g.shot('report')
     g.key('1')
@@ -2389,11 +2385,39 @@ def report_gate(g):
     g.shot('divines')
     g.click(987,656)
     time.sleep(1)
-    if cell != 'CloudRulerTempleGreatHall':
-        ref = {'CloudRulerTempleEastWing': '000afd', 'CloudRulerTempleWestWing': '03fe82'}.get(cell, '031494')
+    back_to_hall(g, cell)
+    g.save('GateReport')
+
+
+def back_to_hall(g, cell):
+    if cell == 'CloudRulerTempleWestWing':
+        g.walk([(144,269,-130), (169,397,-108), (167,483,-44), (206,565,0), (274,635,0)])
+        cross(g, '03fe82', 'CloudRulerTempleGreatHall')
+    elif cell != 'CloudRulerTempleGreatHall':
+        ref = '000afd' if cell == 'CloudRulerTempleEastWing' else '031494'
         pos = g.move('talk ' + ref, 60)
         g.wait(pos, 'Course player CloudRulerTempleGreatHall ', 90)
-    g.save('GateReport')
+
+
+def divines(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    pos = g.move('talk 01e745', 60)
+    g.dialogue(pos, '026d58')
+    g.shot('blood')
+    g.click(987,656)
+    time.sleep(1)
+    g.save('DivineBlood')
+    # Let Jauffre finish leaving the hall before following his patrol.
+    time.sleep(7)
+    pos, cell = approach_jauffre(g, follow_outside=True, follow_east=True)
+    g.dialogue(pos, '036645')
+    g.key('1')
+    g.dialogue(pos, '036668')
+    g.shot('sancre')
+    g.click(987,656)
+    time.sleep(1)
+    back_to_hall(g, cell)
+    g.save('SancreKey')
 
 
 def closure_award(log):
@@ -2601,6 +2625,21 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem in ('DivineBlood', 'SancreKey'):
+            from verify_sancre_entry import KEY as sancre_key, QUEST as divines_quest
+            taken = path.stem == 'SancreKey'
+            progress = next(q for q in state['quests'] if q['quest'] == divines_quest)
+            stages = [5, 10, 20] if taken else [5, 10]
+            require(progress['running'] and progress['stage'] == stages[-1] and progress['completed_stages'] == stages
+                    and count(state['player'], sancre_key) == int(taken), 'Incorrect Sancre Tor assignment')
+            require(form(0x26D58) in state['spoken_dialogue_infos'], 'Missing Martin briefing')
+            if taken:
+                require({form(0x36645), form(0x36668)} <= set(state['spoken_dialogue_infos']), 'Missing Sancre Tor briefing')
+                if saving:
+                    verify_events(out / 'process.log', [f'setstage quest={divines_quest} stage=10',
+                        f'actor={form(0x1E745)} info={form(0x26D58)}', f'actor={form(0x1CB98)} info={form(0x36645)}',
+                        f'setstage quest={divines_quest} stage=20', f'item={form(sancre_key)} count=1',
+                        f'actor={form(0x1CB98)} info={form(0x36668)}'])
         elif path.stem == 'GateReport':
             from verify_bruma_gate_debrief import check_dialogue, check_report
             check_report(state, path, debrief_fame if saving else fame(state))
@@ -3184,6 +3223,7 @@ CHAPTERS = {
     'bruma-collapse': (bruma_collapse, ['BrumaClosed']),
     'debrief': (burd_debrief, ['Debrief']),
     'gate-report': (report_gate, ['GateReport']),
+    'divines': (divines, ['DivineBlood', 'SancreKey']),
 }
 
 

@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'divines': ('Blood of the Divines', 'sancre', 'Jauffre entrusts the key to Sancre Tor to the champion of Kvatch.'),
     'gate-report': ('A call for allies', 'report', 'Jauffre hears that the Bruma gate has fallen.'),
     'debrief': ('Burd’s report', 'debrief', 'Burd has seen how a gate can be closed.'),
     'bruma-collapse': ('Back in the snow', 'bruma-collapse', 'The gate falls. Burd and all five guards survive.'),

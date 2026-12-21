@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-14` and `build/main-journal-48` cover 139 and 85
-chapters respectively across 12 and 61 runs. These are development records.
+`build/brotherhood-journal-14` and `build/main-journal-50` cover 139 and 90
+chapters respectively across 12 and 66 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Jauffre’s report after Bruma Gate.
+The main quest currently covers the shore through the Sancre Tor key at Cloud Ruler Temple.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -807,7 +807,10 @@ attempt. Run 264 verified one stone, two Fame, gate destruction,
 stage 50 and all six guards alive outside. Run 265 reloaded the closed gate without another award, sheathed
 the dagger and verified Burd’s reply and stage 55. Run 266 returned to the Great Hall and verified Bruma Gate completed,
 Allies for Bruma at 10 and Blood of the Divines at 5 without a retry.
-Next is the armor expedition.
+Run 267 missed Jauffre as he left the Great Hall. Run 268 reached him
+in the West Wing but stalled below the stairs. Run 269 retraced the
+steps and verified Martin’s request and the key at stage 20 without
+retrying. Next is the road to Sancre Tor.
 
 The original sewer integration and the armor pilot remain separate checks.
 
