@@ -236,6 +236,23 @@ class CourseTest(unittest.TestCase):
         g.save.assert_not_called()
         g.kill.assert_not_called()
 
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'door')
+    @patch.object(course, 'wait_for_room')
+    @patch.object(course, 'private_strike')
+    def test_primo_near_the_cellar_door_is_behind_a_pillar(self, strike, wait, door, sleep):
+        import re
+        for place, goal in [('-279, -356, -732', (-170, -422, -732)), ('120, 363, -732', [120, 363, -732])]:
+            with self.subTest(place=place):
+                g = Mock()
+                loc = 'Course location SkingradSummitmistManor (' + place + ')'
+                g.wait.side_effect = lambda pos, pattern, *args: re.search(pattern, loc)
+                walks = []
+                g.walk.side_effect = lambda points: walks.append(list(points))
+                course.primo(g)
+                self.assertEqual(list(walks[-1][-1]), list(goal))
+                strike.assert_called_with(g, '028b74', 'Primo')
+
     @patch.object(course, 'door')
     @patch.object(course, 'guarded')
     @patch.object(course, 'private_strike')

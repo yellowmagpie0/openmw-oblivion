@@ -2090,9 +2090,13 @@ def primo(g):
     g.rest(2)
     wait_for_room(g, '028b76', 'SkingradSummitmistManorBasement')
     pos = g.move('locate 028b74')
-    location = g.wait(pos, r'Course location \w+ \(([-.0-9]+), [-.0-9]+, ([-.0-9]+)')
-    x, z = map(float, location.groups())
-    if z < -510:
+    location = g.wait(pos, r'Course location \w+ \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)')
+    x, y, z = map(float, location.groups())
+    if z < -510 and x < -215 and y < -300:
+        # Approach from the cellar side of the stone pillar.
+        stairs = json.loads((DRIVER / 'paths.json').read_text())['staircase']
+        g.walk(reversed(stairs[1:]))
+    elif z < -510:
         guarded(g, 'primo')
     elif x > -100:
         g.walk([(-42,442,-394), (16,351,-396), (43,243,-396)])
