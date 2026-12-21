@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-14` and `build/main-journal-51` cover 139 and 93
-chapters respectively across 12 and 67 runs. These are development records.
+`build/brotherhood-journal-15` and `build/main-journal-51` cover 139 and 93
+chapters respectively across 4 and 67 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -82,6 +82,11 @@ the corridor straight to the stairs, cleared both sanctuary exits and
 reached Fort Farragut before catching on the approach to the tree.
 Run 435 retried successfully. Run 436 jumped the shelf and verified
 Silencer and RedEyes without retries from the other corridor save.
+Run 435 completed all 75 chapters from Vigil to NextWeek, retrying
+Silencer, Sisters and Caelia once each. Journal 15 links Brotherhood
+CTest 11 with 428, 433 and 435. All 182 saves link across those four
+invocations with 15 failed attempts recorded. A fresh uninterrupted
+CTest pass remains outstanding.
 Run 275 exposed a shared trapdoor route name. Run 277 replayed Bruma
 through Rufio and the password after separating the two routes.
 Run 278 cleared 30 chapters in one invocation. Run 280 resumed Shadowhunt
