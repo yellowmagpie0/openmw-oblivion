@@ -3,8 +3,8 @@
 Combined reports show how many runs supplied verified chapters and list
 recorded failed attempts from the supplied progress files. Historical runs
 without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-13` and `build/main-journal-43` cover 139 and 78
-chapters respectively across 104 and 54 runs. These are development records.
+`build/brotherhood-journal-13` and `build/main-journal-44` cover 139 and 79
+chapters respectively across 104 and 55 runs. These are development records.
 Use the exit status of a fresh CTest run for unattended acceptance.
 
 ## CTest integration
@@ -12,7 +12,7 @@ Use the exit status of a fresh CTest run for unattended acceptance.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the west road inside Bruma Gate.
+The main quest currently covers the shore through the Fury Spike inside Bruma Gate.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
@@ -499,7 +499,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret` and `west-road` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road` and `fury-spike` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
@@ -754,8 +754,11 @@ living scamp. The outer runner stopped during load, but the game finished
 and separate verification of both saves passed. Runs 205 and 208 lost guards in the spike field. Run 209
 was denied rest three times during combat. Run 210 continued without
 stopping at the spikes and verified the WestRoad save with all guards
-alive on its first attempt. Next is the descent
-toward Fury Spike.
+alive on its first attempt. Run 237 entered the Fury Spike and waited for
+all three followers inside. In 235 a cliffside scamp kept the detail in
+combat outside. Run 239 stalled twice equipping arrows. Using Flare
+cleared the cliff and verified Tower. Run 240 repeated this from the same
+WestRoad save without a retry. Next are the Rending Halls.
 
 The original sewer integration and the armor pilot remain separate checks.
 

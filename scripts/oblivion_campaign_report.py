@@ -8,6 +8,7 @@ from pathlib import Path
 from verify_isles_roundtrip import digest
 
 MAIN_SCENES = {
+    'fury-spike': ('The Fury Spike', 'spike', 'Burd and his two guards reach the citadel together.'),
     'west-road': ('Along the ridge', 'west', 'After two more encounters, the detail regroups west of the lava fields.'),
     'turret': ('Under fire', 'north', 'The three guards survive the run past the turret and regroup on the north road.'),
     'bruma-bridge': ('Over the lava', 'bridge', 'All three companions make it across the bridge and past four more Daedra.'),

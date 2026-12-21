@@ -2100,6 +2100,62 @@ def west_road(g):
     g.save('WestRoad')
 
 
+def fury_spike(g):
+    g.wait(0, 'Course player ', 180)
+    defeated = defeated_on_load(g)
+    # A scamp from the north can follow the last guard to the bend.
+    if form(0x55D9A) not in defeated:
+        pos = g.move('locate 055d9a')
+        loc = g.wait(pos, r'Course location .*?\(([-.0-9]+), ([-.0-9]+),')
+        if math.dist(tuple(map(float, loc.groups())), (67686,76069)) < 650:
+            fight_with_allies(g, form(0x55D9A), 45)
+    g.walk([(66879,75808,883), (66320,75590,837), (65854,75157,865),
+            (65487,74823,869), (65147,74487,873), (64699,74102,865)])
+    g.walk([(64650,73806,896), (64430,73470,870), (64351,73298,850),
+            (64384,73151,844), (64541,72864,798)])
+    enemies = tuple(key for key in map(form, (0x55974, 0x6D70D)) if key not in defeated)
+    for key in enemies:
+        death = re.compile('native death callback: .*actor=' + key + ' killer=')
+        if not death.search(g.since(0)):
+            g.move('approach ' + key[-6:], 45, interrupt=death)
+            fight_with_allies(g, key, 45)
+    # A scamp above the spikes can pin the entire party in combat.
+    # Fire from the foot of the cliff when it survives the trap.
+    cliff = form(0x6E237)
+    dead = f'actor={cliff} killer='
+    if cliff not in defeated and dead not in g.since(0) and f'target={cliff}' in g.since(0):
+        g.move('trek 63757 72659 952', 40)
+        g.key('Tab')
+        time.sleep(1)
+        g.click(854,456)
+        time.sleep(.5)
+        g.key('Escape')
+        for height in (48, 65, 30, 85, 50, 65):
+            if dead in g.since(0):
+                break
+            g.move('aim 06e237 ' + str(height))
+            time.sleep(.5)
+            pos = g.move('aim 06e237 ' + str(height))
+            g.key('c')
+            g.wait(pos, 'native cast release: spell=' + FORM + '0a97df applied=1', 6)
+            time.sleep(2)
+        g.wait(0, dead, 3)
+    g.move('trek 64817 71321 971', 45)
+    if enemies:
+        defend_detail(g, enemies)
+    # Regroup inside before moving up to the first Dremora.
+    g.walk([(65359,71262,1164), (65664,71226,1308), (65957,71378,1336), (66400,71541,1520)])
+    g.move('aim 055fca 90')
+    g.shot('spike')
+    pos = g.mark()
+    cross(g, '055fca', 'MQ10BrumaCitadel')
+    from verify_bruma_gate_tower import PARTY
+    for actor in PARTY:
+        g.wait(pos, 'actor=' + actor + ' .*reason=door-transition-complete', 45)
+    g.rest(1)
+    g.save('Tower')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2305,6 +2361,11 @@ def verify_run(out, seed, names):
             from verify_bruma_gate_meeting import verify_save
             crime, reputation = state['native_crime'], fame(state)
             verify_save(state, path, 10 if path.stem == 'Ritual' else 20, crime, reputation)
+        elif path.stem == 'Tower':
+            from verify_bruma_gate_tower import TOWER, check_party as check_tower_party
+            check_tower_party(path, TOWER)
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(0x55FCA)])
         elif path.stem in ('NorthRoad', 'WestRoad'):
             from verify_bruma_gate_tower import check_party as check_road_party
             cell, enemies = ((0x54F20, TURRET_ENEMIES) if path.stem == 'NorthRoad'
@@ -2786,6 +2847,7 @@ CHAPTERS = {
     'bruma-bridge': (bruma_bridge, ['GuardDetail']),
     'turret': (turret, ['NorthRoad']),
     'west-road': (west_road, ['WestRoad']),
+    'fury-spike': (fury_spike, ['Tower']),
 }
 
 
@@ -2794,4 +2856,4 @@ if __name__ == '__main__':
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100})
