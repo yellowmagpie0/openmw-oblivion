@@ -410,6 +410,22 @@ class CourseTest(unittest.TestCase):
                 back.assert_called_with(g)
                 g.save.assert_called_once_with('Band')
 
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'sheathe')
+    @patch('oblivion_campaign_map.travel')
+    @patch.object(course, 'pursuers_on_load')
+    def test_stump_defends_only_against_hostile_cingor(self, pursuers, travel, sheathe, sleep):
+        for hostile in (False, True):
+            g = Mock()
+            pursuers.return_value = {course.FORM + ('0359bd' if hostile else '00c6a5')}
+            course.stump(g)
+            if hostile:
+                g.kill.assert_called_once_with('0359bd', 55, reach=120)
+            else:
+                g.kill.assert_not_called()
+            travel.assert_called_with(g, 'Imperial City Market District')
+            self.assertEqual([c.args[0] for c in g.save.call_args_list], ['Stump', 'Cold'])
+
     def test_retaliation_resumes_interrupted_step(self):
         from unittest.mock import patch
         g = Mock()

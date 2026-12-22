@@ -3162,6 +3162,14 @@ def stump(g):
     g.wait(0, 'Course player LeyawiinExterior(15|24)', 180)
     time.sleep(4)
     sheathe(g)
+    # Cingor can start combat just as we leave Alval's house.
+    if FORM + '0359bd' in pursuers_on_load(g):
+        g.move('approach 0359bd', 45)
+        g.key('f')
+        time.sleep(1)
+        g.kill('0359bd', 55, reach=120)
+        time.sleep(2)
+        sheathe(g)
     travel(g, 'Imperial City Market District')
     g.move('approach 01c5cf', 90)
     g.save('Stump')
