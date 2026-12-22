@@ -588,6 +588,25 @@ class DeliveryTest(unittest.TestCase):
             course.scamps(g)
         g.save.assert_not_called()
 
+    def test_upper_door_waits_for_trailing_guard_with_a_limit(self):
+        from unittest.mock import Mock, patch
+        from verify_bruma_gate_tower import PARTY
+        g = Mock()
+        near = ('-358', '580', '2987')
+        far = ('-200', '390', '2987')
+        with patch.object(course.time, 'sleep') as sleep:
+            positions = g.wait.return_value.groups
+            positions.side_effect = [near, near, far, near, near, near]
+            course.regroup_at_upper_door(g)
+            sleep.assert_called_once_with(1)
+            self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                             ['locate ' + actor[-6:] for actor in PARTY] * 2)
+            positions.side_effect = None
+            positions.return_value = far
+            with self.assertRaisesRegex(TimeoutError, 'outside the upper landing'):
+                course.regroup_at_upper_door(g)
+            g.walk.assert_called_once_with([(-727, 180, 2920)])
+
     def test_upper_tower_requires_explicit_empty_rolls_and_deaths_before_crossing(self):
         from unittest.mock import Mock, patch
         from verify_bruma_upper_tower import DEFENDERS, UPPER_DOOR, check_crossing, spawned_defenders
@@ -600,6 +619,7 @@ class DeliveryTest(unittest.TestCase):
             state = dict(references=refs, native_actor_life=lives)
             self.assertEqual(spawned_defenders(state, 'Balcony'), active)
             g = Mock()
+            g.wait.return_value.groups.return_value = ('-358', '580', '2987')
             with patch.object(course, 'actors_on_load', return_value=lives), patch.object(
                     course, 'fight_with_allies') as fight, patch.object(course, 'cross_with_detail'):
                 course.upper_tower(g)

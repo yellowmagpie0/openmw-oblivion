@@ -2458,6 +2458,24 @@ def blade_crossing(g):
     g.save('Balcony')
 
 
+def regroup_at_upper_door(g):
+    from verify_bruma_gate_tower import PARTY
+    # Empty defender rolls can leave the rear guard still climbing the stairs.
+    for attempt in range(10):
+        if attempt == 2:
+            # Make room for Burd to lead the guards onto the landing.
+            g.walk([(-727, 180, 2920)])
+        for actor in PARTY:
+            pos = g.move('locate ' + actor[-6:])
+            loc = g.wait(pos, r'Course location MQ10BrumaCitadel \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)')
+            if math.dist(tuple(map(float, loc.groups())), (-600, 390, 2987)) >= 400:
+                break
+        else:
+            return
+        time.sleep(1)
+    raise TimeoutError(f'{actor} still outside the upper landing')
+
+
 def upper_tower(g):
     from verify_bruma_upper_tower import DEFENDERS
     g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
@@ -2470,6 +2488,7 @@ def upper_tower(g):
             (-446,596,2986), (-589,411,2986)])
     if DEFENDERS[1] in alive:
         fight_with_allies(g, DEFENDERS[1], 45)
+    regroup_at_upper_door(g)
     g.move('aim 056232 100')
     g.shot('high')
     g.save('High')

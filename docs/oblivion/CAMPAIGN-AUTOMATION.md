@@ -10,8 +10,8 @@ without progress files have no retry history.
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-17/index.html` |
 | Main quest through Sancre Tor entrance | 93 | 130 | 9 | `build/main-journal-52/index.html` |
 
-The December 22 Python gate passed 805 tests at 2edeaecdf6 in
-`/mnt/work/openmw/campaigns/dark-auto-python37`. The remaining gates
+The December 22 Python gate passed 811 tests at f10d33780d in
+`/mnt/work/openmw/campaigns/dark-auto-python38`. The remaining gates
 are single-invocation runs from each seed and main quest coverage inside
 Sancre Tor and beyond. The longest fresh runs so far verified 97 and 74
 chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
@@ -985,6 +985,10 @@ tower placements use LL1Daedra75 with a 25% empty chance. Run 307
 verified the one-defender crossing without retries. Reinspection of
 249 and 307 confirmed the same placements throughout the climb and
 a death before the door crossing for each actual defender.
+Run 314 saved before the rear guards arrived. Waiting alone in 319
+left them on the stairs three times. Run 320 stepped beyond the door
+to let Burd advance and checked all three positions before saving.
+High and Corridor passed on the first attempt from the same Balcony.
 Run 248 followed the corridor
 around the pillar and verified all three on its first attempt. Swing
 checks a moving blade. The separate trap damage test remains in
