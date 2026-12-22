@@ -2068,6 +2068,14 @@ def private_strike(g, ref, name):
     g.move('stand')
 
 
+def gallery_route(x, y):
+    route = [(-42,442,-394), (16,351,-396), (43,243,-396)]
+    if x > 50 and y < 100:
+        # Follow the edge of the dining table to the far seats.
+        route += [(175,201,-394), (285,191,-396), (386,84,-394)]
+    return route
+
+
 def primo(g):
     g.wait(0, 'Course player SkingradSummitmistManorLivingQuarters', 180)
     time.sleep(4)
@@ -2096,9 +2104,7 @@ def primo(g):
         else:
             route += [(-338,-135,-572)]
     elif x > 50:
-        route = [(-42,442,-394), (16,351,-396), (43,243,-396)]
-        if y < 100:
-            route += [(175,201,-394), (285,191,-396), (386,84,-394)]
+        route = gallery_route(x, y)
     g.walk(route)
     pos = g.move('talk 028b76')
     g.dialogue(pos, '028723')
@@ -2118,7 +2124,7 @@ def primo(g):
     elif z < -510:
         guarded(g, 'primo')
     elif x > -100:
-        g.walk([(-42,442,-394), (16,351,-396), (43,243,-396)])
+        g.walk(gallery_route(x, y))
     g.move('approach 028b74')
     private_strike(g, '028b74', 'Primo')
     g.save('Primo')
@@ -2131,7 +2137,7 @@ def nels(g):
         # From the gallery, a direct approach heads into the wall above the cellar.
         # Primo can already be at the stair landing, west of the railing.
         if x > -100:
-            g.walk([(43,243,-396), (16,351,-396), (-42,442,-394), (-161,420,-394)])
+            g.walk(gallery_route(x, y)[::-1] + [(-161,420,-394)])
         guarded_stairs = json.loads((DRIVER / 'paths.json').read_text())['staircase']
         g.walk(reversed(guarded_stairs))
     elif y > 150:

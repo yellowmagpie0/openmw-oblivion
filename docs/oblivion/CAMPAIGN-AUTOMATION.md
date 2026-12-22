@@ -258,6 +258,9 @@ NelsAlone and Released passed without retries.
 CTest 21 missed Primo behind the pillar by the cellar door on all
 three attempts. Run 452 took the stairs directly to the cellar side
 and passed Primo, Nels and the exit without retries.
+CTest 27 stopped three times at the dining table when Primo stood at
+the far seats. Run 470 went around the table in both directions and
+verified Primo and Nels through Released without retries.
 CTest 18 stopped after 49 chapters on the floor above the cellar
 door. Runs 447 and 448 skirted the foot of the stairs from both
 sides of the ground floor and verified NelsAlone and Released on

@@ -267,9 +267,10 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'door')
     @patch.object(course, 'wait_for_room')
     @patch.object(course, 'private_strike')
-    def test_primo_near_the_cellar_door_is_behind_a_pillar(self, strike, wait, door, sleep):
+    def test_primo_rounds_the_cellar_pillar_or_gallery_table(self, strike, wait, door, sleep):
         import re
-        for place, goal in [('-279, -356, -732', (-170, -422, -732)), ('120, 363, -732', [120, 363, -732])]:
+        for place, goal in [('-279, -356, -732', (-170, -422, -732)), ('120, 363, -732', [120, 363, -732]),
+                            ('303, -71, -395', (386, 84, -394)), ('90, 200, -394', (43, 243, -396))]:
             with self.subTest(place=place):
                 g = Mock()
                 loc = 'Course location SkingradSummitmistManor (' + place + ')'
@@ -298,6 +299,17 @@ class CourseTest(unittest.TestCase):
                 self.assertEqual(len(paths[2]), count)
                 self.assertEqual(paths[2][::-1], paths[3])
                 g.save.assert_called_once_with('Released')
+
+    def test_leaving_the_dining_table_for_the_cellar(self):
+        import re
+        for x, y, first in [(303, -71, (386, 84, -394)), (80, 190, (43, 243, -396))]:
+            g = Mock()
+            line = f'Course player SkingradSummitmistManor ({x}, {y}, -395)'
+            g.wait.side_effect = lambda pos, pattern, *args: re.search(pattern, line)
+            with patch.object(course, 'door', side_effect=StopIteration), self.assertRaises(StopIteration):
+                course.nels(g)
+            self.assertEqual(g.walk.call_args_list[0].args[0][0], first)
+            self.assertEqual(g.walk.call_args_list[0].args[0][-1], (-161, 420, -394))
 
     def test_silencer_only_passes_the_beds_from_the_lower_room(self):
         for y, detour in [(-1201, True), (-82, False), (610, False)]:
