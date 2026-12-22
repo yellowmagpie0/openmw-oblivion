@@ -3224,6 +3224,8 @@ def havilstein(g):
         time.sleep(1)
     g.kill('066a0e', 32, reach=106)
     g.move('stand')
+    # Havilstein can wait on the far side of his tent.
+    g.move('approach 188f44', 45)
     g.kill('188f44', 60, attempts=24, reach=100)
     time.sleep(2)
     g.save('Havilstein')

@@ -426,6 +426,15 @@ class CourseTest(unittest.TestCase):
             travel.assert_called_with(g, 'Imperial City Market District')
             self.assertEqual([c.args[0] for c in g.save.call_args_list], ['Stump', 'Cold'])
 
+    @patch.object(course.time, 'sleep')
+    def test_summit_closes_around_the_tent_after_defending_against_the_wolf(self, sleep):
+        g = Mock()
+        g.wait.return_value = (None, 'false')
+        course.havilstein(g)
+        self.assertEqual([(name, args[0]) for name, args, _ in g.method_calls
+                          if name in ('kill', 'save') or (name == 'move' and args[0].startswith('approach'))],
+                         [('kill', '066a0e'), ('move', 'approach 188f44'), ('kill', '188f44'), ('save', 'Havilstein')])
+
     def test_retaliation_resumes_interrupted_step(self):
         from unittest.mock import patch
         g = Mock()

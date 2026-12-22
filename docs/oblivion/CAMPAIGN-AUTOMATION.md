@@ -495,7 +495,11 @@ verified the return dive and trail to Fort Redman, the coffin stocking flags,
 500 gold, orders and schedule. Run 242 verified Bendu at Olav’s on Fredas with
 Alval alive and still travelling. Run 243 found him at the West Gate and
 verified the death and stage 20. The earlier doorstep route has manual evidence
-only. Run 245 crossed the Market District exterior cells, collected the stump
+only.
+Run 458 stalled against Havilstein’s tent three times. Run 459 used
+pathfinding after the wolf fight and verified the summit contract on
+the first attempt.
+Run 245 crossed the Market District exterior cells, collected the stump
 reward and opened The Coldest Sleep. Run 248 verified seven chapters from
 Wildeye to Gnoll Mountain and one pursuing scamp. Run 249 checked a living
 Havilstein and no enabled chest before combat, then credited death, marker and
