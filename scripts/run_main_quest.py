@@ -590,6 +590,12 @@ def check_party(state, name):
 
 def welcome(g):
     g.wait(0, 'Course player CloudRulerTempleExterior02 ', 180)
+    # Cyrus must be at his post before the 30-second greeting timer starts.
+    pos = g.move('locate 03759d')
+    loc = g.wait(pos, r'Course location (\w*) \(([-.0-9]+), ([-.0-9]+)')
+    if not loc[1].startswith('CloudRulerTempleExterior') or math.dist(
+            (float(loc[2]), float(loc[3])), (14528, 162432)) > 200:
+        g.rest(1)
     steps = route('temple')
     stage = 'setstage quest=' + FORM + '01e726 stage='
     g.walk(steps[:8])

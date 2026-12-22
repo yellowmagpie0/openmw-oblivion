@@ -647,6 +647,10 @@ runner checks the actual stance when an attacker survives. Run 37 checked
 Jauffre’s report of the theft and both followers arriving with the player
 at Cloud Ruler Temple. Run 39
 verified the welcome, Martin’s speech and the handoff to The Path of Dawn.
+CTest 36 advanced from 35 straight to 40 with Cyrus still away from
+his post. Run 312 confirmed the closed gate. Waiting an hour on the
+approach when Cyrus is away restored stage 36 and verified Reception
+through stage 100 with the original checks.
 Runs 40 and 41 deferred membership, checked the assignment with the
 briefing verifier and found Baurus and Astav in the boarding house.
 CTest run 05 stopped in the plaza. Runs 44 and 45 replayed both

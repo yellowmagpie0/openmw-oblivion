@@ -186,6 +186,19 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_cyrus_gets_time_to_assemble_before_the_gate_greeting(self):
+        from unittest.mock import Mock, patch
+        for cell, y, away in [('CloudRulerTempleExterior02', '162432', False),
+                              ('CloudRulerTempleExterior02', '163009', True),
+                              ('CloudRulerTempleGreatHall', '300', True)]:
+            g = Mock()
+            g.wait.side_effect = lambda pos, pattern, *args: (None, cell, '14530', y)
+            with patch.object(course.time, 'sleep'):
+                course.welcome(g)
+            self.assertEqual([name for name, _, _ in g.method_calls if name in ('rest', 'walk')],
+                             (['rest'] if away else []) + ['walk'] * 3)
+            g.save.assert_called_once_with('Reception')
+
     def test_unlock_rounds_the_fountain_until_the_second_scamp_attacks(self):
         from unittest.mock import Mock, patch
         hit = 'melee hit committed: actor=' + form(0x8DAA7) + ' id=1 victim=dynamic:player'
