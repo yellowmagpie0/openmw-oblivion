@@ -357,6 +357,7 @@ class CourseTest(unittest.TestCase):
     def test_sewer_climb_draws_pursuit_to_the_lower_landing(self, sleep):
         g = Mock()
         g.since.return_value = ''
+        g.wait.return_value = (None, 'false')
         stops = []
         def pause(seconds):
             stops.append(g.walk.call_args.args[0][0])
@@ -367,7 +368,21 @@ class CourseTest(unittest.TestCase):
         course.path(g, 'climb')
         self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['06bc14', '06bc10'])
         self.assertEqual(stops, [[-2020, 681, 6542], [-2045, 899, 6542]])
+        g.move.assert_any_call('blocker 06bc14 165')
         self.assertEqual(g.walk.call_args.args[0], [[-2620, 1116, 6878]])
+
+    @patch.object(course.time, 'sleep')
+    def test_stairs_clear_only_a_nearby_living_blocker(self, sleep):
+        for blocked in ('true', 'false'):
+            g = Mock()
+            g.since.return_value = ''
+            g.wait.return_value = (None, blocked)
+            course.path(g, 'climb')
+            if blocked == 'true':
+                g.kill.assert_called_once_with('06bc14', 22, reach=125)
+            else:
+                g.kill.assert_not_called()
+            g.walk.assert_any_call([[-2377, 853, 6732]])
 
     def test_hollow_tree_path_jumps_the_shelf(self):
         g = Mock()

@@ -507,7 +507,18 @@ def path(g, label):
         pos = g.mark()
         hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
-            if label == 'hollow' and point == [131520, 99782, 10854]:
+            if label == 'climb' and point == [-2377, 853, 6732]:
+                # A rat can obstruct the stairs without attacking. Don't
+                # follow it below the landing if it stayed in the channel.
+                marker = g.move('blocker 06bc14 165')
+                if g.wait(marker, r'Course blocked (true|false)')[1] == 'true':
+                    g.key('f')
+                    time.sleep(1)
+                    g.kill('06bc14', 22, reach=125)
+                    g.key('f')
+                pos = g.mark()
+                g.walk([point])
+            elif label == 'hollow' and point == [131520, 99782, 10854]:
                 # Clear the rock shelf before the trunk pins us against it.
                 g.move('vault ' + ' '.join(map(str, point)), 25)
             elif label in ('sewers', 'pit', 'study', 'journal', 'inner', 'rat-run'):

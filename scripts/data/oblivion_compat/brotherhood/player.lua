@@ -42,6 +42,13 @@ local function read()
         end
         height, reach = 45, 110
         if not actor then finish() end
+    elseif op == 'blocker' then
+        local id = core.getFormId('Oblivion.esm', tonumber(a[3], 16))
+        local target = nearby.getObjectByFormId(id)
+        local blocked = target and target:isValid() and types.Actor.objectIsInstance(target)
+            and not types.Actor.isDead(target) and (target.position - self.position):length() < tonumber(a[4])
+        print('Course blocked ' .. tostring(blocked or false))
+        finish()
     elseif op == 'clock' then
         print('Course hour ' .. math.floor(core.getGameTime()/3600)%24)
         finish()

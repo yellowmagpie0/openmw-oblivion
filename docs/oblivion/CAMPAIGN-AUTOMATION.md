@@ -158,6 +158,10 @@ CTest 14 fell off the last sewer stairs three times fighting two
 pursuers. Runs 441 and 442 waited on the landing and dispatched the
 first there. Both cleared the second on the stairs and entered the
 dungeon from LastSewer without retries.
+CTest 25 stalled on the same stairs with a rat blocking the way
+without attacking. Jumping failed twice in run 466. Checking for the
+living rat within 165 units cleared the stairs on the next attempt.
+Run 468 verified the earlier CTest 24 crossing without engaging it.
 Run 342 found Shaleez blocking the approach three times. Run 345
 checked her location before advancing to the campfire and passed from
 the same Mine save.
