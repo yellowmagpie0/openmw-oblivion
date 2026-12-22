@@ -3105,20 +3105,33 @@ def alval(g):
     wait_until(g, 17)
     g.move('sneak')
     house = 'LeyawiinAlvalUvanisHouse'
+    upstairs = house + '2ndFloor'
     location = g.wait(g.move('locate 0359c4'), r'Course location (\w*) ')[1]
-    if location != house:
+    if location not in (house, upstairs):
         door(g, '033e12', 'LeyawiinExterior15')
         location = g.wait(g.move('locate 0359c4'), r'Course location (\w*) ')[1]
-        if location == house:
+        if location in (house, upstairs):
             # Alval can pass us at the door on his way to dinner.
             door(g, '033e24', house)
     if location == 'LeyawiinExterior24':
         g.move('stand')
         travel(g, 'Leyawiin - West Gate')
         g.move('sneak')
-    elif location not in ('LeyawiinExterior15', house):
+    elif location not in ('LeyawiinExterior15', house, upstairs):
         raise RuntimeError(f'Alval left Leyawiin: {location}')
-    if location == house:
+    if location == upstairs:
+        stairs = [(47,-99,4), (66,55,2), (189,132,0), (193,328,54), (-15,338,172),
+                  (-194,333,242), (-197,142,286), (-234,49,286)]
+        g.move('stand')
+        g.walk(stairs)
+        g.move('sneak')
+        pos = g.move('use 03ac85')
+        g.wait(pos, 'result=lockpick_prompt ref=' + FORM + '03ac85')
+        time.sleep(.7)
+        g.x('mousemove', 641, 347, 'click', 1, 'sleep', .46, 'click', 1)
+        g.wait(pos, 'result=lockpick_manual_opened ref=' + FORM + '03ac85', 8)
+        g.wait(pos, 'Course player ' + upstairs + ' ', 60)
+    elif location == house:
         aisle = [(-141,-94,0), (-267,6,0), (-432,15,0), (-590,22,0), (-725,19,0), (-747,-187,0)]
         g.move('stand')
         g.walk(aisle[:-1])
@@ -3130,9 +3143,12 @@ def alval(g):
     g.key('f')
     time.sleep(1)
     g.kill('0359c4', 62, reach=96)
-    if location == house:
+    if location in (house, upstairs):
+        if location == upstairs:
+            door(g, '03e1c9', house + ' ')
         g.move('stand')
-        g.walk(list(reversed(aisle)) + [(-32,-218,0)])
+        route = stairs if location == upstairs else aisle
+        g.walk(list(reversed(route)) + [(-32,-218,0)])
         sheathe(g)
         g.move('sneak')
         door(g, '033e12', 'LeyawiinExterior15')

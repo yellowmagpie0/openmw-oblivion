@@ -197,6 +197,9 @@ Run 387 found Alval already inside his house. Runs 388 and 389 exposed
 the blocked approach and a sheathing attempt during the last swing.
 390 followed the aisle to dinner, struck from a crouch and sheathed at
 the door. The reload, stump and next contract passed without retries.
+Run 456 found Alval upstairs after his sleep package ended. Run 457
+reached the locked bedroom, then verified the contract and return to
+the street after adding the manual one-pin unlock.
 Run 419 reached Flooded Mine but died after trying to wait before a
 pursuer caught up. The first hit came 15 seconds after arrival. Its
 retry passed. Run 420 watched for up to 35 seconds and verified Mine

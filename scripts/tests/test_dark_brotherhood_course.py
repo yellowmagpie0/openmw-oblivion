@@ -168,20 +168,29 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'door')
     def test_alval_tracks_both_sides_of_the_door(self, door, guarded, sheathe, wait, travel, sleep):
         house = 'LeyawiinAlvalUvanisHouse'
+        upstairs = house + '2ndFloor'
         street = 'LeyawiinExterior15'
         gate = 'LeyawiinExterior24'
         for locations, doors in [
             ([house], [house, street]),
             ([street, house], [house, street, house, street]),
+            ([upstairs], [house, house + ' ', street]),
+            ([street, upstairs], [house, street, house, house + ' ', street]),
             ([street, street], [house, street]),
             ([gate, gate], [house, street]),
         ]:
             with self.subTest(locations=locations):
                 door.reset_mock()
                 g = Mock()
-                g.wait.side_effect = [None] + [(None, cell) for cell in locations]
+                g.wait.side_effect = [None] + [(None, cell) for cell in locations] + [None] * 3
                 course.alval(g)
                 self.assertEqual([c.args[2] for c in door.call_args_list][1:], doors)
+                if upstairs in locations:
+                    g.move.assert_any_call('use 03ac85')
+                    g.x.assert_called_once_with('mousemove', 641, 347, 'click', 1, 'sleep', .46, 'click', 1)
+                    self.assertEqual([c.args[1] for c in door.call_args_list][-2:], ['03e1c9', '033e12'])
+                    climb, descent = [c.args[0] for c in g.walk.call_args_list]
+                    self.assertEqual(descent[:-1], climb[::-1])
                 g.kill.assert_called_once_with('0359c4', 62, reach=96)
                 g.save.assert_called_once_with('Alval')
                 self.assertEqual(travel.call_args.args[1], 'Leyawiin - West Gate' if gate in locations
