@@ -10,6 +10,17 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    def test_talos_leaves_on_the_players_side_of_the_pillar(self):
+        with patch.object(course, 'leave_sanctuary'), patch('oblivion_campaign_map.travel'), patch.object(
+                course, 'path'), patch.object(course, 'door'):
+            for x, first in [('4034.6', 3930), ('4100', 4075)]:
+                g = Mock()
+                g.wait.side_effect = [(None, 'CheydinhalSanctuary', x),
+                                      (None, 'CheydinhalSanctuary', '4067', '1349')]
+                course.talos(g)
+                self.assertEqual(g.walk.call_args_list[0].args[0][0][0], first)
+                g.save.assert_called_once_with('Hotel')
+
     @patch.object(course, 'guarded')
     @patch.object(course, 'door')
     @patch.object(course, 'purify')

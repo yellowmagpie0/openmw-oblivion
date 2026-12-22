@@ -86,6 +86,9 @@ verified all three training room kills on its first attempt.
 CTest 17 stopped after nine chapters at the sanctuary wall on all
 three attempts. Run 446 took the training room corridor from the
 landing to the Black Door and reached Baenlin’s cellar without retries.
+CTest 28 stopped after Orders. From west of the pillar the first step
+back toward the desk blocked all three attempts. Run 471 walked directly
+to the passage from that side and verified Hotel on the first attempt.
 CTest 23 reached Mandate then stalled at a Dark Guardian in the
 office corridor. Run 454 tried the east side twice, then passed on
 the west and cleared the training room. Run 455 repeated the west

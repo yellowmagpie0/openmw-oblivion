@@ -1334,12 +1334,15 @@ def orders(g):
 
 def talos(g):
     from oblivion_campaign_map import travel
-    cell = g.wait(0, r'Course player (CheydinhalSanctuary\w*) ', 180)[1]
-    if cell == 'CheydinhalSanctuary':
+    start = g.wait(0, r'Course player (CheydinhalSanctuary\w*) \(([-.0-9]+),', 180)
+    if start[1] == 'CheydinhalSanctuary':
         pos = g.move('locate 025050')
         location = g.wait(pos, r'Course location (\w+) \(([-.0-9]+), ([-.0-9]+)')
         if float(location[2]) > 3840 and 900 < float(location[3]) < 1600:
-            g.walk([(4075,1100,6385), (3930,1056,6385), (3745,1056,6385),
+            # From west of the pillar, head directly for the passage.
+            if float(start[2]) > 4050:
+                g.walk([(4075,1100,6385)])
+            g.walk([(3930,1056,6385), (3745,1056,6385),
                     (3630,1212,6385), (3545,1379,6385), (3540,1476,6385)])
             g.walk([(3440,1556,6385), (3289,1543,6384), (3120,1506,6388)])
     leave_sanctuary(g)
