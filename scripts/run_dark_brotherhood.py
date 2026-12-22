@@ -1278,7 +1278,13 @@ def approach_ocheeva(g, here, *, well=False):
             g.wait(pos, 'Course player ' + there, 60)
     if there == 'CheydinhalSanctuary' and float(location[2]) > 3840 and 600 < float(location[3]) < 1600:
         if well:
-            g.walk(list(reversed(json.loads((DRIVER / 'paths.json').read_text())['office-return'])))
+            corridor = json.loads((DRIVER / 'paths.json').read_text())['office-return']
+            g.walk(reversed(corridor[1:]))
+            try:
+                g.move('step 3647 1061 6384', 5)
+            except TimeoutError:
+                # A patrolling guardian can occupy the turn into the office.
+                g.walk([(3540,1200,6385), (3540,1010,6385), (3640,975,6385), (3750,1030,6385)])
         else:
             if from_foyer:
                 g.walk([(1790,1440,6385), (2129,1309,6389), (2409,1112,6385), (2789,955,6385)])

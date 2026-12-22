@@ -645,6 +645,15 @@ class CourseTest(unittest.TestCase):
         self.assertEqual(points[-1], [2486, 2249, 6384])
         g.move.assert_called_with('use 04cf55')
 
+    def test_office_approach_skirts_a_guardian_at_the_turn(self):
+        for blocked in (True, False):
+            g = Mock()
+            g.wait.return_value = (None, 'CheydinhalSanctuary', '4010', '1100')
+            g.move.side_effect = [0, TimeoutError() if blocked else 1, 2]
+            course.approach_ocheeva(g, 'CheydinhalSanctuary', well=True)
+            self.assertEqual(g.walk.call_count, 2 if blocked else 1)
+            g.move.assert_called_with('step 3930 1056 6385', 4)
+
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '
