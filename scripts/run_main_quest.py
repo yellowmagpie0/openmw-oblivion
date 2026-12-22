@@ -2462,7 +2462,8 @@ def blade_crossing(g):
             break
         g.move(f'step {x} {y} 3050', interrupt=contact)
     fight_with_allies(g, HALL_ENEMIES[-1], 45, timeout=35)
-    g.walk([(-11,-819,3036),
+    # An early fight can leave us west of the pillar. Round it before turning north.
+    g.walk([(-5,-1182,3050), (-11,-819,3036),
             (-12,-654,3052), (-16,-436,3162), (-10,-273,3164), (18,-1,3178),
             (3,114,3178), (329,90,3178), (502,79,3176), (498,210,3178)])
     g.rest(1)

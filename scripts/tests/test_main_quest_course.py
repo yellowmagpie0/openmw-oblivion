@@ -617,6 +617,18 @@ class DeliveryTest(unittest.TestCase):
             course.scamps(g)
         g.save.assert_not_called()
 
+    def test_blade_crossing_rounds_the_pillar_after_early_contact(self):
+        from unittest.mock import Mock, patch
+        from verify_bruma_hall_ascent import HALL_ENEMIES
+        g = Mock()
+        g.since.return_value = 'melee selection: actor=' + HALL_ENEMIES[-1]
+        with patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies') as fight, patch.object(
+                course, 'cross_with_detail'):
+            course.blade_crossing(g)
+        fight.assert_called_once_with(g, HALL_ENEMIES[-1], 45, timeout=35)
+        self.assertEqual(g.walk.call_args.args[0][:2], [(-5, -1182, 3050), (-11, -819, 3036)])
+        self.assertEqual([c.args[0] for c in g.save.call_args_list], ['Swing', 'UpperExit', 'Balcony'])
+
     def test_upper_door_waits_for_trailing_guard_with_a_limit(self):
         from unittest.mock import Mock, patch
         from verify_bruma_gate_tower import PARTY

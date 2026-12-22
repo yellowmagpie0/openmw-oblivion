@@ -13,7 +13,7 @@ without progress files have no retry history.
 The December 22 Python gate passed 812 tests at 73c9d9a4c9 in
 `/mnt/work/openmw/campaigns/dark-auto-python39`. The remaining gates
 are single-invocation runs from each seed and main quest coverage inside
-Sancre Tor and beyond. The longest fresh runs so far verified 97 and 74
+Sancre Tor and beyond. The longest fresh runs so far verified 97 and 81
 chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
 extract the local snapshot archive before rerunning live-state comparisons.
 
@@ -985,6 +985,9 @@ verified an empty spawn, opened the west gate and reached BeforeBlade.
 Run 304 reached the ramp but one guard only defended against flanking
 enemies. Run 305 held the second Dremora until the last guard joined
 the fight, then verified HallsRamp on its first attempt.
+CTest 40 stopped after 81 chapters when the last patrol attacked early.
+Run 325 rounded the pillar after combat and verified Swing, UpperExit
+and Balcony on its first attempt from that checkpoint.
 Run 246 stalled against a pillar. Run 247 followed the patrol and verified Swing, UpperExit and Balcony.
 Run 306 reached Balcony with an explicit empty roll for 05620F. Both
 tower placements use LL1Daedra75 with a 25% empty chance. Run 307
