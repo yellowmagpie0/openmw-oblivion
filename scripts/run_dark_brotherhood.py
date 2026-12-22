@@ -2866,6 +2866,17 @@ def caelia(g):
     g.save('Caelia')
 
 
+def defend_leyawiin(g):
+    # Cingor can remain in combat across an overnight stay at the inn.
+    if FORM + '0359bd' in pursuers_on_load(g):
+        g.move('approach 0359bd', 110)
+        g.key('f')
+        time.sleep(1)
+        g.kill('0359bd', 55, reach=120)
+        time.sleep(2)
+        sheathe(g)
+
+
 def well(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player LeyawiinThreeSistersInnRoom01 ', 180)
@@ -2876,6 +2887,7 @@ def well(g):
     g.walk(reversed(json.loads((DRIVER / 'paths.json').read_text())['caelia-stairs']))
     g.walk([(12,-434,2)])
     door(g, '03850b', 'LeyawiinCathedral')
+    defend_leyawiin(g)
     travel(g, 'Castle Skingrad')
     door(g, '0288f5', 'SkingradCastleCourtyard')
     g.walk([(1593,871,1010), (1376,740,1018), (1102,832,1052), (1080,737,1050)])
@@ -3163,14 +3175,7 @@ def stump(g):
     g.wait(0, 'Course player LeyawiinExterior(15|24)', 180)
     time.sleep(4)
     sheathe(g)
-    # Cingor can start combat just as we leave Alval's house.
-    if FORM + '0359bd' in pursuers_on_load(g):
-        g.move('approach 0359bd', 45)
-        g.key('f')
-        time.sleep(1)
-        g.kill('0359bd', 55, reach=120)
-        time.sleep(2)
-        sheathe(g)
+    defend_leyawiin(g)
     travel(g, 'Imperial City Market District')
     g.move('approach 01c5cf', 90)
     g.save('Stump')

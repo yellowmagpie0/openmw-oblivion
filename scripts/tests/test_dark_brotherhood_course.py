@@ -452,6 +452,21 @@ class CourseTest(unittest.TestCase):
         travel.assert_called_once_with(g, 'Leyawiin - Castle')
         g.save.assert_called_once_with('Sisters')
 
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'sheathe')
+    @patch.object(course, 'wait_until')
+    @patch.object(course, 'pursuers_on_load')
+    def test_well_defends_after_leaving_the_inn_before_travel(self, pursuers, wait, sheathe, sleep):
+        for hostile in (True, False):
+            g = Mock()
+            pursuers.return_value = {course.FORM + '0359bd'} if hostile else set()
+            with patch.object(course, 'door', g.door), patch('oblivion_campaign_map.travel', g.travel):
+                course.well(g)
+            actions = [name for name, args, _ in g.method_calls if name in ('door', 'travel', 'kill')]
+            self.assertEqual(actions, ['door', 'door'] + (['kill'] if hostile else []) + ['travel', 'door'])
+            g.travel.assert_called_once_with(g, 'Castle Skingrad')
+            g.save.assert_called_with('Vows')
+
     def test_retaliation_resumes_interrupted_step(self):
         from unittest.mock import patch
         g = Mock()

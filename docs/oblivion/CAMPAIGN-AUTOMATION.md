@@ -217,6 +217,9 @@ that attacker and the two scamps. Two stalled in Leyawiin before the
 third verified Sisters.
 The failure screenshots showed the inn sign obstructing the approach.
 Run 462 stayed west of the sign and verified Sisters without a retry.
+Run 463 verified Caelia but Cingor’s pursuit survived the overnight
+stay. Run 464 checked the saved engagement outside the inn and verified
+the Skingrad well and Vows without retries.
 Runs 413 and 414 could not keep pace with Perennia after receiving the
 gift list. Run 417 waited for her to reach the garden, then verified both
 saves from the same Farm checkpoint. Run 418 repeated the check with
