@@ -920,6 +920,9 @@ with the Kvatch ramp. Run 244 verified the distinct HallsRamp save on
 the first attempt. All 758 Python checks passed at this point in
 `build/dark-auto-python29`. Run 245 cleared two enemies in the chamber,
 verified an empty spawn, opened the west gate and reached BeforeBlade.
+Run 304 reached the ramp but one guard only defended against flanking
+enemies. Run 305 held the second Dremora until the last guard joined
+the fight, then verified HallsRamp on its first attempt.
 Run 246 stalled against a pillar. Run 247 followed the patrol and
 verified Swing, UpperExit and Balcony. Run 248 followed the corridor
 around the pillar and verified all three on its first attempt. Swing

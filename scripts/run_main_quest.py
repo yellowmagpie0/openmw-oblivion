@@ -2337,7 +2337,7 @@ def fury_spike(g):
 
 
 def rending_halls(g):
-    from verify_bruma_rending_halls import DREMORA
+    from verify_bruma_rending_halls import DREMORA, PARTY
     g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
     g.walk([(-1076,0,-232), (-823,82,-250), (-591,287,-246)])
     # Hold the first Dremora in front of the detail until the guards strike.
@@ -2346,6 +2346,14 @@ def rending_halls(g):
         g.move('focus 0561cf 60', interrupt=death)
         g.wait(0, death, 45)
     g.walk([(-491,431,-246), (-382,552,-246), (-114,796,-250), (3,940,-250)])
+    # The detail may still be fighting the flanking spawns. Hold the
+    # second Dremora until each escort has joined the tower fight.
+    death = re.compile('native death callback: .*actor=' + DREMORA[1] + ' killer=')
+    if not death.search(g.since(0)):
+        g.move('focus 056214 60 96', 45, interrupt=death)
+        for guard in PARTY:
+            defense = 'NPC Player defense: actor=' + guard + ' target=(' + '|'.join(DREMORA) + ') '
+            g.wait(0, defense + '|' + death.pattern, 12)
     fight_with_allies(g, DREMORA[1], 60)
     g.walk([(3,940,-250), (6,1089,-230), (9,1273,-250)])
     g.move('aim 05622c 90')

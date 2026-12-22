@@ -499,6 +499,26 @@ class DeliveryTest(unittest.TestCase):
             course.scamps(g)
         g.save.assert_not_called()
 
+    def test_tower_holds_the_last_dremora_for_the_detail(self):
+        import re
+        from unittest.mock import Mock, patch
+        from verify_bruma_rending_halls import PARTY, DREMORA
+        for dead in (True, False):
+            g = Mock()
+            g.since.return_value = ''.join(f'native death callback: actor={enemy} killer={PARTY[0]}'
+                                           for enemy in (DREMORA if dead else DREMORA[:1]))
+            patterns = []
+            def engage(*args):
+                patterns.extend(c.args[1] for c in g.wait.call_args_list if 'NPC Player defense' in c.args[1])
+            with patch.object(course, 'fight_with_allies', side_effect=engage), patch.object(course, 'cross_with_detail'):
+                course.rending_halls(g)
+            self.assertEqual(len(patterns), 0 if dead else len(PARTY))
+            for guard, pattern in zip(PARTY, patterns):
+                for target in DREMORA:
+                    self.assertRegex(f'NPC Player defense: actor={guard} target={target} ', pattern)
+                self.assertIsNone(re.search(pattern, f'NPC Player defense: actor={guard} target={form(0x56215)} '))
+                self.assertRegex(f'native death callback: actor={DREMORA[1]} killer={guard}', pattern)
+
     def test_turret_intercepts_roadside_attackers_before_pursuing_the_patrol(self):
         from unittest.mock import Mock, patch
         g = Mock()
