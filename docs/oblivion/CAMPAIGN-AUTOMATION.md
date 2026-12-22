@@ -820,6 +820,10 @@ together. Run 288 reached the first fight but stalled at dagger range.
 Runs 289 and 290 followed the drift, countered incoming blows and
 verified the first three kills and the rope from CTests 29 and 26 on
 the first attempt. Run 289 deferred rest until both attackers were dead.
+CTest 31 stopped at the supports returning from the east branch. Run
+293 followed the eastern path to the rope. Run 294 encountered a late
+attacker twice, then waited four seconds before resting and passed.
+Run 295 repeated the east branch with that pause and one automatic retry.
 Run 282 found the orc in the northern alcove. Run 283 took the
 sentry first, retried the final fight and stopped on the direct return.
 Following the bend back from the alcove verified the walk to MineMouth.

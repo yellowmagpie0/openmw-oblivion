@@ -1841,7 +1841,9 @@ def workings(g):
     g.walk(MINE_DRIFT[nearest:])
     # One brother sometimes wanders behind the movable wall.
     pos = g.move('locate 09820b')
-    behind_wall = float(g.wait(pos, r'Course location GuttedMine \(([-.0-9]+),')[1]) > 2400
+    second = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
+    behind_wall = float(second[1]) > 2400
+    east = 1900 < float(second[1]) <= 2400 and float(second[2]) < 850
     joined = False
     if behind_wall:
         g.walk([(1780,950,-96), (1982,970,-90), (2185,988,-90), (2327,1063,-96)])
@@ -1850,7 +1852,16 @@ def workings(g):
         g.walk([(2426,846,-92), (2550,816,-100)])
         g.kill('09820b', 25, 24, reach=78)
     else:
-        g.kill('09820b', 58, 24)
+        if east:
+            hit = re.compile('melee hit committed: actor=' + FORM + '09820b .*victim=dynamic:player')
+            for x, y, z in [(1762,800,-96), (1785,999,-98), (2074,991,-100), (2073,841,-102)]:
+                if hit.search(g.since(0)):
+                    break
+                g.move(f'step {x} {y} {z}', interrupt=hit)
+        g.kill('09820b', 58, 24, counter=True)
+        if east:
+            # A pursuer can round the post just after the second death.
+            time.sleep(4)
         joined = bool(re.search('melee hit committed: actor=' + FORM + '09820a .*victim=dynamic:player', g.since(0)))
         if not joined:
             g.rest(1)
@@ -1861,9 +1872,13 @@ def workings(g):
         third = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
         x, y = float(third[1]), float(third[2])
         lower = x < 1850 and y < 900
+        if east:
+            g.walk([(2073,841,-102), (2074,991,-100)])
         if lower:
             # Follow the passage around the timber supports in both directions.
             g.walk([(1785,999,-98)])
+        elif east:
+            g.walk([(2055,1140,-98)])
         elif x > 2160 and y < 1100:
             # Reach the low side of the rock by the rope from the south.
             g.walk([(1780,950,-96), (1982,970,-90), (2100,980,-96)])

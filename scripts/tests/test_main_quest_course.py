@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 import unittest
+import unittest.mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import run_main_quest as course
@@ -70,15 +71,28 @@ class DeliveryTest(unittest.TestCase):
         names = [name.casefold() for _, saves in course.CHAPTERS.values() for name in saves]
         self.assertEqual(len(names), len(set(names)))
 
-    def test_mine_follows_drift_then_handles_a_joint_attack_before_resting(self):
+    @unittest.mock.patch.object(course.time, "sleep")
+    def test_mine_follows_drift_then_handles_a_joint_attack_before_resting(self, sleep):
         from unittest.mock import Mock, call
         g = Mock()
         g.since.return_value = 'melee hit committed: actor=' + form(0x9820A) + ' id=3 victim=dynamic:player'
-        g.wait.side_effect = [None, (None, 'true'), (None, '969'), (None, '1040', '300'), (None, '2054'), None]
+        g.wait.side_effect = [None, (None, 'true'), (None, '969'), (None, '1040', '300'), (None, '2054', '657'), None]
         course.workings(g)
         self.assertIn('step 808 427 -98', [c.args[0] for c in g.move.call_args_list])
         self.assertEqual([c for c in g.method_calls if c[0] in ('save', 'rest')], [
             call.rest(1), call.save('FirstBrother'), call.save('SecondBrother'), call.rest(1), call.save('PullRope')])
+
+    @unittest.mock.patch.object(course.time, "sleep")
+    def test_mine_east_branch_returns_around_the_supports(self, sleep):
+        from unittest.mock import Mock
+        g = Mock()
+        g.since.return_value = ''
+        g.wait.side_effect = [None, (None, 'true'), (None, '-23'), (None, '-75', '200'),
+                              (None, '2194', '601'), (None, '2133', '1244'), None]
+        course.workings(g)
+        self.assertIn('step 2073 841 -102', [c.args[0] for c in g.move.call_args_list])
+        self.assertEqual(g.walk.call_args_list[2].args[0], [(2073,841,-102), (2074,991,-100)])
+        g.save.assert_called_with('PullRope')
 
     def test_mine_opens_wall_early_only_for_a_trapped_brother(self):
         from unittest.mock import Mock, call, patch
@@ -90,7 +104,7 @@ class DeliveryTest(unittest.TestCase):
                 early = third is None
                 player = (None, '839', '598') if start else (None, '-300', '100')
                 g.since.return_value = ''
-                g.wait.side_effect = [None, (None, 'true'), (None, '-300'), player, (None, x), third, None]
+                g.wait.side_effect = [None, (None, 'true'), (None, '-300'), player, (None, x, '1100'), third, None]
                 course.workings(g)
                 self.assertEqual(g.walk.call_args_list[1], call(course.MINE_DRIFT[start:]))
                 if third and third[2] == '747':
