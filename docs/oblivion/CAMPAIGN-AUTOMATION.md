@@ -895,6 +895,9 @@ Following the bend back from the alcove verified the walk to MineMouth.
 CTest 37 lost all three opening fights in the mine. The vampire hit
 from beyond dagger range. Run 313 closed before counterattacking at
 zero difficulty and saved FirstBrother, then stopped at a timber post.
+Both initial attempts passed the first fight. On the third, the
+runner rounded the post on the north side, defeated the two remaining
+patrols and verified the three death counts and PullRope.
 Run 224 found the second brother inside the movable wall. In 225 the
 rope alone was insufficient. Waiting longer in 226 did not dislodge him.
 The third attempt opened the passage and crossed to the other side

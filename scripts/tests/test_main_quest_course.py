@@ -95,6 +95,19 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(g.walk.call_args_list[2].args[0], [(2073,841,-102), (2074,991,-100)])
         g.save.assert_called_with('PullRope')
 
+    @unittest.mock.patch.object(course.time, "sleep")
+    def test_mine_reaches_the_rope_side_of_the_post_from_the_north(self, sleep):
+        from unittest.mock import Mock
+        g = Mock()
+        g.since.return_value = ''
+        g.wait.side_effect = [None, (None, 'true'), (None, '348'), (None, '230', '210'),
+                              (None, '2203', '1236'), (None, '1870', '1100'), None]
+        course.workings(g)
+        steps = [c.args[0] for c in g.move.call_args_list if c.args[0].startswith('step ')]
+        self.assertEqual(steps[-4:], ['step 1762 800 -96', 'step 1785 999 -98',
+                                      'step 1906 1173 -94', 'step 2042 1258 -98'])
+        g.save.assert_called_with('PullRope')
+
     def test_mine_opens_wall_early_only_for_a_trapped_brother(self):
         from unittest.mock import Mock, call, patch
         for x, third, start in [('1885.47', (None, '1900', '1122'), 0),

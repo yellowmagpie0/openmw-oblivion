@@ -1862,6 +1862,7 @@ def workings(g):
     second = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
     behind_wall = float(second[1]) > 2400
     east = 1900 < float(second[1]) <= 2400 and float(second[2]) < 850
+    north = 1900 < float(second[1]) <= 2400 and float(second[2]) > 1100
     joined = False
     if behind_wall:
         g.walk([(1780,950,-96), (1982,970,-90), (2185,988,-90), (2327,1063,-96)])
@@ -1870,9 +1871,11 @@ def workings(g):
         g.walk([(2426,846,-92), (2550,816,-100)])
         g.kill('09820b', 25, 24, reach=78)
     else:
-        if east:
+        if east or north:
             hit = re.compile('melee hit committed: actor=' + FORM + '09820b .*victim=dynamic:player')
-            for x, y, z in [(1762,800,-96), (1785,999,-98), (2074,991,-100), (2073,841,-102)]:
+            # Pass west of the timber post before turning toward the patrol.
+            bend = [(1906,1173,-94), (2042,1258,-98)] if north else [(2074,991,-100), (2073,841,-102)]
+            for x, y, z in [(1762,800,-96), (1785,999,-98), *bend]:
                 if hit.search(g.since(0)):
                     break
                 g.move(f'step {x} {y} {z}', interrupt=hit)
