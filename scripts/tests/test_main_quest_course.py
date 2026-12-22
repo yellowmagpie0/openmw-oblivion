@@ -160,6 +160,23 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual([c.args[0].split()[-1] for c in g.move.call_args_list[-2:]], [door, '01cb98'])
                 g.save.assert_called_once_with('Warning')
 
+    def test_jauffre_leaves_the_hall_during_the_approach(self):
+        from unittest.mock import Mock
+        from oblivion_campaign_runtime import RetryableAction
+        g = Mock()
+        g.wait.side_effect = [(None, 'CloudRulerTempleGreatHall'), (None, 'CloudRulerTempleEastWing'),
+                              None, None]
+        g.move.side_effect = [1, RetryableAction('2 talk 01cb98'), 3, 4, 5]
+        g.since.return_value = 'actor=content:oblivion.esm:01cb98 phase=3->2 reason=door-transition-complete'
+        self.assertEqual(course.approach_jauffre(g, follow_east=True), (5, 'CloudRulerTempleEastWing'))
+        self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                         ['locate 01cb98', 'talk 01cb98', 'locate 01cb98', 'use 000afe', 'talk 01cb98'])
+        g.wait.side_effect = [(None, 'CloudRulerTempleGreatHall')]
+        g.move.side_effect = [1, RetryableAction('2 talk 01cb98')]
+        g.since.return_value = 'actor=content:oblivion.esm:01e745 phase=3->2 reason=door-transition-complete'
+        with self.assertRaises(RetryableAction):
+            course.approach_jauffre(g, follow_east=True)
+
     def test_follow_jauffre_to_either_wing_and_return_with_the_key(self):
         from unittest.mock import Mock, patch
         for wing, doors in [('WestWing', ['03fe81', '03fe82']), ('EastWing', ['000afe', '000afd'])]:

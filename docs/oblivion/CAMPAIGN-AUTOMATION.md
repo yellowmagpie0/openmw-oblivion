@@ -10,8 +10,8 @@ without progress files have no retry history.
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-17/index.html` |
 | Main quest through Sancre Tor entrance | 93 | 130 | 9 | `build/main-journal-52/index.html` |
 
-The December 22 Python gate passed 811 tests at f10d33780d in
-`/mnt/work/openmw/campaigns/dark-auto-python38`. The remaining gates
+The December 22 Python gate passed 812 tests at 73c9d9a4c9 in
+`/mnt/work/openmw/campaigns/dark-auto-python39`. The remaining gates
 are single-invocation runs from each seed and main quest coverage inside
 Sancre Tor and beyond. The longest fresh runs so far verified 97 and 74
 chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
@@ -1007,6 +1007,9 @@ attempt. Run 264 verified one stone, two Fame, gate destruction,
 stage 50 and all six guards alive outside. Run 265 reloaded the closed gate without another award, sheathed
 the dagger and verified Burd’s reply and stage 55. Run 266 returned to the Great Hall and verified Bruma Gate completed,
 Allies for Bruma at 10 and Blood of the Divines at 5 without a retry.
+Run 321 lost Jauffre during the approach on all three attempts.
+Run 322 used his recorded door transition to locate him again, followed
+him into the East Wing and verified the key back in the hall without a retry.
 Run 267 missed Jauffre as he left the Great Hall. Run 268 reached him
 in the West Wing but stalled below the stairs. Run 269 retraced the
 steps and verified Martin’s request and the key at stage 20 without

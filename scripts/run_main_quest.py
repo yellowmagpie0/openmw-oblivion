@@ -1445,6 +1445,18 @@ def handoff(g):
 def approach_jauffre(g, *, follow_outside=False, follow_east=False):
     pos = g.move('locate 01cb98')
     cell = g.wait(pos, r'Course location (\w+)')[1]
+    from oblivion_campaign_runtime import RetryableAction
+    if cell == 'CloudRulerTempleGreatHall':
+        try:
+            return g.move('talk 01cb98', 60), cell
+        except RetryableAction:
+            # He can change cells while we walk across the hall.
+            if not re.search('actor=' + re.escape(FORM) + '01cb98 .*reason=door-transition-complete', g.since(pos)):
+                raise
+            pos = g.move('locate 01cb98')
+            cell = g.wait(pos, r'Course location (\w+)')[1]
+            if cell == 'CloudRulerTempleGreatHall':
+                raise
     if cell == 'CloudRulerTempleWestWing':
         pos = g.move('talk 03fe81', 45)
         g.wait(pos, 'Course player CloudRulerTempleWestWing ', 90)
