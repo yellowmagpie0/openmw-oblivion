@@ -10,8 +10,8 @@ without progress files have no retry history.
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-17/index.html` |
 | Main quest through Sancre Tor entrance | 93 | 130 | 7 | `/mnt/work/openmw/campaigns/main-journal-53/index.html` |
 
-The December 22 Python gate passed 812 tests at 73c9d9a4c9 in
-`/mnt/work/openmw/campaigns/dark-auto-python39`. The remaining gates
+The December 22 Python gate passed 816 tests at 4416f8c9f6 in
+`/mnt/work/openmw/campaigns/dark-auto-python40`. The remaining gates
 are single-invocation runs from each seed and main quest coverage inside
 Sancre Tor and beyond. The longest fresh runs so far verified 97 and 81
 chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
@@ -241,6 +241,10 @@ Runs 413 and 414 could not keep pace with Perennia after receiving the
 gift list. Run 417 waited for her to reach the garden, then verified both
 saves from the same Farm checkpoint. Run 418 repeated the check with
 the earlier Farm save. Neither needed a retry.
+CTest 29 stopped at the other Leafrot archer after 80 chapters. Run 472
+cleared 0462c1 but twice pursued a mudcrab back toward the river. With
+a range check the third attempt verified Oak and Kin. Run 473 repeated
+the check from 455 and still fought the nearby mudcrab on the first try.
 Run 455 verified 20 chapters from Mandate but could not travel outside
 Leafrot on three attempts. A different mudcrab, 06de54, was pursuing
 the player. Run 456 cleared it and verified Oak and Kin on the first try.

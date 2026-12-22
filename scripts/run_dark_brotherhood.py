@@ -3811,12 +3811,14 @@ def oak(g):
     guarded(g, 'out-hollow')
     door(g, '033d74', 'LeafrotCave ')
     pursuers = pursuers_on_load(g)
-    # The skeleton archer can block the narrow bend on the way back.
-    if FORM + '0462c8' in pursuers:
+    # Either skeleton archer can block the narrow bend on the way back.
+    archers = [ref for ref in ('0462c8', '0462c1') if FORM + ref in pursuers]
+    if archers:
         route = json.loads((DRIVER / 'paths.json').read_text())['out-leafrot']
         g.walk(route[:3])
-        g.move('approach 0462c8', 40)
-        g.kill('0462c8', 52)
+        for ref in archers:
+            g.move('approach ' + ref, 40)
+            g.kill(ref, 52)
         g.move('trek -2667 446 1134', 40)
         g.walk(route[10:])
     else:
@@ -3825,6 +3827,10 @@ def oak(g):
     # A mudcrab from the trail may still prevent travel outside.
     for crab in ('06de9a', '06de54'):
         if FORM + crab in pursuers:
+            # Combat records can survive all the way from the river bank.
+            pos = g.move('blocker ' + crab + ' 6000')
+            if g.wait(pos, r'Course blocked (true|false)')[1] != 'true':
+                continue
             g.move('approach ' + crab, 120)
             g.kill(crab, 30)
             time.sleep(1.5)  # Finish the swing before putting the blade away.
