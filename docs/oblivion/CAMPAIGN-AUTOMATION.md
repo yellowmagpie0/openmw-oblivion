@@ -1,11 +1,21 @@
 # Unattended campaign checks
 
-Combined reports show how many runs supplied verified chapters and list
-recorded failed attempts from the supplied progress files. Historical runs
-without progress files have no retry history. The linked journals in
-`build/brotherhood-journal-15` and `build/main-journal-51` cover 139 and 93
-chapters respectively across 4 and 67 runs. These are development records.
-Use the exit status of a fresh CTest run for unattended acceptance.
+Use a fresh CTest exit status for unattended acceptance. The local
+development journals below link verified saves across invocations. They
+record failed attempts from each contributing progress file. Older runs
+without progress files have no retry history.
+
+| Course | Verified chapters | Saves | Runs | Local journal |
+| --- | ---: | ---: | ---: | --- |
+| Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-17/index.html` |
+| Main quest through Sancre Tor entrance | 93 | 130 | 9 | `build/main-journal-52/index.html` |
+
+The December 22 Python gate passed 805 tests at 2edeaecdf6 in
+`/mnt/work/openmw/campaigns/dark-auto-python37`. The remaining gates
+are single-invocation runs from each seed and main quest coverage inside
+Sancre Tor and beyond. The longest fresh runs so far verified 97 and 74
+chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
+extract the local snapshot archive before rerunning live-state comparisons.
 
 ## CTest integration
 
