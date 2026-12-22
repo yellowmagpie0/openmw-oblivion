@@ -188,6 +188,18 @@ class DeliveryTest(unittest.TestCase):
                                  ['01e745', '01cb98', doors[0], '01cb98', doors[1]])
                 self.assertEqual([c.args[0] for c in g.save.call_args_list], ['DivineBlood', 'SancreKey'])
 
+    def test_hestra_retraces_the_rampart_or_takes_the_gate_stairs(self):
+        from unittest.mock import Mock, patch
+        for x, y, first in [(14610, 161632, 14347), (13967, 161613, 13967),
+                            (15595, 162659, 15595), (14510, 163331, 14510)]:
+            with self.subTest(x=x, y=y), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.side_effect = [(None, str(x), str(y)), (None, '17'), None]
+                course.hestra(g)
+                self.assertEqual(g.walk.call_args_list[0].args[0][0][0], first)
+                self.assertEqual(g.walk.call_args.args[0], course.route('hestra'))
+                g.save.assert_called_once_with('Armed')
+
     def test_spies_meets_jauffre_before_steffan_using_the_correct_exit(self):
         from unittest.mock import Mock, patch
         for room, steps in [

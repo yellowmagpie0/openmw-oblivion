@@ -746,6 +746,9 @@ the ramparts after 99 stalled near the stairs. It verified both
 briefings, Jearl’s activation and Spies through 25.
 Run 101 descended from the west rampart, waited for dusk and verified
 both bound items and the remaining duration of the boon.
+CTest 39 met Steffan on the south wall and fell into the courtyard
+heading east. Run 324 retraced the wall west and verified Armed
+from the same Runestone save on the first attempt.
 CTest 11 reached the Keeper before the fight stalled at the lip of
 the ramp. Run 105 used the outer edge and reduced difficulty from the
 same Reaper input. Run 106 also passed through the key from CTest 10.

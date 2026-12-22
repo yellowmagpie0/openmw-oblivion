@@ -1504,8 +1504,9 @@ def hestra(g):
     player = g.wait(0, r'Course player CloudRulerTempleExterior\d* \(([-.0-9]+), ([-.0-9]+)', 180)
     x, y = float(player[1]), float(player[2])
     # Steffan patrols both ramparts. Retrace the occupied side to the gate.
-    if x < 14300 or x > 14600:
-        steps = route('west-rampart' if x < 14300 else 'east-rampart')
+    south = y < 162000 and 14300 <= x < 15000
+    if south or x < 14300 or x > 14600:
+        steps = route('west-rampart' if south or x < 14300 else 'east-rampart')
         start = min(range(len(steps)), key=lambda i: math.dist(steps[i][:2], (x,y)))
         g.walk(steps[start:])
     g.walk(route('hestra'))
