@@ -215,6 +215,8 @@ CTest 24 reached 97 verified chapters before a second mudcrab blocked
 travel from the Drunken Dragon. All three attempts of run 461 cleared
 that attacker and the two scamps. Two stalled in Leyawiin before the
 third verified Sisters.
+The failure screenshots showed the inn sign obstructing the approach.
+Run 462 stayed west of the sign and verified Sisters without a retry.
 Runs 413 and 414 could not keep pace with Perennia after receiving the
 gift list. Run 417 waited for her to reach the garden, then verified both
 saves from the same Farm checkpoint. Run 418 repeated the check with
