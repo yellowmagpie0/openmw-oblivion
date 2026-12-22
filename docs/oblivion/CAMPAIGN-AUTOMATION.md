@@ -211,6 +211,10 @@ Run 417 passed 14 chapters but saved just inside Three Sisters Inn at
 y = −496, five units outside the checkpoint tolerance. Run 419 took a
 step inside after travelling from the same Andreas save and verified
 Sisters without a retry.
+CTest 24 reached 97 verified chapters before a second mudcrab blocked
+travel from the Drunken Dragon. All three attempts of run 461 cleared
+that attacker and the two scamps. Two stalled in Leyawiin before the
+third verified Sisters.
 Runs 413 and 414 could not keep pace with Perennia after receiving the
 gift list. Run 417 waited for her to reach the garden, then verified both
 saves from the same Farm checkpoint. Run 418 repeated the check with

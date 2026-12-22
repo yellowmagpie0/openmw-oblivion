@@ -2812,13 +2812,14 @@ def sisters(g):
     guarded(g, 'dragon-exit')
     pos = g.mark()
     door(g, '031389', 'TheDrunkenDragonExterior')
-    # The mudcrab and two scamps can follow Bendu up the road at different speeds.
-    hit = re.compile('melee hit committed: actor=' + FORM + '(06de01|18ada0|18ada1) .*victim=dynamic:player')
+    # The mudcrabs and scamps can follow Bendu up the road at different speeds.
+    heights = {'06de01': 32, '06de04': 32, '18ada0': 42, '18ada1': 42}
+    hit = re.compile('melee hit committed: actor=' + FORM + '(' + '|'.join(heights) + ') .*victim=dynamic:player')
     for point in (None, (127791,-89611,6219), (127777,-89815,6169), (127658,-90026,6085)):
         if point:
             g.move('trek ' + ' '.join(map(str, point)), interrupt=hit)
         time.sleep(4 if point else 5)
-        for _ in range(3):
+        for _ in range(len(heights)):
             attack = hit.search(g.since(pos))
             if not attack:
                 break
@@ -2826,7 +2827,7 @@ def sisters(g):
             if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
                 g.key('f')
                 time.sleep(1)
-            g.kill(attack[1], 32 if attack[1] == '06de01' else 42, reach=110)
+            g.kill(attack[1], heights[attack[1]], reach=110)
             pos = g.mark()
             time.sleep(2)
     sheathe(g)

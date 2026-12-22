@@ -435,6 +435,23 @@ class CourseTest(unittest.TestCase):
                           if name in ('kill', 'save') or (name == 'move' and args[0].startswith('approach'))],
                          [('kill', '066a0e'), ('move', 'approach 188f44'), ('kill', '188f44'), ('save', 'Havilstein')])
 
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'sheathe')
+    @patch.object(course, 'guarded')
+    @patch.object(course, 'door')
+    @patch('oblivion_campaign_map.travel')
+    def test_sisters_handles_both_scamps_and_both_mudcrabs(self, travel, door, guarded, sheathe, sleep):
+        g = Mock()
+        attackers = ['18ada0', '06de04', '18ada1', '06de01']
+        g.since.side_effect = [f'melee hit committed: actor={course.FORM}{a} id=1 victim=dynamic:player'
+                               for a in attackers] + [
+                                   f'melee hit committed: actor={course.FORM}06de04 id=2 victim=another', '', '']
+        g.wait.return_value = (None, 'true')
+        course.sisters(g)
+        self.assertEqual([c.args for c in g.kill.call_args_list], list(zip(attackers, [42, 32, 42, 32])))
+        travel.assert_called_once_with(g, 'Leyawiin - Castle')
+        g.save.assert_called_once_with('Sisters')
+
     def test_retaliation_resumes_interrupted_step(self):
         from unittest.mock import patch
         g = Mock()
