@@ -499,6 +499,17 @@ class DeliveryTest(unittest.TestCase):
             course.scamps(g)
         g.save.assert_not_called()
 
+    def test_turret_intercepts_roadside_attackers_before_pursuing_the_patrol(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.return_value = (None, 'true')
+        g.since.return_value = ''
+        with patch.object(course, 'defeated_on_load', return_value=set()), patch.object(
+                course, 'fight_with_allies') as fight, patch.object(course, 'defend_detail'):
+            course.turret(g)
+        self.assertEqual([c.args[1] for c in fight.call_args_list],
+                         [form(0x55A6E), form(0x55A6F), form(0x17695D)])
+
     def test_turret_skips_previous_and_allied_kills(self):
         from unittest.mock import Mock, patch
         g = Mock()

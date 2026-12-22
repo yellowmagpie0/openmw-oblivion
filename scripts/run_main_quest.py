@@ -2225,8 +2225,9 @@ def turret(g):
             (74575,69142,465), (74893,69292,451), (75008,69466,446), (75229,69740,433)])
     g.walk([(75118,70425,387), (74928,70962,301), (74938,71683,363)])
     living = tuple(enemy for enemy in TURRET_ENEMIES if enemy not in defeated)
-    g.walk([(74881,72130,485)])
-    for enemy in reversed(living):
+    # Protect the detail from the two roadside attackers before pursuing
+    # the distant patrol. Otherwise the guards take the hits alone.
+    for enemy in living:
         death = re.compile('native death callback: .*actor=' + enemy + ' killer=')
         if not death.search(g.since(0)):
             g.move('approach ' + enemy[-6:], 45, interrupt=death)

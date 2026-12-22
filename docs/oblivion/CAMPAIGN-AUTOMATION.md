@@ -761,6 +761,10 @@ east for a slow approach. Run 229 caught it but lost a guard when
 the other scamp came down the ridge. Run 231 verified the bridge
 and turret without a retry. Run 232 verified the uphill variant
 after one guard casualty and an automatic retry.
+Run 302 lost guards on all three turret attempts while pursuing the
+distant patrol first. Run 303 intercepted both roadside attackers first
+and verified NorthRoad on its first attempt. The Python gate before this
+change passed 794 checks in `build/dark-auto-python34`.
 
 Run 217 then lost Jeelius after pursuers blocked the wait in the
 quarters. Run 219 waited near the entrance and verified Bunks, Rear
