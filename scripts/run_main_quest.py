@@ -1949,10 +1949,19 @@ def last_brethren(g):
         x, y = location('098207')
         west = x < 700
         north = 700 <= x < 1250 and y > 2450
-    sentry_west = not attack.search(g.since(0)) and location('098208')[0] < 700
+    sentry_west = sentry_north = False
+    if not attack.search(g.since(0)):
+        x, y = location('098208')
+        sentry_west = x < 700
+        sentry_north = 700 <= x < 1250 and y > 2450
     sentry_first = (west or north) and not sentry_west
 
     def fight_sentry():
+        if sentry_north:
+            for step in ('step 1436 2533 -420', 'step 1238 2630 -404'):
+                if attack.search(g.since(0)):
+                    break
+                g.move(step, interrupt=attack)
         if not attack.search(g.since(0)):
             g.move('approach 098208', 40, interrupt=attack)
         g.kill('098208', 58, reach=115, counter=True)

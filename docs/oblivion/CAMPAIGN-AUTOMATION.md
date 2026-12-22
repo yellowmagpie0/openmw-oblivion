@@ -858,6 +858,9 @@ CTest 31 stopped at the supports returning from the east branch. Run
 293 followed the eastern path to the rope. Run 294 encountered a late
 attacker twice, then waited four seconds before resting and passed.
 Run 295 repeated the east branch with that pause and one automatic retry.
+CTest 33 passed 66 chapters without a retry before the sentry blocked
+the northern alcove. Run 309 took the bend after the orc attacked,
+verified both remaining kills and reached MineMouth without retries.
 The lower mine in 293 put the sentry behind the planks instead of
 the orc. Run 296 cleared both but tried to rest on fallen boards.
 Run 297 stepped back onto rock and verified the two fights through

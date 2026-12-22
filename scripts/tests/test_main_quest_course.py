@@ -374,6 +374,18 @@ class DeliveryTest(unittest.TestCase):
         self.assertNotIn('use 06e79b', moves)
         self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098208', '098207'])
 
+    def test_north_sentry_uses_the_bend_after_the_orc_attacks(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.side_effect = [None, (None, 'true'), (None, '1120', '2615'), None]
+        g.since.return_value = 'melee hit committed: actor=' + form(0x98207) + ' id=8 victim=dynamic:player'
+        with patch.object(course.time, 'sleep'):
+            course.last_brethren(g)
+        moves = [c.args[0] for c in g.move.call_args_list]
+        self.assertLess(moves.index('step 1238 2630 -404'), moves.index('approach 098208'))
+        self.assertNotIn('use 06e79b', moves)
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098207', '098208'])
+
     def test_return_to_mine_exit_starts_on_the_correct_side(self):
         from unittest.mock import Mock
         for x, y, first in [(1103, 2607, 1124), (403, 2510, 519), (1103, 2107, 1307)]:
