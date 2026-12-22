@@ -748,6 +748,9 @@ third attempt and runs 261 and 262 passed without waiting. Run 263
 paused the driver for 16 seconds in the street and verified one in-game
 hour of waiting and Drain from the same Sponsor save.
 
+CTest 34 stopped at the wall after Savlian met Bendu on the parapet.
+Run 310 checked the position again after the conversation, descended
+the ramp and verified Chapel, Martin and SiegeWon without retries.
 CTest 23 stopped twice against the parapet below the Kvatch roof.
 Run 254 retraced the street approach from Cleared and verified
 Survivors and Chapel on its first attempt. CTest picked up that change

@@ -186,6 +186,16 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_chapel_descends_if_savlian_stops_on_the_parapet(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.return_value.groups.side_effect = [('-145660', '-12695', '11693'), ('-145510', '-13123', '11700')]
+        with patch.object(course.time, 'sleep'):
+            course.chapel(g)
+        g.walk.assert_called_once_with(course.route('plaza')[11:7:-1])
+        self.assertEqual([name for name, _, _ in g.method_calls if name in ('move', 'walk')],
+                         ['move', 'walk', 'move'])
+
     def test_chapel_approach_from_roof_parapet_and_plaza(self):
         from unittest.mock import Mock, patch
         plaza = course.route('plaza')
@@ -194,7 +204,7 @@ class DeliveryTest(unittest.TestCase):
                               ((-144441, -14319, 11504), None)]:
             with self.subTest(position=xyz), patch.object(course.time, 'sleep'):
                 g = Mock()
-                g.wait.return_value.groups.return_value = tuple(map(str, xyz))
+                g.wait.return_value.groups.side_effect = [tuple(map(str, xyz)), ('-144206', '-13693', '11500')]
                 course.chapel(g)
                 if expected:
                     g.walk.assert_called_once_with(expected)
