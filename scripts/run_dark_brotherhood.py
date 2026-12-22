@@ -2222,6 +2222,7 @@ def wait_for_phillida(g):
 def phillida(g):
     g.wait(0, 'Course player LeyawiinExterior15', 180)
     time.sleep(4)
+    defend_leyawiin(g, bow_equipped=True)
     wait_until(g, 15)
     g.walk([(93829,-143554,73)])
     pos = g.move('stance')
@@ -2877,15 +2878,21 @@ def caelia(g):
     g.save('Caelia')
 
 
-def defend_leyawiin(g):
+def defend_leyawiin(g, *, bow_equipped=False):
     # Cingor can remain in combat across an overnight stay at the inn.
     if FORM + '0359bd' in pursuers_on_load(g):
+        # An ambush can start while equipping Shadowhunt at the pond.
+        if bow_equipped:
+            equip_weapon(g, 'Silver Dagger')
         g.move('approach 0359bd', 110)
         g.key('f')
         time.sleep(1)
         g.kill('0359bd', 55, reach=120)
         time.sleep(2)
         sheathe(g)
+        if bow_equipped:
+            equip_weapon(g, 'Shadowhunt')
+            equip_weapon(g, 'Rose of Sithis', ammo=True)
 
 
 def well(g):

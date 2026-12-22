@@ -133,6 +133,24 @@ class CourseTest(unittest.TestCase):
             equip.assert_called_with(g, 'Rose of Sithis', ammo=True)
 
     @patch.object(course.time, 'sleep')
+    @patch.object(course, 'wait_for_phillida')
+    @patch.object(course, 'sheathe')
+    @patch.object(course, 'pursuers_on_load')
+    def test_stakeout_preserves_the_rose_during_a_late_ambush(self, pursuers, sheathe, swim, sleep):
+        for hostile in (False, True):
+            g = Mock()
+            g.wait.return_value = (None, 'false')
+            pursuers.return_value = {course.FORM + '0359bd'} if hostile else set()
+            with patch.object(course, 'equip_weapon', g.equip), patch.object(course, 'wait_until', g.wait_until):
+                course.phillida(g)
+            actions = [(name, args[0] if name == 'kill' else args[1]) for name, args, _ in g.method_calls
+                       if name in ('equip', 'kill', 'wait_until')]
+            defense = [('equip', 'Silver Dagger'), ('kill', '0359bd'),
+                       ('equip', 'Shadowhunt'), ('equip', 'Rose of Sithis')]
+            self.assertEqual(actions, (defense if hostile else []) + [('wait_until', 15)])
+            g.save.assert_called_with('Felled')
+
+    @patch.object(course.time, 'sleep')
     @patch('oblivion_campaign_map.travel')
     @patch.object(course, 'wait_for_fredas')
     @patch.object(course, 'sheathe')

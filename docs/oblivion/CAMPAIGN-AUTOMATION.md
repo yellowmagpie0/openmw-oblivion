@@ -310,6 +310,9 @@ shorter route around the gallery, obtained the key and returned to the door.
 In 366 Cingor attacked on the way to the pond. Run 369 waited for
 the final dagger swing to finish before sheathing, verified zero bounty
 at Pond and landed the Rose on Phillida. Swim and Felled both passed.
+CTest 26 reached Pond with Cingor attacking during equipment selection.
+Run 469 defended with the dagger after reload, restored Shadowhunt and
+the Rose, verified the arrow impact and passed Signet without retries.
 Run 369 timed out on the first uphill turn after Foothills three times.
 Run 370 walked east around the rocks before turning uphill and verified
 Summit on the first attempt from that save.
