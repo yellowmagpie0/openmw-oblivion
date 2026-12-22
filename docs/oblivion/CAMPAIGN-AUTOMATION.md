@@ -892,6 +892,9 @@ Neither replay needed a retry.
 Run 282 found the orc in the northern alcove. Run 283 took the
 sentry first, retried the final fight and stopped on the direct return.
 Following the bend back from the alcove verified the walk to MineMouth.
+CTest 37 lost all three opening fights in the mine. The vampire hit
+from beyond dagger range. Run 313 closed before counterattacking at
+zero difficulty and saved FirstBrother, then stopped at a timber post.
 Run 224 found the second brother inside the movable wall. In 225 the
 rope alone was insufficient. Waiting longer in 226 did not dislodge him.
 The third attempt opened the passage and crossed to the other side

@@ -79,6 +79,7 @@ class DeliveryTest(unittest.TestCase):
         g.wait.side_effect = [None, (None, 'true'), (None, '969'), (None, '1040', '300'), (None, '2054', '657'), None]
         course.workings(g)
         self.assertIn('step 808 427 -98', [c.args[0] for c in g.move.call_args_list])
+        self.assertEqual(g.kill.call_args_list[0], call('098209', 48, 24, reach=110))
         self.assertEqual([c for c in g.method_calls if c[0] in ('save', 'rest')], [
             call.rest(1), call.save('FirstBrother'), call.save('SecondBrother'), call.rest(1), call.save('PullRope')])
 

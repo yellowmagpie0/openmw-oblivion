@@ -1848,7 +1848,7 @@ def workings(g):
         if x >= first - 120 or hit.search(g.since(0)):
             break
         g.move(f'step {x} {y} {z}', interrupt=hit)
-    g.kill('098209', 58, 24, counter=True)
+    g.kill('098209', 48, 24, reach=110)
     g.rest(1)
     g.save('FirstBrother')
     # The first fight can carry us well past the ramp. Rejoin the
