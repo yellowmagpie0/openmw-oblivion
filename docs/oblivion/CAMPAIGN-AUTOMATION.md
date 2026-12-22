@@ -771,6 +771,10 @@ third attempt and runs 261 and 262 passed without waiting. Run 263
 paused the driver for 16 seconds in the street and verified one in-game
 hour of waiting and Drain from the same Sponsor save.
 
+CTest 38 stalled above an enemy in the chapel square. Run 315 stayed
+in the square but 316 found a different patrol above the wall. Runs
+317 and 318 grouped all survivors by elevation and verified the street
+and parapet variants through Chapel without retries.
 CTest 34 stopped at the wall after Savlian met Bendu on the parapet.
 Run 310 checked the position again after the conversation, descended
 the ramp and verified Chapel, Martin and SiegeWon without retries.

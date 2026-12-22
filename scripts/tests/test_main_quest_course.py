@@ -227,6 +227,32 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(march.call_args_list[1].args[1], course.route('ramp'))
             g.save.assert_called_once_with('Ramp')
 
+    def test_plaza_stays_below_the_wall_when_the_patrol_is_in_the_square(self):
+        from unittest.mock import Mock, call, patch
+        for x, z, climb in [('-144463', '11559', False), ('-145318', '11627', True),
+                             ('-145156', '11693', True)]:
+            g = Mock()
+            g.since.return_value = ''.join(f'actor={ref} killer=guard ' for ref in course.ATTACKERS
+                                            if ref != form(0x7200D))
+            g.wait.return_value = (None, x, z)
+            with patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies') as fight:
+                course.plaza(g)
+            self.assertEqual(call(course.route('plaza')[9:]) in g.walk.call_args_list, climb)
+            fight.assert_called_once_with(g, form(0x7200D))
+            g.save.assert_called_once_with('Cleared')
+
+    def test_plaza_orders_surviving_patrols_by_level(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        high, middle, low = list(reversed(course.ATTACKERS))[:3]
+        g.since.return_value = ''.join(f'actor={ref} killer=guard ' for ref in course.ATTACKERS[:-3])
+        g.wait.side_effect = [None, (None, '-145904', '11936'), (None, '-145692', '11693'),
+                              (None, '-144462', '11559'), None]
+        with patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies') as fight:
+            course.plaza(g)
+        self.assertEqual([c.args[1] for c in fight.call_args_list], [low, middle, high])
+        g.walk.assert_called_with(course.route('roof'))
+
     def test_chapel_descends_if_savlian_stops_on_the_parapet(self):
         from unittest.mock import Mock, patch
         g = Mock()
