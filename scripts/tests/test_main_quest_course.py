@@ -186,6 +186,20 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_unlock_rounds_the_fountain_until_the_second_scamp_attacks(self):
+        from unittest.mock import Mock, patch
+        hit = 'melee hit committed: actor=' + form(0x8DAA7) + ' id=1 victim=dynamic:player'
+        for trace, walked in [([hit], 0), (['', hit], 0), (['', '', hit], 1), ([''] * 4, 2)]:
+            g = Mock()
+            g.wait.return_value = (None, 'true')
+            g.since.side_effect = trace
+            with patch.object(course.time, 'sleep'), patch.object(course, 'cross'), patch.object(course, 'march') as march:
+                course.unlock(g)
+            self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['08daa8', '08daa7'])
+            self.assertEqual(march.call_args_list[0].args[1], course.route('locked')[walked:])
+            self.assertEqual(march.call_args_list[1].args[1], course.route('ramp'))
+            g.save.assert_called_once_with('Ramp')
+
     def test_chapel_descends_if_savlian_stops_on_the_parapet(self):
         from unittest.mock import Mock, patch
         g = Mock()

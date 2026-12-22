@@ -255,10 +255,18 @@ def unlock(g):
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
         g.key('f')
         time.sleep(.8)
-    for ref in ('08daa8', '08daa7'):
-        g.kill(ref, 48)
+    g.kill('08daa8', 48)
+    # The second scamp sometimes stays behind the blood fountain.
+    points = route('locked')
+    attack = re.compile('melee hit committed: actor=' + FORM + '08daa7 .*victim=dynamic:player')
+    while len(points) > 2 and not attack.search(g.since(0)):
+        g.move('step ' + ' '.join(map(str, points[0])), interrupt=attack)
+        if attack.search(g.since(0)):
+            break
+        points = points[1:]
+    g.kill('08daa7', 48)
     time.sleep(1)
-    march(g, route('locked'))
+    march(g, points)
     pos = g.move('use 085f69')
     g.wait(pos, 'result=animated ref=' + FORM + '085f69')
     time.sleep(1.4)

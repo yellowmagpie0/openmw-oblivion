@@ -615,6 +615,9 @@ with the key. The linked journal in `build/main-journal-3` covers these
 followed the ramp to avoid the central drop, defeated both guards and
 verified the player within reach of the stone. Run 23 checked a single leveled
 reward, fame, the destroyed gate and the return to Kvatch at stage 50.
+CTest 35 stalled at the second scamp in the tower. Run 311 followed
+the walkway around the obstacle before attacking and verified both
+Ramp and Summit without retries.
 CTest run 03 reached a surviving Ilend on the first bridge. Run 24
 replayed the failing input and verified the return-to-barricade answer,
 stage 20, Bridge and Slope. The earlier linked journal had no encounter.
