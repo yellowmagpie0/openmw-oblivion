@@ -3764,10 +3764,11 @@ def oak(g):
         guarded(g, 'out-leafrot')
     door(g, '031b2f', 'LeafrotCaveExterior')
     # A mudcrab from the trail may still prevent travel outside.
-    if FORM + '06de9a' in pursuers:
-        g.move('approach 06de9a', 120)
-        g.kill('06de9a', 30)
-        time.sleep(1.5)  # Finish the swing before putting the blade away.
+    for crab in ('06de9a', '06de54'):
+        if FORM + crab in pursuers:
+            g.move('approach ' + crab, 120)
+            g.kill(crab, 30)
+            time.sleep(1.5)  # Finish the swing before putting the blade away.
     sheathe(g)
     travel(g, 'Chorrol South Gate')
     walk_chorrol(g, 'great-oak')

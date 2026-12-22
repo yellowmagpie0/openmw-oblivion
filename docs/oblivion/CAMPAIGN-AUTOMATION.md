@@ -209,6 +209,9 @@ Runs 413 and 414 could not keep pace with Perennia after receiving the
 gift list. Run 417 waited for her to reach the garden, then verified both
 saves from the same Farm checkpoint. Run 418 repeated the check with
 the earlier Farm save. Neither needed a retry.
+Run 455 verified 20 chapters from Mandate but could not travel outside
+Leafrot on three attempts. A different mudcrab, 06de54, was pursuing
+the player. Run 456 cleared it and verified Oak and Kin on the first try.
 Run 405 stopped at Leafrot after 17 verified chapters. Probe 410 showed
 a skeleton archer inside and a pursuing mudcrab outside. In 411 Bendu
 tried to sheathe mid-swing. Run 413 cleared both before travelling, then

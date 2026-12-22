@@ -71,13 +71,13 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'sheathe')
     def test_oak_only_fights_active_pursuers(self, sheathe, door, travel, sleep):
         (self.out / 'events.jsonl').write_text(json.dumps({'event': 'load-complete', 'live': 'load.json'}))
-        for targets in ([], ['0462c8'], ['06de9a'], ['0462c8', '06de9a']):
+        for targets in ([], ['0462c8'], ['06de9a'], ['06de54'], ['0462c8', '06de9a', '06de54']):
             with self.subTest(targets=targets):
                 g = Mock(out=self.out)
                 engagements = [
                     {'first': course.FORM + ref,
                      'second': 'dynamic:player:1' if ref in targets else course.FORM + '000001'}
-                    for ref in ('0462c8', '06de9a')
+                    for ref in ('0462c8', '06de9a', '06de54')
                 ]
                 (self.out / 'load.json').write_text(json.dumps({'native_combat_engagements': engagements}))
                 g.since.return_value = ''
