@@ -377,6 +377,9 @@ conversation in 69 passed with all eight responses and no detection.
 CTest 13 stalled three times at Teinaava’s chair. Runs 439 and 440
 approached from the open side and verified Hint and Invisibility on
 the first try from both CTest 13 and CTest 12.
+CTest 22 hit the foyer corner three times on the training room route
+to the merchant. Run 453 followed the foyer around the corner and
+verified the invisibility purchase and arrival in Anvil without retries.
 Run 286 found Laenafil at the flooded passage before the conversation.
 Run 290 showed that leaving the cell and waiting did not clear her. The
 abbey chapter now requests a retry from outside when her patrol blocks

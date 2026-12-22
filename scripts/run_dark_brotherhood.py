@@ -1510,8 +1510,10 @@ def potion(g):
         door(g, '01846c', cell)
         path(g, 'merchant')
     elif cell == 'CheydinhalSanctuaryTrainingRoom':
-        g.walk([(2790,1001,6384), (2409,1112,6385), (2129,1309,6389), (2000,1565,6388)])
-        g.walk(json.loads((DRIVER / 'paths.json').read_text())['training'][3:])
+        routes = json.loads((DRIVER / 'paths.json').read_text())
+        g.walk([(2790,1001,6384), (2636,996,6384)])
+        g.walk(routes['foyer'][2:8])
+        g.walk(routes['training'][3:])
         pos = g.move('use 04cf55')
         g.wait(pos, 'Course player ' + cell)
     pos = g.move('talk 025745', 40)

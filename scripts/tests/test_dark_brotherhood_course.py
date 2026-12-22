@@ -635,6 +635,16 @@ class CourseTest(unittest.TestCase):
             with self.assertRaises(TimeoutError):
                 course.walk_chorrol(g, route)
 
+    def test_potion_route_turns_at_the_foyer_before_the_training_door(self):
+        g = Mock()
+        g.wait.side_effect = [None, (None, 'CheydinhalSanctuaryTrainingRoom'), StopIteration]
+        with self.assertRaises(StopIteration):
+            course.potion(g)
+        points = [p for c in g.walk.call_args_list for p in c.args[0]]
+        self.assertIn([2304, 1128, 6384], points)
+        self.assertEqual(points[-1], [2486, 2249, 6384])
+        g.move.assert_called_with('use 04cf55')
+
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()
         g.since.return_value = ('melee hit committed: actor=content:oblivion.esm:0950d4 '
