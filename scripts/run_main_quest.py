@@ -2416,12 +2416,15 @@ def blade_crossing(g):
 def upper_tower(g):
     from verify_bruma_upper_tower import DEFENDERS
     g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
+    alive = {a['actor'] for a in actors_on_load(g) if a['phase'] == 0}
     g.walk([(711,94,2354), (688,231,2354), (630,392,2418), (550,492,2488),
             (447,621,2576), (277,697,2672)])
-    fight_with_allies(g, DEFENDERS[0], 45)
+    if DEFENDERS[0] in alive:
+        fight_with_allies(g, DEFENDERS[0], 45)
     g.walk([(148,738,2744), (12,742,2818), (-97,742,2874), (-261,729,2962),
             (-446,596,2986), (-589,411,2986)])
-    fight_with_allies(g, DEFENDERS[1], 45)
+    if DEFENDERS[1] in alive:
+        fight_with_allies(g, DEFENDERS[1], 45)
     g.move('aim 056232 100')
     g.shot('high')
     g.save('High')
@@ -2757,7 +2760,14 @@ def verify_run(out, seed, names):
                 and 'setstage quest=' + FORM + '0224d8 stage=50' not in trace, 'Replayed gate closure')
     if names == ['GateClosed']:
         award = closure_award(out / 'process.log')
+    defenders = None
     for path, state, saving in verified_states(out, seed, names):
+        if 'Corridor' in names:
+            from verify_bruma_upper_tower import spawned_defenders
+            if not saving:
+                defenders = spawned_defenders(state, path)
+            else:
+                require(spawned_defenders(state, path) == defenders, 'Tower placements changed')
         if names == ['GateClosed']:
             if not saving:
                 old_count, old_fame = count(state['player'], award), fame(state)
@@ -2890,7 +2900,7 @@ def verify_run(out, seed, names):
                 check_key(state, path, TOWER, False)
             if saving and path.stem == 'Corridor':
                 from verify_bruma_upper_tower import check_crossing
-                check_crossing(out / 'process.log')
+                check_crossing(out / 'process.log', defenders)
             if saving and path.stem == 'HighBalcony':
                 verify_events(out / 'process.log', ['result=teleport ref=' + form(0x562AB) + ' destination=FormId:0x105619b'])
         elif path.stem == 'Swing':

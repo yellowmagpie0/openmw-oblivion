@@ -499,6 +499,40 @@ class DeliveryTest(unittest.TestCase):
             course.scamps(g)
         g.save.assert_not_called()
 
+    def test_upper_tower_requires_explicit_empty_rolls_and_deaths_before_crossing(self):
+        from unittest.mock import Mock, patch
+        from verify_bruma_upper_tower import DEFENDERS, UPPER_DOOR, check_crossing, spawned_defenders
+        for mask in range(4):
+            active = tuple(a for i, a in enumerate(DEFENDERS) if mask & (1 << i))
+            lives = [dict(actor=a, phase=0) for a in active]
+            refs = [dict(key=a, enabled=True, deleted=False,
+                         base=form(0x3E9CB if a in active else 0x34098),
+                         custom_state={'native.levelled_actor.empty': a not in active}) for a in DEFENDERS]
+            state = dict(references=refs, native_actor_life=lives)
+            self.assertEqual(spawned_defenders(state, 'Balcony'), active)
+            g = Mock()
+            with patch.object(course, 'actors_on_load', return_value=lives), patch.object(
+                    course, 'fight_with_allies') as fight, patch.object(course, 'cross_with_detail'):
+                course.upper_tower(g)
+            self.assertEqual(tuple(c.args[1] for c in fight.call_args_list), active)
+            log = Mock()
+            kills = ''.join(f'native death callback: actor={a} killer=guard\n' for a in active)
+            crossing = f'result=teleport ref={UPPER_DOOR} destination=FormId:0x1056198'
+            log.read_text.return_value = kills + crossing
+            check_crossing(log, active)
+            if active:
+                log.read_text.return_value = crossing + kills
+                with self.assertRaisesRegex(ValueError, 'missing fight'):
+                    check_crossing(log, active)
+        for change in [dict(custom_state={}), dict(base=form(0x34099)), dict(enabled=False), dict(deleted=True)]:
+            refs[0] = dict(key=DEFENDERS[0], base=form(0x34098), enabled=True, deleted=False,
+                           custom_state={'native.levelled_actor.empty': True})
+            refs[0].update(change)
+            with self.assertRaises(ValueError):
+                spawned_defenders(state, 'Balcony')
+            with self.assertRaises(ValueError):
+                spawned_defenders(dict(state, native_actor_life=lives[1:]), 'Balcony')
+
     def test_tower_holds_the_last_dremora_for_the_detail(self):
         import re
         from unittest.mock import Mock, patch

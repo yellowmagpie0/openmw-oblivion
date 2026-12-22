@@ -923,8 +923,13 @@ verified an empty spawn, opened the west gate and reached BeforeBlade.
 Run 304 reached the ramp but one guard only defended against flanking
 enemies. Run 305 held the second Dremora until the last guard joined
 the fight, then verified HallsRamp on its first attempt.
-Run 246 stalled against a pillar. Run 247 followed the patrol and
-verified Swing, UpperExit and Balcony. Run 248 followed the corridor
+Run 246 stalled against a pillar. Run 247 followed the patrol and verified Swing, UpperExit and Balcony.
+Run 306 reached Balcony with an explicit empty roll for 05620F. Both
+tower placements use LL1Daedra75 with a 25% empty chance. Run 307
+verified the one-defender crossing without retries. Reinspection of
+249 and 307 confirmed the same placements throughout the climb and
+a death before the door crossing for each actual defender.
+Run 248 followed the corridor
 around the pillar and verified all three on its first attempt. Swing
 checks a moving blade. The separate trap damage test remains in
 [the ascent course](BRUMA-HALL-ASCENT.md). Run 249 verified Balcony, both defenders dead on the high landing

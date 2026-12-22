@@ -13,6 +13,21 @@ UPPER_DOOR = form(0x56232)
 DEFENDERS = (form(0x5620F), form(0x56211))
 
 
+def spawned_defenders(state, path):
+    # Both placements use LL1Daedra75 (LVLD 25). Absence alone is insufficient.
+    refs = {r["key"]: r for r in state["references"] if r["key"] in DEFENDERS}
+    lives = {a["actor"] for a in state["native_actor_life"]}
+    for actor in DEFENDERS:
+        ref = refs.get(actor)
+        require(ref and ref["enabled"] and not ref["deleted"], f"{path}: missing placement {actor}")
+        empty = ref["custom_state"].get("native.levelled_actor.empty") is True
+        if empty:
+            require(actor not in lives and ref["base"] == form(0x34098), f"{path}: invalid empty roll {actor}")
+        else:
+            require(actor in lives and ref["base"] != form(0x34098), f"{path}: missing defender {actor}")
+    return tuple(actor for actor in DEFENDERS if actor in lives)
+
+
 def check_landing(state, path, cell, landing, radius, defenders_dead):
     refs = {r["key"]: r for r in state["references"]}
     members = [state["player"], *(refs[key] for key in PARTY)]
@@ -23,24 +38,31 @@ def check_landing(state, path, cell, landing, radius, defenders_dead):
     lives = {a["actor"]: a["phase"] for a in state["native_actor_life"]}
     require(all(lives.get(key) == 0 for key in PARTY), f"{path}: guard down")
     expected_phase = 1 if defenders_dead else 0
-    require(all(lives.get(actor) == expected_phase for actor in DEFENDERS), f"{path}: unexpected defender state")
+    require(all(lives.get(actor) == expected_phase for actor in spawned_defenders(state, path)),
+            f"{path}: unexpected defender state")
 
 
-def check_crossing(run_log):
+def check_crossing(run_log, defenders):
     events = run_log.read_text(encoding="utf-8", errors="replace")
     before, crossing, _ = events.partition(f"result=teleport ref={UPPER_DOOR} destination=FormId:0x1056198")
     require(crossing, f"{run_log}: missing door to the Corridors of Dark Salvation")
     deaths = [line for line in before.splitlines() if "native death callback:" in line]
-    for actor in DEFENDERS:
+    for actor in defenders:
         require(any(f" actor={actor} " in line for line in deaths), f"{run_log}: missing fight with {actor}")
 
 
 def verify(balcony, upper_landing, run_log, corridors, reload_save):
-    check_landing(check_party(balcony, TOWER), balcony, TOWER, (878, 161, 2355), 450, False)
-    check_landing(load_save(upper_landing), upper_landing, TOWER, (-600, 390, 2987), 400, True)
-    check_crossing(run_log)
+    source = check_party(balcony, TOWER)
+    defenders = spawned_defenders(source, balcony)
+    check_landing(source, balcony, TOWER, (878, 161, 2355), 450, False)
+    landing = load_save(upper_landing)
+    require(spawned_defenders(landing, upper_landing) == defenders, "Tower placements changed")
+    check_landing(landing, upper_landing, TOWER, (-600, 390, 2987), 400, True)
+    check_crossing(run_log, defenders)
     for path in (corridors, reload_save):
-        check_landing(check_party(path, CORRIDORS), path, CORRIDORS, (1700, 149, -672), 400, True)
+        state = check_party(path, CORRIDORS)
+        require(spawned_defenders(state, path) == defenders, "Tower placements changed")
+        check_landing(state, path, CORRIDORS, (1700, 149, -672), 400, True)
 
 
 if __name__ == "__main__":
@@ -48,4 +70,4 @@ if __name__ == "__main__":
     for name in ("balcony", "upper_landing", "run_log", "corridors", "reload_save"):
         parser.add_argument(name, type=Path)
     verify(**vars(parser.parse_args()))
-    print("Verified both tower fights, the upper door, and the party at the corridor entrance before and after reload.")
+    print("Verified the tower encounters, the upper door, and the party at the corridor entrance before and after reload.")
