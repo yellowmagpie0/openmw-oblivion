@@ -339,8 +339,8 @@ class DeliveryTest(unittest.TestCase):
         attack = 'melee hit committed: actor=' + form(0x98207) + ' id=8 victim=dynamic:player'
         for delay in (0, 1, 2):
             g = Mock()
-            g.wait.return_value = (None, 'true')
-            g.since.side_effect = [''] * delay + [attack] * (3 - delay) + [attack.replace('098207', '098208')]
+            g.wait.side_effect = [None, (None, 'true'), (None, '859', '2084'), None]
+            g.since.side_effect = [''] * delay + [attack] * 4
             with self.subTest(delay=delay), patch.object(course.time, 'sleep'):
                 course.last_brethren(g)
                 steps = [c for c in g.move.call_args_list if c.args[0].startswith('step ')]
@@ -349,6 +349,18 @@ class DeliveryTest(unittest.TestCase):
                 for step in steps:
                     self.assertRegex(attack, step.kwargs['interrupt'])
                 self.assertEqual(g.kill.call_args_list[0].args[0], '098207')
+
+    def test_planks_open_once_when_the_sentry_is_behind_them(self):
+        from unittest.mock import Mock, patch
+        for orc in ('963', '385'):
+            g = Mock()
+            g.wait.side_effect = [None, (None, 'true'), (None, orc, '2601'),
+                                  (None, '654', '2415'), None, None, None, None]
+            g.since.return_value = ''
+            with patch.object(course.time, 'sleep'):
+                course.last_brethren(g)
+            self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098207', '098208'])
+            self.assertEqual([c.args[0] for c in g.move.call_args_list].count('use 06e79b'), 3)
 
     def test_north_alcove_takes_the_bend_without_breaking_planks(self):
         from unittest.mock import Mock, patch
@@ -375,7 +387,8 @@ class DeliveryTest(unittest.TestCase):
         from unittest.mock import Mock, patch
         for joined in (False, True):
             g = Mock()
-            g.wait.return_value = (None, '385' if not joined else '1400', '2601')
+            g.wait.side_effect = [None, (None, 'true'), (None, '385' if not joined else '1400', '2601'),
+                                  (None, '859', '2084'), None, None, None, None]
             g.since.return_value = ('melee hit committed: actor=' + form(0x98208) +
                                     ' id=10 victim=dynamic:player') if joined else ''
             with self.subTest(joined=joined), patch.object(course.time, 'sleep'):

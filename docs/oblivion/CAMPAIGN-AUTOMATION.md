@@ -824,6 +824,11 @@ CTest 31 stopped at the supports returning from the east branch. Run
 293 followed the eastern path to the rope. Run 294 encountered a late
 attacker twice, then waited four seconds before resting and passed.
 Run 295 repeated the east branch with that pause and one automatic retry.
+The lower mine in 293 put the sentry behind the planks instead of
+the orc. Run 296 cleared both but tried to rest on fallen boards.
+Run 297 stepped back onto rock and verified the two fights through
+the Star. Run 298 checked the opposite order through MineMouth.
+Neither replay needed a retry.
 Run 282 found the orc in the northern alcove. Run 283 took the
 sentry first, retried the final fight and stopped on the direct return.
 Following the bend back from the alcove verified the walk to MineMouth.

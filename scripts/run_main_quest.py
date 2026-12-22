@@ -1931,21 +1931,33 @@ def last_brethren(g):
             break
         g.move(step, interrupt=close)
 
-    def fight_sentry():
-        attack = re.compile('melee hit committed: actor=' + FORM + '098208 .*victim=dynamic:player')
-        if not attack.search(g.since(0)):
-            g.move('approach 098208', 40, interrupt=attack)
-        g.kill('098208', 58, reach=115)
+    def break_planks():
+        g.move('step 799 2321 -420')
+        for group in ('forward', 'backward', 'unequip'):
+            pos = g.move('use 06e79b')
+            g.wait(pos, 'playgroup ref=' + FORM + f'06e79b group={group} played=true')
+            time.sleep(1.5)
 
+    def location(ref):
+        pos = g.move('locate ' + ref)
+        loc = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
+        return float(loc[1]), float(loc[2])
+
+    attack = re.compile('melee hit committed: actor=' + FORM + '098208 .*victim=dynamic:player')
     west = north = False
     if not close.search(g.since(0)):
-        pos = g.move('locate 098207')
-        loc = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
-        x, y = float(loc[1]), float(loc[2])
+        x, y = location('098207')
         west = x < 700
         north = 700 <= x < 1250 and y > 2450
-    if west or north:
-        # The other vampire guards the bend on the way to the orc.
+    sentry_west = not attack.search(g.since(0)) and location('098208')[0] < 700
+    sentry_first = (west or north) and not sentry_west
+
+    def fight_sentry():
+        if not attack.search(g.since(0)):
+            g.move('approach 098208', 40, interrupt=attack)
+        g.kill('098208', 58, reach=115, counter=True)
+
+    if sentry_first:
         fight_sentry()
         g.save('FourthBrother')
     if north:
@@ -1954,21 +1966,27 @@ def last_brethren(g):
                 break
             g.move(step, interrupt=close)
     if west:
-        g.move('step 799 2321 -420')
-        for group in ('forward', 'backward', 'unequip'):
-            pos = g.move('use 06e79b')
-            g.wait(pos, 'playgroup ref=' + FORM + f'06e79b group={group} played=true')
-            time.sleep(1.5)
+        if sentry_west:
+            g.walk([(1307,2153,-416), (1131,2212,-402), (1003,2315,-418)])
+        break_planks()
         g.move('step 519 2327 -420', interrupt=close)
         if not close.search(g.since(0)):
             g.move('step 376 2419 -420', interrupt=close)
     g.move('aim 098207 60')
     g.shot('orc')
-    g.kill('098207', 58, reach=124)
-    if not (west or north):
+    g.kill('098207', 58, reach=124, counter=True)
+    if not sentry_first:
         g.save('FourthBrother')
+        if sentry_west and not west:
+            if north:
+                g.walk([(1124,2613,-420), (1238,2630,-404), (1436,2533,-420)])
+            g.walk([(1410,2305,-420), (1307,2153,-416), (1131,2212,-402), (1003,2315,-418)])
+            break_planks()
         fight_sentry()
     g.wait(0, 'setstage quest=' + FORM + '0146a2 stage=30')
+    if sentry_west or west:
+        # Step off the fallen boards onto solid rock before resting.
+        g.walk([(799,2321,-412), (1003,2315,-418), (1131,2212,-402)])
     time.sleep(1)
     g.rest(1)
     g.save('Freed')
