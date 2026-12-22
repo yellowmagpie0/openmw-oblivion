@@ -697,6 +697,11 @@ Run 110 checked the unlocked hatch, one copy of the orders, a resolved
 journal entry at stage 80 and no bounty.
 Run 113 followed Jauffre to the West Wing, verified the warning to
 Bruma and checked that the orders became an ordinary scroll.
+CTest 30 lost Jauffre during the 08:00 patrol change. Run 291 followed
+him outside just as he went into the East Wing. Run 292 waited until
+10:00 and verified Warning in the West Wing and ShrineLead in the hall
+without retries. Both wings and the two temple exterior cells also
+require Jauffre and the player together for the report.
 Run 129 completed Spies, started Blood of the Daedra and verified the
 shrine reveal after reading Modern Heretics. Both books stayed on the desk.
 

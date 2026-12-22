@@ -120,6 +120,18 @@ class DeliveryTest(unittest.TestCase):
             call.move('aim 092e65 90'), call.save('SancreApproach'),
             call.move('use 092e65'), call.save('SancreEntry')])
 
+    def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
+        from unittest.mock import Mock, patch
+        for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
+            with self.subTest(room=room), patch.object(course.time, 'sleep'), patch.object(course, 'travel'):
+                g = Mock()
+                g.wait.side_effect = lambda pos, pattern, *args: (None, '0' if 'hour' in pattern
+                                                                  else 'CloudRulerTemple' + room)
+                course.warning(g)
+                g.rest.assert_called_once_with(10)
+                self.assertEqual([c.args[0].split()[-1] for c in g.move.call_args_list[-2:]], [door, '01cb98'])
+                g.save.assert_called_once_with('Warning')
+
     def test_follow_jauffre_to_either_wing_and_return_with_the_key(self):
         from unittest.mock import Mock, patch
         for wing, doors in [('WestWing', ['03fe81', '03fe82']), ('EastWing', ['000afe', '000afd'])]:

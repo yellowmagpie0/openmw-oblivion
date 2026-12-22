@@ -1565,11 +1565,11 @@ def warning(g):
     travel(g, 'Cloud Ruler Temple')
     g.walk(route('return-temple'))
     cross(g, '031494', 'CloudRulerTempleGreatHall')
-    pos = g.move('clock')
-    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
-    if hour != 8:
-        g.rest((8 - hour) % 24)
-    pos, _ = approach_jauffre(g)
+    # At the start of the 08:00 patrol Jauffre can cross both wings
+    # and the yard while we approach. Meet him later in the morning.
+    from run_dark_brotherhood import wait_until
+    wait_until(g, 10)
+    pos, _ = approach_jauffre(g, follow_outside=True, follow_east=True)
     g.dialogue(pos, '02006b')
     g.key('1')
     g.dialogue(pos, '020085')
@@ -1581,11 +1581,8 @@ def warning(g):
 
 
 def artifact(g):
-    cell = g.wait(0, r'Course player CloudRulerTemple(GreatHall|WestWing) ', 180)[1]
-    if cell == 'WestWing':
-        g.walk([(144,269,-130), (169,397,-108), (167,483,-44), (206,565,0), (274,635,0)])
-        pos = g.move('use 03fe82')
-        g.wait(pos, 'Course player CloudRulerTempleGreatHall ', 90)
+    cell = g.wait(0, r'Course player (CloudRulerTemple(?:GreatHall|WestWing|EastWing|Exterior\d*)) ', 180)[1]
+    back_to_hall(g, cell)
     pos = g.move('talk 01e745', 60)
     g.dialogue(pos, '02006e')
     g.wait(pos, '_0002006e_7.mp3', 60)
@@ -3048,7 +3045,7 @@ def verify_run(out, seed, names):
             verify_checkpoint(path, path.stem == 'ShrineLead')
         elif path.stem == 'Warning':
             from verify_jauffres_spy_report import verify_report
-            verify_report(path, rooms=(form(0x313AE), form(0x3FE50)))
+            verify_report(path, rooms=tuple(map(form, (0x313AE, 0x3FE50, 0xADD, 0x448E, 0x44AD))))
         elif path.stem in ('Authorized', 'Evidence'):
             from verify_brumas_spy_orders import verify
             verify(path, 70 if path.stem == 'Authorized' else 80, allow_hall=True)
