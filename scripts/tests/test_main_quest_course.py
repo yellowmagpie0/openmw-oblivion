@@ -402,6 +402,21 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual([c[0] for c in g.method_calls if c[0] in ('kill', 'rest', 'save')],
                                  ['kill', 'save', 'kill', 'rest', 'save'])
 
+    def test_bruma_entrance_respects_guard_kills_and_regroups_before_rest(self):
+        from unittest.mock import Mock, patch, call
+        first, second = form(0x6D705), form(0x6D706)
+        g = Mock()
+        g.wait.return_value = (None, 'true')
+        g.since.return_value = f'native death callback: id=1 actor={first} killer=guard'
+        with patch.object(course.time, 'sleep'), patch.object(course, 'cross'), patch.object(
+                course, 'fight_with_allies') as fight, patch.object(course, 'defend_detail') as check:
+            course.bruma_gate(g)
+        self.assertEqual([c.args[0] for c in g.move.call_args_list if c.args[0].startswith('approach')],
+                         ['approach 06d706', 'approach 06d707', 'approach 06d708'])
+        fight.assert_any_call(g, second, 45)
+        check.assert_called_once_with(g, (first, second, form(0x6D707), form(0x6D708)))
+        self.assertLess(g.method_calls.index(call.move('trek 67220 66002 448', 50)), g.method_calls.index(call.rest(1)))
+
     def test_bruma_collapse_requires_one_stone_before_the_collapse(self):
         from tempfile import TemporaryDirectory
         from verify_bruma_gate_closure import check_award
@@ -501,16 +516,20 @@ class DeliveryTest(unittest.TestCase):
         from oblivion_campaign_runtime import RetryableAction
         from verify_bruma_gate_tower import GATE_ENEMIES
         import re
-        kills = ''.join(f'native death callback: actor={ref} killer={form(0x36264)}\n' for ref in GATE_ENEMIES)
-        for x, y, climb in [(73901, 68944, False), (75111, 68508, True)]:
+        for x, y, climb, cleared in [(73901, 68944, False, 2), (75111, 68508, True, 0), (73901, 68944, False, 1)]:
+            kills = ''.join(f'native death callback: actor={ref} killer={form(0x36264)}\n'
+                            for ref in GATE_ENEMIES[cleared:])
             g = MagicMock()
             g.wait.side_effect = lambda pos, pattern, *args: (
                 re.search(pattern, f'Course location  ({x}, {y}, 375)') if 'location' in pattern else (None, 'true'))
-            g.since.side_effect = [kills] * 4 + [kills + f'actor={form(0x3A841)} killer={form(0x55A6E)}']
-            with self.subTest(climb=climb), patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies'):
+            g.since.side_effect = [kills] * (3 if cleared == 2 else 4) + [kills + f'actor={form(0x3A841)} killer={form(0x55A6E)}']
+            with self.subTest(climb=climb, cleared=cleared), patch.object(course.time, 'sleep'), patch.object(
+                    course, 'defeated_on_load', return_value=set(GATE_ENEMIES[:cleared])), patch.object(
+                    course, 'fight_with_allies'):
                 with self.assertRaisesRegex(RetryableAction, 'Lost a guard'):
                     course.bruma_bridge(g)
                 self.assertEqual(any((74893,69292,451) in c.args[0] for c in g.walk.call_args_list), climb)
+                self.assertEqual(g.rest.call_count, 1 if cleared == 2 else 2)
                 g.shot.assert_called_once_with('bridge')
                 g.save.assert_not_called()
 

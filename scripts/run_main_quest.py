@@ -2147,9 +2147,20 @@ def bruma_gate(g):
     g.walk([(30361,142280,25498)])
     cross(g, '026eba', 'MQ10BrumaEntrance')
     g.wait(0, 'setstage quest=' + FORM + '01e72c stage=35')
-    defend_detail(g, (form(0x6D705), form(0x6D706)))
+    # Patrols can wander beyond the entrance's local search radius.
+    # Pursuit draws the first bridge patrol into the same fight.
+    from verify_bruma_gate_tower import GATE_ENEMIES
+    attackers = (form(0x6D705), form(0x6D706), *GATE_ENEMIES[:2])
+    for actor in attackers:
+        death = re.compile('native death callback: .*actor=' + re.escape(actor) + ' killer=')
+        if not death.search(g.since(0)):
+            g.move('approach ' + actor[-6:], 50, interrupt=death)
+        fight_with_allies(g, actor, 45)
+    defend_detail(g, attackers)
+    g.move("trek 67220 66002 448", 50)
+    time.sleep(3)
     g.rest(1)
-    g.walk([(67220,66002,448), (67500,66000,456)])
+    g.walk([(67500,66000,456)])
     g.move('aim 036264 79')
     g.shot('party')
     g.save('Party')
@@ -2162,9 +2173,12 @@ def bruma_bridge(g):
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
         g.key('f')
     g.walk([(68200,65910,450), (68900,65820,449), (69820,65698,442), (70244,65550,447)])
-    defend_detail(g, GATE_ENEMIES[:2])
-    g.rest(1)
-    g.walk([(70499,65460,458), (71159,65654,486), (71527,65948,464),
+    remaining = set(GATE_ENEMIES[:2]) - defeated_on_load(g)
+    if remaining:
+        defend_detail(g, remaining)
+        g.rest(1)
+    # Stay in the centre of the bridge, clear of the southern spikes.
+    g.walk([(70280,65864,429), (70600,65849,430), (71159,65654,486), (71527,65948,464),
             (72098,66019,442), (72427,66078,350), (72731,66125,261),
             (73072,66306,209), (73703,66676,204), (73889,66836,228)])
     # Take the southern scamp first. Circle the ridge before closing on the other.
@@ -2194,7 +2208,7 @@ def bruma_bridge(g):
     time.sleep(4)  # Let the guards finish casting after the rest.
     g.shot('bridge')
     # The turret approach can draw another scamp while we regroup.
-    defend_detail(g, GATE_ENEMIES)
+    defend_detail(g, (*remaining, *GATE_ENEMIES[2:]))
     g.save('GuardDetail')
 
 
