@@ -10,8 +10,8 @@ without progress files have no retry history.
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
 | Main quest through Sancre Tor entrance | 93 | 130 | 5 | `/mnt/work/openmw/campaigns/main-journal-54/index.html` |
 
-The December 23 Python gate passed 823 tests at ff9839b863 in
-`/mnt/work/openmw/campaigns/dark-auto-python43`. The remaining gates
+The December 23 Python gate passed 824 tests at 6b41906d34 in
+`/mnt/work/openmw/campaigns/dark-auto-python44`. The remaining gates
 are single-invocation runs from each seed and main quest coverage inside
 Sancre Tor and beyond. The longest fresh runs so far verified 104 and 81
 chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
