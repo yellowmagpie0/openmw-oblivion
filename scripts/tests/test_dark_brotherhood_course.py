@@ -361,6 +361,7 @@ class CourseTest(unittest.TestCase):
     def test_primo_rounds_the_cellar_pillar_or_gallery_table(self, strike, wait, door, sleep):
         import re
         for place, goal in [('-279, -356, -732', (-170, -422, -732)), ('120, 363, -732', [120, 363, -732]),
+                            ('71, 32, -395', (43, 243, -396)),
                             ('303, -71, -395', (386, 84, -394)), ('90, 200, -394', (43, 243, -396))]:
             with self.subTest(place=place):
                 g = Mock()

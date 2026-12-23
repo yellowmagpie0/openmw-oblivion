@@ -226,6 +226,9 @@ and verified Southbound without a retry.
 Run 489 stalled at Fort Redman after the mudcrab hit during the
 water crossing. Run 490 interrupted the walk, fought it, resumed the
 crossing and verified Fredas on the first attempt.
+CTest 34 approached Primo from across the table after 48 chapters.
+Run 494 stayed on the near side for his seat and verified Primo and
+Nels on the first attempt.
 CTest 33 reached 104 chapters but could not approach Shaleez beyond
 the campfire. Run 487 followed the north side around the support and
 verified the kill. Run 488 returned to Blankenmarch. Both passed

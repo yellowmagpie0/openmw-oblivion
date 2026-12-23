@@ -2080,7 +2080,7 @@ def private_strike(g, ref, name):
 
 def gallery_route(x, y):
     route = [(-42,442,-394), (16,351,-396), (43,243,-396)]
-    if x > 50 and y < 100:
+    if x > 200 and y < 100:
         # Follow the edge of the dining table to the far seats.
         route += [(175,201,-394), (285,191,-396), (386,84,-394)]
     return route
