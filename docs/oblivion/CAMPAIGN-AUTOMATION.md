@@ -18,6 +18,12 @@ rebuilt journal agree on all 93 chapters. The main runner was unchanged
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
+Chapter 94 passed separately from that SancreEntry in
+`/mnt/work/openmw/campaigns/main-auto366`. The second wooden door starts
+open. The route passes through it, pulls the lever and checks the gate
+animation, activator chain and linked path points. Continue from SancreGate
+to free Rielus.
+
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the
 remaining quests. For older failed jobs with `RESTORE-LIVE.txt`,

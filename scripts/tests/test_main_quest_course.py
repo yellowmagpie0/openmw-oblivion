@@ -157,6 +157,44 @@ class DeliveryTest(unittest.TestCase):
             call.move('aim 092e65 90'), call.save('SancreApproach'),
             call.move('use 092e65'), call.save('SancreEntry')])
 
+    def test_sancre_descent_leaves_the_open_door_alone_and_waits_for_the_gate(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.sancre_descent(g)
+        path = course.route('sancre-descent')
+        self.assertEqual(g.method_calls[1:], [
+            call.walk(path[:13]), call.move('use 033feb'),
+            call.wait(g.move.return_value, 'result=animated ref=' + form(0x33FEB)),
+            call.walk(path[13:]), call.move('aim 096a12 36'), call.shot('lever'),
+            call.move('use 096a12'),
+            call.wait(g.move.return_value, f'activate-script ref={form(0x96A0B)} activator={form(0x96A12)}'),
+            call.save('SancreGate')])
+
+    def test_sancre_gate_requires_the_lever_before_the_gate_opens(self):
+        from unittest.mock import Mock
+        trace = Mock()
+        events = course.SANCRE_GATE_EVENTS
+        trace.read_text.return_value = '\n'.join(events)
+        course.verify_events(trace, events)
+        for changed in [events[:1] + events[2:], events[:1] + events[2:3] + events[1:2] + events[3:]]:
+            trace.read_text.return_value = '\n'.join(changed)
+            with self.assertRaises(ValueError):
+                course.verify_events(trace, events)
+
+    def test_sancre_gate_checks_both_activators_and_completed_motion(self):
+        refs = []
+        for ref, source in [(0x96A12, 'dynamic:player:0000000000000001'), (0x96A0B, form(0x96A12))]:
+            refs.append({'key': form(ref), 'custom_state': {'obscript.last_activator': source,
+                         'obscript.animation_group': 'forward', 'obscript.animation_progress': 1.0}})
+        course.check_sancre_gate({'references': refs})
+        for ref in refs:
+            for field, value in [('last_activator', None), ('animation_group', 'backward'),
+                                 ('animation_progress', .76)]:
+                with unittest.mock.patch.dict(ref['custom_state'], {'obscript.' + field: value}):
+                    with self.assertRaisesRegex(ValueError, 'Incomplete Sancre Tor'):
+                        course.check_sancre_gate({'references': refs})
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

@@ -2753,6 +2753,43 @@ def sancre_entry(g):
     g.save('SancreEntry')
 
 
+SANCRE_GATE_EVENTS = [
+    'result=animated ref=' + form(0x33FEB),
+    f'playgroup ref={form(0x96A12)} group=forward played=true',
+    f'playgroup ref={form(0x96A0B)} group=forward played=true',
+    f'enablelinkedpathpoints object={form(0x96A0B)} changed=true',
+    f'activate-script ref={form(0x96A0B)} activator={form(0x96A12)}',
+]
+
+
+def sancre_descent(g):
+    g.wait(0, 'Course player SancreTor01 ', 180)
+    path = route('sancre-descent')
+    g.walk(path[:13])
+    pos = g.move('use 033feb')
+    g.wait(pos, SANCRE_GATE_EVENTS[0])
+    time.sleep(3)
+    # The second wooden door (08ae7e) starts open.
+    g.walk(path[13:])
+    g.move('aim 096a12 36')
+    g.shot('lever')
+    pos = g.move('use 096a12')
+    g.wait(pos, SANCRE_GATE_EVENTS[-1])
+    time.sleep(8)
+    g.save('SancreGate')
+
+
+def check_sancre_gate(state):
+    refs = {r['key']: r['custom_state'] for r in state['references']}
+    lever = form(0x96A12)
+    for ref, source in [(lever, 'dynamic:player:0000000000000001'), (form(0x96A0B), lever)]:
+        data = refs[ref]
+        require(data.get('obscript.last_activator') == source
+                and data.get('obscript.animation_group') == 'forward'
+                and data.get('obscript.animation_progress', 0) >= .99,
+                f'Incomplete Sancre Tor lever or gate activation at {ref}')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -2974,6 +3011,14 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'SancreGate':
+            from verify_sancre_entry import verify_save as verify_sancre
+            verify_sancre(path, True)
+            check_sancre_gate(state)
+            require(math.dist(state['player']['position'][:3], route('sancre-descent')[-1]) < 180,
+                    'Expected the player at the Sancre Tor lever')
+            if saving:
+                verify_events(out / 'process.log', SANCRE_GATE_EVENTS)
         elif path.stem in ('SancreApproach', 'SancreEntry'):
             from verify_sancre_entry import KEY_REMOVAL, MARKER, QUEST as divines_quest, verify_save as verify_sancre
             verify_sancre(path, path.stem == 'SancreEntry')
@@ -3584,6 +3629,7 @@ CHAPTERS = {
     'sancre-road': (sancre_road, ['Foothills']),
     'sancre-ridge': (sancre_ridge, ['SancreRidge']),
     'sancre-entry': (sancre_entry, ['SancreApproach', 'SancreEntry']),
+    'sancre-descent': (sancre_descent, ['SancreGate']),
 }
 
 
