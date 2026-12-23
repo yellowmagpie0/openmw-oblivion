@@ -1015,6 +1015,9 @@ with the Kvatch ramp. Run 244 verified the distinct HallsRamp save on
 the first attempt. All 758 Python checks passed at this point in
 `build/dark-auto-python29`. Run 245 cleared two enemies in the chamber,
 verified an empty spawn, opened the west gate and reached BeforeBlade.
+CTest 45 lost the detail at the north door on three attempts. Run 351
+cleared both flanking scamps after the Dremora and verified HallsRamp.
+Run 352 repeated the crossing from CTest 41. Neither needed a retry.
 CTest 41 stopped after 79 chapters. Burd counterattacked both Dremora
 without defending the player. Run 339 moved ahead while he fought the
 first. All three guards defended the player against the second and

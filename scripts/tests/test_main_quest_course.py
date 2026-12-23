@@ -712,11 +712,26 @@ class DeliveryTest(unittest.TestCase):
         for target in PARTY[:2]:
             g = Mock()
             g.since.return_value = f'hostile-hit combat response: actor={target} target={DREMORA[0]}'
-            with patch.object(course, 'fight_with_allies'), patch.object(course, 'cross_with_detail'):
+            with patch.object(course, 'fight_with_allies'), patch.object(
+                    course, 'cross_with_detail'), patch.object(course, 'actors_on_load', return_value=[]):
                 course.rending_halls(g)
             commands = [c.args[0] for c in g.move.call_args_list]
             self.assertEqual('focus 0561cf 60' in commands, target != PARTY[0])
             self.assertIn('focus 056214 60 96', commands)
+
+    def test_rending_halls_engages_only_spawned_flankers_before_crossing(self):
+        from unittest.mock import Mock, patch
+        from verify_bruma_rending_halls import DREMORA
+        for mask in range(4):
+            g = Mock()
+            g.since.return_value = ''.join(f'native death callback: actor={a} killer=guard' for a in DREMORA)
+            flankers = [form(a) for i, a in enumerate((0x561CE, 0x56215)) if mask & (1 << i)]
+            lives = [dict(actor=a, phase=0) for a in flankers]
+            with patch.object(course, 'fight_with_allies', g.fight), patch.object(
+                    course, 'cross_with_detail', g.cross), patch.object(course, 'actors_on_load', return_value=lives):
+                course.rending_halls(g)
+            self.assertEqual([args[1] for name, args, _ in g.method_calls if name in ('fight', 'cross')],
+                             [DREMORA[1], *flankers, '05622c'])
 
     def test_tower_holds_the_last_dremora_for_the_detail(self):
         import re
@@ -729,7 +744,8 @@ class DeliveryTest(unittest.TestCase):
             patterns = []
             def engage(*args):
                 patterns.extend(c.args[1] for c in g.wait.call_args_list if 'NPC Player defense' in c.args[1])
-            with patch.object(course, 'fight_with_allies', side_effect=engage), patch.object(course, 'cross_with_detail'):
+            with patch.object(course, 'fight_with_allies', side_effect=engage), patch.object(
+                    course, 'cross_with_detail'), patch.object(course, 'actors_on_load', return_value=[]):
                 course.rending_halls(g)
             self.assertEqual(len(patterns), 0 if dead else len(PARTY))
             for guard, pattern in zip(PARTY, patterns):

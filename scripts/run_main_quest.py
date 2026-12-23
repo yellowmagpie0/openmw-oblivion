@@ -2450,6 +2450,11 @@ def rending_halls(g):
             defense = 'NPC Player defense: actor=' + guard + ' target=(' + '|'.join(DREMORA) + ') '
             g.wait(0, defense + '|' + death.pattern, 12)
     fight_with_allies(g, DREMORA[1], 60)
+    # The two optional scamps can tie up the rear guard at the north door.
+    alive = {a['actor'] for a in actors_on_load(g) if a['phase'] == 0}
+    for ref in ('0561ce', '056215'):
+        if FORM + ref in alive:
+            fight_with_allies(g, FORM + ref, 45, timeout=35)
     g.walk([(3,940,-250), (6,1089,-230), (9,1273,-250)])
     g.move('aim 05622c 90')
     g.shot('north-door')
