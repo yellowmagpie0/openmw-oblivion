@@ -8,13 +8,19 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through Sancre Tor entrance | 93 | 130 | 5 | `/mnt/work/openmw/campaigns/main-journal-54/index.html` |
+| Main quest through Sancre Tor entrance | 93 | 130 | 1 | `/mnt/work/openmw/campaigns/main-journal-55/index.html` |
 
-The December 23 Python gate passed 824 tests at 6b41906d34 in
-`/mnt/work/openmw/campaigns/dark-auto-python44`. The remaining gates
-are single-invocation runs from each seed and main quest coverage inside
-Sancre Tor and beyond. The longest fresh runs so far verified 104 and 81
-chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
+On December 23, main CTest 47 passed from Shore through SancreEntry in
+15,723 seconds. It recovered from one failed attempt each in Workings,
+Last Brethren and Turret. The original report in
+`/mnt/work/openmw/campaigns/ctest/campaign-tests/main-2mj5e676` and the
+rebuilt journal agree on all 93 chapters. The main runner was unchanged
+during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
+`/mnt/work/openmw/campaigns/dark-auto-python45`.
+
+The Brotherhood still needs a single-invocation pass (best so far, 104
+chapters). The main course still needs Sancre Tor's interior and the
+remaining quests. For older failed jobs with `RESTORE-LIVE.txt`,
 extract the local snapshot archive before rerunning live-state comparisons.
 
 ## CTest integration
