@@ -1604,12 +1604,15 @@ BLOCKED_PASSAGE = 'Laenafil guarding the flooded passage'
 def abbey(g):
     g.wait(0, 'Course player FortSutchAbbeyExterior', 180)
     time.sleep(4)
-    # Each retry reloads the same exterior save. Advance a day for each
-    # blocked patrol, preserving the time of night for the next entry.
+    # Each attempt reloads the same exterior save. Try the next night,
+    # then vary the hour as well if the patrol still blocks the passage.
     progress = json.loads((g.out.parent / 'progress.json').read_text())
-    for failure in progress['failures']:
-        if failure['chapter'] == 'abbey' and failure['reason'] == BLOCKED_PASSAGE:
-            g.rest(24)
+    blocked = sum(f['chapter'] == 'abbey' and f['reason'] == BLOCKED_PASSAGE
+                  for f in progress['failures'])
+    if blocked:
+        g.rest(24)
+    if blocked > 1:
+        g.rest(2)
     g.move('vault -190980 10130 3873', 30)
     time.sleep(.9)
     g.move('aim 04b762 0')
