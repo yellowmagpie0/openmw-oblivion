@@ -2024,17 +2024,18 @@ def last_brethren(g):
         return float(loc[1]), float(loc[2])
 
     attack = re.compile('melee hit committed: actor=' + FORM + '098208 .*victim=dynamic:player')
-    west = north = False
+    west = north = by_crates = False
     if not close.search(g.since(0)):
         x, y = location('098207')
         west = x < 700
         north = 700 <= x < 1250 and y > 2450
+        by_crates = 700 <= x < 1100 and 2250 < y <= 2450
     sentry_west = sentry_north = False
     if not attack.search(g.since(0)):
         x, y = location('098208')
         sentry_west = x < 700
         sentry_north = 700 <= x < 1250 and y > 2450
-    sentry_first = (west or north) and not sentry_west
+    sentry_first = (west or north or by_crates) and not sentry_west
 
     def fight_sentry():
         if sentry_north:
@@ -2049,6 +2050,11 @@ def last_brethren(g):
     if sentry_first:
         fight_sentry()
         g.save('FourthBrother')
+    if by_crates:
+        for step in ('step 1307 2153 -416', 'step 1131 2212 -402', 'step 1003 2315 -418', 'step 799 2321 -412'):
+            if close.search(g.since(0)):
+                break
+            g.move(step, interrupt=close)
     if north:
         for step in ('step 1436 2533 -420', 'step 1238 2630 -404', 'step 1124 2613 -420'):
             if close.search(g.since(0)):

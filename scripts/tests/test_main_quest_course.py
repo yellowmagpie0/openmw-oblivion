@@ -465,6 +465,19 @@ class DeliveryTest(unittest.TestCase):
                     self.assertRegex(attack, step.kwargs['interrupt'])
                 self.assertEqual(g.kill.call_args_list[0].args[0], '098207')
 
+    def test_orc_by_crates_uses_southern_passage_after_sentry(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.side_effect = [None, (None, 'true'), (None, '891', '2427'), (None, '1184', '2273'), None]
+        g.since.return_value = ''
+        with patch.object(course.time, 'sleep'):
+            course.last_brethren(g)
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098208', '098207'])
+        commands = [c.args[0] for c in g.move.call_args_list]
+        self.assertIn('step 1131 2212 -402', commands)
+        self.assertIn('step 799 2321 -412', commands)
+        self.assertNotIn('use 06e79b', commands)
+
     def test_planks_open_once_when_the_sentry_is_behind_them(self):
         from unittest.mock import Mock, patch
         for orc in ('963', '385'):

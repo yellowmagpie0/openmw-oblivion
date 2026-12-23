@@ -933,6 +933,10 @@ Neither replay needed a retry.
 Run 282 found the orc in the northern alcove. Run 283 took the
 sentry first, retried the final fight and stopped on the direct return.
 Following the bend back from the alcove verified the walk to MineMouth.
+CTest 46 stopped after 66 chapters. The orc stood behind crates on
+the near side of the planks. Run 361 still hit the corner. Run 362
+cleared the sentry first and rounded the crates from the south. Run 363
+verified MineMouth. Neither 362 nor 363 needed a retry.
 CTest 43 stalled at the northwest timber after 64 clean chapters.
 Runs 341–345 established that the post obstructs dagger attacks and
 that a ramp attack can interrupt the approach. Runs 346 and 347
