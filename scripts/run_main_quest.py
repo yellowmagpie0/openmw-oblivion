@@ -2398,9 +2398,12 @@ def rending_halls(g):
     from verify_bruma_rending_halls import DREMORA, PARTY
     g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
     g.walk([(-1076,0,-232), (-823,82,-250), (-591,287,-246)])
-    # Hold the first Dremora in front of the detail until the guards strike.
+    # If the first Dremora hit Burd, get ahead while he is still fighting.
+    # Otherwise hold the first Dremora in front of the detail.
     death = re.compile('native death callback: .*actor=' + DREMORA[0] + ' killer=')
-    if not death.search(g.since(0)):
+    counter = f'hostile-hit combat response: actor={PARTY[0]} target={DREMORA[0]}'
+    trace = g.since(0)
+    if counter not in trace and not death.search(trace):
         g.move('focus 0561cf 60', interrupt=death)
         g.wait(0, death, 45)
     g.walk([(-491,431,-246), (-382,552,-246), (-114,796,-250), (3,940,-250)])

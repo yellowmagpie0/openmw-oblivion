@@ -697,6 +697,18 @@ class DeliveryTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 spawned_defenders(dict(state, native_actor_life=lives[1:]), 'Balcony')
 
+    def test_tower_moves_ahead_when_burd_is_counterattacking(self):
+        from unittest.mock import Mock, patch
+        from verify_bruma_rending_halls import PARTY, DREMORA
+        for target in PARTY[:2]:
+            g = Mock()
+            g.since.return_value = f'hostile-hit combat response: actor={target} target={DREMORA[0]}'
+            with patch.object(course, 'fight_with_allies'), patch.object(course, 'cross_with_detail'):
+                course.rending_halls(g)
+            commands = [c.args[0] for c in g.move.call_args_list]
+            self.assertEqual('focus 0561cf 60' in commands, target != PARTY[0])
+            self.assertIn('focus 056214 60 96', commands)
+
     def test_tower_holds_the_last_dremora_for_the_detail(self):
         import re
         from unittest.mock import Mock, patch
