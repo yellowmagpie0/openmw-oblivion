@@ -2238,7 +2238,7 @@ def wait_for_phillida(g):
 def phillida(g):
     g.wait(0, 'Course player LeyawiinExterior15', 180)
     time.sleep(4)
-    defend_leyawiin(g, bow_equipped=True)
+    defend_leyawiin(g, bow_equipped=True, restore_rose=True)
     wait_until(g, 15)
     g.walk([(93829,-143554,73)])
     pos = g.move('stance')
@@ -2309,6 +2309,7 @@ def desk(g):
     from oblivion_campaign_map import travel, Text, screen
     g.wait(0, 'Course player Leyawiin(?:CastleEntrance|Exterior15)', 180)
     time.sleep(4)
+    defend_leyawiin(g, bow_equipped=True)
     travel(g, 'Imperial City Prison')
     g.walk([(36382,77147,2986), (36165,77445,2961)])
     door(g, '02c415', 'ICImperialLegionHQMessHall')
@@ -2894,7 +2895,7 @@ def caelia(g):
     g.save('Caelia')
 
 
-def defend_leyawiin(g, *, bow_equipped=False):
+def defend_leyawiin(g, *, bow_equipped=False, restore_rose=False):
     # Cingor can remain in combat across an overnight stay at the inn.
     if FORM + '0359bd' in pursuers_on_load(g):
         # An ambush can start while equipping Shadowhunt at the pond.
@@ -2908,7 +2909,8 @@ def defend_leyawiin(g, *, bow_equipped=False):
         sheathe(g)
         if bow_equipped:
             equip_weapon(g, 'Shadowhunt')
-            equip_weapon(g, 'Rose of Sithis', ammo=True)
+            if restore_rose:
+                equip_weapon(g, 'Rose of Sithis', ammo=True)
 
 
 def well(g):

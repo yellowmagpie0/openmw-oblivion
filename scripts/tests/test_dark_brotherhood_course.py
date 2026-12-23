@@ -10,6 +10,22 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'sheathe')
+    @patch.object(course, 'pursuers_on_load')
+    def test_desk_fights_cingor_before_travel_without_reusing_the_rose(self, pursuers, sheathe, sleep):
+        for hostile in (True, False):
+            g = Mock()
+            pursuers.return_value = {course.FORM + '0359bd'} if hostile else set()
+            g.travel.side_effect = StopIteration
+            with patch.object(course, 'equip_weapon', g.equip), patch('oblivion_campaign_map.travel', g.travel):
+                with self.assertRaises(StopIteration):
+                    course.desk(g)
+            actions = [args[0] if name == 'kill' else args[1] for name, args, _ in g.method_calls
+                       if name in ('equip', 'kill', 'travel')]
+            defense = ['Silver Dagger', '0359bd', 'Shadowhunt'] if hostile else []
+            self.assertEqual(actions, defense + ['Imperial City Prison'])
+
     def test_well_exit_avoids_a_guardian_in_the_arch(self):
         for blocked in ('true', 'false'):
             g = Mock()

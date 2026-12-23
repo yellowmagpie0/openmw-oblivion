@@ -238,6 +238,10 @@ Run 476 verified 34 chapters after Well. Arquen killed Bellamont in
 two failed attempts. Run 477 passed but the draw command arrived while
 controls were disabled. Run 478 confirmed the drawn weapon after Arquen
 joined, then verified player credit and Defeat on the first attempt.
+CTest 32 could not travel from the pond after 54 chapters. Cingor
+attacked after the Rose was spent. Run 486 switched to the Silver
+Dagger, defended, restored Shadowhunt without the spent arrow and
+verified Desk on the first attempt.
 CTest 31 stopped after 42 chapters when the Dark Guardian occupied
 the arch to the well. Runs 480–483 showed that changing waypoints
 was insufficient. Run 484 detected the Guardian and used the Black
