@@ -3053,6 +3053,10 @@ def shaleez(g):
         if float(target[1]) < x + 80:
             break
         g.move(f'step {x} 1674 {z}')
+    else:
+        # The north side of the fire is screened by a timber support.
+        if float(target[1]) > 4250:
+            g.walk([(4057,1757,162), (4066,1846,158), (4227,1889,158)])
     g.move('focus 03018f 58 94')
     g.key('f')
     time.sleep(1)

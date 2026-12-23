@@ -12,6 +12,21 @@ import run_dark_brotherhood as course
 class CourseTest(unittest.TestCase):
     @patch.object(course.time, 'sleep')
     @patch.object(course, 'sheathe')
+    @patch.object(course, 'guarded')
+    def test_shaleez_approach_avoids_the_fire_support(self, guarded, sheathe, sleep):
+        for x in ('3576', '4339'):
+            g = Mock()
+            g.wait.return_value = (None, x)
+            course.shaleez(g)
+            if x == '4339':
+                g.walk.assert_called_once_with([(4057,1757,162), (4066,1846,158), (4227,1889,158)])
+            else:
+                g.walk.assert_not_called()
+            g.kill.assert_called_once_with('03018f', 58)
+            g.save.assert_called_once_with('Shaleez')
+
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'sheathe')
     @patch.object(course, 'pursuers_on_load')
     def test_desk_fights_cingor_before_travel_without_reusing_the_rose(self, pursuers, sheathe, sleep):
         for hostile in (True, False):

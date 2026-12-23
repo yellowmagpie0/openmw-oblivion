@@ -10,10 +10,10 @@ without progress files have no retry history.
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
 | Main quest through Sancre Tor entrance | 93 | 130 | 5 | `/mnt/work/openmw/campaigns/main-journal-54/index.html` |
 
-The December 23 Python gate passed 820 tests at b5c009a4b0 in
-`/mnt/work/openmw/campaigns/dark-auto-python42`. The remaining gates
+The December 23 Python gate passed 823 tests at ff9839b863 in
+`/mnt/work/openmw/campaigns/dark-auto-python43`. The remaining gates
 are single-invocation runs from each seed and main quest coverage inside
-Sancre Tor and beyond. The longest fresh runs so far verified 99 and 81
+Sancre Tor and beyond. The longest fresh runs so far verified 104 and 81
 chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
 extract the local snapshot archive before rerunning live-state comparisons.
 
@@ -220,6 +220,10 @@ the street after adding the manual one-pin unlock.
 Its Stump reload found Cingor pursuing from outside the house. Two
 travel attempts failed. Defending against the saved attacker cleared
 the way to the Market District and verified Stump and Cold.
+CTest 33 reached 104 chapters but could not approach Shaleez beyond
+the campfire. Run 487 followed the north side around the support and
+verified the kill. Run 488 returned to Blankenmarch. Both passed
+on the first attempt.
 Run 419 reached Flooded Mine but died after trying to wait before a
 pursuer caught up. The first hit came 15 seconds after arrival. Its
 retry passed. Run 420 watched for up to 35 seconds and verified Mine
