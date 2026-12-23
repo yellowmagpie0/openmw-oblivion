@@ -10,6 +10,19 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    @patch.object(course.time, 'sleep')
+    def test_bellamont_draws_once_when_arquen_joins(self, sleep):
+        for drawn in ('true', 'false'):
+            g = Mock()
+            g.wait.return_value = (None, drawn)
+            course.bellamont(g)
+            actions = [(name, args[0]) for name, args, _ in g.method_calls
+                       if name in ('shot', 'key', 'save', 'kill')]
+            self.assertEqual(actions, [
+                ('shot', 'mother'), ('shot', 'betrayal'),
+                *([('key', 'f')] if drawn == 'false' else []),
+                ('save', 'Betrayal'), ('kill', '00398b'), ('save', 'Defeat')])
+
     def test_talos_leaves_on_the_players_side_of_the_pillar(self):
         with patch.object(course, 'leave_sanctuary'), patch('oblivion_campaign_map.travel'), patch.object(
                 course, 'path'), patch.object(course, 'door'):

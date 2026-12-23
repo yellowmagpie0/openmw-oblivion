@@ -3587,6 +3587,11 @@ def bellamont(g):
         g.wait(0, 'actor=' + FORM + victim + ' killer=' + FORM + '00398b', 60)
     time.sleep(1)
     g.wait(0, 'startcombat actor=' + FORM + '003987', 45)
+    # Combat controls are disabled during the confession.
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        g.wait(g.move('stance'), 'Course drawn true', 3)
     g.save('Betrayal')
     pos = g.mark()
     g.kill('00398b', 60)
