@@ -1037,6 +1037,9 @@ tower placements use LL1Daedra75 with a 25% empty chance. Run 307
 verified the one-defender crossing without retries. Reinspection of
 249 and 307 confirmed the same placements throughout the climb and
 a death before the door crossing for each actual defender.
+Run 355 found the guards on the landing but the player below it after
+pursuing 056211. Run 356 returned to the door after that fight and
+verified High and Corridor on the first attempt.
 Run 314 saved before the rear guards arrived. Waiting alone in 319
 left them on the stairs three times. Run 320 stepped beyond the door
 to let Burd advance and checked all three positions before saving.

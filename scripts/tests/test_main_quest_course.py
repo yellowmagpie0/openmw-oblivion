@@ -702,6 +702,8 @@ class DeliveryTest(unittest.TestCase):
             with patch.object(course, 'actors_on_load', return_value=lives), patch.object(
                     course, 'fight_with_allies') as fight, patch.object(course, 'cross_with_detail'):
                 course.upper_tower(g)
+            if DEFENDERS[1] in active:
+                g.walk.assert_called_with([(-589,411,2986)])
             self.assertEqual(tuple(c.args[1] for c in fight.call_args_list), active)
             log = Mock()
             kills = ''.join(f'native death callback: actor={a} killer=guard\n' for a in active)

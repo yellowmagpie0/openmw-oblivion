@@ -2559,6 +2559,8 @@ def upper_tower(g):
             (-446,596,2986), (-589,411,2986)])
     if DEFENDERS[1] in alive:
         fight_with_allies(g, DEFENDERS[1], 45)
+        # The last defender can draw the player down the far stairs.
+        g.walk([(-589,411,2986)])
     regroup_at_upper_door(g)
     g.move('aim 056232 100')
     g.shot('high')
