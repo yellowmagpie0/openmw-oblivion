@@ -3121,18 +3121,27 @@ def olavs(g):
     # The bandit can catch us several seconds after the last mudcrab.
     pursuers = ('06de04', '06de09', '12f668', '0c46cf')
     hit = re.compile('melee hit committed: actor=' + FORM + '(' + '|'.join(pursuers) + ') .*victim=dynamic:player')
+    def retaliate(attack):
+        stance = g.move('stance')
+        if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
+            g.key('f')
+            time.sleep(1)
+        g.kill(attack[1], 55 if attack[1] == '0c46cf' else 30, reach=110)
+
     for attempt in range(len(pursuers)):
         pos = g.mark() if attempt else 0
         try:
             attack = g.wait(pos, hit, 15)
         except TimeoutError:
             break
-        stance = g.move('stance')
-        if g.wait(stance, r'Course drawn (true|false)')[1] == 'false':
-            g.key('f')
-            time.sleep(1)
-        g.kill(attack[1], 55 if attack[1] == '0c46cf' else 30, reach=110)
-    guarded(g, 'leave-redman')
+        retaliate(attack)
+    # The last mudcrab may wait in the shallows until we cross the water.
+    for point in json.loads((DRIVER / 'paths.json').read_text())['leave-redman']:
+        pos = g.move('step ' + ' '.join(map(str, point)), interrupt=hit)
+        attack = hit.search(g.since(pos))
+        if attack:
+            retaliate(attack)
+            g.walk([point])
     sheathe(g)
     travel(g, 'Bruma East Gate')
     pos = g.move('talk 030400', 60)

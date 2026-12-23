@@ -232,8 +232,7 @@ class CourseTest(unittest.TestCase):
     @patch('oblivion_campaign_map.travel')
     @patch.object(course, 'wait_for_fredas')
     @patch.object(course, 'sheathe')
-    @patch.object(course, 'guarded')
-    def test_redman_handles_mudcrabs_and_a_late_bandit(self, guarded, sheathe, fredas, travel, sleep):
+    def test_redman_handles_mudcrabs_and_a_late_bandit(self, sheathe, fredas, travel, sleep):
         from unittest.mock import call
         for enemies in ([], ['06de04'], ['06de09', '12f668', '0c46cf']):
             with self.subTest(enemies=enemies):
@@ -592,6 +591,22 @@ class CourseTest(unittest.TestCase):
             self.assertEqual(actions, ['door', 'door'] + (['kill'] if hostile else []) + ['travel', 'door'])
             g.travel.assert_called_once_with(g, 'Castle Skingrad')
             g.save.assert_called_with('Vows')
+
+    @patch.object(course, 'wait_for_fredas')
+    @patch.object(course, 'sheathe')
+    @patch('oblivion_campaign_map.travel')
+    def test_redman_resumes_crossing_after_a_late_mudcrab(self, travel, sheathe, fredas):
+        g = Mock()
+        g.wait.side_effect = [None, TimeoutError(), (None, 'true'), None, None]
+        hit = f'melee hit committed: actor={course.FORM}12f668 id=1 victim=dynamic:player'
+        g.since.side_effect = [hit, '']
+        point = [91900, -100600, -62]
+        with patch.object(Path, 'read_text', return_value=json.dumps({'leave-redman': [point]})):
+            course.olavs(g)
+        self.assertRegex(hit, g.move.call_args_list[0].kwargs['interrupt'])
+        g.kill.assert_called_once_with('12f668', 30, reach=110)
+        g.walk.assert_called_once_with([point])
+        travel.assert_called_once_with(g, 'Bruma East Gate')
 
     def test_retaliation_resumes_interrupted_step(self):
         from unittest.mock import patch

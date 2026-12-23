@@ -220,6 +220,9 @@ the street after adding the manual one-pin unlock.
 Its Stump reload found Cingor pursuing from outside the house. Two
 travel attempts failed. Defending against the saved attacker cleared
 the way to the Market District and verified Stump and Cold.
+Run 489 stalled at Fort Redman after the mudcrab hit during the
+water crossing. Run 490 interrupted the walk, fought it, resumed the
+crossing and verified Fredas on the first attempt.
 CTest 33 reached 104 chapters but could not approach Shaleez beyond
 the campfire. Run 487 followed the north side around the support and
 verified the kill. Run 488 returned to Blankenmarch. Both passed
