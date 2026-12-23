@@ -1741,7 +1741,14 @@ def exit_by_well(g):
             if float(location[3]) < 900:
                 g.walk([(4142,883,6384)])
             g.walk([(3986,1044,6390)])
-            path(g, 'office-return')
+            corridor = json.loads((DRIVER / 'paths.json').read_text())['office-return']
+            g.walk(corridor[:-3])
+            # A Dark Guardian can occupy the narrow arch to the well.
+            pos = g.move('blocker 088fa7 250')
+            if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                leave_sanctuary(g)
+                return
+            g.walk(corridor[-3:])
             door(g, '026e69', 'CheydinhalExterior')
         else:
             leave_sanctuary(g)

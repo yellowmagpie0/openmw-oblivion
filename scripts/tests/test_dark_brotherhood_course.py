@@ -10,6 +10,21 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    def test_well_exit_avoids_a_guardian_in_the_arch(self):
+        for blocked in ('true', 'false'):
+            g = Mock()
+            g.wait.side_effect = [(None, 'CheydinhalSanctuary'), (None, 'CheydinhalSanctuary', '4000', '1050'),
+                                  (None, blocked)]
+            with patch.object(course, 'leave_sanctuary') as leave, patch.object(course, 'door') as door:
+                course.exit_by_well(g)
+            g.move.assert_called_with('blocker 088fa7 250')
+            if blocked == 'true':
+                leave.assert_called_once_with(g)
+                door.assert_not_called()
+            else:
+                leave.assert_not_called()
+                door.assert_called_once_with(g, '026e69', 'CheydinhalExterior')
+
     @patch.object(course.time, 'sleep')
     def test_bellamont_draws_once_when_arquen_joins(self, sleep):
         for drawn in ('true', 'false'):

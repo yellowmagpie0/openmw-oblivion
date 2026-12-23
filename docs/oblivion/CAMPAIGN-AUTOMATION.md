@@ -238,6 +238,11 @@ Run 476 verified 34 chapters after Well. Arquen killed Bellamont in
 two failed attempts. Run 477 passed but the draw command arrived while
 controls were disabled. Run 478 confirmed the drawn weapon after Arquen
 joined, then verified player credit and Defeat on the first attempt.
+CTest 31 stopped after 42 chapters when the Dark Guardian occupied
+the arch to the well. Runs 480–483 showed that changing waypoints
+was insufficient. Run 484 detected the Guardian and used the Black
+Door. Run 485 took the clear well passage. Both verified Doorman on
+the first attempt.
 CTest 30 stopped after 99 chapters when a patron blocked the inn exit
 on all three attempts. Runs 474 and 475 skirted him on the east from
 two Caelia saves. Both fought Cingor and verified Well and Vows without
