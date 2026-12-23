@@ -2820,11 +2820,12 @@ def check_freed_blades(state, cell, freed):
     from verify_sancre_shrine import QUEST
     quest = next(q for q in state['quests'] if q['quest'] == QUEST)
     ghosts = (0x364C9, 0x364CD, 0x364BE, 0x35DAD)
-    enabled = {r['key'] for r in state['references'] if r['enabled']}
+    spirits = {r['key'] for r in state['references']
+               if r['enabled'] and r['custom_state'].get('obscript.ghost') is True}
     script = next(s for s in state['script_instances'] if s['unit'] == form(0x26EAC) + '@oblivion.esm/quest/unit=0')
     require(state['player']['cell'] == form(cell) and state['player']['actor_values']['health.current'] > 0
             and quest['running'] and quest['stage'] == 49 + freed
-            and all(form(ghost) in enabled for ghost in ghosts[:freed])
+            and all((form(ghost) in spirits) == (i < freed) for i, ghost in enumerate(ghosts))
             and script['locals'][0] == {'type': 'number', 'value': freed}, f'Expected {freed} freed Blades')
 
 
@@ -2854,7 +2855,8 @@ def casnar(g):
     g.key('f')
     g.wait(pos, f'moveto ref={form(0x364CD)} marker={form(0x364CE)}')
     time.sleep(1)
-    g.move('aim 0364cd 60')
+    g.walk(path[-2:-1])
+    g.move('aim 0364cd 78')
     g.shot('casnar')
     g.save('CasnarFreed')
 

@@ -24,8 +24,8 @@ open. The route passes through it, pulls the lever and checks the gate
 animation, activator chain and linked path points. Chapter 95 (`main-auto367`) reloaded SancreGate,
 defeated the first Undead Blade and verified the conversation with Rielus,
 one freed spirit and stage 50. Chapter 96 (`main-auto368`) reloaded RielusFreed
-and crossed both halls. Chapter 97 (`main-auto369`) defeated Casnar’s
-guardian and verified stage 51 and two freed spirits. Continue from
+and crossed both halls. Chapter 97 (`main-auto370`) defeated Casnar’s
+guardian and verified stage 51 and the two specific ghosts. Continue from
 CasnarFreed toward the prison.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
