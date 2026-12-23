@@ -1002,6 +1002,11 @@ Run 314 saved before the rear guards arrived. Waiting alone in 319
 left them on the stairs three times. Run 320 stepped beyond the door
 to let Burd advance and checked all three positions before saving.
 High and Corridor passed on the first attempt from the same Balcony.
+Run 326 missed one or more guard defenses against the Keeper on all
+three attempts. Runs 327–334 tried different distances on the near side
+of the bend. Runs 336 and 337 continued past the Keeper, verified all
+three guards defending, took the key and entered the chamber. Each
+needed one retry from a different HighBalcony save.
 Run 248 followed the corridor
 around the pillar and verified all three on its first attempt. Swing
 checks a moving blade. The separate trap damage test remains in

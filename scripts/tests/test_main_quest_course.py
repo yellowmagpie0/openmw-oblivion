@@ -563,6 +563,20 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(g.walk.call_args.args[0], upper[2 + contact:])
                 g.save.assert_called_once_with('BrumaStone')
 
+    def test_keeper_waits_for_the_full_detail_after_rounding_the_bend(self):
+        from unittest.mock import Mock, call, patch
+        from verify_bruma_sigil_keeper import KEEPER, PARTY
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies', g.fight), patch.object(
+                course, 'loot_by_title'), patch.object(course, 'cross_with_detail'):
+            course.sigil_keeper(g)
+        g.assert_has_calls([
+            call.walk([(428, -610, 5537), (551, -607, 5537), (644, -482, 5537),
+                       (704, -307, 5536), (722, -124, 5536)]),
+            *(call.wait(0, f'NPC Player defense: actor={guard} target={KEEPER}', 10) for guard in PARTY),
+            call.fight(g, KEEPER, 55),
+        ])
+
     def test_sigil_keeper_requires_transfer_of_the_only_key(self):
         from verify_bruma_sigil_keeper import DOOR, KEEPER, SIGIL_KEY, TOWER, check_key
         key = dict(base=SIGIL_KEY, count=1)

@@ -2531,8 +2531,9 @@ def sigil_keeper(g):
     g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
     g.walk([(-745,139,5298), (-763,-17,5380), (-718,-198,5480), (-611,-414,5536),
             (-494,-525,5536), (-268,-699,5536), (-58,-732,5536), (165,-728,5536)])
-    # Take the first blow before the guards close in.
-    g.move('focus 09504b 55 96')
+    # Pass on the outside of the bend so the detail can see the Keeper.
+    g.walk([(428,-610,5537), (551,-607,5537), (644,-482,5537),
+            (704,-307,5536), (722,-124,5536)])
     for guard in PARTY:
         g.wait(0, f'NPC Player defense: actor={guard} target={KEEPER}', 10)
     fight_with_allies(g, KEEPER, 55)
