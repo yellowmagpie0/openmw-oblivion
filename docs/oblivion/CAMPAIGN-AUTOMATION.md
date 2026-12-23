@@ -21,8 +21,10 @@ during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 Chapter 94 passed separately from that SancreEntry in
 `/mnt/work/openmw/campaigns/main-auto366`. The second wooden door starts
 open. The route passes through it, pulls the lever and checks the gate
-animation, activator chain and linked path points. Continue from SancreGate
-to free Rielus.
+animation, activator chain and linked path points. Chapter 95 (`main-auto367`) reloaded SancreGate,
+defeated the first Undead Blade and verified the conversation with Rielus,
+one freed spirit and stage 50. Continue from RielusFreed to the Hall of
+Judgment.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the
@@ -659,7 +661,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge` and `sancre-entry` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry` and `rielus` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.

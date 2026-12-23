@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'rielus': ('The first Blade', 'spirit', 'Freed from his undead body, Rielus tells of the curse on his companions.'),
     'sancre-descent': ('Beneath the ruins', 'lever', 'Beyond the dart passage, a lever lifts the gate into the ruins.'),
     'sancre-entry': ('Sancre Tor', 'ruins', 'Jauffre’s key opens the ruined fortress.'),
     'divines': ('Blood of the Divines', 'sancre', 'Jauffre entrusts the key to Sancre Tor to the champion of Kvatch.'),

@@ -195,6 +195,22 @@ class DeliveryTest(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'Incomplete Sancre Tor'):
                         course.check_sancre_gate({'references': refs})
 
+    def test_rielus_handles_contact_on_the_stairs_and_at_the_top(self):
+        from unittest.mock import Mock, call, patch
+        for hit in ('', 'melee hit committed: actor=' + form(0x364C8) + ' weapon=sword victim=dynamic:player'):
+            g = Mock()
+            g.since.return_value = hit
+            with self.subTest(hit=hit), patch.object(course.time, 'sleep'):
+                course.rielus(g)
+            path = course.route('rielus')
+            g.walk.assert_called_once_with(path[:17])
+            self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                             [f'step {x} {y} {z}' for x, y, z in path[17:18 if hit else None]])
+            g.kill.assert_called_once_with('0364c8', 55, reach=118, counter=True)
+            self.assertEqual(g.dialogue.call_args_list, [call(g.mark.return_value, line) for line in
+                             ('036647', '036662', '036666', '036667')])
+            g.save.assert_called_once_with('RielusFreed')
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
