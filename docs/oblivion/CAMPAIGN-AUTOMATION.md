@@ -220,6 +220,9 @@ the street after adding the manual one-pin unlock.
 Its Stump reload found Cingor pursuing from outside the house. Two
 travel attempts failed. Defending against the saved attacker cleared
 the way to the Market District and verified Stump and Cold.
+Run 491 stopped after ten chapters when a scamp kept attacking at
+Gnoll Mountain. Run 492 cleared the active pursuer before sheathing
+and verified Southbound without a retry.
 Run 489 stalled at Fort Redman after the mudcrab hit during the
 water crossing. Run 490 interrupted the walk, fought it, resumed the
 crossing and verified Fredas on the first attempt.

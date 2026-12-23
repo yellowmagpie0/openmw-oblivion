@@ -11,6 +11,20 @@ import run_dark_brotherhood as course
 
 class CourseTest(unittest.TestCase):
     @patch.object(course.time, 'sleep')
+    @patch.object(course, 'trek')
+    @patch.object(course, 'pursuers_on_load')
+    def test_southbound_clears_the_scamp_before_sheathing(self, pursuers, trek, sleep):
+        for hostile in (True, False):
+            g = Mock()
+            pursuers.return_value = {course.FORM + '18ae25'} if hostile else set()
+            with patch.object(course, 'sheathe', g.sheathe), patch('oblivion_campaign_map.travel', g.travel):
+                course.southbound(g)
+            actions = [name for name, _, _ in g.method_calls if name in ('kill', 'sheathe', 'travel')]
+            self.assertEqual(actions, (['kill'] if hostile else []) + ['sheathe', 'travel'])
+            if hostile:
+                g.kill.assert_called_once_with('18ae25', 45, reach=115, counter=True)
+
+    @patch.object(course.time, 'sleep')
     @patch.object(course, 'sheathe')
     @patch.object(course, 'guarded')
     def test_shaleez_approach_avoids_the_fire_support(self, guarded, sheathe, sleep):

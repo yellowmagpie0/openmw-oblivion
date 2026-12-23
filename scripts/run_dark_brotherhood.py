@@ -3292,6 +3292,10 @@ def southbound(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player GnollMountain', 180)
     time.sleep(4)
+    # A scamp can follow the player into Havilstein's camp.
+    if FORM + '18ae25' in pursuers_on_load(g):
+        g.kill('18ae25', 45, reach=115, counter=True)
+        time.sleep(1.5)
     sheathe(g)
     travel(g, 'Muck Valley Cavern')
     trek(g, 'Southbound')
