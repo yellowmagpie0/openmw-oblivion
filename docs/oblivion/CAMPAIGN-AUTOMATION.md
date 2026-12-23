@@ -854,6 +854,9 @@ CTest 17 stopped at the Lower Hall after 34 chapters. Run 196 reproduced
 the blocked entrance. Run 197 cleared the doorway, fought the two goblins
 with Baurus before climbing and verified both South and Hall from the
 same Works checkpoint on the first try.
+CTest 42 stalled at the Market District signpost three times after
+31 chapters. Run 340 approached the middle of the stairs from Sponsor,
+met Baurus and verified Drain without a retry.
 CTest 17 stalled twice in Works after Baurus stopped by the second
 mudcrab. Run 193 and attempt three both passed after waiting at the
 corner for him to catch up. This run changed during execution and
