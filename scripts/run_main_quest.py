@@ -2465,6 +2465,20 @@ def rending_halls(g):
     g.save('HallsRamp')
 
 
+def wait_for_detail(g):
+    from verify_bruma_gate_tower import PARTY
+    # Leave room inside the 1200-unit save check for movement during capture.
+    for _ in range(15):
+        for guard in PARTY:
+            pos = g.move('blocker ' + guard[-6:] + ' 1000')
+            if g.wait(pos, r'Course blocked (true|false)')[1] != 'true':
+                break
+        else:
+            return
+        time.sleep(1)
+    raise TimeoutError(f'{guard} still below the blade landing')
+
+
 def hall_ascent(g):
     from verify_bruma_hall_ascent import HALL_ENEMIES
     g.wait(0, 'Course player MQ10BrumaHall01 ', 180)
@@ -2481,6 +2495,7 @@ def hall_ascent(g):
     pos = g.move('use 056269')
     g.wait(pos, 'result=animated ref=' + FORM + '056269')
     g.walk(route('hall-blade'))
+    wait_for_detail(g)
     g.move('aim 056251 0')
     g.shot('blade')
     g.save('BeforeBlade')

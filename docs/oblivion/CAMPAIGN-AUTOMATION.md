@@ -1028,6 +1028,9 @@ the fight, then verified HallsRamp on its first attempt.
 CTest 40 stopped after 81 chapters when the last patrol attacked early.
 Run 325 rounded the pillar after combat and verified Swing, UpperExit
 and Balcony on its first attempt from that checkpoint.
+Run 353 saved while a guard was still too far down the ramp. Run 354
+checked all three distances before saving and verified BeforeBlade
+from the same HallsRamp checkpoint on the first attempt.
 Run 246 stalled against a pillar. Run 247 followed the patrol and verified Swing, UpperExit and Balcony.
 Run 306 reached Balcony with an explicit empty roll for 05620F. Both
 tower placements use LL1Daedra75 with a 25% empty chance. Run 307

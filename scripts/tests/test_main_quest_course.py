@@ -640,6 +640,21 @@ class DeliveryTest(unittest.TestCase):
             course.scamps(g)
         g.save.assert_not_called()
 
+    def test_blade_landing_waits_for_the_rear_guard(self):
+        from unittest.mock import Mock, patch
+        from verify_bruma_gate_tower import PARTY
+        g = Mock()
+        g.wait.side_effect = [(None, near) for near in ('true', 'true', 'false', 'true', 'true', 'true')]
+        with patch.object(course.time, 'sleep') as sleep:
+            course.wait_for_detail(g)
+            sleep.assert_called_once_with(1)
+            self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                             ['blocker ' + ref[-6:] + ' 1000' for ref in PARTY] * 2)
+            g.wait.side_effect = None
+            g.wait.return_value = (None, 'false')
+            with self.assertRaisesRegex(TimeoutError, 'below the blade landing'):
+                course.wait_for_detail(g)
+
     def test_blade_crossing_rounds_the_pillar_after_early_contact(self):
         from unittest.mock import Mock, patch
         from verify_bruma_hall_ascent import HALL_ENEMIES
