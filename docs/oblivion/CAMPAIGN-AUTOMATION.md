@@ -7,11 +7,11 @@ without progress files have no retry history.
 
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
-| Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-17/index.html` |
+| Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
 | Main quest through Sancre Tor entrance | 93 | 130 | 5 | `/mnt/work/openmw/campaigns/main-journal-54/index.html` |
 
-The December 22 Python gate passed 817 tests at fddbdd53f5 in
-`/mnt/work/openmw/campaigns/dark-auto-python41`. The remaining gates
+The December 23 Python gate passed 820 tests at b5c009a4b0 in
+`/mnt/work/openmw/campaigns/dark-auto-python42`. The remaining gates
 are single-invocation runs from each seed and main quest coverage inside
 Sancre Tor and beyond. The longest fresh runs so far verified 99 and 81
 chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
@@ -77,7 +77,7 @@ The default command plays 139 chapters from before recruitment through
 Listener, the first payment and the next weekly reset. Stop at
 `--through listener` for the end of Honor Thy Mother or `--through stipend`
 to include payment and a repeat refusal. The last chapter uses seven
-24-hour waits. The December 20 journal links 182 verified saves from
+24-hour waits. The December 23 journal links 182 verified saves from
 multiple invocations. An uninterrupted replay of all 139 chapters remains unverified.
 CTest 11 reached 61 chapters with one retry, then missed Gogron on
 all three attempts when he left for dinner at 18:00. Run 428 started
