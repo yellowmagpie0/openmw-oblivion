@@ -24,7 +24,9 @@ open. The route passes through it, pulls the lever and checks the gate
 animation, activator chain and linked path points. Chapter 95 (`main-auto367`) reloaded SancreGate,
 defeated the first Undead Blade and verified the conversation with Rielus,
 one freed spirit and stage 50. Chapter 96 (`main-auto368`) reloaded RielusFreed
-and crossed both halls. Continue from Judgment toward Casnar.
+and crossed both halls. Chapter 97 (`main-auto369`) defeated Casnar’s
+guardian and verified stage 51 and two freed spirits. Continue from
+CasnarFreed toward the prison.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the
@@ -661,7 +663,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry` and `rielus` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus` and `casnar` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
