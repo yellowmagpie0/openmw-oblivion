@@ -746,6 +746,9 @@ class DeliveryTest(unittest.TestCase):
         with patch.object(course, 'defeated_on_load', return_value=set()), patch.object(
                 course, 'fight_with_allies') as fight, patch.object(course, 'defend_detail'):
             course.turret(g)
+        route = [args[0] for name, args, _ in g.method_calls if name in ('move', 'walk')]
+        self.assertLess(route.index('approach 055a6e'), route.index([(74938,71683,363)]))
+        self.assertLess(route.index([(74938,71683,363)]), route.index('approach 055a6f'))
         self.assertEqual([c.args[1] for c in fight.call_args_list],
                          [form(0x55A6E), form(0x55A6F), form(0x17695D)])
 

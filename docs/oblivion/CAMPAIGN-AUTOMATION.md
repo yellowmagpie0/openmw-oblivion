@@ -979,6 +979,9 @@ second-line save. Run 171 lost Bendu at zero difficulty.
 Run 172 at −100 resumed the speech from line three, heard all replies and
 cleared three dynamically spawned scamps without guard losses. Runs 173 and 174 lost guards.
 175 verified the crossing after intercepting the scamps at full speed.
+CTest 44 lost a guard to the western scamp on each attempt after
+76 chapters. Run 350 intercepted it before passing the fork. The
+player killed all three attackers and verified NorthRoad without retrying.
 CTest 32 stalled after 74 chapters when the patrol moved beyond local
 search range. Run 299 drew bridge attackers on the return. Run 300
 intercepted all four, regrouped and verified Party. The bridge replay
