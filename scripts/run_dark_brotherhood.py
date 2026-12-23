@@ -2911,8 +2911,10 @@ def well(g):
     # Leave after dark to avoid combat outside the inn.
     wait_until(g, 1)
     door(g, '03850f', 'LeyawiinThreeSistersInn ')
-    g.walk(reversed(json.loads((DRIVER / 'paths.json').read_text())['caelia-stairs']))
-    g.walk([(12,-434,2)])
+    stairs = json.loads((DRIVER / 'paths.json').read_text())['caelia-stairs']
+    g.walk(reversed(stairs[2:]))
+    # Pass east of the late-night patron between the stairs and the door.
+    g.walk([(12,-65,0), (23,-236,0), (12,-434,2)])
     door(g, '03850b', 'LeyawiinCathedral')
     defend_leyawiin(g)
     travel(g, 'Castle Skingrad')

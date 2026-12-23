@@ -526,6 +526,9 @@ class CourseTest(unittest.TestCase):
             pursuers.return_value = {course.FORM + '0359bd'} if hostile else set()
             with patch.object(course, 'door', g.door), patch('oblivion_campaign_map.travel', g.travel):
                 course.well(g)
+            stairs, lobby = [c.args[0] for c in g.walk.call_args_list[:2]]
+            self.assertEqual(list(stairs)[-1], [-149, -27, 0])
+            self.assertTrue(all(x > 0 for x, y, z in lobby))
             actions = [name for name, args, _ in g.method_calls if name in ('door', 'travel', 'kill')]
             self.assertEqual(actions, ['door', 'door'] + (['kill'] if hostile else []) + ['travel', 'door'])
             g.travel.assert_called_once_with(g, 'Castle Skingrad')

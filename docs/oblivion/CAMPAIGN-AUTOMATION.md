@@ -13,7 +13,7 @@ without progress files have no retry history.
 The December 22 Python gate passed 817 tests at fddbdd53f5 in
 `/mnt/work/openmw/campaigns/dark-auto-python41`. The remaining gates
 are single-invocation runs from each seed and main quest coverage inside
-Sancre Tor and beyond. The longest fresh runs so far verified 97 and 81
+Sancre Tor and beyond. The longest fresh runs so far verified 99 and 81
 chapters respectively. For older failed jobs with `RESTORE-LIVE.txt`,
 extract the local snapshot archive before rerunning live-state comparisons.
 
@@ -234,6 +234,10 @@ that attacker and the two scamps. Two stalled in Leyawiin before the
 third verified Sisters.
 The failure screenshots showed the inn sign obstructing the approach.
 Run 462 stayed west of the sign and verified Sisters without a retry.
+CTest 30 stopped after 99 chapters when a patron blocked the inn exit
+on all three attempts. Runs 474 and 475 skirted him on the east from
+two Caelia saves. Both fought Cingor and verified Well and Vows without
+a retry.
 Run 463 verified Caelia but Cingor’s pursuit survived the overnight
 stay. Run 464 checked the saved engagement outside the inn and verified
 the Skingrad well and Vows without retries.
