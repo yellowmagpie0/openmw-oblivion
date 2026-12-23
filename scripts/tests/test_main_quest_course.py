@@ -561,12 +561,15 @@ class DeliveryTest(unittest.TestCase):
     def test_sigil_climb_stays_on_gallery_until_contact(self):
         from unittest.mock import Mock, patch
         upper = course.route('sigil-top')
-        for contact in (0, 2, 4):
-            with self.subTest(contact=contact), patch.object(course, 'fight_with_allies') as fight:
-                g = Mock()
+        for contact, z in ((0, -186), (2, -186), (4, -186), (2, 205)):
+            g = Mock()
+            with self.subTest(contact=contact, z=z), patch.object(course, 'fight_with_allies', g.fight) as fight:
+                g.wait.return_value = (None, str(z))
                 g.since.side_effect = [''] * contact + ['melee selection: actor=' + course.SIGIL_DEFENDERS[2]]
                 course.sigil_climb(g)
                 self.assertEqual([c.args[1] for c in fight.call_args_list], list(course.SIGIL_DEFENDERS))
+                actions = [name for name, _, _ in g.method_calls if name in ('fight', 'walk')]
+                self.assertEqual(actions[3:5], ['walk', 'fight'] if z > 0 else ['fight', 'walk'])
                 steps = [c.args[0] for c in g.move.call_args_list if c.args[0].startswith('step')]
                 self.assertEqual(steps, ['step %s %s %s' % tuple(xyz) for xyz in upper[2:2 + contact]])
                 self.assertEqual(g.walk.call_args.args[0], upper[2 + contact:])

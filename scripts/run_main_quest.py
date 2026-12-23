@@ -2619,9 +2619,16 @@ def sigil_climb(g):
     fight_with_allies(g, SIGIL_DEFENDERS[0], 55)
     # An upper patrol can see the party here and prevent waiting.
     g.walk(route('sigil-gallery'))
-    fight_with_allies(g, SIGIL_DEFENDERS[1], 55)
+    # The middle patrol may still be directly above the gallery.
+    pos = g.move('locate 095056')
+    location = g.wait(pos, r'Course location MQ10BrumaCitadelLord \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    upstairs = float(location[1]) > 0
+    if not upstairs:
+        fight_with_allies(g, SIGIL_DEFENDERS[1], 55)
     upper = route('sigil-top')
     g.walk([(-462,932,-190), (-595,764,-106), (-697,666,-6), *upper[:2]])
+    if upstairs:
+        fight_with_allies(g, SIGIL_DEFENDERS[1], 55)
     # Stay on the outside of the gallery until the patrol is in reach.
     # Charging straight across the center drops us two floors.
     contact = re.compile(r'(?:melee selection:|native death callback: .*) actor=' + SIGIL_DEFENDERS[2])

@@ -1044,6 +1044,10 @@ Run 314 saved before the rear guards arrived. Waiting alone in 319
 left them on the stairs three times. Run 320 stepped beyond the door
 to let Burd advance and checked all three positions before saving.
 High and Corridor passed on the first attempt from the same Balcony.
+Run 357 attacked the middle patrol from the floor below three times.
+Run 358 checked its height before engaging and reached BrumaStone.
+Run 359 repeated the climb from the Sigillum save in 336. Both passed
+on the first attempt.
 Run 326 missed one or more guard defenses against the Keeper on all
 three attempts. Runs 327–334 tried different distances on the near side
 of the bend. Runs 336 and 337 continued past the Keeper, verified all
