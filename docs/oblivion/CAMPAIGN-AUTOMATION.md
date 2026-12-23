@@ -916,6 +916,12 @@ Neither replay needed a retry.
 Run 282 found the orc in the northern alcove. Run 283 took the
 sentry first, retried the final fight and stopped on the direct return.
 Following the bend back from the alcove verified the walk to MineMouth.
+CTest 43 stalled at the northwest timber after 64 clean chapters.
+Runs 341–345 established that the post obstructs dagger attacks and
+that a ramp attack can interrupt the approach. Runs 346 and 347
+cleared the alcove with four Flares and melee at normal difficulty.
+Run 348 could not reliably cast a fifth. Run 349 allowed one stagger
+retry and verified all three kills and the rope on attempt three.
 CTest 37 lost all three opening fights in the mine. The vampire hit
 from beyond dagger range. Run 313 closed before counterattacking at
 zero difficulty and saved FirstBrother, then stopped at a timber post.

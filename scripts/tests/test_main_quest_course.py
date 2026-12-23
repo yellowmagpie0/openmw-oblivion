@@ -98,15 +98,24 @@ class DeliveryTest(unittest.TestCase):
     @unittest.mock.patch.object(course.time, "sleep")
     def test_mine_reaches_the_rope_side_of_the_post_from_the_north(self, sleep):
         from unittest.mock import Mock
-        g = Mock()
-        g.since.return_value = ''
-        g.wait.side_effect = [None, (None, 'true'), (None, '348'), (None, '230', '210'),
-                              (None, '2203', '1236'), (None, '1870', '1100'), None]
-        course.workings(g)
-        steps = [c.args[0] for c in g.move.call_args_list if c.args[0].startswith('step ')]
-        self.assertEqual(steps[-4:], ['step 1762 800 -96', 'step 1785 999 -98',
-                                      'step 1906 1173 -94', 'step 2042 1258 -98'])
-        g.save.assert_called_with('PullRope')
+        for x, y in [('2203', '1236'), ('1678', '1518')]:
+            g = Mock()
+            g.since.return_value = ''
+            casts = 5 if x == '1678' else 0
+            cast = Mock()
+            cast.group.side_effect = ['onehandstagger'] + ['native cast release'] * 4
+            g.wait.side_effect = [None, (None, 'true'), (None, '348'), (None, '230', '210'),
+                                  (None, x, y), *([cast] * casts), (None, '1870', '1100'), None]
+            course.workings(g)
+            steps = [c.args[0] for c in g.move.call_args_list if c.args[0].startswith('step ')]
+            self.assertEqual(sum(c.args == ('c',) for c in g.key.call_args_list), casts)
+            if x == '1678':
+                self.assertEqual(steps[-3:], ['step 1762 800 -96', 'step 1785 999 -98', 'step 1794 1152 -86'])
+                g.kill.assert_any_call('09820b', 45, 24, counter=True)
+            else:
+                self.assertEqual(steps[-4:], ['step 1762 800 -96', 'step 1785 999 -98',
+                                              'step 1906 1173 -94', 'step 2042 1258 -98'])
+            g.save.assert_called_with('PullRope')
 
     def test_mine_opens_wall_early_only_for_a_trapped_brother(self):
         from unittest.mock import Mock, call, patch

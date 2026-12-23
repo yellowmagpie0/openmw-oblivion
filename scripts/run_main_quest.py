@@ -1868,10 +1868,12 @@ def workings(g):
     pos = g.move('stance')
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
         g.key('f')
-    g.walk(MINE_RAMP)
+    hit = re.compile('melee hit committed: actor=' + FORM + '098209 .*victim=dynamic:player')
+    g.walk(MINE_RAMP[:-1])
+    if not hit.search(g.since(0)):
+        g.move('step ' + ' '.join(map(str, MINE_RAMP[-1])), interrupt=hit)
     pos = g.move('locate 098209')
     first = float(g.wait(pos, r'Course location GuttedMine \(([-.0-9]+),')[1])
-    hit = re.compile('melee hit committed: actor=' + FORM + '098209 .*victim=dynamic:player')
     for x, y, z in MINE_DRIFT[1:]:
         if x >= first - 120 or hit.search(g.since(0)):
             break
@@ -1890,7 +1892,8 @@ def workings(g):
     second = g.wait(pos, r'Course location GuttedMine \(([-.0-9]+), ([-.0-9]+),')
     behind_wall = float(second[1]) > 2400
     east = 1900 < float(second[1]) <= 2400 and float(second[2]) < 850
-    north = 1900 < float(second[1]) <= 2400 and float(second[2]) > 1100
+    north = not behind_wall and float(second[2]) > 1100
+    alcove = north and float(second[1]) < 1800
     joined = False
     if behind_wall:
         g.walk([(1780,950,-96), (1982,970,-90), (2185,988,-90), (2327,1063,-96)])
@@ -1903,11 +1906,39 @@ def workings(g):
             hit = re.compile('melee hit committed: actor=' + FORM + '09820b .*victim=dynamic:player')
             # Pass west of the timber post before turning toward the patrol.
             bend = [(1906,1173,-94), (2042,1258,-98)] if north else [(2074,991,-100), (2073,841,-102)]
+            if alcove:
+                bend = [(1794,1152,-86)]
+                g.key('Tab')
+                time.sleep(1)
+                g.click(854,456)
+                time.sleep(.5)
+                g.key('Escape')
             for x, y, z in [(1762,800,-96), (1785,999,-98), *bend]:
                 if hit.search(g.since(0)):
                     break
                 g.move(f'step {x} {y} {z}', interrupt=hit)
-        g.kill('09820b', 58, 24, counter=True)
+        if alcove:
+            dead = 'actor=' + FORM + '09820b killer='
+            # The timber blocks dagger swings. Cast from the passage and
+            # retry a staggered cast once before closing for melee.
+            remaining = 4
+            for _ in range(5):
+                if not remaining or dead in g.since(0):
+                    break
+                pos = g.move('aim 09820b 55')
+                g.key('c')
+                release = 'native cast release: spell=' + FORM + '0a97df applied=1'
+                event = g.wait(pos, release + '|animation playing: ref="Player" group=onehandstagger', 6)
+                if 'onehandstagger' in event.group():
+                    time.sleep(2.1)
+                    continue
+                remaining -= 1
+                time.sleep(1.7)
+            if dead not in g.since(0):
+                g.kill('09820b', 45, 24, counter=True)
+            g.walk([(1906,1173,-94)])
+        else:
+            g.kill('09820b', 58, 24, counter=True)
         if east:
             # A pursuer can round the post just after the second death.
             time.sleep(4)
