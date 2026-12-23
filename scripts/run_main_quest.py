@@ -2816,14 +2816,25 @@ def rielus(g):
     g.save('RielusFreed')
 
 
-def check_rielus(state):
+def check_rielus(state, cell=0x33FD1):
     from verify_sancre_shrine import QUEST
     quest = next(q for q in state['quests'] if q['quest'] == QUEST)
     ghost = next(r for r in state['references'] if r['key'] == form(0x364C9))
     script = next(s for s in state['script_instances'] if s['unit'] == form(0x26EAC) + '@oblivion.esm/quest/unit=0')
-    require(state['player']['cell'] == form(0x33FD1) and state['player']['actor_values']['health.current'] > 0
+    require(state['player']['cell'] == form(cell) and state['player']['actor_values']['health.current'] > 0
             and quest['running'] and quest['stage'] == 50 and ghost['enabled']
             and script['locals'][0] == {'type': 'number', 'value': 1}, 'Expected Rielus to be the first freed Blade')
+
+
+def judgment(g):
+    g.wait(0, 'Course player SancreTor01 ', 180)
+    g.walk(route('sancre-exit'))
+    cross(g, '033fd3', 'SancreTorHub')
+    g.walk(route('sancre-hub'))
+    g.move('aim 0341fc 60')
+    g.shot('hall')
+    cross(g, '0341fc', 'SancreTor02')
+    g.save('Judgment')
 
 
 def closure_award(log):
@@ -3047,6 +3058,10 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'Judgment':
+            check_rielus(state, 0x3447B)
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(ref) for ref in (0x33FD3, 0x341FC)])
         elif path.stem == 'RielusFreed':
             check_rielus(state)
             if saving:
@@ -3674,6 +3689,7 @@ CHAPTERS = {
     'sancre-entry': (sancre_entry, ['SancreApproach', 'SancreEntry']),
     'sancre-descent': (sancre_descent, ['SancreGate']),
     'rielus': (rielus, ['RielusFreed']),
+    'judgment': (judgment, ['Judgment']),
 }
 
 

@@ -23,8 +23,8 @@ Chapter 94 passed separately from that SancreEntry in
 open. The route passes through it, pulls the lever and checks the gate
 animation, activator chain and linked path points. Chapter 95 (`main-auto367`) reloaded SancreGate,
 defeated the first Undead Blade and verified the conversation with Rielus,
-one freed spirit and stage 50. Continue from RielusFreed to the Hall of
-Judgment.
+one freed spirit and stage 50. Chapter 96 (`main-auto368`) reloaded RielusFreed
+and crossed both halls. Continue from Judgment toward Casnar.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the

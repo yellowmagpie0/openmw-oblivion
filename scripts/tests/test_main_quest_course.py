@@ -211,6 +211,26 @@ class DeliveryTest(unittest.TestCase):
                              ('036647', '036662', '036666', '036667')])
             g.save.assert_called_once_with('RielusFreed')
 
+    def test_judgment_enters_both_halls_with_only_rielus_freed(self):
+        from unittest.mock import Mock, call
+        g = Mock()
+        course.judgment(g)
+        self.assertEqual([c for c in g.method_calls if c[0] in ('walk', 'move', 'save')], [
+            call.walk(course.route('sancre-exit')), call.move('use 033fd3'),
+            call.walk(course.route('sancre-hub')), call.move('aim 0341fc 60'),
+            call.move('use 0341fc'), call.save('Judgment')])
+        freed = {'type': 'number', 'value': 1}
+        state = {'quests': [{'quest': form(0x1E72B), 'stage': 50, 'running': True}],
+                 'references': [{'key': form(0x364C9), 'enabled': True}],
+                 'script_instances': [{'unit': form(0x26EAC) + '@oblivion.esm/quest/unit=0', 'locals': [freed]}],
+                 'player': {'cell': form(0x3447B), 'actor_values': {'health.current': 10}}}
+        course.check_rielus(state, 0x3447B)
+        with self.assertRaises(ValueError):
+            course.check_rielus(state)
+        for freed['value'] in (0, 2):
+            with self.assertRaises(ValueError):
+                course.check_rielus(state, 0x3447B)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
