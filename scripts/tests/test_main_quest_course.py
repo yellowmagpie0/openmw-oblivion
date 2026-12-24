@@ -743,6 +743,21 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, f'closed-oblivion-gate ref={GATES[-1]}', 120)
         g.save.assert_called_once_with('GreatSigilStoneTaken')
 
+    def test_savage_garden_requires_cast_and_portal_light_before_crossing(self):
+        from unittest.mock import Mock, patch, call
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.savage_garden(g)
+        self.assertEqual(g.save.call_args_list, [call('MartinCastsOpenPortal'), call('PortalOpen'), call('SavageGarden')])
+        g.move.assert_any_call('use 0653d7', 45)
+        g.move.assert_called_with('idle', 90)
+        g.reset_mock()
+        g.wait.side_effect = [None, None, TimeoutError('portal light')]
+        with self.assertRaises(TimeoutError):
+            course.savage_garden(g)
+        g.save.assert_called_once_with('MartinCastsOpenPortal')
+        g.move.assert_not_called()
+
     def test_portal_request_waits_for_martin_and_accepts_the_ritual(self):
         from unittest.mock import Mock, patch, call
         g = Mock()

@@ -3689,6 +3689,25 @@ def portal_request(g):
     g.save('MartinOpensPortal')
 
 
+def savage_garden(g):
+    from verify_paradise_portal import MARTIN, LIGHT, PARADISE
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.wait(0, f'Native AI package done: actor={MARTIN} package={form(0x872D6)}', 180)
+    g.save('MartinCastsOpenPortal')
+    g.wait(0, f'enable ref={LIGHT}', 90)
+    g.move('aim 0653d7 100')
+    time.sleep(1)
+    g.shot('portal')
+    g.save('PortalOpen')
+    pos = g.move('use 0653d7', 45)
+    g.wait(pos, f'setstage quest={PARADISE} stage=20', 150)
+    g.move('idle', 90)
+    g.wait(g.mark(), 'Course player ', 60)
+    time.sleep(2)
+    g.shot('garden')
+    g.save('SavageGarden')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4001,6 +4020,15 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem in ('MartinCastsOpenPortal', 'PortalOpen', 'SavageGarden'):
+            from verify_paradise_portal import check_state as portal_state, check_ritual
+            checkpoint = {'MartinCastsOpenPortal': 'cast', 'PortalOpen': 'open', 'SavageGarden': 'arrived'}
+            portal_state(state, path, checkpoint[path.stem])
+            if path.stem == 'SavageGarden':
+                if saving:
+                    check_ritual(out / 'process.log')
+                else:
+                    portal_state(loaded_snapshot(out), path, 'reloaded')
         elif path.stem == 'MartinOpensPortal':
             from verify_paradise_portal import check_state as portal_state, PARADISE
             portal_state(state, path, 'before')
@@ -4909,6 +4937,7 @@ CHAPTERS = {
     'great-delivery': (great_delivery, ['ParadiseAssigned']),
     'ritual-return': (ritual_return, ['ParadiseAtCloudRulerTemple']),
     'portal-request': (portal_request, ['MartinOpensPortal']),
+    'savage-garden': (savage_garden, ['MartinCastsOpenPortal', 'PortalOpen', 'SavageGarden']),
 }
 
 

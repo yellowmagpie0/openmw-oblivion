@@ -55,6 +55,12 @@ def check_state(state, path, checkpoint):
                 and state["player"]["cell"] == form(0x2F26E), f"{path}: portal animation or arrival cell")
 
 
+def check_ritual(log):
+    verify_events(log, [f"Native AI package done: actor={MARTIN} package={form(0x872D6)}",
+                        f"disable ref={WELKYND}", f"disable ref={SIGIL}", f"enable ref={LIGHT}",
+                        f"setstage quest={PARADISE} stage=20"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("before", "cast", "expired", "open", "arrived", "reloaded", "log"):
@@ -63,7 +69,5 @@ if __name__ == "__main__":
     for key, path in vars(args).items():
         if key != "log":
             check_save(path, key)
-    verify_events(args.log, [f"Native AI package done: actor={MARTIN} package={form(0x872D6)}",
-                             f"disable ref={WELKYND}", f"disable ref={SIGIL}", f"enable ref={LIGHT}",
-                             f"setstage quest={PARADISE} stage=20"])
+    check_ritual(args.log)
     print("Verified the player statue, Martin's self-cast, the portal ritual and arrival in Paradise through reload.")

@@ -98,7 +98,10 @@ travelled straight from the battlefield to Cloud Ruler Temple and verified
 the assignment, fame and Great Hall on attempt one. Continue from
 ParadiseAtCloudRulerTemple. Chapter 140 (`main-auto644`) waited ten
 hours for Martin. Both dialogue responses and stage 15 verified on
-attempt one with both stones still in place. Resume from MartinOpensPortal.
+attempt one with both stones still in place. Chapter 141 passed twice in
+`main-auto645` and `main-auto646`. The second replay waited for the garden
+to render. Martin’s cast, statue identity and gear, both stones, the portal
+and the arrival verified. Resume from SavageGarden in run 646.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
