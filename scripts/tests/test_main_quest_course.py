@@ -681,6 +681,33 @@ class DeliveryTest(unittest.TestCase):
                          ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'])
         self.assertEqual(course.CHAPTERS['siege'][1][-1], 'InsideGreatGate')
 
+    def test_rampart_requires_the_correct_parent_and_an_activated_latch(self):
+        from unittest.mock import patch
+        parent = {'value': form(0x09C233)}
+        activated = {'value': 1}
+        state = {'script_instances': [
+            {'context': form(0x00B516), 'locals': [parent, None, {'value': 1}]},
+            {'context': form(0x09C233), 'locals': [None] * 4 + [activated]}]}
+        course.check_rampart(state)
+        for flag in (parent, activated):
+            with patch.dict(flag, value=0), self.assertRaisesRegex(ValueError, 'latch'):
+                course.check_rampart(state)
+
+    def test_rampart_latch_requires_the_switch_and_its_linked_activation(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        linked = f'activate-script ref={form(0x09C233)} activator={form(0x00B516)}'
+        with patch.object(course.time, 'sleep'):
+            course.rampart(g)
+        g.walk.assert_called_once_with(course.route('rampart-rise'))
+        g.wait.assert_called_with(g.move.return_value, linked)
+        g.save.assert_called_once_with('GreatGateRampartOpen')
+        g.reset_mock()
+        g.wait.side_effect = [None, TimeoutError('latch')]
+        with self.assertRaisesRegex(TimeoutError, 'latch'):
+            course.rampart(g)
+        g.save.assert_not_called()
+
     def test_smoke_and_scorch_uses_the_lower_passage_to_the_guard_tower(self):
         from unittest.mock import Mock, patch
         g = Mock()

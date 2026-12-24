@@ -11,6 +11,7 @@ MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
     'smoke-passage': ('Beneath the ramparts', 'passage', 'The lower passage winds around to the north guard tower.'),
+    'rampart': ('The rampart switch', 'latch', 'At the top of the north guard tower, Bendu releases the latch on the western rampart.'),
     'smoke': ('The Smoke and Scorch', 'smoke', 'A cave beyond the northern road offers a way beneath the ramparts.'),
     'north-tower': ('The western crossing', 'west', 'Bendu crosses the lava channel high above the siege engine and descends the western tower.'),
     'masher': ('Above the lava', 'bridge', 'Bendu rides the Corpse Masher and climbs the spiral ramp to the high bridge.'),

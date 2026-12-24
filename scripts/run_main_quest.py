@@ -3557,6 +3557,17 @@ def smoke_passage(g):
     g.save('GreatGateNorthGuard')
 
 
+def rampart(g):
+    g.wait(0, 'Course player MQ14OblivionTowerLeft03 ', 180)
+    g.move('step -209 37 533', 50)
+    g.walk(route('rampart-rise'))
+    pos = g.move('use 00b516')
+    g.wait(pos, f'activate-script ref={form(0x09C233)} activator={form(0x00B516)}')
+    g.shot('latch')
+    time.sleep(3)
+    g.save('GreatGateRampartOpen')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3716,12 +3727,23 @@ GREAT_GATE_CELLS = {
     'GreatGateWestRoad': 0x045FA6,
     'SmokeAndScorch': 0x016650,
     'GreatGateNorthGuard': 0x0461F8,
+    'GreatGateRampartOpen': 0x0461F8,
 }
+
+
+def check_rampart(state):
+    scripts = {s['context']: s['locals'] for s in state['script_instances']
+               if s['context'] in (form(0x00B516), form(0x09C233))}
+    switch = scripts[form(0x00B516)]
+    require(switch[0]['value'] == form(0x09C233) and switch[2]['value'] == 1
+            and scripts[form(0x09C233)][4]['value'] == 1, 'Western rampart latch did not open')
 
 
 def verify_gate_timer(out, path, state, saving, previous):
     from verify_great_gate_entry import GREAT_GATE, check_timer
     cell = GREAT_GATE_CELLS[path.stem]
+    if path.stem == 'GreatGateRampartOpen':
+        check_rampart(state)
     elapsed = check_timer(state, path, cell)
     if not saving:
         resumed = check_timer(loaded_snapshot(out), path, cell)
@@ -3745,6 +3767,9 @@ def verify_gate_timer(out, path, state, saving, previous):
         verify_events(out / 'process.log', [f'result=teleport ref={form(0x0462A6)}'])
     elif path.stem == 'GreatGateNorthGuard':
         verify_events(out / 'process.log', [f'result=teleport ref={form(0x017538)}'])
+    elif path.stem == 'GreatGateRampartOpen':
+        verify_events(out / 'process.log', [f'playgroup ref={form(r)} group=forward played=true'
+                                           for r in (0x09C127, 0x00B516, 0x09C233)])
     return elapsed
 
 
@@ -4695,6 +4720,7 @@ CHAPTERS = {
     'north-tower': (north_tower, ['GreatGateWestRoad']),
     'smoke': (smoke, ['SmokeAndScorch']),
     'smoke-passage': (smoke_passage, ['GreatGateNorthGuard']),
+    'rampart': (rampart, ['GreatGateRampartOpen']),
 }
 
 
@@ -4704,4 +4730,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100})
