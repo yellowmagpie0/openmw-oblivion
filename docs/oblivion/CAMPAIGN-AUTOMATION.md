@@ -81,8 +81,9 @@ Heal Minor Wounds three times, defeated the Keeper and took only the
 Sigil Key on attempt one. Runs 632–634 exposed loading and tooltip
 timing issues. The replay verifies player credit and both inventories.
 Chapter 135 (`main-auto636`) climbed the Vaults on attempt one. Both
-teleports and the inner door animation verified. Continue from
-WorldBreakerBalcony with 579 of 900 seconds elapsed.
+teleports and the inner door animation verified. Chapter 136
+(`main-auto637`) climbed from the balcony to the Great Sigil Stone on
+attempt one. Resume from BeforeGreatSigilStone with 743 seconds elapsed.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

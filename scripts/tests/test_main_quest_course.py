@@ -728,6 +728,16 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(course.verify_gate_timer(Path('.'), save, state, True, 460), 500)
             events.assert_called_once_with(Path('process.log'), [f'actor={keeper["key"]} killer=dynamic:player'])
 
+    def test_great_sigillum_stops_before_activation(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.great_sigillum(g)
+        self.assertEqual(g.move.call_args_list, [call('use 017165'), call('aim 03844f 45')])
+        self.assertEqual(g.save.call_args_list, [call('GreatSigillum'), call('BeforeGreatSigilStone')])
+        self.assertEqual(course.route('great-sigillum')[-1], [15, -107, 231])
+        g.shot.assert_called_once_with('great-stone')
+
     def test_vaults_wait_for_the_inner_door_before_the_upper_climb(self):
         from unittest.mock import Mock, call
         g = Mock()

@@ -3623,6 +3623,18 @@ def vaults(g):
     g.save('WorldBreakerBalcony')
 
 
+def great_sigillum(g):
+    g.wait(0, 'Course player MQ14OblivionCitadel ', 180)
+    g.walk(route('breaker-balcony'))
+    cross(g, '017165', 'MQ14OblivionCitadelLord')
+    g.save('GreatSigillum')
+    g.walk(route('great-sigillum'))
+    g.move('aim 03844f 45')
+    time.sleep(.6)
+    g.shot('great-stone')
+    g.save('BeforeGreatSigilStone')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3787,6 +3799,8 @@ GREAT_GATE_CELLS = {
     'SigilKeeperKey': 0x0461FB,
     'VaultsOfEndTimes': 0x01659E,
     'WorldBreakerBalcony': 0x0461FB,
+    'GreatSigillum': 0x0165A0,
+    'BeforeGreatSigilStone': 0x0165A0,
 }
 
 
@@ -3843,6 +3857,11 @@ def verify_gate_timer(out, path, state, saving, previous):
     elif path.stem == 'WorldBreakerBalcony':
         verify_events(out / 'process.log', [f'result=animated ref={form(0x0A243F)}',
                                             f'result=teleport ref={form(0x017A25)}'])
+    elif path.stem == 'GreatSigillum':
+        verify_events(out / 'process.log', [f'result=teleport ref={form(0x017165)}'])
+    elif path.stem == 'BeforeGreatSigilStone':
+        require(math.dist(state['player']['position'][:3], (15,-107,231)) < 100, 'Missed the Great Sigil Stone')
+        require(count(state['player'], 0x03844E) == 0, 'Already carrying a Great Sigil Stone')
     return elapsed
 
 
@@ -4797,6 +4816,7 @@ CHAPTERS = {
     'world-breaker': (world_breaker, ['WorldBreaker']),
     'breaker-key': (breaker_key, ['SigilKeeperKey']),
     'vaults': (vaults, ['VaultsOfEndTimes', 'WorldBreakerBalcony']),
+    'great-sigillum': (great_sigillum, ['GreatSigillum', 'BeforeGreatSigilStone']),
 }
 
 
@@ -4806,4 +4826,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100})
