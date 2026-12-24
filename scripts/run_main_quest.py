@@ -1511,8 +1511,21 @@ def approach_jauffre(g, *, follow_outside=False, follow_east=False):
         g.walk([(650,285,-383)])
         cross(g, '000afe', cell)
     elif follow_outside and cell.startswith('CloudRulerTempleExterior'):
+        departure = pos
         pos = g.move('talk 031468', 60)
         g.wait(pos, 'Course player CloudRulerTempleExterior', 90)
+        try:
+            return g.move('talk 01cb98', 60), cell
+        except RetryableAction:
+            # We can pass each other in the doorway while he returns inside.
+            if not re.search('actor=' + re.escape(FORM) + '01cb98 .*reason=door-transition-complete',
+                             g.since(departure)):
+                raise
+            pos = g.move('locate 01cb98')
+            cell = g.wait(pos, r'Course location (\w+)')[1]
+            if cell != 'CloudRulerTempleGreatHall':
+                raise
+            cross(g, '031494', cell)
     pos = g.move('talk 01cb98', 60)
     return pos, cell
 

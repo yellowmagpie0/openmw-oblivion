@@ -31,6 +31,11 @@ then stuck on the north edge of the opening before Casnar three times.
 Run `main-auto692` centered the approach and passed both Casnar and the
 return to PrisonEntrance without retries.
 
+Main CTest 54 passed Works without retries but stopped after 49 chapters.
+Jauffre returned to the hall while Bendu went outside. Run `main-auto698`
+tracked him back through the door, heard his orders and found Steffan
+on the first attempt from BookDelivered.
+
 Main CTest 53 stopped after 33 chapters. When the last crab drew Bendu
 out of escort range, he ran into a wall trying to rejoin Baurus. From
 the same Sluice save, runs `main-auto690` and `main-auto691` each passed
