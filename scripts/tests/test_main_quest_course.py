@@ -797,6 +797,26 @@ class DeliveryTest(unittest.TestCase):
             g.dialogue.assert_called_with(g.move.return_value, '0473c7')
             g.save.assert_called_with('EldamilRemovesBands')
 
+    def test_main_quest_route_names_are_unique(self):
+        import json
+        pairs = json.loads((course.DATA / 'main_quest_paths.json').read_text(), object_pairs_hook=list)
+        seen = set()
+        for name, _ in pairs:
+            self.assertNotIn(name, seen)
+            seen.add(name)
+        self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
+        self.assertEqual(course.route('throne')[0], [660, -455, -512])
+
+    def test_mankar_speech_requires_all_eleven_responses(self):
+        from verify_paradise_return import PARADISE, check_speech
+        state = {'player': {'cell': form(0x1FB1E), 'inventory': []},
+                 'quests': [{'quest': PARADISE, 'stage': 80}],
+                 'spoken_dialogue_infos': list(map(form, range(0x8B09E, 0x8B0A9)))}
+        check_speech(state)
+        state['spoken_dialogue_infos'].pop(5)
+        with self.assertRaisesRegex(ValueError, 'eleven'):
+            check_speech(state)
+
     def test_palace_rejects_missing_mankar_and_an_inherited_amulet(self):
         from verify_paradise_return import MANKAR, PARADISE, AMULET
         cell = form(0x1FB1E)

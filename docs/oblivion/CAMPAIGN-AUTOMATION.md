@@ -135,7 +135,10 @@ the upper bend. Only 3.91 health remained. The player has no Amulet
 and Mankar is in 01fb1e without fixture edits. Chapter 149 (`main-auto665`)
 rested for an hour, recovered to 126 health and accepted Ruma’s
 invitation. Palace entry with Mankar present and no Amulet passed on
-attempt one. Continue from CaracAgaialor.
+attempt one. Chapter 150 (`main-auto667`) reached Mankar and verified
+the eleven responses and stages 78–80 on the first attempt. Run 666
+exposed a route name collision with Bruma Castle. Route names now have
+a uniqueness test. Continue from MankarChallenge.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
