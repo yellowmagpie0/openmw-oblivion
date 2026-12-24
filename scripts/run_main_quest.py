@@ -3568,6 +3568,19 @@ def rampart(g):
     g.save('GreatGateRampartOpen')
 
 
+def world_breaker(g):
+    g.wait(0, 'Course player MQ14OblivionTowerLeft03 ', 180)
+    g.walk(route('rampart-down'))
+    cross(g, '016681', 'MQ14OblivionTower')
+    road = route('breaker-road')
+    g.walk(road[:3])
+    g.move('aim 0462a5 410')
+    g.shot('citadel')
+    g.walk(road[3:])
+    cross(g, '0462a5', 'MQ14OblivionCitadel')
+    g.save('WorldBreaker')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3728,6 +3741,7 @@ GREAT_GATE_CELLS = {
     'SmokeAndScorch': 0x016650,
     'GreatGateNorthGuard': 0x0461F8,
     'GreatGateRampartOpen': 0x0461F8,
+    'WorldBreaker': 0x0461FB,
 }
 
 
@@ -3770,6 +3784,8 @@ def verify_gate_timer(out, path, state, saving, previous):
     elif path.stem == 'GreatGateRampartOpen':
         verify_events(out / 'process.log', [f'playgroup ref={form(r)} group=forward played=true'
                                            for r in (0x09C127, 0x00B516, 0x09C233)])
+    elif path.stem == 'WorldBreaker':
+        verify_events(out / 'process.log', ['result=teleport ref=' + form(r) for r in (0x016681, 0x0462A5)])
     return elapsed
 
 
@@ -4721,6 +4737,7 @@ CHAPTERS = {
     'smoke': (smoke, ['SmokeAndScorch']),
     'smoke-passage': (smoke_passage, ['GreatGateNorthGuard']),
     'rampart': (rampart, ['GreatGateRampartOpen']),
+    'world-breaker': (world_breaker, ['WorldBreaker']),
 }
 
 
@@ -4730,4 +4747,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100})

@@ -693,6 +693,17 @@ class DeliveryTest(unittest.TestCase):
             with patch.dict(flag, value=0), self.assertRaisesRegex(ValueError, 'latch'):
                 course.check_rampart(state)
 
+    def test_world_breaker_leaves_the_tower_and_follows_the_full_bridge(self):
+        from unittest.mock import Mock
+        g = Mock()
+        course.world_breaker(g)
+        down, start, end = [c.args[0] for c in g.walk.call_args_list]
+        self.assertEqual(down, course.route('rampart-down'))
+        self.assertEqual(start + end, course.route('breaker-road'))
+        self.assertEqual([c.args[0] for c in g.move.call_args_list if c.args[0].startswith('use ')],
+                         ['use 016681', 'use 0462a5'])
+        g.save.assert_called_once_with('WorldBreaker')
+
     def test_rampart_latch_requires_the_switch_and_its_linked_activation(self):
         from unittest.mock import Mock, patch
         g = Mock()

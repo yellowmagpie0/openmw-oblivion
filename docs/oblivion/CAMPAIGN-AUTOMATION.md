@@ -74,8 +74,9 @@ high bridge west, descended the opposite tower and crossed the Smoke
 and Scorch via the opening in the cave floor. All three passed on attempt
 one. Chapter 132 (`main-auto630`) rode the north tower lift, climbed
 the spiral and activated switch 00b516 on the first try. Reinspection
-verified the switch and latch 09c233. Continue from GreatGateRampartOpen
-with 375 of 900 seconds elapsed.
+verified the switch and latch 09c233. Chapter 133 (`main-auto631`)
+descended the spiral and crossed the bridge into World Breaker on the
+first try. Continue from WorldBreaker with 461 of 900 seconds elapsed.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
@@ -95,7 +96,7 @@ without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from the World Breaker approach onward. For older failed jobs with
+and automation from the Sigil Keeper onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -104,7 +105,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Great Gate rampart switch.
+The main quest currently covers the shore through entry into World Breaker.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
