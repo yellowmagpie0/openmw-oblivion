@@ -271,26 +271,26 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'sheathe')
     def test_oak_only_fights_active_pursuers(self, sheathe, door, travel, sleep):
         (self.out / 'events.jsonl').write_text(json.dumps({'event': 'load-complete', 'live': 'load.json'}))
-        for targets in ([], ['0462c8'], ['0462c1'], ['06de9a'], ['06de54'],
-                        ['0462c8', '0462c1', '06de9a', '06de54']):
+        for targets in ([], ['0462c8'], ['0462c1'], ['06de9a'], ['06de54'], ['06de55'],
+                        ['0462c8', '0462c1', '06de9a', '06de54', '06de55']):
             with self.subTest(targets=targets):
                 g = Mock(out=self.out)
                 engagements = [
                     {'first': course.FORM + ref,
                      'second': 'dynamic:player:1' if ref in targets else course.FORM + '000001'}
-                    for ref in ('0462c8', '0462c1', '06de9a', '06de54')
+                    for ref in ('0462c8', '0462c1', '06de9a', '06de54', '06de55')
                 ]
                 (self.out / 'load.json').write_text(json.dumps({'native_combat_engagements': engagements}))
                 g.since.return_value = ''
                 g.wait.return_value = (None, 'true')
                 course.oak(g)
                 self.assertEqual([attack.args[0] for attack in g.kill.call_args_list], targets)
-                if '06de54' in targets:
+                if '06de54' in targets or '06de55' in targets:
                     g.reset_mock()
                     g.wait.return_value = (None, 'false')
                     course.oak(g)
                     self.assertEqual([a.args[0] for a in g.kill.call_args_list],
-                                     [t for t in targets if t not in ('06de9a', '06de54')])
+                                     [t for t in targets if t not in ('06de9a', '06de54', '06de55')])
                 travel.assert_called_with(g, 'Chorrol South Gate')
                 g.save.assert_called_with('Kin')
 

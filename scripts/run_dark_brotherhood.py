@@ -3975,7 +3975,7 @@ def oak(g):
         guarded(g, 'out-leafrot')
     door(g, '031b2f', 'LeafrotCaveExterior')
     # A mudcrab from the trail may still prevent travel outside.
-    for crab in ('06de9a', '06de54'):
+    for crab in ('06de9a', '06de54', '06de55'):
         if FORM + crab in pursuers:
             # Combat records can survive all the way from the river bank.
             pos = g.move('blocker ' + crab + ' 6000')

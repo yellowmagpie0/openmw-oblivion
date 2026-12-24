@@ -367,6 +367,11 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Run `dark-auto509` continued from the river through Sands but stopped
+when a third mudcrab blocked travel outside Leafrot Cave. Run `dark-auto510`
+checked 06DE55 among the nearby pursuers and passed Oak and Kin on
+attempt one.
+
 CTest 42 stopped after 71 chapters. A pursuer kept the camp unsafe for
 the overnight wait on all three attempts. Run `dark-auto508` saw the same
 rest flags (12) and crossed after dark on attempt one. Required waits
