@@ -68,12 +68,14 @@ uses this longer siege chapter in place of run 619. Chapter 128
 (`main-auto624`) rode the Corpse Masher and crossed the upper platform
 on attempt one. Runs 622 and 623 showed that navigation toward the high
 door from below misses the spiral ramp. The timer advanced at both
-checkpoints. Chapter 129 (`main-auto626`) verified both doors across the high
-bridge and down to the northern road. In run 625 the grid led through
-the Blood Fountain. Going around it passed on attempt one. The animation
-played at 00c6cc but 09d83c logged `deferred command=cast` and health
-stayed at 65.37. The route does not rely on healing. Continue from
-GreatGateNorthernRoad to the Smoke and Scorch.
+checkpoints. The east road in run 626 led to a lethal lava crossing in
+run 627. Chapters 129–131 (`main-auto628` and `main-auto629`) took the
+high bridge west, descended the opposite tower and crossed the Smoke
+and Scorch via the opening in the cave floor. All three passed on attempt
+one. Continue from GreatGateNorthGuard with 276 of 900 seconds elapsed.
+On the discarded east route the Blood Fountain animation played at
+00c6cc but 09d83c logged `deferred command=cast` and health stayed
+at 65.37. The western crossing does not depend on the fountain.
 The Python gate passed 876 tests at 26b3c1a653 in `dark-auto-python49`.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
@@ -90,7 +92,7 @@ without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from the cave onward. For older failed jobs with
+and automation from the rampart onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -99,7 +101,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the northern road inside the Great Gate.
+The main quest currently covers the shore through the Smoke and Scorch.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

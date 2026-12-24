@@ -681,18 +681,33 @@ class DeliveryTest(unittest.TestCase):
                          ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'])
         self.assertEqual(course.CHAPTERS['siege'][1][-1], 'InsideGreatGate')
 
-    def test_northern_road_uses_the_lower_exit_after_crossing_the_bridge(self):
+    def test_smoke_and_scorch_uses_the_lower_passage_to_the_guard_tower(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.smoke(g)
+        g.save.assert_called_once_with('SmokeAndScorch')
+        g.reset_mock()
+        course.smoke_passage(g)
+        points = course.route('smoke-passage')
+        g.walk.assert_called_once_with(points)
+        self.assertEqual(points[0], [-1040, 2145, -300])
+        self.assertEqual(points[-1], [-1366, 3811, -292])
+        g.move.assert_called_once_with('use 017538')
+        g.save.assert_called_once_with('GreatGateNorthGuard')
+
+    def test_west_road_crosses_the_lava_channel_before_descending(self):
         from unittest.mock import Mock, patch
         g = Mock()
         with patch.object(course.time, 'sleep'):
             course.north_tower(g)
         self.assertEqual([c.args[0] for c in g.move.call_args_list if c.args[0].startswith('use ')],
-                         ['use 046002', 'use 00c6cc', 'use 0a2439'])
-        descent = course.route('north-descent')
-        g.walk.assert_called_once_with(descent)
+                         ['use 046002', 'use 01666e', 'use 0462a1', 'use 016680'])
+        descent = course.route('west-descent')
+        g.walk.assert_called_with(descent)
         self.assertGreater(descent[0][2] - descent[-1][2], 2000)
         self.assertTrue(all(abs(b[2] - a[2]) < 110 for a, b in zip(descent, descent[1:])))
-        g.save.assert_called_once_with('GreatGateNorthernRoad')
+        g.save.assert_called_once_with('GreatGateWestRoad')
 
     def test_masher_requires_the_upper_landing_before_the_bridge(self):
         from unittest.mock import Mock

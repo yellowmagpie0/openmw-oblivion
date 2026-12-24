@@ -10,7 +10,9 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
-    'north-tower': ('The northern road', 'road', 'Across the bridge, a second spiral leads down to the road to the Smoke and Scorch.'),
+    'smoke-passage': ('Beneath the ramparts', 'passage', 'The lower passage winds around to the north guard tower.'),
+    'smoke': ('The Smoke and Scorch', 'smoke', 'A cave beyond the northern road offers a way beneath the ramparts.'),
+    'north-tower': ('The western crossing', 'west', 'Bendu crosses the lava channel high above the siege engine and descends the western tower.'),
     'masher': ('Above the lava', 'bridge', 'Bendu rides the Corpse Masher and climbs the spiral ramp to the high bridge.'),
     'guard-tower': ('The first guard tower', 'tower', 'Bendu heads for the lift inside the guard tower on the right.'),
     'siege': ('The Great Gate opens', 'great', 'The line holds long enough for the Great Gate to open above Bruma.'),
