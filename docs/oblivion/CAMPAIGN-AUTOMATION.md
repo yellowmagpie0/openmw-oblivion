@@ -16,6 +16,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 53 stopped after 33 chapters. When the last crab drew Bendu
+out of escort range, he ran into a wall trying to rejoin Baurus. From
+the same Sluice save, runs `main-auto690` and `main-auto691` each passed
+Works on attempt one. In 690 Baurus kept up. In 691 he was still near
+the bend at y=1609, so Bendu retraced the passage before following him.
+
 Main CTest 52 stopped after 77 chapters. Nearby attackers killed guards
 while Bendu pursued a distant enemy. Run `main-auto688` passed West Road
 on attempt one from NorthRoad after prioritizing threats near the patrol.

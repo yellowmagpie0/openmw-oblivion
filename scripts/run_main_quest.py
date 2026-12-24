@@ -929,11 +929,26 @@ def works(g):
     else:
         time.sleep(10)
         g.walk([(5729,1053,5404), (5731,877,5404), (5727,681,5404)])
-    g.walk([(5716,436,5422), (5705,224,5422), (5719,64,5422), (5721,-130,5422), (5739,-307,5422)])
+    regroup_in_works(g, pos, transition)
     follow_baurus(g, pos, transition)
     g.shot('passage')
     cross(g, '06af16', 'ImperialSewersElvenGardens03')
     g.save('Works')
+
+
+def regroup_in_works(g, pos, transition):
+    if transition.search(g.since(pos)):
+        return
+    # The last crab can draw us out of escort range. Direct pathfinding
+    # back to Baurus cuts the corner into the wall at the sluice.
+    mark = g.move('locate 032a17', interrupt=transition)
+    if transition.search(g.since(pos)):
+        return
+    loc = g.wait(mark, r'Course location ImperialSewersElvenGardens01 \([-.0-9]+, ([-.0-9]+),')
+    if float(loc[1]) > 1300:
+        g.walk([(5716,436,5422), (5727,681,5404), (5731,877,5404), (5729,1182,5404)])
+    else:
+        g.walk([(5716,436,5422), (5705,224,5422), (5719,64,5422), (5721,-130,5422), (5739,-307,5422)])
 
 
 def check_works(state):

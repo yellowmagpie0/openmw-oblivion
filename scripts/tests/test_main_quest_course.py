@@ -49,12 +49,26 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(unlocked in [c.args[1] for c in g.wait.call_args_list], pending)
                 g.save.assert_called_once_with('Sponsor')
 
+    def test_regroup_in_works_only_when_baurus_is_behind(self):
+        from unittest.mock import Mock
+        for y, end in [('1686', 1182), ('202', -307), (None, None)]:
+            with self.subTest(y=y):
+                g = Mock()
+                g.since.return_value = 'passed' if y is None else ''
+                g.wait.return_value = (None, y)
+                course.regroup_in_works(g, 0, course.re.compile('passed'))
+                if end is None:
+                    g.move.assert_not_called()
+                    g.walk.assert_not_called()
+                else:
+                    self.assertEqual(g.walk.call_args.args[0][-1][1], end)
+
     def test_works_stops_for_attacking_crab(self):
         from unittest.mock import Mock, patch
         for early in (True, False):
             with self.subTest(early=early), patch.object(course, 'defeated_on_load',
                     return_value={form(0x6AF1B), form(0x6AF1D)}), patch.object(
-                    course, 'fight_with_allies') as fight, patch.object(course, 'follow_baurus'), patch.object(course, 'cross'):
+                    course, 'fight_with_allies') as fight, patch.object(course, 'follow_baurus'), patch.object(course, 'regroup_in_works'), patch.object(course, 'cross'):
                 g = Mock()
                 transition = f'actor={form(0x32A17)} package={form(0x22B8F)} reason=door-transition-complete'
                 hit = f'melee selection: actor={form(0x6B60C)} group=handtohandattackleft'
