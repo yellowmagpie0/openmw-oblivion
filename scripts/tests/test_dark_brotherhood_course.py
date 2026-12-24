@@ -408,10 +408,12 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'guarded')
     @patch.object(course, 'door')
     def test_alval_tracks_both_sides_of_the_door(self, door, guarded, sheathe, wait, travel, sleep):
+        from unittest.mock import call
         house = 'LeyawiinAlvalUvanisHouse'
         upstairs = house + '2ndFloor'
         street = 'LeyawiinExterior15'
         gate = 'LeyawiinExterior24'
+        cathedral = 'LeyawiinExterior14'
         for locations, doors in [
             ([house], [house, street]),
             ([street, house], [house, street, house, street]),
@@ -419,12 +421,20 @@ class CourseTest(unittest.TestCase):
             ([street, upstairs], [house, street, house, house + ' ', street]),
             ([street, street], [house, street]),
             ([gate, gate], [house, street]),
+            (['LeyawiinCathedral', cathedral], [house, street]),
+            (['BrumaOlavsTapAndTack', gate], [house, street]),
         ]:
             with self.subTest(locations=locations):
                 door.reset_mock()
                 g = Mock()
-                g.wait.side_effect = [None] + [(None, cell) for cell in locations] + [None] * 3
+                wait.reset_mock()
+                ambush = locations[0] == 'BrumaOlavsTapAndTack'
+                g.since.return_value = (f'melee hit committed: actor={course.FORM}0359bd id=1 '
+                                        'victim=dynamic:player') if ambush else ''
+                stance = [(None, 'false')] if ambush else []
+                g.wait.side_effect = [None] + stance + [(None, cell) for cell in locations] + [None] * 3
                 course.alval(g)
+                wait.assert_called_once_with(g, 17)
                 self.assertEqual([c.args[2] for c in door.call_args_list][1:], doors)
                 if upstairs in locations:
                     g.move.assert_any_call('use 03ac85')
@@ -432,8 +442,12 @@ class CourseTest(unittest.TestCase):
                     self.assertEqual([c.args[1] for c in door.call_args_list][-2:], ['03e1c9', '033e12'])
                     climb, descent = [c.args[0] for c in g.walk.call_args_list]
                     self.assertEqual(descent[:-1], climb[::-1])
-                g.kill.assert_called_once_with('0359c4', 62, reach=96)
+                defense = [call('0359bd', 55, reach=120)] if ambush else []
+                self.assertEqual(g.kill.call_args_list, defense + [call('0359c4', 62, reach=96)])
                 g.save.assert_called_once_with('Alval')
+                if cathedral in locations:
+                    guarded.assert_called_with(g, 'uvani-cathedral')
+                    g.move.assert_any_call('approach 0359c4', 45)
                 self.assertEqual(travel.call_args.args[1], 'Leyawiin - West Gate' if gate in locations
                                  else 'Leyawiin - Castle')
 

@@ -2304,12 +2304,7 @@ def rose(g):
     g.save('Rose')
 
 
-def pond(g):
-    from oblivion_campaign_map import travel
-    exit_by_well(g)
-    travel(g, 'Leyawiin - North East Gate')
-    guarded(g, 'pond')
-    # Save the Rose for Phillida. Defend with the dagger if Cingor ambushes us.
+def repel_cingor(g):
     if re.search('melee hit committed: actor=' + FORM + '0359bd .*victim=dynamic:player', g.since(0)):
         pos = g.move('stance')
         if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
@@ -2317,6 +2312,15 @@ def pond(g):
         g.kill('0359bd', 55, reach=120)
         time.sleep(2)
         sheathe(g)
+
+
+def pond(g):
+    from oblivion_campaign_map import travel
+    exit_by_well(g)
+    travel(g, 'Leyawiin - North East Gate')
+    guarded(g, 'pond')
+    # Save the Rose for Phillida. Defend with the dagger if Cingor ambushes us.
+    repel_cingor(g)
     equip_weapon(g, 'Shadowhunt')
     equip_weapon(g, 'Rose of Sithis', ammo=True)
     g.shot('pond')
@@ -3280,10 +3284,11 @@ def alval(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player BrumaOlavsTapAndTack', 180)
     time.sleep(4)
-    wait_until(g, 18)
+    # Leave directly from the Fredas stakeout to reach Leyawiin before Alval.
     door(g, '03037c', 'BrumaExterior')
     travel(g, 'Leyawiin - Castle')
     guarded(g, 'uvani')
+    repel_cingor(g)
     g.move('sneak')
     door(g, '033e24', 'LeyawiinAlvalUvanisHouse')
     g.move('stand')
@@ -3298,7 +3303,12 @@ def alval(g):
         if location in (house, upstairs):
             # Alval can pass us at the door on his way to dinner.
             door(g, '033e24', house)
-    if location == 'LeyawiinExterior24':
+    if location == 'LeyawiinExterior14':
+        g.move('stand')
+        guarded(g, 'uvani-cathedral')
+        g.move('approach 0359c4', 45)
+        g.move('sneak')
+    elif location == 'LeyawiinExterior24':
         g.move('stand')
         travel(g, 'Leyawiin - West Gate')
         g.move('sneak')
@@ -3344,7 +3354,7 @@ def alval(g):
 
 def stump(g):
     from oblivion_campaign_map import travel
-    g.wait(0, 'Course player LeyawiinExterior(15|24)', 180)
+    g.wait(0, 'Course player LeyawiinExterior(14|15|24)', 180)
     time.sleep(4)
     sheathe(g)
     defend_leyawiin(g)

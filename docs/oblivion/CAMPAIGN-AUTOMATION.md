@@ -386,6 +386,15 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Run `dark-auto514` left Alval at the inn when his dinner started.
+Leaving directly from Fredas let him reach Leyawiin. In 516 Cingor
+hit Bendu en route and blocked travel. Run 518 defended with the dagger,
+retried after getting stuck north of the cathedral, caught Alval at
+the West Gate and verified Stump and Cold. Runs 519 and 520 passed
+Alval there on attempt one. Probe 521 separately walked the alternate
+street route from the house to the cathedral and stopped by design.
+A kill at the cathedral remains unverified.
+
 Run `dark-auto511` completed 22 chapters through Justice. Bandit 18A572
 followed Bendu to the bridge. Run 512 defeated her but attempted to
 sheathe mid-swing. Run `dark-auto513` waited for the swing to finish
