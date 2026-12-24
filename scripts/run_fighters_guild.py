@@ -7,7 +7,8 @@ from oblivion_campaign_runtime import FORM, ROOT, run_course, verified_states
 from verify_fighters_guild_anvil_entry import check_entry
 from verify_fighters_guild_hunt import check_hunt
 from verify_fighters_guild_quill_drop import cargo
-from verify_noon_inscription import form, require, verify_events
+from verify_miscarcand_delivery import fame
+from verify_noon_inscription import count, form, require, verify_events
 
 
 def associate(g):
@@ -371,6 +372,47 @@ def confession(g):
     g.save('QuillConfessed')
 
 
+def rat_reward(g):
+    from run_dark_brotherhood import wait_until
+    g.wait(0, 'Course player ', 180)
+    g.move('idle', 60)
+    time.sleep(3)
+    wait_until(g, 9)
+    g.walk([(-192658,-28163,404), (-192427,-28345,404)])
+    g.move('vault -192220 -28442 405')
+    g.walk([(-192215,-28600,395), (-192230,-29182,371)])
+    enter(g, '0308d6', 'AnvilArvenaThelasHouse')
+    g.walk([(188,156,-198)])
+    pos = g.move('locate 03572c')
+    loc = g.wait(pos, r'Course location AnvilArvenaThelasHouse \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    if float(loc[1]) > 0:
+        g.walk([(-316,144,66), (-326,8,66), (-315,-85,68), (-161,-83,70), (38,-67,66), (270,-31,70)])
+    else:
+        g.walk([(187,-38,-198)])
+    pos = g.move('talk 03572c', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '03572c .*choices=2')
+    time.sleep(.7)
+    g.shot('decision')
+    g.key('1')
+    g.dialogue(pos, '03663e')
+    g.shot('paid')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('RatsPaid')
+
+
+def reward_stats(state):
+    return count(state['player'], 15), fame(state), state['player']['actor_values']['speechcraft.base']
+
+
+def check_payment(state, before):
+    check_entry(state, 100, False, cell=0x308C3)
+    gold, reputation, speech = before
+    require(reward_stats(state) == (gold + 100, reputation + 1, speech + 1), 'Incorrect rat contract rewards')
+    shop = next(q for q in state['quests'] if q['quest'] == form(0x35714))
+    require(shop['running'] and shop['stage'] == 0, 'The Unfortunate Shopkeeper did not start')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -424,10 +466,17 @@ def verify_run(out, seed, names):
             check_entry(state, 80, True, cell=0xABE7)
             check_drop(state)
         elif path.stem == 'QuillConfessed':
+            if not saving:
+                before = reward_stats(state)
             check_drop(state, 90)
             if saving:
                 verify_events(out / 'process.log', ['info=' + form(0x36619), 'info=' + form(0x3663D),
                               'setstage quest=' + form(0x35713) + ' stage=90', 'info=' + form(0x36623)])
+        elif path.stem == 'RatsPaid':
+            if saving:
+                check_payment(state, before)
+            else:
+                check_entry(state, 100, False, cell=0x308C3)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -450,6 +499,7 @@ CHAPTERS = {
     'quill-lead': (quill_lead, ['QuillLead']),
     'garden-watch': (garden_watch, ['Witnessed']),
     'confession': (confession, ['QuillConfessed']),
+    'rat-reward': (rat_reward, ['RatsPaid']),
 }
 
 

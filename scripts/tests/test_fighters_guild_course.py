@@ -256,3 +256,18 @@ class FightersGuildTest(unittest.TestCase):
         self.assertEqual(g.click.call_args_list, [call(941, 435), call(941, 411), call(988, 655)])
         self.assertEqual([c.args[1] for c in g.dialogue.call_args_list], ['036619', '03663d', '036623'])
         g.save.assert_called_once_with('QuillConfessed')
+
+    def test_reward_requires_each_gain_and_the_next_contract(self):
+        shop = {'quest': form(0x35714), 'running': True, 'stage': 0}
+        self.state['quests'].append(shop)
+        with patch.object(course, 'check_entry') as entry, patch.object(course, 'reward_stats') as stats:
+            for paid in [(130, 6, 16), (131, 5, 16), (131, 6, 15)]:
+                stats.return_value = paid
+                with self.assertRaisesRegex(ValueError, 'rewards'):
+                    course.check_payment(self.state, (31, 5, 15))
+            stats.return_value = (131, 6, 16)
+            course.check_payment(self.state, (31, 5, 15))
+            entry.assert_called_with(self.state, 100, False, cell=0x308C3)
+            shop['running'] = False
+            with self.assertRaisesRegex(ValueError, 'Shopkeeper'):
+                course.check_payment(self.state, (31, 5, 15))

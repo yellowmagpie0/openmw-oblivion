@@ -280,6 +280,12 @@ wall let her complete the drop with Bendu watching. Stage 80 retained
 four portions and placed one at the lookout in both saves.
 Run `fighters-auto22` confronted Quill-Weave, heard her confession and
 asked about the lions on attempt one. The stage 90 save retains the drop.
+Run `fighters-auto23` passed the report to Arvena on attempt one.
+It verified the complete 12-stage journal, both public overrides cleared,
+100 gold, one Fame, one Speechcraft and the new shopkeeper quest running
+at stage zero. `fighters-journal-5` links 13 chapters and 16 saves from
+CTest 3 and `fighters-auto{13,14,16,17,21,22,23}`. This covers the first
+contract only. Next is The Unfortunate Shopkeeper.
 
 ## CTest integration
 

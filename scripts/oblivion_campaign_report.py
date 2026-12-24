@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from verify_isles_roundtrip import digest
 
 FIGHTERS_SCENES = {
+    'rat-reward': ('A Rat Problem', 'paid', 'Bendu names Quill-Weave and earns his first reward from the Fighters Guild contract.'),
     'confession': ('Quill-Weave confesses', 'confession', 'Quill-Weave meant to lure out the rats. The mountain lions came for the same bait.'),
     'garden-watch': ('A midnight errand', 'witness', 'Bendu watches Quill-Weave leave venison outside Arvena’s house.'),
     'quill-lead': ('A suspect next door', 'quill', 'Arvena blames her neighbor. Bendu decides to watch the garden after dark.'),
