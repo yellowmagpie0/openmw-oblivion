@@ -344,12 +344,31 @@ def garden_watch(g):
     g.save('Witnessed')
 
 
-def check_drop(state):
+def check_drop(state, expected_stage=80):
     stage, carried, drops = cargo(state)
-    require(stage == 80 and carried == 4 and len(drops) == 1, 'Expected one witnessed venison drop')
+    require(stage == expected_stage and carried == 4 and len(drops) == 1, 'Expected one witnessed venison drop')
     cell, pos, count = next(iter(drops.values()))
     require(cell == form(0xABE7) and count == 1 and abs(pos[0] + 192833.9) < 1
             and abs(pos[1] + 28288.2) < 1, 'Expected venison at the lookout')
+
+
+def confession(g):
+    g.wait(0, 'Course player ', 180)
+    pos = g.move('talk 00bc69', 75)
+    g.dialogue(pos, '036619')
+    g.key('1')
+    g.dialogue(pos, '03663d')
+    g.shot('confession')
+    g.click(941,435)
+    try:
+        g.wait(pos, 'Native dialogue menu: .*info=' + FORM + '036623', 3)
+    except TimeoutError:
+        g.click(941,411)
+        g.dialogue(pos, '036623')
+    g.shot('lions')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('QuillConfessed')
 
 
 def verify_run(out, seed, names):
@@ -404,6 +423,11 @@ def verify_run(out, seed, names):
         elif path.stem == 'Witnessed':
             check_entry(state, 80, True, cell=0xABE7)
             check_drop(state)
+        elif path.stem == 'QuillConfessed':
+            check_drop(state, 90)
+            if saving:
+                verify_events(out / 'process.log', ['info=' + form(0x36619), 'info=' + form(0x3663D),
+                              'setstage quest=' + form(0x35713) + ' stage=90', 'info=' + form(0x36623)])
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -425,6 +449,7 @@ CHAPTERS = {
     'second-lion': (second_lion, ['SecondLion']),
     'quill-lead': (quill_lead, ['QuillLead']),
     'garden-watch': (garden_watch, ['Witnessed']),
+    'confession': (confession, ['QuillConfessed']),
 }
 
 

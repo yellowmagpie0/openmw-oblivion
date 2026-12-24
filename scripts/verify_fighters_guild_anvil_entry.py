@@ -19,7 +19,7 @@ def check_entry(state, expected_stage, public, *, joined=True, cell=0x308CB, lab
     rats = quests[form(0x35713)]
     require(membership["stage"] == (100 if joined else 0), f"{label} missing membership journal")
     require(rats["stage"] == expected_stage
-            and [entry["stage"] for entry in rats.get("journal", ())] == [stage for stage in (10, 20, 30, 40, 50, 55, 60, 65, 70, 80) if stage <= expected_stage],
+            and [entry["stage"] for entry in rats.get("journal", ())] == [stage for stage in (10, 20, 30, 40, 50, 55, 60, 65, 70, 80, 90) if stage <= expected_stage],
             f"{label} has the wrong A Rat Problem history")
     flags = state.get("cell_public_flags", {})
     for key in (form(0x308C3), form(0x4CE5C)):

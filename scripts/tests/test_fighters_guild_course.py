@@ -245,3 +245,14 @@ class FightersGuildTest(unittest.TestCase):
             with self.subTest(result=result), patch.object(course, 'cargo', return_value=result):
                 with self.assertRaises(ValueError):
                     course.check_drop(self.state)
+
+    def test_confession_needs_the_follow_up_topic(self):
+        from unittest.mock import call
+        with patch.object(course.time, 'sleep'):
+            g = Mock()
+            g.wait.side_effect = [None, TimeoutError()]
+            course.confession(g)
+        g.key.assert_called_once_with('1')
+        self.assertEqual(g.click.call_args_list, [call(941, 435), call(941, 411), call(988, 655)])
+        self.assertEqual([c.args[1] for c in g.dialogue.call_args_list], ['036619', '03663d', '036623'])
+        g.save.assert_called_once_with('QuillConfessed')

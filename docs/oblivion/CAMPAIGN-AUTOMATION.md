@@ -278,6 +278,8 @@ The garden watch passed in `fighters-auto20` on attempt three and
 `fighters-auto21` on attempt one. Moving behind Quill-Weave along the
 wall let her complete the drop with Bendu watching. Stage 80 retained
 four portions and placed one at the lookout in both saves.
+Run `fighters-auto22` confronted Quill-Weave, heard her confession and
+asked about the lions on attempt one. The stage 90 save retains the drop.
 
 ## CTest integration
 
