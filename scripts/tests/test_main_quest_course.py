@@ -743,6 +743,33 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, f'closed-oblivion-gate ref={GATES[-1]}', 120)
         g.save.assert_called_once_with('GreatSigilStoneTaken')
 
+    def test_bands_recheck_nearby_attackers_before_looting(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.side_effect = [None, (None, 'false'), (None, 'true'), (None, 'true'), (None, 'false')]
+        with patch.object(course.time, 'sleep'), patch.object(course, 'loot_by_title', side_effect=StopIteration):
+            with self.assertRaises(StopIteration):
+                course.chosen_bands(g)
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['073af2', '073af1'])
+        g.move.assert_called_with('use 03c807')
+
+    def test_bands_dismiss_the_item_message_before_the_equipped_save(self):
+        from unittest.mock import Mock, patch, call
+        g = Mock()
+        g.wait.return_value = (None, 'false')
+        with patch.object(course.time, 'sleep'), patch.object(course, 'loot_by_title'), \
+                patch('run_dark_brotherhood.dress'):
+            course.chosen_bands(g)
+        g.assert_has_calls([call.click(640, 379), call.key('Escape'), call.save('BandsEquipped')])
+
+    def test_bands_equip_must_keep_the_looted_script(self):
+        from unittest.mock import patch
+        saves = [(Path(name + '.omwsave'), {}, True) for name in ('BandsOfTheChosen', 'BandsEquipped')]
+        with patch.object(course, 'verified_states', return_value=saves), \
+                patch('verify_paradise_bands.check_state', side_effect=['original', 'replacement']):
+            with self.assertRaisesRegex(ValueError, 'Replaced the bands script'):
+                course.verify_run(Path('.'), None, ['BandsOfTheChosen', 'BandsEquipped'])
+
     def test_kathutet_greeting_interrupts_approach_before_the_duel(self):
         from unittest.mock import Mock, patch, call
         g = Mock()

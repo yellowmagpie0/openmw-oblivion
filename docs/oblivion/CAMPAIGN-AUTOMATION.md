@@ -107,7 +107,12 @@ continued to GardenBridgeRoad, where the live Kathutet and absence
 of the bands verified on attempt one. Chapter 143 (`main-auto649`, −50)
 followed the greeting through the question about Mankar and chose battle.
 The player won the duel on attempt one. The bands remain on Kathutet
-in KathutetDefeated.
+in KathutetDefeated. Runs 650–651 lost the player to nearby Daedra.
+Run 652 replayed the duel at −100 to preserve health, then stalled behind
+the front pair of attackers. Run 653 fought the front pair first but the
+wrist-lock message blocked saving. Chapter 144 in `main-auto654` from
+the run 652 duel verified all three kills in the log, one transfer and
+unchanged script identity on equip. Resume from BandsEquipped.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

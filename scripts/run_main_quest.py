@@ -3737,6 +3737,38 @@ def kathutet(g):
     g.save('KathutetDefeated')
 
 
+def chosen_bands(g):
+    from run_dark_brotherhood import dress
+    g.wait(0, 'Course player ', 180)
+    # The front pair can pin the player against the bridge. Fight them
+    # before trying to reach a third attacker behind them.
+    daedra = ['073af1', '073af2', '073af9']
+    while daedra:
+        for actor in daedra:
+            pos = g.move(f'blocker {actor} 130')
+            if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                g.kill(actor, 42, reach=115, counter=True)
+                daedra.remove(actor)
+                break
+        else:
+            break
+    pos = g.move('use 03c807')
+    time.sleep(1)
+    loot_by_title(g, [('chosen', 'bands', (530,488,572,444))])
+    g.click(1082,638)
+    g.wait(pos, 'setstage quest=' + FORM + '00c20b stage=45')
+    time.sleep(1)
+    g.save('BandsOfTheChosen')
+    dress(g, ['bands'], (325,283,241,199,157,367,409,451,493,535))
+    g.wait(pos, 'messagebox text=The Bands glow red briefly')
+    # The item script opened a modal above the apparel panel.
+    g.click(640, 379)
+    time.sleep(.4)
+    g.key('Escape')
+    time.sleep(1)
+    g.save('BandsEquipped')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4049,6 +4081,20 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem in ('BandsOfTheChosen', 'BandsEquipped'):
+            from verify_paradise_bands import check_state as bands_state, PARADISE
+            if path.stem == 'BandsOfTheChosen':
+                bands_owner = bands_state(state, path, 45, False)
+            else:
+                equipped_owner = bands_state(state, path, 45, True)
+                if saving:
+                    require(equipped_owner == bands_owner, 'Replaced the bands script on equip')
+                    verify_events(out / 'process.log', [f'setstage quest={PARADISE} stage=45',
+                        f'inventory equip event: item={form(0x3C803)} self={bands_owner}',
+                        'messagebox text=The Bands glow red briefly as they lock around your wrists.'])
+                else:
+                    require(bands_state(loaded_snapshot(out), path, 45, True) == equipped_owner,
+                            'Replaced the bands script on reload')
         elif path.stem == 'KathutetDefeated':
             from verify_paradise_bands import check_state as bands_state, KATHUTET, PARADISE
             bands_state(state, path, 32, False)
@@ -4989,6 +5035,7 @@ CHAPTERS = {
     'savage-garden': (savage_garden, ['MartinCastsOpenPortal', 'PortalOpen', 'SavageGarden']),
     'garden-hill': (garden_hill, ['SavageGardenHill', 'GardenBridgeRoad']),
     'kathutet': (kathutet, ['KathutetDefeated']),
+    'chosen-bands': (chosen_bands, ['BandsOfTheChosen', 'BandsEquipped']),
 }
 
 
@@ -4998,4 +5045,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -50})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100})
