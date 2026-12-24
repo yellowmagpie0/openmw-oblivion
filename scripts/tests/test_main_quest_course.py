@@ -543,6 +543,25 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(crossings, [10] if missing == 10 else [10, 20])
             self.assertEqual([c.args[0] for c in g.save.call_args_list], checkpoints)
 
+    def test_battle_order_moves_every_citizen_and_grants_only_one_helmet(self):
+        from verify_bruma_deployment import CITIZENS, DEFENSE, HELMET, MARKERS, MARTIN, check_orders
+        from unittest.mock import Mock
+        log = Mock()
+        grant = f'additem owner={MARTIN} item={form(HELMET)} count=1'
+        moves = [f'moveto ref={form(r)} marker={form(m)}' for r, m in zip(CITIZENS, MARKERS)]
+        self.assertEqual(len(moves), 9)
+        events = [f'setstage quest={DEFENSE} stage=30', grant, *moves,
+                  f'evp actor={form(CITIZENS[1])} evaluated=true']
+        log.read_text.return_value = '\n'.join(events)
+        check_orders(log)
+        for omitted in moves:
+            log.read_text.return_value = '\n'.join(e for e in events if e != omitted)
+            with self.assertRaisesRegex(ValueError, 'Missing or out-of-order'):
+                check_orders(log)
+        log.read_text.return_value = '\n'.join(events + [grant])
+        with self.assertRaisesRegex(ValueError, 'Repeated'):
+            check_orders(log)
+
     def test_stone_delivery_checks_fame_and_the_next_assignment(self):
         from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
         state = {

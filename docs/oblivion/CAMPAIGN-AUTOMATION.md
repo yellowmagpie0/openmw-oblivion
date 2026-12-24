@@ -43,7 +43,9 @@ verified the audience with Countess Carvain and her agreement at stage 20
 on the first attempt. Chapter 121 in `main-auto611`
 passed after moving the waiting position out of the Countess’s path on
 attempt three. She reached the altar and the save placed all four council
-members in the chapel. Continue from CouncilAssembled to the order to deploy.
+members in the chapel. Chapter 122 in `main-auto613`
+verified the order to deploy, all nine citizen moves and a single helmet
+grant on its first attempt. Continue from DeploymentSettled to the east gate.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
@@ -59,7 +61,7 @@ without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from deployment onward. For older failed jobs with
+and automation from the battlefield onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -68,7 +70,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the chapel council.
+The main quest currently covers the shore through Bruma’s deployment order.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

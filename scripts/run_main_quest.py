@@ -3375,6 +3375,19 @@ def council(g):
     g.save('CouncilAssembled')
 
 
+def deploy(g):
+    g.wait(0, 'Course player BrumaChapel ', 180)
+    pos = g.move('talk 036276', 60)
+    g.dialogue(pos, '0272bd')
+    g.key('2')
+    g.dialogue(pos, '027783')
+    g.shot('order')
+    g.click(987,656)
+    g.wait(pos, f'evp actor={form(0x03626B)} evaluated=true', 60)
+    time.sleep(2)
+    g.save('DeploymentSettled')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3596,7 +3609,17 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'DeploymentSettled':
+            from verify_bruma_council import check_council
+            from verify_bruma_deployment import check_deployment, check_orders
+            check_council(state, path, deployment=True)
+            check_deployment(state, path, 0)
+            if saving:
+                check_orders(out / 'process.log')
         elif path.stem == 'CouncilAssembled':
+            from verify_bruma_deployment import MARTIN, HELMET
+            martin = next(r for r in state['references'] if r['key'] == MARTIN)
+            require(count(martin, HELMET) == 0, 'Martin already has his battle helmet')
             from verify_bruma_council import check_council
             check_council(state, path)
             if saving:
@@ -4419,6 +4442,7 @@ CHAPTERS = {
     'council-road': (council_road, ['CouncilSummons']),
     'countess': (countess, ['CountessAgrees']),
     'council': (council, ['CouncilAssembled']),
+    'deploy': (deploy, ['DeploymentSettled']),
 }
 
 
