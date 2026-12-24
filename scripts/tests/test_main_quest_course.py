@@ -756,11 +756,27 @@ class DeliveryTest(unittest.TestCase):
     def test_bands_dismiss_the_item_message_before_the_equipped_save(self):
         from unittest.mock import Mock, patch, call
         g = Mock()
-        g.wait.return_value = (None, 'false')
+        g.wait.side_effect = lambda pos, pattern, *args: (None, '-4222' if pattern.startswith('Course player .*') else 'false')
         with patch.object(course.time, 'sleep'), patch.object(course, 'loot_by_title'), \
                 patch('run_dark_brotherhood.dress'):
             course.chosen_bands(g)
         g.assert_has_calls([call.click(640, 379), call.key('Escape'), call.save('BandsEquipped')])
+        self.assertEqual(g.walk.call_args_list[0].args[0][0], [-4124, 1478, 463])
+        g.move.assert_called_with('use 0391b6')
+        g.save.assert_called_with('ForbiddenGrotto')
+
+    def test_grotto_rejects_replaced_or_unequipped_bands(self):
+        from verify_paradise_grotto_door import check_admission, BANDS, PARADISE
+        bands = {'base': form(BANDS), 'count': 1, 'equipped_slots': [4], 'script_owner': 'original'}
+        state = {'player': {'inventory': [bands], 'cell': form(0x3AF13)},
+                 'quests': [{'quest': PARADISE, 'running': True, 'stage': 50,
+                             'journal': [{'stage': 50, 'entries': [0], 'unresolved': False}]}]}
+        check_admission(state, 'original')
+        with self.assertRaisesRegex(ValueError, 'original bands'):
+            check_admission(state, 'replacement')
+        bands['equipped_slots'].clear()
+        with self.assertRaisesRegex(ValueError, 'original bands'):
+            check_admission(state, 'original')
 
     def test_bands_equip_must_keep_the_looted_script(self):
         from unittest.mock import patch

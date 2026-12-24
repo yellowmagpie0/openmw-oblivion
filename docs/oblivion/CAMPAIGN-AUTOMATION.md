@@ -112,7 +112,12 @@ Run 652 replayed the duel at −100 to preserve health, then stalled behind
 the front pair of attackers. Run 653 fought the front pair first but the
 wrist-lock message blocked saving. Chapter 144 in `main-auto654` from
 the run 652 duel verified all three kills in the log, one transfer and
-unchanged script identity on equip. Resume from BandsEquipped.
+unchanged script identity on equip. Run 655 found the rock face stopped
+the player outside the Flooded Grotto use radius. Run 656 used the
+activation key at the door and passed the extended chapter on attempt
+one. The same process looted and equipped the bands, crossed the Flooded
+Grotto and verified the live equipment check, the door message and
+stage 50. Continue from ForbiddenGrotto in `main-auto656`.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

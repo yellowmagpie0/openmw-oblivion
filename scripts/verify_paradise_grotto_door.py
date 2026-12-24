@@ -7,9 +7,7 @@ from pathlib import Path
 from verify_paradise_bands import BANDS, PARADISE, check, form, load_save, require, verify_events
 
 
-def verify(before, admitted, run):
-    owner = check(before, 45, False)
-    state = load_save(admitted)
+def check_admission(state, owner):
     quest = next(q for q in state["quests"] if q["quest"] == PARADISE)
     player = state["player"]
     bands, = [item for item in player["inventory"] if item["base"] == form(BANDS)]
@@ -19,6 +17,13 @@ def verify(before, admitted, run):
             "Expected Paradise stage 50 inside the Forbidden Grotto")
     require(quest["journal"][-1] == {"stage": 50, "entries": [0], "unresolved": False},
             "Missing Forbidden Grotto journal entry")
+
+
+def verify(before, admitted, run):
+    owner = check(before, 45, False)
+    state = load_save(admitted)
+    check_admission(state, owner)
+    player = state["player"]
     events = [json.loads(line)["event"] for line in (run / "events.jsonl").read_text().splitlines()]
     require([e for e in events if e in ("load-complete", "save-complete")] == ["load-complete", "save-complete"],
             "The trip must run continuously from pickup to admission")

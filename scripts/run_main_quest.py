@@ -3585,9 +3585,7 @@ def world_breaker(g):
     g.save('WorldBreaker')
 
 
-def breaker_key(g):
-    g.wait(0, 'Course player MQ14OblivionCitadel ', 180)
-    g.move('idle', 60)
+def heal_minor_wounds(g):
     g.key('Tab')
     time.sleep(1)
     g.click(854,478)
@@ -3599,6 +3597,12 @@ def breaker_key(g):
         g.key('c')
         g.wait(pos, 'native cast release: spell=' + FORM + '(?:027442|000136) applied=1', 6)
         time.sleep(1.6)
+
+
+def breaker_key(g):
+    g.wait(0, 'Course player MQ14OblivionCitadel ', 180)
+    g.move('idle', 60)
+    heal_minor_wounds(g)
     g.walk(route('keeper-pool'))
     g.kill('09c227', 55, reach=115, counter=True)
     time.sleep(1)
@@ -3767,6 +3771,27 @@ def chosen_bands(g):
     g.key('Escape')
     time.sleep(1)
     g.save('BandsEquipped')
+    # Keep the equipment live through the door's GetEquipped check.
+    heal_minor_wounds(g)
+    bridge = route('grotto-bridge')
+    x = float(g.wait(g.mark(), r'Course player .*? \(([-.0-9]+),')[1])
+    g.walk([point for point in bridge if point[0] > x])
+    # The rock face stops movement outside the driver's 125-unit use radius.
+    g.move('step -2280 1441 469')
+    pos = g.move('aim 0374e2 0')
+    time.sleep(.5)
+    g.key('space')
+    g.wait(pos, 'result=teleport ref=' + FORM + '0374e2', 10)
+    g.wait(pos, 'Course player ParadiseGrotto01 ', 90)
+    g.walk(route('flooded-grotto'))
+    pos = g.move('use 0391b6')
+    g.wait(pos, 'messagebox text=The bands emit a red glow and the door opens.')
+    time.sleep(.8)
+    g.shot('admission')
+    g.click(640,372)
+    g.wait(pos, 'setstage quest=' + FORM + '00c20b stage=50', 60)
+    g.wait(pos, 'Course player ParadiseGrotto02 ', 90)
+    g.save('ForbiddenGrotto')
 
 
 def closure_award(log):
@@ -4081,6 +4106,20 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'ForbiddenGrotto':
+            from verify_paradise_grotto_door import check_admission
+            from verify_paradise_bands import BANDS, PARADISE
+            if saving:
+                check_admission(state, bands_owner)
+                verify_events(out / 'process.log', ['messagebox text=The Bands glow red briefly',
+                    'Loading cell ParadiseGrotto01',
+                    f"getequipped owner={state['player']['reference']} item={form(BANDS)} equipped=true",
+                    'messagebox text=The bands emit a red glow and the door opens.',
+                    f'setstage quest={PARADISE} stage=50'])
+            else:
+                owner = next(i['script_owner'] for i in state['player']['inventory'] if i['base'] == form(BANDS))
+                check_admission(state, owner)
+                check_admission(loaded_snapshot(out), owner)
         elif path.stem in ('BandsOfTheChosen', 'BandsEquipped'):
             from verify_paradise_bands import check_state as bands_state, PARADISE
             if path.stem == 'BandsOfTheChosen':
@@ -5035,7 +5074,7 @@ CHAPTERS = {
     'savage-garden': (savage_garden, ['MartinCastsOpenPortal', 'PortalOpen', 'SavageGarden']),
     'garden-hill': (garden_hill, ['SavageGardenHill', 'GardenBridgeRoad']),
     'kathutet': (kathutet, ['KathutetDefeated']),
-    'chosen-bands': (chosen_bands, ['BandsOfTheChosen', 'BandsEquipped']),
+    'chosen-bands': (chosen_bands, ['BandsOfTheChosen', 'BandsEquipped', 'ForbiddenGrotto']),
 }
 
 
