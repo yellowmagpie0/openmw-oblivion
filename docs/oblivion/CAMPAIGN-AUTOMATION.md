@@ -388,8 +388,10 @@ test wrapper. Attempt two completed the clue from the original input.
 
 Brotherhood CTest 43 verified 63 chapters. Telaendril was still asleep
 at 21:00 after all three waits and the bed stopped the last step.
-Run `dark-auto523` checked her furniture state again on re-entry and
-verified Purified0250fc from beside the bed on the first attempt.
+Run 523 reached dinner from 18:00. Run 524 started at 19:00 and the
+bed blocked the third strike. The retry again started at 18:00.
+Run 525 waited from 19:00 until 22:00 instead, observed dinner package
+026F56 and verified Purified0250fc on the first attempt.
 
 Run `dark-auto514` left Alval at the inn when his dinner started.
 Leaving directly from Fredas let him reach Leyawiin. In 516 Cingor

@@ -1238,25 +1238,16 @@ class CourseTest(unittest.TestCase):
                      door=course.FORM + door if door != 'null' else door, phase=phase)
         (self.out / 'live.json').write_text(json.dumps(dict(actor_ai=[actor])))
 
-    @patch.object(course.time, 'sleep')
-    @patch.object(course, 'sheathe')
-    @patch.object(course, 'exit_room')
-    @patch.object(course, 'door')
-    @patch.object(course, 'wait_until')
-    def test_recheck_telaendrils_bed_after_dinner(self, wait, door, exit_room, sheathe, sleep):
+    def test_avoid_fighting_across_telaendrils_bed(self):
+        g = Mock()
+        g.out = self.out
         self.telaendril_state('04b94f', 'null', 6)
-        sleeping = f'Native NPC furniture: actor={course.FORM}0250fc ref={course.FORM}04bbd6 phase=3'
-        for after, reach in [('', 100), (sleeping, 125)]:
-            with self.subTest(after=after):
-                wait.reset_mock()
-                g = Mock(out=self.out)
-                g.since.side_effect = [sleeping, after]
-                course.vigil(g)
-                wait.assert_called_once_with(g, 21)
-                g.since.assert_called_with(g.mark.return_value)
-                g.move.assert_any_call(f'focus 0250fc 55 {reach}')
-                g.kill.assert_called_once_with('0250fc', 53, reach=reach)
-                g.save.assert_called_once_with('Purified0250fc')
+        g.since.return_value = f'Native NPC furniture: actor={course.FORM}0250fc ref={course.FORM}04bbd6 phase=3'
+        with patch.object(course, 'exit_room'), patch.object(course, 'door'), \
+                patch.object(course, 'wait_until') as wait, patch.object(course, 'purify') as attack:
+            course.vigil(g)
+        wait.assert_called_once_with(g, 22)
+        attack.assert_called_once_with(g, '0250fc')
 
     def test_wait_for_telaendril_to_return_from_weekend_trip(self):
         g = Mock()

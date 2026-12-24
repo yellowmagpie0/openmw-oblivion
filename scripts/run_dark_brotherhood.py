@@ -2578,7 +2578,7 @@ def mandate(g):
     g.save('Mandate')
 
 
-def purify(g, ref, *, bedside=False):
+def purify(g, ref):
     sheathe(g)
     try:
         g.move('approach ' + ref, 45)
@@ -2595,15 +2595,14 @@ def purify(g, ref, *, bedside=False):
         g.walk([(2005,-825,6256), (1929,-1090,6256), (1829,-1110,6256)])
         g.move('approach ' + ref, 30)
     g.move('sneak')
-    # A sleeping target can remain behind the bed frame after dinner starts.
-    g.move('focus ' + ref + (' 55 125' if bedside else ' 55 100'))
+    g.move('focus ' + ref + ' 55 100')
     g.shot('last-' + ref)
     g.key('f')
     time.sleep(1)
     # At the quarters landing Telaendril may keep walking at dagger
     # range. Strike before closing the last step if she keeps moving.
     reach = {'0250fc': 100, '025744': 82}.get(ref, 125)
-    g.kill(ref, 53, reach=125 if bedside else reach)
+    g.kill(ref, 53, reach=reach)
     time.sleep(1)
     g.move('stand')
     time.sleep(2)
@@ -2671,13 +2670,9 @@ def vigil(g):
     if staying_in_quarters(g):
         if sleeping in g.since(0):
             exit_room(g, '04bbfd')
-            wait_until(g, 21)
-            pos = g.mark()
+            wait_until(g, 22)
             door(g, '01846c', 'CheydinhalSanctuaryQuarters')
             descend_quarters(g)
-            if sleeping in g.since(pos):
-                purify(g, '0250fc', bedside=True)
-                return
         else:
             g.move('sneak')
         purify(g, '0250fc')
