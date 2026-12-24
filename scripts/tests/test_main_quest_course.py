@@ -631,6 +631,39 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'out-of-order'):
             check_lines(log)
 
+    def test_battle_defense_tracks_gate_spawn_bases_and_stops_on_stage_change(self):
+        from unittest.mock import Mock, patch
+        from verify_bruma_gates import DEFENSE, MARTIN
+        from oblivion_campaign_runtime import RetryableAction
+        g = Mock()
+        spawned = (f'Native PlaceAtMe actor=dynamic:native-reference:0013 base={form(0xFCC)} '
+                   f'requested={form(0x05C00C)} source={form(0x03ABA3)}')
+        unrelated = spawned.replace('03aba3', '03abaa').replace('000fcc', '012345')
+        gate = f'setstage quest={DEFENSE} stage=46'
+        g.since.side_effect = [unrelated, '', spawned, 'Course in reach 3', gate]
+        bases = ['02d802']
+        with patch.object(course.time, 'sleep'):
+            course.hold_line(g, bases, 46)
+        self.assertEqual(bases, ['02d802', '000fcc'])
+        self.assertEqual([c.args[0] for c in g.move.call_args_list], ['defend 02d802', 'defend 000fcc'])
+        self.assertRegex(gate, g.move.call_args.kwargs['interrupt'])
+        self.assertNotRegex(gate + '0', g.move.call_args.kwargs['interrupt'])
+        g.x.assert_called_once()
+        g.since.side_effect = [f'actor={MARTIN} killer=dynamic:native-reference:0013']
+        with self.assertRaisesRegex(RetryableAction, 'Martin'):
+            course.hold_line(g, bases, 47)
+
+    def test_battle_defense_breaks_pursuit_then_checks_the_next_group(self):
+        from unittest.mock import Mock
+        from verify_bruma_gates import DEFENSE
+        g = Mock()
+        g.since.side_effect = ['', '', 'Course in reach 3', f'setstage quest={DEFENSE} stage=47']
+        g.move.side_effect = [TimeoutError('pursuit'), 1, 2]
+        course.hold_line(g, ['000fcc', '02d802'], 47)
+        self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                         ['defend 000fcc', 'idle', 'defend 02d802'])
+        g.x.assert_called_once()
+
     def test_first_wave_requires_every_marker_before_saving(self):
         from unittest.mock import Mock
         from verify_bruma_first_wave import SPAWNS

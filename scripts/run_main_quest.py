@@ -871,10 +871,14 @@ def check_wheel(state):
             'Escort lost at the wheel')
 
 
-def actors_on_load(g):
+def state_on_load(g):
     load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
                 if e['event'] == 'load-complete')
-    return json.loads((g.out / load['live']).read_text())['native_actor_life']
+    return json.loads((g.out / load['live']).read_text())
+
+
+def actors_on_load(g):
+    return state_on_load(g)['native_actor_life']
 
 
 def defeated_on_load(g):
@@ -3438,6 +3442,48 @@ def first_wave(g):
     g.save('DefendingMartin')
 
 
+def hold_line(g, bases, stage):
+    from verify_bruma_gates import DEFENSE, MARTIN
+    from oblivion_campaign_runtime import RetryableAction
+    opened = re.compile(f'setstage quest={DEFENSE} stage={stage}\\b')
+    spawn = re.compile('Native PlaceAtMe actor=dynamic:native-reference:\\w+ base=' + FORM
+                       + r'(\w+) requested=\S+ source=' + FORM + r'03aba[1-9]\b')
+    for turn in range(180):
+        trace = g.since(0)
+        if f'actor={MARTIN} killer=' in trace:
+            raise RetryableAction('Martin fell at Bruma')
+        if opened.search(trace):
+            return
+        for base in spawn.findall(trace):
+            if base not in bases:
+                bases.append(base)
+        # Moving enemies can pull us through our own line. Break pursuit
+        # and check the next group instead of chasing a single combatant.
+        try:
+            pos = g.move('defend ' + bases[turn % len(bases)], 7, interrupt=opened)
+        except TimeoutError:
+            g.move('idle')
+            continue
+        if 'Course in reach ' in g.since(pos):
+            g.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
+        else:
+            time.sleep(.3)
+    raise TimeoutError(f'Bruma gate stage {stage}')
+
+
+def siege(g):
+    from verify_bruma_first_wave import wave
+    g.wait(0, 'Course player BrumaMQ13Battlefield01 ', 180)
+    bases = sorted({base[-6:] for _, base in wave(state_on_load(g)).values()})
+    require(bases, 'No attackers in the first wave')
+    for stage, name in [(46, 'SecondGateOpen'), (47, 'ThirdGateOpen'), (100, 'GreatGateOpen')]:
+        hold_line(g, bases, stage)
+        if stage == 100:
+            g.move('aim 02756e 300')
+            g.shot('great')
+        g.save(name)
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3659,6 +3705,12 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem in ('SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'):
+            from verify_bruma_gates import DEFENSE, GREAT_GATE, check_gate
+            check_gate(state, path, {'SecondGateOpen': 46, 'ThirdGateOpen': 47, 'GreatGateOpen': 100}[path.stem])
+            if path.stem == 'GreatGateOpen' and saving:
+                verify_events(out / 'process.log', [*(f'setstage quest={DEFENSE} stage={s}' for s in (46, 47, 100)),
+                    f'setstage quest={GREAT_GATE} stage=10'])
         elif path.stem == 'DefendingMartin':
             from verify_bruma_first_wave import SPAWNS, wave
             from verify_bruma_gates import check_gate
@@ -4523,6 +4575,7 @@ CHAPTERS = {
     'bruma-east': (bruma_east, ['BrumaEastGateDefense']),
     'battlefield': (battlefield, ['BattlefieldReunion', 'MartinAddressesBruma', 'SpeechFinished']),
     'first-wave': (first_wave, ['DefendingMartin']),
+    'siege': (siege, ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen']),
 }
 
 
@@ -4532,4 +4585,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100})

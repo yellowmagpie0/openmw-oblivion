@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'siege': ('The Great Gate opens', 'great', 'The line holds long enough for the Great Gate to open above Bruma.'),
     'first-wave': ('Hold the line', 'wave', 'A Dremora and two creatures emerge from the first gate.'),
     'battlefield': ('Martin’s address', 'speech', 'Martin rallies the defenders before the first wave.'),
     'bruma-east': ('The east gate', 'east', 'The road east leads out of Bruma to the waiting army.'),
