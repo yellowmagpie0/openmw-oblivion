@@ -390,6 +390,21 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing armor script'):
             course.check_cuirass(state, 0xDD6D)
 
+    def test_carry_armor_enters_the_great_hall_before_meeting_martin(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        g.wait.return_value = (None, 'false')
+        with patch.object(course.time, 'sleep'), patch.object(course, 'travel') as travel, \
+                patch('run_dark_brotherhood.wait_until') as wait:
+            course.carry_armor(g)
+        travel.assert_called_once_with(g, 'Cloud Ruler Temple')
+        self.assertEqual(g.walk.call_args_list, [call(list(reversed(course.route('sancre-road')[-43:]))),
+                                                 call(course.route('return-temple'))])
+        g.kill.assert_not_called()
+        self.assertEqual(g.move.call_args_list[-2:], [call('use 031494'), call('aim 01e745 72')])
+        wait.assert_called_once_with(g, 10)
+        g.save.assert_called_once_with('ArmorAtTemple')
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

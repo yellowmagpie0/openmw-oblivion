@@ -3036,6 +3036,25 @@ def check_cuirass(state, cell):
     return owner
 
 
+def carry_armor(g):
+    from run_dark_brotherhood import wait_until
+    g.wait(0, 'Course player SancreTorCenter ', 180)
+    # Clear the ruined battlements before fighting the pursuing archers.
+    g.walk(route('sancre-road')[:-44:-1])
+    for actor in ('165bd8', '165bd9', '165bd7', '165bd6', '0a7111'):
+        pos = g.move('blocker ' + actor + ' 1800')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            g.kill(actor, 52, reach=115, counter=True)
+    time.sleep(3)
+    travel(g, 'Cloud Ruler Temple')
+    g.walk(route('return-temple'))
+    cross(g, '031494', 'CloudRulerTempleGreatHall')
+    wait_until(g, 10)
+    g.move('aim 01e745 72')
+    g.shot('temple')
+    g.save('ArmorAtTemple')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3257,6 +3276,11 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'ArmorAtTemple':
+            check_cuirass(state, 0x313AE)
+            if saving:
+                verify_events(out / 'process.log', ['Fast travelled to Cloud Ruler Temple',
+                                                    'result=teleport ref=' + form(0x31494)])
         elif path.stem == 'SancreReturn':
             check_cuirass(state, 0xDD6D)
             if saving:
@@ -3946,6 +3970,7 @@ CHAPTERS = {
     'alain': (alain, ['AlainFreed']),
     'tiber-tomb': (tiber_tomb, ['ShrineDispelled', 'ArmorRecovered']),
     'sancre-return': (sancre_return, ['SancreReturn']),
+    'carry-armor': (carry_armor, ['ArmorAtTemple']),
 }
 
 
@@ -3955,4 +3980,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100})
