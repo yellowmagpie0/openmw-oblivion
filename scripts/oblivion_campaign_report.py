@@ -10,6 +10,8 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'council-road': ('Castle Bruma', 'audience', 'Bendu comes to court with a message from Martin.'),
+    'place-stone': ('The ritual table', 'altar', 'Martin sets the Great Welkynd Stone beside the other relics before leaving for Bruma.'),
     'deliver-stone': ('A dangerous plan', 'welkynd', 'Martin accepts the Great Welkynd Stone and calls for a council in Bruma.'),
     'stone-hall': ('In the Great Hall', 'counsel', 'Martin and Jauffre discuss the next step at Cloud Ruler Temple.'),
     'secret-exit': ('The hidden passage', 'escape', 'Two hidden walls slide back, revealing the way out of Miscarcand.'),

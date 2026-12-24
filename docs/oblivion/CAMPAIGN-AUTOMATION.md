@@ -32,10 +32,15 @@ main-auto{388,390,391,394,395,396,399,600,603,606}
 
 Run 606 passed without retries after two dialogue corrections during
 development in run 605. Martin accepted the Great Welkynd Stone, awarded
-two fame and sent the player to the Countess. Continue from
-DefenseOfBrumaAssigned with Martin’s ritual in the Great Hall.
+two fame and sent the player to the Countess. The broad Python gate
+passed 861 tests at d7ea739f98 in `dark-auto-python48`.
 
-The broad Python gate passed 845 tests at b3b13e8d34 in `dark-auto-python47`.
+Chapters 118–119 (`main-auto607` and `main-auto608`) passed on their first
+attempts. Martin placed the stone once. The object and quest flag survived
+reload without another callback. The player waited nine hours outside
+Castle Bruma and entered the Great Hall. Continue from CouncilSummons
+to speak to the Countess.
+
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
 cleared the room. In `main-auto398` the player defeated 08319d and Baurus
@@ -46,7 +51,7 @@ and verified Feast and Landing on the first try.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from the ritual onward. For older failed jobs with
+and automation from the audience onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -55,7 +60,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Defense of Bruma assignment.
+The main quest currently covers the shore through the return to Castle Bruma.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

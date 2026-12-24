@@ -3302,6 +3302,32 @@ def deliver_stone(g):
     g.save('DefenseOfBrumaAssigned')
 
 
+def place_stone(g):
+    from verify_ritual_stone import MARTIN, PACKAGE
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.wait(0, f'Native AI package done: actor={MARTIN} package={PACKAGE}', 120)
+    g.move('aim 067a33 22')
+    time.sleep(1)
+    g.shot('altar')
+    g.save('RitualStonePlaced')
+
+
+def council_road(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.walk([(0,-208,-383)])
+    cross(g, '031468', 'CloudRulerTempleExterior')
+    travel(g, 'Castle Bruma')
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if not 9 <= hour < 16:
+        g.rest((9 - hour) % 24)
+    g.walk(route('castle-bruma')[-9:])
+    cross(g, '0303f0', 'BrumaCastleGreatHall')
+    g.move('aim 036276 70')
+    g.shot('audience')
+    g.save('CouncilSummons')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3523,7 +3549,22 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'CouncilSummons':
+            from verify_miscarcand_delivery import check_assignment
+            check_assignment(state, path, None)
+            require(state['player']['cell'] == form(0x035FC5), 'Expected Castle Bruma')
+            if saving:
+                verify_events(out / 'process.log', ['Fast travelled to Castle Bruma',
+                    f'result=teleport ref={form(0x0303F0)}'])
+        elif path.stem == 'RitualStonePlaced':
+            from verify_ritual_stone import check_callback, check_state as check_placement
+            from verify_miscarcand_delivery import check_assignment
+            check_assignment(state, path, None)
+            check_placement(state, path, True)
+            check_callback(out / 'process.log', int(saving))
         elif path.stem == 'DefenseOfBrumaAssigned':
+            from verify_ritual_stone import check_state as check_placement
+            check_placement(state, path, False)
             from verify_miscarcand_delivery import DEFENSE, QUEST as stone_quest, STONE, check_assignment
             check_assignment(state, path, stone_fame if saving else None)
             if saving:
@@ -4316,6 +4357,8 @@ CHAPTERS = {
     'secret-exit': (secret_exit, ['EscapedMiscarcand']),
     'stone-hall': (stone_hall, ['StoneAtTemple']),
     'deliver-stone': (deliver_stone, ['DefenseOfBrumaAssigned']),
+    'place-stone': (place_stone, ['RitualStonePlaced']),
+    'council-road': (council_road, ['CouncilSummons']),
 }
 
 

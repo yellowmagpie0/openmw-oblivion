@@ -436,6 +436,44 @@ class DeliveryTest(unittest.TestCase):
             course.deliver_stone(g)
         g.save.assert_not_called()
 
+    def test_ritual_placement_must_match_the_flag_and_run_once(self):
+        from verify_ritual_stone import MARTIN, PACKAGE, QUEST, QUEST_SCRIPT, STONE, check_callback, check_state
+        from unittest.mock import Mock
+        stone = {'key': STONE, 'enabled': False, 'deleted': False}
+        flag = {'value': 0}
+        state = {'references': [stone], 'script_instances': [
+            {'context': QUEST, 'unit': QUEST_SCRIPT, 'locals': [None] * 4 + [flag]}]}
+        check_state(state, 'before', False)
+        stone['enabled'] = True
+        with self.assertRaisesRegex(ValueError, 'placement flag'):
+            check_state(state, 'after', True)
+        flag['value'] = 1
+        check_state(state, 'after', True)
+        log = Mock()
+        event = f'Native AI package done: actor={MARTIN} package={PACKAGE}\n'
+        log.read_text.return_value = event
+        check_callback(log, 1)
+        with self.assertRaisesRegex(ValueError, 'callback'):
+            check_callback(log, 0)
+        log.read_text.return_value = event * 2
+        with self.assertRaisesRegex(ValueError, 'callback'):
+            check_callback(log, 1)
+
+    def test_summons_arrives_during_court_hours(self):
+        from unittest.mock import Mock, patch
+        for hour, delay in [(0, 9), (9, None), (15, None), (16, 17), (23, 10)]:
+            g = Mock()
+            g.wait.return_value = (None, str(hour))
+            with patch.object(course, 'travel') as travel, patch.object(course, 'cross') as cross:
+                course.council_road(g)
+            travel.assert_called_once_with(g, 'Castle Bruma')
+            if delay is None:
+                g.rest.assert_not_called()
+            else:
+                g.rest.assert_called_once_with(delay)
+            cross.assert_called_with(g, '0303f0', 'BrumaCastleGreatHall')
+            g.save.assert_called_once_with('CouncilSummons')
+
     def test_stone_delivery_checks_fame_and_the_next_assignment(self):
         from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
         state = {
