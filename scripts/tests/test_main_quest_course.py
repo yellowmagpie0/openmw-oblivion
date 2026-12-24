@@ -807,6 +807,29 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_escort_rests_with_martin_before_leaving_cloud_ruler(self):
+        game = unittest.mock.Mock()
+        with unittest.mock.patch.object(course, 'travel'), unittest.mock.patch.object(course.time, 'sleep'):
+            course.elder_council(game)
+        game.rest.assert_called_once_with(1)
+        calls = game.method_calls
+        self.assertLess(calls.index(unittest.mock.call.rest(1)), calls.index(unittest.mock.call.move('use 031468')))
+
+    def test_palace_district_requires_martin_at_temple_gate(self):
+        from verify_paradise_return import DRAGONFIRES, MARTIN
+        quest = {'quest': DRAGONFIRES, 'running': True, 'completed_stages': [21, 23, 25, 26]}
+        martin = {'key': MARTIN, 'cell': form(0x4A279)}
+        state = {'player': {'cell': martin['cell']}, 'quests': [quest], 'references': [martin],
+                 'native_actor_life': []}
+        course.check_temple_district(state)
+        state['native_actor_life'].append({'actor': MARTIN, 'phase': 1})
+        with self.assertRaisesRegex(ValueError, 'Martin'):
+            course.check_temple_district(state)
+        state['native_actor_life'].clear()
+        martin['cell'] = form(0x4A2AD)
+        with self.assertRaisesRegex(ValueError, 'Martin'):
+            course.check_temple_district(state)
+
     def test_council_escape_requires_both_attackers_dead_and_martin_safe(self):
         from verify_paradise_return import DRAGONFIRES, MARTIN
         quest = {'quest': DRAGONFIRES, 'stage': 25, 'running': True, 'completed_stages': [21, 26, 25]}

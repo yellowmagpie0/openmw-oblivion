@@ -147,7 +147,14 @@ attempts without GUI subtitles waited through combat and lost Martin
 or the player. Attempt three enabled subtitles in the chapter profile
 and passed. Chapter 153 (`main-auto670`, −100) passed on attempt one.
 Both attackers died and the save recorded stages 25 and 26 with Martin
-alive in the same district as the player. Continue from PalaceDistrictBattle.
+alive in the same district as the player. Run 671
+failed the street battle with Martin at 6.17 of 62 health on arrival.
+Run 672 repeated both chapters on attempt one after an hour of rest
+at Cloud Ruler Temple. Martin arrived at full health. Chapter 154
+(`main-auto673`, −100) stayed within 700 units when choosing enemies,
+lost Martin to 04a37c once and reached the Temple District with him
+on the second attempt. Continue from TempleDistrictBattle (25.1 health
+for Martin).
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

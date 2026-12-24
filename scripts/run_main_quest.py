@@ -3971,6 +3971,10 @@ def elder_council(g):
     from verify_paradise_return import MARTIN
     g.protected_actor = MARTIN
     g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    # Give Martin time to recover from the battle at Bruma before the escort.
+    g.move('idle', 60)
+    time.sleep(2)
+    g.rest(1)
     g.walk([(0,-208,-383)])
     cross(g, '031468', 'CloudRulerTempleExterior')
     g.wait(0, f'actor={MARTIN} .*reason=door-transition-complete', 90)
@@ -4014,6 +4018,38 @@ def check_council_escape(state):
     martin = next(r for r in state['references'] if r['key'] == MARTIN)
     require(MARTIN not in dead and martin['cell'] == state['player']['cell'] == form(0x4A2AD),
             'Martin must survive and reach the Palace District with the player')
+
+
+def palace_district(g):
+    from verify_paradise_return import MARTIN
+    g.protected_actor = MARTIN
+    g.wait(0, 'Course player  ', 180)
+    road = route('palace-district')
+    pos = g.move('stance', 60)
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    g.walk(road[:3])
+    # Stay with Martin. Chasing enemies back to the palace leaves him
+    # exposed to the Daedra coming up the southern road.
+    for actor in ('069b0f', '04a37d', '069b10', '04a37c', '04a37e', '04a37a', '069b11', '04a37b'):
+        pos = g.move(f'blocker {actor} 700')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            fight_with_allies(g, FORM + actor)
+    g.walk(road[5:11])
+    g.shot('district')
+    g.walk(road[11:])
+    cross(g, '04a725', 'ICTempleMQ1601')
+    g.save('TempleDistrictBattle')
+
+
+def check_temple_district(state):
+    from verify_paradise_return import DRAGONFIRES, MARTIN
+    quest = next(q for q in state['quests'] if q['quest'] == DRAGONFIRES)
+    require(quest['running'] and {21, 25, 26} <= set(quest['completed_stages']), 'Invasion must be underway')
+    martin = next(r for r in state['references'] if r['key'] == MARTIN)
+    require(martin['cell'] == state['player']['cell'] == form(0x4A279)
+            and not any(a['actor'] == MARTIN and a['phase'] == 1 for a in state['native_actor_life']),
+            'Martin must survive the march to the Temple District')
 
 
 def closure_award(log):
@@ -4328,6 +4364,8 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'TempleDistrictBattle':
+            check_temple_district(state)
         elif path.stem == 'PalaceDistrictBattle':
             check_council_escape(state)
         elif path.stem == 'OcatoRecognizesMartin':
@@ -5374,6 +5412,7 @@ CHAPTERS = {
     'collapse': (collapse, ['AmuletRecovered', 'DragonfiresAssigned']),
     'elder-council': (elder_council, ['OcatoRecognizesMartin']),
     'council-ambush': (council_ambush, ['PalaceDistrictBattle']),
+    'palace-district': (palace_district, ['TempleDistrictBattle']),
 }
 
 
@@ -5384,4 +5423,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100, 'terrace': -100, 'throne': -100, 'collapse': -100, 'council-ambush': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100, 'terrace': -100, 'throne': -100, 'collapse': -100, 'council-ambush': -100, 'palace-district': -100})
