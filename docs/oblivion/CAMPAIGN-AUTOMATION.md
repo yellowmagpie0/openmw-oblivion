@@ -22,6 +22,11 @@ CatacombsHall without a fight. Both attempts in 719 detected and
 defeated 0B12DA after 0B12D8. The first still stalled on rubble and
 the second verified PrisonReturn and CatacombsHall.
 
+Run `main-auto717` was pinned by four attackers on the temple steps.
+Runs 720–728 tested the approach and inventory controls. Run 729
+cleared the steps, used three Weak Potions of Healing and reached the
+temple with Martin on the first attempt. Sorcery and Respite remained
+in inventory. Both saves verified.
 Run `main-auto715` lost Martin three times on the way to the Temple
 of the One. Twice 04A7BC reached him after the first sweep. In 716
 Bendu checked the southern approach before turning west, killed 04A7BC

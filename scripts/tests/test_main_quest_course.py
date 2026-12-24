@@ -944,6 +944,18 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'temple sequence'):
             check_ending(state)
 
+    def test_temple_healing_checks_the_stack_before_using_it(self):
+        from unittest.mock import Mock, call, patch
+        for title, doses in [('Weak Potion of Sorcery (3)', 0), ('Weak Potion of Healing (2)', 0),
+                             ('Weak Potion of Healing (30)', 0), ('Weak Potion of Healing (3) |', 3)]:
+            with self.subTest(title=title), patch.object(course.time, 'sleep'), \
+                    patch('oblivion_campaign_map.Text') as reader, patch('oblivion_campaign_map.screen'):
+                game = Mock()
+                reader.return_value.read.return_value = title
+                course.temple_healing(game)
+                self.assertEqual(game.click.call_args_list, [call(494, 433)] + [call(77, 535)] * doses)
+                game.key.assert_called_with('Escape')
+
     def test_temple_dash_fights_only_nearby_enemies_and_heals_before_crossing(self):
         for flags in (0, 8, 12):
             g = unittest.mock.Mock()
@@ -952,18 +964,24 @@ class DeliveryTest(unittest.TestCase):
             def wait(pos, pattern, *args):
                 if 'wait eligibility' in pattern:
                     return None, str(flags)
-                return None, 'true' if pos == 'blocker 003ac4 440' else 'false'
+                return None, 'true' if pos in ('blocker 003714 800', 'blocker 003716 800') else 'false'
 
             g.wait.side_effect = wait
+            hp = 90 if flags == 12 else 110
+            g.since.return_value = f'Course player ICTempleMQ16Gate1 (1, 2, 3) hp={hp}'
             with self.subTest(flags=flags), unittest.mock.patch.object(course.time, 'sleep'), \
                     unittest.mock.patch.object(course, 'fight_with_allies') as fight, \
+                    unittest.mock.patch.object(course, 'temple_healing') as potions, \
                     unittest.mock.patch.object(course, 'heal_minor_wounds') as heal:
                 heal.side_effect = lambda game: self.assertEqual(game.walk.call_count, 1)
                 course.temple_dash(g)
-            fight.assert_called_once_with(g, form(0x3AC4), height=48)
+            self.assertEqual(fight.call_args_list, [
+                unittest.mock.call(g, form(ref), height=48, timeout=30, reach=115) for ref in (0x3716, 0x3714)])
             if flags == 12:
+                potions.assert_called_once_with(g)
                 heal.assert_called_once_with(g)
             else:
+                potions.assert_not_called()
                 heal.assert_not_called()
                 g.click.assert_called_once_with(662, 408)
             g.save.assert_called_once_with('TempleOfTheOne')

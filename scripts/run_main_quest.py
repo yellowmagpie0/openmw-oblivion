@@ -4202,15 +4202,43 @@ def check_last_hope(state):
             <= set(state['spoken_dialogue_infos']), 'Missing plan or follow order')
 
 
+def temple_healing(g):
+    from oblivion_campaign_map import Text, screen
+    g.key('Tab')
+    time.sleep(.8)
+    g.click(494, 433)
+    reader = Text()
+    try:
+        g.x('mousemove', 155, 478)
+        time.sleep(.8)
+        title = reader.read(screen().crop((130, 511, 350, 540)))
+        # Potions stay on the cursor until the stack is exhausted.
+        if re.search(r'Weak Potion of Healing \(3\)', title, re.I):
+            g.x('keydown', 'Shift_L', 'sleep', .25, 'click', 1, 'sleep', .35, 'keyup', 'Shift_L')
+            for _ in range(3):
+                g.click(77, 535)
+            g.x('mousemove', 655, 400)
+            time.sleep(.6)
+    finally:
+        reader.delete(reader.api)
+        g.key('Escape')
+        time.sleep(.6)
+
+
 def temple_dash(g):
     from verify_paradise_return import DRAGONFIRES, MARTIN
     g.protected_actor = MARTIN
     g.wait(0, 'Course player ICTempleMQ16', 180)
+    healed = False
     # Clear the attackers between Martin and the temple steps before running.
-    for actor in ('04a8fa', '003716', '003ac4', '04a8f7', '04a8f9'):
-        pos = g.move(f'blocker {actor} 440', 60)
+    for actor in ('003716', '04a8f7', '04a8fa', '04a8f9', '003714', '003ac4'):
+        pos = g.move(f'blocker {actor} 800', 60)
         if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
-            fight_with_allies(g, FORM + actor, height=48)
+            fight_with_allies(g, FORM + actor, height=48, timeout=30, reach=115)
+            health = re.findall(r'Course player .* hp=([0-9.]+)', g.since(pos))
+            if not healed and health and float(health[-1]) < 95:
+                temple_healing(g)
+                healed = True
     pos = g.move('stance')
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
         g.key('f')
