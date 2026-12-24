@@ -352,7 +352,7 @@ def counterattack(g):
     g.save('Plaza')
 
 
-def fight_with_allies(g, actor, height=58, *, timeout=18):
+def fight_with_allies(g, actor, height=58, *, timeout=18, reach=96):
     # Stop closing in as soon as an ally defeats the target.
     death = re.compile(r'native death callback: .*actor=' + re.escape(actor) + ' killer=')
     for attempt in range(16):
@@ -364,7 +364,7 @@ def fight_with_allies(g, actor, height=58, *, timeout=18):
             if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
                 g.key('f')
                 time.sleep(.8)
-        g.move(f'focus {actor[-6:]} {height} 96', timeout, interrupt=death)
+        g.move(f'focus {actor[-6:]} {height} {reach}', timeout, interrupt=death)
         if death.search(g.since(0)):
             return
         g.x('mousedown', 1, 'sleep', '.62', 'mouseup', 1, 'sleep', '.65')
@@ -4094,21 +4094,41 @@ def palace_district(g):
     g.walk(road[:3])
     # Stay with Martin. Chasing enemies back to the palace leaves him
     # exposed to the Daedra coming up the southern road.
-    for actor in ('069b0f', '04a37d', '069b10', '04a37c', '04a37e', '04a37a', '069b11', '04a37b'):
+    for actor in ('069b0f', '04a37d', '069b10', '069b11', '04a37b', '04a37a'):
         pos = g.move(f'blocker {actor} 700')
         if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
-            fight_with_allies(g, FORM + actor)
-    g.walk(road[5:8])
-    # The southern patrol only reaches Martin after the first wave.
-    for actor in ('04a37c', '04a37e'):
-        pos = g.move(f'blocker {actor} 950')
-        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
-            fight_with_allies(g, FORM + actor, timeout=30)
-    g.walk(road[8:11])
-    g.rest(1)
+            try:
+                fight_with_allies(g, FORM + actor, timeout=7)
+            except TimeoutError:
+                # A guard can get between us and a Dremora. Circle the
+                # melee rather than running straight into the guard.
+                g.move('approach ' + actor, 18, interrupt=re.compile(f'actor={FORM}{actor} killer='))
+                fight_with_allies(g, FORM + actor, timeout=12, reach=115)
+    # Intercept the southern patrol before Martin gets surrounded. The
+    # pursuit can take us all the way down the steps to the gate.
+    for point in road[5:9]:
+        g.move('step ' + ' '.join(map(str, point)), 40)
+        for actor in ('04a37e', '04a37c'):
+            radius = 1050 if actor == '04a37e' else 1350
+            pos = g.move(f'blocker {actor} {radius}')
+            if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                fight_with_allies(g, FORM + actor, timeout=45, reach=115)
+        if f'actor={FORM}04a37e killer=' in g.since(0):
+            break
+    g.move('step ' + ' '.join(map(str, road[10])), 50)
     g.shot('district')
     g.walk(road[11:])
+    # Waiting back at the battle can send Martin towards the palace.
+    # Regroup at the gate and give him time to follow through it.
+    g.rest(1)
     cross(g, '04a725', 'ICTempleMQ1601')
+    for _ in range(30):
+        pos = g.move('locate 01e745')
+        if 'Course location ICTempleMQ1601 ' in g.since(pos):
+            break
+        time.sleep(1)
+    else:
+        raise TimeoutError('Martin did not follow through the Temple District gate')
     g.save('TempleDistrictBattle')
 
 

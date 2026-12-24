@@ -16,6 +16,13 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run `main-auto707` left Martin alive in the Palace District when Bendu
+crossed. Runs 708–713 exposed stalled approaches and lethal flank
+attacks. Run 714 used a second approach around the melee, intercepted
+the southern patrol and rested by the gate. It confirmed Martin in
+ICTempleMQ1601 before saving and passed on attempt three. The fight
+remains sensitive to timing.
+
 Run `main-auto705` left Bendu at (5, 838), on Martin’s ritual marker
 at (0, 824). Martin could not finish his package in three attempts.
 Run `main-auto706` stepped aside and passed the spell, portal and

@@ -988,6 +988,45 @@ class DeliveryTest(unittest.TestCase):
         calls = game.method_calls
         self.assertLess(calls.index(unittest.mock.call.rest(1)), calls.index(unittest.mock.call.move('use 031468')))
 
+    def test_palace_escort_waits_at_gate_and_checks_martin_crossed_before_saving(self):
+        from unittest.mock import Mock, call, patch
+        for follows in (True, False):
+            with self.subTest(follows=follows), patch.object(course.time, 'sleep'):
+                game = Mock()
+                game.wait.return_value = (None, 'false')
+                checks = iter(['Course location  (0, 0, 0)'] * (1 if follows else 30) + [
+                    'Course location ICTempleMQ1601 (0, 0, 0)'])
+                game.since.side_effect = lambda pos: '' if pos == 0 else next(checks)
+                with patch.object(course, 'cross', game.cross):
+                    if follows:
+                        course.palace_district(game)
+                        game.save.assert_called_once_with('TempleDistrictBattle')
+                    else:
+                        with self.assertRaisesRegex(TimeoutError, 'Martin'):
+                            course.palace_district(game)
+                        game.save.assert_not_called()
+                game.assert_has_calls([call.walk(course.route('palace-district')[11:]), call.rest(1),
+                                       call.cross(game, '04a725', 'ICTempleMQ1601'), call.move('locate 01e745')])
+
+    def test_intercept_the_southern_patrol_at_first_sighting(self):
+        from unittest.mock import Mock, call, patch
+        game = Mock()
+        game.move.side_effect = lambda command, *args, **kwargs: command
+        enemies = {'blocker 069b11 700', 'blocker 04a37e 1050'}
+        game.wait.side_effect = lambda pos, *args: (None, 'true' if pos in enemies else 'false')
+        game.fight.side_effect = [TimeoutError(), None, None, None, None, None]
+        game.since.return_value = 'Course location ICTempleMQ1601 (0, 0, 0)'
+        with patch.object(course, 'cross'), patch.object(course, 'fight_with_allies', game.fight):
+            course.palace_district(game)
+        road = course.route('palace-district')
+        first = call.move('step ' + ' '.join(map(str, road[5])), 40)
+        second = call.move('step ' + ' '.join(map(str, road[6])), 40)
+        game.move.assert_any_call('approach 069b11', 18, interrupt=unittest.mock.ANY)
+        game.fight.assert_any_call(game, course.FORM + '069b11', timeout=12, reach=115)
+        attack = call.fight(game, course.FORM + '04a37e', timeout=45, reach=115)
+        self.assertLess(game.method_calls.index(first), game.method_calls.index(attack))
+        self.assertLess(game.method_calls.index(attack), game.method_calls.index(second))
+
     def test_palace_district_requires_martin_at_temple_gate(self):
         from verify_paradise_return import DRAGONFIRES, MARTIN
         quest = {'quest': DRAGONFIRES, 'running': True, 'completed_stages': [21, 23, 25, 26]}
