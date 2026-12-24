@@ -807,6 +807,19 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_last_hope_requires_the_sighting_and_follow_order(self):
+        from verify_paradise_return import DRAGONFIRES
+        quest = {'quest': DRAGONFIRES, 'stage': 35, 'running': True, 'completed_stages': [29, 30, 35]}
+        lines = [form(i) for i in (0x152ED, 0x4BFBC, 0x4BFBD, 0x4BFBE, 0x4BFBF, 0x37835)]
+        state = {'quests': [quest], 'spoken_dialogue_infos': lines}
+        course.check_last_hope(state)
+        lines.pop()
+        with self.assertRaisesRegex(ValueError, 'follow order'):
+            course.check_last_hope(state)
+        quest['completed_stages'].remove(30)
+        with self.assertRaisesRegex(ValueError, 'Dagon'):
+            course.check_last_hope(state)
+
     def test_escort_rests_with_martin_before_leaving_cloud_ruler(self):
         game = unittest.mock.Mock()
         with unittest.mock.patch.object(course, 'travel'), unittest.mock.patch.object(course.time, 'sleep'):

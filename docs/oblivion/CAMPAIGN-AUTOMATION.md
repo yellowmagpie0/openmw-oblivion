@@ -153,8 +153,13 @@ Run 672 repeated both chapters on attempt one after an hour of rest
 at Cloud Ruler Temple. Martin arrived at full health. Chapter 154
 (`main-auto673`, −100) stayed within 700 units when choosing enemies,
 lost Martin to 04a37c once and reached the Temple District with him
-on the second attempt. Continue from TempleDistrictBattle (25.1 health
-for Martin).
+on the second attempt. With 25 health remaining, Martin fell three times
+in run 674. Run 675 checked the southern patrol again, rested for
+an hour and reached the Temple District on retry with Martin at full
+health. Its pursuit of a distant enemy timed out. Chapter 155
+(`main-auto676`, −100) checked for nearby attackers instead and reached
+stage 35 on retry. The player heard Martin’s plan and chose Follow me.
+Continue from MartinsLastHope with 86 player health and 25 for Martin.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
