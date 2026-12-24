@@ -42,6 +42,37 @@ class FightersGuildTest(unittest.TestCase):
             with patch.dict(ref, enabled=False), self.assertRaisesRegex(ValueError, 'burglars'):
                 course.check_briefing(self.state)
 
+    @patch.object(course, 'check_briefing')
+    def test_do_not_attack_until_all_three_are_inside_and_hostile(self, briefing):
+        refs = self.state['references'] = [dict(key=form(ref), cell=form(0x308D0))
+                                           for ref in (0x35738, 0x35739, 0x3573A)]
+        actors = self.state['native_actor_values'] = [
+            dict(actor=r['key'], values=[None] * 33 + [[100]]) for r in refs]
+        course.check_intruders(self.state)
+        briefing.assert_called_once_with(self.state)
+        with patch.dict(refs[1], cell=form(0xAC27)), self.assertRaisesRegex(ValueError, 'hostile'):
+            course.check_intruders(self.state)
+        actors[2]['values'][33][0] = 5
+        with self.assertRaisesRegex(ValueError, 'hostile'):
+            course.check_intruders(self.state)
+
+    @patch.object(course, 'check_shop')
+    def test_stakeout_requires_three_thieves_no_bounty_and_a_living_shopkeeper(self, shop):
+        player, norbert = 'dynamic:player', form(0x35725)
+        self.state['player']['reference'] = player
+        rep = {'bounty_accumulator': 0}
+        self.state['native_actor_values'] = [dict(actor=player, reputation=rep)]
+        dead = self.state['native_actor_life'] = [
+            dict(actor=form(ref), phase=1, killer=player) for ref in (0x35738, 0x35739, 0x3573A)]
+        dead[1]['killer'] = norbert
+        course.check_burglars(self.state)
+        shop.assert_called_once_with(self.state, 30, 0x308D0)
+        with patch.dict(rep, bounty_accumulator=40), self.assertRaisesRegex(ValueError, 'Bounty'):
+            course.check_burglars(self.state)
+        for bad in [dead[:-1], dead + [dict(actor=norbert, phase=1, killer=player)]]:
+            with patch.dict(self.state, native_actor_life=bad), self.assertRaisesRegex(ValueError, 'Norbert'):
+                course.check_burglars(self.state)
+
     def test_membership_requires_rank_and_journal(self):
         course.check_entry(self.state, 0, None, joined=False)
         self.membership['stage'] = 100

@@ -1,4 +1,5 @@
 """Play the Fighters Guild from Bendu's earned Imperial City sewer exit."""
+import json
 import re
 import time
 
@@ -489,6 +490,52 @@ def check_briefing(state):
     require(all(refs[form(ref)]['enabled'] for ref in BURGLARS), 'Missing burglars after briefing')
 
 
+def burglars(g):
+    from run_dark_brotherhood import wait_until
+    from run_main_quest import fight_with_allies
+    g.protected_actor = form(0x35725)
+    g.wait(0, 'Course player AnvilLellesQualityMerchandise ', 180)
+    g.walk([(64,-15,-14), (93,-136,-14), (74,-207,-14)])
+    wait_until(g, 23)
+    g.move('aim 0308f6 55')
+    g.shot('stakeout')
+    for ref in BURGLARS:
+        g.wait(0, 'removeitem owner=' + form(ref) + ' item=' + form(0xA25F), 90)
+    time.sleep(2)
+    g.save('BreakIn')
+    events = (g.out / 'events.jsonl').read_text().splitlines()
+    event = next(e for e in map(json.loads, reversed(events)) if e['event'] == 'save-complete')
+    check_intruders(json.loads((g.out / event['live']).read_text()))
+    g.move('approach 035738', 30)
+    g.shot('thieves')
+    g.key('f')
+    time.sleep(1)
+    for thief in BURGLARS:
+        fight_with_allies(g, form(thief), reach=115)
+    g.wait(0, 'setstage quest=' + FORM + '035714 stage=30')
+    g.key('f')
+    time.sleep(2)
+    g.save('BurglarsDefeated')
+
+
+def check_intruders(state):
+    check_briefing(state)
+    refs = {r['key']: r for r in state['references']}
+    values = {a['actor']: a['values'] for a in state['native_actor_values']}
+    require(all(refs[form(ref)]['cell'] == form(0x308D0) and values[form(ref)][33][0] == 100
+                for ref in BURGLARS), 'Expected all three burglars hostile inside the shop')
+
+
+def check_burglars(state):
+    check_shop(state, 30, 0x308D0)
+    player = state['player']['reference']
+    dead = {a['actor']: a['killer'] for a in state['native_actor_life'] if a['phase'] == 1}
+    require(form(0x35725) not in dead and all(dead.get(form(ref)) in (player, form(0x35725))
+            for ref in BURGLARS), 'Norbert must survive and all three burglars must fall')
+    reputation = next(a['reputation'] for a in state['native_actor_values'] if a['actor'] == player)
+    require(reputation['bounty_accumulator'] == 0, 'Bounty during the stakeout')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -563,6 +610,10 @@ def verify_run(out, seed, names):
             if saving:
                 verify_events(out / 'process.log', ['setstage quest=' + form(0x35714) + ' stage=20',
                               'info=' + form(0x3573F)])
+        elif path.stem == 'BreakIn':
+            check_intruders(state)
+        elif path.stem == 'BurglarsDefeated':
+            check_burglars(state)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -588,6 +639,7 @@ CHAPTERS = {
     'rat-reward': (rat_reward, ['RatsPaid']),
     'shop-contract': (shop_contract, ['ShopContract']),
     'shop-watch': (shop_watch, ['LellesBriefing']),
+    'burglars': (burglars, ['BreakIn', 'BurglarsDefeated']),
 }
 
 

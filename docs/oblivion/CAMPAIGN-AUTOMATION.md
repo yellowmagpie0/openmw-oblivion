@@ -358,6 +358,11 @@ Next is Norbert’s briefing in The Unfortunate Shopkeeper.
 Run 29 stalled at the guild stairs. Run 30 followed the stairs down,
 crossed the dock gate, heard Norbert’s Break-ins briefing and verified
 stage 20 with all three burglars enabled on the first attempt.
+Run 31 timed out waiting for a first hit. Probe 32 showed all three
+burglars inside with aggression 100 but no active combat. Run 33
+checked the shop location and aggression before drawing the dagger.
+All three death scripts fired, stage 30 was reached and the bounty
+stayed at zero. Norbert survived and reached the Flowing Bowl.
 
 ## CTest integration
 
