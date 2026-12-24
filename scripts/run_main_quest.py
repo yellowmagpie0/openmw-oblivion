@@ -3227,6 +3227,20 @@ def welkynd(g):
     g.save('GreatWelkyndStone')
 
 
+def king_key(g):
+    g.wait(0, 'Course player Miscarcand03 ', 180)
+    g.save('KingsPassage')
+    gallery_walk(g, route('welkynd')[-1:-7:-1])
+    g.kill('018138', 67, attempts=30, reach=115, counter=True)
+    time.sleep(2)
+    g.move('use 018138')
+    time.sleep(1)
+    loot_by_title(g, [('king', 'miscarcand key', (530,488,572,444))], columns=(664,706,748,790))
+    g.click(1082,638)
+    time.sleep(1)
+    g.save('MiscarcandKingKey')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3448,6 +3462,11 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem in ('KingsPassage', 'MiscarcandKingKey'):
+            from verify_miscarcand_escape import check_escape, KING as king_ref
+            check_escape(state, path, before=path.stem == 'KingsPassage', interior=True)
+            if saving and path.stem == 'MiscarcandKingKey':
+                verify_events(out / 'process.log', [f'actor={king_ref} killer=dynamic:player:0000000000000001'])
         elif path.stem == 'GreatWelkyndStone':
             from verify_miscarcand_stone import verify_save as check_stone, verify_pickup
             check_stone(path)
@@ -4207,6 +4226,7 @@ CHAPTERS = {
     'vanua-gallery': (vanua_gallery, ['SelVanuaSwitch']),
     'morimath': (morimath, ['MorimathEntrance']),
     'welkynd': (welkynd, ['BeforeGreatStone', 'GreatWelkyndStone']),
+    'king-key': (king_key, ['KingsPassage', 'MiscarcandKingKey']),
 }
 
 
@@ -4216,4 +4236,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100})

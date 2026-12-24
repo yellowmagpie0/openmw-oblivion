@@ -541,6 +541,28 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '018138'):
             stone.verify_pickup(trace)
 
+    def test_king_key_requires_the_key_to_change_hands(self):
+        from unittest.mock import Mock, call, patch
+        from verify_miscarcand_escape import check_escape, QUEST, STONE, KEY, KING, GATE
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk'), \
+                patch.object(course, 'loot_by_title') as loot:
+            course.king_key(g)
+        self.assertEqual(g.save.call_args_list, [call('KingsPassage'), call('MiscarcandKingKey')])
+        self.assertEqual(loot.call_args.args[1][0][1], 'miscarcand key')
+        key = {'base': form(KEY), 'count': 1}
+        king = {'key': KING, 'inventory': [key]}
+        player = {'cell': form(0x160A2), 'actor_values': {'health.current': 10},
+                  'inventory': [{'base': form(STONE), 'count': 1}]}
+        state = {'player': player, 'quests': [{'quest': QUEST, 'running': True, 'stage': 30}],
+                 'references': [king, {'key': GATE, 'custom_state': {'locked': True}}]}
+        check_escape(state, 'save', before=True, interior=True)
+        player['inventory'].append(key)
+        with self.assertRaisesRegex(ValueError, 'ownership'):
+            check_escape(state, 'save', before=False, interior=True)
+        king['inventory'].clear()
+        check_escape(state, 'save', before=False, interior=True)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
