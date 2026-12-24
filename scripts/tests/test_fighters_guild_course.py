@@ -181,13 +181,18 @@ class FightersGuildTest(unittest.TestCase):
         course.check_hunt(self.state, 0x36633, 3)
 
     def test_follow_hunter_to_the_right_floor(self):
-        for height, rooms in [('73', ['01b99e', '01b99f']), ('-198', ['01b99b'])]:
-            with self.subTest(height=height), patch.object(course.time, 'sleep'):
+        for height, nearby, moves in [
+            ('73', 'false', ['use 01b99e', 'blocker 00bc72 120', 'use 01b99f']),
+            ('73', 'true', ['use 01b99e', 'blocker 00bc72 120']),
+            ('-198', 'false', ['use 01b99b']),
+        ]:
+            with self.subTest(height=height, nearby=nearby), patch.object(course.time, 'sleep'):
                 g = Mock()
-                g.wait.return_value = (None, height)
+                g.wait.side_effect = [(None, height), None, (None, nearby), None]
                 course.find_hunter(g)
-                self.assertEqual([c.args[0] for c in g.move.call_args_list],
-                                 ['locate 00bc72'] + ['use ' + door for door in rooms])
+                self.assertEqual([c.args[0] for c in g.move.call_args_list], ['locate 00bc72'] + moves)
+                if nearby == 'true':
+                    self.assertEqual(g.walk.call_args.args[0], [(-315,11,68)])
 
     def test_mountain_lions_topic_with_and_without_shrine_rumor(self):
         from unittest.mock import call

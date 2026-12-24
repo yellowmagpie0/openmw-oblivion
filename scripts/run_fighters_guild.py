@@ -137,7 +137,12 @@ def find_hunter(g):
     if float(loc[1]) > 0:
         g.walk([(-310,135,67)])
         open_room(g, '01b99e')
-        g.walk([(-315,11,68), (-139,-76,68)])
+        g.walk([(-315,11,68)])
+        # Pinarus may already be standing in the doorway.
+        pos = g.move('blocker 00bc72 120')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            return
+        g.walk([(-315,-85,68), (-139,-76,68)])
         open_room(g, '01b99f')
     else:
         open_room(g, '01b99b')

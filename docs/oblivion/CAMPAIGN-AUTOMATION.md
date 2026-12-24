@@ -378,6 +378,9 @@ Fighters CTest 5 passed the rat contract but stopped against the
 training targets on all three walks to the dining hall. Run 36 reversed
 the return path through the aisle and verified ShopContract on the
 first attempt from the same RatsPaid save.
+Fighters CTest 6 found Pinarus in the upstairs doorway three times.
+Run 37 walked around him. Run 38 spoke to him at the door instead
+and verified both HuntAccepted and DockGate on the first attempt.
 
 ## CTest integration
 
