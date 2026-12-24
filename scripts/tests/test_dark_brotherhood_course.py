@@ -33,6 +33,31 @@ class CourseTest(unittest.TestCase):
                 charm.assert_called_once_with(g, '02f879', '02ff13', 410)
                 g.save.assert_called_once_with('Atraena')
 
+    def test_crypt_retries_the_same_turn_after_a_zombie_blocks_it(self):
+        points = json.loads((course.DRIVER / 'paths.json').read_text())['escape-crypt']
+        steps = ['step ' + ' '.join(map(str, point)) for point in points]
+        for index, ref in ((3, '03660e'), (7, '03660d')):
+            g = Mock()
+            g.move.side_effect = [None] * index + [TimeoutError(), None, None, None] + [None] * (len(steps) - index)
+            g.since.return_value = f'melee hit committed: actor={course.FORM}{ref} id=9 victim=dynamic:player'
+            g.wait.side_effect = [(None, 'true'), (None, 'true' if index == 3 else 'false')]
+            with patch.object(course.time, 'sleep'):
+                course.escape_crypt(g)
+            self.assertEqual(g.key.call_count, int(index == 7))
+            g.kill.assert_called_once_with(ref, 62, reach=120, counter=True)
+            self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                             steps[:index+1] + ['idle', f'blocker {ref} 200', 'stance'] + steps[index:])
+
+    def test_crypt_never_attacks_bystanders_or_distant_pursuers(self):
+        for ref in ('03660e', '035743'):
+            g = Mock()
+            g.move.side_effect = [TimeoutError('pinned'), None, None]
+            g.since.return_value = f'melee hit committed: actor={course.FORM}{ref} id=9 victim=dynamic:player'
+            g.wait.return_value = (None, 'false')
+            with self.assertRaisesRegex(TimeoutError, 'pinned'):
+                course.escape_crypt(g)
+            g.kill.assert_not_called()
+
     def test_dreth_approach_clears_greeting_radius_even_with_step_tolerance(self):
         from math import dist
         g = Mock()

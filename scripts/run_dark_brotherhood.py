@@ -1276,6 +1276,36 @@ def lighten_load(g):
                 discard_spare(g, item, base, weapon=True)
 
 
+def escape_crypt(g):
+    # Motierre's relatives can pin the escort at either turn. Only fight
+    # a zombie that hit the player during the blocked step.
+    points = json.loads((DRIVER / 'paths.json').read_text())['escape-crypt']
+    hit = re.compile('melee hit committed: actor=' + FORM + r'(03660[de]) .*victim=dynamic:player')
+    for x, y, z in points:
+        step = f'step {x} {y} {z}'
+        for _ in range(3):
+            pos = g.mark()
+            try:
+                g.move(step)
+                break
+            except TimeoutError:
+                g.move('idle')
+                attacks = hit.findall(g.since(pos))
+                if not attacks:
+                    raise
+                ref = attacks[-1]
+                pos = g.move(f'blocker {ref} 200')
+                if g.wait(pos, r'Course blocked (true|false)')[1] != 'true':
+                    raise
+                pos = g.move('stance')
+                if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+                    g.key('f')
+                    time.sleep(1)
+                g.kill(ref, 62, reach=120, counter=True)
+        else:
+            raise TimeoutError(step)
+
+
 def escort(g):
     g.wait(0, 'Course player ChorrolChapelUndercroft', 180)
     time.sleep(4)
@@ -1285,8 +1315,9 @@ def escort(g):
         g.key('f')
     g.kill('03660a', 62)
     g.key('f')
-    guarded(g, 'escape-crypt')
+    escape_crypt(g)
     door(g, '0278af', 'ChorrolChapelOfStendarr')
+    sheathe(g)
     guarded(g, 'leave-chapel')
     door(g, '01c855', 'ChorrolExterior')
     walk_chorrol(g, 'mare')
