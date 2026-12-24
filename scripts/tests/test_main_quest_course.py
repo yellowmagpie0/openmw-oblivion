@@ -298,6 +298,22 @@ class DeliveryTest(unittest.TestCase):
                     g.kill.assert_not_called()
                     g.save.assert_not_called()
 
+    def test_recheck_a_crowded_landing_without_fighting_the_same_ghost_twice(self):
+        from unittest.mock import Mock, call
+        for cleared in (False, True):
+            with self.subTest(cleared=cleared):
+                g = Mock()
+                g.wait.return_value = (None, 'true')
+                g.move.side_effect = [TimeoutError(), 0, 0, 0] * 2 + [0 if cleared else TimeoutError(), 0]
+                args = (g, [(4962, 9296, -848)], ('0b12d8', '0b12db'))
+                if cleared:
+                    course.pass_hostiles(*args, radius=240)
+                else:
+                    with self.assertRaises(TimeoutError):
+                        course.pass_hostiles(*args, radius=240)
+                self.assertEqual(g.kill.call_args_list, [call(ref, 55, reach=115) for ref in args[2]])
+                self.assertEqual(g.move.call_args_list.count(call('step 4962 9296 -848')), 3)
+
     def test_warden_route_saves_before_and_after_taking_the_key_and_crossing(self):
         from unittest.mock import Mock, call, patch
         g = Mock()

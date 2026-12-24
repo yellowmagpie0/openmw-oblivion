@@ -16,6 +16,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 55 verified 100 chapters from Shore, then stopped at the
+prison landing three times after defeating 0B12D8. Run 718 reached
+CatacombsHall without a fight. Both attempts in 719 detected and
+defeated 0B12DA after 0B12D8. The first still stalled on rubble and
+the second verified PrisonReturn and CatacombsHall.
+
 Run `main-auto715` lost Martin three times on the way to the Temple
 of the One. Twice 04A7BC reached him after the first sweep. In 716
 Bendu checked the southern approach before turning west, killed 04A7BC

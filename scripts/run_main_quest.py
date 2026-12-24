@@ -2943,22 +2943,27 @@ def casnar(g):
 def pass_hostiles(g, path, hostiles, *, radius=155):
     for x, y, z in path:
         step = f'step {x} {y} {z}'
-        try:
-            g.move(step)
-        except TimeoutError:
-            g.move('idle')
-            for actor in hostiles:
-                pos = g.move(f'blocker {actor} {radius}')
-                if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
-                    pos = g.move('stance')
-                    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
-                        g.key('f')
-                        time.sleep(1)
-                    g.kill(actor, 55, reach=115)
-                    g.move(step)
-                    break
-            else:
-                raise
+        # Several ghosts can crowd the same landing. Recheck after each
+        # fight, with at most one engagement per listed actor per step.
+        remaining = list(hostiles)
+        while True:
+            try:
+                g.move(step)
+                break
+            except TimeoutError:
+                g.move('idle')
+                for actor in remaining:
+                    pos = g.move(f'blocker {actor} {radius}')
+                    if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                        pos = g.move('stance')
+                        if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+                            g.key('f')
+                            time.sleep(1)
+                        g.kill(actor, 55, reach=115)
+                        remaining.remove(actor)
+                        break
+                else:
+                    raise
 
 
 def prison_entrance(g):
