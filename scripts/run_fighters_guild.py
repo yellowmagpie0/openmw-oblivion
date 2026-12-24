@@ -323,6 +323,8 @@ def garden_watch(g):
     leave_arvena(g)
     g.walk([(-192230,-29182,371), (-192215,-28600,395), (-192225,-28440,405)])
     g.move("vault -192418 -28357 407")
+    # Reaching the waypoint mid-jump leaves the wait menu unavailable.
+    time.sleep(1)
     wait_until(g, 20)
     g.move('sneak')
     g.wait(0, 'actor=' + FORM + '00bc69 package=' + FORM + '036638', 240)

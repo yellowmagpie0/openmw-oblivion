@@ -17,6 +17,17 @@ class FightersGuildTest(unittest.TestCase):
                       'quests': [self.membership, self.rats]}
 
     @patch.object(course, 'leave_arvena')
+    def test_garden_watch_lands_before_waiting(self, leave):
+        from unittest.mock import call
+        game = Mock()
+        game.since.return_value = 'setstage quest=' + course.FORM + '035713 stage=80'
+        game.wait.return_value = (None, '15')
+        with patch.object(course.time, 'sleep', game.sleep):
+            course.garden_watch(game)
+        game.assert_has_calls([call.move('vault -192418 -28357 407'), call.sleep(1), call.move('clock')])
+        game.rest.assert_called_once_with(5)
+
+    @patch.object(course, 'leave_arvena')
     @patch('run_dark_brotherhood.wait_until')
     @patch.object(course.time, 'sleep')
     def test_office_trip_retraces_the_aisle_around_the_training_targets(self, sleep, wait, leave):

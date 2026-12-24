@@ -387,6 +387,10 @@ first attempt from the same RatsPaid save.
 Fighters CTest 6 found Pinarus in the upstairs doorway three times.
 Run 37 walked around him. Run 38 spoke to him at the door instead
 and verified both HuntAccepted and DockGate on the first attempt.
+Fighters CTest 7 tried to wait during the descent into the garden.
+The second attempt landed in time. Run 40 stalled on the wall once,
+then waited on solid ground and verified the single venison drop at
+stage 80 with a one-second pause after the vault.
 
 ## CTest integration
 
