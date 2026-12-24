@@ -578,6 +578,19 @@ class DeliveryTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, wall):
                 course.verify_events(trace, course.SECRET_EXIT_EVENTS)
 
+    def test_stone_hall_waits_for_martin_and_jauffre(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        g.wait.return_value = (None, 'true')
+        with patch.object(course.time, 'sleep'), patch.object(course, 'travel') as travel:
+            course.stone_hall(g)
+        travel.assert_called_once_with(g, 'Cloud Ruler Temple')
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['18a7e9', '18a7ea'])
+        self.assertEqual(g.move.call_args_list[-2:], [call('use 031494'), call('aim 01e745 72')])
+        self.assertEqual([c.args[1] for c in g.wait.call_args_list[-2:]],
+                         [f'setstage quest={form(0x1E72E)} stage={n}' for n in (25, 27)])
+        g.save.assert_called_once_with('StoneAtTemple')
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
