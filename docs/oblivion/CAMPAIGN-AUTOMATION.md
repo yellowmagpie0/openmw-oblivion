@@ -9,10 +9,10 @@ without progress files have no retry history.
 | --- | ---: | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 9 | 14 | `/mnt/work/openmw/campaigns/brotherhood-journal-19/index.html` |
 | Main quest through wearing Imperial Dragon Armor | 160 | 223 | 22 | 39 | `/mnt/work/openmw/campaigns/main-journal-69/index.html` |
-| Fighters Guild through The Unfortunate Shopkeeper | 17 | 21 | 5 | 2 | `/mnt/work/openmw/campaigns/fighters-journal-8/index.html` |
+| Fighters Guild through The Unfortunate Shopkeeper | 17 | 21 | 1 | 1 | `/mnt/work/openmw/campaigns/fighters-journal-9/index.html` |
 
 The main and Brotherhood routes reach their endings in linked runs.
-Both still need a full passing CTest invocation. Fighters Guild covers
+Both still need a full passing CTest invocation. Fighters Guild passed
 the first two Anvil contracts. See [CTest integration](#ctest-integration)
 for the unattended commands. The Python gate passed 976 tests at
 5002886e3a in `/mnt/work/openmw/campaigns/dark-auto-python60`.
@@ -391,6 +391,12 @@ Fighters CTest 7 tried to wait during the descent into the garden.
 The second attempt landed in time. Run 40 stalled on the wall once,
 then waited on solid ground and verified the single venison drop at
 stage 80 with a one-second pause after the vault.
+CTest 7 from aec9a17462 finished all 17 chapters through ShopPaid
+in 2164 seconds with that one automatic retry. Its original evidence
+is in `ctest-guilds/campaign-tests/fighters-cb8_m28s` under the work
+volume campaign directory. Rebuilding as `fighters-journal-9` preserved
+all 17 screenshots and results, adding the run name and adjusting the
+relative path to the same retry evidence in JSON.
 
 ## CTest integration
 
