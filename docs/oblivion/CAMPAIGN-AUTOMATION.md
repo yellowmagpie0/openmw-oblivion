@@ -93,7 +93,10 @@ timer, the return to Bruma and all four collapses. Chapter 138 in
 `main-auto642` reloaded the victory and delivered the stone on attempt
 one. Martin survived, fame advanced from 13 to 15 and Paradise started.
 Run 641 mixed two verifier revisions and failed until rechecked. Use
-ParadiseAssigned in run 642 to return to Cloud Ruler Temple.
+ParadiseAssigned in run 642 for the return. Chapter 139 in `main-auto643`
+travelled straight from the battlefield to Cloud Ruler Temple and verified
+the assignment, fame and Great Hall on attempt one. Continue from
+ParadiseAtCloudRulerTemple.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

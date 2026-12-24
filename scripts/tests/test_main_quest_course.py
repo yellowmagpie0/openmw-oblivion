@@ -743,6 +743,17 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, f'closed-oblivion-gate ref={GATES[-1]}', 120)
         g.save.assert_called_once_with('GreatSigilStoneTaken')
 
+    def test_ritual_return_uses_the_temple_road_and_great_hall_door(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'travel') as travel:
+            course.ritual_return(g)
+        travel.assert_called_once_with(g, 'Cloud Ruler Temple')
+        g.walk.assert_called_once_with(course.route('return-temple'))
+        g.move.assert_called_with('use 031494')
+        g.wait.assert_called_with(g.move.return_value, 'Course player CloudRulerTempleGreatHall ', 90)
+        g.save.assert_called_once_with('ParadiseAtCloudRulerTemple')
+
     def test_great_delivery_requires_completed_battle_and_reward(self):
         from verify_great_stone_delivery import DEFENSE, GREAT_GATE, GREETING, MARTIN, PARADISE, check_delivery
         state = {'player': {'inventory': [], 'reference': 'player'},

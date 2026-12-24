@@ -3663,6 +3663,17 @@ def great_delivery(g):
     g.save('ParadiseAssigned')
 
 
+def ritual_return(g):
+    g.wait(0, 'Course player BrumaMQ13Battlefield', 180)
+    g.move('idle', 60)
+    time.sleep(2)
+    travel(g, 'Cloud Ruler Temple')
+    g.walk(route('return-temple'))
+    g.shot('homecoming')
+    cross(g, '031494', 'CloudRulerTempleGreatHall')
+    g.save('ParadiseAtCloudRulerTemple')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3975,13 +3986,22 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'ParadiseAtCloudRulerTemple':
+            from verify_great_stone_delivery import check_delivery as check_great_delivery
+            check_great_delivery(state, path, assigned_fame if saving else fame(state))
+            require(state['player']['cell'] == form(0x313AE) and state['player']['actor_values']['health.current'] > 0,
+                    'Did not reach the Great Hall alive')
+            if saving:
+                verify_events(out / 'process.log', ['Fast travelled to Cloud Ruler Temple',
+                                                    'result=teleport ref=' + FORM + '031494'])
         elif path.stem == 'ParadiseAssigned':
             from verify_great_stone_delivery import check_conversation, check_delivery as check_great_delivery
             if saving:
                 check_great_delivery(state, path, battle_fame + 2)
                 check_conversation(out / 'process.log', state['player']['reference'])
             else:
-                check_great_delivery(state, path, fame(state))
+                assigned_fame = fame(state)
+                check_great_delivery(state, path, assigned_fame)
                 check_great_delivery(loaded_snapshot(out), path, fame(state))
         elif path.stem in GREAT_GATE_CELLS:
             siege_elapsed = verify_gate_timer(out, path, state, saving, siege_elapsed)
@@ -4866,6 +4886,7 @@ CHAPTERS = {
     'great-sigillum': (great_sigillum, ['GreatSigillum', 'BeforeGreatSigilStone']),
     'great-victory': (great_victory, ['GreatSigilStoneTaken', 'BattleOfBrumaWon']),
     'great-delivery': (great_delivery, ['ParadiseAssigned']),
+    'ritual-return': (ritual_return, ['ParadiseAtCloudRulerTemple']),
 }
 
 
