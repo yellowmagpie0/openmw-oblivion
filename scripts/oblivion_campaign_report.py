@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'alain': ('The last Blade', 'alain', 'Alain is free to join the other three Blades at the shrine.'),
     'catacombs-hall': ('The Catacombs', 'catacombs', 'The western passage leads to the last imprisoned Blade.'),
     'valdemar': ('Valdemar', 'valdemar', 'In the depths of the prison, Valdemar is free to return to the shrine.'),
     'warden': ('The warden’s key', 'kastav', 'Kastav still carries the key to the locked prison door.'),

@@ -326,6 +326,25 @@ class DeliveryTest(unittest.TestCase):
                                                                if p != [2609,3328,-400]])))
         self.assertEqual(sections[-1], course.route('catacombs-hall'))
 
+    def test_alain_requires_all_four_spirits_in_course_order(self):
+        from unittest.mock import Mock
+        g = Mock()
+        course.alain(g)
+        g.kill.assert_called_once_with('033cd9', 55, reach=118, counter=True)
+        g.save.assert_called_once_with('AlainFreed')
+        refs = [{'key': form(ref), 'enabled': True, 'custom_state': {'obscript.ghost': True}}
+                for ref in (0x364C9, 0x364CD, 0x364BE, 0x35DAD)]
+        state = {'quests': [{'quest': form(0x1E72B), 'stage': 53, 'running': True}],
+                 'references': refs,
+                 'script_instances': [{'unit': form(0x26EAC) + '@oblivion.esm/quest/unit=0',
+                                       'locals': [{'type': 'number', 'value': 4}]}],
+                 'player': {'cell': form(0x33C05), 'actor_values': {'health.current': 10}}}
+        course.check_freed_blades(state, 0x33C05, 4)
+        for ref in refs:
+            with unittest.mock.patch.dict(ref['custom_state'], {'obscript.ghost': False}):
+                with self.assertRaisesRegex(ValueError, '4 freed Blades'):
+                    course.check_freed_blades(state, 0x33C05, 4)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

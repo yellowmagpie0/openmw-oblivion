@@ -35,7 +35,8 @@ key transfer and passage through the locked door. Chapter 100
 third freed Blade at stage 52. The broad Python gate
 passed 838 tests at 93b0338ea5 in `dark-auto-python46`. Chapter 101
 (`main-auto378`) returned through the prison and entered the Catacombs.
-Continue from CatacombsHall to free Alain.
+Chapter 102 (`main-auto379`) verified all four freed Blades and three
+disabled barriers. Continue from AlainFreed to the shrine.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the
@@ -675,7 +676,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus`, `casnar`, `prison-entrance`, `warden`, `valdemar` and `catacombs-hall` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus`, `casnar`, `prison-entrance`, `warden`, `valdemar`, `catacombs-hall` and `alain` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
