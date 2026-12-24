@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through Great Gate opening | 126 | 174 | 33 | `/mnt/work/openmw/campaigns/main-journal-60/index.html` |
+| Main quest through first Great Gate tower | 127 | 176 | 33 | `/mnt/work/openmw/campaigns/main-journal-61/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,7 +18,7 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapters 94–126 continued from SancreEntry with matching hashes across
+Chapters 94–127 continued from SancreEntry with matching hashes across
 every save transition. Chapters 94–106 freed all four Blades, recovered
 the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
 opened the ruin, claimed the stone, defeated the King and escaped via the
@@ -28,7 +28,7 @@ The journal combines CTest 47 and these jobs under /mnt/work/openmw/campaigns.
 ```sh
 main-auto{366,367,368,370,373,375,376,378,379,380,382,384,387}
 main-auto{388,390,391,394,395,396,399,600,603,606}
-main-auto{607,608,609,611,613,615,616,617,619}
+main-auto{607,608,609,611,613,615,616,617,621}
 ```
 
 Run 606 passed without retries after two dialogue corrections during
@@ -58,7 +58,14 @@ spawn markers, templates and scripts and both survivors on the first try.
 Chapter 126 (`main-auto619`, difficulty −100) verified all three identities
 on reload, gates two and three, both survivors and the Great Gate assignment
 on attempt one. Run 618 stalled chasing a Dremora. The driver now breaks
-off long pursuits and checks another group. Continue from GreatGateOpen.
+off long pursuits and checks another group. Replaying from GreatGateOpen in run 620 lost Martin before portal entry.
+The runner now detects companion death while the defeat dialog is open.
+Run 621 replayed the siege from DefendingMartin, entered the portal
+without reloading between combat and entry, then reloaded InsideGreatGate
+and reached GreatGateGuardTower. Both chapters passed on attempt one
+at −100. The timer advanced across the reload and approach. The journal
+uses this longer siege chapter in place of run 619. Continue with the lift.
+The Python gate passed 876 tests at 26b3c1a653 in `dark-auto-python49`.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
@@ -74,7 +81,7 @@ without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from Great Gate entry onward. For older failed jobs with
+and automation from the tower lift onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -83,7 +90,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the Great Gate opening.
+The main quest currently covers the shore through the first tower inside the Great Gate.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

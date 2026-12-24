@@ -871,14 +871,14 @@ def check_wheel(state):
             'Escort lost at the wheel')
 
 
-def state_on_load(g):
-    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+def loaded_snapshot(out):
+    load = next(e for e in map(json.loads, (out / 'events.jsonl').read_text().splitlines())
                 if e['event'] == 'load-complete')
-    return json.loads((g.out / load['live']).read_text())
+    return json.loads((out / load['live']).read_text())
 
 
 def actors_on_load(g):
-    return state_on_load(g)['native_actor_life']
+    return loaded_snapshot(g.out)['native_actor_life']
 
 
 def defeated_on_load(g):
@@ -3473,8 +3473,10 @@ def hold_line(g, bases, stage):
 
 def siege(g):
     from verify_bruma_first_wave import wave
+    from verify_bruma_gates import GREAT_GATE, MARTIN
+    g.protected_actor = MARTIN
     g.wait(0, 'Course player BrumaMQ13Battlefield01 ', 180)
-    bases = sorted({base[-6:] for _, base in wave(state_on_load(g)).values()})
+    bases = sorted({base[-6:] for _, base in wave(loaded_snapshot(g.out)).values()})
     require(bases, 'No attackers in the first wave')
     for stage, name in [(46, 'SecondGateOpen'), (47, 'ThirdGateOpen'), (100, 'GreatGateOpen')]:
         hold_line(g, bases, stage)
@@ -3482,6 +3484,23 @@ def siege(g):
             g.move('aim 02756e 300')
             g.shot('great')
         g.save(name)
+    # Keep the rush to the portal in this attempt. A reload in the middle
+    # of the melee can leave Martin one hit from death with no time to help.
+    pos = g.move('use 02756e', 120)
+    g.wait(pos, 'Course player MQ14OblivionEntrance ', 120)
+    g.wait(pos, f'setstage quest={GREAT_GATE} stage=20', 60)
+    time.sleep(2)
+    g.shot('engine')
+    g.save('InsideGreatGate')
+
+
+def guard_tower(g):
+    g.wait(0, 'Course player MQ14OblivionEntrance ', 180)
+    g.move('aim 09c258 270')
+    g.shot('tower')
+    pos = g.move('use 09c258', 120)
+    g.wait(pos, 'Course player MQ14OblivionTowerRight01 ', 90)
+    g.save('GreatGateGuardTower')
 
 
 def closure_award(log):
@@ -3705,6 +3724,22 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'GreatGateGuardTower':
+            from verify_great_gate_entry import check_timer
+            tower_elapsed = check_timer(state, path, 0x0461F7)
+            if saving:
+                require(tower_elapsed > siege_elapsed, 'Siege timer stopped on the road to the guard tower')
+                verify_events(out / 'process.log', [f'result=teleport ref={form(0x09C258)}'])
+        elif path.stem == 'InsideGreatGate':
+            from verify_great_gate_entry import GREAT_GATE, check_timer
+            siege_elapsed = check_timer(state, path, 0x045FA7)
+            if not saving:
+                resumed = check_timer(loaded_snapshot(out), path, 0x045FA7)
+                require(resumed >= siege_elapsed, 'Siege timer rolled back on reload')
+                siege_elapsed = resumed
+            else:
+                verify_events(out / 'process.log', [f'result=teleport ref={form(0x02756E)}',
+                    f'setstage quest={GREAT_GATE} stage=15', f'setstage quest={GREAT_GATE} stage=20'])
         elif path.stem in ('SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'):
             from verify_bruma_gates import DEFENSE, GREAT_GATE, check_gate
             check_gate(state, path, {'SecondGateOpen': 46, 'ThirdGateOpen': 47, 'GreatGateOpen': 100}[path.stem])
@@ -3718,9 +3753,7 @@ def verify_run(out, seed, names):
             first = wave(state)
             require(first.keys() == SPAWNS.keys(), 'Missing first-wave actors')
             if not saving:
-                event = next(e for e in map(json.loads, (out / 'events.jsonl').read_text().splitlines())
-                             if e['event'] == 'load-complete')
-                require(first == wave(json.loads((out / event['live']).read_text())),
+                require(first == wave(loaded_snapshot(out)),
                         'First-wave actors changed on reload')
         elif path.stem == 'BattlefieldReunion':
             from verify_bruma_battlefield import check_arrival
@@ -4575,7 +4608,8 @@ CHAPTERS = {
     'bruma-east': (bruma_east, ['BrumaEastGateDefense']),
     'battlefield': (battlefield, ['BattlefieldReunion', 'MartinAddressesBruma', 'SpeechFinished']),
     'first-wave': (first_wave, ['DefendingMartin']),
-    'siege': (siege, ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen']),
+    'siege': (siege, ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen', 'InsideGreatGate']),
+    'guard-tower': (guard_tower, ['GreatGateGuardTower']),
 }
 
 
@@ -4585,4 +4619,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100})

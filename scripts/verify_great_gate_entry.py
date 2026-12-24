@@ -7,8 +7,7 @@ from verify_bruma_gates import GREAT_GATE
 from verify_noon_inscription import form, load_save, require, verify_events
 
 
-def elapsed(path, cell):
-    state = load_save(path)
+def check_timer(state, path, cell):
     player = state["player"]
     require(player["cell"] == form(cell) and player["actor_values"]["health.current"] > 0,
             f"{path}: wrong cell or dead player")
@@ -21,6 +20,10 @@ def elapsed(path, cell):
     require(values[0] == values[5] == 1 and values[2] == 15 and 0 < values[1] < 900,
             f"{path}: siege timer is inactive or expired")
     return values[1]
+
+
+def elapsed(path, cell):
+    return check_timer(load_save(path), path, cell)
 
 
 if __name__ == "__main__":

@@ -664,6 +664,48 @@ class DeliveryTest(unittest.TestCase):
                          ['defend 000fcc', 'idle', 'defend 02d802'])
         g.x.assert_called_once()
 
+    def test_portal_rush_retries_from_the_defense_if_martin_falls(self):
+        from unittest.mock import Mock, patch
+        from oblivion_campaign_runtime import RetryableAction
+        from verify_bruma_gates import MARTIN
+        g = Mock()
+        g.move.side_effect = [None, RetryableAction('Lost companion')]
+        with patch.object(course, 'hold_line') as hold, patch.object(course, 'loaded_snapshot'), \
+                patch('verify_bruma_first_wave.wave', return_value={'marker': ('actor', form(0xFCC))}):
+            with self.assertRaisesRegex(RetryableAction, 'Lost companion'):
+                course.siege(g)
+        self.assertEqual(g.protected_actor, MARTIN)
+        self.assertEqual([c.args[2] for c in hold.call_args_list], [46, 47, 100])
+        self.assertEqual(g.move.call_args.args[0], 'use 02756e')
+        self.assertEqual([c.args[0] for c in g.save.call_args_list],
+                         ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'])
+        self.assertEqual(course.CHAPTERS['siege'][1][-1], 'InsideGreatGate')
+
+    def test_great_gate_timer_cannot_reset_on_load_or_stop_at_the_guard_tower(self):
+        from unittest.mock import patch
+        from verify_great_gate_entry import GREAT_GATE
+
+        def timed(cell, elapsed):
+            return {'player': {'cell': form(cell), 'actor_values': {'health.current': 42}},
+                    'quests': [{'quest': GREAT_GATE, 'stage': 20, 'running': True,
+                                'completed_stages': [10, 15, 20], 'journal': [{'stage': 20}]}],
+                    'script_instances': [{'context': GREAT_GATE, 'unit': form(0x027D83) + '@quest',
+                                          'locals': [{'value': v} for v in (1, elapsed, 15, 0, 0, 1)]}]}
+
+        seed = Path('InsideGreatGate.omwsave')
+        tower = Path('GreatGateGuardTower.omwsave')
+        for resumed, arrival, error in [(12, 50, None), (9, 50, 'rolled back'),
+                                        (12, 12, 'stopped'), (12, 900, 'expired')]:
+            states = [(seed, timed(0x045FA7, 10), False), (tower, timed(0x0461F7, arrival), True)]
+            with patch.object(course, 'verified_states', return_value=states), \
+                    patch.object(course, 'loaded_snapshot', return_value=timed(0x045FA7, resumed)), \
+                    patch.object(course, 'verify_events'):
+                if error:
+                    with self.assertRaisesRegex(ValueError, error):
+                        course.verify_run(Path('.'), seed, [tower.stem])
+                else:
+                    course.verify_run(Path('.'), seed, [tower.stem])
+
     def test_first_wave_requires_every_marker_before_saving(self):
         from unittest.mock import Mock
         from verify_bruma_first_wave import SPAWNS
