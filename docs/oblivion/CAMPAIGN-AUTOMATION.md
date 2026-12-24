@@ -177,6 +177,9 @@ python3 scripts/run_dark_brotherhood.py --output build/db-job-001 --retries 2
 Both campaign runners default to zero retries. With `--retries 2`, a
 player death, an unavailable interaction or a timed-out action gets up
 to two more attempts in a fresh game from the same hash-checked input.
+The runner checks for deaths between actions, including while closing a
+menu. Replaying the failed `main-auto650` log now reports player death
+208 instead of a timeout waiting for BandsOfTheChosen.
 Each failed attempt moves to `failed/CHAPTER/NUMBER`. Engine crashes,
 mismatched evidence, quest failures and the wall time limit stop the job.
 The wall time limit defaults to 1800 seconds per game process except for

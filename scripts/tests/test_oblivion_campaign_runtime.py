@@ -10,6 +10,27 @@ import oblivion_campaign_runtime as runtime
 
 
 class SelectionTest(unittest.TestCase):
+    def test_death_between_actions_is_not_hidden_by_the_next_log_mark(self):
+        process = Mock()
+        process.poll.return_value = None
+        game = runtime.Game(self.out, process)
+        game.log.write_text('arrived\nnative death call')
+        game.wait(0, 'arrived')
+        with game.log.open('a') as log:
+            log.write('back: id=208 actor=dynamic:player:0001 killer=other\n')
+        with self.assertRaisesRegex(runtime.RetryableAction, 'native death callback'):
+            game.wait(game.mark(), 'saved', 1)
+
+    def test_previous_success_does_not_satisfy_a_new_action(self):
+        process = Mock()
+        process.poll.return_value = None
+        game = runtime.Game(self.out, process)
+        game.log.write_text('é arrived 1\n')
+        pos = game.mark()
+        with game.log.open('a') as log:
+            log.write('arrived 2\n')
+        self.assertEqual(game.wait(pos, r'arrived (\d)', 1)[1], '2')
+
     def test_companion_death_stops_the_action_before_the_defeat_dialog_times_out(self):
         process = Mock()
         process.poll.return_value = None

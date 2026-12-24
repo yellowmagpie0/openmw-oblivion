@@ -57,6 +57,7 @@ class Game:
         self.log = out / 'process.log'
         self.serial = 0
         self.protected_actor = None
+        self.checked_until = 0
 
     def mark(self):
         return self.log.stat().st_size
@@ -71,7 +72,13 @@ class Game:
         while time.monotonic() < end:
             if self.process.poll() is not None:
                 raise RuntimeError(f'Game exited during {pattern}')
-            lines = self.since(pos)
+            # Failures can occur between actions, including while a menu is
+            # closing. Only success must come after this action's byte offset.
+            start = min(self.checked_until, pos)
+            with self.log.open('rb') as stream:
+                stream.seek(start)
+                data = stream.read()
+            lines = data.decode(errors='replace')
             failure = re.search(r'Failed to load saved game|onFrame failed|native death callback: .*actor=dynamic:player', lines)
             if failure:
                 if failure.group().startswith('native death callback:'):
@@ -80,6 +87,10 @@ class Game:
             if self.protected_actor and re.search(r'native death callback: .*actor='
                     + re.escape(self.protected_actor) + ' ', lines):
                 raise RetryableAction(f'Lost companion {self.protected_actor}')
+            # Recheck any partial line on the next poll.
+            self.checked_until = start + data.rfind(b'\n') + 1
+            if start < pos:
+                lines = data[pos - start:].decode(errors='replace')
             found = re.search(pattern, lines)
             if found:
                 return found
