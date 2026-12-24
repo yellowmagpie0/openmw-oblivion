@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'welkynd': ('The Great Welkynd Stone', 'crystal', 'Taking the stone seals the pit gates and awakens the guardians.'),
     'morimath': ('Morimath', 'morimath', 'The western passage leads into the heart of Miscarcand.'),
     'vanua-gallery': ('The eastern gallery', 'switch', 'Beyond three gates, a second wall switch opens the way to Morimath.'),
     'sel-vanua': ('Sel Vanua', 'vanua', 'The pressure plate opens a shortcut back across the bridge to Sel Vanua.'),

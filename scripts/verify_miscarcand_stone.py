@@ -35,6 +35,14 @@ def verify_save(path):
                 for ref in (0x022906, 0x024E76)), f"{path}: both pit gates should be locked")
 
 
+def verify_pickup(log):
+    verify_events(log, [f"event=onadd unit={SCRIPT}", f"disable ref={form(0x066EF3)}",
+                             f"setstage quest={QUEST} stage=30", f"enable ref={form(0x018138)}",
+                             *(f"playgroup ref={form(ref)} group=forward played=true"
+                               for ref in (0x022904, 0x022833, 0x022834, 0x022835)),
+                             f"result=taken ref={PLACED} base={form(STONE)}"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("pickup", "reloaded", "log"):
@@ -42,9 +50,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for path in (args.pickup, args.reloaded):
         verify_save(path)
-    verify_events(args.log, [f"event=onadd unit={SCRIPT}", f"disable ref={form(0x066EF3)}",
-                             f"setstage quest={QUEST} stage=30", f"enable ref={form(0x018138)}",
-                             *(f"playgroup ref={form(ref)} group=forward played=true"
-                               for ref in (0x022904, 0x022833, 0x022834, 0x022835)),
-                             f"result=taken ref={PLACED} base={form(STONE)}"])
+    verify_pickup(args.log)
     print("Verified the Great Welkynd Stone, its quest update and Morimath encounter through reload.")

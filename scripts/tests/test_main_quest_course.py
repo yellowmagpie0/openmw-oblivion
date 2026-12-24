@@ -522,6 +522,25 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, 'Course player Miscarcand03 ', 90)
         g.save.assert_called_once_with('MorimathEntrance')
 
+    def test_welkynd_stone_brackets_the_pickup_and_requires_the_guardians(self):
+        from unittest.mock import Mock, call, patch
+        import verify_miscarcand_stone as stone
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk') as walk:
+            course.welkynd(g)
+        self.assertEqual(walk.call_args_list[0].args[1][-1], [-1983,4368,-1576])
+        self.assertEqual([c for c in g.method_calls if c[0] in ('move', 'save')], [
+            call.move('use 024e76'), call.move('aim 01e6fc 0'), call.save('BeforeGreatStone'),
+            call.move('use 01e6fc'), call.save('GreatWelkyndStone')])
+        trace = Mock()
+        with patch.object(stone, 'verify_events') as verify:
+            stone.verify_pickup(trace)
+        events = verify.call_args.args[1]
+        events.remove('enable ref=' + form(0x18138))
+        trace.read_text.return_value = '\n'.join(events)
+        with self.assertRaisesRegex(ValueError, '018138'):
+            stone.verify_pickup(trace)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
