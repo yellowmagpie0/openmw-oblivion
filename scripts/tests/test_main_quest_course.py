@@ -1202,6 +1202,22 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, 'Course player CloudRulerTempleGreatHall ', 90)
         g.save.assert_called_once_with('ParadiseAtCloudRulerTemple')
 
+    def test_retry_the_stone_only_when_martin_finishes_combat_without_greeting(self):
+        for greeted in (True, False):
+            with self.subTest(greeted=greeted), unittest.mock.patch.object(course.time, 'sleep'):
+                g = unittest.mock.Mock()
+                clear = 'terminal combat targets retired: actor=' + form(0x1E745) + ' remaining=0'
+                greeting = 'Native dialogue menu: actor=' + form(0x1E745) + ' info=' + form(0x3D7ED)
+                g.since.return_value = clear + ('\n' + greeting if greeted else '')
+                course.great_delivery(g)
+                pattern = g.wait.call_args.args[1]
+                self.assertRegex(clear, pattern)
+                self.assertRegex(greeting, pattern)
+                self.assertNotRegex(clear.replace('remaining=0', 'remaining=1'), pattern)
+                uses = [c for c in g.move.call_args_list if c.args[0] == 'use 01e745']
+                self.assertEqual(len(uses), 1 if greeted else 2)
+                g.dialogue.assert_called_once_with(g.move.return_value, '03d7ed')
+
     def test_great_delivery_requires_completed_battle_and_reward(self):
         from verify_great_stone_delivery import DEFENSE, GREAT_GATE, GREETING, MARTIN, PARADISE, check_delivery
         state = {'player': {'inventory': [], 'reference': 'player'},

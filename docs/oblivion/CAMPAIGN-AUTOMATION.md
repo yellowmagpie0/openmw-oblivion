@@ -16,6 +16,10 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run `main-auto703` closed the Great Gate but Martin was still fighting
+when approached with the stone. Run `main-auto704` waited 55 seconds
+for Martin to finish, spoke again and passed ParadiseAssigned on attempt one.
+
 Run `main-auto701` verified nine chapters through GreatGateNorthGuard
 but was pinned on the rampart three times. Run `main-auto702` defended
 the climb, opened the latch and passed the siege timer check on attempt one.

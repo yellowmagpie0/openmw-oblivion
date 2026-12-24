@@ -3718,6 +3718,13 @@ def great_delivery(g):
     g.move('step 36000 155420 24500', 75)
     g.move('step 35900 154000 24400', 65)
     pos = g.move('use 01e745', 75)
+    # Martin cannot accept the stone while fighting the last Daedra.
+    greeting = 'Native dialogue menu: .*info=' + FORM + '03d7ed'
+    clear = 'terminal combat targets retired: actor=' + FORM + '01e745 remaining=0'
+    g.wait(pos, greeting + '|' + clear, 120)
+    time.sleep(.7)
+    if not re.search(greeting, g.since(pos)):
+        pos = g.move('use 01e745', 75)
     g.dialogue(pos, '03d7ed')
     g.shot('paradise')
     g.click(987,656)
