@@ -68,6 +68,40 @@ def rat_contract(g):
     g.save('ArvenasRats')
 
 
+def basement_lion(g):
+    g.wait(0, 'Course player AnvilArvenaThelasHouse ', 180)
+    enter(g, '04ce5f', 'AnvilArvenaThelasBasement')
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    stairs = [(264,2,-126), (232,507,-256), (-17,516,-256)]
+    g.walk(stairs[:2])
+    g.kill('04ced7', 48, reach=110, counter=True)
+    g.wait(0, 'setstage quest=' + FORM + '035713 stage=30')
+    g.shot('lion')
+    g.save('BasementLion')
+    g.key('f')
+    g.walk(stairs[::-1] + [(-89,-7,-2)])
+    enter(g, '04cf45', 'AnvilArvenaThelasHouse')
+    pos = g.move('talk 03572c', 60)
+    g.dialogue(pos, '036622')
+    g.key('1')
+    g.dialogue(pos, '03662a')
+    g.shot('hunter')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('PinarusRequested')
+
+
+def check_lion(state, stage):
+    check_entry(state, stage, True, cell=0x4CE5C if stage == 30 else 0x308C3)
+    dead = {a['actor']: a['killer'] for a in state['native_actor_life'] if a['phase'] == 1}
+    player = state['player']['reference']
+    require(dead.get(form(0x4CED7)) == player, 'The player must defeat the basement lion')
+    require(not any(dead.get(form(i)) == player for i in (0x4CED1, 0x4CED3, 0x4CED4, 0x4CED5)),
+            'The player killed one of the pet rats')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -87,6 +121,8 @@ def verify_run(out, seed, names):
                               'setcellpublicflag cell=' + form(0x4CE5C) + ' public=1'])
         elif path.stem == 'ArvenasRats':
             check_entry(state, 20, True, cell=0x308C3)
+        elif path.stem in ('BasementLion', 'PinarusRequested'):
+            check_lion(state, 30 if path.stem == 'BasementLion' else 40)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -99,6 +135,7 @@ def verify_run(out, seed, names):
 CHAPTERS = {
     'associate': (associate, ['FightersGuildBeforeJoining', 'FightersGuildAssociate']),
     'rat-contract': (rat_contract, ['RatContract', 'ArvenasRats']),
+    'basement-lion': (basement_lion, ['BasementLion', 'PinarusRequested']),
 }
 
 

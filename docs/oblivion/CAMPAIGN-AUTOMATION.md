@@ -227,6 +227,8 @@ and a separate CTest configuration in `/mnt/work/openmw/campaigns/ctest-guilds`.
 Run `fighters-auto2` accepted the contract and reached ArvenasRats on
 attempt three. Two waypoints led around the stairs. Both public cell
 flags and the complete stage 10 and 20 journal survived the handoff.
+Run `fighters-auto3` passed on attempt one. The stage 30 and 40 saves
+credit Bendu with the cellar lion and no pet kills. Arvena requested Pinarus.
 
 ## CTest integration
 

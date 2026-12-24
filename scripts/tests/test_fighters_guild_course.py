@@ -53,3 +53,19 @@ class FightersGuildTest(unittest.TestCase):
         self.rats['journal'].pop(0)
         with self.assertRaisesRegex(ValueError, 'history'):
             course.check_entry(self.state, 20, True, cell=0x308C3)
+
+    def test_basement_lion_requires_player_credit_and_protects_pets(self):
+        self.membership['stage'] = 100
+        self.player['factions'] = [[form(0x2228F), 0]]
+        self.rats.update(stage=30, journal=[{'stage': i} for i in (10, 20, 30)])
+        self.state['player'].update(cell=form(0x4CE5C), reference=form(0x14))
+        self.state['cell_public_flags'] = {form(0x308C3): True, form(0x4CE5C): True}
+        lion = {'actor': form(0x4CED7), 'phase': 1, 'killer': form(0x4CED1)}
+        self.state['native_actor_life'] = [lion]
+        with self.assertRaisesRegex(ValueError, 'defeat'):
+            course.check_lion(self.state, 30)
+        lion['killer'] = form(0x14)
+        course.check_lion(self.state, 30)
+        self.state['native_actor_life'].append(dict(lion, actor=form(0x4CED1)))
+        with self.assertRaisesRegex(ValueError, 'pet rats'):
+            course.check_lion(self.state, 30)
