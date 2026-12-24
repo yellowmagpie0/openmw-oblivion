@@ -367,9 +367,16 @@ class DeliveryTest(unittest.TestCase):
     def test_return_from_tomb_requires_the_scripted_cuirass_outside(self):
         from unittest.mock import Mock, call, patch
         g = Mock()
+        g.wait.return_value = (None, "false")
         with patch.object(course.time, 'sleep'):
             course.sancre_return(g)
-        self.assertEqual(g.move.call_args_list, [call('use 033c47'), call('use 0341fb'), call('use 033fd2')])
+        g.rest.assert_called_once_with(8)
+        self.assertEqual(g.move.call_args_list[:3], [call('use 033c47'), call('use 0341fb'), call('use 033fd2')])
+        g.kill.assert_not_called()
+        g.reset_mock()
+        g.wait.return_value = (None, 'true')
+        course.sancre_return(g)
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['0087a6', '165bda', '165bd8'])
         g.save.assert_called_once_with('SancreReturn')
         armor = {'base': form(0x1FECF), 'count': 1, 'script_owner': 'dynamic:inventory-script:17'}
         state = {'quests': [{'quest': form(0x1E72B), 'stage': 80, 'running': True}],

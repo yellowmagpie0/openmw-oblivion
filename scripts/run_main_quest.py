@@ -1398,8 +1398,11 @@ def daylight(g):
     g.walk(route('daylight'))
     cross(g, '01e900', 'LakeArriusExterior02')
     g.wait(pos, 'setstage quest=' + FORM + '01e728 stage=70')
-    time.sleep(2)
     g.shot('daylight')
+    for actor in ('0087a6', '165bda', '165bd8'):
+        pos = g.move('blocker ' + actor + ' 450')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            g.kill(actor, 48, reach=115, counter=True)
     g.save('Daylight')
 
 
@@ -3001,6 +3004,7 @@ def tiber_tomb(g):
 
 def sancre_return(g):
     g.wait(0, 'Course player SancreTorTomb ', 180)
+    g.rest(8)
     g.walk(route('tiber-tomb')[::-1])
     cross(g, '033c47', 'SancreTorHub')
     g.walk(route('shrine-hall')[:6:-1] + route('sancre-hub')[7::-1])
@@ -3011,8 +3015,11 @@ def sancre_return(g):
     pos = g.move('use 033fd2')
     g.wait(pos, 'result=teleport ref=' + form(0x33FD2))
     g.wait(pos, 'Course player (?!SancreTor01 )', 90)
-    time.sleep(2)
     g.shot('daylight')
+    for actor in ('0087a6', '165bda', '165bd8'):
+        pos = g.move('blocker ' + actor + ' 450')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            g.kill(actor, 48, reach=115, counter=True)
     g.save('SancreReturn')
 
 
@@ -3948,4 +3955,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100})
