@@ -3650,6 +3650,19 @@ def great_victory(g):
     g.save('BattleOfBrumaWon')
 
 
+def great_delivery(g):
+    g.wait(0, 'Course player BrumaMQ13Battlefield02 ', 180)
+    # Circle the wreck to the west before closing on Martin from the south.
+    g.move('step 36000 155420 24500', 75)
+    g.move('step 35900 154000 24400', 65)
+    pos = g.move('use 01e745', 75)
+    g.dialogue(pos, '03d7ed')
+    g.shot('paradise')
+    g.click(987,656)
+    time.sleep(1)
+    g.save('ParadiseAssigned')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3961,6 +3974,15 @@ def verify_run(out, seed, names):
                     verify_collapse(out / 'process.log', state['player']['reference'])
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
+                    battle_fame = fame(state)
+        elif path.stem == 'ParadiseAssigned':
+            from verify_great_stone_delivery import check_conversation, check_delivery as check_great_delivery
+            if saving:
+                check_great_delivery(state, path, battle_fame + 2)
+                check_conversation(out / 'process.log', state['player']['reference'])
+            else:
+                check_great_delivery(state, path, fame(state))
+                check_great_delivery(loaded_snapshot(out), path, fame(state))
         elif path.stem in GREAT_GATE_CELLS:
             siege_elapsed = verify_gate_timer(out, path, state, saving, siege_elapsed)
         elif path.stem in ('SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'):
@@ -4843,6 +4865,7 @@ CHAPTERS = {
     'vaults': (vaults, ['VaultsOfEndTimes', 'WorldBreakerBalcony']),
     'great-sigillum': (great_sigillum, ['GreatSigillum', 'BeforeGreatSigilStone']),
     'great-victory': (great_victory, ['GreatSigilStoneTaken', 'BattleOfBrumaWon']),
+    'great-delivery': (great_delivery, ['ParadiseAssigned']),
 }
 
 

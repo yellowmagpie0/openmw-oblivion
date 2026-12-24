@@ -743,6 +743,23 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, f'closed-oblivion-gate ref={GATES[-1]}', 120)
         g.save.assert_called_once_with('GreatSigilStoneTaken')
 
+    def test_great_delivery_requires_completed_battle_and_reward(self):
+        from verify_great_stone_delivery import DEFENSE, GREAT_GATE, GREETING, MARTIN, PARADISE, check_delivery
+        state = {'player': {'inventory': [], 'reference': 'player'},
+                 'quests': [{'quest': DEFENSE, 'stage': 100, 'running': False},
+                            {'quest': GREAT_GATE, 'stage': 100, 'running': False, 'completed_stages': [60, 100]},
+                            {'quest': PARADISE, 'stage': 10, 'running': True,
+                             'journal': [{'stage': 10, 'entries': [0], 'unresolved': False}]}],
+                 'spoken_dialogue_infos': [GREETING],
+                 'native_actor_life': [{'actor': MARTIN, 'phase': 0}],
+                 'native_actor_values': [{'actor': 'player', 'reputation': {'fame': 20}}]}
+        check_delivery(state, 'assigned', 20)
+        with self.assertRaisesRegex(ValueError, 'fame'):
+            check_delivery(state, 'assigned', 22)
+        state['quests'][1]['running'] = True
+        with self.assertRaisesRegex(ValueError, 'unfinished'):
+            check_delivery(state, 'assigned', 20)
+
     def test_great_sigillum_stops_before_activation(self):
         from unittest.mock import Mock, call, patch
         g = Mock()

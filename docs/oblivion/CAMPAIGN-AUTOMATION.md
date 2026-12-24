@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through first Great Gate tower | 127 | 176 | 33 | `/mnt/work/openmw/campaigns/main-journal-61/index.html` |
+| Main quest through the Bruma victory | 137 | 190 | 42 | `/mnt/work/openmw/campaigns/main-journal-62/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,7 +18,7 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapters 94–127 continued from SancreEntry with matching hashes across
+Chapters 94–137 continued from SancreEntry with matching hashes across
 every save transition. Chapters 94–106 freed all four Blades, recovered
 the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
 opened the ruin, claimed the stone, defeated the King and escaped via the
@@ -29,6 +29,7 @@ The journal combines CTest 47 and these jobs under /mnt/work/openmw/campaigns.
 main-auto{366,367,368,370,373,375,376,378,379,380,382,384,387}
 main-auto{388,390,391,394,395,396,399,600,603,606}
 main-auto{607,608,609,611,613,615,616,617,621}
+main-auto{624,628,629,630,631,635,636,637,640}
 ```
 
 Run 606 passed without retries after two dialogue corrections during
@@ -88,12 +89,15 @@ difficulty (−100) through the stone pickup after two defenders killed
 the player in run 638 at 0. Runs 639 and 640 each passed on the first
 try. Run 640 photographed the release before the wreck obscured the
 view. Both saves verified, including stage 45, one stone, a stopped
-timer, the return to Bruma and all four collapses. Continue from
-BattleOfBrumaWon in `main-auto640`.
+timer, the return to Bruma and all four collapses. Chapter 138 in
+`main-auto642` reloaded the victory and delivered the stone on attempt
+one. Martin survived, fame advanced from 13 to 15 and Paradise started.
+Run 641 mixed two verifier revisions and failed until rechecked. Use
+ParadiseAssigned in run 642 to return to Cloud Ruler Temple.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
-The Python gate passed 876 tests at 26b3c1a653 in `dark-auto-python49`.
+The Python gate passed 892 tests at 208c452f9c in `dark-auto-python50`.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus

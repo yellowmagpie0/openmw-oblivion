@@ -11,6 +11,7 @@ MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
     'smoke-passage': ('Beneath the ramparts', 'passage', 'The lower passage winds around to the north guard tower.'),
+    'great-delivery': ('The last ingredient', 'paradise', 'Beyond the ruined siege engine, Martin receives the Great Sigil Stone.'),
     'great-victory': ('The battle for Bruma', 'victory', 'The siege engine falls silent as the four gates collapse.'),
     'great-sigillum': ('The Great Sigil Stone', 'great-stone', 'At the summit of World Breaker, the Great Sigil Stone hangs above the fire.'),
     'vaults': ('Vaults of End Times', 'vaults', 'The Sigil Key opens the way up to the balcony above the fire.'),
