@@ -2025,6 +2025,19 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098207', '098208'])
         self.assertNotIn('use 06e79b', [c.args[0] for c in g.move.call_args_list])
 
+    def test_sentry_east_of_orc_at_same_crates_uses_southern_passage_once(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.side_effect = [None, (None, 'true'), (None, '736', '2416'), (None, '891', '2427'), None]
+        g.since.return_value = ''
+        with patch.object(course.time, 'sleep'):
+            course.last_brethren(g)
+        moves = [c.args[0] for c in g.move.call_args_list]
+        self.assertLess(moves.index('step 799 2321 -412'), moves.index('approach 098208'))
+        self.assertEqual(moves.count('step 1307 2153 -416'), 1)
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098208', '098207'])
+        self.assertNotIn('use 06e79b', moves)
+
     def test_orc_by_crates_uses_southern_passage_after_sentry(self):
         from unittest.mock import Mock, patch
         g = Mock()

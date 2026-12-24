@@ -23,6 +23,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 56 verified 66 chapters before both surviving brethren
+crowded the crates, with the sentry east of the Orc. Run 733 still
+swung into wood after turning too early. Run 734 followed the south
+aisle to its end and verified FourthBrother, Freed and MineMouth
+without retries.
+
 Main CTest 55 verified 100 chapters from Shore, then stopped at the
 prison landing three times after defeating 0B12D8. Run 718 reached
 CatacombsHall without a fight. Both attempts in 719 detected and

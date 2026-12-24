@@ -2091,14 +2091,15 @@ def last_brethren(g):
         west = x < 700
         north = 700 <= x < 1250 and y > 2450
         by_crates = 700 <= x < 1100 and 2250 < y <= 2450
-    sentry_west = sentry_north = behind_orc = False
+    sentry_west = sentry_north = behind_orc = both_by_crates = False
     if not attack.search(g.since(0)):
         x, y = location('098208')
         sentry_west = x < 700
         sentry_north = 700 <= x < 1250 and y > 2450
         # Both can crowd the crates. From the east, the nearer Orc
         # blocks the approach to a sentry standing just behind him.
-        behind_orc = by_crates and x < orc_x and 2250 < y <= 2450
+        both_by_crates = by_crates and 700 <= x < 1100 and 2250 < y <= 2450
+        behind_orc = both_by_crates and x < orc_x
     sentry_first = (west or north or by_crates) and not sentry_west and not behind_orc
 
     def fight_sentry():
@@ -2111,14 +2112,19 @@ def last_brethren(g):
             g.move('approach 098208', 40, interrupt=attack)
         g.kill('098208', 58, reach=115, counter=True)
 
+    def take_aisle(interrupt):
+        for step in ('step 1307 2153 -416', 'step 1131 2212 -402', 'step 1003 2315 -418', 'step 799 2321 -412'):
+            if interrupt.search(g.since(0)):
+                break
+            g.move(step, interrupt=interrupt)
+
     if sentry_first:
+        if both_by_crates:
+            take_aisle(attack)
         fight_sentry()
         g.save('FourthBrother')
-    if by_crates:
-        for step in ('step 1307 2153 -416', 'step 1131 2212 -402', 'step 1003 2315 -418', 'step 799 2321 -412'):
-            if close.search(g.since(0)):
-                break
-            g.move(step, interrupt=close)
+    if by_crates and not (both_by_crates and sentry_first):
+        take_aisle(close)
     if north:
         for step in ('step 1436 2533 -420', 'step 1238 2630 -404', 'step 1124 2613 -420'):
             if close.search(g.since(0)):
