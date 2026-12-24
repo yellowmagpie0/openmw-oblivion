@@ -138,10 +138,12 @@ class Game:
         for coords in points:
             self.move('step ' + ' '.join(map(str, coords)))
 
-    def rest(self, hours):
+    def rest(self, hours, *, optional=False):
         pos = self.mark()
         self.key('t')
-        self.wait(pos, 'native wait eligibility')
+        flags = int(self.wait(pos, r'native wait eligibility: flags=(\d+)')[1])
+        if optional and flags & 4:  # Rest_EnemiesAreNearby prevents the wait menu opening.
+            return
         time.sleep(.55)
         if hours > 1:
             self.x('mousemove', 759, 379, 'click', '--repeat', hours - 1, '--delay', 120, 1)

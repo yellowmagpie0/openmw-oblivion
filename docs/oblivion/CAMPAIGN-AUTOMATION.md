@@ -285,6 +285,11 @@ wall let her complete the drop with Bendu watching. Stage 80 retained
 four portions and placed one at the lookout in both saves.
 Run `fighters-auto22` confronted Quill-Weave, heard her confession and
 asked about the lions on attempt one. The stage 90 save retains the drop.
+Fighters CTest 4 passed from Shore through RatsPaid without a retry in
+1746.45 seconds. All 13 chapters and 16 saves are in `fighters-journal-6`
+with byte-identical HTML to `ctest-guilds/campaign-tests/fighters-we67c8x4`.
+The Python gate passed 954 tests at bb2dfa44da in `dark-auto-python56`.
+
 Run `fighters-auto23` passed the report to Arvena on attempt one.
 It verified the complete 12-stage journal, both public overrides cleared,
 100 gold, one Fame, one Speechcraft and the new shopkeeper quest running
@@ -356,6 +361,11 @@ Run 281 exercised recovery with an injected interruption in a private
 test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
+
+CTest 42 stopped after 71 chapters. A pursuer kept the camp unsafe for
+the overnight wait on all three attempts. Run `dark-auto508` saw the same
+rest flags (12) and crossed after dark on attempt one. Required waits
+elsewhere still need the game to confirm their full duration.
 
 The default command plays 139 chapters from before recruitment through
 Listener, the first payment and the next weekly reset. Stop at

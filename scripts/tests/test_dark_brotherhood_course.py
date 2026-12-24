@@ -1085,6 +1085,25 @@ class CourseTest(unittest.TestCase):
         g.kill.assert_not_called()
         self.assertEqual(g.move.call_count, 1)
 
+    def test_unsafe_camp_skips_optional_wait_only(self):
+        from oblivion_campaign_runtime import Game
+        for flags in (0, 4, 8, 12):
+            with self.subTest(flags=flags), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.return_value = (None, str(flags))
+                Game.rest(g, 10, optional=True)
+                self.assertEqual(g.click.called, flags in (0, 8))
+                self.assertEqual(g.x.called, flags in (0, 8))
+                self.assertEqual(g.wait.call_count, 2 if flags in (0, 8) else 1)
+
+    def test_camp_waits_until_six_if_safe(self):
+        with patch.object(course, 'trek') as trek, patch.object(course.time, 'sleep'):
+            g = Mock()
+            g.wait.return_value = (None, '20')
+            course.river(g)
+            g.rest.assert_called_once_with(10, optional=True)
+            trek.assert_called_once_with(g, 'River')
+
     def test_river_crossing_keeps_swimming_toward_the_far_bank(self):
         game = Mock()
         course.trek(game, 'River')

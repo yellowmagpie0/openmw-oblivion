@@ -3826,7 +3826,11 @@ def next_week(g):
 def river(g):
     g.wait(0, 'Course player ', 180)
     time.sleep(4)
-    wait_until(g, 6)
+    # Cross in the dark when a pursuer makes the campsite unsafe.
+    pos = g.move('clock')
+    hours = (6 - int(g.wait(pos, r'Course hour (\d+)')[1])) % 24
+    if hours:
+        g.rest(hours, optional=True)
     g.move('vault 147320 -2033 1242', 20)
     trek(g, 'River')
 
