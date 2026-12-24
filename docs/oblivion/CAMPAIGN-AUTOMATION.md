@@ -159,7 +159,14 @@ an hour and reached the Temple District on retry with Martin at full
 health. Its pursuit of a distant enemy timed out. Chapter 155
 (`main-auto676`, −100) checked for nearby attackers instead and reached
 stage 35 on retry. The player heard Martin’s plan and chose Follow me.
-Continue from MartinsLastHope with 86 player health and 25 for Martin.
+Runs 677–679 found that the enemy group could pin the player
+on reload. Run 679 checked for nearby enemies on the approach, spoke
+to Martin and passed Last Hope on attempt one. Run 680 cleared the
+summoners after the conversation but lost the player to Dagon. Chapter
+156 (`main-auto681`, −100) put away the dagger, rested during the lull
+and reached TempleOfTheOne with Martin at stage 40 on attempt one.
+The alternative healing branch for a blocked wait has unit coverage.
+Continue with the farewell and Ocato’s commission.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

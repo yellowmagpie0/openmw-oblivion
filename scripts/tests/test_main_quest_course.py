@@ -807,6 +807,45 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_temple_dash_fights_only_nearby_enemies_and_heals_before_crossing(self):
+        for flags in (0, 8, 12):
+            g = unittest.mock.Mock()
+            g.move.side_effect = lambda command, *args, **kwargs: command
+
+            def wait(pos, pattern, *args):
+                if 'wait eligibility' in pattern:
+                    return None, str(flags)
+                return None, 'true' if pos == 'blocker 003ac4 440' else 'false'
+
+            g.wait.side_effect = wait
+            with self.subTest(flags=flags), unittest.mock.patch.object(course.time, 'sleep'), \
+                    unittest.mock.patch.object(course, 'fight_with_allies') as fight, \
+                    unittest.mock.patch.object(course, 'heal_minor_wounds') as heal:
+                heal.side_effect = lambda game: self.assertEqual(game.walk.call_count, 1)
+                course.temple_dash(g)
+            fight.assert_called_once_with(g, form(0x3AC4), height=48)
+            if flags == 12:
+                heal.assert_called_once_with(g)
+            else:
+                heal.assert_not_called()
+                g.click.assert_called_once_with(662, 408)
+            g.save.assert_called_once_with('TempleOfTheOne')
+
+    def test_temple_entry_requires_both_inside_before_the_sacrifice(self):
+        from verify_paradise_return import DRAGONFIRES, MARTIN
+        quest = {'quest': DRAGONFIRES, 'running': True, 'stage': 40, 'completed_stages': [35, 40]}
+        martin = {'key': MARTIN, 'cell': form(0x4A252), 'enabled': True}
+        state = {'player': {'cell': martin['cell']}, 'quests': [quest], 'references': [martin],
+                 'native_actor_life': []}
+        course.check_temple_entry(state)
+        for changes in ({'enabled': False}, {'cell': form(0x4A279)}):
+            state['references'] = [dict(martin, **changes)]
+            with self.assertRaisesRegex(ValueError, 'Martin'):
+                course.check_temple_entry(state)
+        quest['stage'] = 45
+        with self.assertRaisesRegex(ValueError, 'entry'):
+            course.check_temple_entry(state)
+
     def test_last_hope_requires_the_sighting_and_follow_order(self):
         from verify_paradise_return import DRAGONFIRES
         quest = {'quest': DRAGONFIRES, 'stage': 35, 'running': True, 'completed_stages': [29, 30, 35]}

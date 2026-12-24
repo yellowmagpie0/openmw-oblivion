@@ -4073,12 +4073,22 @@ def last_hope(g):
         if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
             fight_with_allies(g, FORM + actor, timeout=30)
     greeting = re.compile(f'Native dialogue menu: actor={MARTIN} info={FORM}0152ed')
-    for x, y, z in road[3:]:
+    for index, (x, y, z) in enumerate(road[3:], 3):
         if greeting.search(g.since(0)):
             break
         g.move(f'step {x} {y} {z}', interrupt=greeting)
+        # Defend the approach before the forced conversation. If the
+        # summoners catch up during it, the party can be surrounded.
+        if index in (6, 8, 9):
+            radius = 480 if index == 6 else 780
+            for actor in ('003716', '04a8f9', '04a8fa', '003ac4', '04a8f7'):
+                pos = g.move(f'blocker {actor} {radius}')
+                if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                    fight_with_allies(g, FORM + actor, timeout=25)
     g.wait(0, f'setstage quest={DRAGONFIRES} stage=30')
     g.shot('dagon')
+    if not greeting.search(g.since(0)):
+        g.move('talk 01e745', 60, interrupt=greeting)
     g.dialogue(0, '0152ed')
     for info in ('04bfbc', '04bfbd', '04bfbe', '04bfbf', '037835'):
         g.key('1')
@@ -4096,6 +4106,49 @@ def check_last_hope(state):
             'Missing encounter with Dagon')
     require(set(map(form, (0x152ED, 0x4BFBC, 0x4BFBD, 0x4BFBE, 0x4BFBF, 0x37835)))
             <= set(state['spoken_dialogue_infos']), 'Missing plan or follow order')
+
+
+def temple_dash(g):
+    from verify_paradise_return import DRAGONFIRES, MARTIN
+    g.protected_actor = MARTIN
+    g.wait(0, 'Course player ICTempleMQ16', 180)
+    # Clear the attackers between Martin and the temple steps before running.
+    for actor in ('04a8fa', '003716', '003ac4', '04a8f7', '04a8f9'):
+        pos = g.move(f'blocker {actor} 440', 60)
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            fight_with_allies(g, FORM + actor, height=48)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
+        g.key('f')
+    g.walk([(24077,57606,3606), (23910,57163,3606)])
+    pos = g.mark()
+    g.key('t')
+    flags = int(g.wait(pos, r'native wait eligibility: flags=(\d+)')[1])
+    time.sleep(.6)
+    if flags in (0, 8):  # No restrictions other than the optional Rest_CanSleep bit.
+        g.click(662, 408)
+        g.wait(pos, 'completed=1 total=1', 60)
+        time.sleep(1)
+    else:
+        heal_minor_wounds(g)
+        g.key('c')
+        time.sleep(2)
+    g.shot('temple-door')
+    g.walk([(23980,56610,3606), (24170,56288,3606), (24450,56180,3640)])
+    cross(g, '04a921', 'ICTempleDistrictTempleOfTheOneMQ16')
+    g.wait(0, f'setstage quest={DRAGONFIRES} stage=40', 90)
+    g.save('TempleOfTheOne')
+
+
+def check_temple_entry(state):
+    from verify_paradise_return import DRAGONFIRES, MARTIN
+    quest = next(q for q in state['quests'] if q['quest'] == DRAGONFIRES)
+    require(quest['running'] and quest['stage'] == 40 and 35 in quest['completed_stages'],
+            'Missing Temple of the One entry')
+    martin = next(r for r in state['references'] if r['key'] == MARTIN)
+    require(martin['cell'] == state['player']['cell'] == form(0x4A252) and martin['enabled']
+            and not any(a['actor'] == MARTIN and a['phase'] == 1 for a in state['native_actor_life']),
+            'Martin must reach the Temple of the One alive')
 
 
 def closure_award(log):
@@ -4410,6 +4463,8 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'TempleOfTheOne':
+            check_temple_entry(state)
         elif path.stem == 'MartinsLastHope':
             check_last_hope(state)
         elif path.stem == 'TempleDistrictBattle':
@@ -5462,6 +5517,7 @@ CHAPTERS = {
     'council-ambush': (council_ambush, ['PalaceDistrictBattle']),
     'palace-district': (palace_district, ['TempleDistrictBattle']),
     'last-hope': (last_hope, ['MartinsLastHope']),
+    'temple-dash': (temple_dash, ['TempleOfTheOne']),
 }
 
 
@@ -5472,4 +5528,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100, 'terrace': -100, 'throne': -100, 'collapse': -100, 'council-ambush': -100, 'palace-district': -100, 'last-hope': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100, 'terrace': -100, 'throne': -100, 'collapse': -100, 'council-ambush': -100, 'palace-district': -100, 'last-hope': -100, 'temple-dash': -100})

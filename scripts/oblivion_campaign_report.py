@@ -14,6 +14,7 @@ MAIN_SCENES = {
     'council-ambush': ('Defend the Emperor', 'defenders', 'The Council Chamber is secure. Martin heads for the Palace District.'),
     'palace-district': ('The burning city', 'district', 'Bendu and Martin fight their way south toward the Temple District.'),
     'last-hope': ('Martin’s last hope', 'dagon', 'With Dagon in the city, Martin has one last use for the Amulet.'),
+    'temple-dash': ('The Temple of the One', 'temple-door', 'The two make a desperate run for the temple doors.'),
     'elder-council': ('The Elder Council', 'messenger', 'A wounded messenger interrupts the audience. The Imperial City is under attack.'),
     'collapse': ('The Amulet of Kings', 'amulet', 'Paradise collapses. Bendu returns the Amulet to Martin at Cloud Ruler Temple.'),
     'throne': ('Mankar Camoran', 'mankar', 'Before the throne, Bendu hears Camoran’s final challenge.'),
