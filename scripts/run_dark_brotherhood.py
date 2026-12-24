@@ -3124,6 +3124,14 @@ def mine(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player PellGateExterior04', 180)
     time.sleep(4)
+    # A bandit can follow the swim to the bridge and prevent travel.
+    if FORM + '18a572' in pursuers_on_load(g):
+        pos = g.move('blocker 18a572 1600')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            g.kill('18a572', 52, reach=115, counter=True)
+            time.sleep(2)
+            sheathe(g)
+            g.move('trek 16986 27070 18', 35)
     travel(g, 'Bay Roan Stables')
     pos = g.mark()
     for point in json.loads((DRIVER / 'paths.json').read_text())['mine-trail']:

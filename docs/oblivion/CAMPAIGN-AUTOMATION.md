@@ -377,6 +377,11 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Run `dark-auto511` completed 22 chapters through Justice. Bandit 18A572
+followed Bendu to the bridge. Run 512 defeated her but attempted to
+sheathe mid-swing. Run `dark-auto513` waited for the swing to finish
+and reached the Flooded Mine from Justice on attempt one.
+
 Run `dark-auto509` continued from the river through Sands but stopped
 when a third mudcrab blocked travel outside Leafrot Cave. Run `dark-auto510`
 checked 06DE55 among the nearby pursuers and passed Oak and Kin on

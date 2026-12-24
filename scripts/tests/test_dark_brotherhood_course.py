@@ -299,7 +299,8 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'door')
     @patch.object(course, 'sheathe')
     @patch.object(course, 'wait_until')
-    def test_mine_watch_allows_a_late_attack_or_a_quiet_arrival(self, wait, sheathe, door, travel, sleep):
+    @patch.object(course, 'pursuers_on_load', return_value=set())
+    def test_mine_watch_allows_a_late_attack_or_a_quiet_arrival(self, pursuers, wait, sheathe, door, travel, sleep):
         for attacked in (True, False):
             with self.subTest(attacked=attacked):
                 g = Mock()
@@ -315,6 +316,21 @@ class CourseTest(unittest.TestCase):
                     g.kill.assert_not_called()
                 wait.assert_called_with(g, 6)
                 g.save.assert_called_with('Mine')
+
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'pursuers_on_load', return_value={course.FORM + '18a572'})
+    @patch('oblivion_campaign_map.travel', side_effect=TimeoutError('at map'))
+    def test_mine_defends_against_the_bridge_bandit_only_in_range(self, travel, pursuers, sleep):
+        for nearby in (True, False):
+            with self.subTest(nearby=nearby), patch.object(course, 'sheathe'):
+                g = Mock()
+                g.wait.return_value = (None, str(nearby).lower())
+                with self.assertRaisesRegex(TimeoutError, 'at map'):
+                    course.mine(g)
+                self.assertEqual(g.kill.called, nearby)
+                if nearby:
+                    g.kill.assert_called_once_with('18a572', 52, reach=115, counter=True)
+                    g.move.assert_called_with('trek 16986 27070 18', 35)
 
     def test_lighthouse_route_passes_either_side_of_the_beacon(self):
         self.assertEqual(course.lighthouse_route(-195616, -38323), [])
