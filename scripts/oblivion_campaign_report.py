@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from verify_isles_roundtrip import digest
 
 FIGHTERS_SCENES = {
+    'garden-watch': ('A midnight errand', 'witness', 'Bendu watches Quill-Weave leave venison outside Arvena’s house.'),
     'quill-lead': ('A suspect next door', 'quill', 'Arvena blames her neighbor. Bendu decides to watch the garden after dark.'),
     'second-lion': ('Back in the cellar', 'second', 'A second lion has slipped inside. Bendu guards the rats and searches for the way in.'),
     'hunters-return': ('Another lion', 'another', 'Arvena has heard the sounds of another intruder in her cellar.'),

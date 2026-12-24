@@ -269,6 +269,10 @@ attempt one. The second replay exercised the shared cellar route after
 refactoring. Both kills belong to Bendu, with no pet kills credited to him.
 Run `fighters-auto17` reached QuillLead on attempt one. Arvena’s dialogue
 advanced stage 70 and the save contains five carried portions and no drops.
+The garden watch passed in `fighters-auto20` on attempt three and
+`fighters-auto21` on attempt one. Moving behind Quill-Weave along the
+wall let her complete the drop with Bendu watching. Stage 80 retained
+four portions and placed one at the lookout in both saves.
 
 ## CTest integration
 

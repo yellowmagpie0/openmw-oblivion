@@ -234,3 +234,14 @@ class FightersGuildTest(unittest.TestCase):
         refs.append({'key': key, 'base': VENISON, 'cell': LOOKOUT_CELL, 'position': [1, 2, 3],
                      'custom_state': {}, 'deleted': False})
         self.assertEqual(course.cargo(self.state), (80, 4, {key: (LOOKOUT_CELL, [1, 2, 3], 1)}))
+
+    def test_witness_requires_one_portion_at_the_lookout(self):
+        from verify_fighters_guild_quill_drop import LOOKOUT_CELL
+        drop = (LOOKOUT_CELL, [-192833.9, -28288.2, 375], 1)
+        with patch.object(course, 'cargo', return_value=(80, 4, {'one': drop})):
+            course.check_drop(self.state)
+        for result in [(70, 4, {'one': drop}), (80, 5, {'one': drop}), (80, 4, {}),
+                       (80, 4, {'one': drop, 'two': drop}), (80, 4, {'one': (LOOKOUT_CELL, [0, 0, 0], 1)})]:
+            with self.subTest(result=result), patch.object(course, 'cargo', return_value=result):
+                with self.assertRaises(ValueError):
+                    course.check_drop(self.state)

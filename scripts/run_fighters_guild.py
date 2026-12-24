@@ -301,6 +301,57 @@ def quill_lead(g):
     g.save('QuillLead')
 
 
+def garden_watch(g):
+    from run_dark_brotherhood import wait_until
+    loc = g.wait(0, r'Course player AnvilArvenaThelasHouse \([-.0-9]+, [-.0-9]+, ([-.0-9]+)', 180)
+    if float(loc[1]) > 0:
+        g.walk([(38,-67,66), (-161,-83,70), (-315,-85,68), (-326,8,66),
+                (-316,144,66), (188,156,-198)])
+    else:
+        g.walk([(-61,-86,-198), (187,-38,-198), (188,156,-198)])
+    enter(g, '03093f', 'AnvilMainGate')
+    g.walk([(-192230,-29182,371), (-192215,-28600,395), (-192225,-28440,405)])
+    g.move("vault -192418 -28357 407")
+    wait_until(g, 20)
+    g.move('sneak')
+    g.wait(0, 'actor=' + FORM + '00bc69 package=' + FORM + '036638', 240)
+    # Waiting for her evening errands can start the rotating idle camera.
+    g.x('mousemove_relative', 8, 0, 'sleep', '.6')
+    witnessed = re.compile('setstage quest=' + FORM + '035713 stage=80')
+    moved = False
+    for tick in range(150):
+        if witnessed.search(g.since(0)):
+            break
+        if not moved and 'Native AI package done: actor=' + FORM + '00bc69 package=' + FORM + '036638' in g.since(0):
+            # She waits if she sees us. Slip along the city wall behind her.
+            moved = True
+            g.shot('lookout')
+            for x, y in [(-192530,-28205), (-192670,-28144), (-192844,-28094), (-193030,-28117)]:
+                g.move(f'step {x} {y} 418')
+                g.move('aim 00bc69 64')
+                if witnessed.search(g.since(0)):
+                    break
+            continue
+        if tick and tick % 15 == 0:
+            g.x('mousemove_relative', 2, 0)
+        pos = g.move('blocker 00bc69 1600')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            g.move('aim 00bc69 64')
+        time.sleep(1)
+    g.wait(0, witnessed, 5)
+    g.shot('witness')
+    g.move('stand')
+    g.save('Witnessed')
+
+
+def check_drop(state):
+    stage, carried, drops = cargo(state)
+    require(stage == 80 and carried == 4 and len(drops) == 1, 'Expected one witnessed venison drop')
+    cell, pos, count = next(iter(drops.values()))
+    require(cell == form(0xABE7) and count == 1 and abs(pos[0] + 192833.9) < 1
+            and abs(pos[1] + 28288.2) < 1, 'Expected venison at the lookout')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -350,6 +401,9 @@ def verify_run(out, seed, names):
         elif path.stem == 'QuillLead':
             check_lion(state, 70)
             require(cargo(state) == (70, 5, {}), 'Expected Quill-Weave to carry all five portions')
+        elif path.stem == 'Witnessed':
+            check_entry(state, 80, True, cell=0xABE7)
+            check_drop(state)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -370,6 +424,7 @@ CHAPTERS = {
     'hunters-return': (hunters_return, ['AnotherLion']),
     'second-lion': (second_lion, ['SecondLion']),
     'quill-lead': (quill_lead, ['QuillLead']),
+    'garden-watch': (garden_watch, ['Witnessed']),
 }
 
 
