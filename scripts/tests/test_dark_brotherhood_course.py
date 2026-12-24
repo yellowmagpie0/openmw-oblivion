@@ -10,6 +10,20 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    @patch.object(course, 'exit_by_well')
+    @patch.object(course, 'door')
+    def test_east_gate_retraces_the_actual_exit(self, door, exit_by_well):
+        routes = json.loads((course.DRIVER / 'paths.json').read_text())
+        for ref, expected in [('030444', routes['abandoned-house'][::-1]), ('026e69', routes['east-gate'])]:
+            with self.subTest(ref=ref):
+                game = Mock()
+                game.wait.return_value = (None, 'CheydinhalSanctuary')
+                game.since.return_value = 'result=teleport ref=' + course.FORM + ref
+                course.east_gate(game)
+                self.assertEqual([c.args[0][0] for c in game.walk.call_args_list], expected)
+                door.assert_called_with(game, '007a6c', 'CheydinhalEastGate')
+                game.save.assert_called_once_with('EastGate')
+
     def test_atraena_only_defends_against_ulen_after_a_direct_hit(self):
         from unittest.mock import call
         for attacked in (False, True):

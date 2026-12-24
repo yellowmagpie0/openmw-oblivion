@@ -440,6 +440,10 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 44 reached Orders after 56 chapters but tried the
+well route after using the house door. Run 526 detected door 030444,
+retraced the house route and verified EastGate on the first attempt.
+
 Brotherhood CTest 43 verified 63 chapters. Telaendril was still asleep
 at 21:00 after all three waits and the bed stopped the last step.
 Run 523 reached dinner from 18:00. Run 524 started at 19:00 and the

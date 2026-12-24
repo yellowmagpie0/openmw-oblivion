@@ -501,9 +501,9 @@ def verify_run(out, seed, names):
     return path
 
 
-def path(g, label):
+def path(g, label, *, reverse=False):
     points = json.loads((DRIVER / 'paths.json').read_text())[label]
-    for point in points:
+    for point in reversed(points) if reverse else points:
         pos = g.mark()
         hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
         try:
@@ -2533,7 +2533,11 @@ def east_gate(g):
         door(g, '026e69', 'CheydinhalExterior')
     else:
         exit_by_well(g)
-    path(g, 'east-gate')
+    # The Guardian can force us out through the house instead of the well.
+    if "result=teleport ref=" + FORM + "030444" in g.since(0):
+        path(g, "abandoned-house", reverse=True)
+    else:
+        path(g, "east-gate")
     door(g, '007a6c', 'CheydinhalEastGate')
     g.shot('gate')
     g.save('EastGate')
