@@ -728,6 +728,15 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(course.verify_gate_timer(Path('.'), save, state, True, 460), 500)
             events.assert_called_once_with(Path('process.log'), [f'actor={keeper["key"]} killer=dynamic:player'])
 
+    def test_vaults_wait_for_the_inner_door_before_the_upper_climb(self):
+        from unittest.mock import Mock, call
+        g = Mock()
+        course.vaults(g)
+        self.assertEqual(g.move.call_args_list, [call('use 0179b6'), call('use 0a243f'), call('use 017a25')])
+        self.assertEqual(g.walk.call_args_list, [call(course.route('vaults')), call(course.route('vaults-high'))])
+        self.assertEqual(g.save.call_args_list, [call('VaultsOfEndTimes'), call('WorldBreakerBalcony')])
+        g.wait.assert_any_call(g.move.return_value, 'result=animated ref=' + form(0x0A243F))
+
     def test_world_breaker_leaves_the_tower_and_follows_the_full_bridge(self):
         from unittest.mock import Mock
         g = Mock()
