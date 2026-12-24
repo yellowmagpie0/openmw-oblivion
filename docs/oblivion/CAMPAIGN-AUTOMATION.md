@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through the Bruma victory | 137 | 190 | 42 | `/mnt/work/openmw/campaigns/main-journal-62/index.html` |
+| Main quest through the Forbidden Grotto | 144 | 202 | 49 | `/mnt/work/openmw/campaigns/main-journal-63/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,7 +18,7 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapters 94–137 continued from SancreEntry with matching hashes across
+Chapters 94–144 continued from SancreEntry with matching hashes across
 every save transition. Chapters 94–106 freed all four Blades, recovered
 the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
 opened the ruin, claimed the stone, defeated the King and escaped via the
@@ -30,6 +30,7 @@ main-auto{366,367,368,370,373,375,376,378,379,380,382,384,387}
 main-auto{388,390,391,394,395,396,399,600,603,606}
 main-auto{607,608,609,611,613,615,616,617,621}
 main-auto{624,628,629,630,631,635,636,637,640}
+main-auto{642,643,644,646,648,652,656}
 ```
 
 Run 606 passed without retries after two dialogue corrections during
@@ -117,7 +118,10 @@ the player outside the Flooded Grotto use radius. Run 656 used the
 activation key at the door and passed the extended chapter on attempt
 one. The same process looted and equipped the bands, crossed the Flooded
 Grotto and verified the live equipment check, the door message and
-stage 50. Continue from ForbiddenGrotto in `main-auto656`.
+stage 50. Chapter 145 (`main-auto659`) reloaded the admission and
+verified the full dialogue and stage 56 on the first attempt. Run 658
+lost the player to a Clannfear. Run 659 defended on the lower path at
+−100. Continue from EldamilsOffer.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

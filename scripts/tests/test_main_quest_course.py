@@ -786,6 +786,18 @@ class DeliveryTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Replaced the bands script'):
                 course.verify_run(Path('.'), None, ['BandsOfTheChosen', 'BandsEquipped'])
 
+    def test_eldamil_agreement_waits_for_the_prisoner_plan(self):
+        from unittest.mock import Mock, patch, call
+        g = Mock()
+        g.since.return_value = 'Native dialogue menu: actor=' + form(0x3C808) + ' info=' + form(0x15746)
+        with patch.object(course.time, 'sleep'), patch.object(course, 'defensive_walk') as defend:
+            course.eldamils_offer(g)
+        defend.assert_called_once_with(g, course.route('eldamil')[:12])
+        g.move.assert_not_called()
+        self.assertEqual(g.dialogue.call_args_list, [call(0, info) for info in
+                         ('015746', '03fbd8', '03fbde', '03fbe0', '03fbe2', '03fbe3')])
+        g.save.assert_called_once_with('EldamilsOffer')
+
     def test_kathutet_greeting_interrupts_approach_before_the_duel(self):
         from unittest.mock import Mock, patch, call
         g = Mock()
