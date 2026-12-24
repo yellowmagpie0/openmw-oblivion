@@ -6,6 +6,7 @@ from oblivion_campaign_map import travel
 from oblivion_campaign_runtime import FORM, ROOT, run_course, verified_states
 from verify_fighters_guild_anvil_entry import check_entry
 from verify_fighters_guild_hunt import check_hunt
+from verify_fighters_guild_quill_drop import cargo
 from verify_noon_inscription import form, require, verify_events
 
 
@@ -280,6 +281,26 @@ def second_lion(g):
     fight_in_cellar(g, '04ced8', 65, 'second', 'SecondLion')
 
 
+def quill_lead(g):
+    g.wait(0, 'Course player AnvilArvenaThelasBasement ', 180)
+    leave_cellar(g)
+    pos = g.move('locate 03572c')
+    loc = g.wait(pos, r'Course location AnvilArvenaThelasHouse \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    if float(loc[1]) > 0:
+        g.walk([(-61,-86,-198), (187,-38,-198), (188,156,-198), (-316,144,66),
+                (-326,8,66), (-315,-85,68), (-161,-83,70), (38,-67,66), (270,-31,70)])
+    pos = g.move('talk 03572c', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '03572c')
+    time.sleep(.7)
+    g.shot('accusation')
+    g.click(941,435)
+    g.dialogue(pos, '036637')
+    g.shot('quill')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('QuillLead')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -326,6 +347,9 @@ def verify_run(out, seed, names):
         elif path.stem == 'SecondLion':
             check_lion(state, 65)
             check_pride(state)
+        elif path.stem == 'QuillLead':
+            check_lion(state, 70)
+            require(cargo(state) == (70, 5, {}), 'Expected Quill-Weave to carry all five portions')
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -345,6 +369,7 @@ CHAPTERS = {
     'lion-hunt': (lion_hunt, ['PrideDefeated']),
     'hunters-return': (hunters_return, ['AnotherLion']),
     'second-lion': (second_lion, ['SecondLion']),
+    'quill-lead': (quill_lead, ['QuillLead']),
 }
 
 

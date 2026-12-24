@@ -267,6 +267,8 @@ after opening both upstairs doors to report the hunt to Arvena.
 Runs `fighters-auto15` and `fighters-auto16` both passed stage 65 on
 attempt one. The second replay exercised the shared cellar route after
 refactoring. Both kills belong to Bendu, with no pet kills credited to him.
+Run `fighters-auto17` reached QuillLead on attempt one. Arvena’s dialogue
+advanced stage 70 and the save contains five carried portions and no drops.
 
 ## CTest integration
 

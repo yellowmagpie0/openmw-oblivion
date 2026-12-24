@@ -221,3 +221,16 @@ class FightersGuildTest(unittest.TestCase):
                 self.assertEqual(g.kill.call_args.args[0], actor)
                 g.save.assert_called_with(checkpoint)
                 self.assertEqual('talk 04cf45' in [c.args[0] for c in g.move.call_args_list], exits)
+
+    def test_quill_cargo_distinguishes_inventory_and_individual_drops(self):
+        from verify_fighters_guild_quill_drop import ACTOR, LOOKOUT_CELL, VENISON
+        self.rats['stage'] = 70
+        portion = {'base': VENISON, 'count': 5}
+        refs = self.state['references'] = [{'key': ACTOR, 'inventory': [portion]}]
+        self.assertEqual(course.cargo(self.state), (70, 5, {}))
+        self.rats['stage'] = 80
+        portion['count'] -= 1
+        key = 'dynamic:native-reference:00000001'
+        refs.append({'key': key, 'base': VENISON, 'cell': LOOKOUT_CELL, 'position': [1, 2, 3],
+                     'custom_state': {}, 'deleted': False})
+        self.assertEqual(course.cargo(self.state), (80, 4, {key: (LOOKOUT_CELL, [1, 2, 3], 1)}))

@@ -10,7 +10,10 @@ LOOKOUT_CELL = form(0xABE7)
 
 
 def inspect(path):
-    state = load_save(path)
+    return cargo(load_save(path), path.name)
+
+
+def cargo(state, label="Quill-Weave"):
     quest = next(row for row in state["quests"] if row["quest"] == form(0x35713))
     source = next(row for row in state["references"] if row["key"] == ACTOR)
     carried = sum(item["count"] for item in source["inventory"] if item["base"] == VENISON)
@@ -19,7 +22,7 @@ def inspect(path):
         for row in state["references"]
         if row["key"].startswith("dynamic:native-reference:") and row["base"] == VENISON and not row["deleted"]
     }
-    print(path.name, "stage", quest["stage"], "carried", carried, "dropped", placed)
+    print(label, "stage", quest["stage"], "carried", carried, "dropped", placed)
     return quest["stage"], carried, placed
 
 
