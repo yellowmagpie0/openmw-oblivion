@@ -57,6 +57,8 @@ def rat_contract(g):
     time.sleep(1)
     g.save('RatContract')
     enter(g, '03090f', 'AnvilMainGate')
+    # Crossing the threshold can precede the actual unlock by several seconds.
+    g.wait(0, 'Native package door policy: actor=' + FORM + '03572c .*door=' + FORM + '0308d6 locked=0', 120)
     enter(g, '0308d6', 'AnvilArvenaThelasHouse')
     g.walk([(188,156,-198), (187,-38,-198)])
     pos = g.move('talk 03572c', 60)

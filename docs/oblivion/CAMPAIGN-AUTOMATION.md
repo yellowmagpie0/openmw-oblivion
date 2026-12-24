@@ -242,6 +242,10 @@ Pinarus’s position before following him out of town.
 Run `fighters-auto10` followed Pinarus from the docks on attempt one.
 His escort completed and the scripted greeting selected hunt package
 036633 with variable 3. HuntStarted is the sixth chapter’s final save.
+Fighters CTest 2 stopped at Arvena’s locked door. Run `fighters-auto11`
+showed she took 12 seconds after entering to unlock it. Run `fighters-auto12`
+waited for her door policy and passed from the same save on attempt one.
+The Python gate at 2d1118995f passed 942 tests (`dark-auto-python55`).
 
 ## CTest integration
 

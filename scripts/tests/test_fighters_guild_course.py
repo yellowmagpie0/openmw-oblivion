@@ -138,3 +138,11 @@ class FightersGuildTest(unittest.TestCase):
             self.assertRegex(greeting, action.kwargs['interrupt'])
         g.shot.assert_called_once_with('pride')
         g.save.assert_called_once_with('HuntStarted')
+
+    def test_contract_waits_for_arvena_to_unlock_her_door(self):
+        with patch.object(course.time, 'sleep'):
+            g = Mock()
+            course.rat_contract(g)
+        calls = g.method_calls
+        unlock = next(i for i, c in enumerate(calls) if c[0] == 'wait' and '0308d6 locked=0' in c.args[1])
+        self.assertEqual(calls[unlock + 1], unittest.mock.call.move('talk 0308d6', 75))
