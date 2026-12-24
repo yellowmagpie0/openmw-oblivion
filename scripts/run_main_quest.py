@@ -2927,7 +2927,7 @@ def casnar(g):
     g.save('CasnarFreed')
 
 
-def pass_hostiles(g, path, hostiles):
+def pass_hostiles(g, path, hostiles, *, radius=155):
     for x, y, z in path:
         step = f'step {x} {y} {z}'
         try:
@@ -2935,7 +2935,7 @@ def pass_hostiles(g, path, hostiles):
         except TimeoutError:
             g.move('idle')
             for actor in hostiles:
-                pos = g.move(f'blocker {actor} 155')
+                pos = g.move(f'blocker {actor} {radius}')
                 if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
                     pos = g.move('stance')
                     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
@@ -3008,7 +3008,9 @@ def valdemar(g):
 
 def catacombs_hall(g):
     g.wait(0, 'Course player SancreTor03 ', 180)
-    pass_hostiles(g, route('valdemar')[-3::-1], ('0b12d8', '0b12db', '0b12de', '0b12d9', '0b12da'))
+    # Ghosts can cast from the far side of the rubble at the stair landing.
+    pass_hostiles(g, route('valdemar')[-3::-1],
+                  ('0b12d8', '0b12db', '0b12de', '0b12d9', '0b12da', '0b12dc'), radius=240)
     g.walk([(3532,5345,-144), (3531,5228,-144), (3528,4999,-144)])
     warden_path = route('warden')
     pass_hostiles(g, warden_path[:9:-1], ('0b12dc', '0b12dd'))

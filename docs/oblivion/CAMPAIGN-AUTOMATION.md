@@ -16,6 +16,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run `main-auto693` verified the Warden and Valdemar but stopped at
+the rubble on the prison stairs. Run `main-auto694` checked for nearby
+attackers within 240 units after the stall, defeated 0B12DA and passed
+through CatacombsHall on attempt one. Other routes keep their old radius.
+
 From WestRoad, `main-auto689` verified 18 chapters through Judgment,
 then stuck on the north edge of the opening before Casnar three times.
 Run `main-auto692` centered the approach and passed both Casnar and the

@@ -348,6 +348,8 @@ class DeliveryTest(unittest.TestCase):
         sections = [c.args[0] for c in g.walk.call_args_list]
         self.assertEqual(fight.call_args_list[0].args[1], course.route('valdemar')[-3::-1])
         self.assertIn('0b12db', fight.call_args_list[0].args[2])
+        self.assertIn("0b12dc", fight.call_args_list[0].args[2])
+        self.assertEqual(fight.call_args_list[0].kwargs, {"radius": 240})
         self.assertEqual(fight.call_args_list[1].args[1] + sections[1], list(reversed([p for p in course.route('warden')
                                                                if p != [2609,3328,-400]])))
         self.assertEqual(sections[-1], course.route('catacombs-hall'))
