@@ -479,6 +479,39 @@ class DeliveryTest(unittest.TestCase):
             g.move.assert_not_called()
             g.save.assert_not_called()
 
+    def test_gallery_opens_the_northern_gate_only_if_blocked(self):
+        from unittest.mock import Mock, call, patch
+        for opened in (False, True):
+            g = Mock()
+            if not opened:
+                g.move.side_effect = [0, 1, TimeoutError('closed'), 2, 3, 4, 5]
+            with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk') as walk:
+                course.vanua_gallery(g)
+            segments = [c.args[1] for c in walk.call_args_list]
+            self.assertEqual(sum(segments, []), course.route('vanua-gallery'))
+            self.assertEqual([points[-1] for points in segments[:3]],
+                             [[7944,-3134,-616], [5706,2171,-936], [6898,2497,-936]])
+            self.assertEqual(g.move.call_args_list, [call('use 009702'), call('use 024672'),
+                call('step 7043 2506 -936', 5), *([] if opened else [call('idle'), call('use 02465d')]),
+                call('aim 014f6d 15'), call('use 014f6d')])
+            g.save.assert_called_once_with('SelVanuaSwitch')
+
+    def test_gallery_defends_only_against_nearby_attackers_and_resumes(self):
+        from unittest.mock import Mock
+        for nearby in ('true', 'false'):
+            g = Mock()
+            g.since.side_effect = ['melee hit committed: actor=' + form(0x1C3DF) + ' id=1 victim=dynamic:player',
+                                   'melee hit committed: actor=' + form(0x1C3E0) + ' id=2 victim=' + form(0x1C3DF)]
+            g.wait.return_value = (None, nearby)
+            course.gallery_walk(g, [(123,456,789)])
+            self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                             ['step 123 456 789', 'blocker 01c3df 220', 'step 123 456 789'])
+            if nearby == 'true':
+                g.kill.assert_called_once_with('01c3df', 55, reach=115, counter=True)
+            else:
+                g.kill.assert_not_called()
+                g.move.assert_called_with('step 123 456 789')
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

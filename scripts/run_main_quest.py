@@ -3132,6 +3132,58 @@ def sel_vanua(g):
     g.save('SelVanuaEntrance')
 
 
+VANUA_SWITCH = (0x14F6D, 0x14F69)
+VANUA_GATES = ('009702', '024672', '02465d')
+VANUA_ACTIVATION = f'activate-script ref={form(VANUA_SWITCH[1])} activator={form(VANUA_SWITCH[0])}'
+
+
+def gallery_walk(g, points):
+    # The goblins and undead also fight one another. Only counter an
+    # attacker that actually hit Bendu, then resume the interrupted step.
+    hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
+    for x, y, z in points:
+        step = f'step {x} {y} {z}'
+        for _ in range(6):
+            pos = g.move(step, interrupt=hit)
+            attack = hit.search(g.since(pos))
+            if not attack:
+                break
+            actor = attack[1]
+            pos = g.move(f'blocker {actor} 220')
+            if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                g.kill(actor, 55, reach=115, counter=True)
+            else:
+                # Don't let repeated blows from beyond reach pin us in place.
+                g.move(step)
+                break
+        else:
+            raise TimeoutError('Unable to clear the gallery at ' + step)
+
+
+def vanua_gallery(g):
+    g.wait(0, 'Course player Miscarcand02 ', 180)
+    path = route('vanua-gallery')
+    for section, ref in zip((path[:23], path[23:63], path[63:69]), VANUA_GATES):
+        gallery_walk(g, section)
+        if ref == '02465d':
+            # A patrol can open this gate before the player arrives.
+            try:
+                g.move('step 7043 2506 -936', 5)
+                continue
+            except TimeoutError:
+                g.move('idle')
+        pos = g.move('use ' + ref)
+        g.wait(pos, 'result=animated ref=' + FORM + ref)
+        time.sleep(3)
+    gallery_walk(g, path[69:])
+    g.move('aim 014f6d 15')
+    g.shot('switch')
+    pos = g.move('use 014f6d')
+    g.wait(pos, VANUA_ACTIVATION)
+    time.sleep(4)
+    g.save('SelVanuaSwitch')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3353,6 +3405,14 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'SelVanuaSwitch':
+            from verify_miscarcand_passages import verify_arrival
+            verify_arrival(path, 0x160A3, [PIT_SWITCH, VANUA_SWITCH])
+            if saving:
+                verify_events(out / 'process.log', ['result=animated ref=' + FORM + ref
+                              for ref in VANUA_GATES[:2]] + [VANUA_ACTIVATION])
+                gate = next(r for r in state['references'] if r['key'] == form(0x2465D))
+                require(gate['custom_state'].get('obscript.animation_group') == 'open', 'Northern gate closed')
         elif path.stem == 'SelVanuaEntrance':
             from verify_miscarcand_passages import verify_arrival
             verify_arrival(path, 0x160A3, [PIT_SWITCH])
@@ -4086,6 +4146,7 @@ CHAPTERS = {
     'miscarcand-entry': (miscarcand_entry, ['MiscarcandApproach', 'MiscarcandEntrance']),
     'miscarcand-pit': (miscarcand_pit, ['PitSwitch']),
     'sel-vanua': (sel_vanua, ['SelVanuaEntrance']),
+    'vanua-gallery': (vanua_gallery, ['SelVanuaSwitch']),
 }
 
 
@@ -4095,4 +4156,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100})
