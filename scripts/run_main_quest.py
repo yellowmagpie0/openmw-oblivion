@@ -830,9 +830,26 @@ def drain(g):
 
 def wheel(g):
     g.wait(0, 'Course player ImperialSewersElvenGardens01 ', 180)
-    g.walk(route('wheel'))
+    path = route('wheel')
+    g.walk(path[:8])
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(.8)
+    g.walk(path[8:])
+    # Baurus may already have cleared the room. Only fight rats that
+    # actually attack the player, and leave the wheel to Baurus.
+    opened = 'playgroup ref=' + FORM + '0830ac group=Forward played=true'
+    attackers = ['06af19', '08319d', '08319b']
+    while attackers:
+        hit = 'melee hit committed: actor=' + FORM + '(' + '|'.join(attackers) + ') .*victim=dynamic:player'
+        actor = g.wait(0, opened + '|' + hit, 100)[1]
+        if not actor:
+            break
+        attackers.remove(actor)
+        fight_with_allies(g, FORM + actor, 20)
+    g.wait(0, opened, 100)
     g.move('aim 0830ae 0')
-    g.wait(0, 'playgroup ref=' + FORM + '0830ac group=Forward played=true', 100)
     time.sleep(12)
     g.shot('wheel')
     g.save('Sluice')
@@ -4197,6 +4214,6 @@ if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                timeout_overrides={'training': 4500},
-               difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
+               difficulty_overrides={'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
                                      'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100})

@@ -1354,6 +1354,23 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(vaults, ['vault 3500 1127 5409'] if expected else [])
                 g.wait.assert_called_once_with(0, 'meeting')
 
+    def test_wheel_defends_against_each_attacker_once_and_waits_for_baurus(self):
+        import re
+        from unittest.mock import Mock, call, patch
+        opened = 'playgroup ref=' + form(0x830AC) + ' group=Forward played=true'
+        for attackers in ([], ['08319d', '06af19']):
+            g = Mock()
+            trace = ['Course drawn true', 'melee hit committed: actor=' + form(0x8319B) + ' victim=' + form(0x32A17)]
+            trace.extend('melee hit committed: actor=' + course.FORM + actor + ' id=5 victim=dynamic:player'
+                         for actor in attackers * 2)
+            trace.append(opened)
+            g.wait.side_effect = lambda pos, pattern, *args: re.search(pattern, '\n'.join(trace))
+            with patch.object(course.time, 'sleep'), patch.object(course, 'fight_with_allies') as fight:
+                course.wheel(g)
+            self.assertEqual(fight.call_args_list, [call(g, course.FORM + actor, 20) for actor in attackers])
+            g.wait.assert_called_with(0, opened, 100)
+            g.save.assert_called_once_with('Sluice')
+
     def test_baurus_can_meet_us_on_either_side_of_the_gate(self):
         from tempfile import TemporaryDirectory
         from verify_baurus_sewer_escort import BAURUS, ENTRANCE, QUEST, verify_route

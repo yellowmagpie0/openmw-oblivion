@@ -36,6 +36,10 @@ western door. Chapter 113 (`main-auto396`)
 verified the Great Welkynd Stone pickup, guardians and locking gates.
 Continue from GreatWelkyndStone for the escape.
 The broad Python gate passed 845 tests at b3b13e8d34 in `dark-auto-python47`.
+Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
+defense enabled, `main-auto397` verified Sluice and Works while Baurus
+cleared the room. In `main-auto398` the player defeated 08319d and Baurus
+operated the wheel. Both replays passed on their first attempt.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the entrance, the Miscarcand
@@ -681,7 +685,7 @@ resumptions from earned checkpoints as the route was extended.
 
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
-`keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
+`wheel`, `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
 `last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus`, `casnar`, `prison-entrance`, `warden`, `valdemar`, `catacombs-hall`, `alain`, `sancre-return`, `carry-armor`, `miscarcand-pit`, `sel-vanua`, `vanua-gallery`, `morimath` and `welkynd` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
