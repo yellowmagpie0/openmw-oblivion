@@ -150,7 +150,9 @@ def deadlands(g):
 
 def blood_feast(g):
     g.wait(0, 'Course player ', 180)
-    march(g, route('deadlands')[76:])
+    # Enemies from the bridge can catch up on the slope. Fight back
+    # when struck instead of trying to heal through a group attack.
+    defensive_walk(g, route('deadlands')[76:])
     g.shot('tower')
     pos = g.move('use 0220a0')
     g.wait(pos, 'result=teleport ref=' + FORM + '0220a0')
@@ -3154,7 +3156,7 @@ VANUA_GATES = ('009702', '024672', '02465d')
 VANUA_ACTIVATION = f'activate-script ref={form(VANUA_SWITCH[1])} activator={form(VANUA_SWITCH[0])}'
 
 
-def gallery_walk(g, points):
+def defensive_walk(g, points):
     # The goblins and undead also fight one another. Only counter an
     # attacker that actually hit Bendu, then resume the interrupted step.
     hit = re.compile(r'melee hit committed: actor=content:oblivion.esm:(\w+).*victim=dynamic:player')
@@ -3174,14 +3176,14 @@ def gallery_walk(g, points):
                 g.move(step)
                 break
         else:
-            raise TimeoutError('Unable to clear the gallery at ' + step)
+            raise TimeoutError('Unable to advance at ' + step)
 
 
 def vanua_gallery(g):
     g.wait(0, 'Course player Miscarcand02 ', 180)
     path = route('vanua-gallery')
     for section, ref in zip((path[:23], path[23:63], path[63:69]), VANUA_GATES):
-        gallery_walk(g, section)
+        defensive_walk(g, section)
         if ref == '02465d':
             # A patrol can open this gate before the player arrives.
             try:
@@ -3192,7 +3194,7 @@ def vanua_gallery(g):
         pos = g.move('use ' + ref)
         g.wait(pos, 'result=animated ref=' + FORM + ref)
         time.sleep(3)
-    gallery_walk(g, path[69:])
+    defensive_walk(g, path[69:])
     g.move('aim 014f6d 15')
     g.shot('switch')
     pos = g.move('use 014f6d')
@@ -3203,7 +3205,7 @@ def vanua_gallery(g):
 
 def morimath(g):
     g.wait(0, 'Course player Miscarcand02 ', 180)
-    gallery_walk(g, route('morimath'))
+    defensive_walk(g, route('morimath'))
     cross(g, '016300', 'Miscarcand03')
     time.sleep(2)
     g.shot('morimath')
@@ -3213,11 +3215,11 @@ def morimath(g):
 def welkynd(g):
     g.wait(0, 'Course player Miscarcand03 ', 180)
     path = route('welkynd')
-    gallery_walk(g, path[:31])
+    defensive_walk(g, path[:31])
     pos = g.move('use 024e76')
     g.wait(pos, 'result=animated ref=' + form(0x24E76))
     time.sleep(3)
-    gallery_walk(g, path[31:])
+    defensive_walk(g, path[31:])
     g.move('aim 01e6fc 0')
     g.shot('crystal')
     g.save('BeforeGreatStone')
@@ -3230,7 +3232,7 @@ def welkynd(g):
 def king_key(g):
     g.wait(0, 'Course player Miscarcand03 ', 180)
     g.save('KingsPassage')
-    gallery_walk(g, route('welkynd')[-1:-7:-1])
+    defensive_walk(g, route('welkynd')[-1:-7:-1])
     g.kill('018138', 67, attempts=30, reach=115, counter=True)
     time.sleep(2)
     g.move('use 018138')
@@ -3253,11 +3255,11 @@ SECRET_EXIT_EVENTS = [
 def secret_exit(g):
     g.wait(0, 'Course player Miscarcand03 ', 180)
     path = route('kings-passage')
-    gallery_walk(g, path[:16])
+    defensive_walk(g, path[:16])
     pos = g.move('use 0c58ba')
     g.wait(pos, SECRET_EXIT_EVENTS[0])
     time.sleep(3)
-    gallery_walk(g, path[16:])
+    defensive_walk(g, path[16:])
     cross(g, '0162fc', 'Miscarcand01')
     g.walk(route('secret-exit'))
     cross(g, '016123', 'MiscarcandExterior02')
@@ -4296,6 +4298,6 @@ if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
                timeout_overrides={'training': 4500},
-               difficulty_overrides={'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
+               difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
                                      'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100})

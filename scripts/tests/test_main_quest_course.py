@@ -485,7 +485,7 @@ class DeliveryTest(unittest.TestCase):
             g = Mock()
             if not opened:
                 g.move.side_effect = [0, 1, TimeoutError('closed'), 2, 3, 4, 5]
-            with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk') as walk:
+            with patch.object(course.time, 'sleep'), patch.object(course, 'defensive_walk') as walk:
                 course.vanua_gallery(g)
             segments = [c.args[1] for c in walk.call_args_list]
             self.assertEqual(sum(segments, []), course.route('vanua-gallery'))
@@ -503,7 +503,7 @@ class DeliveryTest(unittest.TestCase):
             g.since.side_effect = ['melee hit committed: actor=' + form(0x1C3DF) + ' id=1 victim=dynamic:player',
                                    'melee hit committed: actor=' + form(0x1C3E0) + ' id=2 victim=' + form(0x1C3DF)]
             g.wait.return_value = (None, nearby)
-            course.gallery_walk(g, [(123,456,789)])
+            course.defensive_walk(g, [(123,456,789)])
             self.assertEqual([c.args[0] for c in g.move.call_args_list],
                              ['step 123 456 789', 'blocker 01c3df 220', 'step 123 456 789'])
             if nearby == 'true':
@@ -515,7 +515,7 @@ class DeliveryTest(unittest.TestCase):
     def test_morimath_enters_through_the_western_door(self):
         from unittest.mock import Mock, patch
         g = Mock()
-        with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk') as walk:
+        with patch.object(course.time, 'sleep'), patch.object(course, 'defensive_walk') as walk:
             course.morimath(g)
         walk.assert_called_once_with(g, course.route('morimath'))
         g.move.assert_called_once_with('use 016300')
@@ -526,7 +526,7 @@ class DeliveryTest(unittest.TestCase):
         from unittest.mock import Mock, call, patch
         import verify_miscarcand_stone as stone
         g = Mock()
-        with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk') as walk:
+        with patch.object(course.time, 'sleep'), patch.object(course, 'defensive_walk') as walk:
             course.welkynd(g)
         self.assertEqual(walk.call_args_list[0].args[1][-1], [-1983,4368,-1576])
         self.assertEqual([c for c in g.method_calls if c[0] in ('move', 'save')], [
@@ -545,7 +545,7 @@ class DeliveryTest(unittest.TestCase):
         from unittest.mock import Mock, call, patch
         from verify_miscarcand_escape import check_escape, QUEST, STONE, KEY, KING, GATE
         g = Mock()
-        with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk'), \
+        with patch.object(course.time, 'sleep'), patch.object(course, 'defensive_walk'), \
                 patch.object(course, 'loot_by_title') as loot:
             course.king_key(g)
         self.assertEqual(g.save.call_args_list, [call('KingsPassage'), call('MiscarcandKingKey')])
@@ -566,7 +566,7 @@ class DeliveryTest(unittest.TestCase):
     def test_miscarcand_exit_unlocks_the_gate_and_requires_both_hidden_walls(self):
         from unittest.mock import Mock, call, patch
         g = Mock()
-        with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk') as walk:
+        with patch.object(course.time, 'sleep'), patch.object(course, 'defensive_walk') as walk:
             course.secret_exit(g)
         self.assertEqual(sum([c.args[1] for c in walk.call_args_list], []), course.route('kings-passage'))
         self.assertEqual(g.move.call_args_list, [call('use 0c58ba'), call('use 0162fc'), call('use 016123')])
@@ -590,6 +590,16 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual([c.args[1] for c in g.wait.call_args_list[-2:]],
                          [f'setstage quest={form(0x1E72E)} stage={n}' for n in (25, 27)])
         g.save.assert_called_once_with('StoneAtTemple')
+
+    def test_blood_feast_defends_on_the_slope_then_enters_the_tower(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course, 'defensive_walk') as walk:
+            course.blood_feast(g)
+        walk.assert_called_once_with(g, course.route('deadlands')[76:])
+        g.move.assert_called_once_with('use 0220a0')
+        g.wait.assert_called_with(g.move.return_value, 'Course player OblivionMqKvatchCitadel ', 90)
+        g.save.assert_called_once_with('Feast')
 
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
