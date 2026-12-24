@@ -3116,6 +3116,22 @@ def miscarcand_pit(g):
     g.save('PitSwitch')
 
 
+SHORTCUT = f'activate-script ref={form(0x18276)} activator={form(0x94FE9)}'
+
+
+def sel_vanua(g):
+    g.wait(0, 'Course player Miscarcand01 ', 180)
+    path = route('sel-vanua')
+    guards = ('014f82', '0c5b44', '014f80')
+    pos = g.mark()
+    pass_hostiles(g, path[:9], guards)
+    g.wait(pos, SHORTCUT)
+    pass_hostiles(g, path[9:], guards)
+    cross(g, '0162ff', 'Miscarcand02')
+    g.shot('vanua')
+    g.save('SelVanuaEntrance')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3337,6 +3353,11 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'SelVanuaEntrance':
+            from verify_miscarcand_passages import verify_arrival
+            verify_arrival(path, 0x160A3, [PIT_SWITCH])
+            if saving:
+                verify_events(out / 'process.log', [SHORTCUT, 'result=teleport ref=' + form(0x162FF)])
         elif path.stem == 'PitSwitch':
             from verify_miscarcand_passages import verify_arrival
             verify_arrival(path, 0x160A4, [PIT_SWITCH])
@@ -4064,6 +4085,7 @@ CHAPTERS = {
     'miscarcand-road': (miscarcand_road, ['WestWeald']),
     'miscarcand-entry': (miscarcand_entry, ['MiscarcandApproach', 'MiscarcandEntrance']),
     'miscarcand-pit': (miscarcand_pit, ['PitSwitch']),
+    'sel-vanua': (sel_vanua, ['SelVanuaEntrance']),
 }
 
 
@@ -4073,4 +4095,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100})

@@ -464,6 +464,21 @@ class DeliveryTest(unittest.TestCase):
                          f'activate-script ref={form(0x14F7B)} activator={form(0x14F84)}')
         g.save.assert_called_once_with('PitSwitch')
 
+    def test_sel_vanua_requires_the_pressure_plate_shortcut(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course, 'pass_hostiles') as walk:
+            course.sel_vanua(g)
+            self.assertEqual(sum([c.args[1] for c in walk.call_args_list], []), course.route('sel-vanua'))
+            g.wait.assert_any_call(g.mark.return_value, f'activate-script ref={form(0x18276)} activator={form(0x94FE9)}')
+            g.move.assert_called_once_with('use 0162ff')
+            g.reset_mock()
+            g.wait.side_effect = [None, TimeoutError('plate')]
+            with self.assertRaisesRegex(TimeoutError, 'plate'):
+                course.sel_vanua(g)
+            g.move.assert_not_called()
+            g.save.assert_not_called()
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
