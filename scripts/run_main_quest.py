@@ -3424,6 +3424,20 @@ def battlefield(g):
     g.save('SpeechFinished')
 
 
+def first_wave(g):
+    from verify_bruma_first_wave import DEFENSE, SPAWNS
+    g.wait(0, 'Course player BrumaMQ13Battlefield01 ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    g.move('aim 03aba4 110')
+    g.wait(0, f'setstage quest={DEFENSE} stage=45', 120)
+    for marker in SPAWNS:
+        g.wait(0, 'Native PlaceAtMe actor=.*source=' + marker, 20)
+    g.shot('wave')
+    g.save('DefendingMartin')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3645,6 +3659,17 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'DefendingMartin':
+            from verify_bruma_first_wave import SPAWNS, wave
+            from verify_bruma_gates import check_gate
+            check_gate(state, path, 45)
+            first = wave(state)
+            require(first.keys() == SPAWNS.keys(), 'Missing first-wave actors')
+            if not saving:
+                event = next(e for e in map(json.loads, (out / 'events.jsonl').read_text().splitlines())
+                             if e['event'] == 'load-complete')
+                require(first == wave(json.loads((out / event['live']).read_text())),
+                        'First-wave actors changed on reload')
         elif path.stem == 'BattlefieldReunion':
             from verify_bruma_battlefield import check_arrival
             check_arrival(state, path)
@@ -3652,6 +3677,8 @@ def verify_run(out, seed, names):
             from verify_bruma_speech import check_speech, check_lines
             check_speech(state, path, 41 if path.stem == 'MartinAddressesBruma' else 44)
             if path.stem == 'SpeechFinished':
+                from verify_bruma_first_wave import wave
+                require(not wave(state), 'First wave already present at the end of the speech')
                 check_lines(out / 'process.log', reload=not saving)
         elif path.stem == 'BrumaEastGateDefense':
             from verify_bruma_deployment import check_deployment
@@ -4495,6 +4522,7 @@ CHAPTERS = {
     'deploy': (deploy, ['DeploymentSettled']),
     'bruma-east': (bruma_east, ['BrumaEastGateDefense']),
     'battlefield': (battlefield, ['BattlefieldReunion', 'MartinAddressesBruma', 'SpeechFinished']),
+    'first-wave': (first_wave, ['DefendingMartin']),
 }
 
 
@@ -4504,4 +4532,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100})

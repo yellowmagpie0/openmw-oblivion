@@ -631,6 +631,38 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'out-of-order'):
             check_lines(log)
 
+    def test_first_wave_requires_every_marker_before_saving(self):
+        from unittest.mock import Mock
+        from verify_bruma_first_wave import SPAWNS
+        g = Mock()
+        g.wait.return_value = (None, 'false')
+        course.first_wave(g)
+        g.key.assert_called_once_with('f')
+        self.assertEqual({c.args[1] for c in g.wait.call_args_list[-3:]},
+                         {'Native PlaceAtMe actor=.*source=' + ref for ref in SPAWNS})
+        g.save.assert_called_once_with('DefendingMartin')
+        g.reset_mock()
+        g.wait.side_effect = [None, (None, 'true'), None, None, None, TimeoutError('last spawn')]
+        with self.assertRaisesRegex(TimeoutError, 'last spawn'):
+            course.first_wave(g)
+        g.key.assert_not_called()
+        g.save.assert_not_called()
+
+    def test_battle_gates_require_both_survivors(self):
+        from verify_bruma_gates import DEFENSE, MARTIN, check_gate
+        life = {'actor': MARTIN, 'phase': 0}
+        stats = {'health.current': 4}
+        state = {'quests': [{'quest': DEFENSE, 'stage': 45, 'completed_stages': [45]}],
+                 'player': {'actor_values': stats}, 'native_actor_life': [life]}
+        check_gate(state, 'wave', 45)
+        life['phase'] = 1
+        with self.assertRaisesRegex(ValueError, 'Martin'):
+            check_gate(state, 'wave', 45)
+        life['phase'] = 0
+        stats['health.current'] = 0
+        with self.assertRaisesRegex(ValueError, 'player'):
+            check_gate(state, 'wave', 45)
+
     def test_stone_delivery_checks_fame_and_the_next_assignment(self):
         from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
         state = {

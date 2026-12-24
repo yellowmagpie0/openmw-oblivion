@@ -52,8 +52,10 @@ retraced the upper aisle and verified deployment through reload and outside
 the city on the first try. Chapter 124 (`main-auto616`)
 verified the reunion at stage 40, Martin’s five lines in order and stage 44.
 Two attempts timed out tracking Martin. The third stopped tracking after
-five seconds and verified all three checkpoints. Continue from SpeechFinished
-to the first wave and check that no speech lines repeat.
+five seconds and verified all three checkpoints. Chapter 125 (`main-auto617`, difficulty −100)
+reloaded SpeechFinished without a repeat. It verified all three first-wave
+spawn markers, templates and scripts and both survivors on the first try.
+Continue from DefendingMartin through the remaining gates.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
@@ -69,7 +71,7 @@ without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from the first wave onward. For older failed jobs with
+and automation from the second gate onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -78,7 +80,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Martin’s battlefield speech.
+The main quest currently covers the shore through Bruma’s first wave.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
