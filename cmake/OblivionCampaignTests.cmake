@@ -1,7 +1,8 @@
 # Only register the rendered courses for workers provisioned with private saves.
 set(OPENMW_BROTHERHOOD_SEED "" CACHE FILEPATH "Pre-recruitment Bruma save for the Dark Brotherhood course")
 set(OPENMW_MAIN_QUEST_SEED "" CACHE FILEPATH "Imperial City shore save for the main quest course")
-if (OPENMW_BROTHERHOOD_SEED OR OPENMW_MAIN_QUEST_SEED)
+set(OPENMW_FIGHTERS_GUILD_SEED "" CACHE FILEPATH "Imperial City shore save for the Fighters Guild course")
+if (OPENMW_BROTHERHOOD_SEED OR OPENMW_MAIN_QUEST_SEED OR OPENMW_FIGHTERS_GUILD_SEED)
     find_program(OPENMW_CAMPAIGN_PYTHON NAMES python3 DOC "Python with Pillow for campaign tests")
     execute_process(COMMAND "${OPENMW_CAMPAIGN_PYTHON}" -c "from PIL import Image"
         RESULT_VARIABLE pillow_status)
@@ -21,6 +22,9 @@ if (OPENMW_BROTHERHOOD_SEED OR OPENMW_MAIN_QUEST_SEED)
 
     if (OPENMW_BROTHERHOOD_SEED)
         add_oblivion_campaign(oblivion-dark-brotherhood run_dark_brotherhood.py "${OPENMW_BROTHERHOOD_SEED}")
+    endif()
+    if (OPENMW_FIGHTERS_GUILD_SEED)
+        add_oblivion_campaign(oblivion-fighters-guild run_fighters_guild.py "${OPENMW_FIGHTERS_GUILD_SEED}")
     endif()
     if (OPENMW_MAIN_QUEST_SEED)
         add_oblivion_campaign(oblivion-main-quest run_main_quest.py "${OPENMW_MAIN_QUEST_SEED}")

@@ -8,6 +8,10 @@ from tempfile import TemporaryDirectory
 
 from verify_isles_roundtrip import digest
 
+FIGHTERS_SCENES = {
+    'associate': ('Anvil Fighters Guild', 'associate', 'Azzan welcomes Bendu as an Associate.'),
+}
+
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
@@ -316,7 +320,7 @@ SCENES = {
 
 
 def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood', failures=()):
-    catalog = MAIN_SCENES if title == 'Main quest' else SCENES
+    catalog = {'Main quest': MAIN_SCENES, 'Dark Brotherhood': SCENES, 'Fighters Guild': FIGHTERS_SCENES}[title]
     historical_level = 0 if title == 'Main quest' else -100
     heading = escape(title)
     previous = digest(source)
@@ -410,7 +414,7 @@ def combine(out, runs, source, chapters, *, title='Dark Brotherhood'):
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--campaign', choices=['brotherhood', 'main'], default='brotherhood')
+    parser.add_argument('--campaign', choices=['brotherhood', 'main', 'fighters'], default='brotherhood')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seed', type=Path, required=True)
     parser.add_argument('runs', nargs='+', type=Path)
@@ -418,6 +422,9 @@ if __name__ == '__main__':
     if args.campaign == 'main':
         from run_main_quest import CHAPTERS
         title = 'Main quest'
+    elif args.campaign == 'fighters':
+        from run_fighters_guild import CHAPTERS
+        title = 'Fighters Guild'
     else:
         from run_dark_brotherhood import CHAPTERS
         title = 'Dark Brotherhood'

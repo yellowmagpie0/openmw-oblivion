@@ -217,10 +217,19 @@ through ChampionOfCyrodiil. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
+## Fighters Guild
+
+This course starts from the Warrior’s Shore save at difficulty −100.
+Run `fighters-auto1` passed enrollment in Anvil on attempt one, and
+`fighters-journal-1` matched the original HTML. Fighters CTest 1
+passed the same chapter in 114.45 seconds using the existing game build
+and a separate CTest configuration in `/mnt/work/openmw/campaigns/ctest-guilds`.
+Continue from FightersGuildAssociate with Azzan’s contract.
+
 ## CTest integration
 
 On a provisioned Linux build with testing and Oblivion enabled, configure
-one or both private save paths. Omit a seed to leave that test unregistered
+the private saves for the courses to register. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
 The main quest covers the shore through Light the Dragonfires, the two-week commission and wearing the complete reward.
 
@@ -230,6 +239,12 @@ cmake -S . -B build -DBUILD_TESTING=ON \
     -DOPENMW_MAIN_QUEST_SEED="$PWD/build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave"
 ctest --test-dir build -L oblivion-campaign --no-tests=error --output-on-failure
 ```
+
+For the partial Fighters Guild course, set `OPENMW_FIGHTERS_GUILD_SEED`
+to the same Shore save. It has its own profile, saves and journal. Run
+`ctest --test-dir build -R '^oblivion-fighters-guild$' --no-tests=error -V`
+or use `python3 scripts/run_fighters_guild.py --output build/fighters-001 --retries 2`.
+Use `--campaign fighters` to rebuild its report.
 
 Use `-R '^oblivion-dark-brotherhood$'` or `-R '^oblivion-main-quest$'`
 for one test. Set `OPENMW_CAMPAIGN_DATA` for a different game directory
@@ -1384,7 +1399,7 @@ only. They do not exercise the earlier choices that led to each ending.
 For the main quest, start with the new-game sewer course. Preserve the
 original seed and require each subsequent chapter to load the previous
 verified save. An unrelated ending save starts a separate test.
-The Fighters, Mages and Thieves Guilds and
+The Mages and Thieves Guilds and
 Knights of the Nine need new or restored checkpoints and route scripts.
 
 ## First live evidence

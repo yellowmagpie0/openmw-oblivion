@@ -6,22 +6,25 @@ from verify_noon_inscription import form, load_save, require
 
 
 def inspect(path, expected_stage, public, *, joined=True, cell=0x308CB):
-    state = load_save(path)
-    require(state["player"]["cell"] == form(cell), f"{path.name} player is in the wrong cell")
+    check_entry(load_save(path), expected_stage, public, joined=joined, cell=cell, label=path.name)
+
+
+def check_entry(state, expected_stage, public, *, joined=True, cell=0x308CB, label="Anvil"):
+    require(state["player"]["cell"] == form(cell), f"{label} player is in the wrong cell")
     actor = next((entry for entry in state["native_actor_bases"] if entry["base"] == form(7)), {})
     guild_rank = dict(actor.get("factions") or []).get(form(0x2228F), -1)
-    require(guild_rank == (0 if joined else -1), f"{path.name} has the wrong Fighters Guild rank")
+    require(guild_rank == (0 if joined else -1), f"{label} has the wrong Fighters Guild rank")
     quests = {entry["quest"]: entry for entry in state["quests"]}
     membership = quests[form(0x24298)]
     rats = quests[form(0x35713)]
-    require(membership["stage"] == (100 if joined else 0), f"{path.name} missing membership journal")
+    require(membership["stage"] == (100 if joined else 0), f"{label} missing membership journal")
     require(rats["stage"] == expected_stage
             and [entry["stage"] for entry in rats.get("journal", ())] == list(range(10, expected_stage + 1, 10)),
-            f"{path.name} has the wrong A Rat Problem history")
+            f"{label} has the wrong A Rat Problem history")
     flags = state.get("cell_public_flags", {})
     for key in (form(0x308C3), form(0x4CE5C)):
-        require(flags.get(key) is public, f"{path.name} has the wrong public flag for {key}")
-    print(path.name, "rank", guild_rank, "A Rat Problem stage", expected_stage, "public", public)
+        require(flags.get(key) is public, f"{label} has the wrong public flag for {key}")
+    print(label, "rank", guild_rank, "A Rat Problem stage", expected_stage, "public", public)
 
 
 def main():
