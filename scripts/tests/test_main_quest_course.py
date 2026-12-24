@@ -474,6 +474,18 @@ class DeliveryTest(unittest.TestCase):
             cross.assert_called_with(g, '0303f0', 'BrumaCastleGreatHall')
             g.save.assert_called_once_with('CouncilSummons')
 
+    def test_countess_must_agree_at_castle_bruma(self):
+        from verify_bruma_council import DEFENSE, check_council
+        state = {'quests': [{'quest': DEFENSE, 'running': True, 'stage': 20, 'journal': [{'stage': 20}]}],
+                 'references': [], 'spoken_dialogue_infos': [], 'player': {'cell': form(0x035FC5)}}
+        with self.assertRaisesRegex(ValueError, 'agreement'):
+            check_council(state, 'castle', audience=True)
+        state['spoken_dialogue_infos'].append(form(0x02777A))
+        check_council(state, 'castle', audience=True)
+        state['quests'][0]['journal'][0]['stage'] = 10
+        with self.assertRaisesRegex(ValueError, 'progress'):
+            check_council(state, 'castle', audience=True)
+
     def test_stone_delivery_checks_fame_and_the_next_assignment(self):
         from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
         state = {

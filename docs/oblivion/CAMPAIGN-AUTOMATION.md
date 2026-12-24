@@ -38,8 +38,9 @@ passed 861 tests at d7ea739f98 in `dark-auto-python48`.
 Chapters 118–119 (`main-auto607` and `main-auto608`) passed on their first
 attempts. Martin placed the stone once. The object and quest flag survived
 reload without another callback. The player waited nine hours outside
-Castle Bruma and entered the Great Hall. Continue from CouncilSummons
-to speak to the Countess.
+Castle Bruma and entered the Great Hall. Chapter 120 (`main-auto609`)
+verified the audience with Countess Carvain and her agreement at stage 20
+on the first attempt. Continue from CountessAgrees to the chapel.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
@@ -51,7 +52,7 @@ and verified Feast and Landing on the first try.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from the audience onward. For older failed jobs with
+and automation from the chapel onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -60,7 +61,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the return to Castle Bruma.
+The main quest currently covers the shore through the audience with Countess Carvain.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

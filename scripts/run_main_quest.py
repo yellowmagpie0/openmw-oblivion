@@ -3328,6 +3328,26 @@ def council_road(g):
     g.save('CouncilSummons')
 
 
+def countess(g):
+    g.wait(0, 'Course player BrumaCastleGreatHall ', 180)
+    g.walk([(660,-455,-512), (491,-365,-540), (261,-397,-574), (8,-419,-574),
+            (-241,-411,-574), (-532,-407,-574), (-771,-409,-574), (-1022,-433,-574),
+            (-1188,-478,-574), (-1402,-474,-574), (-1665,-474,-574), (-1888,-475,-510),
+            (-2016,-463,-422)])
+    pos = g.move('talk 036276', 60)
+    g.dialogue(pos, '0272bc')
+    g.shot('topics')
+    g.click(958,409)
+    g.dialogue(pos, '02771c')
+    g.shot('carvain')
+    for info in ('027746', '02777a'):
+        g.key('1')
+        g.dialogue(pos, info)
+    g.click(987,656)
+    time.sleep(1)
+    g.save('CountessAgrees')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3549,6 +3569,12 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'CountessAgrees':
+            from verify_bruma_council import COUNTESS, DEFENSE, check_council
+            check_council(state, path, audience=True)
+            if saving:
+                verify_events(out / 'process.log', [f'Native dialogue menu: actor={COUNTESS} info={form(0x0272BC)}',
+                    f'setstage quest={DEFENSE} stage=20'])
         elif path.stem == 'CouncilSummons':
             from verify_miscarcand_delivery import check_assignment
             check_assignment(state, path, None)
@@ -4359,6 +4385,7 @@ CHAPTERS = {
     'deliver-stone': (deliver_stone, ['DefenseOfBrumaAssigned']),
     'place-stone': (place_stone, ['RitualStonePlaced']),
     'council-road': (council_road, ['CouncilSummons']),
+    'countess': (countess, ['CountessAgrees']),
 }
 
 
