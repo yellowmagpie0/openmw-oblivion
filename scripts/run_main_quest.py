@@ -3071,6 +3071,28 @@ def deliver_armor(g):
     g.save('MiscarcandAssigned')
 
 
+def miscarcand_road(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.walk([(0,-208,-383)])
+    cross(g, '031468', 'CloudRulerTempleExterior')
+    travel(g, 'Kvatch')
+    g.walk(route('miscarcand-road')[:82])
+    g.shot('west-weald')
+    g.save('WestWeald')
+
+
+def miscarcand_entry(g):
+    g.wait(0, 'Course player ', 180)
+    g.walk(route('miscarcand-road')[82:])
+    g.move('aim 02eed4 90')
+    g.shot('ruin')
+    g.save('MiscarcandApproach')
+    pos = g.mark()
+    cross(g, '02eed4', 'Miscarcand01')
+    g.wait(pos, f'setstage quest={form(0x1E72E)} stage=20')
+    g.save('MiscarcandEntrance')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3292,6 +3314,22 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'WestWeald':
+            from verify_miscarcand_stone import QUEST as stone_quest, STONE
+            quest = next(q for q in state['quests'] if q['quest'] == stone_quest)
+            player = state['player']
+            require(quest['running'] and quest['stage'] == 10 and count(player, STONE) == 0
+                    and player['actor_values']['health.current'] > 0
+                    and math.dist(player['position'][:3], route('miscarcand-road')[81]) < 150,
+                    'Expected the player on the road from Kvatch to Miscarcand')
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(0x31468), 'Fast travelled to Kvatch'])
+        elif path.stem in ('MiscarcandApproach', 'MiscarcandEntrance'):
+            from verify_miscarcand_entry import check_entry
+            check_entry(state, path, 10 if path.stem == 'MiscarcandApproach' else 20)
+            if saving and path.stem == 'MiscarcandEntrance':
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(0x2EED4),
+                                                    f'setstage quest={form(0x1E72E)} stage=20'])
         elif path.stem == 'MiscarcandAssigned':
             from verify_sancre_delivery import MISCARCAND, QUEST as divines_id, check as check_delivery_save
             check_delivery_save(path, armor_owner if saving else None)
@@ -3995,6 +4033,8 @@ CHAPTERS = {
     'sancre-return': (sancre_return, ['SancreReturn']),
     'carry-armor': (carry_armor, ['ArmorAtTemple']),
     'deliver-armor': (deliver_armor, ['MiscarcandAssigned']),
+    'miscarcand-road': (miscarcand_road, ['WestWeald']),
+    'miscarcand-entry': (miscarcand_entry, ['MiscarcandApproach', 'MiscarcandEntrance']),
 }
 
 

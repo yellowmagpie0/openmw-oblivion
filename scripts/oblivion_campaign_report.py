@@ -10,6 +10,8 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'miscarcand-entry': ('Miscarcand', 'ruin', 'The stone door leads into the ruins of an Ayleid city.'),
+    'miscarcand-road': ('The West Weald', 'west-weald', 'From Kvatch, the trail winds toward Miscarcand.'),
     'deliver-armor': ('The next ingredient', 'cuirass', 'Martin accepts the armor and sends Bendu to Miscarcand for a Great Welkynd Stone.'),
     'carry-armor': ('Return to the temple', 'temple', 'The cuirass reaches the Great Hall of Cloud Ruler Temple.'),
     'sancre-return': ('Back to the Jeralls', 'daylight', 'The emperor’s cuirass leaves Sancre Tor for Cloud Ruler Temple.'),

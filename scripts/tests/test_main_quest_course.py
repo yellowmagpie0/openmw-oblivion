@@ -420,6 +420,32 @@ class DeliveryTest(unittest.TestCase):
             course.deliver_armor(g)
         g.save.assert_not_called()
 
+    def test_miscarcand_road_and_entry_cover_every_waypoint_from_kvatch(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course, 'travel') as travel:
+            course.miscarcand_road(g)
+            course.miscarcand_entry(g)
+        travel.assert_called_once_with(g, 'Kvatch')
+        self.assertEqual(sum([c.args[0] for c in g.walk.call_args_list[1:]], []), course.route('miscarcand-road'))
+        self.assertEqual([c for c in g.method_calls if c[0] in ('move', 'save')], [
+            call.move('use 031468'), call.save('WestWeald'), call.move('aim 02eed4 90'),
+            call.save('MiscarcandApproach'), call.move('use 02eed4'), call.save('MiscarcandEntrance')])
+
+    def test_miscarcand_entry_checks_the_journal_and_interior(self):
+        from verify_miscarcand_entry import check_entry
+        entry = {'stage': 20, 'entries': [0], 'unresolved': False}
+        state = {'quests': [{'quest': form(0x1E72E), 'running': True, 'stage': 20, 'journal': [entry]}],
+                 'player': {'cell': form(0x160A4), 'actor_values': {'health.current': 10}, 'inventory': []}}
+        check_entry(state, 'save', 20)
+        entry['unresolved'] = True
+        with self.assertRaisesRegex(ValueError, 'journal'):
+            check_entry(state, 'save', 20)
+        entry['unresolved'] = False
+        state['player']['cell'] = form(0x313AE)
+        with self.assertRaisesRegex(ValueError, 'ruin interior'):
+            check_entry(state, 'save', 20)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

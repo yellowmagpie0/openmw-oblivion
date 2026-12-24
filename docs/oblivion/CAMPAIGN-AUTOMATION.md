@@ -24,13 +24,14 @@ each input hash against the preceding save. The linked runs in
 cover both levers, Kastav’s key, all four freed Blades, shrine arrivals,
 barrier removal and armor recovery. The last two legs before delivery
 each needed a retry. Martin accepted the scripted cuirass, completed
-Blood of the Divines and revealed Miscarcand. Resume from
-`main-auto387/deliver-armor` for the journey to the ruins.
-The broad Python gate passed 838 tests at 93b0338ea5 in `dark-auto-python46`.
+Blood of the Divines and revealed Miscarcand. Chapters 107–108 in
+`main-auto388` reloaded the assignment, crossed the West Weald from Kvatch
+and entered Miscarcand on the first attempt. Resume from MiscarcandEntrance.
+The broad Python gate passed 845 tests at b3b13e8d34 in `dark-auto-python47`.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
-chapters). The main course needs a fresh run through delivery, Miscarcand
-itself and the remaining quests. For older failed jobs with
+chapters). The main course needs a fresh run through the entrance, the Miscarcand
+interior and the remaining quests. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -39,7 +40,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Martin’s assignment to visit Miscarcand.
+The main quest currently covers the shore through the entrance to Miscarcand.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
