@@ -806,6 +806,17 @@ class CourseTest(unittest.TestCase):
         self.assertIn('2 checkpoints', (self.out / 'index.html').read_text())
         self.assertTrue(json.loads((self.out / 'results.json').read_text())['passed'])
 
+        with patch.dict('oblivion_campaign_report.SCENES', road=('A & B', 'view', 'A < B')):
+            original = (self.out / 'index.html').read_bytes()
+            with self.assertRaises(FileNotFoundError):
+                publish(self.out, {'road': ['Bruma', 'Inn']}, source)
+            self.assertEqual(original, (self.out / 'index.html').read_bytes())
+            (folder / 'view.png').write_bytes(b'abc')
+            publish(self.out, {'road': ['Bruma', 'Inn']}, source)
+            page = (self.out / 'index.html').read_text()
+            self.assertIn('<img src="data:image/png;base64,YWJj" alt="A &amp; B"><p>A &lt; B</p>', page)
+            self.assertTrue(page.endswith('</main></html>'))
+
         from oblivion_campaign_report import combine
         failure = dict(chapter='road', attempt=1, evidence='failed/road/1', reason='timeout')
         (self.out / 'progress.json').write_text(json.dumps(dict(failures=[failure])))

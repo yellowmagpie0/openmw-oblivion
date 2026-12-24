@@ -4,6 +4,7 @@ from html import escape
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from verify_isles_roundtrip import digest
 
@@ -346,12 +347,10 @@ def publish(out, chapters, source, *, directories=None, title='Dark Brotherhood'
         level = int(info.get('difficulty', historical_level))
         rows.append(dict(chapter=name, run=directory.parent.name, difficulty=level, input_sha256=info['input_sha256'], sha256=previous, saves=expected))
         title, image, caption = catalog[name]
-        photo = ''
+        scenes.append(f'<section><small>{len(rows):02} / {escape(name)} · Difficulty {level}</small><h2>{escape(title)}</h2>')
         if image:
-            data = base64.b64encode((directory / (image + '.png')).read_bytes()).decode()
-            photo = f'<img src="data:image/png;base64,{data}" alt="{escape(title)}">'
-        scenes.append(f'<section><small>{len(rows):02} / {escape(name)} · Difficulty {level}</small><h2>{escape(title)}</h2>'
-                      f'{photo}<p>{escape(caption)}</p><details><summary>{escape(" · ".join(expected))}</summary>'
+            scenes.extend(['<img src="data:image/png;base64,', directory / (image + '.png'), f'" alt="{escape(title)}">'])
+        scenes.append(f'<p>{escape(caption)}</p><details><summary>{escape(" · ".join(expected))}</summary>'
                       f'<code>SHA-256 {previous}</code></details></section>')
     count = sum(len(entry['saves']) for entry in rows)
     runs = len({d.parent for d in directories.values()}) if directories else 1
@@ -367,8 +366,19 @@ small,summary,code{{font:14px/1.5 monospace;color:#dfb788;overflow-wrap:anywhere
 small{{letter-spacing:.15em;text-transform:uppercase}}summary{{cursor:pointer}}img{{width:100%;display:block}}
 </style><main><small>Oblivion · Bendu Olo</small><h1>{heading}</h1>
 <p>{len(rows)} verified chapters · {count} checkpoints · {scope} · {len(failures)} recorded failed attempts</p>
-{''.join(scenes)}</main></html>"""
-    (out / 'index.html').write_text(page, encoding='utf-8')
+"""
+    # Keep one screenshot in memory at a time and never expose a partial journal.
+    with TemporaryDirectory(dir=out) as staging:
+        temporary = Path(staging) / 'index.html'
+        with temporary.open('w', encoding='utf-8') as stream:
+            stream.write(page)
+            for part in scenes:
+                if isinstance(part, Path):
+                    stream.write(base64.b64encode(part.read_bytes()).decode('ascii'))
+                else:
+                    stream.write(part)
+            stream.write('</main></html>')
+        temporary.replace(out / 'index.html')
     (out / 'results.json').write_text(json.dumps(dict(passed=True, runs=runs, chapters=rows, failures=failures), indent=2) + '\n')
 
 

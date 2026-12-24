@@ -10,6 +10,12 @@ without progress files have no retry history.
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
 | Main quest through wearing Imperial Dragon Armor | 160 | 223 | 64 | `/mnt/work/openmw/campaigns/main-journal-67/index.html` |
 
+The full main journal rebuilt byte for byte in `main-journal-68`
+after changing the writer to embed one image at a time. Peak RSS fell
+from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
+matched. The Python gate passed 930 tests at 7e17d619a8 in
+`dark-auto-python54` before this change.
+
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
 Last Brethren and Turret. The original report in
@@ -871,10 +877,9 @@ resumptions from earned checkpoints as the route was extended.
 ## Main quest from the shore
 
 Use the same worker and the Warrior save earned in the December 16 prison
-playthrough. This route starts **after** the tutorial, at difficulty zero. The
-`feast`, `wheel`, `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus`, `casnar`, `prison-entrance`, `warden`, `valdemar`, `catacombs-hall`, `alain`, `sancre-return`, `carry-armor`, `miscarcand-pit`, `sel-vanua`, `vanua-gallery`, `morimath`, `welkynd`, `king-key`, `secret-exit` and `stone-hall` chapters use −100 for combat.
-The journal records the difficulty for each chapter.
+playthrough. This route starts **after** the tutorial, at difficulty zero. Combat
+chapters can override this to −50 or −100. See `difficulty_overrides`
+in the runner and the actual level beside each chapter in the journal.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
 
