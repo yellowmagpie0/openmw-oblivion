@@ -245,6 +245,33 @@ class DeliveryTest(unittest.TestCase):
             call.kill('0364ce', 55, reach=118, counter=True), call.walk(path[-2:-1]), call.move('aim 0364cd 78'),
             call.shot('casnar'), call.save('CasnarFreed')])
 
+    def test_prison_route_retraces_the_open_hall_from_the_landing(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.prison_entrance(g)
+        self.assertEqual([c for c in g.method_calls if c[0] in ('walk', 'move', 'save')], [
+            *[call.move(f'step {x} {y} {z}') for x, y, z in reversed(course.route('casnar')[:-2])],
+            call.move('use 0344b2'),
+            call.walk(course.route('prison-hall')), call.move('use 0341fe'), call.save('PrisonEntrance')])
+
+    def test_prison_return_only_fights_a_nearby_blocking_ghost(self):
+        from unittest.mock import Mock, patch
+        for blocked in (True, False):
+            with self.subTest(blocked=blocked), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.move.side_effect = [TimeoutError('stalled')] + [0] * 100
+                g.wait.return_value = (None, 'true' if blocked else 'false')
+                if blocked:
+                    course.prison_entrance(g)
+                    g.kill.assert_called_once_with('096aa0', 55, reach=115)
+                    self.assertEqual(g.move.call_args_list[0].args[0], g.move.call_args_list[4].args[0])
+                else:
+                    with self.assertRaisesRegex(TimeoutError, 'stalled'):
+                        course.prison_entrance(g)
+                    g.kill.assert_not_called()
+                    g.save.assert_not_called()
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

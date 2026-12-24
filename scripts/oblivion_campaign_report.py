@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'prison-entrance': ('Sancre Tor Prison', 'prison', 'Across the Entry Hall, another passage leads into the prison.'),
     'casnar': ('Casnar', 'casnar', 'A second spirit rises from the bones of an Undead Blade.'),
     'judgment': ('Hall of Judgment', 'hall', 'Beyond the Entry Hall lies the way to the next imprisoned Blade.'),
     'rielus': ('The first Blade', 'spirit', 'Freed from his undead body, Rielus tells of the curse on his companions.'),

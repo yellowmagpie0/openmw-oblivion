@@ -2861,6 +2861,34 @@ def casnar(g):
     g.save('CasnarFreed')
 
 
+def prison_entrance(g):
+    g.wait(0, 'Course player SancreTor02 ', 180)
+    for x, y, z in route('casnar')[-3::-1]:
+        step = f'step {x} {y} {z}'
+        try:
+            g.move(step)
+        except TimeoutError:
+            g.move('idle')
+            for actor in ('096aa0', '096a9e', '08dde4', '08ddde', '096a2b'):
+                pos = g.move(f'blocker {actor} 155')
+                if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                    pos = g.move('stance')
+                    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+                        g.key('f')
+                        time.sleep(1)
+                    g.kill(actor, 55, reach=115)
+                    g.move(step)
+                    break
+            else:
+                raise
+    cross(g, '0344b2', 'SancreTorHub')
+    g.walk(route('prison-hall'))
+    cross(g, '0341fe', 'SancreTor03')
+    time.sleep(2)
+    g.shot('prison')
+    g.save('PrisonEntrance')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3082,6 +3110,10 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'PrisonEntrance':
+            check_freed_blades(state, 0x35D91, 2)
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(ref) for ref in (0x344B2, 0x341FE)])
         elif path.stem == 'CasnarFreed':
             check_freed_blades(state, 0x3447B, 2)
             if saving:
@@ -3722,6 +3754,7 @@ CHAPTERS = {
     'rielus': (rielus, ['RielusFreed']),
     'judgment': (judgment, ['Judgment']),
     'casnar': (casnar, ['CasnarFreed']),
+    'prison-entrance': (prison_entrance, ['PrisonEntrance']),
 }
 
 
@@ -3731,4 +3764,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100})
