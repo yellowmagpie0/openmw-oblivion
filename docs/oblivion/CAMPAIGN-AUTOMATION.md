@@ -386,6 +386,11 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 43 verified 63 chapters. Telaendril was still asleep
+at 21:00 after all three waits and the bed stopped the last step.
+Run `dark-auto523` checked her furniture state again on re-entry and
+verified Purified0250fc from beside the bed on the first attempt.
+
 Run `dark-auto514` left Alval at the inn when his dinner started.
 Leaving directly from Fredas let him reach Leyawiin. In 516 Cingor
 hit Bendu en route and blocked travel. Run 518 defended with the dagger,
