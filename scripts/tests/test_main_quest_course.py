@@ -311,6 +311,21 @@ class DeliveryTest(unittest.TestCase):
             call.walk(path[-2:-1]), call.move('aim 0364be 78'),
             call.shot('valdemar'), call.save('ValdemarFreed')])
 
+    def test_catacombs_route_exits_prison_and_crosses_both_halls(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'pass_ghosts') as fight:
+            course.catacombs_hall(g)
+        self.assertEqual([c for c in g.method_calls if c[0] in ('move', 'save')], [
+            call.move('step 2524 3313 -400'), call.move('use 035db2'), call.save('PrisonReturn'),
+            call.move('use 0341fc'), call.move('use 0344b1'), call.save('CatacombsHall')])
+        sections = [c.args[0] for c in g.walk.call_args_list]
+        self.assertEqual(fight.call_args_list[0].args[1], course.route('valdemar')[-3::-1])
+        self.assertIn('0b12db', fight.call_args_list[0].args[2])
+        self.assertEqual(fight.call_args_list[1].args[1] + sections[1], list(reversed([p for p in course.route('warden')
+                                                               if p != [2609,3328,-400]])))
+        self.assertEqual(sections[-1], course.route('catacombs-hall'))
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
