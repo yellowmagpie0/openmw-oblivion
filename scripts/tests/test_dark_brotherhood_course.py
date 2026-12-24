@@ -106,6 +106,23 @@ class CourseTest(unittest.TestCase):
             defense = ['Silver Dagger', '0359bd', 'Shadowhunt'] if hostile else []
             self.assertEqual(actions, defense + ['Imperial City Prison'])
 
+    @patch.object(course.time, 'sleep')
+    def test_legion_office_only_picks_a_locked_entrance(self, sleep):
+        for event in ('teleport', 'lockpick_prompt'):
+            with self.subTest(event=event):
+                g = Mock()
+                g.wait.return_value = (None, event)
+                course.legion_office(g)
+                self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                                 ['step 35913 77602 2969', 'sneak', 'use 02c415', 'stand'])
+                if event == 'teleport':
+                    g.x.assert_not_called()
+                else:
+                    g.x.assert_called_once()
+                    g.wait.assert_any_call(g.move.return_value, 'result=lockpick_manual_opened ref='
+                                           + course.FORM + '02c415', 8)
+                g.wait.assert_called_with(g.move.return_value, 'Course player ICImperialLegionHQMessHall', 90)
+
     def test_well_exit_avoids_a_guardian_in_the_arch(self):
         for blocked in ('true', 'false'):
             g = Mock()

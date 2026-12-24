@@ -2336,6 +2336,20 @@ def signet(g):
     g.save('Signet')
 
 
+def legion_office(g):
+    # The duty change can lock the entrance just as we arrive from Leyawiin.
+    g.move('step 35913 77602 2969', 30)
+    g.move('sneak')
+    pos = g.move('use 02c415')
+    result = g.wait(pos, 'result=(teleport|lockpick_prompt) ref=' + FORM + '02c415')
+    if result[1] == 'lockpick_prompt':
+        time.sleep(.7)
+        g.x('mousemove', 641, 347, 'click', 1, 'sleep', .46, 'click', 1)
+        g.wait(pos, 'result=lockpick_manual_opened ref=' + FORM + '02c415', 8)
+    g.wait(pos, 'Course player ICImperialLegionHQMessHall', 90)
+    g.move('stand')
+
+
 def desk(g):
     from oblivion_campaign_map import travel, Text, screen
     g.wait(0, 'Course player Leyawiin(?:CastleEntrance|Exterior15)', 180)
@@ -2343,7 +2357,7 @@ def desk(g):
     defend_leyawiin(g, bow_equipped=True)
     travel(g, 'Imperial City Prison')
     g.walk([(36382,77147,2986), (36165,77445,2961)])
-    door(g, '02c415', 'ICImperialLegionHQMessHall')
+    legion_office(g)
     swing(g, '054698')
     g.walk([(-105,582,-276), (-125,763,-276), (-184,849,-276), (-118,944,-276)])
     g.move('sneak')

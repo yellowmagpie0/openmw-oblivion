@@ -414,6 +414,11 @@ stopped just outside his 300-unit greeting radius. The third passed.
 From the same Cells save, `dark-auto501` aimed farther inside the radius.
 Dreth interrupted step 46 and the driver canceled the pending step.
 The conversation, kill, guard survival and escape verified on the first try.
+CTest 39 stopped after 54 chapters. A duty change locked the Legion
+office door on all three approaches. In `dark-auto502` sneaking from
+the courtyard stalled twice. On attempt three the revised route cleared
+the steps before sneaking. Manual picks opened 02c415 and 08696e,
+and the Desk save passed the stage and inventory checks.
 CTest 19 failed to travel three times with a pirate already in combat
 on reload. Run 449 checked the saved engagement, defended after the
 first hit and reached the Black Band without a retry.
