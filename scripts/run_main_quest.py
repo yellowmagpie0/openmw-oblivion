@@ -3286,6 +3286,22 @@ def stone_hall(g):
     g.save('StoneAtTemple')
 
 
+def deliver_stone(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    pos = g.move('talk 01e745', 60)
+    g.dialogue(pos, '0270ea')
+    for info in ('0a31c4', '0270ff'):
+        g.key('1')
+        g.dialogue(pos, info)
+    g.shot('welkynd')
+    for info in ('026ef7', '027101', '027102', '09ce82', '09ce83', '09ce84', '027103'):
+        g.key('1')
+        g.dialogue(pos, info)
+    g.click(987,656)
+    time.sleep(1)
+    g.save('DefenseOfBrumaAssigned')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3507,7 +3523,15 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'DefenseOfBrumaAssigned':
+            from verify_miscarcand_delivery import DEFENSE, QUEST as stone_quest, STONE, check_assignment
+            check_assignment(state, path, stone_fame if saving else None)
+            if saving:
+                verify_events(out / 'process.log', [f'setstage quest={stone_quest} stage=40',
+                    f"removeitem owner={state['player']['reference']} item={form(STONE)} count=1",
+                    f'setstage quest={stone_quest} stage=100', f'setstage quest={DEFENSE} stage=10'])
         elif path.stem == 'StoneAtTemple':
+            stone_fame = fame(state)
             from verify_miscarcand_stone import QUEST as stone_quest, STONE
             quest = next(q for q in state['quests'] if q['quest'] == stone_quest)
             player = state['player']
@@ -4291,6 +4315,7 @@ CHAPTERS = {
     'king-key': (king_key, ['KingsPassage', 'MiscarcandKingKey']),
     'secret-exit': (secret_exit, ['EscapedMiscarcand']),
     'stone-hall': (stone_hall, ['StoneAtTemple']),
+    'deliver-stone': (deliver_stone, ['DefenseOfBrumaAssigned']),
 }
 
 

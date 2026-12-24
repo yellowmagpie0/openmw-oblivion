@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through Miscarcand assignment | 106 | 147 | 14 | `/mnt/work/openmw/campaigns/main-journal-57/index.html` |
+| Main quest through Defense of Bruma assignment | 117 | 161 | 24 | `/mnt/work/openmw/campaigns/main-journal-58/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,28 +18,23 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapters 94–106 continued from that SancreEntry. The journal verifies
-each input hash against the preceding save. The linked runs in
-`/mnt/work/openmw/campaigns/main-auto{366,367,368,370,373,375,376,378,379,380,382,384,387}`
-cover both levers, Kastav’s key, all four freed Blades, shrine arrivals,
-barrier removal and armor recovery. The last two legs before delivery
-each needed a retry. Martin accepted the scripted cuirass, completed
-Blood of the Divines and revealed Miscarcand. Chapters 107–108 in
-`main-auto388` reloaded the assignment, crossed the West Weald from Kvatch
-and entered Miscarcand on the first attempt. Chapter 109
-(`main-auto390`) reloaded inside and dropped from the bridge to reach the
-first wall switch. Chapter 110 (`main-auto391`) verified the pressure plate
-shortcut and first gate state in Sel Vanua. Chapter 111 (`main-auto394`) passed
-the northern gates and verified both switch states in SelVanuaSwitch.
-Chapter 112 (`main-auto395`) carried both switch states through the
-western door. Chapter 113 (`main-auto396`)
-verified the Great Welkynd Stone pickup, guardians and locking gates.
-Chapter 114 (`main-auto399`) verified the stone on reload, the King’s death
-and key transfer. Chapter 115 (`main-auto600`)
-verified the unlocked gate and both secret walls. Continue from
-EscapedMiscarcand to Cloud Ruler Temple. Chapter 116 (`main-auto603`)
-cleared both pursuers and verified stages 25–27 in the Great Hall. The
-current stage remains 30. Continue from StoneAtTemple to Martin.
+Chapters 94–117 continued from SancreEntry with matching hashes across
+every save transition. Chapters 94–106 freed all four Blades, recovered
+the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
+opened the ruin, claimed the stone, defeated the King and escaped via the
+secret walls. Chapters 109–116 used difficulty −100. The delivery used 0.
+The journal combines CTest 47 and these jobs under /mnt/work/openmw/campaigns.
+
+```sh
+main-auto{366,367,368,370,373,375,376,378,379,380,382,384,387}
+main-auto{388,390,391,394,395,396,399,600,603,606}
+```
+
+Run 606 passed without retries after two dialogue corrections during
+development in run 605. Martin accepted the Great Welkynd Stone, awarded
+two fame and sent the player to the Countess. Continue from
+DefenseOfBrumaAssigned with Martin’s ritual in the Great Hall.
+
 The broad Python gate passed 845 tests at b3b13e8d34 in `dark-auto-python47`.
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
@@ -50,8 +45,8 @@ Main CTest 49 lost the player three times on the slope to the Blood Feast.
 and verified Feast and Landing on the first try.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
-chapters). The main course needs a fresh run through the entrance, the Miscarcand
-interior and the remaining quests. For older failed jobs with
+chapters). The main course needs a fresh run through the delivery
+and automation from the ritual onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -60,7 +55,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Martin and Jauffre’s conversation after Miscarcand.
+The main quest currently covers the shore through the Defense of Bruma assignment.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

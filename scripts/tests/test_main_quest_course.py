@@ -420,6 +420,42 @@ class DeliveryTest(unittest.TestCase):
             course.deliver_armor(g)
         g.save.assert_not_called()
 
+    def test_stone_conversation_waits_for_the_council_request(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.deliver_stone(g)
+        self.assertEqual([c.args[1] for c in g.dialogue.call_args_list],
+                         ['0270ea', '0a31c4', '0270ff', '026ef7', '027101', '027102',
+                          '09ce82', '09ce83', '09ce84', '027103'])
+        self.assertEqual(g.key.call_count, 9)
+        g.save.assert_called_once_with('DefenseOfBrumaAssigned')
+        g.reset_mock()
+        g.dialogue.side_effect = [None] * 9 + [TimeoutError('council')]
+        with self.assertRaises(TimeoutError):
+            course.deliver_stone(g)
+        g.save.assert_not_called()
+
+    def test_stone_delivery_checks_fame_and_the_next_assignment(self):
+        from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
+        state = {
+            'quests': [
+                {'quest': QUEST, 'running': False, 'stage': 100, 'completed_stages': [25, 26, 27, 30, 40, 100]},
+                {'quest': DEFENSE, 'running': True, 'stage': 10,
+                 'journal': [{'stage': 10, 'entries': [0, 1], 'unresolved': False}]},
+            ],
+            'player': {'reference': 'player', 'inventory': []},
+            'native_actor_values': [{'actor': 'player', 'reputation': {'fame': 12}}],
+            'script_instances': [],
+            'spoken_dialogue_infos': [form(0x0270FF), form(0x027103)],
+        }
+        check_assignment(state, 'delivery', 10)
+        with self.assertRaisesRegex(ValueError, 'fame'):
+            check_assignment(state, 'delivery', 11)
+        state['quests'][1]['journal'][0]['entries'].pop()
+        with self.assertRaisesRegex(ValueError, 'Countess'):
+            check_assignment(state, 'reload', None)
+
     def test_miscarcand_road_and_entry_cover_every_waypoint_from_kvatch(self):
         from unittest.mock import Mock, call, patch
         g = Mock()
