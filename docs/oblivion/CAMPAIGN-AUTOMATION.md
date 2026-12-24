@@ -14,8 +14,8 @@ without progress files have no retry history.
 The main and Brotherhood routes reach their endings in linked runs.
 Both still need a full passing CTest invocation. Fighters Guild covers
 the first two Anvil contracts. See [CTest integration](#ctest-integration)
-for the unattended commands. The Python gate passed 970 tests at
-e46cdb5a6c in `/mnt/work/openmw/campaigns/dark-auto-python58`.
+for the unattended commands. The Python gate passed 976 tests at
+5002886e3a in `/mnt/work/openmw/campaigns/dark-auto-python60`.
 
 The earlier 64-run main journal rebuilt byte for byte in `main-journal-68`
 after changing the writer to embed one image at a time. Peak RSS fell
@@ -466,6 +466,11 @@ Run 281 exercised recovery with an injected interruption in a private
 test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
+
+Brotherhood CTest 45 stopped after 14 chapters when multiple attackers
+blocked the first ascent. Run 527 paused before stepping onto the stairs,
+fought 06BC12 on the landing and 06BC14 on the ascent, and verified
+Dungeon without a retry.
 
 Brotherhood CTest 44 reached Orders after 56 chapters but tried the
 well route after using the house door. Run 526 detected door 030444,
