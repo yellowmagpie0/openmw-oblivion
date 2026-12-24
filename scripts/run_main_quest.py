@@ -3330,10 +3330,7 @@ def council_road(g):
 
 def countess(g):
     g.wait(0, 'Course player BrumaCastleGreatHall ', 180)
-    g.walk([(660,-455,-512), (491,-365,-540), (261,-397,-574), (8,-419,-574),
-            (-241,-411,-574), (-532,-407,-574), (-771,-409,-574), (-1022,-433,-574),
-            (-1188,-478,-574), (-1402,-474,-574), (-1665,-474,-574), (-1888,-475,-510),
-            (-2016,-463,-422)])
+    g.walk(route('throne'))
     pos = g.move('talk 036276', 60)
     g.dialogue(pos, '0272bc')
     g.shot('topics')
@@ -3346,6 +3343,34 @@ def countess(g):
     g.click(987,656)
     time.sleep(1)
     g.save('CountessAgrees')
+
+
+def council(g):
+    g.wait(0, 'Course player BrumaCastleGreatHall ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
+        g.key('f')
+    g.walk(reversed(route('throne')))
+    pos = g.move('use 036044')
+    g.wait(pos, 'Course player BrumaExterior', 90)
+    g.walk(route('chapel-road'))
+    cross(g, '03040c', 'BrumaChapel')
+    g.walk([(-792,19,-584), (-650,221,-596), (-296,212,-596), (-20,232,-640)])
+    # Keep the center aisle clear while the Countess crosses town.
+    g.rest(1)
+    for _ in range(36):
+        pos = g.move('locate 036276')
+        loc = g.wait(pos, r'Course location (\w+) \(([-.0-9]+),')
+        if loc[1] == 'BrumaChapel' and float(loc[2]) > 420:
+            break
+        time.sleep(5)
+    else:
+        raise TimeoutError('Countess did not reach the front of the Chapel of Talos')
+    g.walk([(123,150,-640), (78,-6,-640), (213,-5,-640)])
+    g.move('aim 01e745 60')
+    time.sleep(2)
+    g.shot('chapel')
+    g.save('CouncilAssembled')
 
 
 def closure_award(log):
@@ -3569,6 +3594,11 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'CouncilAssembled':
+            from verify_bruma_council import check_council
+            check_council(state, path)
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(r) for r in (0x036044, 0x03040C)])
         elif path.stem == 'CountessAgrees':
             from verify_bruma_council import COUNTESS, DEFENSE, check_council
             check_council(state, path, audience=True)
@@ -4386,6 +4416,7 @@ CHAPTERS = {
     'place-stone': (place_stone, ['RitualStonePlaced']),
     'council-road': (council_road, ['CouncilSummons']),
     'countess': (countess, ['CountessAgrees']),
+    'council': (council, ['CouncilAssembled']),
 }
 
 

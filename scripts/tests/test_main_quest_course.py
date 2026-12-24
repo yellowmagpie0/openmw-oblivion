@@ -486,6 +486,33 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'progress'):
             check_council(state, 'castle', audience=True)
 
+    def test_council_waits_for_the_countess_and_requires_all_four_members(self):
+        from unittest.mock import Mock, patch
+        from verify_bruma_council import CHAPEL, DEFENSE, check_council
+        g = Mock()
+        g.wait.return_value = (None, 'BrumaExterior02')
+        with patch.object(course.time, 'sleep'), self.assertRaisesRegex(TimeoutError, 'Countess'):
+            course.council(g)
+        g.save.assert_not_called()
+        self.assertEqual(list(g.walk.call_args_list[0].args[0]), course.route('throne')[::-1])
+        g.wait.return_value = (None, 'BrumaChapel', '-629')
+        with patch.object(course.time, 'sleep'), self.assertRaisesRegex(TimeoutError, 'Countess'):
+            course.council(g)
+        g.save.assert_not_called()
+        g.wait.return_value = (None, 'BrumaChapel', '502')
+        with patch.object(course.time, 'sleep'):
+            course.council(g)
+        g.save.assert_called_once_with('CouncilAssembled')
+        state = {'quests': [{'quest': DEFENSE, 'running': True, 'stage': 20, 'journal': [{'stage': 20}]}],
+                 'references': [{'key': form(ref), 'cell': CHAPEL} for ref in (0x36276, 0x1E745, 0x1CB98, 0x32A17)],
+                 'spoken_dialogue_infos': [form(0x2777A)], 'player': {'cell': CHAPEL}}
+        check_council(state, 'chapel')
+        for actor in state['references']:
+            actor['cell'] = form(0x035FC5)
+            with self.assertRaisesRegex(ValueError, 'members missing'):
+                check_council(state, 'chapel')
+            actor['cell'] = CHAPEL
+
     def test_stone_delivery_checks_fame_and_the_next_assignment(self):
         from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
         state = {

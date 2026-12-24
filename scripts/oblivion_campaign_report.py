@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'council': ('The Chapel of Talos', 'chapel', 'The Countess joins Martin, Jauffre and Baurus to decide the fate of Bruma.'),
     'countess': ('A desperate plan', 'carvain', 'Countess Carvain agrees to meet Martin in the Chapel of Talos.'),
     'council-road': ('Castle Bruma', 'audience', 'Bendu comes to court with a message from Martin.'),
     'place-stone': ('The ritual table', 'altar', 'Martin sets the Great Welkynd Stone beside the other relics before leaving for Bruma.'),
