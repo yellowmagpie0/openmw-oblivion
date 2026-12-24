@@ -1051,7 +1051,19 @@ def crossing(g):
 
 def guarded(g, label):
     """Keep moving past guards without retaliating, even when struck."""
-    g.walk(json.loads((DRIVER / 'paths.json').read_text())[label])
+    path = json.loads((DRIVER / 'paths.json').read_text())[label]
+    if label != 'exit':
+        g.walk(path)
+        return
+    # If a guard pins us against the east wall, draw him back up the
+    # landing and slip past on the other side without attacking.
+    g.walk(path[:8])
+    try:
+        g.walk(path[8:10])
+    except TimeoutError:
+        g.move('idle')
+        g.walk([(1598,4650,-864), (1474,4590,-864), (1474,4300,-864), path[9]])
+    g.walk(path[10:])
 
 
 def prison(g):

@@ -336,6 +336,9 @@ prison corridor three times. In run 408 staying on one side also failed.
 Crossing from wall to wall on the landing led past him without striking
 back and verified Cells and Dreth. Run 409 repeated the passage from the
 same Dungeon save without a retry.
+CTest 36 stalled three times against the east wall. From its Dungeon save,
+`/mnt/work/openmw/campaigns/dark-auto497` encountered the guard, backed
+up and passed on the west. Cells and Dreth verified without a restart.
 CTest 19 failed to travel three times with a pirate already in combat
 on reload. Run 449 checked the saved engagement, defended after the
 first hit and reached the Black Band without a retry.

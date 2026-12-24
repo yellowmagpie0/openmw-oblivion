@@ -10,6 +10,26 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    def test_prison_exit_changes_sides_only_when_pinned_on_the_landing(self):
+        path = json.loads((course.DRIVER / 'paths.json').read_text())['exit']
+        for blocked in (False, True):
+            g = Mock()
+            if blocked:
+                g.walk.side_effect = [None, TimeoutError(), None, None]
+            course.guarded(g, 'exit')
+            sections = [c.args[0] for c in g.walk.call_args_list]
+            if blocked:
+                g.move.assert_called_once_with('idle')
+                self.assertEqual(sections.pop(2), [(1598,4650,-864), (1474,4590,-864),
+                                                   (1474,4300,-864), [1539,4009,-864]])
+            self.assertEqual(sum(sections, []), path)
+            g.kill.assert_not_called()
+        g = Mock()
+        g.walk.side_effect = TimeoutError('before landing')
+        with self.assertRaisesRegex(TimeoutError, 'before landing'):
+            course.guarded(g, 'exit')
+        g.move.assert_not_called()
+
     @patch.object(course.time, 'sleep')
     @patch.object(course, 'trek')
     @patch.object(course, 'pursuers_on_load')
