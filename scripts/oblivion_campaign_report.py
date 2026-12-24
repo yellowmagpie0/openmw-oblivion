@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'battlefield': ('Martin’s address', 'speech', 'Martin rallies the defenders before the first wave.'),
     'bruma-east': ('The east gate', 'east', 'The road east leads out of Bruma to the waiting army.'),
     'deploy': ('Let the battle begin', 'order', 'Countess Carvain orders the defense of Bruma. Martin prepares to lead the line.'),
     'council': ('The Chapel of Talos', 'chapel', 'The Countess joins Martin, Jauffre and Baurus to decide the fate of Bruma.'),

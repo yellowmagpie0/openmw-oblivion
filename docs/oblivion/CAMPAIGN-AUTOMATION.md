@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through Defense of Bruma assignment | 117 | 161 | 24 | `/mnt/work/openmw/campaigns/main-journal-58/index.html` |
+| Main quest through Martin’s battlefield speech | 124 | 170 | 31 | `/mnt/work/openmw/campaigns/main-journal-59/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,7 +18,7 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapters 94–117 continued from SancreEntry with matching hashes across
+Chapters 94–124 continued from SancreEntry with matching hashes across
 every save transition. Chapters 94–106 freed all four Blades, recovered
 the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
 opened the ruin, claimed the stone, defeated the King and escaped via the
@@ -28,6 +28,7 @@ The journal combines CTest 47 and these jobs under /mnt/work/openmw/campaigns.
 ```sh
 main-auto{366,367,368,370,373,375,376,378,379,380,382,384,387}
 main-auto{388,390,391,394,395,396,399,600,603,606}
+main-auto{607,608,609,611,613,615,616}
 ```
 
 Run 606 passed without retries after two dialogue corrections during
@@ -48,7 +49,11 @@ verified the order to deploy, all nine citizen moves and a single helmet
 grant on its first attempt. The direct chapel exit in run 614
 led down the stairs to a locked door. Chapter 123 (`main-auto615`)
 retraced the upper aisle and verified deployment through reload and outside
-the city on the first try. Continue from BrumaEastGateDefense.
+the city on the first try. Chapter 124 (`main-auto616`)
+verified the reunion at stage 40, Martin’s five lines in order and stage 44.
+Two attempts timed out tracking Martin. The third stopped tracking after
+five seconds and verified all three checkpoints. Continue from SpeechFinished
+to the first wave and check that no speech lines repeat.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
@@ -64,7 +69,7 @@ without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from the battlefield onward. For older failed jobs with
+and automation from the first wave onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -73,7 +78,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Bruma’s east gate after deployment.
+The main quest currently covers the shore through Martin’s battlefield speech.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

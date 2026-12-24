@@ -3405,6 +3405,25 @@ def bruma_east(g):
     g.save('BrumaEastGateDefense')
 
 
+def battlefield(g):
+    from verify_bruma_council import DEFENSE
+    g.wait(0, 'Course player BrumaTamrielExterior01 ', 180)
+    g.walk(route('battlefield'))
+    g.wait(0, f'setstage quest={DEFENSE} stage=40', 300)
+    g.save('BattlefieldReunion')
+    g.wait(0, f'setstage quest={DEFENSE} stage=41', 120)
+    # Martin walks the line while speaking. Stop tracking him after the
+    # opening few seconds so we can save during the address even as he moves.
+    try:
+        g.move('aim 01e745 65', 5)
+    except TimeoutError:
+        g.move('idle')
+    g.shot('speech')
+    g.save('MartinAddressesBruma')
+    g.wait(0, f'say topic={form(0x03D05E)} info={form(0x03D063)}', 150)
+    g.save('SpeechFinished')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3626,6 +3645,14 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'BattlefieldReunion':
+            from verify_bruma_battlefield import check_arrival
+            check_arrival(state, path)
+        elif path.stem in ('MartinAddressesBruma', 'SpeechFinished'):
+            from verify_bruma_speech import check_speech, check_lines
+            check_speech(state, path, 41 if path.stem == 'MartinAddressesBruma' else 44)
+            if path.stem == 'SpeechFinished':
+                check_lines(out / 'process.log', reload=not saving)
         elif path.stem == 'BrumaEastGateDefense':
             from verify_bruma_deployment import check_deployment
             check_deployment(state, path, 0)
@@ -4467,6 +4494,7 @@ CHAPTERS = {
     'council': (council, ['CouncilAssembled']),
     'deploy': (deploy, ['DeploymentSettled']),
     'bruma-east': (bruma_east, ['BrumaEastGateDefense']),
+    'battlefield': (battlefield, ['BattlefieldReunion', 'MartinAddressesBruma', 'SpeechFinished']),
 }
 
 

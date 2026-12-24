@@ -590,6 +590,47 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'left in the chapel'):
             check_deployment(state, 'east', 0)
 
+    def test_battlefield_tracks_a_moving_speaker_without_missing_the_address(self):
+        from unittest.mock import Mock, call
+        g = Mock()
+        g.move.side_effect = [TimeoutError('tracking Martin'), None]
+        course.battlefield(g)
+        self.assertEqual(g.move.call_args_list, [call('aim 01e745 65', 5), call('idle')])
+        g.shot.assert_called_once_with('speech')
+        self.assertEqual([c.args[0] for c in g.save.call_args_list],
+                         ['BattlefieldReunion', 'MartinAddressesBruma', 'SpeechFinished'])
+        g.reset_mock()
+        g.move.side_effect = None
+        g.wait.side_effect = [None, None, None, TimeoutError('missing final line')]
+        with self.assertRaisesRegex(TimeoutError, 'final line'):
+            course.battlefield(g)
+        self.assertEqual(g.save.call_count, 2)
+
+    def test_martin_speech_requires_all_five_lines_in_order_and_none_on_reload(self):
+        from unittest.mock import Mock
+        from verify_bruma_speech import DEFENSE, MARTIN, check_lines
+        log = Mock()
+        lines = [f'say topic={form(0x03D05E)} info={form(i)}' for i in range(0x03D05F, 0x03D064)]
+        events = [f'setstage quest={DEFENSE} stage=40', f'setstage quest={DEFENSE} stage=41',
+                  f'Native AI onpackagechange: actor={MARTIN} package={form(0x03D068)}',
+                  f'Native AI onpackagestart: actor={MARTIN} package={form(0x03D064)}',
+                  *lines[:4], f'setstage quest={DEFENSE} stage=44', lines[4]]
+        log.read_text.return_value = '\n'.join(events)
+        check_lines(log)
+        log.read_text.return_value = ''
+        check_lines(log, reload=True)
+        for line in lines:
+            log.read_text.return_value = line
+            with self.assertRaises(ValueError):
+                check_lines(log, reload=True)
+            log.read_text.return_value = '\n'.join(events + [line])
+            with self.assertRaises(ValueError):
+                check_lines(log)
+        events[-2], events[-1] = events[-1], events[-2]
+        log.read_text.return_value = '\n'.join(events)
+        with self.assertRaisesRegex(ValueError, 'out-of-order'):
+            check_lines(log)
+
     def test_stone_delivery_checks_fame_and_the_next_assignment(self):
         from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
         state = {
