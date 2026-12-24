@@ -424,9 +424,13 @@ class DeliveryTest(unittest.TestCase):
         g.wait.return_value = (None, 'false')
         with patch.object(course.time, 'sleep'), patch.object(course, 'travel') as travel, \
                 patch('run_dark_brotherhood.wait_until') as wait:
-            course.carry_armor(g)
+            with patch.object(course, 'defensive_walk') as defend:
+                course.carry_armor(g)
+        road = course.route('sancre-road')[:-44:-1]
+        defend.assert_called_once_with(g, road[-9:])
+        g.move.assert_any_call('blocker 165bd0 1200')
         travel.assert_called_once_with(g, 'Cloud Ruler Temple')
-        self.assertEqual(g.walk.call_args_list, [call(list(reversed(course.route('sancre-road')[-43:]))),
+        self.assertEqual(g.walk.call_args_list, [call(road[:-16]), call(road[-16:-9]),
                                                  call(course.route('return-temple'))])
         g.kill.assert_not_called()
         self.assertEqual(g.move.call_args_list[-2:], [call('use 031494'), call('aim 01e745 72')])

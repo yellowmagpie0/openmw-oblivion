@@ -3105,7 +3105,14 @@ def carry_armor(g):
     from run_dark_brotherhood import wait_until
     g.wait(0, 'Course player SancreTorCenter ', 180)
     # Clear the ruined battlements before fighting the pursuing archers.
-    g.walk(route('sancre-road')[:-44:-1])
+    road = route('sancre-road')[:-44:-1]
+    # The archer can follow across both bends and prevent fast travel.
+    for section in (road[:-16], road[-16:-9]):
+        g.walk(section)
+        pos = g.move('blocker 165bd0 1200')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            g.kill('165bd0', 52, reach=115, counter=True)
+    defensive_walk(g, road[-9:])
     for actor in ('165bd8', '165bd9', '165bd7', '165bd6', '0a7111'):
         pos = g.move('blocker ' + actor + ' 1800')
         if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':

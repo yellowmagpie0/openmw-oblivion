@@ -16,6 +16,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run `main-auto695` recovered the armor but failed to travel three times.
+The diagnostic `mqprobe696` showed archer 165BD0 still engaged after the
+melee fight. Attempt three of `main-auto696` defeated the archer as well
+as 0A7108, travelled to Cloud Ruler Temple and verified ArmorAtTemple.
+
 Run `main-auto693` verified the Warden and Valdemar but stopped at
 the rubble on the prison stairs. Run `main-auto694` checked for nearby
 attackers within 240 units after the stall, defeated 0B12DA and passed
