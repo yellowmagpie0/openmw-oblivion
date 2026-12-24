@@ -40,6 +40,12 @@ def check_state(state, stage, worn=False, path="armor"):
                 f"{path}: expected each of the five heavy pieces in its own slot")
 
 
+def check_collection(log):
+    verify_events(log, ["Fast travelled to Imperial City Prison",
+                                        f"result=teleport ref={DOOR}", "Loading cell ICImperialLegionHQArmory",
+                                        f"setstage quest={QUEST} stage=30"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("commission", "ready", "collected", "reloaded", "collection_log"):
@@ -50,7 +56,5 @@ if __name__ == "__main__":
         check(save, stage)
     if args.worn:
         check(args.worn, 30, worn=True)
-    verify_events(args.collection_log, ["Fast travelled to Imperial City Prison",
-                                        f"result=teleport ref={DOOR}", "Loading cell ICImperialLegionHQArmory",
-                                        f"setstage quest={QUEST} stage=30"])
+    check_collection(args.collection_log)
     print("Verified the two-week commission, unlocked armory and all five heavy armor pieces after restarting.")

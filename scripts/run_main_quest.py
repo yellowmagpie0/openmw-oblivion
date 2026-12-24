@@ -4214,6 +4214,28 @@ def check_commission(state, stage):
     check_state(state, stage)
 
 
+def legion_armory(g):
+    g.wait(0, 'Course player ICTempleDistrictTempleOfTheOneMQ16 ', 180)
+    cross(g, '06bed0', 'ICTempleDistrict04')
+    travel(g, 'Imperial City Prison')
+    pos = g.move('clock')
+    hour = int(g.wait(pos, r'Course hour (\d+)')[1])
+    if not 9 <= hour < 17:
+        g.rest((9 - hour) % 24)
+    g.walk([(36860,77150,2961), (37107,77184,2961)])
+    pos = g.move('use 06ee2c')
+    g.wait(pos, 'result=animated ref=' + FORM + '06ee2c')
+    time.sleep(2)
+    cross(g, '053701', 'ICImperialLegionHQArmory')
+    g.walk([(252,299,-127)])
+    g.move('aim 0ae07e 10')
+    g.shot('armory')
+    for ref in ('0ae07e', '0ae01f', '0ae08e', '0ae08f', '0ae090'):
+        pos = g.move('use ' + ref)
+        g.wait(pos, 'setstage quest=' + FORM + '0ade3f stage=30')
+    g.save('ImperialDragonArmor')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4526,6 +4548,11 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'ImperialDragonArmor':
+            check_commission(state, 30)
+            if saving:
+                from verify_imperial_dragon_armor import check_collection
+                check_collection(out / 'process.log')
         elif path.stem == 'ImperialArmorReady':
             check_commission(state, 20)
         elif path.stem == 'DragonfiresRelit':
@@ -5594,6 +5621,7 @@ CHAPTERS = {
     'temple-dash': (temple_dash, ['TempleOfTheOne']),
     'dragonfires': (dragonfires, ['DragonfiresRelit']),
     'armor-commission': (armor_commission, ['ImperialArmorReady']),
+    'legion-armory': (legion_armory, ['ImperialDragonArmor']),
 }
 
 

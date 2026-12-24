@@ -807,6 +807,22 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_legion_armory_collects_all_five_pieces_in_daylight(self):
+        from unittest.mock import Mock, patch
+        for hour in (1, 9, 16, 17):
+            g = Mock()
+            g.wait.return_value = (None, str(hour))
+            with self.subTest(hour=hour), patch.object(course.time, 'sleep'), patch.object(course, 'travel') as travel:
+                course.legion_armory(g)
+                travel.assert_called_once_with(g, 'Imperial City Prison')
+                if 9 <= hour < 17:
+                    g.rest.assert_not_called()
+                else:
+                    g.rest.assert_called_once_with((9 - hour) % 24)
+                items = [c.args[0] for c in g.move.call_args_list if c.args[0].startswith('use 0ae')]
+                self.assertEqual(items, ['use 0ae07e', 'use 0ae01f', 'use 0ae08e', 'use 0ae08f', 'use 0ae090'])
+                g.save.assert_called_once_with('ImperialDragonArmor')
+
     def test_armor_commission_waits_fourteen_days_for_the_reward(self):
         from unittest.mock import Mock, call, patch
         from verify_imperial_dragon_armor import QUEST

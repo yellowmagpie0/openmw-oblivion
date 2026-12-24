@@ -175,7 +175,11 @@ turned the camera toward Dagon during the battle. Chapter 158 (`main-auto684`)
 verified the deadline, two rumor overrides and three retired guards on
 reload. The smiths finished the heavy armor on day 36 after 336 hours.
 Runs 683 and 684 both passed on attempt one. The second stepped back
-for a view of the ruined temple. Continue from ImperialArmorReady. The Python gate passed
+for a view of the ruined temple. Chapter 159
+(`main-auto686`) passed on the first attempt. Run 685 hit the wall
+beside the prison gate. Two intermediate points led past the wall.
+The player collected all five heavy pieces and finished the journal
+at stage 30. Continue from ImperialDragonArmor to equip them. The Python gate passed
 926 tests before the camera and approach changes (`dark-auto-python53`).
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
