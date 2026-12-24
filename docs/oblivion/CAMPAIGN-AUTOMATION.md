@@ -101,7 +101,10 @@ hours for Martin. Both dialogue responses and stage 15 verified on
 attempt one with both stones still in place. Chapter 141 passed twice in
 `main-auto645` and `main-auto646`. The second replay waited for the garden
 to render. Martin’s cast, statue identity and gear, both stones, the portal
-and the arrival verified. Resume from SavageGarden in run 646.
+and the arrival verified. Run 647 reached the hill before Kathutet’s
+cell loaded. Chapter 142 (`main-auto648`, −50) verified the hill and
+continued to GardenBridgeRoad, where the live Kathutet and absence
+of the bands verified on attempt one. Continue toward the greeting.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

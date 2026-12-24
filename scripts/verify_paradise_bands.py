@@ -11,10 +11,14 @@ BANDS = 0x3C803
 
 
 def check(path, stage, wearer):
-    state = load_save(path)
+    return check_state(load_save(path), path, stage, wearer)
+
+
+def check_state(state, path, stage, wearer):
     quest = next(q for q in state["quests"] if q["quest"] == PARADISE)
-    body = next(r for r in state["references"] if r["key"] == KATHUTET)
-    life = next(a for a in state["native_actor_life"] if a["actor"] == KATHUTET)
+    body = next((r for r in state["references"] if r["key"] == KATHUTET), None)
+    life = next((a for a in state["native_actor_life"] if a["actor"] == KATHUTET), None)
+    require(body is not None and life is not None, f"{path}: missing Kathutet reference or life state")
     player = state["player"]
     require(quest["stage"] == stage and quest["running"], f"{path}: quest stage")
     if stage == 20:

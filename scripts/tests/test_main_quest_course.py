@@ -743,6 +743,19 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, f'closed-oblivion-gate ref={GATES[-1]}', 120)
         g.save.assert_called_once_with('GreatSigilStoneTaken')
 
+    def test_garden_bridge_road_requires_a_living_kathutet(self):
+        from verify_paradise_bands import check_state, KATHUTET, PARADISE
+        state = {'quests': [{'quest': PARADISE, 'stage': 20, 'running': True}],
+                 'references': [{'key': KATHUTET}], 'native_actor_life': [{'actor': KATHUTET, 'phase': 0}],
+                 'player': {'inventory': []}}
+        check_state(state, 'hill', 20, False)
+        state['native_actor_life'][0]['phase'] = 1
+        with self.assertRaisesRegex(ValueError, 'before Kathutet'):
+            check_state(state, 'hill', 20, False)
+        state['references'].clear()
+        with self.assertRaisesRegex(ValueError, 'missing Kathutet'):
+            check_state(state, 'hill', 20, False)
+
     def test_savage_garden_requires_cast_and_portal_light_before_crossing(self):
         from unittest.mock import Mock, patch, call
         g = Mock()

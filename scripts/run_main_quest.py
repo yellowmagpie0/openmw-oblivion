@@ -3708,6 +3708,15 @@ def savage_garden(g):
     g.save('SavageGarden')
 
 
+def garden_hill(g):
+    g.wait(0, 'Course player ', 180)
+    g.walk(route('garden-hill'))
+    g.shot('hill')
+    g.save('SavageGardenHill')
+    g.walk(route('garden-descent'))
+    g.save('GardenBridgeRoad')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4020,6 +4029,19 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'SavageGardenHill':
+            from verify_paradise_bands import PARADISE, BANDS
+            quest = next(q for q in state['quests'] if q['quest'] == PARADISE)
+            require(quest['running'] and quest['stage'] == 20 and count(state['player'], BANDS) == 0,
+                    'Incorrect quest stage or bands on the garden hill')
+            require(state['player']['cell'] == form(0x3688D) and state['player']['actor_values']['health.current'] > 0
+                    and math.dist(state['player']['position'][:3], route('garden-hill')[-1]) < 110,
+                    'Did not reach the garden hill alive')
+        elif path.stem == 'GardenBridgeRoad':
+            from verify_paradise_bands import check_state as bands_state
+            bands_state(state, path, 20, False)
+            require(math.dist(state['player']['position'][:3], route('garden-descent')[-1]) < 110
+                    and state['player']['actor_values']['health.current'] > 0, 'Did not reach the bridge road alive')
         elif path.stem in ('MartinCastsOpenPortal', 'PortalOpen', 'SavageGarden'):
             from verify_paradise_portal import check_state as portal_state, check_ritual
             checkpoint = {'MartinCastsOpenPortal': 'cast', 'PortalOpen': 'open', 'SavageGarden': 'arrived'}
@@ -4938,6 +4960,7 @@ CHAPTERS = {
     'ritual-return': (ritual_return, ['ParadiseAtCloudRulerTemple']),
     'portal-request': (portal_request, ['MartinOpensPortal']),
     'savage-garden': (savage_garden, ['MartinCastsOpenPortal', 'PortalOpen', 'SavageGarden']),
+    'garden-hill': (garden_hill, ['SavageGardenHill', 'GardenBridgeRoad']),
 }
 
 
@@ -4947,4 +4970,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50})
