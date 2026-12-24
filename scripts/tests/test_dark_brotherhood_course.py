@@ -848,7 +848,8 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'door')
     @patch.object(course, 'path')
     def test_black_door_from_training_landing_and_main_hall(self, path, door):
-        for x, y, landing in [(2644, 2109, True), (2644, 1542, False), (1600, 1940, False)]:
+        for x, y, landing in [(2644, 2109, True), (2131, 2120, True), (2000, 1900, True),
+                              (2644, 1542, False), (1600, 1940, False)]:
             with self.subTest(x=x, y=y):
                 g = Mock()
                 g.wait.return_value = (None, 'CheydinhalSanctuary', str(x), str(y))

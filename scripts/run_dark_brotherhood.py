@@ -947,7 +947,7 @@ def leave_sanctuary(g):
         exit_room(g, ref)
         path(g, 'foyer' if ref == '04bbfd' else 'training-exit')
         door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
-    elif 2200 <= float(start[2]) <= 2750 and float(start[3]) >= 1900:
+    elif 2000 <= float(start[2]) <= 2750 and float(start[3]) >= 1900:
         # From the training room landing, the straight line hits the wall.
         path(g, 'training-exit')
         door(g, '02504f', 'CheydinhalAbandonedHouseBasement')
