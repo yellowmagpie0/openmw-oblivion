@@ -3986,6 +3986,36 @@ def elder_council(g):
     g.save('OcatoRecognizesMartin')
 
 
+def council_ambush(g):
+    from verify_paradise_return import DRAGONFIRES, MARTIN
+    g.protected_actor = MARTIN
+    g.wait(0, 'Course player ICPalaceElderCouncilChambers ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+    for attacker in (0x48931, 0xB9832):
+        fight_with_allies(g, form(attacker))
+    g.move('aim 01e745 55')
+    g.shot('defenders')
+    g.walk(reversed(route('elder-council-floor')[:-2]))
+    cross(g, '04a937', '')
+    for stage in (25, 26):
+        g.wait(0, f'setstage quest={DRAGONFIRES} stage={stage}', 90)
+    g.save('PalaceDistrictBattle')
+
+
+def check_council_escape(state):
+    from verify_paradise_return import DRAGONFIRES, MARTIN
+    quest = next(q for q in state['quests'] if q['quest'] == DRAGONFIRES)
+    require(quest['running'] and quest['stage'] in (25, 26)
+            and {21, 25, 26} <= set(quest['completed_stages']), 'Missing Palace District battle')
+    dead = {a['actor'] for a in state['native_actor_life'] if a['phase'] == 1}
+    require({form(0x48931), form(0xB9832)} <= dead, 'Council attackers still alive')
+    martin = next(r for r in state['references'] if r['key'] == MARTIN)
+    require(MARTIN not in dead and martin['cell'] == state['player']['cell'] == form(0x4A2AD),
+            'Martin must survive and reach the Palace District with the player')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4298,6 +4328,8 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'PalaceDistrictBattle':
+            check_council_escape(state)
         elif path.stem == 'OcatoRecognizesMartin':
             from verify_dragonfires_council import check_audience, check_interruption
             check_audience(state)
@@ -5341,6 +5373,7 @@ CHAPTERS = {
     'throne': (throne, ['MankarChallenge']),
     'collapse': (collapse, ['AmuletRecovered', 'DragonfiresAssigned']),
     'elder-council': (elder_council, ['OcatoRecognizesMartin']),
+    'council-ambush': (council_ambush, ['PalaceDistrictBattle']),
 }
 
 
@@ -5351,4 +5384,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100, 'terrace': -100, 'throne': -100, 'collapse': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100, 'terrace': -100, 'throne': -100, 'collapse': -100, 'council-ambush': -100})

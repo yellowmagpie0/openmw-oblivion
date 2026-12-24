@@ -807,6 +807,28 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_council_escape_requires_both_attackers_dead_and_martin_safe(self):
+        from verify_paradise_return import DRAGONFIRES, MARTIN
+        quest = {'quest': DRAGONFIRES, 'stage': 25, 'running': True, 'completed_stages': [21, 26, 25]}
+        martin = {'key': MARTIN, 'cell': form(0x4A2AD)}
+        life = [{'actor': form(i), 'phase': 1} for i in (0x48931, 0xB9832)]
+        state = {'player': {'cell': martin['cell']}, 'quests': [quest], 'references': [martin],
+                 'native_actor_life': life}
+        course.check_council_escape(state)
+        quest['stage'] = 26
+        course.check_council_escape(state)
+        life[0]['phase'] = 0
+        with self.assertRaisesRegex(ValueError, 'attackers'):
+            course.check_council_escape(state)
+        life[0]['phase'] = 1
+        life.append({'actor': MARTIN, 'phase': 1})
+        with self.assertRaisesRegex(ValueError, 'Martin'):
+            course.check_council_escape(state)
+        life.pop()
+        martin['cell'] = form(0x14684)
+        with self.assertRaisesRegex(ValueError, 'Martin'):
+            course.check_council_escape(state)
+
     def test_elder_council_requires_unbroken_audience_and_both_attackers(self):
         from tempfile import TemporaryDirectory
         from verify_dragonfires_council import QUEST, LINES, check_audience, check_interruption
