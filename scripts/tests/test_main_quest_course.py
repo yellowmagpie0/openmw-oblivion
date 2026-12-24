@@ -272,6 +272,34 @@ class DeliveryTest(unittest.TestCase):
                     g.kill.assert_not_called()
                     g.save.assert_not_called()
 
+    def test_warden_route_saves_before_and_after_taking_the_key_and_crossing(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'loot_by_title') as loot:
+            course.warden(g)
+        self.assertEqual(g.walk.call_args_list, [call(course.route("warden")[:9]), call(course.route("warden")[9:])])
+        self.assertEqual([c for c in g.method_calls if c[0] in ('move', 'kill', 'save')], [
+            call.move('use 05151b'), call.kill('035de3', 55, reach=118, counter=True),
+            call.save('WardenDefeated'), call.move('use 035de3'), call.save('KastavKeyTaken'),
+            call.move('use 0b1301'), call.move('step 3532 5345 -144'), call.save('BeyondPrisonDoor')])
+        self.assertEqual(loot.call_args.args[1][0][1], 'kastav')
+
+    def test_prison_key_cannot_be_duplicated_or_used_without_crossing(self):
+        from verify_sancre_prison_key import check_state
+        key = {'base': form(0x35DAB), 'count': 1}
+        player = {'cell': form(0x35D91), 'actor_values': {'health.current': 30},
+                  'inventory': [key], 'position': [0, 10]}
+        warden = {'key': form(0x35DE3), 'inventory': [key]}
+        door = {'key': form(0xB1301), 'position': [0, 20], 'lock_level': -70, 'custom_state': {'locked': False}}
+        state = {'player': player, 'references': [warden, door]}
+        with self.assertRaisesRegex(ValueError, 'ownership'):
+            check_state(state, 'save', looted=True, crossed=True)
+        warden['inventory'].clear()
+        with self.assertRaisesRegex(ValueError, 'wrong side'):
+            check_state(state, 'save', looted=True, crossed=True)
+        player['position'][1] = 30
+        check_state(state, 'save', looted=True, crossed=True)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

@@ -7,7 +7,10 @@ from verify_noon_inscription import count, form, load_save, require, verify_even
 
 
 def check(path, *, looted, crossed):
-    state = load_save(path)
+    check_state(load_save(path), path, looted=looted, crossed=crossed)
+
+
+def check_state(state, path, *, looted, crossed):
     player = state["player"]
     refs = {ref["key"]: ref for ref in state["references"]}
     warden = refs[form(0x035DE3)]

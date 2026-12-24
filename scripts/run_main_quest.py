@@ -2889,6 +2889,40 @@ def prison_entrance(g):
     g.save('PrisonEntrance')
 
 
+WARDEN_EVENTS = [
+    f'playgroup ref={form(0x5151B)} group=forward played=true',
+    f'playgroup ref={form(0x5151A)} group=forward played=true',
+    f'activate-script ref={form(0x5151A)} activator={form(0x5151B)}',
+    'actor=' + form(0x35DE3) + ' killer=dynamic:player',
+    'result=animated ref=' + form(0xB1301),
+]
+
+
+def warden(g):
+    g.wait(0, 'Course player SancreTor03 ', 180)
+    path = route('warden')
+    # Use the lever from activation range. A ghost can occupy its exact position.
+    g.walk(path[:9])
+    pos = g.move('use 05151b')
+    g.wait(pos, WARDEN_EVENTS[2])
+    time.sleep(6)
+    g.walk(path[9:])
+    g.kill('035de3', 55, reach=118, counter=True)
+    time.sleep(2)
+    g.save('WardenDefeated')
+    g.move('use 035de3')
+    time.sleep(1)
+    loot_by_title(g, [('kastav', 'kastav', (530,488,572,444))], columns=(664,706,748))
+    g.click(1082,638)
+    time.sleep(1)
+    g.save('KastavKeyTaken')
+    pos = g.move('use 0b1301')
+    g.wait(pos, WARDEN_EVENTS[-1])
+    time.sleep(3)
+    g.move('step 3532 5345 -144')
+    g.save('BeyondPrisonDoor')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3110,6 +3144,12 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem in ('WardenDefeated', 'KastavKeyTaken', 'BeyondPrisonDoor'):
+            from verify_sancre_prison_key import check_state as check_prison_key
+            check_freed_blades(state, 0x35D91, 2)
+            check_prison_key(state, path, looted=path.stem != 'WardenDefeated', crossed=path.stem == 'BeyondPrisonDoor')
+            if saving and path.stem == 'BeyondPrisonDoor':
+                verify_events(out / 'process.log', WARDEN_EVENTS)
         elif path.stem == 'PrisonEntrance':
             check_freed_blades(state, 0x35D91, 2)
             if saving:
@@ -3755,6 +3795,7 @@ CHAPTERS = {
     'judgment': (judgment, ['Judgment']),
     'casnar': (casnar, ['CasnarFreed']),
     'prison-entrance': (prison_entrance, ['PrisonEntrance']),
+    'warden': (warden, ['WardenDefeated', 'KastavKeyTaken', 'BeyondPrisonDoor']),
 }
 
 
@@ -3764,4 +3805,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100})

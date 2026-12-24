@@ -29,6 +29,8 @@ guardian and verified stage 51 and the two specific ghosts. Continue from
 CasnarFreed through chapter 98 (`main-auto373`) to PrisonEntrance. The
 first attempt of `main-auto372` fought two blocking ghosts and resumed
 walking after each. The final route uses the normal timeout over rubble.
+Chapter 99 (`main-auto375`) verified the prison lever, Kastav’s defeat,
+key transfer and passage through the locked door. Resume from BeyondPrisonDoor.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the
@@ -665,7 +667,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus`, `casnar` and `prison-entrance` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus`, `casnar`, `prison-entrance` and `warden` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.
