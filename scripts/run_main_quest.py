@@ -3518,6 +3518,20 @@ def masher(g):
     g.save('GreatGateTowerBridge')
 
 
+def north_tower(g):
+    g.wait(0, 'Course player MQ14OblivionGate ', 180)
+    pos = g.move('use 046002', 65)
+    g.wait(pos, 'Course player MQ14OblivionTowerRight02 ', 90)
+    pos = g.move('use 00c6cc')
+    g.wait(pos, f'playgroup ref={form(0x00C6CC)} group=forward played=true')
+    time.sleep(2)
+    g.walk(route('north-descent'))
+    cross(g, '0a2439', 'MQ14OblivionGate')
+    g.move('aim 0462a6 100')
+    g.shot('road')
+    g.save('GreatGateNorthernRoad')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3674,6 +3688,7 @@ GREAT_GATE_CELLS = {
     'GreatGateGuardTower': 0x0461F7,
     'GreatGateLiftLanding': 0x0461F7,
     'GreatGateTowerBridge': 0x045FAF,
+    'GreatGateNorthernRoad': 0x045FAF,
 }
 
 
@@ -3697,6 +3712,8 @@ def verify_gate_timer(out, path, state, saving, previous):
     elif path.stem == 'GreatGateTowerBridge':
         verify_events(out / 'process.log', [f'playgroup ref={form(0x09C12D)} group=forward played=true',
             f'result=teleport ref={form(0x016667)}'])
+    elif path.stem == 'GreatGateNorthernRoad':
+        verify_events(out / 'process.log', ['result=teleport ref=' + form(r) for r in (0x046002, 0x0A2439)])
     return elapsed
 
 
@@ -4644,6 +4661,7 @@ CHAPTERS = {
     'siege': (siege, ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen', 'InsideGreatGate']),
     'guard-tower': (guard_tower, ['GreatGateGuardTower']),
     'masher': (masher, ['GreatGateLiftLanding', 'GreatGateTowerBridge']),
+    'north-tower': (north_tower, ['GreatGateNorthernRoad']),
 }
 
 
@@ -4653,4 +4671,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100})

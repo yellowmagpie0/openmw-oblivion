@@ -681,6 +681,19 @@ class DeliveryTest(unittest.TestCase):
                          ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'])
         self.assertEqual(course.CHAPTERS['siege'][1][-1], 'InsideGreatGate')
 
+    def test_northern_road_uses_the_lower_exit_after_crossing_the_bridge(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.north_tower(g)
+        self.assertEqual([c.args[0] for c in g.move.call_args_list if c.args[0].startswith('use ')],
+                         ['use 046002', 'use 00c6cc', 'use 0a2439'])
+        descent = course.route('north-descent')
+        g.walk.assert_called_once_with(descent)
+        self.assertGreater(descent[0][2] - descent[-1][2], 2000)
+        self.assertTrue(all(abs(b[2] - a[2]) < 110 for a, b in zip(descent, descent[1:])))
+        g.save.assert_called_once_with('GreatGateNorthernRoad')
+
     def test_masher_requires_the_upper_landing_before_the_bridge(self):
         from unittest.mock import Mock
         g = Mock()
