@@ -69,3 +69,44 @@ class FightersGuildTest(unittest.TestCase):
         self.state['native_actor_life'].append(dict(lion, actor=form(0x4CED1)))
         with self.assertRaisesRegex(ValueError, 'pet rats'):
             course.check_lion(self.state, 30)
+
+    def test_hunt_requires_active_escort_before_arrival(self):
+        actor = form(0xBC72)
+        self.rats.update(stage=50, running=True, journal=[{'stage': i} for i in range(10, 51, 10)])
+        variable = {'value': 1}
+        self.state['script_instances'] = [{'context': actor, 'unit': form(0x36634) + '@1', 'locals': [variable]}]
+        ai = {'actor': actor, 'package': form(0x36632), 'phase': 3}
+        self.state['actor_ai'] = [ai]
+        course.check_hunt(self.state, 0x36632, 1, completed=False)
+        ai['phase'] = 7
+        with self.assertRaisesRegex(ValueError, 'phase'):
+            course.check_hunt(self.state, 0x36632, 1, completed=False)
+        ai.update(package=form(0x36633), phase=2)
+        with self.assertRaisesRegex(ValueError, 'variable'):
+            course.check_hunt(self.state, 0x36633, 3)
+        variable['value'] = 3
+        course.check_hunt(self.state, 0x36633, 3)
+
+    def test_follow_hunter_to_the_right_floor(self):
+        for height, rooms in [('73', ['01b99e', '01b99f']), ('-198', ['01b99b'])]:
+            with self.subTest(height=height), patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.return_value = (None, height)
+                course.find_hunter(g)
+                self.assertEqual([c.args[0] for c in g.move.call_args_list],
+                                 ['locate 00bc72'] + ['use ' + door for door in rooms])
+
+    def test_mountain_lions_topic_with_and_without_shrine_rumor(self):
+        from unittest.mock import call
+        for rumor in (True, False):
+            with self.subTest(rumor=rumor), patch.object(course.time, 'sleep'), patch.object(
+                    course, 'enter'), patch.object(course, 'find_hunter'):
+                g = Mock()
+                g.wait.side_effect = [None, None, None if rumor else TimeoutError()]
+                course.pinarus(g)
+                expected = [call(941, 461)]
+                if not rumor:
+                    expected.append(call(941, 435))
+                    g.dialogue.assert_called_once_with(g.move.return_value, '03662b')
+                self.assertEqual(g.click.call_args_list, expected + [call(988, 655)])
+                g.save.assert_called_once_with('HuntAccepted')

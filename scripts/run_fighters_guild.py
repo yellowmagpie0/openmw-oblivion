@@ -4,6 +4,7 @@ import time
 from oblivion_campaign_map import travel
 from oblivion_campaign_runtime import FORM, ROOT, run_course, verified_states
 from verify_fighters_guild_anvil_entry import check_entry
+from verify_fighters_guild_hunt import check_hunt
 from verify_noon_inscription import form, require, verify_events
 
 
@@ -102,6 +103,48 @@ def check_lion(state, stage):
             'The player killed one of the pet rats')
 
 
+def open_room(g, door):
+    pos = g.move('use ' + door)
+    g.wait(pos, 'result=animated ref=' + FORM + door)
+    time.sleep(1)
+
+
+def find_hunter(g):
+    pos = g.move('locate 00bc72')
+    loc = g.wait(pos, r'Course location AnvilPinarusInventiusHouse \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    if float(loc[1]) > 0:
+        g.walk([(-310,135,67)])
+        open_room(g, '01b99e')
+        g.walk([(-315,11,68), (-139,-76,68)])
+        open_room(g, '01b99f')
+    else:
+        open_room(g, '01b99b')
+
+
+def pinarus(g):
+    g.wait(0, 'Course player AnvilArvenaThelasHouse ', 180)
+    g.walk([(-61,-86,-198), (187,-38,-198), (188,156,-198)])
+    enter(g, '03093f', 'AnvilMainGate')
+    enter(g, '030969', 'AnvilPinarusInventiusHouse')
+    g.walk([(198,142,-198)])
+    find_hunter(g)
+    pos = g.move('talk 00bc72', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '00bc72')
+    time.sleep(.7)
+    g.shot('pinarus')
+    # The optional Daedra shrines topic moves Mountain Lions down one row.
+    g.click(941,461)
+    try:
+        g.wait(pos, 'Native dialogue menu: .*info=' + FORM + '03662b', 3)
+    except TimeoutError:
+        g.click(941,435)
+        g.dialogue(pos, '03662b')
+    g.shot('hunt')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('HuntAccepted')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -123,6 +166,9 @@ def verify_run(out, seed, names):
             check_entry(state, 20, True, cell=0x308C3)
         elif path.stem in ('BasementLion', 'PinarusRequested'):
             check_lion(state, 30 if path.stem == 'BasementLion' else 40)
+        elif path.stem == 'HuntAccepted':
+            check_entry(state, 50, True, cell=0x308C6)
+            check_hunt(state, 0x36632, 1, completed=False)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -136,6 +182,7 @@ CHAPTERS = {
     'associate': (associate, ['FightersGuildBeforeJoining', 'FightersGuildAssociate']),
     'rat-contract': (rat_contract, ['RatContract', 'ArvenasRats']),
     'basement-lion': (basement_lion, ['BasementLion', 'PinarusRequested']),
+    'pinarus': (pinarus, ['HuntAccepted']),
 }
 
 

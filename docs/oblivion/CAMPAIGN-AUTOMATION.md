@@ -233,6 +233,9 @@ attempt three. Two waypoints led around the stairs. Both public cell
 flags and the complete stage 10 and 20 journal survived the handoff.
 Run `fighters-auto3` passed on attempt one. The stage 30 and 40 saves
 credit Bendu with the cellar lion and no pet kills. Arvena requested Pinarus.
+Run `fighters-auto6` passed Pinarus on attempt one after runs 4 and 5
+exposed blocked doors and a shorter topic list. HuntAccepted preserved
+stage 50, escort package 036632 in phase 2 and script variable 1.
 
 ## CTest integration
 
