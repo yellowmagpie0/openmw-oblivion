@@ -11,6 +11,7 @@ MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
     'smoke-passage': ('Beneath the ramparts', 'passage', 'The lower passage winds around to the north guard tower.'),
+    'escape-cage': ('Beyond the cage', 'freedom', 'Eldamil removes the bands and offers to help Bendu confront Camoran.'),
     'prisoner-cage': ('The prisoner cage', 'cage', 'Orthe inspects the new prisoner. Eldamil lowers the cage toward the lava.'),
     'eldamil': ('Eldamil’s offer', 'eldamil', 'A former lieutenant of Camoran offers a way out of the grotto disguised as a prisoner.'),
     'chosen-bands': ('The Bands of the Chosen', 'bands', 'The bands glow red and lock around Bendu’s wrists.'),

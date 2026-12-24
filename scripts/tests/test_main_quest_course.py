@@ -786,6 +786,34 @@ class DeliveryTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Replaced the bands script'):
                 course.verify_run(Path('.'), None, ['BandsOfTheChosen', 'BandsEquipped'])
 
+    def test_bands_warning_only_dismissed_when_present_over_eldamil(self):
+        from unittest.mock import Mock, patch, call
+        for warning in (False, True):
+            g = Mock()
+            g.since.return_value = 'messagebox text=The Bands are locked around your wrists' if warning else ''
+            with self.subTest(warning=warning), patch.object(course.time, 'sleep'), patch.object(course, 'defensive_walk'):
+                course.escape_cage(g)
+            self.assertEqual(call(640, 379) in g.click.call_args_list, warning)
+            g.dialogue.assert_called_with(g.move.return_value, '0473c7')
+            g.save.assert_called_with('EldamilRemovesBands')
+
+    def test_eldamil_must_remove_the_bands_and_join_the_player(self):
+        from verify_paradise_bands import PARADISE, BANDS
+        quest = {'quest': PARADISE, 'running': True, 'stage': 68, 'completed_stages': [68]}
+        player = {'inventory': [{'base': form(BANDS), 'count': 1}], 'cell': form(0x3AF12),
+                  'actor_values': {'health.current': 45}}
+        state = {'quests': [quest], 'player': player, 'spoken_dialogue_infos': [],
+                 'native_actor_life': [{'actor': form(0x3C808), 'phase': 0}]}
+        course.check_eldamil(state, False)
+        quest.update(stage=72, completed_stages=[68, 70, 72])
+        with self.assertRaisesRegex(ValueError, 'bands'):
+            course.check_eldamil(state, True)
+        player['inventory'].clear()
+        with self.assertRaisesRegex(ValueError, 'agreement'):
+            course.check_eldamil(state, True)
+        state['spoken_dialogue_infos'].append(form(0x473C7))
+        course.check_eldamil(state, True)
+
     def test_cage_requires_descent_during_the_ride_in_both_log_formats(self):
         from tempfile import TemporaryDirectory
         from verify_paradise_cage import check_descent, PARADISE

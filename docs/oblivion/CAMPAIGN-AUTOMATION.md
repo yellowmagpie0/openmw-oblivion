@@ -124,7 +124,12 @@ lost the player to a Clannfear. Run 659 defended on the lower path at
 −100. Chapter 146 (`main-auto660`) passed on attempt one. It verified
 all eight turns of the inspection, the occupied cage descending below
 −450 and the player standing on the raised floor at stage 67. Continue
-from AfterCageRide.
+from AfterCageRide. Chapter 147 (`main-auto663`, −100) verified the
+raised cage on reload, stage 68 resurrection, removal of the bands and
+Eldamil joining at stage 72. Run 662 exposed a blocked bend and the
+OnUnequip warning from 03c802. The message incorrectly says the bands
+are locked after removal. The driver acknowledges it when visible and
+checks the inventory independently. Continue from EldamilRemovesBands.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

@@ -3840,6 +3840,49 @@ def prisoner_cage(g):
     g.save('AfterCageRide')
 
 
+def escape_cage(g):
+    g.wait(0, 'Course player ParadiseGrotto02 ', 180)
+    defensive_walk(g, route('beyond-cage'))
+    pos = g.move('use 03af6c')
+    g.wait(pos, 'messagebox text=The bands emit a red glow and the door opens.')
+    time.sleep(.8)
+    g.click(640,372)
+    g.wait(pos, 'setstage quest=' + FORM + '00c20b stage=68', 60)
+    g.wait(pos, 'Course player ParadiseGrotto03 ', 90)
+    g.save('BeyondPrisonerCage')
+    greeting = re.compile(f'Native dialogue menu: actor={FORM}03c808 info={FORM}047226')
+    for point in route('second-eldamil'):
+        if greeting.search(g.since(pos)):
+            break
+        g.move('step ' + ' '.join(map(str, point)), interrupt=greeting)
+    if not greeting.search(g.since(pos)):
+        g.move('talk 03c808', 45, interrupt=greeting)
+    g.dialogue(pos, '047226')
+    if 'messagebox text=The Bands are locked around your wrists' in g.since(pos):
+        g.click(640,379)
+        time.sleep(.5)
+    g.shot('freedom')
+    g.key('1')
+    g.dialogue(pos, '0473c7')
+    g.click(987,656)
+    time.sleep(1)
+    g.save('EldamilRemovesBands')
+
+
+def check_eldamil(state, freed):
+    from verify_paradise_bands import BANDS, PARADISE
+    quest = next(q for q in state['quests'] if q['quest'] == PARADISE)
+    player = state['player']
+    require(player['cell'] == form(0x3AF12) and player['actor_values']['health.current'] > 0
+            and quest['running'] and quest['stage'] == (72 if freed else 68), 'Unexpected grotto or stage')
+    require(count(player, BANDS) == int(not freed), 'Wrong number of bands after the cage')
+    require(any(a['actor'] == form(0x3C808) and a['phase'] == 0 for a in state['native_actor_life']),
+            'Eldamil did not survive')
+    if freed:
+        require(quest['completed_stages'][-3:] == [68, 70, 72] and form(0x473C7) in state['spoken_dialogue_infos'],
+                'Missing Eldamil’s agreement to help')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4152,6 +4195,15 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem in ('BeyondPrisonerCage', 'EldamilRemovesBands'):
+            from verify_paradise_bands import BANDS, PARADISE
+            check_eldamil(state, path.stem == 'EldamilRemovesBands')
+            if saving and path.stem == 'EldamilRemovesBands':
+                verify_events(out / 'process.log', [f'result=teleport ref={form(0x3AF6C)}',
+                    f'setstage quest={PARADISE} stage=68', f'resurrect actor={form(0x3C808)}',
+                    f'setstage quest={PARADISE} stage=70',
+                    f"removeitem owner={state['player']['reference']} item={form(BANDS)} count=1",
+                    f'setstage quest={PARADISE} stage=72'])
         elif path.stem == 'OverseersInspection':
             from verify_paradise_inspection import check_inspection
             check_inspection(state, out / 'process.log')
@@ -5147,6 +5199,7 @@ CHAPTERS = {
     'chosen-bands': (chosen_bands, ['BandsOfTheChosen', 'BandsEquipped', 'ForbiddenGrotto']),
     'eldamil': (eldamils_offer, ['EldamilsOffer']),
     'prisoner-cage': (prisoner_cage, ['OverseersInspection', 'CageEntry', 'AfterCageRide']),
+    'escape-cage': (escape_cage, ['BeyondPrisonerCage', 'EldamilRemovesBands']),
 }
 
 
@@ -5156,4 +5209,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100})
