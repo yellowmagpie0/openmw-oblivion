@@ -366,6 +366,11 @@ landing route from that Baenlin save and verified Cellar on the first try.
 CTest 38 stalled three times at the earlier prison bend. From its Dungeon
 save, `dark-auto500` drew the guard back, crossed behind him and verified
 Cells and Dreth without a restart. Simply changing sides failed in run 499.
+CTest 39 crossed the prison on its first try. Two attempts at Dreth
+stopped just outside his 300-unit greeting radius. The third passed.
+From the same Cells save, `dark-auto501` aimed farther inside the radius.
+Dreth interrupted step 46 and the driver canceled the pending step.
+The conversation, kill, guard survival and escape verified on the first try.
 CTest 19 failed to travel three times with a pirate already in combat
 on reload. Run 449 checked the saved engagement, defended after the
 first hit and reached the Black Band without a retry.

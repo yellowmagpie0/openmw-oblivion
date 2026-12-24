@@ -10,6 +10,22 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    def test_dreth_approach_clears_greeting_radius_even_with_step_tolerance(self):
+        from math import dist
+        g = Mock()
+        course.guarded(g, 'dreth')
+        command, = g.move.call_args.args
+        verb, *coords = command.split()
+        self.assertEqual(verb, 'step')
+        # Valen's position on the failed prison reload and the driver's relaxed tolerance.
+        self.assertLess(dist(tuple(map(int, coords)), (3697.68, -23.23, 6298.16)) + 56, 300)
+        greeting = g.move.call_args.kwargs['interrupt']
+        menu = f'Native dialogue menu: actor={course.FORM}02df7b info={course.FORM}025273 choices=3'
+        self.assertRegex(menu, greeting)
+        self.assertNotRegex(menu.replace('02df7b', '045f80'), greeting)
+        self.assertNotRegex(menu.replace('025273', '025275'), greeting)
+
+
     def test_passage_rejoins_the_route_after_drawing_a_guard_around_the_bend(self):
         from unittest.mock import call
         passage = json.loads((course.DRIVER / 'paths.json').read_text())['passage']

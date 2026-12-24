@@ -1052,6 +1052,12 @@ def crossing(g):
 def guarded(g, label):
     """Keep moving past guards without retaliating, even when struck."""
     path = json.loads((DRIVER / 'paths.json').read_text())[label]
+    if label == 'dreth':
+        # His greeting starts within 300 units and can pause the last step.
+        g.walk(path[:-1])
+        greeting = re.compile(f'Native dialogue menu: actor={FORM}02df7b info={FORM}025273 ')
+        g.move('step ' + ' '.join(map(str, path[-1])), interrupt=greeting)
+        return
     if label == 'passage':
         g.walk(path[:22])
         try:
