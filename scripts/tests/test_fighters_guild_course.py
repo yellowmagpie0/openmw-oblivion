@@ -187,3 +187,14 @@ class FightersGuildTest(unittest.TestCase):
                     with self.assertRaises(TimeoutError):
                         course.lion_hunt(g)
                     g.save.assert_not_called()
+
+    def test_report_the_hunt_on_arvenas_current_floor(self):
+        for height, doors in [('69', ['04ce82', '04ce83']), ('-198', [])]:
+            with self.subTest(height=height), patch.object(course.time, 'sleep'), patch.object(
+                    course, 'travel'), patch.object(course, 'open_room') as room:
+                g = Mock()
+                g.wait.return_value = (None, height)
+                course.hunters_return(g)
+                self.assertEqual([c.args[1] for c in room.call_args_list], doors)
+                g.dialogue.assert_called_once_with(g.move.return_value, '036624')
+                g.save.assert_called_once_with('AnotherLion')

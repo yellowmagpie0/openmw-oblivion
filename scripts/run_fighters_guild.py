@@ -227,6 +227,35 @@ def check_pride(state):
             'Bendu and Pinarus must account for all four lions')
 
 
+def hunters_return(g):
+    g.wait(0, 'Course player AnvilWest02 ', 180)
+    g.move('idle', 60)
+    time.sleep(3)
+    travel(g, 'Anvil Main Gate')
+    enter(g, '0308d6', 'AnvilArvenaThelasHouse')
+    g.walk([(188,156,-198)])
+    pos = g.move('locate 03572c')
+    loc = g.wait(pos, r'Course location AnvilArvenaThelasHouse \([-.0-9]+, [-.0-9]+, ([-.0-9]+)')
+    if float(loc[1]) > 0:
+        g.walk([(-316,144,66)])
+        open_room(g, "04ce82")
+        g.walk([(-326,8,66), (-161,-83,70)])
+        open_room(g, "04ce83")
+        g.walk([(38,-67,66), (270,-31,70)])
+    else:
+        g.walk([(187,-38,-198)])
+    pos = g.move('talk 03572c', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '03572c')
+    time.sleep(.7)
+    g.shot('report')
+    g.click(941,435)
+    g.dialogue(pos, '036624')
+    g.shot('another')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('AnotherLion')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -264,6 +293,12 @@ def verify_run(out, seed, names):
         elif path.stem == 'PrideDefeated':
             check_entry(state, 55, True, cell=0x5697)
             check_pride(state)
+        elif path.stem == 'AnotherLion':
+            check_entry(state, 60, True, cell=0x308C3)
+            check_pride(state)
+            if saving:
+                verify_events(out / 'process.log', ['Fast travelled to Anvil Main Gate',
+                              'setstage quest=' + form(0x35713) + ' stage=60', 'info=' + form(0x36624)])
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -281,6 +316,7 @@ CHAPTERS = {
     'dock-gate': (dock_gate, ['DockGate']),
     'coastal-trail': (coastal_trail, ['HuntStarted']),
     'lion-hunt': (lion_hunt, ['PrideDefeated']),
+    'hunters-return': (hunters_return, ['AnotherLion']),
 }
 
 

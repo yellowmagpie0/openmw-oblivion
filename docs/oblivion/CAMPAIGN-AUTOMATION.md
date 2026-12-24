@@ -257,6 +257,8 @@ retries in 1044.94 seconds. `fighters-journal-4` matched the HTML from
 `ctest-guilds/campaign-tests/fighters-j8r3x_uf`. Run `fighters-auto13`
 continued to stage 55 on attempt three after handling the victory greeting
 that pauses combat. The saved kills credit Bendu and Pinarus with the pride.
+Run `fighters-auto14` reached AnotherLion at stage 60 on attempt three
+after opening both upstairs doors to report the hunt to Arvena.
 
 ## CTest integration
 
