@@ -188,6 +188,45 @@ def coastal_trail(g):
     g.save('HuntStarted')
 
 
+LIONS = tuple(map(form, (0x3662F, 0x36631, 0x3662E, 0x36630)))
+
+
+def lion_hunt(g):
+    from run_main_quest import fight_with_allies
+    g.wait(0, 'Course player AnvilWest02 ', 180)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+        g.key('f')
+        time.sleep(.8)
+    greeting = 'Native dialogue menu: actor=' + FORM + '00bc72 info=' + FORM + '03661a'
+    try:
+        for lion in LIONS:
+            fight_with_allies(g, lion, 48)
+    except TimeoutError:
+        # Pinarus can force dialogue just before the final death callback,
+        # pausing the player script while it is still aiming or going idle.
+        if greeting not in g.since(0):
+            raise
+    g.wait(0, greeting)
+    time.sleep(.7)
+    g.shot('victory')
+    g.click(988,655)
+    time.sleep(1)
+    pos = g.move('stance')
+    if g.wait(pos, r'Course drawn (true|false)')[1] == 'true':
+        g.key('f')
+        time.sleep(1)
+    g.shot('lions')
+    g.save('PrideDefeated')
+
+
+def check_pride(state):
+    dead = {a['actor']: a['killer'] for a in state['native_actor_life'] if a['phase'] == 1}
+    require(form(0xBC72) not in dead, 'Pinarus did not survive the hunt')
+    require(all(dead.get(lion) in (state['player']['reference'], form(0xBC72)) for lion in LIONS),
+            'Bendu and Pinarus must account for all four lions')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -222,6 +261,9 @@ def verify_run(out, seed, names):
                 verify_events(out / 'process.log', ['event=onpackagedone unit=' + form(0x36634),
                               'package=' + form(0x36633) + ' phase=0->1 reason=package-selected',
                               'info=' + form(0x3661B)])
+        elif path.stem == 'PrideDefeated':
+            check_entry(state, 55, True, cell=0x5697)
+            check_pride(state)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -238,6 +280,7 @@ CHAPTERS = {
     'pinarus': (pinarus, ['HuntAccepted']),
     'dock-gate': (dock_gate, ['DockGate']),
     'coastal-trail': (coastal_trail, ['HuntStarted']),
+    'lion-hunt': (lion_hunt, ['PrideDefeated']),
 }
 
 

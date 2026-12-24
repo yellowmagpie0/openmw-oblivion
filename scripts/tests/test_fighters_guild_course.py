@@ -146,3 +146,44 @@ class FightersGuildTest(unittest.TestCase):
         calls = g.method_calls
         unlock = next(i for i, c in enumerate(calls) if c[0] == 'wait' and '0308d6 locked=0' in c.args[1])
         self.assertEqual(calls[unlock + 1], unittest.mock.call.move('talk 0308d6', 75))
+
+    def test_hunt_requires_four_lions_and_a_living_partner(self):
+        self.state['player']['reference'] = form(0x14)
+        dead = self.state['native_actor_life'] = [
+            {'actor': ref, 'killer': form(0xBC72 if i else 0x14), 'phase': 1}
+            for i, ref in enumerate(course.LIONS)]
+        course.check_pride(self.state)
+        dead[-1]['phase'] = 0
+        with self.assertRaisesRegex(ValueError, 'four lions'):
+            course.check_pride(self.state)
+        dead[-1]['phase'] = 1
+        dead.append({'actor': form(0xBC72), 'killer': course.LIONS[0], 'phase': 1})
+        with self.assertRaisesRegex(ValueError, 'survive'):
+            course.check_pride(self.state)
+
+    def test_hunt_journal_includes_stage_55(self):
+        self.state['player']['cell'] = form(0x5697)
+        self.membership['stage'] = 100
+        self.player['factions'] = [[form(0x2228F), 0]]
+        self.state['cell_public_flags'] = {form(0x308C3): True, form(0x4CE5C): True}
+        self.rats.update(stage=55, journal=[{'stage': i} for i in (10, 20, 30, 40, 50, 55)])
+        course.check_entry(self.state, 55, True, cell=0x5697)
+        self.rats['journal'].pop()
+        with self.assertRaisesRegex(ValueError, 'history'):
+            course.check_entry(self.state, 55, True, cell=0x5697)
+
+    def test_only_the_hunt_greeting_can_interrupt_combat(self):
+        for greeted in (True, False):
+            with self.subTest(greeted=greeted), patch.object(course.time, 'sleep'), patch(
+                    'run_main_quest.fight_with_allies', side_effect=TimeoutError()):
+                g = Mock()
+                g.wait.return_value = (None, 'true')
+                g.since.return_value = ('Native dialogue menu: actor=' + form(0xBC72) + ' info='
+                                        + form(0x3661A if greeted else 0x3661B))
+                if greeted:
+                    course.lion_hunt(g)
+                    g.save.assert_called_once_with('PrideDefeated')
+                else:
+                    with self.assertRaises(TimeoutError):
+                        course.lion_hunt(g)
+                    g.save.assert_not_called()

@@ -252,6 +252,11 @@ Fighters CTest 2 stopped at Arvena’s locked door. Run `fighters-auto11`
 showed she took 12 seconds after entering to unlock it. Run `fighters-auto12`
 waited for her door policy and passed from the same save on attempt one.
 The Python gate at 2d1118995f passed 942 tests (`dark-auto-python55`).
+Fighters CTest 3 passed all six chapters through HuntStarted with zero
+retries in 1044.94 seconds. `fighters-journal-4` matched the HTML from
+`ctest-guilds/campaign-tests/fighters-j8r3x_uf`. Run `fighters-auto13`
+continued to stage 55 on attempt three after handling the victory greeting
+that pauses combat. The saved kills credit Bendu and Pinarus with the pride.
 
 ## CTest integration
 
