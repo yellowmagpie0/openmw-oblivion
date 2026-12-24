@@ -535,6 +535,10 @@ class DeliveryTest(unittest.TestCase):
         with patch.object(course.time, 'sleep'):
             course.council(g)
         g.save.assert_called_once_with('CouncilAssembled')
+        calls = g.method_calls
+        arrived = next(i for i, c in enumerate(calls) if c[0] == 'wait' and 'ambush-location-reached' in c.args[1])
+        self.assertEqual(calls[arrived - 1], unittest.mock.call.rest(1))
+        self.assertEqual(calls[arrived + 1], unittest.mock.call.move('use 03040c'))
         state = {'quests': [{'quest': DEFENSE, 'running': True, 'stage': 20, 'journal': [{'stage': 20}]}],
                  'references': [{'key': form(ref), 'cell': CHAPEL} for ref in (0x36276, 0x1E745, 0x1CB98, 0x32A17)],
                  'spoken_dialogue_infos': [form(0x2777A)], 'player': {'cell': CHAPEL}}

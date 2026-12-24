@@ -16,6 +16,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run `main-auto697` verified 15 chapters through CountessAgrees. She stuck
+at the pews when Bendu waited inside. In `main-auto699` her exterior
+location query stayed at the entrance even after her package reached
+the altar. Run `main-auto700` waited outside for that event and verified
+her position inside (x=734), the council and deployment on attempt one.
+
 Run `main-auto695` recovered the armor but failed to travel three times.
 The diagnostic `mqprobe696` showed archer 165BD0 still engaged after the
 melee fight. Attempt three of `main-auto696` defeated the archer as well

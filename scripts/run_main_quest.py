@@ -3424,10 +3424,12 @@ def council(g):
     pos = g.move('use 036044')
     g.wait(pos, 'Course player BrumaExterior', 90)
     g.walk(route('chapel-road'))
+    # Wait outside so the council can assemble without crowding the pews.
+    g.rest(1)
+    # Outside, the loaded door position can lag behind her travel package.
+    g.wait(0, 'actor=' + FORM + '036276 package=' + FORM + '0376b9 .*reason=ambush-location-reached', 180)
     cross(g, '03040c', 'BrumaChapel')
     g.walk(CHAPEL_AISLE[:4])
-    # Keep the center aisle clear while the Countess crosses town.
-    g.rest(1)
     for _ in range(36):
         pos = g.move('locate 036276')
         loc = g.wait(pos, r'Course location (\w+) \(([-.0-9]+),')
