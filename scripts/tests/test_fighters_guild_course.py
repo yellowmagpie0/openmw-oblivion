@@ -73,6 +73,27 @@ class FightersGuildTest(unittest.TestCase):
             with patch.dict(self.state, native_actor_life=bad), self.assertRaisesRegex(ValueError, 'Norbert'):
                 course.check_burglars(self.state)
 
+    @patch.object(course, 'reward_stats')
+    def test_shop_reward_requires_completion_access_gold_fame_and_no_bounty(self, stats):
+        self.state['player']['reference'] = 'dynamic:player'
+        quest = dict(quest=form(0x35714), stage=100, running=False,
+                     journal=[{'stage': s} for s in (10, 20, 30, 100)])
+        self.state['quests'].append(quest)
+        flags = self.state['cell_public_flags'] = {form(0x308D0): False}
+        rep = {'bounty_accumulator': 0}
+        self.state['native_actor_values'] = [dict(actor='dynamic:player', reputation=rep)]
+        before = (131, 6, 16)
+        stats.return_value = (231, 7, 16)
+        course.check_shop_reward(self.state, before)
+        for obj, key, bad in [(quest, 'running', True), (quest, 'journal', []),
+                              (flags, form(0x308D0), True), (rep, 'bounty_accumulator', 40)]:
+            with patch.dict(obj, {key: bad}), self.assertRaises(ValueError):
+                course.check_shop_reward(self.state, before)
+        for paid in [(230, 7, 16), (231, 6, 16)]:
+            stats.return_value = paid
+            with self.assertRaisesRegex(ValueError, 'rewards'):
+                course.check_shop_reward(self.state, before)
+
     def test_membership_requires_rank_and_journal(self):
         course.check_entry(self.state, 0, None, joined=False)
         self.membership['stage'] = 100

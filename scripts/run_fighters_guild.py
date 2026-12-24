@@ -536,6 +536,37 @@ def check_burglars(state):
     require(reputation['bounty_accumulator'] == 0, 'Bounty during the stakeout')
 
 
+def shop_reward(g):
+    from run_main_quest import loaded_snapshot
+    g.wait(0, 'Course player AnvilLellesQualityMerchandise ', 180)
+    state = loaded_snapshot(g.out)
+    norbert = next(a for a in state['references'] if a['key'] == form(0x35725))
+    if norbert['cell'] != form(0x308D0):
+        enter(g, '04d53f', 'AnvilTownCenter')
+        enter(g, '00bcb9', 'AnvilTheFlowingBowl')
+    pos = g.move('talk 035725', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '035725')
+    time.sleep(.7)
+    g.shot('report')
+    g.click(941,470)
+    g.dialogue(pos, '0356b5')
+    g.shot('payment')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('ShopPaid')
+
+
+def check_shop_reward(state, before):
+    quest = next(q for q in state['quests'] if q['quest'] == form(0x35714))
+    require(not quest['running'] and quest['stage'] == 100
+            and [e['stage'] for e in quest['journal']] == [10, 20, 30, 100], 'Incomplete shop contract')
+    require(state['cell_public_flags'].get(form(0x308D0)) is False, 'Shop access was not restored')
+    gold, reputation, _ = before
+    require(reward_stats(state)[:2] == (gold + 100, reputation + 1), 'Incorrect shop contract rewards')
+    values = next(a for a in state['native_actor_values'] if a['actor'] == state['player']['reference'])
+    require(values['reputation']['bounty_accumulator'] == 0, 'Bounty after the shop contract')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -613,7 +644,14 @@ def verify_run(out, seed, names):
         elif path.stem == 'BreakIn':
             check_intruders(state)
         elif path.stem == 'BurglarsDefeated':
+            if not saving:
+                before = reward_stats(state)
             check_burglars(state)
+        elif path.stem == 'ShopPaid':
+            if saving:
+                check_shop_reward(state, before)
+                verify_events(out / 'process.log', ['setstage quest=' + form(0x35714) + ' stage=100',
+                              'info=' + form(0x356B5)])
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -640,6 +678,7 @@ CHAPTERS = {
     'shop-contract': (shop_contract, ['ShopContract']),
     'shop-watch': (shop_watch, ['LellesBriefing']),
     'burglars': (burglars, ['BreakIn', 'BurglarsDefeated']),
+    'shop-reward': (shop_reward, ['ShopPaid']),
 }
 
 

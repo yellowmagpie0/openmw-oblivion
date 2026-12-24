@@ -354,7 +354,6 @@ rooms. Run 28 reached him at noon after two stalls below the office
 door. The third attempt followed the dining hall stairs, verified
 Apprentice rank and opened the shop at stage 10. `fighters-journal-7`
 links CTest 4 and this extension for 14 chapters and 17 saves.
-Next is Norbert’s briefing in The Unfortunate Shopkeeper.
 Run 29 stalled at the guild stairs. Run 30 followed the stairs down,
 crossed the dock gate, heard Norbert’s Break-ins briefing and verified
 stage 20 with all three burglars enabled on the first attempt.
@@ -363,6 +362,11 @@ burglars inside with aggression 100 but no active combat. Run 33
 checked the shop location and aggression before drawing the dagger.
 All three death scripts fired, stage 30 was reached and the bounty
 stayed at zero. Norbert survived and reached the Flowing Bowl.
+Run 34 expected the wrong exterior cell at the back door. Run 35
+crossed AnvilTownCenter to the Flowing Bowl and verified stage 100,
+100 more gold, one extra point of Fame, restored shop access and zero
+bounty on attempt one. `fighters-journal-8` covers all 17 chapters and
+21 saves through ShopPaid across five runs. Next is The Desolate Mine.
 
 ## CTest integration
 

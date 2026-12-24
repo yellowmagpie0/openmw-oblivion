@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from verify_isles_roundtrip import digest
 
 FIGHTERS_SCENES = {
+    'shop-reward': ('A quiet waterfront', 'payment', 'Norbert hears how the night ended and pays Bendu for his watch.'),
     'burglars': ('The midnight watch', 'thieves', 'The thieves come through the front door while Bendu keeps watch inside.'),
     'shop-watch': ('The Unfortunate Shopkeeper', 'break-ins', 'Norbert asks Bendu to watch his waterfront store after dark.'),
     'shop-contract': ('An Apprentice in Anvil', 'apprentice', 'Azzan promotes Bendu and sends him to investigate the break-ins at Lelles’ shop.'),
