@@ -3622,7 +3622,7 @@ def smoke_passage(g):
 def rampart(g):
     g.wait(0, 'Course player MQ14OblivionTowerLeft03 ', 180)
     g.move('step -209 37 533', 50)
-    g.walk(route('rampart-rise'))
+    defensive_walk(g, route('rampart-rise'))
     pos = g.move('use 00b516')
     g.wait(pos, f'activate-script ref={form(0x09C233)} activator={form(0x00B516)}')
     g.shot('latch')

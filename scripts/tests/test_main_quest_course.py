@@ -1252,10 +1252,13 @@ class DeliveryTest(unittest.TestCase):
     def test_rampart_latch_requires_the_switch_and_its_linked_activation(self):
         from unittest.mock import Mock, patch
         g = Mock()
+        g.since.return_value = ''
         linked = f'activate-script ref={form(0x09C233)} activator={form(0x00B516)}'
         with patch.object(course.time, 'sleep'):
             course.rampart(g)
-        g.walk.assert_called_once_with(course.route('rampart-rise'))
+        steps = g.move.call_args_list[1:-1]
+        self.assertEqual([c.args[0] for c in steps], [f'step {x} {y} {z}' for x, y, z in course.route('rampart-rise')])
+        self.assertTrue(all('interrupt' in c.kwargs for c in steps))
         g.wait.assert_called_with(g.move.return_value, linked)
         g.save.assert_called_once_with('GreatGateRampartOpen')
         g.reset_mock()
