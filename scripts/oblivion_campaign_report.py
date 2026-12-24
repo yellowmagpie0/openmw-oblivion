@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'masher': ('Above the lava', 'bridge', 'Bendu rides the Corpse Masher and climbs the spiral ramp to the high bridge.'),
     'guard-tower': ('The first guard tower', 'tower', 'Bendu heads for the lift inside the guard tower on the right.'),
     'siege': ('The Great Gate opens', 'great', 'The line holds long enough for the Great Gate to open above Bruma.'),
     'first-wave': ('Hold the line', 'wave', 'A Dremora and two creatures emerge from the first gate.'),

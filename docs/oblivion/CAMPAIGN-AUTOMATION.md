@@ -64,7 +64,11 @@ Run 621 replayed the siege from DefendingMartin, entered the portal
 without reloading between combat and entry, then reloaded InsideGreatGate
 and reached GreatGateGuardTower. Both chapters passed on attempt one
 at −100. The timer advanced across the reload and approach. The journal
-uses this longer siege chapter in place of run 619. Continue with the lift.
+uses this longer siege chapter in place of run 619. Chapter 128
+(`main-auto624`) rode the Corpse Masher and crossed the upper platform
+on attempt one. Runs 622 and 623 showed that navigation toward the high
+door from below misses the spiral ramp. The timer advanced at both
+checkpoints. Continue from GreatGateTowerBridge to the second tower.
 The Python gate passed 876 tests at 26b3c1a653 in `dark-auto-python49`.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
@@ -81,7 +85,7 @@ without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery
-and automation from the tower lift onward. For older failed jobs with
+and automation from the second tower onward. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -90,7 +94,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the first tower inside the Great Gate.
+The main quest currently covers the shore through the high bridge inside the Great Gate.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

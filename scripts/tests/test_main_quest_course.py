@@ -681,6 +681,22 @@ class DeliveryTest(unittest.TestCase):
                          ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'])
         self.assertEqual(course.CHAPTERS['siege'][1][-1], 'InsideGreatGate')
 
+    def test_masher_requires_the_upper_landing_before_the_bridge(self):
+        from unittest.mock import Mock
+        g = Mock()
+        course.masher(g)
+        ramp = course.route('masher-ramp')
+        g.walk.assert_called_once_with(ramp)
+        self.assertEqual(ramp[-1], [141, 85, 2513])
+        self.assertTrue(all(-20 <= b[2] - a[2] < 130 for a, b in zip(ramp, ramp[1:])))
+        self.assertEqual([c.args[0] for c in g.save.call_args_list],
+                         ['GreatGateLiftLanding', 'GreatGateTowerBridge'])
+        g.reset_mock()
+        g.move.side_effect = [None, TimeoutError('lift')]
+        with self.assertRaisesRegex(TimeoutError, 'lift'):
+            course.masher(g)
+        g.save.assert_not_called()
+
     def test_great_gate_timer_cannot_reset_on_load_or_stop_at_the_guard_tower(self):
         from unittest.mock import patch
         from verify_great_gate_entry import GREAT_GATE

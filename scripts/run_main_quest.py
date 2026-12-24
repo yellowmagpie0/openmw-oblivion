@@ -3503,6 +3503,21 @@ def guard_tower(g):
     g.save('GreatGateGuardTower')
 
 
+def masher(g):
+    g.wait(0, 'Course player MQ14OblivionTowerRight01 ', 180)
+    g.move('use 09c12d')
+    # Stand beside the central shaft until the lift reaches the upper landing.
+    g.move('step -60 0 525', 50)
+    g.move('step -346 20 482')
+    g.save('GreatGateLiftLanding')
+    g.walk(route('masher-ramp'))
+    pos = g.move('talk 016667', 25)
+    g.wait(pos, 'Course player MQ14OblivionGate ', 90)
+    g.move('aim 046002 150')
+    g.shot('bridge')
+    g.save('GreatGateTowerBridge')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3654,7 +3669,39 @@ def check_delivery(state, checkpoint):
                 'Missing handoff or news of Martin')
 
 
+GREAT_GATE_CELLS = {
+    'InsideGreatGate': 0x045FA7,
+    'GreatGateGuardTower': 0x0461F7,
+    'GreatGateLiftLanding': 0x0461F7,
+    'GreatGateTowerBridge': 0x045FAF,
+}
+
+
+def verify_gate_timer(out, path, state, saving, previous):
+    from verify_great_gate_entry import GREAT_GATE, check_timer
+    cell = GREAT_GATE_CELLS[path.stem]
+    elapsed = check_timer(state, path, cell)
+    if not saving:
+        resumed = check_timer(loaded_snapshot(out), path, cell)
+        require(resumed >= elapsed, 'Siege timer rolled back on reload')
+        return resumed
+    if path.stem == 'InsideGreatGate':
+        verify_events(out / 'process.log', [f'result=teleport ref={form(0x02756E)}',
+            f'setstage quest={GREAT_GATE} stage=15', f'setstage quest={GREAT_GATE} stage=20'])
+    else:
+        require(previous is not None and elapsed > previous, f'{path}: siege timer stopped')
+    if path.stem == 'GreatGateGuardTower':
+        verify_events(out / 'process.log', [f'result=teleport ref={form(0x09C258)}'])
+    elif path.stem == 'GreatGateLiftLanding':
+        require(math.dist(state['player']['position'][:3], (-346,20,482)) < 100, 'Missed the upper landing')
+    elif path.stem == 'GreatGateTowerBridge':
+        verify_events(out / 'process.log', [f'playgroup ref={form(0x09C12D)} group=forward played=true',
+            f'result=teleport ref={form(0x016667)}'])
+    return elapsed
+
+
 def verify_run(out, seed, names):
+    siege_elapsed = None
     if names[0] == 'GateReloaded':
         trace = (out / 'process.log').read_text(errors='replace')
         require('closed-oblivion-gate' not in trace and 'list=' + FORM + '05e1d9' not in trace
@@ -3724,22 +3771,8 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
-        elif path.stem == 'GreatGateGuardTower':
-            from verify_great_gate_entry import check_timer
-            tower_elapsed = check_timer(state, path, 0x0461F7)
-            if saving:
-                require(tower_elapsed > siege_elapsed, 'Siege timer stopped on the road to the guard tower')
-                verify_events(out / 'process.log', [f'result=teleport ref={form(0x09C258)}'])
-        elif path.stem == 'InsideGreatGate':
-            from verify_great_gate_entry import GREAT_GATE, check_timer
-            siege_elapsed = check_timer(state, path, 0x045FA7)
-            if not saving:
-                resumed = check_timer(loaded_snapshot(out), path, 0x045FA7)
-                require(resumed >= siege_elapsed, 'Siege timer rolled back on reload')
-                siege_elapsed = resumed
-            else:
-                verify_events(out / 'process.log', [f'result=teleport ref={form(0x02756E)}',
-                    f'setstage quest={GREAT_GATE} stage=15', f'setstage quest={GREAT_GATE} stage=20'])
+        elif path.stem in GREAT_GATE_CELLS:
+            siege_elapsed = verify_gate_timer(out, path, state, saving, siege_elapsed)
         elif path.stem in ('SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'):
             from verify_bruma_gates import DEFENSE, GREAT_GATE, check_gate
             check_gate(state, path, {'SecondGateOpen': 46, 'ThirdGateOpen': 47, 'GreatGateOpen': 100}[path.stem])
@@ -4610,6 +4643,7 @@ CHAPTERS = {
     'first-wave': (first_wave, ['DefendingMartin']),
     'siege': (siege, ['SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen', 'InsideGreatGate']),
     'guard-tower': (guard_tower, ['GreatGateGuardTower']),
+    'masher': (masher, ['GreatGateLiftLanding', 'GreatGateTowerBridge']),
 }
 
 
@@ -4619,4 +4653,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100})
