@@ -12,7 +12,10 @@ SPELL, HALL, MARKER, PORTAL, LIGHT, WELKYND, SIGIL = map(form, (
 
 
 def check_save(path, checkpoint):
-    state = load_save(path)
+    check_state(load_save(path), path, checkpoint)
+
+
+def check_state(state, path, checkpoint):
     refs = {r["key"]: r for r in state["references"]}
     quest = next(q for q in state["quests"] if q["quest"] == PARADISE)
     martin = next(a for a in state["native_actor_values"] if a["actor"] == MARTIN)

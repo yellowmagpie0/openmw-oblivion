@@ -3674,6 +3674,21 @@ def ritual_return(g):
     g.save('ParadiseAtCloudRulerTemple')
 
 
+def portal_request(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.move('idle', 60)
+    time.sleep(2)
+    g.rest(10)
+    pos = g.move('talk 01e745', 60)
+    g.dialogue(pos, '027e38')
+    g.shot('ritual-ready')
+    g.key('1')
+    g.dialogue(pos, '027e44')
+    g.click(987,656)
+    time.sleep(1)
+    g.save('MartinOpensPortal')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3986,6 +4001,12 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'MartinOpensPortal':
+            from verify_paradise_portal import check_state as portal_state, PARADISE
+            portal_state(state, path, 'before')
+            if saving:
+                verify_events(out / 'process.log', ['info=' + FORM + '027e38',
+                    f'setstage quest={PARADISE} stage=15', 'info=' + FORM + '027e44'])
         elif path.stem == 'ParadiseAtCloudRulerTemple':
             from verify_great_stone_delivery import check_delivery as check_great_delivery
             check_great_delivery(state, path, assigned_fame if saving else fame(state))
@@ -4887,6 +4908,7 @@ CHAPTERS = {
     'great-victory': (great_victory, ['GreatSigilStoneTaken', 'BattleOfBrumaWon']),
     'great-delivery': (great_delivery, ['ParadiseAssigned']),
     'ritual-return': (ritual_return, ['ParadiseAtCloudRulerTemple']),
+    'portal-request': (portal_request, ['MartinOpensPortal']),
 }
 
 

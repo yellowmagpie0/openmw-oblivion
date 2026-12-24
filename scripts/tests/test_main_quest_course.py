@@ -743,6 +743,16 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, f'closed-oblivion-gate ref={GATES[-1]}', 120)
         g.save.assert_called_once_with('GreatSigilStoneTaken')
 
+    def test_portal_request_waits_for_martin_and_accepts_the_ritual(self):
+        from unittest.mock import Mock, patch, call
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.portal_request(g)
+        g.rest.assert_called_once_with(10)
+        g.dialogue.assert_has_calls([call(g.move.return_value, '027e38'), call(g.move.return_value, '027e44')])
+        g.key.assert_called_once_with('1')
+        g.save.assert_called_once_with('MartinOpensPortal')
+
     def test_ritual_return_uses_the_temple_road_and_great_hall_door(self):
         from unittest.mock import Mock, patch
         g = Mock()

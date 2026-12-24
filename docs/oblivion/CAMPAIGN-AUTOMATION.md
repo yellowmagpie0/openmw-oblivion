@@ -96,7 +96,9 @@ Run 641 mixed two verifier revisions and failed until rechecked. Use
 ParadiseAssigned in run 642 for the return. Chapter 139 in `main-auto643`
 travelled straight from the battlefield to Cloud Ruler Temple and verified
 the assignment, fame and Great Hall on attempt one. Continue from
-ParadiseAtCloudRulerTemple.
+ParadiseAtCloudRulerTemple. Chapter 140 (`main-auto644`) waited ten
+hours for Martin. Both dialogue responses and stage 15 verified on
+attempt one with both stones still in place. Resume from MartinOpensPortal.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

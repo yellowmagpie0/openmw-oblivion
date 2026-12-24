@@ -11,6 +11,7 @@ MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
     'smoke-passage': ('Beneath the ramparts', 'passage', 'The lower passage winds around to the north guard tower.'),
+    'portal-request': ('A door to Paradise', 'ritual-ready', 'With both stones in place, Bendu asks Martin to open the portal.'),
     'ritual-return': ('Cloud Ruler Temple', 'homecoming', 'Bendu returns to the mountain fortress for Martin’s ritual.'),
     'great-delivery': ('The last ingredient', 'paradise', 'Beyond the ruined siege engine, Martin receives the Great Sigil Stone.'),
     'great-victory': ('The battle for Bruma', 'victory', 'The siege engine falls silent as the four gates collapse.'),
