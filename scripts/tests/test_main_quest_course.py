@@ -300,6 +300,17 @@ class DeliveryTest(unittest.TestCase):
         player['position'][1] = 30
         check_state(state, 'save', looted=True, crossed=True)
 
+    def test_valdemar_waits_for_the_spirit_at_the_guardian_before_saving(self):
+        from unittest.mock import Mock, call
+        g = Mock()
+        course.valdemar(g)
+        path = course.route('valdemar')
+        self.assertEqual(g.method_calls[1:], [
+            call.walk(path), call.mark(), call.kill('0364bf', 55, reach=118, counter=True),
+            call.wait(g.mark.return_value, f'moveto ref={form(0x364BE)} marker={form(0x364BF)}'),
+            call.walk(path[-2:-1]), call.move('aim 0364be 78'),
+            call.shot('valdemar'), call.save('ValdemarFreed')])
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

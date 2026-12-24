@@ -8,13 +8,13 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through Sancre Tor entrance | 93 | 130 | 1 | `/mnt/work/openmw/campaigns/main-journal-55/index.html` |
+| Main quest through Valdemar | 100 | 139 | 8 | `/mnt/work/openmw/campaigns/main-journal-56/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
 Last Brethren and Turret. The original report in
 `/mnt/work/openmw/campaigns/ctest/campaign-tests/main-2mj5e676` and the
-rebuilt journal agree on all 93 chapters. The main runner was unchanged
+rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner was unchanged
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
@@ -30,7 +30,9 @@ CasnarFreed through chapter 98 (`main-auto373`) to PrisonEntrance. The
 first attempt of `main-auto372` fought two blocking ghosts and resumed
 walking after each. The final route uses the normal timeout over rubble.
 Chapter 99 (`main-auto375`) verified the prison lever, Kastav’s defeat,
-key transfer and passage through the locked door. Resume from BeyondPrisonDoor.
+key transfer and passage through the locked door. Chapter 100
+(`main-auto376`) reloaded BeyondPrisonDoor and verified Valdemar as the
+third freed Blade at stage 52. Continue from ValdemarFreed to the Catacombs.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the
@@ -667,7 +669,7 @@ resumptions from earned checkpoints as the route was extended.
 Use the same worker and the Warrior save earned in the December 16 prison
 playthrough. This route starts **after** the tutorial, at difficulty zero. The
 `keeper`, `unlock`, `stone`, `plaza`, `recovery`, `quarters`, `bunks`, `flight` and
-`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus`, `casnar`, `prison-entrance` and `warden` chapters use −100 for combat.
+`last-brethren`, `scamps`, `bruma-gate`, `bruma-bridge`, `turret`, `west-road`, `fury-spike`, `rending-halls`, `hall-ascent`, `blade-crossing`, `upper-tower`, `dark-salvation`, `sigil-keeper`, `sigil-climb`, `sancre-ridge`, `sancre-entry`, `rielus`, `casnar`, `prison-entrance`, `warden` and `valdemar` chapters use −100 for combat.
 The journal records the difficulty for each chapter.
 It shares the Brotherhood runner’s display isolation, movement, map reader,
 hash checks, resume protocol and HTML generator.

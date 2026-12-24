@@ -2923,6 +2923,19 @@ def warden(g):
     g.save('BeyondPrisonDoor')
 
 
+def valdemar(g):
+    g.wait(0, 'Course player SancreTor03 ', 180)
+    path = route('valdemar')
+    g.walk(path)
+    pos = g.mark()
+    g.kill('0364bf', 55, reach=118, counter=True)
+    g.wait(pos, f'moveto ref={form(0x364BE)} marker={form(0x364BF)}')
+    g.walk(path[-2:-1])
+    g.move('aim 0364be 78')
+    g.shot('valdemar')
+    g.save('ValdemarFreed')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3144,6 +3157,12 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'ValdemarFreed':
+            check_freed_blades(state, 0x35D91, 3)
+            if saving:
+                verify_events(out / 'process.log', ['actor=' + form(0x364BF) + ' killer=dynamic:player',
+                    f'setstage quest={form(0x1E72B)} stage=52',
+                    f'moveto ref={form(0x364BE)} marker={form(0x364BF)}'])
         elif path.stem in ('WardenDefeated', 'KastavKeyTaken', 'BeyondPrisonDoor'):
             from verify_sancre_prison_key import check_state as check_prison_key
             check_freed_blades(state, 0x35D91, 2)
@@ -3796,6 +3815,7 @@ CHAPTERS = {
     'casnar': (casnar, ['CasnarFreed']),
     'prison-entrance': (prison_entrance, ['PrisonEntrance']),
     'warden': (warden, ['WardenDefeated', 'KastavKeyTaken', 'BeyondPrisonDoor']),
+    'valdemar': (valdemar, ['ValdemarFreed']),
 }
 
 
@@ -3805,4 +3825,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100})
