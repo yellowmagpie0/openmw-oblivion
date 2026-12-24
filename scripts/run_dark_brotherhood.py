@@ -1436,7 +1436,20 @@ def augusta(g):
 
 def atraena(g):
     g.wait(0, 'Course player ICTalosPlazaTheTiberSeptimHotel', 180)
-    time.sleep(4)
+    # Ulen can attack after entering the hotel. Don't try to wait in combat.
+    try:
+        g.wait(0, 'melee hit committed: actor=' + FORM + '01fc5e .*victim=dynamic:player', 12)
+    except TimeoutError:
+        pass
+    else:
+        g.walk([(904,1201,172)])
+        pos = g.move('stance')
+        if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
+            g.key('f')
+            time.sleep(1)
+        g.kill('01fc5e', 55, reach=120, counter=True)
+        time.sleep(2)
+        sheathe(g)
     g.rest(24)
     g.rest(9)
     g.walk([(903,1705,175)])

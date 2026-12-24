@@ -10,6 +10,29 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    def test_atraena_only_defends_against_ulen_after_a_direct_hit(self):
+        from unittest.mock import call
+        for attacked in (False, True):
+            with self.subTest(attacked=attacked), patch.object(course.time, 'sleep'), \
+                    patch.object(course, 'charm') as charm, patch.object(course, 'sheathe') as sheathe:
+                g = Mock()
+                g.wait.side_effect = [None, None if attacked else TimeoutError(), (None, 'false')]
+                course.atraena(g)
+                hit = g.wait.call_args_list[1].args[1]
+                line = f'melee hit committed: actor={course.FORM}01fc5e id=9 victim=dynamic:player'
+                self.assertRegex(line, hit)
+                self.assertNotRegex(line.replace('01fc5e', '02f879'), hit)
+                self.assertNotRegex(line.replace('dynamic:player', 'other'), hit)
+                if attacked:
+                    g.kill.assert_called_once_with('01fc5e', 55, reach=120, counter=True)
+                    sheathe.assert_called_once_with(g)
+                else:
+                    g.kill.assert_not_called()
+                    sheathe.assert_not_called()
+                self.assertEqual(g.rest.call_args_list, [call(24), call(9)])
+                charm.assert_called_once_with(g, '02f879', '02ff13', 410)
+                g.save.assert_called_once_with('Atraena')
+
     def test_dreth_approach_clears_greeting_radius_even_with_step_tolerance(self):
         from math import dist
         g = Mock()

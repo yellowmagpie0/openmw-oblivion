@@ -499,6 +499,11 @@ office door on all three approaches. In `dark-auto502` sneaking from
 the courtyard stalled twice. On attempt three the revised route cleared
 the steps before sneaking. Manual picks opened 02c415 and 08696e,
 and the Desk save passed the stage and inventory checks.
+CTest 41 completed 26 chapters before Ulen attacked on all three
+Atraena attempts. Combat blocked the hotel wait. Run 505 missed with
+the dagger across the counter, then stepped into the open lobby after
+the first hit on retry. The player defended against Ulen, waited both
+intervals and obtained Atraena’s clue with zero bounty.
 CTest 40 stopped after 14 chapters on the sewer stairs. Probe 503
 recorded a 15-point Strength penalty, leaving 200 capacity for 220.35
 weight. Run 504 dropped spare greaves and boots through the inventory
