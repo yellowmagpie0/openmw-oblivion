@@ -2059,15 +2059,19 @@ def last_brethren(g):
     west = north = by_crates = False
     if not close.search(g.since(0)):
         x, y = location('098207')
+        orc_x = x
         west = x < 700
         north = 700 <= x < 1250 and y > 2450
         by_crates = 700 <= x < 1100 and 2250 < y <= 2450
-    sentry_west = sentry_north = False
+    sentry_west = sentry_north = behind_orc = False
     if not attack.search(g.since(0)):
         x, y = location('098208')
         sentry_west = x < 700
         sentry_north = 700 <= x < 1250 and y > 2450
-    sentry_first = (west or north or by_crates) and not sentry_west
+        # Both can crowd the crates. From the east, the nearer Orc
+        # blocks the approach to a sentry standing just behind him.
+        behind_orc = by_crates and x < orc_x and 2250 < y <= 2450
+    sentry_first = (west or north or by_crates) and not sentry_west and not behind_orc
 
     def fight_sentry():
         if sentry_north:

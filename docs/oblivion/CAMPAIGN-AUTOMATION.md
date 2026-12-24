@@ -123,6 +123,11 @@ On the discarded east route the Blood Fountain animation played at
 at 65.37. The western crossing does not depend on the fountain.
 The Python gate passed 892 tests at 208c452f9c in `dark-auto-python50`.
 
+Main CTest 51 stopped after 66 chapters. Both enemies stood by the
+crates in Gutted Mine. The nearer Orc blocked the path to the sentry
+on three attempts. Run 657 from the same Deep save fought the Orc first
+and verified FourthBrother and Freed without a retry.
+
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
 cleared the room. In `main-auto398` the player defeated 08319d and Baurus
