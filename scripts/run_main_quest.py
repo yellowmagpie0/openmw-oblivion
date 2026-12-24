@@ -3635,6 +3635,21 @@ def great_sigillum(g):
     g.save('BeforeGreatSigilStone')
 
 
+def great_victory(g):
+    from verify_great_gate_victory import GREAT_GATE, GATES, STONE
+    g.wait(0, 'Course player MQ14OblivionCitadelLord ', 180)
+    pos = g.move('use 03844f')
+    g.wait(pos, f'setstage quest={GREAT_GATE} stage=45')
+    time.sleep(1.5)
+    g.shot('victory')
+    g.wait(pos, f'additem owner=dynamic:player:.* item={form(STONE)} count=1')
+    g.save('GreatSigilStoneTaken')
+    g.wait(pos, f'closed-oblivion-gate ref={GATES[-1]}', 120)
+    g.wait(pos, 'Course player BrumaMQ13Battlefield02 ', 90)
+    time.sleep(2)
+    g.save('BattleOfBrumaWon')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3936,6 +3951,16 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem in ('GreatSigilStoneTaken', 'BattleOfBrumaWon'):
+            from verify_great_gate_victory import verify_collapse, verify_state as victory_state
+            if path.stem == 'GreatSigilStoneTaken':
+                victory_state(state, path, 45, 0x0165A0)
+            else:
+                victory_state(state, path, 50, 0x0044F1)
+                if saving:
+                    verify_collapse(out / 'process.log', state['player']['reference'])
+                else:
+                    victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
         elif path.stem in GREAT_GATE_CELLS:
             siege_elapsed = verify_gate_timer(out, path, state, saving, siege_elapsed)
         elif path.stem in ('SecondGateOpen', 'ThirdGateOpen', 'GreatGateOpen'):
@@ -4817,6 +4842,7 @@ CHAPTERS = {
     'breaker-key': (breaker_key, ['SigilKeeperKey']),
     'vaults': (vaults, ['VaultsOfEndTimes', 'WorldBreakerBalcony']),
     'great-sigillum': (great_sigillum, ['GreatSigillum', 'BeforeGreatSigilStone']),
+    'great-victory': (great_victory, ['GreatSigilStoneTaken', 'BattleOfBrumaWon']),
 }
 
 
@@ -4826,4 +4852,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100})

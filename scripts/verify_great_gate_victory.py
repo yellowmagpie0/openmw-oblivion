@@ -12,7 +12,10 @@ GATES = tuple(map(form, (0x02756E, 0x027574, 0x027571, 0x02756F)))
 
 
 def verify(path, stage, cell):
-    state = load_save(path)
+    verify_state(load_save(path), path, stage, cell)
+
+
+def verify_state(state, path, stage, cell):
     player = state["player"]
     quest = next(q for q in state["quests"] if q["quest"] == GREAT_GATE)
     require(quest["stage"] == stage and quest["running"] and 40 not in quest["completed_stages"],
@@ -32,6 +35,15 @@ def verify(path, stage, cell):
                     f"{path}: missing gate collapse for {gate}")
 
 
+def verify_collapse(log, player, *, include_entrance=False):
+    prefix = [f"result=teleport ref={form(0x017165)}"] if include_entrance else []
+    verify_events(log, [*prefix, f"setstage quest={GREAT_GATE} stage=45",
+                        f"additem owner={player} item={form(STONE)} count=1",
+                        f"closed-oblivion-gate ref={GATES[0]} exit={form(0x045FF6)}",
+                        f"setstage quest={GREAT_GATE} stage=48", f"setstage quest={GREAT_GATE} stage=50",
+                        *(f"closed-oblivion-gate ref={gate}" for gate in GATES[1:])])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("before", "taken", "returned", "reloaded", "log"):
@@ -41,10 +53,5 @@ if __name__ == "__main__":
     verify(args.taken, 45, 0x0165A0)
     verify(args.returned, 50, 0x0044F1)
     verify(args.reloaded, 50, 0x0044F1)
-    verify_events(args.log, [f"result=teleport ref={form(0x017165)}",
-                            f"setstage quest={GREAT_GATE} stage=45",
-                            f"additem owner=dynamic:player:0000000000000001 item={form(STONE)} count=1",
-                            f"closed-oblivion-gate ref={GATES[0]} exit={form(0x045FF6)}",
-                            f"setstage quest={GREAT_GATE} stage=48", f"setstage quest={GREAT_GATE} stage=50",
-                            *(f"closed-oblivion-gate ref={gate}" for gate in GATES[1:])])
+    verify_collapse(args.log, "dynamic:player:0000000000000001", include_entrance=True)
     print("Verified the timed retrieval, one Great Sigil Stone, the Bruma victory journal and all four gate collapses through reload.")

@@ -728,6 +728,21 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(course.verify_gate_timer(Path('.'), save, state, True, 460), 500)
             events.assert_called_once_with(Path('process.log'), [f'actor={keeper["key"]} killer=dynamic:player'])
 
+    @unittest.mock.patch.object(course.time, 'sleep')
+    def test_great_victory_requires_the_last_gate_to_close_before_saving_victory(self, sleep):
+        from unittest.mock import Mock, call
+        from verify_great_gate_victory import GATES
+        g = Mock()
+        course.great_victory(g)
+        g.move.assert_called_once_with('use 03844f')
+        self.assertEqual(g.save.call_args_list, [call('GreatSigilStoneTaken'), call('BattleOfBrumaWon')])
+        g.reset_mock()
+        g.wait.side_effect = [None, None, None, TimeoutError('gate still open')]
+        with self.assertRaises(TimeoutError):
+            course.great_victory(g)
+        g.wait.assert_called_with(g.move.return_value, f'closed-oblivion-gate ref={GATES[-1]}', 120)
+        g.save.assert_called_once_with('GreatSigilStoneTaken')
+
     def test_great_sigillum_stops_before_activation(self):
         from unittest.mock import Mock, call, patch
         g = Mock()

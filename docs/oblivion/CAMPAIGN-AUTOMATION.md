@@ -83,7 +83,13 @@ timing issues. The replay verifies player credit and both inventories.
 Chapter 135 (`main-auto636`) climbed the Vaults on attempt one. Both
 teleports and the inner door animation verified. Chapter 136
 (`main-auto637`) climbed from the balcony to the Great Sigil Stone on
-attempt one. Resume from BeforeGreatSigilStone with 743 seconds elapsed.
+attempt one with 743 seconds elapsed. Chapter 137 restored the climb’s
+difficulty (−100) through the stone pickup after two defenders killed
+the player in run 638 at 0. Runs 639 and 640 each passed on the first
+try. Run 640 photographed the release before the wreck obscured the
+view. Both saves verified, including stage 45, one stone, a stopped
+timer, the return to Bruma and all four collapses. Continue from
+BattleOfBrumaWon in `main-auto640`.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
