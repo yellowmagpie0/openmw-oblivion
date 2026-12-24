@@ -4300,7 +4300,7 @@ def dragonfires(g):
     # door. Meet him on the way in before the journal advances on its own.
     ocato = re.compile(f'Native dialogue menu: actor={FORM}01469a info={FORM}0adc5c')
     if not ocato.search(g.since(0)):
-        g.move('approach 01469a', 45, interrupt=ocato)
+        g.move('talk 01469a', 45, interrupt=ocato)
     g.dialogue(0, '0adc5c')
     for info in ('0add1a', '0add1d', '0add45', '0add46', '0add1e'):
         g.key('1')

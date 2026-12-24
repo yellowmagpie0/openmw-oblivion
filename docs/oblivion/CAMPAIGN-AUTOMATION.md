@@ -22,6 +22,11 @@ CatacombsHall without a fight. Both attempts in 719 detected and
 defeated 0B12DA after 0B12D8. The first still stalled on rubble and
 the second verified PrisonReturn and CatacombsHall.
 
+Run `main-auto730` reached the outro three times. Ocato was recovering
+from unconsciousness and did not greet Bendu before stage 80. Run 731
+initiated the conversation when needed, heard the commission and
+verified DragonfiresRelit on attempt one.
+
 Run `main-auto717` was pinned by four attackers on the temple steps.
 Runs 720–728 tested the approach and inventory controls. Run 729
 cleared the steps, used three Weak Potions of Healing and reached the

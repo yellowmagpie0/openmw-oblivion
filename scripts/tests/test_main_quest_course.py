@@ -924,6 +924,22 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'siege guard'):
             course.check_commission(state, 10)
 
+    @unittest.mock.patch.object(course.time, 'sleep')
+    def test_greet_ocato_only_if_he_has_not_started_the_conversation(self, sleep):
+        from unittest.mock import ANY, Mock, call
+        for greeted in (True, False):
+            with self.subTest(greeted=greeted):
+                game = Mock()
+                greeting = f'Native dialogue menu: actor={course.FORM}01469a info={course.FORM}0adc5c'
+                game.since.return_value = greeting if greeted else ''
+                course.dragonfires(game)
+                talk = call('talk 01469a', 45, interrupt=ANY)
+                self.assertEqual(game.move.call_args_list.count(talk), int(not greeted))
+                if not greeted:
+                    self.assertRegex(greeting, game.move.call_args.kwargs['interrupt'])
+                game.dialogue.assert_any_call(0, '0adc5c')
+                game.save.assert_called_once_with('DragonfiresRelit')
+
     def test_dragonfires_requires_full_sequence_avatar_and_commission(self):
         from verify_dragonfires_finale import check_ending
         main = {'quest': form(0x2A38F), 'stage': 100, 'running': False,
