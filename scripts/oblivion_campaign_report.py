@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'secret-exit': ('The hidden passage', 'escape', 'Two hidden walls slide back, revealing the way out of Miscarcand.'),
     'king-key': ('The fallen king', 'king', 'The King of Miscarcand holds the key to a way out of the ruins.'),
     'welkynd': ('The Great Welkynd Stone', 'crystal', 'Taking the stone seals the pit gates and awakens the guardians.'),
     'morimath': ('Morimath', 'morimath', 'The western passage leads into the heart of Miscarcand.'),

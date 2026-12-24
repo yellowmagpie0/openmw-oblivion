@@ -563,6 +563,21 @@ class DeliveryTest(unittest.TestCase):
         king['inventory'].clear()
         check_escape(state, 'save', before=False, interior=True)
 
+    def test_miscarcand_exit_unlocks_the_gate_and_requires_both_hidden_walls(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk') as walk:
+            course.secret_exit(g)
+        self.assertEqual(sum([c.args[1] for c in walk.call_args_list], []), course.route('kings-passage'))
+        self.assertEqual(g.move.call_args_list, [call('use 0c58ba'), call('use 0162fc'), call('use 016123')])
+        g.save.assert_called_once_with('EscapedMiscarcand')
+        trace = Mock()
+        for wall in ('09382c', '09382d'):
+            trace.read_text.return_value = '\n'.join(event for event in course.SECRET_EXIT_EVENTS
+                                                      if 'ref=' + course.FORM + wall not in event)
+            with self.assertRaisesRegex(ValueError, wall):
+                course.verify_events(trace, course.SECRET_EXIT_EVENTS)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

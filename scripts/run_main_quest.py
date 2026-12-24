@@ -3241,6 +3241,30 @@ def king_key(g):
     g.save('MiscarcandKingKey')
 
 
+SECRET_EXIT_EVENTS = [
+    'result=animated ref=' + form(0xC58BA),
+    'result=teleport ref=' + form(0x162FC),
+    f'activate-script ref={form(0x9382C)} activator={form(0x9386C)}',
+    f'activate-script ref={form(0x9382D)} activator={form(0x9382C)}',
+    'result=teleport ref=' + form(0x16123),
+]
+
+
+def secret_exit(g):
+    g.wait(0, 'Course player Miscarcand03 ', 180)
+    path = route('kings-passage')
+    gallery_walk(g, path[:16])
+    pos = g.move('use 0c58ba')
+    g.wait(pos, SECRET_EXIT_EVENTS[0])
+    time.sleep(3)
+    gallery_walk(g, path[16:])
+    cross(g, '0162fc', 'Miscarcand01')
+    g.walk(route('secret-exit'))
+    cross(g, '016123', 'MiscarcandExterior02')
+    g.shot('escape')
+    g.save('EscapedMiscarcand')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3462,6 +3486,11 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'EscapedMiscarcand':
+            from verify_miscarcand_escape import check_escape
+            check_escape(state, path, before=False, interior=False)
+            if saving:
+                verify_events(out / 'process.log', SECRET_EXIT_EVENTS)
         elif path.stem in ('KingsPassage', 'MiscarcandKingKey'):
             from verify_miscarcand_escape import check_escape, KING as king_ref
             check_escape(state, path, before=path.stem == 'KingsPassage', interior=True)
@@ -4227,6 +4256,7 @@ CHAPTERS = {
     'morimath': (morimath, ['MorimathEntrance']),
     'welkynd': (welkynd, ['BeforeGreatStone', 'GreatWelkyndStone']),
     'king-key': (king_key, ['KingsPassage', 'MiscarcandKingKey']),
+    'secret-exit': (secret_exit, ['EscapedMiscarcand']),
 }
 
 
@@ -4236,4 +4266,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100})
