@@ -2976,6 +2976,29 @@ def alain(g):
     g.save('AlainFreed')
 
 
+SHRINE_STAGES = [f'setstage quest={form(0x1E72B)} stage={stage}' for stage in (55, 56, 70, 80)]
+
+
+def tiber_tomb(g):
+    g.wait(0, 'Course player SancreTor04 ', 180)
+    g.walk(ALAIN_STAIRS[-3::-1])
+    cross(g, '033ca8', 'SancreTor02')
+    g.walk(route('catacombs-hall')[::-1])
+    cross(g, '0344b2', 'SancreTorHub')
+    g.walk(route('shrine-hall'))
+    pos = g.mark()
+    cross(g, '03c03e', 'SancreTorTomb')
+    g.wait(pos, SHRINE_STAGES[2], 480)
+    g.save('ShrineDispelled')
+    g.walk(route('tiber-tomb'))
+    g.move('aim 033c3e 15')
+    g.shot('armor')
+    pos = g.move('use 033c3e')
+    g.wait(pos, SHRINE_STAGES[3])
+    time.sleep(1)
+    g.save('ArmorRecovered')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3197,6 +3220,14 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem in ('ShrineDispelled', 'ArmorRecovered'):
+            from verify_sancre_shrine import ARMOR, check as check_shrine
+            check_shrine(path, 70 if path.stem == 'ShrineDispelled' else 80)
+            if saving and path.stem == 'ArmorRecovered':
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(0x33CA8),
+                    'result=teleport ref=' + form(0x344B2), 'result=teleport ref=' + form(0x3C03E),
+                    *SHRINE_STAGES[:3], 'inventory add event: item=' + form(ARMOR), SHRINE_STAGES[3],
+                    'interaction: kind=take result=taken ref=' + form(0x33C3E)])
         elif path.stem == 'AlainFreed':
             from verify_sancre_shrine import check as check_shrine
             check_freed_blades(state, 0x33C05, 4)
@@ -3871,6 +3902,7 @@ CHAPTERS = {
     'valdemar': (valdemar, ['ValdemarFreed']),
     'catacombs-hall': (catacombs_hall, ['PrisonReturn', 'CatacombsHall']),
     'alain': (alain, ['AlainFreed']),
+    'tiber-tomb': (tiber_tomb, ['ShrineDispelled', 'ArmorRecovered']),
 }
 
 

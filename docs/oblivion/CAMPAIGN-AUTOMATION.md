@@ -36,7 +36,9 @@ third freed Blade at stage 52. The broad Python gate
 passed 838 tests at 93b0338ea5 in `dark-auto-python46`. Chapter 101
 (`main-auto378`) returned through the prison and entered the Catacombs.
 Chapter 102 (`main-auto379`) verified all four freed Blades and three
-disabled barriers. Continue from AlainFreed to the shrine.
+disabled barriers. Chapter 103 (`main-auto380`) verified
+all four arrivals, the dispelled barrier and the transfer of Tiber Septim’s
+armor script to inventory. Continue from ArmorRecovered to the road.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the

@@ -345,6 +345,25 @@ class DeliveryTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, '4 freed Blades'):
                     course.check_freed_blades(state, 0x33C05, 4)
 
+    def test_tomb_waits_for_dispelling_before_taking_the_armor(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.tiber_tomb(g)
+        self.assertEqual([c for c in g.method_calls if c[0] in ('move', 'save')], [
+            call.move('use 033ca8'), call.move('use 0344b2'), call.move('use 03c03e'),
+            call.save('ShrineDispelled'), call.move('aim 033c3e 15'),
+            call.move('use 033c3e'), call.save('ArmorRecovered')])
+        g.reset_mock()
+        def stalled(pos, event, *args):
+            if event.endswith('stage=70'):
+                raise TimeoutError('barrier')
+        g.wait.side_effect = stalled
+        with self.assertRaisesRegex(TimeoutError, 'barrier'):
+            course.tiber_tomb(g)
+        g.save.assert_not_called()
+        self.assertNotIn(call.move('use 033c3e'), g.method_calls)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
