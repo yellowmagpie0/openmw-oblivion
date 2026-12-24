@@ -3869,11 +3869,11 @@ def escape_cage(g):
     g.save('EldamilRemovesBands')
 
 
-def check_eldamil(state, freed):
+def check_eldamil(state, freed, cell=0x3AF12):
     from verify_paradise_bands import BANDS, PARADISE
     quest = next(q for q in state['quests'] if q['quest'] == PARADISE)
     player = state['player']
-    require(player['cell'] == form(0x3AF12) and player['actor_values']['health.current'] > 0
+    require(player['cell'] == form(cell) and player['actor_values']['health.current'] > 0
             and quest['running'] and quest['stage'] == (72 if freed else 68), 'Unexpected grotto or stage')
     require(count(player, BANDS) == int(not freed), 'Wrong number of bands after the cage')
     require(any(a['actor'] == form(0x3C808) and a['phase'] == 0 for a in state['native_actor_life']),
@@ -3881,6 +3881,21 @@ def check_eldamil(state, freed):
     if freed:
         require(quest['completed_stages'][-3:] == [68, 70, 72] and form(0x473C7) in state['spoken_dialogue_infos'],
                 'Missing Eldamil’s agreement to help')
+
+
+def terrace(g):
+    g.wait(0, 'Course player ParadiseGrotto03 ', 180)
+    g.move('idle', 60)
+    heal_minor_wounds(g)
+    g.walk(route('grotto-depths'))
+    g.save('GrottoDepths')
+    g.walk(route('grotto-ascent'))
+    cross(g, '03afec', 'ParadiseHilltop')
+    g.move('idle', 60)
+    g.wait(g.mark(), 'Course player ParadiseHilltop ', 60)
+    time.sleep(2)
+    g.shot('terrace')
+    g.save('TerraceOfTheDawn')
 
 
 def closure_award(log):
@@ -4195,6 +4210,14 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'GrottoDepths':
+            check_eldamil(state, True)
+            require(math.dist(state['player']['position'][:3], route('grotto-depths')[-1]) < 100,
+                    'Missed the bend in the lower grotto')
+        elif path.stem == 'TerraceOfTheDawn':
+            check_eldamil(state, True, 0x3686C)
+            if saving:
+                verify_events(out / 'process.log', [f'result=teleport ref={form(0x3AFEC)}'])
         elif path.stem in ('BeyondPrisonerCage', 'EldamilRemovesBands'):
             from verify_paradise_bands import BANDS, PARADISE
             check_eldamil(state, path.stem == 'EldamilRemovesBands')
@@ -5200,6 +5223,7 @@ CHAPTERS = {
     'eldamil': (eldamils_offer, ['EldamilsOffer']),
     'prisoner-cage': (prisoner_cage, ['OverseersInspection', 'CageEntry', 'AfterCageRide']),
     'escape-cage': (escape_cage, ['BeyondPrisonerCage', 'EldamilRemovesBands']),
+    'terrace': (terrace, ['GrottoDepths', 'TerraceOfTheDawn']),
 }
 
 
@@ -5209,4 +5233,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100, 'vaults': -100, 'great-sigillum': -100, 'great-victory': -100, 'garden-hill': -50, 'kathutet': -100, 'chosen-bands': -100, 'eldamil': -100, 'escape-cage': -100, 'terrace': -100})

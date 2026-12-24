@@ -797,6 +797,16 @@ class DeliveryTest(unittest.TestCase):
             g.dialogue.assert_called_with(g.move.return_value, '0473c7')
             g.save.assert_called_with('EldamilRemovesBands')
 
+    def test_terrace_crosses_the_lower_grotto_and_returns_to_daylight(self):
+        from unittest.mock import Mock, patch, call
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'heal_minor_wounds'):
+            course.terrace(g)
+        self.assertEqual(g.walk.call_args_list, [call(course.route('grotto-depths')), call(course.route('grotto-ascent'))])
+        self.assertEqual(g.save.call_args_list, [call('GrottoDepths'), call('TerraceOfTheDawn')])
+        g.move.assert_any_call('use 03afec')
+        g.shot.assert_called_once_with('terrace')
+
     def test_eldamil_must_remove_the_bands_and_join_the_player(self):
         from verify_paradise_bands import PARADISE, BANDS
         quest = {'quest': PARADISE, 'running': True, 'stage': 68, 'completed_stages': [68]}

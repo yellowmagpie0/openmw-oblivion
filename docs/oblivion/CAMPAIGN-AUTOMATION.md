@@ -129,7 +129,10 @@ raised cage on reload, stage 68 resurrection, removal of the bands and
 Eldamil joining at stage 72. Run 662 exposed a blocked bend and the
 OnUnequip warning from 03c802. The message incorrectly says the bands
 are locked after removal. The driver acknowledges it when visible and
-checks the inventory independently. Continue from EldamilRemovesBands.
+checks the inventory independently. Chapter 148 (`main-auto664`, −100)
+reached the terrace on attempt two after shifting two points south at
+the upper bend. Only 3.91 health remained. The player has no Amulet
+and Mankar is in 01fb1e without fixture edits. Resume from TerraceOfTheDawn.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
