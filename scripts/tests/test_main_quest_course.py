@@ -797,6 +797,22 @@ class DeliveryTest(unittest.TestCase):
             g.dialogue.assert_called_with(g.move.return_value, '0473c7')
             g.save.assert_called_with('EldamilRemovesBands')
 
+    def test_palace_rejects_missing_mankar_and_an_inherited_amulet(self):
+        from verify_paradise_return import MANKAR, PARADISE, AMULET
+        cell = form(0x1FB1E)
+        state = {'quests': [{'quest': PARADISE, 'stage': 75, 'running': True}],
+                 'spoken_dialogue_infos': [form(0x473C2)],
+                 'player': {'cell': cell, 'actor_values': {'health.current': 100}, 'inventory': []},
+                 'references': [{'key': MANKAR, 'cell': cell, 'enabled': True}]}
+        course.check_palace(state)
+        state['references'][0]['cell'] = form(1)
+        with self.assertRaisesRegex(ValueError, 'Mankar'):
+            course.check_palace(state)
+        state['references'][0]['cell'] = cell
+        state['player']['inventory'].append({'base': form(AMULET), 'count': 1})
+        with self.assertRaisesRegex(ValueError, 'Amulet'):
+            course.check_palace(state)
+
     def test_terrace_crosses_the_lower_grotto_and_returns_to_daylight(self):
         from unittest.mock import Mock, patch, call
         g = Mock()

@@ -3898,6 +3898,43 @@ def terrace(g):
     g.save('TerraceOfTheDawn')
 
 
+def palace(g):
+    g.wait(0, 'Course player ParadiseHilltop ', 180)
+    g.move('idle', 60)
+    time.sleep(2)
+    g.rest(1)
+    greeting = re.compile(f'Native dialogue menu: actor={FORM}046673 info={FORM}0473c2')
+    invited = False
+    for point in route('palace'):
+        command = 'step ' + ' '.join(map(str, point))
+        if not invited:
+            g.move(command, interrupt=greeting)
+            if not greeting.search(g.since(0)):
+                continue
+            g.dialogue(0, '0473c2')
+            g.shot('invitation')
+            g.click(987,656)
+            time.sleep(1)
+            invited = True
+        g.move(command)
+    if not invited:
+        raise TimeoutError('Missed Ruma’s invitation')
+    cross(g, '037841', 'ParadiseCamoranFortress')
+    g.save('CaracAgaialor')
+
+
+def check_palace(state):
+    from verify_paradise_return import AMULET, MANKAR, PARADISE
+    quest = next(q for q in state['quests'] if q['quest'] == PARADISE)
+    require(quest['running'] and quest['stage'] == 75 and form(0x473C2) in state['spoken_dialogue_infos'],
+            'Ruma did not invite us inside')
+    player = state['player']
+    require(player['cell'] == form(0x1FB1E) and player['actor_values']['health.current'] > 0
+            and count(player, AMULET) == 0, 'Unexpected palace entry or duplicate Amulet')
+    require(any(r['key'] == MANKAR and r['cell'] == player['cell'] and r['enabled'] for r in state['references']),
+            'Mankar is missing from Carac Agaialor')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4210,6 +4247,11 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'CaracAgaialor':
+            check_palace(state)
+            if saving:
+                verify_events(out / 'process.log', [f'Native dialogue menu: actor={form(0x46673)} info={form(0x473C2)}',
+                                                    f'result=teleport ref={form(0x37841)}'])
         elif path.stem == 'GrottoDepths':
             check_eldamil(state, True)
             require(math.dist(state['player']['position'][:3], route('grotto-depths')[-1]) < 100,
@@ -5224,6 +5266,7 @@ CHAPTERS = {
     'prisoner-cage': (prisoner_cage, ['OverseersInspection', 'CageEntry', 'AfterCageRide']),
     'escape-cage': (escape_cage, ['BeyondPrisonerCage', 'EldamilRemovesBands']),
     'terrace': (terrace, ['GrottoDepths', 'TerraceOfTheDawn']),
+    'palace': (palace, ['CaracAgaialor']),
 }
 
 
