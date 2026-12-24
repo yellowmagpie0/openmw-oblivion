@@ -6,7 +6,10 @@ from verify_noon_inscription import form, load_save, require, verify_events
 
 
 def verify_save(path):
-    state = load_save(path)
+    check_survivors(load_save(path), path)
+
+
+def check_survivors(state, path="survivors"):
     refs = {r["key"]: r for r in state["references"]}
     for actor in (0x31BC6, 0x31BC8):
         require(refs[form(actor)]["custom_state"].get("obscript.no_rumors") is False,

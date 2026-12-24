@@ -4192,6 +4192,28 @@ def dragonfires(g):
     g.save('DragonfiresRelit')
 
 
+def armor_commission(g):
+    from verify_imperial_dragon_armor import QUEST
+    g.wait(0, 'Course player ICTempleDistrictTempleOfTheOneMQ16 ', 180)
+    g.move('idle', 60)
+    time.sleep(2)
+    g.walk([(400,-270,-29), (650,146,-29)])
+    g.move('aim 062c7d 420')
+    g.shot('statue')
+    for _ in range(14):
+        g.rest(24)
+    g.wait(0, f'setstage quest={QUEST} stage=20')
+    g.shot('ready')
+    g.save('ImperialArmorReady')
+
+
+def check_commission(state, stage):
+    from verify_dragonfires_survivors import check_survivors
+    from verify_imperial_dragon_armor import check_state
+    check_survivors(state)
+    check_state(state, stage)
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4504,13 +4526,17 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'ImperialArmorReady':
+            check_commission(state, 20)
         elif path.stem == 'DragonfiresRelit':
             from verify_dragonfires_finale import check_ending, check_battle
             check_ending(state)
             if saving:
                 check_battle(out / 'process.log')
             else:
-                check_ending(loaded_snapshot(out))
+                restored = loaded_snapshot(out)
+                check_ending(restored)
+                check_commission(restored, 10)
         elif path.stem == 'TempleOfTheOne':
             check_temple_entry(state)
         elif path.stem == 'MartinsLastHope':
@@ -5567,6 +5593,7 @@ CHAPTERS = {
     'last-hope': (last_hope, ['MartinsLastHope']),
     'temple-dash': (temple_dash, ['TempleOfTheOne']),
     'dragonfires': (dragonfires, ['DragonfiresRelit']),
+    'armor-commission': (armor_commission, ['ImperialArmorReady']),
 }
 
 

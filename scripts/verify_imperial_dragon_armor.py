@@ -11,7 +11,10 @@ LIGHT = (0xADD50, 0xADE2A, 0xADE26, 0xADE27, 0xADDA3)
 
 
 def check(path, stage, worn=False):
-    state = load_save(path)
+    check_state(load_save(path), stage, worn, path)
+
+
+def check_state(state, stage, worn=False, path="armor"):
     player = state["player"]
     refs = {r["key"]: r for r in state["references"]}
     quest = next(q for q in state["quests"] if q["quest"] == QUEST)

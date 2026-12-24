@@ -15,6 +15,7 @@ MAIN_SCENES = {
     'palace-district': ('The burning city', 'district', 'Bendu and Martin fight their way south toward the Temple District.'),
     'last-hope': ('Martin’s last hope', 'dagon', 'With Dagon in the city, Martin has one last use for the Amulet.'),
     'temple-dash': ('The Temple of the One', 'temple-door', 'The two make a desperate run for the temple doors.'),
+    'armor-commission': ('A fortnight in the capital', 'statue', 'Two weeks pass beneath the shattered dome while the Legion smiths finish the armor.'),
     'dragonfires': ('Light the Dragonfires', 'entrance', 'Dagon tears through the temple roof. Martin makes his final stand.'),
     'elder-council': ('The Elder Council', 'messenger', 'A wounded messenger interrupts the audience. The Imperial City is under attack.'),
     'collapse': ('The Amulet of Kings', 'amulet', 'Paradise collapses. Bendu returns the Amulet to Martin at Cloud Ruler Temple.'),

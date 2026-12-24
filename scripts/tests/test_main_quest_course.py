@@ -807,6 +807,35 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_armor_commission_waits_fourteen_days_for_the_reward(self):
+        from unittest.mock import Mock, call, patch
+        from verify_imperial_dragon_armor import QUEST
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.armor_commission(g)
+        self.assertEqual(g.rest.call_args_list, [call(24)] * 14)
+        g.wait.assert_called_with(0, f'setstage quest={QUEST} stage=20')
+        g.save.assert_called_once_with('ImperialArmorReady')
+
+    def test_armor_commission_deadline_and_post_crisis_overrides(self):
+        from verify_imperial_dragon_armor import QUEST
+        state = {
+            'player': {'inventory': [], 'actor_values': {'heavyarmor.base': 45, 'lightarmor.base': 8}},
+            'globals': {form(0x39): 22},
+            'quests': [{'quest': QUEST, 'stage': 10, 'running': True, 'completed_stages': [10]}],
+            'references': [{'key': form(i), 'enabled': False, 'custom_state': {'obscript.no_rumors': False}}
+                           for i in (0x31BC6, 0x31BC8, 0x8FD02, 0x8FD04, 0x31C74)],
+            'script_instances': [
+                {'context': QUEST, 'unit': form(0xADF26) + '@quest', 'locals': [{'value': 36}]},
+                {'context': form(0xC452E), 'unit': form(0xC8921) + '@quest', 'locals': [{'value': 1}]}]}
+        course.check_commission(state, 10)
+        state['globals'][form(0x39)] = 23
+        with self.assertRaisesRegex(ValueError, 'deadline'):
+            course.check_commission(state, 10)
+        state['references'][-1]['enabled'] = True
+        with self.assertRaisesRegex(ValueError, 'siege guard'):
+            course.check_commission(state, 10)
+
     def test_dragonfires_requires_full_sequence_avatar_and_commission(self):
         from verify_dragonfires_finale import check_ending
         main = {'quest': form(0x2A38F), 'stage': 100, 'running': False,
