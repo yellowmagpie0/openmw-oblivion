@@ -16,6 +16,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+From WestRoad, `main-auto689` verified 18 chapters through Judgment,
+then stuck on the north edge of the opening before Casnar three times.
+Run `main-auto692` centered the approach and passed both Casnar and the
+return to PrisonEntrance without retries.
+
 Main CTest 53 stopped after 33 chapters. When the last crab drew Bendu
 out of escort range, he ran into a wall trying to rejoin Baurus. From
 the same Sluice save, runs `main-auto690` and `main-auto691` each passed
