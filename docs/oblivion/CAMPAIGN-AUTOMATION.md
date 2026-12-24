@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through Dragonfires assignment | 151 | 214 | 56 | `/mnt/work/openmw/campaigns/main-journal-64/index.html` |
+| Main quest through Ocato’s armor commission | 157 | 220 | 61 | `/mnt/work/openmw/campaigns/main-journal-65/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,7 +18,7 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapters 94–151 continued from SancreEntry with matching hashes across
+Chapters 94–157 continued from SancreEntry with matching hashes across
 every save transition. Chapters 94–106 freed all four Blades, recovered
 the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
 opened the ruin, claimed the stone, defeated the King and escaped via the
@@ -32,6 +32,7 @@ main-auto{607,608,609,611,613,615,616,617,621}
 main-auto{624,628,629,630,631,635,636,637,640}
 main-auto{642,643,644,646,648,652,656}
 main-auto{659,660,663,664,665,667,668}
+main-auto{672,675,679,681,682}
 ```
 
 Run 606 passed without retries after two dialogue corrections during
@@ -166,7 +167,13 @@ summoners after the conversation but lost the player to Dagon. Chapter
 156 (`main-auto681`, −100) put away the dagger, rested during the lull
 and reached TempleOfTheOne with Martin at stage 40 on attempt one.
 The alternative healing branch for a blocked wait has unit coverage.
-Continue with the farewell and Ocato’s commission.
+Chapter 157 (`main-auto682`) verified the farewell, battle animation
+groups, ending movie, completed journal, surviving avatar and armor
+commission. On attempt one Ocato exhausted his route while the journal
+advanced without the commission. Attempt two met him on the way in and
+turned the camera toward Dagon during the battle. Continue from
+DragonfiresRelit with the two-week reward. The Python gate passed
+926 tests before the camera and approach changes (`dark-auto-python53`).
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
@@ -200,7 +207,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through entry into World Breaker.
+The main quest covers the shore through the end of Light the Dragonfires and the armor commission.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

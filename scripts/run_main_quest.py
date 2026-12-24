@@ -4151,6 +4151,47 @@ def check_temple_entry(state):
             'Martin must reach the Temple of the One alive')
 
 
+def dragonfires(g):
+    from verify_paradise_return import DRAGONFIRES
+    g.wait(0, 'Course player ICTempleDistrictTempleOfTheOneMQ16 ', 180)
+    g.wait(0, f'setstage quest={DRAGONFIRES} stage=45', 120)
+    farewell = re.compile(f'Native dialogue menu: actor={FORM}01e745 info={FORM}08e11f')
+    if not farewell.search(g.since(0)):
+        g.move('talk 01e745', 60, interrupt=farewell)
+    g.dialogue(0, '08e11f')
+    g.shot('farewell')
+    g.click(985,655)
+    for stage, name in ((50, 'entrance'), (54, 'sacrifice'), (58, 'avatar'), (60, 'victory')):
+        g.wait(0, f'setstage quest={DRAGONFIRES} stage={stage}', 180)
+        # The farewell leaves us facing the wall. Looking remains enabled.
+        if stage == 50:
+            g.wait(0, f'playgroup ref={FORM}062c7e group=equip played=true')
+            g.move('aim 062c7e 540')
+        elif stage == 58:
+            g.wait(0, f'playgroup ref={FORM}062c7d group=equip played=true')
+            g.move('aim 062c7d 580')
+            time.sleep(10)
+        time.sleep(2)
+        g.shot(name)
+    g.wait(0, 'playbink video=OblivionOutro.bik', 90)
+    # Ocato can be blocked by the survivors arriving through the same
+    # door. Meet him on the way in before the journal advances on its own.
+    ocato = re.compile(f'Native dialogue menu: actor={FORM}01469a info={FORM}0adc5c')
+    if not ocato.search(g.since(0)):
+        g.move('approach 01469a', 45, interrupt=ocato)
+    g.dialogue(0, '0adc5c')
+    for info in ('0add1a', '0add1d', '0add45', '0add46', '0add1e'):
+        g.key('1')
+        g.dialogue(0, info)
+    g.shot('champion')
+    g.click(942,410)
+    g.dialogue(0, '0add4d')
+    g.shot('commission')
+    g.click(985,655)
+    time.sleep(3)
+    g.save('DragonfiresRelit')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4463,6 +4504,13 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'DragonfiresRelit':
+            from verify_dragonfires_finale import check_ending, check_battle
+            check_ending(state)
+            if saving:
+                check_battle(out / 'process.log')
+            else:
+                check_ending(loaded_snapshot(out))
         elif path.stem == 'TempleOfTheOne':
             check_temple_entry(state)
         elif path.stem == 'MartinsLastHope':
@@ -5518,6 +5566,7 @@ CHAPTERS = {
     'palace-district': (palace_district, ['TempleDistrictBattle']),
     'last-hope': (last_hope, ['MartinsLastHope']),
     'temple-dash': (temple_dash, ['TempleOfTheOne']),
+    'dragonfires': (dragonfires, ['DragonfiresRelit']),
 }
 
 

@@ -807,6 +807,26 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_dragonfires_requires_full_sequence_avatar_and_commission(self):
+        from verify_dragonfires_finale import check_ending
+        main = {'quest': form(0x2A38F), 'stage': 100, 'running': False,
+                'completed_stages': [35, 40, 45, 46, 50, 54, 58, 60, 65, 80, 100],
+                'journal': [{'stage': 80, 'entries': [0], 'unresolved': False},
+                            {'stage': 100, 'entries': [1], 'unresolved': False}]}
+        armor = {'quest': form(0xADE3F), 'running': True, 'stage': 10}
+        refs = [{'key': form(i), 'enabled': i == 0x62C7D} for i in (0x1E745, 0x62C7C, 0x62C7E, 0x62C7D)]
+        state = {'quests': [main, armor, {'quest': form(0x2A69D), 'running': True}], 'references': refs}
+        check_ending(state)
+        refs[-1]['enabled'] = False
+        with self.assertRaisesRegex(ValueError, 'surviving actors'):
+            check_ending(state)
+        armor['running'] = False
+        with self.assertRaisesRegex(ValueError, 'commission'):
+            check_ending(state)
+        main['completed_stages'].remove(58)
+        with self.assertRaisesRegex(ValueError, 'temple sequence'):
+            check_ending(state)
+
     def test_temple_dash_fights_only_nearby_enemies_and_heals_before_crossing(self):
         for flags in (0, 8, 12):
             g = unittest.mock.Mock()
