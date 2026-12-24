@@ -1,5 +1,7 @@
 """Isolated rendered campaigns with chained saves and runtime evidence."""
 import argparse
+import gzip
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -206,6 +208,29 @@ class Game:
         self.dialogue(pos, info)
 
 
+def snapshot_bytes(path):
+    if path.exists():
+        return path.read_bytes()
+    with gzip.open(path.with_suffix('.json.gz'), 'rb') as stream:
+        return stream.read()
+
+
+def compress_snapshots(directory):
+    # The game has exited and verification has finished. Leave the original
+    # in place until the on-disk archive round-trips byte for byte.
+    for path in sorted(directory.glob('live-*.json')):
+        if not re.fullmatch(r'live-\d+-\d+\.json', path.name) or path.is_symlink():
+            continue
+        archive = path.with_suffix('.json.gz')
+        data = path.read_bytes()
+        with gzip.open(archive, 'xb', compresslevel=1) as stream:
+            stream.write(data)
+        with gzip.open(archive, 'rb') as stream:
+            if stream.read() != data:
+                raise ValueError(f'Snapshot compression failed for {path}')
+        path.unlink()
+
+
 def verified_states(out, seed, names):
     """Yield input and saves only after checking sequence, hashes and live snapshots."""
     from verify_noon_inscription import load_save, require
@@ -222,11 +247,13 @@ def verified_states(out, seed, names):
         previous = e['tick']
         if e in saves:
             require(path.resolve().is_relative_to(out / 'userdata'), 'Unexpected save location')
-        live = out / e['live']
-        require(e['save_sha256'] == digest(path) and e['live_sha256'] == digest(live), 'Evidence hash mismatch')
+        live = snapshot_bytes(out / e['live'])
+        require(e['save_sha256'] == digest(path) and e['live_sha256'] == hashlib.sha256(live).hexdigest(),
+                'Evidence hash mismatch')
         state = load_save(path)
         if e in saves:
-            require(state == json.loads(live.read_text()), 'Disk and runtime states disagree')
+            require(state == json.loads(live), 'Disk and runtime states disagree')
+        del live
         yield path, state, e in saves
         del state
 
@@ -290,6 +317,9 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     p.add_argument('--through', choices=chapters, default=list(chapters)[-1])
     p.add_argument('--resume', type=Path, help='Directory of the preceding verified chapter')
     p.add_argument('--retries', type=int, default=0, help='Extra attempts per stalled action or death')
+    p.add_argument('--compress-live', action='store_true',
+                   default=os.getenv('OPENMW_CAMPAIGN_COMPRESS_LIVE') == '1',
+                   help='Gzip live JSON snapshots after each verified chapter')
     p.add_argument('--chapter-timeout', type=int, help='Override the wall time limit per game in seconds')
     p.add_argument('--inside', action='store_true', help=argparse.SUPPRESS)
     args = p.parse_args()
@@ -326,8 +356,11 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     def attempt(directory, checkpoint, chapter):
         level = (difficulty_overrides or {}).get(chapter, difficulty)
         timeout = args.chapter_timeout or (timeout_overrides or {}).get(chapter, 1800)
-        return run_chapter(directory, checkpoint, build, args.data.resolve(), chapter,
-                           script, selected[chapter], verify_run, level, timeout)
+        result = run_chapter(directory, checkpoint, build, args.data.resolve(), chapter,
+                             script, selected[chapter], verify_run, level, timeout)
+        if args.compress_live:
+            compress_snapshots(directory)
+        return result
 
     run_selection(out, seed, selected, attempt, args.retries, title)
 

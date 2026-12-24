@@ -1,3 +1,4 @@
+import gzip
 import json
 from pathlib import Path
 import sys
@@ -94,6 +95,64 @@ class SelectionTest(unittest.TestCase):
                 play.assert_called_once()
             self.assertIn('difficulty = 0', settings.read_text())
             self.assertEqual('[GUI]\nsubtitles = true' in settings.read_text(), chapter == 'second')
+
+    def test_compressed_snapshots_preserve_event_hashes_and_state_checks(self):
+        save = self.out / 'userdata/end.omwsave'
+        save.parent.mkdir()
+        save.write_bytes(b'end')
+        events = []
+        for tick, path in enumerate([self.source, save], 1):
+            live = self.out / f'live-1-{tick}.json'
+            live.write_text(json.dumps({'tick': tick}))
+            events.append(dict(event='load-complete' if tick == 1 else 'save-complete', result='committed',
+                               pid=10, tick=tick, save=str(path), save_sha256=runtime.digest(path),
+                               live=live.name, live_sha256=runtime.digest(live)))
+        (self.out / 'events.jsonl').write_text(''.join(json.dumps(e) + '\n' for e in events))
+        with patch('verify_noon_inscription.load_save', return_value={'tick': 2}) as load:
+            def verify():
+                return list(runtime.verified_states(self.out, self.source, ['end']))
+
+            states = verify()
+            runtime.compress_snapshots(self.out)
+            self.assertFalse(live.exists())
+            self.assertEqual(verify(), states)
+            load.return_value = {}
+            with self.assertRaisesRegex(ValueError, 'runtime states disagree'):
+                verify()
+            live.with_suffix('.json.gz').write_bytes(gzip.compress(b'{}'))
+            with self.assertRaisesRegex(ValueError, 'Evidence hash mismatch'):
+                verify()
+
+    def test_compression_never_overwrites_an_archive_or_removes_unrelated_files(self):
+        original = self.out / 'live-1-9.json'
+        original.write_bytes(b'original')
+        other = self.out / 'live-notes.json'
+        other.write_bytes(b'notes')
+        runtime.compress_snapshots(self.out)
+        self.assertEqual(other.read_bytes(), b'notes')
+        original.write_bytes(b'new')
+        with self.assertRaises(FileExistsError):
+            runtime.compress_snapshots(self.out)
+        self.assertEqual(original.read_bytes(), b'new')
+        self.assertEqual(gzip.decompress(original.with_suffix('.json.gz').read_bytes()), b'original')
+
+    def test_compress_only_verified_chapters_when_requested(self):
+        chapters = {'first': (None, ['A'])}
+        for index, (env, flags, expected) in enumerate([('0', [], False), ('1', [], True),
+                                                        ('0', ['--compress-live'], True)]):
+            out = self.out / str(index)
+            with patch.object(sys, 'argv', ['play', '--output', str(out), *flags]), patch.dict(
+                    runtime.os.environ, OPENMW_CAMPAIGN_COMPRESS_LIVE=env), patch.object(
+                    runtime, 'run_selection') as select, patch.object(runtime, 'run_chapter') as run, patch.object(
+                    runtime, 'compress_snapshots') as compress:
+                runtime.run_course(__file__, 'Test', 'main', 'Main quest', chapters, Mock(), self.source, 0)
+                attempt = select.call_args.args[3]
+                run.side_effect = [ValueError('bad save'), self.source]
+                with self.assertRaisesRegex(ValueError, 'bad save'):
+                    attempt(out / 'first', self.source, 'first')
+                compress.assert_not_called()
+                self.assertEqual(attempt(out / 'first', self.source, 'first'), self.source)
+                self.assertEqual(compress.called, expected)
 
     def test_explicit_timeout_overrides_both_chapter_and_default_limits(self):
         chapters = {'training': (None, ['A']), 'sleep': (None, ['B'])}

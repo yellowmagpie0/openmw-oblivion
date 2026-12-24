@@ -384,6 +384,16 @@ and verified both HuntAccepted and DockGate on the first attempt.
 
 ## CTest integration
 
+For limited scratch space set `OPENMW_CAMPAIGN_COMPRESS_LIVE=1` in the
+CTest environment or pass `--compress-live` to a course script. With
+this option the runner gzips each verified chapter’s live JSON snapshots
+and compares the decompressed bytes before removing the plain copy.
+It leaves failed attempts, saves, reports and event hashes untouched.
+The verifier reads either format and hashes the original bytes.
+For separate inspection use `gzip -dc live-1-2.json.gz` in the chapter
+directory. Run `fighters-auto39` passed ShopPaid and its offline
+recheck with 12,722,452 bytes of snapshots down from 132,154,016.
+
 On a provisioned Linux build with testing and Oblivion enabled, configure
 the private saves for the courses to register. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
