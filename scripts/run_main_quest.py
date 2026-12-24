@@ -4160,11 +4160,17 @@ def last_hope(g):
         if greeting.search(g.since(0)):
             break
         g.move(f'step {x} {y} {z}', interrupt=greeting)
+        # The attacker from the south can reach Martin after the initial
+        # sweep, while the rest of the party is turning west.
+        if index == 4:
+            pos = g.move('blocker 04a7bc 1350')
+            if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                fight_with_allies(g, FORM + '04a7bc', timeout=40, reach=115)
         # Defend the approach before the forced conversation. If the
         # summoners catch up during it, the party can be surrounded.
         if index in (6, 8, 9):
             radius = 480 if index == 6 else 780
-            for actor in ('003716', '04a8f9', '04a8fa', '003ac4', '04a8f7'):
+            for actor in ('04a7bc', '04a8f9', '003716', '04a8fa', '003ac4', '04a8f7'):
                 pos = g.move(f'blocker {actor} {radius}')
                 if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
                     fight_with_allies(g, FORM + actor, timeout=25)

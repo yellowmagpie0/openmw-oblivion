@@ -16,6 +16,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run `main-auto715` lost Martin three times on the way to the Temple
+of the One. Twice 04A7BC reached him after the first sweep. In 716
+Bendu checked the southern approach before turning west, killed 04A7BC
+and verified MartinsLastHope on attempt two. The Python gate passed
+961 tests at ea6a2e19a9 before this change in `dark-auto-python57`.
+
 Run `main-auto707` left Martin alive in the Palace District when Bendu
 crossed. Runs 708–713 exposed stalled approaches and lethal flank
 attacks. Run 714 used a second approach around the melee, intercepted

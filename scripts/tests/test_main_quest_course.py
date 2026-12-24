@@ -967,6 +967,21 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'entry'):
             course.check_temple_entry(state)
 
+    def test_last_hope_rechecks_the_southern_attacker_before_turning_west(self):
+        from unittest.mock import ANY, Mock, call, patch
+        game = Mock()
+        game.move.side_effect = lambda command, *args, **kwargs: command
+        game.wait.side_effect = lambda pos, *args: (None, 'true' if pos == 'blocker 04a7bc 1350' else 'false')
+        game.since.return_value = ''
+        with patch.object(course, 'fight_with_allies', game.fight), patch.object(course.time, 'sleep'):
+            course.last_hope(game)
+        calls = game.method_calls
+        self.assertLess(calls.index(call.move('blocker 04a7bc 800')), calls.index(call.move('blocker 04a7bc 1350')))
+        defense = call.fight(game, course.FORM + '04a7bc', timeout=40, reach=115)
+        west = 'step ' + ' '.join(map(str, course.route('dagon-road')[5]))
+        self.assertLess(calls.index(defense), calls.index(call.move(west, interrupt=ANY)))
+        game.save.assert_called_once_with('MartinsLastHope')
+
     def test_last_hope_requires_the_sighting_and_follow_order(self):
         from verify_paradise_return import DRAGONFIRES
         quest = {'quest': DRAGONFIRES, 'stage': 35, 'running': True, 'completed_stages': [29, 30, 35]}
