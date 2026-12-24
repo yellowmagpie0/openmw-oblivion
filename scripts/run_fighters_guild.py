@@ -418,12 +418,17 @@ def check_payment(state, before):
     require(shop['running'] and shop['stage'] == 0, 'The Unfortunate Shopkeeper did not start')
 
 
+GUILD_STAIRS = [(-769,357,-4), (-765,62,-122), (-431,67,-256), (-430,191,-256),
+                (-142,179,-247), (134,185,-264), (278,157,-264), (416,-2,-249)]
+
+
 def shop_contract(g):
     leave_arvena(g)
     enter(g, '0308d5', 'AnvilFightersGuild')
     # Visit Azzan in his office during his 10:00 to 17:00 shift.
     from run_dark_brotherhood import wait_until
     wait_until(g, 12)
+    g.walk(GUILD_STAIRS[::-1])
     enter(g, '009bc7', 'AnvilFightersGuildDinningHall')
     g.walk([(43,130,0), (-104,131,0), (-265,156,0), (-345,220,0), (-342,475,136),
             (-338,549,136), (-55,531,254)])
@@ -466,8 +471,7 @@ def shop_watch(g):
     enter(g, '04f900', 'AnvilFightersGuildDinningHall')
     g.walk([(-338,549,136), (-342,475,136), (-345,220,0), (-265,156,0), (-104,131,0), (43,130,0)])
     enter(g, '009c29', 'AnvilFightersGuild')
-    g.walk([(-769,357,-4), (-765,62,-122), (-431,67,-256), (-430,191,-256),
-            (-142,179,-247), (134,185,-264), (278,157,-264), (416,-2,-249)])
+    g.walk(GUILD_STAIRS)
     enter(g, '03090f', 'AnvilMainGate')
     g.move('trek -194572 -31488 460', 100)
     enter(g, '006b97', 'AnvilDockGate')

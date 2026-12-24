@@ -374,6 +374,10 @@ crossed AnvilTownCenter to the Flowing Bowl and verified stage 100,
 100 more gold, one extra point of Fame, restored shop access and zero
 bounty on attempt one. `fighters-journal-8` covers all 17 chapters and
 21 saves through ShopPaid across five runs. Next is The Desolate Mine.
+Fighters CTest 5 passed the rat contract but stopped against the
+training targets on all three walks to the dining hall. Run 36 reversed
+the return path through the aisle and verified ShopContract on the
+first attempt from the same RatsPaid save.
 
 ## CTest integration
 

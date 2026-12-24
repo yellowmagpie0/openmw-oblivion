@@ -16,6 +16,21 @@ class FightersGuildTest(unittest.TestCase):
         self.state = {'player': {'cell': form(0x308CB)}, 'native_actor_bases': [self.player],
                       'quests': [self.membership, self.rats]}
 
+    @patch.object(course, 'leave_arvena')
+    @patch('run_dark_brotherhood.wait_until')
+    @patch.object(course.time, 'sleep')
+    def test_office_trip_retraces_the_aisle_around_the_training_targets(self, sleep, wait, leave):
+        from unittest.mock import call
+        game = Mock()
+        with patch.object(course, 'enter', game.enter):
+            course.shop_contract(game)
+            course.shop_watch(game)
+        game.assert_has_calls([call.enter(game, '0308d5', 'AnvilFightersGuild'),
+                               call.walk(course.GUILD_STAIRS[::-1]),
+                               call.enter(game, '009bc7', 'AnvilFightersGuildDinningHall')])
+        game.assert_has_calls([call.enter(game, '009c29', 'AnvilFightersGuild'),
+                               call.walk(course.GUILD_STAIRS), call.enter(game, '03090f', 'AnvilMainGate')])
+
     def test_shop_contract_requires_promotion_journal_and_access(self):
         self.state["player"]["cell"] = form(0x4F8C8)
         self.player['factions'] = [(form(0x2228F), 1)]
