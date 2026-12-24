@@ -456,6 +456,39 @@ def check_shop(state, stage, cell):
     require(state['cell_public_flags'].get(form(0x308D0)) is True, 'Lelles has not opened the shop')
 
 
+BURGLARS = (0x35738, 0x35739, 0x3573A)
+
+
+def shop_watch(g):
+    g.wait(0, 'Course player AnvilFightersGuildCompanyOffices ', 180)
+    g.walk([(216,-150,4), (137,-92,4), (117,130,4), (34,317,4)])
+    enter(g, '04f900', 'AnvilFightersGuildDinningHall')
+    g.walk([(-338,549,136), (-342,475,136), (-345,220,0), (-265,156,0), (-104,131,0), (43,130,0)])
+    enter(g, '009c29', 'AnvilFightersGuild')
+    g.walk([(-769,357,-4), (-765,62,-122), (-431,67,-256), (-430,191,-256),
+            (-142,179,-247), (134,185,-264), (278,157,-264), (416,-2,-249)])
+    enter(g, '03090f', 'AnvilMainGate')
+    g.move('trek -194572 -31488 460', 100)
+    enter(g, '006b97', 'AnvilDockGate')
+    enter(g, '0308de', 'AnvilLellesQualityMerchandise')
+    pos = g.move('talk 035725', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '035725')
+    time.sleep(.7)
+    g.shot('norbert')
+    g.click(941,470)
+    g.dialogue(pos, '03573f')
+    g.shot('break-ins')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('LellesBriefing')
+
+
+def check_briefing(state):
+    check_shop(state, 20, 0x308D0)
+    refs = {r['key']: r for r in state['references']}
+    require(all(refs[form(ref)]['enabled'] for ref in BURGLARS), 'Missing burglars after briefing')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -525,6 +558,11 @@ def verify_run(out, seed, names):
             if saving:
                 verify_events(out / 'process.log', ['info=' + form(0x33567), 'info=' + form(0x35729),
                               'setstage quest=' + form(0x35714) + ' stage=10', 'info=' + form(0x356BC)])
+        elif path.stem == 'LellesBriefing':
+            check_briefing(state)
+            if saving:
+                verify_events(out / 'process.log', ['setstage quest=' + form(0x35714) + ' stage=20',
+                              'info=' + form(0x3573F)])
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -549,6 +587,7 @@ CHAPTERS = {
     'confession': (confession, ['QuillConfessed']),
     'rat-reward': (rat_reward, ['RatsPaid']),
     'shop-contract': (shop_contract, ['ShopContract']),
+    'shop-watch': (shop_watch, ['LellesBriefing']),
 }
 
 

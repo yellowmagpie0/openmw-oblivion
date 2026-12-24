@@ -355,6 +355,9 @@ door. The third attempt followed the dining hall stairs, verified
 Apprentice rank and opened the shop at stage 10. `fighters-journal-7`
 links CTest 4 and this extension for 14 chapters and 17 saves.
 Next is Norbert’s briefing in The Unfortunate Shopkeeper.
+Run 29 stalled at the guild stairs. Run 30 followed the stairs down,
+crossed the dock gate, heard Norbert’s Break-ins briefing and verified
+stage 20 with all three burglars enabled on the first attempt.
 
 ## CTest integration
 

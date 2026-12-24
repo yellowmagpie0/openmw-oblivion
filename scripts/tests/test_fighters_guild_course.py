@@ -29,6 +29,19 @@ class FightersGuildTest(unittest.TestCase):
             with self.subTest(key=key), patch.dict(obj, {key: bad}), self.assertRaises(ValueError):
                 course.check_shop(self.state, 10, 0x4F8C8)
 
+    def test_shop_briefing_enables_all_three_burglars(self):
+        self.state['player']['cell'] = form(0x308D0)
+        self.player['factions'] = [(form(0x2228F), 1)]
+        self.state['quests'].append(dict(quest=form(0x35714), stage=20, running=True,
+                                        journal=[{'stage': 10}, {'stage': 20}]))
+        self.state['cell_public_flags'] = {form(0x308D0): True}
+        refs = self.state['references'] = [dict(key=form(ref), enabled=True)
+                                           for ref in (0x35738, 0x35739, 0x3573A)]
+        course.check_briefing(self.state)
+        for ref in refs:
+            with patch.dict(ref, enabled=False), self.assertRaisesRegex(ValueError, 'burglars'):
+                course.check_briefing(self.state)
+
     def test_membership_requires_rank_and_journal(self):
         course.check_entry(self.state, 0, None, joined=False)
         self.membership['stage'] = 100
