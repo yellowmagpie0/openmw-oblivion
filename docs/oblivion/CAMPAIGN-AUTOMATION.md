@@ -5,12 +5,19 @@ development journals below link verified saves across invocations. They
 record failed attempts from each contributing progress file. Older runs
 without progress files have no retry history.
 
-| Course | Verified chapters | Saves | Runs | Local journal |
-| --- | ---: | ---: | ---: | --- |
-| Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through wearing Imperial Dragon Armor | 160 | 223 | 64 | `/mnt/work/openmw/campaigns/main-journal-67/index.html` |
+| Course | Chapters | Saves | Runs | Failed attempts | Journal |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Brotherhood through weekly reset | 139 | 182 | 9 | 14 | `/mnt/work/openmw/campaigns/brotherhood-journal-19/index.html` |
+| Main quest through wearing Imperial Dragon Armor | 160 | 223 | 22 | 39 | `/mnt/work/openmw/campaigns/main-journal-69/index.html` |
+| Fighters Guild through The Unfortunate Shopkeeper | 17 | 21 | 5 | 2 | `/mnt/work/openmw/campaigns/fighters-journal-8/index.html` |
 
-The full main journal rebuilt byte for byte in `main-journal-68`
+The main and Brotherhood routes reach their endings in linked runs.
+Both still need a full passing CTest invocation. Fighters Guild covers
+the first two Anvil contracts. See [CTest integration](#ctest-integration)
+for the unattended commands. The Python gate passed 970 tests at
+e46cdb5a6c in `/mnt/work/openmw/campaigns/dark-auto-python58`.
+
+The earlier 64-run main journal rebuilt byte for byte in `main-journal-68`
 after changing the writer to embed one image at a time. Peak RSS fell
 from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
