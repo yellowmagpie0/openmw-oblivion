@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through Valdemar | 100 | 139 | 8 | `/mnt/work/openmw/campaigns/main-journal-56/index.html` |
+| Main quest through Miscarcand assignment | 106 | 147 | 14 | `/mnt/work/openmw/campaigns/main-journal-57/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,44 +18,28 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapter 94 passed separately from that SancreEntry in
-`/mnt/work/openmw/campaigns/main-auto366`. The second wooden door starts
-open. The route passes through it, pulls the lever and checks the gate
-animation, activator chain and linked path points. Chapter 95 (`main-auto367`) reloaded SancreGate,
-defeated the first Undead Blade and verified the conversation with Rielus,
-one freed spirit and stage 50. Chapter 96 (`main-auto368`) reloaded RielusFreed
-and crossed both halls. Chapter 97 (`main-auto370`) defeated Casnar’s
-guardian and verified stage 51 and the two specific ghosts. Continue from
-CasnarFreed through chapter 98 (`main-auto373`) to PrisonEntrance. The
-first attempt of `main-auto372` fought two blocking ghosts and resumed
-walking after each. The final route uses the normal timeout over rubble.
-Chapter 99 (`main-auto375`) verified the prison lever, Kastav’s defeat,
-key transfer and passage through the locked door. Chapter 100
-(`main-auto376`) reloaded BeyondPrisonDoor and verified Valdemar as the
-third freed Blade at stage 52. The broad Python gate
-passed 838 tests at 93b0338ea5 in `dark-auto-python46`. Chapter 101
-(`main-auto378`) returned through the prison and entered the Catacombs.
-Chapter 102 (`main-auto379`) verified all four freed Blades and three
-disabled barriers. Chapter 103 (`main-auto380`) verified
-all four arrivals, the dispelled barrier and the transfer of Tiber Septim’s
-armor script to inventory. Chapter 104
-(`main-auto382`) reloaded ArmorRecovered and walked out with the scripted
-cuirass. Resting in the tomb and defending the exit left 121 health
-after one retry on the stairs. Chapter 105 (`main-auto384`) followed the road before fast
-travel to Cloud Ruler Temple and verified ArmorAtTemple after one retry.
-Continue with Martin’s handoff.
+Chapters 94–106 continued from that SancreEntry. The journal verifies
+each input hash against the preceding save. The linked runs in
+`/mnt/work/openmw/campaigns/main-auto{366,367,368,370,373,375,376,378,379,380,382,384,387}`
+cover both levers, Kastav’s key, all four freed Blades, shrine arrivals,
+barrier removal and armor recovery. The last two legs before delivery
+each needed a retry. Martin accepted the scripted cuirass, completed
+Blood of the Divines and revealed Miscarcand. Resume from
+`main-auto387/deliver-armor` for the journey to the ruins.
+The broad Python gate passed 838 tests at 93b0338ea5 in `dark-auto-python46`.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
-chapters). The main course still needs Sancre Tor's interior and the
-remaining quests. For older failed jobs with `RESTORE-LIVE.txt`,
-extract the local snapshot archive before rerunning live-state comparisons.
+chapters). The main course needs a fresh run through delivery, Miscarcand
+itself and the remaining quests. For older failed jobs with
+`RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
+live-state comparisons.
 
 ## CTest integration
 
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through the keyed entrance to Sancre Tor.
+The main quest currently covers the shore through Martin’s assignment to visit Miscarcand.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

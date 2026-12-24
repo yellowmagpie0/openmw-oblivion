@@ -405,6 +405,21 @@ class DeliveryTest(unittest.TestCase):
         wait.assert_called_once_with(g, 10)
         g.save.assert_called_once_with('ArmorAtTemple')
 
+    def test_martin_assigns_miscarcand_after_accepting_the_armor(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.deliver_armor(g)
+        g.move.assert_called_once_with('talk 01e745', 60)
+        self.assertEqual(g.dialogue.call_args_list, [call(g.move.return_value, info)
+                                                    for info in ('026d6e', '026ef5', '026efd')])
+        g.save.assert_called_once_with('MiscarcandAssigned')
+        g.reset_mock()
+        g.dialogue.side_effect = [None, TimeoutError('assignment')]
+        with patch.object(course.time, 'sleep'), self.assertRaises(TimeoutError):
+            course.deliver_armor(g)
+        g.save.assert_not_called()
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

@@ -3055,6 +3055,22 @@ def carry_armor(g):
     g.save('ArmorAtTemple')
 
 
+def deliver_armor(g):
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    pos = g.move('talk 01e745', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + form(0x1E745))
+    time.sleep(1)
+    g.click(967,409)
+    g.dialogue(pos, '026d6e')
+    g.shot('cuirass')
+    for info in ('026ef5', '026efd'):
+        g.key('1')
+        g.dialogue(pos, info)
+    g.click(987,656)
+    time.sleep(1)
+    g.save('MiscarcandAssigned')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3276,8 +3292,15 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'MiscarcandAssigned':
+            from verify_sancre_delivery import MISCARCAND, QUEST as divines_id, check as check_delivery_save
+            check_delivery_save(path, armor_owner if saving else None)
+            if saving:
+                verify_events(out / 'process.log', [f'setstage quest={divines_id} stage=90',
+                    f"removeitem owner={state['player']['reference']} item={form(0x1FECF)} count=1",
+                    f'setstage quest={divines_id} stage=100', f'setstage quest={MISCARCAND} stage=10'])
         elif path.stem == 'ArmorAtTemple':
-            check_cuirass(state, 0x313AE)
+            armor_owner = check_cuirass(state, 0x313AE)
             if saving:
                 verify_events(out / 'process.log', ['Fast travelled to Cloud Ruler Temple',
                                                     'result=teleport ref=' + form(0x31494)])
@@ -3971,6 +3994,7 @@ CHAPTERS = {
     'tiber-tomb': (tiber_tomb, ['ShrineDispelled', 'ArmorRecovered']),
     'sancre-return': (sancre_return, ['SancreReturn']),
     'carry-armor': (carry_armor, ['ArmorAtTemple']),
+    'deliver-armor': (deliver_armor, ['MiscarcandAssigned']),
 }
 
 

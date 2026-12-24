@@ -19,7 +19,8 @@ def check(path, owner):
     player = state["player"]
     require(player["actor_values"]["health.current"] > 0 and count(player, ARMOR) == 0,
             f"{path}: the player should have survived and given Martin the cuirass")
-    require(not any(i["context"] == owner for i in state["script_instances"]),
+    require(not any(i["context"] == owner or i["unit"] == form(0x026EAE) + "@oblivion.esm/object/unit=0"
+                    for i in state["script_instances"]),
             f"{path}: the delivered cuirass still owns script state")
     require({form(0x026D6E), form(0x026EF5)} <= set(state["spoken_dialogue_infos"]),
             f"{path}: missing Martin's acceptance or his next assignment")
