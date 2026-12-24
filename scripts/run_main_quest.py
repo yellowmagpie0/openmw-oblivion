@@ -2379,6 +2379,17 @@ def turret(g):
 WEST_ENEMIES = (form(0x17695E), form(0x55D9C))
 
 
+def protect_west_patrol(g, defeated):
+    # Let the patrol catch up before drawing the next group into combat.
+    for actor in ('055d9a', '055d9b', '06d70d'):
+        ref = FORM + actor
+        if ref in defeated or f'actor={ref} killer=' in g.since(0):
+            continue
+        pos = g.move(f'blocker {actor} 700')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            fight_with_allies(g, ref, 45)
+
+
 def west_road(g):
     g.wait(0, 'Course player ', 180)
     defeated = defeated_on_load(g)
@@ -2394,12 +2405,16 @@ def west_road(g):
             rise = []
         fight_with_allies(g, WEST_ENEMIES[0], 45)
     g.walk(rise + [(70038,75911,867), (69688,75940,928), (69400,76083,947)])
-    g.walk([(68968,76136,921), (68368,76119,929), (67686,76069,1041)])
+    g.walk([(68968,76136,921), (68368,76119,929)])
+    protect_west_patrol(g, defeated)
+    g.walk([(67686,76069,1041)])
+    protect_west_patrol(g, defeated)
     if WEST_ENEMIES[1] not in defeated:
         death = re.compile("native death callback: .*actor=" + WEST_ENEMIES[1] + " killer=")
         if not death.search(g.since(0)):
             g.move("approach 055d9c", 45, interrupt=death)
         fight_with_allies(g, WEST_ENEMIES[1])
+        protect_west_patrol(g, defeated)
     g.move("trek 67686 76069 1041", 45)
     living = tuple(k for k in WEST_ENEMIES if k not in defeated)
     if living:

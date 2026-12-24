@@ -9,6 +9,18 @@ from verify_noon_inscription import form
 
 
 class DeliveryTest(unittest.TestCase):
+    def test_west_patrol_engages_only_nearby_survivors(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.since.return_value = 'actor=' + form(0x55D9A) + ' killer=null'
+        g.wait.side_effect = [(None, 'false'), (None, 'true')]
+        with patch.object(course, 'fight_with_allies') as fight:
+            course.protect_west_patrol(g, {form(0x55D9B)})
+            fight.assert_not_called()
+            course.protect_west_patrol(g, {form(0x55D9B)})
+            fight.assert_called_once_with(g, form(0x6D70D), 45)
+        self.assertEqual([c.args[0] for c in g.move.call_args_list], ['blocker 06d70d 700'] * 2)
+
     def test_rescue_defends_only_against_cultists_who_hit_the_player(self):
         from unittest.mock import Mock, patch
         for attacker in (None, '024f40', '024f41'):

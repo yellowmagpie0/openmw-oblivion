@@ -16,6 +16,10 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 52 stopped after 77 chapters. Nearby attackers killed guards
+while Bendu pursued a distant enemy. Run `main-auto688` passed West Road
+on attempt one from NorthRoad after prioritizing threats near the patrol.
+
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
 Last Brethren and Turret. The original report in
