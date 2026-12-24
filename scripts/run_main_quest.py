@@ -3761,6 +3761,8 @@ def portal_request(g):
 def savage_garden(g):
     from verify_paradise_portal import MARTIN, LIGHT, PARADISE
     g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    # The conversation can leave Bendu standing on Martin’s casting marker.
+    g.move('step 154 774 -383')
     g.wait(0, f'Native AI package done: actor={MARTIN} package={form(0x872D6)}', 180)
     g.save('MartinCastsOpenPortal')
     g.wait(0, f'enable ref={LIGHT}', 90)

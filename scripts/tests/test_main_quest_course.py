@@ -1179,7 +1179,7 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             course.savage_garden(g)
         g.save.assert_called_once_with('MartinCastsOpenPortal')
-        g.move.assert_not_called()
+        g.move.assert_called_once_with('step 154 774 -383')
 
     def test_portal_request_waits_for_martin_and_accepts_the_ritual(self):
         from unittest.mock import Mock, patch, call
