@@ -236,6 +236,9 @@ credit Bendu with the cellar lion and no pet kills. Arvena requested Pinarus.
 Run `fighters-auto6` passed Pinarus on attempt one after runs 4 and 5
 exposed blocked doors and a shorter topic list. HuntAccepted preserved
 stage 50, escort package 036632 in phase 2 and script variable 1.
+Run `fighters-auto9` passed the dock gate on attempt one. Runs 7 and 8
+showed why the return route must clear the open upstairs door and check
+Pinarus’s position before following him out of town.
 
 ## CTest integration
 

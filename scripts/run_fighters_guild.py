@@ -145,6 +145,27 @@ def pinarus(g):
     g.save('HuntAccepted')
 
 
+def dock_gate(g):
+    loc = g.wait(0, r'Course player AnvilPinarusInventiusHouse \([-.0-9]+, [-.0-9]+, ([-.0-9]+)', 180)
+    if float(loc[1]) > 0:
+        # Pass behind the open door leaf before turning onto the stairs.
+        g.walk([(-315,-85,68), (-315,11,68), (-310,135,67), (198,142,-198)])
+        open_room(g, '01b99b')
+    enter(g, '0c52cb', 'AnvilExterior02')
+    g.move('trek -194572 -31488 460', 60)
+    g.shot('docks')
+    # House doors also produce transition events. Check which side of
+    # the city wall Pinarus is on before following him through the gate.
+    pos = g.mark()
+    loc = g.move('locate 00bc72')
+    if g.wait(loc, r'Course location (\w*) ')[1] == 'AnvilExterior02':
+        g.wait(pos, 'actor=' + FORM + '00bc72 package=' + FORM + '036632 .*reason=door-transition-complete', 180)
+    enter(g, '006b97', 'AnvilDockGate')
+    g.move('approach 00bc72', 60)
+    g.shot('trail')
+    g.save('DockGate')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -169,6 +190,9 @@ def verify_run(out, seed, names):
         elif path.stem == 'HuntAccepted':
             check_entry(state, 50, True, cell=0x308C6)
             check_hunt(state, 0x36632, 1, completed=False)
+        elif path.stem == 'DockGate':
+            check_entry(state, 50, True, cell=0x5699)
+            check_hunt(state, 0x36632, 1, completed=False)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -183,6 +207,7 @@ CHAPTERS = {
     'rat-contract': (rat_contract, ['RatContract', 'ArvenasRats']),
     'basement-lion': (basement_lion, ['BasementLion', 'PinarusRequested']),
     'pinarus': (pinarus, ['HuntAccepted']),
+    'dock-gate': (dock_gate, ['DockGate']),
 }
 
 

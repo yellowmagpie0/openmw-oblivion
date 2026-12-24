@@ -110,3 +110,18 @@ class FightersGuildTest(unittest.TestCase):
                     g.dialogue.assert_called_once_with(g.move.return_value, '03662b')
                 self.assertEqual(g.click.call_args_list, expected + [call(988, 655)])
                 g.save.assert_called_once_with('HuntAccepted')
+
+    def test_dock_gate_follows_pinarus_across_both_doors(self):
+        from unittest.mock import call
+        for upstairs in (True, False):
+            with self.subTest(upstairs=upstairs), patch.object(course, 'enter') as enter, patch.object(
+                    course, 'open_room') as room:
+                g = Mock()
+                g.wait.side_effect = [(None, '69' if upstairs else '-198'),
+                                      (None, 'AnvilExterior02' if upstairs else 'AnvilDockGate'), None]
+                course.dock_gate(g)
+                self.assertEqual(room.called, upstairs)
+                self.assertEqual(enter.call_args_list, [call(g, '0c52cb', 'AnvilExterior02'),
+                                                        call(g, '006b97', 'AnvilDockGate')])
+                self.assertEqual('door-transition-complete' in g.wait.call_args.args[1], upstairs)
+                g.save.assert_called_once_with('DockGate')
