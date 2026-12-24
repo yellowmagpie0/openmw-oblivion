@@ -364,6 +364,25 @@ class DeliveryTest(unittest.TestCase):
         g.save.assert_not_called()
         self.assertNotIn(call.move('use 033c3e'), g.method_calls)
 
+    def test_return_from_tomb_requires_the_scripted_cuirass_outside(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'):
+            course.sancre_return(g)
+        self.assertEqual(g.move.call_args_list, [call('use 033c47'), call('use 0341fb'), call('use 033fd2')])
+        g.save.assert_called_once_with('SancreReturn')
+        armor = {'base': form(0x1FECF), 'count': 1, 'script_owner': 'dynamic:inventory-script:17'}
+        state = {'quests': [{'quest': form(0x1E72B), 'stage': 80, 'running': True}],
+                 'script_instances': [{'unit': form(0x26EAE) + '@oblivion.esm/object/unit=0',
+                                       'context': armor['script_owner']}],
+                 'player': {'cell': form(0xDD6D), 'inventory': [armor], 'actor_values': {'health.current': 10}}}
+        self.assertEqual(course.check_cuirass(state, 0xDD6D), armor['script_owner'])
+        with self.assertRaises(ValueError):
+            course.check_cuirass(state, 0x33FD1)
+        armor['script_owner'] = 'dynamic:inventory-script:18'
+        with self.assertRaisesRegex(ValueError, 'Missing armor script'):
+            course.check_cuirass(state, 0xDD6D)
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:

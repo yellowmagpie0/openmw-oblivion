@@ -10,6 +10,7 @@ from verify_isles_roundtrip import digest
 MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
+    'sancre-return': ('Back to the Jeralls', 'daylight', 'The emperor’s cuirass leaves Sancre Tor for Cloud Ruler Temple.'),
     'tiber-tomb': ('The blood of a Divine', 'armor', 'The four Blades dispel the curse guarding Tiber Septim’s armor.'),
     'alain': ('The last Blade', 'alain', 'Alain is free to join the other three Blades at the shrine.'),
     'catacombs-hall': ('The Catacombs', 'catacombs', 'The western passage leads to the last imprisoned Blade.'),

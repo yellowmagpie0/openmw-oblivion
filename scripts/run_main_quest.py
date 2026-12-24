@@ -2999,6 +2999,36 @@ def tiber_tomb(g):
     g.save('ArmorRecovered')
 
 
+def sancre_return(g):
+    g.wait(0, 'Course player SancreTorTomb ', 180)
+    g.walk(route('tiber-tomb')[::-1])
+    cross(g, '033c47', 'SancreTorHub')
+    g.walk(route('shrine-hall')[:6:-1] + route('sancre-hub')[7::-1])
+    cross(g, '0341fb', 'SancreTor01')
+    g.walk(route('sancre-exit')[::-1])
+    g.walk(route('rielus')[-2::-1])
+    g.walk(route('sancre-descent')[::-1])
+    pos = g.move('use 033fd2')
+    g.wait(pos, 'result=teleport ref=' + form(0x33FD2))
+    g.wait(pos, 'Course player (?!SancreTor01 )', 90)
+    time.sleep(2)
+    g.shot('daylight')
+    g.save('SancreReturn')
+
+
+def check_cuirass(state, cell):
+    from verify_sancre_shrine import ARMOR, QUEST
+    player = state['player']
+    quest = next(q for q in state['quests'] if q['quest'] == QUEST)
+    require(player['cell'] == form(cell) and player['actor_values']['health.current'] > 0
+            and quest['running'] and quest['stage'] == 80 and count(player, ARMOR) == 1,
+            'Expected the living player carrying Tiber Septim’s armor')
+    owner = next(i['script_owner'] for i in player['inventory'] if i['base'] == form(ARMOR))
+    require(owner and any(i['context'] == owner and i['unit'] == form(0x26EAE) + '@oblivion.esm/object/unit=0'
+                          for i in state['script_instances']), 'Missing armor script')
+    return owner
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3220,6 +3250,11 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'SancreReturn':
+            check_cuirass(state, 0xDD6D)
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(ref)
+                              for ref in (0x33C47, 0x341FB, 0x33FD2)])
         elif path.stem in ('ShrineDispelled', 'ArmorRecovered'):
             from verify_sancre_shrine import ARMOR, check as check_shrine
             check_shrine(path, 70 if path.stem == 'ShrineDispelled' else 80)
@@ -3903,6 +3938,7 @@ CHAPTERS = {
     'catacombs-hall': (catacombs_hall, ['PrisonReturn', 'CatacombsHall']),
     'alain': (alain, ['AlainFreed']),
     'tiber-tomb': (tiber_tomb, ['ShrineDispelled', 'ArmorRecovered']),
+    'sancre-return': (sancre_return, ['SancreReturn']),
 }
 
 

@@ -38,7 +38,9 @@ passed 838 tests at 93b0338ea5 in `dark-auto-python46`. Chapter 101
 Chapter 102 (`main-auto379`) verified all four freed Blades and three
 disabled barriers. Chapter 103 (`main-auto380`) verified
 all four arrivals, the dispelled barrier and the transfer of Tiber Septim’s
-armor script to inventory. Continue from ArmorRecovered to the road.
+armor script to inventory. Chapter 104
+(`main-auto381`) reloaded ArmorRecovered and walked out with the scripted
+cuirass. Continue from SancreReturn to Cloud Ruler Temple.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course still needs Sancre Tor's interior and the
