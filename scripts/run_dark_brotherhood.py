@@ -1052,6 +1052,16 @@ def crossing(g):
 def guarded(g, label):
     """Keep moving past guards without retaliating, even when struck."""
     path = json.loads((DRIVER / 'paths.json').read_text())[label]
+    if label == 'passage':
+        g.walk(path[:22])
+        try:
+            g.move('step 2821 7067 -1184', 5)
+        except TimeoutError:
+            g.move('idle')
+            g.walk([(2765,7450,-1184), (2600,7540,-1184), (2750,7580,-1184),
+                    (2860,7470,-1184), (2860,7210,-1184), (2850,7010,-1184)])
+        g.walk(path[23:])
+        return
     if label != 'exit':
         g.walk(path)
         return

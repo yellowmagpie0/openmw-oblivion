@@ -10,6 +10,21 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    def test_passage_rejoins_the_route_after_drawing_a_guard_around_the_bend(self):
+        from unittest.mock import call
+        passage = json.loads((course.DRIVER / 'paths.json').read_text())['passage']
+        for blocked in (False, True):
+            g = Mock()
+            if blocked:
+                g.move.side_effect = [TimeoutError('guard'), 0]
+            course.guarded(g, 'passage')
+            point = 'step ' + ' '.join(map(str, passage[22]))
+            expected = [call.walk(passage[:22]), call.move(point, 5)]
+            if blocked:
+                expected += [call.move('idle'), call.walk([(2765,7450,-1184), (2600,7540,-1184),
+                    (2750,7580,-1184), (2860,7470,-1184), (2860,7210,-1184), (2850,7010,-1184)])]
+            self.assertEqual(g.method_calls, expected + [call.walk(passage[23:])])
+
     def test_prison_exit_changes_sides_only_when_pinned_on_the_landing(self):
         path = json.loads((course.DRIVER / 'paths.json').read_text())['exit']
         for blocked in (False, True):

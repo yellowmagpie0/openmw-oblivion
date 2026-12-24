@@ -343,6 +343,9 @@ up and passed on the west. Cells and Dreth verified without a restart.
 CTest 37 stalled three times heading directly to the Black Door from
 (2131, 2120). `/mnt/work/openmw/campaigns/dark-auto498` used the training
 landing route from that Baenlin save and verified Cellar on the first try.
+CTest 38 stalled three times at the earlier prison bend. From its Dungeon
+save, `dark-auto500` drew the guard back, crossed behind him and verified
+Cells and Dreth without a restart. Simply changing sides failed in run 499.
 CTest 19 failed to travel three times with a pirate already in combat
 on reload. Run 449 checked the saved engagement, defended after the
 first hit and reached the Black Band without a retry.
