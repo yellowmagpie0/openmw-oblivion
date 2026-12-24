@@ -224,7 +224,9 @@ Run `fighters-auto1` passed enrollment in Anvil on attempt one, and
 `fighters-journal-1` matched the original HTML. Fighters CTest 1
 passed the same chapter in 114.45 seconds using the existing game build
 and a separate CTest configuration in `/mnt/work/openmw/campaigns/ctest-guilds`.
-Continue from FightersGuildAssociate with Azzan’s contract.
+Run `fighters-auto2` accepted the contract and reached ArvenasRats on
+attempt three. Two waypoints led around the stairs. Both public cell
+flags and the complete stage 10 and 20 journal survived the handoff.
 
 ## CTest integration
 

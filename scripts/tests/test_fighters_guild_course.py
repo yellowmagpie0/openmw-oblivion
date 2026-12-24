@@ -37,3 +37,19 @@ class FightersGuildTest(unittest.TestCase):
         g.rest.assert_called_once_with(15)
         g.key.assert_called_once_with('2')
         self.assertEqual(g.save.call_args_list, [call(name) for name in course.CHAPTERS['associate'][1]])
+
+    def test_contract_requires_both_public_cells_and_the_full_journal(self):
+        self.membership['stage'] = 100
+        self.player['factions'] = [[form(0x2228F), 0]]
+        self.rats.update(stage=20, journal=[{'stage': 10}, {'stage': 20}])
+        self.state['player']['cell'] = form(0x308C3)
+        flags = self.state['cell_public_flags'] = {form(0x308C3): True, form(0x4CE5C): True}
+        course.check_entry(self.state, 20, True, cell=0x308C3)
+        for key in flags:
+            flags[key] = False
+            with self.assertRaisesRegex(ValueError, 'public flag'):
+                course.check_entry(self.state, 20, True, cell=0x308C3)
+            flags[key] = True
+        self.rats['journal'].pop(0)
+        with self.assertRaisesRegex(ValueError, 'history'):
+            course.check_entry(self.state, 20, True, cell=0x308C3)

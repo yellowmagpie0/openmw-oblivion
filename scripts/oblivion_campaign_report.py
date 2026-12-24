@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from verify_isles_roundtrip import digest
 
 FIGHTERS_SCENES = {
+    'rat-contract': ('A Rat Problem', 'pets', 'Arvena wants the rats in her basement protected. Something is killing them.'),
     'associate': ('Anvil Fighters Guild', 'associate', 'Azzan welcomes Bendu as an Associate.'),
 }
 

@@ -34,6 +34,40 @@ def associate(g):
     g.save('FightersGuildAssociate')
 
 
+def enter(g, door, cell):
+    pos = g.move('talk ' + door, 75)
+    g.wait(pos, 'result=teleport ref=' + FORM + door)
+    g.wait(pos, 'Course player ' + cell + ' ', 90)
+
+
+def rat_contract(g):
+    g.wait(0, 'Course player AnvilFightersGuild ', 180)
+    pos = g.move('talk 035743', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '035743')
+    time.sleep(.7)
+    g.shot('contracts')
+    g.click(941,461)
+    g.dialogue(pos, '03571c')
+    g.click(941,484)
+    g.dialogue(pos, '0356b3')
+    g.shot('rats')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('RatContract')
+    enter(g, '03090f', 'AnvilMainGate')
+    enter(g, '0308d6', 'AnvilArvenaThelasHouse')
+    g.walk([(188,156,-198), (187,-38,-198)])
+    pos = g.move('talk 03572c', 60)
+    g.dialogue(pos, '0356a8')
+    g.shot('arvena')
+    g.click(941,435)
+    g.dialogue(pos, '036625')
+    g.shot('pets')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('ArvenasRats')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -44,6 +78,15 @@ def verify_run(out, seed, names):
                 verify_events(out / 'process.log', ['Fast travelled to Anvil Main Gate',
                               'result=teleport ref=' + form(0x308D5), 'info=' + form(0x2427A),
                               'info=' + form(0x2427C)])
+        elif path.stem == 'RatContract':
+            check_entry(state, 10, True)
+            if saving:
+                verify_events(out / 'process.log', ['info=' + form(0x3571C),
+                              'setstage quest=' + form(0x35713) + ' stage=10',
+                              'setcellpublicflag cell=' + form(0x308C3) + ' public=1',
+                              'setcellpublicflag cell=' + form(0x4CE5C) + ' public=1'])
+        elif path.stem == 'ArvenasRats':
+            check_entry(state, 20, True, cell=0x308C3)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -55,6 +98,7 @@ def verify_run(out, seed, names):
 
 CHAPTERS = {
     'associate': (associate, ['FightersGuildBeforeJoining', 'FightersGuildAssociate']),
+    'rat-contract': (rat_contract, ['RatContract', 'ArvenasRats']),
 }
 
 
