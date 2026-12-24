@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through the Forbidden Grotto | 144 | 202 | 49 | `/mnt/work/openmw/campaigns/main-journal-63/index.html` |
+| Main quest through Dragonfires assignment | 151 | 214 | 56 | `/mnt/work/openmw/campaigns/main-journal-64/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,7 +18,7 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapters 94–144 continued from SancreEntry with matching hashes across
+Chapters 94–151 continued from SancreEntry with matching hashes across
 every save transition. Chapters 94–106 freed all four Blades, recovered
 the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
 opened the ruin, claimed the stone, defeated the King and escaped via the
@@ -31,6 +31,7 @@ main-auto{388,390,391,394,395,396,399,600,603,606}
 main-auto{607,608,609,611,613,615,616,617,621}
 main-auto{624,628,629,630,631,635,636,637,640}
 main-auto{642,643,644,646,648,652,656}
+main-auto{659,660,663,664,665,667,668}
 ```
 
 Run 606 passed without retries after two dialogue corrections during
@@ -123,8 +124,7 @@ verified the full dialogue and stage 56 on the first attempt. Run 658
 lost the player to a Clannfear. Run 659 defended on the lower path at
 −100. Chapter 146 (`main-auto660`) passed on attempt one. It verified
 all eight turns of the inspection, the occupied cage descending below
-−450 and the player standing on the raised floor at stage 67. Continue
-from AfterCageRide. Chapter 147 (`main-auto663`, −100) verified the
+−450 and the player standing on the raised floor at stage 67. Chapter 147 (`main-auto663`, −100) verified the
 raised cage on reload, stage 68 resurrection, removal of the bands and
 Eldamil joining at stage 72. Run 662 exposed a blocked bend and the
 OnUnequip warning from 03c802. The message incorrectly says the bands
@@ -138,7 +138,10 @@ invitation. Palace entry with Mankar present and no Amulet passed on
 attempt one. Chapter 150 (`main-auto667`) reached Mankar and verified
 the eleven responses and stages 78–80 on the first attempt. Run 666
 exposed a route name collision with Bruma Castle. Route names now have
-a uniqueness test. Continue from MankarChallenge.
+a uniqueness test. Chapter 151 (`main-auto668`, −100) passed on
+attempt one. The palace collapsed after Mankar died. The player returned
+with the Amulet and handed it to Martin, who equipped it. Continue from
+DragonfiresAssigned to the Elder Council.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

@@ -11,6 +11,7 @@ MAIN_SCENES = {
     'sancre-road': ('West from Bruma', 'foothills', 'The road bends west beneath the temple.'),
     'sancre-ridge': ('The mountain path', 'ridge', 'The trail follows the ridge toward Sancre Tor.'),
     'smoke-passage': ('Beneath the ramparts', 'passage', 'The lower passage winds around to the north guard tower.'),
+    'collapse': ('The Amulet of Kings', 'amulet', 'Paradise collapses. Bendu returns the Amulet to Martin at Cloud Ruler Temple.'),
     'throne': ('Mankar Camoran', 'mankar', 'Before the throne, Bendu hears Camoran’s final challenge.'),
     'palace': ('An invitation', 'invitation', 'Ruma welcomes Bendu to Carac Agaialor, where Mankar awaits.'),
     'terrace': ('Terrace of the Dawn', 'terrace', 'Bendu climbs out of the Forbidden Grotto into the sunlight.'),

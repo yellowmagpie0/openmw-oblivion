@@ -807,6 +807,19 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_collapse_recovery_requires_one_amulet_and_player_kill(self):
+        from verify_paradise_return import AMULET, MANKAR, check_recovery
+        item = {'base': form(AMULET), 'count': 1}
+        death = {'actor': MANKAR, 'killer': 'player', 'phase': 1}
+        state = {'player': {'inventory': [item], 'reference': 'player'}, 'native_actor_life': [death]}
+        check_recovery(state)
+        death['killer'] = 'other'
+        with self.assertRaisesRegex(ValueError, 'Mankar'):
+            check_recovery(state)
+        item['count'] = 2
+        with self.assertRaisesRegex(ValueError, 'one Amulet'):
+            check_recovery(state)
+
     def test_mankar_speech_requires_all_eleven_responses(self):
         from verify_paradise_return import PARADISE, check_speech
         state = {'player': {'cell': form(0x1FB1E), 'inventory': []},

@@ -44,6 +44,10 @@ def verify(before, recovered, assigned, reloaded, log):
     check_recovery(load_save(recovered))
     for path in (assigned, reloaded):
         check_assignment(load_save(path))
+    check_collapse(log)
+
+
+def check_collapse(log):
     verify_events(log, [f"setstage quest={PARADISE} stage=89", "triggerhitshader strength=4",
                         "moveto ref=dynamic:player:", f"setstage quest={PARADISE} stage=90",
                         f"item={form(AMULET)} count=1", "look actor=" + form(0x375A0),
