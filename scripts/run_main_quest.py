@@ -476,13 +476,15 @@ def escort(g):
         g.walk([(7, 66, -1386), (282, 83, -1252), (497, 87, -1150), (603, 90, -1152),
                 (563, 238, -1152), (417, 257, -1152), (329, 222, -1152), (197, 231, -1108),
                 (88, 242, -1108), (-25, 265, -1108), (-106, 165, -1108), (-136, 43, -1108)])
+    # Martin can still be on the other side when the player's cell finishes loading.
+    followed = 'actor=' + FORM + '01e745 package=' + FORM + '01e8d8 .*reason=door-transition-complete'
     pos = g.move('talk 02a297', 45)
     g.wait(pos, 'Course player KvatchEntranceGate ', 90)
-    time.sleep(3)
+    g.wait(pos, followed, 120)
     g.save('OutsideChapel')
     pos = g.move('talk 07214f', 80)
     g.wait(pos, 'Course player KvatchOblivionGateNEW ', 90)
-    time.sleep(3)
+    g.wait(pos, followed, 120)
     g.move('aim 01e745 60')
     g.shot('escort')
     g.save('CityExit')

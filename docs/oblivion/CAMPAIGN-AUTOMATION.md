@@ -52,6 +52,10 @@ operated the wheel. Both replays passed on their first attempt.
 Main CTest 49 lost the player three times on the slope to the Blood Feast.
 `main-auto604` used the same active defense as the Miscarcand gallery
 and verified Feast and Landing on the first try.
+Main CTest 50 passed those chapters but stopped after 20 chapters when
+OutsideChapel saved before Martin came through the door. Run `main-auto612`
+replayed from SiegeWon and verified OutsideChapel, CityExit and Return
+without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
 chapters). The main course needs a fresh run through the delivery

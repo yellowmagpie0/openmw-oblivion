@@ -513,6 +513,36 @@ class DeliveryTest(unittest.TestCase):
                 check_council(state, 'chapel')
             actor['cell'] = CHAPEL
 
+    def test_kvatch_escort_requires_martin_to_cross_each_door_before_saving(self):
+        from unittest.mock import Mock, patch
+        for missing, checkpoints in [(10, []), (20, ['OutsideChapel']),
+                                     (None, ['OutsideChapel', 'CityExit', 'Return'])]:
+            g = Mock()
+            g.move.side_effect = [10, 20, 30]
+            crossings = []
+
+            def wait(pos, pattern, timeout):
+                if pos == 0:
+                    return (None, '-1108')
+                if 'door-transition' in pattern:
+                    crossings.append(pos)
+                    event = (f'actor={form(0x1E745)} package={form(0x1E8D8)} phase=3->2 '
+                             'reason=door-transition-complete-continue-route')
+                    self.assertRegex(event, pattern)
+                    self.assertNotRegex(event.replace('01e745', '028a7a'), pattern)
+                    if pos == missing:
+                        raise TimeoutError('missing follower')
+
+            g.wait.side_effect = wait
+            with patch.object(course.time, 'sleep'), patch.object(course, 'travel'):
+                if missing:
+                    with self.assertRaisesRegex(TimeoutError, 'missing follower'):
+                        course.escort(g)
+                else:
+                    course.escort(g)
+            self.assertEqual(crossings, [10] if missing == 10 else [10, 20])
+            self.assertEqual([c.args[0] for c in g.save.call_args_list], checkpoints)
+
     def test_stone_delivery_checks_fame_and_the_next_assignment(self):
         from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
         state = {
