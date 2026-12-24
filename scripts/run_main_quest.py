@@ -3347,6 +3347,10 @@ def countess(g):
     g.save('CountessAgrees')
 
 
+CHAPEL_AISLE = [(-792,19,-584), (-650,221,-596), (-296,212,-596), (-20,232,-640),
+                (123,150,-640), (78,-6,-640), (213,-5,-640)]
+
+
 def council(g):
     g.wait(0, 'Course player BrumaCastleGreatHall ', 180)
     pos = g.move('stance')
@@ -3357,7 +3361,7 @@ def council(g):
     g.wait(pos, 'Course player BrumaExterior', 90)
     g.walk(route('chapel-road'))
     cross(g, '03040c', 'BrumaChapel')
-    g.walk([(-792,19,-584), (-650,221,-596), (-296,212,-596), (-20,232,-640)])
+    g.walk(CHAPEL_AISLE[:4])
     # Keep the center aisle clear while the Countess crosses town.
     g.rest(1)
     for _ in range(36):
@@ -3368,7 +3372,7 @@ def council(g):
         time.sleep(5)
     else:
         raise TimeoutError('Countess did not reach the front of the Chapel of Talos')
-    g.walk([(123,150,-640), (78,-6,-640), (213,-5,-640)])
+    g.walk(CHAPEL_AISLE[4:])
     g.move('aim 01e745 60')
     time.sleep(2)
     g.shot('chapel')
@@ -3386,6 +3390,19 @@ def deploy(g):
     g.wait(pos, f'evp actor={form(0x03626B)} evaluated=true', 60)
     time.sleep(2)
     g.save('DeploymentSettled')
+
+
+def bruma_east(g):
+    g.wait(0, 'Course player BrumaChapel ', 180)
+    # The central staircase leads downstairs to the locked Chapel Hall.
+    g.walk(reversed(CHAPEL_AISLE))
+    pos = g.move('use 03088d', 35)
+    g.wait(pos, 'Course player BrumaExterior', 90)
+    g.walk(route('bruma-east'))
+    g.move('aim 00360c 50')
+    g.shot('east')
+    cross(g, '00360c', 'BrumaTamrielExterior01')
+    g.save('BrumaEastGateDefense')
 
 
 def closure_award(log):
@@ -3609,6 +3626,12 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'BrumaEastGateDefense':
+            from verify_bruma_deployment import check_deployment
+            check_deployment(state, path, 0)
+            require(state['player']['cell'] == form(0x003503), 'Expected the east road outside Bruma')
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(r) for r in (0x03088D, 0x00360C)])
         elif path.stem == 'DeploymentSettled':
             from verify_bruma_council import check_council
             from verify_bruma_deployment import check_deployment, check_orders
@@ -4443,6 +4466,7 @@ CHAPTERS = {
     'countess': (countess, ['CountessAgrees']),
     'council': (council, ['CouncilAssembled']),
     'deploy': (deploy, ['DeploymentSettled']),
+    'bruma-east': (bruma_east, ['BrumaEastGateDefense']),
 }
 
 

@@ -562,6 +562,34 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Repeated'):
             check_orders(log)
 
+    def test_east_road_retraces_the_upper_aisle_before_using_the_street_door(self):
+        from unittest.mock import Mock
+        g = Mock()
+        course.bruma_east(g)
+        aisle, street = [list(c.args[0]) for c in g.walk.call_args_list]
+        self.assertEqual(aisle, course.CHAPEL_AISLE[::-1])
+        self.assertIn((-296, 212, -596), aisle)
+        self.assertEqual(street, course.route('bruma-east'))
+        self.assertEqual([c.args[0] for c in g.move.call_args_list if c.args[0].startswith('use ')],
+                         ['use 03088d', 'use 00360c'])
+        g.save.assert_called_once_with('BrumaEastGateDefense')
+
+    def test_east_road_checks_deployment_again_after_leaving_the_city(self):
+        from verify_bruma_deployment import CITIZENS, DEFENSE, HELMET, MARTIN, check_deployment
+        helmet = {'base': form(HELMET), 'count': 1}
+        citizens = [{'key': form(r), 'cell': form(0x3503)} for r in CITIZENS]
+        state = {'quests': [{'quest': DEFENSE, 'stage': 30, 'running': True}],
+                 'script_instances': [{'context': DEFENSE, 'locals': [None, {'value': 0}]}],
+                 'references': [{'key': MARTIN, 'inventory': [helmet]}, *citizens]}
+        check_deployment(state, 'east', 0)
+        helmet['count'] = 2
+        with self.assertRaisesRegex(ValueError, 'helmets'):
+            check_deployment(state, 'east', 0)
+        helmet['count'] = 1
+        citizens[-1]['cell'] = form(0x03062D)
+        with self.assertRaisesRegex(ValueError, 'left in the chapel'):
+            check_deployment(state, 'east', 0)
+
     def test_stone_delivery_checks_fame_and_the_next_assignment(self):
         from verify_miscarcand_delivery import DEFENSE, QUEST, check_assignment
         state = {

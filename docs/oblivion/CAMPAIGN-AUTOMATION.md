@@ -45,7 +45,10 @@ passed after moving the waiting position out of the Countess’s path on
 attempt three. She reached the altar and the save placed all four council
 members in the chapel. Chapter 122 in `main-auto613`
 verified the order to deploy, all nine citizen moves and a single helmet
-grant on its first attempt. Continue from DeploymentSettled to the east gate.
+grant on its first attempt. The direct chapel exit in run 614
+led down the stairs to a locked door. Chapter 123 (`main-auto615`)
+retraced the upper aisle and verified deployment through reload and outside
+the city on the first try. Continue from BrumaEastGateDefense.
 
 Main CTest 48 failed after 32 chapters at the sewer wheel. With combat
 defense enabled, `main-auto397` verified Sluice and Works while Baurus
@@ -70,7 +73,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest currently covers the shore through Bruma’s deployment order.
+The main quest currently covers the shore through Bruma’s east gate after deployment.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \
