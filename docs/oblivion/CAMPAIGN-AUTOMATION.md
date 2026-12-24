@@ -343,7 +343,13 @@ It verified the complete 12-stage journal, both public overrides cleared,
 100 gold, one Fame, one Speechcraft and the new shopkeeper quest running
 at stage zero. `fighters-journal-5` links 13 chapters and 16 saves from
 CTest 3 and `fighters-auto{13,14,16,17,21,22,23}`. This covers the first
-contract only. Next is The Unfortunate Shopkeeper.
+contract only.
+Runs 24–27 missed Azzan while he was working upstairs or changing
+rooms. Run 28 reached him at noon after two stalls below the office
+door. The third attempt followed the dining hall stairs, verified
+Apprentice rank and opened the shop at stage 10. `fighters-journal-7`
+links CTest 4 and this extension for 14 chapters and 17 saves.
+Next is Norbert’s briefing in The Unfortunate Shopkeeper.
 
 ## CTest integration
 

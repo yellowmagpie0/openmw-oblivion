@@ -302,8 +302,7 @@ def quill_lead(g):
     g.save('QuillLead')
 
 
-def garden_watch(g):
-    from run_dark_brotherhood import wait_until
+def leave_arvena(g):
     loc = g.wait(0, r'Course player AnvilArvenaThelasHouse \([-.0-9]+, [-.0-9]+, ([-.0-9]+)', 180)
     if float(loc[1]) > 0:
         g.walk([(38,-67,66), (-161,-83,70), (-315,-85,68), (-326,8,66),
@@ -311,6 +310,11 @@ def garden_watch(g):
     else:
         g.walk([(-61,-86,-198), (187,-38,-198), (188,156,-198)])
     enter(g, '03093f', 'AnvilMainGate')
+
+
+def garden_watch(g):
+    from run_dark_brotherhood import wait_until
+    leave_arvena(g)
     g.walk([(-192230,-29182,371), (-192215,-28600,395), (-192225,-28440,405)])
     g.move("vault -192418 -28357 407")
     wait_until(g, 20)
@@ -413,6 +417,45 @@ def check_payment(state, before):
     require(shop['running'] and shop['stage'] == 0, 'The Unfortunate Shopkeeper did not start')
 
 
+def shop_contract(g):
+    leave_arvena(g)
+    enter(g, '0308d5', 'AnvilFightersGuild')
+    # Visit Azzan in his office during his 10:00 to 17:00 shift.
+    from run_dark_brotherhood import wait_until
+    wait_until(g, 12)
+    enter(g, '009bc7', 'AnvilFightersGuildDinningHall')
+    g.walk([(43,130,0), (-104,131,0), (-265,156,0), (-345,220,0), (-342,475,136),
+            (-338,549,136), (-55,531,254)])
+    enter(g, '04f904', 'AnvilFightersGuildCompanyOffices')
+    time.sleep(2)
+    pos = g.move('talk 035743', 60)
+    g.wait(pos, 'Native dialogue menu: actor=' + FORM + '035743')
+    time.sleep(.7)
+    g.shot('topics')
+    g.click(941,410)
+    g.dialogue(pos, '033567')
+    g.shot('apprentice')
+    g.click(941,461)
+    g.dialogue(pos, '035729')
+    g.click(941,484)
+    g.dialogue(pos, '0356bc')
+    g.shot('lelles')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('ShopContract')
+
+
+def check_shop(state, stage, cell):
+    require(state['player']['cell'] == form(cell), 'Wrong location for the shop contract')
+    player = next(a for a in state['native_actor_bases'] if a['base'] == form(7))
+    require(dict(player['factions']).get(form(0x2228F)) == 1, 'Expected Fighters Guild Apprentice')
+    shop = next(q for q in state['quests'] if q['quest'] == form(0x35714))
+    require(shop['running'] and shop['stage'] == stage
+            and [e['stage'] for e in shop['journal']] == list(range(10, stage + 1, 10)),
+            'Incorrect shop contract history')
+    require(state['cell_public_flags'].get(form(0x308D0)) is True, 'Lelles has not opened the shop')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -477,6 +520,11 @@ def verify_run(out, seed, names):
                 check_payment(state, before)
             else:
                 check_entry(state, 100, False, cell=0x308C3)
+        elif path.stem == 'ShopContract':
+            check_shop(state, 10, 0x4F8C8)
+            if saving:
+                verify_events(out / 'process.log', ['info=' + form(0x33567), 'info=' + form(0x35729),
+                              'setstage quest=' + form(0x35714) + ' stage=10', 'info=' + form(0x356BC)])
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -500,6 +548,7 @@ CHAPTERS = {
     'garden-watch': (garden_watch, ['Witnessed']),
     'confession': (confession, ['QuillConfessed']),
     'rat-reward': (rat_reward, ['RatsPaid']),
+    'shop-contract': (shop_contract, ['ShopContract']),
 }
 
 

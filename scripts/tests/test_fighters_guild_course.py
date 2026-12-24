@@ -16,6 +16,19 @@ class FightersGuildTest(unittest.TestCase):
         self.state = {'player': {'cell': form(0x308CB)}, 'native_actor_bases': [self.player],
                       'quests': [self.membership, self.rats]}
 
+    def test_shop_contract_requires_promotion_journal_and_access(self):
+        self.state["player"]["cell"] = form(0x4F8C8)
+        self.player['factions'] = [(form(0x2228F), 1)]
+        quest = dict(quest=form(0x35714), stage=10, running=True, journal=[{'stage': 10}])
+        self.state['quests'].append(quest)
+        flags = self.state['cell_public_flags'] = {form(0x308D0): True}
+        course.check_shop(self.state, 10, 0x4F8C8)
+        for obj, key, bad in [(self.player, 'factions', [(form(0x2228F), 0)]),
+                              (quest, 'running', False), (quest, 'stage', 20), (quest, 'journal', []),
+                              (flags, form(0x308D0), False), (self.state['player'], 'cell', form(0x308C3))]:
+            with self.subTest(key=key), patch.dict(obj, {key: bad}), self.assertRaises(ValueError):
+                course.check_shop(self.state, 10, 0x4F8C8)
+
     def test_membership_requires_rank_and_journal(self):
         course.check_entry(self.state, 0, None, joined=False)
         self.membership['stage'] = 100
