@@ -807,6 +807,26 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_champion_requires_all_five_distinct_slots(self):
+        from verify_imperial_dragon_armor import QUEST, DOOR, HEAVY, check_state
+        pieces = [{'base': form(i), 'count': 1, 'equipped_slots': slot}
+                  for i, slot in zip(HEAVY, [4, 2, 16, 8, 32])]
+        state = {
+            'player': {'inventory': pieces, 'cell': form(0x2C17B),
+                       'actor_values': {'heavyarmor.base': 45, 'lightarmor.base': 8}},
+            'globals': {form(0x39): 37},
+            'quests': [{'quest': QUEST, 'stage': 30, 'running': False, 'completed_stages': [10, 20, 30]}],
+            'references': [{'key': DOOR, 'lock_level': 0}, {'key': form(0xAE00D), 'enabled': True},
+                           {'key': form(0xAE00C), 'enabled': False}],
+            'script_instances': [{'context': QUEST, 'unit': form(0xADF26) + '@quest', 'locals': [{'value': 36}]}]}
+        check_state(state, 30, worn=True)
+        for piece in pieces:
+            slot = piece['equipped_slots']
+            piece['equipped_slots'] = 0
+            with self.assertRaisesRegex(ValueError, 'slot'):
+                check_state(state, 30, worn=True)
+            piece['equipped_slots'] = slot
+
     def test_legion_armory_collects_all_five_pieces_in_daylight(self):
         from unittest.mock import Mock, patch
         for hour in (1, 9, 16, 17):

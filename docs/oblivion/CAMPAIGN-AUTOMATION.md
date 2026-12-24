@@ -8,7 +8,7 @@ without progress files have no retry history.
 | Course | Verified chapters | Saves | Runs | Local journal |
 | --- | ---: | ---: | ---: | --- |
 | Brotherhood through weekly reset | 139 | 182 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-18/index.html` |
-| Main quest through Ocato’s armor commission | 157 | 220 | 61 | `/mnt/work/openmw/campaigns/main-journal-65/index.html` |
+| Main quest through wearing Imperial Dragon Armor | 160 | 223 | 64 | `/mnt/work/openmw/campaigns/main-journal-67/index.html` |
 
 On December 23, main CTest 47 passed from Shore through SancreEntry in
 15,723 seconds. It recovered from one failed attempt each in Workings,
@@ -18,7 +18,7 @@ rebuilt journal (`main-journal-55`) agree on all 93 chapters. The main runner wa
 during that invocation. The Python gate passed 827 tests at 00760bd1b3 in
 `/mnt/work/openmw/campaigns/dark-auto-python45`.
 
-Chapters 94–157 continued from SancreEntry with matching hashes across
+Chapters 94–160 continued from SancreEntry with matching hashes across
 every save transition. Chapters 94–106 freed all four Blades, recovered
 the armor and opened Miscarcand. Chapters 107–117 crossed the West Weald,
 opened the ruin, claimed the stone, defeated the King and escaped via the
@@ -32,7 +32,7 @@ main-auto{607,608,609,611,613,615,616,617,621}
 main-auto{624,628,629,630,631,635,636,637,640}
 main-auto{642,643,644,646,648,652,656}
 main-auto{659,660,663,664,665,667,668}
-main-auto{672,675,679,681,682}
+main-auto{672,675,679,681,682,684,686,687}
 ```
 
 Run 606 passed without retries after two dialogue corrections during
@@ -179,7 +179,9 @@ for a view of the ruined temple. Chapter 159
 (`main-auto686`) passed on the first attempt. Run 685 hit the wall
 beside the prison gate. Two intermediate points led past the wall.
 The player collected all five heavy pieces and finished the journal
-at stage 30. Continue from ImperialDragonArmor to equip them. The Python gate passed
+at stage 30. Chapter 160
+(`main-auto687`) verified all five pieces after a cold restart, equipped
+each from its tooltip and verified the five worn slots on attempt one. The Python gate passed
 926 tests before the camera and approach changes (`dark-auto-python53`).
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
@@ -204,8 +206,8 @@ replayed from SiegeWon and verified OutsideChapel, CityExit and Return
 without a retry by waiting for Martin’s passage through each door.
 
 The Brotherhood still needs a single-invocation pass (best so far, 104
-chapters). The main course needs a fresh run through the delivery
-and automation from the Sigil Keeper onward. For older failed jobs with
+chapters). The main course needs a single invocation from Shore
+through ChampionOfCyrodiil. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
 
@@ -214,7 +216,7 @@ live-state comparisons.
 On a provisioned Linux build with testing and Oblivion enabled, configure
 one or both private save paths. Omit a seed to leave that test unregistered
 in a new build. Clear a previously configured path with an empty value.
-The main quest covers the shore through the end of Light the Dragonfires and the armor commission.
+The main quest covers the shore through Light the Dragonfires, the two-week commission and wearing the complete reward.
 
 ```sh
 cmake -S . -B build -DBUILD_TESTING=ON \

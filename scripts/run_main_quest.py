@@ -4236,6 +4236,23 @@ def legion_armory(g):
     g.save('ImperialDragonArmor')
 
 
+def champion(g):
+    from run_dark_brotherhood import dress
+    g.wait(0, 'Course player ICImperialLegionHQArmory ', 180)
+    g.move('idle', 60)
+    time.sleep(2)
+    dress(g, ('dragoncuirass', 'dragongreaves', 'dragonboots', 'dragongauntlets', 'dragonhelmet'),
+          (157, 199, 241, 283, 325, 367, 409))
+    g.key('Tab')
+    time.sleep(1)
+    g.x('mousemove', 635, 385)
+    time.sleep(.6)
+    g.shot('champion')
+    g.key('Escape')
+    time.sleep(1)
+    g.save('ChampionOfCyrodiil')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4548,11 +4565,16 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'ChampionOfCyrodiil':
+            from verify_imperial_dragon_armor import check_state as check_armor
+            check_armor(state, 30, worn=True)
         elif path.stem == 'ImperialDragonArmor':
             check_commission(state, 30)
             if saving:
                 from verify_imperial_dragon_armor import check_collection
                 check_collection(out / 'process.log')
+            else:
+                check_commission(loaded_snapshot(out), 30)
         elif path.stem == 'ImperialArmorReady':
             check_commission(state, 20)
         elif path.stem == 'DragonfiresRelit':
@@ -5622,6 +5644,7 @@ CHAPTERS = {
     'dragonfires': (dragonfires, ['DragonfiresRelit']),
     'armor-commission': (armor_commission, ['ImperialArmorReady']),
     'legion-armory': (legion_armory, ['ImperialDragonArmor']),
+    'champion': (champion, ['ChampionOfCyrodiil']),
 }
 
 
