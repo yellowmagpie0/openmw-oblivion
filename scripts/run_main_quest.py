@@ -3821,6 +3821,25 @@ def eldamils_offer(g):
     g.save('EldamilsOffer')
 
 
+def prisoner_cage(g):
+    from verify_paradise_bands import PARADISE
+    g.wait(0, 'Course player ParadiseGrotto02 ', 180)
+    g.walk(route('inspection'))
+    g.move('aim 03cd1f 60')
+    g.shot('inspection')
+    g.wait(0, f'setstage quest={PARADISE} stage=58', 180)
+    g.save('OverseersInspection')
+    g.walk(route('cage'))
+    g.wait(0, f'setstage quest={PARADISE} stage=60', 60)
+    g.move('idle')
+    g.save('CageEntry')
+    g.wait(0, f'setstage quest={PARADISE} stage=62', 150)
+    time.sleep(5)
+    g.shot('cage')
+    g.wait(0, f'setstage quest={PARADISE} stage=67', 150)
+    g.save('AfterCageRide')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4133,6 +4152,21 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'OverseersInspection':
+            from verify_paradise_inspection import check_inspection
+            check_inspection(state, out / 'process.log')
+        elif path.stem == 'CageEntry':
+            from verify_paradise_bands import PARADISE
+            quest = next(q for q in state['quests'] if q['quest'] == PARADISE)
+            require(quest['stage'] == 60 and math.dist(state['player']['position'][:3], (160,944,84)) < 100,
+                    'Missed the prisoner cage')
+        elif path.stem == 'AfterCageRide':
+            from verify_paradise_cage import check_descent, check_raised
+            check_raised(state)
+            if saving:
+                check_descent(out / 'process.log')
+            else:
+                check_raised(loaded_snapshot(out))
         elif path.stem == 'EldamilsOffer':
             from verify_paradise_bands import PARADISE
             quest = next(q for q in state['quests'] if q['quest'] == PARADISE)
@@ -5112,6 +5146,7 @@ CHAPTERS = {
     'kathutet': (kathutet, ['KathutetDefeated']),
     'chosen-bands': (chosen_bands, ['BandsOfTheChosen', 'BandsEquipped', 'ForbiddenGrotto']),
     'eldamil': (eldamils_offer, ['EldamilsOffer']),
+    'prisoner-cage': (prisoner_cage, ['OverseersInspection', 'CageEntry', 'AfterCageRide']),
 }
 
 

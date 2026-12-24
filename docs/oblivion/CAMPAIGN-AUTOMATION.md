@@ -121,7 +121,10 @@ Grotto and verified the live equipment check, the door message and
 stage 50. Chapter 145 (`main-auto659`) reloaded the admission and
 verified the full dialogue and stage 56 on the first attempt. Run 658
 lost the player to a Clannfear. Run 659 defended on the lower path at
-−100. Continue from EldamilsOffer.
+−100. Chapter 146 (`main-auto660`) passed on attempt one. It verified
+all eight turns of the inspection, the occupied cage descending below
+−450 and the player standing on the raised floor at stage 67. Continue
+from AfterCageRide.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

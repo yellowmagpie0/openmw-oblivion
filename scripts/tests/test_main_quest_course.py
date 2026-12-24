@@ -786,6 +786,21 @@ class DeliveryTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Replaced the bands script'):
                 course.verify_run(Path('.'), None, ['BandsOfTheChosen', 'BandsEquipped'])
 
+    def test_cage_requires_descent_during_the_ride_in_both_log_formats(self):
+        from tempfile import TemporaryDirectory
+        from verify_paradise_cage import check_descent, PARADISE
+        with TemporaryDirectory() as tmp:
+            log = Path(tmp) / 'process.log'
+            for prefix in ('Bruma', 'Course'):
+                stage = f'setstage quest={PARADISE} stage='
+                low = f'{prefix} player ParadiseGrotto02 (160, 944, -480) hp=40'
+                end = [stage + str(i) for i in (65, 66, 67)]
+                log.write_text('\n'.join([stage + '62', low, *end]))
+                check_descent(log)
+                log.write_text('\n'.join([low, stage + '62', *end]))
+                with self.assertRaisesRegex(ValueError, 'lava'):
+                    check_descent(log)
+
     def test_eldamil_agreement_waits_for_the_prisoner_plan(self):
         from unittest.mock import Mock, patch, call
         g = Mock()

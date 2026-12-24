@@ -8,20 +8,27 @@ from verify_noon_inscription import form, load_save, require, verify_events
 from verify_paradise_bands import PARADISE
 
 
-def verify(path, log):
+def check_descent(log):
     stages = (62, 65, 66, 67)
     event = f"setstage quest={PARADISE} stage="
     verify_events(log, [event + str(stage) for stage in stages])
     trace = log.read_text(errors="replace")
-    positions = re.compile(r"Bruma player ParadiseGrotto02 \(([^,]+), ([^,]+), ([^)]+)\)")
+    positions = re.compile(r"(?:Bruma|Course) player ParadiseGrotto02 \(([^,]+), ([^,]+), ([^)]+)\)")
     descent = [float(z) for _, _, z in positions.findall(trace.split(event + "62", 1)[1].split(event + "65", 1)[0])]
     require(descent and min(descent) < -450, "The occupied cage must reach the lava")
+
+
+def verify(path, log):
+    check_descent(log)
     verify_raised_cage(path)
 
 
 def verify_raised_cage(path):
+    check_raised(load_save(path))
+
+
+def check_raised(state):
     stages = (62, 65, 66, 67)
-    state = load_save(path)
     quest = next(q for q in state["quests"] if q["quest"] == PARADISE)
     require(quest["stage"] == 67 and all(s in quest["completed_stages"] for s in stages),
             "Eldamil's next meeting must be in the journal")
