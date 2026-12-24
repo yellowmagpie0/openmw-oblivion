@@ -314,7 +314,7 @@ class DeliveryTest(unittest.TestCase):
     def test_catacombs_route_exits_prison_and_crosses_both_halls(self):
         from unittest.mock import Mock, call, patch
         g = Mock()
-        with patch.object(course.time, 'sleep'), patch.object(course, 'pass_ghosts') as fight:
+        with patch.object(course.time, 'sleep'), patch.object(course, 'pass_hostiles') as fight:
             course.catacombs_hall(g)
         self.assertEqual([c for c in g.method_calls if c[0] in ('move', 'save')], [
             call.move('step 2524 3313 -400'), call.move('use 035db2'), call.save('PrisonReturn'),
@@ -445,6 +445,24 @@ class DeliveryTest(unittest.TestCase):
         state['player']['cell'] = form(0x313AE)
         with self.assertRaisesRegex(ValueError, 'ruin interior'):
             check_entry(state, 'save', 20)
+
+    def test_pit_drops_from_the_bridge_before_activating_the_switch(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'pass_hostiles') as walk:
+            course.miscarcand_pit(g)
+        segments = [c.args[1] for c in walk.call_args_list]
+        self.assertEqual(sum(segments, []), course.route('miscarcand-pit'))
+        import math
+        points = sum(segments, [])
+        self.assertLess(max(math.dist(a, b) for a, b in zip(points, points[1:])), 600)
+        self.assertEqual(segments[0][-1], [-319,-4756,24])
+        self.assertEqual(segments[1][-1], [1597,-4663,-296])
+        self.assertEqual(segments[2][0], [1604,-4929,-652])
+        self.assertEqual(g.move.call_args_list, [call('use 094fe4'), call('use 014f84')])
+        self.assertEqual(g.wait.call_args_list[-1].args[1],
+                         f'activate-script ref={form(0x14F7B)} activator={form(0x14F84)}')
+        g.save.assert_called_once_with('PitSwitch')
 
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch

@@ -2864,14 +2864,14 @@ def casnar(g):
     g.save('CasnarFreed')
 
 
-def pass_ghosts(g, path, ghosts):
+def pass_hostiles(g, path, hostiles):
     for x, y, z in path:
         step = f'step {x} {y} {z}'
         try:
             g.move(step)
         except TimeoutError:
             g.move('idle')
-            for actor in ghosts:
+            for actor in hostiles:
                 pos = g.move(f'blocker {actor} 155')
                 if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
                     pos = g.move('stance')
@@ -2887,7 +2887,7 @@ def pass_ghosts(g, path, ghosts):
 
 def prison_entrance(g):
     g.wait(0, 'Course player SancreTor02 ', 180)
-    pass_ghosts(g, route('casnar')[-3::-1], ('096aa0', '096a9e', '08dde4', '08ddde', '096a2b'))
+    pass_hostiles(g, route('casnar')[-3::-1], ('096aa0', '096a9e', '08dde4', '08ddde', '096a2b'))
     cross(g, '0344b2', 'SancreTorHub')
     g.walk(route('prison-hall'))
     cross(g, '0341fe', 'SancreTor03')
@@ -2945,10 +2945,10 @@ def valdemar(g):
 
 def catacombs_hall(g):
     g.wait(0, 'Course player SancreTor03 ', 180)
-    pass_ghosts(g, route('valdemar')[-3::-1], ('0b12d8', '0b12db', '0b12de', '0b12d9', '0b12da'))
+    pass_hostiles(g, route('valdemar')[-3::-1], ('0b12d8', '0b12db', '0b12de', '0b12d9', '0b12da'))
     g.walk([(3532,5345,-144), (3531,5228,-144), (3528,4999,-144)])
     warden_path = route('warden')
-    pass_ghosts(g, warden_path[:9:-1], ('0b12dc', '0b12dd'))
+    pass_hostiles(g, warden_path[:9:-1], ('0b12dc', '0b12dd'))
     # Keep west of the ghost at the prison lever on the way out.
     g.move('step 2524 3313 -400')
     g.walk(warden_path[8::-1])
@@ -3091,6 +3091,29 @@ def miscarcand_entry(g):
     cross(g, '02eed4', 'Miscarcand01')
     g.wait(pos, f'setstage quest={form(0x1E72E)} stage=20')
     g.save('MiscarcandEntrance')
+
+
+PIT_SWITCH = (0x14F84, 0x14F7B)
+PIT_EVENTS = ['result=animated ref=' + form(0x94FE4),
+              f'activate-script ref={form(PIT_SWITCH[1])} activator={form(PIT_SWITCH[0])}']
+
+
+def miscarcand_pit(g):
+    g.wait(0, 'Course player Miscarcand01 ', 180)
+    path = route('miscarcand-pit')
+    guards = ('014f82', '0c5b44', '014f80')
+    pass_hostiles(g, path[:27], guards)
+    pos = g.move('use 094fe4')
+    g.wait(pos, PIT_EVENTS[0])
+    time.sleep(3)
+    # The next gate starts open. Drop off the south edge of the bridge.
+    pass_hostiles(g, path[27:33], guards)
+    g.shot('bridge')
+    pass_hostiles(g, path[33:], guards)
+    pos = g.move('use 014f84')
+    g.wait(pos, PIT_EVENTS[1])
+    time.sleep(4)
+    g.save('PitSwitch')
 
 
 def closure_award(log):
@@ -3314,6 +3337,11 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'PitSwitch':
+            from verify_miscarcand_passages import verify_arrival
+            verify_arrival(path, 0x160A4, [PIT_SWITCH])
+            if saving:
+                verify_events(out / 'process.log', PIT_EVENTS)
         elif path.stem == 'WestWeald':
             from verify_miscarcand_stone import QUEST as stone_quest, STONE
             quest = next(q for q in state['quests'] if q['quest'] == stone_quest)
@@ -4035,6 +4063,7 @@ CHAPTERS = {
     'deliver-armor': (deliver_armor, ['MiscarcandAssigned']),
     'miscarcand-road': (miscarcand_road, ['WestWeald']),
     'miscarcand-entry': (miscarcand_entry, ['MiscarcandApproach', 'MiscarcandEntrance']),
+    'miscarcand-pit': (miscarcand_pit, ['PitSwitch']),
 }
 
 
@@ -4044,4 +4073,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100})
