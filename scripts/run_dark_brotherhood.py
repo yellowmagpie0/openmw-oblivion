@@ -1040,8 +1040,31 @@ def sewers(g):
     g.save('LastSewer')
 
 
+def loaded_player(g):
+    load = next(e for e in map(json.loads, (g.out / 'events.jsonl').read_text().splitlines())
+                if e['event'] == 'load-complete')
+    return json.loads((g.out / load['live']).read_text())['player']
+
+
+def shed_sewer_armor(g):
+    player = loaded_player(g)
+    values = player['actor_values']
+    # The creatures on the stairs can stack a 15-point Strength penalty.
+    strength = values['strength.base'] + values.get('strength.modifier', 0)
+    excess = values['encumbrance'] - 5 * (strength - 15)
+    for name, base, weight in [('Rusty Iron Greaves', '0661c3', 18), ('Iron Boots', '01c6cf', 9)]:
+        if excess <= 0:
+            break
+        if any(i['base'] == FORM + base and i['count'] and not i['equipped_slots'] for i in player['inventory']):
+            discard_spare(g, name, base)
+            excess -= weight
+
+
 def crossing(g):
     g.wait(0, 'Course player Dark04Sewers01', 180)
+    g.move('idle', 60)
+    time.sleep(2)
+    shed_sewer_armor(g)
     path(g, 'catchment')
     swing(g, '06ba0a')
     path(g, 'climb')
@@ -1529,7 +1552,8 @@ def discard_spare(g, item, base, *, weapon=False):
 def clue(g):
     g.wait(0, 'Course player CheydinhalSanctuary ', 180)
     time.sleep(4)
-    discard_spare(g, 'Rusty Iron Greaves', '0661c3')
+    if any(i['base'] == FORM + '0661c3' and i['count'] for i in loaded_player(g)['inventory']):
+        discard_spare(g, 'Rusty Iron Greaves', '0661c3')
     # Visit during Teinaava's reading shift, before M'raaj-Dar leaves for breakfast at 04:00.
     wait_until(g, 2)
     # A patrolling Dark Guardian can occupy the office threshold.

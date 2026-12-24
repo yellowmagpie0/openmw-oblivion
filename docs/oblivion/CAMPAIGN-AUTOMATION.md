@@ -462,6 +462,11 @@ office door on all three approaches. In `dark-auto502` sneaking from
 the courtyard stalled twice. On attempt three the revised route cleared
 the steps before sneaking. Manual picks opened 02c415 and 08696e,
 and the Desk save passed the stage and inventory checks.
+CTest 40 stopped after 14 chapters on the sewer stairs. Probe 503
+recorded a 15-point Strength penalty, leaving 200 capacity for 220.35
+weight. Run 504 dropped spare greaves and boots through the inventory
+and reached Dungeon on attempt one with the same penalty and 193.35
+weight. Clue skips the greaves when they were already discarded.
 CTest 19 failed to travel three times with a pirate already in combat
 on reload. Run 449 checked the saved engagement, defended after the
 first hit and reached the Black Band without a retry.

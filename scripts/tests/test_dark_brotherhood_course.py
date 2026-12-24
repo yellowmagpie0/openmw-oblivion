@@ -844,6 +844,30 @@ class CourseTest(unittest.TestCase):
             self.assertEqual(discard.call_count, int(old))
 
     @patch.object(course, 'discard_spare')
+    def test_sewer_reserves_capacity_without_dropping_worn_armor(self, discard):
+        for weight, worn, drops in [(200, False, []), (216, False, ['0661c3']),
+                                    (220.35, False, ['0661c3', '01c6cf']), (220.35, True, ['0661c3'])]:
+            values = {'strength.base': 55, 'encumbrance': weight}
+            items = [{'base': course.FORM + '0661c3', 'count': 1, 'equipped_slots': []},
+                     {'base': course.FORM + '01c6cf', 'count': 1, 'equipped_slots': [1] if worn else []}]
+            with self.subTest(weight=weight, worn=worn), patch.object(course, 'loaded_player',
+                    return_value={'actor_values': values, 'inventory': items}):
+                discard.reset_mock()
+                course.shed_sewer_armor(Mock())
+                self.assertEqual([c.args[2] for c in discard.call_args_list], drops)
+
+    @patch.object(course.time, 'sleep')
+    def test_clue_accepts_greaves_already_discarded_in_the_sewer(self, sleep):
+        for carried in (True, False):
+            inventory = [{'base': course.FORM + '0661c3', 'count': 1}] if carried else []
+            with patch.object(course, 'loaded_player', return_value={'inventory': inventory}), \
+                    patch.object(course, 'discard_spare') as discard, \
+                    patch.object(course, 'wait_until', side_effect=StopIteration):
+                with self.assertRaises(StopIteration):
+                    course.clue(Mock())
+                self.assertEqual(discard.call_count, int(carried))
+
+    @patch.object(course, 'discard_spare')
     def test_crypt_allows_for_strength_loss_and_missing_spares(self, discard):
         from verify_noon_inscription import form
         g = Mock(out=self.out)
