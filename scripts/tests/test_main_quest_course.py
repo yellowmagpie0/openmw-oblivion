@@ -693,6 +693,41 @@ class DeliveryTest(unittest.TestCase):
             with patch.dict(flag, value=0), self.assertRaisesRegex(ValueError, 'latch'):
                 course.check_rampart(state)
 
+    def test_sigil_key_rechecks_the_same_frame_without_neighboring_icons(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch('oblivion_campaign_map.Text') as text, \
+                patch('oblivion_campaign_map.screen') as screen:
+            text.return_value.read.side_effect = ['Sicil Key', 'Sigil Key']
+            course.loot_by_title(g, [('key', 'sigil key', (488,))], columns=(706,))
+        screen.assert_called_once()
+        screen.return_value.crop.assert_called_with((660, 520, 752, 543))
+        g.shot.assert_called_once_with('key')
+
+    def test_keeper_waits_for_healing_and_only_takes_the_key(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'loot_by_title') as loot:
+            course.breaker_key(g)
+        self.assertEqual(sum('native cast release' in c.args[1] for c in g.wait.call_args_list), 3)
+        g.kill.assert_called_once_with('09c227', 55, reach=115, counter=True)
+        self.assertEqual(loot.call_args.args[1][0][1], 'sigil key')
+        g.save.assert_called_once_with('SigilKeeperKey')
+
+    def test_keeper_key_requires_transfer_and_player_credit(self):
+        from unittest.mock import patch
+        key = {'base': form(0x09C225), 'count': 1}
+        keeper = {'key': form(0x09C227), 'inventory': [key]}
+        player = {'reference': 'dynamic:player', 'inventory': [key]}
+        state = {'references': [keeper], 'player': player}
+        save = Path('SigilKeeperKey.omwsave')
+        with patch('verify_great_gate_entry.check_timer', return_value=500), patch.object(course, 'verify_events') as events:
+            with self.assertRaisesRegex(ValueError, 'key ownership'):
+                course.verify_gate_timer(Path('.'), save, state, True, 460)
+            keeper['inventory'].clear()
+            self.assertEqual(course.verify_gate_timer(Path('.'), save, state, True, 460), 500)
+            events.assert_called_once_with(Path('process.log'), [f'actor={keeper["key"]} killer=dynamic:player'])
+
     def test_world_breaker_leaves_the_tower_and_follows_the_full_bridge(self):
         from unittest.mock import Mock
         g = Mock()
@@ -1451,6 +1486,17 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(steps, ['step %s %s %s' % tuple(xyz) for xyz in upper[2:2 + contact]])
                 self.assertEqual(g.walk.call_args.args[0], upper[2 + contact:])
                 g.save.assert_called_once_with('BrumaStone')
+
+    def test_sigil_key_rechecks_the_same_frame_without_neighboring_icons(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch('oblivion_campaign_map.Text') as text, \
+                patch('oblivion_campaign_map.screen') as screen:
+            text.return_value.read.side_effect = ['Sicil Key', 'Sigil Key']
+            course.loot_by_title(g, [('key', 'sigil key', (488,))], columns=(706,))
+        screen.assert_called_once()
+        screen.return_value.crop.assert_called_with((660, 520, 752, 543))
+        g.shot.assert_called_once_with('key')
 
     def test_keeper_waits_for_the_full_detail_after_rounding_the_bend(self):
         from unittest.mock import Mock, call, patch

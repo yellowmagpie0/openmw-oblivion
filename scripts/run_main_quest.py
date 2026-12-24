@@ -1046,7 +1046,11 @@ def loot_by_title(g, items, columns=(706,664,748)):
                 for y in rows:
                     g.x('mousemove', x, y)
                     time.sleep(.6)
-                    label = reader.read(screen().crop((x-146, y+32, x+141, y+55)))
+                    # A short tooltip leaves the other loot icons visible beside the text.
+                    frame = screen()
+                    label = reader.read(frame.crop((x-146, y+32, x+141, y+55)))
+                    if title == 'sigil key' and title not in label.lower():
+                        label = reader.read(frame.crop((x-46, y+32, x+46, y+55)))
                     if title in label.lower():
                         break
                 else:
@@ -3581,6 +3585,31 @@ def world_breaker(g):
     g.save('WorldBreaker')
 
 
+def breaker_key(g):
+    g.wait(0, 'Course player MQ14OblivionCitadel ', 180)
+    g.move('idle', 60)
+    g.key('Tab')
+    time.sleep(1)
+    g.click(854,478)
+    time.sleep(.5)
+    g.key('Escape')
+    time.sleep(.7)
+    for _ in range(3):
+        pos = g.mark()
+        g.key('c')
+        g.wait(pos, 'native cast release: spell=' + FORM + '(?:027442|000136) applied=1', 6)
+        time.sleep(1.6)
+    g.walk(route('keeper-pool'))
+    g.kill('09c227', 55, reach=115, counter=True)
+    time.sleep(1)
+    g.move('use 09c227')
+    time.sleep(1)
+    loot_by_title(g, [('sigil-key', 'sigil key', (488,530,572,444))], columns=(706,664,748))
+    g.click(1082,638)
+    time.sleep(1)
+    g.save('SigilKeeperKey')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3742,6 +3771,7 @@ GREAT_GATE_CELLS = {
     'GreatGateNorthGuard': 0x0461F8,
     'GreatGateRampartOpen': 0x0461F8,
     'WorldBreaker': 0x0461FB,
+    'SigilKeeperKey': 0x0461FB,
 }
 
 
@@ -3758,6 +3788,11 @@ def verify_gate_timer(out, path, state, saving, previous):
     cell = GREAT_GATE_CELLS[path.stem]
     if path.stem == 'GreatGateRampartOpen':
         check_rampart(state)
+    if path.stem in ('WorldBreaker', 'SigilKeeperKey'):
+        keeper = next(r for r in state['references'] if r['key'] == form(0x09C227))
+        taken = path.stem == 'SigilKeeperKey'
+        require(count(state['player'], 0x09C225) == int(taken) and count(keeper, 0x09C225) == int(not taken),
+                'Incorrect World Breaker key ownership')
     elapsed = check_timer(state, path, cell)
     if not saving:
         resumed = check_timer(loaded_snapshot(out), path, cell)
@@ -3786,6 +3821,8 @@ def verify_gate_timer(out, path, state, saving, previous):
                                            for r in (0x09C127, 0x00B516, 0x09C233)])
     elif path.stem == 'WorldBreaker':
         verify_events(out / 'process.log', ['result=teleport ref=' + form(r) for r in (0x016681, 0x0462A5)])
+    elif path.stem == 'SigilKeeperKey':
+        verify_events(out / 'process.log', [f"actor={form(0x09C227)} killer={state['player']['reference']}"])
     return elapsed
 
 
@@ -4738,6 +4775,7 @@ CHAPTERS = {
     'smoke-passage': (smoke_passage, ['GreatGateNorthGuard']),
     'rampart': (rampart, ['GreatGateRampartOpen']),
     'world-breaker': (world_breaker, ['WorldBreaker']),
+    'breaker-key': (breaker_key, ['SigilKeeperKey']),
 }
 
 
@@ -4747,4 +4785,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100, 'welkynd': -100, 'king-key': -100, 'secret-exit': -100, 'stone-hall': -100, 'first-wave': -100, 'siege': -100, 'guard-tower': -100, 'masher': -100, 'north-tower': -100, 'smoke': -100, 'smoke-passage': -100, 'rampart': -100, 'world-breaker': -100, 'breaker-key': -100})

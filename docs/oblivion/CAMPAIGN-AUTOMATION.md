@@ -76,7 +76,11 @@ one. Chapter 132 (`main-auto630`) rode the north tower lift, climbed
 the spiral and activated switch 00b516 on the first try. Reinspection
 verified the switch and latch 09c233. Chapter 133 (`main-auto631`)
 descended the spiral and crossed the bridge into World Breaker on the
-first try. Continue from WorldBreaker with 461 of 900 seconds elapsed.
+first try. Chapter 134 (`main-auto635`) waited for input readiness, cast
+Heal Minor Wounds three times, defeated the Keeper and took only the
+Sigil Key on attempt one. Runs 632–634 exposed loading and tooltip
+timing issues. The replay verifies player credit and both inventories.
+Continue from SigilKeeperKey with 492 of 900 seconds elapsed.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.
