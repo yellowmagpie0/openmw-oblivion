@@ -140,8 +140,12 @@ the eleven responses and stages 78–80 on the first attempt. Run 666
 exposed a route name collision with Bruma Castle. Route names now have
 a uniqueness test. Chapter 151 (`main-auto668`, −100) passed on
 attempt one. The palace collapsed after Mankar died. The player returned
-with the Amulet and handed it to Martin, who equipped it. Continue from
-DragonfiresAssigned to the Elder Council.
+with the Amulet and handed it to Martin, who equipped it. Chapter 152 (`main-auto669`) verified
+Martin following through the door, the Palace map journey, Ocato’s
+audience, all seven subtitles, the crime reset and both attacks. Two
+attempts without GUI subtitles waited through combat and lost Martin
+or the player. Attempt three enabled subtitles in the chapter profile
+and passed. Continue from OcatoRecognizesMartin with both enemies alive.
 On the discarded east route the Blood Fountain animation played at
 00c6cc but 09d83c logged `deferred command=cast` and health stayed
 at 65.37. The western crossing does not depend on the fountain.

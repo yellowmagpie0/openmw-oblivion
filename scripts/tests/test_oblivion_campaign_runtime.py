@@ -81,6 +81,20 @@ class SelectionTest(unittest.TestCase):
             self.assertEqual(game.move.call_count, 2 if actor == '098209' else 1)
             game.x.assert_called_once()
 
+    def test_only_requested_chapters_enable_subtitles_in_private_profile(self):
+        chapters = {'first': (None, ['A']), 'second': (None, ['B'])}
+        settings = self.out / 'config/settings.cfg'
+        settings.parent.mkdir()
+        for chapter in chapters:
+            settings.write_text('[Game]\ndifficulty = 0\n')
+            argv = ['play', '--output', str(self.out), '--inside', '--through', chapter]
+            with patch.object(sys, 'argv', argv), patch.object(runtime, 'play') as play:
+                runtime.run_course(__file__, 'Test', 'main', 'Main quest', chapters, Mock(),
+                                   self.source, 0, subtitle_chapters=('second',))
+                play.assert_called_once()
+            self.assertIn('difficulty = 0', settings.read_text())
+            self.assertEqual('[GUI]\nsubtitles = true' in settings.read_text(), chapter == 'second')
+
     def test_explicit_timeout_overrides_both_chapter_and_default_limits(self):
         chapters = {'training': (None, ['A']), 'sleep': (None, ['B'])}
         for extra, expected in [([], [4500, 1800]), (['--chapter-timeout', '60'], [60, 60])]:

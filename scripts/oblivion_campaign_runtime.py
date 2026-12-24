@@ -276,7 +276,8 @@ def continuation(directory, chapters):
     return list(chapters).index(chapter) + 1, seed
 
 
-def run_course(script, description, campaign, title, chapters, verify_run, default_seed, difficulty, *, difficulty_overrides=None, timeout_overrides=None):
+def run_course(script, description, campaign, title, chapters, verify_run, default_seed, difficulty, *, difficulty_overrides=None,
+               timeout_overrides=None, subtitle_chapters=()):
     p = argparse.ArgumentParser(description=description)
     outputs = p.add_mutually_exclusive_group(required=True)
     outputs.add_argument('--output', type=Path)
@@ -299,6 +300,9 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     if args.inside:
         if not args.output:
             p.error('The internal game process needs an existing output directory')
+        if args.through in subtitle_chapters:
+            with (args.output / 'config/settings.cfg').open('a') as settings:
+                settings.write('[GUI]\nsubtitles = true\n')
         return play(args.output.resolve(), seed, build, chapters[args.through][0], campaign)
     if args.output_parent:
         parent = args.output_parent.resolve()

@@ -807,6 +807,29 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(course.route('camoran-throne')[0], [1479, -204, 9762])
         self.assertEqual(course.route('throne')[0], [660, -455, -512])
 
+    def test_elder_council_requires_unbroken_audience_and_both_attackers(self):
+        from tempfile import TemporaryDirectory
+        from verify_dragonfires_council import QUEST, LINES, check_audience, check_interruption
+        quest = {'quest': QUEST, 'stage': 21, 'running': True, 'completed_stages': [5,10,14,15,16,18,19,20,21]}
+        state = {'player': {'cell': form(0x14684)}, 'quests': [quest]}
+        check_audience(state)
+        quest['completed_stages'].remove(18)
+        with self.assertRaisesRegex(ValueError, 'Incomplete audience'):
+            check_audience(state)
+        events = [f'setstage quest={QUEST} stage=14', 'showdialogsubtitles enabled=1',
+                  'setcrimegold ref=dynamic:player:0000000000000001 requested=0',
+                  *(f'dialog-subtitle info={form(i)} response=0' for i in LINES),
+                  'showdialogsubtitles enabled=0', f'startcombat actor={form(0x48931)}',
+                  f'startcombat actor={form(0xB9832)}']
+        with TemporaryDirectory() as directory:
+            log = Path(directory) / 'process.log'
+            log.write_text('\n'.join(events))
+            check_interruption(log)
+            for omitted in events:
+                log.write_text('\n'.join(e for e in events if e != omitted))
+                with self.assertRaisesRegex(ValueError, 'Missing'):
+                    check_interruption(log)
+
     def test_collapse_recovery_requires_one_amulet_and_player_kill(self):
         from verify_paradise_return import AMULET, MANKAR, check_recovery
         item = {'base': form(AMULET), 'count': 1}

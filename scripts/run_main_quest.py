@@ -3967,6 +3967,25 @@ def collapse(g):
     g.save('DragonfiresAssigned')
 
 
+def elder_council(g):
+    from verify_paradise_return import MARTIN
+    g.protected_actor = MARTIN
+    g.wait(0, 'Course player CloudRulerTempleGreatHall ', 180)
+    g.walk([(0,-208,-383)])
+    cross(g, '031468', 'CloudRulerTempleExterior')
+    g.wait(0, f'actor={MARTIN} .*reason=door-transition-complete', 90)
+    travel(g, 'Imperial City Palace')
+    g.walk(route('elder-council-road'))
+    cross(g, '014688', 'ICPalaceElderCouncilChambers')
+    g.walk(route('elder-council-floor'))
+    g.dialogue(0, '0146ed')
+    g.click(985,655)
+    g.wait(0, 'dialog-subtitle info=' + form(0x146F0), 90)
+    g.shot('messenger')
+    g.wait(0, 'startcombat actor=' + form(0xB9832), 120)
+    g.save('OcatoRecognizesMartin')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -4279,6 +4298,11 @@ def verify_run(out, seed, names):
                 else:
                     victory_state(loaded_snapshot(out), path, 50, 0x0044F1)
                     battle_fame = fame(state)
+        elif path.stem == 'OcatoRecognizesMartin':
+            from verify_dragonfires_council import check_audience, check_interruption
+            check_audience(state)
+            if saving:
+                check_interruption(out / 'process.log')
         elif path.stem == 'AmuletRecovered':
             from verify_paradise_return import check_recovery
             check_recovery(state)
@@ -5316,12 +5340,14 @@ CHAPTERS = {
     'palace': (palace, ['CaracAgaialor']),
     'throne': (throne, ['MankarChallenge']),
     'collapse': (collapse, ['AmuletRecovered', 'DragonfiresAssigned']),
+    'elder-council': (elder_council, ['OcatoRecognizesMartin']),
 }
 
 
 if __name__ == '__main__':
     run_course(__file__, __doc__, 'main', 'Main quest', CHAPTERS, verify_run,
                ROOT / 'build/mq-dec16/escort01/user/saves/Bendu_Olo/Shore.omwsave', 0,
+               subtitle_chapters=('elder-council',),
                timeout_overrides={'training': 4500},
                difficulty_overrides={'feast': -100, 'wheel': -100, 'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
