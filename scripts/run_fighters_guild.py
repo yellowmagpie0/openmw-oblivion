@@ -72,21 +72,35 @@ def rat_contract(g):
     g.save('ArvenasRats')
 
 
+CELLAR_STAIRS = [(264,2,-126), (232,507,-256), (-17,516,-256)]
+
+
 def basement_lion(g):
     g.wait(0, 'Course player AnvilArvenaThelasHouse ', 180)
+    fight_in_cellar(g, '04ced7', 30, 'lion', 'BasementLion')
+    leave_cellar(g)
+    report_first_lion(g)
+
+
+def fight_in_cellar(g, actor, stage, shot, save):
     enter(g, '04ce5f', 'AnvilArvenaThelasBasement')
     pos = g.move('stance')
     if g.wait(pos, r'Course drawn (true|false)')[1] == 'false':
         g.key('f')
-    stairs = [(264,2,-126), (232,507,-256), (-17,516,-256)]
-    g.walk(stairs[:2])
-    g.kill('04ced7', 48, reach=110, counter=True)
-    g.wait(0, 'setstage quest=' + FORM + '035713 stage=30')
-    g.shot('lion')
-    g.save('BasementLion')
+    g.walk(CELLAR_STAIRS[:2])
+    g.kill(actor, 48, reach=110, counter=True)
+    g.wait(0, 'setstage quest=' + FORM + f'035713 stage={stage}')
+    g.shot(shot)
+    g.save(save)
+
+
+def leave_cellar(g):
     g.key('f')
-    g.walk(stairs[::-1] + [(-89,-7,-2)])
+    g.walk(CELLAR_STAIRS[::-1] + [(-89,-7,-2)])
     enter(g, '04cf45', 'AnvilArvenaThelasHouse')
+
+
+def report_first_lion(g):
     pos = g.move('talk 03572c', 60)
     g.dialogue(pos, '036622')
     g.key('1')
@@ -98,10 +112,12 @@ def basement_lion(g):
 
 
 def check_lion(state, stage):
-    check_entry(state, stage, True, cell=0x4CE5C if stage == 30 else 0x308C3)
+    check_entry(state, stage, True, cell=0x4CE5C if stage in (30, 65) else 0x308C3)
     dead = {a['actor']: a['killer'] for a in state['native_actor_life'] if a['phase'] == 1}
     player = state['player']['reference']
     require(dead.get(form(0x4CED7)) == player, 'The player must defeat the basement lion')
+    if stage >= 65:
+        require(dead.get(form(0x4CED8)) == player, 'The player must defeat the second lion')
     require(not any(dead.get(form(i)) == player for i in (0x4CED1, 0x4CED3, 0x4CED4, 0x4CED5)),
             'The player killed one of the pet rats')
 
@@ -256,6 +272,14 @@ def hunters_return(g):
     g.save('AnotherLion')
 
 
+def second_lion(g):
+    loc = g.wait(0, r'Course player AnvilArvenaThelasHouse \([-.0-9]+, [-.0-9]+, ([-.0-9]+)', 180)
+    if float(loc[1]) > 0:
+        g.walk([(38,-67,66), (-161,-83,70), (-315,-85,68), (-326,8,66),
+                (-316,144,66), (188,156,-198), (187,-38,-198)])
+    fight_in_cellar(g, '04ced8', 65, 'second', 'SecondLion')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -299,6 +323,9 @@ def verify_run(out, seed, names):
             if saving:
                 verify_events(out / 'process.log', ['Fast travelled to Anvil Main Gate',
                               'setstage quest=' + form(0x35713) + ' stage=60', 'info=' + form(0x36624)])
+        elif path.stem == 'SecondLion':
+            check_lion(state, 65)
+            check_pride(state)
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -317,6 +344,7 @@ CHAPTERS = {
     'coastal-trail': (coastal_trail, ['HuntStarted']),
     'lion-hunt': (lion_hunt, ['PrideDefeated']),
     'hunters-return': (hunters_return, ['AnotherLion']),
+    'second-lion': (second_lion, ['SecondLion']),
 }
 
 

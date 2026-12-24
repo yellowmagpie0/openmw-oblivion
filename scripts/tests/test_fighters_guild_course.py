@@ -198,3 +198,26 @@ class FightersGuildTest(unittest.TestCase):
                 self.assertEqual([c.args[1] for c in room.call_args_list], doors)
                 g.dialogue.assert_called_once_with(g.move.return_value, '036624')
                 g.save.assert_called_once_with('AnotherLion')
+
+    def test_second_lion_requires_both_kills(self):
+        self.state['player']['reference'] = form(0x14)
+        dead = self.state['native_actor_life'] = [
+            {'actor': form(0x4CED7), 'killer': form(0x14), 'phase': 1}]
+        with patch.object(course, 'check_entry') as entry:
+            with self.assertRaisesRegex(ValueError, 'second lion'):
+                course.check_lion(self.state, 65)
+            dead.append(dict(dead[0], actor=form(0x4CED8)))
+            course.check_lion(self.state, 65)
+            entry.assert_called_with(self.state, 65, True, cell=0x4CE5C)
+
+    def test_first_lion_returns_to_arvena_second_stops_in_cellar(self):
+        with patch.object(course.time, 'sleep'):
+            for action, actor, checkpoint, exits in [
+                    (course.basement_lion, '04ced7', 'PinarusRequested', True),
+                    (course.second_lion, '04ced8', 'SecondLion', False)]:
+                g = Mock()
+                g.wait.return_value = (None, '69')
+                action(g)
+                self.assertEqual(g.kill.call_args.args[0], actor)
+                g.save.assert_called_with(checkpoint)
+                self.assertEqual('talk 04cf45' in [c.args[0] for c in g.move.call_args_list], exits)

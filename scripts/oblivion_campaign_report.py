@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from verify_isles_roundtrip import digest
 
 FIGHTERS_SCENES = {
+    'second-lion': ('Back in the cellar', 'second', 'A second lion has slipped inside. Bendu guards the rats and searches for the way in.'),
     'hunters-return': ('Another lion', 'another', 'Arvena has heard the sounds of another intruder in her cellar.'),
     'lion-hunt': ('The Anvil pride', 'victory', 'With four mountain lions slain, Bendu and Pinarus turn their thoughts back to Arvena.'),
     'coastal-trail': ('On the trail', 'pride', 'Beyond the headland, Pinarus spots the lions and calls for Bendu to join the hunt.'),

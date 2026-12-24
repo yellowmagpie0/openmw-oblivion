@@ -264,6 +264,9 @@ continued to stage 55 on attempt three after handling the victory greeting
 that pauses combat. The saved kills credit Bendu and Pinarus with the pride.
 Run `fighters-auto14` reached AnotherLion at stage 60 on attempt three
 after opening both upstairs doors to report the hunt to Arvena.
+Runs `fighters-auto15` and `fighters-auto16` both passed stage 65 on
+attempt one. The second replay exercised the shared cellar route after
+refactoring. Both kills belong to Bendu, with no pet kills credited to him.
 
 ## CTest integration
 
