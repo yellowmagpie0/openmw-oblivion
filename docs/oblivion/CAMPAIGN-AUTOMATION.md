@@ -239,6 +239,9 @@ stage 50, escort package 036632 in phase 2 and script variable 1.
 Run `fighters-auto9` passed the dock gate on attempt one. Runs 7 and 8
 showed why the return route must clear the open upstairs door and check
 Pinarus’s position before following him out of town.
+Run `fighters-auto10` followed Pinarus from the docks on attempt one.
+His escort completed and the scripted greeting selected hunt package
+036633 with variable 3. HuntStarted is the sixth chapter’s final save.
 
 ## CTest integration
 

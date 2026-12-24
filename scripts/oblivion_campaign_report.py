@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from verify_isles_roundtrip import digest
 
 FIGHTERS_SCENES = {
+    'coastal-trail': ('On the trail', 'pride', 'Beyond the headland, Pinarus spots the lions and calls for Bendu to join the hunt.'),
     'dock-gate': ('Through the dock gate', 'trail', 'Pinarus leads Bendu out of Anvil and onto the coastal trail.'),
     'pinarus': ('A hunter in Anvil', 'hunt', 'Pinarus Inventius agrees to lead Bendu out of town in search of the pride.'),
     'basement-lion': ('The basement lion', 'lion', 'A mountain lion has found its way into the cellar. Arvena sends Bendu to find a hunter.'),

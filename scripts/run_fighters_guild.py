@@ -1,4 +1,5 @@
 """Play the Fighters Guild from Bendu's earned Imperial City sewer exit."""
+import re
 import time
 
 from oblivion_campaign_map import travel
@@ -166,6 +167,25 @@ def dock_gate(g):
     g.save('DockGate')
 
 
+def coastal_trail(g):
+    g.wait(0, 'Course player AnvilDockGate ', 180)
+    greeting = re.compile('Native dialogue menu: actor=' + FORM + '00bc72 info=' + FORM + '03661b')
+    start = g.mark()
+    for _ in range(250):
+        if greeting.search(g.since(start)):
+            break
+        g.move('approach 00bc72', 70, interrupt=greeting)
+        if greeting.search(g.since(start)):
+            break
+        time.sleep(3)
+    g.wait(start, greeting, 5)
+    time.sleep(.7)
+    g.shot('pride')
+    g.click(988,655)
+    time.sleep(1)
+    g.save('HuntStarted')
+
+
 def verify_run(out, seed, names):
     for path, state, saving in verified_states(out, seed, names):
         if path.stem == 'FightersGuildBeforeJoining':
@@ -193,6 +213,13 @@ def verify_run(out, seed, names):
         elif path.stem == 'DockGate':
             check_entry(state, 50, True, cell=0x5699)
             check_hunt(state, 0x36632, 1, completed=False)
+        elif path.stem == 'HuntStarted':
+            check_entry(state, 50, True, cell=0x5697)
+            check_hunt(state, 0x36633, 3)
+            if saving:
+                verify_events(out / 'process.log', ['event=onpackagedone unit=' + form(0x36634),
+                              'package=' + form(0x36633) + ' phase=0->1 reason=package-selected',
+                              'info=' + form(0x3661B)])
         elif not saving and names == CHAPTERS['associate'][1]:
             check_entry(state, 0, None, joined=False, cell=0x5E3D)
             require(state['player']['actor_values']['health.current'] > 0, 'Expected a living player')
@@ -208,6 +235,7 @@ CHAPTERS = {
     'basement-lion': (basement_lion, ['BasementLion', 'PinarusRequested']),
     'pinarus': (pinarus, ['HuntAccepted']),
     'dock-gate': (dock_gate, ['DockGate']),
+    'coastal-trail': (coastal_trail, ['HuntStarted']),
 }
 
 

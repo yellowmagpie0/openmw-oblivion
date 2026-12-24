@@ -125,3 +125,16 @@ class FightersGuildTest(unittest.TestCase):
                                                         call(g, '006b97', 'AnvilDockGate')])
                 self.assertEqual('door-transition-complete' in g.wait.call_args.args[1], upstairs)
                 g.save.assert_called_once_with('DockGate')
+
+    def test_stop_following_when_pinarus_starts_the_hunt(self):
+        g = Mock()
+        greeting = 'Native dialogue menu: actor=' + form(0xBC72) + ' info=' + form(0x3661B)
+        g.since.side_effect = ['', '', '', greeting]
+        with patch.object(course.time, 'sleep'):
+            course.coastal_trail(g)
+        self.assertEqual(g.move.call_count, 2)
+        for action in g.move.call_args_list:
+            self.assertEqual(action.args[0], 'approach 00bc72')
+            self.assertRegex(greeting, action.kwargs['interrupt'])
+        g.shot.assert_called_once_with('pride')
+        g.save.assert_called_once_with('HuntStarted')
