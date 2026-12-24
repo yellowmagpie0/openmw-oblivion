@@ -3184,6 +3184,15 @@ def vanua_gallery(g):
     g.save('SelVanuaSwitch')
 
 
+def morimath(g):
+    g.wait(0, 'Course player Miscarcand02 ', 180)
+    gallery_walk(g, route('morimath'))
+    cross(g, '016300', 'Miscarcand03')
+    time.sleep(2)
+    g.shot('morimath')
+    g.save('MorimathEntrance')
+
+
 def closure_award(log):
     trace = log.read_text(errors='replace')
     awards = re.findall(r'additem owner=dynamic:player:0+1 list=content:oblivion.esm:05e1d9 '
@@ -3405,6 +3414,11 @@ def verify_run(out, seed, names):
             quest = next(q for q in state['quests'] if q['quest'] == divines_quest)
             require(quest['running'] and quest['stage'] == 20 and count(player, sancre_key) == 1,
                     'Lost the Sancre Tor assignment or key')
+        elif path.stem == 'MorimathEntrance':
+            from verify_miscarcand_passages import verify_arrival
+            verify_arrival(path, 0x160A2, [PIT_SWITCH, VANUA_SWITCH])
+            if saving:
+                verify_events(out / 'process.log', ['result=teleport ref=' + form(0x16300)])
         elif path.stem == 'SelVanuaSwitch':
             from verify_miscarcand_passages import verify_arrival
             verify_arrival(path, 0x160A3, [PIT_SWITCH, VANUA_SWITCH])
@@ -4147,6 +4161,7 @@ CHAPTERS = {
     'miscarcand-pit': (miscarcand_pit, ['PitSwitch']),
     'sel-vanua': (sel_vanua, ['SelVanuaEntrance']),
     'vanua-gallery': (vanua_gallery, ['SelVanuaSwitch']),
+    'morimath': (morimath, ['MorimathEntrance']),
 }
 
 
@@ -4156,4 +4171,4 @@ if __name__ == '__main__':
                timeout_overrides={'training': 4500},
                difficulty_overrides={'keeper': -100, 'unlock': -100, 'stone': -100, 'plaza': -100, 'recovery': -100, 'quarters': -100, 'bunks': -100, 'flight': -100,
                                      'last-brethren': -100, 'scamps': -100, 'bruma-gate': -100,
-                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100})
+                                     'bruma-bridge': -100, 'turret': -100, 'west-road': -100, 'fury-spike': -100, 'rending-halls': -100, 'hall-ascent': -100, 'blade-crossing': -100, 'upper-tower': -100, 'dark-salvation': -100, 'sigil-keeper': -100, 'sigil-climb': -100, 'sancre-ridge': -100, 'sancre-entry': -100, 'rielus': -100, 'casnar': -100, 'prison-entrance': -100, 'warden': -100, 'valdemar': -100, 'catacombs-hall': -100, 'alain': -100, 'sancre-return': -100, 'carry-armor': -100, 'miscarcand-pit': -100, 'sel-vanua': -100, 'vanua-gallery': -100, 'morimath': -100})

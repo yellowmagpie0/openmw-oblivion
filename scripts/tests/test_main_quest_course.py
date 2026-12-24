@@ -512,6 +512,16 @@ class DeliveryTest(unittest.TestCase):
                 g.kill.assert_not_called()
                 g.move.assert_called_with('step 123 456 789')
 
+    def test_morimath_enters_through_the_western_door(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        with patch.object(course.time, 'sleep'), patch.object(course, 'gallery_walk') as walk:
+            course.morimath(g)
+        walk.assert_called_once_with(g, course.route('morimath'))
+        g.move.assert_called_once_with('use 016300')
+        g.wait.assert_called_with(g.move.return_value, 'Course player Miscarcand03 ', 90)
+        g.save.assert_called_once_with('MorimathEntrance')
+
     def test_warning_waits_past_the_patrol_change_and_follows_jauffre(self):
         from unittest.mock import Mock, patch
         for room, door in [('Exterior', '031468'), ('WestWing', '03fe81'), ('EastWing', '000afe')]:
