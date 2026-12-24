@@ -743,6 +743,18 @@ class DeliveryTest(unittest.TestCase):
         g.wait.assert_called_with(g.move.return_value, f'closed-oblivion-gate ref={GATES[-1]}', 120)
         g.save.assert_called_once_with('GreatSigilStoneTaken')
 
+    def test_kathutet_greeting_interrupts_approach_before_the_duel(self):
+        from unittest.mock import Mock, patch, call
+        g = Mock()
+        g.since.side_effect = ['', 'Native dialogue menu: actor=' + form(0x3C807) + ' info=' + form(0x3C93C),
+                               'Native dialogue menu: actor=' + form(0x3C807) + ' info=' + form(0x3C93C)]
+        with patch.object(course.time, 'sleep'):
+            course.kathutet(g)
+        self.assertEqual(g.move.call_count, 1)
+        self.assertEqual(g.dialogue.call_args_list, [call(0, info) for info in ('03c93c', '03e8f3', '03e8f4', '03e8f7')])
+        g.kill.assert_called_once_with('03c807', 55, attempts=40, reach=115, counter=True)
+        g.save.assert_called_once_with('KathutetDefeated')
+
     def test_garden_bridge_road_requires_a_living_kathutet(self):
         from verify_paradise_bands import check_state, KATHUTET, PARADISE
         state = {'quests': [{'quest': PARADISE, 'stage': 20, 'running': True}],
