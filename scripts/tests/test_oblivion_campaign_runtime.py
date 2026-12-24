@@ -10,6 +10,20 @@ import oblivion_campaign_runtime as runtime
 
 
 class SelectionTest(unittest.TestCase):
+    def test_companion_death_stops_the_action_before_the_defeat_dialog_times_out(self):
+        process = Mock()
+        process.poll.return_value = None
+        game = runtime.Game(self.out, process)
+        martin = runtime.FORM + '01e745'
+        game.protected_actor = martin
+        game.log.write_text(f'native death callback: id=1 actor=other killer={martin} handled=true\narrived')
+        self.assertTrue(game.wait(0, 'arrived', 1))
+        game.log.write_text(f'native death callback: id=2 actor={martin} killer=other handled=true\narrived')
+        with self.assertRaisesRegex(runtime.RetryableAction, 'Lost companion'):
+            game.wait(0, 'arrived', 1)
+        game.protected_actor = None
+        self.assertTrue(game.wait(0, 'arrived', 1))
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)

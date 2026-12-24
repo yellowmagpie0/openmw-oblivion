@@ -56,6 +56,7 @@ class Game:
         self.process = process
         self.log = out / 'process.log'
         self.serial = 0
+        self.protected_actor = None
 
     def mark(self):
         return self.log.stat().st_size
@@ -76,6 +77,9 @@ class Game:
                 if failure.group().startswith('native death callback:'):
                     raise RetryableAction(failure.group())
                 raise RuntimeError(failure.group())
+            if self.protected_actor and re.search(r'native death callback: .*actor='
+                    + re.escape(self.protected_actor) + ' ', lines):
+                raise RetryableAction(f'Lost companion {self.protected_actor}')
             found = re.search(pattern, lines)
             if found:
                 return found
