@@ -2613,7 +2613,7 @@ def purify(g, ref):
     # At the quarters landing Telaendril may keep walking at dagger
     # range. Strike before closing the last step if she keeps moving.
     reach = {'0250fc': 100, '025744': 82}.get(ref, 125)
-    g.kill(ref, 53, reach=reach)
+    g.kill(ref, 53, reach=reach, counter=ref == '025744')
     time.sleep(1)
     g.move('stand')
     time.sleep(2)

@@ -500,6 +500,12 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 50 cleared Shadowhunt and verified 61 chapters.
+Gogron kept landing blows after the first sneak attack while Bendu
+tried to close to 82 units. Run 535 countered the blows, verified
+all three training room deaths and both quarters deaths without a
+retry, including reloading the third training room save.
+
 Brotherhood CTest 49 verified 29 chapters before three stalls on the
 way to Ocheeva (office turn, foyer and door). Runs 532 and 533
 verified Shadowhunt and Medicine with a clear corridor. Run 534 used

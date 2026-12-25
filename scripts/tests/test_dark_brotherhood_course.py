@@ -10,6 +10,15 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    @patch.object(course.time, 'sleep')
+    @patch.object(course, 'sheathe')
+    def test_gogron_can_be_countered_after_the_sneak_attack(self, sheathe, sleep):
+        for actor, reach, counter in [('025744', 82, True), ('025746', 125, False), ('0250fc', 100, False)]:
+            g = Mock()
+            course.purify(g, actor)
+            g.kill.assert_called_once_with(actor, 53, reach=reach, counter=counter)
+            g.save.assert_called_once_with('Purified' + actor)
+
     @patch.object(course, 'wait_until')
     @patch.object(course, 'dress')
     @patch.object(course.time, 'sleep')
