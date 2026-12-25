@@ -66,9 +66,9 @@ class SelectionTest(unittest.TestCase):
         (directory / 'verified.json').write_text(json.dumps(info))
         return result
 
-    def run_pair(self, attempt, retries=1):
+    def run_pair(self, attempt, retries=1, rewinds=0):
         runtime.run_selection(self.out, self.source, {'first': ['A'], 'second': ['B']},
-                              attempt, retries, 'Main quest')
+                              attempt, retries, 'Main quest', rewinds=rewinds)
 
     def test_counter_only_interrupts_for_target_hitting_the_player(self):
         for actor in ('098209', '09820a'):
@@ -176,6 +176,91 @@ class SelectionTest(unittest.TestCase):
         self.assertTrue(progress['passed'])
         self.assertEqual(progress['completed'], ['first', 'second'])
         self.assertEqual(publish.call_args.kwargs['failures'][0]['reason'], 'blocked door')
+
+    @patch('oblivion_campaign_report.publish')
+    def test_rewind_replays_prior_chapter_and_keeps_original_evidence(self, publish):
+        def attempt(directory, seed, chapter):
+            result = self.attempt(directory, seed, chapter)
+            if len(self.calls) == 3:
+                result.write_text('replacement')
+                info = dict(input_sha256=runtime.digest(seed), sha256=runtime.digest(result))
+                (directory / 'verified.json').write_text(json.dumps(info))
+            return result
+
+        self.run_pair(attempt, retries=0, rewinds=1)
+        self.assertEqual(self.calls, [('first', 'beginning'), ('second', 'first'),
+                                      ('first', 'beginning'), ('second', 'replacement')])
+        failure, = publish.call_args.kwargs['failures']
+        self.assertEqual(failure['replay'], 'first')
+        old = self.out / failure['superseded'] / 'checkpoint'
+        self.assertEqual(old.read_text(), 'first')
+        self.assertEqual(runtime.digest(old), failure['input_sha256'])
+        progress = json.loads((self.out / 'progress.json').read_text())
+        self.assertEqual(progress['completed'], ['first', 'second'])
+        self.assertEqual(progress['attempt'], 2)
+
+    def test_rewind_budget_is_shared_across_chapters(self):
+        failed = set()
+
+        def blocked(directory, seed, chapter):
+            if chapter != 'first' and chapter not in failed:
+                failed.add(chapter)
+                directory.mkdir()
+                raise runtime.RetryableAction(chapter)
+            return self.attempt(directory, seed, chapter)
+
+        with self.assertRaisesRegex(runtime.RetryableAction, 'third'):
+            runtime.run_selection(self.out, self.source, dict(first=[], second=[], third=[]),
+                                  blocked, 0, 'Main quest', rewinds=1)
+        result = json.loads((self.out / 'results.json').read_text())
+        self.assertEqual(result['completed'], ['first', 'second'])
+        self.assertEqual([f.get('replay') for f in result['failures']], ['first', None])
+
+    def test_persistent_stall_only_rewinds_once_and_keeps_all_attempts(self):
+        def blocked(directory, seed, chapter):
+            if chapter == 'first':
+                return self.attempt(directory, seed, chapter)
+            directory.mkdir()
+            raise runtime.RetryableAction('blocked')
+
+        with self.assertRaisesRegex(runtime.RetryableAction, 'blocked'):
+            self.run_pair(blocked, retries=1, rewinds=3)
+        result = json.loads((self.out / 'results.json').read_text())
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual([f['attempt'] for f in result['failures']], [1, 2, 3, 4])
+        self.assertTrue(all((self.out / f['evidence']).is_dir() for f in result['failures']))
+        self.assertEqual(result['completed'], ['first'])
+
+    def test_rewind_never_crosses_start(self):
+        def blocked(directory, seed, chapter):
+            directory.mkdir()
+            raise runtime.RetryableAction('no prior chapter')
+
+        with self.assertRaisesRegex(runtime.RetryableAction, 'no prior chapter'):
+            self.run_pair(blocked, retries=0, rewinds=1)
+        self.assertEqual(json.loads((self.out / 'results.json').read_text())['completed'], [])
+
+    def test_rewind_rejects_a_changed_checkpoint(self):
+        def corrupt(directory, seed, chapter):
+            if chapter == 'first':
+                return self.attempt(directory, seed, chapter)
+            directory.mkdir()
+            seed.write_text('changed')
+            raise runtime.RetryableAction('blocked')
+
+        with self.assertRaisesRegex(ValueError, 'Input changed'):
+            self.run_pair(corrupt, retries=0, rewinds=1)
+        self.assertEqual(len(self.calls), 1)
+
+    def test_semantic_failure_after_verified_chapter_never_rewinds(self):
+        def invalid(directory, seed, chapter):
+            if chapter == 'first':
+                return self.attempt(directory, seed, chapter)
+            raise ValueError('invalid save')
+
+        with self.assertRaisesRegex(ValueError, 'invalid save'):
+            self.run_pair(invalid, retries=2, rewinds=2)
+        self.assertEqual(len(self.calls), 1)
 
     def test_exhaustion_records_failure(self):
         with self.assertRaises(runtime.RetryableAction):

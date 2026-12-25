@@ -411,6 +411,8 @@ def combine(out, runs, source, chapters, *, title='Dark Brotherhood'):
         if progress.is_file():
             for failure in json.loads(progress.read_text())['failures']:
                 evidence = os.path.relpath(run / failure['evidence'], out)
+                if 'superseded' in failure:
+                    failure['superseded'] = os.path.relpath(run / failure['superseded'], out)
                 failures.append(dict(failure, run=run.name, evidence=evidence))
         for name in chapters:
             if (run / name / 'verified.json').is_file():

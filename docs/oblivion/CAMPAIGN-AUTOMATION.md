@@ -484,7 +484,7 @@ or model connection is needed.
 python3 scripts/run_dark_brotherhood.py --output build/db-job-001 --retries 2
 ```
 
-Both campaign runners default to zero retries. With `--retries 2`, a
+All campaign scripts default to zero retries. With `--retries 2`, a
 player death, an unavailable interaction or a timed-out action gets up
 to two more attempts in a fresh game from the same hash-checked input.
 The runner checks for deaths between actions, including while closing a
@@ -495,6 +495,24 @@ mismatched evidence, quest failures and the wall time limit stop the job.
 The wall time limit defaults to 1800 seconds per game process except for
 Castle Hill training, which allows 4500 seconds. An explicit
 `--chapter-timeout` overrides both. Allow several hours for the full job.
+
+For unattended recovery, set `OPENMW_CAMPAIGN_REWINDS=4` in the CTest
+environment or pass `--rewinds 4` directly. The default is zero. After
+exhausting action retries the runner can replay the preceding chapter
+and try again from its new verified save. The budget applies across the
+run and each stalled chapter can trigger this only once. It cannot go
+back before the selected start. Each replay gets the normal retry
+budget. Crashes and verification errors remain fatal.
+
+The failure record identifies the replayed chapter, the original input
+hash and the archived directory under `failed/CHAPTER/NUMBER/superseded`.
+Archived event logs retain their original absolute paths. Use the relative
+save path in that directory’s `verified.json` to inspect the old save.
+Only the final contiguous chain contributes checkpoints to the journal.
+In `fighters-auto41`, a simulated obstruction on the coastal trail
+triggered a replay from HuntAccepted. The new DockGate hash differed,
+HuntStarted verified, and `fighters-journal-10` reproduced both chapters
+and resolved the failed and superseded evidence.
 
 Read `progress.json` for the current chapter, completed chapters and
 retry history. Archive the entire output directory even on failure.

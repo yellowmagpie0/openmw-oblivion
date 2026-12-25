@@ -317,6 +317,8 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     p.add_argument('--through', choices=chapters, default=list(chapters)[-1])
     p.add_argument('--resume', type=Path, help='Directory of the preceding verified chapter')
     p.add_argument('--retries', type=int, default=0, help='Extra attempts per stalled action or death')
+    p.add_argument('--rewinds', type=int, default=os.getenv('OPENMW_CAMPAIGN_REWINDS', '0'),
+                   help='Maximum times to replay the preceding chapter after exhausting action retries')
     p.add_argument('--compress-live', action='store_true',
                    default=os.getenv('OPENMW_CAMPAIGN_COMPRESS_LIVE') == '1',
                    help='Gzip live JSON snapshots after each verified chapter')
@@ -325,8 +327,8 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
     args = p.parse_args()
     build = args.build.resolve()
     seed = args.seed.resolve()
-    if args.retries < 0 or (args.chapter_timeout is not None and args.chapter_timeout < 1):
-        p.error('Retries must be nonnegative and the chapter timeout must be positive')
+    if args.retries < 0 or args.rewinds < 0 or (args.chapter_timeout is not None and args.chapter_timeout < 1):
+        p.error('Retries and rewinds must be nonnegative and the chapter timeout must be positive')
     if os.getenv('OPENMW_OBSCRIPT_EVENTS'):
         p.error('Unset OPENMW_OBSCRIPT_EVENTS')
     if args.inside:
@@ -362,17 +364,24 @@ def run_course(script, description, campaign, title, chapters, verify_run, defau
             compress_snapshots(directory)
         return result
 
-    run_selection(out, seed, selected, attempt, args.retries, title)
+    run_selection(out, seed, selected, attempt, args.retries, title, rewinds=args.rewinds)
 
 
-def run_selection(out, seed, selected, attempt, retries, title):
+def run_selection(out, seed, selected, attempt, retries, title, *, rewinds=0):
     from oblivion_campaign_report import publish
     source = seed
-    previous = digest(seed)
+    chapters = list(selected)
+    checkpoints = [(seed, digest(seed))]
+    replayed = set()
+    attempts = dict.fromkeys(chapters, 0)
     progress = dict(passed=False, status='running', completed=[], failures=[])
     try:
-        for chapter in selected:
-            for number in range(1, retries + 2):
+        while len(progress['completed']) < len(chapters):
+            chapter = chapters[len(progress['completed'])]
+            seed, previous = checkpoints[-1]
+            for retry in range(retries + 1):
+                attempts[chapter] += 1
+                number = attempts[chapter]
                 progress.update(chapter=chapter, attempt=number, input_sha256=previous)
                 write(out / 'progress.json', json.dumps(progress))
                 if digest(seed) != previous:
@@ -385,15 +394,31 @@ def run_selection(out, seed, selected, attempt, retries, title):
                     failed = out / 'failed' / chapter / str(number)
                     failed.parent.mkdir(parents=True, exist_ok=True)
                     directory.rename(failed)
-                    progress['failures'].append(dict(chapter=chapter, attempt=number, reason=str(error),
-                                                     evidence=str(failed.relative_to(out))))
-                    if number > retries:
+                    failure = dict(chapter=chapter, attempt=number, reason=str(error),
+                                   evidence=str(failed.relative_to(out)))
+                    progress['failures'].append(failure)
+                    if retry < retries:
+                        continue
+                    # A nearby actor may be stuck in the same place on every
+                    # reload. Re-earn the preceding save once for this stall.
+                    if not progress['completed'] or chapter in replayed or len(replayed) >= rewinds:
                         raise
-                    continue
+                    if digest(seed) != previous:
+                        raise ValueError(f'Input changed before replaying {chapter}')
+                    prior = progress['completed'][-1]
+                    archive = failed / 'superseded' / prior
+                    archive.parent.mkdir()
+                    (out / prior).rename(archive)
+                    failure.update(replay=prior, superseded=str(archive.relative_to(out)), input_sha256=previous)
+                    replayed.add(chapter)
+                    checkpoints.pop()
+                    progress['completed'].pop()
+                    print(f'Replaying {prior} after {chapter} stalled', flush=True)
+                    break
                 info = json.loads((directory / 'verified.json').read_text())
                 if info['input_sha256'] != previous or digest(result) != info['sha256']:
                     raise ValueError(f'Broken checkpoint at {chapter}')
-                seed, previous = result, info['sha256']
+                checkpoints.append((result, info['sha256']))
                 progress['completed'].append(chapter)
                 break
         publish(out, selected, source, title=title, failures=progress['failures'])
