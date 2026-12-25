@@ -563,7 +563,9 @@ class CourseTest(unittest.TestCase):
     @patch.object(course, 'private_strike')
     def test_primo_rounds_the_cellar_pillar_or_gallery_table(self, strike, wait, door, sleep):
         import re
-        for place, goal in [('-279, -356, -732', (-170, -422, -732)), ('120, 363, -732', [120, 363, -732]),
+        from unittest.mock import call
+        for place, goal in [('-334, -266, -417', (-338, -135, -572)),
+                            ('-279, -356, -732', (-170, -422, -732)), ('120, 363, -732', [120, 363, -732]),
                             ('71, 32, -395', (43, 243, -396)),
                             ('303, -71, -395', (386, 84, -394)), ('90, 200, -394', (43, 243, -396))]:
             with self.subTest(place=place):
@@ -572,7 +574,10 @@ class CourseTest(unittest.TestCase):
                 g.wait.side_effect = lambda pos, pattern, *args: re.search(pattern, loc)
                 walks = []
                 g.walk.side_effect = lambda points: walks.append(list(points))
+                stalled = place.startswith('-334')
+                wait.side_effect = [TimeoutError(), None] if stalled else [None]
                 course.primo(g)
+                self.assertEqual(g.rest.call_args_list, [call(1)] * (2 if stalled else 1))
                 self.assertEqual(list(walks[-1][-1]), list(goal))
                 strike.assert_called_with(g, '028b74', 'Primo')
 

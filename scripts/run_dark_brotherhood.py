@@ -2228,8 +2228,13 @@ def primo(g):
     g.click(988,655)
     g.walk(list(reversed(route)))
     g.walk([(-140,371,-393)])
-    g.rest(2)
-    wait_for_room(g, '028b76', 'SkingradSummitmistManorBasement')
+    # Give Nels a second hour only if needed. A third sends Primo to bed.
+    g.rest(1)
+    try:
+        wait_for_room(g, '028b76', 'SkingradSummitmistManorBasement')
+    except TimeoutError:
+        g.rest(1)
+        wait_for_room(g, '028b76', 'SkingradSummitmistManorBasement')
     pos = g.move('locate 028b74')
     location = g.wait(pos, r'Course location \w+ \(([-.0-9]+), ([-.0-9]+), ([-.0-9]+)')
     x, y, z = map(float, location.groups())
@@ -2239,6 +2244,8 @@ def primo(g):
         g.walk(reversed(stairs[1:]))
     elif z < -510:
         guarded(g, 'primo')
+    elif x < -250 and y < -100:
+        g.walk([(-335,415,-394), (-341,217,-504), (-332,3,-658), (-338,-135,-572)])
     elif x > -100:
         g.walk(gallery_route(x, y))
     g.move('approach 028b74')

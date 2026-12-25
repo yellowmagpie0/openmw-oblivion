@@ -523,6 +523,13 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 51 reached Neville after 48 chapters. Nels stuck
+on the stairs twice and the direct approach to Primo climbed into
+the living quarters doorway. Run 536 gave Nels three hours but Primo
+went to bed. Run 537 waited an hour, added a second after a stall,
+and approached Primo from below. Both private encounters and Released
+verified without retries.
+
 Brotherhood CTest 50 cleared Shadowhunt and verified 61 chapters.
 Gogron kept landing blows after the first sneak attack while Bendu
 tried to close to 82 units. Run 535 countered the blows, verified
