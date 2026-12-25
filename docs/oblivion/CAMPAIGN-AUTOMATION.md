@@ -23,6 +23,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 63 verified 76 chapters. The first turret attacker drew
+Bendu east of a cliff on both bridge saves. Using pathfinding for
+the return verified NorthRoad on the first attempt in 754 and 755
+from the replacement and archived saves. Run 755 continued through
+WestRoad with one retry.
+
 Main CTest 62 verified 104 chapters. Fast travel failed six times
 even after replaying Sancre Return. Probe 751 identified two engaged
 bandits, 0A7108 and 0A7111, behind Bendu. Walking farther or checking

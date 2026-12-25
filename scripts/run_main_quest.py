@@ -2410,7 +2410,7 @@ def turret(g):
     # Intercept the western attacker before the guards pass the fork.
     for enemy in TURRET_ENEMIES:
         if enemy == TURRET_ENEMIES[1]:
-            g.walk([(74938,71683,363)])
+            g.move("trek 74938 71683 363", 45)
         if enemy not in living:
             continue
         death = re.compile('native death callback: .*actor=' + enemy + ' killer=')
