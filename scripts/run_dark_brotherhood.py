@@ -4039,6 +4039,15 @@ def mountain(g):
     from oblivion_campaign_map import travel
     g.wait(0, 'Course player ChorrolExterior10', 180)
     time.sleep(4)
+    # Eugal Belette can ambush us as we take the orders at the Great Oak.
+    if FORM + '0234d1' in pursuers_on_load(g):
+        g.wait(0, 'melee hit committed: actor=' + FORM + '0234d1 .*victim=dynamic:player', 15)
+        if g.wait(g.move('stance'), r'Course drawn (true|false)')[1] == 'false':
+            g.key('f')
+            time.sleep(1)
+        g.kill('0234d1', 55, reach=120, counter=True)
+        time.sleep(2)
+        sheathe(g)
     travel(g, 'Cloud Ruler Temple')
     trek(g, 'Mountain')
 

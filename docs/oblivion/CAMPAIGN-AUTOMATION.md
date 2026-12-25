@@ -531,6 +531,11 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 53 replayed Guest and Neville successfully and
+verified 81 chapters. Eugal Belette attacked at the Great Oak on both
+Kin saves. Run 540 confirmed a direct hit before countering him, then
+verified travel to Cloud Ruler Temple and Mountain on attempt one.
+
 Brotherhood CTest 52 verified 49 chapters and automatically replayed
 Primo after three failed cellar approaches. The new save also put
 Bendu at the west foot of the stairs. Runs 538 and 539 walked around

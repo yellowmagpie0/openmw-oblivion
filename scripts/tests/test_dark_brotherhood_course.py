@@ -11,6 +11,28 @@ import run_dark_brotherhood as course
 
 class CourseTest(unittest.TestCase):
     @patch.object(course.time, 'sleep')
+    @patch.object(course, 'trek')
+    @patch.object(course, 'sheathe')
+    @patch('oblivion_campaign_map.travel')
+    def test_mountain_only_counters_eugal_after_a_hit(self, travel, sheathe, trek, sleep):
+        for engaged in (False, True):
+            g = Mock()
+            g.wait.return_value = (None, 'false')
+            with patch.object(course, 'pursuers_on_load', return_value={course.FORM + '0234d1'} if engaged else set()):
+                course.mountain(g)
+            if engaged:
+                hit = g.wait.call_args_list[1].args[1]
+                line = f'melee hit committed: actor={course.FORM}0234d1 id=1 victim=dynamic:player'
+                self.assertRegex(line, hit)
+                self.assertNotRegex(line.replace('dynamic:player', 'other'), hit)
+                g.kill.assert_called_once_with('0234d1', 55, reach=120, counter=True)
+                sheathe.assert_called_once_with(g)
+            else:
+                g.kill.assert_not_called()
+            travel.assert_called_with(g, 'Cloud Ruler Temple')
+            trek.assert_called_with(g, 'Mountain')
+
+    @patch.object(course.time, 'sleep')
     @patch.object(course, 'sheathe')
     def test_gogron_can_be_countered_after_the_sneak_attack(self, sheathe, sleep):
         for actor, reach, counter in [('025744', 82, True), ('025746', 125, False), ('0250fc', 100, False)]:
