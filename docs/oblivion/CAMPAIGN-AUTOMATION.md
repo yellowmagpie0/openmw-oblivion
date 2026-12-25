@@ -23,6 +23,14 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 62 verified 104 chapters. Fast travel failed six times
+even after replaying Sancre Return. Probe 751 identified two engaged
+bandits, 0A7108 and 0A7111, behind Bendu. Walking farther or checking
+only at the final bend failed in 752. Run 753 intercepted both near
+their camp and verified ArmorAtTemple and MiscarcandAssigned without
+retries. The Python gate passed 991 tests at 472a60337f in
+`dark-auto-python62`.
+
 Main CTest 61 verified 75 chapters before a scamp patrolled south
 of the ridge. Run 749 reached GuardDetail on attempt two by returning
 via the crest. Run 750 also used pathfinding on the approach, lost

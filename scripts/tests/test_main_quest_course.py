@@ -464,6 +464,15 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Missing armor script'):
             course.check_cuirass(state, 0xDD6D)
 
+    def test_carry_armor_intercepts_both_archers_at_the_bend(self):
+        from unittest.mock import Mock, patch, call
+        g = Mock()
+        g.wait.side_effect = [None, (None, 'true'), (None, 'true'), StopIteration]
+        with self.assertRaises(StopIteration):
+            course.carry_armor(g)
+        self.assertEqual(g.kill.call_args_list, [call(actor, 52, reach=115, counter=True)
+                                                 for actor in ('0a7108', '0a7111')])
+
     def test_carry_armor_enters_the_great_hall_before_meeting_martin(self):
         from unittest.mock import Mock, call, patch
         g = Mock()
@@ -476,7 +485,7 @@ class DeliveryTest(unittest.TestCase):
         defend.assert_called_once_with(g, road[-9:])
         g.move.assert_any_call('blocker 165bd0 1200')
         travel.assert_called_once_with(g, 'Cloud Ruler Temple')
-        self.assertEqual(g.walk.call_args_list, [call(road[:-16]), call(road[-16:-9]),
+        self.assertEqual(g.walk.call_args_list, [call(road[:21]), call(road[21:-16]), call(road[-16:-9]),
                                                  call(course.route('return-temple'))])
         g.kill.assert_not_called()
         self.assertEqual(g.move.call_args_list[-2:], [call('use 031494'), call('aim 01e745 72')])

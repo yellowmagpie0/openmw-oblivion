@@ -3158,8 +3158,14 @@ def carry_armor(g):
     g.wait(0, 'Course player SancreTorCenter ', 180)
     # Clear the ruined battlements before fighting the pursuing archers.
     road = route('sancre-road')[:-44:-1]
-    # The archer can follow across both bends and prevent fast travel.
-    for section in (road[:-16], road[-16:-9]):
+    # Intercept the two bandits on the road below the battlements.
+    # They can follow far enough to prevent travel even after losing sight.
+    g.walk(road[:21])
+    for actor in ('0a7108', '0a7111'):
+        pos = g.move('blocker ' + actor + ' 1400')
+        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+            g.kill(actor, 52, reach=115, counter=True)
+    for section in (road[21:-16], road[-16:-9]):
         g.walk(section)
         pos = g.move('blocker 165bd0 1200')
         if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
