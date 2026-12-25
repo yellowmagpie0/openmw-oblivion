@@ -23,6 +23,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 61 verified 75 chapters before a scamp patrolled south
+of the ridge. Run 749 reached GuardDetail on attempt two by returning
+via the crest. Run 750 also used pathfinding on the approach, lost
+guards twice and verified GuardDetail on attempt three.
+
 Main CTest 60 stopped after 29 chapters on the final approach to the
 Arch-Mage’s Tower. Run 746 skipped the last step but stalled once
 activating the door. Taking the west side of the stairs verified

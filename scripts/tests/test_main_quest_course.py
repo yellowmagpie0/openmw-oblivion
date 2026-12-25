@@ -2450,6 +2450,21 @@ class DeliveryTest(unittest.TestCase):
         fight.assert_called_once_with(g, target, 45)
         g.save.assert_called_once_with('NorthRoad')
 
+    def test_bridge_circles_back_to_the_crest_after_a_southern_pursuit(self):
+        import re
+        from unittest.mock import Mock, patch
+        from verify_bruma_gate_tower import GATE_ENEMIES
+        g = Mock()
+        g.since.return_value = ''
+        g.wait.side_effect = lambda pos, pattern, *args: (
+            re.search(pattern, 'Course location  (75284, 67643, 430)') if 'location' in pattern else (None, 'true'))
+        with patch.object(course, 'defeated_on_load', return_value=set(GATE_ENEMIES[:2])), patch.object(
+                course, 'defend_detail'), patch.object(course, 'fight_with_allies'), patch.object(course.time, 'sleep'):
+            course.bruma_bridge(g)
+        moves = [c.args[0] for c in g.move.call_args_list]
+        self.assertLess(moves.index('approach 06d70a'), moves.index('trek 74893 69292 451'))
+        g.save.assert_called_once_with('GuardDetail')
+
     def test_bridge_rechecks_guards_after_regrouping(self):
         from unittest.mock import MagicMock, patch
         from oblivion_campaign_runtime import RetryableAction

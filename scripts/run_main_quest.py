@@ -2371,10 +2371,17 @@ def bruma_bridge(g):
     pos = g.move('locate 06d70a')
     loc = g.wait(pos, r'Course location .*?\(([-.0-9]+), ([-.0-9]+),')
     climb = math.dist(tuple(map(float, loc.groups())), (74212,68629)) > 550
+    beyond_ridge = float(loc[1]) > 75000 and float(loc[2]) < 68100
     if climb:
         g.walk([(74467,68964,424), (74575,69142,465), (74893,69292,451)])
+    if beyond_ridge:
+        death = re.compile('native death callback: .*actor=' + GATE_ENEMIES[2] + ' killer=')
+        if not death.search(g.since(0)):
+            g.move('approach 06d70a', 50, interrupt=death)
     fight_with_allies(g, GATE_ENEMIES[2], 45)
     defend_detail(g, GATE_ENEMIES[2:])
+    if beyond_ridge:
+        g.move('trek 74893 69292 451', 50)
     if climb:
         g.walk([(74575,69142,465), (74467,68964,424), (74212,68629,346)])
     g.walk([(73973,68492,294), (73953,68159,309), (73935,68007,216)])
