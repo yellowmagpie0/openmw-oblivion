@@ -581,6 +581,19 @@ class CourseTest(unittest.TestCase):
                 self.assertEqual(list(walks[-1][-1]), list(goal))
                 strike.assert_called_with(g, '028b74', 'Primo')
 
+    def test_nels_skirts_staircase_from_west_landing_only(self):
+        import re
+        for x, y, detour in [(-280, -31, True), (-281, -32, True), (-170, -422, False), (20, -50, False)]:
+            g = Mock()
+            g.wait.return_value = re.search(r'(-?\d+) (-?\d+) (-?\d+)', f'{x} {y} -655')
+            with patch.object(course, 'door', side_effect=StopIteration), self.assertRaises(StopIteration):
+                course.nels(g)
+            if detour:
+                g.move.assert_not_called()
+                self.assertEqual(g.walk.call_args.args[0][-1], (-332, -356, -734))
+            else:
+                g.move.assert_called_once_with('approach 02d271', 45)
+
     @patch.object(course, 'door')
     @patch.object(course, 'guarded')
     @patch.object(course, 'private_strike')

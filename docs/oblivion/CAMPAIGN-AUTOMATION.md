@@ -523,6 +523,12 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 52 verified 49 chapters and automatically replayed
+Primo after three failed cellar approaches. The new save also put
+Bendu at the west foot of the stairs. Runs 538 and 539 walked around
+the stairwell and verified NelsAlone and Released from the replacement
+and archived Primo saves respectively, both on attempt one.
+
 Brotherhood CTest 51 reached Neville after 48 chapters. Nels stuck
 on the stairs twice and the direct approach to Primo climbed into
 the living quarters doorway. Run 536 gave Nels three hours but Primo

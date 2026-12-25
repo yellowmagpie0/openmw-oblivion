@@ -2263,7 +2263,7 @@ def nels(g):
             g.walk(gallery_route(x, y)[::-1] + [(-161,420,-394)])
         guarded_stairs = json.loads((DRIVER / 'paths.json').read_text())['staircase']
         g.walk(reversed(guarded_stairs))
-    elif y > 150:
+    elif y > 150 or (x < -215 and y > -100):
         # Cut around the foot of the stairs instead of climbing above the door.
         g.walk([(-134,25,-656), (-117,-133,-658), (-170,-422,-732), (-332,-356,-734)])
     else:
