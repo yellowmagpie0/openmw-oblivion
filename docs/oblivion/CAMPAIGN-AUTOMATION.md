@@ -14,14 +14,22 @@ without progress files have no retry history.
 The main and Brotherhood routes reach their endings in linked runs.
 Both still need a full passing CTest invocation. Fighters Guild passed
 the first two Anvil contracts. See [CTest integration](#ctest-integration)
-for the unattended commands. The Python gate passed 976 tests at
-5002886e3a in `/mnt/work/openmw/campaigns/dark-auto-python60`.
+for the unattended commands. The Python gate passed 981 tests at
+c8560a1bb6 in `/mnt/work/openmw/campaigns/dark-auto-python61`.
 
 The earlier 64-run main journal rebuilt byte for byte in `main-journal-68`
 after changing the writer to embed one image at a time. Peak RSS fell
 from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
+
+Main CTest 58 stopped at West Road after 77 chapters. The detail
+lost guards twice and a flanker prevented rest once. Runs 737–741
+exposed repeated Harrada impacts and rock walls on both detours.
+Run 742 crossed the gap without stopping, checked the bend and rear
+guard, and verified WestRoad. Run 743 repeated from NorthRoad and
+verified WestRoad, Tower and HallsRamp without retries. Guards can
+still take damage during the crossing.
 
 Main CTest 57 passed Gutted Mine and verified 79 chapters. Guard
 03A842 defended against the entrance scamp alone. Run 735 caught

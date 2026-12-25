@@ -2438,8 +2438,11 @@ def west_road(g):
             g.walk(rise)
             rise = []
         fight_with_allies(g, WEST_ENEMIES[0], 45)
-    g.walk(rise + [(70038,75911,867), (69688,75940,928), (69400,76083,947)])
-    g.walk([(68968,76136,921), (68368,76119,929)])
+    # Cross between the Harrada plants without stopping in their reach.
+    g.walk(rise + [(70038,75852,867)])
+    g.walk([(68968,76136,921)])
+    protect_west_patrol(g, defeated)
+    g.walk([(68368,76119,929)])
     protect_west_patrol(g, defeated)
     g.walk([(67686,76069,1041)])
     protect_west_patrol(g, defeated)
@@ -2450,6 +2453,8 @@ def west_road(g):
         fight_with_allies(g, WEST_ENEMIES[1])
         protect_west_patrol(g, defeated)
     g.move("trek 67686 76069 1041", 45)
+    # A flanker can catch the rear guard during the return to the road.
+    protect_west_patrol(g, defeated)
     living = tuple(k for k in WEST_ENEMIES if k not in defeated)
     if living:
         defend_detail(g, living)

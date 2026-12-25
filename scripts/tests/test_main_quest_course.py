@@ -9,6 +9,18 @@ from verify_noon_inscription import form
 
 
 class DeliveryTest(unittest.TestCase):
+    def test_west_road_checks_the_bend_and_rear_guard_before_resting(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        defeated = set(course.WEST_ENEMIES)
+        with patch.object(course, 'defeated_on_load', return_value=defeated), patch.object(
+                course, 'protect_west_patrol', g.protect):
+            course.west_road(g)
+        self.assertEqual(g.walk.call_args_list[1].args[0][-1], (70038,75852,867))
+        g.assert_has_calls([call.walk([(68968,76136,921)]), call.protect(g, defeated),
+                            call.walk([(68368,76119,929)])])
+        g.assert_has_calls([call.move('trek 67686 76069 1041', 45), call.protect(g, defeated), call.rest(1)])
+
     def test_west_patrol_engages_only_nearby_survivors(self):
         from unittest.mock import Mock, patch
         g = Mock()
