@@ -2347,8 +2347,31 @@ class DeliveryTest(unittest.TestCase):
             with patch.object(course, 'fight_with_allies', g.fight), patch.object(
                     course, 'cross_with_detail', g.cross), patch.object(course, 'actors_on_load', return_value=lives):
                 course.rending_halls(g)
+            flankers.insert(mask & 1, DREMORA[1])
             self.assertEqual([args[1] for name, args, _ in g.method_calls if name in ('fight', 'cross')],
-                             [DREMORA[1], *flankers, '05622c'])
+                             [*flankers, '05622c'])
+
+    def test_tower_retries_before_crossing_if_one_guard_only_defended_against_a_scamp(self):
+        import re
+        from unittest.mock import Mock, patch
+        from verify_bruma_rending_halls import PARTY, DREMORA
+        g = Mock()
+        trace = ''.join(f'native death callback: actor={enemy} killer={PARTY[0]}\n' for enemy in DREMORA)
+        for guard in PARTY:
+            target = form(0x561CE) if guard == PARTY[-1] else DREMORA[0]
+            trace += f'NPC Player defense: actor={guard} target={target} defended=dynamic:player\n'
+        g.since.return_value = trace
+
+        def wait(pos, pattern, timeout):
+            if pattern.startswith('NPC Player defense') and not re.search(pattern, trace):
+                raise TimeoutError(pattern)
+
+        g.wait.side_effect = wait
+        with patch.object(course, 'actors_on_load', return_value=[]), patch.object(
+                course, 'cross_with_detail') as cross, self.assertRaisesRegex(TimeoutError, PARTY[-1]):
+            course.rending_halls(g)
+        cross.assert_not_called()
+        g.save.assert_not_called()
 
     def test_tower_holds_the_last_dremora_for_the_detail(self):
         import re

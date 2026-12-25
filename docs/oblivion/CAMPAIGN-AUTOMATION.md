@@ -23,6 +23,13 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 57 passed Gutted Mine and verified 79 chapters. Guard
+03A842 defended against the entrance scamp alone. Run 735 caught
+missed Dremora defenses before crossing but lost a guard on the
+other attempt. In run 736 Bendu killed the entrance scamp first.
+All three defended against 0561CF and the guards killed both Dremora.
+HallsRamp passed on the first attempt with the original verifier.
+
 Main CTest 56 verified 66 chapters before both surviving brethren
 crowded the crates, with the sentry east of the Orc. Run 733 still
 swung into wood after turning too early. Run 734 followed the south

@@ -2522,7 +2522,11 @@ def fury_spike(g):
 def rending_halls(g):
     from verify_bruma_rending_halls import DREMORA, PARTY
     g.wait(0, 'Course player MQ10BrumaCitadel ', 180)
-    g.walk([(-1076,0,-232), (-823,82,-250), (-591,287,-246)])
+    alive = {a['actor'] for a in actors_on_load(g) if a['phase'] == 0}
+    g.walk([(-1076,0,-232), (-823,82,-250)])
+    if FORM + '0561ce' in alive:
+        fight_with_allies(g, FORM + '0561ce', 45, timeout=35)
+    g.walk([(-591,287,-246)])
     # If the first Dremora hit Burd, get ahead while he is still fighting.
     # Otherwise hold the first Dremora in front of the detail.
     death = re.compile('native death callback: .*actor=' + DREMORA[0] + ' killer=')
@@ -2535,17 +2539,19 @@ def rending_halls(g):
     # The detail may still be fighting the flanking spawns. Hold the
     # second Dremora until each escort has joined the tower fight.
     death = re.compile('native death callback: .*actor=' + DREMORA[1] + ' killer=')
+    defenses = ['NPC Player defense: actor=' + guard + ' target=(' + '|'.join(DREMORA) + ') ' for guard in PARTY]
     if not death.search(g.since(0)):
         g.move('focus 056214 60 96', 45, interrupt=death)
-        for guard in PARTY:
-            defense = 'NPC Player defense: actor=' + guard + ' target=(' + '|'.join(DREMORA) + ') '
+        for defense in defenses:
             g.wait(0, defense + '|' + death.pattern, 12)
     fight_with_allies(g, DREMORA[1], 60)
-    # The two optional scamps can tie up the rear guard at the north door.
-    alive = {a['actor'] for a in actors_on_load(g) if a['phase'] == 0}
-    for ref in ('0561ce', '056215'):
-        if FORM + ref in alive:
-            fight_with_allies(g, FORM + ref, 45, timeout=35)
+    # The detail can finish both Dremora while a guard is busy with
+    # a scamp. Retry from Tower before committing an unusable save.
+    g.wait(0, 'native death callback: .*actor=' + DREMORA[0] + ' killer=', 45)
+    for defense in defenses:
+        g.wait(0, defense, 1)
+    if FORM + '056215' in alive:
+        fight_with_allies(g, FORM + '056215', 45, timeout=35)
     g.walk([(3,940,-250), (6,1089,-230), (9,1273,-250)])
     g.move('aim 05622c 90')
     g.shot('north-door')
