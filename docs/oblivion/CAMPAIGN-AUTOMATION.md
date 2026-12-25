@@ -23,6 +23,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 60 stopped after 29 chapters on the final approach to the
+Arch-Mage’s Tower. Run 746 skipped the last step but stalled once
+activating the door. Taking the west side of the stairs verified
+Scholar in 747 and Hint, HintTwo and Cipher in 748 from the CTest 58
+Gallery checkpoint, both on attempt one.
+
 Main CTest 59 stopped after 33 chapters. Baurus stayed beside the
 wheel for 100 approaches on all three attempts. In run 744 the first
 short pass left him blocked. Continuing to the corner and waiting four
