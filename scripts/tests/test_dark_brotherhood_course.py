@@ -52,7 +52,8 @@ class CourseTest(unittest.TestCase):
             with self.subTest(attacked=attacked), patch.object(course.time, 'sleep'), \
                     patch.object(course, 'charm') as charm, patch.object(course, 'sheathe') as sheathe:
                 g = Mock()
-                g.wait.side_effect = [None, None if attacked else TimeoutError(), (None, 'false')]
+                g.wait.side_effect = ([None, None, (None, 'false'), (None, '6')] if attacked
+                                      else [None, TimeoutError(), (None, '5')])
                 course.atraena(g)
                 hit = g.wait.call_args_list[1].args[1]
                 line = f'melee hit committed: actor={course.FORM}01fc5e id=9 victim=dynamic:player'
@@ -65,7 +66,7 @@ class CourseTest(unittest.TestCase):
                 else:
                     g.kill.assert_not_called()
                     sheathe.assert_not_called()
-                self.assertEqual(g.rest.call_args_list, [call(24), call(9)])
+                self.assertEqual(g.rest.call_args_list, [call(24), call(9 if attacked else 10)])
                 charm.assert_called_once_with(g, '02f879', '02ff13', 410)
                 g.save.assert_called_once_with('Atraena')
 

@@ -480,6 +480,11 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 47 verified 26 chapters. The fixed nine-hour wait
+ended before Atraena’s lobby package 04DE87 and all three attempts
+ran into the staircase. Run 530 read hour 5, waited ten hours to
+15:00 and verified Atraena on its first attempt.
+
 Brotherhood CTest 46 passed the crossing on its first attempt and
 verified 51 chapters. The pond inventory scan missed the Rose. Run
 528 captured the tooltip grid and verified Pond. Reading the short

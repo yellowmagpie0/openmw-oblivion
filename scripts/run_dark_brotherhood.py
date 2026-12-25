@@ -1485,7 +1485,8 @@ def atraena(g):
         time.sleep(2)
         sheathe(g)
     g.rest(24)
-    g.rest(9)
+    # Her lobby package starts at 15:00. A fixed delay can leave her upstairs.
+    wait_until(g, 15)
     g.walk([(903,1705,175)])
     charm(g, '02f879', '02ff13', 410)
     g.save('Atraena')
