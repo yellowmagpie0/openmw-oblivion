@@ -480,6 +480,13 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 48 passed Atraena and verified 44 chapters. With
+Serpiginous Dementia (-10 Personality), Charm alone left Matilde
+at greeting 02797F. Run 531 replayed from Doorman. Bendu confessed
+his assignment and Matilde laughed (0275C6). Guest, Alliance and
+Matilde verified on attempt one. Resume from Doorman or earlier
+for an old Guest save with the same problem.
+
 Brotherhood CTest 47 verified 26 chapters. The fixed nine-hour wait
 ended before Atraena’s lobby package 04DE87 and all three attempts
 ran into the staircase. Run 530 read hour 5, waited ten hours to

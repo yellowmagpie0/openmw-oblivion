@@ -10,8 +10,19 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
-    @patch('oblivion_campaign_map.Text')
-    @patch('oblivion_campaign_map.screen')
+    @patch.object(course, 'wait_until')
+    @patch.object(course, 'dress')
+    @patch.object(course.time, 'sleep')
+    def test_sixth_guest_wins_matilde_over_with_the_truth(self, sleep, dress, wait):
+        from unittest.mock import call
+        g = Mock()
+        course.guest(g)
+        g.assert_has_calls([call.dialogue(g.move.return_value, '0275cc'), call.shot('matilde'),
+                            call.key('1'), call.dialogue(g.move.return_value, '0275c6'), call.shot('cover')])
+        g.save.assert_called_once_with('Guest')
+
+    @patch("oblivion_campaign_map.Text")
+    @patch("oblivion_campaign_map.screen")
     @patch.object(course.time, 'sleep')
     def test_rose_reads_title_even_when_inventory_text_is_garbled(self, sleep, screen, text):
         g = Mock()

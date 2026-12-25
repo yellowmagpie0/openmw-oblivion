@@ -1929,8 +1929,9 @@ def guest(g):
     pos = g.move('use 02be5d')
     g.dialogue(pos, '0275cc')
     g.shot('matilde')
-    g.key('2')
-    g.dialogue(pos, '0275c7')
+    # Matilde takes the truth as a joke, even with a disease penalty to Personality.
+    g.key('1')
+    g.dialogue(pos, '0275c6')
     g.shot('cover')
     g.click(988,655)
     g.save('Guest')
