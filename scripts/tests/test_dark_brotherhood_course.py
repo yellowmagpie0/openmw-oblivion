@@ -1098,13 +1098,19 @@ class CourseTest(unittest.TestCase):
         g.move.assert_called_with('use 04cf55')
 
     def test_office_approach_skirts_a_guardian_at_the_turn(self):
-        for blocked in (True, False):
-            g = Mock()
-            g.wait.return_value = (None, 'CheydinhalSanctuary', '4010', '1100')
-            g.move.side_effect = [0, TimeoutError() if blocked else 1, 2]
-            course.approach_ocheeva(g, 'CheydinhalSanctuary', well=True)
-            self.assertEqual(g.walk.call_count, 2 if blocked else 1)
-            g.move.assert_called_with('step 3930 1056 6385', 4)
+        for well in (True, False):
+            for blocked in (True, False):
+                with self.subTest(well=well, blocked=blocked):
+                    g = Mock()
+                    g.wait.return_value = (None, 'CheydinhalSanctuary', '4010', '1100')
+                    g.move.side_effect = [0, TimeoutError() if blocked else 1, 2]
+                    course.approach_ocheeva(g, 'CheydinhalSanctuary', well=well)
+                    points = [tuple(p) for c in g.walk.call_args_list for p in c.args[0]]
+                    self.assertNotIn((3647,1061,6384), points)
+                    self.assertEqual((3540,1010,6385) in points, blocked)
+                    self.assertEqual((3745,1056,6385) in points, not well and not blocked)
+                    g.move.assert_any_call('step 3647 1061 6384', 5)
+                    g.move.assert_called_with('step 3930 1056 6385', 4)
 
     def test_guards_are_bypassed_without_retaliation(self):
         g = Mock()

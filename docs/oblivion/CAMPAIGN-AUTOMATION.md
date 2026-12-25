@@ -488,6 +488,13 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 49 verified 29 chapters before three stalls on the
+way to Ocheeva (office turn, foyer and door). Runs 532 and 533
+verified Shadowhunt and Medicine with a clear corridor. Run 534 used
+`office-test.py` to inject a timeout at the last turn from the foyer.
+The game walked the four-step detour and verified both saves on the
+first attempt. The other two stalls did not recur.
+
 Brotherhood CTest 48 passed Atraena and verified 44 chapters. With
 Serpiginous Dementia (-10 Personality), Charm alone left Matilde
 at greeting 02797F. Run 531 replayed from Doorman. Bendu confessed

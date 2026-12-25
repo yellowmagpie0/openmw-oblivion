@@ -1376,18 +1376,20 @@ def approach_ocheeva(g, here, *, well=False):
         if well:
             corridor = json.loads((DRIVER / 'paths.json').read_text())['office-return']
             g.walk(reversed(corridor[1:]))
-            try:
-                g.move('step 3647 1061 6384', 5)
-            except TimeoutError:
-                # A patrolling guardian can occupy the turn into the office.
-                g.walk([(3540,1200,6385), (3540,1010,6385), (3640,975,6385), (3750,1030,6385)])
         else:
             if from_foyer:
                 g.walk([(1790,1440,6385), (2129,1309,6389), (2409,1112,6385), (2789,955,6385)])
             else:
                 g.walk([(2789,955,6385)])
-            g.walk(json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs'][:10])
-            g.walk([(3745,1056,6385)])
+            g.walk(json.loads((DRIVER / 'paths.json').read_text())['vicente-stairs'][:9])
+        try:
+            g.move('step 3647 1061 6384', 5)
+        except TimeoutError:
+            # A guardian can occupy the last turn from either approach.
+            g.walk([(3540,1200,6385), (3540,1010,6385), (3640,975,6385), (3750,1030,6385)])
+        else:
+            if not well:
+                g.walk([(3745,1056,6385)])
         try:
             g.move('step 3930 1056 6385', 4)
         except TimeoutError:
