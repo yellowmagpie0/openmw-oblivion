@@ -1187,7 +1187,10 @@ def equip_weapon(g, name, *, ammo=False):
                 g.x('mousemove', x, y)
                 time.sleep(.7)
                 image = screen()
-                if not any(matches(line) for line in reader.read(image.crop((95,343,610,700)), 6).splitlines()):
+                # The Rose has a short tooltip. Read its title alone before
+                # trying to separate it from the inventory grid and scenery.
+                rose = name == 'Rose of Sithis' and matches(reader.read(image.crop((x-19, y+36, x+94, y+57))))
+                if not rose and not any(matches(line) for line in reader.read(image.crop((95,343,610,700)), 6).splitlines()):
                     continue
                 g.click(x, y)
                 g.click(77, 535)
@@ -1198,7 +1201,7 @@ def equip_weapon(g, name, *, ammo=False):
                     raise RuntimeError(f'Equipped {title} instead of {name}')
                 g.key('Escape')
                 return
-        raise RuntimeError(f'Cannot find {name}')
+        raise RetryableAction(f'Cannot find {name}')
     finally:
         reader.delete(reader.api)
 

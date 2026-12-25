@@ -10,6 +10,28 @@ import run_dark_brotherhood as course
 
 
 class CourseTest(unittest.TestCase):
+    @patch('oblivion_campaign_map.Text')
+    @patch('oblivion_campaign_map.screen')
+    @patch.object(course.time, 'sleep')
+    def test_rose_reads_title_even_when_inventory_text_is_garbled(self, sleep, screen, text):
+        g = Mock()
+        reader = text.return_value
+        reader.read.side_effect = ['Iron Arrow (24)', 'Weapon Tab', 'Rose of Sithis', 'Shadowhunt']
+        course.equip_weapon(g, 'Rose of Sithis', ammo=True)
+        screen.return_value.crop.assert_any_call((136, 512, 249, 533))
+        g.click.assert_any_call(155, 476)
+        g.key.assert_called_with('Escape')
+
+    @patch('oblivion_campaign_map.Text')
+    @patch('oblivion_campaign_map.screen')
+    @patch.object(course.time, 'sleep')
+    def test_unreadable_weapon_tooltips_allow_a_bounded_retry(self, sleep, screen, text):
+        g = Mock()
+        text.return_value.read.return_value = 'Iron Arrow (24)'
+        with self.assertRaisesRegex(course.RetryableAction, 'Rose of Sithis'):
+            course.equip_weapon(g, 'Rose of Sithis', ammo=True)
+        g.click.assert_called_once_with(268, 433)
+
     @patch.object(course, 'exit_by_well')
     @patch.object(course, 'door')
     def test_east_gate_retraces_the_actual_exit(self, door, exit_by_well):

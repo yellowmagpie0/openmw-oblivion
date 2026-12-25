@@ -473,6 +473,13 @@ test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
 
+Brotherhood CTest 46 passed the crossing on its first attempt and
+verified 51 chapters. The pond inventory scan missed the Rose. Run
+528 captured the tooltip grid and verified Pond. Reading the short
+title separately selected slot (239, 476) on those images. Run 529
+verified Shadowhunt and the Rose equipped on the first attempt.
+An exhausted weapon scan now uses the configured retry budget.
+
 Brotherhood CTest 45 stopped after 14 chapters when multiple attackers
 blocked the first ascent. Run 527 paused before stepping onto the stairs,
 fought 06BC12 on the landing and 06BC14 on the ascent, and verified
