@@ -23,6 +23,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 59 stopped after 33 chapters. Baurus stayed beside the
+wheel for 100 approaches on all three attempts. In run 744 the first
+short pass left him blocked. Continuing to the corner and waiting four
+seconds on the second attempt verified Works. Run 745 repeated from
+Sluice through Works, South and Hall without retries.
+
 Main CTest 58 stopped at West Road after 77 chapters. The detail
 lost guards twice and a flanker prevented rest once. Runs 737–741
 exposed repeated Harrada impacts and rock walls on both detours.

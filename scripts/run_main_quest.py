@@ -892,9 +892,19 @@ def works(g):
         g.key('f')
         time.sleep(.8)
     transition = re.compile('actor=' + FORM + '032a17 package=' + FORM + '022b8f .*reason=door-transition-complete')
-    for _ in range(100):
+    for attempt in range(100):
         if transition.search(g.since(0)):
             break
+        # At the wheel Baurus can turn in place indefinitely. Pass on
+        # his south side and leave enough room for him to take the lead.
+        if attempt == 5:
+            mark = g.move('locate 032a17', interrupt=transition)
+            if transition.search(g.since(0)):
+                break
+            loc = g.wait(mark, r'Course location ImperialSewersElvenGardens01 \(([-.0-9]+), ([-.0-9]+),')
+            if float(loc[1]) < 4250 and float(loc[2]) > 3500:
+                g.walk([(4280,3585,5423), (4500,3716,5406), (4760,3710,5406)])
+                time.sleep(4)
         g.move('approach 032a17', 35, interrupt=transition)
         time.sleep(1)
     g.wait(0, transition.pattern)

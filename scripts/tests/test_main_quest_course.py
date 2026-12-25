@@ -75,6 +75,24 @@ class DeliveryTest(unittest.TestCase):
                 else:
                     self.assertEqual(g.walk.call_args.args[0][-1][1], end)
 
+    def test_works_passes_baurus_only_if_he_is_still_at_the_wheel(self):
+        from unittest.mock import Mock, patch
+        transition = f'actor={form(0x32A17)} package={form(0x22B8F)} reason=door-transition-complete'
+        for x, y, crossed, detour in [(4164,3714,False,True), (4368,3725,False,False),
+                                      (4100,3200,False,False), (4164,3714,True,False)]:
+            with self.subTest(x=x, y=y, crossed=crossed), patch.object(course.time, 'sleep'), patch.object(
+                    course, 'defeated_on_load', side_effect=StopIteration) as loaded:
+                g = Mock()
+                g.since.side_effect = [''] * 6 + [transition if crossed else '', transition]
+                g.wait.side_effect = [None, (None, 'true'), (None, str(x), str(y)), None]
+                with self.assertRaises(StopIteration):
+                    course.works(g)
+                loaded.assert_called_once_with(g)
+                self.assertEqual(g.walk.called, detour)
+                if detour:
+                    self.assertEqual(g.walk.call_args.args[0][-1], (4760,3710,5406))
+                self.assertEqual(g.move.call_args_list[-1].args[0], 'locate 032a17' if crossed else 'approach 032a17')
+
     def test_works_stops_for_attacking_crab(self):
         from unittest.mock import Mock, patch
         for early in (True, False):
