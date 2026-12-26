@@ -1,0 +1,255 @@
+#include "panel.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+
+#include <MyGUI_Gui.h>
+#include <MyGUI_InputManager.h>
+#include <MyGUI_RenderManager.h>
+#include <SDL_gamecontroller.h>
+
+#include <algorithm>
+#include <cmath>
+#include <stdexcept>
+
+namespace Oblivion::Ui
+{
+    Panel::Panel(MyGUI::Widget& parent, MWGui::MenuFactory menus, std::string_view path)
+        : mHost(parent.createWidget<MyGUI::Widget>({}, {}, MyGUI::Align::Default))
+        , mMenus(menus)
+        , mView(menus(*mHost, path))
+    {
+        if (!mView)
+            throw std::runtime_error("Missing menu " + std::string(path));
+        mHost->setInheritsPick(true);
+        mHost->setVisible(false);
+        mView->set("screen()", "cropx", 12);
+        mView->set("screen()", "cropy", 12);
+    }
+
+    Panel::~Panel()
+    {
+        mView.reset();
+        MyGUI::Gui::getInstance().destroyWidget(mHost);
+    }
+
+    void Panel::open()
+    {
+        mHost->setVisible(true);
+        redraw();
+    }
+
+    void Panel::close()
+    {
+        mHost->setVisible(false);
+    }
+
+    void Panel::redraw()
+    {
+        const auto size = MyGUI::RenderManager::getInstance().getViewSize();
+        mHost->setSize(size);
+        mView->render(size.width, size.height);
+    }
+
+    MyGUI::Button* Panel::bind(std::string_view tile, Command action, Command hover)
+    {
+        auto* button = mView->button(tile);
+        if (!button)
+            return nullptr;
+        auto [it, added] = mBindings.try_emplace(button);
+        if (added)
+        {
+            button->eventMouseButtonClick += MyGUI::newDelegate(this, &Panel::clicked);
+            button->eventMouseSetFocus += MyGUI::newDelegate(this, &Panel::focused);
+            button->eventKeySetFocus += MyGUI::newDelegate(this, &Panel::focused);
+            button->eventMouseWheel += MyGUI::newDelegate(this, &Panel::wheel);
+            button->eventMouseDrag += MyGUI::newDelegate(this, &Panel::dragged);
+        }
+        it->second = { std::move(action), std::move(hover) };
+        return button;
+    }
+
+    void Panel::setFocus(std::string_view tile)
+    {
+        if (auto* button = mView->button(tile); button && button->getInheritedVisible())
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(button);
+    }
+
+    void Panel::clicked(MyGUI::Widget* sender)
+    {
+        if (auto action = mBindings.at(sender).mClick)
+            action();
+    }
+
+    void Panel::focused(MyGUI::Widget* sender, MyGUI::Widget*)
+    {
+        if (auto action = mBindings.at(sender).mHover)
+            action();
+    }
+
+    void Panel::wheel(MyGUI::Widget*, int delta)
+    {
+        if (delta != 0)
+            scroll(delta < 0 ? 1 : -1);
+    }
+
+    void Panel::dragged(MyGUI::Widget* sender, int x, int y, MyGUI::MouseButton button)
+    {
+        if (button == MyGUI::MouseButton::Left)
+            drag(sender, x, y);
+    }
+
+    void ListPanel::makeList(
+        std::string_view rowTemplate, std::string_view owner, int rows, std::string_view scrollbar)
+    {
+        mScrollbar = scrollbar;
+        mRows = rows;
+        for (int i = 0; i < rows; ++i)
+        {
+            const auto tile = "entry" + std::to_string(i);
+            if (!mView->instantiate(rowTemplate, owner, tile))
+                throw std::runtime_error("Invalid row template " + std::string(rowTemplate));
+            bind(tile, [this, i] {
+                const int index = mTop + i;
+                if (index < mCount)
+                    activate(index);
+            }, [this, i] {
+                const int index = mTop + i;
+                if (index < mCount)
+                {
+                    mSelected = index;
+                    hover(index);
+                }
+            });
+        }
+        if (!mScrollbar.empty())
+        {
+            bind(mScrollbar, [this] { scrollTo(MyGUI::InputManager::getInstance().getMousePosition().top); });
+            bind("vertical_scroll_top", [this] { scroll(-1); });
+            bind("vertical_scroll_bottom", [this] { scroll(1); });
+            bind("vertical_scroll_marker", {});
+        }
+    }
+
+    void ListPanel::makeTabs(std::string_view prefix, int count)
+    {
+        mTabs = count;
+        for (int i = 1; i <= count; ++i)
+            bind(std::string(prefix) + std::to_string(i), [this, i] { changeTab(i); });
+    }
+
+    void ListPanel::clear()
+    {
+        mTop = mSelected = mCount = 0;
+        mTab = 1;
+    }
+
+    void ListPanel::changeTab(int tab)
+    {
+        mTab = 1 + ((tab - 1 + mTabs) % mTabs);
+        mTop = mSelected = 0;
+        populate();
+        redraw();
+    }
+
+    void ListPanel::redraw()
+    {
+        mTop = std::clamp(mTop, 0, std::max(0, mCount - mRows));
+        mSelected = std::clamp(mSelected, mTop, std::max(mTop, std::min(mCount, mTop + mRows) - 1));
+        if (!mScrollbar.empty())
+        {
+            mView->set(mScrollbar, "user2", std::max(0, mCount - mRows));
+            mView->set(mScrollbar, "user5", mTop);
+            mView->set(mScrollbar, "user7", mTop);
+            mView->set(mScrollbar, "user8", mRows);
+            mView->set(mScrollbar, "visible", mCount > mRows ? 2 : 1);
+        }
+        for (int i = 0; i < mRows; ++i)
+        {
+            const auto tile = "entry" + std::to_string(i);
+            const int index = mTop + i;
+            mView->set(tile, "visible", index < mCount ? 2 : 1);
+            mView->set(tile, "listindex", index);
+            if (index < mCount)
+                display(index, tile, mView->button(tile));
+        }
+        Panel::redraw();
+    }
+
+    void ListPanel::selectRow(int index)
+    {
+        if (!mCount)
+            return;
+        mSelected = std::clamp(index, 0, mCount - 1);
+        mTop = std::clamp(mTop, mSelected - mRows + 1, mSelected);
+        redraw();
+        setFocus("entry" + std::to_string(mSelected - mTop));
+        hover(mSelected);
+    }
+
+    void ListPanel::scroll(int delta)
+    {
+        mTop += delta;
+        redraw();
+        if (mCount)
+            hover(mSelected);
+    }
+
+    void ListPanel::scrollTo(int y)
+    {
+        const auto bar = mView->bounds(mScrollbar);
+        if (bar.height > 0)
+        {
+            mTop = std::lround((mCount - mRows) * (y - bar.top) / static_cast<float>(bar.height));
+            redraw();
+        }
+    }
+
+    void ListPanel::drag(MyGUI::Widget* sender, int, int y)
+    {
+        if (!mScrollbar.empty() && (sender == mView->button(mScrollbar)
+                || sender == mView->button("vertical_scroll_marker")))
+            scrollTo(y);
+    }
+
+    bool ListPanel::key(MyGUI::KeyCode code, bool repeat)
+    {
+        using Key = MyGUI::KeyCode;
+        if (code == Key::ArrowUp)
+            selectRow(mSelected - 1);
+        else if (code == Key::ArrowDown)
+            selectRow(mSelected + 1);
+        else if (code == Key::PageUp)
+            selectRow(mSelected - mRows);
+        else if (code == Key::PageDown)
+            selectRow(mSelected + mRows);
+        else if (code == Key::Home)
+            selectRow(0);
+        else if (code == Key::End)
+            selectRow(mCount - 1);
+        else if (code == Key::ArrowLeft || code == Key::ArrowRight)
+            changeTab(mTab + (code == Key::ArrowRight ? 1 : -1));
+        else if (code == Key::Return || code == Key::NumpadEnter)
+        {
+            if (mCount && !repeat)
+                activate(mSelected);
+        }
+        else
+            return false;
+        return true;
+    }
+
+    bool ListPanel::controller(int button)
+    {
+        using Key = MyGUI::KeyCode;
+        switch (button)
+        {
+            case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(Key::ArrowUp, false);
+            case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(Key::ArrowDown, false);
+            case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return key(Key::ArrowLeft, false);
+            case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return key(Key::ArrowRight, false);
+            case SDL_CONTROLLER_BUTTON_A: return key(Key::Return, false);
+            default: return false;
+        }
+    }
+}

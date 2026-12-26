@@ -96,6 +96,7 @@ namespace MWGui
     class HUD;
     class MapWindow;
     class GameJournal;
+    class GamePlayerMenu;
     struct ContainerRules;
     struct MenuAssets;
     struct ConsoleRules;
@@ -571,6 +572,7 @@ namespace MWGui
             bool mRestAllowed = true;
             std::unique_ptr<KeyboardNavigation> mKeyboardNavigation;
             Misc::ScopeGuarded<std::vector<ScheduledMessageBox>> mScheduledMessageBoxes;
+            GamePlayerMenu* mPlayerMenu = nullptr;
         };
         GameWindows mGameWindows;
         std::unique_ptr<Runtime> mRuntime;

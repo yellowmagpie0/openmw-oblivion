@@ -311,6 +311,11 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/windows.cpp
         ui/tileview.cpp
         ui/tileview.hpp
+        ui/itemdetails.hpp
+        ui/panel.cpp
+        ui/panel.hpp
+        ui/playermenu.cpp
+        ui/playermenu.hpp
         ui/console.cpp
         ui/trade.cpp
         ui/presentation.cpp

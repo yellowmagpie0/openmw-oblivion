@@ -30,6 +30,7 @@
 
 #include <components/fontloader/fontloader.hpp>
 #include "menuassets.hpp"
+#include "gameplayermenu.hpp"
 
 #include <components/resource/imagemanager.hpp>
 #include <components/resource/resourcesystem.hpp>
@@ -495,7 +496,18 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(spellWindow));
         trackWindow(mRuntime->mSpellWindow, makeSpellsWindowSettingValues());
 
-        mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState({ mRuntime->mMap, mRuntime->mInventoryWindow, mRuntime->mSpellWindow, mRuntime->mStatsWindow });
+        const MenuFactory menus{ mMenuAssets ? mMenuAssets->mCreateView : nullptr, mResourceSystem->getVFS() };
+        if (menus && mMenuAssets->mCreatePlayerMenu)
+        {
+            auto playerMenu = mMenuAssets->mCreatePlayerMenu(menus, *mRuntime->mInventoryWindow,
+                *mRuntime->mSpellWindow, *mRuntime->mStatsWindow, *mRuntime->mMap);
+            mRuntime->mPlayerMenu = playerMenu.get();
+            mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState(playerMenu.get());
+            mRuntime->mWindows.push_back(std::move(playerMenu));
+        }
+        else
+            mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState({ mRuntime->mMap,
+                mRuntime->mInventoryWindow, mRuntime->mSpellWindow, mRuntime->mStatsWindow });
         mRuntime->mGuiModeStates[GM_None] = GuiModeState({ mRuntime->mMap, mRuntime->mInventoryWindow, mRuntime->mSpellWindow, mRuntime->mStatsWindow });
 
         auto tradeWindow = std::make_unique<TradeWindow>();
@@ -525,7 +537,6 @@ namespace MWGui
             mRuntime->mWindows.push_back(std::move(journal));
         }
 
-        const MenuFactory menus{ mMenuAssets ? mMenuAssets->mCreateView : nullptr, mResourceSystem->getVFS() };
         mRuntime->mMessageBoxManager = std::make_unique<MessageBoxManager>(
             mStore->get<ESM::GameSetting>().find("fMessageTimePerChar")->mValue.getFloat(), menus);
 
@@ -682,7 +693,7 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(inventoryTabsOverlay));
 
         mRuntime->mControllerTooltipEnabled = Settings::gui().mControllerTooltips;
-        mRuntime->mActiveControllerWindows[GM_Inventory] = 1; // Start on Inventory page
+        mRuntime->mActiveControllerWindows[GM_Inventory] = mRuntime->mPlayerMenu ? 0 : 1; // Start on Inventory page
 
         mRuntime->mInputBlocker = MyGUI::Gui::getInstance().createWidget<MyGUI::Widget>(
             {}, 0, 0, w, h, MyGUI::Align::Stretch, "InputBlocker");
@@ -823,25 +834,26 @@ namespace MWGui
         if (gameMode)
             setKeyFocusWidget(nullptr);
 
+        const bool standalone = mRuntime->mPlayerMenu != nullptr;
         // Icons of forced hidden windows are displayed
-        setMinimapVisibility((mRuntime->mAllowed & GW_Map) && (!mRuntime->mMap->pinned() || (mRuntime->mForceHidden & GW_Map)));
+        setMinimapVisibility((mRuntime->mAllowed & GW_Map) && (standalone || !mRuntime->mMap->pinned() || (mRuntime->mForceHidden & GW_Map)));
         setWeaponVisibility(
-            (mRuntime->mAllowed & GW_Inventory) && (!mRuntime->mInventoryWindow->pinned() || (mRuntime->mForceHidden & GW_Inventory)));
-        setSpellVisibility((mRuntime->mAllowed & GW_Magic) && (!mRuntime->mSpellWindow->pinned() || (mRuntime->mForceHidden & GW_Magic)));
-        setHMSVisibility((mRuntime->mAllowed & GW_Stats) && (!mRuntime->mStatsWindow->pinned() || (mRuntime->mForceHidden & GW_Stats)));
+            (mRuntime->mAllowed & GW_Inventory) && (standalone || !mRuntime->mInventoryWindow->pinned() || (mRuntime->mForceHidden & GW_Inventory)));
+        setSpellVisibility((mRuntime->mAllowed & GW_Magic) && (standalone || !mRuntime->mSpellWindow->pinned() || (mRuntime->mForceHidden & GW_Magic)));
+        setHMSVisibility((mRuntime->mAllowed & GW_Stats) && (standalone || !mRuntime->mStatsWindow->pinned() || (mRuntime->mForceHidden & GW_Stats)));
 
         mRuntime->mInventoryWindow->setGuiMode(getMode());
 
         // If in game mode (or interactive messagebox), show the pinned windows
         if (mRuntime->mGuiModes.empty())
         {
-            mRuntime->mMap->setVisible(mRuntime->mMap->pinned() && !isConsoleMode() && !(mRuntime->mForceHidden & GW_Map) && (mRuntime->mAllowed & GW_Map));
+            mRuntime->mMap->setVisible(!standalone && mRuntime->mMap->pinned() && !isConsoleMode() && !(mRuntime->mForceHidden & GW_Map) && (mRuntime->mAllowed & GW_Map));
             mRuntime->mStatsWindow->setVisible(
-                mRuntime->mStatsWindow->pinned() && !isConsoleMode() && !(mRuntime->mForceHidden & GW_Stats) && (mRuntime->mAllowed & GW_Stats));
-            mRuntime->mInventoryWindow->setVisible(mRuntime->mInventoryWindow->pinned() && !isConsoleMode()
+                !standalone && mRuntime->mStatsWindow->pinned() && !isConsoleMode() && !(mRuntime->mForceHidden & GW_Stats) && (mRuntime->mAllowed & GW_Stats));
+            mRuntime->mInventoryWindow->setVisible(!standalone && mRuntime->mInventoryWindow->pinned() && !isConsoleMode()
                 && !(mRuntime->mForceHidden & GW_Inventory) && (mRuntime->mAllowed & GW_Inventory));
             mRuntime->mSpellWindow->setVisible(
-                mRuntime->mSpellWindow->pinned() && !isConsoleMode() && !(mRuntime->mForceHidden & GW_Magic) && (mRuntime->mAllowed & GW_Magic));
+                !standalone && mRuntime->mSpellWindow->pinned() && !isConsoleMode() && !(mRuntime->mForceHidden & GW_Magic) && (mRuntime->mAllowed & GW_Magic));
 
             if (Settings::gui().mControllerMenus)
             {
@@ -866,7 +878,9 @@ namespace MWGui
 
         mRuntime->mInventoryWindow->setTrading(mode == GM_Barter);
 
-        if (getMode() == GM_Inventory)
+        if (getMode() == GM_Inventory && mRuntime->mPlayerMenu)
+            mRuntime->mPlayerMenu->setAllowed(mRuntime->mAllowed & ~mRuntime->mForceHidden);
+        else if (getMode() == GM_Inventory)
         {
             // For the inventory mode, compute the effective set of windows to show.
             // This is controlled both by what windows the
@@ -1122,6 +1136,8 @@ namespace MWGui
             return;
 
         GuiMode mode = mRuntime->mGuiModes.back();
+        if (mode == GM_Inventory && mRuntime->mPlayerMenu)
+            return mRuntime->mPlayerMenu->cycle(next);
         size_t winCount = mRuntime->mGuiModeStates[mode].mWindows.size();
 
         size_t activeIndex = 0;
@@ -1666,7 +1682,9 @@ namespace MWGui
 
         if (Settings::gui().mControllerMenus)
         {
-            if (mode == GM_Container)
+            if (mode == GM_Inventory && mRuntime->mPlayerMenu)
+                setActiveControllerWindow(mode, 0);
+            else if (mode == GM_Container)
             {
                 // Ensure controller focus is on container when entering container mode.
                 setActiveControllerWindow(mode, 0);
@@ -1944,6 +1962,11 @@ namespace MWGui
         if (getMode() != GM_Inventory)
             return;
 
+        if (mRuntime->mPlayerMenu)
+        {
+            mRuntime->mPlayerMenu->select(wnd);
+            return;
+        }
         if (Settings::SettingValue<bool>* const hidden = findHiddenSetting(wnd))
             hidden->set(!hidden->get());
 
@@ -2837,6 +2860,10 @@ namespace MWGui
 
     bool WindowManager::injectKeyPress(MyGUI::KeyCode key, unsigned int text, bool repeat)
     {
+        if (getMode() == GM_Inventory && mRuntime->mPlayerMenu && !isConsoleMode()
+            && !MyGUI::InputManager::getInstance().isModalAny() && SDL_IsTextInputActive() != SDL_TRUE
+            && mRuntime->mPlayerMenu->keyPress(key, repeat))
+            return true;
         if ((key == MyGUI::KeyCode::PageDown || key == MyGUI::KeyCode::PageUp) && getMode() == GM_Inventory && !isConsoleMode()
             && SDL_IsTextInputActive() != SDL_TRUE && !MyGUI::InputManager::getInstance().isModalAny()
             && mRuntime->mMap->browseMapPlace(key == MyGUI::KeyCode::PageDown ? 1 : -1))
@@ -3016,7 +3043,7 @@ namespace MWGui
             return;
 
         WindowBase* topWin = getActiveControllerWindow();
-        if (!topWin || !topWin->isVisible())
+        if (!topWin || !topWin->isVisible() || topWin == mRuntime->mPlayerMenu)
         {
             mRuntime->mControllerButtonsOverlay->setVisible(false);
             mRuntime->mInventoryTabsOverlay->setVisible(false);

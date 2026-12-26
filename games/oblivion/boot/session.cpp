@@ -13,6 +13,7 @@
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include "../ui/windows.hpp"
 #include "../ui/tileview.hpp"
+#include "../ui/playermenu.hpp"
 #include <apps/openmw/mwgui/menuassets.hpp>
 #include <components/fontloader/fontloader.hpp>
 #include <components/debug/debuglog.hpp>
@@ -92,6 +93,7 @@ namespace Oblivion
                 [](std::size_t count) { Log(Debug::Info) << "M10 native loading media: images=" << count; },
                 fonts,
                 Ui::createView,
+                Ui::createPlayerMenu,
             };
             return &assets;
         }
