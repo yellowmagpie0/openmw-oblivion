@@ -841,8 +841,9 @@ namespace MWGui
     {
         bool loading = (getMode() == GM_Loading || getMode() == GM_LoadingWallpaper);
 
-        bool mainmenucover = containsMode(GM_MainMenu)
-            && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame;
+        const auto state = MWBase::Environment::get().getStateManager()->getState();
+        const bool mainmenucover = containsMode(GM_MainMenu)
+            && (state == MWBase::StateManager::State_NoGame || (mMenuAssets && state == MWBase::StateManager::State_Ended));
 
         enableScene(!loading && !mainmenucover);
 
@@ -852,7 +853,7 @@ namespace MWGui
         const auto current = mRuntime->mGuiModeStates.find(getMode());
         const bool standaloneWindow = mMenuAssets && current != mRuntime->mGuiModeStates.end()
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
-        const bool hideHud = mMenuAssets && mRuntime->mShowingBlockingModal;
+        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || mainmenucover);
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideHud);

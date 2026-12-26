@@ -183,8 +183,9 @@ namespace MWGui
         if (visible)
             updateMenu();
 
-        bool isMainMenu = MWBase::Environment::get().getWindowManager()->containsMode(MWGui::GM_MainMenu)
-            && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame;
+        const auto state = MWBase::Environment::get().getStateManager()->getState();
+        const bool isMainMenu = MWBase::Environment::get().getWindowManager()->containsMode(MWGui::GM_MainMenu)
+            && (state == MWBase::StateManager::State_NoGame || (mTitle && state == MWBase::StateManager::State_Ended));
 
         showBackground(isMainMenu);
 
@@ -267,7 +268,10 @@ namespace MWGui
             dialog->eventCancelClicked.clear();
         }
         else if (name == "return")
-            winMgr->removeGuiMode(GM_MainMenu);
+        {
+            if (MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running)
+                winMgr->removeGuiMode(GM_MainMenu);
+        }
         else if (name == "credits")
         {
             if (showDialog(DialogId::Credits))
@@ -283,7 +287,7 @@ namespace MWGui
         else if (name == "exitgame")
         {
             MWBase::StateManager* state = MWBase::Environment::get().getStateManager();
-            if (mPause && state->getState() != MWBase::StateManager::State_NoGame)
+            if (mPause && state->getState() == MWBase::StateManager::State_Running)
             {
                 if (auto* session = dynamic_cast<MWState::StateManager*>(state))
                 {
@@ -551,7 +555,7 @@ namespace MWGui
 
         if (mTitle)
         {
-            updateGameMenu(state == MWBase::StateManager::State_NoGame,
+            updateGameMenu(state != MWBase::StateManager::State_Running,
                 std::ranges::find(buttons, "savegame") != buttons.end(),
                 latestSave(*stateManager).second != nullptr);
             return;
