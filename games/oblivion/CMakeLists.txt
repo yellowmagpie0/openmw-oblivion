@@ -329,6 +329,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/barter.cpp
         ui/haggle.hpp
         ui/spellshop.cpp
+        ui/equipmentservice.cpp
         ui/service.hpp
         ui/exchange.cpp
         ui/exchange.hpp

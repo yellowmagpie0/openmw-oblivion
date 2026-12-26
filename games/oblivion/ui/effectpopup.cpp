@@ -199,10 +199,19 @@ namespace Oblivion::Ui
         }
         mView->set("magicpop_background_bottom", "visible", footer.empty() ? 1 : 2);
         mView->set("magicpop_background_bottom", "string", std::string(footer));
-        mView->set("magicpop_background", "x", source.bounds(background).right() / scale - 20);
+        const float start = source.bounds(background).right() / scale - 20;
+        mView->set("magicpop_background", "x", start);
         mView->set("magicpopupmenu", "user0", std::max(1.f, anchor.top / scale));
         mView->set("magicpopupmenu", "user1", 24);
         mView->setVisible(true);
         mView->render(size.width, size.height);
+        // Centered workbenches leave less space on the right than the
+        // inventory page. Measure the full parchment before clipping.
+        const float limit = size.width / scale - mView->number("magicpop_background", "width") - 12;
+        if (start > limit)
+        {
+            mView->set("magicpop_background", "x", std::max(0.f, limit));
+            mView->render(size.width, size.height);
+        }
     }
 }

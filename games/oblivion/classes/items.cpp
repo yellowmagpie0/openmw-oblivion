@@ -1,5 +1,9 @@
 #include <games/oblivion/world/game.hpp>
 #include "../ui/windows.hpp"
+#include "../ui/characterdata.hpp"
+#include "../world/maintenance.hpp"
+#include <components/esm4/loadslgm.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include "../world/inventory.hpp"
 #include "../mechanics/services.hpp"
 #include "../mechanics/brewing.hpp"
@@ -94,9 +98,39 @@ namespace Oblivion
             return MWWorld::oblivionQuestItemWeight(world, id, base);
         }
 
+        class UseMaintenanceTool final : public MWWorld::Action
+        {
+            void executeImp(const MWWorld::Ptr& actor) override
+            {
+                auto& world = currentWorld();
+                if (actor != world.getPlayerPtr())
+                    return;
+                auto& windows = *MWBase::Environment::get().getWindowManager();
+                const bool repair = getTarget().getType() == ESM::REC_REPA;
+                if (MWWorld::Game::isInCombat(world, actor).value_or(false))
+                {
+                    windows.messageBox(Ui::textSetting(world.getStore(),
+                        repair ? "sCanNotEquipRepairHammer" : "sCanNotEquipSoulGem"));
+                    return;
+                }
+                if (!repair && !MWWorld::soulPoints(world.getStore(), getTarget()))
+                {
+                    windows.messageBox(Ui::textSetting(world.getStore(), "sNoSoulInGem"));
+                    return;
+                }
+                windows.pushGuiMode(repair ? MWGui::GM_Repair : MWGui::GM_Recharge, getTarget());
+            }
+
+        public:
+            explicit UseMaintenanceTool(const MWWorld::Ptr& item) : Action(false, item) {}
+        };
+
         std::unique_ptr<MWWorld::Action> useItem(const MWWorld::Ptr& ptr)
         {
             auto& world = currentWorld();
+            if (ptr.getType() == ESM::REC_REPA || (ptr.getType() == ESM::REC_MISC
+                    && world.getStore().get<ESM4::SoulGem>().search(ptr.getCellRef().getRefId())))
+                return std::make_unique<UseMaintenanceTool>(ptr);
             if (ptr.getType() == ESM::REC_MISC)
                 return MWWorld::createOblivionMiscConsumableUse(world, ptr);
             if (ptr.getType() != ESM::REC_BOOK || !ptr.get<ESM::Book>()->mBase->mData.mIsScroll)

@@ -158,7 +158,9 @@ namespace Oblivion::Ui
                     npc && !(npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_NoPersuasion));
                 service("dialog_barter", GM_Barter, Manager::Barter, flags & ESM::NPC::AllItems);
                 service("dialog_spell_buy", GM_SpellBuying, Manager::Spells, npc && (npc->mAIData.aiFlags & ESM::NPC::Spells));
+                service("dialog_repair", GM_MerchantRepair, Manager::Repair, npc && (npc->mAIData.aiFlags & ESM::NPC::Repair));
                 service("dialog_training", GM_Training, Manager::Training, npc && (npc->mAIData.aiFlags & ESM::NPC::Training));
+                service("dialog_recharge", GM_Recharge, Manager::Enchanting, npc && (npc->mAIData.aiFlags & ESM::NPC::Enchanting));
                 service("dialog_goodbye", GM_None, Manager::Any, true);
                 mService = -1;
             }

@@ -76,6 +76,9 @@ namespace Oblivion::Ui
         switch (mode)
         {
             case MWGui::GM_Persuasion: return createPersuasionWindow(menus);
+            case MWGui::GM_Repair:
+            case MWGui::GM_MerchantRepair:
+            case MWGui::GM_Recharge: return createMaintenanceWindow(menus, mode);
             case MWGui::GM_SpellBuying: return createSpellShopWindow(menus);
             case MWGui::GM_Training: return createTrainingWindow(menus);
             case MWGui::GM_Dialogue: return createDialogueWindow(menus);

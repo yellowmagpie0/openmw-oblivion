@@ -144,6 +144,9 @@ namespace MWClass
 
     std::unique_ptr<MWWorld::Action> Repair::use(const MWWorld::Ptr& ptr, bool force) const
     {
+        if (const auto useItem = itemRules().mUse)
+            if (auto action = useItem(ptr))
+                return action;
         return std::make_unique<MWWorld::ActionRepair>(ptr, force);
     }
 
