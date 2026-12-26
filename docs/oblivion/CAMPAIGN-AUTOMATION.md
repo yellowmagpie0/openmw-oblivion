@@ -7,15 +7,16 @@ without progress files have no retry history.
 
 | Course | Chapters | Saves | Runs | Failed attempts | Journal |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Brotherhood through weekly reset | 139 | 182 | 9 | 14 | `/mnt/work/openmw/campaigns/brotherhood-journal-19/index.html` |
+| Brotherhood through weekly reset | 139 | 182 | 1 | 5 | `/mnt/work/openmw/campaigns/brotherhood-journal-20/index.html` |
 | Main quest through wearing Imperial Dragon Armor | 160 | 223 | 22 | 39 | `/mnt/work/openmw/campaigns/main-journal-69/index.html` |
 | Fighters Guild through The Unfortunate Shopkeeper | 17 | 21 | 1 | 1 | `/mnt/work/openmw/campaigns/fighters-journal-9/index.html` |
 
-The main and Brotherhood routes reach their endings in linked runs.
-Both still need a full passing CTest invocation. Fighters Guild passed
+The Brotherhood passed in one unattended CTest invocation. The main
+quest reached its ending in linked runs and still needs a single
+passing invocation. Fighters Guild passed
 the first two Anvil contracts. See [CTest integration](#ctest-integration)
-for the unattended commands. The Python gate passed 981 tests at
-c8560a1bb6 in `/mnt/work/openmw/campaigns/dark-auto-python61`.
+for the unattended commands. The Python gate passed 995 tests at
+3024fd842d in `/mnt/work/openmw/campaigns/dark-auto-python63`.
 
 The earlier 64-run main journal rebuilt byte for byte in `main-journal-68`
 after changing the writer to embed one image at a time. Peak RSS fell
@@ -358,8 +359,7 @@ OutsideChapel saved before Martin came through the door. Run `main-auto612`
 replayed from SiegeWon and verified OutsideChapel, CityExit and Return
 without a retry by waiting for Martin’s passage through each door.
 
-The Brotherhood still needs a single-invocation pass (best so far, 104
-chapters). The main course needs a single invocation from Shore
+The main course needs a single invocation from Shore
 through ChampionOfCyrodiil. For older failed jobs with
 `RESTORE-LIVE.txt`, extract the local snapshot archive before rerunning
 live-state comparisons.
@@ -546,6 +546,15 @@ Run 281 exercised recovery with an injected interruption in a private
 test wrapper. Attempt two completed the clue from the original input.
 
 ## Dark Brotherhood from Bruma through the weekly reset
+
+Brotherhood CTest 54 at 05281e8781 passed all 139 chapters from Start
+through NextWeek in 29,941.76 seconds. It verified 182 saves and
+recorded five failed attempts. Boarding and Silencer each retried once.
+After three stalls at Matthias the runner replayed Gifts automatically
+and passed Matthias on the fourth attempt. The journal rebuilt from
+`ctest/campaign-tests/brotherhood-iazmkpvp` matched the original HTML
+byte for byte. JSON matched after resolving the evidence paths and
+checking the run name. See `ctest-dark-54.log` under the campaign root.
 
 Brotherhood CTest 53 replayed Guest and Neville successfully and
 verified 81 chapters. Eugal Belette attacked at the Great Oak on both
