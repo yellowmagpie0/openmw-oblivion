@@ -50,20 +50,28 @@ service or cell. Such checks establish individual UI behavior only.
 | Controllers and maps | `pad30.log`, `map41reopen`, `map43rsa`, `lua44bgame.log`, `controls46lt`, `controls46rel` | Eight directions, saved waypoint, right-stick pan, Lua page visibility, tutorial prompt and both trigger releases during notifications |
 | Recovery | `prompt27.log`, `defeat28.log`, `defeat28restored` | Instrumented defeat, save list, cancel to title and Continue |
 | Crafting | `alchbrew1.omwsave`, `spellnamed1`, `ember4.log`, `torchreturn3`, `sgremovedstats6`, `gear2final.log` | Brewing, spellmaking, altar and sigil enchantment, equip and attack effects across saves |
+| Saving and loading | `seq52b/bars.jpg`, `load53quick3`, `load53continue`, `seq56/after.jpg` | Save ribbon, installed loading art during validation, first destination frame and HUD |
+| Magic and interaction | `key49used`, `cast51low`, `cast51restored3`, `ready64low`, `ready64up`, `ready64cost` | Key, Welkynd Stone, readied spell and displayed magicka requirement |
 
 Run `scripts/oblivion_ui_regression.py` with a matched executable and
-resources. The `replay36` run with `pc19` covered New and Continue in six
+resources. The `replay54` run with `pc20` covered New and Continue in six
 fresh processes at 1280×720, 960×720 and 1280×800 with 1.25 UI scale.
 It verified the saved character and tutorial and the four player pages.
 The subsequent screenshot comparison on those captures had zero mean
-difference on all 12 sampled page regions. This ends in the prison.
+difference on all 12 sampled page regions. This ends in the prison. A
+third launch now visits all 20 player tabs on that save and exits with
+the mouse and keyboard focused on a spell. The incremental runs
+`focus67/standard`, `focus68/wide` and `focus69/scaled` passed the tab,
+tooltip and exit checks. The earlier `crash62.log` records the teardown
+failure that prompted this check.
 
 Set `OBLIVION_UI_DATA` to the local Data directory to include BSA-backed
 layout checks in `components-tests`. The `sanui45` ASan/UBSan component
 run passed 3,465 tests with leak detection off, including the 63 nonempty
 installed menu programs at three aspect ratios. Four more files contain
-only comments. The earlier `profile19tests` regular inventories passed
-3,464 component and 2,519 engine tests without skips. Morrowind boot,
+only comments. The `profile21tests` regular inventories passed 3,468
+component and 2,525 engine tests without skips, before the latest
+casting hints and teardown changes. Morrowind boot,
 magic, seeded rest and wait ran at `mw18*`. The subsequent `mw19debug`
 boot and reload checked the OpenGL storage fix.
 
@@ -74,10 +82,13 @@ after the native events drain. Boolean true still uses Linux uinput.
 
 ## Remaining acceptance work
 
-Continue the fresh course through the sewers. The `escape38` pilot took
-the key and club before the legacy observer lost the active page. It
-needed extra dialogue, camera and notification input. The Lua page fix
-was checked separately in `lua44bgame.log`. Track overflow and focus at
+Continue through the sewers. The `escape52` title start and the resumed
+`escape55`, `escape60`, `escape62`, `escape63` and `escape66` runs reached
+the lower corridor before the Natural Caverns. These used normal controls,
+extra live inputs and copied quicksaves between attempts. Reuse
+`ready26.omwsave` for the next approach. The runs include death and
+Continue, looting, equipping, potion use, low health and magicka prompts,
+and both refused and successful waits. Track overflow and focus at
 different resolutions and UI scales. Compare the rendered results against
 the original game captures. Include the infrequent dialogs, gameplay
 branches and Morrowind gameplay. Repeat both inventories at integration.
