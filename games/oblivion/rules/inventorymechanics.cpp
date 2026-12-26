@@ -310,6 +310,8 @@ namespace ESM4
                                       : parameters.mSellBase + parameters.mSellMult * (playerSkill - merchantSkill);
         multiplier += playerBuys ? -dispositionFactor * dispositionWeight : dispositionFactor * dispositionWeight;
         const float raw = baseValue * std::max(playerBuys ? 1.f : 0.f, multiplier);
+        if (raw >= static_cast<float>(std::numeric_limits<std::int32_t>::max()))
+            return std::numeric_limits<std::int32_t>::max();
         return std::max(1, static_cast<std::int32_t>(std::lround(raw)));
     }
 
@@ -327,6 +329,37 @@ namespace ESM4
             - effectiveBarterSkill(merchant, parameters);
         return dispositionTerm + skillTerm / skillDivisor
             - std::clamp(sliderPosition, 0.f, maxSliderPosition) * parameters.mHaggleBase;
+    }
+
+    int BarterTerms::unitPrice(int value, bool buying, int haggle) const
+    {
+        if (haggle < 0 || haggle > MaxHaggle || value <= 0)
+            return 0;
+        // Start at the existing offer. Moving the slider towards Hard
+        // requests an extra percentage point per step in either direction.
+        BarterParameters parameters;
+        parameters.mBuyBase -= haggle / 100.f;
+        parameters.mSellBase += haggle / 100.f;
+        const int offer = barterOffer(value, buying, mPlayer, mMerchant, mDisposition, parameters);
+        return buying ? offer : std::min(value, offer);
+    }
+
+    int BarterTerms::totalPrice(int value, int count, bool buying, int haggle) const
+    {
+        if (count <= 0)
+            return 0;
+        const auto total = std::int64_t(unitPrice(value, buying, haggle)) * count;
+        // A merchant's gold is a ceiling per transaction, not a purse
+        // depleted by the preceding sale.
+        if (!buying)
+            return static_cast<int>(std::min<std::int64_t>(total, std::max(0, mBudget)));
+        return total <= std::numeric_limits<int>::max() ? static_cast<int>(total) : 0;
+    }
+
+    bool BarterTerms::accepts(int haggle) const
+    {
+        return haggle >= 0 && haggle <= MaxHaggle
+            && (haggle == 0 || barterAcceptance(mPlayer, mMerchant, mDisposition, haggle) >= 0.f);
     }
 
     std::int32_t repairCost(

@@ -67,6 +67,7 @@
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include "oblivionprofileservices.hpp"
+#include "merchantterms.hpp"
 #include "oblivioninventoryidentity.hpp"
 #include "oblivionlevelled.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -1324,10 +1325,11 @@ namespace MWWorld
         }
     }
 
-    bool World::Game::tradeMerchantItem(World& gameWorld, const Ptr& merchant, const Ptr& item, int count, int price, bool buying)
+    bool World::Game::tradeMerchantItem(World& gameWorld, const Ptr& merchant, const Ptr& item, int count,
+        int price, bool buying, int haggle)
     {
-        // One ordinary, unscripted unit at the displayed native offer.
-        if (count != 1 || price <= 0 || item.isEmpty()) return false;
+        if (count <= 0 || price <= 0 || item.isEmpty() || item.getCellRef().getRefId() == ContainerStore::sGoldId)
+            return false;
         const Ptr chest = MWWorld::Game::getMerchantContainer(gameWorld, merchant);
         if (chest.isEmpty() || merchant.getClass().getCreatureStats(merchant).isDead()) return false;
         auto& stockStore = chest.getClass().getContainerStore(chest);
@@ -1357,7 +1359,12 @@ namespace MWWorld
         const auto* clothing = gameWorld.mStore.get<ESM4::Clothing>().search(nativeId);
         const auto* book = gameWorld.mStore.get<ESM4::Book>().search(nativeId);
         const auto* soulGem = gameWorld.mStore.get<ESM4::SoulGem>().search(nativeId);
-        if ((!potion && !misc && !ingredient && !weapon && !armor && !clothing && !book && !soulGem)
+        const auto* ammo = gameWorld.mStore.get<ESM4::Ammunition>().search(nativeId);
+        const auto* apparatus = gameWorld.mStore.get<ESM4::Apparatus>().search(nativeId);
+        const auto* light = gameWorld.mStore.get<ESM4::Light>().search(nativeId);
+        if ((!ammo && !apparatus && !light && !potion && !misc && !ingredient && !weapon && !armor && !clothing && !book && !soulGem)
+            || (ammo && !ammo->mScript.isZeroOrUnset()) || (apparatus && !apparatus->mScriptId.isZeroOrUnset())
+            || (light && !light->mScriptId.isZeroOrUnset())
             || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
             || (potion && !potion->mScriptId.isZeroOrUnset()) || (weapon && !weapon->mScriptId.isZeroOrUnset())
             || (misc && !misc->mScriptId.isZeroOrUnset()) || (armor && !armor->mScriptId.isZeroOrUnset())
@@ -1368,7 +1375,7 @@ namespace MWWorld
         const auto key = resolver.toFormKey(*form);
         auto stack = OblivionInventory::captureStack(gameWorld.mStore, resolver, item);
         const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, nativeId, &gameWorld);
-        if (!stack || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
+        if (!stack || count > stack->mCount || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
             || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
             || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return false;
         if (ownedSale && (stack->mOwner.isNull() || stack->mOwner == ESM::FormKey::dynamic("player", 1)
@@ -1378,13 +1385,13 @@ namespace MWWorld
             return false;
         if (!buying && definition->mQuestItem)
             return false;
-        const int expectedPrice = MWBase::Environment::get().getMechanicsManager()->getBarterOffer(
-            merchant, getEffectiveTradeValue(item, 1), buying);
-        if (price != expectedPrice) return false;
-        if (!buying && price > merchant.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold) return false;
+        const auto terms = merchantTerms(gameWorld, merchant);
+        if (!terms || !terms->accepts(haggle)
+            || price != terms->totalPrice(getEffectiveTradeValue(item, 1), count, buying, haggle))
+            return false;
         auto debit = buying ? inventory.prepareItemRemoval(ContainerStore::sGoldId, price)
-                            : inventory.prepareItemRemoval(item, 1);
-        if (debit->getCount() != (buying ? price : 1)) return false;
+                            : inventory.prepareItemRemoval(item, count);
+        if (debit->getCount() != (buying ? price : count)) return false;
 
         const auto before = MWWorld::Game::captureInventory(gameWorld, chest);
         auto after = before;
@@ -1396,17 +1403,22 @@ namespace MWWorld
                 unit.mCount = stack->mCount;
                 return unit == *stack;
             });
-            if (selected == after.end()) return false;
+            if (selected == after.end() || selected->mCount < count) return false;
             received = *selected;
-            received.mCount = 1;
+            received.mCount = count;
+            received.mEquippedSlots = 0;
+            received.mHotkey = Oblivion::UnassignedHotkey;
             received.mOwner = {};
             received.mOwnershipGlobal = {};
             received.mOwnershipRank.reset();
-            if (--selected->mCount == 0) after.erase(selected);
+            selected->mCount -= count;
+            if (selected->mCount == 0) after.erase(selected);
         }
         else
         {
-            stack->mCount = 1;
+            stack->mCount = count;
+            stack->mEquippedSlots = 0;
+            stack->mHotkey = Oblivion::UnassignedHotkey;
             stack->mOwner = merchant.get<ESM4::Npc>()->mBase->mFormKey;
             stack->mOwnershipGlobal = {};
             stack->mOwnershipRank.reset();
@@ -1465,7 +1477,7 @@ namespace MWWorld
                 if (reference.mKey == chest.getCellRef().getFormKey()) reference.mInventory.swap(after);
         Log(Debug::Info) << "TES4 merchant trade committed: merchant=" << merchant.getCellRef().getFormKey().serialize()
             << " chest=" << chest.getCellRef().getFormKey().serialize() << " item=" << key.serialize()
-            << " count=1 gold=" << price << " buying=" << (buying ? "true" : "false");
+            << " count=" << count << " gold=" << price << " buying=" << (buying ? "true" : "false");
         std::exception_ptr failure;
         // Native Mercantile usage0 awards one transaction, independently of
         // its price. Buying and cancelled/rejected offers award nothing.

@@ -69,6 +69,19 @@ namespace ESM4
         float mLuck = 50.f;
     };
 
+    struct BarterTerms
+    {
+        static constexpr int MaxHaggle = 40;
+        BarterActor mPlayer;
+        BarterActor mMerchant;
+        float mDisposition;
+        int mBudget;
+
+        int unitPrice(int value, bool buying, int haggle) const;
+        int totalPrice(int value, int count, bool buying, int haggle) const;
+        bool accepts(int haggle) const;
+    };
+
     // Original signed base/change representation, not physical stack totals.
     // Caller resolves the base and change-entry presence before querying.
     std::int32_t nativeInventoryCountMagnitude(std::int32_t count);

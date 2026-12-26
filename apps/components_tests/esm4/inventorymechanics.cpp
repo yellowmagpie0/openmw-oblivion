@@ -435,6 +435,35 @@ namespace
         EXPECT_EQ(state.mPlayer.mInventory.size(), definitions.size() - 1);
     }
 
+    TEST(ESM4InventoryMechanics, MerchantQuoteUsesOnePricePerUnitAndACeilingPerSale)
+    {
+        const ESM4::BarterTerms terms{ { 40, 50 }, { 40, 50 }, 50, 120 };
+        EXPECT_EQ(terms.totalPrice(100, 1, true, 0), 155);
+        EXPECT_EQ(terms.totalPrice(100, 3, true, 0), 465);
+        EXPECT_EQ(terms.totalPrice(100, 2, false, 0), 90);
+        EXPECT_EQ(terms.totalPrice(100, 3, false, 0), 120);
+        EXPECT_EQ(terms.totalPrice(100, 0, true, 0), 0);
+        EXPECT_EQ(terms.totalPrice(1, -1, false, 0), 0);
+        EXPECT_EQ(terms.totalPrice(100, std::numeric_limits<int>::max(), true, 0), 0);
+    }
+
+    TEST(ESM4InventoryMechanics, BetterTermsMayBeRefusedAndNeverInvertPrices)
+    {
+        const ESM4::BarterTerms terms{ { 40, 50 }, { 40, 50 }, 50, 120 };
+        EXPECT_TRUE(terms.accepts(0));
+        EXPECT_TRUE(terms.accepts(5));
+        EXPECT_FALSE(terms.accepts(40));
+        EXPECT_LT(terms.unitPrice(100, true, 5), terms.unitPrice(100, true, 0));
+        EXPECT_GT(terms.unitPrice(100, false, 5), terms.unitPrice(100, false, 0));
+        const ESM4::BarterTerms expert{ { 100, 70 }, { 1, 10 }, 100, 1000 };
+        EXPECT_TRUE(expert.accepts(40));
+        EXPECT_GE(expert.unitPrice(100, true, 40), 100);
+        EXPECT_LE(expert.unitPrice(100, false, 40), 100);
+        EXPECT_FALSE(expert.accepts(41));
+        EXPECT_FALSE(expert.accepts(-1));
+        EXPECT_EQ(expert.unitPrice(100, false, -1), 0);
+    }
+
     TEST(ESM4InventoryMechanics, economyAndLockFormulaBoundariesAreDeterministic)
     {
         const ESM4::BarterActor novice{ 10.f, 40.f };
