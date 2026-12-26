@@ -543,7 +543,11 @@ namespace MWRender
         {
             const VFS::Path::Normalized model = Misc::ResourceHelpers::correctMeshPath(mNpc->mModel.getNormalized());
             isCustomModel = !isDefaultActorSkeleton(model);
-            smodel = Misc::ResourceHelpers::correctActorModelPath(model, mResourceSystem->getVFS());
+            // A game rig can change race independently of the original NPC's
+            // stock model. Keep the newly selected skeleton (including tail
+            // bones) unless the record actually supplies a custom one.
+            if (!mRig || isCustomModel)
+                smodel = Misc::ResourceHelpers::correctActorModelPath(model, mResourceSystem->getVFS());
         }
 
         if (mRig) mRig->releaseRoot();
