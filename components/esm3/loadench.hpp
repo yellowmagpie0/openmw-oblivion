@@ -50,6 +50,9 @@ namespace ESM
         RefId mId;
         ENDTstruct mData;
         EffectList mEffects;
+        // Generated equipment may need its source record for game-specific
+        // weapon, armor and appearance data not present in the shared item.
+        RefId mSourceItem;
 
         void load(ESMReader& esm, bool& isDeleted);
         void save(ESMWriter& esm, bool isDeleted = false) const;

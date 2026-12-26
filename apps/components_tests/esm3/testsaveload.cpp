@@ -6,6 +6,7 @@
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/loadcont.hpp>
+#include <components/esm3/loadench.hpp>
 #include <components/esm3/loaddial.hpp>
 #include <components/esm3/loadinfo.hpp>
 #include <components/esm3/loadland.hpp>
@@ -266,6 +267,23 @@ namespace ESM
             reader.open(std::move(stream), "stream");
             EXPECT_EQ(reader.getAuthor(), author);
             EXPECT_EQ(reader.getDesc(), description);
+        }
+
+        TEST_F(Esm3SaveLoadRecordTest, enchantmentSourceIsOptionalAndClearsWhenReusingARecord)
+        {
+            Enchantment source{};
+            source.blank();
+            source.mId = RefId::generated(0);
+            source.mSourceItem = RefId(FormId{ 0x19171, 1 });
+            source.mData = { Enchantment::WhenStrikes, 3, 150, 0 };
+            Enchantment result{};
+            saveAndLoadRecord(source, CurrentSaveGameFormatVersion, result);
+            EXPECT_EQ(result.mSourceItem, source.mSourceItem);
+            EXPECT_EQ(result.mData.mCharge, 150);
+            source.blank();
+            EXPECT_TRUE(source.mSourceItem.empty());
+            saveAndLoadRecord(source, CurrentSaveGameFormatVersion, result);
+            EXPECT_TRUE(result.mSourceItem.empty());
         }
 
         TEST_F(Esm3SaveLoadRecordTest, containerContItemShouldSupportRefIdLongerThan32)

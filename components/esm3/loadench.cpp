@@ -18,6 +18,7 @@ namespace ESM
         isDeleted = false;
         mRecordFlags = esm.getRecordFlags();
         mEffects.mList.clear();
+        mSourceItem = {};
 
         bool hasName = false;
         bool hasData = false;
@@ -36,6 +37,9 @@ namespace ESM
                     break;
                 case fourCC("ENAM"):
                     mEffects.add(esm);
+                    break;
+                case fourCC("OBAS"):
+                    mSourceItem = esm.getRefId();
                     break;
                 case SREC_DELE:
                     esm.skipHSub();
@@ -65,6 +69,8 @@ namespace ESM
 
         esm.writeNamedComposite("ENDT", mData);
         mEffects.save(esm);
+        if (!mSourceItem.empty())
+            esm.writeHNRefId("OBAS", mSourceItem);
     }
 
     void Enchantment::blank()
@@ -76,5 +82,6 @@ namespace ESM
         mData.mFlags = 0;
 
         mEffects.mList.clear();
+        mSourceItem = {};
     }
 }
