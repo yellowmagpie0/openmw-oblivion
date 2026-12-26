@@ -10,6 +10,8 @@
 
 namespace Oblivion::Ui
 {
+    class HotkeyWheel;
+
     // Own the generated widgets as one unit. Tools such as the character
     // preview can also attach children to this page's host.
     class Panel
@@ -30,6 +32,9 @@ namespace Oblivion::Ui
         virtual bool controller(int button) { return false; }
         virtual void clear() {}
 
+        void setWheel(HotkeyWheel* wheel) { mWheel = wheel; }
+        virtual void assignFocused() {}
+
         MyGUI::Button* bind(std::string_view tile, Command action, Command hover = {});
         void setFocus(std::string_view tile);
         MWGui::MenuView& view() { return *mView; }
@@ -38,6 +43,7 @@ namespace Oblivion::Ui
     protected:
         virtual void scroll(int delta) {}
         virtual void drag(MyGUI::Widget* sender, int x, int y) {}
+        HotkeyWheel* mWheel = nullptr;
         MyGUI::Widget* mHost;
         MWGui::MenuFactory mMenus;
         std::unique_ptr<MWGui::MenuView> mView;
@@ -61,6 +67,7 @@ namespace Oblivion::Ui
     {
     public:
         using Panel::Panel;
+        void assignFocused() override;
 
         bool key(MyGUI::KeyCode code, bool repeat) override;
         bool controller(int button) override;

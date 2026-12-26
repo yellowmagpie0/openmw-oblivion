@@ -40,6 +40,10 @@ namespace MWGui
         void onOpen() override;
         void onClose() override;
 
+        // Player menu shortcuts use zero-based slots, as in the native inventory.
+        ESM::QuickKeys shortcuts();
+        bool setShortcut(int slot, const ESM::QuickKeys::QuickKey& binding);
+
         void activateQuickKey(int index);
         void updateActivatedQuickKey();
 

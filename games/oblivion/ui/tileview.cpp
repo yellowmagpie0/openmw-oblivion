@@ -13,6 +13,7 @@
 #include <MyGUI_ImageBox.h>
 #include <MyGUI_InputManager.h>
 #include <MyGUI_TextBox.h>
+#include <MyGUI_RotatingSkin.h>
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_ISubWidgetText.h>
 
@@ -58,6 +59,7 @@ namespace Oblivion::Ui
                     const float depth = base + mMenu.number(tile, "depth");
                     const auto name = TileMenu::name(tile);
                     if (TileMenu::type(tile) == "image" || TileMenu::type(tile) == "text"
+                        || name == "background_selector_image2" || name == "selector_image"
                         || name == "map_local_map_window" || name == "map_world_map_window")
                         layers.emplace_back(depth, &tile);
                     for (auto* child : TileMenu::children(tile))
@@ -79,9 +81,9 @@ namespace Oblivion::Ui
                         continue;
                     }
                     MyGUI::Widget* widget;
-                    if (TileMenu::type(*tile) == "image")
-                        widget = mCanvas->createWidget<MyGUI::ImageBox>(
-                            MyGUI::WidgetStyle::Overlapped, "ImageBox", {}, MyGUI::Align::Default);
+                    if (TileMenu::type(*tile) != "text")
+                        widget = mCanvas->createWidget<MyGUI::ImageBox>(MyGUI::WidgetStyle::Overlapped,
+                            TileMenu::name(*tile) == "selector_image" ? "RotatingSkin" : "ImageBox", {}, MyGUI::Align::Default);
                     else
                     {
                         // Text needs an actual clipping parent. Merely
@@ -247,6 +249,12 @@ namespace Oblivion::Ui
                         else
                         {
                             widget->setCoord(bounds);
+                            if (TileMenu::name(tile) == "selector_image")
+                            {
+                                auto* skin = widget->getSubWidgetMain()->castType<MyGUI::RotatingSkin>();
+                                skin->setCenter({ bounds.width / 2, bounds.height / 2 });
+                                skin->setAngle(mMenu.number(tile, "rotation"));
+                            }
                             widget->setColour({ channel("red", 255), channel("green", 255), channel("blue", 255) });
                         }
                     }

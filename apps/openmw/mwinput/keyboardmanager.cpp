@@ -75,7 +75,7 @@ namespace MWInput
         auto kc = SDLUtil::sdlKeyToMyGUI(arg.keysym.sym);
 
         if (!mBindingsManager->isDetectingBindingState())
-            mBindingsManager->setPlayerControlsEnabled(!MyGUI::InputManager::getInstance().injectKeyRelease(kc));
+            mBindingsManager->setPlayerControlsEnabled(!MWBase::Environment::get().getWindowManager()->injectKeyRelease(kc));
         mBindingsManager->keyReleased(arg);
         MWBase::Environment::get().getLuaManager()->inputEvent(
             { MWBase::LuaManager::InputEvent::KeyReleased, arg.keysym });

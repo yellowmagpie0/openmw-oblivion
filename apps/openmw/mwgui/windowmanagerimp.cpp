@@ -604,7 +604,13 @@ namespace MWGui
         auto quickKeysMenu = std::make_unique<QuickKeysMenu>(mGameWindows.mQuickKeys);
         mRuntime->mQuickKeysMenu = quickKeysMenu.get();
         mRuntime->mWindows.push_back(std::move(quickKeysMenu));
-        mRuntime->mGuiModeStates[GM_QuickKeysMenu] = GuiModeState(mRuntime->mQuickKeysMenu);
+        if (mRuntime->mPlayerMenu)
+        {
+            mRuntime->mPlayerMenu->connectShortcuts(*mRuntime->mQuickKeysMenu);
+            mRuntime->mGuiModeStates[GM_QuickKeysMenu] = GuiModeState(mRuntime->mPlayerMenu);
+        }
+        else
+            mRuntime->mGuiModeStates[GM_QuickKeysMenu] = GuiModeState(mRuntime->mQuickKeysMenu);
 
         auto levelupDialog = std::make_unique<LevelupDialog>(mGameWindows.mLevelup);
         mRuntime->mGuiModeStates[GM_Levelup] = GuiModeState(levelupDialog.get());
@@ -880,7 +886,8 @@ namespace MWGui
 
         mRuntime->mInventoryWindow->setTrading(mode == GM_Barter);
 
-        if ((getMode() == GM_Inventory || getMode() == GM_Journal) && mRuntime->mPlayerMenu)
+        if ((getMode() == GM_Inventory || getMode() == GM_Journal || getMode() == GM_QuickKeysMenu)
+            && mRuntime->mPlayerMenu)
             mRuntime->mPlayerMenu->setAllowed(mRuntime->mAllowed & ~mRuntime->mForceHidden);
         else if (getMode() == GM_Inventory)
         {
@@ -1138,7 +1145,7 @@ namespace MWGui
             return;
 
         GuiMode mode = mRuntime->mGuiModes.back();
-        if ((mode == GM_Inventory || mode == GM_Journal) && mRuntime->mPlayerMenu)
+        if ((mode == GM_Inventory || mode == GM_Journal || mode == GM_QuickKeysMenu) && mRuntime->mPlayerMenu)
             return mRuntime->mPlayerMenu->cycle(next);
         size_t winCount = mRuntime->mGuiModeStates[mode].mWindows.size();
 
@@ -1684,7 +1691,7 @@ namespace MWGui
 
         if (Settings::gui().mControllerMenus)
         {
-            if ((mode == GM_Inventory || mode == GM_Journal) && mRuntime->mPlayerMenu)
+            if ((mode == GM_Inventory || mode == GM_Journal || mode == GM_QuickKeysMenu) && mRuntime->mPlayerMenu)
                 setActiveControllerWindow(mode, 0);
             else if (mode == GM_Container)
             {
@@ -2867,7 +2874,8 @@ namespace MWGui
             && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running
             && MWBase::Environment::get().getInputManager()->getControlSwitch("playercontrols"))
             pushGuiMode(GM_Inventory);
-        if ((getMode() == GM_Inventory || getMode() == GM_Journal) && mRuntime->mPlayerMenu && !isConsoleMode()
+        if ((getMode() == GM_Inventory || getMode() == GM_Journal || getMode() == GM_QuickKeysMenu)
+            && mRuntime->mPlayerMenu && !isConsoleMode()
             && !MyGUI::InputManager::getInstance().isModalAny() && SDL_IsTextInputActive() != SDL_TRUE
             && mRuntime->mPlayerMenu->keyPress(key, repeat))
             return true;
@@ -2914,6 +2922,8 @@ namespace MWGui
 
     bool WindowManager::injectKeyRelease(MyGUI::KeyCode key)
     {
+        if (mRuntime->mPlayerMenu && mRuntime->mPlayerMenu->isVisible() && mRuntime->mPlayerMenu->keyRelease(key))
+            return true;
         return MyGUI::InputManager::getInstance().injectKeyRelease(key);
     }
 

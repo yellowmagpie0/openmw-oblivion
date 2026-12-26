@@ -7,6 +7,8 @@
 
 namespace MWGui
 {
+    class QuickKeysMenu;
+
     // A session can present a single tabbed player menu while retaining the
     // engine's inventory, spell and map models for actions and save/load.
     class GamePlayerMenu : public WindowBase
@@ -17,5 +19,7 @@ namespace MWGui
         virtual void select(GuiWindow page) = 0;
         virtual void cycle(bool next) = 0;
         virtual bool keyPress(MyGUI::KeyCode key, bool repeat) = 0;
+        virtual bool keyRelease(MyGUI::KeyCode key) = 0;
+        virtual void connectShortcuts(QuickKeysMenu& keys) = 0;
     };
 }

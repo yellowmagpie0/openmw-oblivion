@@ -1,5 +1,6 @@
 #include "magicpage.hpp"
 #include "effectpopup.hpp"
+#include "hotkeywheel.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -190,7 +191,12 @@ namespace Oblivion::Ui
             {
                 if (mTab == 5)
                     return;
-                mSpells.selectSpell(mEntries[index].mSpell);
+                const auto& spell = mEntries[index].mSpell;
+                using Type = ESM::QuickKeys::Type;
+                if (mWheel && mWheel->assign(
+                        { spell.mType == Spell::Type_EnchantedItem ? Type::MagicItem : Type::Magic, spell.mId }))
+                    return;
+                mSpells.selectSpell(spell);
                 populate();
                 redraw();
             }

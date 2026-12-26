@@ -249,7 +249,10 @@ namespace MWInput
         if (!checkAllowedToUseItems())
             return;
 
-        if (MWBase::Environment::get().getWorld()->getGlobalFloat(MWWorld::Globals::sCharGenState) != -1)
+        // The TES3 chargen global does not govern inventory shortcuts in
+        // game sessions with their own player and control rules.
+        const auto& world = *MWBase::Environment::get().getWorld();
+        if (!world.classRules() && world.getGlobalFloat(MWWorld::Globals::sCharGenState) != -1)
             return;
 
         if (!MWBase::Environment::get().getWindowManager()->isGuiMode())

@@ -172,7 +172,6 @@ namespace Oblivion
         keys.mMagic = "#{Interface:Magic}";
         keys.mUnassign = "#{Interface:Unassign}";
         keys.mChooseItem = "#{Interface:ChooseItem}";
-        keys.mSpellUnavailable = "Spell hotkeys are not available yet. Select this spell from the magic menu.";
         keys.mAssignItem = [&world](const ESM::RefId& id, int slot) { return MWWorld::Game::setPlayerHotkey(world, id, slot); };
         keys.mReconcile = [&world](ESM::QuickKeys& saved) { return reconcileHotkeys(MWWorld::Game::playerItemHotkeys(world), saved); };
         windows.setItemFrameFallback(sItemFrameFallback);

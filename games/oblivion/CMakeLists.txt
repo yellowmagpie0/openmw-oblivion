@@ -334,6 +334,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/speaker.cpp
         ui/containers.cpp
         ui/hotkeys.cpp
+        ui/hotkeywheel.cpp
+        ui/hotkeywheel.hpp
         ui/oblivionlockpick.cpp
         state/apply.cpp
         state/capture.cpp

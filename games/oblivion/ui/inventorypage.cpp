@@ -1,5 +1,6 @@
 #include "inventorypage.hpp"
 #include "effectpopup.hpp"
+#include "hotkeywheel.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
@@ -227,6 +228,9 @@ namespace Oblivion::Ui
 
             void activate(int index) override
             {
+                if (mWheel && mWheel->assign(
+                        { ESM::QuickKeys::Type::Item, mItems[index].mStack.mBase.getCellRef().getRefId() }))
+                    return;
                 act(index, MyGUI::InputManager::getInstance().isShiftPressed());
             }
 

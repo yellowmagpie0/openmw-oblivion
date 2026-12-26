@@ -1,5 +1,6 @@
 #include "quickkeysmenu.hpp"
 #include "quickkeyresources.hpp"
+#include "presentationrules.hpp"
 
 #include <algorithm>
 
@@ -352,9 +353,72 @@ namespace MWGui
             mMagicSelectionDialog->setVisible(false);
     }
 
+    ESM::QuickKeys QuickKeysMenu::shortcuts()
+    {
+        synchronizeItemHotkeys();
+        ESM::QuickKeys result;
+        for (int i = 0; i < mBindings.mKeyCount; ++i)
+            result.mKeys.push_back({ mKey[i].type, mKey[i].id });
+        return result;
+    }
+
+    bool QuickKeysMenu::setShortcut(int slot, const ESM::QuickKeys::QuickKey& binding)
+    {
+        using Type = ESM::QuickKeys::Type;
+        if (slot < 0 || slot >= mBindings.mKeyCount || slot >= 9)
+            return false;
+        synchronizeItemHotkeys();
+        auto& key = mKey[slot];
+        if (binding.mType == Type::Unassigned || (binding.mType == key.type && binding.mId == key.id))
+        {
+            unassign(&key);
+            return true;
+        }
+        if (binding.mId.empty())
+            return false;
+
+        mSelected = &key;
+        if (binding.mType == Type::Magic)
+            onAssignMagic(binding.mId);
+        else if (binding.mType == Type::Item || binding.mType == Type::MagicItem)
+        {
+            const auto player = MWMechanics::getPlayer();
+            auto& store = player.getClass().getInventoryStore(player);
+            const auto item = store.findReplacement(binding.mId);
+            if (item.isEmpty())
+                return false;
+            if (binding.mType == Type::MagicItem)
+                onAssignMagicItem(item);
+            else
+                onAssignItem(item);
+        }
+        return key.type == binding.mType && key.id == binding.mId;
+    }
+
     void QuickKeysMenu::onAssignMagic(const ESM::RefId& spellId)
     {
         assert(mSelected);
+        auto& world = *MWBase::Environment::get().getWorld();
+        if (const auto* rules = presentationRules(world))
+        {
+            const auto display = rules->mDisplay(world, spellId);
+            if (display.mName.empty())
+                return;
+            // Replacing an inventory-owned binding clears the same slot
+            // in the inventory. Spells themselves are owned by KEYS.
+            unassign(mSelected);
+            if (!mRestoringKeys)
+                for (auto& key : mKey)
+                    if (key.type == ESM::QuickKeys::Type::Magic && key.id == spellId)
+                        unassign(&key, false);
+            mSelected->type = ESM::QuickKeys::Type::Magic;
+            mSelected->id = spellId;
+            mSelected->name = display.mName;
+            mSelected->button->setUserString("Spell", spellId.serialize());
+            if (mMagicSelectionDialog)
+                mMagicSelectionDialog->setVisible(false);
+            return;
+        }
         if (!mBindings.mSpellUnavailable.empty())
         {
             MWBase::Environment::get().getWindowManager()->messageBox(mBindings.mSpellUnavailable);
@@ -409,6 +473,7 @@ namespace MWGui
         if (index > mBindings.mKeyCount)
             return;
 
+        synchronizeItemHotkeys();
         keyData* key = &mKey[index - 1];
 
         MWWorld::Ptr player = MWMechanics::getPlayer();
@@ -490,6 +555,25 @@ namespace MWGui
         else if (key->type == ESM::QuickKeys::Type::Magic)
         {
             const ESM::RefId& spellId = key->id;
+
+            auto& world = *MWBase::Environment::get().getWorld();
+            if (const auto* rules = presentationRules(world))
+            {
+                // Recheck active grants at use time. A removed power can
+                // remain in an old KEYS record without remaining castable.
+                std::vector<Spell> known;
+                rules->mList(world, player, {}, known);
+                if (std::ranges::any_of(known, [&](const Spell& spell) {
+                        return spell.mType != Spell::Type_EnchantedItem && spell.mId == spellId;
+                    }))
+                {
+                    store.setSelectedEnchantItem(store.end());
+                    auto windows = MWBase::Environment::get().getWindowManager();
+                    windows->setSelectedSpell(spellId, rules->mCastChance.value_or(100));
+                    windows->updateSpellWindow();
+                }
+                return;
+            }
 
             // Make sure the player still has this spell
             MWMechanics::CreatureStats& stats = player.getClass().getCreatureStats(player);
@@ -660,7 +744,7 @@ namespace MWGui
                     break;
                 }
                 case ESM::QuickKeys::Type::Magic:
-                    key.mId = ESM::RefId::deserialize(button->getUserString("Spell"));
+                    key.mId = mKey[i].id;
                     break;
             }
 
@@ -726,7 +810,8 @@ namespace MWGui
             switch (quickKey.mType)
             {
                 case ESM::QuickKeys::Type::Magic:
-                    if (MWBase::Environment::get().getESMStore()->get<ESM::Spell>().search(quickKey.mId))
+                    if (presentationRules(*MWBase::Environment::get().getWorld())
+                        || MWBase::Environment::get().getESMStore()->get<ESM::Spell>().search(quickKey.mId))
                         onAssignMagic(quickKey.mId);
                     break;
                 case ESM::QuickKeys::Type::Item:
