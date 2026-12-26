@@ -2556,7 +2556,7 @@ namespace MWGui
         mRuntime->mCurrentModals.push_back(input);
         mRuntime->mKeyboardNavigation->restoreFocus(-1);
 
-        mRuntime->mKeyboardNavigation->setModalWindow(input->mMainWidget);
+        mRuntime->mKeyboardNavigation->setModalWindow(input->mMainWidget, mMenuAssets != nullptr);
         mRuntime->mKeyboardNavigation->setDefaultFocus(input->mMainWidget, input->getDefaultKeyFocus());
 
         updateControllerButtonsOverlay();

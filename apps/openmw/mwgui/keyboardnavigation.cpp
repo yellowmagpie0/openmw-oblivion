@@ -89,6 +89,9 @@ namespace MWGui
         for (std::pair<const int, MyGUI::Widget*>& w : mKeyFocus)
             if (w.second == widget)
                 w.second = nullptr;
+        std::erase_if(mModalFocus, [widget](const auto& entry) {
+            return entry.first == widget || entry.second == widget;
+        });
         if (widget == mCurrentFocus)
             mCurrentFocus = nullptr;
     }
@@ -112,6 +115,19 @@ namespace MWGui
         }
 
         MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
+
+        // MyGUI focuses the parent root when it pops a modal. Restore the
+        // previously selected control unless the parent chose a new one.
+        if (auto it = mModalFocus.find(mModalWindow); it != mModalFocus.end())
+        {
+            auto* saved = it->second;
+            mModalFocus.erase(it);
+            if ((!focus || focus == mModalWindow) && shouldAcceptKeyFocus(saved) && isRootParent(saved, mModalWindow))
+            {
+                MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(saved);
+                focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
+            }
+        }
 
         if (focus == mCurrentFocus)
         {
@@ -146,8 +162,14 @@ namespace MWGui
         }
     }
 
-    void KeyboardNavigation::setModalWindow(MyGUI::Widget* window)
+    void KeyboardNavigation::setModalWindow(MyGUI::Widget* window, bool rememberParent)
     {
+        if (rememberParent && mModalWindow && window != mModalWindow)
+        {
+            auto* focused = MyGUI::InputManager::getInstance().getKeyFocusWidget();
+            if (shouldAcceptKeyFocus(focused) && isRootParent(focused, mModalWindow))
+                mModalFocus[mModalWindow] = focused;
+        }
         mModalWindow = window;
     }
 

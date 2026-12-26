@@ -4,6 +4,8 @@
 #include <MyGUI_IUnlinkWidget.h>
 #include <MyGUI_KeyCode.h>
 
+#include <map>
+
 namespace MWGui
 {
 
@@ -26,7 +28,7 @@ namespace MWGui
         /// Set a key focus widget for this window, if one isn't already set.
         void setDefaultFocus(MyGUI::Widget* window, MyGUI::Widget* defaultFocus);
 
-        void setModalWindow(MyGUI::Widget* window);
+        void setModalWindow(MyGUI::Widget* window, bool rememberParent = false);
 
         void setEnabled(bool enabled);
 
@@ -39,6 +41,7 @@ namespace MWGui
         bool accept();
 
         std::map<int, MyGUI::Widget*> mKeyFocus;
+        std::map<MyGUI::Widget*, MyGUI::Widget*> mModalFocus;
 
         MyGUI::Widget* mCurrentFocus;
         MyGUI::Widget* mModalWindow;
