@@ -1645,6 +1645,13 @@ namespace MWGui
         for (const auto& window : mRuntime->mWindows)
             window->onResChange(x, y);
 
+        // Interactive messages and nested menu dialogs can be owned by the
+        // invoking window or message manager, outside the window registry.
+        if (mMenuAssets)
+            for (auto* modal : mRuntime->mCurrentModals)
+                if (std::ranges::none_of(mRuntime->mWindows, [=](const auto& window) { return window.get() == modal; }))
+                    modal->onResChange(x, y);
+
         // Re-apply any controller-specific window changes.
         reapplyActiveControllerWindow();
 
