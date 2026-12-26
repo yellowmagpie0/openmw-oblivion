@@ -4,6 +4,8 @@
 varying vec2 uv;
 uniform sampler2DArray lastShader;
 
+#include "lib/core/menubackground.glsl"
+
 void main()
 {
     int view = 0;
@@ -14,5 +16,5 @@ void main()
         uvz.z = 1;
     }
 
-    gl_FragColor = texture2DArray(lastShader, uvz);
+    gl_FragColor = applyMenuTint(texture2DArray(lastShader, uvz));
 }

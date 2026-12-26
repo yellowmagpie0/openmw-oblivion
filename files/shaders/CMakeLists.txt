@@ -20,6 +20,7 @@ set(SHADER_FILES
     lib/core/fragment.glsl
     lib/core/fragment.h.glsl
     lib/core/fragment_multiview.glsl
+    lib/core/menubackground.glsl
     lib/core/lighting_fragment.glsl
     lib/core/lighting_vertex.glsl
     lib/core/lighting_fragment_legacy.glsl

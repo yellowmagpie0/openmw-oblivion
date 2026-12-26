@@ -178,6 +178,7 @@ namespace MWRender
         void setExteriorFlag(bool exterior) { mExteriorFlag = exterior; }
 
         void setUnderwaterFlag(bool underwater) { mUnderwater = underwater; }
+        void setMenuTint(const osg::Vec3f& tint) { mMenuTint = tint; }
 
         void toggleMode();
 
@@ -277,6 +278,7 @@ namespace MWRender
         osg::ref_ptr<DistortionCallback> mDistortionCallback;
 
         Fx::DispatchArray mTemplateData;
+        osg::Vec3f mMenuTint;
     };
 }
 

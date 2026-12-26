@@ -421,6 +421,7 @@ namespace MWRender
         reloadIfRequired();
 
         mCanvases[frameId]->setNodeMask(~0u);
+        mCanvases[frameId]->setMenuTint(mMenuTint);
         mCanvases[!frameId]->setNodeMask(0);
 
         if (mDirty && mDirtyFrameId == frameId)

@@ -14,6 +14,7 @@
 #include "../ui/windows.hpp"
 #include "../ui/tileview.hpp"
 #include "../ui/loading.hpp"
+#include "../ui/menubackground.hpp"
 #include "../ui/playermenu.hpp"
 #include "../ui/dialogs.hpp"
 #include "../ui/modewindow.hpp"
@@ -103,6 +104,7 @@ namespace Oblivion
                 Ui::createWindow,
                 Ui::createCountDialog,
                 Ui::loadingImage,
+                Ui::menuTint,
             };
             return &assets;
         }

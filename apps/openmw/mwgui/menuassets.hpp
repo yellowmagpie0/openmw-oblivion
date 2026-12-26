@@ -4,6 +4,7 @@
 #include "mode.hpp"
 
 #include <components/vfs/pathutil.hpp>
+#include <osg/Vec3f>
 #include <span>
 
 namespace Gui
@@ -52,5 +53,6 @@ namespace MWGui
         std::unique_ptr<CountDialog> (*mCreateCountDialog)(MenuFactory) = nullptr;
         LoadingImage (*mLoadingImage)(
             const MWWorld::ESMStore&, const VFS::Manager&, const MWWorld::Cell*) = nullptr;
+        osg::Vec3f (*mMenuTint)(GuiMode, bool blocking) = nullptr;
     };
 }

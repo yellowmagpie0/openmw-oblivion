@@ -850,6 +850,16 @@ namespace MWGui
         if (!mRuntime->mMap)
             return; // UI not created yet
 
+        if (mMenuAssets && mMenuAssets->mMenuTint)
+        {
+            auto* world = MWBase::Environment::get().getWorldOrNull();
+            if (world && world->getRenderingManager())
+            {
+                const auto tint = mMenuAssets->mMenuTint(getMode(), mRuntime->mShowingBlockingModal);
+                world->getPostProcessor()->setMenuTint(mainmenucover ? osg::Vec3f() : tint);
+            }
+        }
+
         const auto current = mRuntime->mGuiModeStates.find(getMode());
         const bool standaloneWindow = mMenuAssets && current != mRuntime->mGuiModeStates.end()
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());

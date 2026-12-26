@@ -16,6 +16,7 @@ namespace MWRender
         Shader::ShaderManager& shaderManager, const std::shared_ptr<LuminanceCalculator>& luminanceCalculator)
         : mFallbackStateSet(new osg::StateSet)
         , mMultiviewResolveStateSet(new osg::StateSet)
+        , mMenuTint(new osg::Uniform("menuTint", osg::Vec3f()))
         , mLuminanceCalculator(luminanceCalculator)
     {
         setUseDisplayList(false);
@@ -40,10 +41,18 @@ namespace MWRender
         mFallbackStateSet->setAttributeAndModes(mFallbackProgram);
         mFallbackStateSet->addUniform(new osg::Uniform("lastShader", 0));
         mFallbackStateSet->addUniform(new osg::Uniform("scaling", osg::Vec2f(1, 1)));
+        mFallbackStateSet->addUniform(mMenuTint);
 
         mMultiviewResolveProgram = shaderManager.getProgram("multiview_resolve");
         mMultiviewResolveStateSet->setAttributeAndModes(mMultiviewResolveProgram);
         mMultiviewResolveStateSet->addUniform(new osg::Uniform("lastShader", 0));
+        mMultiviewResolveStateSet->addUniform(mMenuTint);
+    }
+
+    void PingPongCanvas::setMenuTint(const osg::Vec3f& tint)
+    {
+        mTinted = tint != osg::Vec3f();
+        mMenuTint->set(tint);
     }
 
     void PingPongCanvas::setPasses(Fx::DispatchArray&& passes)
@@ -231,6 +240,10 @@ namespace MWRender
             }
         }
 
+        // Normal gameplay resolves directly into the destination. While
+        // tinted, keep the last effect in a texture for a final colour pass.
+        // Multiview already has a separate resolve pass.
+        const bool tintResolve = mTinted && !Stereo::getMultiview();
         for (const size_t& index : filtered)
         {
             const auto& node = mPasses[index];
@@ -282,7 +295,7 @@ namespace MWRender
 
                     lastApplied = pass.mRenderTarget->getHandle(state.getContextID());
                 }
-                else if (pass.mResolve && index == filtered.back())
+                else if (pass.mResolve && index == filtered.back() && !tintResolve)
                 {
                     bindDestinationFbo();
                     if (!destinationFbo && !Stereo::getMultiview())
@@ -290,7 +303,7 @@ namespace MWRender
                         resolveViewport->apply(state);
                     }
                 }
-                else if (lastPass)
+                else if (lastPass || (tintResolve && pass.mResolve && index == filtered.back()))
                 {
                     lastDraw = buffer[0];
                     lastShader = buffer[0];
@@ -330,6 +343,20 @@ namespace MWRender
             }
 
             state.popStateSet();
+        }
+
+        if (tintResolve && lastShader != 0)
+        {
+            bindDestinationFbo();
+            state.pushStateSet(mFallbackStateSet);
+            state.apply();
+            state.applyTextureAttribute(0, mFbos[lastShader - GL_COLOR_ATTACHMENT0_EXT]
+                                               ->getAttachment(osg::Camera::COLOR_BUFFER0)
+                                               .getTexture());
+            resolveViewport->apply(state);
+            drawGeometry(renderInfo);
+            state.popStateSet();
+            state.apply();
         }
 
         if (Stereo::getMultiview())
