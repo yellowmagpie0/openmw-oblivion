@@ -3,6 +3,7 @@
 #include <games/oblivion/rules/inventorymechanics.hpp>
 
 #include <optional>
+#include <string>
 
 namespace MWBase
 {
@@ -12,6 +13,7 @@ namespace MWBase
 namespace MWWorld
 {
     class Ptr;
+    class ConstPtr;
 }
 
 namespace Oblivion::Ui
@@ -30,4 +32,12 @@ namespace Oblivion::Ui
     };
 
     std::optional<ItemDetails> itemDetails(const MWBase::World& world, const MWWorld::Ptr& ptr);
+
+    struct ItemStatus
+    {
+        int mFlags = 0;
+        std::string mIcon;
+    };
+
+    ItemStatus itemStatus(const MWBase::World& world, const MWWorld::ConstPtr& item, bool broken);
 }

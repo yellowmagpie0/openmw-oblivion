@@ -338,9 +338,8 @@ namespace MWGui
                 const auto delta = mQuestBearingMarker->mPosition - player.getRefData().getPosition().asVec3();
                 view.set("quest_marker", "user0", degrees(delta.x(), delta.y()));
             }
-            const auto& inventory = player.getClass().getInventoryStore(player);
-            const auto ammo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
-            view.set("hudmain_weapon_icon", "user3", ammo == inventory.end() ? 0 : ammo->getCellRef().getCount());
+            if (const auto* rules = presentationRules(world); rules && rules->mStatus)
+                rules->mStatus(world, view);
         }
         view.render(size.width, size.height);
     }

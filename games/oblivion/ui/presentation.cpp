@@ -21,12 +21,15 @@
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadappa.hpp>
 #include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadclot.hpp>
 #include <components/esm4/loadfurn.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <format>
 #include "../mechanics/oblivioncombatmagic.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/presentationrules.hpp>
 #include <apps/openmw/mwgui/spellmodel.hpp>
@@ -37,6 +40,7 @@
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadbook.hpp>
+#include <components/esm4/weapontype.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadspel.hpp>
@@ -74,9 +78,70 @@ namespace Oblivion
         return result;
     }
 
+    Ui::ItemStatus Ui::itemStatus(const MWBase::World& world, const MWWorld::ConstPtr& item, bool broken)
+    {
+        const auto& store = world.getStore();
+        const auto& ref = item.getCellRef();
+        const auto& id = ref.getRefId();
+        const auto native = MWWorld::OblivionProfileServices::nativeItemId(store, id);
+        const auto enchanted = [](const auto* record) {
+            return record && !record->mEnchantment.isZeroOrUnset();
+        };
+        // The number in icon_image_set_N.dds is the combination of all four states.
+        int flags = broken ? 8 : 0;
+        if (!ref.getNativeWeaponPoison().isNull())
+            flags |= 4;
+        if (!item.getClass().getEnchantment(item).empty() || enchanted(store.get<ESM4::Weapon>().search(native))
+            || enchanted(store.get<ESM4::Armor>().search(native)) || enchanted(store.get<ESM4::Clothing>().search(native))
+            || enchanted(store.get<ESM4::Ammunition>().search(native)))
+            flags |= 2;
+        if (!MWBase::Environment::get().getMechanicsManager()->getStolenItemOwners(id).empty())
+            flags |= 1;
+        switch (flags)
+        {
+            case 0: return {};
+            case 1: return { flags, "menus/icons/icon_small_item_pickup.dds" };
+            case 2: return { flags, "menus/icons/icon_enchanted_item.dds" };
+            case 4: return { flags, "menus/icons/icon_poisoned_weapon.dds" };
+            case 8: return { flags, "menus/icons/icon_broken_item.dds" };
+            default: return { flags, std::format("menus/icons/icon_image_set_{}.dds", flags) };
+        }
+    }
+
     namespace
     {
         using MWGui::Spell;
+
+        void status(MWBase::World& world, MWGui::MenuView& view)
+        {
+            const auto player = world.getPlayerPtr();
+            const auto& store = world.getStore();
+            const auto& stats = player.getClass().getNpcStats(player);
+            const auto* threshold = store.get<ESM::GameSetting>().search("iLevelUpTotal");
+            view.set("hudmain_levelup_icon", "visible",
+                threshold && stats.getLevelProgress() >= threshold->mValue.getInteger() ? 2 : 1);
+            const auto& inventory = player.getClass().getInventoryStore(player);
+            const auto right = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+            Ui::ItemStatus badge;
+            int count = 0;
+            if (right != inventory.end())
+            {
+                const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, right->getCellRef().getRefId());
+                if (const auto* weapon = store.get<ESM4::Weapon>().search(id))
+                {
+                    badge = Ui::itemStatus(world, *right, right->getClass().getItemHealth(*right) <= 0);
+                    if (weapon->mData.type == ESM4::WeaponType::Bow)
+                    {
+                        const auto ammo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
+                        if (ammo != inventory.end())
+                            count = ammo->getCellRef().getCount();
+                    }
+                }
+            }
+            view.set("hudmain_weapon_icon", "user0", badge.mFlags);
+            view.set("hudmain_weapon_icon", "user1", std::move(badge.mIcon));
+            view.set("hudmain_weapon_icon", "user3", count);
+        }
 
         // One-based columns of all_small_activate_icons.dds.
         enum ActivationIcon
@@ -371,6 +436,7 @@ namespace Oblivion
                 const auto question = Ui::textSetting(world.getStore(), "sTravelQuestion");
                 return std::format("{} {}?", question, name);
             },
+            .mStatus = status,
         };
         return rules;
     }

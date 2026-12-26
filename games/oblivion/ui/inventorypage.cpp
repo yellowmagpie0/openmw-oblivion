@@ -4,7 +4,6 @@
 #include "hotkeywheel.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
-#include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwgui/inventorywindow.hpp>
 #include <apps/openmw/mwgui/quickkeyresources.hpp>
@@ -227,31 +226,9 @@ namespace Oblivion::Ui
                     mView->set(tile + "/cont_item_icon", "visible", equipped ? 1 : 2);
                     mView->set(tile + "/cont_item_over_icon", "visible", equipped ? 2 : 1);
                 }
-                int status = 0;
-                std::string path;
-                if (data.mCondition == 0)
-                {
-                    status = 2;
-                    path = "menus/icons/icon_broken_item.dds";
-                }
-                else if (!stack.mBase.getCellRef().getNativeWeaponPoison().isNull())
-                {
-                    status = 8;
-                    path = "menus/icons/icon_poisoned_weapon.dds";
-                }
-                else if (!MWBase::Environment::get().getMechanicsManager()
-                              ->getStolenItemOwners(stack.mBase.getCellRef().getRefId()).empty())
-                {
-                    status = 1;
-                    path = "menus/icons/icon_small_item_pickup.dds";
-                }
-                else if (stack.mFlags & ItemStack::Flag_Enchanted)
-                {
-                    status = 4;
-                    path = "menus/icons/icon_enchanted_item.dds";
-                }
-                mView->set(tile, "user12", status);
-                mView->set(tile, "user13", std::move(path));
+                auto status = itemStatus(*MWBase::Environment::get().getWorld(), stack.mBase, data.mCondition == 0);
+                mView->set(tile, "user12", status.mFlags);
+                mView->set(tile, "user13", std::move(status.mIcon));
             }
 
             void act(int index, bool drop)
