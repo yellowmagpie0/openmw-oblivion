@@ -341,9 +341,9 @@ namespace MWGui
         }
         else
         {
-            if (fixedPriceTrade(mPtr) && !playerTradeModel->getItemsBorrowedToUs().empty())
+            if (const auto* rules = fixedPriceTrade(mPtr); rules && !playerTradeModel->getItemsBorrowedToUs().empty())
             {
-                MWBase::Environment::get().getWindowManager()->messageBox("Choose one item at a time.");
+                rules->mReportRejection(mPtr);
                 return;
             }
             // borrow item to player
@@ -405,12 +405,13 @@ namespace MWGui
             auto windows = MWBase::Environment::get().getWindowManager();
             const MWWorld::Ptr merchant = mPtr;
             const auto result = rules->mSubmit(merchant, *playerItemModel, *mTradeModel, mCurrentBalance, mCurrentMerchantOffer);
+            if (mPtr != merchant || !windows->containsMode(GM_Barter)) return;
+            if (result != TradeRules::Result::Completed)
+                rules->mReportRejection(merchant);
             if (result == TradeRules::Result::InvalidOffer)
                 return;
-            if (mPtr != merchant || !windows->containsMode(GM_Barter)) return;
             if (result == TradeRules::Result::Rejected)
             {
-                windows->messageBox("The trade could not be completed.");
                 mCurrentBalance = mCurrentMerchantOffer = 0;
                 updateItemView();
                 windows->getInventoryWindow()->updateItemView();

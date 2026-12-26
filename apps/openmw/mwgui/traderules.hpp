@@ -13,6 +13,7 @@ namespace MWGui
         int (*mBudget)(const MWWorld::Ptr&);
         Result (*mSubmit)(const MWWorld::Ptr&, TradeItemModel& player, TradeItemModel& seller, int balance, int offer);
         bool mSeparatePurse;
+        void (*mReportRejection)(const MWWorld::Ptr& merchant);
     };
 
     inline const TradeRules* fixedPriceTrade(const MWWorld::Ptr& merchant)

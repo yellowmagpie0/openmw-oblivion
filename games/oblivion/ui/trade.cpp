@@ -1,8 +1,8 @@
 #include <games/oblivion/world/game.hpp>
+#include "dialogue.hpp"
 #include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
-#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/tradeitemmodel.hpp>
 #include <apps/openmw/mwgui/traderules.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -17,7 +17,6 @@ namespace Oblivion
         Result submit(const MWWorld::Ptr& merchant, MWGui::TradeItemModel& player, MWGui::TradeItemModel& seller,
             int balance, int offer)
         {
-            auto windows = MWBase::Environment::get().getWindowManager();
             const auto& bought = player.getItemsBorrowedToUs();
             const auto& sold = seller.getItemsBorrowedToUs();
             const bool buying = sold.empty() && bought.size() == 1;
@@ -26,10 +25,7 @@ namespace Oblivion
             if ((!buying && !selling) || lines.front().mCount != 1
                 || balance == 0 || balance != offer
                 || (buying ? balance > 0 : balance < 0))
-            {
-                windows->messageBox("Choose one item at the listed price.");
                 return Result::InvalidOffer;
-            }
             const MWWorld::Ptr item = lines.front().mBase;
             const int price = std::abs(balance);
             auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
@@ -48,6 +44,7 @@ namespace Oblivion
             [](const MWWorld::Ptr& merchant) -> int { return merchant.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold; },
             submit,
             true,
+            [](const MWWorld::Ptr& merchant) { playMenuResponse(merchant, "BarterFail", true); },
         };
         return rules;
     }
