@@ -415,6 +415,10 @@ namespace Oblivion::Ui
                     mMenu.set("message_focus_box", "depth", 8);
                     mMenu.set("focus_center", "visible", 1);
                 }
+                // Resolution List shares the Return highlight with the mode
+                // rows. Set its layer before create() sorts the widgets.
+                if (mMenu.find("video_display_return_button"))
+                    mMenu.set("video_display_return_button", "depth", 2);
                 for (const auto* child : TileMenu::children(mMenu.root()))
                 {
                     const auto name = TileMenu::name(*child);

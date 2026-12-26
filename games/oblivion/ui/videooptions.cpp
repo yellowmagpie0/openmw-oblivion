@@ -6,8 +6,10 @@
 #include <apps/openmw/mwgui/confirmationdialog.hpp>
 #include <components/settings/settings.hpp>
 #include <components/settings/values.hpp>
+#include <components/settings/windowmode.hpp>
 
 #include <MyGUI_InputManager.h>
+#include <SDL_gamecontroller.h>
 #include <SDL_video.h>
 
 #include <algorithm>
@@ -33,9 +35,13 @@ namespace Oblivion::Ui
             return std::format("{} x {}", mode.first, mode.second);
         }
 
-        std::vector<Resolution> displayModes()
+        std::vector<Resolution> displayModes(Resolution initial)
         {
             std::set<Resolution> modes{ currentResolution() };
+            // A window can have a size that isn't a fullscreen display
+            // mode. Keep that option available after selecting another size.
+            if (Settings::video().mWindowMode == Settings::WindowMode::Windowed)
+                modes.insert(initial);
             const int screen = Settings::video().mScreen;
             const int count = SDL_GetNumDisplayModes(screen);
             for (int i = 0; i < count; ++i)
@@ -47,12 +53,156 @@ namespace Oblivion::Ui
             return { modes.begin(), modes.end() };
         }
 
+        class ResolutionList final : public Panel
+        {
+            static constexpr std::array sRows{ "video_first_text", "video_second_text", "video_third_text",
+                "video_fourth_text", "video_fifth_text" };
+            static constexpr int sPageSize = sRows.size();
+            std::vector<Resolution> mModes;
+            const Resolution mInitial = currentResolution();
+            Resolution mCurrent{};
+            std::function<void(Resolution)> mChoose;
+            Command mReturn;
+            int mIndex = 0;
+            int mTop = 0;
+
+            int count() const { return static_cast<int>(mModes.size()); }
+
+            void refresh()
+            {
+                mCurrent = currentResolution();
+                mModes = available();
+                mIndex = static_cast<int>(std::ranges::find(mModes, mCurrent) - mModes.begin());
+                mTop = mIndex / sPageSize * sPageSize;
+            }
+
+            void select(int index, bool keyboard)
+            {
+                if (index < 0 || index > count())
+                    return;
+                mIndex = index;
+                if (mIndex < count())
+                    mTop = mIndex / sPageSize * sPageSize;
+                redraw();
+                if (keyboard)
+                    setFocus(mIndex == count() ? "video_display_return_button" : sRows[mIndex - mTop]);
+            }
+
+            void choose(int index)
+            {
+                if (index < count() && mModes[index] != currentResolution())
+                    mChoose(mModes[index]);
+                else
+                    mReturn();
+            }
+
+            void scroll(int delta) override
+            {
+                select(std::clamp(mIndex + delta, 0, count() - 1), true);
+            }
+
+        public:
+            ResolutionList(MyGUI::Widget& parent, MWGui::MenuFactory menus,
+                std::function<void(Resolution)> choose, Command back)
+                : Panel(parent, menus, "menus/options/video_display_menu.xml")
+                , mChoose(std::move(choose))
+                , mReturn(std::move(back))
+            {
+                bind("video_display_background", {});
+                // This XML has one focus image nested under Return. Keep
+                // it below the text and move it with the focused row.
+                mView->set("return_button_on", "visible", 2);
+                for (int i = 0; i < sPageSize; ++i)
+                {
+                    mView->set(sRows[i], "width", 440);
+                    bind(sRows[i], [this, i] { this->choose(mTop + i); }, [this, i] { select(mTop + i, false); });
+                }
+                mView->set("video_display_return_button", "x", 165);
+                bind("video_display_return_button", mReturn, [this] { select(count(), false); });
+            }
+
+            void open() override
+            {
+                refresh();
+                Panel::open();
+                select(mIndex, true);
+            }
+
+            std::vector<Resolution> available() const { return displayModes(mInitial); }
+
+            void redraw() override
+            {
+                if (mCurrent != currentResolution())
+                    refresh();
+                auto title = mView->string("_resolutionlist");
+                if (count() > sPageSize)
+                    title += std::format(" ({}/{})", mTop / sPageSize + 1, (count() + sPageSize - 1) / sPageSize);
+                mView->set("video_display_text", "string", std::move(title));
+                for (int i = 0; i < sPageSize; ++i)
+                {
+                    const int index = mTop + i;
+                    mView->set(sRows[i], "visible", index < count() ? 2 : 1);
+                    if (index < count())
+                    {
+                        const auto mode = mModes[index];
+                        mView->set(sRows[i], "string", (mode == mCurrent ? "* " : "- ") + resolutionLabel(mode));
+                    }
+                }
+                const bool back = mIndex == count();
+                if (back)
+                    mView->reset("return_button_on", "filename");
+                else
+                    mView->set("return_button_on", "filename", "Menus\\Dialog\\dialog_selection_full.dds");
+                mView->set("return_button_on", "zoom", back ? 100 : -1);
+                const auto tile = back ? "video_display_return_button" : sRows[mIndex - mTop];
+                const auto offset = [&](std::string_view axis, int padding) {
+                    return back ? 0.f : mView->number(tile, axis)
+                        - mView->number("video_display_return_button", axis) - padding;
+                };
+                mView->set("return_button_on", "x", offset("x", 10));
+                mView->set("return_button_on", "y", offset("y", 4));
+                mView->set("return_button_on", "width", back ? 190 : 460);
+                mView->set("return_button_on", "height", back ? 50 : 46);
+                Panel::redraw();
+            }
+
+            bool key(MyGUI::KeyCode code, bool repeat) override
+            {
+                using Key = MyGUI::KeyCode;
+                if (code == Key::Backspace || code == Key::Escape)
+                    mReturn();
+                else if (code == Key::Return || code == Key::Space || code == Key::NumpadEnter)
+                {
+                    if (!repeat)
+                        choose(mIndex);
+                }
+                else if (code == Key::Home || code == Key::End)
+                    select(code == Key::Home ? 0 : count() - 1, true);
+                else if (code == Key::ArrowUp || code == Key::ArrowDown)
+                    select((mIndex + (code == Key::ArrowUp ? count() : 1)) % (count() + 1), true);
+                else if (code == Key::PageUp || code == Key::ArrowLeft)
+                    scroll(-sPageSize);
+                else if (code == Key::PageDown || code == Key::ArrowRight)
+                    scroll(sPageSize);
+                else
+                    return false;
+                return true;
+            }
+        };
+
         class VideoOptions final : public OptionPanel
         {
             int mTop = 0;
             int mRows;
             int mLast;
             Resolution mPending{};
+            ResolutionList mList;
+
+            void returnToVideo()
+            {
+                mList.close();
+                OptionPanel::open();
+            }
 
             void focus(int index) override
             {
@@ -97,14 +247,9 @@ namespace Oblivion::Ui
                 redraw();
             }
 
-            void resolution(int step)
+            void confirmResolution(Resolution mode)
             {
-                const auto modes = displayModes();
-                if (modes.size() < 2)
-                    return;
-                const auto pos = std::ranges::find(modes, currentResolution()) - modes.begin();
-                const int size = static_cast<int>(modes.size());
-                mPending = modes[(pos + size + step % size) % size];
+                mPending = mode;
                 auto* box = MWBase::Environment::get().getWindowManager()->getConfirmationDialog();
                 box->askForConfirmation(mView->string("_resolution") + " " + resolutionLabel(mPending) + "?");
                 box->eventOkClicked.clear();
@@ -112,10 +257,23 @@ namespace Oblivion::Ui
                 box->eventOkClicked += MyGUI::newDelegate(this, &VideoOptions::acceptResolution);
             }
 
-            void arrows(const std::string& name, Command display, std::function<void(int)> step, Command reset)
+            void resolution(int step)
+            {
+                const auto modes = mList.available();
+                if (modes.size() < 2)
+                    return;
+                const auto pos = std::ranges::find(modes, currentResolution()) - modes.begin();
+                const int size = static_cast<int>(modes.size());
+                confirmResolution(modes[(pos + size + step % size) % size]);
+            }
+
+            void arrows(const std::string& name, Command display, std::function<void(int)> step, Command reset,
+                Command click = {})
             {
                 const int index = static_cast<int>(mEntries.size());
-                command(name + "_rect", [this, index] { change(index, 1); });
+                if (!click)
+                    click = [this, index] { change(index, 1); };
+                command(name + "_rect", std::move(click));
                 auto& entry = mEntries.back();
                 entry.mDisplay = std::move(display);
                 entry.mChange = std::move(step);
@@ -171,6 +329,10 @@ namespace Oblivion::Ui
                 : OptionPanel(parent, menus, "menus/options/video_menu.xml")
                 , mRows(std::max(1, static_cast<int>(mView->number("videomenu", "user1"))))
                 , mLast(std::max(0, static_cast<int>(mView->number("videomenu", "user0")) - mRows))
+                , mList(parent, menus, [this](Resolution mode) {
+                    returnToVideo();
+                    confirmResolution(mode);
+                }, [this] { returnToVideo(); })
             {
                 bind("video_main_rect", {});
                 bind("video_vertical_scroll", [this] {
@@ -187,7 +349,10 @@ namespace Oblivion::Ui
                     const bool wide = mode.first * 3 > mode.second * 4;
                     mView->set("videomenu", "user4", resolutionLabel(mode) + (wide ? " *" : ""));
                     mView->set("videomenu", "user3", wide && mTop == 0 ? 2 : 1);
-                }, [this](int step) { resolution(step); }, {});
+                }, [this](int step) { resolution(step); }, {}, [this] {
+                    Panel::close();
+                    mList.open();
+                });
                 range("video_gamma_slider", Settings::video().mGamma, .5f, 2.f);
                 const auto mip = [] { return std::clamp(Manager::getOrDefault<int>("texture mip", "Oblivion", 0), 0, 2); };
                 button("video_texsize_button", [mip] { return std::to_string(100 >> mip()) + "%"; },
@@ -263,6 +428,8 @@ namespace Oblivion::Ui
 
             void redraw() override
             {
+                if (mList.host().getVisible())
+                    return mList.redraw();
                 if (mChanged)
                     if (auto* detail = Settings::SceneDetail::active())
                         loadVideoPreferences(*detail);
@@ -271,8 +438,23 @@ namespace Oblivion::Ui
                 OptionPanel::redraw();
             }
 
+            void close() override
+            {
+                mList.close();
+                OptionPanel::close();
+            }
+
+            bool controller(int button) override
+            {
+                if (mList.host().getVisible() && button == SDL_CONTROLLER_BUTTON_Y)
+                    return true;
+                return OptionPanel::controller(button);
+            }
+
             bool key(MyGUI::KeyCode code, bool repeat) override
             {
+                if (mList.host().getVisible())
+                    return mList.key(code, repeat);
                 using Key = MyGUI::KeyCode;
                 if (code == Key::Home || code == Key::End)
                     focus(code == Key::Home ? 0 : mRows + mLast - 1);
