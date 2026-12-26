@@ -54,6 +54,10 @@ class Text:
 
 def matches_place(destination, label):
     target, text = destination.lower(), label.lower()
+    # The wide map font loses the descender of y at the row boundary.
+    # Only repair aligned glyphs in names of the same length.
+    if len(target) == len(text):
+        text = ''.join('y' if a == 'y' and b in 'ui' else b for a, b in zip(target, text))
     score = SequenceMatcher(None, target, text).ratio()
     if score <= .90:
         return False
@@ -74,7 +78,8 @@ def travel(game, destination):
         for _ in range(6):
             game.x('mousemove', 660, 410)
             time.sleep(.3)
-            button = screen().crop((1184, 239, 1242, 257))
+            # Include the left edge of the wider Oblivion W.
+            button = screen().crop((1170, 239, 1245, 258))
             label = ''.join(ch for ch in reader.read(button).lower() if ch.isalpha())
             if label not in ('world', 'local'):
                 # Separate gold lettering from bright snow behind the translucent button.

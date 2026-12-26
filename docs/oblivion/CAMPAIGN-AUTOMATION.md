@@ -24,6 +24,15 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 68 stopped when a concurrent link replaced the shared
+executable. For long runs use a dedicated build or freeze a matching
+openmw, resources, openmw.cfg and defaults.bin together. Local CTest
+69 lacked the configuration files. CTest 70 used the complete copy
+under `ctest/runtime69` (reports ebde92a596, built during local UI
+work) and exposed clipping of World in the new font. Run 772 also
+read Weynon Priory as Weunon Priori. Run 773 with a wider button crop
+and aligned y corrections verified Delivered and Camp on attempt one.
+
 Main CTest 67 passed Gutted Mine and stopped after 104 chapters.
 Probe 765 found skeleton archer 165BE4 still engaged after the climb.
 Runs 766–769 showed that checking only near the top could miss him.
