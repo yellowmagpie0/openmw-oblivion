@@ -13,6 +13,7 @@ namespace MWGui
         Load,
         Save,
         Options,
+        Credits,
     };
 
     class GameDialog : public WindowModal

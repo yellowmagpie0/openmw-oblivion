@@ -10,6 +10,7 @@ namespace Oblivion::Ui
             case MWGui::DialogId::Load: return createSavePage(menus, true);
             case MWGui::DialogId::Save: return createSavePage(menus, false);
             case MWGui::DialogId::Options: return createOptions(menus);
+            case MWGui::DialogId::Credits: return createCredits(menus);
         }
         return nullptr;
     }

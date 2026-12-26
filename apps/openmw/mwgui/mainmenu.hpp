@@ -43,6 +43,7 @@ namespace MWGui
     public:
         MenuVideo(const VFS::Manager* vfs, VFS::Path::Normalized video);
         void resize(int w, int h, bool fillMap);
+        void setOpacity(float opacity);
         void commitFrame();
         ~MenuVideo();
     };

@@ -96,6 +96,11 @@ namespace MWGui
         mVideo->setVisible(true);
     }
 
+    void MenuVideo::setOpacity(float opacity)
+    {
+        mVideo->setAlpha(opacity);
+    }
+
     void MenuVideo::commitFrame()
     {
         if (mRestart)
@@ -234,10 +239,17 @@ namespace MWGui
         else if (name == "return")
             winMgr->removeGuiMode(GM_MainMenu);
         else if (name == "credits")
-            winMgr->playVideo(mVFS->exists(VFS::Path::NormalizedView("video/creditsmenu.bik"))
-                    ? "CreditsMenu.bik"
-                    : "mw_credits.bik",
-                true);
+        {
+            if (showDialog(DialogId::Credits))
+                return;
+            if (mMenus)
+            {
+                if (mVFS->exists(VFS::Path::NormalizedView("video/creditsmenu.bik")))
+                    winMgr->playVideo("CreditsMenu.bik", true);
+            }
+            else
+                winMgr->playVideo("mw_credits.bik", true);
+        }
         else if (name == "exitgame")
         {
             if (MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame)
@@ -286,7 +298,22 @@ namespace MWGui
             return false;
         mTitle->setVisible(false);
         mPause->setVisible(false);
+        if (id == DialogId::Credits)
+        {
+            // The credits movie is a scenery loop. The names and marks are
+            // drawn by the dialog above it and must remain legible.
+            showBackground(false);
+            constexpr VFS::Path::NormalizedView video("video/creditsmenu.bik");
+            if (mVFS->exists(video))
+            {
+                mVideo.emplace(mVFS, VFS::Path::Normalized(video));
+                mVideo->resize(mWidth, mHeight, true);
+                mVideo->setOpacity(.46f);
+            }
+        }
         mGameDialog->mClosed = [this, id] {
+            if (id == DialogId::Credits)
+                showBackground(false);
             if (id == DialogId::Options && mSaveSettings)
                 mSaveSettings();
             if (isVisible())
