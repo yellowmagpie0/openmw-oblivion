@@ -1,0 +1,81 @@
+#include "modewindow.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+
+#include <MyGUI_LayerManager.h>
+#include <SDL_gamecontroller.h>
+
+namespace Oblivion::Ui
+{
+    ModeWindow::ModeWindow(MWGui::MenuFactory menus)
+        : mMenus(menus)
+    {
+        MyGUI::LayerManager::getInstance().attachToLayerNode("Windows", mMainWidget);
+        mMainWidget->setInheritsPick(true);
+    }
+
+    void ModeWindow::onOpen()
+    {
+        if (!mPanel)
+            mPanel = makePanel();
+        mPanel->open();
+    }
+
+    void ModeWindow::onClose()
+    {
+        if (mPanel)
+            mPanel->close();
+    }
+
+    void ModeWindow::clear()
+    {
+        if (mPanel)
+            mPanel->clear();
+    }
+
+    void ModeWindow::onResChange(int width, int height)
+    {
+        setCoord(0, 0, width, height);
+        if (isVisible() && mPanel)
+            mPanel->redraw();
+    }
+
+    void ModeWindow::onFrame(float dt)
+    {
+        if (mPanel)
+            mPanel->update(dt);
+    }
+
+    bool ModeWindow::keyPress(MyGUI::KeyCode key, bool repeat)
+    {
+        return mPanel && mPanel->key(key, repeat);
+    }
+
+    void ModeWindow::back()
+    {
+        MWBase::Environment::get().getWindowManager()->exitCurrentGuiMode();
+    }
+
+    bool ModeWindow::onControllerButtonEvent(const SDL_ControllerButtonEvent& event)
+    {
+        if (mPanel && mPanel->controller(event.button))
+            return true;
+        if (event.button == SDL_CONTROLLER_BUTTON_B)
+        {
+            back();
+            return true;
+        }
+        return false;
+    }
+
+    std::unique_ptr<MWGui::GameWindow> createWindow(MWGui::MenuFactory menus, MWGui::GuiMode mode,
+        std::span<MWGui::WindowBase* const> controllers, MWGui::InventoryWindow& inventory)
+    {
+        switch (mode)
+        {
+            case MWGui::GM_Rest: return createWaitWindow(menus, *controllers.back());
+            default: return nullptr;
+        }
+    }
+}

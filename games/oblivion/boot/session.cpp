@@ -15,6 +15,7 @@
 #include "../ui/tileview.hpp"
 #include "../ui/playermenu.hpp"
 #include "../ui/dialogs.hpp"
+#include "../ui/modewindow.hpp"
 #include "../ui/videopreferences.hpp"
 #include <apps/openmw/mwgui/menuassets.hpp>
 #include <components/fontloader/fontloader.hpp>
@@ -98,6 +99,7 @@ namespace Oblivion
                 Ui::createView,
                 Ui::createPlayerMenu,
                 Ui::createDialog,
+                Ui::createWindow,
             };
             return &assets;
         }

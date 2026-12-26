@@ -321,6 +321,11 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/magicpage.cpp
         ui/magicpage.hpp
         ui/dialogs.cpp
+        ui/modewindow.hpp
+        ui/modewindow.cpp
+        ui/numberpanel.hpp
+        ui/numberpanel.cpp
+        ui/waitpage.cpp
         ui/dialogs.hpp
         ui/paneldialog.hpp
         ui/preferences.hpp

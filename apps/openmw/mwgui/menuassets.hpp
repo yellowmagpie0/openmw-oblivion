@@ -1,6 +1,7 @@
 #pragma once
 
 #include "menuview.hpp"
+#include "mode.hpp"
 
 #include <components/vfs/pathutil.hpp>
 #include <span>
@@ -13,6 +14,8 @@ namespace Gui
 namespace MWGui
 {
     class GameDialog;
+    class GameWindow;
+    class WindowBase;
     enum class DialogId;
     class GamePlayerMenu;
     class InventoryWindow;
@@ -31,5 +34,7 @@ namespace MWGui
         std::unique_ptr<GamePlayerMenu> (*mCreatePlayerMenu)(
             MenuFactory, InventoryWindow&, SpellWindow&, GameJournal&, MapWindow&) = nullptr;
         std::unique_ptr<GameDialog> (*mCreateDialog)(MenuFactory, DialogId) = nullptr;
+        std::unique_ptr<GameWindow> (*mCreateWindow)(
+            MenuFactory, GuiMode, std::span<WindowBase* const>, InventoryWindow&) = nullptr;
     };
 }

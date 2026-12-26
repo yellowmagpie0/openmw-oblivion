@@ -31,6 +31,7 @@
 #include <components/fontloader/fontloader.hpp>
 #include "menuassets.hpp"
 #include "gameplayermenu.hpp"
+#include "gamewindow.hpp"
 #include "gamedialog.hpp"
 
 #include <components/resource/imagemanager.hpp>
@@ -702,6 +703,20 @@ namespace MWGui
         mRuntime->mInventoryTabsOverlay = inventoryTabsOverlay.get();
         mRuntime->mWindows.push_back(std::move(inventoryTabsOverlay));
 
+        if (menus && mMenuAssets->mCreateWindow)
+        {
+            for (auto& [mode, state] : mRuntime->mGuiModeStates)
+            {
+                if (state.mWindows.empty())
+                    continue;
+                if (auto window = mMenuAssets->mCreateWindow(menus, mode, state.mWindows, *mRuntime->mInventoryWindow))
+                {
+                    state = GuiModeState(window.get());
+                    mRuntime->mWindows.push_back(std::move(window));
+                }
+            }
+        }
+
         mRuntime->mControllerTooltipEnabled = Settings::gui().mControllerTooltips;
         mRuntime->mActiveControllerWindows[GM_Inventory] = mRuntime->mPlayerMenu ? 0 : 1; // Start on Inventory page
 
@@ -825,7 +840,10 @@ namespace MWGui
         if (!mRuntime->mMap)
             return; // UI not created yet
 
-        mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading);
+        const auto current = mRuntime->mGuiModeStates.find(getMode());
+        const bool standaloneWindow = mMenuAssets && current != mRuntime->mGuiModeStates.end()
+            && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
+        mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow);
         mRuntime->mToolTips->setVisible(mRuntime->mHudEnabled && !loading);
 
         bool gameMode = !isGuiMode();
@@ -881,7 +899,7 @@ namespace MWGui
             mRuntime->mSpellWindow->setVisible(false);
             mRuntime->mHud->setDrowningBarVisible(false);
             mRuntime->mInventoryWindow->setVisible(
-                getMode() == GM_Container || getMode() == GM_Barter || getMode() == GM_Companion);
+                !standaloneWindow && (getMode() == GM_Container || getMode() == GM_Barter || getMode() == GM_Companion));
         }
 
         GuiMode mode = mRuntime->mGuiModes.back();
@@ -2881,6 +2899,15 @@ namespace MWGui
             if (auto* modal = dynamic_cast<GameDialog*>(mRuntime->mCurrentModals.back());
                 modal && modal->keyPress(key, repeat))
                 return true;
+        if (mMenuAssets && !isConsoleMode() && !MyGUI::InputManager::getInstance().isModalAny()
+            && SDL_IsTextInputActive() != SDL_TRUE)
+        {
+            auto it = mRuntime->mGuiModeStates.find(getMode());
+            if (it != mRuntime->mGuiModeStates.end() && it->second.mWindows.size() == 1)
+                if (auto* window = dynamic_cast<GameWindow*>(it->second.mWindows.front());
+                    window && window->isVisible() && window->keyPress(key, repeat))
+                    return true;
+        }
         if (mRuntime->mPlayerMenu && key >= MyGUI::KeyCode::F1 && key <= MyGUI::KeyCode::F4
             && !isGuiMode() && !repeat && !mPlayingVideo
             && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running
@@ -3072,7 +3099,7 @@ namespace MWGui
             return;
 
         WindowBase* topWin = getActiveControllerWindow();
-        if (!topWin || !topWin->isVisible() || topWin == mRuntime->mPlayerMenu)
+        if (!topWin || !topWin->isVisible() || topWin == mRuntime->mPlayerMenu || dynamic_cast<GameWindow*>(topWin))
         {
             mRuntime->mControllerButtonsOverlay->setVisible(false);
             mRuntime->mInventoryTabsOverlay->setVisible(false);

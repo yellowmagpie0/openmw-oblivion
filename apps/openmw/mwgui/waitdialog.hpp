@@ -44,6 +44,11 @@ namespace MWGui
         void wakeUp();
         void autosave();
 
+        bool prepareRest(const MWWorld::Ptr& ptr);
+        bool usesBed() const { return mSleeping; }
+        void startWaiting(int hoursToWait);
+        std::function<void(int, int)> mReportProgress;
+
         WindowBase* getProgressBar() { return &mProgressBar; }
 
         std::string_view getWindowIdForLua() const override { return "WaitDialog"; }
@@ -83,7 +88,6 @@ namespace MWGui
 
         void setCanRest(bool canRest);
 
-        void startWaiting(int hoursToWait);
         void stopWaiting();
     };
 

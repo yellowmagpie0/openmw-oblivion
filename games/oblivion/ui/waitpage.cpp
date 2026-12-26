@@ -1,0 +1,177 @@
+#include "modewindow.hpp"
+#include "numberpanel.hpp"
+#include "characterdata.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwgui/waitdialog.hpp>
+#include <apps/openmw/mwworld/datetimemanager.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <components/esm4/aipackagedata.hpp>
+#include <components/esm4/loadbook.hpp>
+
+#include <array>
+#include <format>
+
+namespace Oblivion::Ui
+{
+    namespace
+    {
+        using MWBase::Environment;
+        using namespace MWGui;
+
+        const ESM4::Book* findBook(const MWWorld::ESMStore& store, std::uint32_t id)
+        {
+            const auto record = store.resolveEsm4RuntimeFormId(id);
+            return record ? store.get<ESM4::Book>().search(*record) : nullptr;
+        }
+
+        std::string monthName(const MWWorld::ESMStore& store, int month)
+        {
+            // Only three month names are supplied as GMST overrides.
+            // Each volume of 2920 is titled for its month in the calendar.
+            constexpr std::array<std::string_view, 12> names{ "", "", "", "sMonthRainsHand", "", "sMonthMidYear",
+                "", "", "sMonthHeartFire", "", "", "" };
+            constexpr std::array<std::uint32_t, 12> volumes{ 0x243e4, 0x24538, 0x243d7, 0x2453f, 0x2454d, 0x24402,
+                0x24534, 0x24547, 0x243f4, 0x243f5, 0x243d3, 0x243db };
+            if (month < 0 || month >= static_cast<int>(volumes.size()))
+                return {};
+            if (!names[month].empty())
+                if (auto name = textSetting(store, names[month]); !name.empty())
+                    return name;
+            if (const auto* book = findBook(store, volumes[month]))
+            {
+                const auto& title = book->mFullName;
+                const auto start = title.find(", ");
+                const auto end = title.rfind(" (");
+                if (start != title.npos && end != title.npos && start + 2 < end)
+                    return title.substr(start + 2, end - start - 2);
+            }
+            return {};
+        }
+
+        std::string weekday(const MWWorld::ESMStore& store, int day)
+        {
+            // Alval Uvani's Schedule lists the six weekdays in pairs,
+            // followed by the first day of the next week.
+            const auto* book = findBook(store, 0x66200);
+            if (!book)
+                return {};
+            std::string_view text = book->mText;
+            for (int i = 0; i < 4; ++i)
+            {
+                auto end = text.find(" -- ");
+                if (end == text.npos)
+                    return {};
+                const auto start = text.substr(0, end).find_last_of("\n>");
+                if (start == text.npos || start + 1 >= end)
+                    return {};
+                auto days = text.substr(start + 1, end - start - 1);
+                if (days.size() > 64 || days.find('<') != days.npos)
+                    return {};
+                if (i == 3 && day == 0)
+                    return std::string(days);
+                const auto slash = days.find('/');
+                if (slash == days.npos)
+                    return {};
+                if (i * 2 + 1 == day)
+                    return std::string(days.substr(0, slash));
+                if (i * 2 + 2 == day)
+                    return std::string(days.substr(slash + 1));
+                const auto next = text.find('\n', end);
+                if (next == text.npos)
+                    return {};
+                text.remove_prefix(next + 1);
+            }
+            return {};
+        }
+
+        class WaitPage final : public NumberPanel
+        {
+            WaitDialog& mWait;
+
+            void accept()
+            {
+                mBusy = true;
+                redraw();
+                mWait.startWaiting(value());
+            }
+
+        public:
+            WaitPage(MyGUI::Widget& parent, MenuFactory menus, WaitDialog& wait, Command cancel)
+                : NumberPanel(parent, menus, "menus/sleep_wait_menu.xml", "sleep", "sleep_wait",
+                    [this] { accept(); }, std::move(cancel))
+                , mWait(wait)
+            {
+                mWait.mReportProgress = [this](int cur, int total) {
+                    mValue = total - cur;
+                    redraw();
+                };
+            }
+
+            void redraw() override
+            {
+                const auto world = Environment::get().getWorld();
+                const auto& store = world->getStore();
+                const auto date = world->getTimeManager()->getEpochTimeStamp();
+                const auto day = ESM4::calendarDayOfWeek({ date.mYear, date.mMonth, date.mDay, date.mGameHour });
+                const auto month = monthName(store, date.mMonth);
+                const int minutes = static_cast<int>(date.mGameHour * 60);
+                mView->set("sleepwaitmenu", "user0", mWait.usesBed() ? 2 : 1);
+                mView->set("sleep_scroll_disable", "target", mBusy ? 2 : 1);
+                mView->set("game_info_1", "string",
+                    std::format("{} ({:02}:{:02})", weekday(store, day), minutes / 60, minutes % 60));
+                mView->set("game_info_2", "string", month.empty()
+                    ? std::format("{}/{}/{}", date.mDay, date.mMonth + 1, date.mYear)
+                    : std::format("{} {}, {}", month, date.mDay, date.mYear));
+                NumberPanel::redraw();
+            }
+        };
+
+        class WaitWindow final : public ModeWindow
+        {
+            WaitDialog& mWait;
+
+            std::unique_ptr<Panel> makePanel() override
+            {
+                return std::make_unique<WaitPage>(*mMainWidget, mMenus, mWait, back);
+            }
+
+        public:
+            WaitWindow(MenuFactory menus, WaitDialog& wait)
+                : ModeWindow(menus)
+                , mWait(wait)
+            {
+            }
+
+            void setPtr(const MWWorld::Ptr& ptr) override
+            {
+                auto windows = Environment::get().getWindowManager();
+                if (!windows->getRestEnabled())
+                {
+                    windows->popGuiMode();
+                    return;
+                }
+                if (mWait.prepareRest(ptr))
+                    static_cast<WaitPage&>(*mPanel).range(1, 24, 1);
+            }
+
+            void onFrame(float dt) override { mWait.onFrame(dt); }
+
+            bool exit() override
+            {
+                mWait.clear();
+                Environment::get().getWindowManager()->fadeScreenIn(.2f);
+                return true;
+            }
+
+            std::string_view getWindowIdForLua() const override { return mWait.getWindowIdForLua(); }
+        };
+    }
+
+    std::unique_ptr<MWGui::GameWindow> createWaitWindow(MWGui::MenuFactory menus, MWGui::WindowBase& controller)
+    {
+        return std::make_unique<WaitWindow>(menus, dynamic_cast<MWGui::WaitDialog&>(controller));
+    }
+}

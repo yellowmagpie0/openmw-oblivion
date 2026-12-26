@@ -86,7 +86,7 @@ namespace MWGui
         mDisableGamepadCursor = Settings::gui().mControllerMenus;
     }
 
-    void WaitDialog::setPtr(const MWWorld::Ptr& ptr)
+    bool WaitDialog::prepareRest(const MWWorld::Ptr& ptr)
     {
         const auto& environment = MWBase::Environment::get();
         const auto world = environment.getWorld();
@@ -108,11 +108,19 @@ namespace MWGui
                 windowManager->messageBox(mRules.mCombatError ? mRules.mCombatError(!ptr.isEmpty()) : "#{sNotifyMessage2}");
 
             windowManager->popGuiMode();
-            return;
+            return false;
         }
 
-        const bool canSleep = !ptr.isEmpty() || (!mRules.mRequireBed && (restFlags & MWBase::World::Rest_CanSleep) != 0);
-        setCanRest(canSleep);
+        mSleeping = !ptr.isEmpty() || (!mRules.mRequireBed && (restFlags & MWBase::World::Rest_CanSleep) != 0);
+        return true;
+    }
+
+    void WaitDialog::setPtr(const MWWorld::Ptr& ptr)
+    {
+        if (!prepareRest(ptr))
+            return;
+        const auto windowManager = MWBase::Environment::get().getWindowManager();
+        setCanRest(mSleeping);
 
         if (mUntilHealedButton->getVisible())
             windowManager->setKeyFocusWidget(mUntilHealedButton);
@@ -269,7 +277,8 @@ namespace MWGui
 
     void WaitDialog::onWaitingProgressChanged(int cur, int total)
     {
-        mProgressBar.setProgress(cur, total);
+        if (!mReportProgress)
+            mProgressBar.setProgress(cur, total);
         MWBase::World* const world = MWBase::Environment::get().getWorld();
         if (mRules.mAdvanceHour)
             mRules.mAdvanceHour(mSleeping, cur, total);
@@ -279,6 +288,8 @@ namespace MWGui
             world->advanceTime(1);
         }
 
+        if (mReportProgress)
+            mReportProgress(cur, total);
         MWWorld::Ptr player = MWBase::Environment::get().getWorld()->getPlayerPtr();
         if (player.getClass().getCreatureStats(player).isDead())
             stopWaiting();
@@ -349,7 +360,8 @@ namespace MWGui
 
         if (mFadeTimeRemaining <= 0)
         {
-            mProgressBar.setVisible(true);
+            if (!mReportProgress)
+                mProgressBar.setVisible(true);
             mTimeAdvancer.run(mHours, mInterruptAt);
         }
     }

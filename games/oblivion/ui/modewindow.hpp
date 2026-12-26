@@ -1,0 +1,32 @@
+#pragma once
+
+#include "panel.hpp"
+
+#include <apps/openmw/mwgui/gamewindow.hpp>
+#include <apps/openmw/mwgui/menuassets.hpp>
+
+namespace Oblivion::Ui
+{
+    class ModeWindow : public MWGui::GameWindow
+    {
+    public:
+        explicit ModeWindow(MWGui::MenuFactory menus);
+        void onOpen() override;
+        void onClose() override;
+        void clear() override;
+        void onResChange(int width, int height) override;
+        void onFrame(float dt) override;
+        bool keyPress(MyGUI::KeyCode key, bool repeat) override;
+        bool onControllerButtonEvent(const SDL_ControllerButtonEvent& event) override;
+
+    protected:
+        MWGui::MenuFactory mMenus;
+        std::unique_ptr<Panel> mPanel;
+        virtual std::unique_ptr<Panel> makePanel() = 0;
+        static void back();
+    };
+
+    std::unique_ptr<MWGui::GameWindow> createWindow(MWGui::MenuFactory menus, MWGui::GuiMode mode,
+        std::span<MWGui::WindowBase* const> controllers, MWGui::InventoryWindow& inventory);
+    std::unique_ptr<MWGui::GameWindow> createWaitWindow(MWGui::MenuFactory menus, MWGui::WindowBase& controller);
+}
