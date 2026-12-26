@@ -19,7 +19,8 @@ namespace Oblivion::Ui
         Gameplay,
         Video,
         Audio,
-        Controls
+        Controls,
+        Content
     };
 
     class OptionPanel : public Panel
@@ -71,6 +72,10 @@ namespace Oblivion::Ui
     };
 
     std::unique_ptr<MWGui::GameDialog> createOptions(MWGui::MenuFactory menus);
+    std::string optionState(const MWGui::MenuView& menu, bool enabled);
+    std::vector<std::string> installedContent(const VFS::Manager& vfs);
+    std::unique_ptr<Panel> createContentOptions(MyGUI::Widget& parent, MWGui::MenuFactory menus,
+        Panel::Command back, const std::vector<std::string>& plugins);
     std::unique_ptr<Panel> createVideoOptions(MyGUI::Widget& parent, MWGui::MenuFactory menus, Panel::Command back);
     std::unique_ptr<Panel> createControlOptions(MyGUI::Widget& parent, MWGui::MenuFactory menus,
         MWGui::GameDialog& owner, Panel::Command back);

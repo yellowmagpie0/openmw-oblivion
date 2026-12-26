@@ -47,13 +47,18 @@ namespace Oblivion::Ui
         apply();
     }
 
-    std::string OptionPanel::onOff(bool value) const
+    std::string optionState(const MWGui::MenuView& menu, bool value)
     {
-        const auto both = mView->string("_onoff");
+        const auto both = menu.string("_onoff");
         const auto split = both.find('/');
         if (split == std::string::npos)
             return std::to_string(value);
         return value ? both.substr(0, split) : both.substr(split + 1);
+    }
+
+    std::string OptionPanel::onOff(bool value) const
+    {
+        return optionState(*mView, value);
     }
 
     void OptionPanel::command(std::string tile, Command click)

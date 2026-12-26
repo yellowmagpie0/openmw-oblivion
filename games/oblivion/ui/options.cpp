@@ -17,9 +17,12 @@ namespace Oblivion::Ui
 
         class OptionsIndex final : public OptionPanel
         {
+            bool mShowContent;
+
         public:
-            OptionsIndex(MyGUI::Widget& parent, MenuFactory menus, std::function<void(OptionsPage)> select)
+            OptionsIndex(MyGUI::Widget& parent, MenuFactory menus, std::function<void(OptionsPage)> select, bool content)
                 : OptionPanel(parent, menus, "menus/options/options_menu.xml")
+                , mShowContent(content)
             {
                 const auto state = MWBase::Environment::get().getStateManager()->getState();
                 mView->set("optionsmenu", "user0", state == MWBase::StateManager::State_Running ? 2 : 1);
@@ -28,7 +31,31 @@ namespace Oblivion::Ui
                 command("options_video_button", [select] { select(OptionsPage::Video); });
                 command("options_audio_button", [select] { select(OptionsPage::Audio); });
                 command("options_controls_button", [select] { select(OptionsPage::Controls); });
+                if (mShowContent)
+                {
+                    // On PC this is a local catalogue. There is no marketplace.
+                    auto label = mView->string("_downloaded_content");
+                    if (label.ends_with(':'))
+                        label.pop_back();
+                    mView->set("options_downloads_button", "visible", 2);
+                    mView->set("options_downloads_button", "string", label);
+                    mView->set("options_background", "user0", 430);
+                    mView->set("options_background", "user1", state == MWBase::StateManager::State_Running ? 460 : 420);
+                    command("options_downloads_button", [select] { select(OptionsPage::Content); });
+                }
                 mSelected = 1;
+            }
+
+            void redraw() override
+            {
+                mView->reset("optionsmenu", "_top_button_y");
+                OptionPanel::redraw();
+                if (!mShowContent)
+                    return;
+                // The XML reserves five rows on PC. Center all six using its measured row height.
+                mView->set("optionsmenu", "_top_button_y",
+                    mView->number("optionsmenu", "_top_button_y") - mView->number("optionsmenu", "_button_rect_height") / 2);
+                Panel::redraw();
             }
 
             bool controller(int button) override
@@ -88,6 +115,7 @@ namespace Oblivion::Ui
         class OptionsDialog final : public PanelDialog
         {
             MenuFactory mMenus;
+            std::vector<std::string> mPlugins;
             OptionsPage mCurrent = OptionsPage::Index;
             std::map<OptionsPage, std::unique_ptr<Panel>> mHidden;
 
@@ -113,6 +141,9 @@ namespace Oblivion::Ui
                             break;
                         case OptionsPage::Video: next = createVideoOptions(*mMainWidget, mMenus, back); break;
                         case OptionsPage::Controls: next = createControlOptions(*mMainWidget, mMenus, *this, back); break;
+                        case OptionsPage::Content:
+                            next = createContentOptions(*mMainWidget, mMenus, back, mPlugins);
+                            break;
                         case OptionsPage::Index: break;
                     }
                 }
@@ -128,9 +159,10 @@ namespace Oblivion::Ui
         public:
             explicit OptionsDialog(MenuFactory menus)
                 : mMenus(menus)
+                , mPlugins(installedContent(*menus.mVfs))
             {
                 mPanel = std::make_unique<OptionsIndex>(*mMainWidget, menus,
-                    [this](OptionsPage page) { select(page); });
+                    [this](OptionsPage page) { select(page); }, !mPlugins.empty());
             }
 
             bool exit() override

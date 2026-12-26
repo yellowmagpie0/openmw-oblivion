@@ -402,6 +402,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/options.cpp
         ui/optionpanel.cpp
         ui/controloptions.cpp
+        ui/contentoptions.cpp
         ui/videooptions.cpp
         ui/videopreferences.hpp
         ui/savepage.cpp
