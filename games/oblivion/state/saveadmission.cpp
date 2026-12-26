@@ -56,6 +56,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/world/magicaltar.hpp>
 #include <apps/openmw/mwmechanics/drawstate.hpp>
 #include <apps/openmw/mwlua/userdataserializer.hpp>
 #include <apps/openmw/mwrender/globalmap.hpp>
@@ -690,6 +691,9 @@ namespace MWState
                     if (!spell && content)
                         spell = content->get<ESM::Spell>().searchStatic(id);
                     if (!spell)
+                        continue;
+                    if (const auto key = MWWorld::OblivionInventory::sharedKey(id);
+                        key && MWWorld::customSpell(*shared, *key))
                         continue;
                     if (spell->mEffects.mList.empty())
                         throw std::runtime_error("Saved game quickkey spell has no effects");

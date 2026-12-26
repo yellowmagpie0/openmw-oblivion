@@ -65,6 +65,7 @@
 #include <components/esm4/loadsgst.hpp>
 #include <components/esm4/loadslgm.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
+#include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 #include "apps/openmw/mwstate/saveheader.hpp"
@@ -864,6 +865,48 @@ TEST(SaveAdmissionTest, GlobalMapPreparationIsDiscardableAndMorrowindDoesNotUseA
     EXPECT_EQ(second->data()[0], 127);
     map.mBounds = {std::numeric_limits<int>::min(), std::numeric_limits<int>::max(), 0, 0};
     EXPECT_THROW(MWRender::GlobalMap::prepareRead(map), std::runtime_error);
+}
+
+TEST(SaveAdmissionTest, QuickkeyForPlayerSpellChecksNativeEffectsInTheIncomingSave)
+{
+    const auto id = ESM::RefId::generated(9);
+    for (bool corrupt : { false, true })
+    {
+        auto bytes = worldRecords([&](ESM::ESMWriter& writer) {
+            ESM::QuickKeys state{};
+            state.mKeys.push_back({ ESM::QuickKeys::Type::Magic, id });
+            writer.startRecord(ESM::REC_KEYS);
+            state.save(writer);
+            writer.endRecord(ESM::REC_KEYS);
+
+            ESM::Spell spell{};
+            spell.blank();
+            spell.mId = id;
+            spell.mName = "Player spell";
+            spell.mData.mCost = 14;
+            ESM4::SpellEffect effect{};
+            effect.mId = ESM::fourCC("FIDG");
+            effect.mRange = ESM4::SpellEffect::Target;
+            effect.mMagnitude = 3;
+            effect.mDuration = 1;
+            spell.mEffects = ESM4::storeCraftedEffects(std::span(&effect, 1));
+            if (corrupt)
+                spell.mEffects.mList.front().mData.mAttribute = {};
+            writer.startRecord(ESM::REC_SPEL);
+            spell.save(writer);
+            writer.endRecord(ESM::REC_SPEL);
+        });
+        MWWorld::ESMStore content;
+        ESM::ESMReader reader;
+        openBytes(reader, saveBytes() + bytes);
+        int calls = 0;
+        const auto prepare = [&](const auto&, auto) { ++calls; };
+        if (corrupt)
+            EXPECT_THROW(MWState::admitSave(reader, ESM::GameProfile::Oblivion, {}, &content, prepare), std::runtime_error);
+        else
+            EXPECT_NO_THROW(MWState::admitSave(reader, ESM::GameProfile::Oblivion, {}, &content, prepare));
+        EXPECT_EQ(calls, corrupt ? 0 : 1);
+    }
 }
 
 TEST(SaveAdmissionTest, QuickkeySpellDependenciesUseIncomingDefinitionsBeforePreparation)

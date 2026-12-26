@@ -4075,6 +4075,11 @@ namespace MWWorld
     {
         for (const ESM::IndexedENAMstruct& effectInfo : effectList->mList)
         {
+            // A generated spell or enchantment can store a native MGEF code.
+            // Its models are resolved by the owning game's effect system.
+            const auto* index = effectInfo.mData.mEffectID.getIf<ESM::IndexRefId>();
+            if (index && index->getRecordType() != ESM::MagicEffect::sRecordId)
+                continue;
             const ESM::MagicEffect* effect = mStore.get<ESM::MagicEffect>().find(effectInfo.mData.mEffectID);
 
             if (MWMechanics::isSummoningEffect(effectInfo.mData.mEffectID))
