@@ -76,6 +76,8 @@ namespace Oblivion::Ui
         virtual void display(int index, const std::string& tile, MyGUI::Button* button) = 0;
         virtual void activate(int index) = 0;
         virtual void hover(int index) {}
+        virtual void leave() {}
+        void focusLost(MyGUI::Widget*, MyGUI::Widget*) { leave(); }
         // A section heading takes the same space as a row, but is never a
         // selectable record. The first visible row uses the fixed header.
         virtual std::string_view header(int index) const { return {}; }

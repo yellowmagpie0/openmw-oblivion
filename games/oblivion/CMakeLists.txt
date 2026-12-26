@@ -312,6 +312,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/tileview.cpp
         ui/tileview.hpp
         ui/itemdetails.hpp
+        ui/effectpopup.cpp
+        ui/effectpopup.hpp
         ui/inventorypage.cpp
         ui/inventorypage.hpp
         ui/panel.cpp

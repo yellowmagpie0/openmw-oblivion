@@ -1,4 +1,5 @@
 #include "inventorypage.hpp"
+#include "effectpopup.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
@@ -78,6 +79,7 @@ namespace Oblivion::Ui
         class InventoryPage final : public ListPanel
         {
             InventoryWindow& mInventory;
+            EffectPopup mPopup;
             std::vector<ItemRow> mItems;
             int mSort = 0;
             bool mDescending = false;
@@ -94,6 +96,7 @@ namespace Oblivion::Ui
 
             void populate() override
             {
+                leave();
                 mRefresh = false;
                 mItems.clear();
                 auto* model = mInventory.getModel();
@@ -154,7 +157,15 @@ namespace Oblivion::Ui
                 return {};
             }
 
-            void display(int index, const std::string& tile, MyGUI::Button* button) override
+            void hover(int index) override
+            {
+                const auto lines = mPopup.describe(mItems[index].mStack.mBase);
+                mPopup.show(*mView, "inv_background", "entry" + std::to_string(index - mTop), lines);
+            }
+
+            void leave() override { mPopup.hide(); }
+
+            void display(int index, const std::string& tile, MyGUI::Button*) override
             {
                 const auto& item = mItems[index];
                 const auto& data = item.mDetails;
@@ -195,8 +206,6 @@ namespace Oblivion::Ui
                 }
                 mView->set(tile, "user12", status);
                 mView->set(tile, "user13", std::move(path));
-                button->setUserString("ToolTipType", "ItemPtr");
-                button->setUserData(stack.mBase);
             }
 
             void act(int index, bool drop)
@@ -225,6 +234,7 @@ namespace Oblivion::Ui
             InventoryPage(MyGUI::Widget& parent, MenuFactory menus, InventoryWindow& inventory)
                 : ListPanel(parent, menus, "menus/main/inventory_menu.xml")
                 , mInventory(inventory)
+                , mPopup(*mHost, menus)
             {
                 makeTabs("inv_tabs_p", 5);
                 makeList("inv_item_template", "inv_list_contents", 6, "inv_scroll_bar");

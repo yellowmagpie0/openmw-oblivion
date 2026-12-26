@@ -109,7 +109,7 @@ namespace Oblivion::Ui
             const auto tile = "entry" + std::to_string(i);
             if (!mView->instantiate(rowTemplate, owner, tile))
                 throw std::runtime_error("Invalid row template " + std::string(rowTemplate));
-            bind(tile, [this, i] {
+            auto* row = bind(tile, [this, i] {
                 const int index = mTop + i;
                 if (index < mCount)
                     activate(index);
@@ -121,6 +121,8 @@ namespace Oblivion::Ui
                     hover(index);
                 }
             });
+            if (row)
+                row->eventMouseLostFocus += MyGUI::newDelegate(this, &ListPanel::focusLost);
         }
         if (!mScrollbar.empty())
         {
@@ -146,6 +148,7 @@ namespace Oblivion::Ui
 
     void ListPanel::changeTab(int tab)
     {
+        leave();
         mTab = 1 + ((tab - 1 + mTabs) % mTabs);
         mTop = mSelected = 0;
         populate();

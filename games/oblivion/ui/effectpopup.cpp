@@ -1,0 +1,152 @@
+#include "effectpopup.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/ptr.hpp>
+
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
+
+#include <components/esm4/loadalch.hpp>
+#include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadclot.hpp>
+#include <components/esm4/loadench.hpp>
+#include <components/esm4/loadingr.hpp>
+#include <components/esm4/loadmgef.hpp>
+#include <components/esm4/loadweap.hpp>
+#include <components/misc/resourcehelpers.hpp>
+#include <components/vfs/manager.hpp>
+
+#include <MyGUI_RenderManager.h>
+#include <algorithm>
+
+namespace Oblivion::Ui
+{
+    std::span<const ESM4::SpellEffect> effectsForItem(const MWWorld::Ptr& item)
+    {
+        if (item.isEmpty())
+            return {};
+        const auto& store = MWBase::Environment::get().getWorld()->getStore();
+        const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, item.getCellRef().getRefId());
+        if (const auto* potion = store.get<ESM4::Potion>().search(id))
+            return potion->mEffects;
+        if (const auto* ingredient = store.get<ESM4::Ingredient>().search(id))
+            return ingredient->mEffects;
+        ESM::FormId enchantment{};
+        if (const auto* book = store.get<ESM4::Book>().search(id))
+            enchantment = book->mEnchantment;
+        else if (const auto* armor = store.get<ESM4::Armor>().search(id))
+            enchantment = armor->mEnchantment;
+        else if (const auto* clothing = store.get<ESM4::Clothing>().search(id))
+            enchantment = clothing->mEnchantment;
+        else if (const auto* weapon = store.get<ESM4::Weapon>().search(id))
+            enchantment = weapon->mEnchantment;
+        if (!enchantment.isZeroOrUnset())
+            if (const auto* record = store.get<ESM4::Enchantment>().search(enchantment))
+                return record->mEffects;
+        return {};
+    }
+
+    EffectPopup::EffectPopup(MyGUI::Widget& parent, MWGui::MenuFactory menus)
+        : mView(menus(parent, "menus/main/magic_popup_menu.xml"))
+        , mVfs(*menus.mVfs)
+    {
+        hide();
+    }
+
+    std::vector<EffectLine> EffectPopup::describe(
+        std::span<const ESM4::SpellEffect> effects, std::string_view description, bool onlyKnown) const
+    {
+        std::vector<EffectLine> lines;
+        const auto& store = MWBase::Environment::get().getWorld()->getStore().get<ESM4::EffectSetting>();
+        for (const auto& effect : effects)
+        {
+            while (description.starts_with('\n'))
+                description.remove_prefix(1);
+            if (onlyKnown && description.empty())
+                break;
+            const auto end = description.find('\n');
+            EffectLine line{ std::string(description.substr(0, end)), {} };
+            description.remove_prefix(end == std::string_view::npos ? description.size() : end + 1);
+            for (const auto& candidate : store)
+            {
+                if (candidate.mEffectCode != effect.mId || store.search(candidate.mId) != &candidate
+                    || (candidate.mFlags & ESM4::Rec_Deleted))
+                    continue;
+                if (line.mText.empty())
+                {
+                    line.mText = effect.mScriptEffect && effect.mScriptEffect->mName
+                        ? *effect.mScriptEffect->mName : candidate.mFullName;
+                    if (effect.mMagnitude)
+                        line.mText += " " + std::to_string(effect.mMagnitude);
+                    if (effect.mDuration)
+                        line.mText += "  " + mView->string("_duration") + " " + std::to_string(effect.mDuration);
+                }
+                for (const auto& sub : candidate.mSubRecords)
+                {
+                    if (sub.mType != ESM::fourCC("ICON") || sub.mData.empty())
+                        continue;
+                    std::string path(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
+                    if (const auto terminator = path.find('\0'); terminator != std::string::npos)
+                        path.resize(terminator);
+                    if (!path.empty())
+                        line.mIcon = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(path), mVfs).value();
+                    break;
+                }
+                break;
+            }
+            if (!line.mText.empty())
+                lines.push_back(std::move(line));
+        }
+        return lines;
+    }
+
+    std::vector<EffectLine> EffectPopup::describe(const MWWorld::Ptr& item) const
+    {
+        auto& world = *MWBase::Environment::get().getWorld();
+        const auto effects = effectsForItem(item);
+        const auto& id = item.getCellRef().getRefId();
+        if (world.getStore().get<ESM4::Ingredient>().search(id))
+            return describe(effects, MWWorld::describeOblivionIngredient(world, item), true);
+        if (world.getStore().get<ESM4::Potion>().search(id))
+            return describe(effects, MWWorld::describeOblivionPotion(world, item));
+        if (world.getStore().get<ESM4::Book>().search(id))
+            return describe(effects, MWWorld::describeOblivionScroll(world, item));
+        return describe(effects);
+    }
+
+    void EffectPopup::hide()
+    {
+        if (mView)
+            mView->setVisible(false);
+    }
+
+    void EffectPopup::show(const MWGui::MenuView& source, std::string_view background, std::string_view row,
+        std::span<const EffectLine> lines, std::string_view footer)
+    {
+        if (!mView || lines.empty())
+            return hide();
+        const auto size = MyGUI::RenderManager::getInstance().getViewSize();
+        const auto scale = source.scale();
+        const auto anchor = source.bounds(row);
+        for (std::size_t i = 0; i < 8; ++i)
+        {
+            const std::string tile = "magicpop_effect_" + std::to_string(i + 1);
+            mView->set(tile, "visible", i < lines.size() ? 2 : 1);
+            if (i < lines.size())
+            {
+                mView->set(tile, "user0", lines[i].mText);
+                mView->set(tile, "user1", lines[i].mIcon);
+            }
+        }
+        mView->set("magicpop_background_bottom", "visible", footer.empty() ? 1 : 2);
+        mView->set("magicpop_background_bottom", "string", std::string(footer));
+        mView->set("magicpop_background", "x", source.bounds(background).right() / scale - 20);
+        mView->set("magicpopupmenu", "user0", std::max(1.f, anchor.top / scale));
+        mView->set("magicpopupmenu", "user1", 24);
+        mView->setVisible(true);
+        mView->render(size.width, size.height);
+    }
+}
