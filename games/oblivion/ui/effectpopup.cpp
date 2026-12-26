@@ -4,7 +4,7 @@
 #include <components/esm3/loadench.hpp>
 #include "effectpopup.hpp"
 
-#include <games/oblivion/rules/playermechanics.hpp>
+#include "characterdata.hpp"
 #include <games/oblivion/rules/crafting.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -154,7 +154,7 @@ namespace Oblivion::Ui
                 if (ESM4::AV::isSkill(effect.mActorValue)
                     && (code == ESM::fourCC("FOSK") || code == ESM::fourCC("DGSK")
                         || code == ESM::fourCC("DRSK") || code == ESM::fourCC("ABSK") || code == ESM::fourCC("RESK")))
-                    subject = ESM4::playerSkillName(ESM4::AV::skillIndex(effect.mActorValue));
+                    subject = skillLabel(MWBase::Environment::get().getWorld()->getStore(), effect.mActorValue);
                 if (!subject.empty() && mView)
                 {
                     auto generic = mView->string(ESM4::AV::isSkill(effect.mActorValue) ? "_skill" : "_attribute");

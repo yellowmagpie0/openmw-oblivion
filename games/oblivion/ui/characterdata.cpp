@@ -5,7 +5,6 @@
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <games/oblivion/rules/characterdefaults.hpp>
-#include <games/oblivion/rules/playermechanics.hpp>
 
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -34,6 +33,39 @@ namespace Oblivion::Ui
             if (Misc::StringUtils::ciEqual(setting.mEditorId, key) && settings.search(setting.mId) == &setting)
                 if (const auto* text = std::get_if<std::string>(&setting.mData))
                     return *text;
+        return {};
+    }
+
+    std::string skillLabel(const MWWorld::ESMStore& store, const ESM4::Skill& definition)
+    {
+        if (!definition.mFullName.empty())
+            return definition.mFullName;
+        // The stock SKIL records have EDID and no FULL. Prefer a localized
+        // setting, then split the words in the record's own identifier.
+        std::string_view id = definition.mEditorId;
+        if (id.starts_with("Skill"))
+            id.remove_prefix(5);
+        if (auto name = textSetting(store, "sSkillName" + std::string(id)); !name.empty())
+            return name;
+        std::string name;
+        for (std::size_t i = 0; i < id.size(); ++i)
+        {
+            const char c = id[i];
+            if (i && c >= 'A' && c <= 'Z' && id[i - 1] >= 'a' && id[i - 1] <= 'z')
+                name += ' ';
+            const bool preposition = i && i + 2 < id.size() && id.substr(i, 2) == "To"
+                && id[i + 2] >= 'A' && id[i + 2] <= 'Z';
+            name += preposition ? 't' : c;
+        }
+        return name;
+    }
+
+    std::string skillLabel(const MWWorld::ESMStore& store, unsigned actorValue)
+    {
+        const auto& definitions = store.get<ESM4::Skill>();
+        for (const auto& definition : definitions)
+            if (definition.mIndex == actorValue && definitions.search(definition.mId) == &definition)
+                return skillLabel(store, definition);
         return {};
     }
 
@@ -98,7 +130,7 @@ namespace Oblivion::Ui
             row.mId = *definition.mIndex;
             row.mSpecialization = definition.mData->mSpecialization;
             const auto index = ESM4::AV::skillIndex(row.mId);
-            row.mName = definition.mFullName.empty() ? ESM4::playerSkillName(index) : definition.mFullName;
+            row.mName = skillLabel(store, definition);
             for (const auto& sub : definition.mSubRecords)
             {
                 if (sub.mType == ESM::fourCC("DESC"))

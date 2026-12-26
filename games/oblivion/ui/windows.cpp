@@ -7,7 +7,6 @@
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/loadkeym.hpp>
 #include <components/esm4/loadskil.hpp>
-#include <games/oblivion/rules/playermechanics.hpp>
 
 #include <format>
 #include "windows.hpp"
@@ -93,8 +92,7 @@ namespace Oblivion
         auto* windows = dynamic_cast<MWGui::WindowManager*>(manager);
         if (!windows)
             return;
-        const auto name = skill.mFullName.empty() ? ESM4::playerSkillName(ESM4::AV::skillIndex(*skill.mIndex))
-                                                 : std::string_view(skill.mFullName);
+        const auto name = Ui::skillLabel(*MWBase::Environment::get().getESMStore(), skill);
         manager->showHudEvent(MWGui::HudEventKind::Gain, std::format("{} {}", name, after));
 
         // The winning SKIL owns both the illustration and four mastery messages.

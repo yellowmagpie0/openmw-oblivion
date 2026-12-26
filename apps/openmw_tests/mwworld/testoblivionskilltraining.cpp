@@ -1,5 +1,6 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/ui/characterdata.hpp>
 #include "apps/openmw/mwlua/luamanagerimp.hpp"
 #include "oblivionworldfixture.hpp"
 
@@ -34,6 +35,27 @@
 
 namespace
 {
+    TEST(OblivionSkillLabels, UsesSkillAndLocalizedRecordsOnAllPages)
+    {
+        MWWorld::ESMStore store;
+        ESM4::Skill skill{};
+        skill.mId = { 0x801, 0 };
+        skill.mEditorId = "SkillHandToHand";
+        skill.mIndex = ESM4::AV::HandToHand;
+        store.getWritable<ESM4::Skill>().insertStatic(skill, ESM::FormKey::content("test.esm", 0x801));
+        EXPECT_EQ(Oblivion::Ui::skillLabel(store, ESM4::AV::HandToHand), "Hand to Hand");
+        EXPECT_TRUE(Oblivion::Ui::skillLabel(store, ESM4::AV::LightArmor).empty());
+
+        ESM4::GameSetting label{};
+        label.mId = { 0x802, 0 };
+        label.mEditorId = "sSkillNameHandToHand";
+        label.mData = std::string("Localized setting");
+        store.getWritable<ESM4::GameSetting>().insertStatic(label, ESM::FormKey::content("test.esm", 0x802));
+        EXPECT_EQ(Oblivion::Ui::skillLabel(store, skill), "Localized setting");
+        skill.mFullName = "Localized record";
+        EXPECT_EQ(Oblivion::Ui::skillLabel(store, skill), "Localized record");
+    }
+
     struct TrainingFixture : TestingOpenMW::NativeWorldFixture
     {
         explicit TrainingFixture(bool major)

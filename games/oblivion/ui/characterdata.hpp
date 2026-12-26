@@ -10,6 +10,7 @@
 namespace ESM4
 {
     struct RawSubRecord;
+    struct Skill;
 }
 
 namespace MWWorld
@@ -21,6 +22,8 @@ namespace MWWorld
 namespace Oblivion::Ui
 {
     std::string textSetting(const MWWorld::ESMStore& store, std::string_view key);
+    std::string skillLabel(const MWWorld::ESMStore& store, const ESM4::Skill& definition);
+    std::string skillLabel(const MWWorld::ESMStore& store, unsigned actorValue);
     std::string recordText(const ESM4::RawSubRecord& sub);
 
     struct CharacterField
