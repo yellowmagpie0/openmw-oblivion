@@ -31,6 +31,7 @@ namespace Oblivion::Ui
     std::unique_ptr<MWGui::GameWindow> createReadingWindow(
         MWGui::MenuFactory menus, MWGui::WindowBase& controller, bool scroll);
     std::unique_ptr<MWGui::GameWindow> createPersuasionWindow(MWGui::MenuFactory menus);
+    std::unique_ptr<MWGui::GameWindow> createSpellShopWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createTrainingWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createDialogueWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createLevelWindow(MWGui::MenuFactory menus, MWGui::WindowBase& controller);

@@ -1,7 +1,7 @@
 #include "dialogue.hpp"
 #include "exchange.hpp"
 #include "numberpanel.hpp"
-#include "paneldialog.hpp"
+#include "haggle.hpp"
 #include "service.hpp"
 
 #include <apps/openmw/mwgui/countdialog.hpp>
@@ -57,26 +57,6 @@ namespace Oblivion::Ui
                 mView->set("negotiate_sell_text", "string",
                     std::format("{} {}%", mView->string("_sellingitemsat"), mTerms.unitPrice(100, false, value())));
                 NumberPanel::redraw();
-            }
-        };
-
-        class HaggleDialog final : public PanelDialog
-        {
-            Negotiation& selector() { return static_cast<Negotiation&>(*mPanel); }
-
-        public:
-            HaggleDialog(MenuFactory menus, std::function<void(int)> changed)
-            {
-                mPanel = std::make_unique<Negotiation>(*mMainWidget, menus, [this, changed = std::move(changed)] {
-                    setVisible(false);
-                    changed(selector().value());
-                }, [this] { setVisible(false); });
-            }
-
-            void show(const ESM4::BarterTerms& terms, int position)
-            {
-                selector().prepare(terms, position);
-                setVisible(true);
             }
         };
 
@@ -263,6 +243,20 @@ namespace Oblivion::Ui
                 mHaggle->show(*mTerms, mPosition);
             }
         };
+    }
+
+    HaggleDialog::HaggleDialog(MWGui::MenuFactory menus, std::function<void(int)> changed)
+    {
+        mPanel = std::make_unique<Negotiation>(*mMainWidget, menus, [this, changed = std::move(changed)] {
+            setVisible(false);
+            changed(static_cast<Negotiation&>(*mPanel).value());
+        }, [this] { setVisible(false); });
+    }
+
+    void HaggleDialog::show(const ESM4::BarterTerms& terms, int position)
+    {
+        static_cast<Negotiation&>(*mPanel).prepare(terms, position);
+        setVisible(true);
     }
 
     std::unique_ptr<GameWindow> createBarterWindow(MenuFactory menus, WindowBase& controller, InventoryWindow& inventory)

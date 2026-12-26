@@ -278,6 +278,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/spellrules.hpp
         world/merchantterms.cpp
         world/merchantterms.hpp
+        world/spellmerchant.cpp
+        world/spellmerchant.hpp
         world/oblivioninteraction.cpp
         world/oblivioninteraction.hpp
         world/oblivionskilltraining.cpp
@@ -322,6 +324,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/effectpopup.hpp
         ui/inventorypage.cpp
         ui/barter.cpp
+        ui/haggle.hpp
+        ui/spellshop.cpp
         ui/service.hpp
         ui/exchange.cpp
         ui/exchange.hpp

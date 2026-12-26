@@ -287,17 +287,26 @@ namespace Oblivion
     {
         if (!mLinkedDialogue)
             return DialogueManager::checkServiceRefused(callback, service);
-        if (service != Barter)
-            return false;
+        // WhichServiceMenu uses the TES4 menu indices. The shared service
+        // enumeration includes services from a different game.
+        int menu;
+        switch (service)
+        {
+            case Barter: menu = 0; break;
+            case Spells: menu = 1; break;
+            case Training: menu = 2; break;
+            case Repair: menu = 3; break;
+            case Enchanting: menu = 4; break;
+            default: return false;
+        }
         requireMutableRuntime();
         const RuntimeCall call(mActiveCalls);
         auto* world = dynamic_cast<MWWorld::World*>(
             static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
         auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         const auto topic = world ? world->getStore().findEsm4FormKey("ServiceRefusal") : std::nullopt;
-        constexpr int barterMenu = 0;
         const auto info = scripts && topic
-            ? scripts->selectNativeDialogueInfo(*topic, mActor, world->getPlayerPtr(), barterMenu) : std::nullopt;
+            ? scripts->selectNativeDialogueInfo(*topic, mActor, world->getPlayerPtr(), menu) : std::nullopt;
         if (!info)
             return false;
         executeNativeDialogue(*info, callback);
