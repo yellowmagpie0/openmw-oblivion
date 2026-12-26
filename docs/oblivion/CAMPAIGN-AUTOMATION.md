@@ -24,6 +24,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 75 passed all cipher conversations and stopped after 42
+chapters. Probe 795 read Silver Dagger as Silwer Daaacr. Runs 796
+and 797 recognized the weapon and verified Recovered from both Altar
+saves on attempt one. Run 797 then stalled taking the Xarxes.
+
 Run 793 reached Tar-Meena but selected Mysterium Xarxes where
 Mankar Camoran and Mysterium Xarxes wrapped onto two lines. Run 794
 recognized reply 022B3D, asked about Mythic Dawn below it and reused

@@ -1175,6 +1175,9 @@ def equip_weapon(g, name, *, ammo=False):
     def matches(label):
         key = ''.join(c for c in name.lower() if c.isalpha())
         text = ''.join(c for c in label.lower() if c.isalpha())
+        # The Oblivion font flattens both g descenders in the dagger label.
+        if name == 'Silver Dagger' and re.fullmatch('sil[vw][eo]rda[ga]{2}[ec]r', text):
+            return True
         return key in text or SequenceMatcher(None, key, text).ratio() > .85
 
     g.key('Tab')

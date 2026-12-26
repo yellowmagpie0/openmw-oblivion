@@ -52,6 +52,21 @@ class CourseTest(unittest.TestCase):
                             call.key('1'), call.dialogue(g.move.return_value, '0275c6'), call.shot('cover')])
         g.save.assert_called_once_with('Guest')
 
+    @patch('oblivion_campaign_map.Text')
+    @patch('oblivion_campaign_map.screen')
+    @patch.object(course.time, 'sleep')
+    def test_silver_dagger_tooltip_and_equipped_title(self, sleep, screen, text):
+        for title in ('Silwer Daaaer', 'Silver Longsword'):
+            g = Mock()
+            text.return_value.read.side_effect = ['Silver Mace', '! Silwer Daaacr |', title]
+            if title == 'Silver Longsword':
+                with self.assertRaisesRegex(RuntimeError, 'Equipped Silver Longsword'):
+                    course.equip_weapon(g, 'Silver Dagger')
+            else:
+                course.equip_weapon(g, 'Silver Dagger')
+                g.key.assert_called_with('Escape')
+            g.click.assert_any_call(155, 476)
+
     @patch("oblivion_campaign_map.Text")
     @patch("oblivion_campaign_map.screen")
     @patch.object(course.time, 'sleep')
