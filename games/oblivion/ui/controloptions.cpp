@@ -1,4 +1,5 @@
 #include "options.hpp"
+#include "calendartext.hpp"
 #include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -41,7 +42,7 @@ namespace Oblivion::Ui
             if (action == A_Activate)
                 return view.string("_activate");
             if (action == A_Rest)
-                return view.string("_rest");
+                return waitLabel(view.string("_rest"), view.string("_saveonrest"), view.string("_saveonwait"));
             if (action == A_Journal)
                 return view.string("_map");
             if (action == A_ToggleWeapon)

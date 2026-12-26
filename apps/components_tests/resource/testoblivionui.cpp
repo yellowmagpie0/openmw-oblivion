@@ -1,3 +1,4 @@
+#include <games/oblivion/ui/calendartext.hpp>
 #include <games/oblivion/ui/effecttext.hpp>
 #include <games/oblivion/ui/menubackground.hpp>
 #include <games/oblivion/ui/oblivionui.hpp>
@@ -8,6 +9,39 @@
 
 namespace
 {
+    TEST(OblivionUi, WaitLabelReusesTheTranslatedSaveActions)
+    {
+        using Oblivion::Ui::waitLabel;
+        EXPECT_EQ(waitLabel("Rest", "Save on Rest:", "Save on Wait:"), "Wait");
+        EXPECT_EQ(waitLabel("R", "R — X", "W — X"), "W");
+        EXPECT_EQ(waitLabel("R", "X", "Y"), "R");
+        EXPECT_EQ(waitLabel("R", "X R:", "X :"), "R");
+        EXPECT_EQ(waitLabel("R", "X R:", "Y W:"), "R");
+    }
+
+    TEST(OblivionUi, TimeUsesInstalledPeriodMarkersAndHandlesMidnightAndNoon)
+    {
+        using Oblivion::Ui::clockTime;
+        constexpr std::string_view order = "6:00 AA, 1:00 BB.";
+        EXPECT_EQ(clockTime(0, order), "12:00 bb");
+        EXPECT_EQ(clockTime(719, order), "11:59 bb");
+        EXPECT_EQ(clockTime(720, order), "12:00 aa");
+        EXPECT_EQ(clockTime(1439, order), "11:59 aa");
+        EXPECT_EQ(clockTime(775, {}), "12:55");
+        EXPECT_EQ(clockTime(86, "1:26 PM"), "01:26");
+        EXPECT_EQ(clockTime(1380, "1:26 PM, 2:23 PM"), "23:00");
+    }
+
+    TEST(OblivionUi, CalendarUsesOnlyTheEraFromTheDatedHeading)
+    {
+        using Oblivion::Ui::eraPrefix;
+        EXPECT_EQ(eraPrefix("<font face=5>\n2 Month 3E431<BR>"), "3E");
+        EXPECT_EQ(eraPrefix("<br>13 Month 4G125"), "4G");
+        EXPECT_TRUE(eraPrefix("<br>1 Month 433").empty());
+        EXPECT_TRUE(eraPrefix("<br>1 Month 4E").empty());
+        EXPECT_TRUE(eraPrefix({}).empty());
+    }
+
     TEST(OblivionUi, WorldTintFollowsPlayerPagesAndLockpicking)
     {
         using namespace MWGui;
