@@ -1,0 +1,248 @@
+#include "magicapplication.hpp"
+
+#include <games/oblivion/state/runtimestate.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace ESM4
+{
+    namespace
+    {
+        using ESM::fourCC;
+        enum class Action { None, Damage, Restore, Raise, Lower, Light, CurePoison, CureParalysis, CureDisease, Dispel };
+        struct Operation
+        {
+            Action mAction = Action::None;
+            unsigned mTarget = 0;
+            bool mBinary = false;
+        };
+
+        Operation operation(std::uint32_t code, std::uint32_t value)
+        {
+            switch (code)
+            {
+                case fourCC("DGHE"):
+                case fourCC("FIDG"):
+                case fourCC("FRDG"):
+                case fourCC("SHDG"):
+                case fourCC("ABHE"): return { Action::Damage, AV::Health };
+                case fourCC("DGSP"):
+                case fourCC("ABSP"): return { Action::Damage, AV::Magicka };
+                case fourCC("DGFA"):
+                case fourCC("ABFA"): return { Action::Damage, AV::Fatigue };
+                case fourCC("REHE"): return { Action::Restore, AV::Health };
+                case fourCC("RESP"): return { Action::Restore, AV::Magicka };
+                case fourCC("REFA"): return { Action::Restore, AV::Fatigue };
+                case fourCC("DGAT"): return { value <= AV::Luck ? Action::Damage : Action::None, value };
+                case fourCC("REAT"): return { value <= AV::Luck ? Action::Restore : Action::None, value };
+                case fourCC("DGSK"): return { AV::isSkill(value) ? Action::Damage : Action::None, value };
+                case fourCC("RESK"): return { AV::isSkill(value) ? Action::Restore : Action::None, value };
+                case fourCC("FOHE"): return { Action::Raise, AV::Health };
+                case fourCC("FOSP"): return { Action::Raise, AV::Magicka };
+                case fourCC("FOFA"): return { Action::Raise, AV::Fatigue };
+                case fourCC("FOAT"): return { value <= AV::Luck ? Action::Raise : Action::None, value };
+                case fourCC("FOSK"): return { AV::isSkill(value) ? Action::Raise : Action::None, value };
+                case fourCC("DRHE"): return { Action::Lower, AV::Health };
+                case fourCC("DRSP"): return { Action::Lower, AV::Magicka };
+                case fourCC("DRFA"): return { Action::Lower, AV::Fatigue };
+                case fourCC("ABAT"):
+                case fourCC("DRAT"): return { value <= AV::Luck ? Action::Lower : Action::None, value };
+                case fourCC("ABSK"):
+                case fourCC("DRSK"): return { AV::isSkill(value) ? Action::Lower : Action::None, value };
+                case fourCC("SHLD"): return { Action::Raise, AV::DefendBonus };
+                case fourCC("BRDN"): return { Action::Raise, AV::Encumbrance };
+                case fourCC("FTHR"): return { Action::Lower, AV::Encumbrance };
+                case fourCC("CHML"): return { Action::Raise, AV::Chameleon };
+                case fourCC("INVI"): return { Action::Raise, AV::Invisibility, true };
+                case fourCC("NEYE"): return { Action::Raise, AV::NightEyeBonus, true };
+                case fourCC("WABR"): return { Action::Raise, AV::WaterBreathing, true };
+                case fourCC("WAWA"): return { Action::Raise, AV::WaterWalking, true };
+                case fourCC("PARA"): return { Action::Raise, AV::Paralysis, true };
+                case fourCC("SLNC"): return { Action::Raise, AV::Silence, true };
+                case fourCC("DTCT"): return { Action::Raise, AV::DetectLifeRange };
+                case fourCC("TELE"): return { Action::Raise, AV::Telekinesis };
+                case fourCC("SABS"): return { Action::Raise, AV::SpellAbsorbChance };
+                case fourCC("RFLC"): return { Action::Raise, AV::SpellReflectChance };
+                case fourCC("REDG"): return { Action::Raise, AV::ReflectDamage };
+                case fourCC("FISH"):
+                case fourCC("RSFI"): return { Action::Raise, AV::ResistFire };
+                case fourCC("FRSH"):
+                case fourCC("RSFR"): return { Action::Raise, AV::ResistFrost };
+                case fourCC("LISH"):
+                case fourCC("RSSH"): return { Action::Raise, AV::ResistShock };
+                case fourCC("RSDI"): return { Action::Raise, AV::ResistDisease };
+                case fourCC("RSMA"): return { Action::Raise, AV::ResistMagic };
+                case fourCC("RSNW"): return { Action::Raise, AV::ResistNormalWeapons };
+                case fourCC("RSPA"): return { Action::Raise, AV::ResistParalysis };
+                case fourCC("RSPO"): return { Action::Raise, AV::ResistPoison };
+                case fourCC("WKFI"): return { Action::Lower, AV::ResistFire };
+                case fourCC("WKFR"): return { Action::Lower, AV::ResistFrost };
+                case fourCC("WKSH"): return { Action::Lower, AV::ResistShock };
+                case fourCC("WKDI"): return { Action::Lower, AV::ResistDisease };
+                case fourCC("WKMA"): return { Action::Lower, AV::ResistMagic };
+                case fourCC("WKNW"): return { Action::Lower, AV::ResistNormalWeapons };
+                case fourCC("WKPO"): return { Action::Lower, AV::ResistPoison };
+                case fourCC("LGHT"): return { Action::Light };
+                case fourCC("CUPO"): return { Action::CurePoison };
+                case fourCC("CUPA"): return { Action::CureParalysis };
+                case fourCC("CUDI"): return { Action::CureDisease };
+                case fourCC("DSPL"): return { Action::Dispel };
+                default: return {};
+            }
+        }
+
+        void change(RuntimeActorValues& values, unsigned index, ActorValueModifier type, float amount)
+        {
+            auto& state = values.mValues.at(index);
+            state = changeActorValueModifier(state, values.mOwner, static_cast<std::uint8_t>(index), type, amount);
+        }
+
+        void modify(RuntimeActorValues& values, const TimedMagic& effect, float direction)
+        {
+            const auto op = operation(effect.mCode, effect.mActorValue);
+            if (op.mAction != Action::Raise && op.mAction != Action::Lower)
+                return;
+            const float delta = direction * effect.mMagnitude * (op.mAction == Action::Raise ? 1.f : -1.f);
+            change(values, op.mTarget, ActorValueModifier::Maximum, delta);
+            if (effect.mCode == fourCC("FISH") || effect.mCode == fourCC("FRSH") || effect.mCode == fourCC("LISH"))
+                change(values, AV::DefendBonus, ActorValueModifier::Maximum, delta);
+        }
+
+        void remove(RuntimeActorValues& values, auto matches)
+        {
+            std::erase_if(values.mTimedMagic, [&](const auto& effect) {
+                if (!matches(effect))
+                    return false;
+                modify(values, effect, -1.f);
+                return true;
+            });
+        }
+
+        std::uint32_t nextApplication(const RuntimeActorValues& values)
+        {
+            std::uint32_t result = values.mTimedMagic.empty() ? 1 : values.mTimedMagic.back().mApplication + 1;
+            while (result == 0 || std::ranges::find(values.mTimedMagic, result, &TimedMagic::mApplication)
+                != values.mTimedMagic.end())
+                ++result;
+            return result;
+        }
+    }
+
+    bool supportsTimedMagic(const SpellEffect& effect)
+    {
+        return !effect.mScriptEffect && operation(effect.mId, effect.mActorValue).mAction != Action::None
+            && effect.mMagnitude <= 65535 && effect.mDuration <= 65535;
+    }
+
+    bool harmfulMagic(std::uint32_t code)
+    {
+        if (code == fourCC("FTHR"))
+            return false;
+        const auto action = operation(code, code == fourCC("DGSK") || code == fourCC("DRSK")
+            || code == fourCC("ABSK") ? AV::Armorer : AV::Strength).mAction;
+        return action == Action::Damage || action == Action::Lower || code == fourCC("BRDN")
+            || code == fourCC("PARA") || code == fourCC("SLNC");
+    }
+
+    unsigned activePotionCount(const RuntimeActorValues& recipient)
+    {
+        std::uint32_t previous = 0;
+        unsigned count = 0;
+        for (const auto& effect : recipient.mTimedMagic)
+            if (effect.mOrigin == MagicOrigin::Potion && effect.mApplication != previous)
+            {
+                previous = effect.mApplication;
+                ++count;
+            }
+        return count;
+    }
+
+    void removeTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin)
+    {
+        remove(recipient, [&](const TimedMagic& effect) { return effect.mSource == source && effect.mOrigin == origin; });
+    }
+
+    bool applyTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin,
+        std::span<const SpellEffect> effects, float strength)
+    {
+        if (effects.empty() || !std::ranges::all_of(effects, supportsTimedMagic)
+            || !std::isfinite(strength) || strength < 0.f)
+            return false;
+        if (origin == MagicOrigin::Spell || origin == MagicOrigin::Apparel)
+            removeTimedMagic(recipient, source, origin);
+        const auto application = nextApplication(recipient);
+        for (const auto& entry : effects)
+        {
+            const auto op = operation(entry.mId, entry.mActorValue);
+            const float delta = std::clamp(op.mBinary ? 1.f : entry.mMagnitude * strength, 0.f, 65535.f);
+            switch (op.mAction)
+            {
+                case Action::CurePoison:
+                    recipient.mWeaponPoisonEffects.clear();
+                    remove(recipient, [](const TimedMagic& effect) { return effect.mOrigin == MagicOrigin::Poison; });
+                    continue;
+                case Action::CureParalysis:
+                    remove(recipient, [](const TimedMagic& effect) { return effect.mCode == fourCC("PARA"); });
+                    continue;
+                case Action::Dispel:
+                    remove(recipient, [&](const TimedMagic& effect) {
+                        return effect.mOrigin == MagicOrigin::Spell && effect.mMagnitude <= delta;
+                    });
+                    continue;
+                case Action::CureDisease:
+                    // Known diseases belong to the spell list, handled by the world adapter.
+                    continue;
+                case Action::Restore:
+                    if (entry.mDuration == 0)
+                    {
+                        change(recipient, op.mTarget, ActorValueModifier::Damage, delta);
+                        continue;
+                    }
+                    break;
+                default: break;
+            }
+            if (strength == 0.f || delta == 0.f)
+                continue;
+            // Zero-duration damage goes through the same actor life and
+            // attribution path as the final tick of a timed attack.
+            TimedMagic effect{ source, origin, application, entry.mId, op.mTarget, delta,
+                static_cast<float>(std::max(1u, entry.mDuration)), 0.f };
+            effect.validate();
+            modify(recipient, effect, 1.f);
+            recipient.mTimedMagic.push_back(std::move(effect));
+        }
+        return true;
+    }
+
+    float advanceTimedMagic(RuntimeActorValues& recipient, float seconds, bool dead)
+    {
+        if (!std::isfinite(seconds) || seconds < 0.f)
+            throw std::invalid_argument("Invalid active magic frame time");
+        float healthDamage = 0.f;
+        std::erase_if(recipient.mTimedMagic, [&](TimedMagic& effect) {
+            if (effect.mOrigin == MagicOrigin::Apparel)
+                return false;
+            if (!dead)
+            {
+                const auto op = operation(effect.mCode, effect.mActorValue);
+                const float amount = std::min(effect.mDuration - effect.mElapsed, seconds);
+                if (op.mAction == Action::Damage || op.mAction == Action::Restore)
+                {
+                    const float delta = amount * effect.mMagnitude * (op.mAction == Action::Damage ? -1.f : 1.f);
+                    if (op.mTarget == AV::Health && delta < 0.f)
+                        healthDamage -= delta;
+                    else
+                        change(recipient, op.mTarget, ActorValueModifier::Damage, delta);
+                }
+                effect.mElapsed += amount;
+                if (effect.mElapsed < effect.mDuration)
+                    return false;
+            }
+            modify(recipient, effect, -1.f);
+            return true;
+        });
+        return healthDamage;
+    }
+}

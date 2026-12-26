@@ -1,0 +1,89 @@
+#include <games/oblivion/rules/magicapplication.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
+
+#include <gtest/gtest.h>
+
+namespace
+{
+    using namespace ESM4;
+    struct TimedApplications : testing::Test
+    {
+        RuntimeActorValues mActor;
+        ESM::FormKey mSource = ESM::FormKey::dynamic("shared-item", 2);
+        TimedApplications()
+        {
+            mActor.mActor = ESM::FormKey::dynamic("player", 1);
+            mActor.mOwner = ActorValueOwner::Player;
+        }
+
+        float maximum(unsigned i) const { return mActor.mValues.at(i).mModifiers[0].value_or(0.f); }
+    };
+
+    TEST_F(TimedApplications, MixtureAppliesAndExpiresEveryContributionOnce)
+    {
+        const std::array<SpellEffect, 3> effects{ {
+            { ESM::fourCC("FOAT"), 8, 0, 6, 0, AV::Strength, {} },
+            { ESM::fourCC("DRAT"), 3, 0, 3, 0, AV::Strength, {} },
+            { ESM::fourCC("REHE"), 2, 0, 8, 0, AV::Health, {} },
+        } };
+        mActor.mValues[AV::Health].mModifiers[2] = -9;
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Potion, effects));
+        EXPECT_EQ(activePotionCount(mActor), 1);
+        EXPECT_EQ(maximum(AV::Strength), 5);
+        EXPECT_EQ(advanceTimedMagic(mActor, 3.f, false), 0.f);
+        EXPECT_EQ(maximum(AV::Strength), 8);
+        EXPECT_FLOAT_EQ(*mActor.mValues[AV::Health].mModifiers[2], -3.f);
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Potion, effects));
+        EXPECT_EQ(activePotionCount(mActor), 2);
+        EXPECT_EQ(maximum(AV::Strength), 13);
+        advanceTimedMagic(mActor, 10.f, false);
+        EXPECT_EQ(activePotionCount(mActor), 0);
+        EXPECT_EQ(maximum(AV::Strength), 0);
+        EXPECT_FLOAT_EQ(*mActor.mValues[AV::Health].mModifiers[2], 0.f);
+    }
+
+    TEST_F(TimedApplications, PoisonOwnershipAndCureDoNotRemoveUnrelatedEffects)
+    {
+        const std::array<SpellEffect, 2> poison{ {
+            { ESM::fourCC("DGHE"), 5, 0, 6, 0, AV::Health, {} },
+            { ESM::fourCC("SLNC"), 0, 0, 8, 0, AV::Silence, {} },
+        } };
+        const std::array<SpellEffect, 1> cure{ { { ESM::fourCC("CUPO"), 0, 0, 0, 0, 0, {} } } };
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Poison, poison));
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Spell, poison));
+        EXPECT_EQ(maximum(AV::Silence), 2);
+        EXPECT_FLOAT_EQ(advanceTimedMagic(mActor, 2.f, false), 20.f);
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Potion, cure));
+        EXPECT_EQ(maximum(AV::Silence), 1);
+        EXPECT_FLOAT_EQ(advanceTimedMagic(mActor, 20.f, false), 20.f);
+        EXPECT_TRUE(mActor.mTimedMagic.empty());
+        EXPECT_EQ(maximum(AV::Silence), 0);
+    }
+
+    TEST_F(TimedApplications, RecastingAndTakingOffApparelPreserveOtherOwners)
+    {
+        const std::array<SpellEffect, 1> effects{ { { ESM::fourCC("FRSH"), 10, 0, 20, 0, 0, {} } } };
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Spell, effects));
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Spell, effects));
+        EXPECT_EQ(maximum(AV::ResistFrost), 10);
+        EXPECT_EQ(maximum(AV::DefendBonus), 10);
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Apparel, effects));
+        EXPECT_EQ(maximum(AV::ResistFrost), 20);
+        advanceTimedMagic(mActor, 30.f, false);
+        EXPECT_EQ(maximum(AV::ResistFrost), 10);
+        removeTimedMagic(mActor, mSource, MagicOrigin::Apparel);
+        EXPECT_EQ(maximum(AV::ResistFrost), 0);
+        EXPECT_EQ(maximum(AV::DefendBonus), 0);
+    }
+
+    TEST_F(TimedApplications, UnknownAndInvalidEffectsDoNotApplyPartialMixtures)
+    {
+        const std::array<SpellEffect, 2> effects{ {
+            { ESM::fourCC("BRDN"), 22, 0, 9, 0, AV::Encumbrance, {} },
+            { ESM::fourCC("FOAT"), 2, 0, 3, 0, AV::Count, {} },
+        } };
+        EXPECT_FALSE(applyTimedMagic(mActor, mSource, MagicOrigin::Potion, effects));
+        EXPECT_EQ(maximum(AV::Encumbrance), 0);
+        EXPECT_TRUE(mActor.mTimedMagic.empty());
+    }
+}
