@@ -1,10 +1,70 @@
 #include <games/oblivion/ui/tilemenu.hpp>
 
+#include <components/vfs/bsaarchive.hpp>
+#include <components/vfs/manager.hpp>
+#include <components/vfs/recursivedirectoryiterator.hpp>
+
 #include <gtest/gtest.h>
+
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
 
 namespace
 {
     using Oblivion::Ui::TileMenu;
+
+    // Keep the default suite independent of proprietary content. Opt in by
+    // pointing OBLIVION_UI_DATA at a local installation's Data directory.
+    std::vector<std::filesystem::path> installedArchives()
+    {
+        if (const char* data = std::getenv("OBLIVION_UI_DATA"); data && *data)
+            return { std::filesystem::path(data) / "Oblivion - Misc.bsa" };
+        return {};
+    }
+
+    class InstalledOblivionMenus : public testing::TestWithParam<std::filesystem::path>
+    {
+    };
+
+    GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(InstalledOblivionMenus);
+    INSTANTIATE_TEST_SUITE_P(Stock, InstalledOblivionMenus, testing::ValuesIn(installedArchives()));
+
+    TEST_P(InstalledOblivionMenus, EvaluateEveryMenuAndIncludedPrefab)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        int documents = 0;
+        for (const auto& entry : manager.getRecursiveDirectoryIterator(std::string_view("menus/")))
+        {
+            const auto path = entry.value();
+            if (!path.ends_with(".xml") || path.starts_with("menus/prefabs/"))
+                continue;
+            // These four legacy files contain only a comment.
+            if (path == "menus/scroll_menu.xml" || path == "menus/birthsign_menu.xml"
+                || path == "menus/chargen/attributes_menu.xml" || path == "menus/chargen/specilization_menu.xml")
+                continue;
+            SCOPED_TRACE(path);
+            TileMenu menu(manager, path);
+            for (float width : { 1280.f, 1536.f, 960.f * 16 / 9 })
+            {
+                SCOPED_TRACE(width);
+                menu.layout(width, 960, [](const auto&) { return std::pair{ 90.f, 28.f }; });
+                const auto inspect = [&](const auto& self, const TileMenu::Tile& tile) -> void {
+                    for (const auto* key : { "x", "y", "width", "height", "visible", "alpha" })
+                        EXPECT_TRUE(std::isfinite(menu.number(tile, key))) << TileMenu::name(tile) << " " << key;
+                    menu.value(tile, "string");
+                    menu.value(tile, "filename");
+                    for (const auto* child : menu.children(tile))
+                        self(self, *child);
+                };
+                inspect(inspect, menu.root());
+            }
+            ++documents;
+        }
+        EXPECT_GE(documents, 63);
+    }
 
     TEST(OblivionTiles, PrefabsForwardReferencesAndDynamicTextMetrics)
     {
