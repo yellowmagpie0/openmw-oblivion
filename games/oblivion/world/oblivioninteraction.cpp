@@ -1,4 +1,5 @@
 #include <games/oblivion/audio/menusound.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -1712,6 +1713,7 @@ namespace MWWorld
                 state.mCustomState["locked"] = false;
                 state.mCustomState["unlocked_with_key"] = true;
                 Oblivion::playMenuSound(gameWorld.mStore, "DRSLockOpen");
+                Oblivion::notifyUsedKey(gameWorld.mStore, lockKey, isDoor);
             }
             else
             {
@@ -1859,7 +1861,7 @@ namespace MWWorld
                 }
                 if (state.mInventory.empty())
                 {
-                    message("Empty");
+                    Oblivion::notifyEmpty(gameWorld.mStore, ptr.getClass().getName(ptr), false);
                     report("empty");
                     break;
                 }
@@ -1903,7 +1905,7 @@ namespace MWWorld
                     harvested != state.mCustomState.end() && std::get_if<bool>(&harvested->second)
                     && *std::get_if<bool>(&harvested->second))
                 {
-                    message("Nothing to harvest");
+                    Oblivion::notifyEmpty(gameWorld.mStore, ptr.getClass().getName(ptr), true);
                     report("empty");
                     break;
                 }
@@ -1911,7 +1913,7 @@ namespace MWWorld
                 const ESM::FormKey ingredient = resolver.toFormKey(flora->mIngredient);
                 if (ingredient.isNull())
                 {
-                    message("Nothing to harvest");
+                    Oblivion::notifyEmpty(gameWorld.mStore, ptr.getClass().getName(ptr), true);
                     report("empty");
                     break;
                 }
@@ -1929,7 +1931,7 @@ namespace MWWorld
                 }
                 else
                 {
-                    message("Nothing to harvest");
+                    Oblivion::notifyEmpty(gameWorld.mStore, ptr.getClass().getName(ptr), true);
                     report("harvest_failed");
                 }
                 break;
@@ -1942,7 +1944,6 @@ namespace MWWorld
                     if (const auto* value = std::get_if<std::int64_t>(&existing->second))
                         count = *value;
                 state.mCustomState["activation_count"] = count + 1;
-                message("Activated: " + std::string(ptr.getClass().getName(ptr)));
                 report("activated");
                 break;
             }

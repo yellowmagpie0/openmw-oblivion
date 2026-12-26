@@ -6,7 +6,8 @@
 #include <string_view>
 
 namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct TradeRules; struct DialogueRules; struct ConsoleRules; }
-namespace MWWorld { class World; }
+namespace ESM { class RefId; }
+namespace MWWorld { class ESMStore; class World; }
 namespace ESM4 { struct Quest; struct RuntimeQuestJournalStage; struct Skill; }
 
 namespace Oblivion
@@ -21,6 +22,8 @@ namespace Oblivion
     void expandActionNames(std::string& body);
     void notifySkillChange(const ESM4::Skill& skill, int before, int after);
     void notifyLevelReady(int nextLevel);
+    void notifyUsedKey(const MWWorld::ESMStore& store, const ESM::RefId& key, bool door);
+    void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest);
     void showSubtitle(std::string_view text, double duration, bool fromMenu);
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
         const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished);

@@ -5,6 +5,7 @@
 #include <apps/openmw/mwinput/actions.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <components/esm4/loadqust.hpp>
+#include <components/esm4/loadkeym.hpp>
 #include <components/esm4/loadskil.hpp>
 #include <games/oblivion/rules/playermechanics.hpp>
 
@@ -119,6 +120,35 @@ namespace Oblivion
             expandActionNames(perk.mText);
             perk.mIcon = text(ESM::fourCC("ICON"));
             windows->queueGameNotification(std::move(perk));
+        }
+    }
+
+    void notifyUsedKey(const MWWorld::ESMStore& store, const ESM::RefId& key, bool door)
+    {
+        const auto* record = store.get<ESM4::Key>().search(key);
+        if (!record || record->mFullName.empty())
+            return;
+        auto prefix = door ? Ui::textSetting(store, "sOpenWithKey") : std::string{};
+        if (!prefix.empty() && !prefix.ends_with(' '))
+            prefix += ' ';
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+            windows->messageBox(prefix + record->mFullName);
+    }
+
+    void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest)
+    {
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+        {
+            auto text = harvest ? Ui::textSetting(store, "sFloraFailureMessage") : std::string{};
+            Misc::StringUtils::replaceAll(text, "%s", name);
+            if (text.empty())
+            {
+                const auto none = windows->getGameSettingString("Interface:None", {});
+                if (none.empty())
+                    return;
+                text = name.empty() ? std::string(none) : std::format("{} ({})", name, none);
+            }
+            windows->messageBox(text);
         }
     }
 

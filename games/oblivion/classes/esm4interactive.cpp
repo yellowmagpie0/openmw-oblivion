@@ -1,6 +1,7 @@
 #include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include "esm4interactive.hpp"
 
 #include <apps/openmw/mwclass/actorrules.hpp>
@@ -653,7 +654,7 @@ namespace MWClass
             {
                 ptr.getCellRef().unlock();
                 if (actor == world->getPlayerPtr())
-                    MWBase::Environment::get().getWindowManager()->messageBox("Key used");
+                    Oblivion::notifyUsedKey(world->getStore(), key, true);
             }
             // An authorized scripted passage leaves the lock intact for subsequent activators.
             else if (!canUseScriptedPortal(*world, ptr, actor)
