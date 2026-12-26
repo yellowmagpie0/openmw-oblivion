@@ -1,4 +1,5 @@
 #include "racedata.hpp"
+#include "characterdata.hpp"
 
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
@@ -8,6 +9,7 @@
 #include <components/esm4/loadhair.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
+#include <components/esm4/loadspel.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
 #include <algorithm>
@@ -185,10 +187,61 @@ namespace Oblivion::Ui
             { mDraft.mFace.mShape.begin(), mDraft.mFace.mShape.end() });
     }
 
-    void RaceData::setAge(const ESM4::FaceGenAgeControl& control, float target)
+    void RaceData::setAge(const ESM4::FaceGenControls& controls, float target)
     {
-        const ESM4::FaceGenControl axis{ {}, control.mShapeWeights };
-        setValue(0, axis, value(0, axis) + target - age(control));
+        auto& face = mDraft.mFace;
+        const float delta = target - age(controls.mAge);
+        std::vector<float> shape(face.mShape.begin(), face.mShape.end());
+        std::vector<float> texture(face.mTexture.begin(), face.mTexture.end());
+        controls.mAge.adjust(shape, delta, controls.mGender);
+        controls.mTextureAge.adjust(texture, delta, controls.mTextureGender);
+        copyCoefficients(face.mShape, shape);
+        copyCoefficients(face.mTexture, texture);
+    }
+
+    void RaceData::flipGender(const ESM4::FaceGenControls& controls)
+    {
+        // The NPC_ projections encode a signed displacement from neutral.
+        // Race-specific face geometry remains a separate render-time offset.
+        auto& face = mDraft.mFace;
+        std::vector<float> shape(face.mShape.begin(), face.mShape.end());
+        std::vector<float> texture(face.mTexture.begin(), face.mTexture.end());
+        controls.mGender.adjust(shape, -2.f * controls.mGender.evaluate(shape), controls.mAge);
+        controls.mTextureGender.adjust(texture, -2.f * controls.mTextureGender.evaluate(texture), controls.mTextureAge);
+        copyCoefficients(face.mShape, shape);
+        copyCoefficients(face.mTexture, texture);
+    }
+
+    std::string RaceData::description(MWWorld::World& world) const
+    {
+        const auto& race = *mDraft.mRace;
+        auto result = race.mDesc;
+        const auto skills = characterSkills(world);
+        std::string bonuses;
+        for (auto bonus : *race.mTES4SkillBonuses)
+        {
+            const auto it = std::ranges::find(skills, static_cast<unsigned>(bonus.mSkill), &CharacterSkill::mId);
+            if (it == skills.end() || bonus.mBonus == 0)
+                continue;
+            if (!bonuses.empty())
+                bonuses += ", ";
+            bonuses += it->mName + (bonus.mBonus > 0 ? " +" : " ") + std::to_string(bonus.mBonus);
+        }
+        if (!bonuses.empty())
+            result += "\n\n" + bonuses;
+        std::string powers;
+        for (auto id : race.mBonusSpells)
+        {
+            const auto* spell = world.getStore().get<ESM4::Spell>().search(id);
+            if (!spell || spell->mFullName.empty())
+                continue;
+            if (!powers.empty())
+                powers += ", ";
+            powers += spell->mFullName;
+        }
+        if (!powers.empty())
+            result += "\n\n" + powers;
+        return result;
     }
 
     float RaceData::value(int group, const ESM4::FaceGenControl& control) const

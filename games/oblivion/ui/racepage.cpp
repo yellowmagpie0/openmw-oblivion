@@ -231,7 +231,7 @@ namespace Oblivion::Ui
             {
                 if (!mControls.mAge.mShapeWeights.empty())
                     slider(mView->string("_age"), (mData.age(mControls.mAge) - 18.f) / 62.f,
-                        [this](float v) { mData.setAge(mControls.mAge, 18.f + v * 62.f); });
+                        [this](float v) { mData.setAge(mControls, 18.f + v * 62.f); });
                 if (!mControls.mGroups[2].empty())
                     button(mView->string("_complexion"), [this] { show(Page::Complexion); });
                 button(mView->string("_random"), [this] { edit([this] { mData.randomize(world()); }); });
@@ -242,6 +242,8 @@ namespace Oblivion::Ui
                         face.mShape = mOriginal.mFace.mShape;
                         face.mAsymmetry = mOriginal.mFace.mAsymmetry;
                         face.mTexture = mOriginal.mFace.mTexture;
+                        if (mData.mDraft.mFemale != mOriginal.mFemale)
+                            mData.flipGender(mControls);
                     });
                 });
                 std::vector<std::string> names;
@@ -284,7 +286,10 @@ namespace Oblivion::Ui
                 if (mPage != Page::Main)
                     return controls();
                 toggle("_gender", mData.genderName(), [this](int step) {
-                    edit([&] { mData.select(world(), step, true); });
+                    edit([&] {
+                        mData.select(world(), step, true);
+                        mData.flipGender(mControls);
+                    });
                 });
                 toggle("_race", mData.mDraft.mRace->mFullName, [this](int step) {
                     edit([&] { mData.select(world(), step, false); });
@@ -294,8 +299,8 @@ namespace Oblivion::Ui
                 const auto eye = std::ranges::find(mData.mEyes, mData.mDraft.mFace.mEyes, &RaceChoice::mId);
                 toggle("_eyes", eye == mData.mEyes.end() ? mView->string("_none") : eye->mName,
                     [this](int step) { choose(false, step); });
-                button(mData.mDraft.mRace->mFullName, [this] {
-                    Environment::get().getWindowManager()->interactiveMessageBox(mData.mDraft.mRace->mDesc,
+                button(mView->string("_skills"), [this] {
+                    Environment::get().getWindowManager()->interactiveMessageBox(mData.description(world()),
                         { mView->string("_ok") }, false, 0);
                 });
             }
@@ -392,6 +397,8 @@ namespace Oblivion::Ui
                             return slide(i, x, true);
             }
 
+            void beginDrag(MyGUI::Widget*, int, int, MyGUI::MouseButton) { mDrag = -1; }
+
             void bindRow(int i)
             {
                 const auto hover = [this, i] { highlight(i); };
@@ -411,7 +418,8 @@ namespace Oblivion::Ui
                 bind(bar, move, hover);
                 for (auto* suffix : { "/race_template_slider_bar", "/horizontal_scroll_marker",
                          "/horizontal_scroll_leftside", "/horizontal_scroll_rightside" })
-                    bind(bar + suffix, move, hover);
+                    bind(bar + suffix, move, hover)->eventMouseButtonPressed
+                        += MyGUI::newDelegate(this, &RacePage::beginDrag);
                 bind(bar + "/horizontal_scroll_left", dec, hover);
                 bind(bar + "/horizontal_scroll_right", inc, hover);
             }

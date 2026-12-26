@@ -48,7 +48,9 @@ namespace Oblivion::Ui
         std::string genderName() const;
         ESM::NPC prototype(MWWorld::World& world) const;
         float age(const ESM4::FaceGenAgeControl& age) const;
-        void setAge(const ESM4::FaceGenAgeControl& age, float value);
+        void setAge(const ESM4::FaceGenControls& controls, float value);
+        void flipGender(const ESM4::FaceGenControls& controls);
+        std::string description(MWWorld::World& world) const;
         float value(int group, const ESM4::FaceGenControl& control) const;
         void setValue(int group, const ESM4::FaceGenControl& control, float value);
 

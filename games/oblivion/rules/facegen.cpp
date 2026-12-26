@@ -117,14 +117,23 @@ namespace ESM4
                 control.mName = readString(stream, format);
             }
         }
-        // The first demographic control is the all-populations age projection.
-        auto& age = result.mAge;
-        age.mShapeWeights.resize(dimensions.front());
-        readBytes(stream, age.mShapeWeights.data(), age.mShapeWeights.size() * sizeof(float), format);
-        age.mOffset = read<float>(stream, format);
-        if (!std::isfinite(age.mOffset)
-            || !std::ranges::all_of(age.mShapeWeights, [](float value) { return std::isfinite(value); }))
-            fail(format, "non-finite age control");
+        // The all-populations block stores shape and colour projections in
+        // pairs. Some standalone files have only the first (shape age) axis.
+        const auto projection = [&](FaceGenProjection& axis, std::size_t size) {
+            axis.mShapeWeights.resize(size);
+            readBytes(stream, axis.mShapeWeights.data(), size * sizeof(float), format);
+            axis.mOffset = read<float>(stream, format);
+            if (!std::isfinite(axis.mOffset)
+                || !std::ranges::all_of(axis.mShapeWeights, [](float value) { return std::isfinite(value); }))
+                fail(format, "non-finite demographic control");
+        };
+        projection(result.mAge, dimensions[0]);
+        if (stream.peek() != std::char_traits<char>::eof())
+        {
+            projection(result.mTextureAge, dimensions[2]);
+            projection(result.mGender, dimensions[0]);
+            projection(result.mTextureGender, dimensions[2]);
+        }
         return result;
     }
 
@@ -154,7 +163,19 @@ namespace ESM4
             coefficients[i] += mWeights[i] * (difference / normSquared);
     }
 
-    float FaceGenAgeControl::evaluate(const std::vector<float>& shape) const
+    void FaceGenProjection::adjust(
+        std::vector<float>& values, float delta, const FaceGenProjection& preserve) const
+    {
+        // Remove the other demographic axis from the direction of travel.
+        // This keeps age stable across a gender change, and vice versa.
+        FaceGenControl direction{ {}, mShapeWeights };
+        const FaceGenControl fixed{ {}, preserve.mShapeWeights };
+        fixed.adjust(direction.mWeights, -fixed.evaluate(direction.mWeights));
+        if (direction.evaluate(direction.mWeights) > 1e-8f)
+            direction.adjust(values, delta);
+    }
+
+    float FaceGenProjection::evaluate(const std::vector<float>& shape) const
     {
         float age = mOffset;
         for (std::size_t i = 0; i < std::min(shape.size(), mShapeWeights.size()); ++i)

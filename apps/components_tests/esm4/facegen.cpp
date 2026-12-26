@@ -52,8 +52,30 @@ TEST(Esm4FaceGen, ReadsAgeProjectionAfterLabelledControls)
     ASSERT_EQ(controls.mGroups[2].size(), 1);
     EXPECT_EQ(controls.mGroups[2][0].mWeights.size(), 1);
     EXPECT_EQ(controls.mAge.mShapeWeights, control.mShapeWeights);
+    for (float weight : { 4.f, 37.f, 0.5f, 0.25f, -0.1f, 0.6f, 0.7f })
+        append<float>(data, weight);
+    std::istringstream full(data);
+    const auto axes = ESM4::loadFaceGenControls(full);
+    EXPECT_FLOAT_EQ(axes.mTextureAge.evaluate({ 2.f }), 45.f);
+    EXPECT_FLOAT_EQ(axes.mGender.evaluate({ -2.f, 4.f }), -0.1f);
+    EXPECT_FLOAT_EQ(axes.mTextureGender.evaluate({ 1.f }), 1.3f);
     std::istringstream truncated(data.substr(0, data.size() - 1));
     EXPECT_THROW(ESM4::loadFaceGenAgeControl(truncated), std::runtime_error);
+}
+
+TEST(Esm4FaceGen, DemographicAdjustmentsPreserveTheOtherControlAndAreReversible)
+{
+    const ESM4::FaceGenProjection age{ { 5.f, 4.f, 0.f }, 32.f };
+    const ESM4::FaceGenProjection gender{ { 1.f, -2.f, 0.f }, -0.5f };
+    std::vector<float> face{ 2.f, 1.f, 4.f };
+    const auto change = -2 * gender.evaluate(face);
+    gender.adjust(face, change, age);
+    EXPECT_NEAR(age.evaluate(face), 46.f, 1e-5f);
+    EXPECT_NEAR(gender.evaluate(face), 0.5f, 1e-5f);
+    gender.adjust(face, -change, age);
+    EXPECT_NEAR(face[0], 2.f, 1e-5f);
+    EXPECT_NEAR(face[1], 1.f, 1e-5f);
+    EXPECT_FLOAT_EQ(face[2], 4.f);
 }
 
 TEST(Esm4FaceGen, LabelledProjectionKeepsUnrelatedFaceDetail)
