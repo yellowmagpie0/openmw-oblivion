@@ -1,4 +1,5 @@
 #include "mapwindow.hpp"
+#include "presentationrules.hpp"
 #include "localmapview.hpp"
 #include "worldmapprojection.hpp"
 
@@ -667,17 +668,13 @@ namespace MWGui
     void LocalMapBase::setLocalQuestMarker(const std::optional<MWWorld::QuestMarker>& marker)
     {
         mLocalQuestMarker = marker;
-        if (marker && !mLocalQuestPin)
+        if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
+            marker && !mLocalQuestPin && rules && rules->mNearbyPin)
         {
-            mLocalQuestPin = mLocalMap->createWidget<MyGUI::TextBox>("SandText", {}, MyGUI::Align::Default);
+            mLocalQuestPin = mLocalMap->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
             mLocalQuestPin->setDepth(Local_MarkerAboveFogLayer);
             mLocalQuestPin->setNeedMouseFocus(false);
-            mLocalQuestPin->setTextAlign(MyGUI::Align::Center);
-            mLocalQuestPin->setTextColour({ 1.f, 0.8f, 0.25f });
-            mLocalQuestPin->setTextShadowColour(MyGUI::Colour::Black);
-            mLocalQuestPin->setTextShadow(true);
-            mLocalQuestPin->setFontHeight(18);
-            mLocalQuestPin->setCaption("!");
+            mLocalQuestPin->setImageTexture(rules->mNearbyPin);
         }
         updateLocalQuestMarker();
     }
@@ -1448,7 +1445,10 @@ namespace MWGui
             return;
         }
         auto* dialog = windows->getConfirmationDialog();
-        dialog->askForConfirmation("Fast travel to " + std::string(sender->getUserString("Caption_TextOneLine")) + "?");
+        const auto& world = *MWBase::Environment::get().getWorld();
+        const auto* rules = presentationRules(world);
+        const std::string name(sender->getUserString("Caption_TextOneLine"));
+        dialog->askForConfirmation(rules && rules->mTravelPrompt ? rules->mTravelPrompt(world, name) : name);
         dialog->eventCancelClicked.clear();
         dialog->eventOkClicked.clear();
         dialog->eventOkClicked += MyGUI::newDelegate(this, &MapWindow::onTravelConfirmed);
@@ -1569,17 +1569,13 @@ namespace MWGui
                     mGlobalQuestMarker = destination.mWorldMap;
             }
         }
-        if (mGlobalQuestMarker && !mGlobalQuestPin)
+        if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
+            mGlobalQuestMarker && !mGlobalQuestPin && rules && rules->mDestinationPin)
         {
-            mGlobalQuestPin = mGlobalMap->createWidget<MyGUI::TextBox>("SandText", {}, MyGUI::Align::Default);
+            mGlobalQuestPin = mGlobalMap->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
             mGlobalQuestPin->setDepth(Global_MarkerLayer);
             mGlobalQuestPin->setNeedMouseFocus(false);
-            mGlobalQuestPin->setTextAlign(MyGUI::Align::Center);
-            mGlobalQuestPin->setTextColour({ 1.f, 0.8f, 0.25f });
-            mGlobalQuestPin->setTextShadowColour(MyGUI::Colour::Black);
-            mGlobalQuestPin->setTextShadow(true);
-            mGlobalQuestPin->setFontHeight(18);
-            mGlobalQuestPin->setCaption("!");
+            mGlobalQuestPin->setImageTexture(rules->mDestinationPin);
         }
         setLocalQuestMarker(local);
         updateGlobalQuestMarker();
@@ -1781,6 +1777,9 @@ namespace MWGui
         mMapParent = map->getParent();
         mOriginalBounds = map->getCoord();
         mEmbeddedMap = map;
+        // Refresh inherited visibility after moving a child out of the
+        // hidden map window. A visible child can otherwise stay culled.
+        map->setVisible(false);
         map->attachToWidget(&parent);
         map->setAlign(MyGUI::Align::Default);
         map->setCoord(bounds);
@@ -1796,6 +1795,7 @@ namespace MWGui
             return;
         auto* map = mEmbeddedMap;
         mEmbeddedMap = nullptr;
+        map->setVisible(false);
         map->attachToWidget(mMapParent);
         map->setCoord(mOriginalBounds);
         map->setAlign(MyGUI::Align::Stretch);
@@ -1990,6 +1990,8 @@ namespace MWGui
     void MapWindow::setAlpha(float alpha)
     {
         NoDrop::setAlpha(alpha);
+        if (mEmbeddedMap)
+            return;
         // can't allow showing map with partial transparency, as the fog of war will also go transparent
         // and reveal parts of the map you shouldn't be able to see
         mLocalMap->setVisible(!mGlobalMap->getVisible() && alpha == 1);

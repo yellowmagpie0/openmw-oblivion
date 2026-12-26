@@ -16,7 +16,7 @@ namespace MWGui
     class InventoryWindow;
     class MapWindow;
     class SpellWindow;
-    class StatsWindow;
+    class GameJournal;
 
     // Selected before WindowManager creates its first loading screen.
     struct MenuAssets
@@ -27,6 +27,6 @@ namespace MWGui
         std::span<const Gui::BitmapFont> mFonts{};
         CreateMenuView mCreateView = nullptr;
         std::unique_ptr<GamePlayerMenu> (*mCreatePlayerMenu)(
-            MenuFactory, InventoryWindow&, SpellWindow&, StatsWindow&, MapWindow&) = nullptr;
+            MenuFactory, InventoryWindow&, SpellWindow&, GameJournal&, MapWindow&) = nullptr;
     };
 }

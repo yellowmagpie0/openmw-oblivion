@@ -132,7 +132,7 @@ namespace MWGui
         bool mFogOfWarToggled = true;
         bool mFogOfWarEnabled;
         bool mNeedDoorMarkersUpdate = false;
-        MyGUI::TextBox* mLocalQuestPin = nullptr;
+        MyGUI::ImageBox* mLocalQuestPin = nullptr;
         std::optional<MWWorld::QuestMarker> mLocalQuestMarker;
         void updateLocalQuestMarker();
 
@@ -358,7 +358,7 @@ namespace MWGui
         MyGUI::Widget* objectiveTravelMarker() const;
         void onQuestTravel(MyGUI::Widget*);
         MyGUI::Button* mQuestObjectiveButton = nullptr;
-        MyGUI::TextBox* mGlobalQuestPin = nullptr;
+        MyGUI::ImageBox* mGlobalQuestPin = nullptr;
         std::optional<MWWorld::QuestMarker> mGlobalQuestMarker;
         MyGUI::IntPoint mLastDragPos;
         MyGUI::IntPoint mDragStartPos;

@@ -3,6 +3,8 @@
 #include "inventorypage.hpp"
 #include "magicpage.hpp"
 #include "statspage.hpp"
+#include "mappage.hpp"
+#include "oblivionjournalwindow.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -10,7 +12,6 @@
 #include <apps/openmw/mwgui/inventorywindow.hpp>
 #include <apps/openmw/mwgui/mapwindow.hpp>
 #include <apps/openmw/mwgui/spellwindow.hpp>
-#include <apps/openmw/mwgui/statswindow.hpp>
 
 #include <MyGUI_ImageBox.h>
 #include <MyGUI_Window.h>
@@ -31,13 +32,12 @@ namespace Oblivion::Ui
             MenuFactory mMenus;
             InventoryWindow& mInventory;
             SpellWindow& mSpells;
-            StatsWindow& mStats;
+            OblivionJournalWindow& mJournal;
             MapWindow& mMap;
             std::array<std::unique_ptr<Panel>, sPages.size()> mPages;
             MyGUI::ImageBox* mPreview;
             float mAngle = 0;
             int mLastX = 0;
-            WindowBase* mSharedWindow = nullptr;
             Panel* mPage = nullptr;
             int mAllowed = GW_ALL;
             int mIndex = 1;
@@ -77,9 +77,6 @@ namespace Oblivion::Ui
                 }
                 if (mPage)
                     mPage->close();
-                if (mSharedWindow)
-                    mSharedWindow->setVisible(false);
-                mSharedWindow = nullptr;
                 mPage = nullptr;
             }
 
@@ -96,7 +93,7 @@ namespace Oblivion::Ui
                         case GW_Inventory: page = createInventoryPage(*mMainWidget, mMenus, mInventory); break;
                         case GW_Magic: page = createMagicPage(*mMainWidget, mMenus, mSpells); break;
                         case GW_Stats: page = createStatsPage(*mMainWidget, mMenus); break;
-                        case GW_Map: mSharedWindow = &mMap; break;
+                        case GW_Map: page = createMapPage(*mMainWidget, mMenus, mMap, mJournal); break;
                         default: break;
                     }
                 }
@@ -112,18 +109,16 @@ namespace Oblivion::Ui
                         mInventory.rotatePreview(mAngle);
                     }
                 }
-                if (mSharedWindow)
-                    mSharedWindow->setVisible(true);
             }
 
         public:
-            PlayerMenu(MenuFactory menus, InventoryWindow& inventory, SpellWindow& spells, StatsWindow& stats,
+            PlayerMenu(MenuFactory menus, InventoryWindow& inventory, SpellWindow& spells, GameJournal& journal,
                 MapWindow& map)
                 : GamePlayerMenu("")
                 , mMenus(menus)
                 , mInventory(inventory)
                 , mSpells(spells)
-                , mStats(stats)
+                , mJournal(dynamic_cast<OblivionJournalWindow&>(journal))
                 , mMap(map)
                 , mPreview(mMainWidget->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default))
             {
@@ -139,7 +134,7 @@ namespace Oblivion::Ui
                 mAllowed = mask;
                 if (!(mask & sPages[mIndex]))
                     cycle(true);
-                else if (!mPage && !mSharedWindow)
+                else if (!mPage)
                     showPage();
             }
 
@@ -181,6 +176,8 @@ namespace Oblivion::Ui
 
             void onOpen() override
             {
+                if (MWBase::Environment::get().getWindowManager()->getMode() == GM_Journal)
+                    mIndex = 3;
                 const auto size = MyGUI::RenderManager::getInstance().getViewSize();
                 onResChange(size.width, size.height);
                 showPage();
@@ -204,8 +201,6 @@ namespace Oblivion::Ui
             {
                 if (mPage)
                     mPage->update(dt);
-                if (mSharedWindow)
-                    mSharedWindow->onFrame(dt);
             }
 
             bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override
@@ -213,9 +208,7 @@ namespace Oblivion::Ui
                 if (arg.button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER || arg.button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)
                     cycle(arg.button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
                 else if (arg.button == SDL_CONTROLLER_BUTTON_B)
-                    MWBase::Environment::get().getWindowManager()->removeGuiMode(GM_Inventory);
-                else if (mSharedWindow)
-                    return mSharedWindow->onControllerButtonEvent(arg);
+                    MWBase::Environment::get().getWindowManager()->exitCurrentGuiMode();
                 else
                     return mPage && mPage->controller(arg.button);
                 return true;
@@ -233,8 +226,8 @@ namespace Oblivion::Ui
     }
 
     std::unique_ptr<MWGui::GamePlayerMenu> createPlayerMenu(MWGui::MenuFactory menus, MWGui::InventoryWindow& inventory,
-        MWGui::SpellWindow& spells, MWGui::StatsWindow& stats, MWGui::MapWindow& map)
+        MWGui::SpellWindow& spells, MWGui::GameJournal& journal, MWGui::MapWindow& map)
     {
-        return std::make_unique<PlayerMenu>(menus, inventory, spells, stats, map);
+        return std::make_unique<PlayerMenu>(menus, inventory, spells, journal, map);
     }
 }

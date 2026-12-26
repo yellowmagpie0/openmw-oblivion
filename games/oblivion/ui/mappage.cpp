@@ -1,0 +1,362 @@
+#include "mappage.hpp"
+#include "oblivionjournalwindow.hpp"
+#include "windows.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwgui/mapwindow.hpp>
+#include <apps/openmw/mwworld/datetimemanager.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <components/esm4/loadqust.hpp>
+
+#include <MyGUI_InputManager.h>
+#include <MyGUI_RenderManager.h>
+#include <MyGUI_Window.h>
+#include <SDL_gamecontroller.h>
+
+#include <algorithm>
+#include <cmath>
+#include <format>
+#include <vector>
+
+namespace Oblivion::Ui
+{
+    namespace
+    {
+        using namespace MWGui;
+        using Quest = MWWorld::OblivionJournalQuest;
+
+        struct JournalRow
+        {
+            const Quest* mQuest;
+            std::string mText;
+            int mTop = 0;
+        };
+
+        class MapPage final : public Panel
+        {
+            MapWindow& mMap;
+            OblivionJournalWindow& mJournal;
+            std::vector<Quest> mQuests;
+            std::vector<JournalRow> mRows;
+            std::size_t mCreated = 0;
+            int mTab = 1;
+            int mSelected = 0;
+            int mOffset = 0;
+            int mHeight = 0;
+            bool mLayout = false;
+            const Quest* mDetail = nullptr;
+            ESM::FormKey mCurrent;
+
+            static std::string entry(int i) { return "quest" + std::to_string(i); }
+
+            void add(const Quest& quest, std::string text)
+            {
+                expandActionNames(text);
+                mRows.push_back({ &quest, std::move(text) });
+            }
+
+            void fillJournal()
+            {
+                mRows.clear();
+                mOffset = mSelected = 0;
+                if (mTab == 3 && !mDetail)
+                {
+                    const auto it = std::ranges::find(mQuests, mCurrent, &Quest::mQuest);
+                    if (it != mQuests.end())
+                        mDetail = &*it;
+                    else if (const auto first = std::ranges::find(mQuests, false, &Quest::mFinished);
+                             first != mQuests.end())
+                        mDetail = &*first;
+                }
+                if (mDetail)
+                {
+                    for (auto it = mDetail->mSteps.rbegin(); it != mDetail->mSteps.rend(); ++it)
+                        if (!it->mText.empty())
+                            add(*mDetail, it->mText);
+                    if (mRows.empty())
+                        add(*mDetail, {});
+                }
+                else if (mTab >= 4)
+                {
+                    for (const auto& quest : mQuests)
+                        if (quest.mFinished == (mTab == 5))
+                            add(quest, quest.mSteps.empty() ? std::string{} : quest.mSteps.back().mText);
+                }
+                while (mCreated < mRows.size())
+                {
+                    const auto i = static_cast<int>(mCreated);
+                    const auto tile = entry(i);
+                    if (!mView->instantiate("map_item_template", "map_log_window_pane", tile))
+                        throw std::runtime_error("Missing map quest entry template");
+                    bind(tile, [this, i] { selectQuest(i); }, [this, i] { mSelected = i; });
+                    ++mCreated;
+                }
+                mView->set("map_log_window_pane", "user0", mRows.size());
+                mView->set("map_log_back", "visible", mDetail && mTab > 3 ? 2 : 1);
+                mView->set("map_log_mapit", "visible", mDetail && mTab == 3 ? 2 : 1);
+                mView->set("mapmenu", "user3", mDetail ? mDetail->mTitle : "");
+                const auto& store = MWBase::Environment::get().getWorld()->getStore();
+                for (std::size_t i = 0; i < mCreated; ++i)
+                {
+                    const auto tile = entry(i);
+                    mView->set(tile, "visible", i < mRows.size() ? 2 : 1);
+                    if (i >= mRows.size())
+                        continue;
+                    const auto& row = mRows[i];
+                    const auto& quest = *row.mQuest;
+                    const auto* record = store.search<ESM4::Quest>(quest.mQuest);
+                    const auto icon = record && !record->mFileName.empty() ? record->mFileName : "quest/icon_miscellaneous.dds";
+                    mView->set(tile, "user1", quest.mTitle);
+                    // The runtime stores the stage and entry ordinal but
+                    // older saves have no timestamp for individual entries.
+                    mView->set(tile, "user2", "");
+                    mView->set(tile, "user3", row.mText);
+                    mView->set(tile, "user4", "menus/icons/" + icon);
+                    mView->set(tile, "user6", !mDetail && quest.mQuest == mCurrent ? 2 : 1);
+                    mView->set(tile, "listindex", i);
+                }
+                mLayout = true;
+            }
+
+            void changePage(int tab, const Quest* detail = nullptr)
+            {
+                if (mTab <= 2)
+                    mMap.closeMapPage();
+                mTab = (tab + 4) % 5 + 1;
+                mDetail = detail;
+                mView->set("map_background", "user0", mTab);
+                mView->set("map_world_icon_paper", "visible", 1);
+                fillJournal();
+                redraw();
+            }
+
+            void showObjective()
+            {
+                const auto objective = mJournal.refreshObjective();
+                mMap.setQuestObjective(objective);
+                const bool local = objective && std::ranges::any_of(objective->mDestinations,
+                    [](const auto& dest) { return dest.mInCurrentInterior && dest.mNearby; });
+                changePage(local ? 1 : 2);
+                mMap.centerMapPage(true);
+            }
+
+            void selectQuest(int index)
+            {
+                if (index < 0 || index >= static_cast<int>(mRows.size()))
+                    return;
+                const auto* quest = mRows[index].mQuest;
+                if (mTab == 3)
+                    return showObjective();
+                if (mTab == 4)
+                {
+                    mJournal.trackQuest(quest->mQuest);
+                    mCurrent = quest->mQuest;
+                    mMap.setQuestObjective(mJournal.refreshObjective());
+                }
+                if (!mDetail)
+                    changePage(mTab, quest);
+                else if (mTab == 4)
+                    showObjective();
+                else
+                    changePage(mTab);
+            }
+
+            void showLabel()
+            {
+                auto* marker = mMap.mapPageMarker();
+                mView->set("map_world_icon_paper", "visible", marker ? 2 : 1);
+                if (marker)
+                {
+                    const auto pos = marker->getAbsolutePosition();
+                    mView->set("map_world_icon_paper", "user1", (pos.left + marker->getWidth() / 2) / mView->scale());
+                    mView->set("map_world_icon_paper", "user2", pos.top / mView->scale());
+                    mView->set("map_world_icon_paper", "string",
+                        std::string(marker->getUserString("Caption_TextOneLine")));
+                }
+                mView->render(mHost->getWidth(), mHost->getHeight());
+            }
+
+            void scroll(int delta) override
+            {
+                if (mTab >= 3)
+                {
+                    mOffset += delta * 40;
+                    redraw();
+                }
+            }
+
+            void drag(MyGUI::Widget* sender, int, int y) override
+            {
+                if (sender == mView->button("map_log_scroll_bar/vertical_scroll_marker")
+                    || sender == mView->button("map_log_scroll_bar"))
+                {
+                    const auto bar = mView->bounds("map_log_scroll_bar");
+                    if (bar.height > 0)
+                    {
+                        mOffset = (mHeight - 460) * (y - bar.top) / bar.height;
+                        redraw();
+                    }
+                }
+            }
+
+            void moveSelection(int delta)
+            {
+                if (mRows.empty())
+                    return;
+                mSelected = std::clamp(mSelected + delta, 0, static_cast<int>(mRows.size()) - 1);
+                mOffset = mRows[mSelected].mTop;
+                redraw();
+                setFocus(entry(mSelected));
+            }
+
+        public:
+            MapPage(MyGUI::Widget& parent, MenuFactory menus, MapWindow& map, OblivionJournalWindow& journal)
+                : Panel(parent, menus, "menus/main/map_menu.xml")
+                , mMap(map)
+                , mJournal(journal)
+            {
+                for (int i = 1; i <= 5; ++i)
+                    bind("map_tabs_p" + std::to_string(i), [this, i] { changePage(i); });
+                bind("map_log_back", [this] { changePage(mTab); });
+                bind("map_log_mapit", [this] { showObjective(); });
+                bind("map_log_scroll_bar/vertical_scroll_top", [this] { scroll(-1); });
+                bind("map_log_scroll_bar/vertical_scroll_bottom", [this] { scroll(1); });
+                bind("map_log_scroll_bar/vertical_scroll_marker", {});
+                bind("map_log_scroll_bar", [this] {
+                    drag(mView->button("map_log_scroll_bar"), 0, MyGUI::InputManager::getInstance().getMousePosition().top);
+                });
+                mView->set("map_world_map", "visible", 2);
+                mView->set("map_local_map", "visible", 2);
+                mView->set("map_world_no_map", "visible", 1);
+                mView->set("map_local_no_map", "visible", 1);
+            }
+
+            void open() override
+            {
+                auto& world = *MWBase::Environment::get().getWorld();
+                const bool shortcut = MWBase::Environment::get().getWindowManager()->getMode() == GM_Journal;
+                const auto date = world.getTimeManager()->getEpochTimeStamp();
+                mView->set("mapmenu", "user1", std::string(world.getCellName()));
+                mView->set("mapmenu", "user2", std::format("{}/{}/{}", date.mMonth + 1, date.mDay, date.mYear));
+                mQuests = MWWorld::getOblivionJournal(world);
+                const auto objective = mJournal.refreshObjective();
+                mCurrent = objective ? objective->mQuest : mJournal.tracked();
+                mMap.setQuestObjective(objective);
+                mHost->setVisible(true);
+                changePage(shortcut ? 3 : mTab);
+            }
+
+            void close() override
+            {
+                mMap.closeMapPage();
+                mDetail = nullptr;
+                mRows.clear();
+                mQuests.clear();
+                Panel::close();
+            }
+
+            void clear() override
+            {
+                close();
+                mTab = 1;
+                mCurrent = {};
+            }
+
+            void update(float dt) override
+            {
+                if (mTab < 3)
+                {
+                    mMap.onFrame(dt);
+                    if (mTab == 2)
+                        showLabel();
+                }
+            }
+
+            void redraw() override
+            {
+                if (mTab <= 2)
+                {
+                    Panel::redraw();
+                    auto* slot = mView->button(mTab == 2 ? "map_world_map_window" : "map_local_map_window");
+                    if (slot && slot->getWidth() > 0 && slot->getHeight() > 0)
+                        mMap.showMapPage(*slot, mTab == 2, { 0, 0, slot->getWidth(), slot->getHeight() });
+                    return;
+                }
+
+                if (mLayout || mHost->getSize() != MyGUI::RenderManager::getInstance().getViewSize())
+                {
+                    Panel::redraw();
+                    mHeight = 0;
+                    for (std::size_t i = 0; i < mRows.size(); ++i)
+                    {
+                        mRows[i].mTop = mHeight;
+                        mView->set(entry(i), "user5", mHeight);
+                        mHeight += static_cast<int>(std::ceil(mView->number(entry(i), "height")));
+                    }
+                    mView->set("map_log_window_pane", "height", mHeight);
+                    mView->set("map_log_scroll_bar", "visible", mHeight > 460 ? 2 : 1);
+                    mView->set("map_log_scroll_bar", "user2", std::max(0, mHeight - 460));
+                    mLayout = false;
+                }
+                mOffset = std::clamp(mOffset, 0, std::max(0, mHeight - 460));
+                mView->set("map_log_scroll_bar", "user7", mOffset);
+                Panel::redraw();
+            }
+
+            bool key(MyGUI::KeyCode code, bool repeat) override
+            {
+                using Key = MyGUI::KeyCode;
+                if (code == Key::ArrowLeft || code == Key::ArrowRight)
+                    changePage(mTab + (code == Key::ArrowRight ? 1 : -1));
+                else if (code == Key::Backspace && mDetail && mTab > 3)
+                    changePage(mTab);
+                else if (mTab == 2 && (code == Key::PageUp || code == Key::PageDown))
+                    return mMap.browseMapPlace(code == Key::PageDown ? 1 : -1);
+                else if (mTab == 2 && (code == Key::T || code == Key::Return))
+                    return mMap.travelToMapSelection(repeat);
+                else if (mTab <= 2 && code == Key::Home)
+                    mMap.centerMapPage(false);
+                else if (mTab <= 2 && (code == Key::Minus || code == Key::Equals))
+                    mMap.zoomMapPage(code == Key::Minus ? -1 : 1);
+                else if (mTab <= 2 && (code == Key::ArrowUp || code == Key::ArrowDown))
+                    mMap.panMapPage(0, code == Key::ArrowUp ? 45 : -45);
+                else if (mTab >= 3 && (code == Key::ArrowUp || code == Key::ArrowDown))
+                    moveSelection(code == Key::ArrowUp ? -1 : 1);
+                else if (mTab >= 3 && (code == Key::PageUp || code == Key::PageDown))
+                    scroll(code == Key::PageUp ? -10 : 10);
+                else if (mTab >= 3 && code == Key::Return)
+                {
+                    if (!repeat)
+                        selectQuest(mSelected);
+                }
+                else
+                    return false;
+                return true;
+            }
+
+            bool controller(int button) override
+            {
+                using Key = MyGUI::KeyCode;
+                switch (button)
+                {
+                    case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return key(Key::ArrowLeft, false);
+                    case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return key(Key::ArrowRight, false);
+                    case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(mTab == 2 ? Key::PageUp : Key::ArrowUp, false);
+                    case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(mTab == 2 ? Key::PageDown : Key::ArrowDown, false);
+                    case SDL_CONTROLLER_BUTTON_A: return key(Key::Return, false);
+                    case SDL_CONTROLLER_BUTTON_X: return key(Key::Backspace, false);
+                    case SDL_CONTROLLER_BUTTON_Y: return key(Key::Home, false);
+                    default: return false;
+                }
+            }
+        };
+    }
+
+    std::unique_ptr<Panel> createMapPage(MyGUI::Widget& parent, MWGui::MenuFactory menus, MWGui::MapWindow& map,
+        MWGui::OblivionJournalWindow& journal)
+    {
+        return std::make_unique<MapPage>(parent, menus, map, journal);
+    }
+}

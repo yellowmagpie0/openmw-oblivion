@@ -56,7 +56,9 @@ namespace Oblivion::Ui
                 std::vector<std::pair<float, const Tile*>> layers;
                 const auto collect = [&](const auto& self, const Tile& tile, float base) -> void {
                     const float depth = base + mMenu.number(tile, "depth");
-                    if (TileMenu::type(tile) == "image" || TileMenu::type(tile) == "text")
+                    const auto name = TileMenu::name(tile);
+                    if (TileMenu::type(tile) == "image" || TileMenu::type(tile) == "text"
+                        || name == "map_local_map_window" || name == "map_world_map_window")
                         layers.emplace_back(depth, &tile);
                     for (auto* child : TileMenu::children(tile))
                         self(self, *child, depth);
@@ -68,13 +70,27 @@ namespace Oblivion::Ui
                 for (const auto& entry : layers)
                 {
                     const auto* tile = entry.second;
+                    if (TileMenu::type(*tile) == "rect")
+                    {
+                        auto* slot = mCanvas->createWidget<MyGUI::Button>(
+                            MyGUI::WidgetStyle::Overlapped, {}, {}, MyGUI::Align::Default);
+                        slot->setInheritsPick(true);
+                        mButtons[tile] = slot;
+                        continue;
+                    }
                     MyGUI::Widget* widget;
                     if (TileMenu::type(*tile) == "image")
                         widget = mCanvas->createWidget<MyGUI::ImageBox>(
                             MyGUI::WidgetStyle::Overlapped, "ImageBox", {}, MyGUI::Align::Default);
                     else
-                        widget = mCanvas->createWidget<MyGUI::TextBox>(
-                            MyGUI::WidgetStyle::Overlapped, "NormalText", {}, MyGUI::Align::Default);
+                    {
+                        // Text needs an actual clipping parent. Merely
+                        // shrinking a wrapped label reflows the paragraph.
+                        auto* clip = mCanvas->createWidget<MyGUI::Widget>(
+                            MyGUI::WidgetStyle::Overlapped, {}, {}, MyGUI::Align::Default);
+                        clip->setNeedMouseFocus(false);
+                        widget = clip->createWidget<MyGUI::TextBox>("NormalText", {}, MyGUI::Align::Default);
+                    }
                     widget->setNeedMouseFocus(false);
                     widget->setVisible(false);
                     mWidgets[tile] = widget;
@@ -187,6 +203,8 @@ namespace Oblivion::Ui
                     else if (justify == "right")
                         x -= w;
                 }
+                if (TileMenu::name(tile) == "map_log_mapit" || TileMenu::name(tile) == "map_log_back")
+                    clip = { 0, 0, mWidth / mScale, mHeight / mScale };
                 const float left = std::max(clip.left, x);
                 const float top = std::max(clip.top, y);
                 const float right = std::min(clip.right, x + w);
@@ -220,7 +238,10 @@ namespace Oblivion::Ui
                             auto* label = widget->castType<MyGUI::TextBox>();
                             measure(tile);
                             const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
-                            label->setCoord(pixels(x), pixels(y), wrap > 0 ? wrap : bounds.width + 2, bounds.height + label->getFontHeight() / 2);
+                            label->getParent()->setCoord(pixels(clip.left), pixels(clip.top),
+                                pixels(clip.right - clip.left), pixels(clip.bottom - clip.top));
+                            label->setCoord(pixels(x) - pixels(clip.left), pixels(y) - pixels(clip.top),
+                                wrap > 0 ? wrap : pixels(w) + 2, pixels(h) + label->getFontHeight() / 2);
                             label->setTextColour({ channel("red", 117), channel("green", 59), channel("blue", 33) });
                         }
                         else
@@ -275,6 +296,14 @@ namespace Oblivion::Ui
                         mMenu.set("focus_center", "visible", 1);
                         break;
                     }
+                }
+                if (mMenu.find("map_world_icon_paper"))
+                {
+                    // The engine inserts both terrain surfaces above the page
+                    // extension but beneath the torn-paper edges.
+                    mMenu.set("map_local_map_window", "depth", 5);
+                    mMenu.set("map_world_map_window", "depth", 5);
+                    mMenu.set("map_world_icon_paper", "user0", 115);
                 }
                 create(mMenu.root());
             }

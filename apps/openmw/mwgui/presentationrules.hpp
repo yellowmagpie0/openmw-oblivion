@@ -35,6 +35,9 @@ namespace MWGui
         bool mAllowSpellRemoval;
         std::optional<int> mCastChance;
         int (*mTarget)(MWBase::World&, MenuView&, const MWWorld::Ptr&) = nullptr;
+        const char* mNearbyPin = nullptr;
+        const char* mDestinationPin = nullptr;
+        std::string (*mTravelPrompt)(const MWBase::World&, std::string_view) = nullptr;
     };
 
     inline const PresentationRules* presentationRules(const MWBase::World& world)

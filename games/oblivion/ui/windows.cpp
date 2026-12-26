@@ -26,6 +26,32 @@
 
 namespace Oblivion
 {
+    void expandActionNames(std::string& body)
+    {
+        using namespace MWInput;
+        static constexpr std::pair<std::string_view, int> bindings[]{
+            { "&sUActnForward;", A_MoveForward }, { "&sUActnBack;", A_MoveBackward },
+            { "&sUActnSldleft;", A_MoveLeft }, { "&sUActnSldright;", A_MoveRight },
+            { "&sUActnActivate;", A_Activate }, { "&sUActnMenumode;", A_Inventory },
+            { "&sUActnRun;", A_Run }, { "&sUActnCrouch;", A_Sneak },
+            { "&sUActnCast;", A_ToggleSpell }, { "&sUActnRdyitem;", A_ToggleWeapon },
+            { "&sUActnUse;", A_Use }, { "&sUActnBlock;", A_Block },
+        };
+        for (const auto& [token, action] : bindings)
+        {
+            auto pos = body.find(token);
+            if (pos == std::string::npos)
+                continue;
+            const auto input = MWBase::Environment::get().getInputManager();
+            const auto key = input->getActionKeyBindingName(action);
+            while (pos != std::string::npos)
+            {
+                body.replace(pos, token.size(), key);
+                pos = body.find(token, pos + key.size());
+            }
+        }
+    }
+
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
         const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished)
     {
@@ -50,28 +76,7 @@ namespace Oblivion
         if (body.empty() && !finished)
             return;
 
-        using namespace MWInput;
-        static constexpr std::pair<std::string_view, int> bindings[]{
-            { "&sUActnForward;", A_MoveForward }, { "&sUActnBack;", A_MoveBackward },
-            { "&sUActnSldleft;", A_MoveLeft }, { "&sUActnSldright;", A_MoveRight },
-            { "&sUActnActivate;", A_Activate }, { "&sUActnMenumode;", A_Inventory },
-            { "&sUActnRun;", A_Run }, { "&sUActnCrouch;", A_Sneak },
-            { "&sUActnCast;", A_ToggleSpell }, { "&sUActnRdyitem;", A_ToggleWeapon },
-            { "&sUActnUse;", A_Use }, { "&sUActnBlock;", A_Block },
-        };
-        for (const auto& [token, action] : bindings)
-        {
-            auto pos = body.find(token);
-            if (pos == std::string::npos)
-                continue;
-            const auto input = MWBase::Environment::get().getInputManager();
-            const auto key = input->getActionKeyBindingName(action);
-            while (pos != std::string::npos)
-            {
-                body.replace(pos, token.size(), key);
-                pos = body.find(token, pos + key.size());
-            }
-        }
+        expandActionNames(body);
         const auto date = world.getTimeManager()->getEpochTimeStamp();
         const auto icon = quest.mFileName.empty() ? "quest/icon_miscellaneous.dds" : quest.mFileName;
         windows->queueQuestNotification({ quest.mQuestName, std::move(body), "menus/icons/" + icon,

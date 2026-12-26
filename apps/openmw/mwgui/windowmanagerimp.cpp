@@ -497,17 +497,6 @@ namespace MWGui
         trackWindow(mRuntime->mSpellWindow, makeSpellsWindowSettingValues());
 
         const MenuFactory menus{ mMenuAssets ? mMenuAssets->mCreateView : nullptr, mResourceSystem->getVFS() };
-        if (menus && mMenuAssets->mCreatePlayerMenu)
-        {
-            auto playerMenu = mMenuAssets->mCreatePlayerMenu(menus, *mRuntime->mInventoryWindow,
-                *mRuntime->mSpellWindow, *mRuntime->mStatsWindow, *mRuntime->mMap);
-            mRuntime->mPlayerMenu = playerMenu.get();
-            mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState(playerMenu.get());
-            mRuntime->mWindows.push_back(std::move(playerMenu));
-        }
-        else
-            mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState({ mRuntime->mMap,
-                mRuntime->mInventoryWindow, mRuntime->mSpellWindow, mRuntime->mStatsWindow });
         mRuntime->mGuiModeStates[GM_None] = GuiModeState({ mRuntime->mMap, mRuntime->mInventoryWindow, mRuntime->mSpellWindow, mRuntime->mStatsWindow });
 
         auto tradeWindow = std::make_unique<TradeWindow>();
@@ -536,6 +525,19 @@ namespace MWGui
             mRuntime->mGuiModeStates[GM_Journal] = GuiModeState(journal.get());
             mRuntime->mWindows.push_back(std::move(journal));
         }
+
+        if (menus && mMenuAssets->mCreatePlayerMenu && mRuntime->mGameJournal)
+        {
+            auto playerMenu = mMenuAssets->mCreatePlayerMenu(menus, *mRuntime->mInventoryWindow,
+                *mRuntime->mSpellWindow, *mRuntime->mGameJournal, *mRuntime->mMap);
+            mRuntime->mPlayerMenu = playerMenu.get();
+            mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState(playerMenu.get());
+            mRuntime->mGuiModeStates[GM_Journal] = GuiModeState(playerMenu.get());
+            mRuntime->mWindows.push_back(std::move(playerMenu));
+        }
+        else
+            mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState({ mRuntime->mMap,
+                mRuntime->mInventoryWindow, mRuntime->mSpellWindow, mRuntime->mStatsWindow });
 
         mRuntime->mMessageBoxManager = std::make_unique<MessageBoxManager>(
             mStore->get<ESM::GameSetting>().find("fMessageTimePerChar")->mValue.getFloat(), menus);
@@ -878,7 +880,7 @@ namespace MWGui
 
         mRuntime->mInventoryWindow->setTrading(mode == GM_Barter);
 
-        if (getMode() == GM_Inventory && mRuntime->mPlayerMenu)
+        if ((getMode() == GM_Inventory || getMode() == GM_Journal) && mRuntime->mPlayerMenu)
             mRuntime->mPlayerMenu->setAllowed(mRuntime->mAllowed & ~mRuntime->mForceHidden);
         else if (getMode() == GM_Inventory)
         {
@@ -1136,7 +1138,7 @@ namespace MWGui
             return;
 
         GuiMode mode = mRuntime->mGuiModes.back();
-        if (mode == GM_Inventory && mRuntime->mPlayerMenu)
+        if ((mode == GM_Inventory || mode == GM_Journal) && mRuntime->mPlayerMenu)
             return mRuntime->mPlayerMenu->cycle(next);
         size_t winCount = mRuntime->mGuiModeStates[mode].mWindows.size();
 
@@ -1682,7 +1684,7 @@ namespace MWGui
 
         if (Settings::gui().mControllerMenus)
         {
-            if (mode == GM_Inventory && mRuntime->mPlayerMenu)
+            if ((mode == GM_Inventory || mode == GM_Journal) && mRuntime->mPlayerMenu)
                 setActiveControllerWindow(mode, 0);
             else if (mode == GM_Container)
             {
@@ -1959,7 +1961,7 @@ namespace MWGui
 
     void WindowManager::toggleVisible(GuiWindow wnd)
     {
-        if (getMode() != GM_Inventory)
+        if (getMode() != GM_Inventory && !(mRuntime->mPlayerMenu && getMode() == GM_Journal))
             return;
 
         if (mRuntime->mPlayerMenu)
@@ -2865,7 +2867,7 @@ namespace MWGui
             && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running
             && MWBase::Environment::get().getInputManager()->getControlSwitch("playercontrols"))
             pushGuiMode(GM_Inventory);
-        if (getMode() == GM_Inventory && mRuntime->mPlayerMenu && !isConsoleMode()
+        if ((getMode() == GM_Inventory || getMode() == GM_Journal) && mRuntime->mPlayerMenu && !isConsoleMode()
             && !MyGUI::InputManager::getInstance().isModalAny() && SDL_IsTextInputActive() != SDL_TRUE
             && mRuntime->mPlayerMenu->keyPress(key, repeat))
             return true;

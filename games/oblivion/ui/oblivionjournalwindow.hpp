@@ -10,6 +10,8 @@ namespace MWGui
     {
     public:
         OblivionJournalWindow();
+        const ESM::FormKey& tracked() const { return mTracked; }
+        void trackQuest(const ESM::FormKey& quest) { mTracked = quest; }
 
         void onOpen() override;
         void onResChange(int width, int height) override;
