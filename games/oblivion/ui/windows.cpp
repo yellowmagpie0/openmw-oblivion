@@ -24,7 +24,11 @@
 #include <components/l10n/manager.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
+#include <games/oblivion/world/combatservice.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <components/esm3/loadnpc.hpp>
@@ -164,27 +168,106 @@ namespace Oblivion
         return std::format("{} ({})", name, none);
     }
 
-    // Some releases keep the complete sentences in the executable. With
-    // no GMST override, show the installed labels and the actual amounts.
+    namespace
+    {
+        // Some releases keep the complete sentences in the executable. With
+        // no GMST override, show the installed labels and the actual amounts.
+        std::string magicCost(const MWWorld::ESMStore& store, float available, float cost)
+        {
+            const auto windows = MWBase::Environment::get().getWindowManager();
+            auto message = Ui::textSetting(store, "sMagicCastInsufficientMagicka");
+            if (message.empty())
+                message = std::format("{} {:.0f}   {} {:.0f}", windows->getGameSettingString("sDerivedAttributeNameMagicka", {}),
+                    available, windows->getGameSettingString("sCastCost", {}), cost);
+            return message;
+        }
+
+        std::string skillRequired(const MWWorld::ESMStore& store, unsigned skill, int current, unsigned required)
+        {
+            auto message = Ui::textSetting(store, "sMagicCastInsufficientSkill");
+            const auto name = Ui::skillLabel(store, skill);
+            if (message.empty())
+                message = std::format("{} {} / {}", name, current, required);
+            else
+                Misc::StringUtils::replaceAll(message, "%s", name);
+            return message;
+        }
+
+        std::string powerUsed(const MWWorld::ESMStore& store, std::string_view power)
+        {
+            auto message = Ui::textSetting(store, "sMagicCastPowerUsed");
+            if (message.empty())
+                message = std::format("{} (0 / 1)", power);
+            return message;
+        }
+
+        std::string silence(const MWWorld::ESMStore& store)
+        {
+            auto message = Ui::textSetting(store, "sMagicCastSilenced");
+            if (message.empty())
+            {
+                const auto& effects = store.get<ESM4::EffectSetting>();
+                for (const auto& effect : effects)
+                    if (effect.mEffectCode == ESM::fourCC("SLNC") && effects.search(effect.mId) == &effect)
+                    {
+                        message = effect.mFullName;
+                        break;
+                    }
+            }
+            return message;
+        }
+    }
+
+    std::string spellRequirement(MWWorld::World& world, const ESM::FormKey& key, std::string_view name)
+    {
+        const auto* service = MWMechanics::combatService(world);
+        if (!service)
+            return {};
+        const auto& store = world.getStore();
+        try
+        {
+            const auto cast = MWMechanics::resolvePlayerSpellCast(world, key);
+            if (!cast)
+                return unavailableItem(name);
+            using Result = MWMechanics::PlayerSpellCast::Result;
+            switch (cast->check(world, key))
+            {
+                case Result::Silenced: return silence(store);
+                case Result::PowerUsed: return powerUsed(store, name);
+                case Result::Skill:
+                    return skillRequired(store, cast->mSkill, service->getPlayerIntegerValue(cast->mSkill),
+                        cast->requiredSkill());
+                case Result::Magicka:
+                    return magicCost(store, service->getPlayerValue(ESM4::AV::Magicka), cast->mCost);
+                case Result::Ready: return {};
+            }
+        }
+        catch (const std::exception& error)
+        {
+            Log(Debug::Warning) << "Cannot display spell requirements for " << key.serialize() << ": " << error.what();
+        }
+        return unavailableItem(name);
+    }
+
     void notifyMagicCost(const MWWorld::ESMStore& store, float available, float cost)
     {
-        const auto windows = MWBase::Environment::get().getWindowManager();
-        auto message = Ui::textSetting(store, "sMagicCastInsufficientMagicka");
-        if (message.empty())
-            message = std::format("{} {:.0f}   {} {:.0f}", windows->getGameSettingString("sDerivedAttributeNameMagicka", {}),
-                available, windows->getGameSettingString("sCastCost", {}), cost);
-        windows->messageBox(message);
+        MWBase::Environment::get().getWindowManager()->messageBox(magicCost(store, available, cost));
     }
 
     void notifySkillRequired(const MWWorld::ESMStore& store, unsigned skill, int current, unsigned required)
     {
-        auto message = Ui::textSetting(store, "sMagicCastInsufficientSkill");
-        const auto name = Ui::skillLabel(store, skill);
-        if (message.empty())
-            message = std::format("{} {} / {}", name, current, required);
-        else
-            Misc::StringUtils::replaceAll(message, "%s", name);
-        MWBase::Environment::get().getWindowManager()->messageBox(message);
+        MWBase::Environment::get().getWindowManager()->messageBox(skillRequired(store, skill, current, required));
+    }
+
+    void notifyPowerUsed(const MWWorld::ESMStore& store, std::string_view power)
+    {
+        MWBase::Environment::get().getWindowManager()->messageBox(powerUsed(store, power));
+    }
+
+    void notifySilenced(const MWWorld::ESMStore& store)
+    {
+        if (const auto message = silence(store); !message.empty())
+            MWBase::Environment::get().getWindowManager()->messageBox(message);
     }
 
     void notifyMagicka(const MWWorld::ESMStore& store, float current, float maximum, bool restored)
@@ -195,31 +278,6 @@ namespace Oblivion
             message = std::format("{} {:.0f} / {:.0f}", windows->getGameSettingString("sDerivedAttributeNameMagicka", {}),
                 current, maximum);
         windows->messageBox(message);
-    }
-
-    void notifyPowerUsed(const MWWorld::ESMStore& store, std::string_view power)
-    {
-        auto message = Ui::textSetting(store, "sMagicCastPowerUsed");
-        if (message.empty())
-            message = std::format("{} (0 / 1)", power);
-        MWBase::Environment::get().getWindowManager()->messageBox(message);
-    }
-
-    void notifySilenced(const MWWorld::ESMStore& store)
-    {
-        auto message = Ui::textSetting(store, "sMagicCastSilenced");
-        if (message.empty())
-        {
-            const auto& effects = store.get<ESM4::EffectSetting>();
-            for (const auto& effect : effects)
-                if (effect.mEffectCode == ESM::fourCC("SLNC") && effects.search(effect.mId) == &effect)
-                {
-                    message = effect.mFullName;
-                    break;
-                }
-        }
-        if (!message.empty())
-            MWBase::Environment::get().getWindowManager()->messageBox(message);
     }
 
     void notifyLevelReady(int nextLevel)

@@ -4,6 +4,7 @@
 #include "magicpage.hpp"
 #include "effectpopup.hpp"
 #include "hotkeywheel.hpp"
+#include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/statemanager.hpp>
@@ -155,7 +156,7 @@ namespace Oblivion::Ui
 
             void addActive(MWBase::World& world)
             {
-                const auto* rules = presentationRules(world);
+                const auto* rules = MWGui::presentationRules(world);
                 if (!rules)
                     return;
                 const auto* native = dynamic_cast<MWWorld::World*>(&world);
@@ -299,8 +300,18 @@ namespace Oblivion::Ui
             void hover(int index) override
             {
                 const auto& row = mEntries[index];
+                auto footer = row.mSource;
+                if (mTab != 5 && row.mSpell.mType != Spell::Type_EnchantedItem)
+                {
+                    auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+                    const auto& id = row.mSpell.mId;
+                    const auto key = id.is<ESM::GeneratedRefId>() ? MWWorld::OblivionInventory::sharedKey(id)
+                                                                 : world.getStore().get<ESM4::Spell>().findFormKey(id);
+                    if (key)
+                        footer = spellRequirement(world, *key, row.mSpell.mName);
+                }
                 mPopup.show(*mView, "magic_background", "entry" + std::to_string(index - mTop),
-                    row.mEffects, row.mSource);
+                    row.mEffects, footer);
             }
 
             void leave() override { mPopup.hide(); }

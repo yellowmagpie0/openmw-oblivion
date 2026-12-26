@@ -7,7 +7,7 @@
 #include <string_view>
 
 namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct TradeRules; struct DialogueRules; struct ConsoleRules; }
-namespace ESM { class RefId; }
+namespace ESM { class RefId; struct FormKey; }
 namespace MWWorld { class ESMStore; class World; }
 namespace ESM4 { struct Quest; struct RuntimeQuestJournalStage; struct Skill; }
 
@@ -26,6 +26,7 @@ namespace Oblivion
     void notifyUsedKey(const MWWorld::ESMStore& store, const ESM::RefId& key, bool door);
     void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest);
     std::string unavailableItem(std::string_view name);
+    std::string spellRequirement(MWWorld::World& world, const ESM::FormKey& key, std::string_view name);
     void notifyMagicCost(const MWWorld::ESMStore& store, float available, float cost);
     void notifySkillRequired(const MWWorld::ESMStore& store, unsigned skill, int current, unsigned required);
     void notifyMagicka(const MWWorld::ESMStore& store, float current, float maximum, bool restored);

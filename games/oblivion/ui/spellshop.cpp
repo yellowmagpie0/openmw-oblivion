@@ -3,6 +3,7 @@
 #include "haggle.hpp"
 #include "modewindow.hpp"
 #include "service.hpp"
+#include "windows.hpp"
 
 #include <apps/openmw/mwgui/referenceinterface.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -81,8 +82,11 @@ namespace Oblivion::Ui
 
             void hover(int index) override
             {
-                if (index >= 0 && index < mCount)
-                    mPopup.show(*mView, "spell_background", rowName(index - mTop), mEntries[index].mEffects);
+                if (index < 0 || index >= mCount)
+                    return;
+                const auto& entry = mEntries[index];
+                mPopup.show(*mView, "spell_background", rowName(index - mTop), entry.mEffects,
+                    spellRequirement(world(), entry.mOffer.mSpell, entry.mName));
             }
 
             void leave() override { mPopup.hide(); }
