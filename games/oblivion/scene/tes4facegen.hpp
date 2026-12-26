@@ -60,8 +60,9 @@ namespace MWRender
         const ESM4::Race& race, bool female, Resource::ResourceSystem& resources);
     float getTes4FaceMorphWeight(std::string_view name, std::string_view active, std::string_view next,
         float visemeBlend, float speechWeight, float blink);
+    float persuasionWeight(std::string_view channel, int reaction);
     void animateTes4FaceGen(std::vector<Tes4FaceMorph>& morphs, float faceTime, bool speaking,
-        bool hasLipCompanion, float loudness, float speechTime);
+        bool hasLipCompanion, float loudness, float speechTime, int reaction = 0);
 }
 
 #endif

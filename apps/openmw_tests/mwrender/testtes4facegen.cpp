@@ -370,6 +370,18 @@ namespace MWRender
         EXPECT_FLOAT_EQ(getTes4FaceMorphWeight("browinright", "i", "r", 0.25f, 0.8f, 0.f), 0.f);
     }
 
+    TEST(Tes4FaceGen, PersuasionUsesOneDispositionChannelWithoutDrivingSpeechOrBlink)
+    {
+        EXPECT_FLOAT_EQ(persuasionWeight("dispanger4", -2), 1.f);
+        EXPECT_FLOAT_EQ(persuasionWeight("dispanger2", -1), 1.f);
+        EXPECT_FLOAT_EQ(persuasionWeight("disphappy2", 1), 1.f);
+        EXPECT_FLOAT_EQ(persuasionWeight("disphappy4", 2), 1.f);
+        EXPECT_FLOAT_EQ(persuasionWeight("dispanger4", 0), 0.f);
+        EXPECT_FLOAT_EQ(persuasionWeight("dispanger4", -1), 0.f);
+        EXPECT_FLOAT_EQ(persuasionWeight("blink", 2), 0.f);
+        EXPECT_FLOAT_EQ(persuasionWeight("aah", -2), 0.f);
+    }
+
     TEST(Tes4FaceGen, KeepsBlinkIndependentFromSpeech)
     {
         EXPECT_FLOAT_EQ(getTes4FaceMorphWeight("blink", "aah", "bigaah", 0.5f, 1.f, 0.75f), 0.75f);

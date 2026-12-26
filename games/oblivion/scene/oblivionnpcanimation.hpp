@@ -128,7 +128,7 @@ namespace MWRender
         bool beginStandingDialogue();
         void lightDialoguePortrait();
         void endDialoguePresentation();
-        void updateFace(float duration);
+        void updateFace(float duration, int reaction = 0);
         void refreshEquipment() override;
 
     private:

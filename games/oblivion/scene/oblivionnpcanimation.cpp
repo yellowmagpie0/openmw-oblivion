@@ -1193,8 +1193,20 @@ namespace MWRender
         return weight;
     }
 
+    float persuasionWeight(std::string_view channel, int reaction)
+    {
+        switch (reaction)
+        {
+            case -2: return channel == "dispanger4" ? 1.f : 0.f;
+            case -1: return channel == "dispanger2" ? 1.f : 0.f;
+            case 1: return channel == "disphappy2" ? 1.f : 0.f;
+            case 2: return channel == "disphappy4" ? 1.f : 0.f;
+            default: return 0.f;
+        }
+    }
+
     void animateTes4FaceGen(std::vector<Tes4FaceMorph>& morphs, float faceTime, bool speaking,
-        bool hasLipCompanion, float loudness, float speechTime)
+        bool hasLipCompanion, float loudness, float speechTime, int reaction)
     {
         static constexpr std::array<std::string_view, 16> phonemes
             = { "aah", "bigaah", "bmp", "chjsh", "dst", "eee", "eh", "fv", "i", "k", "n", "oh",
@@ -1221,7 +1233,8 @@ namespace MWRender
             {
                 const std::string& name = tracked.mNames[i];
                 const float weight
-                    = getTes4FaceMorphWeight(name, active, next, visemeBlend, speechWeight, blink);
+                    = getTes4FaceMorphWeight(name, active, next, visemeBlend, speechWeight, blink)
+                    + persuasionWeight(name, reaction);
                 if (weight == 0.f)
                     continue;
                 const osg::Vec3Array& offsets = *tracked.mOffsets[i];
@@ -1297,7 +1310,7 @@ namespace MWRender
         return movement;
     }
 
-    void OblivionNpcAnimation::updateFace(float timepassed)
+    void OblivionNpcAnimation::updateFace(float timepassed, int reaction)
     {
         mFaceAnimationTime += timepassed;
         MWBase::SoundManager* soundManager = MWBase::Environment::get().getSoundManager();
@@ -1333,7 +1346,7 @@ namespace MWRender
         }
         const float speechTime = speaking ? soundManager->getSaySoundOffset(mPtr) : mFaceAnimationTime;
         animateTes4FaceGen(
-            mFaceMorphs, mFaceAnimationTime, speaking, mHasLipCompanion, loudness, speechTime);
+            mFaceMorphs, mFaceAnimationTime, speaking, mHasLipCompanion, loudness, speechTime, reaction);
     }
 
     namespace
