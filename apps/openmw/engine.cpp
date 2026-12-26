@@ -918,10 +918,10 @@ void OMW::Engine::prepareEngine()
     if (!osg::isGLExtensionSupported(exts.contextID, "NV_framebuffer_multisample_coverage"))
         exts.glRenderbufferStorageMultisampleCoverageNV = nullptr;
 
-    // OSG 3.6.5 calls glTexStorage2D a second time when a post-processing
-    // attachment reuses a pooled texture after a load or resolution change.
+    // OSG 3.6.5 calls glTexStorage2D twice when an attachment reuses a
+    // pooled texture after a load or resize, even without post-processing.
     // Use mutable storage for this context unless explicitly configured.
-    if (Settings::postProcessing().mEnabled && !std::getenv("OSG_GL_TEXTURE_STORAGE"))
+    if (!std::getenv("OSG_GL_TEXTURE_STORAGE"))
         exts.isTextureStorageEnabled = false;
 #endif
 
