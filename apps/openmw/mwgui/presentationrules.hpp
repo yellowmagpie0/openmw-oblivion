@@ -24,6 +24,13 @@ namespace MWGui
         std::optional<float> mRemaining;
     };
 
+    enum class SaveEvent
+    {
+        Sleep,
+        Wait,
+        Travel,
+    };
+
     struct PresentationRules
     {
         void (*mList)(MWBase::World&, const MWWorld::Ptr&, const std::string&, std::vector<Spell>&);
@@ -35,6 +42,7 @@ namespace MWGui
         bool mAllowSpellRemoval;
         std::optional<int> mCastChance;
         int (*mTarget)(MWBase::World&, MenuView&, const MWWorld::Ptr&) = nullptr;
+        bool (*mAutosave)(SaveEvent) = nullptr;
         const char* mNearbyPin = nullptr;
         const char* mDestinationPin = nullptr;
         std::string (*mTravelPrompt)(const MWBase::World&, std::string_view) = nullptr;

@@ -6,6 +6,7 @@
 #include <components/esm4/loadingr.hpp>
 #include "itemdetails.hpp"
 #include "characterdata.hpp"
+#include "preferences.hpp"
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwgui/menuview.hpp>
@@ -298,6 +299,7 @@ namespace Oblivion
             .mAllowSpellRemoval = false, // The list contains inherent character grants.
             .mCastChance = 100,
             .mTarget = target,
+            .mAutosave = Ui::autosaveEnabled,
             .mNearbyPin = "textures/menus/map/world/world_map_marker_green_flag.dds",
             .mDestinationPin = "textures/menus/map/world/world_map_marker_red_flag.dds",
             .mTravelPrompt = [](const MWBase::World& world, std::string_view name) {

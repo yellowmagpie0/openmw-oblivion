@@ -35,6 +35,7 @@
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/windowmanager.hpp"
+#include "../mwbase/statemanager.hpp"
 #include "../mwbase/world.hpp"
 
 
@@ -1465,7 +1466,12 @@ namespace MWGui
         if (!reason)
             return;
         if (reason->empty())
+        {
             env.getWindowManager()->exitCurrentGuiMode();
+            const auto* ui = presentationRules(world);
+            if (ui && ui->mAutosave && ui->mAutosave(SaveEvent::Travel))
+                env.getStateManager()->requestAutosave();
+        }
         else
             env.getWindowManager()->messageBox(std::string(*reason));
     }

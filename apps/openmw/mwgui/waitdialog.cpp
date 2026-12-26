@@ -1,4 +1,5 @@
 #include "waitdialog.hpp"
+#include "presentationrules.hpp"
 
 #include <MyGUI_InputManager.h>
 #include <MyGUI_ProgressBar.h>
@@ -194,7 +195,9 @@ namespace MWGui
 
     void WaitDialog::startWaiting(int hoursToWait)
     {
-        if (Settings::saves().mAutosave) // autosaves when enabled
+        const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
+        if (rules && rules->mAutosave ? rules->mAutosave(mSleeping ? SaveEvent::Sleep : SaveEvent::Wait)
+                                      : Settings::saves().mAutosave.get())
             MWBase::Environment::get().getStateManager()->quickSave("Autosave");
 
         MWBase::World* world = MWBase::Environment::get().getWorld();
