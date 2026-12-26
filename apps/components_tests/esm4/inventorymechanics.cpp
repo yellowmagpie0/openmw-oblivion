@@ -2,6 +2,7 @@
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/ui/lockpickrules.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
+#include <games/oblivion/rules/training.hpp>
 #include <components/esm4/inventory.hpp>
 #include <components/esm4/repair.hpp>
 
@@ -637,4 +638,34 @@ TEST(ESM4InventoryMechanics, TutorialPoisonRequiresAllFourObservedInputs)
     EXPECT_FALSE(Recipe::supports(5, 41, 50, 10));
     EXPECT_FALSE(Recipe::supports(5, 40, 51, 10));
     EXPECT_FALSE(Recipe::supports(5, 40, 50, 11));
+}
+
+TEST(OblivionLessons, PriceSkillAndPlayerLevelLimitAreIndependent)
+{
+    ESM4::TrainingOffer lesson{ 29, 70, 69, 4, 690 };
+    EXPECT_TRUE(lesson.available());
+    EXPECT_EQ(lesson.price(), 690);
+    lesson.mGold = 689;
+    EXPECT_FALSE(lesson.available());
+    lesson.mGold = 1000;
+    lesson.mLessons = 5;
+    EXPECT_FALSE(lesson.available());
+    lesson.mLessons = 0;
+    lesson.mBase = 70;
+    EXPECT_FALSE(lesson.available());
+    lesson.mBase = lesson.mMaximum = 100;
+    EXPECT_FALSE(lesson.available());
+}
+
+TEST(OblivionLessons, AbsentCountAndInvalidSavedCounters)
+{
+    ESM4::RuntimePlayerState player;
+    EXPECT_EQ(ESM4::lessonsTaken(player), 0);
+    player.mActorValues[ESM4::TrainingCountKey] = 5;
+    EXPECT_EQ(ESM4::lessonsTaken(player), 5);
+    for (const double value : { -1., 0.5, 6., std::numeric_limits<double>::quiet_NaN() })
+    {
+        player.mActorValues[ESM4::TrainingCountKey] = value;
+        EXPECT_THROW(ESM4::lessonsTaken(player), std::invalid_argument);
+    }
 }

@@ -26,6 +26,7 @@
 #include <components/esm4/loadrefr.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
 #include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/rules/training.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
@@ -88,6 +89,7 @@ namespace MWWorld
             throw std::runtime_error("TES4 runtime state encountered while the Morrowind profile is active");
         MWWorld::Game::validateSnapshotContent(state, gameWorld.runtimeStorage()->mOblivionContentIdentities);
         ESM4::validatePlayerMiscStats(state.mPlayer.mActorValues);
+        ESM4::lessonsTaken(state.mPlayer);
         ESM4::playerAmountSoldStolen(&state);
         if (const auto flag = state.mPlayer.mActorValues.find(std::string(ESM4::PlayerMurdererKey));
             flag != state.mPlayer.mActorValues.end())

@@ -6,6 +6,8 @@
 #include "oblivionskilltraining.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <components/esm4/loadnpc.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include "oblivionactorstats.hpp"
 #include <apps/openmw/mwbase/environment.hpp>
@@ -162,6 +164,8 @@ namespace MWWorld
         for (int i = 0; i < 3; ++i)
             stats.setSkillIncreasesForSpecialization(static_cast<ESM::Class::Specialization>(i), 0);
         stats.setLevel(stats.getLevel() + 1);
+        if (auto* state = activeSnapshot(world))
+            state->mPlayer.mActorValues.erase(ESM4::TrainingCountKey);
         Log(Debug::Info) << "Native player level advanced: level=" << stats.getLevel()
                          << " remaining=" << stats.getLevelProgress();
         return true;
@@ -224,14 +228,14 @@ namespace MWWorld
         }
     }
 
-    void World::Game::updatePlayerSkill(World& gameWorld, unsigned skill, std::int32_t count, float experience,
-        const ESM::FormKey& skillBook)
+    static void applyPlayerSkill(World& gameWorld, unsigned skill, std::int32_t count, float experience,
+        const ESM::FormKey& skillBook, InventoryStore::PreparedItemRemoval* payment)
     {
         auto* combat = MWMechanics::combatService(gameWorld);
         const auto player = gameWorld.getPlayerPtr();
         if (!combat || player.isEmpty() || !combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
             throw std::invalid_argument("native skill progression requires Player actor values");
-        const auto context = skillContext(gameWorld.mStore, player, skill);
+        const auto context = skillContext(gameWorld.getStore(), player, skill);
         auto& stats = player.getClass().getNpcStats(player);
         auto& sharedSkill = stats.getSkill(oblivionSkillIds()[ESM4::AV::skillIndex(skill)]);
         const auto base = combat->getPlayerBaseValue(skill);
@@ -266,9 +270,14 @@ namespace MWWorld
         const auto specializationCount = static_cast<std::uint8_t>(
             static_cast<std::uint32_t>(stats.getSkillIncreasesForSpecialization(specialization))
             + static_cast<std::uint32_t>(count));
-        gameWorld.ensureActiveSnapshot();
         auto counters = activeSnapshot(gameWorld)->mPlayer.mActorValues;
-        if (ordinaryUse && count > 0)
+        if (payment)
+        {
+            if (count != 1 || !payment->isValid())
+                throw std::logic_error("TES4 lesson changed during purchase");
+            counters[ESM4::TrainingCountKey] = ESM4::lessonsTaken(activeSnapshot(gameWorld)->mPlayer) + 1;
+        }
+        if ((ordinaryUse || payment) && count > 0)
         {
             auto& increases = counters[ESM4::playerMiscStatKey(ESM4::MiscStat::SkillIncreases)];
             increases = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(increases), count);
@@ -312,13 +321,58 @@ namespace MWWorld
                 << " skill=" << skill << " awarded=" << (count ? "true" : "false")
                 << " base=" << training.mBase << " experience=" << training.mExperience;
         }
+        if (payment)
+        {
+            if (!payment->commit())
+                throw std::logic_error("Prepared TES4 training payment changed during publication");
+            payment->notify();
+        }
         if (majorCount > previousProgress)
         {
-            const auto* threshold = gameWorld.mStore.get<ESM::GameSetting>().search("iLevelUpTotal");
+            const auto* threshold = gameWorld.getStore().get<ESM::GameSetting>().search("iLevelUpTotal");
             if (threshold && previousProgress < threshold->mValue.getInteger()
                 && majorCount >= threshold->mValue.getInteger())
                 if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
                     windows->messageBox("#{sMeditate}");
         }
+    }
+
+    void World::Game::updatePlayerSkill(World& gameWorld, unsigned skill, std::int32_t count, float experience,
+        const ESM::FormKey& skillBook)
+    {
+        gameWorld.ensureActiveSnapshot();
+        applyPlayerSkill(gameWorld, skill, count, experience, skillBook, nullptr);
+    }
+
+    std::optional<ESM4::TrainingOffer> trainingOffer(World& world, const Ptr& trainer)
+    {
+        const auto* state = activeSnapshot(world);
+        if (!state || trainer.isEmpty() || trainer.getType() != ESM::REC_NPC_4
+            || trainer.getClass().getCreatureStats(trainer).isDead())
+            return std::nullopt;
+        const auto& data = trainer.get<ESM4::Npc>()->mBase->mAIData;
+        if (!(data.aiFlags & ESM::NPC::Training) || data.trainLevel == 0 || data.trainSkill >= ESM4::AV::SkillCount)
+            return std::nullopt;
+        const auto player = world.getPlayerPtr();
+        const auto& stats = player.getClass().getNpcStats(player);
+        const int base = static_cast<int>(stats.getSkill(oblivionSkillIds()[data.trainSkill]).getBase());
+        const int gold = player.getClass().getInventoryStore(player).count(ContainerStore::sGoldId);
+        return ESM4::TrainingOffer{ ESM4::AV::skillId(data.trainSkill), data.trainLevel, base,
+            ESM4::lessonsTaken(state->mPlayer), gold };
+    }
+
+    bool buyTraining(World& world, const Ptr& trainer, const ESM4::TrainingOffer& offer)
+    {
+        if (!offer.available() || trainingOffer(world, trainer) != offer)
+            return false;
+        const auto player = world.getPlayerPtr();
+        auto& inventory = player.getClass().getInventoryStore(player);
+        auto payment = inventory.prepareItemRemoval(ContainerStore::sGoldId, offer.price());
+        if (payment->getCount() != offer.price())
+            return false;
+        applyPlayerSkill(world, offer.mSkill, 1, 0.f, {}, payment.get());
+        Log(Debug::Info) << "TES4 training purchased: skill=" << offer.mSkill << " base=" << offer.mBase + 1
+                         << " lessons=" << offer.mLessons + 1 << " cost=" << offer.price();
+        return true;
     }
 }
