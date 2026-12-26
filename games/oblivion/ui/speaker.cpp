@@ -35,7 +35,8 @@ namespace
                 animation->runAnimation(0.f);
             }
             auto* camera = world->getCamera();
-            if (camera && camera->getMode() == MWRender::Camera::Mode::FirstPerson)
+            if (camera && (camera->getMode() == MWRender::Camera::Mode::FirstPerson
+                           || camera->getMode() == MWRender::Camera::Mode::ThirdPerson))
             {
                 if (animation && actor.isInCell() && !actor.getCell()->isExterior())
                     animation->lightDialoguePortrait();

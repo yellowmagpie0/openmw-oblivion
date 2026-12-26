@@ -45,23 +45,25 @@ namespace MWRender
         clearDialogueView();
         const auto& position = speaker.getRefData().getPosition();
         const float yaw = position.rot[2];
-        const osg::Vec3f front(std::sin(yaw), std::cos(yaw), 0.f);
+        osg::Vec3f front(std::sin(yaw), std::cos(yaw), 0.f);
         osg::Vec3f toPlayer = mPosition - head;
         const float eyeHeightDifference = std::abs(toPlayer.z());
         toPlayer.z() = 0.f;
         const float horizontalDistance = toPlayer.normalize();
+        // Retain the Player's line of sight for ordinary conversations.
+        // Near, obstructed or seated speakers may need a frontal correction.
         if (!Oblivion::needsDialoguePortrait(horizontalDistance, seated, front * toPlayer, eyeHeightDifference))
-            return;
+            front = toPlayer;
 
         // Find room in front of the face without moving either participant.
         const auto* physics = MWBase::Environment::get().getWorld()->getRayCasting();
-        const float distance = std::clamp((head.z() - position.pos[2]) * 0.95f, Oblivion::MinPortraitDistance, 60.f);
+        const float distance = std::clamp((head.z() - position.pos[2]) * 0.36f, 27.f, 44.f);
         const osg::Vec3f side(front.y(), -front.x(), 0.f);
         const float nearSide = side * toPlayer >= 0.f ? 1.f : -1.f;
         for (const float angle : { 0.f, nearSide * 0.65f, -nearSide * 0.65f })
         {
             const osg::Vec3f direction = front * std::cos(angle) + side * std::sin(angle);
-            osg::Vec3f eye = head + direction * distance + osg::Vec3f(0.f, 0.f, 5.f);
+            osg::Vec3f eye = head + direction * distance + osg::Vec3f(0.f, 0.f, 2.f);
             const auto obstacle = physics->castSphere(head, eye, 5.f, mCollisionType);
             if (obstacle.mHit)
                 eye = obstacle.mHitPos + obstacle.mHitNormal * 5.f;
@@ -69,7 +71,7 @@ namespace MWRender
                 || physics->castRay(head, eye, { speaker, mTrackingPtr }, {}, MWPhysics::CollisionType_Actor).mHit)
                 continue;
             // Leave the lower half of the frame for the response pane.
-            const osg::Vec3f focus = head - osg::Vec3f(0.f, 0.f, (eye - head).length() * 0.30f);
+            const osg::Vec3f focus = head - osg::Vec3f(0.f, 0.f, (eye - head).length() * 0.14f);
             mDialogueView = osg::Matrixf::lookAt(eye, focus, osg::Vec3f(0.f, 0.f, 1.f));
             return;
         }

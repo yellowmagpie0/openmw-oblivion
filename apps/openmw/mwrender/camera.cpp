@@ -147,7 +147,7 @@ namespace MWRender
             osg::Vec3d recalculatedTrackedPosition = calculateTrackedPosition();
             pos = calculateFirstPersonPosition(recalculatedTrackedPosition);
         }
-        if (mDialogueView && mMode == Mode::FirstPerson)
+        if (mDialogueView && (mMode == Mode::FirstPerson || mMode == Mode::ThirdPerson))
             cam->setViewMatrix(*mDialogueView);
         else
             cam->setViewMatrixAsLookAt(pos, pos + forward, up);

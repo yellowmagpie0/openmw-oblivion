@@ -239,9 +239,13 @@ namespace Oblivion::Ui
                             auto* label = widget->castType<MyGUI::TextBox>();
                             measure(tile);
                             const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
+                            const bool centered = mMenu.value(tile, "justify") == "center" && wrap > 0;
+                            if (centered)
+                                label->setTextAlign(MyGUI::Align::HCenter | MyGUI::Align::Top);
                             label->getParent()->setCoord(pixels(clip.left), pixels(clip.top),
                                 pixels(clip.right - clip.left), pixels(clip.bottom - clip.top));
-                            label->setCoord(pixels(x) - pixels(clip.left), pixels(y) - pixels(clip.top),
+                            label->setCoord(pixels(x) - pixels(clip.left) - (centered ? (wrap - pixels(w)) / 2 : 0),
+                                pixels(y) - pixels(clip.top),
                                 wrap > 0 ? wrap : pixels(w) + 2, pixels(h) + label->getFontHeight() / 2);
                             label->setTextColour({ channel("red", 117), channel("green", 59), channel("blue", 33) });
                         }
@@ -299,7 +303,7 @@ namespace Oblivion::Ui
                     if ((name.ends_with("focusbox") || name.ends_with("focus_box")) && name != "message_focus_box")
                     {
                         mListFocus = name;
-                        mMenu.set(mListFocus, "depth", 100);
+                        mMenu.set(mListFocus, "depth", name == "dialog_focus_box" ? 1 : 100);
                         mMenu.set("focus_center", "visible", 1);
                         break;
                     }
