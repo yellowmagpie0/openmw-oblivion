@@ -51,6 +51,7 @@ namespace MWGui
         void setContentReady() { mContentReady = true; }
 
         void setVisible(bool visible) override;
+        void onFrame(float duration) override;
 
         double getTargetFrameRate() const;
 
@@ -62,6 +63,7 @@ namespace MWGui
         bool mHaveDestination = false;
         bool mContentReady = false;
         bool mLoadingSave = false;
+        unsigned int mSceneFrames = 0;
         void findSplashScreens(const MenuAssets* assets);
         bool needToDrawLoadingScreen();
 

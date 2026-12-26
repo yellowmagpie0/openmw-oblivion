@@ -1279,6 +1279,8 @@ namespace MWGui
     void WindowManager::update(float frameDuration)
     {
         requireMutableRuntime();
+        if (mRuntime->mLoadingScreen)
+            mRuntime->mLoadingScreen->onFrame(frameDuration);
         handleScheduledMessageBoxes();
 
         bool gameRunning

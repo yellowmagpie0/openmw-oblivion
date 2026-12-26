@@ -132,9 +132,16 @@ namespace MWGui
 
     void LoadingScreen::setVisible(bool visible)
     {
+        mSceneFrames = 0;
         WindowBase::setVisible(visible);
         mSplashImage->setVisible(visible);
         mSceneImage->setVisible(visible);
+    }
+
+    void LoadingScreen::onFrame(float)
+    {
+        if (mSceneFrames && --mSceneFrames == 0)
+            setVisible(false);
     }
 
     double LoadingScreen::getTargetFrameRate() const
@@ -196,7 +203,9 @@ namespace MWGui
         }
 
         mLoadingOnTime = mTimer.time_m();
-        mHaveDestination = false;
+        // Navigation may start a separate loading scope before the first
+        // world frame. Keep the destination and its picture across that gap.
+        mHaveDestination = mSceneFrames && !mImportantLabel;
 
         // Assign dummy bounding sphere callback to avoid the bounding sphere of the entire scene being recomputed after
         // each frame of loading We are already using node masks to avoid the scene from being updated/rendered, but
@@ -209,13 +218,14 @@ namespace MWGui
             mOldIcoMax = ico->getMaximumNumOfObjectsToCompilePerFrame();
         }
 
-        setVisible(true);
+        if (!mHaveDestination)
+            setVisible(true);
 
-        mShowWallpaper = mLoadingSave
+        mShowWallpaper = mHaveDestination || mLoadingSave
             || MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame;
         mLoadingSave = false;
 
-        if (mShowWallpaper)
+        if (mShowWallpaper && !mHaveDestination)
         {
             changeWallpaper();
         }
@@ -244,7 +254,15 @@ namespace MWGui
         mViewer->getSceneData()->setComputeBoundingSphereCallback(nullptr);
         mViewer->getSceneData()->dirtyBound();
 
-        setVisible(false);
+        // A newly attached world can initially draw only the clear colour or
+        // sky while its camera and object queues catch up. Release the loading
+        // mode now so scene updates and culling resume, keeping the installed
+        // artwork over those first two frames. Never prolong a save ribbon.
+        if (mWallpaperView && mShowWallpaper && mHaveDestination && (mSceneFrames || mLastRenderTime >= mLoadingOnTime)
+            && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running)
+            mSceneFrames = 3;
+        else
+            setVisible(false);
 
         if (osgUtil::IncrementalCompileOperation* ico = mViewer->getIncrementalCompileOperation())
         {
