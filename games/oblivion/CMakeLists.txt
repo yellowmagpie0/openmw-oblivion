@@ -1,6 +1,7 @@
 add_library(oblivion-resources STATIC
     rules/inventorymechanics.cpp
     rules/inventorymechanics.hpp
+    rules/maintenance.hpp
     rules/training.hpp
     rules/playermechanics.cpp
     rules/playermechanics.hpp
@@ -276,6 +277,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivioncombatmagic.cpp
         mechanics/oblivioncombatmagic.hpp
         mechanics/spellrules.hpp
+        world/maintenance.cpp
+        world/maintenance.hpp
         world/merchantterms.cpp
         world/merchantterms.hpp
         world/spellmerchant.cpp

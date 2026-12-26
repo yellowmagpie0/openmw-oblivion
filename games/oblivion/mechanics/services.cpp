@@ -3,6 +3,9 @@
 #include <games/oblivion/world/combatservice.hpp>
 #include "services.hpp"
 
+#include <games/oblivion/audio/menusound.hpp>
+#include <games/oblivion/rules/maintenance.hpp>
+
 #include <apps/openmw/mwmechanics/servicerules.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
@@ -93,8 +96,7 @@ namespace
         if (tool.getCellRef().getCount() < 1 || item.getCellRef().getCount() != 1
             || tool.getCellRef().getNativeBoundSource() || item.getCellRef().getNativeBoundSource()
             || !tool.getCellRef().getNativeScriptOwner().isNull()
-            || !item.getCellRef().getNativeScriptOwner().isNull()
-            || !item.getClass().getEnchantment(item).empty()) return reject("item-admission");
+            || !item.getCellRef().getNativeScriptOwner().isNull()) return reject("item-admission");
         const auto& store = world.getStore();
         const auto* hammerRecord = store.get<ESM4::MiscItem>().search(tool.getCellRef().getRefId());
         if (!hammerRecord || (hammerRecord->mFlags & ESM4::Rec_Deleted)
@@ -106,9 +108,10 @@ namespace
             || (definition->mType != ESM4::InventoryItemType::Weapon
                 && definition->mType != ESM4::InventoryItemType::Armor)
             || definition->mMaxCondition < 1) return reject("winning-definition");
-        const auto supported = [](const auto* record) {
+        const int skill = combat->getPlayerIntegerValue(ESM4::AV::Armorer);
+        const auto supported = [skill](const auto* record) {
             return record && !(record->mFlags & ESM4::Rec_Deleted)
-                && record->mEnchantment.isZeroOrUnset();
+                && (record->mEnchantment.isZeroOrUnset() || ESM4::canRepairEnchantment(skill));
         };
         if (definition->mType == ESM4::InventoryItemType::Armor
                 ? !supported(store.get<ESM4::Armor>().search(item.getCellRef().getRefId()))
@@ -127,10 +130,9 @@ namespace
                 ? ESM4::REC_ARMO : ESM4::REC_WEAP)) return reject("deleted-or-retyped-winner");
         definition->mBase = *itemKey;
         const auto settings = nativeRepairSettings(store);
-        const int skill = combat->getPlayerIntegerValue(ESM4::AV::Armorer);
         const int amount = ESM4::repairAmount(skill, combat->getPlayerIntegerValue(ESM4::AV::Strength), settings);
-        const float before = item.getCellRef().getNativeItemCondition().value_or(definition->mMaxCondition);
-        const auto after = ESM4::repairedCondition(before, definition->mMaxCondition, amount);
+        const float before = item.getCellRef().getItemCondition(definition->mMaxCondition);
+        const auto after = ESM4::repairedCondition(before, ESM4::repairLimit(definition->mMaxCondition, skill), amount);
         if (!after) return reject("condition-or-amount");
         const float chance
             = ESM4::repairHammerBreakChance(skill, combat->getPlayerIntegerValue(ESM4::AV::Luck), settings);
@@ -151,11 +153,9 @@ namespace
             << " condition=" << before << "->" << *after << " amount=" << amount
             << " roll=" << roll << " break_chance=" << chance << " hammer_broken=" << broken
             << " experience=" << player.getClass().getNpcStats(player).getSkill(ESM::Skill::Armorer).getProgress();
+        Oblivion::playMenuSound(store, broken ? "UIArmorWeaponRepairBreak" : "UIArmorWeaponRepair");
         if (broken)
-        {
             debit->notify();
-            MWBase::Environment::get().getWindowManager()->messageBox("Repair Hammer broke");
-        }
         return true;
     }
 }
@@ -166,8 +166,7 @@ namespace Oblivion
     {
         static constexpr MWMechanics::ServiceRules rules{
             [](MWBase::World& world, const MWWorld::Ptr& player, const MWWorld::Ptr& tool, const MWWorld::Ptr& item) {
-                if (!nativeRepair(world, player, tool, item))
-                    MWBase::Environment::get().getWindowManager()->messageBox("This item cannot be repaired");
+                nativeRepair(world, player, tool, item);
             },
             [](int price, int condition, int maximum) { return ESM4::repairCost(price, condition, maximum); },
             [](int skill) { return ESM4::trainingCost(skill); },

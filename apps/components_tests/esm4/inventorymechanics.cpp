@@ -3,6 +3,7 @@
 #include <games/oblivion/ui/lockpickrules.hpp>
 #include <games/oblivion/ui/persuasionrules.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
+#include <games/oblivion/rules/maintenance.hpp>
 #include <games/oblivion/rules/training.hpp>
 #include <components/esm4/inventory.hpp>
 #include <components/esm4/repair.hpp>
@@ -745,4 +746,27 @@ TEST(OblivionPersuasion, RankPerksDecayAndCaps)
         else
             EXPECT_EQ(novice.choose(i, 0), 0);
     }
+}
+
+TEST(ESM4Repair, JourneymanRepairsEnchantmentsAndExpertCanOverRepair)
+{
+    EXPECT_FALSE(ESM4::canRepairEnchantment(49));
+    EXPECT_TRUE(ESM4::canRepairEnchantment(50));
+    EXPECT_EQ(ESM4::repairLimit(200, 74), 200);
+    EXPECT_EQ(ESM4::repairLimit(200, 75), 250);
+    EXPECT_EQ(ESM4::repairLimit(200, 100), 250);
+    EXPECT_EQ(ESM4::repairLimit(std::numeric_limits<int>::max(), 75), std::numeric_limits<int>::max());
+    EXPECT_EQ(ESM4::repairedCondition(200, ESM4::repairLimit(200, 75), 79), 250.f);
+    EXPECT_FALSE(ESM4::repairedCondition(250, ESM4::repairLimit(200, 75), 79));
+}
+
+TEST(ESM4InventoryMechanics, RechargingRetainsFractionalChargeWithoutOverfillingOrWastingSouls)
+{
+    EXPECT_EQ(ESM4::applySoul(4.5f, 300, 150), 154.5f);
+    EXPECT_EQ(ESM4::applySoul(155, 300, 150), 300.f);
+    EXPECT_FALSE(ESM4::applySoul(300, 300, 150));
+    EXPECT_FALSE(ESM4::applySoul(-1, 300, 150));
+    EXPECT_FALSE(ESM4::applySoul(2, 300, 0));
+    EXPECT_FALSE(ESM4::applySoul(2, std::numeric_limits<float>::infinity(), 150));
+    EXPECT_FALSE(ESM4::applySoul(std::numeric_limits<float>::quiet_NaN(), 300, 150));
 }
