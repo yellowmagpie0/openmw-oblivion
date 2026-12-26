@@ -744,7 +744,10 @@ namespace MWGui
             mItemView->update();
             notifyContentChanged();
         }
-        // else: will be updated in open()
+        // Profile inventory panels use this controller while its own window
+        // stays hidden. Lua use requests can finish after the selection frame.
+        else if (MWBase::Environment::get().getWindowManager()->getMode() == GM_Inventory)
+            mUpdateNextFrame = true;
     }
 
     void InventoryWindow::onAvatarClicked(MyGUI::Widget* /*sender*/)

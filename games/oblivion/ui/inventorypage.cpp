@@ -206,7 +206,9 @@ namespace Oblivion::Ui
                 const auto& stack = item.mStack;
                 mView->set(tile, "user1", item.mName);
                 mView->set(tile, "user2", data.mValue);
-                mView->set(tile, "user3", std::format("{:.3g}", data.mWeight));
+                // The original columns fit two fractional digits in the desktop fonts.
+                mView->set(tile, "user3", data.mWeight >= 100.f ? std::format("{:.0f}", data.mWeight)
+                    : std::format("{:.3g}", std::round(data.mWeight * 100.f) / 100.f));
                 mView->set(tile, "user4", data.mDamage ? std::to_string(*data.mDamage)
                     : data.mArmor ? std::to_string(*data.mArmor) : data.mQuality ? std::format("{:.3g}", *data.mQuality) : "");
                 mView->set(tile, "user5", data.mCondition ? std::to_string(*data.mCondition) : "");
