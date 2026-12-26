@@ -937,8 +937,10 @@ void MWWorld::ContainerStore::updateRechargingItems()
                 continue;
             }
 
-            if (enchantment->mData.mType == ESM::Enchantment::WhenUsed
-                || enchantment->mData.mType == ESM::Enchantment::WhenStrikes)
+            // A projected weapon is recharged by its game's services and items.
+            if (enchantment->mSourceItem.empty()
+                && (enchantment->mData.mType == ESM::Enchantment::WhenUsed
+                    || enchantment->mData.mType == ESM::Enchantment::WhenStrikes))
                 mRechargingItems.emplace_back(it, static_cast<float>(MWMechanics::getEnchantmentCharge(*enchantment)));
         }
     }

@@ -1658,8 +1658,9 @@ namespace MWWorld
             return;
         }
 
-        if (enchantment->mData.mType == ESM::Enchantment::WhenUsed
-            || enchantment->mData.mType == ESM::Enchantment::WhenStrikes)
+        if (enchantment->mSourceItem.empty()
+            && (enchantment->mData.mType == ESM::Enchantment::WhenUsed
+                || enchantment->mData.mType == ESM::Enchantment::WhenStrikes))
             mRechargingItems.emplace_back(
                 ptr.getBase(), static_cast<float>(MWMechanics::getEnchantmentCharge(*enchantment)));
     }
