@@ -7,6 +7,7 @@
 #include <components/esm4/loadpack.hpp>
 #include <zlib.h>
 #include <components/esm4/loadland.hpp>
+#include <components/esm4/loadlscr.hpp>
 #include "apps/openmw/mwmechanics/spelllist.hpp"
 
 #include <gmock/gmock.h>
