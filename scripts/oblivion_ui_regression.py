@@ -194,6 +194,12 @@ def build_focus_scenario(profile: str) -> dict:
     capture({"type": "key", "value": "Right"}, "all-spells")
     capture({"type": "key", "value": "End"}, "last-spell")
     capture({"type": "key", "value": "Up"}, "previous-spell")
+    # Keep keyboard focus on Flare through both resizes. The Xvfb root
+    # stays full size, with the game window anchored to its upper left.
+    for divisor, name in ((2, "small-window"), (1, "restored-window")):
+        capture({"type": "command", "command": [
+            "xdotool", "search", "--onlyvisible", "--name", "OpenMW", "windowsize", "--sync",
+            str(run["width"] // divisor), str(run["height"] // divisor), "windowmove", "0", "0"]}, name, 1.5)
     capture({"type": "mouse_move_absolute", "x": round(200 * zoom), "y": round(678 * zoom)}, "hover-exit")
     run["name"] = f"oblivion-ui-{profile}-focus"
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
@@ -260,10 +266,12 @@ def inspect_focus(folder: Path, profile: str) -> dict:
         raise ValueError("Right did not return from active effects to all spells")
     # The effect parchment is immediately to the right of the focused row.
     # Compare equal-sized regions without depending on glyph antialiasing.
-    for name, previous in (("last-spell", False), ("previous-spell", True), ("hover-exit", False)):
-        regions = [crop(name, (756, top, 1051, top + 52)) for top in (572, 652)]
+    for name, active in (("last-spell", 1), ("previous-spell", 0), ("small-window", 0),
+                         ("restored-window", 0), ("hover-exit", 1)):
+        divisor = 2 if name == "small-window" else 1
+        regions = [crop(name, (756 / divisor, top / divisor, 1051 / divisor, (top + 52) / divisor))
+                   for top in (572, 652)]
         coverage = [_parchment_fraction(region) for region in regions]
-        active = 0 if previous else 1
         if coverage[active] < 0.5 or coverage[1 - active] > 0.2:
             raise ValueError(f"Unexpected tooltip position in {name}, coverage {coverage}")
         report[name] = [round(x, 3) for x in coverage]
