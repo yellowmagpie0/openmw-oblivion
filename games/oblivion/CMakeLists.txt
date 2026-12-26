@@ -319,6 +319,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/effectpopup.cpp
         ui/effectpopup.hpp
         ui/inventorypage.cpp
+        ui/barter.cpp
+        ui/service.hpp
         ui/exchange.cpp
         ui/exchange.hpp
         ui/inventorypage.hpp

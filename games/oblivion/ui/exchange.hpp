@@ -20,6 +20,9 @@ namespace Oblivion::Ui
         virtual MWGui::ItemModel* otherModel() = 0;
         virtual bool canTakeAll() const { return false; }
         virtual void takeAll() {}
+        virtual void haggle() {}
+        virtual void configure(MWGui::MenuView& view) {}
+        virtual bool offer(ItemRow& item, bool fromOther) { return true; }
         virtual void transfer(int index, bool fromOther) = 0;
         virtual bool pending() const = 0;
         void updateOther(float dt);
@@ -31,6 +34,8 @@ namespace Oblivion::Ui
         std::unique_ptr<Panel> makePanel() override;
     };
 
+    std::unique_ptr<MWGui::GameWindow> createBarterWindow(MWGui::MenuFactory menus,
+        MWGui::WindowBase& controller, MWGui::InventoryWindow& inventory);
     std::unique_ptr<MWGui::GameWindow> createLootWindow(MWGui::MenuFactory menus,
         MWGui::WindowBase& controller, MWGui::InventoryWindow& inventory);
 }

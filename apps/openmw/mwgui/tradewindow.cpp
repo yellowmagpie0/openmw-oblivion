@@ -238,7 +238,10 @@ namespace MWGui
     {
         checkReferenceAvailable();
 
-        if (isVisible() && mUpdateNextFrame)
+        // A session view can display this controller's model while the
+        // default layout stays hidden.
+        if (mTradeModel && mUpdateNextFrame && (isVisible()
+                || MWBase::Environment::get().getWindowManager()->getMode() == GM_Barter))
         {
             mTradeModel->updateBorrowed();
             MWBase::Environment::get().getWindowManager()->getInventoryWindow()->getTradeModel()->updateBorrowed();

@@ -129,6 +129,8 @@ namespace Oblivion::Ui
                     mCount = 0;
                     return;
                 }
+                if (mExchange)
+                    mExchange->configure(*mView);
                 model->update();
                 for (std::size_t i = 0; i < model->getItemCount(); ++i)
                 {
@@ -137,7 +139,7 @@ namespace Oblivion::Ui
                         || (!mOther && stack.mBase.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId))
                         continue;
                     auto item = describeItem(stack, static_cast<int>(i), *mMenus.mVfs);
-                    if (mTab == 1 || item.mTab == mTab)
+                    if ((mTab == 1 || item.mTab == mTab) && (!mExchange || mExchange->offer(item, mOther)))
                         mItems.push_back(std::move(item));
                 }
                 std::stable_sort(mItems.begin(), mItems.end(), [&](const ItemRow& a, const ItemRow& b) {
@@ -177,7 +179,6 @@ namespace Oblivion::Ui
                 {
                     mView->set(menu, "user7", mOther ? 2 : 1);
                     mView->set(menu, "user8", mExchange->canTakeAll() ? 2 : 1);
-                    mView->set(menu, "user9", 1);
                 }
                 else
                     mView->set(menu, "user8", std::floor(cls.getArmorRating(player, true)));
@@ -303,6 +304,8 @@ namespace Oblivion::Ui
                         bind(tile, [this] { switchSide(false); });
                     for (auto tile : { "cont_select_right", "cont_icon_cont_off" })
                         bind(tile, [this] { switchSide(true); });
+                    mView->set("containermenu", "user9", 1);
+                    bind("cont_button_haggle", [this] { mExchange->haggle(); });
                     bind("cont_button_take_all", [this] { mExchange->takeAll(); });
                     bind("cont_button_exit", [this] { mExchange->exitMenu(); });
                 }
@@ -382,6 +385,12 @@ namespace Oblivion::Ui
                             switchSide(!mOther);
                         return true;
                     }
+                    if (key == MyGUI::KeyCode::H)
+                    {
+                        if (!repeat)
+                            mExchange->haggle();
+                        return true;
+                    }
                     if (key == MyGUI::KeyCode::A && mOther)
                     {
                         if (!repeat && mExchange->canTakeAll())
@@ -406,6 +415,8 @@ namespace Oblivion::Ui
                         switchSide(button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
                         return true;
                     }
+                    if (button == SDL_CONTROLLER_BUTTON_Y)
+                        return key(MyGUI::KeyCode::H, false);
                     if (button == SDL_CONTROLLER_BUTTON_X)
                         return key(MyGUI::KeyCode::A, false);
                     return ListPanel::controller(button);

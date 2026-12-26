@@ -75,6 +75,7 @@ namespace Oblivion::Ui
     {
         switch (mode)
         {
+            case MWGui::GM_Barter: return createBarterWindow(menus, *controllers.back(), inventory);
             case MWGui::GM_Container: return createLootWindow(menus, *controllers.front(), inventory);
             case MWGui::GM_Book:
             case MWGui::GM_Scroll: return createReadingWindow(menus, *controllers.back(), mode == MWGui::GM_Scroll);

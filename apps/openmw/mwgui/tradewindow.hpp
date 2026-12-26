@@ -38,6 +38,8 @@ namespace MWGui
         void onDeleteCustomData(const MWWorld::Ptr& ptr) override;
 
         void updateItemView();
+        TradeItemModel* getTradeModel() const { return mTradeModel; }
+        bool hasPendingUpdate() const { return mUpdateNextFrame; }
 
         void onInventoryUpdate(const MWWorld::Ptr& ptr) override;
 
