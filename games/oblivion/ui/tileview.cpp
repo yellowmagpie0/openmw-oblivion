@@ -90,14 +90,43 @@ namespace Oblivion::Ui
                 static const std::string fonts[]{ "DefaultFont", "ShadowFont", "MonoFont", "ScrollFont", "HandwrittenFont" };
                 const auto& font = fonts[static_cast<int>(std::clamp(mMenu.number(tile, "font", 1), 1.f, 5.f)) - 1];
                 text->setFontName(font);
-                const int height = MyGUI::FontManager::getInstance().getByName(font)->getDefaultHeight();
+                const auto* face = MyGUI::FontManager::getInstance().getByName(font);
+                const int height = face->getDefaultHeight();
                 text->setFontHeight(std::max(1, pixels(height * mMenu.number(tile, "zoom", 100) / 100)));
                 const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
                 text->setTextAlign(MyGUI::Align::Left | MyGUI::Align::Top);
                 text->setSize(wrap > 0 ? wrap : 16384, 16384);
                 text->getSubWidgetText()->setWordWrap(wrap > 0);
-                text->setCaption(MyGUI::TextIterator::toTagsString(mMenu.value(tile, "string")));
-                const auto size = text->getTextSize();
+                const MyGUI::UString caption(mMenu.value(tile, "string"));
+                text->setCaption(MyGUI::TextIterator::toTagsString(caption));
+                auto size = text->getTextSize();
+                // MyGUI wraps at whitespace only. One long filename or
+                // character name must not shift the entire paragraph outside
+                // the paper, especially in the missing-save-content prompt.
+                if (wrap > 0 && size.width > wrap && height > 0)
+                {
+                    MyGUI::UString split;
+                    float word = 0;
+                    for (const auto c : caption.asUTF32())
+                    {
+                        const auto* glyph = face->getGlyphInfo(c);
+                        const float advance = glyph ? glyph->advance * text->getFontHeight() / height : 0;
+                        if (c <= ' ')
+                            word = 0;
+                        else
+                        {
+                            if (word > 0 && word + advance > wrap - 2)
+                            {
+                                split.push_back('\n');
+                                word = 0;
+                            }
+                            word += advance;
+                        }
+                        split.push_back(c);
+                    }
+                    text->setCaption(MyGUI::TextIterator::toTagsString(split));
+                    size = text->getTextSize();
+                }
                 return { size.width / mScale, size.height / mScale };
             }
 

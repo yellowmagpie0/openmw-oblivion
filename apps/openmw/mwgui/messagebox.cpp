@@ -313,8 +313,10 @@ namespace MWGui
             else
             {
                 const auto expand = [](const std::string& value) {
-                    return MyGUI::TextIterator::getOnlyText(MyGUI::LanguageManager::getInstance().replaceTags(value))
-                        .asUTF8();
+                    std::string text = MyGUI::TextIterator::getOnlyText(
+                        MyGUI::LanguageManager::getInstance().replaceTags(value)).asUTF8();
+                    Misc::StringUtils::replaceAll(text, "\\n", "\n");
+                    return text;
                 };
                 mView->set("message_text", "string", expand(message));
                 for (std::size_t i = 0; i < std::max<std::size_t>(1, buttons.size()); ++i)
