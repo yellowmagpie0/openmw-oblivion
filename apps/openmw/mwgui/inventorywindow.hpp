@@ -37,7 +37,7 @@ namespace MWGui
     {
     public:
         explicit InventoryWindow(DragAndDrop& dragAndDrop, ItemTransfer& itemTransfer, osg::Group* parent,
-            Resource::ResourceSystem* resourceSystem);
+            Resource::ResourceSystem* resourceSystem, const MWRender::InventoryCamera& camera);
 
         void onOpen() override;
 

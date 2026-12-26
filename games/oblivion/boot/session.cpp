@@ -105,6 +105,7 @@ namespace Oblivion
                 Ui::createCountDialog,
                 Ui::loadingImage,
                 Ui::menuTint,
+                { 1024, 1024, 295.f, 105.f },
             };
             return &assets;
         }

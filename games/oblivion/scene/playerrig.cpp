@@ -458,7 +458,7 @@ namespace MWRender
         auto& inv = mView.mPtr.getClass().getInventoryStore(mView.mPtr);
         const auto iter = inv.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
         refreshOblivionPlayerParts();
-        groupname = "idle";
+        groupname = mView.hasAnimation("handtohandidle") ? "handtohandidle" : "idle";
         if (iter != inv.end())
         {
             const auto& store = *MWBase::Environment::get().getESMStore();

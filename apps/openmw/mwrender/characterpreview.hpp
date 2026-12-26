@@ -11,6 +11,7 @@
 #include <components/resource/resourcesystem.hpp>
 
 #include "../mwworld/ptr.hpp"
+#include "inventorycamera.hpp"
 
 namespace osg
 {
@@ -77,7 +78,8 @@ namespace MWRender
     class InventoryPreview : public CharacterPreview
     {
     public:
-        InventoryPreview(osg::Group* parent, Resource::ResourceSystem* resourceSystem, const MWWorld::Ptr& character);
+        InventoryPreview(osg::Group* parent, Resource::ResourceSystem* resourceSystem, const MWWorld::Ptr& character,
+            const InventoryCamera& camera);
 
         void updatePtr(const MWWorld::Ptr& ptr);
 

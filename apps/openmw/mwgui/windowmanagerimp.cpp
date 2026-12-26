@@ -495,7 +495,8 @@ namespace MWGui
         trackWindow(mRuntime->mStatsWindow, makeStatsWindowSettingValues());
 
         auto inventoryWindow = std::make_unique<InventoryWindow>(
-            *mRuntime->mDragAndDrop, *mRuntime->mItemTransfer, mViewer->getSceneData()->asGroup(), mResourceSystem);
+            *mRuntime->mDragAndDrop, *mRuntime->mItemTransfer, mViewer->getSceneData()->asGroup(), mResourceSystem,
+            mMenuAssets ? mMenuAssets->mInventoryCamera : MWRender::InventoryCamera{});
         mRuntime->mInventoryWindow = inventoryWindow.get();
         mRuntime->mWindows.push_back(std::move(inventoryWindow));
 

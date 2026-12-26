@@ -369,9 +369,10 @@ namespace MWRender
 
     // --------------------------------------------------------------------------------------------------
 
-    InventoryPreview::InventoryPreview(
-        osg::Group* parent, Resource::ResourceSystem* resourceSystem, const MWWorld::Ptr& character)
-        : CharacterPreview(parent, resourceSystem, character, 512, 1024, osg::Vec3f(0, 700, 71), osg::Vec3f(0, 0, 71))
+    InventoryPreview::InventoryPreview(osg::Group* parent, Resource::ResourceSystem* resourceSystem,
+        const MWWorld::Ptr& character, const InventoryCamera& camera)
+        : CharacterPreview(parent, resourceSystem, character, camera.mWidth, camera.mHeight,
+            osg::Vec3f(0, camera.mDistance, camera.mTargetHeight), osg::Vec3f(0, 0, camera.mTargetHeight))
     {
     }
 

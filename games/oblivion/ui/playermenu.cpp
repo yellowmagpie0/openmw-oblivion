@@ -40,7 +40,8 @@ namespace Oblivion::Ui
             std::unique_ptr<HotkeyWheel> mWheel;
             int mHeld = -1;
             MyGUI::ImageBox* mPreview;
-            float mAngle = 0;
+            static constexpr float sInitialAngle = -0.35f;
+            float mAngle = sInitialAngle;
             int mLastX = 0;
             Panel* mPage = nullptr;
             int mAllowed = GW_ALL;
@@ -53,8 +54,14 @@ namespace Oblivion::Ui
                 constexpr std::array<std::string_view, 3> names{ "stat_background", "inv_background", "magic_background" };
                 const auto size = mMainWidget->getSize();
                 const auto edge = mPage->view().bounds(names.at(mIndex)).right();
-                const int height = std::min(size.height, std::max(0, size.width - edge) * 2);
-                mPreview->setCoord((edge + size.width - height / 2) / 2, (size.height - height) / 2, height / 2, height);
+                // The pose is rendered into a square, centred in the space
+                // beside the parchment. Keep the cropped torso at the foot
+                // of the viewport when a narrow window limits its size.
+                const int space = std::max(0, size.width - edge);
+                const int extent = std::min(size.height, space * 3 / 2);
+                // Leave room for the forward hand beside the page at 4:3.
+                const int shift = std::max(0, extent - space) / 6;
+                mPreview->setCoord((edge + size.width - extent) / 2 + shift, size.height - extent, extent, extent);
             }
 
             void startRotate(MyGUI::Widget*, int x, int, MyGUI::MouseButton)
@@ -256,7 +263,7 @@ namespace Oblivion::Ui
             void onClose() override
             {
                 hidePage();
-                mAngle = 0;
+                mAngle = sInitialAngle;
             }
 
             void onResChange(int width, int height) override

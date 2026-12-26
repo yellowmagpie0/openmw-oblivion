@@ -2,6 +2,7 @@
 
 #include "menuview.hpp"
 #include "mode.hpp"
+#include "../mwrender/inventorycamera.hpp"
 
 #include <components/vfs/pathutil.hpp>
 #include <osg/Vec3f>
@@ -54,5 +55,6 @@ namespace MWGui
         LoadingImage (*mLoadingImage)(
             const MWWorld::ESMStore&, const VFS::Manager&, const MWWorld::Cell*) = nullptr;
         osg::Vec3f (*mMenuTint)(GuiMode, bool blocking) = nullptr;
+        MWRender::InventoryCamera mInventoryCamera{};
     };
 }
