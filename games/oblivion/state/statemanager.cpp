@@ -9,6 +9,7 @@
 #include "saveinput.hpp"
 
 #include <apps/openmw/mwbase/dialoguemanager.hpp>
+#include <apps/openmw/mwbase/cellloadinglistener.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/scriptmanager.hpp>
@@ -39,7 +40,19 @@ namespace Oblivion
 
     ESM::SavedGame StateManager::preflight(ESM::ESMReader& reader, MWBase::World& world)
     {
-        // Validate while the outgoing UI can still confirm missing content.
+        // Decoding and validating the save can take several seconds before
+        // the incoming UI exists. Draw once on the current UI and close its
+        // loading mode before any missing-content prompt or runtime exchange.
+        auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+        auto* screen = windows ? dynamic_cast<MWBase::CellLoadingListener*>(windows->getLoadingScreen()) : nullptr;
+        if (screen)
+        {
+            screen->setLabel("#{OMWEngine:LoadingInProgress}");
+            screen->setProgressRange(100);
+        }
+        Loading::ScopedLoad loading(screen);
+        if (screen)
+            screen->setProgress(0);
         return MWState::admitSave(reader, world.getGameProfile(),
             [](const ESM4::RuntimeState& state) { state.validate(); }, &world.getStore());
     }

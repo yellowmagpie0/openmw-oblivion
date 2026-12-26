@@ -101,6 +101,7 @@ namespace MWGui
     void LoadingScreen::setLabel(const std::string& label, bool important)
     {
         mImportantLabel = important;
+        mLoadingSave = mWallpaperView && label == "#{OMWEngine:LoadingInProgress}";
 
         if (mProgressView && label == "#{OMWEngine:SavingInProgress}")
         {
@@ -210,7 +211,9 @@ namespace MWGui
 
         setVisible(true);
 
-        mShowWallpaper = MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame;
+        mShowWallpaper = mLoadingSave
+            || MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame;
+        mLoadingSave = false;
 
         if (mShowWallpaper)
         {
