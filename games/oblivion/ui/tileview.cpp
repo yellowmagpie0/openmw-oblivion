@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <format>
 #include <map>
 
@@ -49,10 +50,54 @@ namespace Oblivion::Ui
             std::string mListFocus;
             bool mRendering = false;
             bool mDirty = true;
+            const bool mAuditText = std::getenv("OPENMW_OBLIVION_UI_AUDIT") != nullptr;
+            bool mAuditPending = false;
+            int mLastLabelCount = 0;
             std::map<std::pair<std::string, std::string>, std::string> mInputs;
             float mScale = 1;
             int mWidth = 0;
             int mHeight = 0;
+
+            // Wait for the completed layout. A panel may measure and position
+            // a popup several times before it is shown in the same frame.
+            void auditText(float)
+            {
+                if (!mAuditPending || !mCanvas->getInheritedVisible())
+                    return;
+                mAuditPending = false;
+                int count = 0;
+                for (const auto& [tile, widget] : mWidgets)
+                {
+                    if (TileMenu::type(*tile) != "text" || !widget->getInheritedVisible())
+                        continue;
+                    auto* label = widget->castType<MyGUI::TextBox>();
+                    if (label->getCaption().empty())
+                        continue;
+                    ++count;
+                    const auto size = label->getTextSize();
+                    const auto bounds = label->getAbsoluteCoord();
+                    const auto clip = label->getParent()->getAbsoluteCoord();
+                    const int x = bounds.left
+                        + (label->getTextAlign().isHCenter() ? (bounds.width - size.width) / 2 : 0);
+                    // Scrollable paragraphs intentionally pass through the
+                    // top and bottom of a smaller clipping window.
+                    const bool scroll = clip.height < mHeight;
+                    constexpr int tolerance = 2;
+                    if (size.width > bounds.width + tolerance || size.height > bounds.height + tolerance
+                        || x < clip.left - tolerance || x + size.width > clip.right() + tolerance
+                        || (!scroll && (bounds.top < clip.top - tolerance
+                            || bounds.top + size.height > clip.bottom() + tolerance)))
+                        Log(Debug::Info) << "TES4 UI text overflow: menu=" << TileMenu::name(mMenu.root())
+                            << " tile=" << TileMenu::name(*tile) << " at=" << x << "," << bounds.top
+                            << " text=" << size.width << "x" << size.height << " box=" << bounds.width << "x"
+                            << bounds.height << " clip=" << clip.left << "," << clip.top << "," << clip.width
+                            << "," << clip.height;
+                }
+                if (count && count != mLastLabelCount)
+                    Log(Debug::Info) << "TES4 UI text check: menu=" << TileMenu::name(mMenu.root())
+                                     << " labels=" << count;
+                mLastLabelCount = count;
+            }
 
             int pixels(float n) const
             {
@@ -406,10 +451,14 @@ namespace Oblivion::Ui
                     mMenu.set("map_world_icon_paper", "user0", 115);
                 }
                 create(mMenu.root());
+                if (mAuditText)
+                    MyGUI::Gui::getInstance().eventFrameStart += MyGUI::newDelegate(this, &View::auditText);
             }
 
             ~View() override
             {
+                if (mAuditText)
+                    MyGUI::Gui::getInstance().eventFrameStart -= MyGUI::newDelegate(this, &View::auditText);
                 mWidth = 0;
                 // MyGUI sends lost-focus events while unlinking the focused
                 // child. Its owning panel may already have destroyed the
@@ -611,6 +660,7 @@ namespace Oblivion::Ui
                     }
                 }
                 draw(mMenu.root(), 0, 0, true, { 0, 0, width / mScale, height / mScale });
+                mAuditPending = mAuditText;
                 mRendering = false;
             }
         };

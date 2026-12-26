@@ -8,6 +8,16 @@ import oblivion_ui_regression as ui
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_each_run_requires_text_measurements_and_rejects_clipped_labels(self):
+        for run, extra in ((ui.build_scenario("wide", False), "questaddedmenu"),
+                           (ui.build_scenario("standard", True), "mainmenu"),
+                           (ui.build_focus_scenario("scaled"), "magicpopupmenu")):
+            self.assertEqual(run["environment"]["OPENMW_OBLIVION_UI_AUDIT"], "1")
+            self.assertIn("TES4 UI text overflow", run["forbidden_log"])
+            required = " ".join(run["expected_log"])
+            for menu in ("statsmenu", "inventorymenu", "magicmenu", "mapmenu", extra):
+                self.assertIn("TES4 UI text check: menu=" + menu + " labels=", required)
+
     def test_focused_close_visits_every_tab_and_exits_while_hovering(self):
         for profile in ui.PROFILES:
             run = ui.build_focus_scenario(profile)

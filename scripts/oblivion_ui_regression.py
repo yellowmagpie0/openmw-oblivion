@@ -39,10 +39,18 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def text_checks(*menus):
+    """Fail closed if a run did not exercise the rendered-label checks."""
+    return [f"TES4 UI text check: menu={menu} labels=[1-9]"
+            for menu in ("statsmenu", "inventorymenu", "magicmenu", "mapmenu", *menus)]
+
+
 def build_scenario(profile: str, resume: bool) -> dict:
     width, height, scaling = PROFILES[profile]
     actions = []
     expected = ["Selected game profile: oblivion", "Quitting peacefully"]
+    creation = () if resume else ("racesexmenu", "texteditmenu", "questaddedmenu")
+    expected.extend(text_checks("mainmenu", "loadingmenu", "messagemenu", "pausemenu", *creation))
     zoom = min(width / 1280, height / 960)
 
     def wait(pattern):
@@ -128,6 +136,7 @@ def build_scenario(profile: str, resume: bool) -> dict:
         "name": f"oblivion-ui-{profile}-{'continue' if resume else 'new'}",
         "cwd": "{source}",
         "environment": {
+            "OPENMW_OBLIVION_UI_AUDIT": "1",
             "ALSOFT_DRIVERS": "null", "LIBGL_ALWAYS_SOFTWARE": "1",
             "SDL_VIDEODRIVER": "x11", "SDL_VIDEO_DRIVER": "x11",
             "__GLX_VENDOR_LIBRARY_NAME": "mesa", "LP_NUM_THREADS": "4",
@@ -150,7 +159,7 @@ def build_scenario(profile: str, resume: bool) -> dict:
         "command": ["{openmw}", "--replace=config", "--config", "{output}/config", "--no-grab"],
         "xvfb": True, "width": width, "height": height,
         "actions": actions, "timeout_seconds": 480, "expected_exit": 0, "expected_log": expected,
-        "forbidden_log": ["Selected game profile: morrowind", "Error in frame", "onFrame failed",
+        "forbidden_log": ["TES4 UI text overflow", "Selected game profile: morrowind", "Error in frame", "onFrame failed",
                           "Failed to load saved game", "Failed to save game", "RigGeometry did not find bone",
                           "Warning: detected OpenGL error", "doesn.t match OpenMW binary",
                           "Segmentation fault", "Assertion.*failed", "Aborted"],
@@ -188,7 +197,8 @@ def build_focus_scenario(profile: str) -> dict:
     capture({"type": "mouse_move_absolute", "x": round(200 * zoom), "y": round(678 * zoom)}, "hover-exit")
     run["name"] = f"oblivion-ui-{profile}-focus"
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
-    run["expected_log"] = ["Selected game profile: oblivion", ready, "Quitting peacefully"]
+    run["expected_log"] = ["Selected game profile: oblivion", ready, "Quitting peacefully",
+                           *text_checks("magicpopupmenu")]
     run["actions"] = actions
     run["terminate_after_actions"] = True
     return run
