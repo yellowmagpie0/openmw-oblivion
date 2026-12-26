@@ -155,6 +155,8 @@ namespace Oblivion::Ui
                 const int flags = actor.getClass().getServices(actor);
                 service("dialog_persuade", GM_Dialogue, Manager::Any, false);
                 service("dialog_barter", GM_Barter, Manager::Barter, flags & ESM::NPC::AllItems);
+                service("dialog_training", GM_Training, Manager::Training, actor.getType() == ESM::REC_NPC_4
+                    && (actor.get<ESM4::Npc>()->mBase->mAIData.aiFlags & ESM::NPC::Training));
                 service("dialog_goodbye", GM_None, Manager::Any, true);
                 mService = -1;
             }

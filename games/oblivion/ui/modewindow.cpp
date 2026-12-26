@@ -75,6 +75,7 @@ namespace Oblivion::Ui
     {
         switch (mode)
         {
+            case MWGui::GM_Training: return createTrainingWindow(menus);
             case MWGui::GM_Dialogue: return createDialogueWindow(menus);
             case MWGui::GM_Barter: return createBarterWindow(menus, *controllers.back(), inventory);
             case MWGui::GM_Container: return createLootWindow(menus, *controllers.front(), inventory);
