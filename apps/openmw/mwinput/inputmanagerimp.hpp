@@ -92,6 +92,8 @@ namespace MWInput
         void setDragDrop(bool dragDrop) override;
         void setGamepadGuiCursorEnabled(bool enabled) override;
         bool isGamepadGuiCursorEnabled() override;
+        bool controllerMenusEnabled() const override;
+        bool usesBoundTriggers() const override;
 
         void toggleControlSwitch(std::string_view sw, bool value) override;
         bool getControlSwitch(std::string_view sw) override;

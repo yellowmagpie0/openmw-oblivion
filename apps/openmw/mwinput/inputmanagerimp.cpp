@@ -131,6 +131,16 @@ namespace MWInput
         return mControllerManager->gamepadGuiCursorEnabled();
     }
 
+    bool InputManager::controllerMenusEnabled() const
+    {
+        return mBindingsManager->rules().mControllerMenus || Settings::gui().mControllerMenus;
+    }
+
+    bool InputManager::usesBoundTriggers() const
+    {
+        return mBindingsManager->rules().mBoundTriggers;
+    }
+
     void InputManager::changeInputMode(bool guiMode)
     {
         requireMutableRuntime();

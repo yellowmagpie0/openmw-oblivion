@@ -876,18 +876,16 @@ void OMW::Engine::prepareEngine()
     // Create input and UI first to set up a bootstrapping environment for
     // showing a loading screen and keeping the window responsive while doing so
 
-    const auto keybinderUser = mCfgMgr.getUserConfigPath() / "input_v3.xml";
+    const auto controls = mSession->controls();
+    const auto keybinderUser = mCfgMgr.getUserConfigPath() / controls.mBindingsFile;
     bool keybinderUserExists = std::filesystem::exists(keybinderUser);
-    if (!keybinderUserExists)
+    if (!keybinderUserExists && !controls.mPreviousBindingsFile.empty())
     {
-        const auto input2 = (mCfgMgr.getUserConfigPath() / "input_v2.xml");
-        if (std::filesystem::exists(input2))
-        {
-            keybinderUserExists = std::filesystem::copy_file(input2, keybinderUser);
-            Log(Debug::Info) << "Loading keybindings file: " << keybinderUser;
-        }
+        const auto previous = mCfgMgr.getUserConfigPath() / controls.mPreviousBindingsFile;
+        if (std::filesystem::exists(previous))
+            keybinderUserExists = std::filesystem::copy_file(previous, keybinderUser);
     }
-    else
+    if (keybinderUserExists)
         Log(Debug::Info) << "Loading keybindings file: " << keybinderUser;
 
     const auto userdefault = mCfgMgr.getUserConfigPath() / "gamecontrollerdb.txt";
@@ -937,7 +935,7 @@ void OMW::Engine::prepareEngine()
     mEnvironment.setWindowManager(*mWindowManager);
 
     mInputManager = std::make_unique<MWInput::InputManager>(mWindow, mViewer, mScreenCaptureHandler, keybinderUser,
-        keybinderUserExists, userGameControllerdb, gameControllerdb, mGrab, mSession->controls());
+        keybinderUserExists, userGameControllerdb, gameControllerdb, mGrab, controls);
     mEnvironment.setInputManager(*mInputManager);
 
     // Create sound system

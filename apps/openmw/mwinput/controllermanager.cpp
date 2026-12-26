@@ -246,6 +246,16 @@ namespace MWInput
             return;
 
         mJoystickLastUsed = true;
+        // A prompt can open while an attack or block is held. The GUI owns
+        // trigger presses, but the binding that saw the press still needs
+        // the release. A release in gameplay also rearms menu navigation.
+        if (mBindingsManager->rules().mBoundTriggers && arg.value == 0
+            && (arg.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT || arg.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT))
+        {
+            (arg.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT ? mLeftTriggerGuiPressed : mRightTriggerGuiPressed) = false;
+            mBindingsManager->controllerAxisMoved(deviceID, arg);
+            return;
+        }
         if (MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
             if (gamepadToGuiControl(arg))

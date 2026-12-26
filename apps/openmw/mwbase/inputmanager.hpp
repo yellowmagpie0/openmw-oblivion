@@ -98,6 +98,9 @@ namespace MWBase
         virtual bool controlsDisabled() = 0;
 
         virtual void saveBindings() = 0;
+
+        virtual bool controllerMenusEnabled() const = 0;
+        virtual bool usesBoundTriggers() const = 0;
     };
 }
 

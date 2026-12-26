@@ -7,6 +7,7 @@
 #include <apps/openmw/mwclass/actorrules.hpp>
 #include <apps/openmw/mwclass/itemrules.hpp>
 #include <apps/openmw/mwworld/scenerules.hpp>
+#include <apps/openmw/mwinput/bindingsmanager.hpp>
 #include <apps/openmw/mwinput/inputrules.hpp>
 #include <apps/openmw/mwsound/constants.hpp>
 #include <components/testing/util.hpp>
@@ -97,6 +98,41 @@ TEST(GameSession, KeepsJumpAndCastEdgesOnExactlyOneInputPath)
     EXPECT_EQ(game.mRightButton, MWInput::A_Block);
     EXPECT_TRUE(game.mPlayerMenuShortcuts);
     EXPECT_TRUE(game.mControllerMenus);
+}
+
+TEST(GameSession, KeepsProfileBindingsSeparateAcrossResetAndReload)
+{
+    using namespace MWInput;
+    const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->controls();
+    const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->controls();
+    EXPECT_EQ(base.mBindingsFile, "input_v3.xml");
+    EXPECT_EQ(base.mPreviousBindingsFile, "input_v2.xml");
+    EXPECT_NE(base.mBindingsFile, game.mBindingsFile);
+    EXPECT_TRUE(game.mPreviousBindingsFile.empty());
+    EXPECT_FALSE(base.mBoundTriggers);
+    EXPECT_TRUE(game.mBoundTriggers);
+
+    const auto dir = TestingOpenMW::currentTestDirPath();
+    for (const bool reload : { false, true })
+    {
+        BindingsManager morrowind(dir / base.mBindingsFile, reload, base);
+        BindingsManager oblivion(dir / game.mBindingsFile, reload, game);
+        if (!reload)
+        {
+            oblivion.loadKeyDefaults(true);
+            oblivion.loadControllerDefaults(true);
+        }
+        EXPECT_EQ(morrowind.getKeyBinding(A_TogglePOV), SDL_SCANCODE_TAB);
+        EXPECT_EQ(oblivion.getKeyBinding(A_Inventory), SDL_SCANCODE_TAB);
+        EXPECT_EQ(oblivion.getKeyBinding(A_ToggleSpell), SDL_SCANCODE_C);
+        EXPECT_EQ(morrowind.getActionControllerBindingName(A_Jump), "Left Trigger");
+        EXPECT_EQ(morrowind.getActionControllerBindingName(A_ToggleSpell), "Y Button");
+        EXPECT_EQ(oblivion.getActionControllerBindingName(A_Block), "Left Trigger");
+        EXPECT_EQ(oblivion.getActionControllerBindingName(A_Use), "Right Trigger");
+        EXPECT_EQ(oblivion.getActionControllerBindingName(A_Jump), "Y Button");
+        EXPECT_EQ(oblivion.getActionControllerBindingName(A_ToggleSpell), "Right Shoulder");
+        EXPECT_EQ(oblivion.getActionControllerBindingName(A_Rest), "Back Button");
+    }
 }
 
 TEST(GameSession, BindsContentServicesToTheSelectedProfile)

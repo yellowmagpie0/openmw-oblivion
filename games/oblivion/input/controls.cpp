@@ -23,10 +23,17 @@ namespace Oblivion
     MWInput::InputRules controls()
     {
         MWInput::InputRules rules;
+        rules.mBindingsFile = "input_oblivion_v3.xml";
+        rules.mPreviousBindingsFile = {};
         rules.mSpell = SDL_SCANCODE_C;
         rules.mView = SDL_SCANCODE_R;
         rules.mInventory = SDL_SCANCODE_TAB;
         rules.mRightButton = MWInput::A_Block;
+        rules.mLeftTrigger = MWInput::A_Block;
+        rules.mJumpButton = SDL_CONTROLLER_BUTTON_Y;
+        rules.mSpellButton = SDL_CONTROLLER_BUTTON_RIGHTSHOULDER;
+        rules.mRestButton = SDL_CONTROLLER_BUTTON_BACK;
+        rules.mBoundTriggers = true;
         rules.mPlayerMenuShortcuts = true;
         rules.mControllerMenus = true;
         rules.mBlockLabel = "#{OMWControls:Block_name}";
