@@ -11,7 +11,7 @@ namespace VFS
 
 namespace Resource
 {
-    // Engine-authored shared UI for the Oblivion profile. Register before game
+    // Shared UI aliases for the Oblivion profile. Register before game
     // archives so explicit game/mod resources retain their normal precedence.
     // This supplies only named UI assets, never arbitrary missing resources.
     std::unique_ptr<VFS::Archive> makeOblivionUiArchive(const VFS::Manager& vfs);
