@@ -134,6 +134,14 @@ namespace MWInput
             { MWBase::LuaManager::InputEvent::ControllerPressed, arg.button });
 
         mJoystickLastUsed = true;
+        const auto input = MWBase::Environment::get().getInputManager();
+        if (mBindingsManager->rules().mPlayerMenuShortcuts && DirectionalQuickKeys::accepts(arg.button)
+            && !MWBase::Environment::get().getWindowManager()->isGuiMode())
+        {
+            if (!input->controlsDisabled())
+                mQuickKeys.press(arg.button);
+            return;
+        }
         if (MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
             if (gamepadToGuiControl(arg))
@@ -182,6 +190,16 @@ namespace MWInput
         {
             MWBase::Environment::get().getLuaManager()->inputEvent(
                 { MWBase::LuaManager::InputEvent::ControllerReleased, arg.button });
+        }
+
+        if (mBindingsManager->rules().mPlayerMenuShortcuts && DirectionalQuickKeys::accepts(arg.button))
+        {
+            const int slot = mQuickKeys.release(arg.button);
+            const auto input = MWBase::Environment::get().getInputManager();
+            if (slot && Settings::input().mEnableController && !input->controlsDisabled()
+                && !MWBase::Environment::get().getWindowManager()->isGuiMode())
+                input->executeAction(A_QuickKey1 + slot - 1);
+            return;
         }
 
         if (!Settings::input().mEnableController || MWBase::Environment::get().getInputManager()->controlsDisabled())
@@ -250,6 +268,7 @@ namespace MWInput
 
     void ControllerManager::controllerRemoved(const SDL_ControllerDeviceEvent& arg)
     {
+        mQuickKeys = {};
         mBindingsManager->controllerRemoved(arg);
     }
 

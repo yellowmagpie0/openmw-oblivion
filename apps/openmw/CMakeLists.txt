@@ -30,7 +30,7 @@ add_openmw_dir (mwrender
     )
 
 add_openmw_dir (mwinput
-    actions actionmanager bindingsmanager controllermanager controlswitch
+    actions actionmanager bindingsmanager controllermanager controlswitch directionalquickkeys
     inputmanagerimp mousemanager inputretention keyboardmanager sensormanager gyromanager
     )
 

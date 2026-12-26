@@ -38,6 +38,7 @@ namespace MWInput
         bool controlsDisabled = false;
         std::tuple<float, float, int, bool, bool, float, float, int, int> mouse;
         std::tuple<bool, bool, bool, bool, bool, bool> controller{true, true, false, false, false, false};
+        DirectionalQuickKeys quickKeys;
         bool gyroGuiCursor = true;
         osg::Vec3f gyroValues;
         float gyroTimer = 0;
@@ -66,6 +67,7 @@ namespace MWInput
             auto& c = *input.mControllerManager;
             exchangeFields(controller, c.mGamepadGuiCursorEnabled, c.mGuiCursorEnabled, c.mJoystickLastUsed, c.mGamepadMousePressed,
                 c.mLeftTriggerGuiPressed, c.mRightTriggerGuiPressed);
+            std::swap(quickKeys, c.mQuickKeys);
             std::swap(input.mGyroManager->mGuiCursorEnabled, gyroGuiCursor);
             std::swap(input.mSensorManager->mGyroValues, gyroValues);
             std::swap(input.mSensorManager->mGyroUpdateTimer, gyroTimer);

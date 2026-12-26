@@ -1,4 +1,5 @@
 #include "bindingsmanager.hpp"
+#include "directionalquickkeys.hpp"
 
 #include <filesystem>
 
@@ -153,7 +154,8 @@ namespace MWInput
         void joystickButtonBindingDetected(ICS::InputControlSystem* ics, int deviceID, ICS::Control* control,
             unsigned int button, ICS::Control::ControlChangingDirection direction) override
         {
-            if (mDetectingKeyboard)
+            if (mDetectingKeyboard
+                || (mBindingsManager->rules().mPlayerMenuShortcuts && DirectionalQuickKeys::accepts(button)))
                 return;
             clearAllControllerBindings(mInputBinder, control);
             control->setInitialValue(0.0f);

@@ -3,10 +3,12 @@
 
 #include <oics/ICSInputControlSystem.h>
 #include <SDL.h>
+#include <array>
 #include <osgViewer/Viewer>
 #include <functional>
 
 #include "apps/openmw/mwbase/environment.hpp"
+#include "apps/openmw/mwinput/directionalquickkeys.hpp"
 #include "apps/openmw/mwinput/inputmanagerimp.hpp"
 #include "games/oblivion/boot/nativeframeclock.hpp"
 #include "../mwworld/inventorywindowmanager.hpp"
@@ -26,6 +28,39 @@ namespace
         InspectableControl() : Control("held", false, false, 0.f, 1.f, 1.f) {}
         const void* pendingNode() const { return mPendingActions.empty() ? nullptr : &mPendingActions.front(); }
     };
+}
+
+TEST(InputRuntime, QuickKeysWaitForCompleteCardinalAndDiagonalReleases)
+{
+    constexpr auto up = SDL_CONTROLLER_BUTTON_DPAD_UP;
+    constexpr auto right = SDL_CONTROLLER_BUTTON_DPAD_RIGHT;
+    constexpr auto down = SDL_CONTROLLER_BUTTON_DPAD_DOWN;
+    constexpr auto left = SDL_CONTROLLER_BUTTON_DPAD_LEFT;
+    constexpr std::array buttons{ up, right, down, left };
+    MWInput::DirectionalQuickKeys keys;
+    for (int i = 0; i < 4; ++i)
+    {
+        const auto first = buttons[i];
+        const auto second = buttons[(i + 1) % 4];
+        keys.press(first);
+        EXPECT_EQ(keys.release(first), 2 * i + 1);
+        EXPECT_EQ(keys.release(first), 0);
+        for (bool reverse : { false, true })
+        {
+            keys.press(first);
+            keys.press(second);
+            EXPECT_EQ(keys.release(reverse ? second : first), 0);
+            EXPECT_EQ(keys.release(reverse ? first : second), 2 * i + 2);
+        }
+    }
+    keys.press(up);
+    keys.press(down);
+    EXPECT_EQ(keys.release(up), 0);
+    EXPECT_EQ(keys.release(down), 0);
+    keys.press(left);
+    keys = {};
+    EXPECT_EQ(keys.release(left), 0);
+    EXPECT_FALSE(MWInput::DirectionalQuickKeys::accepts(SDL_CONTROLLER_BUTTON_A));
 }
 
 TEST(InputRuntime, HeldAndPendingActionsExchangeSilentlyWithoutReplacingBindings)

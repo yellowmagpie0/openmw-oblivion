@@ -8,6 +8,8 @@
 #include <components/sdlutil/events.hpp>
 #include <components/settings/settings.hpp>
 
+#include "directionalquickkeys.hpp"
+
 namespace MWInput
 {
     class BindingsManager;
@@ -37,7 +39,12 @@ namespace MWInput
         void setJoystickLastUsed(bool enabled) { mJoystickLastUsed = enabled; }
         bool joystickLastUsed() const { return mJoystickLastUsed; }
 
-        void setGuiCursorEnabled(bool enabled) { mGuiCursorEnabled = enabled; }
+        void setGuiCursorEnabled(bool enabled)
+        {
+            mGuiCursorEnabled = enabled;
+            if (enabled)
+                mQuickKeys = {};
+        }
 
         void setGamepadGuiCursorEnabled(bool enabled) { mGamepadGuiCursorEnabled = enabled; }
         bool gamepadGuiCursorEnabled() const { return mGamepadGuiCursorEnabled; }
@@ -71,6 +78,7 @@ namespace MWInput
         bool mGamepadMousePressed;
         bool mLeftTriggerGuiPressed;
         bool mRightTriggerGuiPressed;
+        DirectionalQuickKeys mQuickKeys;
     };
 }
 #endif
