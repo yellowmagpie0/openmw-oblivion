@@ -13,6 +13,7 @@
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include "../ui/windows.hpp"
 #include "../ui/tileview.hpp"
+#include "../ui/loading.hpp"
 #include "../ui/playermenu.hpp"
 #include "../ui/dialogs.hpp"
 #include "../ui/modewindow.hpp"
@@ -101,6 +102,7 @@ namespace Oblivion
                 Ui::createDialog,
                 Ui::createWindow,
                 Ui::createCountDialog,
+                Ui::loadingImage,
             };
             return &assets;
         }

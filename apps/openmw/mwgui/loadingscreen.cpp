@@ -35,6 +35,7 @@ namespace MWGui
     LoadingScreen::LoadingScreen(Resource::ResourceSystem* resourceSystem, osgViewer::Viewer* viewer,
         const MenuAssets* assets)
         : WindowBase("openmw_loading_screen.layout")
+        , mAssets(assets)
         , mResourceSystem(resourceSystem)
         , mViewer(viewer)
         , mTargetFrameRate(120.0)
@@ -59,6 +60,8 @@ namespace MWGui
             const auto& vfs = *resourceSystem->getVFS();
             mWallpaperView = assets->mCreateView(*mMainWidget, vfs, "menus/loading_menu.xml");
             mProgressView = assets->mCreateView(*mMainWidget, vfs, "menus/loading_bar_ingame_menu.xml");
+            if (assets->mLoadingImage)
+                mCellView = assets->mCreateView(*mMainWidget, vfs, "menus/loading_ingame_menu.xml");
             if (mWallpaperView)
                 mWallpaperView->set("loadingmenu", "user2", std::string{});
         }
@@ -179,6 +182,7 @@ namespace MWGui
         }
 
         mLoadingOnTime = mTimer.time_m();
+        mHaveDestination = false;
 
         // Assign dummy bounding sphere callback to avoid the bounding sphere of the entire scene being recomputed after
         // each frame of loading We are already using node masks to avoid the scene from being updated/rendered, but
@@ -237,6 +241,29 @@ namespace MWGui
         mViewer->setThreadingModel(mLoadingThreadingModel);
     }
 
+    void LoadingScreen::setDestination(const MWWorld::Cell& cell)
+    {
+        if (!mContentReady || !mCellView || !mWallpaperView)
+            return;
+        auto image = mAssets->mLoadingImage(
+            *MWBase::Environment::get().getESMStore(), *mResourceSystem->getVFS(), &cell);
+        if (image.mTexture.empty())
+            return;
+
+        mHaveDestination = true;
+        if (mShowWallpaper)
+        {
+            mWallpaperView->set("loadingmenu", "user0", 1);
+            mWallpaperView->set("loadingmenu", "user1", std::move(image.mTexture));
+            mWallpaperView->set("loadingmenu", "user2", std::move(image.mCaption));
+        }
+        else
+        {
+            mCellView->set("load_main", "filename", std::move(image.mTexture));
+            mCellView->set("load_text", "string", std::move(image.mCaption));
+        }
+    }
+
     void LoadingScreen::changeWallpaper()
     {
         if (!mSplashScreens.empty())
@@ -245,8 +272,13 @@ namespace MWGui
 
             if (mWallpaperView)
             {
-                mWallpaperView->set("loadingmenu", "user0", mLastWallpaperChangeTime == 0 ? 0 : 1);
-                mWallpaperView->set("loadingmenu", "user1", randomSplash);
+                LoadingImage image;
+                if (mContentReady && mAssets->mLoadingImage)
+                    image = mAssets->mLoadingImage(
+                        *MWBase::Environment::get().getESMStore(), *mResourceSystem->getVFS(), nullptr);
+                mWallpaperView->set("loadingmenu", "user0", mContentReady || mLastWallpaperChangeTime != 0 ? 1 : 0);
+                mWallpaperView->set("loadingmenu", "user1", image.mTexture.empty() ? randomSplash : image.mTexture);
+                mWallpaperView->set("loadingmenu", "user2", std::move(image.mCaption));
                 mSplashImage->setVisible(false);
                 mSceneImage->setVisible(false);
                 return;
@@ -361,7 +393,7 @@ namespace MWGui
         if (!needToDrawLoadingScreen())
             return;
 
-        if (mShowWallpaper && mTimer.time_m() > mLastWallpaperChangeTime + 5000 * 1)
+        if (mShowWallpaper && !mHaveDestination && mTimer.time_m() > mLastWallpaperChangeTime + 5000)
         {
             mLastWallpaperChangeTime = mTimer.time_m();
             changeWallpaper();
@@ -372,11 +404,17 @@ namespace MWGui
             setupCopyFramebufferToTextureCallback();
         }
 
+        // Preserve the small ribbon over the last frame for short transitions.
+        const bool showCell = !mShowWallpaper && mHaveDestination && mTimer.time_m() - mLoadingOnTime >= 600;
+        if (mCellView)
+            mCellView->setVisible(showCell);
+        if (showCell)
+            mSceneImage->setVisible(false);
         if (mWallpaperView)
             mWallpaperView->setVisible(mShowWallpaper);
         if (mProgressView)
-            mProgressView->setVisible(!mShowWallpaper);
-        auto& view = mShowWallpaper ? mWallpaperView : mProgressView;
+            mProgressView->setVisible(!mShowWallpaper && !showCell);
+        auto& view = mShowWallpaper ? mWallpaperView : (showCell ? mCellView : mProgressView);
         mLoadingBox->setVisible(!view);
         if (view)
         {

@@ -498,6 +498,30 @@ namespace Oblivion::Ui
                 const bool perk = TileMenu::name(mMenu.root()) == "skillperkmenu";
                 if (perk)
                     mMenu.reset("skillperk_background", "user0");
+                const auto* tip = mMenu.find("load_text");
+                if (tip && mMenu.find("load_main"))
+                {
+                    // Both loading menus use the same framed LSCR textures. The in-game
+                    // XML positions the tip for the blank 4:3 placeholder instead.
+                    const float page = width / mScale;
+                    const float heightUnits = height / mScale;
+                    mMenu.set("load_main", "width", page);
+                    mMenu.set("load_main", "height", heightUnits);
+                    mMenu.set("load_progress", "x", (page - 218) / 2);
+                    mMenu.set("load_progress", "y", heightUnits * (772.f / 960));
+                    if (!mMenu.find("load_title_page"))
+                        mMenu.set("load_loading", "y", heightUnits * (802.f / 960));
+                    mMenu.set("load_text", "wrapwidth", page * .48f);
+                    for (int zoom = 100; zoom >= 60; zoom -= 5)
+                    {
+                        mMenu.set("load_text", "zoom", zoom);
+                        layout();
+                        if (mMenu.number(*tip, "height") <= heightUnits * .119f)
+                            break;
+                    }
+                    mMenu.set("load_text", "x", (page - mMenu.number(*tip, "width")) / 2);
+                    mMenu.set("load_text", "y", heightUnits * (606.f / 960) - mMenu.number(*tip, "height") / 2);
+                }
                 layout();
                 if (perk)
                 {

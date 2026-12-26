@@ -11,6 +11,12 @@ namespace Gui
     struct BitmapFont;
 }
 
+namespace MWWorld
+{
+    class Cell;
+    class ESMStore;
+}
+
 namespace MWGui
 {
     class GameDialog;
@@ -23,6 +29,12 @@ namespace MWGui
     class MapWindow;
     class SpellWindow;
     class GameJournal;
+
+    struct LoadingImage
+    {
+        std::string mTexture;
+        std::string mCaption;
+    };
 
     // Selected before WindowManager creates its first loading screen.
     struct MenuAssets
@@ -38,5 +50,7 @@ namespace MWGui
         std::unique_ptr<GameWindow> (*mCreateWindow)(
             MenuFactory, GuiMode, std::span<WindowBase* const>, InventoryWindow&) = nullptr;
         std::unique_ptr<CountDialog> (*mCreateCountDialog)(MenuFactory) = nullptr;
+        LoadingImage (*mLoadingImage)(
+            const MWWorld::ESMStore&, const VFS::Manager&, const MWWorld::Cell*) = nullptr;
     };
 }

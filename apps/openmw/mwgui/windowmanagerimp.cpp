@@ -459,6 +459,9 @@ namespace MWGui
     void WindowManager::initUI()
     {
         requireMutableRuntime();
+        // The initial loading animation runs concurrently with plugin loading.
+        // Only query content-backed tips after the loading worker has joined.
+        mRuntime->mLoadingScreen->setContentReady();
         // Get size info from the Gui object
         int w = MyGUI::RenderManager::getInstance().getViewSize().width;
         int h = MyGUI::RenderManager::getInstance().getViewSize().height;

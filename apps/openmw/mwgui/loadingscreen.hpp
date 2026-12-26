@@ -9,7 +9,7 @@
 
 #include "windowbase.hpp"
 
-#include <components/loadinglistener/loadinglistener.hpp>
+#include "../mwbase/cellloadinglistener.hpp"
 
 namespace osgViewer
 {
@@ -33,7 +33,7 @@ namespace MWGui
     class BackgroundImage;
     class CopyFramebufferToTextureCallback;
 
-    class LoadingScreen : public WindowBase, public Loading::Listener
+    class LoadingScreen : public WindowBase, public MWBase::CellLoadingListener
     {
     public:
         LoadingScreen(Resource::ResourceSystem* resourceSystem, osgViewer::Viewer* viewer,
@@ -47,6 +47,8 @@ namespace MWGui
         void setProgressRange(size_t range) override;
         void setProgress(size_t value) override;
         void increaseProgress(size_t increase = 1) override;
+        void setDestination(const MWWorld::Cell& cell) override;
+        void setContentReady() { mContentReady = true; }
 
         void setVisible(bool visible) override;
 
@@ -55,6 +57,10 @@ namespace MWGui
     private:
         std::unique_ptr<MenuView> mWallpaperView;
         std::unique_ptr<MenuView> mProgressView;
+        std::unique_ptr<MenuView> mCellView;
+        const MenuAssets* mAssets;
+        bool mHaveDestination = false;
+        bool mContentReady = false;
         void findSplashScreens(const MenuAssets* assets);
         bool needToDrawLoadingScreen();
 

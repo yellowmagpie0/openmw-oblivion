@@ -29,6 +29,7 @@
 #include <components/terrain/terraingrid.hpp>
 #include <components/vfs/pathutil.hpp>
 
+#include "../mwbase/cellloadinglistener.hpp"
 #include "../mwbase/environment.hpp"
 #include "../mwbase/luamanager.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
@@ -751,6 +752,8 @@ namespace MWWorld
 
         Loading::Listener* loadingListener = MWBase::Environment::get().getWindowManager()->getLoadingScreen();
         Loading::ScopedLoad load(loadingListener);
+        if (auto* listener = dynamic_cast<MWBase::CellLoadingListener*>(loadingListener))
+            listener->setDestination(*mWorld.getWorldModel().getExterior(playerCellIndex).getCell());
         loadingListener->setLabel("#{OMWEngine:LoadingExterior}");
         loadingListener->setProgressRange(refsToLoad);
 
@@ -1044,6 +1047,8 @@ namespace MWWorld
         Loading::Listener* loadingListener = MWBase::Environment::get().getWindowManager()->getLoadingScreen();
         loadingListener->setLabel("#{OMWEngine:LoadingInterior}");
         Loading::ScopedLoad load(loadingListener);
+        if (auto* listener = dynamic_cast<MWBase::CellLoadingListener*>(loadingListener))
+            listener->setDestination(*cell.getCell());
 
         if (mCurrentCell == &cell)
         {
