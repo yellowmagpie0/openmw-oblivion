@@ -18,7 +18,6 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
-#include "../mwworld/globals.hpp"
 #include "../mwstate/character.hpp"
 
 #include "backgroundimage.hpp"
@@ -401,7 +400,8 @@ namespace MWGui
 
         int curH = 0;
 
-        MWBase::StateManager::State state = MWBase::Environment::get().getStateManager()->getState();
+        auto stateManager = MWBase::Environment::get().getStateManager();
+        const auto state = stateManager->getState();
 
         mVersionText->setVisible(state == MWBase::StateManager::State_NoGame);
 
@@ -413,7 +413,7 @@ namespace MWGui
         buttons.emplace_back("newgame");
 
         if (state == MWBase::StateManager::State_Running
-            && MWBase::Environment::get().getWorld()->getGlobalInt(MWWorld::Globals::sCharGenState) == -1
+            && stateManager->canQuickSave(*MWBase::Environment::get().getWorld())
             && MWBase::Environment::get().getWindowManager()->isSavingAllowed())
             buttons.emplace_back("savegame");
 

@@ -14,6 +14,8 @@ namespace MWState
 
 namespace MWBase
 {
+    class World;
+
     /// \brief Interface for game state manager (implemented in MWState)
     class StateManager
     {
@@ -92,6 +94,10 @@ namespace MWBase
         /// iterator.
 
         virtual CharacterIterator characterEnd() = 0;
+
+        /// Game-specific eligibility for a player-initiated save. Only query
+        /// this while running, and separately check the current GUI mode.
+        virtual bool canQuickSave(const World& world) const = 0;
     };
 }
 

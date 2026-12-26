@@ -58,7 +58,7 @@ namespace MWState
         virtual std::size_t extraRecordCount() const { return 0; }
         virtual void writeExtraRecords(MWBase::World&, ESM::ESMWriter&) const {}
         virtual void writeProfile(ESM::SavedGame&) const {}
-        virtual bool canQuickSave(const MWBase::World& world) const;
+        bool canQuickSave(const MWBase::World& world) const override;
         virtual void saveEvent(MWBase::World&, std::string_view, const std::filesystem::path&) {}
 
     private:
