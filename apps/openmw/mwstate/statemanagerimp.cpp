@@ -959,9 +959,16 @@ void MWState::StateManager::update(float duration)
 
     if (mNewGameRequest)
     {
-        MWBase::Environment::get().getWindowManager()->removeGuiMode(MWGui::GM_MainMenu);
+        auto windows = MWBase::Environment::get().getWindowManager();
+        windows->removeGuiMode(MWGui::GM_MainMenu);
         newGame();
         mNewGameRequest = false;
+        // A menu-started game with an independent race editor opens it after
+        // the intro and player placement, before the first tutorial update.
+        // Script-driven character creation registers no standalone race window.
+        if (mState == State_Running && !windows->getGuiModeWindows(MWGui::GM_Race).empty()
+            && !windows->containsMode(MWGui::GM_Race))
+            windows->pushGuiMode(MWGui::GM_Race);
     }
 
     if (mLoadRequest)

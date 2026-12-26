@@ -1944,7 +1944,9 @@ namespace MWGui
 
     std::vector<MWGui::WindowBase*> WindowManager::getGuiModeWindows(GuiMode mode)
     {
-        return mRuntime->mGuiModeStates[mode].mWindows;
+        if (const auto it = mRuntime->mGuiModeStates.find(mode); it != mRuntime->mGuiModeStates.end())
+            return it->second.mWindows;
+        return {};
     }
     MWGui::InventoryWindow* WindowManager::getInventoryWindow()
     {
