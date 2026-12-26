@@ -159,6 +159,15 @@ namespace MWGui
             mStatusView->set("quest_marker", "user9", 1);
             mStatusView->set("quest_marker", "user11", 2);
             mStatusView->set("quest_marker", "visible", 1);
+            mStatusView->instantiate("hudmain_compass_icon", "hudmain_compass_heading", "player_marker");
+            // The compass template uses type 99 for both goals. Its subtype
+            // selects the quest or player marker image and user12 the tint.
+            mStatusView->set("player_marker", "user5", 99);
+            mStatusView->set("player_marker", "user6", 2);
+            mStatusView->set("player_marker", "user9", 1);
+            mStatusView->set("player_marker", "user11", 1);
+            mStatusView->set("player_marker", "user12", 2);
+            mStatusView->set("player_marker", "visible", 1);
             // Keep the existing controls as the authoritative state for the
             // stats listener, equipment changes and temporary visibility.
             for (auto* widget : { mHealthFrame, mMagicka->getParent(), mStamina->getParent(), mWeapBox,
@@ -337,6 +346,13 @@ namespace MWGui
             {
                 const auto delta = mQuestBearingMarker->mPosition - player.getRefData().getPosition().asVec3();
                 view.set("quest_marker", "user0", degrees(delta.x(), delta.y()));
+            }
+            const auto* waypoint = mCustomMarkers.waypointIn(player.getCell()->getCell()->getWorldSpace());
+            view.set("player_marker", "visible", waypoint ? 2 : 1);
+            if (waypoint)
+            {
+                const auto pos = player.getRefData().getPosition().asVec3();
+                view.set("player_marker", "user0", degrees(waypoint->mWorldX - pos.x(), waypoint->mWorldY - pos.y()));
             }
             if (const auto* rules = presentationRules(world); rules && rules->mStatus)
                 rules->mStatus(world, view);

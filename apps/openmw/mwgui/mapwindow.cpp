@@ -131,6 +131,44 @@ namespace MWGui
             LocalMapView::pixel(double(widgetSize) * (std::int64_t(grid.bottom) - grid.top + 1)));
     }
 
+    static bool isWaypoint(const ESM::CustomMarker& marker)
+    {
+        return marker.mCell.is<ESM::FormId>() && marker.mNote.empty();
+    }
+
+    const ESM::CustomMarker* CustomMarkerCollection::waypoint() const
+    {
+        const auto it = std::ranges::find_if(mMarkers, [](const auto& entry) {
+            const auto& marker = entry.second;
+            return isWaypoint(marker) && std::isfinite(marker.mWorldX) && std::isfinite(marker.mWorldY);
+        });
+        return it != mMarkers.end() ? &it->second : nullptr;
+    }
+
+    const ESM::CustomMarker* CustomMarkerCollection::waypointIn(ESM::RefId space) const
+    {
+        const auto* pin = waypoint();
+        if (!pin || pin->mCell == space)
+            return pin;
+        // Child worldspaces can share the parent atlas. Interior cell IDs
+        // have no WRLD record and therefore match only their own pins.
+        const auto& worlds = MWBase::Environment::get().getESMStore()->get<ESM4::World>();
+        const auto atlas = [&](ESM::RefId id) {
+            return MWWorld::resolveWorldspaceInheritance(worlds, id, ESM4::World::UseFlag_Map);
+        };
+        return atlas(pin->mCell) == atlas(space) ? pin : nullptr;
+    }
+
+    void CustomMarkerCollection::setWaypoint(const std::optional<ESM::CustomMarker>& marker)
+    {
+        if (marker && (!isWaypoint(*marker) || !std::isfinite(marker->mWorldX) || !std::isfinite(marker->mWorldY)))
+            return;
+        std::erase_if(mMarkers, [](const auto& entry) { return isWaypoint(entry.second); });
+        if (marker)
+            addMarker(*marker, false);
+        eventMarkersChanged();
+    }
+
     void CustomMarkerCollection::addMarker(const ESM::CustomMarker& marker, bool triggerEvent)
     {
         mMarkers.insert(std::make_pair(marker.mCell, marker));
@@ -360,6 +398,8 @@ namespace MWGui
             for (auto it = markers.first; it != markers.second; ++it)
             {
                 const ESM::CustomMarker& marker = it->second;
+                if (isWaypoint(marker))
+                    continue;
                 MarkerUserData markerPos(mLocalMapRender);
                 MarkerWidget* markerWidget = mLocalMap->createWidget<MarkerWidget>("CustomMarkerButton",
                     getMarkerCoordinates(marker.mWorldX, marker.mWorldY, markerPos, 16), MyGUI::Align::Default);
@@ -1005,6 +1045,8 @@ namespace MWGui
 
     void MapWindow::onCustomMarkerDoubleClicked(MyGUI::Widget* sender)
     {
+        if (mEmbeddedMap)
+            return;
         mEditingMarker = *sender->getUserData<ESM::CustomMarker>();
         mEditNoteDialog.setText(mEditingMarker.mNote);
         mEditNoteDialog.showDeleteButton(true);
@@ -1013,8 +1055,16 @@ namespace MWGui
 
     void MapWindow::onMapDoubleClicked(MyGUI::Widget* /*sender*/)
     {
-        MyGUI::IntPoint clickedPos = MyGUI::InputManager::getInstance().getMousePosition();
+        if (mEmbeddedMap || !mActiveCell)
+            return;
+        mEditingMarker = localMapPoint(MyGUI::InputManager::getInstance().getMousePosition());
+        mEditNoteDialog.setVisible(true);
+        mEditNoteDialog.showDeleteButton(false);
+        mEditNoteDialog.setText({});
+    }
 
+    ESM::CustomMarker MapWindow::localMapPoint(MyGUI::IntPoint clickedPos) const
+    {
         MyGUI::IntPoint widgetPos = clickedPos - mEventBoxLocal->getAbsolutePosition();
         auto mapWidgetSize = getWidgetSize();
         int x = int(widgetPos.left / float(mapWidgetSize)) + mGrid.left;
@@ -1034,15 +1084,7 @@ namespace MWGui
             worldPos.y() = (y + (1.0f - nY)) * cellSize;
         }
 
-        mEditingMarker.mWorldX = worldPos.x();
-        mEditingMarker.mWorldY = worldPos.y();
-        ESM::RefId clickedId = getCellIdInWorldSpace(*mActiveCell, x, y);
-
-        mEditingMarker.mCell = clickedId;
-
-        mEditNoteDialog.setVisible(true);
-        mEditNoteDialog.showDeleteButton(false);
-        mEditNoteDialog.setText({});
+        return { worldPos.x(), worldPos.y(), getCellIdInWorldSpace(*mActiveCell, x, y), {} };
     }
 
     void MapWindow::onMapZoomed(MyGUI::Widget* /*sender*/, int rel)
@@ -1531,7 +1573,10 @@ namespace MWGui
         LocalMapBase::onFrame(dt);
         updateGlobalQuestMarker();
         if (mEmbeddedMap)
+        {
+            updateMapWaypoint();
             return;
+        }
         NoDrop::onFrame(dt);
         const bool showTools = mNativeAtlas && globalView() && isVisible()
             && MWBase::Environment::get().getWindowManager()->getMode() != GM_None;
@@ -1710,6 +1755,8 @@ namespace MWGui
 
     void MapWindow::onDragStart(MyGUI::Widget* /*sender*/, int left, int top, MyGUI::MouseButton id)
     {
+        if (mEmbeddedMap && id == MyGUI::MouseButton::Right)
+            return chooseMapPoint(MyGUI::IntPoint(left, top));
         if (id != MyGUI::MouseButton::Left)
             return;
         mDragStartPos = mLastDragPos = MyGUI::IntPoint(left, top);
@@ -1771,7 +1818,63 @@ namespace MWGui
         return mEmbeddedMap ? mEmbeddedMap == mGlobalMap : Settings::map().mGlobal;
     }
 
-    void MapWindow::showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds)
+    void MapWindow::chooseMapPoint(std::optional<MyGUI::IntPoint> position)
+    {
+        if (!mEmbeddedMap || !mActiveCell || !mWaypointHandler)
+            return;
+        const auto origin = mEmbeddedMap->getAbsolutePosition();
+        const auto click = position.value_or(origin + MyGUI::IntPoint(mEmbeddedMap->getWidth() / 2,
+            mEmbeddedMap->getHeight() / 2));
+        const auto pos = click - origin - mEmbeddedMap->getViewOffset();
+        const auto size = mEmbeddedMap->getCanvasSize();
+        if (pos.left < 0 || pos.top < 0 || pos.left >= size.width || pos.top >= size.height)
+            return;
+        if (mEmbeddedMap == mLocalMap)
+        {
+            auto point = localMapPoint(click);
+            point.mCell = mActiveCell->getWorldSpace();
+            mWaypointHandler(point);
+        }
+        else if (mNativeAtlas && mGlobalMapZoom > 0)
+        {
+            const auto point = unprojectWorldMap(mNativeAtlas->mMap,
+                pos.left / mGlobalMapZoom, pos.top / mGlobalMapZoom);
+            if (point)
+                mWaypointHandler({ point->x(), point->y(), globalMapWorldspace(), {} });
+        }
+    }
+
+    void MapWindow::updateMapWaypoint()
+    {
+        if (!mWaypointPin)
+            return;
+        mWaypointPin->setVisible(false);
+        if (!mActiveCell)
+            return;
+        const bool local = mEmbeddedMap == mLocalMap;
+        const auto* pin = mCustomMarkers.waypointIn(local ? mActiveCell->getWorldSpace() : globalMapWorldspace());
+        if (!pin)
+            return;
+        const int size = mWaypointPin->getWidth();
+        if (local)
+        {
+            MarkerUserData data(mLocalMapRender);
+            mWaypointPin->setCoord(getMarkerCoordinates(pin->mWorldX, pin->mWorldY, data, size));
+        }
+        else
+        {
+            float x, y;
+            worldPosToGlobalMapImageSpace(pin->mWorldX, pin->mWorldY, x, y);
+            const auto canvas = mGlobalMap->getCanvasSize();
+            if (!(x >= 0 && y >= 0 && x < canvas.width && y < canvas.height))
+                return;
+            mWaypointPin->setPosition(static_cast<int>(x) - size / 2, static_cast<int>(y) - size / 2);
+        }
+        mWaypointPin->setVisible(true);
+    }
+
+    void MapWindow::showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds,
+        const std::string& pinTexture, const MyGUI::Colour& pinColour, WaypointHandler onPoint)
     {
         auto* map = global ? mGlobalMap : mLocalMap;
         if (mEmbeddedMap == map)
@@ -1790,6 +1893,13 @@ namespace MWGui
         map->setAlign(MyGUI::Align::Default);
         map->setCoord(bounds);
         map->setVisible(true);
+        mWaypointHandler = std::move(onPoint);
+        mWaypointPin = map->createWidget<MyGUI::ImageBox>("ImageBox", { 0, 0, 20, 20 }, MyGUI::Align::Default);
+        mWaypointPin->setNeedMouseFocus(false);
+        mWaypointPin->setDepth(global ? int(Global_MarkerLayer) : int(Local_MarkerAboveFogLayer));
+        mWaypointPin->setImageTexture(pinTexture);
+        mWaypointPin->setColour(pinColour);
+        mWaypointPin->setVisible(false);
         onOpen();
         mNeedDoorMarkersUpdate = true;
         centerView();
@@ -1801,6 +1911,9 @@ namespace MWGui
             return;
         auto* map = mEmbeddedMap;
         mEmbeddedMap = nullptr;
+        mWaypointHandler = {};
+        MyGUI::Gui::getInstance().destroyWidget(mWaypointPin);
+        mWaypointPin = nullptr;
         map->setVisible(false);
         map->attachToWidget(mMapParent);
         map->setCoord(mOriginalBounds);

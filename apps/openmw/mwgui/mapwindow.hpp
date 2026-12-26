@@ -59,6 +59,11 @@ namespace MWGui
         void addMarker(const ESM::CustomMarker& marker, bool triggerEvent = true);
         void deleteMarker(const ESM::CustomMarker& marker);
         void updateMarker(const ESM::CustomMarker& marker, const std::string& newNote);
+        // A single pin in a form-ID worldspace (or interior). Stored in the
+        // existing MARK stream independently of named cell notes.
+        const ESM::CustomMarker* waypoint() const;
+        const ESM::CustomMarker* waypointIn(ESM::RefId space) const;
+        void setWaypoint(const std::optional<ESM::CustomMarker>& marker);
 
         void clear();
 
@@ -265,7 +270,12 @@ namespace MWGui
 
         // A game-specific frame can borrow the existing scroll view, including
         // the rendered terrain, player arrow, marker handlers and fog of war.
-        void showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds);
+        using WaypointHandler = std::function<void(const ESM::CustomMarker&)>;
+        void showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds,
+            const std::string& pinTexture, const MyGUI::Colour& pinColour, WaypointHandler onPoint);
+        void chooseMapPoint(std::optional<MyGUI::IntPoint> position = std::nullopt);
+        const ESM::CustomMarker* waypoint() const { return mCustomMarkers.waypoint(); }
+        void setWaypoint(const std::optional<ESM::CustomMarker>& point) { mCustomMarkers.setWaypoint(point); }
         void closeMapPage();
         void centerMapPage(bool objective);
         void panMapPage(int x, int y) { shiftMap(x, y); }
@@ -339,6 +349,10 @@ namespace MWGui
 
         bool globalView() const;
         MyGUI::ScrollView* mEmbeddedMap = nullptr;
+        MyGUI::ImageBox* mWaypointPin = nullptr;
+        WaypointHandler mWaypointHandler;
+        void updateMapWaypoint();
+        ESM::CustomMarker localMapPoint(MyGUI::IntPoint clickedPos) const;
         MyGUI::Widget* mMapParent = nullptr;
         MyGUI::IntCoord mOriginalBounds;
         MyGUI::ScrollView* mGlobalMap;

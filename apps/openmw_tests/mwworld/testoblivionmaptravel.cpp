@@ -3,9 +3,11 @@
 #include <components/esm4/loadrefr.hpp>
 
 #include "games/oblivion/world/oblivionmaptravel.hpp"
+#include "apps/openmw/mwgui/mapwindow.hpp"
 #include "apps/openmw/mwgui/worldmapprojection.hpp"
 
 #include <gtest/gtest.h>
+#include <limits>
 
 TEST(OblivionMapTravel, HiddenUndiscoveredAndDeletedMarkersRejectTravelBeforeMoving)
 {
@@ -26,6 +28,54 @@ TEST(OblivionMapTravel, HiddenUndiscoveredAndDeletedMarkersRejectTravelBeforeMov
     EXPECT_FALSE(MWWorld::travelToOblivionMapMarker(fixture.mWorld, marker).empty());
 }
 
+TEST(OblivionMapTravel, OneWaypointMovesAcrossWorldspacesWithoutReplacingCellNotes)
+{
+    MWGui::CustomMarkerCollection markers;
+    const ESM::CustomMarker note{ 100, 200, ESM::RefId::esm3ExteriorCell(0, 0), {} };
+    const ESM::CustomMarker interior{ -100, 24, ESM::RefId(ESM::FormId{ 0x1fbb9, 1 }), {} };
+    const ESM::CustomMarker world{ 2400, 300, ESM::RefId(ESM::FormId{ 0x3c, 1 }), {} };
+    markers.addMarker(note);
+    EXPECT_FALSE(markers.waypoint());
+    auto invalid = interior;
+    invalid.mWorldX = std::numeric_limits<float>::quiet_NaN();
+    markers.addMarker(invalid);
+    EXPECT_FALSE(markers.waypoint());
+    markers.setWaypoint(interior);
+    ASSERT_NE(markers.waypoint(), nullptr);
+    EXPECT_EQ(*markers.waypoint(), interior);
+    markers.setWaypoint(world);
+    markers.setWaypoint(invalid);
+    ASSERT_NE(markers.waypoint(), nullptr);
+    EXPECT_EQ(*markers.waypoint(), world);
+    EXPECT_EQ(markers.size(), 2);
+    markers.setWaypoint(note);
+    ASSERT_NE(markers.waypoint(), nullptr);
+    EXPECT_EQ(*markers.waypoint(), world);
+    markers.setWaypoint(std::nullopt);
+    EXPECT_FALSE(markers.waypoint());
+    ASSERT_EQ(markers.size(), 1);
+    EXPECT_EQ(markers.begin()->second, note);
+}
+
+TEST(OblivionMapTravel, WaypointUsesAtlasCoordinatesAndRejectsClicksOutsideTheImage)
+{
+    ESM4::World::Map map{ 2055, 1830, -59, 47, 59, -58, 0, 0, 0 };
+    for (osg::Vec2f pos : { osg::Vec2f(-59 * 4096, 47 * 4096), osg::Vec2f(-87.5f, 62.25f),
+             osg::Vec2f(58 * 4096, -57 * 4096) })
+    {
+        const auto click = MWGui::projectWorldMap(map, pos.x(), pos.y());
+        const auto resolved = MWGui::unprojectWorldMap(map, click.x(), click.y());
+        ASSERT_TRUE(resolved);
+        // Sub-unit tolerance for a float round trip across a 118-cell world.
+        EXPECT_NEAR(resolved->x(), pos.x(), 0.1f);
+        EXPECT_NEAR(resolved->y(), pos.y(), 0.1f);
+    }
+    EXPECT_FALSE(MWGui::unprojectWorldMap(map, -1, 0));
+    EXPECT_FALSE(MWGui::unprojectWorldMap(map, 0, -1));
+    EXPECT_FALSE(MWGui::unprojectWorldMap(map, 2055, 10));
+    EXPECT_FALSE(MWGui::unprojectWorldMap(map, 0, 1830));
+    EXPECT_FALSE(MWGui::unprojectWorldMap({}, 0, 0));
+}
 
 TEST(OblivionMapTravel, ProvinceMapProjectsNorthUpAcrossTheAuthoredBounds)
 {

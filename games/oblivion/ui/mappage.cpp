@@ -3,6 +3,7 @@
 #include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwgui/mapwindow.hpp>
@@ -46,6 +47,8 @@ namespace Oblivion::Ui
             int mOffset = 0;
             int mHeight = 0;
             bool mLayout = false;
+            float mPanX = 0;
+            float mPanY = 0;
             const Quest* mDetail = nullptr;
             ESM::FormKey mCurrent;
 
@@ -122,6 +125,7 @@ namespace Oblivion::Ui
 
             void changePage(int tab, const Quest* detail = nullptr)
             {
+                mPanX = mPanY = 0;
                 if (mTab <= 2)
                     mMap.closeMapPage();
                 mTab = (tab + 4) % 5 + 1;
@@ -140,6 +144,21 @@ namespace Oblivion::Ui
                     [](const auto& dest) { return dest.mInCurrentInterior && dest.mNearby; });
                 changePage(local ? 1 : 2);
                 mMap.centerMapPage(true);
+            }
+
+            void chooseWaypoint(const ESM::CustomMarker& point)
+            {
+                const auto windows = MWBase::Environment::get().getWindowManager();
+                const bool exists = mMap.waypoint() != nullptr;
+                std::vector<std::string> choices{ "#{sOK}", "#{sCancel}" };
+                if (exists)
+                    choices = { mView->string("_move"), mView->string("_remove"), "#{sCancel}" };
+                windows->interactiveMessageBox(mView->string("_setmarker"), choices, true, 0);
+                const int choice = windows->readPressedButton();
+                if (choice == 0)
+                    mMap.setWaypoint(point);
+                else if (exists && choice == 1)
+                    mMap.setWaypoint(std::nullopt);
             }
 
             void selectQuest(int index)
@@ -268,6 +287,25 @@ namespace Oblivion::Ui
             {
                 if (mTab < 3)
                 {
+                    const auto input = MWBase::Environment::get().getInputManager();
+                    if (input->joystickLastUsed() && !MyGUI::InputManager::getInstance().isModalAny())
+                    {
+                        const auto pan = [&](SDL_GameControllerAxis axis, float& remainder) {
+                            constexpr float deadZone = 0.2f;
+                            const float value = input->getControllerAxisValue(axis);
+                            if (std::abs(value) <= deadZone)
+                                return 0;
+                            const float speed = (value - std::copysign(deadZone, value)) / (1 - deadZone);
+                            remainder -= speed * 600 * dt;
+                            const int pixels = static_cast<int>(remainder);
+                            remainder -= pixels;
+                            return pixels;
+                        };
+                        const int dx = pan(SDL_CONTROLLER_AXIS_RIGHTX, mPanX);
+                        const int dy = pan(SDL_CONTROLLER_AXIS_RIGHTY, mPanY);
+                        if (dx || dy)
+                            mMap.panMapPage(dx, dy);
+                    }
                     mMap.onFrame(dt);
                     if (mTab == 2)
                         showLabel();
@@ -281,7 +319,9 @@ namespace Oblivion::Ui
                     Panel::redraw();
                     auto* slot = mView->button(mTab == 2 ? "map_world_map_window" : "map_local_map_window");
                     if (slot && slot->getWidth() > 0 && slot->getHeight() > 0)
-                        mMap.showMapPage(*slot, mTab == 2, { 0, 0, slot->getWidth(), slot->getHeight() });
+                        mMap.showMapPage(*slot, mTab == 2, { 0, 0, slot->getWidth(), slot->getHeight() },
+                            "textures/menus/hud/hud_compass_goal.dds", MyGUI::Colour::Blue,
+                            [this](const ESM::CustomMarker& pin) { chooseWaypoint(pin); });
                     return;
                 }
 
@@ -318,6 +358,13 @@ namespace Oblivion::Ui
                     return mMap.travelToMapSelection(repeat);
                 else if (mTab <= 2 && code == Key::Home)
                     mMap.centerMapPage(false);
+                else if (mTab <= 2 && code == Key::X)
+                {
+                    if (!repeat)
+                        mMap.chooseMapPoint();
+                }
+                else if (mTab <= 2 && (code == Key::A || code == Key::D))
+                    mMap.panMapPage(code == Key::A ? 45 : -45, 0);
                 else if (mTab <= 2 && (code == Key::Minus || code == Key::Equals))
                     mMap.zoomMapPage(code == Key::Minus ? -1 : 1);
                 else if (mTab <= 2 && (code == Key::ArrowUp || code == Key::ArrowDown))
@@ -346,7 +393,7 @@ namespace Oblivion::Ui
                     case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(mTab == 2 ? Key::PageUp : Key::ArrowUp, false);
                     case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(mTab == 2 ? Key::PageDown : Key::ArrowDown, false);
                     case SDL_CONTROLLER_BUTTON_A: return key(Key::Return, false);
-                    case SDL_CONTROLLER_BUTTON_X: return key(Key::Backspace, false);
+                    case SDL_CONTROLLER_BUTTON_X: return key(mTab <= 2 ? Key::X : Key::Backspace, false);
                     case SDL_CONTROLLER_BUTTON_Y: return key(Key::Home, false);
                     default: return false;
                 }
