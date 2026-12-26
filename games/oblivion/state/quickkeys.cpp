@@ -9,6 +9,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/world/magicaltar.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm3/loadspel.hpp>
@@ -55,6 +56,11 @@ namespace Oblivion
             {
                 const auto* spell = content.searchForRestore<ESM::Spell>(key.mId, incoming);
                 if (!spell)
+                    continue;
+                // The wheel resolves native icons from MGEF, just as for
+                // content spells. It doesn't use the shared magic frame.
+                if (const auto generated = MWWorld::OblivionInventory::sharedKey(key.mId);
+                    generated && MWWorld::customSpell(content, *generated, &incoming))
                     continue;
                 if (spell->mEffects.mList.empty())
                     throw std::runtime_error("Quickkey resource spell has no effects");
