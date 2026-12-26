@@ -84,6 +84,7 @@ namespace
         EXPECT_EQ(quote.mUses, 150 / quote.mCost);
         EXPECT_FALSE(designQuote(kind, 1, sKnown, effects, {})->mAffordableCharge);
         const auto apparel = AltarKind::Apparel;
+        EXPECT_FALSE(sFire.allows(apparel));
         std::array small{ sFortify.initial(apparel, 150) };
         const auto strong = sFortify.initial(apparel, 1600);
         EXPECT_GT(strong.mMagnitude, small.front().mMagnitude);
@@ -92,5 +93,27 @@ namespace
         EXPECT_EQ(permanent.mCost, 0);
         EXPECT_EQ(permanent.mUses, 0);
         EXPECT_GT(permanent.mGold, 0);
+    }
+
+    TEST(MagicDesign, SigilUsesTheFixedEffectsAndChargeCountWithoutGoldOrSpellKnowledge)
+    {
+        auto fire = sFire.initial(AltarKind::Weapon, 0);
+        fire.mMagnitude = 25;
+        const auto effect = std::span(&fire, 1);
+        const auto quote = stoneQuote(AltarKind::Weapon, 40, sKnown, effect, {}).value();
+        EXPECT_EQ(quote.mGold, 0);
+        EXPECT_EQ(quote.mUses, 40);
+        EXPECT_GT(quote.mCost, 0);
+        EXPECT_FALSE(stoneQuote(AltarKind::Apparel, 40, sKnown, effect, {}));
+        EXPECT_FALSE(stoneQuote(AltarKind::Weapon, 0, sKnown, effect, {}));
+        EXPECT_FALSE(stoneQuote(AltarKind::Weapon, 40, {}, effect, {}));
+        fire.mDuration = 600;
+        EXPECT_FALSE(stoneQuote(AltarKind::Weapon, 40, sKnown, effect, {}));
+        std::array constant{ sFortify.initial(AltarKind::Apparel, 150) };
+        constant[0].mMagnitude = 12;
+        const auto free = stoneQuote(AltarKind::Apparel, 30, sKnown, constant, {}).value();
+        EXPECT_EQ(free.mCost, 0);
+        EXPECT_EQ(free.mGold, 0);
+        EXPECT_EQ(free.mUses, 0);
     }
 }

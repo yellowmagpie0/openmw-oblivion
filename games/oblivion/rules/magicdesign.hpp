@@ -60,4 +60,6 @@ namespace ESM4
     // The same quote is used by the effect editor, the altar and the final debit.
     std::optional<DesignQuote> designQuote(AltarKind kind, unsigned soul, std::span<const MagicDesign> known,
         std::span<const SpellEffect> effects, const AltarSettings& settings);
+    std::optional<DesignQuote> stoneQuote(AltarKind kind, unsigned uses, std::span<const MagicDesign> definitions,
+        std::span<const SpellEffect> effects, const WeaponEnchantmentCostSettings& settings);
 }

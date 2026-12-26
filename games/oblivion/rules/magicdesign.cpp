@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <vector>
 
 namespace ESM4
 {
@@ -29,7 +30,8 @@ namespace ESM4
         {
             case AltarKind::Spell: return (mFlags & Spellmaking) && (mFlags & (AllowSelf | AllowTarget | AllowTouch));
             case AltarKind::Weapon: return (mFlags & Enchanting) && (mFlags & AllowTouch);
-            case AltarKind::Apparel: return (mFlags & Enchanting) && (mFlags & AllowSelf);
+            case AltarKind::Apparel:
+                return (mFlags & Enchanting) && (mFlags & AllowSelf) && (mFlags & Recover) && !(mFlags & Hostile);
         }
         return false;
     }
@@ -84,6 +86,40 @@ namespace ESM4
             && effect.mArea <= (effect.mRange == SpellEffect::Self || (mFlags & NoArea) ? 0u : 100u);
     }
 
+    static WeaponEnchantmentCostEffect costEffect(const MagicDesign& design, const SpellEffect& effect)
+    {
+        return { design.mBaseCost, effect.mMagnitude, effect.mArea, effect.mDuration, effect.mRange,
+            bool(design.mFlags & NoMagnitude), bool(design.mFlags & NoArea), bool(design.mFlags & NoDuration),
+            bool(design.mFlags & SkipAutoCost) };
+    }
+
+    std::optional<DesignQuote> stoneQuote(AltarKind kind, unsigned uses, std::span<const MagicDesign> definitions,
+        std::span<const SpellEffect> effects, const WeaponEnchantmentCostSettings& settings)
+    {
+        if (effects.empty() || effects.size() > 8 || kind == AltarKind::Spell || !uses || uses > 255)
+            return {};
+        std::vector<WeaponEnchantmentCostEffect> costs;
+        for (const auto& effect : effects)
+        {
+            const auto design = std::ranges::find(definitions, effect.mId, &MagicDesign::mCode);
+            if (design == definitions.end() || effect.mScriptEffect || effect.mArea > 65535
+                || effect.mMagnitude > 65535 || effect.mDuration > 65535
+                || effect.mRange != (kind == AltarKind::Apparel ? SpellEffect::Self : SpellEffect::Touch))
+                return {};
+            costs.push_back(costEffect(*design, effect));
+        }
+        DesignQuote quote;
+        if (kind == AltarKind::Weapon)
+        {
+            const auto cost = weaponEnchantmentCost({}, costs, settings);
+            if (cost > static_cast<float>(std::numeric_limits<std::uint16_t>::max() / uses))
+                return {};
+            quote.mCost = std::max(1, static_cast<int>(cost));
+            quote.mUses = static_cast<int>(uses);
+        }
+        return quote;
+    }
+
     std::optional<DesignQuote> designQuote(AltarKind kind, unsigned soul, std::span<const MagicDesign> known,
         std::span<const SpellEffect> effects, const AltarSettings& settings)
     {
@@ -100,9 +136,7 @@ namespace ESM4
             if (design == known.end() || !design->accepts(effect, kind, soul)
                 || std::ranges::any_of(effects.first(i), [&](const auto& e) { return design->sameEffect(e, effect); }))
                 return {};
-            const WeaponEnchantmentCostEffect raw{ design->mBaseCost, effect.mMagnitude, effect.mArea,
-                effect.mDuration, effect.mRange, bool(design->mFlags & NoMagnitude), bool(design->mFlags & NoArea),
-                bool(design->mFlags & NoDuration), bool(design->mFlags & SkipAutoCost) };
+            const auto raw = costEffect(*design, effect);
             const float units = weaponEnchantmentCost({}, std::span(&raw, 1), settings.mEnchantments);
             base += units;
             if (units > mostExpensive)
