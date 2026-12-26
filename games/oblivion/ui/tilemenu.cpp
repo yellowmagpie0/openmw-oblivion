@@ -45,7 +45,10 @@ namespace Oblivion::Ui
         {
             if (text == "&true;" || text == "true")
                 return "2";
-            if (text == "&false;" || text == "false" || text == "&xbox;" || text == "&xenon;")
+            // On PC, prefabs with a controller shortcut still select the
+            // ordinary mouse button (style 1) via their indexed filename.
+            if (text == "&false;" || text == "false" || text == "&xbox;" || text == "&xenon;"
+                || (text.starts_with("&xbutton") && text.ends_with(';')))
                 return "1";
             if (text == "&center;" || text == "&left;" || text == "&right;")
                 return std::string(text.substr(1, text.size() - 2));

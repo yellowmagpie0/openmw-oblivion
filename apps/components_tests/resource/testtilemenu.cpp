@@ -101,6 +101,20 @@ namespace
         EXPECT_THROW(TileMenu(load, "test"), std::runtime_error);
     }
 
+    TEST(OblivionTiles, ControllerShortcutsSelectDesktopButtonArt)
+    {
+        TileMenu menu([](std::string_view path) -> std::string {
+            if (path == "menus/strings.xml")
+                return "<rect/>";
+            return R"xml(<menu name="root"><user20>&xbuttonb;</user20>
+                <_style_1>desktop</_style_1><_style_2>pad</_style_2>
+                <filename><copy src="me()" trait="user20"/><min>2</min>
+                    <copy src="me()" trait="_style_"/></filename></menu>)xml";
+        }, "test");
+        menu.layout(1280, 960);
+        EXPECT_EQ(menu.value(menu.root(), "filename"), "desktop");
+    }
+
     TEST(OblivionTiles, TemplateInstancesKeepIndependentBindings)
     {
         TileMenu menu([](std::string_view path) -> std::string {
