@@ -1,5 +1,8 @@
 #include "effectpopup.hpp"
 
+#include <games/oblivion/rules/playermechanics.hpp>
+#include <components/esm4/actorvalueids.hpp>
+
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
@@ -92,24 +95,54 @@ namespace Oblivion::Ui
     {
         std::vector<EffectLine> lines;
         const auto& store = MWBase::Environment::get().getWorld()->getStore().get<ESM4::EffectSetting>();
-        for (const auto& effect : effects)
+        for (std::size_t i = 0; i < effects.size(); ++i)
         {
+            const auto& effect = effects[i];
             while (description.starts_with('\n'))
                 description.remove_prefix(1);
             if (onlyKnown && description.empty())
                 break;
             const auto end = description.find('\n');
-            EffectLine line{ std::string(description.substr(0, end)), {} };
+            EffectLine line{ std::string(description.substr(0, end)), {}, {}, i };
             description.remove_prefix(end == std::string_view::npos ? description.size() : end + 1);
             for (const auto& candidate : store)
             {
                 if (candidate.mEffectCode != effect.mId || store.search(candidate.mId) != &candidate
                     || (candidate.mFlags & ESM4::Rec_Deleted))
                     continue;
+                line.mName = effect.mScriptEffect && effect.mScriptEffect->mName
+                    ? *effect.mScriptEffect->mName : candidate.mFullName;
+                // Generic effects name their target through EFIT. Resolve
+                // it before formatting magnitude or time in separate columns.
+                std::string subject;
+                const auto code = effect.mId;
+                if (mView && effect.mActorValue <= ESM4::AV::Luck
+                    && (code == ESM::fourCC("FOAT") || code == ESM::fourCC("DGAT")
+                        || code == ESM::fourCC("DRAT") || code == ESM::fourCC("ABAT") || code == ESM::fourCC("REAT")))
+                {
+                    constexpr std::array attributes{ "_strength", "_intelligence", "_willpower", "_agility",
+                        "_speed", "_endurance", "_personality", "_luck" };
+                    subject = mView->string(attributes[effect.mActorValue]);
+                }
+                if (ESM4::AV::isSkill(effect.mActorValue)
+                    && (code == ESM::fourCC("FOSK") || code == ESM::fourCC("DGSK")
+                        || code == ESM::fourCC("DRSK") || code == ESM::fourCC("ABSK") || code == ESM::fourCC("RESK")))
+                    subject = ESM4::playerSkillName(ESM4::AV::skillIndex(effect.mActorValue));
+                if (!subject.empty() && mView)
+                {
+                    auto generic = mView->string(ESM4::AV::isSkill(effect.mActorValue) ? "_skill" : "_attribute");
+                    if (generic.ends_with(':'))
+                        generic.pop_back();
+                    if (const auto pos = line.mName.find(generic); !generic.empty() && pos != std::string::npos)
+                        line.mName.replace(pos, generic.size(), subject);
+                    else
+                        line.mName += " " + subject;
+                    if (line.mText.starts_with(candidate.mFullName))
+                        line.mText.replace(0, candidate.mFullName.size(), line.mName);
+                }
                 if (line.mText.empty())
                 {
-                    line.mText = effect.mScriptEffect && effect.mScriptEffect->mName
-                        ? *effect.mScriptEffect->mName : candidate.mFullName;
+                    line.mText = line.mName;
                     if (effect.mMagnitude)
                         line.mText += " " + std::to_string(effect.mMagnitude);
                     if (effect.mDuration && mView)

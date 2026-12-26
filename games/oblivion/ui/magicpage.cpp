@@ -104,10 +104,10 @@ namespace Oblivion::Ui
                         Entry row;
                         row.mTab = 5;
                         row.mSource = active.mName;
-                        row.mSpell.mName = lines[i].mText;
+                        row.mSpell.mName = lines[i].mName.empty() ? lines[i].mText : lines[i].mName;
                         row.mSpell.mId = active.mId;
                         row.mEffects.push_back(std::move(lines[i]));
-                        const auto& effect = effects[i];
+                        const auto& effect = effects[row.mEffects.front().mIndex];
                         if (effect.mMagnitude)
                             row.mMagnitude = std::to_string(effect.mMagnitude);
                         if (active.mRemaining)

@@ -19,6 +19,8 @@ namespace Oblivion::Ui
     {
         std::string mText;
         std::string mIcon;
+        std::string mName;
+        std::size_t mIndex;
     };
 
     std::string effectIcon(const MWWorld::ESMStore& store, std::uint32_t code);
