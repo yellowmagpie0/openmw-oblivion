@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <map>
 
 #include <MyGUI_Button.h>
@@ -34,6 +35,8 @@ namespace Oblivion::Ui
             std::map<const Tile*, std::string> mTextures;
             MyGUI::Widget* mFocus = nullptr;
             bool mRendering = false;
+            bool mDirty = true;
+            std::map<std::pair<std::string, std::string>, std::string> mInputs;
             float mScale = 1;
             int mWidth = 0;
             int mHeight = 0;
@@ -89,7 +92,7 @@ namespace Oblivion::Ui
                 if (file.empty())
                     return false;
                 VFS::Path::Normalized path(file);
-                if (!path.value().starts_with("textures/"))
+                if (!path.value().starts_with("textures/") && !path.value().starts_with("icons/"))
                     path = VFS::Path::Normalized("textures/" + std::string(path.value()));
                 if (!mVfs.exists(path))
                     return false;
@@ -188,6 +191,7 @@ namespace Oblivion::Ui
             void focus(MyGUI::Widget* sender, MyGUI::Widget*)
             {
                 mFocus = sender;
+                mDirty = true;
                 if (mWidth > 0 && !mRendering)
                     render(mWidth, mHeight);
             }
@@ -214,12 +218,39 @@ namespace Oblivion::Ui
                 MyGUI::Gui::getInstance().destroyWidget(mCanvas);
             }
 
+            bool instantiate(std::string_view name, std::string_view parent, std::string_view instance) override
+            {
+                if (const auto* tile = mMenu.instantiate(name, parent, instance))
+                {
+                    mDirty = true;
+                    create(*tile);
+                    return true;
+                }
+                return false;
+            }
+
             void set(std::string_view tile, std::string_view key, std::string value) override
             {
-                mMenu.set(tile, key, std::move(value));
+                auto [it, inserted] = mInputs.try_emplace(std::pair{ std::string(tile), std::string(key) }, value);
+                if (inserted || it->second != value)
+                {
+                    mDirty = true;
+                    it->second = value;
+                    mMenu.set(tile, key, std::move(value));
+                }
             }
-            void set(std::string_view tile, std::string_view key, float value) override { mMenu.set(tile, key, value); }
-            void reset(std::string_view tile, std::string_view key) override { mMenu.reset(tile, key); }
+            void set(std::string_view tile, std::string_view key, float value) override
+            {
+                set(tile, key, std::format("{}", value));
+            }
+            void reset(std::string_view tile, std::string_view key) override
+            {
+                if (mInputs.erase({ std::string(tile), std::string(key) }))
+                {
+                    mDirty = true;
+                    mMenu.reset(tile, key);
+                }
+            }
             std::string string(std::string_view key) const override { return mMenu.string(key); }
             void setVisible(bool visible) override { mCanvas->setVisible(visible); }
 
@@ -243,9 +274,10 @@ namespace Oblivion::Ui
 
             void render(int width, int height) override
             {
-                if (width <= 0 || height <= 0)
+                if (width <= 0 || height <= 0 || (!mDirty && width == mWidth && height == mHeight))
                     return;
                 mRendering = true;
+                mDirty = false;
                 mWidth = width;
                 mHeight = height;
                 mCanvas->setSize(width, height);

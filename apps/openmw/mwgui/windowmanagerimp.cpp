@@ -552,6 +552,8 @@ namespace MWGui
         mRuntime->mGuiModeStates[GM_Container] = GuiModeState({ mRuntime->mContainerWindow, mRuntime->mInventoryWindow });
 
         auto hud = std::make_unique<HUD>(mRuntime->mCustomMarkers, mRuntime->mDragAndDrop.get(), mRuntime->mLocalMapRender.get());
+        if (mMenuAssets && mMenuAssets->mCreateView)
+            hud->initViews(mMenuAssets->mCreateView, *mResourceSystem->getVFS());
         mRuntime->mHud = hud.get();
         mRuntime->mWindows.push_back(std::move(hud));
 

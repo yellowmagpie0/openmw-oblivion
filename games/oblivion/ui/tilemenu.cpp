@@ -103,6 +103,8 @@ namespace Oblivion::Ui
         std::map<std::string, std::unique_ptr<Document>, std::less<>> mDocuments;
         std::deque<Tile> mTiles;
         std::map<std::string, const Tile*, std::less<>> mNames;
+        std::map<std::string, const Node*, std::less<>> mTemplates;
+        Loader mLoad;
         Tile mScreen;
         Tile mStrings;
         Measure mMeasure;
@@ -149,7 +151,9 @@ namespace Oblivion::Ui
                     mNames.try_emplace(item.mName, &item);
                     parse(load, item, *child, depth + 1);
                 }
-                else if (type != "template")
+                else if (type == "template")
+                    mTemplates[attribute(*child, "name")] = child;
+                else
                     tile.mTraits.insert_or_assign(type, child);
             }
         }
@@ -287,6 +291,7 @@ namespace Oblivion::Ui
     TileMenu::TileMenu(const Loader& load, std::string_view path)
         : mData(std::make_unique<Data>())
     {
+        mData->mLoad = load;
         const auto* strings = mData->document(load, "menus/strings.xml").first_node();
         const auto* menu = mData->document(load, std::string(path)).first_node();
         if (!strings || !menu)
@@ -318,6 +323,22 @@ namespace Oblivion::Ui
     std::string_view TileMenu::type(const Tile& tile) { return tile.mType; }
     const std::vector<const TileMenu::Tile*>& TileMenu::children(const Tile& tile) { return tile.mChildren; }
     const TileMenu::Tile* TileMenu::parent(const Tile& tile) { return tile.mParent; }
+
+    const TileMenu::Tile* TileMenu::instantiate(
+        std::string_view name, std::string_view parentName, std::string_view instance)
+    {
+        const auto it = mData->mTemplates.find(name);
+        auto* owner = const_cast<Tile*>(find(parentName));
+        if (!owner || it == mData->mTemplates.end() || find(instance))
+            return nullptr;
+        const auto index = owner->mChildren.size();
+        mData->parse(mData->mLoad, *owner, *it->second, 0);
+        if (owner->mChildren.size() == index)
+            return nullptr;
+        const auto* child = owner->mChildren[index];
+        mData->mNames.emplace(lowerCase(instance), child);
+        return child;
+    }
 
     void TileMenu::set(const Tile& tile, std::string_view key, std::string value)
     {

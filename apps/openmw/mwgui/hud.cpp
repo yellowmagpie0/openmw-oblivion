@@ -29,6 +29,7 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwworld/class.hpp"
+#include "../mwworld/inventorystore.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/worldmodel.hpp"
 
@@ -123,6 +124,132 @@ namespace MWGui
         mSpellIcons = std::make_unique<SpellIcons>();
     }
 
+    void HUD::initViews(CreateMenuView create, const VFS::Manager& vfs)
+    {
+        mStatusView = create(*mMainWidget, vfs, "menus/main/hud_main_menu.xml");
+        mReticleView = create(*mMainWidget, vfs, "menus/main/hud_reticle.xml");
+        mBreathView = create(*mMainWidget, vfs, "menus/breath_meter_menu.xml");
+        if (mStatusView)
+        {
+            const auto bind = [&](std::string_view name, auto handler) {
+                if (auto* button = mStatusView->button(name))
+                {
+                    button->setNeedKeyFocus(false);
+                    button->eventMouseButtonClick += MyGUI::newDelegate(this, handler);
+                }
+            };
+            bind("hudmain_bars_cover", &HUD::onHMSClicked);
+            bind("hudmain_weapon_cover", &HUD::onWeaponClicked);
+            bind("hudmain_magic_cover", &HUD::onMagicClicked);
+            bind("hudmain_compass_cover", &HUD::onMapClicked);
+            // Keep the lower edge of the compass and frame inside the safe area.
+            mStatusView->set("screen()", "cropy", 12);
+            mStatusView->set("screen()", "cropx", 12);
+            mStatusView->instantiate("hudmain_compass_icon", "hudmain_compass_heading", "quest_marker");
+            mStatusView->set("quest_marker", "user5", 99);
+            mStatusView->set("quest_marker", "user6", 1);
+            mStatusView->set("quest_marker", "user9", 1);
+            mStatusView->set("quest_marker", "user11", 2);
+            mStatusView->set("quest_marker", "visible", 1);
+            // Keep the existing controls as the authoritative state for the
+            // stats listener, equipment changes and temporary visibility.
+            for (auto* widget : { mHealthFrame, mMagicka->getParent(), mStamina->getParent(), mWeapBox,
+                     mSpellBox, mMinimapBox })
+            {
+                widget->setAlpha(0);
+                widget->setNeedMouseFocus(false);
+            }
+            mWeaponSpellBox->setAlpha(0);
+            mCellNameBox->setAlpha(0);
+        }
+        if (mReticleView)
+        {
+            mCrosshair->setVisible(false);
+            mSneakBox->setVisible(false);
+        }
+        if (mBreathView)
+            mDrowningBar->setVisible(false);
+    }
+
+    void HUD::updateViews()
+    {
+        const auto& size = MyGUI::RenderManager::getInstance().getViewSize();
+        if (mBreathView)
+        {
+            mBreathView->setVisible(mShowBreath);
+            if (mShowBreath)
+            {
+                mBreathView->set("breathmenu", "visible", 2);
+                mBreathView->set("breath_progress_ribbon", "user1", mDrowning->getProgressPosition() / 2.f);
+                mBreathView->render(size.width, size.height);
+            }
+        }
+        if (mReticleView)
+        {
+            mReticleView->setVisible(mShowReticle || mShowSneak);
+            if (mShowReticle || mShowSneak)
+            {
+                mReticleView->set("hudreticle", "visible", 2);
+                mReticleView->set("hudreticle_reticle", "visible", mShowReticle && !mShowSneak ? 2 : 1);
+                mReticleView->set("hudreticle_reticle", "user1", mOwned ? 2 : 1);
+                mReticleView->set("hudreticle_sneak", "user8", mShowSneak ? 255 : 0);
+                mReticleView->render(size.width, size.height);
+            }
+        }
+        if (!mStatusView)
+            return;
+
+        auto& view = *mStatusView;
+        const bool browsing = MWBase::Environment::get().getWindowManager()->getMode() == GM_Inventory;
+        view.set("hudmainmenu", "user3", browsing ? 0 : 1);
+        view.set("hudmain_frame", "visible", browsing ? 2 : 1);
+        const auto bar = [&](std::string_view name, const MyGUI::ProgressBar& progress) {
+            const float maximum = progress.getProgressRange();
+            view.set(name, "user0", maximum > 0 ? progress.getProgressPosition() / maximum : 0);
+        };
+        bar("hudmain_health_full", *mHealth);
+        bar("hudmain_magic_full", *mMagicka);
+        bar("hudmain_fatigue_full", *mStamina);
+        view.set("hudmain_statusbars", "visible", mHealth->getVisible() ? 2 : 1);
+        view.set("hudmain_compass_layout", "visible", mMapVisible ? 2 : 1);
+        view.set("hudmainmenu", "user7", mCellNameTimer > 0 && mMapVisible ? 255 : 0);
+        view.set("hudmainmenu", "user8", mCellName);
+        const auto icon = [&](std::string_view name, const ItemWidget& item, bool visible) {
+            view.set(name, "visible", visible ? 2 : 1);
+            const auto path = item.getIconPath();
+            if (path.empty() || path == "icons/k/stealth_handtohand.dds")
+                view.reset(name, "filename");
+            else
+                view.set(name, "filename", std::string(path));
+        };
+        icon("hudmain_weapon_icon", *mWeapImage, mWeaponVisible);
+        icon("hudmain_magic_icon", *mSpellImage, mSpellVisible);
+        view.set("hudmain_weapon_icon", "user2",
+            mWeapBox->getUserString("ToolTipType") == "ItemPtr" ? mWeapStatus->getProgressPosition() : 100);
+        auto& world = *MWBase::Environment::get().getWorld();
+        const auto player = world.getPlayerPtr();
+        if (!player.isEmpty() && player.isInCell())
+        {
+            const auto forward = world.getCamera()->getOrient() * osg::Vec3f(0, 1, 0);
+            const auto degrees = [](float x, float y) {
+                return std::fmod(osg::RadiansToDegrees(std::atan2(x, y)) + 360.f, 360.f);
+            };
+            view.set("hudmain_compass_window", "user0", degrees(forward.x(), forward.y()));
+            const bool marker = mQuestBearingMarker
+                && mQuestBearingMarker->mSpace == player.getCell()->getCell()->getWorldSpace();
+            view.set("quest_marker", "visible", marker ? 2 : 1);
+            if (marker)
+            {
+                const auto delta = mQuestBearingMarker->mPosition - player.getRefData().getPosition().asVec3();
+                view.set("quest_marker", "user0", degrees(delta.x(), delta.y()));
+            }
+            const auto& inventory = player.getClass().getInventoryStore(player);
+            const auto ammo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
+            view.set("hudmain_weapon_icon", "user3", ammo == inventory.end() ? 0 : ammo->getCellRef().getCount());
+        }
+        view.render(size.width, size.height);
+    }
+
     HUD::~HUD()
     {
         mMainWidget->eventMouseLostFocus.clear();
@@ -178,7 +305,8 @@ namespace MWGui
 
     void HUD::setDrowningBarVisible(bool visible)
     {
-        mDrowningBar->setVisible(visible);
+        mShowBreath = visible;
+        mDrowningBar->setVisible(visible && !mBreathView);
     }
 
     void HUD::dropDraggedItem(float mouseX, float mouseY)
@@ -375,6 +503,7 @@ namespace MWGui
 
     void HUD::onFrame(float dt)
     {
+        updateViews();
         updateEvents(dt);
         LocalMapBase::onFrame(dt);
 
@@ -445,7 +574,7 @@ namespace MWGui
     void HUD::setQuestObjective(const std::optional<MWWorld::QuestObjective>& objective)
     {
         mQuestBearingMarker.reset();
-        mQuestObjective->setVisible(objective.has_value() && !MWBase::Environment::get().getWindowManager()->isGuiMode());
+        mQuestObjective->setVisible(!mStatusView && objective.has_value() && !MWBase::Environment::get().getWindowManager()->isGuiMode());
         if (objective)
         {
             std::string caption = objective->mTitle;
@@ -649,11 +778,13 @@ namespace MWGui
 
     void HUD::setCrosshairVisible(bool visible)
     {
-        mCrosshair->setVisible(visible);
+        mShowReticle = visible;
+        mCrosshair->setVisible(visible && !mReticleView);
     }
 
     void HUD::setCrosshairOwned(bool owned)
     {
+        mOwned = owned;
         if (owned)
         {
             mCrosshair->changeWidgetSkin("HUD_Crosshair_Owned");
@@ -697,7 +828,8 @@ namespace MWGui
 
     void HUD::setSneakVisible(bool visible)
     {
-        mSneakBox->setVisible(visible);
+        mShowSneak = visible;
+        mSneakBox->setVisible(visible && !mReticleView);
         updatePositions();
     }
 

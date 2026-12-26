@@ -34,6 +34,7 @@ namespace Oblivion::Ui
         static const std::vector<const Tile*>& children(const Tile& tile);
         static const Tile* parent(const Tile& tile);
 
+        const Tile* instantiate(std::string_view name, std::string_view parent, std::string_view instance);
         void set(const Tile& tile, std::string_view key, std::string value);
         void set(std::string_view tile, std::string_view key, std::string value);
         void set(std::string_view tile, std::string_view key, float value);

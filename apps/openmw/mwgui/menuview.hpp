@@ -23,6 +23,7 @@ namespace MWGui
     {
     public:
         virtual ~MenuView() = default;
+        virtual bool instantiate(std::string_view name, std::string_view parent, std::string_view instance) = 0;
         virtual void set(std::string_view tile, std::string_view trait, std::string value) = 0;
         virtual void set(std::string_view tile, std::string_view trait, float value) = 0;
         virtual void reset(std::string_view tile, std::string_view trait) = 0;

@@ -5,6 +5,7 @@
 #include <memory>
 
 #include "mapwindow.hpp"
+#include "menuview.hpp"
 #include "spellicons.hpp"
 #include "statswatcher.hpp"
 
@@ -25,6 +26,7 @@ namespace MWGui
     public:
         HUD(CustomMarkerCollection& customMarkers, DragAndDrop* dragAndDrop, MWRender::LocalMap* localMapRender);
         virtual ~HUD();
+        void initViews(CreateMenuView create, const VFS::Manager& vfs);
         void setValue(std::string_view id, const MWMechanics::DynamicStat<float>& value) override;
 
         /// Set time left for the player to start drowning
@@ -72,6 +74,15 @@ namespace MWGui
         void dropDraggedItem(float mouseX, float mouseY);
 
     private:
+        std::unique_ptr<MenuView> mStatusView;
+        std::unique_ptr<MenuView> mReticleView;
+        std::unique_ptr<MenuView> mBreathView;
+        bool mShowReticle = false;
+        bool mShowBreath = false;
+        bool mShowSneak = false;
+        bool mOwned = false;
+        void updateViews();
+
         struct EventRow
         {
             MyGUI::TextBox* mText = nullptr;

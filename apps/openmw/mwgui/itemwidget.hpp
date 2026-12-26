@@ -38,6 +38,7 @@ namespace MWGui
         void setItem(const MWWorld::Ptr& ptr, ItemState state = None);
 
         // Set icon and frame manually
+        std::string_view getIconPath() const { return mCurrentIcon.value(); }
         void setIcon(VFS::Path::NormalizedView icon);
         void setIcon(const MWWorld::Ptr& ptr);
         void setFrame(const std::string& frame, const MyGUI::IntCoord& coord);

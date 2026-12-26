@@ -63,4 +63,28 @@ namespace
         };
         EXPECT_THROW(TileMenu(load, "test"), std::runtime_error);
     }
+
+    TEST(OblivionTiles, TemplateInstancesKeepIndependentBindings)
+    {
+        TileMenu menu([](std::string_view path) -> std::string {
+            if (path == "menus/strings.xml")
+                return "<rect/>";
+            return R"xml(<menu name="root"><rect name="list">
+                <template name="entry"><text name="label">
+                <string><copy src="me()" trait="user0"/></string></text></template>
+                </rect></menu>)xml";
+        }, "test");
+        ASSERT_TRUE(menu.find("list"));
+        EXPECT_TRUE(menu.children(*menu.find("list")).empty());
+        auto* first = menu.instantiate("entry", "list", "first");
+        auto* second = menu.instantiate("entry", "list", "second");
+        ASSERT_NE(first, nullptr);
+        ASSERT_NE(second, nullptr);
+        EXPECT_EQ(menu.instantiate("entry", "list", "first"), nullptr);
+        menu.set("first", "user0", "A");
+        menu.set("second", "user0", "B");
+        menu.layout(1280, 960);
+        EXPECT_EQ(menu.value(*first, "string"), "A");
+        EXPECT_EQ(menu.value(*second, "string"), "B");
+    }
 }
