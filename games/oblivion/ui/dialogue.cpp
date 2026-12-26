@@ -1,5 +1,6 @@
 #include <apps/openmw/mwdialogue/dialoguemanagerimp.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/soundmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -13,6 +14,7 @@
 #include <components/esm4/loadinfo.hpp>
 
 #include "dialogue.hpp"
+#include "preferences.hpp"
 
 namespace Oblivion
 {
@@ -25,6 +27,29 @@ namespace Oblivion
             return topic && !(topic->mFlags & ESM4::Rec_Deleted) ? topic : nullptr;
         }
 
+    }
+
+    bool playMenuResponse(const MWWorld::Ptr& speaker, std::string_view topic, bool showText)
+    {
+        auto& env = MWBase::Environment::get();
+        auto* world = dynamic_cast<MWWorld::World*>(env.getWorldOrNull());
+        auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
+        if (speaker.isEmpty() || !scripts)
+            return false;
+        const auto key = world->getStore().findEsm4FormKey(topic);
+        const auto selected = key ? scripts->selectNativeDialogueInfo(*key, speaker, world->getPlayerPtr()) : std::nullopt;
+        const auto* info = selected ? world->getStore().search<ESM4::DialogInfo>(*selected) : nullptr;
+        if (!info || info->mResponses.empty())
+            return false;
+        const auto files = scripts->menuVoiceFiles(*selected, speaker);
+        if (!files.empty())
+        {
+            env.getSoundManager()->stopSay(speaker);
+            env.getSoundManager()->say(speaker, VFS::Path::Normalized(files.front()));
+        }
+        if (files.empty() || showText || Ui::dialogueSubtitles())
+            env.getWindowManager()->messageBox(info->mResponses.front().mText, MWGui::ShowInDialogueMode_Never);
+        return true;
     }
 
     class Dialogue final : public MWDialogue::DialogueManager

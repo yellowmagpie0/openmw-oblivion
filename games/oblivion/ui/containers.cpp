@@ -1,6 +1,7 @@
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include "windows.hpp"
+#include "dialogue.hpp"
 #include <apps/openmw/mwgui/container.hpp>
 #include <games/oblivion/rules/stealthrules.hpp>
 
@@ -174,7 +175,8 @@ namespace Oblivion
                     MWWorld::Game::setPlayerCrimeLevel(world, bounty + static_cast<int>(fine));
                 }
                 const auto windows = MWBase::Environment::get().getWindowManager();
-                windows->messageBox("#{Interface:PickpocketCaught}");
+                if (!playMenuResponse(mActor, "Pickpocket", true))
+                    playMenuResponse(mActor, "PickpocketNoCrime", true);
                 if (operation != ESM4::PickpocketOperation::Exit)
                     windows->removeGuiMode(GM_Container);
                 return false;
