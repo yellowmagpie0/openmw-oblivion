@@ -153,6 +153,11 @@ namespace Oblivion::Ui
                     item.mParent = &tile;
                     tile.mChildren.push_back(&item);
                     mNames.try_emplace(item.mName, &item);
+                    // Different pages can include identical prefabs. Expose
+                    // each local child for direct bindings as well as the
+                    // first unqualified occurrence used by the XML.
+                    if (!tile.mName.empty() && !item.mName.empty())
+                        mNames.try_emplace(tile.mName + "/" + item.mName, &item);
                     parse(load, item, *child, depth + 1);
                 }
                 else if (type == "template")

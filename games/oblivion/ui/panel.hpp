@@ -68,7 +68,10 @@ namespace Oblivion::Ui
         void redraw() override;
 
     protected:
-        void makeList(std::string_view rowTemplate, std::string_view owner, int rows, std::string_view scrollbar);
+        void makeList(std::string_view rowTemplate, std::string_view owner, int rows, std::string_view scrollbar,
+            std::string_view prefix = "entry");
+        void useList(int rows, std::string_view scrollbar, std::string_view prefix);
+        std::string rowName(int i) const { return mPrefix + std::to_string(i); }
         void makeTabs(std::string_view prefix, int count);
         void changeTab(int tab);
         void selectRow(int index);
@@ -87,6 +90,7 @@ namespace Oblivion::Ui
         void scrollTo(int y);
 
         std::string mScrollbar;
+        std::string mPrefix = "entry";
         int mTab = 1;
         int mTabs = 1;
         int mTop = 0;

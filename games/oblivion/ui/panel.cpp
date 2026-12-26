@@ -99,14 +99,20 @@ namespace Oblivion::Ui
             drag(sender, x, y);
     }
 
-    void ListPanel::makeList(
-        std::string_view rowTemplate, std::string_view owner, int rows, std::string_view scrollbar)
+    void ListPanel::useList(int rows, std::string_view scrollbar, std::string_view prefix)
     {
         mScrollbar = scrollbar;
         mRows = rows;
+        mPrefix = prefix;
+    }
+
+    void ListPanel::makeList(std::string_view rowTemplate, std::string_view owner, int rows,
+        std::string_view scrollbar, std::string_view prefix)
+    {
+        useList(rows, scrollbar, prefix);
         for (int i = 0; i < rows; ++i)
         {
-            const auto tile = "entry" + std::to_string(i);
+            const auto tile = rowName(i);
             if (!mView->instantiate(rowTemplate, owner, tile))
                 throw std::runtime_error("Invalid row template " + std::string(rowTemplate));
             auto* row = bind(tile, [this, i] {
@@ -127,9 +133,9 @@ namespace Oblivion::Ui
         if (!mScrollbar.empty())
         {
             bind(mScrollbar, [this] { scrollTo(MyGUI::InputManager::getInstance().getMousePosition().top); });
-            bind("vertical_scroll_top", [this] { scroll(-1); });
-            bind("vertical_scroll_bottom", [this] { scroll(1); });
-            bind("vertical_scroll_marker", {});
+            bind(mScrollbar + "/vertical_scroll_top", [this] { scroll(-1); });
+            bind(mScrollbar + "/vertical_scroll_bottom", [this] { scroll(1); });
+            bind(mScrollbar + "/vertical_scroll_marker", {});
         }
     }
 
@@ -184,7 +190,7 @@ namespace Oblivion::Ui
         int end = mTop;
         for (int i = 0; i < mRows; ++i)
         {
-            const auto tile = "entry" + std::to_string(i);
+            const auto tile = rowName(i);
             const int index = mTop + i;
             if (i && index < mCount && i + headings < mRows)
             {
@@ -210,12 +216,12 @@ namespace Oblivion::Ui
 
     void ListPanel::selectRow(int index)
     {
-        if (!mCount)
+        if (!mCount || !mRows)
             return;
         mSelected = std::clamp(index, 0, mCount - 1);
         mTop = std::clamp(mTop, firstFor(mSelected), mSelected);
         redraw();
-        setFocus("entry" + std::to_string(mSelected - mTop));
+        setFocus(rowName(mSelected - mTop));
         hover(mSelected);
     }
 
@@ -240,7 +246,7 @@ namespace Oblivion::Ui
     void ListPanel::drag(MyGUI::Widget* sender, int, int y)
     {
         if (!mScrollbar.empty() && (sender == mView->button(mScrollbar)
-                || sender == mView->button("vertical_scroll_marker")))
+                || sender == mView->button(mScrollbar + "/vertical_scroll_marker")))
             scrollTo(y);
     }
 

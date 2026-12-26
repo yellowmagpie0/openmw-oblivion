@@ -30,6 +30,26 @@ namespace
         EXPECT_EQ(menu.number(*menu.find("one"), "x"), 186);
     }
 
+    TEST(OblivionTiles, RepeatedPrefabsCanBeAddressedThroughTheirParents)
+    {
+        TileMenu menu([](std::string_view path) -> std::string {
+            if (path == "menus/strings.xml")
+                return "<rect/>";
+            if (path == "menus/prefabs/scroll.xml")
+                return R"xml(<rect name="thumb"><y><copy src="parent()" trait="user1"/></y></rect>)xml";
+            return R"xml(<menu name="root"><rect name="first"><include src="scroll.xml"/></rect>
+                <rect name="second"><include src="scroll.xml"/></rect></menu>)xml";
+        }, "test");
+        menu.set("first", "user1", 3);
+        menu.set("second", "user1", 5);
+        menu.layout(1280, 960);
+        ASSERT_TRUE(menu.find("first/thumb"));
+        ASSERT_TRUE(menu.find("second/thumb"));
+        EXPECT_EQ(menu.find("thumb"), menu.find("first/thumb"));
+        EXPECT_EQ(menu.number(*menu.find("first/thumb"), "y"), 3);
+        EXPECT_EQ(menu.number(*menu.find("second/thumb"), "y"), 5);
+    }
+
     TEST(OblivionTiles, ConditionsClampsAndCyclicReferences)
     {
         TileMenu menu([](std::string_view path) -> std::string {
