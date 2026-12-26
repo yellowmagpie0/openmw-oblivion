@@ -7,18 +7,25 @@
 namespace Oblivion::Lockpick
 {
     inline constexpr std::size_t MaxTumblers = 5;
-    inline constexpr int Inset = 4;
-    inline constexpr int Pitch = 76;
-    inline constexpr int ButtonWidth = Pitch - 2 * Inset;
-    inline constexpr int ButtonHeight = 94;
-    inline constexpr int PinWidth = ButtonWidth - 2 * Inset;
-    inline constexpr int PinHeight = 22;
-    inline constexpr int Top = 6;
-    inline constexpr int Bottom = ButtonHeight - PinHeight - Inset;
-
-    constexpr int columnLeft(int width, int count, int index)
+    // The mechanism has five permanent housings. Distribute the free
+    // tumblers symmetrically and retain a compact ordinal for saved progress.
+    constexpr int column(int count, int index)
     {
-        return (width - Pitch * count) / 2 + index * Pitch + Inset;
+        if (count <= 2)
+            return 3 - count + index * 2;
+        if (count == 3)
+            return index * 2;
+        if (count == 4 && index >= 2)
+            return index + 1;
+        return index;
+    }
+
+    constexpr int tumbler(int count, int slot)
+    {
+        for (int i = 0; i < count; ++i)
+            if (column(count, i) == slot)
+                return i;
+        return -1;
     }
 
     inline constexpr float FallSeconds = 0.28f;

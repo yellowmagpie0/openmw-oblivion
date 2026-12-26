@@ -568,16 +568,20 @@ TEST(ESM4InventoryMechanics, ScriptedSingletonsPreserveIndependentOwnersBesideLe
 TEST(ESM4InventoryMechanics, ManualLockpickGeometryAndSkill)
 {
     using namespace Oblivion::Lockpick;
-    EXPECT_EQ(ButtonWidth, 68);
-    EXPECT_EQ(Bottom, 68);
-    EXPECT_EQ(PinWidth, 60);
-    for (int width : { 400, 480 })
-        for (int n = 1; n <= static_cast<int>(MaxTumblers); ++n)
+    for (int n = 1; n <= static_cast<int>(MaxTumblers); ++n)
+    {
+        int active = 0;
+        for (int slot = 0; slot < static_cast<int>(MaxTumblers); ++slot)
         {
-            EXPECT_EQ(columnLeft(width, n, 0), width - columnLeft(width, n, n - 1) - ButtonWidth);
-            for (int i = 1; i < n; ++i)
-                EXPECT_GT(columnLeft(width, n, i), columnLeft(width, n, i - 1) + ButtonWidth);
+            const int index = tumbler(n, slot);
+            if (index == -1)
+                continue;
+            EXPECT_EQ(active++, index);
+            EXPECT_EQ(column(n, index), slot);
+            EXPECT_EQ(column(n, n - index - 1), static_cast<int>(MaxTumblers) - slot - 1);
         }
+        EXPECT_EQ(active, n);
+    }
     EXPECT_FLOAT_EQ(riseSeconds(0, 0), .48f);
     EXPECT_FLOAT_EQ(riseSeconds(3, 2), .32f);
     EXPECT_FLOAT_EQ(holdSeconds(-1), .15f);

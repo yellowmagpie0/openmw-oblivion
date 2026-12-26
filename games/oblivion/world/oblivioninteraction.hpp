@@ -39,6 +39,7 @@ namespace MWWorld
         int mSecurity;
         int mPicks;
         unsigned mSetTumblers;
+        bool mSkeletonKey = false;
     };
 
     enum class LockpickAction { Cancel, AutoAttempt, Picked, Broken };

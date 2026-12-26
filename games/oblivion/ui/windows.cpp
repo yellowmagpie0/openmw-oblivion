@@ -86,8 +86,7 @@ namespace Oblivion
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows)
     {
         MWWorld::Game::setLockpickPrompt(world, [&windows](const MWWorld::LockpickRequest& request) {
-            MWGui::OblivionLockpickDialog dialog(request.mName, request.mLevel, request.mTumblers,
-                request.mSecurity, request.mPicks, request.mSetTumblers);
+            MWGui::OblivionLockpickDialog dialog(request);
             windows.showBlockingModal(dialog, [&] { return !dialog.result(); });
             return dialog.result().value_or(MWWorld::LockpickResult{});
         });

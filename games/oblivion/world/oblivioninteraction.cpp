@@ -1,3 +1,4 @@
+#include <games/oblivion/audio/menusound.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -1730,18 +1731,34 @@ namespace MWWorld
                 state.mLockLevel = 0;
                 state.mCustomState["locked"] = false;
                 state.mCustomState["unlocked_with_key"] = true;
-                message("Unlocked with key");
+                Oblivion::playMenuSound(gameWorld.mStore, "DRSLockOpen");
             }
             else
             {
+                const auto setting = [&gameWorld]<class T>(std::string_view editorId, T fallback) {
+                    const auto settingKey = gameWorld.mStore.findEsm4FormKey(editorId);
+                    const auto* gmst = settingKey ? gameWorld.mStore.search<ESM4::GameSetting>(*settingKey) : nullptr;
+                    const auto* value = gmst ? std::get_if<T>(&gmst->mData) : nullptr;
+                    return value ? *value : fallback;
+                };
+                const auto lockpick = gameWorld.mStore.findEsm4FormKey("Lockpick");
+                const auto skeletonKey = gameWorld.mStore.findEsm4FormKey("DASkeletonKey");
+                const auto hasSkeletonKey = [&] {
+                    return skeletonKey && MWWorld::Game::playerItemCount(gameWorld, *skeletonKey) > 0;
+                };
+                const auto countPicks = [&] { return lockpick ? MWWorld::Game::playerItemCount(gameWorld, *lockpick) : 0; };
                 unsigned setTumblers = 0;
                 while (ptr.getCellRef().isLocked())
                 {
-                    const std::optional<ESM::FormKey> lockpick = gameWorld.mStore.findEsm4FormKey("Lockpick");
-                    if (!ESM4::belowKeyOnlyLevel(ptr.getCellRef().getLockLevel()) || !lockpick
-                        || MWWorld::Game::playerItemCount(gameWorld, *lockpick) <= 0)
+                    const bool canPick = ESM4::belowKeyOnlyLevel(ptr.getCellRef().getLockLevel());
+                    const bool unbreakable = hasSkeletonKey();
+                    if (!canPick || (!unbreakable && countPicks() <= 0))
                     {
-                        message("Locked (level " + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")");
+                        Oblivion::playMenuSound(gameWorld.mStore, "DRSLockOpenFail");
+                        const auto text = setting(!canPick ? "sImpossibleLock" : lockKey.empty() ? "sNoLockPick" : "sNoLockPickKey",
+                            std::string{});
+                        if (!text.empty())
+                            message(text);
                         report("locked");
                         return;
                     }
@@ -1756,12 +1773,6 @@ namespace MWWorld
                     const auto* cacheOwner = activeSnapshot(gameWorld);
                     const auto* referenceOwner = &state;
                     const Ptr player = gameWorld.getPlayerPtr();
-                    const auto setting = [&gameWorld]<class T>(std::string_view editorId, T fallback) {
-                        const auto settingKey = gameWorld.mStore.findEsm4FormKey(editorId);
-                        const auto* gmst = settingKey ? gameWorld.mStore.search<ESM4::GameSetting>(*settingKey) : nullptr;
-                        const auto* value = gmst ? std::get_if<T>(&gmst->mData) : nullptr;
-                        return value ? *value : fallback;
-                    };
                     constexpr std::array<std::pair<std::string_view, std::int32_t>, 4> lockThresholds{{
                         { "iLockLevelMaxVeryEasy", 7 }, { "iLockLevelMaxEasy", 20 },
                         { "iLockLevelMaxAverage", 40 }, { "iLockLevelMaxHard", 80 },
@@ -1774,7 +1785,7 @@ namespace MWWorld
                     report("lockpick_prompt");
                     const auto choice = gameWorld.runtimeStorage()->mLockpickPrompt({ ptr.getClass().getName(ptr),
                         std::max(0, ptr.getCellRef().getLockLevel()), tumblers, security,
-                        MWWorld::Game::playerItemCount(gameWorld, *lockpick), setTumblers });
+                        unbreakable ? 1 : countPicks(), setTumblers, unbreakable });
 
                     // Input callbacks may replace the world while the lock is open.
                     if (worldIdentity.expired() || gameWorld.getPlayerPtr() != player
@@ -1791,7 +1802,7 @@ namespace MWWorld
                         report("lockpick_cancelled");
                         return;
                     }
-                    if (MWWorld::Game::playerItemCount(gameWorld, *lockpick) <= 0 || !ptr.getCellRef().isLocked())
+                    if (!ptr.getCellRef().isLocked() || (unbreakable ? !hasSkeletonKey() : countPicks() <= 0))
                         return;
 
                     setTumblers = choice.mSetTumblers;
@@ -1814,11 +1825,14 @@ namespace MWWorld
                     MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Security, 0);
                     if (failed)
                     {
-                        MWWorld::Game::changePlayerInventory(gameWorld, *lockpick, -1);
+                        if (!unbreakable)
+                        {
+                            MWWorld::Game::changePlayerInventory(gameWorld, *lockpick, -1);
+                            state.mCustomState["lockpick_broken"] = true;
+                        }
+                        Oblivion::playMenuSound(gameWorld.mStore, unbreakable ? "UILockTumblerFall" : "UILockPickBreak");
                         if (autoAttempt)
                             setTumblers = 0;
-                        state.mCustomState["lockpick_broken"] = true;
-                        message("Lockpick broke");
                         report("lockpick_failed");
                         continue;
                     }
@@ -1828,7 +1842,7 @@ namespace MWWorld
                     state.mCustomState["locked"] = false;
                     state.mCustomState["unlocked_with_lockpick"] = true;
                     report(autoAttempt ? "lockpick_auto_opened" : "lockpick_manual_opened");
-                    message("Lock opened");
+                    Oblivion::playMenuSound(gameWorld.mStore, "UILockSuccess");
                     break;
                 }
             }

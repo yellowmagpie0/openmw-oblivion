@@ -117,6 +117,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
     add_library(oblivion-session STATIC
         audio/music.cpp
         audio/music.hpp
+        audio/menusound.hpp
         audio/region.cpp
         audio/region.hpp
         mechanics/oblivionarrowrecovery.cpp
@@ -370,6 +371,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/hotkeywheel.cpp
         ui/hotkeywheel.hpp
         ui/oblivionlockpick.cpp
+        ui/oblivionlockpick.hpp
+        ui/lockpickrules.hpp
         state/apply.cpp
         state/capture.cpp
         state/actors.cpp

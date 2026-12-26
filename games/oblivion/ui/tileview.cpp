@@ -308,6 +308,22 @@ namespace Oblivion::Ui
                         break;
                     }
                 }
+                // The stock PC lock menu omits a caption for its automatic
+                // action. Use the two words supplied by the XML tile itself.
+                if (const auto* tile = mMenu.find("lockpick_auto_attempt"); tile && mMenu.value(*tile, "user0").empty())
+                {
+                    std::string caption(TileMenu::name(*tile).substr(std::string_view("lockpick_").size()));
+                    bool first = true;
+                    for (char& c : caption)
+                    {
+                        if (first && c >= 'a' && c <= 'z')
+                            c -= 'a' - 'A';
+                        if (c == '_')
+                            c = ' ';
+                        first = c == ' ';
+                    }
+                    mMenu.set(*tile, "user0", std::move(caption));
+                }
                 if (mMenu.find("map_world_icon_paper"))
                 {
                     // The engine inserts both terrain surfaces above the page
