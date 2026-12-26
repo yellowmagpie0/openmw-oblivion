@@ -1,4 +1,5 @@
 #include "modewindow.hpp"
+#include "characterdata.hpp"
 #include "racedata.hpp"
 #include "textentry.hpp"
 
@@ -48,6 +49,7 @@ namespace Oblivion::Ui
 
             RaceData mData;
             RaceDraft mOriginal;
+            const bool mReview;
             ESM4::FaceGenControls mControls;
             std::deque<RaceDraft> mHistory;
             std::vector<Entry> mEntries;
@@ -171,6 +173,8 @@ namespace Oblivion::Ui
 
             void rename()
             {
+                if (mReview)
+                    return Environment::get().getWindowManager()->pushGuiMode(GM_Name);
                 if (!mName)
                     mName = std::make_unique<NameDialog>(mMenus);
                 mName->show(mView->string("_name"), mData.mDraft.mName, [this](std::string name) {
@@ -190,7 +194,10 @@ namespace Oblivion::Ui
                 if (mData.mDraft.mName.empty())
                     return rename();
                 releasePreview();
-                mData.commit(world());
+                if (mReview)
+                    playerState(world().getPlayer()).reviewCompleted();
+                else
+                    mData.commit(world());
                 Environment::get().getWindowManager()->popGuiMode();
             }
 
@@ -285,6 +292,31 @@ namespace Oblivion::Ui
                     return faceOptions();
                 if (mPage != Page::Main)
                     return controls();
+                if (mReview)
+                {
+                    button(mView->string("_name") + " " + mData.mDraft.mName, [this] { rename(); });
+                    constexpr std::array labels{ "_race", "_birthsign", "_class" };
+                    constexpr std::array modes{ GM_Race, GM_Birth, GM_ClassPick };
+                    const auto identity = characterIdentity(world());
+                    for (std::size_t i = 0; i < identity.size(); ++i)
+                    {
+                        const auto& name = identity[i].mName;
+                        auto value = name.empty() ? mView->string("_none") : name;
+                        button(mView->string(labels[i]) + "  " + value, [mode = modes[i]] {
+                            Environment::get().getWindowManager()->pushGuiMode(mode);
+                        });
+                    }
+                    button(mView->string("_skills"), [this] {
+                        std::string text;
+                        for (const auto& skill : characterSkills(world()))
+                            if (skill.mMajor)
+                                text += skill.mName + "  " + std::to_string(skill.mValue) + "\n";
+                        if (!text.empty())
+                            Environment::get().getWindowManager()->interactiveMessageBox(
+                                text, { mView->string("_ok") }, false, 0);
+                    });
+                    return;
+                }
                 toggle("_gender", mData.genderName(), [this](int step) {
                     edit([&] {
                         mData.select(world(), step, true);
@@ -418,15 +450,16 @@ namespace Oblivion::Ui
                 bind(bar, move, hover);
                 for (auto* suffix : { "/race_template_slider_bar", "/horizontal_scroll_marker",
                          "/horizontal_scroll_leftside", "/horizontal_scroll_rightside" })
-                    bind(bar + suffix, move, hover)->eventMouseButtonPressed
-                        += MyGUI::newDelegate(this, &RacePage::beginDrag);
+                    if (auto* widget = bind(bar + suffix, move, hover))
+                        widget->eventMouseButtonPressed += MyGUI::newDelegate(this, &RacePage::beginDrag);
                 bind(bar + "/horizontal_scroll_left", dec, hover);
                 bind(bar + "/horizontal_scroll_right", inc, hover);
             }
 
         public:
-            RacePage(MyGUI::Widget& parent, MenuFactory menus)
+            RacePage(MyGUI::Widget& parent, MenuFactory menus, bool review)
                 : Panel(parent, menus, "menus/chargen/race_sex_menu.xml")
+                , mReview(review)
                 , mImage(mHost->createWidget<MyGUI::ImageBox>(MyGUI::WidgetStyle::Overlapped,
                     "ImageBox", {}, MyGUI::Align::Default))
             {
@@ -466,6 +499,13 @@ namespace Oblivion::Ui
                 show(Page::Main);
             }
 
+            void open() override
+            {
+                if (mReview)
+                    start();
+                Panel::open();
+            }
+
             void clear() override
             {
                 releasePreview();
@@ -480,6 +520,8 @@ namespace Oblivion::Ui
             {
                 if (mName)
                     mName->setVisible(false);
+                if (mReview)
+                    releasePreview();
                 Panel::close();
             }
 
@@ -586,17 +628,30 @@ namespace Oblivion::Ui
 
         class RaceWindow final : public ModeWindow
         {
-            std::unique_ptr<Panel> makePanel() override { return std::make_unique<RacePage>(*mMainWidget, mMenus); }
+            const bool mReview;
+            std::unique_ptr<Panel> makePanel() override
+            {
+                return std::make_unique<RacePage>(*mMainWidget, mMenus, mReview);
+            }
 
         public:
-            using ModeWindow::ModeWindow;
+            RaceWindow(MenuFactory menus, bool review)
+                : ModeWindow(menus)
+                , mReview(review)
+            {
+            }
+
             bool exit() override { return false; }
-            void setPtr(const MWWorld::Ptr&) override { static_cast<RacePage&>(*mPanel).start(); }
+            void setPtr(const MWWorld::Ptr&) override
+            {
+                if (!mReview)
+                    static_cast<RacePage&>(*mPanel).start();
+            }
         };
     }
 
-    std::unique_ptr<MWGui::GameWindow> createRaceWindow(MWGui::MenuFactory menus)
+    std::unique_ptr<MWGui::GameWindow> createRaceWindow(MWGui::MenuFactory menus, bool review)
     {
-        return std::make_unique<RaceWindow>(menus);
+        return std::make_unique<RaceWindow>(menus, review);
     }
 }

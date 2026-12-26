@@ -12,11 +12,7 @@
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/player.hpp>
-#include <components/esm3/loadclas.hpp>
 #include <components/esm3/loadgmst.hpp>
-#include <components/esm4/loadbsgn.hpp>
-#include <components/esm4/loadclas.hpp>
-#include <components/esm4/loadrace.hpp>
 
 #include <MyGUI_RenderManager.h>
 #include <algorithm>
@@ -49,14 +45,7 @@ namespace Oblivion::Ui
                 const auto& stats = player.getClass().getNpcStats(player);
                 const auto& npc = *player.get<ESM::NPC>()->mBase;
                 mSummary = {};
-                if (const auto* race = store.get<ESM4::Race>().search(npc.mRace))
-                    mSummary[0] = { race->mFullName, race->mDesc, {} };
-                if (const auto* sign = store.get<ESM4::BirthSign>().search(world.getPlayer().getBirthSign()))
-                    mSummary[1] = { sign->mFullName, sign->mDescription, sign->mIcon };
-                if (const auto* cls = store.get<ESM4::Class>().search(npc.mClass))
-                    mSummary[2] = { cls->mFullName, cls->mDesc, cls->mIcon };
-                else if (const auto* custom = store.get<ESM::Class>().search(npc.mClass))
-                    mSummary[2] = { custom->mName, custom->mDescription, {} };
+                std::ranges::copy(characterIdentity(world), mSummary.begin());
                 mView->set("stat_p1", "user1", npc.mName);
                 for (int i = 0; i < 3; ++i)
                 {

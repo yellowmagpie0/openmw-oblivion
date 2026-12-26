@@ -9,7 +9,12 @@
 
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
+#include <components/esm3/loadclas.hpp>
+#include <components/esm4/loadbsgn.hpp>
+#include <components/esm4/loadclas.hpp>
+#include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadskil.hpp>
@@ -39,6 +44,22 @@ namespace Oblivion::Ui
         const std::string_view bytes(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
         ToUTF8::Utf8Encoder encoder(ToUTF8::WINDOWS_1252);
         return std::string(encoder.getUtf8(bytes.substr(0, bytes.find('\0'))));
+    }
+
+    std::array<CharacterField, 3> characterIdentity(MWWorld::World& world)
+    {
+        const auto& store = world.getStore();
+        const auto& npc = *world.getPlayerPtr().get<ESM::NPC>()->mBase;
+        std::array<CharacterField, 3> result;
+        if (const auto* race = store.get<ESM4::Race>().search(npc.mRace))
+            result[0] = { race->mFullName, race->mDesc, {} };
+        if (const auto* sign = store.get<ESM4::BirthSign>().search(world.getPlayer().getBirthSign()))
+            result[1] = { sign->mFullName, sign->mDescription, sign->mIcon };
+        if (const auto* cls = store.get<ESM4::Class>().search(npc.mClass))
+            result[2] = { cls->mFullName, cls->mDesc, cls->mIcon };
+        else if (const auto* custom = store.get<ESM::Class>().search(npc.mClass))
+            result[2] = { custom->mName, custom->mDescription, {} };
+        return result;
     }
 
     std::vector<CharacterSkill> characterSkills(MWWorld::World& world)

@@ -31,7 +31,7 @@ namespace Oblivion::Ui
     std::unique_ptr<MWGui::GameWindow> createReadingWindow(
         MWGui::MenuFactory menus, MWGui::WindowBase& controller, bool scroll);
     std::unique_ptr<MWGui::GameWindow> createClassWindow(MWGui::MenuFactory menus, bool custom);
-    std::unique_ptr<MWGui::GameWindow> createRaceWindow(MWGui::MenuFactory menus);
+    std::unique_ptr<MWGui::GameWindow> createRaceWindow(MWGui::MenuFactory menus, bool review);
     std::unique_ptr<MWGui::GameWindow> createNameWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createBirthWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createPersuasionWindow(MWGui::MenuFactory menus);

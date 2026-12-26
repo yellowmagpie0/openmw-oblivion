@@ -30,6 +30,9 @@ namespace Oblivion::Ui
         std::string mIcon;
     };
 
+    // Race, birthsign and class in the order used by the character sheet.
+    std::array<CharacterField, 3> characterIdentity(MWWorld::World& world);
+
     struct CharacterSkill : CharacterField
     {
         unsigned mId = 0;
