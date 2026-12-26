@@ -1,3 +1,8 @@
+#include <games/oblivion/world/altarcasting.hpp>
+#include <components/esm3/loadspel.hpp>
+#include <games/oblivion/world/magicaltar.hpp>
+#include <games/oblivion/rules/magicsource.hpp>
+#include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/state/saveversion.hpp>
@@ -97,6 +102,21 @@ namespace MWWorld
             ESM4::playerMurdererValue(flag->second);
         auto furnitureResources = MWWorld::Game::prepareFurnitureState(gameWorld, state);
         if (prepared) prepared->mFurnitureResources = std::move(furnitureResources);
+        for (const auto& [spell, known] : state.mPlayerSpellOverrides)
+            if (spell.isDynamic())
+            {
+                const auto* record = customSpell(gameWorld.mStore, spell, incoming);
+                if (!record || !ESM4::designQuote(ESM4::AltarKind::Spell, 0, magicDefinitions(gameWorld.mStore),
+                        ESM4::readCraftedEffects(record->mEffects), {}))
+                    throw std::invalid_argument("Missing or incompatible custom spell: " + spell.serialize());
+            }
+        for (const auto& [id, projectile] : state.mNativeMagicProjectiles)
+            if (projectile.mEffectCode == ESM4::SpellProjectile)
+            {
+                const auto flight = altarProjectile(gameWorld.mStore, projectile.mSource, incoming);
+                if (!flight || flight->mModel != projectile.mModel || !gameWorld.mStore.search<ESM4::Cell>(projectile.mCell))
+                    throw std::invalid_argument("Saved player spell projectile no longer resolves");
+            }
         MWWorld::Game::validateMagicProjectiles(gameWorld, state);
         MWWorld::Game::validateArrowProjectiles(gameWorld, state);
         for (const auto& [id, arrow] : state.mNativeArrowProjectiles)

@@ -1,3 +1,4 @@
+#include <games/oblivion/world/magicaltar.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <components/esm3/loadspel.hpp>
@@ -142,12 +143,39 @@ namespace Oblivion
 
         void list(MWBase::World& world, const MWWorld::Ptr& actor, const std::string& query, std::vector<Spell>& out)
         {
-            const auto* native = dynamic_cast<const MWWorld::World*>(&world);
+            auto* native = dynamic_cast<MWWorld::World*>(&world);
             if (!native || actor != world.getPlayerPtr()) return;
             const auto& store = world.getStore();
             const auto filter = Utf8Stream::lowerCaseUtf8(query);
+            std::optional<ESM4::AltarSettings> settings;
+            std::vector<ESM4::MagicDesign> definitions;
             for (const auto& key : MWWorld::Game::getPlayerKnownSpells(*native))
             {
+                if (const auto* custom = MWWorld::customSpell(store, key))
+                {
+                    if (Utf8Stream::lowerCaseUtf8(custom->mName).find(filter) == std::string::npos)
+                        continue;
+                    if (!settings)
+                    {
+                        settings = MWWorld::altarSettings(*native);
+                        definitions = MWWorld::magicDefinitions(store);
+                    }
+                    const auto quote = ESM4::designQuote(ESM4::AltarKind::Spell, 0, definitions,
+                        Ui::effectsForRecord(store, custom->mId), *settings);
+                    if (!quote)
+                        continue;
+                    Spell entry;
+                    entry.mNative = true;
+                    entry.mName = custom->mName;
+                    entry.mId = custom->mId;
+                    entry.mType = Spell::Type_Spell;
+                    entry.mCostColumn = std::to_string(quote->mCost);
+                    entry.mSelected = MWBase::Environment::get().getWindowManager()->getSelectedSpell() == entry.mId;
+                    entry.mActive = true;
+                    entry.mCount = 1;
+                    out.push_back(std::move(entry));
+                    continue;
+                }
                 const auto* spell = store.get<ESM4::Spell>().search(key);
                 if (!spell || !spell->mData || (spell->mData->mType != ESM4::SpellData::Spell
                         && spell->mData->mType != ESM4::SpellData::Power && spell->mData->mType != ESM4::SpellData::LesserPower)) continue;
@@ -209,6 +237,9 @@ namespace Oblivion
                 return { spell->mFullName, std::move(result.mDescription), std::move(result.mIcon) };
             }
             MWGui::SpellDisplay result;
+            if (id.is<ESM::GeneratedRefId>())
+                if (const auto* spell = store.get<ESM::Spell>().search(id))
+                    result.mName = spell->mName;
             if (const auto effects = Ui::effectsForRecord(store, id); !effects.empty())
                 result.mIcon = Ui::effectIcon(store, effects.front().mId);
             return result;

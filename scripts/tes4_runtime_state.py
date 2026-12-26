@@ -714,7 +714,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
     spell_overrides = state.get("player_spell_overrides", {})
     if (not isinstance(spell_overrides, dict) or len(spell_overrides) > MAX_COLLECTION
             or (spell_overrides and state["schema_version"] < 118)
-            or any(not _canonical_content_key(key) or type(known) is not bool
+            or any(type(known) is not bool or not (_canonical_content_key(key)
+                   or (state["schema_version"] >= 134 and known and _generated_magic_source(key)))
                    for key, known in spell_overrides.items())):
         raise RuntimeStateError("Invalid player spell overrides")
     faction_flags = state.get("player_faction_flags", {})
@@ -2130,14 +2131,21 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         codes = (b'SHDG', b'FIDG', b'FRDG', b'FOSP', b'CHRM', b'DGFA', b'OPEN', b'CHML', b'DSPL', b'DGHE', b'DEMO', b'SEFF', b'FOHE')
         if version >= 132:
             codes += (b'REHE',)
+        if version >= 134:
+            codes += (b'SPEL',)
         if type(projectile["effect_code"]) is not int or projectile["effect_code"] not in {
                 int.from_bytes(code, 'little') for code in codes}:
             raise RuntimeStateError("Unsupported native magic projectile effect")
         placed_damage_source = (projectile["effect_code"] in {
             int.from_bytes(code, 'little') for code in (b'FIDG', b'SHDG', b'DGHE', b'REHE')
         } and projectile["caster"].startswith("content:") and projectile["caster"] in reference_keys)
+        composite = projectile["effect_code"] == int.from_bytes(b'SPEL', 'little')
+        if composite and (projectile["caster"] != player["reference"] or projectile.get("target", "null") != "null"):
+            raise RuntimeStateError("Invalid player spell projectile owner")
         if ((projectile["caster"] not in native_keys and not placed_damage_source)
-                or not projectile["source"].startswith("content:") or not projectile["cell"].startswith("content:")):
+                or not (projectile["source"].startswith("content:") or (composite
+                        and state.get("player_spell_overrides", {}).get(projectile["source"])))
+                or not projectile["cell"].startswith("content:")):
             raise RuntimeStateError("Dangling native magic projectile identity")
         if projectile["effect_code"] in (int.from_bytes(b'DGHE', 'little'), int.from_bytes(b'REHE', 'little')) and not placed_damage_source:
             raise RuntimeStateError("Native Damage Health projectile requires a placed caster")
@@ -2225,7 +2233,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             raise RuntimeStateError("Noncanonical native spell cast owners")
         previous_cast = order
         group = cast["animation_group"]
-        if (not cast["spell"].startswith("content:") or not isinstance(group, str) or not group or "\0" in group
+        crafted = actor == player["reference"] and state.get("player_spell_overrides", {}).get(cast["spell"])
+        if (not (cast["spell"].startswith("content:") or crafted) or not isinstance(group, str) or not group or "\0" in group
                 or type(cast["released"]) is not bool):
             raise RuntimeStateError("Invalid native spell identity, group or release flag")
         cost, elapsed, release, duration = [native_float(cast[k])
@@ -3039,6 +3048,15 @@ def _weapon_poison_key(value, version):
         kind, namespace, serial = _global_identity(value)
         return (version >= 105 and kind == "dynamic" and namespace == "shared-item"
                 and serial > 0 and value == f"dynamic:shared-item:{serial:016x}")
+    except RuntimeStateError:
+        return False
+
+
+def _generated_magic_source(value):
+    try:
+        kind, namespace, serial = _global_identity(value)
+        return (kind == "dynamic" and namespace == "shared-item" and serial > 0
+                and value == f"dynamic:shared-item:{serial:016x}")
     except RuntimeStateError:
         return False
 

@@ -6,6 +6,7 @@ add_library(oblivion-resources STATIC
     rules/magicapplication.hpp
     rules/magicdesign.cpp
     rules/magicdesign.hpp
+    rules/magicsource.hpp
     rules/inventorymechanics.cpp
     rules/inventorymechanics.hpp
     rules/maintenance.hpp
@@ -287,6 +288,10 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/spellrules.hpp
         world/alchemybench.cpp
         world/alchemybench.hpp
+        world/magicaltar.cpp
+        world/magicaltar.hpp
+        world/altarcasting.cpp
+        world/altarcasting.hpp
         world/magicitems.cpp
         world/magicitems.hpp
         world/maintenance.cpp

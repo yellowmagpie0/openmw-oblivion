@@ -5662,6 +5662,26 @@ class MagicProjectile88Tests(unittest.TestCase):
             'maximum_distance': 10000., 'model': 'MagicEffects/shockbolt.nif'}]
         return state
 
+    def test_crafted_cast_and_flight_require_an_owned_shared_spell(self):
+        key = "dynamic:shared-item:0000000000000001"
+        for flight in (True, False):
+            state = self.make_state() if flight else SpellCast87Tests().make_state()
+            state["schema_version"] = 134
+            if flight:
+                state["native_magic_projectiles"][0].update(source=key, effect_code=int.from_bytes(b"SPEL", "little"))
+            else:
+                state["native_spell_casts"][0]["spell"] = key
+            for owners in ({}, {key: False}, {"dynamic:reference:0000000000000001": True}):
+                state["player_spell_overrides"] = owners
+                with self.assertRaises(state_io.RuntimeStateError):
+                    state_io.encode_payload(state)
+            state["player_spell_overrides"] = {key: True}
+            wire = state_io.encode_payload(state)
+            self.assertEqual(state_io.encode_payload(state_io.decode_payload(wire)), wire)
+            state["schema_version"] = 133
+            with self.assertRaises(state_io.RuntimeStateError):
+                state_io.encode_payload(state)
+
     def test_marker_recipient_and_scroll_flight(self):
         state = self.make_state()
         state["schema_version"] = 132

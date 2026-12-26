@@ -65,6 +65,11 @@ namespace Oblivion::Ui
                         effects = effectsForItem(row.mSpell.mItem);
                         row.mGroup = 4;
                     }
+                    else if (row.mSpell.mId.is<ESM::GeneratedRefId>())
+                    {
+                        effects = effectsForRecord(world.getStore(), row.mSpell.mId);
+                        row.mGroup = 3;
+                    }
                     else if (const auto* spell = world.getStore().get<ESM4::Spell>().search(row.mSpell.mId);
                              spell && spell->mData)
                     {

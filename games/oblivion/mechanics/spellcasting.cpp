@@ -1,3 +1,7 @@
+#include <components/misc/constants.hpp>
+#include <games/oblivion/world/altarcasting.hpp>
+#include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/rules/magicsource.hpp>
 #include "projectilequery.hpp"
 #include <components/esm4/gamehours.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
@@ -1253,6 +1257,106 @@ namespace MWWorld
         return actors;
     }
 
+    static void deliverSpell(World& world, const ESM::FormKey& source, std::span<const ESM4::SpellEffect> effects,
+        unsigned range, const ESM::FormKey& cell, const osg::Vec3f& position, const Ptr& direct, float power)
+    {
+        const auto caster = world.getPlayerPtr();
+        auto& combat = *MWMechanics::combatService(world);
+        std::map<Ptr, std::vector<ESM4::SpellEffect>> targets;
+        for (const auto& effect : effects)
+        {
+            if (effect.mRange != range)
+                continue;
+            const float radius = static_cast<float>(effect.mArea) * std::ceil(Constants::UnitsPerFoot);
+            for (const auto& ptr : areaRecipients(world.getStore(), cell, position, radius, direct, caster))
+            {
+                if (!combat.findActorValues(ptr.getCellRef().getFormKey()))
+                    continue;
+                auto adjusted = effect;
+                if (ESM4::harmfulMagic(effect.mId))
+                {
+                    float factor = std::max(0.f, 1.f - combat.getNonPlayerValue(ptr, ESM4::AV::ResistMagic) * .01f);
+                    if (const auto resistance = elementalResistance(effect.mId))
+                        factor *= std::max(0.f, 1.f - combat.getNonPlayerValue(ptr, *resistance) * .01f);
+                    if (!factor)
+                        continue;
+                    adjusted.mMagnitude = static_cast<unsigned>(std::clamp(std::round(effect.mMagnitude * factor), 0.f, 65535.f));
+                }
+                targets[ptr].push_back(adjusted);
+            }
+        }
+        for (const auto& [recipient, applied] : targets)
+        {
+            auto adoption = combat.guardLifeAdoption(recipient, nullptr);
+            Game::adoptActorLife(world, recipient);
+            if (applyPlayerMagic(world, recipient, source, ESM4::MagicOrigin::Spell, applied, power))
+                adoption.commit();
+        }
+    }
+
+    bool releaseAltarSpell(World& world, const ESM4::SpellCastState& cast, const AltarCast& source, float power)
+    {
+        const auto player = world.getPlayerPtr();
+        const auto caster = ESM::FormKey::dynamic("player", 1);
+        auto& combat = *MWMechanics::combatService(world);
+        const auto* current = combat.findActorValues(caster);
+        if (!current || !player.isInCell() || cast.mReleased || combat.getPlayerValue(ESM4::AV::Magicka) < cast.mCost)
+            return false;
+        auto values = *current;
+        auto& magicka = values.mValues[ESM4::AV::Magicka];
+        magicka = ESM4::changeActorValueModifier(magicka, values.mOwner, ESM4::AV::Magicka,
+            ESM4::ActorValueModifier::Damage, -cast.mCost);
+        std::vector<ESM4::SpellEffect> self;
+        bool touch = false;
+        for (const auto& effect : source.mEffects)
+        {
+            if (effect.mRange == ESM4::SpellEffect::Self)
+                self.push_back(effect);
+            if (effect.mRange == ESM4::SpellEffect::Touch)
+                touch = true;
+        }
+        if (!self.empty() && !ESM4::applyTimedMagic(values, cast.mSpell, ESM4::MagicOrigin::Spell, self, power))
+            return false;
+        const auto contact = touch ? touchSpellContact(world, player) : std::optional<Ptr>();
+        std::map<std::uint64_t, ESM4::MagicProjectileState> flight;
+        auto& snapshot = world.runtimeStorage()->mSnapshots.mActive;
+        if (source.mRange == ESM4::SpellEffect::Target)
+        {
+            const auto projectile = altarProjectile(world.getStore(), cast.mSpell);
+            if (!projectile)
+                return false;
+            osg::Vec3f position = player.getRefData().getPosition().asVec3();
+            position.z() += world.getHalfExtents(player, true).z() * projectileHeightInHalfExtents;
+            const auto& rotation = player.getRefData().getPosition().rot;
+            const auto direction = (osg::Quat(rotation[0], osg::Vec3f(-1, 0, 0))
+                * osg::Quat(rotation[2], osg::Vec3f(0, 0, -1))) * osg::Vec3f(0, 1, 0);
+            if (!snapshot)
+                snapshot = std::make_unique<ESM4::RuntimeState>(Game::captureRuntimeState(world));
+            const auto id = snapshot->mNextMagicProjectile;
+            if (id == 0 || id == std::numeric_limits<std::uint64_t>::max() || snapshot->mNativeMagicProjectiles.contains(id))
+                throw std::overflow_error("Invalid player spell projectile serial");
+            flight.emplace(id, makeSpellProjectile(world.getStore(), player, caster, cast.mSpell, *projectile,
+                power, position, direction));
+        }
+        const auto settings = resolveOblivionPlayerDynamicBaseSettings(world.getStore());
+        combat.publishPlayerValues(world.getPlayer(), std::move(values), settings);
+        if (!flight.empty())
+        {
+            snapshot->mNativeMagicProjectiles.merge(flight);
+            ++snapshot->mNextMagicProjectile;
+        }
+        if (contact && !contact->isEmpty())
+            deliverSpell(world, cast.mSpell, source.mEffects, ESM4::SpellEffect::Touch,
+                player.getCell()->getCell()->getEsm4().mFormKey, contact->getRefData().getPosition().asVec3(), *contact, power);
+        if (std::ranges::any_of(self, [](const auto& e) { return e.mId == ESM::fourCC("CUDI"); }))
+        {
+            const auto diseases = resolveOblivionPlayerDiseaseRemovalOrder(world.getStore(), *combat.findActorValues(caster));
+            if (!diseases.empty())
+                combat.applyPlayerBlessing(world.getPlayer(), {}, {}, diseases, settings, world.getGodModeState());
+        }
+        return true;
+    }
+
     void World::Game::updateMagicProjectiles(World& gameWorld, float duration)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(gameWorld) || !MWMechanics::combatService(gameWorld)
@@ -1495,6 +1599,17 @@ namespace MWWorld
             const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
             const auto hit = gameWorld.mPhysics->castRay(from, to, caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
                 {}, Oblivion::ProjectileRayMask, MWPhysics::CollisionType_Projectile);
+            if (projectile.mEffectCode == ESM4::SpellProjectile && hit.mHit)
+            {
+                const auto flight = projectile;
+                it = projectiles.erase(it);
+                if (const auto spell = resolveAltarCast(gameWorld, flight.mSource, false))
+                    deliverSpell(gameWorld, flight.mSource, spell->mEffects, ESM4::SpellEffect::Target,
+                        flight.mCell, hit.mHitPos, hit.mHitObject, flight.mMagnitude);
+                Log(Debug::Info) << "Oblivion design impact: spell=" << flight.mSource.serialize()
+                                 << " actor=" << (!hit.mHitObject.isEmpty() && hit.mHitObject.getClass().isActor());
+                continue;
+            }
             if (projectile.mEffectCode == ESM::fourCC("REHE") && hit.mHit)
             {
                 const auto* spell = gameWorld.mStore.search<ESM4::Spell>(projectile.mSource);
@@ -2197,6 +2312,8 @@ namespace MWWorld
         }
         for (const auto& [id, projectile] : state.mNativeMagicProjectiles)
         {
+            if (projectile.mEffectCode == ESM4::SpellProjectile)
+                continue; // Validated with the incoming dynamic store by validateSaveStateImpl.
             if (const auto* spell = gameWorld.mStore.search<ESM4::Spell>(projectile.mSource);
                 spell && (weakFireballEffect(*spell) || resolveWizardsFury(gameWorld.mStore, *spell))
                 && projectile.mCaster != ESM::FormKey::dynamic("player", 1))

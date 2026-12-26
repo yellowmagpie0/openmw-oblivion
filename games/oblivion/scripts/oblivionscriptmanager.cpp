@@ -6678,6 +6678,8 @@ namespace MWWorld
         }
         for (const auto& [key, known] : state.mPlayerSpellOverrides)
         {
+            if (key.isDynamic())
+                continue; // Validated against the incoming dynamic record store by World.
             const auto* spell = mStore.search<ESM4::Spell>(key);
             if (!spell || !isPlayerSpellbookEntry(*spell))
                 throw std::invalid_argument("Missing or incompatible player spell: " + key.serialize());

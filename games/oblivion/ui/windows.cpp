@@ -1,3 +1,4 @@
+#include <components/esm3/loadspel.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
@@ -151,10 +152,13 @@ namespace Oblivion
         ui.mEncumbranceMessage = "#{sOverEncumbered}";
         ui.mInterfaceLabels = labels;
         ui.mSpellName = [](const MWWorld::ESMStore& store, const ESM::RefId& id) -> const std::string& {
+            if (id.is<ESM::GeneratedRefId>())
+                return store.get<ESM::Spell>().find(id)->mName;
             return store.get<ESM4::Spell>().find(id)->mFullName;
         };
         ui.mHasSpell = [](const MWWorld::ESMStore& store, const ESM::RefId& id) {
-            return store.get<ESM4::Spell>().search(id) != nullptr;
+            return id.is<ESM::GeneratedRefId>() ? store.get<ESM::Spell>().search(id) != nullptr
+                                                : store.get<ESM4::Spell>().search(id) != nullptr;
         };
         ui.mItemCharge = [](const MWWorld::ESMStore& store, const MWWorld::Ptr& item) {
             const auto* book = item.isEmpty() ? nullptr : store.get<ESM4::Book>().search(item.getCellRef().getRefId());

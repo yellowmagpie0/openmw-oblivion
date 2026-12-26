@@ -1,3 +1,5 @@
+#include <components/esm3/loadspel.hpp>
+#include <components/esm3/loadench.hpp>
 #include "effectpopup.hpp"
 
 #include <games/oblivion/rules/playermechanics.hpp>
@@ -44,6 +46,10 @@ namespace Oblivion::Ui
         {
             if (const auto* potion = store.get<ESM::Potion>().search(id))
                 return ESM4::readCraftedEffects(potion->mEffects);
+            if (const auto* spell = store.get<ESM::Spell>().search(id))
+                return ESM4::readCraftedEffects(spell->mEffects);
+            if (const auto* enchantment = store.get<ESM::Enchantment>().search(id))
+                return ESM4::readCraftedEffects(enchantment->mEffects);
         }
         if (const auto* spell = store.get<ESM4::Spell>().search(id))
             return spell->mEffects;

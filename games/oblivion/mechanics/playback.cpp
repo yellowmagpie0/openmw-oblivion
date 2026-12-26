@@ -1,3 +1,5 @@
+#include <games/oblivion/world/altarcasting.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/actiontiming.hpp>
 #include <components/esm4/gamehours.hpp>
@@ -1513,7 +1515,8 @@ namespace MWMechanics
                     : store.get<ESM4::Book>().search(item.getCellRef().getRefId());
                 const auto selected = windows->getSelectedSpell();
                 const auto key = scroll ? store.get<ESM4::Book>().findFormKey(item.getCellRef().getRefId())
-                                        : store.get<ESM4::Spell>().findFormKey(selected);
+                    : selected.is<ESM::GeneratedRefId>() ? MWWorld::OblivionInventory::sharedKey(selected)
+                                                        : store.get<ESM4::Spell>().findFormKey(selected);
                 const auto* spell = !scroll && key ? store.get<ESM4::Spell>().search(*key) : nullptr;
                 const bool open = spell && MWWorld::resolveOblivionOpenSpell(store, *spell).has_value();
                 const bool target = scroll ? MWWorld::resolveOblivionScrollProjectile(store, *scroll).has_value()
@@ -1532,6 +1535,9 @@ namespace MWMechanics
                 const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
                 const bool touchRestoration = spell && MWWorld::resolveOblivionTouchRestoration(*spell);
                 const bool summonHaskill = summonHaskillEffect(spell);
+                const bool ordinary = !scroll && !target && !greaterPower && !talosPower && !buoyancy && !touchCharm
+                    && !touchRestoration && !summonHaskill && (!spell || !MWWorld::resolveOblivionSpellRestoration(store, *spell));
+                const auto design = key && ordinary ? MWWorld::resolveAltarCast(*world, *key, true) : std::nullopt;
                 float cost = 0.f;
                 if (scroll)
                 {
@@ -1544,9 +1550,7 @@ namespace MWMechanics
                         windows->messageBox("You are silenced.");
                         return false;
                     }
-                    if (!spell || !ownsSpell(*key)
-                        || (!target && !greaterPower && !talosPower && !buoyancy && !touchCharm && !touchRestoration
-                            && !summonHaskill && !MWWorld::resolveOblivionSpellRestoration(store, *spell)))
+                    if (!key || !ownsSpell(*key) || (ordinary && !design))
                     {
                         windows->messageBox("Select a supported spell or scroll from the magic menu.");
                         return false;
@@ -1566,10 +1570,11 @@ namespace MWMechanics
                         }
                     }
                     constexpr unsigned pointsPerSpellRank = 25;
-                    const auto skill = touchCharm ? ESM4::AV::Illusion : (open || buoyancy) ? ESM4::AV::Alteration
-                        : target ? ESM4::AV::Destruction : ESM4::AV::Restoration;
-                    if (!greaterPower && !talosPower && !summonHaskill && (spell->mData->mLevel > 4
-                        || service->getPlayerIntegerValue(skill) < int(spell->mData->mLevel * pointsPerSpellRank)))
+                    const auto skill = design ? static_cast<ESM4::AV::Id>(design->mSkill) : touchCharm ? ESM4::AV::Illusion
+                        : (open || buoyancy) ? ESM4::AV::Alteration : target ? ESM4::AV::Destruction : ESM4::AV::Restoration;
+                    const auto rank = design ? design->mRank : spell->mData->mLevel;
+                    if (!greaterPower && !talosPower && !summonHaskill && (rank > 4
+                        || service->getPlayerIntegerValue(skill) < int(rank * pointsPerSpellRank)))
                     {
                         windows->messageBox(open || buoyancy ? "Your Alteration skill is too low to cast this spell."
                             : touchCharm ? "Your Illusion skill is too low to cast this spell."
@@ -1577,17 +1582,26 @@ namespace MWMechanics
                             : "Your Restoration skill is too low to cast this spell.");
                         return false;
                     }
-                    const auto description = MWWorld::describeOblivionPlayerSpell(*world, *spell);
-                    if (!description.mCost) return false;
-                    cost = world->getGodModeState() ? 0.f : *description.mCost;
+                    if (design)
+                        cost = design->mCost;
+                    else
+                    {
+                        const auto description = MWWorld::describeOblivionPlayerSpell(*world, *spell);
+                        if (!description.mCost) return false;
+                        cost = *description.mCost;
+                    }
+                    if (world->getGodModeState())
+                        cost = 0.f;
                     if (service->getPlayerValue(ESM4::AV::Magicka) < cost)
                     {
                         windows->messageBox("You do not have enough Magicka to cast this spell.");
                         return false;
                     }
                 }
-                const bool touch = absorbPower || touchCharm || touchScroll || touchRestoration;
-                std::string group = (target || targetPower) ? "casttarget" : touch ? "casttouch" : "castself";
+                const bool touch = absorbPower || touchCharm || touchScroll || touchRestoration
+                    || (design && design->mRange == ESM4::SpellEffect::Touch);
+                const bool aimed = target || targetPower || (design && design->mRange == ESM4::SpellEffect::Target);
+                std::string group = aimed ? "casttarget" : touch ? "casttouch" : "castself";
                 auto& inventory = mController.mPtr.getClass().getInventoryStore(mController.mPtr);
                 const auto weapon = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
                 if (mController.mPtr.getClass().getCreatureStats(mController.mPtr).getDrawState() == DrawState::Weapon
@@ -1596,7 +1610,7 @@ namespace MWMechanics
                     const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, weapon->getCellRef().getRefId());
                     if (const auto* definition = store.get<ESM4::Weapon>().search(id);
                         definition && ESM4::WeaponType::oneHanded(definition->mData.type))
-                        group = (target || targetPower) ? "onehandcasttarget"
+                        group = aimed ? "onehandcasttarget"
                             : touch ? "onehandcasttouch" : "onehandcastself";
                 }
                 const auto* metadata = mController.mAnimation->getControllerSequenceMetadata(group);
@@ -1645,9 +1659,11 @@ namespace MWMechanics
                 stop();
                 return false;
             }
-            if ((!amounts && !target && !selfScroll && !touchScroll && !greaterPower && !talosPower && !buoyancy && !touchCharm
-                    && !touchRestoration && !summonHaskill)
-                || (!scroll && !ownsSpell(cast.mSpell) && !touchRestoration))
+            const bool ordinary = !amounts && !target && !selfScroll && !touchScroll && !greaterPower && !talosPower
+                && !buoyancy && !touchCharm && !touchRestoration && !summonHaskill;
+            const bool releasing = !cast.mReleased && cast.mElapsed + duration >= cast.mReleaseTime;
+            const auto design = ordinary ? MWWorld::resolveAltarCast(*world, cast.mSpell, releasing) : std::nullopt;
+            if ((ordinary && !design) || (!scroll && !ownsSpell(cast.mSpell) && !touchRestoration))
                 throw std::invalid_argument("pending native cast no longer has an owned supported spell");
             const float nextTime = static_cast<float>(std::min(double(cast.mDuration), double(cast.mElapsed) + duration));
             const auto bind = [&](MWRender::Animation& view) {
@@ -1681,10 +1697,11 @@ namespace MWMechanics
             MWWorld::Ptr restorationRecipient;
             ESM::FormKey touchTarget, touchEffect;
             bool charmApplied = false;
-            const auto update = (target || selfScroll || touchScroll || greaterPower || talosPower || buoyancy || touchCharm
+            const auto update = (design || target || selfScroll || touchScroll || greaterPower || talosPower || buoyancy || touchCharm
                                     || touchRestoration || summonHaskill)
                 ? service->advanceItemCast(actor, duration,
-                    [&] { return summonHaskill ? cast.mCost == 0
+                    [&] { return design ? MWWorld::releaseAltarSpell(*world, cast, *design, power)
+                        : summonHaskill ? cast.mCost == 0
                         : touchCharm ? MWWorld::Game::releasePlayerTouchCharm(*world, cast.mSpell, power, charmApplied)
                         : touchRestoration ? MWWorld::releaseOblivionTouchRestoration(
                               *world, *spell, cast.mCost, power, restorationRecipient)
@@ -1706,6 +1723,8 @@ namespace MWMechanics
                 // Successful ordinary self-restoration uses SKIL's spellcast
                 // slot, after the saved release owner commits. Powers, scrolls
                 // and rejected releases do not train Restoration here.
+                if (update->mApplied && design)
+                    MWWorld::Game::usePlayerSkill(*world, design->mSkill, 1);
                 if (update->mApplied && amounts && !scroll && !greaterPower)
                     MWWorld::Game::usePlayerSkill(*world, ESM4::AV::Restoration, 1);
                 if (update->mApplied && buoyancy)

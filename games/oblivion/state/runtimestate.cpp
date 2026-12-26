@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/magicsource.hpp>
 #include <components/esm4/gamehours.hpp>
 #include <games/oblivion/rules/ailimits.hpp>
 #include <games/oblivion/rules/locomotiongroups.hpp>
@@ -1160,8 +1161,11 @@ namespace ESM4
         if (mVersion < SaveVersion::PlayerSpellOverrides && !mPlayerSpellOverrides.empty())
             throw std::runtime_error("Player spell overrides require runtime schema 118");
         for (const auto& [spell, known] : mPlayerSpellOverrides)
-            if (!spell.isContent() || ESM::FormKey::deserialize(spell.serialize()) != spell)
+        {
+            const bool crafted = mVersion >= SaveVersion::TimedMagic && known && generatedMagicSource(spell);
+            if ((!spell.isContent() && !crafted) || ESM::FormKey::deserialize(spell.serialize()) != spell)
                 throw std::runtime_error("Invalid player spell override identity");
+        }
         checkSize(mQuestBookFlags.size(), "quest book overrides");
         if (mVersion < SaveVersion::QuestBookFlags && !mQuestBookFlags.empty())
             throw std::runtime_error("Quest book overrides require runtime schema 110");
@@ -1877,6 +1881,9 @@ namespace ESM4
         for (const auto& [id, projectile] : mNativeMagicProjectiles)
         {
             projectile.validate();
+            if ((projectile.mEffectCode == SpellProjectile && mVersion < SaveVersion::TimedMagic)
+                || (projectile.mSource.isDynamic() && !mPlayerSpellOverrides.contains(projectile.mSource)))
+                throw std::runtime_error("Unknown player spell projectile source");
             if (!projectile.mTarget.isNull() && (mVersion < SaveVersion::ProjectileTargets || !nativeActors.contains(projectile.mTarget)
                     || nativeActors.contains(projectile.mCaster)))
                 throw std::runtime_error("Invalid native marker projectile recipient");
@@ -1896,6 +1903,8 @@ namespace ESM4
         for (const auto& [actor, cast] : mNativeSpellCasts)
         {
             cast.validate();
+            if (cast.mSpell.isDynamic() && (actor != mPlayer.mReference || !mPlayerSpellOverrides.contains(cast.mSpell)))
+                throw std::runtime_error("Unowned custom spell cast");
             const auto life = lives.find(actor);
             const auto melee = mNativeMeleeStates.find(actor);
             if (!nativeActors.contains(actor) || life == lives.end() || life->second->mPhase != ActorLifePhase::Alive

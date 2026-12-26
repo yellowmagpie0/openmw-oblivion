@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/magicsource.hpp>
 #include <components/esm4/gamehours.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/randomdraw.hpp>
@@ -28,13 +29,17 @@ namespace ESM4
 
     void MagicProjectileState::validate() const
     {
-        if (mCaster.isNull() || !mSource.isContent() || !mCell.isContent()
+        const bool composite = mEffectCode == SpellProjectile;
+        if (mCaster.isNull() || (!mSource.isContent() && !(composite && generatedMagicSource(mSource)))
+            || !mCell.isContent()
             || ESM::FormKey::deserialize(mCaster.serialize()) != mCaster
             || ESM::FormKey::deserialize(mSource.serialize()) != mSource
             || ESM::FormKey::deserialize(mCell.serialize()) != mCell
             || mModel.empty() || mModel.find('\0') != std::string::npos)
             throw std::invalid_argument("invalid native magic projectile identity or model");
-        if (mEffectCode != ESM::fourCC("SHDG") && mEffectCode != ESM::fourCC("FIDG") && mEffectCode != ESM::fourCC("FRDG")
+        if (composite && (mCaster != ESM::FormKey::dynamic("player", 1) || !mTarget.isNull()))
+            throw std::invalid_argument("Invalid player spell projectile owner");
+        if (!composite && mEffectCode != ESM::fourCC("SHDG") && mEffectCode != ESM::fourCC("FIDG") && mEffectCode != ESM::fourCC("FRDG")
             && mEffectCode != ESM::fourCC("CHRM") && mEffectCode != ESM::fourCC("DGFA")
             && mEffectCode != ESM::fourCC("OPEN") && mEffectCode != ESM::fourCC("CHML")
             && mEffectCode != ESM::fourCC("DSPL") && mEffectCode != ESM::fourCC("FOSP")
@@ -91,9 +96,10 @@ namespace ESM4
 
     void SpellCastState::validate() const
     {
-        if (!mSpell.isContent() || mSpell != ESM::FormKey::deserialize(mSpell.serialize()) || mAnimationGroup.empty()
+        if ((!mSpell.isContent() && !generatedMagicSource(mSpell))
+            || mSpell != ESM::FormKey::deserialize(mSpell.serialize()) || mAnimationGroup.empty()
             || mAnimationGroup.find('\0') != std::string::npos)
-            throw std::invalid_argument("native cast requires a content spell and animation group");
+            throw std::invalid_argument("native cast requires a spell identity and animation group");
         for (float value : {mCost, mElapsed, mReleaseTime, mDuration})
             if (!std::isfinite(value) || value < 0)
                 throw std::invalid_argument("native cast timing and cost must be finite and nonnegative");

@@ -1,0 +1,88 @@
+#include "altarcasting.hpp"
+
+#include "magicaltar.hpp"
+#include "game.hpp"
+
+#include <games/oblivion/mechanics/spellrules.hpp>
+#include <games/oblivion/rules/crafting.hpp>
+#include <games/oblivion/rules/magicapplication.hpp>
+#include <games/oblivion/rules/magicsource.hpp>
+#include <components/esm3/loadspel.hpp>
+
+#include <algorithm>
+
+namespace MWWorld
+{
+    namespace
+    {
+        std::vector<ESM4::SpellEffect> castEffects(
+            const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming)
+        {
+            if (const auto* custom = customSpell(store, key, incoming))
+                return ESM4::readCraftedEffects(custom->mEffects);
+            if (const auto* spell = store.search<ESM4::Spell>(key);
+                spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
+                && !(spell->mFlags & ESM4::Rec_Deleted) && std::ranges::all_of(spell->mEffects, ESM4::supportsTimedMagic))
+                return spell->mEffects;
+            return {};
+        }
+    }
+
+    std::optional<OblivionTargetDamage> altarProjectile(
+        const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming)
+    {
+        const auto effects = castEffects(store, key, incoming);
+        const auto& definitions = store.get<ESM4::EffectSetting>();
+        for (const auto& effect : effects)
+            if (effect.mRange == ESM4::SpellEffect::Target)
+                for (const auto& definition : definitions)
+                    if (definition.mEffectCode == effect.mId && !(definition.mFlags & ESM4::Rec_Deleted)
+                        && definitions.search(definition.mId) == &definition)
+                        if (auto projectile = SpellRules::resolveUtilityProjectile(definition, effect, ESM4::AV::ResistMagic))
+                        {
+                            projectile->mEffectCode = ESM4::SpellProjectile;
+                            projectile->mMagnitude = 1.f;
+                            return projectile;
+                        }
+        return {};
+    }
+
+    std::optional<AltarCast> resolveAltarCast(World& world, const ESM::FormKey& key, bool price)
+    {
+        AltarCast result;
+        const auto& store = world.getStore();
+        result.mEffects = castEffects(store, key, nullptr);
+        if (result.mEffects.empty())
+            return {};
+        for (const auto& effect : result.mEffects)
+            result.mRange = std::max(result.mRange, effect.mRange);
+        if (result.mRange > ESM4::SpellEffect::Target
+            || (price && result.mRange == ESM4::SpellEffect::Target && !altarProjectile(store, key)))
+            return {};
+        if (!price)
+            return result;
+        const auto definitions = magicDefinitions(store);
+        if (key.isDynamic())
+        {
+            const auto quote = ESM4::designQuote(
+                ESM4::AltarKind::Spell, 0, definitions, result.mEffects, altarSettings(world));
+            if (!quote)
+                return {};
+            result.mCost = static_cast<float>(quote->mCost);
+            result.mRank = quote->mRank;
+            result.mSkill = static_cast<std::uint8_t>(ESM4::AV::Alteration + quote->mSchool);
+        }
+        else
+        {
+            const auto* spell = store.search<ESM4::Spell>(key);
+            const auto description = describeOblivionPlayerSpell(world, *spell);
+            const auto primary = std::ranges::find(definitions, result.mEffects.front().mId, &ESM4::MagicDesign::mCode);
+            if (primary == definitions.end() || primary->mSchool > ESM4::EffectProfile::Restoration)
+                return {};
+            result.mCost = description.mCost.value_or(static_cast<float>(spell->mData->mCost));
+            result.mRank = spell->mData->mLevel;
+            result.mSkill = static_cast<std::uint8_t>(ESM4::AV::Alteration + primary->mSchool);
+        }
+        return result;
+    }
+}

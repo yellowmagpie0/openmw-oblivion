@@ -1,0 +1,23 @@
+#pragma once
+
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/rules/magiccaster.hpp>
+
+namespace MWWorld
+{
+    class World;
+
+    struct AltarCast
+    {
+        std::vector<ESM4::SpellEffect> mEffects;
+        unsigned mRange = 0;
+        unsigned mRank = 0;
+        std::uint8_t mSkill = 0;
+        float mCost = 0;
+    };
+
+    std::optional<AltarCast> resolveAltarCast(World& world, const ESM::FormKey& key, bool price);
+    std::optional<OblivionTargetDamage> altarProjectile(
+        const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming = nullptr);
+    bool releaseAltarSpell(World& world, const ESM4::SpellCastState& cast, const AltarCast& source, float power);
+}
