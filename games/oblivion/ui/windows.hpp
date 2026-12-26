@@ -17,6 +17,7 @@ namespace Oblivion
     const MWGui::ContainerRules& containerRules();
     const MWGui::ConsoleRules& consoleRules();
     const MWGui::DialogueRules& dialogueRules();
+    std::string actionBindingName(int action, bool controller);
     void expandActionNames(std::string& body);
     void notifySkillChange(const ESM4::Skill& skill, int before, int after);
     void notifyLevelReady(int nextLevel);

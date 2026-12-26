@@ -1,4 +1,5 @@
 #include "options.hpp"
+#include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
@@ -112,13 +113,7 @@ namespace Oblivion::Ui
             void display(int index, const std::string& tile, MyGUI::Button*) override
             {
                 const int action = mActions[index];
-                auto input = Environment::get().getInputManager();
-                std::string binding = mKeyboard ? input->getActionKeyBindingName(action)
-                                                : input->getActionControllerBindingName(action);
-                if (binding.starts_with("#{sMouse}"))
-                    binding.replace(0, 9, deviceName(*mView, true));
-                if (binding.empty() || binding == "#{Interface:None}")
-                    binding = mView->string("_none");
+                std::string binding = actionBindingName(action, !mKeyboard);
                 if (index == mSelected && mDetecting)
                     binding = mView->string("_change");
                 mView->set(tile, "user0", index);

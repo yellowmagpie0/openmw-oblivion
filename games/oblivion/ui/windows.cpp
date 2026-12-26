@@ -33,6 +33,20 @@
 
 namespace Oblivion
 {
+    std::string actionBindingName(int action, bool controller)
+    {
+        auto& env = MWBase::Environment::get();
+        const auto input = env.getInputManager();
+        const auto windows = env.getWindowManager();
+        auto binding = controller ? input->getActionControllerBindingName(action) : input->getActionKeyBindingName(action);
+        constexpr std::string_view mouse = "#{sMouse}";
+        if (binding.starts_with(mouse))
+            binding.replace(0, mouse.size(), windows->getGameSettingString("sMouse", {}));
+        if (binding.empty() || binding == "#{Interface:None}")
+            binding = windows->getGameSettingString("Interface:None", {});
+        return binding;
+    }
+
     void expandActionNames(std::string& body)
     {
         using namespace MWInput;
@@ -50,7 +64,11 @@ namespace Oblivion
             if (pos == std::string::npos)
                 continue;
             const auto input = MWBase::Environment::get().getInputManager();
-            const auto key = input->getActionKeyBindingName(action);
+            // The shipped PC movement paragraph names the mouse explicitly.
+            // Other prompts follow the active device and its current bindings.
+            const auto key = actionBindingName(action, input->joystickLastUsed()
+                && action != A_MoveForward && action != A_MoveBackward && action != A_MoveLeft
+                && action != A_MoveRight && action != A_Run);
             while (pos != std::string::npos)
             {
                 body.replace(pos, token.size(), key);
@@ -189,6 +207,12 @@ namespace Oblivion
             }
             result.emplace("Interface:OK", menu.string("_ok"));
             result.emplace("Interface:Cancel", menu.string("_cancel"));
+            result.emplace("Interface:None", menu.string("_none"));
+            if (Ui::textSetting(store, "sMouse").empty())
+            {
+                const auto sensitivity = menu.string("_mousesensitivity");
+                result.emplace("sMouse", sensitivity.substr(0, sensitivity.find(' ')));
+            }
             return result;
         };
         ui.mContainers = &containerRules();
