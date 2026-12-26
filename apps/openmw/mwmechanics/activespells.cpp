@@ -327,7 +327,10 @@ namespace MWMechanics
                         continue;
                     const ESM::Enchantment* enchantment
                         = world->getStore().get<ESM::Enchantment>().search(enchantmentId);
-                    if (enchantment == nullptr || enchantment->mData.mType != ESM::Enchantment::ConstantEffect)
+                    // Equipment projected from another game carries native effect ids.
+                    // Its profile already derives the modifiers from the equipped slots.
+                    if (enchantment == nullptr || !enchantment->mSourceItem.empty()
+                        || enchantment->mData.mType != ESM::Enchantment::ConstantEffect)
                         continue;
                     if (std::find_if(mSpells.begin(), mSpells.end(),
                             [&](const ActiveSpellParams& params) {

@@ -266,10 +266,10 @@ namespace MWWorld
         auto registration = MWBase::Environment::get().getWorldModel()->preparePtrReplacement({}, inserted);
         if (!registration.isValid() || !addition->isValid() || !valid())
             return false;
-        // Equipment, gem (or stone) and gold are disjoint. Publish all stacks
-        // before firing an equipment event, Lua callback or inventory listener.
-        for (const auto& debit : debits)
-            if (!debit->commit())
+        // Every prepared removal guards the same equipment slots. Only the
+        // first debit can clear one, so consume it last, before any callbacks.
+        for (auto debit = debits.rbegin(); debit != debits.rend(); ++debit)
+            if (!(*debit)->commit())
                 throw std::logic_error("Enchanting debit changed during publication");
         const auto created = addition->commit();
         if (created.isEmpty())

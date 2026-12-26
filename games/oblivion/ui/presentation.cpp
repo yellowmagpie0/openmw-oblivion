@@ -308,7 +308,7 @@ namespace Oblivion
                         continue;
                     const auto& id = it->getCellRef().getRefId();
                     if (!Ui::effectsForRecord(store, id).empty())
-                        result.push_back({ id, std::string(it->getClass().getName(*it)), {} });
+                        result.push_back({ id, it->getClass().getName(*it), {} });
                 }
             }
             for (const auto& [key, remaining] : sources)
