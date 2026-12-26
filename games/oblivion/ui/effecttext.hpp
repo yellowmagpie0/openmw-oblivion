@@ -3,7 +3,10 @@
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/loadspel.hpp>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
+#include <limits>
 #include <string>
 #include <string_view>
 
@@ -18,6 +21,8 @@ namespace Oblivion::Ui
         std::array<std::string, 2> mSeconds;
         std::string mFor, mIn, mOn, mFeet;
         std::string mDuration, mArea;
+        std::string mPercent, mLevel;
+        float mLevelMultiplier = 0.25f;
 
         std::string describe(std::string text, const ESM4::SpellEffect& effect, unsigned flags, bool range) const
         {
@@ -31,20 +36,39 @@ namespace Oblivion::Ui
             };
             if (effect.mMagnitude && !(flags & NoMagnitude))
             {
-                append(std::to_string(effect.mMagnitude));
-                append(effect.mId == ESM::fourCC("LGHT") ? mFeet : mPoints[effect.mMagnitude != 1]);
-            }
-            if (effect.mDuration && !(flags & NoDuration))
-            {
-                append(mFor.empty() ? mDuration : mFor);
-                append(std::to_string(effect.mDuration));
-                append(mSeconds[effect.mDuration != 1]);
+                // The formatter tests the winning MGEF's display flags in
+                // this order. Effects doing similar work can use different
+                // units (e.g. resist disease and resist frost).
+                constexpr unsigned percent = 0x8, level = 0x40000000, distance = 0x80000000;
+                if (flags & percent)
+                {
+                    append(std::to_string(effect.mMagnitude));
+                    append(mPercent.empty() ? "%" : std::string_view(mPercent));
+                }
+                else if (flags & level)
+                {
+                    append(mLevel);
+                    const double scaled = effect.mMagnitude * (std::isfinite(mLevelMultiplier) ? mLevelMultiplier : 0.25);
+                    append(std::to_string(static_cast<unsigned>(
+                        std::clamp(scaled, 0., static_cast<double>(std::numeric_limits<unsigned>::max())))));
+                }
+                else
+                {
+                    append(std::to_string(effect.mMagnitude));
+                    append(flags & distance ? mFeet : mPoints[effect.mMagnitude != 1]);
+                }
             }
             if (effect.mArea && effect.mRange != ESM4::SpellEffect::Self && !(flags & NoArea))
             {
                 append(mIn.empty() ? mArea : mIn);
                 append(std::to_string(effect.mArea));
                 append(mFeet);
+            }
+            if (effect.mDuration && !(flags & NoDuration))
+            {
+                append(mFor.empty() ? mDuration : mFor);
+                append(std::to_string(effect.mDuration));
+                append(mSeconds[effect.mDuration != 1]);
             }
             if (range && effect.mRange < mRanges.size() && !mRanges[effect.mRange].empty())
             {

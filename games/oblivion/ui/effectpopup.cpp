@@ -24,6 +24,7 @@
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadclot.hpp>
 #include <components/esm4/loadench.hpp>
+#include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadweap.hpp>
@@ -177,6 +178,15 @@ namespace Oblivion::Ui
             mLabels.mIn = label("sMagicEffectItemIn");
             mLabels.mOn = label("sMagicEffectItemOn");
             mLabels.mFeet = label("sMagicEffectItemFeet");
+            mLabels.mPercent = label("sMagicEffectItemPercent");
+            mLabels.mLevel = label("sMagicEffectItemUpToLevel");
+            if (mLabels.mLevel.empty())
+                mLabels.mLevel = mView->string("_level");
+            const auto& store = world->getStore();
+            if (const auto key = store.findEsm4FormKey("fMagicLevelMagnitudeMult"))
+                if (const auto* setting = store.search<ESM4::GameSetting>(*key))
+                    if (const auto* mult = std::get_if<float>(&setting->mData); mult && std::isfinite(*mult))
+                        mLabels.mLevelMultiplier = *mult;
         }
         supplyEffectTerms(mLabels, mVfs, *mView);
         hide();

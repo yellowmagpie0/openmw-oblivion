@@ -64,7 +64,7 @@ namespace
         labels.mDuration = "D:";
         labels.mArea = "A:";
         ESM4::SpellEffect effect{ ESM::fourCC("FIDG"), 6, 12, 3, ESM4::SpellEffect::Target, 0, {} };
-        EXPECT_EQ(labels.describe("Fire", effect, 0, true), "Fire 6 D: 3 A: 12 R2");
+        EXPECT_EQ(labels.describe("Fire", effect, 0, true), "Fire 6 A: 12 D: 3 R2");
         effect.mRange = ESM4::SpellEffect::Self;
         EXPECT_EQ(labels.describe("Fire", effect, 0, true), "Fire 6 D: 3 R0");
         EXPECT_EQ(labels.describe("Fire", effect, 0, false), "Fire 6 D: 3");
@@ -93,13 +93,36 @@ namespace
         labels.mFor = "for";
         labels.mIn = "in";
         ESM4::SpellEffect effect{ ESM::fourCC("FRSH"), 1, 3, 5, ESM4::SpellEffect::Touch, 0, {} };
-        EXPECT_EQ(labels.describe("F", effect, 0, true), "F 1 pt for 5 secs in 3 ft on R1");
+        EXPECT_EQ(labels.describe("F", effect, 0, true), "F 1 pt in 3 ft for 5 secs on R1");
         effect.mDuration = 1;
         effect.mMagnitude = 3;
         effect.mArea = 0;
         EXPECT_EQ(labels.describe("F", effect, 0, true), "F 3 pts for 1 sec on R1");
-        effect.mId = ESM::fourCC("LGHT");
-        EXPECT_EQ(labels.describe("L", effect, 0, false), "L 3 ft for 1 sec");
+        EXPECT_EQ(labels.describe("L", effect, 0x80001872, false), "L 3 ft for 1 sec");
+    }
+
+    TEST(OblivionUi, MagicUnitsFollowEffectFlagsAndScaleCommandLevels)
+    {
+        Oblivion::Ui::EffectLabels labels;
+        labels.mLevel = "limit";
+        labels.mPercent = "pct";
+        labels.mFeet = "ft";
+        labels.mPoints = { "pt", "pts" };
+        ESM4::SpellEffect effect{ ESM::fourCC("CHML"), 25, 0, 0, ESM4::SpellEffect::Self, 0, {} };
+        // Winning DATA flags from the stock master. Test overrides on the
+        // same effect code as well as the ordinary Chameleon case.
+        EXPECT_EQ(labels.describe("X", effect, 0x0100187a, false), "X 25 pct");
+        EXPECT_EQ(labels.describe("X", effect, 0x01001872, false), "X 25 pts");
+        EXPECT_EQ(labels.describe("X", effect, 0x81001812, false), "X 25 ft");
+        EXPECT_EQ(labels.describe("X", effect, 0x41001c66, false), "X limit 6");
+        labels.mLevelMultiplier = 0.5f;
+        EXPECT_EQ(labels.describe("X", effect, 0x40001c62, false), "X limit 12");
+        EXPECT_EQ(labels.describe("X", effect, 0xc0000008, false), "X 25 pct");
+        EXPECT_EQ(labels.describe("X", effect, 0xc0000108, false), "X");
+        labels.mPercent.clear();
+        EXPECT_EQ(labels.describe("X", effect, 0x8, false), "X 25 %");
+        effect.mMagnitude = 0;
+        EXPECT_EQ(labels.describe("X", effect, 0x8, false), "X");
     }
 
     struct Overlay : TestingOpenMW::VFSTestData
