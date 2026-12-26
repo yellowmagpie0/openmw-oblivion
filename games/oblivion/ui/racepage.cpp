@@ -7,6 +7,7 @@
 #include <games/oblivion/world/playerstate.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwgui/inventorywindow.hpp>
 #include <apps/openmw/mwrender/characterpreview.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadrace.hpp>
@@ -194,11 +195,18 @@ namespace Oblivion::Ui
                 if (mData.mDraft.mName.empty())
                     return rename();
                 releasePreview();
+                const auto windows = Environment::get().getWindowManager();
                 if (mReview)
                     playerState(world().getPlayer()).reviewCompleted();
                 else
+                {
                     mData.commit(world());
-                Environment::get().getWindowManager()->popGuiMode();
+                    // The inventory owns a separate skeleton, created before
+                    // the player chose a race. Changing parts alone leaves
+                    // beast tails attached to the original humanoid rig.
+                    windows->getInventoryWindow()->rebuildAvatar();
+                }
+                windows->popGuiMode();
             }
 
             void choose(bool hair, int step)
