@@ -36,6 +36,7 @@
 #include <components/esm/path.hpp>
 
 #include "effect.hpp"
+#include "loadspel.hpp"
 
 namespace ESM4
 {
@@ -65,7 +66,8 @@ namespace ESM4
         ESM::FormId mScriptId;
         ScriptEffect mEffect;
 
-        Data mData;
+        Data mData{};
+        std::vector<SpellEffect> mEffects;
 
         void load(ESM4::Reader& reader);
         // void save(ESM4::Writer& writer) const;

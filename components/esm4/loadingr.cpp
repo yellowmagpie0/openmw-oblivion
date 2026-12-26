@@ -30,6 +30,7 @@
 #include <cstring>
 #include <stdexcept>
 
+#include "oblivionmagiclayout.hpp"
 #include "reader.hpp"
 //#include "writer.hpp"
 
@@ -44,18 +45,8 @@ void ESM4::Ingredient::load(ESM4::Reader& reader)
     while (reader.getSubRecordHeader())
     {
         const ESM4::SubRecordHeader& subHdr = reader.subRecordHeader();
-        if (tes4 && (subHdr.typeId == ESM::fourCC("EFID") || subHdr.typeId == ESM::fourCC("EFIT")
-                || subHdr.typeId == ESM::fourCC("SCIT") || subHdr.typeId == ESM::fourCC("FULL")))
-        {
-            RawSubRecord sub;
-            sub.mType = subHdr.typeId;
-            sub.mData.resize(subHdr.dataSize);
-            if (!sub.mData.empty() && !reader.get(sub.mData.data(), sub.mData.size()))
-                reader.fail("INGR has a truncated magic effect subrecord");
-            reader.recordCurrentSubRecordFormIds(std::span<const std::uint8_t>(sub.mData));
-            magic.mSubRecords.push_back(std::move(sub));
+        if (tes4 && MagicLayout::collectEffectSubRecord(reader, magic))
             continue;
-        }
         switch (subHdr.typeId)
         {
             case ESM::fourCC("EDID"):

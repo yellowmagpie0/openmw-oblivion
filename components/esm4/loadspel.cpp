@@ -19,6 +19,22 @@ namespace ESM4
         }
     }
 
+    bool MagicLayout::collectEffectSubRecord(Reader& reader, RawRecord& magic)
+    {
+        const auto& header = reader.subRecordHeader();
+        if (header.typeId != ESM::fourCC("EFID") && header.typeId != ESM::fourCC("EFIT")
+            && header.typeId != ESM::fourCC("SCIT") && header.typeId != ESM::fourCC("FULL"))
+            return false;
+        RawSubRecord sub;
+        sub.mType = header.typeId;
+        sub.mData.resize(header.dataSize);
+        if (!sub.mData.empty() && !reader.get(sub.mData.data(), sub.mData.size()))
+            reader.fail("Truncated magic effect subrecord");
+        reader.recordCurrentSubRecordFormIds(std::span<const std::uint8_t>(sub.mData));
+        magic.mSubRecords.push_back(std::move(sub));
+        return true;
+    }
+
     void decodeMagicItemEffects(Reader& reader, RawRecord& record, std::vector<SpellEffect>& effects)
     {
         // FULL after SCIT is the effect name, not the record's display name.

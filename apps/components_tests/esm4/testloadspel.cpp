@@ -1,5 +1,6 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadalch.hpp>
+#include <components/esm4/loadsgst.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <games/oblivion/rules/ingredientuse.hpp>
 #include <components/esm4/loadench.hpp>
@@ -574,4 +575,29 @@ TEST(ESM4Ingredient, WortcraftDoseSurvivesInterruptedDelivery)
     const auto master = ESM4::WortcraftHealthRestoration.back();
     EXPECT_FLOAT_EQ(ESM4::advanceIngredientHealthRestoration(0, 60, master).mAmount, 18.f);
     EXPECT_THROW(ESM4::advanceIngredientHealthRestoration(0, 1, {3.f, 12.f}), std::invalid_argument);
+}
+
+TEST(ESM4SigilStone, DecodesBothChoicesAndChecksPairedEffects)
+{
+    std::vector<std::uint8_t> payload;
+    sub(payload, "FULL", { 'S', 0 });
+    sub(payload, "DATA", { 30, 100, 0, 0, 0, 0, 0, 0, 0 });
+    auto weapon = effectInfo("FIDG");
+    put(weapon, 16, ESM4::SpellEffect::Touch);
+    sub(payload, "EFID", { 'F', 'I', 'D', 'G' });
+    sub(payload, "EFIT", weapon);
+    sub(payload, "EFID", { 'F', 'O', 'S', 'P' });
+    sub(payload, "EFIT", effectInfo());
+    const auto read = [&] { return load<ESM4::SigilStone>(payload, true, 0, 1.f, "SGST"); };
+    const auto stone = read();
+    EXPECT_EQ(stone.mFullName, "S");
+    EXPECT_EQ(stone.mData.uses, 30);
+    EXPECT_EQ(stone.mData.value, 100);
+    ASSERT_EQ(stone.mEffects.size(), 2);
+    EXPECT_EQ(stone.mEffects[0].mRange, ESM4::SpellEffect::Touch);
+    EXPECT_EQ(stone.mEffects[0].mId, ESM::fourCC("FIDG"));
+    EXPECT_EQ(stone.mEffects[1].mRange, ESM4::SpellEffect::Self);
+    EXPECT_EQ(stone.mEffects[1].mActorValue, 9);
+    sub(payload, "EFID", { 'F', 'O', 'S', 'P' });
+    EXPECT_THROW(read(), std::runtime_error);
 }

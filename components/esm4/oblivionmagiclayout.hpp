@@ -4,8 +4,18 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace ESM4
+{
+    class Reader;
+    struct RawRecord;
+}
+
 namespace ESM4::MagicLayout
 {
+    // Preserve FULL in sequence so names of script effects remain separate
+    // from the magic item's name, even for partially typed records.
+    bool collectEffectSubRecord(Reader& reader, RawRecord& magic);
+
     // Offsets in MGEF DATA, including optional FormIDs in later TES4 revisions.
     inline constexpr std::size_t AssociatedData = 8;
     inline constexpr std::size_t Light = 24;

@@ -25,21 +25,28 @@
 
 */
 #include "loadsgst.hpp"
+#include "tes4format.hpp"
 
 #include <cstring>
 #include <stdexcept>
 
+#include "oblivionmagiclayout.hpp"
 #include "reader.hpp"
 //#include "writer.hpp"
 
 void ESM4::SigilStone::load(ESM4::Reader& reader)
 {
+    *this = {};
+    const bool tes4 = ESM4::isTes4Format(reader);
+    RawRecord magic;
     mId = reader.getFormIdFromHeader();
     mFlags = reader.hdr().record.flags;
 
     while (reader.getSubRecordHeader())
     {
         const ESM4::SubRecordHeader& subHdr = reader.subRecordHeader();
+        if (tes4 && MagicLayout::collectEffectSubRecord(reader, magic))
+            continue;
         switch (subHdr.typeId)
         {
             case ESM::fourCC("EDID"):
@@ -64,6 +71,8 @@ void ESM4::SigilStone::load(ESM4::Reader& reader)
             }
             case ESM::fourCC("DATA"):
             {
+                if (tes4 && subHdr.dataSize != 9)
+                    reader.fail("SGST requires nine bytes of DATA");
                 reader.get(mData.uses);
                 reader.get(mData.value);
                 reader.get(mData.weight);
@@ -97,6 +106,11 @@ void ESM4::SigilStone::load(ESM4::Reader& reader)
             default:
                 throw std::runtime_error("ESM4::SGST::load - Unknown subrecord " + ESM::printName(subHdr.typeId));
         }
+    }
+    if (tes4)
+    {
+        decodeMagicItemEffects(reader, magic, mEffects);
+        mFullName = std::move(magic.mFullName);
     }
 }
 
