@@ -37,6 +37,8 @@ namespace Oblivion::Ui
         std::vector<EffectLine> describe(std::span<const ESM4::SpellEffect> effects,
             std::string_view description = {}, bool onlyKnown = false) const;
         std::vector<EffectLine> describe(const MWWorld::Ptr& item) const;
+        void showItem(const MWGui::MenuView& source, std::string_view background, std::string_view row,
+            const MWWorld::Ptr& item);
         void hide();
         void show(const MWGui::MenuView& source, std::string_view background, std::string_view row,
             std::span<const EffectLine> lines, std::string_view footer = {});

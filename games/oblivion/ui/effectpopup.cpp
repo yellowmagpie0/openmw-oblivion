@@ -15,6 +15,7 @@
 #include <apps/openmw/mwworld/ptr.hpp>
 
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 
 #include <components/esm4/loadalch.hpp>
@@ -30,9 +31,16 @@
 
 #include <MyGUI_RenderManager.h>
 #include <algorithm>
+#include <cmath>
+#include <format>
 
 namespace Oblivion::Ui
 {
+    namespace
+    {
+        constexpr std::size_t sEffectRows = 8; // magic_popup_menu.xml
+    }
+
     std::vector<ESM4::SpellEffect> effectsForItem(const MWWorld::Ptr& item)
     {
         if (item.isEmpty())
@@ -192,6 +200,41 @@ namespace Oblivion::Ui
         return describe(effects);
     }
 
+    void EffectPopup::showItem(const MWGui::MenuView& source, std::string_view background, std::string_view row,
+        const MWWorld::Ptr& item)
+    {
+        if (item.isEmpty())
+            return hide();
+        const auto& store = *MWBase::Environment::get().getESMStore();
+        const auto& ref = item.getCellRef();
+        const auto definition = MWWorld::OblivionProfileServices::itemDefinition(store, ref.getRefId());
+        std::string footer;
+        if (definition && definition->mType == ESM4::InventoryItemType::Weapon && definition->mMaxCharge > 0)
+        {
+            const auto maximum = std::lround(definition->mMaxCharge);
+            const auto current = ref.getEnchantmentCharge();
+            footer = std::format("{} {}/{}", source.string("_charge"),
+                current < 0 ? maximum : std::lround(current), maximum);
+        }
+        auto effects = describe(item);
+        if (const auto& poison = ref.getNativeWeaponPoison(); !poison.isNull())
+        {
+            std::string name;
+            if (const auto id = MWWorld::OblivionInventory::sharedId(poison))
+            {
+                if (const auto* potion = store.get<ESM::Potion>().search(*id))
+                    name = potion->mName;
+            }
+            else if (const auto* potion = store.get<ESM4::Potion>().search(poison))
+                name = potion->mFullName;
+            if (!name.empty() && effects.size() >= sEffectRows)
+                footer = footer.empty() ? name : name + "\n" + footer;
+            else if (!name.empty())
+                effects.push_back({ name, "menus/icons/icon_poisoned_weapon.dds", name, effects.size() });
+        }
+        show(source, background, row, effects, footer);
+    }
+
     void EffectPopup::hide()
     {
         if (mView)
@@ -201,12 +244,12 @@ namespace Oblivion::Ui
     void EffectPopup::show(const MWGui::MenuView& source, std::string_view background, std::string_view row,
         std::span<const EffectLine> lines, std::string_view footer)
     {
-        if (!mView || lines.empty())
+        if (!mView || (lines.empty() && footer.empty()))
             return hide();
         const auto size = MyGUI::RenderManager::getInstance().getViewSize();
         const auto scale = source.scale();
         const auto anchor = source.bounds(row);
-        for (std::size_t i = 0; i < 8; ++i)
+        for (std::size_t i = 0; i < sEffectRows; ++i)
         {
             const std::string tile = "magicpop_effect_" + std::to_string(i + 1);
             mView->set(tile, "visible", i < lines.size() ? 2 : 1);
@@ -215,6 +258,8 @@ namespace Oblivion::Ui
                 mView->set(tile, "user0", lines[i].mText);
                 mView->set(tile, "user1", lines[i].mIcon);
             }
+            else if (i == 0)
+                mView->set(tile, "user0", std::string{});
         }
         mView->set("magicpop_background_bottom", "visible", footer.empty() ? 1 : 2);
         mView->set("magicpop_background_bottom", "string", std::string(footer));

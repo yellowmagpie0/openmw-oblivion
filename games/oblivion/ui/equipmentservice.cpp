@@ -142,9 +142,8 @@ namespace Oblivion::Ui
                     mView->set("rechargemenu", "user4", offer.mPrice);
                     Panel::redraw();
                 }
-                const auto effects = mPopup.describe(offer.mItem);
-                mPopup.show(*mView, isRepair() ? "rep_background_repair" : "recharge_background",
-                    rowName(index - mTop), effects);
+                mPopup.showItem(*mView, isRepair() ? "rep_background_repair" : "recharge_background",
+                    rowName(index - mTop), offer.mItem);
             }
 
             void leave() override { mPopup.hide(); }

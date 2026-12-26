@@ -192,8 +192,8 @@ namespace Oblivion::Ui
 
             void hover(int index) override
             {
-                const auto lines = mPopup.describe(mItems[index].mStack.mBase);
-                mPopup.show(*mView, mExchange ? "cont_background" : "inv_background", rowName(index - mTop), lines);
+                mPopup.showItem(*mView, mExchange ? "cont_background" : "inv_background",
+                    rowName(index - mTop), mItems[index].mStack.mBase);
             }
 
             void leave() override { mPopup.hide(); }
