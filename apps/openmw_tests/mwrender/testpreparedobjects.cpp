@@ -502,13 +502,13 @@ TEST(QuickKeyResourcesTest, FramesPreserveAuthoredTexturesAndUseTheNativeFallbac
 {
     TestingOpenMW::VFSTestFile file{"frame"};
     const auto vfs = TestingOpenMW::createTestVFS({
-        {VFS::Path::NormalizedView("textures/omw_menu_icon_active.dds"), &file},
+        {VFS::Path::NormalizedView("textures/menus/inventory/inv_hilite_equipped.dds"), &file},
         {VFS::Path::NormalizedView("textures/menu_icon_select_magic.dds"), &file}});
     const std::string original = "textures\\menu_icon_select_magic.dds";
     const std::string absent = "textures\\menu_icon_select_magic_magic.dds";
     EXPECT_EQ(MWGui::QuickKeyResources::frame(original, Oblivion::sItemFrameFallback, *vfs), original);
     EXPECT_EQ(MWGui::QuickKeyResources::frame(absent, Oblivion::sItemFrameFallback, *vfs),
-        "textures/omw_menu_icon_active.dds");
+        "textures/menus/inventory/inv_hilite_equipped.dds");
     EXPECT_EQ(MWGui::QuickKeyResources::frame(absent, {}, *vfs), absent);
     EXPECT_TRUE(MWGui::QuickKeyResources::frame({}, Oblivion::sItemFrameFallback, *vfs).empty());
     VFS::Manager empty;

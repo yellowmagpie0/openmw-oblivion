@@ -9,7 +9,7 @@ namespace ESM4 { struct Quest; struct RuntimeQuestJournalStage; }
 
 namespace Oblivion
 {
-    inline constexpr VFS::Path::NormalizedView sItemFrameFallback("textures/omw_menu_icon_active.dds");
+    inline constexpr VFS::Path::NormalizedView sItemFrameFallback("textures/menus/inventory/inv_hilite_equipped.dds");
     const MWGui::TradeRules& tradeRules();
     const MWGui::PresentationRules& presentationRules();
     const MWGui::ContainerRules& containerRules();
