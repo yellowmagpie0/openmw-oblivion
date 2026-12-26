@@ -240,6 +240,9 @@ namespace MWGui
 
         auto& view = *mStatusView;
         const bool browsing = MWBase::Environment::get().getWindowManager()->getMode() == GM_Inventory;
+        // The menu extends behind the HUD strip. Pass clicks outside the
+        // strip through to its rows, and retain normal world drag/drop.
+        mMainWidget->setInheritsPick(browsing);
         view.set("hudmainmenu", "user3", browsing ? 0 : 1);
         view.set("hudmain_frame", "visible", browsing ? 2 : 1);
         const auto bar = [&](std::string_view name, const MyGUI::ProgressBar& progress) {
@@ -251,7 +254,7 @@ namespace MWGui
         bar("hudmain_fatigue_full", *mStamina);
         view.set("hudmain_statusbars", "visible", mHealth->getVisible() ? 2 : 1);
         view.set("hudmain_compass_layout", "visible", mMapVisible ? 2 : 1);
-        view.set("hudmainmenu", "user7", mCellNameTimer > 0 && mMapVisible ? 255 : 0);
+        view.set("hudmainmenu", "user7", !browsing && mCellNameTimer > 0 && mMapVisible ? 255 : 0);
         view.set("hudmainmenu", "user8", mCellName);
         const auto icon = [&](std::string_view name, const ItemWidget& item, bool visible) {
             view.set(name, "visible", visible ? 2 : 1);

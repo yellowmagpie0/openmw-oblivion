@@ -59,6 +59,17 @@ namespace MWGui
         ItemModel* getModel();
 
         void updateItemView();
+        bool hasPendingUpdate() const { return mUpdateNextFrame; }
+        void showPreview(MyGUI::ImageBox* avatar);
+        enum class ControllerAction
+        {
+            None,
+            Use,
+            Transfer,
+            Sell,
+            Drop,
+        };
+        void selectItem(int sourceIndex, ControllerAction action);
 
         void updatePlayer();
 
@@ -129,14 +140,6 @@ namespace MWGui
 
         void onBackgroundSelected();
 
-        enum class ControllerAction
-        {
-            None,
-            Use,
-            Transfer,
-            Sell,
-            Drop,
-        };
         ControllerAction mPendingControllerAction;
 
         void sellItem(MyGUI::Widget* sender, std::size_t count);

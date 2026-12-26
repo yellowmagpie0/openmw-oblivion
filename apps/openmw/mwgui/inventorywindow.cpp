@@ -288,6 +288,15 @@ namespace MWGui
             mDragAndDrop->drop(mTradeModel, mItemView);
     }
 
+    void InventoryWindow::selectItem(int sourceIndex, ControllerAction action)
+    {
+        if (sourceIndex < 0 || !mTradeModel || static_cast<std::size_t>(sourceIndex) >= mTradeModel->getItemCount())
+            return;
+        mPendingControllerAction = action;
+        onItemSelectedFromSourceModel(sourceIndex);
+        mPendingControllerAction = ControllerAction::None;
+    }
+
     void InventoryWindow::onItemSelected(int index)
     {
         onItemSelectedFromSourceModel(mSortModel->mapToSource(index));
@@ -577,6 +586,19 @@ namespace MWGui
         mArmorRating->setCaptionWithReplacing("#{sArmor}: " + rating);
         if (mArmorRating->getTextSize().width > mArmorRating->getSize().width)
             mArmorRating->setCaptionWithReplacing(rating);
+    }
+
+    void InventoryWindow::showPreview(MyGUI::ImageBox* avatar)
+    {
+        if (!avatar)
+        {
+            updatePreviewSize();
+            return;
+        }
+        mPreview->setViewport(mPreview->getTextureWidth(), mPreview->getTextureHeight());
+        mPreview->update();
+        avatar->setRenderItemTexture(mPreviewTexture.get());
+        avatar->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0.f, 1.f, 1.f, 0.f));
     }
 
     void InventoryWindow::updatePreviewSize()

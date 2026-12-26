@@ -152,27 +152,56 @@ namespace Oblivion::Ui
         redraw();
     }
 
+    int ListPanel::firstFor(int last) const
+    {
+        int i = std::max(0, last);
+        int remaining = mRows - 1;
+        while (i > 0 && remaining > 0)
+        {
+            remaining -= header(i).empty() ? 1 : 2;
+            if (remaining >= 0)
+                --i;
+        }
+        return i;
+    }
+
     void ListPanel::redraw()
     {
-        mTop = std::clamp(mTop, 0, std::max(0, mCount - mRows));
-        mSelected = std::clamp(mSelected, mTop, std::max(mTop, std::min(mCount, mTop + mRows) - 1));
+        const int last = firstFor(mCount - 1);
+        mTop = std::clamp(mTop, 0, last);
         if (!mScrollbar.empty())
         {
-            mView->set(mScrollbar, "user2", std::max(0, mCount - mRows));
+            mView->set(mScrollbar, "user2", last);
             mView->set(mScrollbar, "user5", mTop);
             mView->set(mScrollbar, "user7", mTop);
             mView->set(mScrollbar, "user8", mRows);
-            mView->set(mScrollbar, "visible", mCount > mRows ? 2 : 1);
+            mView->set(mScrollbar, "visible", last > 0 ? 2 : 1);
         }
+        int headings = 0;
+        int end = mTop;
         for (int i = 0; i < mRows; ++i)
         {
             const auto tile = "entry" + std::to_string(i);
             const int index = mTop + i;
-            mView->set(tile, "visible", index < mCount ? 2 : 1);
-            mView->set(tile, "listindex", index);
-            if (index < mCount)
+            if (i && index < mCount && i + headings < mRows)
+            {
+                if (const auto name = header(index); !name.empty())
+                {
+                    mView->set(name, "visible", i + headings + 1 < mRows ? 2 : 1);
+                    mView->set(name, "y", (index + headings) * mHeaderStep);
+                    ++headings;
+                }
+            }
+            const bool visible = index < mCount && i + headings < mRows;
+            mView->set(tile, "visible", visible ? 2 : 1);
+            mView->set(tile, "listindex", index + headings);
+            if (visible)
+            {
                 display(index, tile, mView->button(tile));
+                end = index + 1;
+            }
         }
+        mSelected = std::clamp(mSelected, mTop, std::max(mTop, end - 1));
         Panel::redraw();
     }
 
@@ -181,7 +210,7 @@ namespace Oblivion::Ui
         if (!mCount)
             return;
         mSelected = std::clamp(index, 0, mCount - 1);
-        mTop = std::clamp(mTop, mSelected - mRows + 1, mSelected);
+        mTop = std::clamp(mTop, firstFor(mSelected), mSelected);
         redraw();
         setFocus("entry" + std::to_string(mSelected - mTop));
         hover(mSelected);
@@ -200,7 +229,7 @@ namespace Oblivion::Ui
         const auto bar = mView->bounds(mScrollbar);
         if (bar.height > 0)
         {
-            mTop = std::lround((mCount - mRows) * (y - bar.top) / static_cast<float>(bar.height));
+            mTop = std::lround(firstFor(mCount - 1) * (y - bar.top) / static_cast<float>(bar.height));
             redraw();
         }
     }

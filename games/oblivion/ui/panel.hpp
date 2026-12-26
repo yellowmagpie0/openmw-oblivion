@@ -76,6 +76,10 @@ namespace Oblivion::Ui
         virtual void display(int index, const std::string& tile, MyGUI::Button* button) = 0;
         virtual void activate(int index) = 0;
         virtual void hover(int index) {}
+        // A section heading takes the same space as a row, but is never a
+        // selectable record. The first visible row uses the fixed header.
+        virtual std::string_view header(int index) const { return {}; }
+        int firstFor(int last) const;
         void scroll(int delta) override;
         void drag(MyGUI::Widget* sender, int x, int y) override;
         void scrollTo(int y);
@@ -87,5 +91,6 @@ namespace Oblivion::Ui
         int mSelected = 0;
         int mCount = 0;
         int mRows = 0;
+        int mHeaderStep = 0;
     };
 }
