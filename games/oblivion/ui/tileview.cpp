@@ -35,6 +35,7 @@ namespace Oblivion::Ui
             std::map<const Tile*, std::string> mTextures;
             std::map<const Tile*, MyGUI::IntCoord> mBounds;
             MyGUI::Widget* mFocus = nullptr;
+            std::string mListFocus;
             bool mRendering = false;
             bool mDirty = true;
             std::map<std::pair<std::string, std::string>, std::string> mInputs;
@@ -47,32 +48,45 @@ namespace Oblivion::Ui
                 return static_cast<int>(std::round(std::clamp(n * mScale, -65536.f, 65536.f)));
             }
 
-            void create(const Tile& tile)
+            void create(const Tile& root)
             {
-                MyGUI::Widget* widget = nullptr;
-                if (TileMenu::type(tile) == "image")
-                    widget = mCanvas->createWidget<MyGUI::ImageBox>(
-                        MyGUI::WidgetStyle::Overlapped, "ImageBox", {}, MyGUI::Align::Default);
-                else if (TileMenu::type(tile) == "text")
-                    widget = mCanvas->createWidget<MyGUI::TextBox>(
-                        MyGUI::WidgetStyle::Overlapped, "NormalText", {}, MyGUI::Align::Default);
-                if (widget)
+                // Depth is relative to the parent. A descendant of an
+                // otherwise low-depth group (for instance a tab icon) can
+                // therefore be in front of an adjacent sheet of parchment.
+                std::vector<std::pair<float, const Tile*>> layers;
+                const auto collect = [&](const auto& self, const Tile& tile, float base) -> void {
+                    const float depth = base + mMenu.number(tile, "depth");
+                    if (TileMenu::type(tile) == "image" || TileMenu::type(tile) == "text")
+                        layers.emplace_back(depth, &tile);
+                    for (auto* child : TileMenu::children(tile))
+                        self(self, *child, depth);
+                };
+                collect(collect, root, 0);
+                std::stable_sort(layers.begin(), layers.end(), [](const auto& a, const auto& b) {
+                    return a.first < b.first;
+                });
+                for (const auto& entry : layers)
                 {
+                    const auto* tile = entry.second;
+                    MyGUI::Widget* widget;
+                    if (TileMenu::type(*tile) == "image")
+                        widget = mCanvas->createWidget<MyGUI::ImageBox>(
+                            MyGUI::WidgetStyle::Overlapped, "ImageBox", {}, MyGUI::Align::Default);
+                    else
+                        widget = mCanvas->createWidget<MyGUI::TextBox>(
+                            MyGUI::WidgetStyle::Overlapped, "NormalText", {}, MyGUI::Align::Default);
                     widget->setNeedMouseFocus(false);
                     widget->setVisible(false);
-                    mWidgets[&tile] = widget;
+                    mWidgets[tile] = widget;
                 }
-                auto children = TileMenu::children(tile);
-                std::stable_sort(children.begin(), children.end(), [&](auto* a, auto* b) {
-                    return mMenu.number(*a, "depth") < mMenu.number(*b, "depth");
-                });
-                for (auto* child : children)
-                    create(*child);
             }
 
             std::pair<float, float> measure(const Tile& tile)
             {
-                auto* text = mWidgets.at(&tile)->castType<MyGUI::TextBox>();
+                const auto it = mWidgets.find(&tile);
+                if (it == mWidgets.end())
+                    return {};
+                auto* text = it->second->castType<MyGUI::TextBox>();
                 static const std::string fonts[]{ "DefaultFont", "ShadowFont", "MonoFont", "ScrollFont", "HandwrittenFont" };
                 const auto& font = fonts[static_cast<int>(std::clamp(mMenu.number(tile, "font", 1), 1.f, 5.f)) - 1];
                 text->setFontName(font);
@@ -222,6 +236,17 @@ namespace Oblivion::Ui
                     mMenu.set("message_focus_box", "depth", 8);
                     mMenu.set("focus_center", "visible", 1);
                 }
+                for (const auto* child : TileMenu::children(mMenu.root()))
+                {
+                    const auto name = TileMenu::name(*child);
+                    if ((name.ends_with("focusbox") || name.ends_with("focus_box")) && name != "message_focus_box")
+                    {
+                        mListFocus = name;
+                        mMenu.set(mListFocus, "depth", 100);
+                        mMenu.set("focus_center", "visible", 1);
+                        break;
+                    }
+                }
                 create(mMenu.root());
             }
 
@@ -346,6 +371,28 @@ namespace Oblivion::Ui
                             mMenu.set("message_focus_box", "width", mMenu.number(button, "width") + 20);
                             mMenu.set("message_focus_box", "height", mMenu.number(button, "height"));
                         }
+                    }
+                }
+                if (!mListFocus.empty())
+                {
+                    mMenu.set(mListFocus, "visible", 1);
+                    for (const auto& [tile, button] : mButtons)
+                    {
+                        if (button != mFocus || !mMenu.visible(*tile) || mMenu.value(*tile, "focusinset").empty())
+                            continue;
+                        const auto inset = mMenu.number(*tile, "focusinset");
+                        for (auto key : { "x", "y" })
+                        {
+                            float origin = mMenu.number(*tile, key);
+                            for (auto* p = TileMenu::parent(*tile); p && p != &mMenu.root(); p = TileMenu::parent(*p))
+                                if (mMenu.number(*p, "locus") > 1)
+                                    origin += mMenu.number(*p, key);
+                            mMenu.set(mListFocus, key, origin + inset);
+                        }
+                        for (auto key : { "width", "height" })
+                            mMenu.set(mListFocus, key, mMenu.number(*tile, key) - 2 * inset);
+                        mMenu.set(mListFocus, "visible", 2);
+                        break;
                     }
                 }
                 draw(mMenu.root(), 0, 0, true, { 0, 0, width / mScale, height / mScale });
