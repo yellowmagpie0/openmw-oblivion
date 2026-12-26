@@ -24,6 +24,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 71 stopped at the Elven Gardens after 26 chapters.
+Probe 774 showed the new font clipped long district names. Reading
+both row baselines and comparing the visible 30-character prefix for
+long Imperial City names let run 775 verify Inn through Scholar with
+no retries. The engine still has to confirm each full destination.
+
 Main CTest 68 stopped when a concurrent link replaced the shared
 executable. For long runs use a dedicated build or freeze a matching
 openmw, resources, openmw.cfg and defaults.bin together. Local CTest

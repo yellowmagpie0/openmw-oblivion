@@ -51,6 +51,21 @@ class MapTest(unittest.TestCase):
         campaign_map.travel(game, 'Cheydinhal - West Gate')
         game.click.assert_any_call(935, 94)
 
+    def test_clipped_district_names_still_identify_one_destination(self):
+        places = {
+            'Imperial City Elven Gardens District': 'Imperial Citu Elwen Gardens Distt',
+            'Imperial City Talos Plaza District': 'Imperial Citu Talos Plaza District',
+            'Imperial City, The Arcane University': 'Imperial Citu. The Arcane Univer:',
+            'Imperial City Market District': 'Imperial Citu Market District',
+            'Imperial City Palace': 'Imperial Citu Palace',
+            'Imperial City Prison': 'Imperial Citu Prison',
+            'Imperial Prison Sewer': 'Imperial Prison Sewer',
+        }
+        for target, row in places.items():
+            with self.subTest(row=row):
+                self.assertEqual([p for p in places if campaign_map.matches_place(p, row)], [target])
+                self.assertFalse(campaign_map.matches_place(target, 'Imperial City'))
+
     def test_map_font_descenders_in_weynon_priory(self):
         for label in ("Weunon Priori", "Weunon Prioru"):
             self.assertTrue(campaign_map.matches_place("Weynon Priory", label))

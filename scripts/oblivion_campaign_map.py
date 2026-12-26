@@ -3,6 +3,7 @@ import ctypes as c
 import ctypes.util
 from difflib import SequenceMatcher
 import io
+from itertools import product
 import subprocess
 import time
 
@@ -54,6 +55,10 @@ class Text:
 
 def matches_place(destination, label):
     target, text = destination.lower(), label.lower()
+    # Long district names are clipped at the right edge. The first
+    # 30 characters still include the distinctive district or university.
+    if target.startswith('imperial city') and len(target) > 32 and len(text) >= 30:
+        target, text = target[:30], text[:30]
     # The wide map font loses the descender of y at the row boundary.
     # Only repair aligned glyphs in names of the same length.
     if len(target) == len(text):
@@ -100,8 +105,9 @@ def travel(game, destination):
             image = screen()
             # At the scroll limit the last page can be offset by a partial row.
             rows = (*range(76, 257, 18), 250, 232)
-            for y in rows:
-                label = reader.read(image.crop((822, y-8, 1142, y+9)))
+            # Scrolling and font metrics can move the baseline one pixel.
+            for offset, y in product((1, 0), rows):
+                label = reader.read(image.crop((822, y-8+offset, 1142, y+9+offset)))
                 if matches_place(destination, label):
                     pos = game.mark()
                     game.click(935, y)
