@@ -266,6 +266,10 @@ namespace ESM4
         if (mWeaponPoisonEffects.size() > sMaximumCollectionSize)
             throw std::runtime_error("Too many weapon poison applications");
         for (const auto& effect : mWeaponPoisonEffects) effect.validate();
+        if (mTimedMagic.size() > sMaximumCollectionSize)
+            throw std::runtime_error("Too many active TES4 magic effects");
+        for (const auto& effect : mTimedMagic)
+            effect.validate();
         if (mMeleeEnchantmentModifiers.size() > sMaximumCollectionSize)
             throw std::runtime_error("Too many melee enchantment modifiers");
         std::set<std::tuple<ESM::FormKey, ESM::FormKey, std::uint8_t>> meleeModifiers;
@@ -1276,6 +1280,8 @@ namespace ESM4
                 throw std::runtime_error("Timed Fortify effects require schema124");
             if (mVersion < SaveVersion::MeleeEnchantments && !actor.mMeleeEnchantmentModifiers.empty())
                 throw std::runtime_error("Timed melee enchantments require TES4 runtime v117");
+            if (mVersion < SaveVersion::TimedMagic && !actor.mTimedMagic.empty())
+                throw std::runtime_error("TES4 magic effects require runtime schema 134");
             if (mVersion < SaveVersion::TimedWeaponPoison && !actor.mWeaponPoisonEffects.empty())
                 throw std::runtime_error("Timed weapon poison requires schema105");
             if (mVersion < SaveVersion::PotionLight && !actor.mPotionLightEffects.empty())

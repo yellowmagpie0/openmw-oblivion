@@ -7371,6 +7371,32 @@ TEST(ESM4RuntimeState, WeaponPoison104PersistsInstanceAndRejectsLegacyOrStackLos
     EXPECT_TRUE(legacy.mReferences.front().mWeaponPoison.isNull());
 }
 
+TEST(ESM4RuntimeState, TimedMagicRetainsSeparateApplicationsAndRejectsInvalidLifetimes)
+{
+    auto state = makeState();
+    auto& actor = state.mNativeActorValues.emplace_back();
+    actor.mActor = state.mPlayer.mReference;
+    actor.mBase = ESM::FormKey::content("oblivion.esm", 7);
+    actor.mOwner = ESM4::ActorValueOwner::Player;
+    actor.mTimedMagic.push_back({ ESM::FormKey::dynamic("shared-item", 1), ESM4::MagicOrigin::Potion, 1,
+        ESM::fourCC("REHE"), ESM4::AV::Health, 3.f, 8.f, 2.5f });
+    actor.mTimedMagic.push_back({ ESM::FormKey::content("oblivion.esm", 20), ESM4::MagicOrigin::Spell, 2,
+        ESM::fourCC("FOAT"), ESM4::AV::Strength, 10.f, 20.f, 1.f });
+    const auto bytes = state.serializeBinary();
+    const auto decoded = ESM4::RuntimeState::deserializeBinary(bytes);
+    EXPECT_EQ(decoded.mNativeActorValues.front().mTimedMagic, actor.mTimedMagic);
+    EXPECT_EQ(decoded.serializeBinary(), bytes);
+    EXPECT_NE(decoded.canonicalJson().find("timed_magic"), std::string::npos);
+    auto bad = state;
+    bad.mNativeActorValues.front().mTimedMagic.front().mElapsed = 8.f;
+    EXPECT_ANY_THROW(bad.serializeBinary());
+    state.mVersion = 133;
+    EXPECT_ANY_THROW(state.serializeBinary());
+    actor.mTimedMagic.clear();
+    EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary())
+                    .mNativeActorValues.front().mTimedMagic.empty());
+}
+
 TEST(ESM4RuntimeState, CraftedWeaponPoison105RetainsRemainingLifetimeAndRejectsLoss)
 {
     auto state = makeState();

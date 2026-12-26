@@ -139,6 +139,7 @@ namespace ESM4::SaveVersion
     inline constexpr std::uint32_t TimedEffectCaster = 132;
     inline constexpr std::uint32_t ScrollChameleonDuration = 132;
     inline constexpr std::uint32_t PlayerAppearance = 133;
+    inline constexpr std::uint32_t TimedMagic = 134;
 
     // Bound equipment predates script owners. Its original displaced items used
     // the inventory layout immediately before bound sources were introduced.

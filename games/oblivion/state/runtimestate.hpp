@@ -4,6 +4,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <games/oblivion/rules/sequencegroup.hpp>
 #include <games/oblivion/rules/appearance.hpp>
+#include <games/oblivion/rules/timedmagic.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/furnituremarkers.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
@@ -93,7 +94,7 @@ namespace ESM4
     // v126 retains the remaining duration of running scripted self effects.
     // v127 retains scripted cell ownership changes.
     // v128 retains interior resets until the next cell load.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 133;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 134;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -548,6 +549,7 @@ namespace ESM4
         std::vector<PotionAttributeState> mPotionAttributeEffects;
         // v105: recipient-owned landed crafted poison, independent of inventory.
         std::vector<WeaponPoisonState> mWeaponPoisonEffects;
+        std::vector<TimedMagic> mTimedMagic;
         std::vector<PowerUseState> mUsedPowers;
         std::vector<RuntimeMeleeEnchantmentModifier> mMeleeEnchantmentModifiers;
 

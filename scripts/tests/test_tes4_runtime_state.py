@@ -786,6 +786,31 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(state)
 
+    def test_timed_magic134_preserves_independent_applications_and_legacy_absence(self):
+        state = self.combat_controller_state()
+        state["schema_version"] = 134
+        actor = state["native_actor_values"][0]
+        effect = dict(source="dynamic:shared-item:0000000000000001", origin=0, application=1,
+                      code=int.from_bytes(b"REHE", "little"), actor_value=8, magnitude=3., duration=8., elapsed=2.5)
+        actor["timed_magic"] = [effect, dict(effect, application=2, elapsed=0.)]
+        wire = state_io.encode_payload(state)
+        restored = state_io.decode_payload(wire)
+        loaded_actor = next(a for a in restored["native_actor_values"] if a["actor"] == actor["actor"])
+        self.assertEqual(loaded_actor["timed_magic"], actor["timed_magic"])
+        self.assertEqual(state_io.encode_payload(restored), wire)
+        for key, invalid in (("source", "dynamic:player:0000000000000001"), ("origin", 7), ("actor_value", 72),
+                             ("application", 0), ("code", 0), ("elapsed", 8.), ("magnitude", math.nan)):
+            bad = copy.deepcopy(state)
+            bad["native_actor_values"][0]["timed_magic"][0][key] = invalid
+            with self.assertRaises(state_io.RuntimeStateError):
+                state_io.encode_payload(bad)
+        state["schema_version"] = 133
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del actor["timed_magic"]
+        old = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertNotIn("timed_magic", old["native_actor_values"][0])
+
     def test_crafted_weapon_poison105_preserves_elapsed_and_rejects_legacy_loss(self):
         state = self.combat_controller_state()
         state["schema_version"] = 105

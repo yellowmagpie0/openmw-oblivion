@@ -1602,6 +1602,21 @@ namespace ESM4
                         writer.floating(effect.mElapsed);
                     }
                 }
+                if (mVersion >= SaveVersion::TimedMagic)
+                {
+                    writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mTimedMagic.size()));
+                    for (const auto& effect : actor.mTimedMagic)
+                    {
+                        writeKey(writer, effect.mSource);
+                        writer.integer<std::uint8_t>(static_cast<std::uint8_t>(effect.mOrigin));
+                        writer.integer<std::uint32_t>(effect.mApplication);
+                        writer.integer<std::uint32_t>(effect.mCode);
+                        writer.integer<std::uint32_t>(effect.mActorValue);
+                        writer.floating(effect.mMagnitude);
+                        writer.floating(effect.mDuration);
+                        writer.floating(effect.mElapsed);
+                    }
+                }
                 if (mVersion >= SaveVersion::MeleeEnchantments)
                 {
                     writer.integer<std::uint32_t>(static_cast<std::uint32_t>(actor.mMeleeEnchantmentModifiers.size()));
@@ -3089,6 +3104,14 @@ namespace ESM4
                     for (std::uint32_t j = 0; j < count; ++j)
                         actor.mWeaponPoisonEffects.push_back(
                             {nativeKey(), nativeKey(), reader.float32(), reader.float32(), reader.float32()});
+                }
+                if (result.mVersion >= SaveVersion::TimedMagic)
+                {
+                    const auto magicCount = reader.count();
+                    for (std::uint32_t j = 0; j < magicCount; ++j)
+                        actor.mTimedMagic.push_back({ nativeKey(), static_cast<MagicOrigin>(reader.integer<std::uint8_t>()),
+                            reader.integer<std::uint32_t>(), reader.integer<std::uint32_t>(),
+                            reader.integer<std::uint32_t>(), reader.float32(), reader.float32(), reader.float32() });
                 }
                 if (result.mVersion >= SaveVersion::MeleeEnchantments)
                 {
@@ -4879,6 +4902,25 @@ namespace ESM4
                             << "\",\"magnitude\":" << effect.mMagnitude
                             << ",\"duration\":" << effect.mDuration
                             << ",\"elapsed\":" << std::setprecision(std::numeric_limits<double>::max_digits10) << effect.mElapsed << '}';
+                    }
+                    stream << ']';
+                }
+                if (mVersion >= SaveVersion::TimedMagic && !actor.mTimedMagic.empty())
+                {
+                    stream << ",\"timed_magic\":[";
+                    bool first = true;
+                    for (const auto& effect : actor.mTimedMagic)
+                    {
+                        if (!first)
+                            stream << ',';
+                        first = false;
+                        stream << "{\"source\":\"" << escapeJson(effect.mSource.serialize())
+                               << "\",\"origin\":" << static_cast<unsigned>(effect.mOrigin)
+                               << ",\"application\":" << effect.mApplication << ",\"code\":" << effect.mCode
+                               << ",\"actor_value\":" << effect.mActorValue
+                               << std::setprecision(std::numeric_limits<double>::max_digits10)
+                               << ",\"magnitude\":" << effect.mMagnitude << ",\"duration\":" << effect.mDuration
+                               << ",\"elapsed\":" << effect.mElapsed << '}';
                     }
                     stream << ']';
                 }

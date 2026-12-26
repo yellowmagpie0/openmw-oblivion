@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 133
+CURRENT_VERSION = 134
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -1346,6 +1346,23 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
                     or native_float(effect["magnitude"]) != 1 or native_float(effect["duration"]) != 5
                     or not 0 <= native_float(effect["elapsed"]) < 5):
                 raise RuntimeStateError("Invalid timed weapon poison ownership or lifetime")
+
+        timed_magic = check_collection(actor.get("timed_magic", []), "active magic effects")
+        if timed_magic and version < 134:
+            raise RuntimeStateError("Active magic effects require schema 134")
+        for effect in timed_magic:
+            if not isinstance(effect, dict) or set(effect) != {
+                    "source", "origin", "application", "code", "actor_value", "magnitude", "duration", "elapsed"}:
+                raise RuntimeStateError("Invalid active magic fields")
+            native_key(effect["source"])
+            if (not effect["source"].startswith(("dynamic:shared-item:", "content:"))
+                    or any(type(effect[k]) is not int for k in ("origin", "application", "code", "actor_value"))
+                    or not 0 <= effect["origin"] <= 6
+                    or not 0 < effect["application"] <= 0xffffffff or not 0 < effect["code"] <= 0xffffffff
+                    or not (0 <= effect["actor_value"] < 72 or effect["actor_value"] == 0xffffffff)
+                    or not 0 <= native_float(effect["magnitude"]) <= 65535
+                    or not 0 <= native_float(effect["elapsed"]) < native_float(effect["duration"]) <= 65535):
+                raise RuntimeStateError("Invalid active magic source, magnitude or lifetime")
 
         modifiers = check_collection(actor.get("melee_enchantment_modifiers", []), "melee enchantment modifier list")
         if modifiers and version < 117:
@@ -3573,6 +3590,14 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
                             "elapsed": reader.unpack("<f")} for _ in range(reader.count())]
                 if poisons:
                     actor["weapon_poison_effects"] = poisons
+            if version >= 134:
+                timed_magic = [{"source": reader.string(), "origin": reader.unpack("<B"),
+                                "application": reader.unpack("<I"), "code": reader.unpack("<I"),
+                                "actor_value": reader.unpack("<I"), "magnitude": reader.unpack("<f"),
+                                "duration": reader.unpack("<f"), "elapsed": reader.unpack("<f")}
+                               for _ in range(reader.count())]
+                if timed_magic:
+                    actor["timed_magic"] = timed_magic
             if version >= 117:
                 modifiers = [{"enchantment": reader.string(), "other_actor": reader.string(),
                               "actor_value": reader.unpack("<B"), "delta": reader.unpack("<f"),
@@ -4664,6 +4689,16 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                     writer.pack("<f", effect["magnitude"])
                     writer.pack("<f", effect["duration"])
                     writer.pack("<f", effect["elapsed"])
+            if version >= 134:
+                timed_magic = actor.get("timed_magic", [])
+                writer.pack("<I", len(timed_magic))
+                for effect in timed_magic:
+                    writer.string(effect["source"])
+                    writer.pack("<B", effect["origin"])
+                    for key in ("application", "code", "actor_value"):
+                        writer.pack("<I", effect[key])
+                    for key in ("magnitude", "duration", "elapsed"):
+                        writer.pack("<f", effect[key])
             if version >= 117:
                 modifiers = actor.get("melee_enchantment_modifiers", [])
                 writer.pack("<I", len(modifiers))
