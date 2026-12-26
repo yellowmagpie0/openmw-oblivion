@@ -8,6 +8,35 @@ import oblivion_ui_regression as ui
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_page_checks_reject_lost_background_filter_and_tinted_avatar(self):
+        # Keep the pixel checks independent of the optional image library.
+        class Patch:
+            width = height = 1
+
+            def __init__(self, color):
+                self.color = color
+
+            def load(self):
+                return {(0, 0): self.color}
+
+            def resize(self, _):
+                return self
+
+        def sample(name, box, centered=False):
+            tinted = name in ("wait", "stats", "inventory", "magic", "pause") and box[1] == 24
+            if (name, box[1]) == fault:
+                tinted = not tinted
+            return Patch((142, 121, 82) if tinted else (100, 100, 109))
+
+        for fault, failure in ((("stats", 24), "stats background tint"),
+                               (("wait-cancel", 24), "wait-cancel background tint"),
+                               (("inventory", 288), "character preview on inventory")):
+            with self.subTest(fault=fault), mock.patch.object(ui, "_screen_crop", return_value=sample), \
+                    mock.patch.object(ui, "_difference", return_value=30), \
+                    mock.patch.object(ui, "_parchment_fraction", side_effect=[0.8, 0.0, 0.9, 0.9, 0.0]), \
+                    self.assertRaisesRegex(ValueError, failure):
+                ui.inspect_pages(Path(), "wide", True)
+
     def test_each_run_requires_text_measurements_and_rejects_clipped_labels(self):
         for run, extra in ((ui.build_scenario("wide", False), "questaddedmenu"),
                            (ui.build_scenario("standard", True), "mainmenu"),
@@ -61,6 +90,8 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertEqual(screens[1:3], ["title.png", "continue.png" if resume else "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)
                     self.assertEqual("reload.png" in screens, resume)
+                    self.assertEqual(screens[-10:-7], ["wait.png", "wait-max.png", "wait-cancel.png"])
+                    self.assertIn("TES4 UI text check: menu=sleepwaitmenu labels=[1-9]", run["expected_log"])
                     self.assertEqual(screens[-7:], [f"{page}.png" for page in
                                      ("stats", "inventory", "magic", "map", "journal", "pause", "quit")])
                     self.assertIn("Quitting peacefully", run["expected_log"])

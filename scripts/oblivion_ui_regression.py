@@ -50,7 +50,7 @@ def build_scenario(profile: str, resume: bool) -> dict:
     actions = []
     expected = ["Selected game profile: oblivion", "Quitting peacefully"]
     creation = () if resume else ("racesexmenu", "texteditmenu", "questaddedmenu")
-    expected.extend(text_checks("mainmenu", "loadingmenu", "messagemenu", "pausemenu", *creation))
+    expected.extend(text_checks("mainmenu", "loadingmenu", "messagemenu", "pausemenu", "sleepwaitmenu", *creation))
     zoom = min(width / 1280, height / 960)
 
     def wait(pattern):
@@ -115,6 +115,12 @@ def build_scenario(profile: str, resume: bool) -> dict:
         key("Return")
         wait("'Autosave' is saved")
         snap("hud")
+    key("t")
+    snap("wait")
+    key("End")
+    snap("wait-max")
+    key("Escape")
+    snap("wait-cancel")
     for shortcut, screen in (("F1", "stats"), ("F2", "inventory"), ("F3", "magic"), ("F4", "map")):
         key(shortcut)
         snap(screen)
@@ -246,6 +252,19 @@ def _parchment_fraction(region):
     return total / (region.width * region.height)
 
 
+def _tint_fraction(region):
+    # The menu shader preserves luminance. A pixel's channel differences
+    # are constant except near black (clipped blue) or white. Allow for
+    # 8-bit rounding, dithering and filtering at geometry boundaries.
+    pixels = region.load()
+    count = 0
+    for y in range(region.height):
+        for x in range(region.width):
+            r, g, b = pixels[x, y]
+            count += 18 <= r - g <= 24 and 31 <= g - b <= 51
+    return count / (region.width * region.height)
+
+
 def inspect_focus(folder: Path, profile: str) -> dict:
     """Check tab selection, keyboard wrap, tooltip placement and mouse handoff."""
     crop = _screen_crop(folder, profile)
@@ -309,6 +328,25 @@ def inspect_pages(folder: Path, profile: str, resume: bool) -> dict:
         different("race", "khajiit", (705, 250, 1220, 905))
         parchment("quest", center, 0.65, centered=True)
     parchment("reload" if resume else "hud", center, 0, 0.15, centered=True)
+    for name in ("wait", "wait-max"):
+        parchment(name, (-279, 335, 279, 600), 0.70, centered=True)
+    different("wait", "wait-max", (-187, 388, -127, 435), True)
+    parchment("wait-cancel", center, 0, 0.15, centered=True)
+    # Sample a strip of the prison wall clear of the paper and avatar.
+    for name in ("wait", "stats", "inventory", "magic", "pause", "wait-cancel", "reload" if resume else "quest"):
+        tinted = name in ("wait", "stats", "inventory", "magic", "pause")
+        fraction = _tint_fraction(crop(name, (140, 24, 1010, 81)))
+        if (tinted and fraction < 0.80) or (not tinted and fraction > 0.15):
+            raise ValueError(f"Unexpected {name} background tint coverage {fraction:.2%}")
+        results[name + "-tint"] = round(fraction, 3)
+    width, height, _ = PROFILES[profile]
+    screen_width = width / min(width / 1280, height / 960)
+    for name in ("stats", "inventory", "magic"):
+        box = (0.675 * screen_width, 288, 0.90 * screen_width, 826)
+        fraction = _tint_fraction(crop(name, box))
+        if fraction > 0.70:
+            raise ValueError(f"Missing or tinted character preview on {name} ({fraction:.2%} background)")
+        results[name + "-preview"] = round(1 - fraction, 3)
     for page in ("stats", "inventory", "magic", "map", "journal"):
         parchment(page, (130, 865, 595, 932), 0.18)
     for page in ("stats", "inventory", "magic"):
