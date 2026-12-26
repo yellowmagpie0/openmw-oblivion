@@ -2075,6 +2075,14 @@ namespace
         {
             return MWWorld::scriptHost(mFixture.mWorld)->scriptVariable(key(0xb02), 1).value_or(0);
         }
+        std::int64_t defaultActions()
+        {
+            const auto* state = MWWorld::Game::findSavedReference(mFixture.mWorld, key(0xb02));
+            if (!state)
+                return 0;
+            const auto it = state->mCustomState.find("activation_count");
+            return it == state->mCustomState.end() ? 0 : std::get<std::int64_t>(it->second);
+        }
         void ready()
         {
             auto& ai = *MWMechanics::packageService(mFixture.mWorld);
@@ -2274,8 +2282,9 @@ TEST(OblivionTutorialAction, DefaultPlayerActivationInsideOnActivateDoesNotReent
     for (bool shifted : {false, true})
     {
         TestingOpenMW::InventoryWindowManager windows;
-        int defaultActions = 0;
-        windows.mMessageCallback = [&](std::string_view, MWGui::ShowInDialogueMode) { ++defaultActions; };
+        windows.mMessageCallback = [](std::string_view text, MWGui::ShowInDialogueMode) {
+            ADD_FAILURE() << "Unexpected switch notification " << text;
+        };
         SwitchFixture f(shifted, false, {}, 0, false, {},
             "scn TestSwitchScript\nshort calls\nbegin onActivate\n"
             "set calls to calls + 1\nActivate\nend\n");
@@ -2287,14 +2296,15 @@ TEST(OblivionTutorialAction, DefaultPlayerActivationInsideOnActivateDoesNotReent
         const ObScript::ReferenceValue player{ESM::FormKey::dynamic("player", 1), "player"};
         scripts.call("Activate", {}, {player, std::int64_t(1)}, context, {});
         EXPECT_EQ(f.calls(), 1);
+        EXPECT_EQ(f.defaultActions(), 1);
         scripts.call("Activate", {}, {player, std::int64_t(0)}, context, {});
         EXPECT_EQ(f.calls(), 1);
-        EXPECT_EQ(defaultActions, 2);
+        EXPECT_EQ(f.defaultActions(), 2);
         // The Black Door calls Activate from GameMode after its password prompt.
         // By then the OnActivate callback and its action reference are gone.
         scripts.call("Activate", {}, {}, context, {});
         EXPECT_EQ(f.calls(), 1);
-        EXPECT_EQ(defaultActions, 3);
+        EXPECT_EQ(f.defaultActions(), 3);
     }
 }
 
@@ -2492,8 +2502,9 @@ TEST(OblivionTutorialAction, MagicEffectHitReturnStopsTheLaterCatchAllBlock)
 TEST(OblivionTutorialAction, UnsupportedMembraneVisualsDoNotBlockDefaultActivation)
 {
     TestingOpenMW::InventoryWindowManager windows;
-    int defaultActions = 0;
-    windows.mMessageCallback = [&](std::string_view, MWGui::ShowInDialogueMode) { ++defaultActions; };
+    windows.mMessageCallback = [](std::string_view text, MWGui::ShowInDialogueMode) {
+        ADD_FAILURE() << "Unexpected switch notification " << text;
+    };
     const auto shader = record(ESM4::REC_EFSH, 0xe00,
         sub(ESM::fourCC("EDID"), std::string("TestMembrane\0", 13))
         + sub(ESM::fourCC("DATA"), bytes(std::uint32_t{ESM4::EffectShaderData::NoParticles})
@@ -2506,7 +2517,7 @@ TEST(OblivionTutorialAction, UnsupportedMembraneVisualsDoNotBlockDefaultActivati
     fixture.mFixture.mEnvironment.setWindowManager(windows);
     world.initializePhysics(new osg::Group);
     fixture.mSwitch.getClass().activate(fixture.mSwitch, world.getPlayerPtr())->execute(world.getPlayerPtr());
-    EXPECT_EQ(defaultActions, 1);
+    EXPECT_EQ(fixture.defaultActions(), 1);
 }
 
 TEST(OblivionTutorialAction, PlacedSwitchUsesActualActorAndCommitsOnceAfterIteration)
