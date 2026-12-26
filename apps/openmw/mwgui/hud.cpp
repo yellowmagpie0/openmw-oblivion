@@ -827,6 +827,19 @@ namespace MWGui
         mSpellBox->setUserString("ToolTipType", "ItemPtr");
         mSpellBox->setUserData(MWWorld::Ptr(item));
 
+        // A scroll keeps its inventory artwork in the list and its
+        // tooltip still describes the item. The HUD shows its effect.
+        auto& world = *MWBase::Environment::get().getWorld();
+        if (const auto* rules = presentationRules(world))
+        {
+            const auto display = rules->mDisplay(world, item.getCellRef().getRefId());
+            if (!display.mIcon.empty())
+            {
+                mSpellImage->setSpellIcon(Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(display.mIcon),
+                    *MWBase::Environment::get().getResourceSystem()->getVFS()));
+                return;
+            }
+        }
         mSpellImage->setItem(item);
     }
 
