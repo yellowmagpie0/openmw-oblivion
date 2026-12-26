@@ -7,6 +7,7 @@
 #include <apps/openmw/mwgui/spellwindow.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <components/esm4/loadingr.hpp>
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
 
 #include <MyGUI_Window.h>
@@ -90,11 +91,14 @@ namespace Oblivion::Ui
                 std::set<ESM::RefId> seen;
                 for (const auto& active : rules->mActive(world))
                 {
-                    const auto* spell = world.getStore().get<ESM4::Spell>().search(active.mId);
-                    if (!spell || !seen.insert(active.mId).second)
+                    auto effects = effectsForRecord(world.getStore(), active.mId);
+                    if (effects.empty() || !seen.insert(active.mId).second)
                         continue;
+                    // Eating an ingredient only applies its first effect.
+                    if (world.getStore().get<ESM4::Ingredient>().search(active.mId))
+                        effects = effects.first(1);
                     const auto details = rules->mDisplay(world, active.mId);
-                    auto lines = mPopup.describe(spell->mEffects, details.mDescription);
+                    auto lines = mPopup.describe(effects, details.mDescription);
                     for (std::size_t i = 0; i < lines.size(); ++i)
                     {
                         Entry row;
@@ -103,7 +107,7 @@ namespace Oblivion::Ui
                         row.mSpell.mName = lines[i].mText;
                         row.mSpell.mId = active.mId;
                         row.mEffects.push_back(std::move(lines[i]));
-                        const auto& effect = spell->mEffects[i];
+                        const auto& effect = effects[i];
                         if (effect.mMagnitude)
                             row.mMagnitude = std::to_string(effect.mMagnitude);
                         if (active.mRemaining)

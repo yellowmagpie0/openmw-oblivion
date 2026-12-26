@@ -3,6 +3,7 @@
 
 #include <array>
 #include <memory>
+#include <vector>
 
 #include "mapwindow.hpp"
 #include "menuview.hpp"
@@ -85,6 +86,8 @@ namespace MWGui
         bool mShowSneak = false;
         bool mOwned = false;
         void updateViews();
+        void updateEffectViews();
+        std::vector<ESM::RefId> mEffectViewIds;
 
         struct EventRow
         {

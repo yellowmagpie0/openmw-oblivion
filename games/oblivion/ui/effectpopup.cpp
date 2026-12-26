@@ -30,6 +30,15 @@ namespace Oblivion::Ui
             return {};
         const auto& store = MWBase::Environment::get().getWorld()->getStore();
         const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, item.getCellRef().getRefId());
+        return effectsForRecord(store, id);
+    }
+
+    std::span<const ESM4::SpellEffect> effectsForRecord(const MWWorld::ESMStore& store, const ESM::RefId& id)
+    {
+        if (const auto* spell = store.get<ESM4::Spell>().search(id))
+            return spell->mEffects;
+        if (const auto* enchantment = store.get<ESM4::Enchantment>().search(id))
+            return enchantment->mEffects;
         if (const auto* potion = store.get<ESM4::Potion>().search(id))
             return potion->mEffects;
         if (const auto* ingredient = store.get<ESM4::Ingredient>().search(id))
@@ -46,6 +55,28 @@ namespace Oblivion::Ui
         if (!enchantment.isZeroOrUnset())
             if (const auto* record = store.get<ESM4::Enchantment>().search(enchantment))
                 return record->mEffects;
+        return {};
+    }
+
+    std::string effectIcon(const MWWorld::ESMStore& store, std::uint32_t code)
+    {
+        const auto& definitions = store.get<ESM4::EffectSetting>();
+        for (const auto& candidate : definitions)
+        {
+            if (candidate.mEffectCode != code || definitions.search(candidate.mId) != &candidate
+                || (candidate.mFlags & ESM4::Rec_Deleted))
+                continue;
+            for (const auto& sub : candidate.mSubRecords)
+            {
+                if (sub.mType != ESM::fourCC("ICON") || sub.mData.empty())
+                    continue;
+                std::string path(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
+                if (const auto terminator = path.find('\0'); terminator != std::string::npos)
+                    path.resize(terminator);
+                return path;
+            }
+            break;
+        }
         return {};
     }
 
@@ -81,20 +112,12 @@ namespace Oblivion::Ui
                         ? *effect.mScriptEffect->mName : candidate.mFullName;
                     if (effect.mMagnitude)
                         line.mText += " " + std::to_string(effect.mMagnitude);
-                    if (effect.mDuration)
+                    if (effect.mDuration && mView)
                         line.mText += "  " + mView->string("_duration") + " " + std::to_string(effect.mDuration);
                 }
-                for (const auto& sub : candidate.mSubRecords)
-                {
-                    if (sub.mType != ESM::fourCC("ICON") || sub.mData.empty())
-                        continue;
-                    std::string path(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
-                    if (const auto terminator = path.find('\0'); terminator != std::string::npos)
-                        path.resize(terminator);
-                    if (!path.empty())
-                        line.mIcon = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(path), mVfs).value();
-                    break;
-                }
+                if (const auto icon = effectIcon(MWBase::Environment::get().getWorld()->getStore(), effect.mId);
+                    !icon.empty())
+                    line.mIcon = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(icon), mVfs).value();
                 break;
             }
             if (!line.mText.empty())

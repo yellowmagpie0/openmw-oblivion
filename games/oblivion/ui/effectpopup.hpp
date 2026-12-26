@@ -2,6 +2,7 @@
 
 #include <apps/openmw/mwgui/menuview.hpp>
 #include <components/esm4/loadspel.hpp>
+#include <components/esm/refid.hpp>
 
 #include <span>
 #include <vector>
@@ -9,6 +10,7 @@
 namespace MWWorld
 {
     class Ptr;
+    class ESMStore;
 }
 
 namespace Oblivion::Ui
@@ -19,6 +21,8 @@ namespace Oblivion::Ui
         std::string mIcon;
     };
 
+    std::string effectIcon(const MWWorld::ESMStore& store, std::uint32_t code);
+    std::span<const ESM4::SpellEffect> effectsForRecord(const MWWorld::ESMStore& store, const ESM::RefId& id);
     std::span<const ESM4::SpellEffect> effectsForItem(const MWWorld::Ptr& item);
 
     class EffectPopup

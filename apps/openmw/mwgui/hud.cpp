@@ -205,6 +205,51 @@ namespace MWGui
         return true;
     }
 
+    void HUD::updateEffectViews()
+    {
+        auto& world = *MWBase::Environment::get().getWorld();
+        const auto* rules = presentationRules(world);
+        if (!rules)
+            return;
+        auto& view = *mStatusView;
+        std::size_t index = 0;
+        if (mEffectBox->getVisible())
+        {
+            for (const auto& active : rules->mActive(world))
+            {
+                // Permanent racial and birthsign abilities belong on the
+                // Active Effects page. Keep the HUD for expiring effects.
+                if (!active.mRemaining)
+                    continue;
+                const auto tile = "effect" + std::to_string(index);
+                if (index == mEffectViewIds.size())
+                {
+                    if (!view.instantiate("icon_template", "magic_icons", tile))
+                        break;
+                    view.set(tile, "user0", index);
+                    view.set(tile, "zoom", -1);
+                    mEffectViewIds.emplace_back();
+                }
+                if (mEffectViewIds[index] != active.mId)
+                {
+                    const auto display = rules->mDisplay(world, active.mId);
+                    std::string path;
+                    if (!display.mIcon.empty())
+                        path = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(display.mIcon),
+                            *MWBase::Environment::get().getResourceSystem()->getVFS()).value();
+                    view.set(tile, "filename", std::move(path));
+                    mEffectViewIds[index] = active.mId;
+                }
+                view.set(tile, "visible", 2);
+                view.set(tile, "user1", std::ceil(*active.mRemaining));
+                view.set(tile, "alpha", std::clamp(*active.mRemaining * 255.f, 0.f, 255.f));
+                ++index;
+            }
+        }
+        for (; index < mEffectViewIds.size(); ++index)
+            view.set("effect" + std::to_string(index), "visible", 1);
+    }
+
     void HUD::updateViews()
     {
         const auto& size = MyGUI::RenderManager::getInstance().getViewSize();
@@ -272,6 +317,7 @@ namespace MWGui
         const auto player = world.getPlayerPtr();
         if (!player.isEmpty() && player.isInCell())
         {
+            updateEffectViews();
             const auto forward = world.getCamera()->getOrient() * osg::Vec3f(0, 1, 0);
             const auto degrees = [](float x, float y) {
                 return std::fmod(osg::RadiansToDegrees(std::atan2(x, y)) + 360.f, 360.f);
@@ -592,7 +638,8 @@ namespace MWGui
             mWeaponSpellBox->setPosition(mWeaponSpellBox->getPosition() + MyGUI::IntPoint(0, 20));
         }
 
-        mSpellIcons->updateWidgets(mEffectBox, true);
+        if (!mStatusView)
+            mSpellIcons->updateWidgets(mEffectBox, true);
 
         if (mEnemyActor.isSet() && mEnemyHealth->getVisible())
         {
@@ -968,6 +1015,7 @@ namespace MWGui
 
     void HUD::clear()
     {
+        std::fill(mEffectViewIds.begin(), mEffectViewIds.end(), ESM::RefId{});
         for (auto& row : mEventRows)
         {
             row.mTimeLeft = 0.f;

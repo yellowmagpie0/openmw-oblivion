@@ -1,6 +1,9 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "windows.hpp"
+#include "effectpopup.hpp"
+#include <components/esm4/loadalch.hpp>
+#include <components/esm4/loadingr.hpp>
 #include "itemdetails.hpp"
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
@@ -193,35 +196,79 @@ namespace Oblivion
 
         MWGui::SpellDisplay display(MWBase::World& world, const ESM::RefId& id)
         {
-            const auto* spell = world.getStore().get<ESM4::Spell>().find(id);
-            auto result = MWWorld::describeOblivionPlayerSpell(world, *spell);
-            return { spell->mFullName, std::move(result.mDescription), std::move(result.mIcon) };
+            const auto& store = world.getStore();
+            if (const auto* spell = store.get<ESM4::Spell>().search(id))
+            {
+                auto result = MWWorld::describeOblivionPlayerSpell(world, *spell);
+                return { spell->mFullName, std::move(result.mDescription), std::move(result.mIcon) };
+            }
+            MWGui::SpellDisplay result;
+            if (const auto effects = Ui::effectsForRecord(store, id); !effects.empty())
+                result.mIcon = Ui::effectIcon(store, effects.front().mId);
+            return result;
         }
 
         std::vector<MWGui::ActiveIcon> active(MWBase::World& base)
         {
             std::vector<MWGui::ActiveIcon> result;
             auto* world = dynamic_cast<MWWorld::World*>(&base);
-            const auto showNativeSpell = [&](const ESM::FormKey& key, std::optional<float> remaining) {
-                if (const auto* spell = base.getStore().search<ESM4::Spell>(key))
-                    result.push_back({ ESM::RefId(spell->mId), spell->mFullName, remaining });
+            // Keep one icon per source. A source can apply more than one
+            // modifier and can outlive the inventory stack it came from.
+            std::map<ESM::FormKey, std::optional<float>> sources;
+            const auto addTimed = [&](const ESM::FormKey& key, float remaining) {
+                if (remaining > 0)
+                {
+                    auto& time = sources[key];
+                    time = std::max(time.value_or(0.f), remaining);
+                }
             };
             if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
                 for (const auto& key : scripts->playerScriptedAbilities())
-                    showNativeSpell(key, {});
+                    sources.try_emplace(key);
             if (const auto* combat = world ? MWMechanics::combatService(*world) : nullptr)
                 if (const auto* values = combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
                 {
-                    std::map<ESM::FormKey, float> timers;
+                    if (values->mPassiveAbilities)
+                        for (const auto& ability : *values->mPassiveAbilities)
+                            sources.try_emplace(ability.mSpell);
                     for (const auto& effect : values->mFortifyEffects)
-                    {
-                        float& remaining = timers[effect.mSpell];
-                        remaining = std::max(remaining, effect.mRemaining);
-                    }
-                    for (const auto& [key, remaining] : timers)
-                        showNativeSpell(key, remaining);
+                        addTimed(effect.mSpell, effect.mRemaining);
+                    for (const auto& effect : values->mFireWeakness)
+                        addTimed(effect.mSpell, effect.mRemaining);
+                    for (const auto& effect : values->mSpellChameleon)
+                        addTimed(effect.mSpell, effect.mRemaining);
+                    for (const auto* effect : { &values->mBuoyancy, &values->mFrostShell })
+                        if (*effect)
+                            addTimed((*effect)->mSpell, (*effect)->mRemaining);
+                    for (const auto& effect : values->mScrollChameleon)
+                        addTimed(effect.mScroll, effect.mDuration - effect.mElapsed);
+                    for (const auto& effect : values->mPotionAttributeEffects)
+                        addTimed(effect.mPotion, effect.mDuration - effect.mElapsed);
+                    for (const auto& effect : values->mPotionLightEffects)
+                        addTimed(effect.mPotion, effect.mDuration - effect.mElapsed);
+                    for (const auto& effect : values->mIngredientRestoration)
+                        addTimed(effect.mIngredient, effect.mDuration - effect.mElapsed);
+                    for (const auto& effect : values->mMeleeEnchantmentModifiers)
+                        addTimed(effect.mEnchantment, effect.mRemaining);
                 }
 
+            const auto& store = base.getStore();
+            for (const auto& [key, remaining] : sources)
+            {
+                const auto add = [&](const auto* record) {
+                    result.push_back({ ESM::RefId(record->mId), record->mFullName, remaining });
+                };
+                if (const auto* spell = store.search<ESM4::Spell>(key))
+                    add(spell);
+                else if (const auto* book = store.search<ESM4::Book>(key))
+                    add(book);
+                else if (const auto* potion = store.search<ESM4::Potion>(key))
+                    add(potion);
+                else if (const auto* ingredient = store.search<ESM4::Ingredient>(key))
+                    add(ingredient);
+                else if (const auto* enchantment = store.search<ESM4::Enchantment>(key))
+                    add(enchantment);
+            }
             return result;
         }
 
