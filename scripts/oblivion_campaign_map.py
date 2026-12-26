@@ -92,6 +92,9 @@ def travel(game, destination):
                 red, _, blue = button.convert('RGB').split()
                 gold = reader.read(ImageChops.subtract(red, blue))
                 label = ''.join(ch for ch in gold.lower() if ch.isalpha())
+            if max(SequenceMatcher(None, label, mode).ratio() for mode in ('world', 'local')) < .72:
+                # Line segmentation can discard the entire button on a bright background.
+                label = ''.join(ch for ch in reader.read(button, 8).lower() if ch.isalpha())
             if SequenceMatcher(None, label, 'local').ratio() >= .72:
                 break
             if SequenceMatcher(None, label, 'world').ratio() >= .72:

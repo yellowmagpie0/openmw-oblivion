@@ -24,6 +24,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 74 cleared 36 chapters without retries. Both normal and
+gold-only OCR returned empty text for World in Elven Gardens. Single
+word mode read Warld. Run 793 verified two arrivals at the Arcane
+University and exposed a separate topic selection issue.
+
 The same font change affected later loot. Probes 782, 783, 785 and
 786 missed Kastav’s key, the Miscarcand key, the Bands and a Sigil Key.
 Runs 787, 789 and 790 passed Warden, Chosen Bands and Breaker Key

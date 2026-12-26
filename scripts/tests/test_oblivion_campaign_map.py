@@ -51,6 +51,20 @@ class MapTest(unittest.TestCase):
         campaign_map.travel(game, 'Cheydinhal - West Gate')
         game.click.assert_any_call(935, 94)
 
+    @patch.object(campaign_map.time, 'sleep')
+    @patch.object(campaign_map, 'screen')
+    @patch.object(campaign_map, 'Text')
+    def test_single_word_mode_recovers_a_blank_world_button(self, reader, screen, sleep):
+        from PIL import Image
+        button = Image.new('RGB', (75, 19))
+        screen.return_value.crop.return_value = button
+        reader.return_value.read.side_effect = ['', '', 'Warld |', 'Local', 'Kvatch']
+        game = Mock()
+        game.wait.return_value = {1: 'Kvatch'}
+        campaign_map.travel(game, 'Kvatch')
+        reader.return_value.read.assert_any_call(button, 8)
+        game.click.assert_any_call(1212, 247)
+
     def test_clipped_district_names_still_identify_one_destination(self):
         places = {
             'Imperial City Elven Gardens District': 'Imperial Citu Elwen Gardens Distt',
