@@ -11,6 +11,19 @@ import oblivion_campaign_runtime as runtime
 
 
 class SelectionTest(unittest.TestCase):
+    @patch.object(runtime.time, 'sleep')
+    def test_wait_uses_one_hour_key_increments_and_checks_elapsed_time(self, sleep):
+        for hours in (1, 8, 21, 24):
+            with self.subTest(hours=hours):
+                game = Mock()
+                game.wait.return_value = (None, '0')
+                runtime.Game.rest(game, hours)
+                if hours == 1:
+                    game.x.assert_not_called()
+                else:
+                    game.x.assert_called_once_with('key', '--repeat', hours - 1, '--delay', 120, 'Up')
+                game.wait.assert_called_with(game.mark.return_value, rf'completed={hours} total={hours}\b', 150)
+
     def test_death_between_actions_is_not_hidden_by_the_next_log_mark(self):
         process = Mock()
         process.poll.return_value = None

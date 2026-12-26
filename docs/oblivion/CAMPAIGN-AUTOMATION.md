@@ -24,6 +24,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 72 reached First Edition. The new font shifted the wait
+slider, so seven clicks advanced 22 hours instead of seven. On both
+Scholar saves, runs 776 and 777 used Up to wait eight hours and
+verified Sponsor on the first try. Brotherhood run 541 waited 21 hours
+and verified Observed and Knife on attempt one with the same runtime.
+
 Main CTest 71 stopped at the Elven Gardens after 26 chapters.
 Probe 774 showed the new font clipped long district names. Reading
 both row baselines and comparing the visible 30-character prefix for
