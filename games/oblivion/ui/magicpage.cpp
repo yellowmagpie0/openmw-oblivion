@@ -11,7 +11,9 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwgui/presentationrules.hpp>
+#include <apps/openmw/mwgui/quickkeyresources.hpp>
 #include <apps/openmw/mwgui/spellwindow.hpp>
+#include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -100,6 +102,7 @@ namespace Oblivion::Ui
             int mGroup = 0;
             int mTab = 1;
             std::vector<EffectLine> mEffects;
+            std::string mItemIcon;
             std::string mMagnitude;
             std::string mTime;
             std::string mSource;
@@ -124,7 +127,10 @@ namespace Oblivion::Ui
                     std::vector<ESM4::SpellEffect> effects;
                     if (row.mSpell.mType == Spell::Type_EnchantedItem)
                     {
-                        effects = effectsForItem(row.mSpell.mItem);
+                        const auto& item = row.mSpell.mItem;
+                        effects = effectsForItem(item);
+                        if (const auto icon = item.getClass().getInventoryIcon(item); !icon.empty())
+                            row.mItemIcon = QuickKeyResources::inventoryIcon(icon, *mMenus.mVfs).value();
                         row.mGroup = 4;
                     }
                     else if (row.mSpell.mId.is<ESM::GeneratedRefId>())
@@ -275,7 +281,8 @@ namespace Oblivion::Ui
                 mView->set(tile, "user3", row.mMagnitude);
                 mView->set(tile, "user4", row.mTime);
                 mView->set(tile, "user5", spell.mCostColumn);
-                mView->set(tile, "user6", row.mEffects.empty() ? "" : row.mEffects.front().mIcon);
+                mView->set(tile, "user6", !row.mItemIcon.empty() || row.mEffects.empty()
+                    ? row.mItemIcon : row.mEffects.front().mIcon);
                 mView->set(tile, "user7", row.mGroup);
                 mView->set(tile, "user8", 2);
                 mView->set(tile, "user9", row.mTab - 1);

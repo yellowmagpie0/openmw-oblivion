@@ -268,7 +268,8 @@ namespace Oblivion
             for (auto it = inventory.begin(); it != inventory.end(); ++it)
             {
                 const auto* book = store.get<ESM4::Book>().search(it->getCellRef().getRefId());
-                if (!book || !MWWorld::resolveOblivionScrollEnchantment(store, *book))
+                const auto* enchantment = book ? MWWorld::resolveOblivionScrollEnchantment(store, *book) : nullptr;
+                if (!enchantment)
                     continue;
                 const auto description = MWWorld::describeOblivionScroll(world, *it);
                 const auto name = std::string(it->getClass().getName(*it));
@@ -282,9 +283,9 @@ namespace Oblivion
                 entry.mName = name;
                 entry.mCount = it->getCellRef().getCount();
                 entry.mSelected = inventory.getSelectedEnchantItem() == it;
-                // A scroll spends an item, never the enchantment's base
-                // cost in magicka.
-                entry.mCostColumn = "0";
+                // The original menu displays ENIT cost (e.g. Flash Bolt
+                // shows 52). Releasing the scroll still costs zero magicka.
+                entry.mCostColumn = std::to_string(enchantment->mData->mCost);
                 out.push_back(std::move(entry));
             }
         }
