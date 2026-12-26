@@ -100,6 +100,7 @@ namespace Oblivion
                 Ui::createPlayerMenu,
                 Ui::createDialog,
                 Ui::createWindow,
+                Ui::createCountDialog,
             };
             return &assets;
         }

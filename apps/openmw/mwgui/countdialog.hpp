@@ -1,7 +1,7 @@
 #ifndef MWGUI_COUNTDIALOG_H
 #define MWGUI_COUNTDIALOG_H
 
-#include "windowbase.hpp"
+#include "gamedialog.hpp"
 
 namespace Gui
 {
@@ -10,17 +10,26 @@ namespace Gui
 
 namespace MWGui
 {
-    class CountDialog : public WindowModal
+    class CountDialog : public GameDialog
     {
     public:
-        CountDialog();
-        void openCountDialog(const std::string& item, const std::string& message, const int maxCount);
-        void setCount(int count);
+        using GameDialog::GameDialog;
+        virtual void openCountDialog(const std::string& item, const std::string& message, int maxCount) = 0;
+        virtual void setCount(int count) = 0;
 
         /** Event : Ok button was clicked.\n
             signature : void method(MyGUI::Widget* sender, std::size_t count)\n
         */
         MyGUI::delegates::MultiDelegate<MyGUI::Widget*, std::size_t> eventOkClicked;
+    };
+
+    class ClassicCountDialog final : public CountDialog
+    {
+    public:
+        ClassicCountDialog();
+        void openCountDialog(const std::string& item, const std::string& message, int maxCount) override;
+        void setCount(int count) override;
+        bool keyPress(MyGUI::KeyCode, bool) override { return false; }
 
     private:
         MyGUI::ScrollBar* mSlider;

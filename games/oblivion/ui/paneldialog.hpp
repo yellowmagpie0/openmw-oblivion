@@ -9,27 +9,28 @@
 
 namespace Oblivion::Ui
 {
-    class PanelDialog : public MWGui::GameDialog
+    template <class Base>
+    class BasicPanelDialog : public Base
     {
     public:
         void onOpen() override
         {
-            GameDialog::onOpen();
+            Base::onOpen();
             const auto size = MyGUI::RenderManager::getInstance().getViewSize();
-            setCoord(0, 0, size.width, size.height);
+            this->setCoord(0, 0, size.width, size.height);
             mPanel->open();
         }
 
         void onClose() override
         {
             mPanel->close();
-            GameDialog::onClose();
+            Base::onClose();
         }
 
         void onResChange(int width, int height) override
         {
-            setCoord(0, 0, width, height);
-            if (isVisible())
+            this->setCoord(0, 0, width, height);
+            if (this->isVisible())
                 mPanel->redraw();
         }
 
@@ -42,8 +43,8 @@ namespace Oblivion::Ui
         {
             if (event.button == SDL_CONTROLLER_BUTTON_B)
             {
-                if (exit())
-                    setVisible(false);
+                if (this->exit())
+                    this->setVisible(false);
                 return true;
             }
             return mPanel->controller(event.button);
@@ -54,4 +55,6 @@ namespace Oblivion::Ui
     protected:
         std::unique_ptr<Panel> mPanel;
     };
+
+    using PanelDialog = BasicPanelDialog<MWGui::GameDialog>;
 }

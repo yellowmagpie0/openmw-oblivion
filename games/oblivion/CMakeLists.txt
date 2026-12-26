@@ -325,6 +325,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/modewindow.cpp
         ui/numberpanel.hpp
         ui/numberpanel.cpp
+        ui/quantity.cpp
         ui/waitpage.cpp
         ui/reading.cpp
         ui/booklayout.hpp

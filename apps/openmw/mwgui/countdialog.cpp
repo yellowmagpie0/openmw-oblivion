@@ -11,8 +11,8 @@
 
 namespace MWGui
 {
-    CountDialog::CountDialog()
-        : WindowModal("openmw_count_window.layout")
+    ClassicCountDialog::ClassicCountDialog()
+        : CountDialog("openmw_count_window.layout")
     {
         getWidget(mSlider, "CountSlider");
         getWidget(mItemEdit, "ItemEdit");
@@ -21,18 +21,18 @@ namespace MWGui
         getWidget(mOkButton, "OkButton");
         getWidget(mCancelButton, "CancelButton");
 
-        mCancelButton->eventMouseButtonClick += MyGUI::newDelegate(this, &CountDialog::onCancelButtonClicked);
-        mOkButton->eventMouseButtonClick += MyGUI::newDelegate(this, &CountDialog::onOkButtonClicked);
-        mItemEdit->eventValueChanged += MyGUI::newDelegate(this, &CountDialog::onEditValueChanged);
-        mSlider->eventScrollChangePosition += MyGUI::newDelegate(this, &CountDialog::onSliderMoved);
+        mCancelButton->eventMouseButtonClick += MyGUI::newDelegate(this, &ClassicCountDialog::onCancelButtonClicked);
+        mOkButton->eventMouseButtonClick += MyGUI::newDelegate(this, &ClassicCountDialog::onOkButtonClicked);
+        mItemEdit->eventValueChanged += MyGUI::newDelegate(this, &ClassicCountDialog::onEditValueChanged);
+        mSlider->eventScrollChangePosition += MyGUI::newDelegate(this, &ClassicCountDialog::onSliderMoved);
         // make sure we read the enter key being pressed to accept multiple items
-        mItemEdit->eventEditSelectAccept += MyGUI::newDelegate(this, &CountDialog::onEnterKeyPressed);
+        mItemEdit->eventEditSelectAccept += MyGUI::newDelegate(this, &ClassicCountDialog::onEnterKeyPressed);
 
         mControllerButtons.mA = "#{Interface:OK}";
         mControllerButtons.mB = "#{Interface:Cancel}";
     }
 
-    void CountDialog::openCountDialog(const std::string& item, const std::string& message, const int maxCount)
+    void ClassicCountDialog::openCountDialog(const std::string& item, const std::string& message, const int maxCount)
     {
         setVisible(true);
 
@@ -57,19 +57,19 @@ namespace MWGui
         mItemEdit->setValue(maxCount);
     }
 
-    void CountDialog::setCount(int count)
+    void ClassicCountDialog::setCount(int count)
     {
         count = std::clamp(count, 1, static_cast<int>(mSlider->getScrollRange()));
         mSlider->setScrollPosition(count - 1);
         mItemEdit->setValue(count);
     }
 
-    void CountDialog::onCancelButtonClicked(MyGUI::Widget* /*sender*/)
+    void ClassicCountDialog::onCancelButtonClicked(MyGUI::Widget* /*sender*/)
     {
         setVisible(false);
     }
 
-    void CountDialog::onOkButtonClicked(MyGUI::Widget* /*sender*/)
+    void ClassicCountDialog::onOkButtonClicked(MyGUI::Widget* /*sender*/)
     {
         // The order here matters. Hide the dialog first so the OK event tooltips reappear.
         setVisible(false);
@@ -78,7 +78,7 @@ namespace MWGui
 
     // essentially duplicating what the OK button does if user presses
     // Enter key
-    void CountDialog::onEnterKeyPressed(MyGUI::EditBox* sender)
+    void ClassicCountDialog::onEnterKeyPressed(MyGUI::EditBox* sender)
     {
         onOkButtonClicked(sender);
 
@@ -86,17 +86,17 @@ namespace MWGui
         MWBase::Environment::get().getWindowManager()->injectKeyRelease(MyGUI::KeyCode::None);
     }
 
-    void CountDialog::onEditValueChanged(int value)
+    void ClassicCountDialog::onEditValueChanged(int value)
     {
         mSlider->setScrollPosition(value - 1);
     }
 
-    void CountDialog::onSliderMoved(MyGUI::ScrollBar* sender, size_t position)
+    void ClassicCountDialog::onSliderMoved(MyGUI::ScrollBar* sender, size_t position)
     {
         mItemEdit->setValue(static_cast<int>(position + 1));
     }
 
-    bool CountDialog::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
+    bool ClassicCountDialog::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
     {
         if (arg.button == SDL_CONTROLLER_BUTTON_A)
             onOkButtonClicked(mOkButton);

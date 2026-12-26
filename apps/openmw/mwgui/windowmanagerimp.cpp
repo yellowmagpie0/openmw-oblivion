@@ -586,7 +586,9 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(bookWindow));
         mRuntime->mGuiModeStates[GM_Book] = GuiModeState(mRuntime->mBookWindow);
 
-        auto countDialog = std::make_unique<CountDialog>();
+        auto countDialog = menus && mMenuAssets->mCreateCountDialog
+            ? mMenuAssets->mCreateCountDialog(menus)
+            : std::make_unique<ClassicCountDialog>();
         mRuntime->mCountDialog = countDialog.get();
         mRuntime->mWindows.push_back(std::move(countDialog));
 

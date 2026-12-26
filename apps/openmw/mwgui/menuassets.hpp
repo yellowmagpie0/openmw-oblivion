@@ -14,6 +14,7 @@ namespace Gui
 namespace MWGui
 {
     class GameDialog;
+    class CountDialog;
     class GameWindow;
     class WindowBase;
     enum class DialogId;
@@ -36,5 +37,6 @@ namespace MWGui
         std::unique_ptr<GameDialog> (*mCreateDialog)(MenuFactory, DialogId) = nullptr;
         std::unique_ptr<GameWindow> (*mCreateWindow)(
             MenuFactory, GuiMode, std::span<WindowBase* const>, InventoryWindow&) = nullptr;
+        std::unique_ptr<CountDialog> (*mCreateCountDialog)(MenuFactory) = nullptr;
     };
 }

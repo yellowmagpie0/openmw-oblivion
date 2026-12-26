@@ -18,8 +18,8 @@ namespace MWGui
     class GameDialog : public WindowModal
     {
     public:
-        GameDialog()
-            : WindowModal("")
+        explicit GameDialog(const std::string& layout = {})
+            : WindowModal(layout)
         {
         }
 
