@@ -1,4 +1,6 @@
 add_library(oblivion-resources STATIC
+    rules/crafting.cpp
+    rules/crafting.hpp
     rules/inventorymechanics.cpp
     rules/inventorymechanics.hpp
     rules/maintenance.hpp

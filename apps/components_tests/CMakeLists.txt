@@ -121,6 +121,7 @@ list(APPEND UNITTEST_SRC_FILES
     esm4/combatmagicprofile.cpp
     esm4/combatsettings.cpp
     esm4/combatstylepolicy.cpp
+    esm4/craftedmagic.cpp
     esm4/crimecontracts.cpp
     esm4/crimerules.cpp
     esm4/detection.cpp

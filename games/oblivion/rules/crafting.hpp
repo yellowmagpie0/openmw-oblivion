@@ -1,0 +1,55 @@
+#pragma once
+
+#include <components/esm3/effectlist.hpp>
+#include <components/esm4/loadspel.hpp>
+
+#include <array>
+#include <optional>
+#include <span>
+#include <vector>
+
+namespace ESM4
+{
+    // Store generated magic in the ordinary dynamic record stream. The type
+    // tags distinguish native effect codes and actor values from TES3 effects.
+    ESM::EffectList storeCraftedEffects(std::span<const SpellEffect> effects);
+    std::vector<SpellEffect> readCraftedEffects(const ESM::EffectList& source);
+
+    struct IngredientEffect
+    {
+        std::uint32_t mCode;
+        std::uint32_t mActorValue;
+        std::uint32_t mFlags;
+        float mBaseCost;
+        bool matches(const IngredientEffect& other) const;
+    };
+
+    struct AlchemyIngredient
+    {
+        ESM::RefId mId;
+        float mWeight;
+        std::vector<IngredientEffect> mEffects;
+    };
+
+    struct AlchemyBench
+    {
+        float mSkill = 0;
+        float mLuck = 50;
+        std::array<int, 4> mThresholds{ 25, 50, 75, 100 };
+        // Mortar, alembic, calcinator, retort, in APPA order.
+        std::array<float, 4> mQuality{};
+
+        std::size_t knownEffects() const;
+        bool singleIngredient() const;
+    };
+
+    struct AlchemyResult
+    {
+        std::vector<SpellEffect> mEffects;
+        float mWeight = 0;
+        int mValue = 0;
+        bool mPoison = false;
+    };
+
+    AlchemyResult mixIngredients(const AlchemyBench& bench, std::span<const AlchemyIngredient> ingredients);
+}

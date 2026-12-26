@@ -1,0 +1,114 @@
+#include <games/oblivion/rules/crafting.hpp>
+
+#include <components/esm3/loadmgef.hpp>
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/effectprofiles.hpp>
+
+#include <gtest/gtest.h>
+
+namespace
+{
+    using namespace ESM4;
+    const IngredientEffect sDamage{ ESM::fourCC("DGHE"), AV::Health,
+        EffectProfile::StaticActorValue | EffectProfile::Hostile, 12.f };
+    const IngredientEffect sHeal{ ESM::fourCC("REHE"), AV::Health, EffectProfile::StaticActorValue, 10.f };
+    const IngredientEffect sFortify{ ESM::fourCC("FOAT"), AV::Strength, 0x100000, 0.6f };
+
+    struct AlchemyMix : testing::Test
+    {
+        AlchemyBench mBench{ 5, 50, { 25, 50, 75, 100 }, { 10, 0, 0, 0 } };
+        std::array<AlchemyIngredient, 2> mIngredients{ {
+            { ESM::RefId::stringRefId("a"), 0.5f, { sDamage, sHeal, sFortify } },
+            { ESM::RefId::stringRefId("b"), 1.5f, { sDamage, sHeal, sFortify } },
+        } };
+    };
+
+    TEST_F(AlchemyMix, TutorialCalibrationAndPrerequisites)
+    {
+        const auto result = mixIngredients(mBench, mIngredients);
+        ASSERT_EQ(result.mEffects.size(), 1);
+        EXPECT_TRUE(result.mPoison);
+        EXPECT_EQ(result.mEffects[0].mId, sDamage.mCode);
+        EXPECT_EQ(result.mEffects[0].mMagnitude, 1);
+        EXPECT_EQ(result.mEffects[0].mDuration, 5);
+        EXPECT_EQ(result.mValue, 3);
+        EXPECT_FLOAT_EQ(result.mWeight, 1.f);
+        mBench.mQuality[0] = 0;
+        EXPECT_TRUE(mixIngredients(mBench, mIngredients).mEffects.empty());
+        mBench.mQuality[0] = 10;
+        mIngredients[1].mId = mIngredients[0].mId;
+        EXPECT_TRUE(mixIngredients(mBench, mIngredients).mEffects.empty());
+    }
+
+    TEST_F(AlchemyMix, KnowledgeAndActorValueDetermineMatches)
+    {
+        mBench.mSkill = 25;
+        auto result = mixIngredients(mBench, mIngredients);
+        ASSERT_EQ(result.mEffects.size(), 2);
+        EXPECT_FALSE(result.mPoison);
+        mBench.mSkill = 50;
+        ASSERT_EQ(mixIngredients(mBench, mIngredients).mEffects.size(), 3);
+        mIngredients[0].mEffects.back().mActorValue = AV::Intelligence;
+        EXPECT_EQ(mixIngredients(mBench, mIngredients).mEffects.size(), 2);
+        mIngredients[1].mEffects = { sFortify };
+        mIngredients[0].mEffects.push_back(sDamage);
+        mBench.mSkill = 75;
+        EXPECT_TRUE(mixIngredients(mBench, mIngredients).mEffects.empty());
+    }
+
+    TEST_F(AlchemyMix, MasterUsesOnlyTheFirstEffectFromOneIngredient)
+    {
+        const auto single = std::span(mIngredients).first(1);
+        mBench.mSkill = 99;
+        EXPECT_TRUE(mixIngredients(mBench, single).mEffects.empty());
+        mBench.mSkill = 100;
+        EXPECT_EQ(mixIngredients(mBench, single).mEffects.size(), 1);
+        mIngredients[0].mEffects[0].mCode = ESM::fourCC("SEFF");
+        EXPECT_TRUE(mixIngredients(mBench, single).mEffects.empty());
+    }
+
+    TEST_F(AlchemyMix, ExtraToolsAffectTheRightEffects)
+    {
+        mBench.mSkill = 60;
+        const auto basic = mixIngredients(mBench, mIngredients);
+        mBench.mQuality = { 10, 100, 50, 100 };
+        const auto improved = mixIngredients(mBench, mIngredients);
+        ASSERT_EQ(improved.mEffects.size(), 3);
+        ASSERT_EQ(basic.mEffects.size(), 3);
+        EXPECT_LT(improved.mEffects[0].mDuration, basic.mEffects[0].mDuration);
+        EXPECT_GT(improved.mEffects[1].mDuration, basic.mEffects[1].mDuration);
+        mIngredients[0].mEffects[0].mFlags |= EffectProfile::NoMagnitude | EffectProfile::NoDuration;
+        EXPECT_EQ(mixIngredients(mBench, mIngredients).mEffects[0].mDuration, 0);
+        EXPECT_EQ(mixIngredients(mBench, mIngredients).mEffects[0].mMagnitude, 0);
+    }
+
+    TEST_F(AlchemyMix, FourSlotsPreserveFirstOccurrenceOrderAndMergeDuplicates)
+    {
+        const std::array<AlchemyIngredient, 4> ingredients{ { mIngredients[0],
+            { ESM::RefId::stringRefId("c"), 1.f, { sHeal } }, mIngredients[1],
+            { ESM::RefId::stringRefId("d"), 1.f, { sHeal } } } };
+        const auto result = mixIngredients(mBench, ingredients);
+        ASSERT_EQ(result.mEffects.size(), 2);
+        EXPECT_EQ(result.mEffects.front().mId, sDamage.mCode);
+        EXPECT_EQ(result.mEffects.back().mId, sHeal.mCode);
+        EXPECT_FALSE(result.mPoison);
+    }
+
+    TEST(CraftedMagic, PreservesNativeEffectIdentityAndParameters)
+    {
+        std::array<SpellEffect, 1> input{ { { sFortify.mCode, 12, 15, 25, SpellEffect::Touch, AV::Endurance, {} } } };
+        auto stored = storeCraftedEffects(input);
+        auto decoded = readCraftedEffects(stored);
+        ASSERT_EQ(decoded.size(), 1);
+        EXPECT_EQ(decoded[0].mId, sFortify.mCode);
+        EXPECT_EQ(decoded[0].mActorValue, AV::Endurance);
+        EXPECT_EQ(decoded[0].mArea, 15);
+        EXPECT_EQ(decoded[0].mDuration, 25);
+        EXPECT_EQ(decoded[0].mRange, SpellEffect::Touch);
+        EXPECT_EQ(decoded[0].mMagnitude, 12);
+        stored.mList[0].mData.mMagnMax = -1;
+        EXPECT_TRUE(readCraftedEffects(stored).empty());
+        input[0].mScriptEffect.emplace();
+        EXPECT_THROW(storeCraftedEffects(input), std::invalid_argument);
+    }
+}
