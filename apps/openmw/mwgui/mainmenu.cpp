@@ -117,6 +117,8 @@ namespace MWGui
         mUseTextButtons = assets != nullptr;
         if (assets && assets->mCreateView)
         {
+            mCreateDialog = assets->mCreateDialog;
+            mMenus = { assets->mCreateView, vfs };
             mTitle = assets->mCreateView(*mMainWidget, *vfs, "menus/options/main_menu.xml");
             mPause = assets->mCreateView(*mMainWidget, *vfs, "menus/options/pause_menu.xml");
             if (!mTitle || !mPause)
@@ -143,6 +145,12 @@ namespace MWGui
         updateMenu();
         if (mVideo)
             mVideo->resize(w, h);
+        if (mGameDialog && mGameDialog->isVisible())
+        {
+            mTitle->setVisible(false);
+            mPause->setVisible(false);
+            mGameDialog->onResChange(w, h);
+        }
     }
 
     void MainMenu::setVisible(bool visible)
@@ -246,8 +254,29 @@ namespace MWGui
         }
     }
 
+    bool MainMenu::showDialog(DialogId id)
+    {
+        if (!mCreateDialog || !mTitle || !mPause)
+            return false;
+        if (mGameDialog && mGameDialog->isVisible())
+            return true;
+        mGameDialog = mCreateDialog(mMenus, id);
+        if (!mGameDialog)
+            return false;
+        mTitle->setVisible(false);
+        mPause->setVisible(false);
+        mGameDialog->mClosed = [this] {
+            if (isVisible())
+                setVisible(true);
+        };
+        mGameDialog->setVisible(true);
+        return true;
+    }
+
     void MainMenu::showSaveGameDialog(bool load)
     {
+        if (showDialog(load ? DialogId::Load : DialogId::Save))
+            return;
         if (!mSaveGameDialog)
             mSaveGameDialog = std::make_unique<SaveGameDialog>();
         mSaveGameDialog->setLoadOrSave(load);

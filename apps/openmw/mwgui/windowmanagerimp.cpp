@@ -31,6 +31,7 @@
 #include <components/fontloader/fontloader.hpp>
 #include "menuassets.hpp"
 #include "gameplayermenu.hpp"
+#include "gamedialog.hpp"
 
 #include <components/resource/imagemanager.hpp>
 #include <components/resource/resourcesystem.hpp>
@@ -2869,6 +2870,10 @@ namespace MWGui
 
     bool WindowManager::injectKeyPress(MyGUI::KeyCode key, unsigned int text, bool repeat)
     {
+        if (!mRuntime->mCurrentModals.empty() && !isConsoleMode())
+            if (auto* modal = dynamic_cast<GameDialog*>(mRuntime->mCurrentModals.back());
+                modal && modal->keyPress(key, repeat))
+                return true;
         if (mRuntime->mPlayerMenu && key >= MyGUI::KeyCode::F1 && key <= MyGUI::KeyCode::F4
             && !isGuiMode() && !repeat && !mPlayingVideo
             && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running

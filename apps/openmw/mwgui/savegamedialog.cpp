@@ -481,17 +481,23 @@ namespace MWGui
         mCellName->setCaptionWithReplacing("#{sCell=" + mCurrentSlot->mProfile.mPlayerCellName + "}");
         mInfoText->setCaptionWithReplacing(text.str());
 
+        showSaveScreenshot(*mCurrentSlot, *mScreenshot, mScreenshotTexture);
+    }
+
+    void showSaveScreenshot(const MWState::Slot& slot, MyGUI::ImageBox& image,
+        std::unique_ptr<MyGUI::ITexture>& screenshot)
+    {
         // Reset the image for the case we're unable to recover a screenshot
-        mScreenshotTexture.reset();
-        mScreenshot->setRenderItemTexture(nullptr);
+        image.setRenderItemTexture(nullptr);
+        screenshot.reset();
         // The widget is Y-down, the screenshot is Y-up, so this UV is inverted
-        mScreenshot->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0.f, 1.f, 1.f, 0.f));
+        image.getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0.f, 1.f, 1.f, 0.f));
 
         // Decode screenshot
-        const std::vector<char>& data = mCurrentSlot->mProfile.mScreenshot;
+        const std::vector<char>& data = slot.mProfile.mScreenshot;
         if (!data.size())
         {
-            Log(Debug::Warning) << "Selected save file '" << Files::pathToUnicodeString(mCurrentSlot->mPath.filename())
+            Log(Debug::Warning) << "Selected save file '" << Files::pathToUnicodeString(slot.mPath.filename())
                                 << "' has no savegame screenshot";
             return;
         }
@@ -523,8 +529,8 @@ namespace MWGui
         texture->setResizeNonPowerOfTwoHint(false);
         texture->setUnRefImageDataAfterApply(true);
 
-        mScreenshotTexture = std::make_unique<MyGUIPlatform::OSGTexture>(texture);
-        mScreenshot->setRenderItemTexture(mScreenshotTexture.get());
+        screenshot = std::make_unique<MyGUIPlatform::OSGTexture>(texture);
+        image.setRenderItemTexture(screenshot.get());
     }
 
     ControllerButtons* SaveGameDialog::getControllerButtons()

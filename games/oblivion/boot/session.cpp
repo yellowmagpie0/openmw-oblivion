@@ -14,6 +14,7 @@
 #include "../ui/windows.hpp"
 #include "../ui/tileview.hpp"
 #include "../ui/playermenu.hpp"
+#include "../ui/dialogs.hpp"
 #include <apps/openmw/mwgui/menuassets.hpp>
 #include <components/fontloader/fontloader.hpp>
 #include <components/debug/debuglog.hpp>
@@ -94,6 +95,7 @@ namespace Oblivion
                 fonts,
                 Ui::createView,
                 Ui::createPlayerMenu,
+                Ui::createDialog,
             };
             return &assets;
         }

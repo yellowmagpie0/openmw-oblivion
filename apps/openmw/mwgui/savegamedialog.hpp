@@ -14,6 +14,9 @@ namespace MWState
 namespace MWGui
 {
 
+    void showSaveScreenshot(const MWState::Slot& slot, MyGUI::ImageBox& image,
+        std::unique_ptr<MyGUI::ITexture>& texture);
+
     class SaveGameDialog : public MWGui::WindowModal
     {
     public:

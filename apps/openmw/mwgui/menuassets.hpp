@@ -12,6 +12,8 @@ namespace Gui
 
 namespace MWGui
 {
+    class GameDialog;
+    enum class DialogId;
     class GamePlayerMenu;
     class InventoryWindow;
     class MapWindow;
@@ -28,5 +30,6 @@ namespace MWGui
         CreateMenuView mCreateView = nullptr;
         std::unique_ptr<GamePlayerMenu> (*mCreatePlayerMenu)(
             MenuFactory, InventoryWindow&, SpellWindow&, GameJournal&, MapWindow&) = nullptr;
+        std::unique_ptr<GameDialog> (*mCreateDialog)(MenuFactory, DialogId) = nullptr;
     };
 }

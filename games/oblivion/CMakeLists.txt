@@ -320,6 +320,10 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/inventorypage.hpp
         ui/magicpage.cpp
         ui/magicpage.hpp
+        ui/dialogs.cpp
+        ui/dialogs.hpp
+        ui/paneldialog.hpp
+        ui/savepage.cpp
         ui/mappage.cpp
         ui/mappage.hpp
         ui/panel.cpp
