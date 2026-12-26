@@ -1,6 +1,12 @@
 #pragma once
 
 #include <components/vfs/pathutil.hpp>
+#include <span>
+
+namespace Gui
+{
+    struct BitmapFont;
+}
 
 namespace MWGui
 {
@@ -10,5 +16,6 @@ namespace MWGui
         VFS::Path::NormalizedView mAlternateVideo;
         VFS::Path::NormalizedView mFallbackScreens;
         void (*mReportScreens)(std::size_t count);
+        std::span<const Gui::BitmapFont> mFonts{};
     };
 }

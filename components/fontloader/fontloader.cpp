@@ -227,12 +227,14 @@ namespace
 namespace Gui
 {
 
-    FontLoader::FontLoader(ToUTF8::FromType encoding, const VFS::Manager* vfs, float scalingFactor, bool exportFonts)
+    FontLoader::FontLoader(ToUTF8::FromType encoding, const VFS::Manager* vfs, float scalingFactor, bool exportFonts,
+        std::span<const BitmapFont> fonts)
         : mVFS(vfs)
         , mScalingFactor(scalingFactor)
         , mExportFonts(exportFonts)
+        , mLegacyEncoding(fonts.empty())
     {
-        if (encoding == ToUTF8::WINDOWS_1252)
+        if (mLegacyEncoding && encoding == ToUTF8::WINDOWS_1252)
             mEncoding = ToUTF8::CP437;
         else
             mEncoding = encoding;
@@ -241,7 +243,11 @@ namespace Gui
         MyGUI::ResourceManager::getInstance().registerLoadXmlDelegate("Resource")
             = MyGUI::newDelegate(this, &FontLoader::overrideLineHeight);
 
-        loadFonts();
+        if (fonts.empty())
+            loadFonts();
+        else
+            for (const auto& [id, file] : fonts)
+                loadFont(FontId{ id }, file);
     }
 
     void FontLoader::loadFonts()
@@ -440,7 +446,7 @@ namespace Gui
             fail(stream, path, "File too small to be a valid font");
 
         // Create the font texture
-        const std::string name(nameBuffer);
+        const std::string name(nameBuffer, std::find(std::begin(nameBuffer), std::end(nameBuffer), '\0'));
 
         constexpr VFS::Path::NormalizedView fonts("fonts");
         constexpr VFS::Path::ExtensionView tex("tex");
@@ -622,6 +628,12 @@ namespace Gui
         additional.emplace(69, 0x0401); // Ё (Cyrillic Capital Letter Io) => E (latin capital E)
         additional.emplace(137, 0x0451); // ё (Cyrillic Small Letter Io) => ë (latin small E-diaeresis)
 
+        if (!mLegacyEncoding)
+        {
+            additional.clear();
+            omitted.clear();
+        }
+
         // ASCII vertical bar, use this as text input cursor
         additional.emplace(124, MyGUI::FontCodeType::Cursor);
 
@@ -636,7 +648,10 @@ namespace Gui
             float h = data[i].mBottomLeft.y * height - y1;
 
             ToUTF8::Utf8Encoder encoder(mEncoding);
-            unsigned long unicodeVal = getUnicode(static_cast<unsigned char>(i), encoder, mEncoding);
+            const char byte = static_cast<char>(i);
+            const unsigned long unicodeVal = mLegacyEncoding
+                ? getUnicode(static_cast<unsigned char>(i), encoder, mEncoding)
+                : utf8ToUnicode(encoder.getUtf8(std::string_view(&byte, 1)));
             const std::string coord = MyGUI::utility::toString(x1) + " " + MyGUI::utility::toString(y1) + " "
                 + MyGUI::utility::toString(w) + " " + MyGUI::utility::toString(h);
             float advance = data[i].mWidth + data[i].mKerningRight;

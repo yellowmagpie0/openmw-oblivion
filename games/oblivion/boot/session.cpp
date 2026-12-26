@@ -13,6 +13,7 @@
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include "../ui/windows.hpp"
 #include <apps/openmw/mwgui/menuassets.hpp>
+#include <components/fontloader/fontloader.hpp>
 #include <components/debug/debuglog.hpp>
 #include "../scene/rules.hpp"
 #include "archives.hpp"
@@ -76,10 +77,19 @@ namespace Oblivion
 
         const MWGui::MenuAssets* menuAssets() const override
         {
+            // SFontFile_1 through SFontFile_5 in Oblivion_default.ini.
+            static constexpr Gui::BitmapFont fonts[]{
+                { "DefaultFont", "kingthings_regular" },
+                { "ShadowFont", "kingthings_shadowed" },
+                { "MonoFont", "tahoma_bold_small" },
+                { "ScrollFont", "daedric_font" },
+                { "HandwrittenFont", "handwritten" },
+            };
             static constexpr MWGui::MenuAssets assets{
                 VFS::Path::NormalizedView("video/map loop.bik"),
                 VFS::Path::NormalizedView("textures/menus/loading/"),
                 [](std::size_t count) { Log(Debug::Info) << "M10 native loading media: images=" << count; },
+                fonts,
             };
             return &assets;
         }

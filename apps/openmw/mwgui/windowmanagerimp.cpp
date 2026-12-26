@@ -29,6 +29,7 @@
 #include <components/esm4/loadspel.hpp>
 
 #include <components/fontloader/fontloader.hpp>
+#include "menuassets.hpp"
 
 #include <components/resource/imagemanager.hpp>
 #include <components/resource/resourcesystem.hpp>
@@ -359,7 +360,8 @@ namespace MWGui
 
         // Load fonts
         mFontLoader
-            = std::make_unique<Gui::FontLoader>(encoding, resourceSystem->getVFS(), mScalingFactor, exportFonts);
+            = std::make_unique<Gui::FontLoader>(encoding, resourceSystem->getVFS(), mScalingFactor, exportFonts,
+                assets ? assets->mFonts : std::span<const Gui::BitmapFont>{});
 
         // Register own widgets with MyGUI
         MyGUI::FactoryManager::getInstance().registerFactory<MWGui::Widgets::MWSkill>("Widget");
