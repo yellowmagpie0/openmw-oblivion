@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/magicapplication.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -2108,7 +2109,7 @@ namespace MWMechanics
             throw std::invalid_argument("A blessing can restore attributes, Health, Magicka and Fatigue");
         auto candidate = playerValues();
         if (curePoison)
-            candidate.mWeaponPoisonEffects.clear();
+            ESM4::curePoisons(candidate);
         auto prepared = *this;
         for (const auto& disease : diseaseEffects)
             if (!prepared.preparePlayerPassiveRemoval(candidate, disease.mSpell, disease.mEffectIndex, settings, godMode))
@@ -2135,10 +2136,11 @@ namespace MWMechanics
         const ESM4::PlayerDynamicBaseSettings& settings)
     {
         const auto& current = playerValues();
-        if (current.mFortifyEffects.empty() || !(seconds > 0.f))
+        if ((current.mFortifyEffects.empty() && current.mTimedMagic.empty()) || !(seconds > 0.f))
             return;
         auto candidate = current;
         advanceFortifyEffects(candidate, seconds);
+        ESM4::advanceRestingMagic(candidate, seconds);
         publishPlayerValues(player, std::move(candidate), settings);
     }
 

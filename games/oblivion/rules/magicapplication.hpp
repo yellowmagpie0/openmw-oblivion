@@ -16,6 +16,10 @@ namespace ESM4
     bool applyTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin,
         std::span<const SpellEffect> effects, float strength = 1.f);
     float advanceTimedMagic(RuntimeActorValues& recipient, float seconds, bool dead);
+    // Rest and travel bypass the actor life update. Leave potentially fatal
+    // health debits for the next such update with its normal attribution.
+    void advanceRestingMagic(RuntimeActorValues& recipient, float seconds);
+    void curePoisons(RuntimeActorValues& recipient);
     void removeTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin);
     unsigned activePotionCount(const RuntimeActorValues& recipient);
 }

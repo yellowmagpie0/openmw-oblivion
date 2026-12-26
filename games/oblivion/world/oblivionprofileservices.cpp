@@ -1,3 +1,4 @@
+#include <games/oblivion/world/magicitems.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/characterdefaults.hpp>
 #include "classprojection.hpp"
@@ -812,7 +813,8 @@ namespace MWWorld
         if (!id) return false;
         const auto* definition = incoming ? store.searchForRestore<ESM::Potion>(*id, *incoming)
             : store.get<ESM::Potion>().search(*id);
-        return definition && ESM4::craftedWeaponPoison(*definition);
+        return definition && (ESM4::craftedWeaponPoison(*definition)
+            || !mixtureEffects(store, poison, true, incoming).empty());
     }
 
     void OblivionProfileServices::validateWeaponPoison(const ESMStore& store,
@@ -825,11 +827,12 @@ namespace MWWorld
         const auto* potion = store.get<ESM4::Potion>().search(poison);
         const auto* winner = store.getFormKeyIndex().winner(poison);
         const bool scripted = potion && ESM4::scriptedWeaponPoisonEffect(*potion).has_value();
+        const bool timed = !mixtureEffects(store, poison, true, incoming).empty();
         if (!weapon
             || (!ESM4::WeaponType::melee(weapon->mData.type)
-                && !(scripted && weapon->mData.type == ESM4::WeaponType::Bow))
+                && !((scripted || timed) && weapon->mData.type == ESM4::WeaponType::Bow))
             || (weapon->mFlags & ESM4::Rec_Deleted)
-            || (!scripted && !(potion && ESM4::instantWeaponPoisonDamage(*potion))
+            || (!scripted && !timed && !(potion && ESM4::instantWeaponPoisonDamage(*potion))
                 && !isCraftedWeaponPoison(store, poison, incoming))
             || (winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH)))
             throw std::invalid_argument("native coating requires a supported winning weapon and poison");

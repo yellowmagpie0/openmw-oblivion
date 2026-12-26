@@ -42,6 +42,20 @@ namespace
         EXPECT_FLOAT_EQ(*mActor.mValues[AV::Health].mModifiers[2], 0.f);
     }
 
+    TEST_F(TimedApplications, RestExpiresBuffsWithoutLosingPendingDamage)
+    {
+        const std::array<SpellEffect, 2> effects{ {
+            { ESM::fourCC("FOAT"), 8, 0, 6, 0, AV::Strength, {} },
+            { ESM::fourCC("DGHE"), 2, 0, 8, 0, AV::Health, {} },
+        } };
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Potion, effects));
+        advanceRestingMagic(mActor, 3600.f);
+        EXPECT_EQ(maximum(AV::Strength), 0);
+        ASSERT_EQ(mActor.mTimedMagic.size(), 1);
+        EXPECT_FLOAT_EQ(advanceTimedMagic(mActor, 8.f, false), 16.f);
+        EXPECT_TRUE(mActor.mTimedMagic.empty());
+    }
+
     TEST_F(TimedApplications, PoisonOwnershipAndCureDoNotRemoveUnrelatedEffects)
     {
         const std::array<SpellEffect, 2> poison{ {

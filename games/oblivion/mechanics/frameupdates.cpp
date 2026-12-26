@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/magicapplication.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include "combatprojection.hpp"
@@ -562,6 +563,7 @@ namespace MWMechanics
                     advanceBuoyancy(values, step.mDuration);
                     advanceFrostShell(values, step.mDuration);
                     advanceFortifyEffects(values, step.mDuration, false, base);
+                    ESM4::advanceRestingMagic(values, step.mDuration);
                     restoreResources(values, step, settings, base);
                 }
             }
@@ -774,7 +776,8 @@ namespace MWMechanics
         const float managerTime = mActorManagerTime;
         updateWithActorClock(mActorUpdateTimes, key, managerTime, [&](float elapsed) {
             auto candidate = before;
-            const float poisonDamage = prepareWeaponPoison(candidate, elapsed, deadOrEssential, processEffects);
+            const float poisonDamage = prepareWeaponPoison(candidate, elapsed, deadOrEssential, processEffects)
+                + (processEffects ? ESM4::advanceTimedMagic(candidate, elapsed, deadOrEssential) : 0.f);
             const auto applications = prepareMeleeParalysis(candidate, elapsed, deadOrEssential, processEffects);
             MeleeEnchantmentDamage enchantment;
             if (processEffects)
@@ -826,7 +829,8 @@ namespace MWMechanics
         const float managerTime = mActorManagerTime;
         updateWithActorClock(mActorUpdateTimes, key, managerTime, [&](float elapsed) {
             auto candidate = before;
-            const float poisonDamage = prepareWeaponPoison(candidate, elapsed, deadOrEssential, processEffects);
+            const float poisonDamage = prepareWeaponPoison(candidate, elapsed, deadOrEssential, processEffects)
+                + (processEffects ? ESM4::advanceTimedMagic(candidate, elapsed, deadOrEssential) : 0.f);
             const auto applications = prepareMeleeParalysis(candidate, elapsed, deadOrEssential, processEffects);
             const bool dead = life ? life->mPhase == ESM4::ActorLifePhase::Dead
                 : ptr.getClass().getCreatureStats(ptr).isDead();

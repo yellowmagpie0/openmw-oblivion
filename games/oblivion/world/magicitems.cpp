@@ -1,0 +1,169 @@
+#include "magicitems.hpp"
+
+#include "combatservice.hpp"
+#include "game.hpp"
+#include "oblivionactorstats.hpp"
+#include "oblivioninventoryidentity.hpp"
+
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/rules/crafting.hpp>
+#include <games/oblivion/rules/weaponpoison.hpp>
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/luamanager.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/worldmodel.hpp>
+#include <components/debug/debuglog.hpp>
+#include <components/esm3/loadench.hpp>
+#include <components/esm3/loadspel.hpp>
+#include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadench.hpp>
+#include <components/esm4/loadingr.hpp>
+
+#include <algorithm>
+
+namespace MWWorld
+{
+    namespace
+    {
+        template <class T>
+        const T* generated(const ESMStore& store, const ESM::RefId& id, const ESMStore* incoming)
+        {
+            return incoming ? store.searchForRestore<T>(id, *incoming) : store.get<T>().search(id);
+        }
+
+        bool harmful(const ESM4::SpellEffect& effect) { return ESM4::harmfulMagic(effect.mId); }
+    }
+
+    std::vector<ESM4::SpellEffect> mixtureEffects(
+        const ESMStore& store, const ESM::FormKey& source, bool poison, const ESMStore* incoming)
+    {
+        std::vector<ESM4::SpellEffect> effects;
+        if (const auto id = OblivionInventory::sharedId(source))
+        {
+            const auto* record = generated<ESM::Potion>(store, *id, incoming);
+            const auto flag = poison ? ESM::Potion::OblivionPoison : ESM::Potion::OblivionMixture;
+            if (!record || record->mData.mFlags != flag || !record->mScript.empty() || record->mEffects.mList.empty())
+                return {};
+            if (!record->mEffects.mList.front().mData.mEffectID.is<ESM::IndexRefId>()
+                && !ESM4::craftedWeaponPoison(*record))
+                return {};
+            effects = ESM4::readCraftedEffects(record->mEffects);
+        }
+        else if (source.isContent())
+        {
+            const auto* record = store.search<ESM4::Potion>(source);
+            if (!record || (record->mFlags & ESM4::Rec_Deleted) || !record->mScriptId.isZeroOrUnset())
+                return {};
+            effects = record->mEffects;
+        }
+        if (effects.empty() || std::ranges::all_of(effects, harmful) != poison
+            || !std::ranges::all_of(effects, [](const auto& effect) {
+                return effect.mRange == ESM4::SpellEffect::Self && effect.mArea == 0 && ESM4::supportsTimedMagic(effect);
+            }))
+            return {};
+        return effects;
+    }
+
+    bool applyPlayerMagic(World& world, const Ptr& actor, const ESM::FormKey& source, ESM4::MagicOrigin origin,
+        std::span<const ESM4::SpellEffect> effects, float strength)
+    {
+        auto* combat = MWMechanics::combatService(world);
+        if (!combat || actor.isEmpty() || !actor.getClass().isActor() || actor.getClass().getCreatureStats(actor).isDead())
+            return false;
+        const bool player = actor == world.getPlayerPtr();
+        const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
+        const auto* before = combat->findActorValues(key);
+        const auto* life = combat->findActorLife(key);
+        if (!before || !life || life->mPhase != ESM4::ActorLifePhase::Alive)
+            return false;
+        auto candidate = *before;
+        if (!ESM4::applyTimedMagic(candidate, source, origin, effects, strength))
+            return false;
+        candidate.validate();
+        if (player)
+        {
+            const auto settings = resolveOblivionPlayerDynamicBaseSettings(world.getStore());
+            combat->publishPlayerValues(world.getPlayer(), std::move(candidate), settings);
+            if (std::ranges::any_of(effects, [](const auto& entry) { return entry.mId == ESM::fourCC("CUDI"); }))
+            {
+                const auto diseases = resolveOblivionPlayerDiseaseRemovalOrder(world.getStore(), *combat->findActorValues(key));
+                if (!diseases.empty())
+                    combat->applyPlayerBlessing(world.getPlayer(), {}, {}, diseases, settings, world.getGodModeState());
+            }
+        }
+        else
+            combat->publishNonPlayerValues(actor, std::move(candidate));
+        Log(Debug::Info) << "Oblivion magic applied: source=" << source.serialize() << " recipient=" << key.serialize()
+                         << " effects=" << effects.size() << " origin=" << static_cast<unsigned>(origin);
+        return true;
+    }
+
+    bool drinkMixture(World& world, const Ptr& item, const Ptr& actor, const ESM::FormKey& key)
+    {
+        if (actor != world.getPlayerPtr() || !item.getCellRef().getNativeScriptOwner().isNull())
+            return false;
+        auto& inventory = actor.getClass().getInventoryStore(actor);
+        const auto effects = mixtureEffects(world.getStore(), key, false);
+        if (item.getContainerStore() != &inventory || effects.empty())
+            return false;
+        auto* combat = MWMechanics::combatService(world);
+        const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+        if (!values || ESM4::activePotionCount(*values) >= 4)
+            return false;
+        auto debit = inventory.prepareItemRemoval(item, 1);
+        if (debit->getCount() != 1 || !debit->isValid())
+            return false;
+        MWBase::Environment::get().getWorldModel()->registerPtr(item);
+        if (!applyPlayerMagic(world, actor, key, ESM4::MagicOrigin::Potion, effects))
+            return false;
+        if (!debit->commit())
+            throw std::logic_error("Prepared potion debit changed during magic publication");
+        MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
+        debit->notify();
+        return true;
+    }
+
+    void validatePlayerMagic(const ESMStore& store, const ESM4::TimedMagic& effect, const ESMStore* incoming)
+    {
+        using Origin = ESM4::MagicOrigin;
+        std::vector<ESM4::SpellEffect> effects;
+        if (effect.mOrigin == Origin::Potion || effect.mOrigin == Origin::Poison)
+            effects = mixtureEffects(store, effect.mSource, effect.mOrigin == Origin::Poison, incoming);
+        else if (const auto id = OblivionInventory::sharedId(effect.mSource))
+        {
+            if (effect.mOrigin == Origin::Spell)
+            {
+                if (const auto* spell = generated<ESM::Spell>(store, *id, incoming))
+                    effects = ESM4::readCraftedEffects(spell->mEffects);
+            }
+            else if (const auto* enchantment = generated<ESM::Enchantment>(store, *id, incoming))
+                effects = ESM4::readCraftedEffects(enchantment->mEffects);
+        }
+        else if (effect.mOrigin == Origin::Spell)
+        {
+            if (const auto* spell = store.search<ESM4::Spell>(effect.mSource))
+                effects = spell->mEffects;
+        }
+        else if (effect.mOrigin == Origin::Ingredient)
+        {
+            if (const auto* ingredient = store.search<ESM4::Ingredient>(effect.mSource))
+                effects = ingredient->mEffects;
+        }
+        else if (effect.mOrigin == Origin::Scroll)
+        {
+            if (const auto* book = store.search<ESM4::Book>(effect.mSource))
+                if (const auto* enchantment = store.get<ESM4::Enchantment>().search(book->mEnchantment))
+                    effects = enchantment->mEffects;
+        }
+        else if (const auto* enchantment = store.search<ESM4::Enchantment>(effect.mSource))
+            effects = enchantment->mEffects;
+        if (std::ranges::none_of(effects, [&](const auto& source) {
+                return source.mId == effect.mCode && ESM4::supportsTimedMagic(source);
+            }))
+            throw std::invalid_argument("Saved magic effect no longer resolves: " + effect.mSource.serialize());
+    }
+}

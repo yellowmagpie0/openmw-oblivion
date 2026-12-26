@@ -1,3 +1,4 @@
+#include <games/oblivion/world/magicitems.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -371,18 +372,21 @@ namespace MWWorld
         const auto* potion = gameWorld.mStore.get<ESM4::Potion>().search(item.getCellRef().getRefId());
         const auto generated = OblivionInventory::sharedKey(item.getCellRef().getRefId());
         const bool crafted = generated && OblivionProfileServices::isCraftedWeaponPoison(gameWorld.mStore, *generated);
-        if (!potion && !crafted) return false;
-        if (const auto identity = gameWorld.mStore.get<ESM4::Potion>().findFormKey(item.getCellRef().getRefId()))
-            if (const auto* winner = gameWorld.mStore.getFormKeyIndex().winner(*identity);
+        if (!potion && !crafted)
+            return generated && drinkMixture(gameWorld, item, actor, *generated);
+        const auto potionKey = crafted ? generated : gameWorld.mStore.get<ESM4::Potion>().findFormKey(item.getCellRef().getRefId());
+        if (potionKey && !crafted)
+            if (const auto* winner = gameWorld.mStore.getFormKeyIndex().winner(*potionKey);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH))
                 return false;
         const bool scriptedPoison = potion && scriptHost(gameWorld)
             && scriptHost(gameWorld)->supportsScriptedWeaponPoison(*potion);
-        if (crafted || ESM4::instantWeaponPoisonDamage(*potion) || scriptedPoison)
+        const bool timed = potionKey && !mixtureEffects(gameWorld.mStore, *potionKey, true).empty();
+        if (crafted || timed || ESM4::instantWeaponPoisonDamage(*potion) || scriptedPoison)
         {
             if (actor != gameWorld.getPlayerPtr() || (potion && !potion->mScriptId.isZeroOrUnset())
                 || !item.getCellRef().getNativeScriptOwner().isNull()) return false;
-            const auto poison = crafted ? generated : gameWorld.mStore.get<ESM4::Potion>().findFormKey(item.getCellRef().getRefId());
+            const auto& poison = potionKey;
             if (!poison || !ESM4::weaponPoisonIdentity(*poison)) return false;
             auto& inventory = actor.getClass().getInventoryStore(actor);
             const auto equipped = inventory.getSlot(InventoryStore::Slot_CarriedRight);
@@ -393,7 +397,7 @@ namespace MWWorld
             const auto* definition = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
             if (!definition
                 || (!ESM4::WeaponType::melee(definition->mData.type)
-                    && !(scriptedPoison && definition->mData.type == ESM4::WeaponType::Bow))
+                    && !((scriptedPoison || timed) && definition->mData.type == ESM4::WeaponType::Bow))
                 || weapon.getCellRef().getCount() != 1 || weapon.getCellRef().getNativeBoundSource()
                 || !weapon.getCellRef().getNativeWeaponPoison().isNull())
                 return false;
@@ -409,10 +413,9 @@ namespace MWWorld
             const std::weak_ptr<const char> identity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
             const auto* stateOwner = activeSnapshot(gameWorld);
             auto windows = MWBase::Environment::get().getWindowManager();
-            const auto prompt
-                = definition->mData.type == ESM4::WeaponType::Bow ? "Poison your next shot with " : "Apply poison to ";
-            windows->interactiveMessageBox(prompt + std::string(weapon.getClass().getName(weapon)) + "?",
-                {"Yes", "No"}, true, 1);
+            const auto prompt = std::string(item.getClass().getName(item)) + "\n"
+                + std::string(weapon.getClass().getName(weapon)) + "?";
+            windows->interactiveMessageBox(prompt, {"#{sOK}", "#{sCancel}"}, true, 1);
             const int choice = windows->readPressedButton();
             if (identity.expired() || gameWorld.getPlayerPtr() != actor || activeSnapshot(gameWorld) != stateOwner)
                 return true;
@@ -436,7 +439,8 @@ namespace MWWorld
         if (scriptHost(gameWorld) && scriptHost(gameWorld)->consumeInstantScriptedPotion(item, actor, *potion))
             return true;
         const auto amounts = resolveOblivionPotionRestoration(gameWorld.mStore, *potion);
-        if (!amounts) return false;
+        if (!amounts)
+            return potionKey && drinkMixture(gameWorld, item, actor, *potionKey);
         const bool player = actor == gameWorld.getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         if (!MWMechanics::combatService(gameWorld)->findActorValues(key)) return false;

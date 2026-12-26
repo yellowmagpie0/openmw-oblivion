@@ -323,7 +323,9 @@ namespace MWGui
                 {
                     const auto name = "button_" + std::to_string(i + 1);
                     mView->set(name, "visible", 2);
-                    mView->set(name, "string", buttons.empty() ? mView->string("_ok") : expand(buttons[i]));
+                    const auto label = buttons.empty() || buttons[i] == "#{sOK}" ? mView->string("_ok")
+                        : buttons[i] == "#{sCancel}" ? mView->string("_cancel") : expand(buttons[i]);
+                    mView->set(name, "string", label);
                     bind(name);
                 }
             }

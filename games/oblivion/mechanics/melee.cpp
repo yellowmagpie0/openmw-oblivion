@@ -1,3 +1,4 @@
+#include <games/oblivion/world/magicitems.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <games/oblivion/rules/actiontiming.hpp>
 #include <components/esm4/weapontype.hpp>
@@ -1946,17 +1947,17 @@ namespace MWMechanics
             const auto poisonDamage = poison ? ESM4::instantWeaponPoisonDamage(*poison) : std::nullopt;
             const auto* scripts = MWWorld::scriptHost(*nativeWorld);
             const bool scripted = attacker == player && poison && scripts && scripts->supportsScriptedWeaponPoison(*poison);
-            const bool crafted = attacker == player
-                && MWWorld::OblivionProfileServices::isCraftedWeaponPoison(world.getStore(), coating);
+            const bool timed = attacker == player && !MWWorld::mixtureEffects(world.getStore(), coating, true).empty();
             const float resistancePoison = victim == player ? service->getPlayerValue(ESM4::AV::ResistPoison)
                 : service->getNonPlayerValue(victim, ESM4::AV::ResistPoison);
-            // The real tutorial course has no poison resistance or accepted block.
-            // Keep unresolved poison branches explicit instead of silently dropping the coating.
-            if ((!poisonDamage && !crafted && !scripted)
-                || (winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH))
-                || (!scripted && (resistancePoison != 0.f || block->mAccepted))) return std::nullopt;
-            result.mPoisonHealth = poisonDamage.value_or(0);
-            result.mPoisonUse = OblivionPhysicalPoisonUse{attacker, item, coating};
+            if ((!poisonDamage && !timed && !scripted)
+                || (winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH)))
+                return std::nullopt;
+            if (!block->mAccepted || scripted)
+            {
+                result.mPoisonHealth = poisonDamage.value_or(0) * std::max(0.f, 1.f - resistancePoison * .01f);
+                result.mPoisonUse = OblivionPhysicalPoisonUse{attacker, item, coating};
+            }
         }
         result.mEnchantmentHealth = enchantment->mHealth;
         result.mEnchantmentMagicka = enchantment->mMagicka;

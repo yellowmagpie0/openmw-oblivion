@@ -159,6 +159,12 @@ namespace ESM4
         return count;
     }
 
+    void curePoisons(RuntimeActorValues& recipient)
+    {
+        recipient.mWeaponPoisonEffects.clear();
+        remove(recipient, [](const TimedMagic& effect) { return effect.mOrigin == MagicOrigin::Poison; });
+    }
+
     void removeTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin)
     {
         remove(recipient, [&](const TimedMagic& effect) { return effect.mSource == source && effect.mOrigin == origin; });
@@ -180,8 +186,7 @@ namespace ESM4
             switch (op.mAction)
             {
                 case Action::CurePoison:
-                    recipient.mWeaponPoisonEffects.clear();
-                    remove(recipient, [](const TimedMagic& effect) { return effect.mOrigin == MagicOrigin::Poison; });
+                    curePoisons(recipient);
                     continue;
                 case Action::CureParalysis:
                     remove(recipient, [](const TimedMagic& effect) { return effect.mCode == fourCC("PARA"); });
@@ -216,7 +221,7 @@ namespace ESM4
         return true;
     }
 
-    float advanceTimedMagic(RuntimeActorValues& recipient, float seconds, bool dead)
+    static float advanceMagic(RuntimeActorValues& recipient, float seconds, bool dead, bool resting)
     {
         if (!std::isfinite(seconds) || seconds < 0.f)
             throw std::invalid_argument("Invalid active magic frame time");
@@ -227,6 +232,8 @@ namespace ESM4
             if (!dead)
             {
                 const auto op = operation(effect.mCode, effect.mActorValue);
+                if (resting && op.mAction == Action::Damage && op.mTarget == AV::Health)
+                    return false;
                 const float amount = std::min(effect.mDuration - effect.mElapsed, seconds);
                 if (op.mAction == Action::Damage || op.mAction == Action::Restore)
                 {
@@ -244,5 +251,15 @@ namespace ESM4
             return true;
         });
         return healthDamage;
+    }
+
+    float advanceTimedMagic(RuntimeActorValues& recipient, float seconds, bool dead)
+    {
+        return advanceMagic(recipient, seconds, dead, false);
+    }
+
+    void advanceRestingMagic(RuntimeActorValues& recipient, float seconds)
+    {
+        advanceMagic(recipient, seconds, false, true);
     }
 }

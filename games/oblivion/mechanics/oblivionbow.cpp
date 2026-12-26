@@ -1,3 +1,4 @@
+#include <games/oblivion/world/magicitems.hpp>
 #include "projectilequery.hpp"
 #include <components/esm4/weapontype.hpp>
 #include <components/esm4/physicsunits.hpp>
@@ -376,6 +377,20 @@ namespace MWWorld
             }
             if (!removed) ++it;
         }
+        // Apply released mixtures after consuming the projectile and before any
+        // skill, equipment or script callbacks can save the contact.
+        for (const auto& hit : notifications)
+            if (hit.mContact && !hit.mPoison.isNull() && hit.mVictim != player)
+            {
+                const auto effects = mixtureEffects(gameWorld.mStore, hit.mPoison, true);
+                if (!effects.empty())
+                {
+                    const float resist = MWMechanics::combatService(gameWorld)->getNonPlayerValue(
+                        hit.mVictim, ESM4::AV::ResistPoison);
+                    applyPlayerMagic(gameWorld, hit.mVictim, hit.mPoison, ESM4::MagicOrigin::Poison, effects,
+                        std::max(0.f, 1.f - resist * .01f));
+                }
+            }
         // Train once for each accepted damaging Player hit, after consuming
         // every impact owner and before observers can save or change the scene.
         // Draws, releases, static hits and nonplayer shots do not train here.
@@ -436,7 +451,7 @@ namespace MWWorld
                 || (arrow.mEnchanted && gameWorld.mStore.get<ESM4::Weapon>().search(arrow.mBow)->mEnchantment.isZeroOrUnset())
                 || !gameWorld.mStore.get<ESM4::Cell>().search(arrow.mCell))
                 throw std::invalid_argument("saved native arrow source no longer resolves");
-            if (!arrow.mPoison.isNull())
+            if (arrow.mPoison.isContent() && mixtureEffects(gameWorld.mStore, arrow.mPoison, true).empty())
             {
                 const auto* poison = gameWorld.mStore.search<ESM4::Potion>(arrow.mPoison);
                 if (!poison || !scriptHost(gameWorld) || !scriptHost(gameWorld)->supportsScriptedWeaponPoison(*poison))

@@ -2195,7 +2195,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         poison = arrow.get("poison", "null")
         if poison != "null":
             native_key(poison)
-            if not poison.startswith("content:") or arrow["caster"] != player["reference"]:
+            crafted = version >= 134 and poison.startswith("dynamic:shared-item:")
+            if not (poison.startswith("content:") or crafted) or arrow["caster"] != player["reference"]:
                 raise RuntimeStateError("Invalid native arrow poison identity or caster")
         model = arrow["model"]
         if not isinstance(model, str) or not model or len(model.encode('utf-8')) > 4096 or '\0' in model:

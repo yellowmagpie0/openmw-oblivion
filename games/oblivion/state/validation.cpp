@@ -1,3 +1,4 @@
+#include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -98,6 +99,9 @@ namespace MWWorld
         if (prepared) prepared->mFurnitureResources = std::move(furnitureResources);
         MWWorld::Game::validateMagicProjectiles(gameWorld, state);
         MWWorld::Game::validateArrowProjectiles(gameWorld, state);
+        for (const auto& [id, arrow] : state.mNativeArrowProjectiles)
+            if (arrow.mPoison.isDynamic() && mixtureEffects(gameWorld.mStore, arrow.mPoison, true, incoming).empty())
+                throw std::invalid_argument("Saved crafted arrow poison no longer resolves");
         MWWorld::Game::validateEnvironmentalFire(gameWorld, state);
         validateOblivionIngredientRestoration(gameWorld.mStore, state);
         validateOblivionAwardedSkillBooks(gameWorld.mStore, state);
@@ -131,9 +135,13 @@ namespace MWWorld
         validateOblivionPotionAttributes(gameWorld.mStore, state);
         validateOblivionPotionLight(gameWorld.mStore, state);
         for (const auto& actor : state.mNativeActorValues)
+        {
+            for (const auto& effect : actor.mTimedMagic)
+                validatePlayerMagic(gameWorld.mStore, effect, incoming);
             for (const auto& effect : actor.mWeaponPoisonEffects)
                 if (!OblivionProfileServices::isCraftedWeaponPoison(gameWorld.mStore, effect.mPoison, incoming))
                     throw std::invalid_argument("saved crafted poison definition no longer resolves");
+        }
         auto getupResources = MWWorld::Game::prepareGetUpResources(gameWorld, state, incoming);
         if (prepared) prepared->mGetUpResources = std::move(getupResources);
         for (const auto& [key, ignored] : state.mIgnoreFriendlyHits)

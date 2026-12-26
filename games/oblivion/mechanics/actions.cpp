@@ -1,3 +1,5 @@
+#include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/rules/actiontiming.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -336,7 +338,8 @@ namespace MWMechanics
         {
             const auto* potion = store.search<ESM4::Potion>(poison);
             const auto* scripts = MWWorld::scriptHost(*native);
-            if (!player || !potion || !scripts || !scripts->supportsScriptedWeaponPoison(*potion))
+            if (!player || ((!potion || !scripts || !scripts->supportsScriptedWeaponPoison(*potion))
+                               && MWWorld::mixtureEffects(store, poison, true).empty()))
                 throw std::invalid_argument("unsupported native bow poison");
             launch.mPoison = poison;
         }
@@ -2542,14 +2545,26 @@ namespace MWMechanics
                     OblivionWeaponBreakDisposition::None});
                 found = std::prev(conditions.end());
             }
-            if (request.mExpectedPoison.isDynamic())
+            const auto& store = *MWBase::Environment::get().getESMStore();
+            const auto& source = request.mExpectedPoison;
+            const auto effects = MWWorld::mixtureEffects(store, source, true);
+            const auto* potion = source.isContent() ? store.search<ESM4::Potion>(source) : nullptr;
+            if (source.isDynamic() && effects.empty())
+                throw std::invalid_argument("invalid crafted poison contact definition");
+            // The instant tutorial dose is already included in this strike's health debit.
+            if (!effects.empty() && !(potion && ESM4::instantWeaponPoisonDamage(*potion)))
             {
-                if (attackerKey != ESM::FormKey::dynamic("player", 1) || !receiving
-                    || !MWWorld::OblivionProfileServices::isCraftedWeaponPoison(
-                        *MWBase::Environment::get().getESMStore(), request.mExpectedPoison))
-                    throw std::invalid_argument("invalid crafted poison contact definition or attacker");
+                if (attackerKey != ESM::FormKey::dynamic("player", 1) || !receiving)
+                    throw std::invalid_argument("invalid poison contact owner");
                 if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive)
-                    receiving->mWeaponPoisonEffects.push_back({request.mExpectedPoison, attackerKey});
+                {
+                    const float strength = std::max(0.f, 1.f - getNonPlayerValue(victim, ESM4::AV::ResistPoison) * .01f);
+                    const auto id = MWWorld::OblivionInventory::sharedId(source);
+                    if (id && strength == 1.f && ESM4::craftedWeaponPoison(*store.get<ESM::Potion>().search(*id)))
+                        receiving->mWeaponPoisonEffects.push_back({source, attackerKey});
+                    else if (!ESM4::applyTimedMagic(*receiving, source, ESM4::MagicOrigin::Poison, effects, strength))
+                        throw std::invalid_argument("invalid weapon poison effects");
+                }
             }
             found->mApplyPoison = true;
         }

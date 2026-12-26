@@ -1,3 +1,7 @@
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <components/esm3/loadalch.hpp>
+#include <components/esm3/loadspel.hpp>
+#include <components/esm3/loadench.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "windows.hpp"
@@ -250,6 +254,13 @@ namespace Oblivion
                         addTimed(effect.mPotion, effect.mDuration - effect.mElapsed);
                     for (const auto& effect : values->mIngredientRestoration)
                         addTimed(effect.mIngredient, effect.mDuration - effect.mElapsed);
+                    for (const auto& effect : values->mTimedMagic)
+                    {
+                        if (effect.mOrigin == ESM4::MagicOrigin::Apparel)
+                            sources.try_emplace(effect.mSource);
+                        else
+                            addTimed(effect.mSource, effect.mDuration - effect.mElapsed);
+                    }
                     for (const auto& effect : values->mMeleeEnchantmentModifiers)
                         addTimed(effect.mEnchantment, effect.mRemaining);
                 }
@@ -260,7 +271,16 @@ namespace Oblivion
                 const auto add = [&](const auto* record) {
                     result.push_back({ ESM::RefId(record->mId), record->mFullName, remaining });
                 };
-                if (const auto* spell = store.search<ESM4::Spell>(key))
+                if (const auto id = MWWorld::OblivionInventory::sharedId(key))
+                {
+                    if (const auto* potion = store.get<ESM::Potion>().search(*id))
+                        result.push_back({ *id, potion->mName, remaining });
+                    else if (const auto* spell = store.get<ESM::Spell>().search(*id))
+                        result.push_back({ *id, spell->mName, remaining });
+                    else if (store.get<ESM::Enchantment>().search(*id))
+                        result.push_back({ *id, {}, remaining });
+                }
+                else if (const auto* spell = store.search<ESM4::Spell>(key))
                     add(spell);
                 else if (const auto* book = store.search<ESM4::Book>(key))
                     add(book);

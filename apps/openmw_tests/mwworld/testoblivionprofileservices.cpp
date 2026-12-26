@@ -1,3 +1,5 @@
+#include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/rules/crafting.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <gtest/gtest.h>
 #include <span>
@@ -833,6 +835,36 @@ TEST(OblivionProfileServicesTest, CraftedPoisonBindsIncomingDefinitionAndRejects
     EXPECT_FALSE(MWWorld::OblivionProfileServices::isCraftedWeaponPoison(store, key, &incoming));
     EXPECT_FALSE(MWWorld::OblivionProfileServices::isCraftedWeaponPoison(
         store, ESM::FormKey::dynamic("native-reference", 1)));
+}
+
+TEST(OblivionProfileServicesTest, MixturesKeepTheirEffectsAcrossIncomingStoreReplacement)
+{
+    MWWorld::ESMStore store, incoming;
+    ESM::Potion potion{};
+    potion.blank();
+    potion.mId = store.generateId();
+    const auto key = ESM::FormKey::dynamic("shared-item", 1);
+    const std::array<ESM4::SpellEffect, 2> effects{ {
+        { ESM::fourCC("DGHE"), 4, 0, 10, 0, ESM4::AV::Health, {} },
+        { ESM::fourCC("DRAT"), 3, 0, 20, 0, ESM4::AV::Strength, {} },
+    } };
+    potion.mData.mFlags = ESM::Potion::OblivionPoison;
+    potion.mEffects = ESM4::storeCraftedEffects(effects);
+    store.getWritable<ESM::Potion>().insert(potion);
+    ASSERT_EQ(MWWorld::mixtureEffects(store, key, true).size(), 2);
+    EXPECT_TRUE(MWWorld::mixtureEffects(store, key, false).empty());
+    EXPECT_TRUE(MWWorld::mixtureEffects(store, key, true, &incoming).empty());
+    const ESM4::TimedMagic landed{ key, ESM4::MagicOrigin::Poison, 1, effects[1].mId, ESM4::AV::Strength, 3, 20, 2 };
+    EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, landed, nullptr));
+    auto mixed = effects;
+    mixed[1].mId = ESM::fourCC("FOAT");
+    potion.mEffects = ESM4::storeCraftedEffects(mixed);
+    incoming.getWritable<ESM::Potion>().insert(potion);
+    EXPECT_THROW(MWWorld::validatePlayerMagic(store, landed, &incoming), std::invalid_argument);
+    EXPECT_TRUE(MWWorld::mixtureEffects(store, key, true, &incoming).empty());
+    potion.mData.mFlags = ESM::Potion::OblivionMixture;
+    incoming.getWritable<ESM::Potion>().insert(potion);
+    EXPECT_EQ(MWWorld::mixtureEffects(store, key, false, &incoming).size(), 2);
 }
 
 TEST(OblivionProfileServicesTest, GoldLookupIgnoresSimilarEditorIds)

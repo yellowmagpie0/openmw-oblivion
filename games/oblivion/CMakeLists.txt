@@ -285,6 +285,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/spellrules.hpp
         world/alchemybench.cpp
         world/alchemybench.hpp
+        world/magicitems.cpp
+        world/magicitems.hpp
         world/maintenance.cpp
         world/maintenance.hpp
         world/merchantterms.cpp

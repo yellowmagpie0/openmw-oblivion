@@ -1,3 +1,6 @@
+#include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "magicpage.hpp"
 #include "effectpopup.hpp"
 #include "hotkeywheel.hpp"
@@ -89,6 +92,10 @@ namespace Oblivion::Ui
                 const auto* rules = presentationRules(world);
                 if (!rules)
                     return;
+                const auto* native = dynamic_cast<MWWorld::World*>(&world);
+                const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
+                const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+                const ESM::FormKeyResolver resolver(world.getContentFiles());
                 std::set<ESM::RefId> seen;
                 for (const auto& active : rules->mActive(world))
                 {
@@ -98,6 +105,25 @@ namespace Oblivion::Ui
                     // Eating an ingredient only applies its first effect.
                     if (world.getStore().get<ESM4::Ingredient>().search(active.mId))
                         effects.resize(1);
+                    // A bottle or spell may have multiple simultaneous applications,
+                    // different durations or a mix of instant and lasting effects.
+                    std::vector<const ESM4::TimedMagic*> live;
+                    if (values && !values->mTimedMagic.empty())
+                    {
+                        auto source = MWWorld::OblivionInventory::sharedKey(active.mId);
+                        if (const auto* id = active.mId.getIf<ESM::FormId>())
+                            source = resolver.toFormKey(*id);
+                        for (const auto& effect : values->mTimedMagic)
+                            if (source && *source == effect.mSource)
+                                live.push_back(&effect);
+                    }
+                    if (!live.empty())
+                    {
+                        effects.clear();
+                        for (const auto* effect : live)
+                            effects.push_back({ effect->mCode, static_cast<unsigned>(std::round(effect->mMagnitude)),
+                                0, static_cast<unsigned>(effect->mDuration), ESM4::SpellEffect::Self, effect->mActorValue, {} });
+                    }
                     const auto details = rules->mDisplay(world, active.mId);
                     auto lines = mPopup.describe(effects, details.mDescription);
                     for (std::size_t i = 0; i < lines.size(); ++i)
@@ -112,7 +138,11 @@ namespace Oblivion::Ui
                         if (effect.mMagnitude)
                             row.mMagnitude = std::to_string(effect.mMagnitude);
                         if (active.mRemaining)
-                            row.mTime = std::to_string(static_cast<int>(std::ceil(*active.mRemaining)));
+                        {
+                            const auto* timed = live.empty() ? nullptr : live[row.mEffects.front().mIndex];
+                            const float remaining = timed ? timed->mDuration - timed->mElapsed : *active.mRemaining;
+                            row.mTime = std::to_string(static_cast<int>(std::ceil(remaining)));
+                        }
                         mEntries.push_back(std::move(row));
                     }
                 }
