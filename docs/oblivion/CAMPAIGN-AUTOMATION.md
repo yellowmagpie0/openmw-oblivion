@@ -24,6 +24,13 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 76 failed verification after 24 chapters. Cyrus was at
+his post but the gate timeout skipped stage 36. A pause on the
+approach failed in 799 and 800. Run 801 reached the closed gate.
+Standing back one waypoint and waiting for the greeting itself
+verified Reception on attempt one in 802 and attempt three in 803.
+Both kept the full stage history check.
+
 Run 798 clicked inside the narrower Take icon on the illustrated
 book. It verified Jeelius’s release, the take event for 01E746 and
 the Xarxes save without a retry. This used the isolated runtime69

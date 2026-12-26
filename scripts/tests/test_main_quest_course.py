@@ -1858,6 +1858,10 @@ class DeliveryTest(unittest.TestCase):
                 course.welcome(g)
             self.assertEqual([name for name, _, _ in g.method_calls if name in ('rest', 'walk')],
                              (['rest'] if away else []) + ['walk'] * 3)
+            stages = [c.args[1].split('stage=')[-1] for c in g.wait.call_args_list
+                      if c.args[1].startswith('setstage quest=')]
+            self.assertEqual(stages[:3], ['35', '36', '40'])
+            self.assertEqual(g.walk.call_args_list[0].args[0], course.route("temple")[:7])
             g.save.assert_called_once_with('Reception')
 
     def test_unlock_rounds_the_fountain_until_the_second_scamp_attacks(self):

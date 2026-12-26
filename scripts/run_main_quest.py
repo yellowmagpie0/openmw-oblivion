@@ -617,11 +617,13 @@ def welcome(g):
         g.rest(1)
     steps = route('temple')
     stage = 'setstage quest=' + FORM + '01e726 stage='
-    g.walk(steps[:8])
+    # Stand aside so Jauffre can reach the gate before the greeting times out.
+    g.walk(steps[:7])
     g.wait(0, stage + '35', 45)
     g.shot('gates')
+    g.wait(0, stage + '36', 90)
     g.wait(0, stage + '40', 150)
-    g.walk(steps[8:-1])
+    g.walk(steps[7:-1])
     g.wait(0, stage + '41', 120)
     g.walk(steps[-1:])
     g.move('aim 01e745 60')
