@@ -39,7 +39,9 @@ namespace MWRender
     // texture overrides and FaceGen, so their descendant geometry must first
     // be made actor-private.
     std::size_t isolateTes4ActorGeometry(osg::Node& node);
-    bool shouldCorrectTes4HeadPartOrientation(std::size_t partIndex);
+    bool shouldCorrectTes4HeadPartOrientation(std::size_t partIndex, const osg::Vec3f& centre = {});
+    bool shouldCorrectTes4HeadPartOrientation(
+        std::size_t partIndex, std::string_view model, Resource::ResourceSystem& resources);
     void configureTes4HeadPartLighting(osg::Node& node, std::size_t partIndex);
     osg::Quat getTes4HeadPartCorrection(const osg::Matrixf& headBindMatrix);
     osg::ref_ptr<osg::Image> applyTes4FaceGenEgt(const osg::Image& base, const ESM4::FaceGenEgt& egt,

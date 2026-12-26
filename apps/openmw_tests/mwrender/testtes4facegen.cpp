@@ -347,6 +347,14 @@ namespace MWRender
         EXPECT_TRUE(shouldCorrectTes4HeadPartOrientation(ESM4::Race::EyeRight));
     }
 
+    TEST(Tes4FaceGen, RespectsPairedEarsAlreadyRotatedIntoBoneSpace)
+    {
+        EXPECT_TRUE(shouldCorrectTes4HeadPartOrientation(ESM4::Race::EarMale, { 0, 3, 5 }));
+        EXPECT_FALSE(shouldCorrectTes4HeadPartOrientation(ESM4::Race::EarMale, { 10, 2, 0 }));
+        EXPECT_FALSE(shouldCorrectTes4HeadPartOrientation(ESM4::Race::EarFemale, { 5, 2, 0 }));
+        EXPECT_TRUE(shouldCorrectTes4HeadPartOrientation(ESM4::Race::EyeRight, { 3, 2, 0 }));
+    }
+
     TEST(Tes4FaceGen, RejectsEgmShorterThanGeometry)
     {
         osg::ref_ptr<osg::Vec3Array> vertices = new osg::Vec3Array;

@@ -60,6 +60,10 @@ namespace Resource
                             alias(base + ".dds", folder + "edge_" + std::string(suffix) + ".dds");
                     }
                 }
+                // Two stock hair meshes use export paths absent from the
+                // archive. Resolve them to the shipped diffuse textures.
+                alias("textures/grey.dds", "textures/characters/hair/grey.dds");
+                alias("textures/characters/hair/grey_mane.dds", "textures/characters/hair/mane.dds");
                 alias("textures/menu_bar_gray.dds", "textures/menus/misc/healthbar3dbw.dds");
                 alias("textures/menu_small_energy_bar_top.dds", "textures/menus/genericbackground/edge_top.dds");
                 alias("textures/menu_small_energy_bar_bottom.dds", "textures/menus/genericbackground/edge_bottom.dds");

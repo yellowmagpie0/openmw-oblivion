@@ -323,7 +323,7 @@ namespace MWRender
                         texture = eyes->mIcon;
                 if (auto node = attachPart(head[i].mesh, "Bip01 Head", texture,
                         i == ESM4::Race::Head ? Tes4FaceGenPart::Head : Tes4FaceGenPart::Other,
-                        shouldCorrectTes4HeadPartOrientation(i)))
+                        shouldCorrectTes4HeadPartOrientation(i, head[i].mesh, *mView.mResourceSystem)))
                     configureTes4HeadPartLighting(*node, i);
             }
             const ESM::FormId hairId = !appearance && player->mHair.isZeroOrUnset()

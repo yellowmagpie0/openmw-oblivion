@@ -765,12 +765,28 @@ namespace MWRender
         return headBindMatrix.getRotate().inverse();
     }
 
-    bool shouldCorrectTes4HeadPartOrientation(std::size_t partIndex)
+    bool shouldCorrectTes4HeadPartOrientation(std::size_t partIndex, const osg::Vec3f& centre)
     {
-        // The head, ears, and eyeballs use actor-aligned FaceGen coordinates,
-        // like hair. The inner-mouth pieces are instead authored in Bip01
-        // Head's bone-aligned coordinates and must retain that orientation.
+        // The midline between paired ears is above the head origin. The
+        // Khajiit and Orc NIFs rotate it onto the bone's X axis themselves.
+        if ((partIndex == ESM4::Race::EarMale || partIndex == ESM4::Race::EarFemale)
+            && std::abs(centre.x()) > std::abs(centre.z()))
+            return false;
+        // Inner-mouth pieces are also authored in Bip01 Head coordinates.
         return partIndex < ESM4::Race::Mouth || partIndex > ESM4::Race::Tongue;
+    }
+
+    bool shouldCorrectTes4HeadPartOrientation(
+        std::size_t partIndex, std::string_view model, Resource::ResourceSystem& resources)
+    {
+        if (!model.empty() && (partIndex == ESM4::Race::EarMale || partIndex == ESM4::Race::EarFemale))
+        {
+            const auto path = Misc::ResourceHelpers::correctMeshPath(VFS::Path::Normalized(model));
+            if (resources.getVFS()->exists(path))
+                if (const auto node = resources.getSceneManager()->getTemplate(path))
+                    return shouldCorrectTes4HeadPartOrientation(partIndex, node->getBound().center());
+        }
+        return shouldCorrectTes4HeadPartOrientation(partIndex);
     }
 
     void configureTes4HeadPartLighting(osg::Node& node, std::size_t partIndex)
@@ -1557,7 +1573,7 @@ namespace MWRender
                         texture = eyes->mIcon;
                 }
                 if (osg::ref_ptr<osg::Node> node = insertPart(part.mesh, "Bip01 Head", texture,
-                        shouldCorrectTes4HeadPartOrientation(i)))
+                        shouldCorrectTes4HeadPartOrientation(i, part.mesh, *mResourceSystem)))
                 {
                     applyTes4FaceGen(part.mesh, *node, traits, *race, isFemale, texture,
                         i == ESM4::Race::Head ? Tes4FaceGenPart::Head : Tes4FaceGenPart::Other,

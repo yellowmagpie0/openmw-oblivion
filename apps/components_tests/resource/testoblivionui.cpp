@@ -22,7 +22,7 @@ namespace
         auto archive = Resource::makeOblivionUiArchive(vfs);
         VFS::FileMap files;
         archive->listResources(files);
-        ASSERT_EQ(files.size(), 125);
+        ASSERT_EQ(files.size(), 127);
         for (const auto& [path, file] : files)
             EXPECT_THROW(file->open(), std::runtime_error) << path.value();
         EXPECT_FALSE(archive->contains(VFS::Path::NormalizedView("textures/missing-mod.dds")));
