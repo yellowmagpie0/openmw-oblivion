@@ -15,8 +15,8 @@
 #include <games/oblivion/rules/referenceflags.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/esm4/loadgmst.hpp>
+#include <components/misc/strings/algorithm.hpp>
 #include <components/misc/strings/conversion.hpp>
-#include <components/misc/strings/format.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/world/equipmentnotifications.hpp>
 #include <games/oblivion/rules/weaponpoison.hpp>
@@ -1237,7 +1237,8 @@ namespace MWWorld
                 const auto disease = resolveOblivionPassiveAbilityInputs(gameWorld.mStore, requested).front();
                 std::vector<const ESM4::GameSetting*> settings;
                 std::set<ESM::FormId> seen;
-                std::string message = "You have contracted %s.";
+                std::string message;
+                std::string added;
                 for (const auto& setting : gameWorld.mStore.get<ESM4::GameSetting>())
                     if (seen.insert(setting.mId).second)
                     {
@@ -1248,6 +1249,11 @@ namespace MWWorld
                             const auto* text = std::get_if<std::string>(&winning->mData);
                             if (!text) throw std::invalid_argument("incorrect native disease notification setting type");
                             message = *text;
+                        }
+                        else if (Misc::StringUtils::ciEqual(winning->mEditorId, "sAddItemtoSpellList"))
+                        {
+                            if (const auto* text = std::get_if<std::string>(&winning->mData))
+                                added = *text;
                         }
                     }
                 const auto policy = ESM4::buildDiseaseTransferSettings(settings);
@@ -1269,7 +1275,18 @@ namespace MWWorld
                     if (!MWBase::Environment::get().getWindowManagerOrNull()) return nullptr;
                     preparedDeltas.mVictimDisease = std::make_shared<const ESM4::PassiveAbilityInput>(disease);
                     const auto* definition = gameWorld.mStore.search<ESM4::Spell>(spell);
-                    contractedDisease = Misc::StringUtils::format(message, definition->mFullName);
+                    if (message.empty())
+                    {
+                        message = definition->mFullName;
+                        if (!added.empty())
+                        {
+                            if (!added.starts_with(' ')) message += ' ';
+                            message += added;
+                        }
+                    }
+                    else
+                        Misc::StringUtils::replaceAll(message, "%s", definition->mFullName);
+                    contractedDisease = std::move(message);
                 }
             }
         }

@@ -7254,6 +7254,11 @@ namespace
             const auto spellKey = ESM::FormKey::content("headless.esm", 0x999);
             ESM4::Spell disease{}; disease.mId = {0x999, 0}; disease.mFormKey = spellKey;
             disease.mFullName = swampFever ? "Swamp Fever" : "Witbane"; disease.mData = ESM4::SpellData{1, 0, 0, 0, {}};
+            ESM4::GameSetting notification{};
+            notification.mId = {0x9fe, 0};
+            notification.mEditorId = swampFever ? "sContractedDisease" : "sAddItemtoSpellList";
+            notification.mData = std::string(swampFever ? "Contracted %s!" : "acquired.");
+            store.getWritable<ESM4::GameSetting>().insertStatic(notification, ESM::FormKey::content("headless.esm", 0x9fe));
             disease.mEffects = swampFever
                 ? std::vector<ESM4::SpellEffect>{{ESM::fourCC("DRAT"), 10, 0, 0, 0, 0, {}},
                     {ESM::fourCC("DRAT"), 10, 0, 0, 0, 5, {}}}
@@ -7348,7 +7353,7 @@ namespace
             EXPECT_EQ(service.findActorValues(playerKey)->mValues[11].mBase, encumbranceBase - (fever ? 50 : 0));
             EXPECT_EQ(service.combatRandomState(), advance(row.contactSeed, row.selected ? 1 : 0));
             EXPECT_EQ(messages.size(), unsigned(row.infected));
-            if (row.infected) EXPECT_NE(messages[0].find(swampFever ? "Swamp Fever" : "Witbane"), std::string::npos);
+            if (row.infected) EXPECT_EQ(messages.at(0), swampFever ? "Contracted Swamp Fever!" : "Witbane acquired.");
             const auto after = captureNativeActorState(fixture, actor).serializeBinary();
             EXPECT_FALSE(MWWorld::Game::preparePhysicalContact(world, action, actor, player, deltas));
             EXPECT_EQ(captureNativeActorState(fixture, actor).serializeBinary(), after);
@@ -35676,6 +35681,12 @@ TEST(OblivionWorldTest, ImmuneMeleeContactConsumesOncePreservesDefenderAndPublis
         }
         ASSERT_TRUE(service.beginBlocking(target));
         ASSERT_NO_THROW(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+        ESM4::EffectSetting resistance{};
+        resistance.mId = {0x9f1, 0};
+        resistance.mEffectCode = ESM::fourCC("RSNW");
+        resistance.mFullName = "Authored resistance";
+        world.getStore().getWritable<ESM4::EffectSetting>().insertStatic(resistance,
+            ESM::FormKey::content("headless.esm", 0x9f1));
         if (power)
         {
             ESM4::GameSetting message{}; message.mId = {0x9f0, 0};
@@ -35705,7 +35716,7 @@ TEST(OblivionWorldTest, ImmuneMeleeContactConsumesOncePreservesDefenderAndPublis
         unsigned messages = 0;
         fixture.mWindows.mMessageCallback = [&](std::string_view text, auto) {
             ++messages; EXPECT_TRUE(service.isActionConsumed(id));
-            EXPECT_EQ(text, power ? "Authored immunity feedback" : "Your attack has no effect.");
+            EXPECT_EQ(text, power ? "Authored immunity feedback" : "Authored resistance");
             EXPECT_FALSE(MWMechanics::commitOblivionMeleeContact(world, id, attacker, defender, 64, 10, 0, false));
         };
         const auto result = MWMechanics::commitOblivionMeleeContact(world, id, attacker, defender, 64, armed ? 10 : 0, 0, false);

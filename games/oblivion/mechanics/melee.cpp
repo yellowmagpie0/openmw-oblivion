@@ -817,8 +817,9 @@ namespace MWMechanics
             const bool notify = attacker == playerContact;
             auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
             if (notify && !windows) return std::nullopt;
-            std::string message = "Your attack has no effect.";
+            std::string message;
             if (notify)
+            {
                 for (const auto* setting : settings)
                     if (Misc::StringUtils::ciEqual(setting->mEditorId, "sNormalWeaponsResisted"))
                     {
@@ -827,6 +828,11 @@ namespace MWMechanics
                         message = *text;
                         break;
                     }
+                if (message.empty())
+                    if (const auto* resistance
+                        = MWWorld::oblivionWeaponEffect(nativeWorld->getStore(), ESM::fourCC("RSNW")))
+                        message = resistance->mFullName;
+            }
             const OblivionPhysicalContactDeltas immune{-cost, 0};
             auto prepared = MWWorld::Game::preparePhysicalContact(*nativeWorld, actionId, attacker, *contact, immune);
             if (!prepared || !prepared->commit()) return std::nullopt;
@@ -836,7 +842,7 @@ namespace MWMechanics
             Log(Debug::Verbose) << "M15 immune melee contact committed: actor=" << actor.serialize()
                 << " id=" << actionId << " victim=" << victim.serialize()
                 << " notified=" << notify;
-            if (notify) windows->messageBox(message);
+            if (notify && !message.empty()) windows->messageBox(message);
             return result;
         }
         if (weaponBlockSound)
