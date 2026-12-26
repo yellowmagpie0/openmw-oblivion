@@ -33,6 +33,7 @@ namespace Oblivion::Ui
             std::map<const Tile*, MyGUI::Widget*> mWidgets;
             std::map<const Tile*, MyGUI::Button*> mButtons;
             std::map<const Tile*, std::string> mTextures;
+            std::map<const Tile*, MyGUI::IntCoord> mBounds;
             MyGUI::Widget* mFocus = nullptr;
             bool mRendering = false;
             bool mDirty = true;
@@ -145,6 +146,7 @@ namespace Oblivion::Ui
                 const float bottom = std::min(clip.bottom, y + h);
                 const MyGUI::IntCoord bounds(pixels(left), pixels(top), std::max(0, pixels(right) - pixels(left)),
                     std::max(0, pixels(bottom) - pixels(top)));
+                mBounds[&tile] = bounds;
                 const bool drawTile = shown && bounds.width > 0 && bounds.height > 0;
                 if (auto it = mButtons.find(&tile); it != mButtons.end())
                 {
@@ -209,6 +211,13 @@ namespace Oblivion::Ui
                 , mCanvas(parent.createWidget<MyGUI::Widget>({}, {}, MyGUI::Align::Default))
             {
                 mCanvas->setInheritsPick(true);
+                // The message highlight is positioned by the executable. Draw
+                // it over the parchment, which is in a separate sibling tile.
+                if (mMenu.find("message_focus_box"))
+                {
+                    mMenu.set("message_focus_box", "depth", 8);
+                    mMenu.set("focus_center", "visible", 1);
+                }
                 create(mMenu.root());
             }
 
@@ -254,6 +263,20 @@ namespace Oblivion::Ui
             std::string string(std::string_view key) const override { return mMenu.string(key); }
             void setVisible(bool visible) override { mCanvas->setVisible(visible); }
 
+            MyGUI::IntCoord bounds(std::string_view name) const override
+            {
+                const auto it = mBounds.find(mMenu.find(name));
+                return it == mBounds.end() ? MyGUI::IntCoord{} : it->second;
+            }
+
+            float number(std::string_view name, std::string_view trait) const override
+            {
+                const auto* tile = mMenu.find(name);
+                return tile ? mMenu.number(*tile, trait) : 0;
+            }
+
+            float scale() const override { return mScale; }
+
             MyGUI::Button* button(std::string_view name) override
             {
                 const auto* tile = mMenu.find(name);
@@ -263,6 +286,7 @@ namespace Oblivion::Ui
                 if (!result)
                 {
                     result = mCanvas->createWidget<MyGUI::Button>({}, {}, MyGUI::Align::Default);
+                    mDirty = true;
                     result->setNeedKeyFocus(true);
                     result->eventMouseSetFocus += MyGUI::newDelegate(this, &View::focus);
                     result->eventMouseLostFocus += MyGUI::newDelegate(this, &View::blur);
@@ -284,7 +308,42 @@ namespace Oblivion::Ui
                 mScale = std::min(width / 1280.f, height / 960.f);
                 for (const auto& [tile, button] : mButtons)
                     mMenu.set(*tile, "mouseover", mFocus == button ? "1" : "0");
-                mMenu.layout(width / mScale, height / mScale, [&](const Tile& tile) { return measure(tile); });
+                const auto layout = [&] {
+                    mMenu.layout(width / mScale, height / mScale, [&](const Tile& tile) { return measure(tile); });
+                };
+                layout();
+                const bool message = TileMenu::name(mMenu.root()) == "messagemenu";
+                if (message || TileMenu::name(mMenu.root()) == "questaddedmenu")
+                {
+                    const auto* paper = mMenu.find(message ? "background" : "qadd_background");
+                    // Keep the entire border and the last reply on screen,
+                    // including for long translated messages.
+                    for (unsigned i = 0; paper && i < 3; ++i)
+                    {
+                        const float full = mMenu.number(*paper, "height")
+                            + 2 * mMenu.number(*paper, "_border_thickness");
+                        if (full <= height / mScale)
+                            break;
+                        mScale = height / (full + 8);
+                        layout();
+                    }
+                    if (message && paper)
+                    {
+                        const auto it = std::ranges::find_if(mButtons,
+                            [this](const auto& item) { return item.second == mFocus; });
+                        mMenu.set("message_focus_box", "visible", it == mButtons.end() ? 1 : 2);
+                        if (it != mButtons.end())
+                        {
+                            const auto& button = *it->first;
+                            mMenu.set("message_focus_box", "x",
+                                mMenu.number(*paper, "x") + mMenu.number(button, "x") - 10);
+                            mMenu.set("message_focus_box", "y",
+                                mMenu.number(*paper, "y") + mMenu.number(button, "y") + 4);
+                            mMenu.set("message_focus_box", "width", mMenu.number(button, "width") + 20);
+                            mMenu.set("message_focus_box", "height", mMenu.number(button, "height"));
+                        }
+                    }
+                }
                 draw(mMenu.root(), 0, 0, true, { 0, 0, width / mScale, height / mScale });
                 mRendering = false;
             }

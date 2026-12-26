@@ -1,5 +1,7 @@
 #pragma once
 
+#include <MyGUI_Types.h>
+
 #include <memory>
 #include <string>
 #include <string_view>
@@ -31,6 +33,9 @@ namespace MWGui
         virtual MyGUI::Button* button(std::string_view tile) = 0;
         virtual void render(int width, int height) = 0;
         virtual void setVisible(bool visible) = 0;
+        virtual MyGUI::IntCoord bounds(std::string_view tile) const = 0;
+        virtual float number(std::string_view tile, std::string_view trait) const = 0;
+        virtual float scale() const = 0;
     };
 
     using CreateMenuView = std::unique_ptr<MenuView> (*)(MyGUI::Widget&, const VFS::Manager&, std::string_view);

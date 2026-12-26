@@ -579,7 +579,7 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(settingsWindow));
         trackWindow(mRuntime->mSettingsWindow, makeSettingsWindowSettingValues());
 
-        auto confirmationDialog = std::make_unique<ConfirmationDialog>();
+        auto confirmationDialog = std::make_unique<ConfirmationDialog>(menus);
         mRuntime->mConfirmationDialog = confirmationDialog.get();
         mRuntime->mWindows.push_back(std::move(confirmationDialog));
 

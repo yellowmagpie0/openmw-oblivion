@@ -1,10 +1,11 @@
 #include "messagebox.hpp"
 
 #include <MyGUI_Button.h>
-#include <MyGUI_TextIterator.h>
 #include <MyGUI_EditBox.h>
 #include <MyGUI_LanguageManager.h>
+#include <MyGUI_LayerManager.h>
 #include <MyGUI_RenderManager.h>
+#include <MyGUI_TextIterator.h>
 #include <MyGUI_UString.h>
 
 #include <components/debug/debuglog.hpp>
@@ -207,7 +208,7 @@ namespace MWGui
     }
 
     MessageBox::MessageBox(MessageBoxManager& parMessageBoxManager, std::string_view message)
-        : Layout("openmw_messagebox.layout")
+        : Layout(parMessageBoxManager.menus() ? "" : "openmw_messagebox.layout")
         , mCurrentTime(0)
         , mMaxTime(0)
         , mMessageBoxManager(parMessageBoxManager)
@@ -217,6 +218,22 @@ namespace MWGui
         mBottomPadding = 48;
         mNextBoxPadding = 4;
 
+        if (const auto menus = parMessageBoxManager.menus())
+        {
+            MyGUI::LayerManager::getInstance().attachToLayerNode("Notification", mMainWidget);
+            mMainWidget->setInheritsPick(true);
+            mView = menus(*mMainWidget, "menus/main/hud_subtitle_menu.xml");
+            if (!mView)
+                throw std::runtime_error("Missing notification menu");
+            mView->set("hudsubtitlemenu", "visible", 2);
+            mView->set("hudsubtitle_notice", "visible", 2);
+            mView->set("screen()", "cropx", 12);
+            mView->set("screen()", "cropy", 12);
+            mView->set("hudsubtitle_notice", "string", MyGUI::TextIterator::getOnlyText(
+                MyGUI::LanguageManager::getInstance().replaceTags(mMessage)).asUTF8());
+            return;
+        }
+
         getWidget(mMessageWidget, "message");
 
         mMessageWidget->setCaptionWithReplacing(mMessage);
@@ -225,6 +242,12 @@ namespace MWGui
     void MessageBox::update(int height)
     {
         MyGUI::IntSize gameWindowSize = MyGUI::RenderManager::getInstance().getViewSize();
+        if (mView)
+        {
+            mMainWidget->setCoord(0, height, gameWindowSize.width, gameWindowSize.height);
+            mView->render(gameWindowSize.width, gameWindowSize.height);
+            return;
+        }
         MyGUI::IntPoint pos;
         pos.left = (gameWindowSize.width - mMainWidget->getWidth()) / 2;
         pos.top = (gameWindowSize.height - mMainWidget->getHeight() - height - mBottomPadding);
@@ -234,6 +257,8 @@ namespace MWGui
 
     int MessageBox::getHeight()
     {
+        if (mView)
+            return mView->bounds("hudsubtitle_notice").height + mNextBoxPadding;
         return mMainWidget->getHeight() + mNextBoxPadding;
     }
 
@@ -314,8 +339,6 @@ namespace MWGui
         int buttonLabelLeftPadding = 12; // padding between button label and button itself, from left
         int buttonLabelTopPadding = 4; // padding between button label and button itself, from top
         int buttonMainPadding = 10; // padding between buttons and bottom of the main widget
-
-        mMarkedToDelete = false;
 
         getWidget(mMessageWidget, "message");
         getWidget(mButtonsWidget, "buttons");

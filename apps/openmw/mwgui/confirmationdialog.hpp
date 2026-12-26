@@ -1,6 +1,7 @@
 #ifndef MWGUI_CONFIRMATIONDIALOG_H
 #define MWGUI_CONFIRMATIONDIALOG_H
 
+#include "menuview.hpp"
 #include "windowbase.hpp"
 
 namespace MWGui
@@ -8,7 +9,8 @@ namespace MWGui
     class ConfirmationDialog : public WindowModal
     {
     public:
-        ConfirmationDialog();
+        explicit ConfirmationDialog(MenuFactory menus = {});
+        void onResChange(int width, int height) override;
         void askForConfirmation(const std::string& message);
         bool exit() override;
 
@@ -21,7 +23,8 @@ namespace MWGui
         EventHandle_Void eventCancelClicked;
 
     private:
-        MyGUI::EditBox* mMessage;
+        std::unique_ptr<MenuView> mView;
+        MyGUI::EditBox* mMessage = nullptr;
         MyGUI::Button* mOkButton;
         MyGUI::Button* mCancelButton;
 

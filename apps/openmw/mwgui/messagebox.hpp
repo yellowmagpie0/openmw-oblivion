@@ -103,6 +103,7 @@ namespace MWGui
         MessageBoxManager& mMessageBoxManager;
         std::string mMessage;
         MyGUI::EditBox* mMessageWidget = nullptr;
+        std::unique_ptr<MenuView> mView;
         int mBottomPadding;
         int mNextBoxPadding;
     };
