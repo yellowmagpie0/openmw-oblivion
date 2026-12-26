@@ -1850,7 +1850,18 @@ def shrine_road(g):
 
 def dawn(g):
     g.wait(0, 'Course player AzuraShrineExterior ', 180)
-    g.move('approach 097864')
+    # An acolyte from Lake Arrius can follow all the way to the shrine.
+    hit = re.compile('melee hit committed: actor=' + FORM + '022e44 .*victim=dynamic:player')
+    if not hit.search(g.since(0)):
+        g.move('approach 097864', interrupt=hit)
+    if hit.search(g.since(0)):
+        if g.wait(g.move('stance'), r'Course drawn (true|false)')[1] == 'false':
+            g.key('f')
+            time.sleep(1)
+        g.kill('022e44', 55, reach=115, counter=True)
+        time.sleep(2)
+        g.key('f')
+        g.move('approach 097864')
     for attempt in range(2):
         if attempt:
             # Mels refused. Use the Imperial Voice of the Emperor power.

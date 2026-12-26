@@ -1996,10 +1996,23 @@ class DeliveryTest(unittest.TestCase):
                 self.assertEqual(g.walk.call_args_list[0].args[0] == course.GUILD_STAIRS, height > -500)
                 self.assertEqual([c.args[0] for c in g.save.call_args_list], ['LevelTwo', 'Offering'])
 
+    def test_dawn_defends_against_the_pursuing_acolyte_before_speaking_to_mels(self):
+        from unittest.mock import Mock, patch
+        hit = f'melee hit committed: actor={form(0x22E44)} id=4 victim=dynamic:player'
+        for first in (hit, ''):
+            g = Mock()
+            g.since.side_effect = [first, hit]
+            g.wait.side_effect = [None, (None, 'false')]
+            with patch.object(course.time, 'sleep'), self.assertRaises(StopIteration):
+                course.dawn(g)
+            g.kill.assert_called_once_with('022e44', 55, reach=115, counter=True)
+            self.assertEqual([c.args[0] for c in g.move.call_args_list][-2:], ['approach 097864', 'use 097864'])
+
     def test_dawn_only_uses_voice_after_refusal_and_waits_across_midnight(self):
         from unittest.mock import Mock, patch
         for refusal, hour in ((False, 5), (True, 23)):
             g = Mock()
+            g.since.return_value = f'melee hit committed: actor={form(0x22E44)} id=4 victim=other'
             answers = iter(['098204', '01ebe9'] if refusal else ['01ebe9'])
 
             def respond(pos, pattern, *args):
@@ -2016,6 +2029,7 @@ class DeliveryTest(unittest.TestCase):
                     g.rest.assert_not_called()
                 else:
                     g.rest.assert_called_once_with(6)
+                g.kill.assert_not_called()
                 g.save.assert_called_once_with('ShrineDawn')
 
     def test_workings_checks_which_brother_died_as_well_as_the_total(self):
