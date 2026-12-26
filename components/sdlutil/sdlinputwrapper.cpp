@@ -145,7 +145,9 @@ namespace SDLUtil
                     mMouseListener->mouseReleased(evt.button, evt.button.button);
                     break;
                 case SDL_KEYDOWN:
-                    mKeyboardListener->keyPressed(evt.key);
+                    // A menu shortcut must not also toggle viewer statistics.
+                    if (mKeyboardListener->keyPressed(evt.key))
+                        break;
 
                     if (!isModifierHeld(KMOD_ALT) && evt.key.keysym.sym >= SDLK_F1 && evt.key.keysym.sym <= SDLK_F12)
                     {

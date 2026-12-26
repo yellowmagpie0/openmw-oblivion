@@ -2860,6 +2860,11 @@ namespace MWGui
 
     bool WindowManager::injectKeyPress(MyGUI::KeyCode key, unsigned int text, bool repeat)
     {
+        if (mRuntime->mPlayerMenu && key >= MyGUI::KeyCode::F1 && key <= MyGUI::KeyCode::F4
+            && !isGuiMode() && !repeat && !mPlayingVideo
+            && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running
+            && MWBase::Environment::get().getInputManager()->getControlSwitch("playercontrols"))
+            pushGuiMode(GM_Inventory);
         if (getMode() == GM_Inventory && mRuntime->mPlayerMenu && !isConsoleMode()
             && !MyGUI::InputManager::getInstance().isModalAny() && SDL_IsTextInputActive() != SDL_TRUE
             && mRuntime->mPlayerMenu->keyPress(key, repeat))

@@ -15,7 +15,7 @@ namespace MWInput
         virtual ~KeyboardManager() = default;
 
         void textInput(const SDL_TextInputEvent& arg) override;
-        void keyPressed(const SDL_KeyboardEvent& arg) override;
+        bool keyPressed(const SDL_KeyboardEvent& arg) override;
         void keyReleased(const SDL_KeyboardEvent& arg) override;
 
     private:

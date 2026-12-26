@@ -29,7 +29,7 @@ namespace MWInput
             MyGUI::InputManager::getInstance().injectKeyPress(MyGUI::KeyCode::None, *it);
     }
 
-    void KeyboardManager::keyPressed(const SDL_KeyboardEvent& arg)
+    bool KeyboardManager::keyPressed(const SDL_KeyboardEvent& arg)
     {
         // HACK: to make default keybinding for the console work without printing an extra "^" upon closing
         // This assumes that SDL_TextInput events always come *after* the key event
@@ -53,7 +53,7 @@ namespace MWInput
         }
 
         if (arg.repeat)
-            return;
+            return consumed;
 
         MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
         if (!input->controlsDisabled() && !consumed)
@@ -66,6 +66,7 @@ namespace MWInput
         }
 
         input->setJoystickLastUsed(false);
+        return consumed;
     }
 
     void KeyboardManager::keyReleased(const SDL_KeyboardEvent& arg)
