@@ -29,6 +29,7 @@ namespace Resource
 namespace MWGui
 {
     struct MenuAssets;
+    class MenuView;
     class BackgroundImage;
     class CopyFramebufferToTextureCallback;
 
@@ -52,6 +53,8 @@ namespace MWGui
         double getTargetFrameRate() const;
 
     private:
+        std::unique_ptr<MenuView> mWallpaperView;
+        std::unique_ptr<MenuView> mProgressView;
         void findSplashScreens(const MenuAssets* assets);
         bool needToDrawLoadingScreen();
 

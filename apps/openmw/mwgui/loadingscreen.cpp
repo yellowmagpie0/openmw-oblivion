@@ -8,6 +8,7 @@
 #include <osg/Texture2D>
 
 #include <MyGUI_Gui.h>
+#include <MyGUI_RenderManager.h>
 #include <MyGUI_ScrollBar.h>
 #include <MyGUI_TextBox.h>
 #include <MyGUI_UString.h>
@@ -53,6 +54,14 @@ namespace MWGui
 
         mProgressBar->setScrollViewPage(1);
 
+        if (assets && assets->mCreateView)
+        {
+            const auto& vfs = *resourceSystem->getVFS();
+            mWallpaperView = assets->mCreateView(*mMainWidget, vfs, "menus/loading_menu.xml");
+            mProgressView = assets->mCreateView(*mMainWidget, vfs, "menus/loading_bar_ingame_menu.xml");
+            if (mWallpaperView)
+                mWallpaperView->set("loadingmenu", "user2", std::string{});
+        }
         findSplashScreens(assets);
     }
 
@@ -68,15 +77,16 @@ namespace MWGui
         };
 
         constexpr VFS::Path::NormalizedView splash("splash/");
-        for (const auto& name : mResourceSystem->getVFS()->getRecursiveDirectoryIterator(splash))
-        {
-            if (isSupportedExtension(Misc::getFileExtension(name)))
-                mSplashScreens.push_back(name);
-        }
+        if (!assets)
+            for (const auto& name : mResourceSystem->getVFS()->getRecursiveDirectoryIterator(splash))
+                if (isSupportedExtension(Misc::getFileExtension(name)))
+                    mSplashScreens.push_back(name);
         if (mSplashScreens.empty() && assets)
         {
             for (const auto& name : mResourceSystem->getVFS()->getRecursiveDirectoryIterator(assets->mFallbackScreens))
-                if (isSupportedExtension(Misc::getFileExtension(name)))
+                // The archive also stores logos, save frames and individual UI pieces here.
+                if (name.value().starts_with("textures/menus/loading/load_")
+                    && isSupportedExtension(Misc::getFileExtension(name)))
                     mSplashScreens.push_back(name);
             if (!mSplashScreens.empty() && assets->mReportScreens)
                 assets->mReportScreens(mSplashScreens.size());
@@ -233,6 +243,15 @@ namespace MWGui
         {
             std::string const& randomSplash = mSplashScreens.at(Misc::Rng::rollDice(mSplashScreens.size()));
 
+            if (mWallpaperView)
+            {
+                mWallpaperView->set("loadingmenu", "user0", mLastWallpaperChangeTime == 0 ? 0 : 1);
+                mWallpaperView->set("loadingmenu", "user1", randomSplash);
+                mSplashImage->setVisible(false);
+                mSceneImage->setVisible(false);
+                return;
+            }
+
             // TODO: add option (filename pattern?) to use image aspect ratio instead of 4:3
             // we can't do this by default, because the Morrowind splash screens are 1024x1024, but should be displayed
             // as 4:3
@@ -351,6 +370,24 @@ namespace MWGui
         if (!mShowWallpaper && mLastRenderTime < mLoadingOnTime)
         {
             setupCopyFramebufferToTextureCallback();
+        }
+
+        if (mWallpaperView)
+            mWallpaperView->setVisible(mShowWallpaper);
+        if (mProgressView)
+            mProgressView->setVisible(!mShowWallpaper);
+        auto& view = mShowWallpaper ? mWallpaperView : mProgressView;
+        mLoadingBox->setVisible(!view);
+        if (view)
+        {
+            const auto& size = MyGUI::RenderManager::getInstance().getViewSize();
+            const auto range = mProgressBar->getScrollRange();
+            const float percent = range > 1 ? 100.f * mProgress / (range - 1) : 0;
+            if (mShowWallpaper)
+                view->set("loadingmenu", "user3", percent);
+            else
+                view->set("load_progress_ribbon", "user1", percent);
+            view->render(size.width, size.height);
         }
 
         MWBase::Environment::get().getInputManager()->update(0, true, true);

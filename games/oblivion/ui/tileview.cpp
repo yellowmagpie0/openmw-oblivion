@@ -47,9 +47,11 @@ namespace Oblivion::Ui
             {
                 MyGUI::Widget* widget = nullptr;
                 if (TileMenu::type(tile) == "image")
-                    widget = mCanvas->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
+                    widget = mCanvas->createWidget<MyGUI::ImageBox>(
+                        MyGUI::WidgetStyle::Overlapped, "ImageBox", {}, MyGUI::Align::Default);
                 else if (TileMenu::type(tile) == "text")
-                    widget = mCanvas->createWidget<MyGUI::TextBox>("NormalText", {}, MyGUI::Align::Default);
+                    widget = mCanvas->createWidget<MyGUI::TextBox>(
+                        MyGUI::WidgetStyle::Overlapped, "NormalText", {}, MyGUI::Align::Default);
                 if (widget)
                 {
                     widget->setNeedMouseFocus(false);
@@ -105,8 +107,10 @@ namespace Oblivion::Ui
                     const auto coord = [&](float n) {
                         return static_cast<int>(std::round(std::clamp(n * 100 / zoom, -65536.f, 65536.f)));
                     };
-                    widget.setImageCoord({ coord(mMenu.number(tile, "cropx") + dx),
-                        coord(mMenu.number(tile, "cropy") + dy), coord(w), coord(h) });
+                    const MyGUI::IntCoord crop(coord(mMenu.number(tile, "cropx") + dx),
+                        coord(mMenu.number(tile, "cropy") + dy), std::max(1, coord(w)), std::max(1, coord(h)));
+                    widget.setImageTile(crop.size());
+                    widget.setImageCoord(crop);
                 }
                 return true;
             }
@@ -164,7 +168,7 @@ namespace Oblivion::Ui
                             auto* label = widget->castType<MyGUI::TextBox>();
                             measure(tile);
                             const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
-                            label->setCoord(pixels(x), pixels(y), wrap > 0 ? wrap : bounds.width + 2, bounds.height + 2);
+                            label->setCoord(pixels(x), pixels(y), wrap > 0 ? wrap : bounds.width + 2, bounds.height + label->getFontHeight() / 2);
                             label->setTextColour({ channel("red", 117), channel("green", 59), channel("blue", 33) });
                         }
                         else
