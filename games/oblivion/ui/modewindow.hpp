@@ -28,5 +28,7 @@ namespace Oblivion::Ui
 
     std::unique_ptr<MWGui::GameWindow> createWindow(MWGui::MenuFactory menus, MWGui::GuiMode mode,
         std::span<MWGui::WindowBase* const> controllers, MWGui::InventoryWindow& inventory);
+    std::unique_ptr<MWGui::GameWindow> createReadingWindow(
+        MWGui::MenuFactory menus, MWGui::WindowBase& controller, bool scroll);
     std::unique_ptr<MWGui::GameWindow> createWaitWindow(MWGui::MenuFactory menus, MWGui::WindowBase& controller);
 }

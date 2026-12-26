@@ -105,8 +105,7 @@ namespace Oblivion::Ui
                 if (it == mWidgets.end())
                     return {};
                 auto* text = it->second->castType<MyGUI::TextBox>();
-                static const std::string fonts[]{ "DefaultFont", "ShadowFont", "MonoFont", "ScrollFont", "HandwrittenFont" };
-                const auto& font = fonts[static_cast<int>(std::clamp(mMenu.number(tile, "font", 1), 1.f, 5.f)) - 1];
+                const auto& font = sMenuFonts[static_cast<int>(std::clamp(mMenu.number(tile, "font", 1), 1.f, 5.f)) - 1];
                 text->setFontName(font);
                 const auto* face = MyGUI::FontManager::getInstance().getByName(font);
                 const int height = face->getDefaultHeight();

@@ -16,6 +16,7 @@ namespace MWGui
 
         void setPtr(const MWWorld::Ptr& book) override;
         void setInventoryAllowed(bool allowed);
+        bool isInventoryAllowed() const { return mTakeButtonAllowed; }
 
         void onResChange(int, int) override { center(); }
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;

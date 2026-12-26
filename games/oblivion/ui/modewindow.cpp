@@ -74,6 +74,8 @@ namespace Oblivion::Ui
     {
         switch (mode)
         {
+            case MWGui::GM_Book:
+            case MWGui::GM_Scroll: return createReadingWindow(menus, *controllers.back(), mode == MWGui::GM_Scroll);
             case MWGui::GM_Rest: return createWaitWindow(menus, *controllers.back());
             default: return nullptr;
         }

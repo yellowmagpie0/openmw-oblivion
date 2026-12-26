@@ -1,0 +1,261 @@
+#include "booklayout.hpp"
+#include "tileview.hpp"
+
+#include <apps/openmw/mwgui/bookrules.hpp>
+#include <apps/openmw/mwgui/formatting.hpp>
+#include <components/misc/strings/algorithm.hpp>
+#include <components/vfs/manager.hpp>
+
+#include <MyGUI_FontManager.h>
+#include <MyGUI_Gui.h>
+#include <MyGUI_IFont.h>
+#include <MyGUI_ImageBox.h>
+#include <MyGUI_TextBox.h>
+#include <MyGUI_TextIterator.h>
+#include <MyGUI_TextureUtility.h>
+
+#include <algorithm>
+#include <charconv>
+#include <cmath>
+
+namespace Oblivion::Ui
+{
+    namespace
+    {
+        using Parser = MWGui::Formatting::BookTextParser;
+
+        std::string attribute(const Parser::Attributes& attributes, const char* name)
+        {
+            const auto it = attributes.find(name);
+            return it == attributes.end() ? std::string{} : it->second;
+        }
+
+        int number(std::string_view s, int fallback = 0, int base = 10)
+        {
+            int value;
+            const auto result = std::from_chars(s.data(), s.data() + s.size(), value, base);
+            return result.ec == std::errc{} ? value : fallback;
+        }
+
+        class Typesetter
+        {
+            BookLayout mBook;
+            const VFS::Manager& mVfs;
+            MyGUI::IntSize mPaper;
+            float mScale;
+            int mLineHeight;
+            bool mScroll;
+            std::string mAlign;
+            int mFace = 1;
+            MyGUI::Colour mColour = MyGUI::Colour::Black;
+            std::vector<BookLayout::Run> mLine;
+            float mWidth = 0;
+            int mHeight = 0;
+
+            void page()
+            {
+                if (!mScroll && mBook.mHeight)
+                {
+                    mBook.mHeight = 0;
+                    mBook.mPages.emplace_back();
+                }
+            }
+
+            void flush(bool newline = false)
+            {
+                if (mLine.empty() && !newline)
+                    return;
+                const int height = std::max(mHeight, mLineHeight);
+                if (mBook.mHeight + height > mPaper.height)
+                    page();
+                const int extra = std::max(0, mPaper.width - static_cast<int>(std::ceil(mWidth)));
+                const int offset = mAlign == "center" ? extra / 2 : mAlign == "right" ? extra : 0;
+                for (auto& run : mLine)
+                {
+                    run.mBounds.left += offset;
+                    run.mBounds.top = mBook.mHeight + height - run.mBounds.height;
+                    mBook.mPages.back().push_back(std::move(run));
+                }
+                if (!mLine.empty() || mBook.mHeight)
+                    mBook.mHeight += height;
+                mLine.clear();
+                mHeight = 0;
+                mWidth = 0;
+            }
+
+            void text(const std::string& source)
+            {
+                auto* font = MyGUI::FontManager::getInstance().getByName(sMenuFonts[mFace - 1]);
+                const auto size = std::max(1, font->getDefaultHeight());
+                const int height = std::max(1, static_cast<int>(std::lround(mScale * size)));
+                const auto advance = [&](MyGUI::Char c) {
+                    const auto* glyph = font->getGlyphInfo(c);
+                    return glyph ? glyph->advance * height / size : 0.f;
+                };
+                const auto content = MyGUI::UString(source).asUTF32();
+                const auto limit = std::max(1, mPaper.width - 2);
+                for (std::size_t i = 0; i < content.size(); ++i)
+                {
+                    const auto c = content[i];
+                    if (c == '\n')
+                    {
+                        flush(true);
+                        continue;
+                    }
+                    if (c > ' ' && (i == 0 || content[i - 1] <= ' '))
+                    {
+                        float width = 0;
+                        for (std::size_t j = i; j < content.size() && content[j] > ' '; ++j)
+                            width += advance(content[j]);
+                        if (mWidth + width > limit)
+                            flush();
+                    }
+                    const float width = advance(c);
+                    if (mWidth + width > limit)
+                    {
+                        flush();
+                        if (c <= ' ')
+                            continue;
+                    }
+                    if (mLine.empty() || !mLine.back().mImage.empty() || mLine.back().mFace != mFace
+                        || mLine.back().mColour != mColour)
+                    {
+                        auto& run = mLine.emplace_back();
+                        run.mBounds.left = std::lround(mWidth);
+                        run.mBounds.height = height;
+                        run.mFace = mFace;
+                        run.mColour = mColour;
+                    }
+                    auto& run = mLine.back();
+                    run.mText.push_back(c);
+                    mWidth += width;
+                    run.mBounds.width = std::ceil(mWidth) - run.mBounds.left;
+                    mHeight = std::max(mHeight, height + height / 8);
+                }
+            }
+
+            void image(const Parser::Attributes& attr)
+            {
+                const auto src = VFS::Path::toNormalized(attribute(attr, "src"));
+                const auto path = MWClass::itemRules().mBooks->mImageRoot / src;
+                const int width = number(attribute(attr, "width"));
+                const int height = number(attribute(attr, "height"));
+                if (width <= 0 || height <= 0 || !mVfs.exists(path))
+                    return;
+                // Decorated initials share the first line with the remainder
+                // of the word. Illustrations occupy a block of their own.
+                const bool initial = src.view().starts_with("book/fancy_font/");
+                if (!initial)
+                    flush();
+                const float factor = std::min({ mScale, float(mPaper.width) / width, float(mPaper.height) / height });
+                auto& run = mLine.emplace_back();
+                run.mImage = path.value();
+                run.mSource = { width, height };
+                run.mBounds = { static_cast<int>(std::lround(mWidth)), 0, int(std::lround(width * factor)),
+                    int(std::lround(height * factor)) };
+                mWidth += run.mBounds.width;
+                mHeight = std::max(mHeight, run.mBounds.height);
+                if (!initial)
+                    flush();
+            }
+
+        public:
+            Typesetter(const VFS::Manager& vfs, MyGUI::IntSize paper, float scale, int lineHeight, bool scroll)
+                : mVfs(vfs)
+                , mPaper(paper)
+                , mScale(scale)
+                , mLineHeight(lineHeight)
+                , mScroll(scroll)
+            {
+                mBook.mPages.emplace_back();
+            }
+
+            BookLayout layout(const std::string& markup)
+            {
+                Parser parser(markup, false, true);
+                for (;;)
+                {
+                    const auto event = parser.next();
+                    const auto& attr = parser.getAttributes();
+                    if (event == Parser::Event_BrTag || (event == Parser::Event_PTag && attr.empty()))
+                        continue;
+                    text(parser.getReadyText());
+                    if (event == Parser::Event_EOF)
+                        break;
+                    if (event == Parser::Event_ImgTag)
+                        image(attr);
+                    else if (event == Parser::Event_FontTag)
+                    {
+                        if (parser.isClosingTag())
+                        {
+                            mFace = 1;
+                            mColour = MyGUI::Colour::Black;
+                        }
+                        mFace = std::clamp(number(attribute(attr, "face"), mFace), 1, int(std::size(sMenuFonts)));
+                        if (const auto colour = attribute(attr, "color"); !colour.empty())
+                        {
+                            const int rgb = number(colour, 0, 16);
+                            mColour = MyGUI::Colour((rgb >> 16 & 255) / 255.f, (rgb >> 8 & 255) / 255.f, (rgb & 255) / 255.f);
+                        }
+                    }
+                    else if (event == Parser::Event_DivTag || event == Parser::Event_PTag)
+                    {
+                        flush();
+                        mAlign = Misc::StringUtils::lowerCase(attribute(attr, "align"));
+                    }
+                    else if (event == Parser::Event_PageBreak)
+                    {
+                        flush();
+                        page();
+                    }
+                }
+                flush();
+                if (mBook.mPages.size() > 1 && mBook.mPages.back().empty())
+                    mBook.mPages.pop_back();
+                return std::move(mBook);
+            }
+        };
+    }
+
+    BookLayout typesetBook(const VFS::Manager& vfs, const std::string& text, MyGUI::IntSize paper, float scale,
+        int lineHeight, bool scroll)
+    {
+        return Typesetter(vfs, paper, scale, lineHeight, scroll).layout(text);
+    }
+
+    void BookLayout::draw(MyGUI::Widget& sheet, std::size_t page) const
+    {
+        while (sheet.getChildCount())
+            MyGUI::Gui::getInstance().destroyWidget(sheet.getChildAt(0));
+        if (page >= mPages.size())
+            return;
+        auto* group = sheet.createWidget<MyGUI::Widget>({},
+            { 0, 0, sheet.getWidth(), std::max(sheet.getHeight(), mHeight) }, MyGUI::Align::Default);
+        group->setNeedMouseFocus(false);
+        for (const auto& run : mPages[page])
+        {
+            if (run.mImage.empty())
+            {
+                auto bounds = run.mBounds;
+                bounds.width += 2;
+                bounds.height += bounds.height / 2;
+                auto* label = group->createWidget<MyGUI::TextBox>("NormalText", bounds, MyGUI::Align::Default);
+                label->setNeedMouseFocus(false);
+                label->setFontName(sMenuFonts[run.mFace - 1]);
+                label->setFontHeight(run.mBounds.height);
+                label->setTextColour(run.mColour);
+                label->setTextAlign(MyGUI::Align::Left | MyGUI::Align::Top);
+                label->setCaption(MyGUI::TextIterator::toTagsString(run.mText));
+            }
+            else
+            {
+                auto* picture = group->createWidget<MyGUI::ImageBox>("ImageBox", run.mBounds, MyGUI::Align::Default);
+                picture->setNeedMouseFocus(false);
+                picture->setImageTexture(run.mImage);
+                const auto size = MyGUI::texture_utility::getTextureSize(run.mImage);
+                picture->setImageCoord({ 0, 0, std::min(size.width, run.mSource.width),
+                    std::min(size.height, run.mSource.height) });
+            }
+        }
+    }
+}
