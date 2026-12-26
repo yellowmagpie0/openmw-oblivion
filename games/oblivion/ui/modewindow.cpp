@@ -75,6 +75,10 @@ namespace Oblivion::Ui
     {
         switch (mode)
         {
+            case MWGui::GM_Class:
+            case MWGui::GM_ClassGenerate:
+            case MWGui::GM_ClassPick: return createClassWindow(menus, false);
+            case MWGui::GM_ClassCreate: return createClassWindow(menus, true);
             case MWGui::GM_Name: return createNameWindow(menus);
             case MWGui::GM_Birth: return createBirthWindow(menus);
             case MWGui::GM_Persuasion: return createPersuasionWindow(menus);

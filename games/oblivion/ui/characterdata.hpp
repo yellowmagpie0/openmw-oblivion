@@ -33,6 +33,7 @@ namespace Oblivion::Ui
     struct CharacterSkill : CharacterField
     {
         unsigned mId = 0;
+        unsigned mSpecialization = 0;
         int mValue = 0;
         int mBase = 0;
         float mExperience = 0;

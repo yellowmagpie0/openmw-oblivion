@@ -12,6 +12,7 @@ namespace Oblivion::Ui
     {
         std::vector<CharacterField> mEntries;
         std::vector<int> mChecked;
+        std::string mHeading;
         int mRequired = 1;
         Command mDone;
         Command mBack;

@@ -25,9 +25,9 @@ namespace Oblivion::Ui
         mRequired = required;
         mCount = static_cast<int>(mEntries.size());
         mView->set("SkillsMenu", "user3", static_cast<int>(type));
-        mView->set("SkillsMenu", "user5", std::move(heading));
+        mHeading = std::move(heading);
         mView->set("SkillsMenu", "user8", mBack ? 2 : 1);
-        mView->set("skills_button_done", "user0", mView->string(mBack ? "_continue" : "_done"));
+        mView->set("skills_button_done", "user0", mView->string(mBack ? "_ok" : "_done"));
         if (mRequired == 1 && mCount && mChecked.empty())
             mChecked.push_back(0);
         if (!mChecked.empty())
@@ -35,13 +35,17 @@ namespace Oblivion::Ui
         mTop = firstFor(mSelected);
         populate();
         if (mCount)
-            hover(mSelected);
+            selectRow(mSelected);
         else
             redraw();
     }
 
     void Choices::populate()
     {
+        std::string label = mHeading;
+        if (mRequired > 1)
+            label += "  " + std::to_string(mChecked.size()) + "/" + std::to_string(mRequired);
+        mView->set("SkillsMenu", "user5", std::move(label));
         mView->set("skills_button_done", "user1", static_cast<int>(mChecked.size()) == mRequired ? 2 : 1);
     }
 

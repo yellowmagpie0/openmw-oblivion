@@ -75,6 +75,7 @@ namespace Oblivion::Ui
                 continue;
             auto& row = result.emplace_back();
             row.mId = *definition.mIndex;
+            row.mSpecialization = definition.mData->mSpecialization;
             const auto index = ESM4::AV::skillIndex(row.mId);
             row.mName = definition.mFullName.empty() ? ESM4::playerSkillName(index) : definition.mFullName;
             for (const auto& sub : definition.mSubRecords)
