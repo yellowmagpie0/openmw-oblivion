@@ -149,8 +149,19 @@ namespace Oblivion
         expandActionNames(body);
         const auto date = world.getTimeManager()->getEpochTimeStamp();
         const auto icon = quest.mFileName.empty() ? "quest/icon_miscellaneous.dds" : quest.mFileName;
-        windows->queueGameNotification({ quest.mQuestName, std::move(body), "menus/icons/" + icon,
-            std::format("{}/{}/{}", date.mMonth + 1, date.mDay, date.mYear), first, finished });
+        MWGui::GameNotification notice;
+        notice.mTitle = quest.mQuestName;
+        notice.mText = std::move(body);
+        notice.mIcon = "menus/icons/" + icon;
+        notice.mDate = std::format("{}/{}/{}", date.mMonth + 1, date.mDay, date.mYear);
+        notice.mFirst = first;
+        notice.mFinished = finished;
+        // The journal and notification queue belong to the same retained GUI
+        // runtime. The selected form key survives reordering and save/load.
+        auto* journal = dynamic_cast<MWGui::OblivionJournalWindow*>(windows->getGameJournal());
+        if (!finished && journal && !quest.mFormKey.isNull() && journal->tracked() != quest.mFormKey)
+            notice.mTrackQuest = [journal, key = quest.mFormKey] { journal->trackQuest(key); };
+        windows->queueGameNotification(std::move(notice));
     }
 
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows)

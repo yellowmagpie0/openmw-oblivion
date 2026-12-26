@@ -164,6 +164,7 @@ namespace MWGui
             int (*mItemCharge)(const MWWorld::ESMStore&, const MWWorld::Ptr&) = nullptr;
         };
         void queueGameNotification(GameNotification notice);
+        GameJournal* getGameJournal() const { return mRuntime ? mRuntime->mGameJournal : nullptr; }
         void showSubtitle(std::string_view text, float duration, bool fromMenu);
         void configure(GameWindows windows) { mGameWindows = std::move(windows); }
 

@@ -108,7 +108,11 @@ namespace MWGui
             if (!mInterMessageBoxe->isNotification())
                 mLastButtonPressed = mInterMessageBoxe->readPressedButton();
             else if (!mNotifications.empty())
+            {
+                if (mInterMessageBoxe->readPressedButton() == 1 && mNotifications.front().mTrackQuest)
+                    mNotifications.front().mTrackQuest();
                 mNotifications.pop_front();
+            }
             mInterMessageBoxe->setVisible(false);
             mInterMessageBoxe.reset();
             MWBase::Environment::get().getInputManager()->changeInputMode(
@@ -355,8 +359,15 @@ namespace MWGui
                 mView->set("questaddedmenu", "user2", notice->mDate);
                 mView->set("questaddedmenu", "user3", notice->mText);
                 mView->set("questaddedmenu", "user4", notice->mIcon);
-                mView->set("questaddedmenu", "user5", mView->string("_ok"));
+                mView->set("questaddedmenu", "user5", mView->string("_continue"));
+                mView->set("questaddedmenu", "user6", notice->mTrackQuest ? 2 : 1);
                 bind("qadd_button");
+                if (notice->mTrackQuest)
+                {
+                    mView->set("questaddedmenu", "user7", mView->string("_setmarker"));
+                    bind("qadd_button_2");
+                }
+                mCancel = mButtons.front();
             }
             else
             {
@@ -628,7 +639,9 @@ namespace MWGui
 
     bool InteractiveMessageBox::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
     {
-        if (arg.button == SDL_CONTROLLER_BUTTON_A)
+        if (arg.button == SDL_CONTROLLER_BUTTON_X && mNotification && mButtons.size() == 2)
+            buttonActivated(mButtons[1]);
+        else if (arg.button == SDL_CONTROLLER_BUTTON_A)
         {
             if (!mButtons.empty())
             {

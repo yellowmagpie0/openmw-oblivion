@@ -2,6 +2,7 @@
 #define MWGUI_MESSAGE_BOX_H
 
 #include <deque>
+#include <functional>
 #include <memory>
 
 #include "menuview.hpp"
@@ -28,6 +29,7 @@ namespace MWGui
         bool mFirst = false;
         bool mFinished = false;
         Kind mKind = Kind::Quest;
+        std::function<void()> mTrackQuest;
     };
 
     class InteractiveMessageBox;
