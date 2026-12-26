@@ -25,6 +25,8 @@
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/inputmanager.hpp"
+#include "../mwbase/mechanicsmanager.hpp"
+#include "../mwbase/statemanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
@@ -259,7 +261,7 @@ namespace MWGui
             view.set("effect" + std::to_string(index), "visible", 1);
     }
 
-    void HUD::updateViews()
+    void HUD::updateViews(float dt)
     {
         const auto& size = MyGUI::RenderManager::getInstance().getViewSize();
         if (mBreathView)
@@ -274,24 +276,39 @@ namespace MWGui
         }
         if (mReticleView)
         {
-            const bool enemy = mEnemyActor.isSet() && mEnemyHealthTimer > 0
-                && MWBase::Environment::get().getWindowManager()->getMode() == GM_None;
-            mReticleView->setVisible(mShowReticle || mShowSneak || enemy);
-            if (mShowReticle || mShowSneak || enemy)
+            const auto& env = MWBase::Environment::get();
+            const bool inGame = env.getWindowManager()->getMode() == GM_None
+                && env.getStateManager()->getState() == MWBase::StateManager::State_Running;
+            const bool enemy = inGame && mEnemyActor.isSet() && mEnemyHealthTimer > 0;
+            // Actors::updateSneaking sets mShowSneak when the player has
+            // escaped notice. Oblivion keeps the eye visible when spotted.
+            const bool sneaking = inGame && env.getMechanicsManager()->isSneaking(env.getWorld()->getPlayerPtr());
+            mReticleView->setVisible(mShowReticle || sneaking || enemy);
+            if (mShowReticle || sneaking || enemy)
             {
                 if (enemy)
                     updateEnemyHealthBar();
                 else
                     mReticleView->set("hudreticle_enemy_health", "user8", 0);
                 mReticleView->set("hudreticle", "visible", 2);
-                mReticleView->set("hudreticle_reticle", "visible", mShowReticle && !mShowSneak ? 2 : 1);
+                mReticleView->set("hudreticle_reticle", "visible", mShowReticle && !sneaking ? 2 : 1);
                 mReticleView->set("hudreticle_reticle", "user1", mOwned ? 2 : 1);
                 mReticleView->set("hudreticle_reticle", "user5", mTargetIcon);
                 if (mTargetIcon)
                     mReticleView->set("hudreticle_reticle", "user2", 255);
                 else
                     mReticleView->reset("hudreticle_reticle", "user2");
-                mReticleView->set("hudreticle_sneak", "user8", mShowSneak ? 255 : 0);
+                float alpha = 0;
+                if (sneaking)
+                {
+                    constexpr float dim = 96.f;
+                    const float target = mShowSneak ? dim : 255.f;
+                    const float previous = std::max(dim, mReticleView->number("hudreticle_sneak", "user8"));
+                    const float fade = mReticleView->number("hudreticle_sneak", "user9");
+                    const float step = fade > 0 ? 255.f * std::max(0.f, dt) / fade : 255.f;
+                    alpha = std::clamp(target, previous - step, previous + step);
+                }
+                mReticleView->set("hudreticle_sneak", "user8", alpha);
                 mReticleView->render(size.width, size.height);
             }
         }
@@ -613,7 +630,7 @@ namespace MWGui
 
     void HUD::onFrame(float dt)
     {
-        updateViews();
+        updateViews(dt);
         updateEvents(dt);
         LocalMapBase::onFrame(dt);
 

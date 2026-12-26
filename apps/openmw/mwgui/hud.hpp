@@ -85,7 +85,7 @@ namespace MWGui
         bool mShowBreath = false;
         bool mShowSneak = false;
         bool mOwned = false;
-        void updateViews();
+        void updateViews(float dt);
         void updateEffectViews();
         std::vector<ESM::RefId> mEffectViewIds;
 
