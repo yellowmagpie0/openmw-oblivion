@@ -13,7 +13,16 @@ Leave the title enabled. The title's New action opens the race editor after
 the intro. The command-line skip-menu path still supports the existing
 scripted test starts. Tab opens the player menus. F1 through F4 select
 stats, inventory, magic and map. J opens the journal. Hold a number from
-1 to 8 in inventory or magic to assign a quick key.
+1 to 8 in inventory or magic to assign a quick key. Right-click either
+map to place, move or remove the saved blue waypoint.
+
+Oblivion saves its bindings in `input_oblivion_v3.xml`. Existing
+`input_v3.xml` and legacy `input_v2.xml` files belong to Morrowind. On
+a controller, B opens the player menu. Use shoulders to cycle pages,
+the D-pad to move between tabs and rows, and Y for hotkey assignment.
+Use the right stick to pan a map and X to mark its center. In the world,
+use the D-pad for the eight hotkeys, both triggers for block and attack,
+Y to jump, right shoulder to cast, and Back to wait.
 
 The selected game session installs the menu factory, fonts and input
 rules. Keep game-specific code in [the UI directory](../../games/oblivion/ui/).
@@ -37,21 +46,39 @@ service or cell. Such checks establish individual UI behavior only.
 | Secondary screens | `credits18end43`, `content20horse`, `resaccept`, `ctrlpad2`, `deletedslot1` | Credits, installed content, resolution, bindings, save deletion |
 | Travel and journal | `lscr16mages`, `weye16discovb`, `weye16reloaded2`, `quest24.log`, `title25long43`, `title25long1610`, `title25long169` | Loading, discovery, queued updates, tracking after F5/F9 and live resizing |
 | HUD and player pages | `sgrestored2`, `perks2.jpg`, `wheelbound3`, `magic-hover`, `mapdetail1`, `levelresume1` | Enchanted combat, 84 mastery notices, quick keys, spell details, journal and level-up |
-| Interaction | `speech22rumor2`, `pers2max`, `train5`, `merch3sold`, `paidall`, `lockopened`, `loot3caught`, `illustration4` | Subtitles, persuasion, training, trading, services, lockpicking, pickpocket detection and reading |
+| Interaction | `speech22rumor2`, `pers2max`, `train5`, `merch3sold`, `trade37reject`, `trade37accept`, `paidall`, `lockopened`, `loot3caught`, `illustration4` | Subtitles, persuasion, training, trading including voiced refusal, services, lockpicking, pickpocket detection and reading |
+| Controllers and maps | `pad30.log`, `map41reopen`, `map43rsa`, `lua44bgame.log`, `controls46lt`, `controls46rel` | Eight directions, saved waypoint, right-stick pan, Lua page visibility, tutorial prompt and both trigger releases during notifications |
+| Recovery | `prompt27.log`, `defeat28.log`, `defeat28restored` | Instrumented defeat, save list, cancel to title and Continue |
 | Crafting | `alchbrew1.omwsave`, `spellnamed1`, `ember4.log`, `torchreturn3`, `sgremovedstats6`, `gear2final.log` | Brewing, spellmaking, altar and sigil enchantment, equip and attack effects across saves |
 
-The `profile16btests` inventory check passed 3,464 component and 2,518
-engine tests without skips at the installed-content checkpoint. The
-`mw23/morrowind-menu.png` regression used the Morrowind game profile.
-These are earlier checkpoints. Repeat both inventories and the isolation
-check at integration.
+Run `scripts/oblivion_ui_regression.py` with a matched executable and
+resources. The `replay36` run with `pc19` covered New and Continue in six
+fresh processes at 1280×720, 960×720 and 1280×800 with 1.25 UI scale.
+It verified the saved character and tutorial and the four player pages.
+The subsequent screenshot comparison on those captures had zero mean
+difference on all 12 sampled page regions. This ends in the prison.
+
+Set `OBLIVION_UI_DATA` to the local Data directory to include BSA-backed
+layout checks in `components-tests`. The `sanui45` ASan/UBSan component
+run passed 3,465 tests with leak detection off, including the 63 nonempty
+installed menu programs at three aspect ratios. Four more files contain
+only comments. The earlier `profile19tests` regular inventories passed
+3,464 component and 2,519 engine tests without skips. Morrowind boot,
+magic, seeded rest and wait ran at `mw18*`. The subsequent `mw19debug`
+boot and reload checked the OpenGL storage fix.
+
+For an isolated SDL replay on a host with no physical gamepads, use
+`"virtual_gamepad": "sdl"` with offscreen or private Xvfb input. It
+attaches a process-local SDL game controller and records input receipts
+after the native events drain. Boolean true still uses Linux uinput.
 
 ## Remaining acceptance work
 
-Exercise the defeat and recovery paths, then repeat the player-facing
-course with a clean profile and recorded normal inputs. Keep controller
-coverage separate from keyboard simulation. Track overflow and focus at
+Continue the fresh course through the sewers. The `escape38` pilot took
+the key and club before the legacy observer lost the active page. It
+needed extra dialogue, camera and notification input. The Lua page fix
+was checked separately in `lua44bgame.log`. Track overflow and focus at
 different resolutions and UI scales. Compare the rendered results against
 the original game captures. Include the infrequent dialogs, gameplay
-branches and Morrowind gameplay when reporting coverage. No individual
-page check certifies every class, race, plugin, locale or input device.
+branches and Morrowind gameplay. Repeat both inventories at integration.
+No individual page check certifies every class, race, plugin, locale or input device.
