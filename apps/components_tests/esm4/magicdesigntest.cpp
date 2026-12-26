@@ -1,0 +1,96 @@
+#include <games/oblivion/rules/magicdesign.hpp>
+
+#include <components/esm4/actorvalueids.hpp>
+
+#include <gtest/gtest.h>
+
+namespace
+{
+    using namespace ESM4;
+    using namespace ESM4::EffectProfile;
+    constexpr MagicDesign sFire{ ESM::fourCC("FIDG"), 0x21001c75, AV::Health, Destruction, 7.5f };
+    constexpr MagicDesign sRestore{ ESM::fourCC("REHE"), 0x1000870, AV::Health, Restoration, 10.f };
+    constexpr MagicDesign sFortify{ ESM::fourCC("FOAT"), 0x101c72, 0, Restoration, .6f };
+    constexpr std::array sKnown{ sFire, sRestore, sFortify };
+
+    TEST(MagicDesign, RangesAndSliderLimitsFollowWinningDefinition)
+    {
+        const auto kind = AltarKind::Spell;
+        auto effect = sFire.initial(kind, 0);
+        EXPECT_EQ(effect.mRange, SpellEffect::Self);
+        ASSERT_TRUE(sFire.accepts(effect, kind, 0));
+        effect.mArea = 100;
+        EXPECT_FALSE(sFire.accepts(effect, kind, 0));
+        effect.mRange = SpellEffect::Target;
+        EXPECT_TRUE(sFire.accepts(effect, kind, 0));
+        effect.mDuration = 121;
+        EXPECT_FALSE(sFire.accepts(effect, kind, 0));
+        effect.mDuration = 120;
+        effect.mMagnitude = 100;
+        EXPECT_TRUE(sFire.accepts(effect, kind, 0));
+        effect.mRange = 3;
+        EXPECT_FALSE(sFire.accepts(effect, kind, 0));
+        const MagicDesign invisibility{ ESM::fourCC("INVI"), 0x1000972, AV::Invisibility, Illusion, 40.f };
+        auto hidden = invisibility.initial(kind, 0);
+        ASSERT_TRUE(invisibility.accepts(hidden, kind, 0));
+        EXPECT_EQ(hidden.mMagnitude, 0);
+        hidden.mMagnitude = 1;
+        EXPECT_FALSE(invisibility.accepts(hidden, kind, 0));
+    }
+
+    TEST(MagicDesign, SpellPriceTracksSkillAreaRangeAndLargestSchool)
+    {
+        AltarSettings settings;
+        const auto kind = AltarKind::Spell;
+        std::array effects{ sRestore.initial(kind, 0), sFire.initial(kind, 0) };
+        effects.back().mMagnitude = 10;
+        const auto base = designQuote(kind, 0, sKnown, effects, settings).value();
+        EXPECT_EQ(base.mSchool, Destruction);
+        effects.back().mRange = SpellEffect::Target;
+        effects.back().mArea = 25;
+        const auto area = designQuote(kind, 0, sKnown, effects, settings).value();
+        EXPECT_GT(area.mCost, base.mCost);
+        EXPECT_GT(area.mRank, base.mRank);
+        EXPECT_EQ(area.mGold, area.mCost * 3);
+        settings.mSkills[Destruction] = 90;
+        const auto improved = designQuote(kind, 0, sKnown, effects, settings).value();
+        EXPECT_LT(improved.mGold, area.mGold);
+        EXPECT_EQ(improved.mRank, area.mRank);
+    }
+
+    TEST(MagicDesign, RejectsUnknownRepeatedAndInvalidActorValues)
+    {
+        const auto kind = AltarKind::Spell;
+        std::array effects{ sFortify.initial(kind, 0), sFortify.initial(kind, 0) };
+        EXPECT_FALSE(designQuote(kind, 0, sKnown, effects, {}));
+        effects.back().mActorValue = AV::Speed;
+        EXPECT_TRUE(designQuote(kind, 0, sKnown, effects, {}));
+        effects.back().mActorValue = AV::Sneak;
+        EXPECT_FALSE(designQuote(kind, 0, sKnown, effects, {}));
+        effects.back().mId = ESM::fourCC("FOSK");
+        EXPECT_FALSE(designQuote(kind, 0, sKnown, effects, {}));
+        EXPECT_FALSE(designQuote(kind, 0, sKnown, {}, {}));
+    }
+
+    TEST(MagicDesign, ApparelAndWeaponsHaveSeparateChargeAndDurationRules)
+    {
+        const auto kind = AltarKind::Weapon;
+        ASSERT_FALSE(sRestore.allows(kind));
+        std::array effects{ sFire.initial(kind, 150) };
+        EXPECT_EQ(effects.front().mRange, SpellEffect::Touch);
+        effects.front().mMagnitude = 15;
+        const auto quote = designQuote(kind, 150, sKnown, effects, {}).value();
+        EXPECT_GT(quote.mUses, 0);
+        EXPECT_EQ(quote.mUses, 150 / quote.mCost);
+        EXPECT_FALSE(designQuote(kind, 1, sKnown, effects, {})->mAffordableCharge);
+        const auto apparel = AltarKind::Apparel;
+        std::array small{ sFortify.initial(apparel, 150) };
+        const auto strong = sFortify.initial(apparel, 1600);
+        EXPECT_GT(strong.mMagnitude, small.front().mMagnitude);
+        EXPECT_FALSE(designQuote(apparel, 1600, sKnown, small, {}));
+        const auto permanent = designQuote(apparel, 150, sKnown, small, {}).value();
+        EXPECT_EQ(permanent.mCost, 0);
+        EXPECT_EQ(permanent.mUses, 0);
+        EXPECT_GT(permanent.mGold, 0);
+    }
+}

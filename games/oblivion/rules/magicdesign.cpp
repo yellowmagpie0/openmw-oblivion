@@ -1,0 +1,139 @@
+#include "magicdesign.hpp"
+
+#include <components/esm4/actorvalueids.hpp>
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+
+namespace ESM4
+{
+    using namespace EffectProfile;
+
+    bool MagicDesign::allowsRange(AltarKind kind, unsigned range) const
+    {
+        if (range > SpellEffect::Target)
+            return false;
+        if (kind == AltarKind::Apparel)
+            return range == SpellEffect::Self && (mFlags & AllowSelf);
+        if (kind == AltarKind::Weapon)
+            return range == SpellEffect::Touch && (mFlags & AllowTouch);
+        return mFlags & (AllowSelf << range);
+    }
+
+    bool MagicDesign::allows(AltarKind kind) const
+    {
+        if (!mCode || mSchool > Restoration || !std::isfinite(mBaseCost) || mBaseCost < 0.f)
+            return false;
+        switch (kind)
+        {
+            case AltarKind::Spell: return (mFlags & Spellmaking) && (mFlags & (AllowSelf | AllowTarget | AllowTouch));
+            case AltarKind::Weapon: return (mFlags & Enchanting) && (mFlags & AllowTouch);
+            case AltarKind::Apparel: return (mFlags & Enchanting) && (mFlags & AllowSelf);
+        }
+        return false;
+    }
+
+    bool MagicDesign::sameEffect(const SpellEffect& a, const SpellEffect& b) const
+    {
+        return a.mId == b.mId && (!(mFlags & (UseSkill | UseAttribute)) || a.mActorValue == b.mActorValue);
+    }
+
+    SpellEffect MagicDesign::initial(AltarKind kind, unsigned soul) const
+    {
+        SpellEffect result;
+        result.mId = mCode;
+        result.mActorValue = mFlags & UseSkill ? static_cast<unsigned>(AV::Armorer)
+            : mFlags & UseAttribute ? static_cast<unsigned>(AV::Strength) : mActorValue;
+        for (unsigned range = SpellEffect::Self; range <= SpellEffect::Target; ++range)
+            if (allowsRange(kind, range))
+            {
+                result.mRange = range;
+                break;
+            }
+        if (!(mFlags & NoDuration) && kind != AltarKind::Apparel)
+            result.mDuration = 1;
+        if (!(mFlags & NoMagnitude))
+        {
+            result.mMagnitude = 1;
+            if (kind == AltarKind::Apparel)
+            {
+                // Constant effects have no editable duration. Use soul strength
+                // and the winning effect's unit cost for their full magnitude.
+                const auto strength = std::sqrt(float(soul) / std::max(.01f, 25.f * mBaseCost));
+                result.mMagnitude = static_cast<unsigned>(std::clamp(std::round(strength), 1.f, 100.f));
+            }
+        }
+        return result;
+    }
+
+    bool MagicDesign::accepts(const SpellEffect& effect, AltarKind kind, unsigned soul) const
+    {
+        if (!allows(kind) || effect.mId != mCode || effect.mScriptEffect || !allowsRange(kind, effect.mRange))
+            return false;
+        if ((mFlags & UseSkill) ? !AV::isSkill(effect.mActorValue)
+            : (mFlags & UseAttribute) ? effect.mActorValue > AV::Luck : effect.mActorValue != mActorValue)
+            return false;
+        if (kind == AltarKind::Apparel)
+            return !effect.mDuration && !effect.mArea && effect.mMagnitude == initial(kind, soul).mMagnitude;
+        const auto adjustable = [](unsigned value, unsigned maximum, bool locked) {
+            return locked ? value == 0 : value > 0 && value <= maximum;
+        };
+        return adjustable(effect.mMagnitude, 100, mFlags & NoMagnitude)
+            && adjustable(effect.mDuration, 120, mFlags & NoDuration)
+            && effect.mArea <= (effect.mRange == SpellEffect::Self || (mFlags & NoArea) ? 0u : 100u);
+    }
+
+    std::optional<DesignQuote> designQuote(AltarKind kind, unsigned soul, std::span<const MagicDesign> known,
+        std::span<const SpellEffect> effects, const AltarSettings& settings)
+    {
+        if (effects.empty() || effects.size() > (kind == AltarKind::Apparel ? 1 : 8))
+            return {};
+        DesignQuote quote;
+        double base = 0;
+        double cast = 0;
+        double mostExpensive = -1;
+        for (std::size_t i = 0; i < effects.size(); ++i)
+        {
+            const auto& effect = effects[i];
+            const auto design = std::ranges::find(known, effect.mId, &MagicDesign::mCode);
+            if (design == known.end() || !design->accepts(effect, kind, soul)
+                || std::ranges::any_of(effects.first(i), [&](const auto& e) { return design->sameEffect(e, effect); }))
+                return {};
+            const WeaponEnchantmentCostEffect raw{ design->mBaseCost, effect.mMagnitude, effect.mArea,
+                effect.mDuration, effect.mRange, bool(design->mFlags & NoMagnitude), bool(design->mFlags & NoArea),
+                bool(design->mFlags & NoDuration), bool(design->mFlags & SkipAutoCost) };
+            const float units = weaponEnchantmentCost({}, std::span(&raw, 1), settings.mEnchantments);
+            base += units;
+            if (units > mostExpensive)
+            {
+                mostExpensive = units;
+                quote.mSchool = design->mSchool;
+            }
+            if (kind == AltarKind::Spell)
+                cast += spellEffectMagickaCost({ design->mBaseCost, effect.mMagnitude, effect.mDuration,
+                    effect.mArea, effect.mRange == SpellEffect::Target }, settings.mSkills[design->mSchool],
+                    settings.mLuck, settings.mSpells);
+        }
+        const double price = kind == AltarKind::Spell ? cast * settings.mSpellGold
+            : (kind == AltarKind::Apparel ? soul : base) * settings.mEnchantGold;
+        if (!(price >= 0 && price <= std::numeric_limits<int>::max())
+            || std::max(cast, base) > std::numeric_limits<int>::max())
+            return {};
+        quote.mGold = std::max(1, static_cast<int>(price));
+        if (kind == AltarKind::Spell)
+        {
+            quote.mCost = std::max(1, static_cast<int>(cast));
+            quote.mRank = std::ranges::count_if(settings.mRankCosts, [base](int value) { return base >= value; });
+        }
+        else if (kind == AltarKind::Weapon)
+        {
+            quote.mCost = std::max(1, static_cast<int>(base));
+            quote.mUses = static_cast<int>(soul / static_cast<unsigned>(quote.mCost));
+            quote.mAffordableCharge = quote.mUses > 0;
+        }
+        else
+            quote.mAffordableCharge = soul > 0;
+        return quote;
+    }
+}

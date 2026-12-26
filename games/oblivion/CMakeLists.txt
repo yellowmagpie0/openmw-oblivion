@@ -4,6 +4,8 @@ add_library(oblivion-resources STATIC
     rules/timedmagic.hpp
     rules/magicapplication.cpp
     rules/magicapplication.hpp
+    rules/magicdesign.cpp
+    rules/magicdesign.hpp
     rules/inventorymechanics.cpp
     rules/inventorymechanics.hpp
     rules/maintenance.hpp

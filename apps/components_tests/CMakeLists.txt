@@ -123,6 +123,7 @@ list(APPEND UNITTEST_SRC_FILES
     esm4/combatstylepolicy.cpp
     esm4/craftedmagic.cpp
     esm4/timedmagic.cpp
+    esm4/magicdesigntest.cpp
     esm4/crimecontracts.cpp
     esm4/crimerules.cpp
     esm4/detection.cpp
