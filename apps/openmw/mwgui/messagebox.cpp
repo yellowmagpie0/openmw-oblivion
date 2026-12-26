@@ -375,6 +375,8 @@ namespace MWGui
                         : buttons[i] == "#{sCancel}" ? mView->string("_cancel") : expand(buttons[i]);
                     mView->set(name, "string", label);
                     bind(name);
+                    if (i < buttons.size() && buttons[i] == "#{sCancel}")
+                        mCancel = mButtons.back();
                 }
             }
             mDefaultFocus = defaultFocus < mButtons.size() ? defaultFocus : 0;
@@ -616,6 +618,14 @@ namespace MWGui
         return mButtonPressed;
     }
 
+    bool InteractiveMessageBox::exit()
+    {
+        if (mCancel && !mMarkedToDelete)
+            buttonActivated(mCancel);
+        // The message manager owns closing the modal and publishing its result.
+        return false;
+    }
+
     bool InteractiveMessageBox::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
     {
         if (arg.button == SDL_CONTROLLER_BUTTON_A)
@@ -631,6 +641,8 @@ namespace MWGui
         {
             if (mButtons.size() == 1)
                 buttonActivated(mButtons[0]);
+            else
+                exit();
         }
         else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_UP || arg.button == SDL_CONTROLLER_BUTTON_DPAD_LEFT)
         {

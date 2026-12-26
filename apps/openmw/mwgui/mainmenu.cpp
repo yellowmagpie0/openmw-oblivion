@@ -19,6 +19,7 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwstate/character.hpp"
+#include "../mwstate/statemanagerimp.hpp"
 
 #include "backgroundimage.hpp"
 #include "confirmationdialog.hpp"
@@ -281,7 +282,18 @@ namespace MWGui
         }
         else if (name == "exitgame")
         {
-            if (!mTitle && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame)
+            MWBase::StateManager* state = MWBase::Environment::get().getStateManager();
+            if (mPause && state->getState() != MWBase::StateManager::State_NoGame)
+            {
+                if (auto* session = dynamic_cast<MWState::StateManager*>(state))
+                {
+                    const auto prompt = mPause->string("_quit") + "?";
+                    session->askLeaveGame(winMgr->getGameSettingString("sReturnToMainMenu", prompt),
+                        mPause->string("_return"), mPause->string("_exit"));
+                    return;
+                }
+            }
+            if (!mTitle && state->getState() == MWBase::StateManager::State_NoGame)
                 onExitConfirmed();
             else
             {

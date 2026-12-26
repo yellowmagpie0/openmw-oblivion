@@ -127,7 +127,7 @@ namespace MWGui
 
         MyGUI::Widget* getDefaultKeyFocus() override;
 
-        bool exit() override { return false; }
+        bool exit() override;
 
         bool mMarkedToDelete;
 
@@ -135,6 +135,7 @@ namespace MWGui
 
     private:
         void buttonActivated(MyGUI::Widget* widget);
+        MyGUI::Button* mCancel = nullptr;
         std::unique_ptr<MenuView> mView;
         bool mNotification = false;
 
