@@ -8,6 +8,24 @@ import oblivion_ui_regression as ui
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_focused_close_visits_every_tab_and_exits_while_hovering(self):
+        for profile in ui.PROFILES:
+            run = ui.build_focus_scenario(profile)
+            self.assertTrue(run["terminate_after_actions"])
+            self.assertEqual(run["expected_exit"], 0)
+            self.assertIn("Quitting peacefully", run["expected_log"])
+            self.assertIn("--load-savegame={save}", run["command"])
+            actions = run["actions"]
+            captures = [a["name"] for a in actions if a["type"] == "screenshot"]
+            self.assertEqual(captures[:-4], [
+                f"{page}-{tab}.png" for page in ("stats", "inventory", "map", "magic")
+                for tab in range(1, 6)])
+            self.assertEqual(captures[-4:], [
+                "all-spells.png", "last-spell.png", "previous-spell.png", "hover-exit.png"])
+            self.assertEqual(actions[-3]["type"], "mouse_move_absolute")
+            self.assertTrue(0 <= actions[-3]["x"] < run["width"])
+            self.assertTrue(0 <= actions[-3]["y"] < run["height"])
+
     def test_launch_and_continue_use_real_title_actions_and_a_private_user_directory(self):
         for profile, (width, height, scale) in ui.PROFILES.items():
             for resume in (False, True):

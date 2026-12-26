@@ -9,6 +9,7 @@ desktop session, game installation, or existing user profile is changed.
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -156,45 +157,126 @@ def build_scenario(profile: str, resume: bool) -> dict:
     }
 
 
+TAB_PAGES = (("F1", "stats"), ("F2", "inventory"), ("F4", "map"), ("F3", "magic"))
+
+
+def build_focus_scenario(profile: str) -> dict:
+    """Reopen the save and close the window with a live mouse and keyboard focus."""
+    run = build_scenario(profile, True)
+    zoom = min(run["width"] / 1280, run["height"] / 960)
+    ready = "M10 native music state music/dungeon"
+    actions = [
+        {"type": "wait_log", "pattern": ready, "timeout_seconds": 180, "abort_on_failure": True},
+        {"type": "focus_window", "name": "OpenMW"},
+        {"type": "sleep", "seconds": 6},
+    ]
+
+    def capture(action, name, settle=0.85):
+        actions.extend([action, {"type": "sleep", "seconds": settle},
+                        {"type": "screenshot", "name": name + ".png", "minimum_entropy": 0.02}])
+
+    for shortcut, page in TAB_PAGES:
+        # Building the first paper doll also compiles its shaders on Mesa.
+        capture({"type": "key", "value": shortcut}, f"{page}-1", 5 if shortcut == "F1" else 1.5)
+        for tab in range(2, 6):
+            capture({"type": "key", "value": "Right"}, f"{page}-{tab}")
+    # Wrap back to all spells. With this character the final two rows are
+    # Flare and Heal Minor Wounds. Move off the keyboard focus with the mouse.
+    capture({"type": "key", "value": "Right"}, "all-spells")
+    capture({"type": "key", "value": "End"}, "last-spell")
+    capture({"type": "key", "value": "Up"}, "previous-spell")
+    capture({"type": "mouse_move_absolute", "x": round(200 * zoom), "y": round(678 * zoom)}, "hover-exit")
+    run["name"] = f"oblivion-ui-{profile}-focus"
+    run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
+    run["expected_log"] = ["Selected game profile: oblivion", ready, "Quitting peacefully"]
+    run["actions"] = actions
+    run["terminate_after_actions"] = True
+    return run
+
+
+def _screen_crop(folder: Path, profile: str):
+    from PIL import Image
+
+    width, height, _ = PROFILES[profile]
+    scale = min(width / 1280, height / 960)
+
+    @lru_cache(maxsize=3)
+    def screen(name):
+        with Image.open(folder / (name + ".png")) as source:
+            if source.size != (width, height):
+                raise ValueError(f"Unexpected {name} size {source.size}")
+            return source.convert("RGB")
+
+    def crop(name, box, centered=False):
+        x, y, right, bottom = (round(v * scale) for v in box)
+        offset = width // 2 if centered else 0
+        return screen(name).crop((x + offset, y, right + offset, bottom))
+
+    return crop
+
+
+def _difference(a, b):
+    from PIL import ImageChops, ImageStat
+    return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
+
+
+def _parchment_fraction(region):
+    pixels = region.load()
+    total = 0
+    for y in range(region.height):
+        for x in range(region.width):
+            r, g, b = pixels[x, y]
+            total += r > 175 and g > 135 and r > b + 20
+    return total / (region.width * region.height)
+
+
+def inspect_focus(folder: Path, profile: str) -> dict:
+    """Check tab selection, keyboard wrap, tooltip placement and mouse handoff."""
+    crop = _screen_crop(folder, profile)
+
+    # Compare the tab strip, even for categories with empty lists. A missing
+    # menu differs far more than a moved selection with the same parchment.
+    report = {}
+    strip = (43, 750, 725, 889)
+    for _, page in TAB_PAGES:
+        tabs = [crop(f"{page}-{n}", strip) for n in range(1, 6)]
+        changes = [_difference(a, b) for i, a in enumerate(tabs) for b in tabs[i + 1:]]
+        if min(changes) < 4 or max(changes) > 45:
+            raise ValueError(f"Missing or repeated {page} tab, differences {changes}")
+        report[page] = [round(x, 2) for x in changes]
+
+    panel = (40, 220, 630, 732)
+    if _difference(crop("magic-1", panel), crop("all-spells", panel)) > 4:
+        raise ValueError("Right did not return from active effects to all spells")
+    # The effect parchment is immediately to the right of the focused row.
+    # Compare equal-sized regions without depending on glyph antialiasing.
+    for name, previous in (("last-spell", False), ("previous-spell", True), ("hover-exit", False)):
+        regions = [crop(name, (756, top, 1051, top + 52)) for top in (572, 652)]
+        coverage = [_parchment_fraction(region) for region in regions]
+        active = 0 if previous else 1
+        if coverage[active] < 0.5 or coverage[1 - active] > 0.2:
+            raise ValueError(f"Unexpected tooltip position in {name}, coverage {coverage}")
+        report[name] = [round(x, 3) for x in coverage]
+    return report
+
+
 def inspect_pages(folder: Path, profile: str, resume: bool) -> dict:
     """Check the shipped parchment, page changes and prompts in XML coordinates.
 
     These are coarse visual checks for the stock Data files. Keep the captures
     for inspection of the artwork, individual strings, clipping and focus.
     """
-    from PIL import Image, ImageChops, ImageStat
-
-    width, height, _ = PROFILES[profile]
-    scale = min(width / 1280, height / 960)
+    crop = _screen_crop(folder, profile)
     results = {}
-    screens = {}
-
-    def crop(name, box, centered=False):
-        if name not in screens:
-            with Image.open(folder / (name + ".png")) as source:
-                if source.size != (width, height):
-                    raise ValueError(f"Unexpected {name} size {source.size}")
-                screens[name] = source.convert("RGB")
-        x, y, right, bottom = (round(v * scale) for v in box)
-        offset = width // 2 if centered else 0
-        return screens[name].crop((x + offset, y, right + offset, bottom))
 
     def parchment(name, box, low, high=1.0, centered=False):
-        region = crop(name, box, centered).resize((96, 72))
-        pixels = region.load()
-        total = 0
-        for y in range(region.height):
-            for x in range(region.width):
-                r, g, b = pixels[x, y]
-                total += r > 175 and g > 135 and r > b + 20
-        fraction = total / (region.width * region.height)
+        fraction = _parchment_fraction(crop(name, box, centered).resize((96, 72)))
         if not low <= fraction <= high:
             raise ValueError(f"Unexpected {name} parchment coverage {fraction:.2%} in {box}")
         results.setdefault(name, []).append(round(fraction, 3))
 
     def different(left, right, box, centered=False):
-        change = ImageChops.difference(crop(left, box, centered), crop(right, box, centered))
-        difference = sum(ImageStat.Stat(change).mean) / 3
+        difference = _difference(crop(left, box, centered), crop(right, box, centered))
         if difference < 8:
             raise ValueError(f"No visible change from {left} to {right} in {box}")
         results[left + "-" + right] = round(difference, 2)
@@ -236,17 +318,12 @@ def check_save(path: Path) -> dict:
 
 def compare_reload(root: Path, profile: str) -> dict:
     """Check the static portions of the player pages, excluding the animated model."""
-    from PIL import Image, ImageChops, ImageStat
-
-    width, height, _ = PROFILES[profile]
-    scale = min(width / 1280, height / 960)
-    rect = tuple(round(v * scale) for v in (40, 260, 615, 704))
+    before = _screen_crop(root / "new", profile)
+    after = _screen_crop(root / "continue", profile)
+    rect = (40, 260, 615, 704)
     difference = {}
     for page in ("stats", "inventory", "magic", "journal"):
-        with Image.open(root / "new" / (page + ".png")) as before, \
-                Image.open(root / "continue" / (page + ".png")) as after:
-            changes = ImageChops.difference(before.crop(rect).convert("RGB"), after.crop(rect).convert("RGB"))
-        difference[page] = round(sum(ImageStat.Stat(changes).mean) / 3, 3)
+        difference[page] = round(_difference(before(page, rect), after(page, rect)), 3)
         # Leave room for hover changes and renderer rounding. A missing page
         # or a navigation failure changes the entire region by much more.
         if difference[page] > 5:
@@ -292,6 +369,16 @@ def main() -> int:
                 if run.setdefault("save", verified) != verified:
                     raise ValueError("Continue changed the saved character")
             run["reload_difference"] = compare_reload(root, name)
+            focus = root / "focus.json"
+            focus.write_text(json.dumps(build_focus_scenario(name), indent=2) + "\n")
+            print(f"Running {name} tab navigation and focused window close", flush=True)
+            result = oblivion_compat.run_scenario(focus, root / "focus", {**variables, "save": str(saves[0])})
+            run["focus"] = result["passed"]
+            if not result["passed"]:
+                raise ValueError(f"See {root / 'focus/scenario.json'}")
+            run["navigation"] = inspect_focus(root / "focus", name)
+            if check_save(saves[0]) != run["save"]:
+                raise ValueError("Menu navigation changed the saved character")
         report["passed"] = True
     except Exception as error:
         report["error"] = str(error)
