@@ -87,4 +87,30 @@ namespace
         EXPECT_EQ(menu.value(*first, "string"), "A");
         EXPECT_EQ(menu.value(*second, "string"), "B");
     }
+
+    TEST(OblivionTiles, TemplateChildrenResolveWithinEachRow)
+    {
+        TileMenu menu([](std::string_view path) -> std::string {
+            if (path == "menus/strings.xml")
+                return "<rect/>";
+            return R"xml(<menu name="panel"><user0>3</user0>
+                <template name="row"><rect name="item">
+                  <rect name="icon"><width><copy src="me" trait="user1"/></width></rect>
+                  <text name="label"><x><copy src="icon" trait="width"/><add src="panel" trait="user0"/></x></text>
+                </rect></template></menu>)xml";
+        }, "test");
+        ASSERT_TRUE(menu.instantiate("ROW", "panel", "first"));
+        ASSERT_TRUE(menu.instantiate("row", "panel", "second"));
+        menu.set("first/icon", "user1", 12);
+        menu.set("second/icon", "user1", 34);
+        menu.layout(1280, 960);
+        ASSERT_TRUE(menu.find("first/label"));
+        ASSERT_TRUE(menu.find("second/label"));
+        EXPECT_EQ(menu.number(*menu.find("first/label"), "x"), 15);
+        EXPECT_EQ(menu.number(*menu.find("second/label"), "x"), 37);
+        menu.reset("second/icon", "user1");
+        menu.layout(1280, 960);
+        EXPECT_EQ(menu.number(*menu.find("first/label"), "x"), 15);
+        EXPECT_EQ(menu.number(*menu.find("second/label"), "x"), 3);
+    }
 }

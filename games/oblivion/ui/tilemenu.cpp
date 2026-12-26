@@ -11,6 +11,7 @@
 #include <boost/property_tree/detail/rapidxml.hpp>
 
 #include <components/misc/strings/algorithm.hpp>
+#include <components/toutf8/toutf8.hpp>
 #include <components/vfs/manager.hpp>
 
 namespace Oblivion::Ui
@@ -89,6 +90,8 @@ namespace Oblivion::Ui
 
     struct TileMenu::Tile
     {
+        using Names = std::map<std::string, const Tile*, std::less<>>;
+        const Names* mScope = nullptr;
         std::string mName;
         std::string mType;
         const Tile* mParent = nullptr;
@@ -102,7 +105,8 @@ namespace Oblivion::Ui
     {
         std::map<std::string, std::unique_ptr<Document>, std::less<>> mDocuments;
         std::deque<Tile> mTiles;
-        std::map<std::string, const Tile*, std::less<>> mNames;
+        Tile::Names mNames;
+        std::deque<Tile::Names> mScopes;
         std::map<std::string, const Node*, std::less<>> mTemplates;
         Loader mLoad;
         Tile mScreen;
@@ -160,9 +164,9 @@ namespace Oblivion::Ui
 
         const Tile* resolve(const Tile& tile, std::string_view src) const
         {
-            if (src == "me()")
+            if (src == "me()" || src == "me")
                 return &tile;
-            if (src == "parent()")
+            if (src == "parent()" || src == "parent")
                 return tile.mParent;
             if (src == "strings()")
                 return &mStrings;
@@ -180,6 +184,11 @@ namespace Oblivion::Ui
                         return child;
                 return nullptr;
             }
+            // A named reference inside a cloned template refers to this
+            // row's own widgets before falling back to the enclosing menu.
+            if (tile.mScope)
+                if (auto it = tile.mScope->find(src); it != tile.mScope->end())
+                    return it->second;
             auto it = mNames.find(src);
             return it == mNames.end() ? nullptr : it->second;
         }
@@ -307,7 +316,11 @@ namespace Oblivion::Ui
     TileMenu::TileMenu(const VFS::Manager& vfs, std::string_view path)
         : TileMenu([&](std::string_view file) {
             auto stream = vfs.get(VFS::Path::Normalized(file));
-            return std::string(std::istreambuf_iterator<char>(*stream), {});
+            std::string bytes(std::istreambuf_iterator<char>(*stream), {});
+            if (bytes.starts_with("\xef\xbb\xbf"))
+                return bytes.substr(3);
+            ToUTF8::Utf8Encoder encoder(ToUTF8::WINDOWS_1252);
+            return std::string(encoder.getUtf8(bytes));
         }, path)
     {
     }
@@ -327,16 +340,26 @@ namespace Oblivion::Ui
     const TileMenu::Tile* TileMenu::instantiate(
         std::string_view name, std::string_view parentName, std::string_view instance)
     {
-        const auto it = mData->mTemplates.find(name);
+        const auto it = mData->mTemplates.find(lowerCase(name));
         auto* owner = const_cast<Tile*>(find(parentName));
         if (!owner || it == mData->mTemplates.end() || find(instance))
             return nullptr;
         const auto index = owner->mChildren.size();
+        const auto first = mData->mTiles.size();
         mData->parse(mData->mLoad, *owner, *it->second, 0);
         if (owner->mChildren.size() == index)
             return nullptr;
         const auto* child = owner->mChildren[index];
-        mData->mNames.emplace(lowerCase(instance), child);
+        const auto alias = lowerCase(instance);
+        mData->mNames.emplace(alias, child);
+        auto& scope = mData->mScopes.emplace_back();
+        for (auto i = first; i < mData->mTiles.size(); ++i)
+        {
+            auto& tile = mData->mTiles[i];
+            tile.mScope = &scope;
+            scope.try_emplace(tile.mName, &tile);
+            mData->mNames.try_emplace(alias + "/" + tile.mName, &tile);
+        }
         return child;
     }
 
