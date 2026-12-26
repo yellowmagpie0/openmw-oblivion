@@ -1,4 +1,5 @@
 #include "dialogs.hpp"
+#include "options.hpp"
 
 namespace Oblivion::Ui
 {
@@ -8,7 +9,7 @@ namespace Oblivion::Ui
         {
             case MWGui::DialogId::Load: return createSavePage(menus, true);
             case MWGui::DialogId::Save: return createSavePage(menus, false);
-            case MWGui::DialogId::Options: return nullptr;
+            case MWGui::DialogId::Options: return createOptions(menus);
         }
         return nullptr;
     }

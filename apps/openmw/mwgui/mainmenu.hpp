@@ -62,6 +62,7 @@ namespace MWGui
 
         void setVisible(bool visible) override;
         void showSaveGameDialog(bool load);
+        std::function<void()> mSaveSettings;
 
         void onFrame(float) override;
 

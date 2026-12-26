@@ -248,6 +248,8 @@ namespace MWGui
         else if (name == "loadgame" || name == "savegame")
             showSaveGameDialog(name == "loadgame");
 
+        if (name == "options" && showDialog(DialogId::Options))
+            return;
         if (winMgr->isSettingsWindowVisible() || name == "options")
         {
             winMgr->toggleSettingsWindow();
@@ -265,7 +267,9 @@ namespace MWGui
             return false;
         mTitle->setVisible(false);
         mPause->setVisible(false);
-        mGameDialog->mClosed = [this] {
+        mGameDialog->mClosed = [this, id] {
+            if (id == DialogId::Options && mSaveSettings)
+                mSaveSettings();
             if (isVisible())
                 setVisible(true);
         };

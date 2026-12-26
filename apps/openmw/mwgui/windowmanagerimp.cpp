@@ -472,6 +472,7 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(recharge));
 
         auto menu = std::make_unique<MainMenu>(w, h, mResourceSystem->getVFS(), mVersionDescription, mMenuAssets);
+        menu->mSaveSettings = [this] { mRuntime->mSettingsWindow->saveSettings(); };
         mRuntime->mGuiModeStates[GM_MainMenu] = GuiModeState(menu.get());
         mRuntime->mWindows.push_back(std::move(menu));
 
@@ -2041,8 +2042,14 @@ namespace MWGui
 
     void WindowManager::notifyInputActionBound()
     {
-        mRuntime->mSettingsWindow->updateControlsBox();
         allowMouse();
+        if (!mRuntime->mCurrentModals.empty())
+            if (auto* modal = dynamic_cast<GameDialog*>(mRuntime->mCurrentModals.back()); modal && modal->mBindingChanged)
+            {
+                modal->mBindingChanged();
+                return;
+            }
+        mRuntime->mSettingsWindow->updateControlsBox();
     }
 
     bool WindowManager::containsMode(GuiMode mode) const

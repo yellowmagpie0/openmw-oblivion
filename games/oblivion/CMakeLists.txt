@@ -323,6 +323,12 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/dialogs.cpp
         ui/dialogs.hpp
         ui/paneldialog.hpp
+        ui/preferences.hpp
+        ui/options.hpp
+        ui/options.cpp
+        ui/optionpanel.cpp
+        ui/controloptions.cpp
+        ui/videooptions.cpp
         ui/savepage.cpp
         ui/mappage.cpp
         ui/mappage.hpp

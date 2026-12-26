@@ -24,6 +24,7 @@ namespace MWGui
         }
 
         std::function<void()> mClosed;
+        std::function<void()> mBindingChanged;
 
         void onClose() override
         {

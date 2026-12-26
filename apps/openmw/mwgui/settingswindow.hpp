@@ -16,6 +16,8 @@ namespace MWGui
         void onOpen() override;
 
         void onClose() override;
+        void saveSettings();
+        static void applyPendingSettings();
 
         void onFrame(float duration) override;
 

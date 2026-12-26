@@ -785,7 +785,7 @@ namespace MWGui
         }
     }
 
-    void SettingsWindow::apply()
+    void SettingsWindow::applyPendingSettings()
     {
         const Settings::CategorySettingVector changed = Settings::Manager::getPendingChanges();
         MWBase::Environment::get().getWorld()->processChangedSettings(changed);
@@ -794,7 +794,11 @@ namespace MWGui
         MWBase::Environment::get().getInputManager()->processChangedSettings(changed);
         MWBase::Environment::get().getMechanicsManager()->processChangedSettings(changed);
         Settings::Manager::resetPendingChanges();
+    }
 
+    void SettingsWindow::apply()
+    {
+        applyPendingSettings();
         updateLightSettings();
     }
 
@@ -1075,7 +1079,11 @@ namespace MWGui
 
     void SettingsWindow::onClose()
     {
-        // Save user settings
+        saveSettings();
+    }
+
+    void SettingsWindow::saveSettings()
+    {
         Settings::Manager::saveUser(mCfgMgr.getUserConfigPath() / "settings.cfg");
         MWBase::Environment::get().getLuaManager()->savePermanentStorage(mCfgMgr.getUserConfigPath());
         MWBase::Environment::get().getInputManager()->saveBindings();
