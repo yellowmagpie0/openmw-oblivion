@@ -24,6 +24,13 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 67 passed Gutted Mine and stopped after 104 chapters.
+Probe 765 found skeleton archer 165BE4 still engaged after the climb.
+Runs 766–769 showed that checking only near the top could miss him.
+In 770 and 771 Bendu intercepted him on the road from both Sancre
+Return saves and verified ArmorAtTemple and MiscarcandAssigned on
+the first attempt.
+
 Main CTest 66 stalled after 66 chapters. The fourth brother stood
 between supports in the north alcove. Six dagger attempts stalled
 across two Deep saves. Approaching from the south worked in runs

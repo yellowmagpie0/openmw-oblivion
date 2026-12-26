@@ -3200,11 +3200,13 @@ def carry_armor(g):
             g.kill(actor, 52, reach=115, counter=True)
     for section in (road[21:-16], road[-16:-9]):
         g.walk(section)
-        pos = g.move('blocker 165bd0 1200')
-        if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
-            g.kill('165bd0', 52, reach=115, counter=True)
+        # A skeleton can stop here to shoot and fall behind on the climb.
+        for actor, radius in (('165bd0', 1200), ('165be4', 1500)):
+            pos = g.move(f'blocker {actor} {radius}')
+            if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
+                g.kill(actor, 52, reach=115, counter=True)
     defensive_walk(g, road[-9:])
-    for actor in ('165bd8', '165bd9', '165bd7', '165bd6', '0a7111'):
+    for actor in ('165bd8', '165bd9', '165bd7', '165bd6', '165be4', '0a7111'):
         pos = g.move('blocker ' + actor + ' 1800')
         if g.wait(pos, r'Course blocked (true|false)')[1] == 'true':
             g.kill(actor, 52, reach=115, counter=True)

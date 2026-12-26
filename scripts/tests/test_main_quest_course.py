@@ -476,6 +476,22 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(g.kill.call_args_list, [call(actor, 52, reach=115, counter=True)
                                                  for actor in ('0a7108', '0a7111')])
 
+    def test_skeleton_archer_can_stop_at_either_bend_or_follow_to_the_top(self):
+        from unittest.mock import Mock, patch
+        for stop in range(3):
+            with self.subTest(stop=stop):
+                g = Mock()
+                answers = iter('true' if i == stop else 'false' for i in range(3))
+                g.move.side_effect = lambda command: command
+                g.wait.side_effect = lambda pos, *_: (
+                    None, next(answers) if pos and pos.startswith('blocker 165be4 ') else 'false')
+                with patch.object(course, 'defensive_walk'), patch.object(course.time, 'sleep'), \
+                        patch.object(course, 'travel', side_effect=StopIteration), self.assertRaises(StopIteration):
+                    course.carry_armor(g)
+                g.kill.assert_called_once_with('165be4', 52, reach=115, counter=True)
+                self.assertEqual([c.args[0] for c in g.move.call_args_list if '165be4' in c.args[0]],
+                                 ['blocker 165be4 1500'] * 2 + ['blocker 165be4 1800'])
+
     def test_carry_armor_enters_the_great_hall_before_meeting_martin(self):
         from unittest.mock import Mock, call, patch
         g = Mock()
