@@ -1,3 +1,5 @@
+#include <components/settings/scenedetail.hpp>
+#include <components/settings/values.hpp>
 #include "shadow.hpp"
 
 #include <algorithm>
@@ -211,7 +213,16 @@ namespace SceneUtil
     void ShadowManager::enableIndoorMode(const Settings::ShadowsCategory& settings)
     {
         if (settings.mEnableIndoorShadows)
+        {
+            if (const auto* detail = Settings::SceneDetail::active(); detail && mEnableShadows)
+            {
+                const float range = detail->mIndoorShadowDistance.load();
+                mShadowTechnique->enableShadows();
+                mShadowSettings->setMaximumShadowMapDistance(range);
+                mShadowTechnique->setShadowFadeStart(range * settings.mShadowFadeStart);
+            }
             mShadowSettings->setCastsShadowTraversalMask(mIndoorShadowCastingMask);
+        }
         else
             mShadowTechnique->disableShadows(true);
     }
@@ -219,7 +230,16 @@ namespace SceneUtil
     void ShadowManager::enableOutdoorMode()
     {
         if (mEnableShadows)
+        {
             mShadowTechnique->enableShadows();
+            if (Settings::SceneDetail::active())
+            {
+                const auto& settings = Settings::shadows();
+                const float range = settings.mMaximumShadowMapDistance;
+                mShadowSettings->setMaximumShadowMapDistance(range);
+                mShadowTechnique->setShadowFadeStart(range * settings.mShadowFadeStart);
+            }
+        }
         mShadowSettings->setCastsShadowTraversalMask(mOutdoorShadowCastingMask);
     }
 }

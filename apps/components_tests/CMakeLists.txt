@@ -47,6 +47,7 @@ file(GLOB UNITTEST_SRC_FILES
 
     settings/parser.cpp
     settings/shadermanager.cpp
+    settings/testscenedetail.cpp
     settings/testvalues.cpp
 
     shader/parsedefines.cpp

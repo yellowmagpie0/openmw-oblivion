@@ -15,6 +15,7 @@
 #include "../ui/tileview.hpp"
 #include "../ui/playermenu.hpp"
 #include "../ui/dialogs.hpp"
+#include "../ui/videopreferences.hpp"
 #include <apps/openmw/mwgui/menuassets.hpp>
 #include <components/fontloader/fontloader.hpp>
 #include <components/debug/debuglog.hpp>
@@ -51,6 +52,7 @@ namespace Oblivion
     class Session final : public OMW::Session
     {
         std::optional<OMW::NativeFrameClock> mClock;
+        Settings::SceneDetail mDetail;
         ESM4::PhysicalFrameResult mFrame{};
 
         void registerClasses() override { Oblivion::registerClasses(); }
@@ -107,6 +109,8 @@ namespace Oblivion
 
         void configureViewer(osgViewer::Viewer& viewer) override
         {
+            Ui::loadVideoPreferences(mDetail);
+            mDetail.install();
             viewer.setUpdateVisitor(new SceneUtil::PostPhysicsUpdateVisitor);
         }
 

@@ -1,4 +1,5 @@
 #include "options.hpp"
+#include "videopreferences.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -262,6 +263,9 @@ namespace Oblivion::Ui
 
             void redraw() override
             {
+                if (mChanged)
+                    if (auto* detail = Settings::SceneDetail::active())
+                        loadVideoPreferences(*detail);
                 mView->set("video_vertical_scroll", "user5", mTop);
                 mView->set("video_vertical_scroll", "user7", mTop);
                 OptionPanel::redraw();

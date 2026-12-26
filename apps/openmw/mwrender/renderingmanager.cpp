@@ -1,3 +1,4 @@
+#include <components/settings/scenedetail.hpp>
 #include "renderingmanager.hpp"
 
 #include <algorithm>
@@ -253,6 +254,8 @@ namespace MWRender
         int indoorShadowCastingTraversalMask = shadowCastingTraversalMask;
         if (Settings::shadows().mObjectShadows)
             shadowCastingTraversalMask |= (Mask_Object | Mask_Static);
+        if (const auto* detail = Settings::SceneDetail::active(); detail && detail->mGrassShadows)
+            shadowCastingTraversalMask |= Mask_Groundcover;
         if (Settings::shadows().mTerrainShadows)
             shadowCastingTraversalMask |= Mask_Terrain;
 

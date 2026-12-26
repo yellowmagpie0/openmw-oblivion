@@ -100,6 +100,7 @@ add_component_dir (settings
     parser
     sanitizer
     sanitizerimpl
+    scenedetail
     settings
     settingvalue
     shadermanager

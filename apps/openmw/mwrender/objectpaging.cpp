@@ -1,3 +1,4 @@
+#include <components/settings/scenedetail.hpp>
 #include "objectpaging.hpp"
 
 #include <type_traits>
@@ -730,6 +731,13 @@ namespace MWRender
                 continue;
 
             const int type = store.findStatic(ref.mRefId);
+            // Never omit a reference from the active grid. Paging also
+            // supplies its live render node when active-grid paging is on.
+            if (const auto* detail = Settings::SceneDetail::active(); detail && !activeGrid)
+            {
+                if (type == ESM::REC_TREE4 ? !detail->mTrees : !detail->mBuildings)
+                    continue;
+            }
             VFS::Path::Normalized model = getModel(type, ref.mRefId, store);
             if (model.empty())
                 continue;

@@ -1,6 +1,8 @@
+#include <components/settings/scenedetail.hpp>
 #include "objects.hpp"
 
 #include <osg/Group>
+#include <osgUtil/CullVisitor>
 #include <bit>
 #include <cmath>
 #include <cstdint>
@@ -31,6 +33,55 @@
 
 namespace MWRender
 {
+
+    namespace
+    {
+        // Cull only the visual representation. Physics, detection, AI,
+        // activation and save ownership must not depend on video preferences.
+        class DetailCull final : public osg::NodeCallback
+        {
+            using Distance = std::atomic<float> Settings::SceneDetail::*;
+            Distance mRange;
+
+        public:
+            explicit DetailCull(const MWWorld::Ptr& ptr)
+            {
+                if (ptr.getType() == ESM::REC_TREE4)
+                    mRange = &Settings::SceneDetail::mTreeDistance;
+                else if (ptr.getClass().isActor())
+                    mRange = &Settings::SceneDetail::mActorDistance;
+                else if (ptr.getClass().isItem(ptr))
+                    mRange = &Settings::SceneDetail::mItemDistance;
+                else
+                    mRange = &Settings::SceneDetail::mObjectDistance;
+            }
+
+            void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+            {
+                if (auto* options = Settings::SceneDetail::active())
+                {
+                    if (mRange == &Settings::SceneDetail::mTreeDistance && !options->mCanopyShadows)
+                    {
+                        auto* cull = dynamic_cast<osgUtil::CullVisitor*>(visitor);
+                        if (cull && cull->getCurrentCamera() && cull->getCurrentCamera()->getName() == "ShadowCamera")
+                            return;
+                    }
+                    const float distance = (options->*mRange).load(std::memory_order_relaxed);
+                    if (distance > 0)
+                    {
+                        // A transform's cull callback runs in local space.
+                        const auto& scale = static_cast<SceneUtil::PositionAttitudeTransform*>(node)->getScale();
+                        const auto& eye = visitor->getEyePoint();
+                        const osg::Vec3f offset(eye.x() * scale.x(), eye.y() * scale.y(), eye.z() * scale.z());
+                        const float limit = distance + node->getBound().radius();
+                        if (offset.length2() > limit * limit)
+                            return;
+                    }
+                }
+                traverse(node, visitor);
+            }
+        };
+    }
 
     Objects::Objects(Resource::ResourceSystem* resourceSystem, const osg::ref_ptr<osg::Group>& rootNode,
         SceneUtil::UnrefQueue& unrefQueue)
@@ -156,6 +207,8 @@ namespace MWRender
         data->mInsert->setScale(scale);
         data->mAdjustedScale = scale;
         data->mInsert->setNodeMask(nodeMask);
+        if (Settings::SceneDetail::active())
+            data->mInsert->addCullCallback(new DetailCull(ptr));
         data->mInsert->getOrCreateUserDataContainer()->addUserObject(new PtrHolder(ptr));
         // Require a real source template rather than the ordinary error marker.
         // ObjectAnimation subsequently clones this same cached valid template.
@@ -381,6 +434,8 @@ namespace MWRender
         osg::Vec3f scaleVec(scale, scale, scale);
         ptr.getClass().adjustScale(ptr, scaleVec, true);
         insert->setScale(scaleVec);
+        if (Settings::SceneDetail::active())
+            insert->addCullCallback(new DetailCull(ptr));
 
         ptr.getRefData().setBaseNode(std::move(insert));
     }

@@ -17,6 +17,7 @@
  * OpenSceneGraph Public License for more details.
 */
 
+#include <components/settings/scenedetail.hpp>
 #include "mwshadowtechnique.hpp"
 
 #include <osgShadow/ShadowedScene>
@@ -560,8 +561,10 @@ MWShadowTechnique::ShadowData::ShadowData(MWShadowTechnique::ViewDependentData* 
         _texture->setShadowTextureMode(osg::Texture2D::LUMINANCE);
     }
 
-    _texture->setFilter(osg::Texture2D::MIN_FILTER,osg::Texture2D::LINEAR);
-    _texture->setFilter(osg::Texture2D::MAG_FILTER,osg::Texture2D::LINEAR);
+    const auto* detail = Settings::SceneDetail::active();
+    const auto filter = detail && !detail->mShadowFiltering ? osg::Texture2D::NEAREST : osg::Texture2D::LINEAR;
+    _texture->setFilter(osg::Texture2D::MIN_FILTER, filter);
+    _texture->setFilter(osg::Texture2D::MAG_FILTER, filter);
 
     // the shader clips sampled coordinates, so no need for border
     _texture->setWrap(osg::Texture2D::WRAP_S,osg::Texture2D::CLAMP_TO_EDGE);

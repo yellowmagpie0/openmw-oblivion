@@ -1,3 +1,4 @@
+#include <components/settings/scenedetail.hpp>
 #include "nifloader.hpp"
 #include "formattraits.hpp"
 
@@ -896,6 +897,12 @@ namespace NifOsg
                 return false;
             }
 
+            if (const auto* detail = Settings::SceneDetail::active(); detail && !detail->mWindowReflections)
+            {
+                const auto path = VFS::Path::toNormalized(textureEffect->mTexture->mFile);
+                if (path.value().find("windowenvironmentmap") != std::string_view::npos)
+                    return false;
+            }
             switch (textureEffect->mCoordGenType)
             {
                 case Nif::NiTextureEffect::CoordGenType::SphereMap:
@@ -1500,7 +1507,11 @@ namespace NifOsg
         {
             osg::ref_ptr<osg::Texture2D> texture2d = new osg::Texture2D(image);
             if (image)
+            {
                 texture2d->setTextureSize(image->s(), image->t());
+                if (const auto* detail = Settings::SceneDetail::active(); detail && detail->mTextureMip > 0)
+                    texture2d->setMinLOD(detail->mTextureMip.load());
+            }
             texture2d->setWrap(osg::Texture::WRAP_S, wrapS ? osg::Texture::REPEAT : osg::Texture::CLAMP_TO_EDGE);
             texture2d->setWrap(osg::Texture::WRAP_T, wrapT ? osg::Texture::REPEAT : osg::Texture::CLAMP_TO_EDGE);
             auto texUnit = static_cast<unsigned int>(boundTextures.size());
@@ -3337,6 +3348,14 @@ namespace NifOsg
                 {
                     const Nif::NiTexturingProperty* texprop = static_cast<const Nif::NiTexturingProperty*>(property);
                     osg::StateSet* stateset = node->getOrCreateStateSet();
+                    if (const auto* detail = Settings::SceneDetail::active();
+                        detail && !detail->mBloodDecals && !texprop->mTextures.empty())
+                    {
+                        const auto& texture = texprop->mTextures[Nif::NiTexturingProperty::BaseTexture];
+                        if (texture.mEnabled && !texture.mSourceTexture.empty()
+                            && VFS::Path::toNormalized(texture.mSourceTexture->mFile).value().ends_with("blooddecal.dds"))
+                            node->setNodeMask(0);
+                    }
                     handleTextureProperty(texprop, node->getName(), stateset, composite, boundTextures, animflags);
                     node->setUserValue("applyMode", static_cast<int>(texprop->mApplyMode));
                     break;
