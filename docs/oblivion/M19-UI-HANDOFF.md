@@ -52,18 +52,21 @@ service or cell. Such checks establish individual UI behavior only.
 | Crafting | `alchbrew1.omwsave`, `spellnamed1`, `ember4.log`, `torchreturn3`, `sgremovedstats6`, `gear2final.log` | Brewing, spellmaking, altar and sigil enchantment, equip and attack effects across saves |
 | Saving and loading | `seq52b/bars.jpg`, `load53quick3`, `load53continue`, `seq56/after.jpg` | Save ribbon, installed loading art during validation, first destination frame and HUD |
 | Magic and interaction | `key49used`, `cast51low`, `cast51restored3`, `ready64low`, `ready64up`, `ready64cost` | Key, Welkynd Stone, readied spell and displayed magicka requirement |
+| Scrolls | `hot71b`, `flash71castb`, `scroll73saved4`, `flash75`, `chronicle75` | Inventory seeded with six real scrolls, quick key and reload, release without spending magicka, BOOK icons, ENIT costs and nine visible effects. Release still depends on gameplay support for the enchantment. |
+| Sneaking | `proof75game.log`, `sneak75tip`, `sneak75dim`, `sneak75hit`, `sneak75exit` | Stage 82, hidden behind the cavern goblin, detected on attack, standing reticle |
 
 Run `scripts/oblivion_ui_regression.py` with a matched executable and
-resources. The `replay54` run with `pc20` covered New and Continue in six
+resources. The `replay69` run with `pc22` covered New, Continue and focus in nine
 fresh processes at 1280×720, 960×720 and 1280×800 with 1.25 UI scale.
 It verified the saved character and tutorial and the four player pages.
 The subsequent screenshot comparison on those captures had zero mean
 difference on all 12 sampled page regions. This ends in the prison. A
-third launch now visits all 20 player tabs on that save and exits with
-the mouse and keyboard focused on a spell. The incremental runs
-`focus67/standard`, `focus68/wide` and `focus69/scaled` passed the tab,
-tooltip and exit checks. The earlier `crash62.log` records the teardown
-failure that prompted this check.
+third launch visits all 20 player tabs on that save and exits with
+the mouse and keyboard focused on a spell. The incremental `trace70` run
+checked visible text bounds for the scaled profile. The `focus74` runs
+passed the tab, tooltip, half-size window, restored window and exit checks
+at all three settings. The earlier `crash62.log` records the teardown failure
+that prompted this check.
 
 Set `OBLIVION_UI_DATA` to the local Data directory to include BSA-backed
 layout checks in `components-tests`. The `sanui45` ASan/UBSan component
@@ -71,9 +74,9 @@ run passed 3,465 tests with leak detection off, including the 63 nonempty
 installed menu programs at three aspect ratios. Four more files contain
 only comments. The `profile21tests` regular inventories passed 3,468
 component and 2,525 engine tests without skips, before the latest
-casting hints and teardown changes. Morrowind boot,
-magic, seeded rest and wait ran at `mw18*`. The subsequent `mw19debug`
-boot and reload checked the OpenGL storage fix.
+casting hints and teardown changes. Morrowind title, Balmora boot, save
+and reload, magic, seeded rest and wait passed with `pc22` at `mw22*`.
+That base-master-only fixture logged missing snow and blizzard meshes.
 
 For an isolated SDL replay on a host with no physical gamepads, use
 `"virtual_gamepad": "sdl"` with offscreen or private Xvfb input. It
@@ -83,12 +86,13 @@ after the native events drain. Boolean true still uses Linux uinput.
 ## Remaining acceptance work
 
 Continue through the sewers. The `escape52` title start and the resumed
-`escape55`, `escape60`, `escape62`, `escape63` and `escape66` runs reached
-the lower corridor before the Natural Caverns. These used normal controls,
-extra live inputs and copied quicksaves between attempts. Reuse
-`ready26.omwsave` for the next approach. The runs include death and
-Continue, looting, equipping, potion use, low health and magicka prompts,
-and both refused and successful waits. Track overflow and focus at
+`escape55`, `escape60`, `escape62`, `escape63`, `escape66` and `escape76` runs
+reached the Natural Caverns beyond the rolling logs. These used normal
+controls, extra live inputs and copied quicksaves between attempts. Reuse
+`ready41.omwsave` after looting the healing chest and using its potions.
+The runs include death and Continue, looting, equipping, potion use,
+low health, fatigue and magicka prompts and refused and successful waits.
+Track overflow and focus at
 different resolutions and UI scales. Compare the rendered results against
 the original game captures. Include the infrequent dialogs, gameplay
 branches and Morrowind gameplay. Repeat both inventories at integration.
