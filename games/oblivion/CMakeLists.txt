@@ -107,6 +107,8 @@ add_library(oblivion-resources STATIC
     boot/resourcepaths.hpp
     ui/oblivionui.cpp
     ui/oblivionui.hpp
+    ui/tilemenu.cpp
+    ui/tilemenu.hpp
 )
 target_link_libraries(oblivion-resources PUBLIC components oblivion-conditions)
 
