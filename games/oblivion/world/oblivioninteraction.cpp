@@ -1325,6 +1325,69 @@ namespace MWWorld
         }
     }
 
+    // Build only offers the stock ledger can actually represent. Re-evaluate
+    // at confirmation, including ownership and changes made by scripts.
+    static std::optional<ESM4::RuntimeInventoryItem> merchantStack(
+        World& gameWorld, const Ptr& merchant, const Ptr& item, bool buying, bool& ownedSale)
+    {
+        if (merchant.isEmpty() || merchant.getType() != ESM::REC_NPC_4 || item.isEmpty()
+            || item.getCellRef().getRefId() == ContainerStore::sGoldId
+            || !item.getClass().canSell(item, merchant.getClass().getServices(merchant)))
+            return std::nullopt;
+        const auto& store = gameWorld.getStore();
+        ownedSale = !buying && (!item.getCellRef().getOwner().empty() || !item.getCellRef().getFaction().empty()
+            || item.getCellRef().getNativeOwnershipRank() || !item.getCellRef().getNativeOwnershipGlobal().empty());
+        if (ownedSale)
+        {
+            const auto fences = store.findEsm4FormKey("Fences");
+            if (!fences || MWWorld::Game::getFactionRank(gameWorld, merchant.getCellRef().getFormKey(), *fences) < 0)
+                return std::nullopt;
+        }
+        const auto nativeId = OblivionProfileServices::nativeItemId(store, item.getCellRef().getRefId());
+        const auto* form = nativeId.getIf<ESM::FormId>();
+        if (!form) return std::nullopt;
+        const auto* potion = store.get<ESM4::Potion>().search(nativeId);
+        const auto* misc = store.get<ESM4::MiscItem>().search(nativeId);
+        const auto* ingredient = store.get<ESM4::Ingredient>().search(nativeId);
+        const auto* weapon = store.get<ESM4::Weapon>().search(nativeId);
+        const auto* armor = store.get<ESM4::Armor>().search(nativeId);
+        const auto* clothing = store.get<ESM4::Clothing>().search(nativeId);
+        const auto* book = store.get<ESM4::Book>().search(nativeId);
+        const auto* soulGem = store.get<ESM4::SoulGem>().search(nativeId);
+        const auto* ammo = store.get<ESM4::Ammunition>().search(nativeId);
+        const auto* apparatus = store.get<ESM4::Apparatus>().search(nativeId);
+        const auto* light = store.get<ESM4::Light>().search(nativeId);
+        if ((!ammo && !apparatus && !light && !potion && !misc && !ingredient && !weapon && !armor && !clothing && !book && !soulGem)
+            || (ammo && !ammo->mScript.isZeroOrUnset()) || (apparatus && !apparatus->mScriptId.isZeroOrUnset())
+            || (light && !light->mScriptId.isZeroOrUnset())
+            || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
+            || (potion && !potion->mScriptId.isZeroOrUnset()) || (weapon && !weapon->mScriptId.isZeroOrUnset())
+            || (misc && !misc->mScriptId.isZeroOrUnset()) || (armor && !armor->mScriptId.isZeroOrUnset())
+            || (clothing && !clothing->mScriptId.isZeroOrUnset())
+            || (book && !book->mScriptId.isZeroOrUnset()) || (soulGem && !soulGem->mScriptId.isZeroOrUnset()))
+            return std::nullopt;
+        const ESM::FormKeyResolver resolver(gameWorld.getContentFiles());
+        auto stack = OblivionInventory::captureStack(store, resolver, item);
+        const auto definition = OblivionProfileServices::itemDefinition(store, nativeId, &gameWorld);
+        if (!stack || stack->mCount <= 0 || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
+            || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
+            || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return std::nullopt;
+        if (ownedSale && (stack->mOwner.isNull() || stack->mOwner == ESM::FormKey::dynamic("player", 1)
+                || stack->mOwner == MWWorld::OblivionRole::PlayerBase
+                || stack->mOwner == merchant.get<ESM4::Npc>()->mBase->mFormKey
+                || stack->mOwner == merchant.getCellRef().getFormKey()))
+            return std::nullopt;
+        if (!buying && definition->mQuestItem)
+            return std::nullopt;
+        return stack;
+    }
+
+    bool canOfferMerchantItem(World& world, const Ptr& merchant, const Ptr& item, bool buying)
+    {
+        bool ownedSale = false;
+        return merchantStack(world, merchant, item, buying, ownedSale).has_value();
+    }
+
     bool World::Game::tradeMerchantItem(World& gameWorld, const Ptr& merchant, const Ptr& item, int count,
         int price, bool buying, int haggle)
     {
@@ -1336,55 +1399,15 @@ namespace MWWorld
         const Ptr player = gameWorld.getPlayerPtr();
         auto& inventory = player.getClass().getInventoryStore(player);
         auto& sourceStore = buying ? stockStore : static_cast<ContainerStore&>(inventory);
-        if (item.getContainerStore() != &sourceStore
-            || !item.getClass().canSell(item, merchant.getClass().getServices(merchant))) return false;
+        if (item.getContainerStore() != &sourceStore) return false;
         if (std::none_of(sourceStore.begin(), sourceStore.end(), [&](const Ptr& current) { return current == item; }))
             return false;
-        const bool ownedSale = !buying && (!item.getCellRef().getOwner().empty() || !item.getCellRef().getFaction().empty()
-            || item.getCellRef().getNativeOwnershipRank() || !item.getCellRef().getNativeOwnershipGlobal().empty());
-        if (ownedSale)
-        {
-            const auto fences = gameWorld.mStore.findEsm4FormKey("Fences");
-            if (!fences || MWWorld::Game::getFactionRank(gameWorld, merchant.getCellRef().getFormKey(), *fences) < 0)
-                return false;
-        }
-        const auto nativeId = OblivionProfileServices::nativeItemId(gameWorld.mStore, item.getCellRef().getRefId());
-        const auto* form = nativeId.getIf<ESM::FormId>();
-        if (!form) return false;
-        const auto* potion = gameWorld.mStore.get<ESM4::Potion>().search(nativeId);
-        const auto* misc = gameWorld.mStore.get<ESM4::MiscItem>().search(nativeId);
-        const auto* ingredient = gameWorld.mStore.get<ESM4::Ingredient>().search(nativeId);
-        const auto* weapon = gameWorld.mStore.get<ESM4::Weapon>().search(nativeId);
-        const auto* armor = gameWorld.mStore.get<ESM4::Armor>().search(nativeId);
-        const auto* clothing = gameWorld.mStore.get<ESM4::Clothing>().search(nativeId);
-        const auto* book = gameWorld.mStore.get<ESM4::Book>().search(nativeId);
-        const auto* soulGem = gameWorld.mStore.get<ESM4::SoulGem>().search(nativeId);
-        const auto* ammo = gameWorld.mStore.get<ESM4::Ammunition>().search(nativeId);
-        const auto* apparatus = gameWorld.mStore.get<ESM4::Apparatus>().search(nativeId);
-        const auto* light = gameWorld.mStore.get<ESM4::Light>().search(nativeId);
-        if ((!ammo && !apparatus && !light && !potion && !misc && !ingredient && !weapon && !armor && !clothing && !book && !soulGem)
-            || (ammo && !ammo->mScript.isZeroOrUnset()) || (apparatus && !apparatus->mScriptId.isZeroOrUnset())
-            || (light && !light->mScriptId.isZeroOrUnset())
-            || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
-            || (potion && !potion->mScriptId.isZeroOrUnset()) || (weapon && !weapon->mScriptId.isZeroOrUnset())
-            || (misc && !misc->mScriptId.isZeroOrUnset()) || (armor && !armor->mScriptId.isZeroOrUnset())
-            || (clothing && !clothing->mScriptId.isZeroOrUnset())
-            || (book && !book->mScriptId.isZeroOrUnset()) || (soulGem && !soulGem->mScriptId.isZeroOrUnset()))
+        bool ownedSale = false;
+        auto stack = merchantStack(gameWorld, merchant, item, buying, ownedSale);
+        if (!stack || count > stack->mCount)
             return false;
+        const auto key = stack->mBase;
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
-        const auto key = resolver.toFormKey(*form);
-        auto stack = OblivionInventory::captureStack(gameWorld.mStore, resolver, item);
-        const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, nativeId, &gameWorld);
-        if (!stack || count > stack->mCount || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
-            || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
-            || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return false;
-        if (ownedSale && (stack->mOwner.isNull() || stack->mOwner == ESM::FormKey::dynamic("player", 1)
-                || stack->mOwner == MWWorld::OblivionRole::PlayerBase
-                || stack->mOwner == merchant.get<ESM4::Npc>()->mBase->mFormKey
-                || stack->mOwner == merchant.getCellRef().getFormKey()))
-            return false;
-        if (!buying && definition->mQuestItem)
-            return false;
         const auto terms = merchantTerms(gameWorld, merchant);
         if (!terms || !terms->accepts(haggle)
             || price != terms->totalPrice(getEffectiveTradeValue(item, 1), count, buying, haggle))

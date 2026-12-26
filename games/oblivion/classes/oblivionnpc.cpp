@@ -351,7 +351,8 @@ namespace MWClass
         if (!base->mIsTES4) return 0;
         int services = static_cast<int>(base->mAIData.aiFlags
             & (ESM::NPC::Weapon | ESM::NPC::Armor | ESM::NPC::Clothing | ESM::NPC::Books | ESM::NPC::Misc
-                | ESM::NPC::Potions | ESM::NPC::Ingredients));
+                | ESM::NPC::Potions | ESM::NPC::Ingredients | ESM::NPC::Lights | ESM::NPC::Apparatus
+                | ESM::NPC::MagicItems));
         // Native Lockpick is MISC; its shared inventory projection is a
         // TES3 Lockpick and therefore asks for Picks during UI filtering.
         if (services & ESM::NPC::Misc) services |= ESM::NPC::Picks;

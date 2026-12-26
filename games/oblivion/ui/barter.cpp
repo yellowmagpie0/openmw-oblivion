@@ -85,7 +85,6 @@ namespace Oblivion::Ui
             TradeWindow& mTrade;
             Ptr mMerchant;
             Ptr mStock;
-            bool mFence = false;
             int mPosition = 0;
             std::optional<ESM4::BarterTerms> mTerms;
             std::unique_ptr<HaggleDialog> mHaggle;
@@ -177,8 +176,6 @@ namespace Oblivion::Ui
             {
                 mMerchant = merchant;
                 mStock = Game::getMerchantContainer(world(), merchant);
-                const auto faction = world().getStore().findEsm4FormKey("Fences");
-                mFence = faction && Game::getFactionRank(world(), merchant.getCellRef().getFormKey(), *faction) >= 0;
                 mPosition = 0;
                 ExchangeWindow::setPtr(merchant);
             }
@@ -226,20 +223,10 @@ namespace Oblivion::Ui
                 if (!mTerms || mStock.isEmpty() || (item.mStack.mFlags & ItemStack::Flag_Bound))
                     return false;
                 const auto& ptr = item.mStack.mBase;
-                if (buying)
-                {
-                    if (ptr.getContainerStore() != &mStock.getClass().getContainerStore(mStock))
-                        return false;
-                }
-                else
-                {
-                    const auto& ref = ptr.getCellRef();
-                    if (item.mStack.mFlags & ItemStack::Flag_Quest
-                        || !ptr.getClass().canSell(ptr, mMerchant.getClass().getServices(mMerchant))
-                        || (!mFence && (!ref.getOwner().empty() || !ref.getFaction().empty()
-                            || ref.getNativeOwnershipRank() || !ref.getNativeOwnershipGlobal().empty())))
-                        return false;
-                }
+                if ((buying && ptr.getContainerStore() != &mStock.getClass().getContainerStore(mStock))
+                    || (!buying && (item.mStack.mFlags & ItemStack::Flag_Quest))
+                    || !MWWorld::canOfferMerchantItem(world(), mMerchant, ptr, buying))
+                    return false;
                 item.mDetails.mValue = mTerms->totalPrice(MWWorld::getEffectiveTradeValue(ptr, 1), 1, buying, mPosition);
                 return item.mDetails.mValue > 0;
             }

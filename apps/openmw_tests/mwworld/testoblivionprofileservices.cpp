@@ -69,6 +69,9 @@ namespace
         EXPECT_EQ(actor.getClass().getServices(actor), ESM::NPC::Weapon);
         merchant.mAIData.aiFlags |= ESM::NPC::Armor;
         EXPECT_EQ(actor.getClass().getServices(actor), ESM::NPC::Weapon | ESM::NPC::Armor);
+
+        merchant.mAIData.aiFlags = ESM::NPC::Apparatus | ESM::NPC::Lights | ESM::NPC::MagicItems;
+        EXPECT_EQ(actor.getClass().getServices(actor), ESM::NPC::Apparatus | ESM::NPC::Lights | ESM::NPC::MagicItems);
     }
 
     TEST(OblivionProfileServicesTest, QuestClothingHasZeroCarriedWeightWithoutChangingNativeRecord)
