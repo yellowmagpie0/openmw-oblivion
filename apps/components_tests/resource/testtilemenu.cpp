@@ -50,6 +50,23 @@ namespace
         EXPECT_EQ(menu.number(*menu.find("second/thumb"), "y"), 5);
     }
 
+    TEST(OblivionTiles, ConditionalJustificationPreservesSymbolicAlignment)
+    {
+        TileMenu menu([](std::string_view path) -> std::string {
+            if (path == "menus/strings.xml")
+                return "<rect/>";
+            return R"xml(<menu name="root"><justify>
+                <copy>&center;</copy><onlynotif src="me()" trait="user0"/>
+                <add><copy>&left;</copy><onlyif src="me()" trait="user0"/></add>
+                </justify></menu>)xml";
+        }, "test");
+        menu.layout(100, 100);
+        EXPECT_EQ(menu.value(menu.root(), "justify"), "center");
+        menu.set("root", "user0", 2);
+        menu.layout(100, 100);
+        EXPECT_EQ(menu.value(menu.root(), "justify"), "left");
+    }
+
     TEST(OblivionTiles, ConditionsClampsAndCyclicReferences)
     {
         TileMenu menu([](std::string_view path) -> std::string {

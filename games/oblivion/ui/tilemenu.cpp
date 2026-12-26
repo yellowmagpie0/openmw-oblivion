@@ -39,6 +39,7 @@ namespace Oblivion::Ui
         // the other hand, is a numeric 0/1 value tested with <eq>.
         std::string boolean(bool value) { return value ? "2" : "1"; }
         bool truth(float value) { return value > 1; }
+        bool alignment(std::string_view value) { return value == "center" || value == "left" || value == "right"; }
 
         std::string literal(std::string_view text)
         {
@@ -222,6 +223,12 @@ namespace Oblivion::Ui
                 const float b = numeric(argument);
                 if (code == "copy" || code == "ref")
                     result = std::move(argument);
+                // Prefabs choose a symbolic justification by adding two
+                // mutually exclusive branches. The inactive one evaluates to zero.
+                else if (code == "add" && alignment(argument))
+                    result = std::move(argument);
+                else if (code == "add" && alignment(result) && b == 0)
+                    continue;
                 else if (code == "onlyif")
                 {
                     if (!truth(b))
