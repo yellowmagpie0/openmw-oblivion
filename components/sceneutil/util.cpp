@@ -15,6 +15,7 @@
 #include <components/resource/imagemanager.hpp>
 #include <components/resource/scenemanager.hpp>
 #include <components/sceneutil/texturetype.hpp>
+#include <components/vfs/manager.hpp>
 #include <components/vfs/pathutil.hpp>
 
 namespace SceneUtil
@@ -201,6 +202,10 @@ namespace SceneUtil
     osg::ref_ptr<GlowUpdater> addEnchantedGlow(osg::ref_ptr<osg::Node> node, Resource::ResourceSystem* resourceSystem,
         const osg::Vec4f& glowColor, float glowDuration)
     {
+        // Only games that ship the Morrowind animation can use this environment map.
+        if (!resourceSystem->getVFS()->exists(glowTextureNames.front()))
+            return {};
+
         std::vector<osg::ref_ptr<osg::Texture2D>> textures;
         for (const VFS::Path::Normalized& name : glowTextureNames)
         {
