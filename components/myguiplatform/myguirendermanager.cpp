@@ -492,6 +492,9 @@ namespace MyGUIPlatform
             height = 1;
 
         mGuiRoot->setViewport(0, 0, width, height);
+        // The GUI root covers both eyes. Its full-screen viewport must
+        // follow this camera, even when a load replaces the main camera.
+        mSceneRoot->getOrCreateStateSet()->setAttribute(mGuiRoot->getViewport());
 
         mViewSize.set(static_cast<int>(width * mInvScalingFactor), static_cast<int>(height * mInvScalingFactor));
 
