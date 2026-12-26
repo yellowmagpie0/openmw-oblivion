@@ -578,6 +578,14 @@ namespace Oblivion::Ui
                     {
                         if (button != mFocus || !mMenu.visible(*tile) || mMenu.value(*tile, "focusinset").empty())
                             continue;
+                        // The focus box is a sibling of the list. A selected
+                        // topic can still have focus while dialogue hides its
+                        // parent pane for the next spoken line.
+                        bool shown = true;
+                        for (auto* p = TileMenu::parent(*tile); p && shown; p = TileMenu::parent(*p))
+                            shown = mMenu.visible(*p);
+                        if (!shown)
+                            break;
                         const auto inset = mMenu.number(*tile, "focusinset");
                         for (auto key : { "x", "y" })
                         {

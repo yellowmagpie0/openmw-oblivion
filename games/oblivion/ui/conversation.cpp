@@ -87,6 +87,8 @@ namespace Oblivion::Ui
                         selectRow(mSelected);
                     else if (!mServices.empty())
                         focusService(0);
+                    Log(Debug::Verbose) << "Native dialogue options ready: topics=" << mCount
+                                        << " services=" << mServices.size();
                     return;
                 }
                 mSpeaking = true;
