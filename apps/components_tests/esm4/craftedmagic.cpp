@@ -46,6 +46,7 @@ namespace
         auto result = mixIngredients(mBench, mIngredients);
         ASSERT_EQ(result.mEffects.size(), 2);
         EXPECT_FALSE(result.mPoison);
+        EXPECT_EQ(result.mPrimary, 1);
         mBench.mSkill = 50;
         ASSERT_EQ(mixIngredients(mBench, mIngredients).mEffects.size(), 3);
         mIngredients[0].mEffects.back().mActorValue = AV::Intelligence;

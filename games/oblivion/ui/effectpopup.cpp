@@ -1,6 +1,8 @@
 #include "effectpopup.hpp"
 
 #include <games/oblivion/rules/playermechanics.hpp>
+#include <games/oblivion/rules/crafting.hpp>
+#include <components/esm3/loadalch.hpp>
 #include <components/esm4/actorvalueids.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -27,7 +29,7 @@
 
 namespace Oblivion::Ui
 {
-    std::span<const ESM4::SpellEffect> effectsForItem(const MWWorld::Ptr& item)
+    std::vector<ESM4::SpellEffect> effectsForItem(const MWWorld::Ptr& item)
     {
         if (item.isEmpty())
             return {};
@@ -36,8 +38,13 @@ namespace Oblivion::Ui
         return effectsForRecord(store, id);
     }
 
-    std::span<const ESM4::SpellEffect> effectsForRecord(const MWWorld::ESMStore& store, const ESM::RefId& id)
+    std::vector<ESM4::SpellEffect> effectsForRecord(const MWWorld::ESMStore& store, const ESM::RefId& id)
     {
+        if (id.is<ESM::GeneratedRefId>())
+        {
+            if (const auto* potion = store.get<ESM::Potion>().search(id))
+                return ESM4::readCraftedEffects(potion->mEffects);
+        }
         if (const auto* spell = store.get<ESM4::Spell>().search(id))
             return spell->mEffects;
         if (const auto* enchantment = store.get<ESM4::Enchantment>().search(id))

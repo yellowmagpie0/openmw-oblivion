@@ -56,7 +56,7 @@ namespace Oblivion::Ui
                 {
                     Entry row;
                     row.mSpell = model.getItem(static_cast<int>(i));
-                    std::span<const ESM4::SpellEffect> effects;
+                    std::vector<ESM4::SpellEffect> effects;
                     if (row.mSpell.mType == Spell::Type_EnchantedItem)
                     {
                         effects = effectsForItem(row.mSpell.mItem);
@@ -97,7 +97,7 @@ namespace Oblivion::Ui
                         continue;
                     // Eating an ingredient only applies its first effect.
                     if (world.getStore().get<ESM4::Ingredient>().search(active.mId))
-                        effects = effects.first(1);
+                        effects.resize(1);
                     const auto details = rules->mDisplay(world, active.mId);
                     auto lines = mPopup.describe(effects, details.mDescription);
                     for (std::size_t i = 0; i < lines.size(); ++i)

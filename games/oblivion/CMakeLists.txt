@@ -280,6 +280,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivioncombatmagic.cpp
         mechanics/oblivioncombatmagic.hpp
         mechanics/spellrules.hpp
+        world/alchemybench.cpp
+        world/alchemybench.hpp
         world/maintenance.cpp
         world/maintenance.hpp
         world/merchantterms.cpp
@@ -349,6 +351,9 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/levelpage.cpp
         ui/birthpage.cpp
         ui/classpage.cpp
+        ui/alchemypage.cpp
+        ui/itemselector.cpp
+        ui/itemselector.hpp
         ui/racepage.cpp
         ui/racedata.cpp
         ui/racedata.hpp

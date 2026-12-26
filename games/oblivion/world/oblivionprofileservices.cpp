@@ -1136,6 +1136,16 @@ namespace MWWorld
             result.mWeight = miscellaneous->mData.weight;
             result.mQuestItem = world ? isOblivionQuestInventoryItem(*world, *miscellaneous) : (miscellaneous->mFlags & ESM4::Rec_Persistent) != 0;
         }
+        else if (const auto* crafted = store.get<ESM::Potion>().search(id);
+                 id.is<ESM::GeneratedRefId>() && crafted
+                 && (crafted->mData.mFlags == ESM::Potion::OblivionMixture
+                     || crafted->mData.mFlags == ESM::Potion::OblivionPoison))
+        {
+            result.mType = ESM4::InventoryItemType::Potion;
+            result.mValue = std::max(0, crafted->mData.mValue);
+            result.mWeight = crafted->mData.mWeight;
+            result.mConsumable = true;
+        }
         else if (const ESM4::Potion* potion = store.get<ESM4::Potion>().search(id))
         {
             result.mType = ESM4::InventoryItemType::Potion;

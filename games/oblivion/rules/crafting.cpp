@@ -159,9 +159,12 @@ namespace ESM4
             std::erase_if(matches, [](const Match& match) { return !(match.mSources & (match.mSources - 1)); });
         if (matches.empty() || !std::isfinite(result.mWeight))
             return {};
-        result.mPoison = std::ranges::all_of(matches, [](const Match& m) {
-            return (m.mEffect.mFlags & EffectProfile::Hostile) != 0;
+        const auto beneficial = std::ranges::find_if(matches, [](const Match& m) {
+            return !(m.mEffect.mFlags & EffectProfile::Hostile);
         });
+        result.mPoison = beneficial == matches.end();
+        if (!result.mPoison)
+            result.mPrimary = beneficial - matches.begin();
         const float skill = std::clamp(bench.mSkill + 0.4f * (bench.mLuck - 50.f), 0.f, 100.f);
         result.mValue = std::max(1, static_cast<int>(std::lround(skill * 0.5f + 0.05f * bench.mQuality[0])));
         for (const auto& match : matches)

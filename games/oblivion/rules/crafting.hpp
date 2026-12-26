@@ -49,6 +49,7 @@ namespace ESM4
         float mWeight = 0;
         int mValue = 0;
         bool mPoison = false;
+        std::size_t mPrimary = 0;
     };
 
     AlchemyResult mixIngredients(const AlchemyBench& bench, std::span<const AlchemyIngredient> ingredients);
