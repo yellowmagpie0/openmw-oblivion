@@ -56,13 +56,14 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertIn("--load-savegame={save}", run["command"])
             actions = run["actions"]
             captures = [a["name"] for a in actions if a["type"] == "screenshot"]
-            self.assertEqual(captures[:-6], [
+            self.assertEqual(captures[10:14], ["zoom-out.png", "rotate.png", "preview-stats.png", "reset.png"])
+            self.assertEqual(captures[:10] + captures[14:-6], [
                 f"{page}-{tab}.png" for page in ("stats", "inventory", "map", "magic")
                 for tab in range(1, 6)])
             self.assertEqual(captures[-6:], [
                 "all-spells.png", "last-spell.png", "previous-spell.png",
                 "small-window.png", "restored-window.png", "hover-exit.png"])
-            resizes = [a["command"] for a in actions if a["type"] == "command"]
+            resizes = [a["command"] for a in actions if "windowsize" in a.get("command", [])]
             self.assertEqual([r[-5:-3] for r in resizes], [
                 [str(run["width"] // scale), str(run["height"] // scale)] for scale in (2, 1)])
             self.assertEqual(actions[-3]["type"], "mouse_move_absolute")

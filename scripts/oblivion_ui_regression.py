@@ -195,6 +195,20 @@ def build_focus_scenario(profile: str) -> dict:
         capture({"type": "key", "value": shortcut}, f"{page}-1", 5 if shortcut == "F1" else 1.5)
         for tab in range(2, 6):
             capture({"type": "key", "value": "Right"}, f"{page}-{tab}")
+        if page == "inventory":
+            # Exercise the preview with real pointer events. Keep the entire
+            # drag inside the preview, even on the narrowest profile.
+            x, y = round(0.79 * run["width"]), run["height"] // 2
+            drag = round(0.115 * run["width"])
+            capture({"type": "command", "command": [
+                "xdotool", "mousemove", str(x), str(y), "sleep", "0.3",
+                "click", "--repeat", "5", "--delay", "220", "5"]}, "zoom-out", 1.25)
+            capture({"type": "command", "command": [
+                "xdotool", "mousedown", "1", "sleep", "0.25", "mousemove_relative", "--",
+                str(drag), "0", "sleep", "0.3", "mouseup", "1"]}, "rotate", 1.25)
+            capture({"type": "key", "value": "F1"}, "preview-stats", 1.25)
+            actions.extend([{"type": "key", "value": "Tab"}, {"type": "sleep", "seconds": 1}])
+            capture({"type": "key", "value": "F2"}, "reset", 1.25)
     # Wrap back to all spells. With this character the final two rows are
     # Flare and Heal Minor Wounds. Move off the keyboard focus with the mouse.
     capture({"type": "key", "value": "Right"}, "all-spells")
@@ -279,6 +293,19 @@ def inspect_focus(folder: Path, profile: str) -> dict:
         if min(changes) < 4 or max(changes) > 45:
             raise ValueError(f"Missing or repeated {page} tab, differences {changes}")
         report[page] = [round(x, 2) for x in changes]
+
+    width, height, _ = PROFILES[profile]
+    screen_width = width / min(width / 1280, height / 960)
+    preview = (0.68 * screen_width, 220, 0.91 * screen_width, 820)
+    near, far, turned, stats, reset = (crop(name, preview) for name in
+                                       ("inventory-5", "zoom-out", "rotate", "preview-stats", "reset"))
+    # The zoomed-out model exposes more of the tinted wall. Switching to
+    # Stats should preserve the turn and distance, reopening resets both.
+    change = _tint_fraction(far) - _tint_fraction(near)
+    moves = [_difference(a, b) for a, b in ((near, far), (far, turned), (turned, stats), (near, reset))]
+    if change < 0.05 or min(moves[:2]) < 6 or max(moves[2:]) > 4:
+        raise ValueError(f"Unexpected preview zoom, rotation or reset: background delta {change}, changes {moves}")
+    report["preview"] = [round(x, 3) for x in (change, *moves)]
 
     panel = (40, 220, 630, 732)
     if _difference(crop("magic-1", panel), crop("all-spells", panel)) > 4:
