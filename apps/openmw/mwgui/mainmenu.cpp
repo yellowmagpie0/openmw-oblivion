@@ -205,8 +205,37 @@ namespace MWGui
         Layout::setVisible(visible);
     }
 
+    namespace
+    {
+        std::pair<const MWState::Character*, const MWState::Slot*> latestSave(MWBase::StateManager& state)
+        {
+            const MWState::Character* owner = nullptr;
+            const MWState::Slot* latest = nullptr;
+            for (auto it = state.characterBegin(); it != state.characterEnd(); ++it)
+                if (it->begin() != it->end() && (!latest || it->begin()->mTimeStamp > latest->mTimeStamp))
+                {
+                    latest = &*it->begin();
+                    owner = &*it;
+                }
+            return { owner, latest };
+        }
+    }
+
+    void MainMenu::onContinueConfirmed()
+    {
+        auto state = MWBase::Environment::get().getStateManager();
+        const auto [owner, slot] = latestSave(*state);
+        if (slot)
+            state->requestLoad(owner, slot->mPath);
+    }
+
     void MainMenu::onNewGameConfirmed()
     {
+        if (mTitle)
+        {
+            MWBase::Environment::get().getStateManager()->requestNewGame();
+            return;
+        }
         MWBase::Environment::get().getWindowManager()->removeGuiMode(MWGui::GM_MainMenu);
         MWBase::Environment::get().getStateManager()->newGame();
     }
@@ -224,17 +253,17 @@ namespace MWGui
         winMgr->playSound(ESM::RefId::stringRefId("Menu Click"));
         if (name == "continue")
         {
-            auto state = MWBase::Environment::get().getStateManager();
-            const MWState::Character* owner = nullptr;
-            const MWState::Slot* latest = nullptr;
-            for (auto it = state->characterBegin(); it != state->characterEnd(); ++it)
-                if (it->begin() != it->end() && (!latest || it->begin()->mTimeStamp > latest->mTimeStamp))
-                {
-                    latest = &*it->begin();
-                    owner = &*it;
-                }
-            if (latest)
-                state->requestLoad(owner, latest->mPath);
+            const auto* latest = latestSave(*MWBase::Environment::get().getStateManager()).second;
+            if (!latest)
+                return;
+            auto message = std::string(winMgr->getGameSettingString("sContinueText", {}));
+            if (message.empty())
+                message = mTitle->string("_continue") + "?";
+            auto* dialog = winMgr->getConfirmationDialog();
+            dialog->askForConfirmation(message + "\n" + latest->mProfile.mDescription);
+            dialog->eventOkClicked.clear();
+            dialog->eventOkClicked += MyGUI::newDelegate(this, &MainMenu::onContinueConfirmed);
+            dialog->eventCancelClicked.clear();
         }
         else if (name == "return")
             winMgr->removeGuiMode(GM_MainMenu);
@@ -252,12 +281,12 @@ namespace MWGui
         }
         else if (name == "exitgame")
         {
-            if (MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame)
+            if (!mTitle && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame)
                 onExitConfirmed();
             else
             {
                 ConfirmationDialog* dialog = winMgr->getConfirmationDialog();
-                dialog->askForConfirmation(mPause ? mPause->string("_quit") : "#{OMWEngine:QuitGameConfirmation}");
+                dialog->askForConfirmation(mTitle ? mTitle->string("_exit") + "?" : "#{OMWEngine:QuitGameConfirmation}");
                 dialog->eventOkClicked.clear();
                 dialog->eventOkClicked += MyGUI::newDelegate(this, &MainMenu::onExitConfirmed);
                 dialog->eventCancelClicked.clear();
@@ -265,12 +294,13 @@ namespace MWGui
         }
         else if (name == "newgame")
         {
-            if (MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame)
+            if (!mTitle && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame)
                 onNewGameConfirmed();
             else
             {
                 ConfirmationDialog* dialog = winMgr->getConfirmationDialog();
-                dialog->askForConfirmation(mTitle ? mTitle->string("_new") : "#{OMWEngine:NewGameConfirmation}");
+                dialog->askForConfirmation(mTitle ? mTitle->string("_start") + " " + mTitle->string("_new") + "?"
+                                                  : "#{OMWEngine:NewGameConfirmation}");
                 dialog->eventOkClicked.clear();
                 dialog->eventOkClicked += MyGUI::newDelegate(this, &MainMenu::onNewGameConfirmed);
                 dialog->eventCancelClicked.clear();
@@ -511,7 +541,7 @@ namespace MWGui
         {
             updateGameMenu(state == MWBase::StateManager::State_NoGame,
                 std::ranges::find(buttons, "savegame") != buttons.end(),
-                std::ranges::find(buttons, "loadgame") != buttons.end());
+                latestSave(*stateManager).second != nullptr);
             return;
         }
 

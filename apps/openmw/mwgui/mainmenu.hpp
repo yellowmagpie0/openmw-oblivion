@@ -84,6 +84,7 @@ namespace MWGui
         std::map<std::string, MyGUI::Widget*, std::less<>> mButtons;
 
         void onButtonClicked(MyGUI::Widget* sender);
+        void onContinueConfirmed();
         void onNewGameConfirmed();
         void onExitConfirmed();
 
