@@ -941,7 +941,7 @@ namespace MWGui
         getWidget(mQuestObjectiveButton, "QuestObjectiveButton");
         mQuestObjectiveButton->eventMouseButtonClick += MyGUI::newDelegate(this, &MapWindow::onShowQuestObjective);
 
-        const bool global = Settings::map().mGlobal;
+        const bool global = globalView();
 
         mButton->setCaptionWithReplacing(global ? "#{Interface:Local}" : "#{Interface:World}");
 
@@ -1050,7 +1050,7 @@ namespace MWGui
     void MapWindow::onMapZoomed(MyGUI::Widget* /*sender*/, int rel)
     {
         const int localWidgetSize = Settings::map().mLocalMapWidgetSize;
-        if (!Settings::map().mAllowZooming && !(Settings::map().mGlobal && mNativeAtlas))
+        if (!Settings::map().mAllowZooming && !(globalView() && mNativeAtlas))
             return;
         const bool zoomOut = rel < 0;
         const bool zoomIn = !zoomOut;
@@ -1062,7 +1062,7 @@ namespace MWGui
                 float(mLocalMap->getWidth() / (double(localWidgetSize) * (std::int64_t(full.right) - full.left + 1))),
                 float(mLocalMap->getHeight() / (double(localWidgetSize) * (std::int64_t(full.bottom) - full.top + 1))) });
 
-        if (Settings::map().mGlobal)
+        if (globalView())
         {
             const float currentGlobalZoom = mGlobalMapZoom;
             const float currentMinGlobalMapZoom
@@ -1117,9 +1117,9 @@ namespace MWGui
 
     void MapWindow::zoomOnCursor(float speedDiff)
     {
-        auto map = Settings::map().mGlobal ? mGlobalMap : mLocalMap;
+        auto map = globalView() ? mGlobalMap : mLocalMap;
         auto cursor = MyGUI::InputManager::getInstance().getMousePosition() - map->getAbsolutePosition();
-        if (!Settings::map().mGlobal && mInteriorFullGrid)
+        if (!globalView() && mInteriorFullGrid)
         {
             const auto offset = map->getViewOffset();
             const double newSize = getWidgetSize();
@@ -1135,7 +1135,7 @@ namespace MWGui
         }
         auto centerView = map->getViewOffset() - cursor;
 
-        Settings::map().mGlobal ? updateGlobalMap() : updateLocalMap();
+        globalView() ? updateGlobalMap() : updateLocalMap();
 
         map->setViewOffset(MyGUI::IntPoint(static_cast<int>(std::round(centerView.left * speedDiff) + cursor.left),
             static_cast<int>(std::round(centerView.top * speedDiff) + cursor.top)));
@@ -1321,7 +1321,8 @@ namespace MWGui
             widget->setImageTexture(marker.mTexture);
             widget->setUserString("Caption_TextOneLine", marker.mName);
             widget->setUserString("ToolTipLayout", "TextToolTipOneLine");
-            widget->setUserString("ToolTipType", "Layout");
+            if (!mEmbeddedMap)
+                widget->setUserString("ToolTipType", "Layout");
             widget->setNeedMouseFocus(true);
             widget->setDepth(Global_MarkerLayer);
             widget->eventMouseDrag += MyGUI::newDelegate(this, &MapWindow::onMouseDrag);
@@ -1349,7 +1350,7 @@ namespace MWGui
     {
         if (!mNativeAtlas || index > mNativeGlobalMapMarkers.size() || !mActiveCell)
             return;
-        if (index == 0 && !Settings::windows().mMapMaximized)
+        if (index == 0 && !mEmbeddedMap && !Settings::windows().mMapMaximized)
             MWBase::Environment::get().getWindowManager()->toggleMaximized(this);
         const auto view = mGlobalMap->getSize();
         const auto size = globalMapSize();
@@ -1376,7 +1377,9 @@ namespace MWGui
 
     bool MapWindow::browseMapPlace(int direction)
     {
-        if (!isVisible() || !mPlaces->getVisible() || !mPlaces->getItemCount())
+        if ((!isVisible() || !mPlaces->getVisible()) && mEmbeddedMap != mGlobalMap)
+            return false;
+        if (!mPlaces->getItemCount())
             return false;
         const auto count = mPlaces->getItemCount();
         const auto current = mPlaces->getIndexSelected();
@@ -1389,7 +1392,7 @@ namespace MWGui
 
     MyGUI::Widget* MapWindow::objectiveTravelMarker() const
     {
-        if (!mGlobalQuestMarker || !Settings::map().mGlobal)
+        if (!mGlobalQuestMarker || !globalView())
             return nullptr;
         const auto& worlds = MWBase::Environment::get().getESMStore()->get<ESM4::World>();
         if (MWWorld::resolveWorldspaceInheritance(worlds, mGlobalQuestMarker->mSpace, ESM4::World::UseFlag_Map)
@@ -1418,9 +1421,11 @@ namespace MWGui
 
     bool MapWindow::travelToMapSelection(bool repeat)
     {
-        if (!isVisible() || !mQuestTravelButton->getVisible())
+        if ((!isVisible() || !mQuestTravelButton->getVisible()) && mEmbeddedMap != mGlobalMap)
             return false;
-        auto* marker = mSelectedPlace ? mSelectedPlace : objectiveTravelMarker();
+        auto* marker = mEmbeddedMap ? mapPageMarker() : mSelectedPlace;
+        if (!marker)
+            marker = objectiveTravelMarker();
         if (!marker)
             return false;
         if (!repeat)
@@ -1518,9 +1523,11 @@ namespace MWGui
     void MapWindow::onFrame(float dt)
     {
         LocalMapBase::onFrame(dt);
-        NoDrop::onFrame(dt);
         updateGlobalQuestMarker();
-        const bool showTools = mNativeAtlas && Settings::map().mGlobal && isVisible()
+        if (mEmbeddedMap)
+            return;
+        NoDrop::onFrame(dt);
+        const bool showTools = mNativeAtlas && globalView() && isVisible()
             && MWBase::Environment::get().getWindowManager()->getMode() != GM_None;
         if (mAtlasToolbar->getVisible() != showTools)
         {
@@ -1535,7 +1542,7 @@ namespace MWGui
         mAtlasToolbar->setVisible(showTools);
         mAtlasFooter->setVisible(showTools);
         mPlaces->setVisible(showTools);
-        auto* destination = Settings::map().mGlobal && mSelectedPlace ? mSelectedPlace
+        auto* destination = globalView() && mSelectedPlace ? mSelectedPlace
             : (isVisible() && mQuestObjectiveButton->getVisible() ? objectiveTravelMarker() : nullptr);
         mQuestTravelButton->setVisible(destination != nullptr);
         if (destination)
@@ -1620,7 +1627,7 @@ namespace MWGui
         const bool useGlobal = !useLocal && mGlobalQuestPin && mGlobalQuestPin->getVisible();
         if (!useGlobal && (!mLocalQuestPin || !mLocalQuestPin->getVisible()))
             return;
-        if (Settings::map().mGlobal != useGlobal)
+        if (globalView() != useGlobal)
             onWorldButtonClicked(mButton);
         auto* map = useGlobal ? mGlobalMap : mLocalMap;
         const auto* pin = useGlobal ? mGlobalQuestPin : mLocalQuestPin;
@@ -1715,7 +1722,7 @@ namespace MWGui
         mMapDragged |= std::abs(left - mDragStartPos.left) > 3 || std::abs(top - mDragStartPos.top) > 3;
         MyGUI::IntPoint diff = MyGUI::IntPoint(left, top) - mLastDragPos;
 
-        if (!Settings::map().mGlobal)
+        if (!globalView())
         {
             mNeedDoorMarkersUpdate = true;
             mLocalMap->setViewOffset(mLocalMap->getViewOffset() + diff);
@@ -1728,7 +1735,7 @@ namespace MWGui
 
     void MapWindow::onWorldButtonClicked(MyGUI::Widget* /*sender*/)
     {
-        const bool global = !Settings::map().mGlobal;
+        const bool global = !globalView();
 
         Settings::map().mGlobal.set(global);
 
@@ -1755,6 +1762,72 @@ namespace MWGui
             MWBase::Environment::get().getWindowManager()->toggleMaximized(this);
         else if (!mPinned)
             MWBase::Environment::get().getWindowManager()->toggleVisible(GW_Map);
+    }
+
+    bool MapWindow::globalView() const
+    {
+        return mEmbeddedMap ? mEmbeddedMap == mGlobalMap : Settings::map().mGlobal;
+    }
+
+    void MapWindow::showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds)
+    {
+        auto* map = global ? mGlobalMap : mLocalMap;
+        if (mEmbeddedMap == map)
+        {
+            map->setCoord(bounds);
+            return;
+        }
+        closeMapPage();
+        mMapParent = map->getParent();
+        mOriginalBounds = map->getCoord();
+        mEmbeddedMap = map;
+        map->attachToWidget(&parent);
+        map->setAlign(MyGUI::Align::Default);
+        map->setCoord(bounds);
+        map->setVisible(true);
+        onOpen();
+        mNeedDoorMarkersUpdate = true;
+        centerView();
+    }
+
+    void MapWindow::closeMapPage()
+    {
+        if (!mEmbeddedMap)
+            return;
+        auto* map = mEmbeddedMap;
+        mEmbeddedMap = nullptr;
+        map->attachToWidget(mMapParent);
+        map->setCoord(mOriginalBounds);
+        map->setAlign(MyGUI::Align::Stretch);
+        mMapParent = nullptr;
+        mLocalMap->setVisible(!globalView());
+        mGlobalMap->setVisible(globalView());
+    }
+
+    void MapWindow::centerMapPage(bool objective)
+    {
+        if (!mEmbeddedMap)
+            return;
+        updateGlobalQuestMarker();
+        updateLocalQuestMarker();
+        const MyGUI::Widget* pin = globalView() ? mGlobalQuestPin : mLocalQuestPin;
+        if (!objective || !pin || !pin->getVisible())
+            return centerView();
+        const auto pos = pin->getCoord();
+        const auto size = mEmbeddedMap->getSize();
+        mEmbeddedMap->setViewOffset({ (size.width - pos.width) / 2 - pos.left,
+            (size.height - pos.height) / 2 - pos.top });
+        mNeedDoorMarkersUpdate = true;
+    }
+
+    MyGUI::Widget* MapWindow::mapPageMarker() const
+    {
+        if (mEmbeddedMap != mGlobalMap)
+            return nullptr;
+        auto* mouse = MyGUI::InputManager::getInstance().getMouseFocusWidget();
+        if (mouse && mouse->isUserString("TravelEnabled"))
+            return mouse;
+        return mSelectedPlace;
     }
 
     void MapWindow::onOpen()
@@ -1977,7 +2050,7 @@ namespace MWGui
         if (dx == 0 && dy == 0)
             return;
 
-        if (!Settings::map().mGlobal)
+        if (!globalView())
         {
             mNeedDoorMarkersUpdate = true;
             mLocalMap->setViewOffset(

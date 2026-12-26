@@ -263,6 +263,15 @@ namespace MWGui
         bool travelToMapSelection(bool repeat);
         bool browseMapPlace(int direction);
 
+        // A game-specific frame can borrow the existing scroll view, including
+        // the rendered terrain, player arrow, marker handlers and fog of war.
+        void showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds);
+        void closeMapPage();
+        void centerMapPage(bool objective);
+        void panMapPage(int x, int y) { shiftMap(x, y); }
+        void zoomMapPage(int delta) { onMapZoomed(nullptr, delta); }
+        MyGUI::Widget* mapPageMarker() const;
+
         /// adds the marker to the global map
         /// @param name The ESM::Cell::mName
         void addVisitedLocation(const std::string& name, int x, int y);
@@ -328,6 +337,10 @@ namespace MWGui
         void selectNativeAtlas(ESM::RefId worldspace);
         ESM::RefId globalMapWorldspace() const;
 
+        bool globalView() const;
+        MyGUI::ScrollView* mEmbeddedMap = nullptr;
+        MyGUI::Widget* mMapParent = nullptr;
+        MyGUI::IntCoord mOriginalBounds;
         MyGUI::ScrollView* mGlobalMap;
         const ESM4::World* mNativeAtlas = nullptr;
         MyGUI::Widget* mAtlasToolbar;
