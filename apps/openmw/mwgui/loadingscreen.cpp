@@ -102,7 +102,20 @@ namespace MWGui
     {
         mImportantLabel = important;
 
-        mLoadingText->setCaptionWithReplacing(label);
+        if (mProgressView && label == "#{OMWEngine:SavingInProgress}")
+        {
+            // The in-game ribbon defaults to Loading. Use the supplied save
+            // label both on the ribbon and for short saves that only toast.
+            const auto save = mProgressView->string("_save");
+            mProgressView->set("load_loading", "string", save);
+            mLoadingText->setCaption(save);
+        }
+        else
+        {
+            if (mProgressView)
+                mProgressView->reset("load_loading", "string");
+            mLoadingText->setCaptionWithReplacing(label);
+        }
         int padding = mLoadingBox->getWidth() - mLoadingText->getWidth();
         MyGUI::IntSize size(mLoadingText->getTextSize().width + padding, mLoadingBox->getHeight());
         size.width = std::max(300, size.width);

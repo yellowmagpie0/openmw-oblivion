@@ -752,7 +752,10 @@ namespace MWWorld
 
         Loading::Listener* loadingListener = MWBase::Environment::get().getWindowManager()->getLoadingScreen();
         Loading::ScopedLoad load(loadingListener);
-        if (auto* listener = dynamic_cast<MWBase::CellLoadingListener*>(loadingListener))
+        // Streaming the edge of the grid while walking keeps the current
+        // scene behind the progress bar. Only illustrate a new destination.
+        if (auto* listener = dynamic_cast<MWBase::CellLoadingListener*>(loadingListener);
+            listener && !isCellInCollection(playerCellIndex, mActiveCells))
             listener->setDestination(*mWorld.getWorldModel().getExterior(playerCellIndex).getCell());
         loadingListener->setLabel("#{OMWEngine:LoadingExterior}");
         loadingListener->setProgressRange(refsToLoad);
