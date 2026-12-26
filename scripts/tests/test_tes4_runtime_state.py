@@ -959,6 +959,17 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         current["schema_version"] = 134
         decoded = state_io.decode_payload(state_io.encode_payload(current))
         self.assertEqual(decoded["native_arrow_projectiles"], current["native_arrow_projectiles"])
+        crafted_bow = copy.deepcopy(current)
+        shot = crafted_bow["native_arrow_projectiles"][0]
+        shot.update(enchanted=True, bow="dynamic:shared-item:0000000000000003")
+        decoded = state_io.decode_payload(state_io.encode_payload(crafted_bow))
+        self.assertEqual(decoded["native_arrow_projectiles"][0], shot)
+        shot["enchanted"] = False
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(crafted_bow)
+        shot.update(enchanted=True, bow="dynamic:reference:0000000000000003")
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(crafted_bow)
         current["native_arrow_projectiles"][0]["poison"] = "dynamic:reference:0000000000000002"
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(current)

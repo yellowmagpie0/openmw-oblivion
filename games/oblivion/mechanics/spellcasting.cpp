@@ -1,5 +1,9 @@
 #include <components/misc/constants.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
+#include <games/oblivion/world/enchanting.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/rules/crafting.hpp>
+#include <components/esm3/loadench.hpp>
 #include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/rules/magicsource.hpp>
 #include "projectilequery.hpp"
@@ -1258,7 +1262,8 @@ namespace MWWorld
     }
 
     static void deliverSpell(World& world, const ESM::FormKey& source, std::span<const ESM4::SpellEffect> effects,
-        unsigned range, const ESM::FormKey& cell, const osg::Vec3f& position, const Ptr& direct, float power)
+        unsigned range, const ESM::FormKey& cell, const osg::Vec3f& position, const Ptr& direct, float power,
+        ESM4::MagicOrigin origin = ESM4::MagicOrigin::Spell)
     {
         const auto caster = world.getPlayerPtr();
         auto& combat = *MWMechanics::combatService(world);
@@ -1289,9 +1294,21 @@ namespace MWWorld
         {
             auto adoption = combat.guardLifeAdoption(recipient, nullptr);
             Game::adoptActorLife(world, recipient);
-            if (applyPlayerMagic(world, recipient, source, ESM4::MagicOrigin::Spell, applied, power))
+            if (applyPlayerMagic(world, recipient, source, origin, applied, power))
                 adoption.commit();
         }
+    }
+
+    void deliverWeaponStrike(World& world, const ESM::RefId& item, const Ptr& direct)
+    {
+        const auto* enchantment = itemEnchantment(world.getStore(), item);
+        if (!enchantment || direct.isEmpty() || !direct.isInCell() || !direct.getCell()->getCell()->isEsm4())
+            return;
+        const auto source = OblivionInventory::sharedKey(enchantment->mId);
+        if (source)
+            deliverSpell(world, *source, ESM4::readCraftedEffects(enchantment->mEffects), ESM4::SpellEffect::Touch,
+                direct.getCell()->getCell()->getEsm4().mFormKey, direct.getRefData().getPosition().asVec3(), direct,
+                1.f, ESM4::MagicOrigin::Strike);
     }
 
     bool releaseAltarSpell(World& world, const ESM4::SpellCastState& cast, const AltarCast& source, float power)

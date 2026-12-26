@@ -15,7 +15,9 @@ namespace ESM4
 {
     void ArrowProjectileState::validate() const
     {
-        if (mCaster.isNull() || !mBow.isContent() || !mAmmunition.isContent() || !mCell.isContent() || mModel.empty()
+        const bool craftedBow = mEnchanted && mBow.isDynamic() && mBow.mNamespace == "shared-item" && mBow.mValue;
+        if (mCaster.isNull() || (!mBow.isContent() && !craftedBow)
+            || !mAmmunition.isContent() || !mCell.isContent() || mModel.empty()
             || mModel.size() > ESM4::ProjectileModelPathBytes || mModel.find('\0') != std::string::npos)
             throw std::invalid_argument("invalid native arrow identity or model");
         for (const auto* key : {&mCaster, &mBow, &mAmmunition, &mCell})

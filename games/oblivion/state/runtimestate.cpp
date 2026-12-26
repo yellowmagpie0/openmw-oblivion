@@ -1867,6 +1867,8 @@ namespace ESM4
             projectile.validate();
             if (projectile.mEnchanted && mVersion < SaveVersion::EnchantedArrows)
                 throw std::runtime_error("Charged arrow flight requires runtime-state version 115");
+            if (projectile.mBow.isDynamic() && (mVersion < SaveVersion::TimedMagic || projectile.mCaster != mPlayer.mReference))
+                throw std::invalid_argument("An enchanted player-made bow requires its Player owner and runtime version 134");
             if (projectile.mPoison.isDynamic() && mVersion < SaveVersion::TimedMagic)
                 throw std::invalid_argument("Crafted arrow poison requires a newer runtime version");
             if (!projectile.mPoison.isNull() && mVersion < SaveVersion::PoisonedArrows)

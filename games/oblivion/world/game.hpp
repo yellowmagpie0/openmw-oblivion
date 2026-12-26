@@ -475,7 +475,8 @@ namespace MWWorld
         static void validateMagicProjectiles(const World& gameWorld, const ESM4::RuntimeState& state);
         static bool releaseArrow(World& gameWorld, std::uint64_t draw, MWRender::Animation& animation);
         static void updateArrowProjectiles(World& gameWorld, float duration);
-        static void validateArrowProjectiles(const World& gameWorld, const ESM4::RuntimeState& state);
+        static void validateArrowProjectiles(
+            const World& gameWorld, const ESM4::RuntimeState& state, const ESMStore* incoming);
         static bool beginHeldBlock(World& gameWorld, const Ptr& actor, std::string_view group);
         static bool releaseHeldBlock(World& gameWorld, const Ptr& actor);
         static bool cancelHeldBlock(World& gameWorld, const Ptr& actor);

@@ -1,4 +1,8 @@
 #include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/world/altarcasting.hpp>
+#include <games/oblivion/world/enchanting.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <components/esm3/loadench.hpp>
 #include "projectilequery.hpp"
 #include <components/esm4/weapontype.hpp>
 #include <components/esm4/physicsunits.hpp>
@@ -53,6 +57,17 @@ namespace MWWorld
 {
     namespace
     {
+        ESM::FormKey bowSource(const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming = nullptr)
+        {
+            if (key.isContent())
+                return key;
+            const auto id = OblivionInventory::sharedId(key);
+            const auto* enchantment = id ? itemEnchantment(store, *id, incoming) : nullptr;
+            if (!enchantment || enchantment->mData.mType != ESM::Enchantment::WhenStrikes)
+                return {};
+            return store.get<ESM4::Weapon>().findFormKey(enchantment->mSourceItem).value_or(ESM::FormKey{});
+        }
+
         bool supportedArrow(const ESMStore& store, const ESM::FormKey& bowKey, const ESM::FormKey& ammoKey)
         {
             const auto* bowWinner = store.getFormKeyIndex().winner(bowKey);
@@ -239,6 +254,7 @@ namespace MWWorld
             std::unique_ptr<MWMechanics::OblivionCombatService::PreparedPhysicalContact> mContact;
             std::vector<MWMechanics::OblivionPhysicalConditionChange> mEquipment;
             bool mTrainMarksman;
+            std::optional<ESM::RefId> mEnchantedBow;
         };
         std::vector<Notification> notifications;
         notifications.reserve(projectiles.size());
@@ -284,12 +300,16 @@ namespace MWWorld
                     if (!caster.isEmpty() && life && life->mPhase == ESM4::ActorLifePhase::Alive && casterLife
                         && casterLife->mPhase == ESM4::ActorLifePhase::Alive)
                     {
-                        const auto* bow = gameWorld.mStore.get<ESM4::Weapon>().search(it->second.mBow);
+                        const auto source = bowSource(gameWorld.mStore, it->second.mBow);
+                        const auto* bow = gameWorld.mStore.get<ESM4::Weapon>().search(source);
+                        if (!bow)
+                            throw std::runtime_error("Missing bow source for arrow in flight");
+                        const auto crafted = OblivionInventory::sharedId(it->second.mBow);
                         const auto* ammo = gameWorld.mStore.get<ESM4::Ammunition>().search(it->second.mAmmunition);
-                        const bool ignoresResistance = (bow->mData.flags & 1u) || (ammo->mData.mFlags & 1u);
+                        const bool ignoresResistance = crafted || (bow->mData.flags & 1u) || (ammo->mData.mFlags & 1u);
                         const auto resolved = MWMechanics::resolveOblivionArrowContact(gameWorld, caster, target,
                             it->second.mDamage, ignoresResistance, MWMechanics::oblivionNormalizedDifficulty(Settings::game().mDifficulty),
-                            it->second.mEnchanted ? bow : nullptr);
+                            it->second.mEnchanted && !crafted ? bow : nullptr);
                         if (!resolved) throw std::runtime_error("native arrow mitigation is unsupported");
                         MWMechanics::OblivionPhysicalContactDeltas deltas;
                         deltas.mVictimHealth = -(resolved->mHealth + resolved->mEnchantmentHealth);
@@ -306,7 +326,7 @@ namespace MWWorld
                             if (!prepared || !prepared->commit()) throw std::runtime_error("stale native arrow contact");
                             notifications.push_back({target, caster, it->second.mAmmunition, it->second.mPoison,
                                 std::move(prepared),
-                                std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f});
+                                std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f, crafted});
                         }
                         catch (...)
                         {
@@ -319,13 +339,16 @@ namespace MWWorld
                 else if (!target.isEmpty() && !caster.isEmpty() && scriptHost(gameWorld))
                 {
                     // Scripted scenery can react to the ammunition that struck it.
-                    notifications.push_back({target, caster, it->second.mAmmunition, {}, nullptr, {}, false});
+                    notifications.push_back({target, caster, it->second.mAmmunition, {}, nullptr, {}, false, {}});
                 }
                 if (it->second.mCaster == ESM::FormKey::dynamic("player", 1)
                     && !target.isEmpty() && target.getType() == ESM::REC_STAT4 && gameWorld.mRendering)
                 {
+                    // Recovered ammunition has spent the effect and retains just the original bow type.
+                    auto spent = it->second;
+                    spent.mBow = bowSource(gameWorld.mStore, spent.mBow);
                     auto recovery = prepareArrowRecovery(gameWorld, gameWorld.mRendering->getObjects(), *gameWorld.mPhysics,
-                        target, it->second, serial, hit.mHitPos);
+                        target, spent, serial, hit.mHitPos);
                     if (recovery)
                     {
                         const auto key = recovery->reference().mKey;
@@ -377,8 +400,11 @@ namespace MWWorld
             }
             if (!removed) ++it;
         }
-        // Apply released mixtures after consuming the projectile and before any
+        // Apply released effects after consuming the projectile and before any
         // skill, equipment or script callbacks can save the contact.
+        for (const auto& hit : notifications)
+            if (hit.mContact && hit.mEnchantedBow)
+                deliverWeaponStrike(gameWorld, *hit.mEnchantedBow, hit.mVictim);
         for (const auto& hit : notifications)
             if (hit.mContact && !hit.mPoison.isNull() && hit.mVictim != player)
             {
@@ -434,7 +460,8 @@ namespace MWWorld
         Oblivion::syncArrows(*gameWorld.mProjectileManager, visible);
     }
 
-    void World::Game::validateArrowProjectiles(const World& gameWorld, const ESM4::RuntimeState& state)
+    void World::Game::validateArrowProjectiles(
+        const World& gameWorld, const ESM4::RuntimeState& state, const ESMStore* incoming)
     {
         std::set<std::uint64_t> recovered;
         for (const auto& reference : state.mReferences)
@@ -447,8 +474,10 @@ namespace MWWorld
             }
         for (const auto& [id, arrow] : state.mNativeArrowProjectiles)
         {
-            if (!supportedArrow(gameWorld.mStore, arrow.mBow, arrow.mAmmunition)
-                || (arrow.mEnchanted && gameWorld.mStore.get<ESM4::Weapon>().search(arrow.mBow)->mEnchantment.isZeroOrUnset())
+            const auto source = bowSource(gameWorld.mStore, arrow.mBow, incoming);
+            if (source.isNull() || !supportedArrow(gameWorld.mStore, source, arrow.mAmmunition)
+                || (arrow.mEnchanted && arrow.mBow.isContent()
+                    && gameWorld.mStore.get<ESM4::Weapon>().search(source)->mEnchantment.isZeroOrUnset())
                 || !gameWorld.mStore.get<ESM4::Cell>().search(arrow.mCell))
                 throw std::invalid_argument("saved native arrow source no longer resolves");
             if (arrow.mPoison.isContent() && mixtureEffects(gameWorld.mStore, arrow.mPoison, true).empty())

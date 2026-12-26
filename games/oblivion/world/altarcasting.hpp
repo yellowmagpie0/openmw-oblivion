@@ -3,6 +3,8 @@
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/rules/magiccaster.hpp>
 
+namespace ESM { class RefId; }
+
 namespace MWWorld
 {
     class World;
@@ -20,4 +22,5 @@ namespace MWWorld
     std::optional<OblivionTargetDamage> altarProjectile(
         const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming = nullptr);
     bool releaseAltarSpell(World& world, const ESM4::SpellCastState& cast, const AltarCast& source, float power);
+    void deliverWeaponStrike(World& world, const ESM::RefId& item, const Ptr& direct);
 }

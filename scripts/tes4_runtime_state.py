@@ -2197,8 +2197,10 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         previous_arrow = ident
         for key in ("caster", "bow", "ammunition", "cell"):
             native_key(arrow[key])
-        if arrow["caster"] not in native_keys or any(
-                not arrow[key].startswith("content:") for key in ("bow", "ammunition", "cell")):
+        crafted_bow = (version >= 134 and arrow["enchanted"] and arrow["caster"] == player["reference"]
+                       and arrow["bow"].startswith("dynamic:shared-item:"))
+        if (arrow["caster"] not in native_keys or not (crafted_bow or arrow["bow"].startswith("content:"))
+                or any(not arrow[key].startswith("content:") for key in ("ammunition", "cell"))):
             raise RuntimeStateError("Dangling native arrow identity")
         poison = arrow.get("poison", "null")
         if poison != "null":

@@ -118,7 +118,7 @@ namespace MWWorld
                     throw std::invalid_argument("Saved player spell projectile no longer resolves");
             }
         MWWorld::Game::validateMagicProjectiles(gameWorld, state);
-        MWWorld::Game::validateArrowProjectiles(gameWorld, state);
+        MWWorld::Game::validateArrowProjectiles(gameWorld, state, incoming);
         for (const auto& [id, arrow] : state.mNativeArrowProjectiles)
             if (arrow.mPoison.isDynamic() && mixtureEffects(gameWorld.mStore, arrow.mPoison, true, incoming).empty())
                 throw std::invalid_argument("Saved crafted arrow poison no longer resolves");

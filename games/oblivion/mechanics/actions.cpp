@@ -1,4 +1,7 @@
 #include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/world/enchanting.hpp>
+#include <components/esm3/loadench.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/rules/actiontiming.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
@@ -393,7 +396,21 @@ namespace MWMechanics
                 if (seen.insert(setting.mId).second)
                     settings.push_back(store.get<ESM4::GameSetting>().search(setting.mId));
         }
-        if (!definition->mEnchantment.isZeroOrUnset())
+        if (const auto* custom = MWWorld::itemEnchantment(store, reference.getRefId()))
+        {
+            const auto charge = ESM4::weaponEnchantmentCharge(
+                reference.getEnchantmentCharge(), custom->mData.mCharge, custom->mData.mCost);
+            if (charge.mAvailable)
+            {
+                // Carry the enchanted instance's record through flight. The
+                // player can change equipment between release and contact.
+                prepared->mLaunch.mBow = *MWWorld::OblivionInventory::sharedKey(reference.getRefId());
+                prepared->mLaunch.mEnchanted = true;
+                if (!godMode)
+                    prepared->mEnchantmentChargeAfter = charge.mAfter;
+            }
+        }
+        else if (!definition->mEnchantment.isZeroOrUnset())
         {
             const auto* enchantment = store.get<ESM4::Enchantment>().search(definition->mEnchantment);
             if (!enchantment || !MWWorld::oblivionInstantBowEffects(store, *definition))
@@ -2416,6 +2433,14 @@ namespace MWMechanics
         std::vector<std::pair<ESM::FormKey, HeldEquipmentEffect>> heldEquipmentEffects;
         std::set<ESM::FormKey> equipmentOwners;
         std::vector<PreparedPhysicalContact::Impl::Condition> conditions;
+        const auto nativeEquipment = [](const MWWorld::Ptr& item) {
+            const auto& itemId = item.getCellRef().getRefId();
+            if (itemId.is<ESM::FormId>())
+                return true;
+            if (!itemId.is<ESM::GeneratedRefId>())
+                return false;
+            return MWWorld::itemEnchantment(*MWBase::Environment::get().getESMStore(), itemId) != nullptr;
+        };
         conditions.reserve(deltas.mConditionChanges.size());
         std::vector<PreparedPhysicalContact::Impl::Unequip> unequips;
         if (victim.isEmpty() && !deltas.mConditionChanges.empty())
@@ -2426,7 +2451,7 @@ namespace MWMechanics
                 throw std::invalid_argument("native contact condition owner is not a participant");
             if (request.mItem.isEmpty()
                 || (request.mItem.getType() != ESM::REC_WEAP && request.mItem.getType() != ESM::REC_ARMO)
-                || !request.mItem.getCellRef().getRefId().getIf<ESM::FormId>())
+                || !nativeEquipment(request.mItem))
                 throw std::invalid_argument("native contact condition requires a native weapon or armor instance");
             if ((request.mExpectedExtraScale && !std::isfinite(*request.mExpectedExtraScale))
                 || !std::isfinite(request.mCondition) || request.mCondition < 0
@@ -2497,7 +2522,7 @@ namespace MWMechanics
         {
             if (request.mOwner != attacker || request.mItem.isEmpty()
                 || request.mItem.getType() != ESM::REC_WEAP
-                || !request.mItem.getCellRef().getRefId().getIf<ESM::FormId>()
+                || !nativeEquipment(request.mItem)
                 || !std::isfinite(request.mExpectedCharge)
                 || (request.mExpectedCharge < 0 && request.mExpectedCharge != -1)
                 || !std::isfinite(request.mCharge) || request.mCharge < 0
@@ -2527,7 +2552,7 @@ namespace MWMechanics
             const auto& request = *deltas.mPoisonUse;
             if (victim.isEmpty() || request.mOwner != attacker || request.mItem.isEmpty()
                 || request.mItem.getType() != ESM::REC_WEAP
-                || !request.mItem.getCellRef().getRefId().getIf<ESM::FormId>()
+                || !nativeEquipment(request.mItem)
                 || request.mExpectedPoison.isNull()
                 || !ESM4::weaponPoisonIdentity(request.mExpectedPoison))
                 throw std::invalid_argument("invalid native poison contact request");

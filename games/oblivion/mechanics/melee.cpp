@@ -1,4 +1,7 @@
 #include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/world/altarcasting.hpp>
+#include <games/oblivion/world/enchanting.hpp>
+#include <components/esm3/loadench.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <games/oblivion/rules/actiontiming.hpp>
 #include <components/esm4/weapontype.hpp>
@@ -921,6 +924,10 @@ namespace MWMechanics
             && (result.mBlockAbsorbedFraction > 0 || (deltas.mOrdinaryHitArguments
                 && deltas.mOrdinaryHitArguments->mBareHandBlock));
         const auto finishCommittedContact = [&] {
+            // A rejected contact must neither spend the charge nor release the player-designed effects.
+            if (attacker == playerContact && !contact->isEmpty())
+                for (const auto& change : deltas.mEnchantmentChargeChanges)
+                    MWWorld::deliverWeaponStrike(*nativeWorld, change.mItem.getCellRef().getRefId(), *contact);
             // Train after the strike is consumed, before an OnHit callback can
             // save or change actors. Rejected contacts and misses grant no use.
             if (trainedSkill >= 0) MWWorld::Game::usePlayerSkill(*nativeWorld, trainedSkill, 0);
@@ -1666,8 +1673,20 @@ namespace MWMechanics
             const MWWorld::Ptr& item, const ESM4::Weapon& weapon, float difficulty,
             std::span<const ESM4::GameSetting* const> settings, const MWWorld::OblivionScriptManager* scripts)
         {
-            if (weapon.mEnchantment.isZeroOrUnset()) return PreparedWeaponEnchantment{};
             const auto& store = world.getStore();
+            if (const auto* custom = MWWorld::itemEnchantment(store, item.getCellRef().getRefId()))
+            {
+                const auto charge = ESM4::weaponEnchantmentCharge(
+                    item.getCellRef().getEnchantmentCharge(), custom->mData.mCharge, custom->mData.mCost);
+                PreparedWeaponEnchantment result;
+                if (charge.mAvailable)
+                {
+                    result.mCharge = captureOblivionPhysicalEnchantmentChargeChange(attacker, item, *charge.mAfter);
+                    result.mActive = true;
+                }
+                return result;
+            }
+            if (weapon.mEnchantment.isZeroOrUnset()) return PreparedWeaponEnchantment{};
             const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon.mEnchantment);
             if (!enchantment) return std::nullopt;
             const auto cost = MWWorld::oblivionWeaponEnchantmentCost(store, *enchantment, settings);
@@ -1894,7 +1913,8 @@ namespace MWMechanics
             *weapon, normalizedDifficulty, settings, MWWorld::scriptHost(*nativeWorld));
         if (!enchantment) return std::nullopt;
         const auto resisted = ESM4::resistNormalWeapon(rawIncoming, resistance,
-            (weapon->mData.flags & 1u) || !weapon->mEnchantment.isZeroOrUnset());
+            (weapon->mData.flags & 1u) || !weapon->mEnchantment.isZeroOrUnset()
+                || MWWorld::itemEnchantment(world.getStore(), item.getCellRef().getRefId()));
         if (resisted.mImmune)
         {
             OblivionWeaponContactDamage immune{};
