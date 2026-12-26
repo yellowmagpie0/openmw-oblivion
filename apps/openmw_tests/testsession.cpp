@@ -90,11 +90,13 @@ TEST(GameSession, KeepsJumpAndCastEdgesOnExactlyOneInputPath)
     EXPECT_EQ(base.mView, SDL_SCANCODE_TAB);
     EXPECT_EQ(base.mRightButton, MWInput::A_Inventory);
     EXPECT_FALSE(base.mPlayerMenuShortcuts);
+    EXPECT_FALSE(base.mControllerMenus);
     EXPECT_EQ(game.mSpell, SDL_SCANCODE_C);
     EXPECT_EQ(game.mView, SDL_SCANCODE_R);
     EXPECT_EQ(game.mInventory, SDL_SCANCODE_TAB);
     EXPECT_EQ(game.mRightButton, MWInput::A_Block);
     EXPECT_TRUE(game.mPlayerMenuShortcuts);
+    EXPECT_TRUE(game.mControllerMenus);
 }
 
 TEST(GameSession, BindsContentServicesToTheSelectedProfile)

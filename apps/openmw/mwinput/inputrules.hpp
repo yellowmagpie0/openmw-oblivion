@@ -17,6 +17,7 @@ namespace MWInput
         SDL_Scancode mInventory = SDL_SCANCODE_UNKNOWN;
         Actions mRightButton = A_Inventory;
         bool mPlayerMenuShortcuts = false;
+        bool mControllerMenus = false;
         std::string_view mBlockLabel;
         std::array<void (*)(), A_Last> mImmediate{};
         std::array<void (*)(float, float), A_Last> mTrace{};

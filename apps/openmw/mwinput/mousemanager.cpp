@@ -76,7 +76,8 @@ namespace MWInput
             bool isFromWarp = (mLastWarpX >= 0 && mLastWarpY >= 0 && std::abs(mGuiCursorX - mLastWarpX) < 0.5f
                 && std::abs(mGuiCursorY - mLastWarpY) < 0.5f);
 
-            if (Settings::gui().mControllerMenus && !winMgr->getCursorVisible()
+            if ((mBindingsManager->rules().mControllerMenus || Settings::gui().mControllerMenus)
+                && !winMgr->getCursorVisible()
                 && (std::abs(arg.xrel) > 1 || std::abs(arg.yrel) > 1) && !isFromWarp)
             {
                 // Unhide the cursor if it was hidden to show a controller tooltip.

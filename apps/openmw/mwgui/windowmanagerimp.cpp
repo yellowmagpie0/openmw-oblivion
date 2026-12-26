@@ -1186,12 +1186,18 @@ namespace MWGui
 
     void WindowManager::cycleActiveControllerWindow(bool next)
     {
-        if (!Settings::gui().mControllerMenus || mRuntime->mGuiModes.empty())
+        if (mRuntime->mGuiModes.empty())
             return;
 
         GuiMode mode = mRuntime->mGuiModes.back();
         if ((mode == GM_Inventory || mode == GM_Journal || mode == GM_QuickKeysMenu) && mRuntime->mPlayerMenu)
-            return mRuntime->mPlayerMenu->cycle(next);
+        {
+            if (mRuntime->mCurrentModals.empty())
+                mRuntime->mPlayerMenu->cycle(next);
+            return;
+        }
+        if (!Settings::gui().mControllerMenus)
+            return;
         size_t winCount = mRuntime->mGuiModeStates[mode].mWindows.size();
 
         size_t activeIndex = 0;
@@ -3141,7 +3147,7 @@ namespace MWGui
             return;
 
         WindowBase* topWin = getActiveControllerWindow();
-        if (!topWin || !topWin->isVisible() || topWin == mRuntime->mPlayerMenu || dynamic_cast<GameWindow*>(topWin))
+        if (mMenuAssets || !topWin || !topWin->isVisible())
         {
             mRuntime->mControllerButtonsOverlay->setVisible(false);
             mRuntime->mInventoryTabsOverlay->setVisible(false);

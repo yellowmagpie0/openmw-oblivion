@@ -190,7 +190,8 @@ namespace MWInput
         mJoystickLastUsed = true;
         if (MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
-            if (mGamepadGuiCursorEnabled && (!Settings::gui().mControllerMenus || mGamepadMousePressed))
+            if (mGamepadGuiCursorEnabled
+                && ((!mBindingsManager->rules().mControllerMenus && !Settings::gui().mControllerMenus) || mGamepadMousePressed))
             {
                 // Temporary mouse binding until keyboard controls are available:
                 if (arg.button == SDL_CONTROLLER_BUTTON_A) // We'll pretend that A is left click.
@@ -256,7 +257,7 @@ namespace MWInput
     {
         MWBase::WindowManager* winMgr = MWBase::Environment::get().getWindowManager();
 
-        if (Settings::gui().mControllerMenus)
+        if (mBindingsManager->rules().mControllerMenus || Settings::gui().mControllerMenus)
         {
             // Update cursor state.
             bool treatAsMouse = winMgr->getCursorVisible();
@@ -360,7 +361,7 @@ namespace MWInput
 
         MWBase::WindowManager* winMgr = MWBase::Environment::get().getWindowManager();
 
-        if (Settings::gui().mControllerMenus)
+        if (mBindingsManager->rules().mControllerMenus || Settings::gui().mControllerMenus)
         {
             // Left and right triggers toggle through open GUI windows.
             if (arg.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
