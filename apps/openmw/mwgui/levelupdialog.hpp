@@ -13,6 +13,7 @@ namespace MWGui
     {
     public:
         explicit LevelupDialog(LevelupRules rules);
+        const LevelupRules& getRules() const { return mRules; }
 
         void onOpen() override;
 
