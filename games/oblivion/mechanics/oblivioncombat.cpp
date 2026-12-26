@@ -1,3 +1,7 @@
+#include <games/oblivion/world/enchanting.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/rules/crafting.hpp>
+#include <components/esm3/loadench.hpp>
 #include <games/oblivion/rules/magicapplication.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
@@ -386,9 +390,12 @@ namespace MWMechanics
             std::copy_n(values.mValues.begin(), input.mAttributes.size(), input.mAttributes.begin());
             std::copy_n(values.mValues.begin() + ESM4::AV::Armorer, input.mSkills.size(), input.mSkills.begin());
             if (values.mOwner == ESM4::ActorValueOwner::Player)
+            {
                 for (std::size_t i = 0; i < input.mSkills.size(); ++i)
-                    input.mSkills[i] = playerValueWithApparel(values, ESM4::AV::skillId(i),
-                        apparelModifiers);
+                    input.mSkills[i] = playerValueWithApparel(values, ESM4::AV::skillId(i), apparelModifiers);
+                for (std::size_t i = 0; i < input.mAttributes.size(); ++i)
+                    input.mAttributes[i] = playerValueWithApparel(values, i, apparelModifiers);
+            }
             input.mAiSettings.emplace();
             constexpr std::array<std::uint8_t, ESM4::AV::AiSettingCount> aiValues{ ESM4::AV::Energy,
                 ESM4::AV::Aggression, ESM4::AV::Confidence, ESM4::AV::Responsibility };
@@ -403,7 +410,9 @@ namespace MWMechanics
             }
             for (std::size_t i = 0; i < input.mDynamic.size(); ++i)
             {
-                const auto& value = values.mValues[ESM4::AV::Health + i];
+                const auto value = values.mOwner == ESM4::ActorValueOwner::Player
+                    ? playerValueWithApparel(values, ESM4::AV::Health + i, apparelModifiers)
+                    : values.mValues[ESM4::AV::Health + i];
                 // Native base-integer Health queries store the form float
                 // before flooring. INT_MAX rounds to 2^31 and returns INT_MIN
                 // in both native CPU modes; the current integer query instead
@@ -2274,6 +2283,13 @@ namespace MWMechanics
         {
             if (item.mCount <= 0 || item.mEquippedSlots == 0)
                 continue;
+            if (const auto id = MWWorld::OblivionInventory::sharedId(item.mBase))
+            {
+                const auto* enchantment = MWWorld::itemEnchantment(store, *id);
+                if (enchantment && enchantment->mData.mType == ESM::Enchantment::ConstantEffect)
+                    ESM4::addApparelModifiers(modifiers, ESM4::readCraftedEffects(enchantment->mEffects));
+                continue;
+            }
             ESM::FormId enchantmentId;
             if (const auto* armor = store.search<ESM4::Armor>(item.mBase))
                 enchantmentId = armor->mEnchantment;
@@ -2284,19 +2300,7 @@ namespace MWMechanics
             const auto* enchantment = store.get<ESM4::Enchantment>().search(enchantmentId);
             if (!enchantment || !enchantment->mData || static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType) != MWWorld::OblivionEnchantmentType::Apparel)
                 continue;
-            for (const auto& effect : enchantment->mEffects)
-            {
-                if (effect.mRange || effect.mArea)
-                    continue;
-                const auto value = effect.mActorValue;
-                const bool skill = effect.mId == ESM::fourCC("FOSK") && ESM4::AV::isSkill(value);
-                const bool protection = !effect.mDuration && !effect.mScriptEffect
-                    && ((effect.mId == ESM::fourCC("RSDI") && value == ESM4::AV::ResistDisease)
-                        || (effect.mId == ESM::fourCC("RFLC") && value == ESM4::AV::SpellReflectChance)
-                        || (effect.mId == ESM::fourCC("SHLD") && value == ESM4::AV::DefendBonus));
-                if (skill || protection)
-                    modifiers[value] += static_cast<float>(effect.mMagnitude);
-            }
+            ESM4::addApparelModifiers(modifiers, enchantment->mEffects);
         }
         if (modifiers == mPlayerApparelModifiers)
             return;

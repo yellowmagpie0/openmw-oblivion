@@ -1118,7 +1118,7 @@ namespace MWWorld
             if (item.isEmpty() || (!shield && item.getType() != ESM::REC_WEAP)
                 || equipped == inventory.end() || *equipped != item)
                 throw std::invalid_argument("equipment drop requires the exact carried weapon or shield");
-            const auto id = OblivionProfileServices::nativeItemId(store, item.getCellRef().getRefId());
+            const auto id = OblivionProfileServices::inventoryItemId(store, item.getCellRef().getRefId());
             const auto* weapon = shield ? nullptr : store.get<ESM4::Weapon>().search(id);
             const auto* armor = shield ? store.get<ESM4::Armor>().search(id) : nullptr;
             const auto baseKey = shield ? store.get<ESM4::Armor>().findFormKey(id)
@@ -1305,7 +1305,7 @@ namespace MWWorld
             if (request.mUseDefaultPlacement && !shield && !player)
                 for (auto candidate = inventory.begin(ContainerStore::Type_Weapon); candidate != inventory.end(); ++candidate)
                 {
-                    const auto native = OblivionProfileServices::nativeItemId(store, candidate->getCellRef().getRefId());
+                    const auto native = OblivionProfileServices::inventoryItemId(store, candidate->getCellRef().getRefId());
                     const auto* definition = store.get<ESM4::Weapon>().search(native);
                     entry.mSelectionDefinitions.push_back({native, definition,
                         definition ? definition->mData.type : 0,

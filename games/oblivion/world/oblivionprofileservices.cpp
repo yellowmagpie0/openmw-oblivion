@@ -1,3 +1,5 @@
+#include "enchanting.hpp"
+#include <components/esm3/loadench.hpp>
 #include <games/oblivion/world/magicitems.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/characterdefaults.hpp>
@@ -821,7 +823,7 @@ namespace MWWorld
         const ESM::RefId& item, const ESM::FormKey& poison, const ESMStore* incoming)
     {
         if (poison.isNull()) return;
-        const auto nativeId = nativeItemId(store, item);
+        const auto nativeId = equipmentBase(store, inventoryItemId(store, item), incoming);
         const auto* form = nativeId.getIf<ESM::FormId>();
         const auto* weapon = form ? store.get<ESM4::Weapon>().search(*form) : nullptr;
         const auto* potion = store.get<ESM4::Potion>().search(poison);
@@ -891,7 +893,10 @@ namespace MWWorld
             // Generated classes, actors, leveled lists and other definitions
             // are not actual inventory stacks, even when their ID resolves.
             if (generatedId)
+            {
                 ContainerStore::getType(ptr);
+                validateEquipment(store, ptr, item.mCharge, incoming);
+            }
             if (item.mCondition >= 0)
                 ptr.getCellRef().setNativeItemCondition(static_cast<float>(item.mCondition));
             if (item.mCharge >= 0.f)
@@ -1006,6 +1011,11 @@ namespace MWWorld
 
     ESM::RefId OblivionProfileServices::nativeItemId(const ESMStore& store, const ESM::RefId& sharedId)
     {
+        return equipmentBase(store, inventoryItemId(store, sharedId));
+    }
+
+    ESM::RefId OblivionProfileServices::inventoryItemId(const ESMStore& store, const ESM::RefId& sharedId)
+    {
         if (sharedId != ContainerStore::sGoldId)
             return sharedId;
         for (const ESM4::MiscItem& item : store.get<ESM4::MiscItem>())
@@ -1049,6 +1059,13 @@ namespace MWWorld
     std::optional<ESM4::InventoryItemDefinition> OblivionProfileServices::itemDefinition(
         const ESMStore& store, const ESM::RefId& id, const World* world)
     {
+        if (const auto* enchantment = itemEnchantment(store, id))
+        {
+            auto result = itemDefinition(store, enchantment->mSourceItem, world);
+            if (result)
+                result->mMaxCharge = enchantment->mData.mCharge > 0 ? enchantment->mData.mCharge : -1.f;
+            return result;
+        }
         ESM4::InventoryItemDefinition result;
         if (const ESM4::Ammunition* ammunition = store.get<ESM4::Ammunition>().search(id))
         {

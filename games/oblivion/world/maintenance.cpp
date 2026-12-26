@@ -1,3 +1,4 @@
+#include "enchanting.hpp"
 #include "maintenance.hpp"
 
 #include "combatservice.hpp"
@@ -39,6 +40,8 @@ namespace MWWorld
 
         bool enchanted(const ESMStore& store, const ESM::RefId& id)
         {
+            if (itemEnchantment(store, id))
+                return true;
             if (const auto* weapon = store.get<ESM4::Weapon>().search(id))
                 return !weapon->mEnchantment.isZeroOrUnset();
             const auto* armor = store.get<ESM4::Armor>().search(id);

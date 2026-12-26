@@ -54,6 +54,9 @@ namespace MWWorld
             const ESM::FormKey& poison, const ESMStore* incoming = nullptr);
         static bool isCraftedWeaponPoison(const ESMStore& store, const ESM::FormKey& poison,
             const ESMStore* incoming = nullptr);
+        // Preserve generated identities for serialisation, ownership and hotkeys.
+        static ESM::RefId inventoryItemId(const ESMStore& store, const ESM::RefId& sharedId);
+        // Resolve the native template used by combat, equipment and the player rig.
         static ESM::RefId nativeItemId(const ESMStore& store, const ESM::RefId& sharedId);
         static int sharedItemType(const ESMStore& store, const ESM::RefId& sharedId);
 

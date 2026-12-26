@@ -17,6 +17,7 @@ namespace MWWorld
     struct MagicAltar
     {
         ESM4::AltarSettings mSettings;
+        std::vector<ESM4::MagicDesign> mDefinitions;
         std::vector<ESM4::MagicDesign> mKnown;
         int mGold = 0;
     };

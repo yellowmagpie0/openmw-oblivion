@@ -110,7 +110,8 @@ namespace MWWorld
                     if (!effect.mScriptEffect)
                         learned.insert(effect.mId);
         }
-        for (const auto& effect : magicDefinitions(store))
+        altar.mDefinitions = magicDefinitions(store);
+        for (const auto& effect : altar.mDefinitions)
             if (learned.contains(effect.mCode) && ESM4::supportsTimedMagic(effect.initial(ESM4::AltarKind::Spell, 0)))
                 altar.mKnown.push_back(effect);
         return altar;

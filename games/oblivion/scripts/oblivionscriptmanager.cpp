@@ -1225,7 +1225,7 @@ namespace MWWorld
         const auto found = mScripts.find(script);
         if (found != mScripts.end()) return found->second;
         if (override) return {};
-        const auto native = OblivionProfileServices::nativeItemId(mStore, ptr.getCellRef().getRefId());
+        const auto native = OblivionProfileServices::inventoryItemId(mStore, ptr.getCellRef().getRefId());
         if (const auto* id = native.getIf<ESM::FormId>())
             if (const auto base = mBaseScripts.find(mResolver.toFormKey(*id)); base != mBaseScripts.end())
                 return base->second;
@@ -1822,7 +1822,7 @@ namespace MWWorld
             return false;
         auto& inventory = actor.getClass().getInventoryStore(actor);
         if (item.getContainerStore() != &inventory) return false;
-        const auto native = OblivionProfileServices::nativeItemId(mStore, item.getCellRef().getRefId());
+        const auto native = OblivionProfileServices::inventoryItemId(mStore, item.getCellRef().getRefId());
         const auto* id = native.getIf<ESM::FormId>();
         if (!id) return false;
         const auto base = mResolver.toFormKey(*id);
@@ -4846,7 +4846,7 @@ namespace MWWorld
                         const auto weapon = MWMechanics::selectOblivionDisarmReplacement(mWorld, actor, {});
                         if (!weapon.isEmpty())
                         {
-                            const auto native = OblivionProfileServices::nativeItemId(mStore, weapon.getCellRef().getRefId());
+                            const auto native = OblivionProfileServices::inventoryItemId(mStore, weapon.getCellRef().getRefId());
                             if (const auto* form = native.getIf<ESM::FormId>())
                                 MWWorld::Game::equipActorItem(mWorld, actor, mResolver.toFormKey(*form), true);
                         }

@@ -288,6 +288,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/spellrules.hpp
         world/alchemybench.cpp
         world/alchemybench.hpp
+        world/enchanting.cpp
+        world/enchanting.hpp
         world/magicaltar.cpp
         world/magicaltar.hpp
         world/altarcasting.cpp

@@ -223,7 +223,7 @@ namespace MWWorld
         if (itemPtr.isEmpty())
             return std::nullopt;
         const ESM::RefId nativeId
-            = OblivionProfileServices::nativeItemId(store, itemPtr.getCellRef().getRefId());
+            = OblivionProfileServices::inventoryItemId(store, itemPtr.getCellRef().getRefId());
         const ESM::FormId* formId = nativeId.getIf<ESM::FormId>();
         const auto generatedKey = OblivionInventory::sharedKey(nativeId);
         if ((!formId && !generatedKey) || itemPtr.getCellRef().getCount() <= 0)

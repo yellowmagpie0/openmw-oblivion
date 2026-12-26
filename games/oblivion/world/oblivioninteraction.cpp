@@ -917,35 +917,9 @@ namespace MWWorld
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(gameWorld))
             return;
-        for (ESM4::RuntimeInventoryItem& item : activeSnapshot(gameWorld)->mPlayer.mInventory)
-            item.mEquippedSlots = 0;
-        ESM4::normalizeInventory(activeSnapshot(gameWorld)->mPlayer.mInventory);
-
-        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
-        InventoryStore& inventory = gameWorld.getPlayerPtr().getClass().getInventoryStore(gameWorld.getPlayerPtr());
-        for (auto iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
-        {
-            const Ptr item = *iterator;
-            if (!inventory.isEquipped(item))
-                continue;
-            const ESM::RefId nativeId = OblivionProfileServices::nativeItemId(gameWorld.mStore, item.getCellRef().getRefId());
-            const ESM::FormId* formId = nativeId.getIf<ESM::FormId>();
-            if (formId == nullptr)
-                continue;
-            auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, nativeId);
-            if (!definition)
-                continue;
-            definition->mBase = resolver.toFormKey(*formId);
-            std::uint32_t preferredSlot = 0;
-            if (definition->mChooseOneSlot)
-            {
-                const ContainerStoreIterator left = inventory.getSlot(InventoryStore::Slot_LeftRing);
-                preferredSlot = left != inventory.end() && *left == item
-                    ? static_cast<std::uint32_t>(ESM4::Armor::TES4_LeftRing)
-                    : static_cast<std::uint32_t>(ESM4::Armor::TES4_RightRing);
-            }
-            ESM4::equipInventoryItem(activeSnapshot(gameWorld)->mPlayer.mInventory, *definition, preferredSlot);
-        }
+        // Equipment changes can replace a base with a generated item. The live
+        // inventory owns the selected stack, charge and slot, including rings.
+        activeSnapshot(gameWorld)->mPlayer.mInventory = captureInventory(gameWorld, gameWorld.getPlayerPtr());
         if (MWMechanics::combatService(gameWorld))
             MWMechanics::combatService(gameWorld)->setPlayerApparelModifiers(activeSnapshot(gameWorld)->mPlayer.mInventory, gameWorld.mStore, gameWorld.mPlayer.get());
     }
@@ -982,7 +956,7 @@ namespace MWWorld
         ESM::FormKey key;
         if (!sharedId.empty())
         {
-            const ESM::RefId nativeId = OblivionProfileServices::nativeItemId(gameWorld.mStore, sharedId);
+            const ESM::RefId nativeId = OblivionProfileServices::inventoryItemId(gameWorld.mStore, sharedId);
             const ESM::FormId* formId = nativeId.getIf<ESM::FormId>();
             const auto generatedKey = OblivionInventory::sharedKey(nativeId);
             if (formId == nullptr && !generatedKey)
@@ -1344,7 +1318,7 @@ namespace MWWorld
             if (!fences || MWWorld::Game::getFactionRank(gameWorld, merchant.getCellRef().getFormKey(), *fences) < 0)
                 return std::nullopt;
         }
-        const auto nativeId = OblivionProfileServices::nativeItemId(store, item.getCellRef().getRefId());
+        const auto nativeId = OblivionProfileServices::inventoryItemId(store, item.getCellRef().getRefId());
         const auto* form = nativeId.getIf<ESM::FormId>();
         if (!form) return std::nullopt;
         const auto* potion = store.get<ESM4::Potion>().search(nativeId);

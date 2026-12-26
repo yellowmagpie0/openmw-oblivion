@@ -297,6 +297,20 @@ namespace Oblivion
                 }
 
             const auto& store = base.getStore();
+            const auto player = base.getPlayerPtr();
+            if (!player.isEmpty())
+            {
+                auto& inventory = player.getClass().getInventoryStore(player);
+                for (int slot = 0; slot < MWWorld::InventoryStore::Slots; ++slot)
+                {
+                    const auto it = inventory.getSlot(slot);
+                    if (it == inventory.end() || (it->getType() != ESM::REC_ARMO && it->getType() != ESM::REC_CLOT))
+                        continue;
+                    const auto& id = it->getCellRef().getRefId();
+                    if (!Ui::effectsForRecord(store, id).empty())
+                        result.push_back({ id, std::string(it->getClass().getName(*it)), {} });
+                }
+            }
             for (const auto& [key, remaining] : sources)
             {
                 const auto add = [&](const auto* record) {

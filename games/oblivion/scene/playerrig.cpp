@@ -1,3 +1,4 @@
+#include "../world/enchanting.hpp"
 #include <games/oblivion/rules/sequencegroup.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/playerstate.hpp>
@@ -254,7 +255,7 @@ namespace MWRender
                     ++equippedSlot;
                 if (equippedSlot == MWWorld::InventoryStore::Slots)
                     continue;
-                const ESM::RefId refId = item.getCellRef().getRefId();
+                const ESM::RefId refId = MWWorld::equipmentBase(store, item.getCellRef().getRefId());
                 const ESM::FormId* id = refId.getIf<ESM::FormId>();
                 if (id == nullptr)
                     continue;
@@ -461,7 +462,8 @@ namespace MWRender
         if (iter != inv.end())
         {
             const auto& store = *MWBase::Environment::get().getESMStore();
-            const auto* weapon = store.get<ESM4::Weapon>().search(iter->getCellRef().getRefId());
+            const auto* weapon = store.get<ESM4::Weapon>().search(
+                MWWorld::equipmentBase(store, iter->getCellRef().getRefId()));
             // TES4 WEAP types distinguish staves from two-handed blunt weapons.
             constexpr std::array poses{ "onehandidle", "twohandidle", "onehandidle", "twohandidle",
                 "staffidle", "bowidle" };

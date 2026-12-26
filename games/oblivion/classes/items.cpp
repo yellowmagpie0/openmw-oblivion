@@ -1,8 +1,10 @@
+#include "../world/enchanting.hpp"
 #include <games/oblivion/world/game.hpp>
 #include "../ui/windows.hpp"
 #include "../ui/characterdata.hpp"
 #include "../world/maintenance.hpp"
 #include <components/esm4/loadslgm.hpp>
+#include <components/esm4/loadsgst.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include "../world/inventory.hpp"
 #include "../mechanics/services.hpp"
@@ -39,7 +41,7 @@ namespace Oblivion
     {
         const ESM4::Armor* findArmor(const MWWorld::ESMStore& store, const ESM::RefId& id)
         {
-            const auto* armor = store.get<ESM4::Armor>().search(id);
+            const auto* armor = store.get<ESM4::Armor>().search(MWWorld::equipmentBase(store, id));
             return armor && (armor->mGeneralFlags & 0xf000) == ESM4::Armor::TYPE_TES4 ? armor : nullptr;
         }
 

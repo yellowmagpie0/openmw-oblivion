@@ -1,3 +1,5 @@
+#include "../world/enchanting.hpp"
+#include <components/esm4/loadsgst.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/esm3/loadench.hpp>
 #include "effectpopup.hpp"
@@ -36,7 +38,7 @@ namespace Oblivion::Ui
         if (item.isEmpty())
             return {};
         const auto& store = MWBase::Environment::get().getWorld()->getStore();
-        const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, item.getCellRef().getRefId());
+        const auto id = MWWorld::OblivionProfileServices::inventoryItemId(store, item.getCellRef().getRefId());
         return effectsForRecord(store, id);
     }
 
@@ -48,6 +50,8 @@ namespace Oblivion::Ui
                 return ESM4::readCraftedEffects(potion->mEffects);
             if (const auto* spell = store.get<ESM::Spell>().search(id))
                 return ESM4::readCraftedEffects(spell->mEffects);
+            if (const auto* equipment = MWWorld::itemEnchantment(store, id))
+                return ESM4::readCraftedEffects(equipment->mEffects);
             if (const auto* enchantment = store.get<ESM::Enchantment>().search(id))
                 return ESM4::readCraftedEffects(enchantment->mEffects);
         }
@@ -55,6 +59,8 @@ namespace Oblivion::Ui
             return spell->mEffects;
         if (const auto* enchantment = store.get<ESM4::Enchantment>().search(id))
             return enchantment->mEffects;
+        if (const auto* stone = store.get<ESM4::SigilStone>().search(id))
+            return stone->mEffects;
         if (const auto* potion = store.get<ESM4::Potion>().search(id))
             return potion->mEffects;
         if (const auto* ingredient = store.get<ESM4::Ingredient>().search(id))

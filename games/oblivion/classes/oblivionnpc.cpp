@@ -1,3 +1,4 @@
+#include "../world/enchanting.hpp"
 #include <games/oblivion/rules/movementdefaults.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -137,7 +138,7 @@ namespace MWClass
                 const MWWorld::ConstContainerStoreIterator item = inventory.getSlot(slot);
                 if (item == inventory.end())
                     continue;
-                const ESM::RefId id = item->getCellRef().getRefId();
+                const ESM::RefId id = MWWorld::equipmentBase(store, item->getCellRef().getRefId());
                 if (!seen.insert(id).second)
                     continue;
                 if (const auto* armor = store.get<ESM4::Armor>().search(id))

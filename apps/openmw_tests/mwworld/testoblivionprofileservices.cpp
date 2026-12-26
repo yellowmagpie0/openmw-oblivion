@@ -1,3 +1,5 @@
+#include <games/oblivion/world/enchanting.hpp>
+#include <components/esm3/loadench.hpp>
 #include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <components/esm3/loadmgef.hpp>
@@ -881,4 +883,57 @@ TEST(OblivionProfileServicesTest, GoldLookupIgnoresSimilarEditorIds)
     store.getWritable<ESM4::MiscItem>().insertStatic(item, ESM::FormKey::content("other.esp", 0x804));
     EXPECT_EQ(MWWorld::OblivionProfileServices::nativeItemId(store, gold), ESM::RefId(item.mId));
     EXPECT_EQ(MWWorld::OblivionProfileServices::sharedItemId(store, ESM::RefId(item.mId)), gold);
+}
+
+TEST(OblivionProfileServicesTest, EnchantedWeaponKeepsSeparateInventoryAndTemplateIdentities)
+{
+    MWClass::Weapon::registerSelf();
+    MWWorld::ESMStore store, incoming;
+    using Services = MWWorld::OblivionProfileServices;
+    const ESM::FormKeyResolver resolver({ "items.esm" });
+    ESM4::Weapon source{};
+    source.mId = { 0x19171, 0 };
+    source.mData.health = 50;
+    source.mData.weight = 3;
+    const ESM::RefId base(source.mId);
+    store.getWritable<ESM4::Weapon>().insertStatic(source, resolver.toFormKey(source.mId));
+
+    ESM::Enchantment enchantment{};
+    enchantment.mSourceItem = base;
+    enchantment.mData = { ESM::Enchantment::WhenStrikes, 4, 150, 0 };
+    const ESM4::SpellEffect fire{ ESM::fourCC("FIDG"), 3, 0, 1, ESM4::SpellEffect::Touch, 8, {} };
+    enchantment.mEffects = ESM4::storeCraftedEffects(std::span(&fire, 1));
+    ESM::Weapon item{};
+    item.blank();
+    item.mName = "Player weapon";
+    item.mData.mType = ESM::Weapon::ShortBladeOneHand;
+    item.mData.mHealth = 50;
+    item.mEnchant = incoming.insert(enchantment)->mId;
+    const auto id = incoming.insert(item)->mId;
+    EXPECT_EQ(MWWorld::equipmentBase(store, id), id);
+    EXPECT_EQ(MWWorld::equipmentBase(store, id, &incoming), base);
+    EXPECT_EQ(Services::inventoryItemId(incoming, id), id);
+    EXPECT_EQ(Services::nativeItemId(incoming, id), base);
+
+    ESM4::RuntimeInventoryItem saved;
+    saved.mBase = *MWWorld::OblivionInventory::sharedKey(id);
+    saved.mCount = 1;
+    saved.mCondition = 14.5;
+    saved.mCharge = 146;
+    saved.mEquippedSlots = ESM4::InventorySlotWeapon;
+    const auto prepare = [&] { return Services::prepareActorInventory(store, resolver, { saved }, &incoming); };
+    const auto prepared = prepare();
+    ASSERT_EQ(prepared.size(), 1);
+    EXPECT_EQ(prepared[0].mEquipmentSlot, MWWorld::InventoryStore::Slot_CarriedRight);
+    const auto ptr = prepared[0].mReference.getPtr();
+    EXPECT_EQ(ptr.getCellRef().getRefId(), id);
+    EXPECT_EQ(ptr.getCellRef().getNativeItemCondition(), 14.5f);
+    EXPECT_EQ(ptr.getCellRef().getEnchantmentCharge(), 146.f);
+    saved.mCharge = 151;
+    EXPECT_THROW(prepare(), std::invalid_argument);
+    saved.mCharge = 150;
+    enchantment.mId = item.mEnchant;
+    enchantment.mSourceItem = ESM::RefId(ESM::FormId{ 0x404, 0 });
+    incoming.getWritable<ESM::Enchantment>().insert(enchantment);
+    EXPECT_THROW(prepare(), std::invalid_argument);
 }
