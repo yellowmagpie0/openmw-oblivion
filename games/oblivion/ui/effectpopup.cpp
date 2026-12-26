@@ -3,6 +3,7 @@
 #include <components/esm3/loadspel.hpp>
 #include <components/esm3/loadench.hpp>
 #include "effectpopup.hpp"
+#include "effectterms.hpp"
 
 #include "characterdata.hpp"
 #include <games/oblivion/rules/crafting.hpp>
@@ -177,6 +178,7 @@ namespace Oblivion::Ui
             mLabels.mOn = label("sMagicEffectItemOn");
             mLabels.mFeet = label("sMagicEffectItemFeet");
         }
+        supplyEffectTerms(mLabels, mVfs, *mView);
         hide();
     }
 

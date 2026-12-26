@@ -1,3 +1,4 @@
+#include <games/oblivion/ui/effectterms.hpp>
 #include <games/oblivion/ui/tilemenu.hpp>
 
 #include <components/vfs/bsaarchive.hpp>
@@ -64,6 +65,35 @@ namespace
             ++documents;
         }
         EXPECT_GE(documents, 63);
+    }
+
+    TEST_P(InstalledOblivionMenus, UseInstalledUnitsWhenTheMasterOmitsMagicSentenceFragments)
+    {
+        using namespace Oblivion::Ui;
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu menu(manager, "menus/main/magic_menu.xml");
+        if (menu.string("_magic") != "Magic" || menu.string("_spells") != "Spells")
+        {
+            EffectLabels localized;
+            supplyEffectTerms(localized, manager, menu);
+            EXPECT_TRUE(localized.mFeet.empty());
+            EXPECT_TRUE(localized.mOn.empty());
+            return;
+        }
+        EXPECT_EQ(effectivenessLabel(manager, menu), "Spell effectiveness:");
+        EffectLabels labels;
+        labels.mRanges[2] = "Target";
+        labels.mSeconds[0] = "custom";
+        supplyEffectTerms(labels, manager, menu);
+        ESM4::SpellEffect fire{ ESM::fourCC("FIDG"), 20, 0, 0, ESM4::SpellEffect::Target, 0, {} };
+        EXPECT_EQ(labels.describe("Fire", fire, 0, true), "Fire 20 pts on Target");
+        fire.mMagnitude = 1;
+        fire.mDuration = 5;
+        fire.mArea = 10;
+        EXPECT_EQ(labels.describe("Fire", fire, 0, true), "Fire 1 pt for 5 secs in 10 feet on Target");
+        EXPECT_EQ(labels.mSeconds[0], "custom");
     }
 
     TEST_P(InstalledOblivionMenus, ExtendMagicPopupUsingTheLastInstalledEffectRow)

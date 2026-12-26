@@ -3,6 +3,7 @@
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "magicpage.hpp"
 #include "effectpopup.hpp"
+#include "effectterms.hpp"
 #include "hotkeywheel.hpp"
 #include "windows.hpp"
 
@@ -112,6 +113,7 @@ namespace Oblivion::Ui
         {
             SpellWindow& mSpells;
             EffectPopup mPopup;
+            const std::string mEffectiveness;
             std::vector<Entry> mEntries;
             bool mDescending = false;
             bool mSortCost = false;
@@ -261,7 +263,8 @@ namespace Oblivion::Ui
                 mView->set("magicmenu", "user5", mCount);
                 mView->set("magic_list_contents", "user0", mCount);
                 const float power = MWMechanics::oblivionCombatSpellPower(world, world.getPlayerPtr());
-                mView->set("magicmenu", "user6", std::format("{:.0f}%", power * 100));
+                const auto percent = std::format("{:.0f}%", power * 100);
+                mView->set("magicmenu", "user6", mEffectiveness.empty() ? percent : mEffectiveness + " " + percent);
             }
 
             std::string_view header(int index) const override
@@ -335,6 +338,7 @@ namespace Oblivion::Ui
                 : ListPanel(parent, menus, "menus/main/magic_menu.xml")
                 , mSpells(spells)
                 , mPopup(*mHost, menus)
+                , mEffectiveness(effectivenessLabel(*menus.mVfs, *mView))
             {
                 makeTabs("magic_tabs_p", 5);
                 makeList("magic_item_template", "magic_list_contents", 6, "magic_scroll_bar");
