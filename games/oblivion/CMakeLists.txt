@@ -335,6 +335,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/quantity.cpp
         ui/waitpage.cpp
         ui/levelpage.cpp
+        ui/conversation.cpp
         ui/reading.cpp
         ui/booklayout.hpp
         ui/booklayout.cpp

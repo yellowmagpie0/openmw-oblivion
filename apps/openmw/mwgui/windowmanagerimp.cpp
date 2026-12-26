@@ -1066,7 +1066,10 @@ namespace MWGui
         if (getMode() == GM_Dialogue && showInDialogueMode != MWGui::ShowInDialogueMode_Never)
         {
             MyGUI::UString text = MyGUI::LanguageManager::getInstance().replaceTags(MyGUI::UString(message));
-            mRuntime->mDialogueWindow->addMessageBox(text);
+            if (mRuntime->mDialogueWindow->isVisible())
+                mRuntime->mDialogueWindow->addMessageBox(text);
+            else
+                mRuntime->mMessageBoxManager->createMessageBox(text.asUTF8());
         }
         else if (showInDialogueMode != MWGui::ShowInDialogueMode_Only)
         {
@@ -2930,6 +2933,7 @@ namespace MWGui
             return true;
         if (key >= MyGUI::KeyCode::One && key <= MyGUI::KeyCode::Nine && getMode() == GM_Dialogue
             && !isConsoleMode() && !MyGUI::InputManager::getInstance().isModalAny()
+            && mRuntime->mDialogueWindow->isVisible()
             && mRuntime->mDialogueWindow->selectNumberedReply(key.getValue() - MyGUI::KeyCode::One, repeat))
             return true;
         if (!mRuntime->mKeyboardNavigation->injectKeyPress(key, text, repeat))
