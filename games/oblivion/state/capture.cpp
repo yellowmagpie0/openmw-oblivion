@@ -282,6 +282,7 @@ namespace MWWorld
         state.mPlayer.mFemale = !playerBase->isMale();
         state.mPlayer.mCharacterGenerationFlags = Oblivion::playerState(*mPlayer).getCharacterGenerationFlags();
         state.mPlayer.mCharacterGeneration = Oblivion::playerState(*mPlayer).getCharacterGenerationState();
+        state.mPlayer.mAppearance = Oblivion::playerState(*mPlayer).appearance();
 
         // Player and native actor transactions serialize the same live
         // metadata; preserve Player-only hotkey assignments in that adapter.

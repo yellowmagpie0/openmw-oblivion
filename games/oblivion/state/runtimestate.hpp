@@ -3,6 +3,7 @@
 
 #include <components/esm4/loadspel.hpp>
 #include <games/oblivion/rules/sequencegroup.hpp>
+#include <games/oblivion/rules/appearance.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/furnituremarkers.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
@@ -92,7 +93,7 @@ namespace ESM4
     // v126 retains the remaining duration of running scripted self effects.
     // v127 retains scripted cell ownership changes.
     // v128 retains interior resets until the next cell load.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 132;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 133;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -216,6 +217,7 @@ namespace ESM4
         std::uint8_t mCharacterGenerationFlags = 0;
         // v80: absent older saves begin tracking at adoption, without inferred history.
         std::optional<CharacterGenerationState> mCharacterGeneration;
+        std::optional<PlayerAppearance> mAppearance;
         // v102: food Restore Endurance ingredient ownership.
         // v101: only awarded skill books are exhausted, globally by base form.
         // Reading at skill100 leaves the book eligible for a later award.

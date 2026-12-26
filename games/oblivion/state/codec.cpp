@@ -1129,6 +1129,25 @@ namespace ESM4
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayer.mAwardedSkillBooks.size()));
             for (const auto& book : mPlayer.mAwardedSkillBooks) writeKey(writer, book);
         }
+        if (mVersion >= SaveVersion::PlayerAppearance)
+        {
+            writer.integer<std::uint8_t>(mPlayer.mAppearance.has_value());
+            if (mPlayer.mAppearance)
+            {
+                const auto& face = *mPlayer.mAppearance;
+                writeKey(writer, face.mHair);
+                writeKey(writer, face.mEyes);
+                for (const auto value : face.mHairColour)
+                    writer.integer(value);
+                writer.floating(face.mHairLength);
+                for (const auto value : face.mShape)
+                    writer.floating(value);
+                for (const auto value : face.mAsymmetry)
+                    writer.floating(value);
+                for (const auto value : face.mTexture)
+                    writer.floating(value);
+            }
+        }
         writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mGlobals.size()));
         for (const auto& [key, value] : mGlobals)
         {
@@ -2503,6 +2522,27 @@ namespace ESM4
             for (std::uint32_t i = 0; i < count; ++i)
                 if (!result.mPlayer.mAwardedSkillBooks.insert(readKey(reader)).second)
                     throw std::runtime_error("Duplicate TES4 awarded skill-book base");
+        }
+        if (result.mVersion >= SaveVersion::PlayerAppearance)
+        {
+            const auto hasAppearance = reader.integer<std::uint8_t>();
+            if (hasAppearance > 1)
+                throw std::runtime_error("Invalid TES4 player appearance presence flag");
+            if (hasAppearance)
+            {
+                auto& face = result.mPlayer.mAppearance.emplace();
+                face.mHair = readKey(reader);
+                face.mEyes = readKey(reader);
+                for (auto& value : face.mHairColour)
+                    value = reader.integer<std::uint8_t>();
+                face.mHairLength = reader.float32();
+                for (auto& value : face.mShape)
+                    value = reader.float32();
+                for (auto& value : face.mAsymmetry)
+                    value = reader.float32();
+                for (auto& value : face.mTexture)
+                    value = reader.float32();
+            }
         }
         const std::uint32_t globalCount = reader.count();
         for (std::uint32_t i = 0; i < globalCount; ++i)
@@ -4289,6 +4329,25 @@ namespace ESM4
                 stream << ']';
             }
             stream << ",\"recommended_class\":\"" << escapeJson(generation.mRecommendedClass.serialize()) << "\"}";
+        }
+        if (mPlayer.mAppearance)
+        {
+            const auto& face = *mPlayer.mAppearance;
+            stream << ",\"appearance\":{\"hair\":\"" << escapeJson(face.mHair.serialize())
+                   << "\",\"eyes\":\"" << escapeJson(face.mEyes.serialize()) << "\""
+                   << std::setprecision(std::numeric_limits<double>::max_digits10)
+                   << ",\"hair_length\":" << face.mHairLength;
+            const auto array = [&](std::string_view key, const auto& values) {
+                stream << ",\"" << key << "\":[";
+                for (std::size_t i = 0; i < values.size(); ++i)
+                    stream << (i ? "," : "") << +values[i];
+                stream << ']';
+            };
+            array("hair_colour", face.mHairColour);
+            array("shape", face.mShape);
+            array("asymmetry", face.mAsymmetry);
+            array("texture", face.mTexture);
+            stream << '}';
         }
         if (!mPlayer.mAwardedSkillBooks.empty())
         {

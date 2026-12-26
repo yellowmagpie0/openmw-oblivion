@@ -2,6 +2,7 @@
 
 #include <apps/openmw/mwworld/player.hpp>
 #include <games/oblivion/rules/charactergenstate.hpp>
+#include <games/oblivion/rules/appearance.hpp>
 
 #include <cassert>
 #include <optional>
@@ -15,6 +16,8 @@ namespace Oblivion
         bool mCastRequested = false;
         std::uint8_t mCharacterGenerationFlags = 0;
         std::optional<ESM4::CharacterGenerationState> mCharacterGeneration;
+        std::optional<ESM4::PlayerAppearance> mAppearance;
+        const ESM4::PlayerAppearance* mPreview = nullptr;
 
     public:
         void clear() noexcept override
@@ -22,7 +25,29 @@ namespace Oblivion
             discardRequests();
             mCharacterGenerationFlags = 0;
             mCharacterGeneration.reset();
+            mAppearance.reset();
         }
+
+        // Bound only for the synchronous head preview rebuild. Gameplay
+        // rendering and saves continue to read the accepted appearance.
+        class Preview
+        {
+            PlayerState& mOwner;
+            const ESM4::PlayerAppearance* mPrevious;
+
+        public:
+            Preview(PlayerState& owner, const ESM4::PlayerAppearance& appearance)
+                : mOwner(owner)
+                , mPrevious(owner.mPreview)
+            {
+                owner.mPreview = &appearance;
+            }
+            ~Preview() { mOwner.mPreview = mPrevious; }
+            Preview(const Preview&) = delete;
+            Preview& operator=(const Preview&) = delete;
+        };
+
+        const ESM4::PlayerAppearance* preview() const { return mPreview; }
 
         void discardRequests() noexcept override
         {
@@ -32,6 +57,13 @@ namespace Oblivion
 
         void nameChanged() noexcept override { markCharacterGeneration(0x01); }
         void reviewCompleted() noexcept override { markCharacterGeneration(0x10); }
+
+        const std::optional<ESM4::PlayerAppearance>& appearance() const { return mAppearance; }
+        void swapAppearance(std::optional<ESM4::PlayerAppearance>& value) noexcept
+        {
+            static_assert(std::is_nothrow_swappable_v<std::optional<ESM4::PlayerAppearance>>);
+            mAppearance.swap(value);
+        }
 
         void markCharacterGeneration(std::uint8_t flag) { mCharacterGenerationFlags |= flag; }
         void setCharacterGenerationFlags(std::uint8_t flags) { mCharacterGenerationFlags = flags; }

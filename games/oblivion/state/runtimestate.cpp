@@ -1948,6 +1948,12 @@ namespace ESM4
                 throw std::runtime_error("native chargen history requires version80");
             mPlayer.mCharacterGeneration->validate();
         }
+        if (mPlayer.mAppearance)
+        {
+            if (mVersion < SaveVersion::PlayerAppearance)
+                throw std::runtime_error("TES4 player appearance requires version 133");
+            mPlayer.mAppearance->validate();
+        }
         if (mVersion >= SaveVersion::PlayerMetadata && mPlayer.mCharacterGenerationFlags > 0x1f)
             throw std::runtime_error("Invalid TES4 runtime-state character-generation flags");
 

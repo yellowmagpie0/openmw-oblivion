@@ -5,6 +5,8 @@
 #include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/playerstate.hpp>
+#include <components/esm4/loadhair.hpp>
+#include <components/esm4/loadeyes.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
@@ -257,6 +259,15 @@ namespace MWWorld
         }
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         auto preparedCharacterGeneration = state.mPlayer.mCharacterGeneration;
+        auto preparedAppearance = state.mPlayer.mAppearance;
+        if (preparedAppearance)
+        {
+            const auto& hair = preparedAppearance->mHair;
+            const auto& eyes = preparedAppearance->mEyes;
+            if ((!hair.isNull() && !gameWorld.mStore.search<ESM4::Hair>(hair))
+                || (!eyes.isNull() && !gameWorld.mStore.search<ESM4::Eyes>(eyes)))
+                throw std::runtime_error("TES4 player appearance refers to missing hair or eyes");
+        }
         if (preparedCharacterGeneration && !preparedCharacterGeneration->mRecommendedClass.isNull()
             && !gameWorld.mStore.search<ESM4::Class>(preparedCharacterGeneration->mRecommendedClass))
             throw std::runtime_error("native chargen recommendation has no winning CLAS definition");
@@ -793,6 +804,7 @@ namespace MWWorld
         }
 
         Oblivion::playerState(*gameWorld.mPlayer).swapCharacterGenerationState(preparedCharacterGeneration);
+        Oblivion::playerState(*gameWorld.mPlayer).swapAppearance(preparedAppearance);
         gameWorld.mPlayer->setCell(&playerCell);
         const Ptr player = gameWorld.getPlayerPtr();
         player.getRefData().setPosition(state.mPlayer.mPosition);

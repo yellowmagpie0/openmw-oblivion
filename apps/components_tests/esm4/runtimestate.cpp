@@ -7481,3 +7481,37 @@ TEST(ESM4RuntimeState, ArrowAttachmentAndDodgeRequireMatchingProcessActions)
     dodge.mBody.mGroup = "dodgeright";
     EXPECT_NO_THROW(state.serializeBinary());
 }
+
+TEST(ESM4RuntimeState, PlayerAppearancePreservesAllThreeFaceGenBases)
+{
+    auto state = makeState();
+    auto& face = state.mPlayer.mAppearance.emplace();
+    face.mHair = ESM::FormKey::content("Oblivion.esm", 0x90475);
+    face.mEyes = ESM::FormKey::content("Oblivion.esm", 0x39);
+    face.mHairColour = { 75, 50, 25 };
+    face.mHairLength = 0.25f;
+    face.mShape.back() = -1.5f;
+    face.mAsymmetry.front() = 0.75f;
+    face.mTexture[12] = 2.5f;
+    const auto restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_EQ(restored.mPlayer.mAppearance, state.mPlayer.mAppearance);
+    EXPECT_NE(restored.canonicalJson().find("\"hair_colour\":[75,50,25]"), std::string::npos);
+    state.mVersion = 132;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    state.mPlayer.mAppearance.reset();
+    EXPECT_FALSE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mPlayer.mAppearance);
+}
+
+TEST(ESM4RuntimeState, RejectsInvalidAppearanceInputs)
+{
+    auto state = makeState();
+    auto& face = state.mPlayer.mAppearance.emplace();
+    face.mHairLength = -1;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    face.mHairLength = 0;
+    face.mShape[0] = std::numeric_limits<float>::quiet_NaN();
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    face.mShape[0] = 0;
+    face.mEyes = ESM::FormKey::dynamic("save-1", 2);
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+}

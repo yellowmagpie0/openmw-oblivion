@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 132
+CURRENT_VERSION = 133
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -964,6 +964,25 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             raise RuntimeStateError("Invalid awarded skill-book base")
     if len(books) != len(set(books)):
         raise RuntimeStateError("Duplicate awarded skill-book base")
+    if "appearance" in player:
+        face = player["appearance"]
+        if (version < 133 or not isinstance(face, dict) or set(face) != {
+                "hair", "eyes", "hair_length", "hair_colour", "shape", "asymmetry", "texture"}):
+            raise RuntimeStateError("Invalid player appearance or version")
+        for key in (face["hair"], face["eyes"]):
+            if key != "null":
+                native_key(key)
+                if not key.startswith("content:"):
+                    raise RuntimeStateError("Invalid player hair or eye identity")
+        if not 0 <= native_float(face["hair_length"]) <= 1:
+            raise RuntimeStateError("Invalid player hair length")
+        colour = face["hair_colour"]
+        if not isinstance(colour, list) or len(colour) != 3 or any(type(c) is not int or not 0 <= c <= 255 for c in colour):
+            raise RuntimeStateError("Invalid player hair colour")
+        for name, size in (("shape", 50), ("asymmetry", 30), ("texture", 50)):
+            values = face[name]
+            if not isinstance(values, list) or len(values) != size or any(abs(native_float(v)) > 32 for v in values):
+                raise RuntimeStateError("Invalid player FaceGen coefficients")
     generation = player.get("character_generation")
     if generation is not None:
         if version < 80:
@@ -3209,6 +3228,15 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
         books = [reader.string() for _ in range(reader.count())]
         if books:
             player["awarded_skill_books"] = books
+    if version >= 133 and generation_bool():
+        player["appearance"] = {
+            "hair": reader.string(), "eyes": reader.string(),
+            "hair_colour": [reader.unpack("<B") for _ in range(3)],
+            "hair_length": reader.unpack("<f"),
+            "shape": [reader.unpack("<f") for _ in range(50)],
+            "asymmetry": [reader.unpack("<f") for _ in range(30)],
+            "texture": [reader.unpack("<f") for _ in range(50)],
+        }
     result["player"] = player
 
     globals_: dict[str, Any] = {}
@@ -4323,6 +4351,18 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         writer.pack("<I", len(books))
         for book in sorted(books):
             writer.string(book)
+    if version >= 133:
+        face = player.get("appearance")
+        writer.pack("<B", int(face is not None))
+        if face is not None:
+            writer.string(face["hair"])
+            writer.string(face["eyes"])
+            for component in face["hair_colour"]:
+                writer.pack("<B", component)
+            writer.pack("<f", face["hair_length"])
+            for group in ("shape", "asymmetry", "texture"):
+                for value in face[group]:
+                    writer.pack("<f", value)
     globals_ = state["globals"]
     writer.pack("<I", len(globals_))
     for key in sorted(globals_):

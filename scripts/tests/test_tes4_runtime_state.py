@@ -630,6 +630,28 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         state['schema_version'] = 101
         with self.assertRaises(state_io.RuntimeStateError): state_io.encode_payload(state)
 
+    def test_appearance133_complete_bases_and_legacy_absence(self):
+        state = self.combat_controller_state()
+        state["schema_version"] = 133
+        face = dict(hair="content:oblivion.esm:090475", eyes="null", hair_length=0.5, hair_colour=[75, 50, 25],
+                    shape=[0.25] * 50, asymmetry=[-0.5] * 30, texture=[1.0] * 50)
+        state["player"]["appearance"] = face
+        wire = state_io.encode_payload(state)
+        restored = state_io.decode_payload(wire)
+        self.assertEqual(restored["player"]["appearance"], face)
+        self.assertEqual(state_io.encode_payload(restored), wire)
+        for name, invalid in (("hair_length", -1), ("hair_colour", [0, 0, 256]), ("shape", [0] * 49),
+                              ("eyes", "dynamic:eye:0000000000000001"), ("texture", [math.nan] * 50)):
+            bad = copy.deepcopy(state)
+            bad["player"]["appearance"][name] = invalid
+            with self.assertRaises(state_io.RuntimeStateError):
+                state_io.encode_payload(bad)
+        state["schema_version"] = 132
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del state["player"]["appearance"]
+        self.assertNotIn("appearance", state_io.decode_payload(state_io.encode_payload(state))["player"])
+
     def test_skill_book101_history_roundtrip_and_legacy_absence(self):
         state = self.combat_controller_state()
         state['schema_version'] = 101
