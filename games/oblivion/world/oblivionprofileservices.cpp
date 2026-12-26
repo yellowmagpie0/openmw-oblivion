@@ -1409,7 +1409,6 @@ namespace MWWorld
         const auto* levelThreshold = store.get<ESM::GameSetting>().search("iLevelUpSkillCount");
         addInt("iLevelUpTotal", levelThreshold ? std::max(1, levelThreshold->mValue.getInteger()) : 10);
         addFloat("fStatsHealthLevelMult", 0.1f);
-        addString("sMeditate", "You should rest and meditate on what you've learned.");
         // Native compiled defaults for the advancement tooltip and the level-up menu.
         // Winning TES4 GMST overrides were installed above.
         addInt("iLevelUp01Mult", 2);

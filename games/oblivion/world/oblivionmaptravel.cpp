@@ -46,23 +46,23 @@ namespace MWWorld
         if (!marker.mIsMapMarker || (flags & MapMarker::Discovered) != MapMarker::Discovered
             || (marker.mFlags & ESM4::Rec_Deleted)
             || !MWWorld::Game::getReferenceEnabled(world, marker.mFormKey).value_or(!(marker.mFlags & ESM4::Rec_Disabled)))
-            return "You have not discovered this location yet.";
+            return "#{sNoFastTravelScriptBlock}";
         const auto player = world.getPlayerPtr();
         const auto* cell = store.get<ESM4::Cell>().search(marker.mParent);
         const auto& worlds = store.get<ESM4::World>();
         if (!player.isInCell() || !player.getCell()->isExterior())
-            return "You cannot fast travel from this location.";
+            return "#{sNoFastTravelScriptBlock}";
         const auto* source = worlds.search(player.getCell()->getCell()->getWorldSpace());
         const auto* destination = cell ? worlds.search(cell->mParent) : nullptr;
         if (!world.isTeleportingEnabled() || !source || !destination
             || ((source->mWorldFlags | destination->mWorldFlags) & ESM4::World::WLD_NoFastTravel)
             || MWWorld::resolveWorldspaceInheritance(worlds, ESM::RefId(source->mId), ESM4::World::UseFlag_Map)
                 != MWWorld::resolveWorldspaceInheritance(worlds, cell->mParent, ESM4::World::UseFlag_Map))
-            return "You cannot fast travel from this location.";
+            return "#{sNoFastTravelScriptBlock}";
         if (world.getPlayer().enemiesNearby())
-            return "You cannot fast travel with enemies nearby.";
+            return "#{sNoFastTravelCombat}";
         if (player.getClass().getEncumbrance(player) > player.getClass().getCapacity(player))
-            return "You cannot fast travel while over-encumbered.";
+            return "#{sOverEncumbered}";
 
         const auto pos = player.getRefData().getPosition().asVec3();
         // Estimate elapsed game time from travel distance and the player's movement speed.

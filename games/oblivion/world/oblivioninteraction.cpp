@@ -226,8 +226,14 @@ namespace MWWorld
         if (auto* windows = env.getWindowManagerOrNull())
         {
             const std::string_view name = item.getClass().getName(item);
-            windows->showHudEvent(delta > 0 ? MWGui::HudEventKind::Gain : MWGui::HudEventKind::Loss,
-                (delta > 0 ? "+" : "") + std::to_string(delta) + "  " + std::string(name.empty() ? "Item" : name));
+            if (name.empty())
+                return;
+            const auto count = std::abs(static_cast<std::int64_t>(delta));
+            std::string text(name);
+            if (count > 1)
+                text += " (" + std::to_string(count) + ")";
+            text += delta > 0 ? " #{sAddItemtoInventory}" : " #{sAddItemtoInventoryText}";
+            windows->showHudEvent(delta > 0 ? MWGui::HudEventKind::Gain : MWGui::HudEventKind::Loss, std::move(text));
         }
     }
 

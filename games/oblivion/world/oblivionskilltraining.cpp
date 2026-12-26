@@ -335,8 +335,7 @@ namespace MWWorld
             const auto* threshold = gameWorld.getStore().get<ESM::GameSetting>().search("iLevelUpTotal");
             if (threshold && previousProgress < threshold->mValue.getInteger()
                 && majorCount >= threshold->mValue.getInteger())
-                if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
-                    windows->messageBox("#{sMeditate}");
+                Oblivion::notifyLevelReady(stats.getLevel() + 1);
         }
     }
 

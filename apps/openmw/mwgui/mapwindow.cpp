@@ -1442,7 +1442,7 @@ namespace MWGui
         auto windows = MWBase::Environment::get().getWindowManager();
         if (sender->getUserString("TravelEnabled") != "true")
         {
-            windows->messageBox("You have not discovered this location yet.");
+            windows->messageBox("#{sNoFastTravelScriptBlock}");
             return;
         }
         auto* dialog = windows->getConfirmationDialog();

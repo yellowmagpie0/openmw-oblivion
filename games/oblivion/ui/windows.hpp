@@ -17,6 +17,7 @@ namespace Oblivion
     const MWGui::DialogueRules& dialogueRules();
     void expandActionNames(std::string& body);
     void notifySkillChange(const ESM4::Skill& skill, int before, int after);
+    void notifyLevelReady(int nextLevel);
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
         const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished);
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows);

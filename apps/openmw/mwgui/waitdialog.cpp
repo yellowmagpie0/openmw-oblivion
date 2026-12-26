@@ -102,7 +102,11 @@ namespace MWGui
         if (!solidGround || enemiesNearby)
         {
             if (!solidGround)
-                windowManager->messageBox(mRules.mLocationError ? mRules.mLocationError(underwater) : "#{sNotifyMessage1}");
+            {
+                const auto message = mRules.mLocationError ? mRules.mLocationError(underwater) : "#{sNotifyMessage1}";
+                if (!message.empty())
+                    windowManager->messageBox(message);
+            }
 
             if (enemiesNearby)
                 windowManager->messageBox(mRules.mCombatError ? mRules.mCombatError(!ptr.isEmpty()) : "#{sNotifyMessage2}");

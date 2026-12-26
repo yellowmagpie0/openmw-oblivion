@@ -11,6 +11,8 @@
 #include <format>
 #include "windows.hpp"
 #include "characterdata.hpp"
+#include "tilemenu.hpp"
+#include "../audio/menusound.hpp"
 #include "../audio/music.hpp"
 #include "hotkeys.hpp"
 #include "oblivionjournalwindow.hpp"
@@ -19,6 +21,7 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/l10n/manager.hpp>
+#include <components/resource/resourcesystem.hpp>
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -94,6 +97,24 @@ namespace Oblivion
         }
     }
 
+    void notifyLevelReady(int nextLevel)
+    {
+        auto& env = MWBase::Environment::get();
+        auto* windows = dynamic_cast<MWGui::WindowManager*>(env.getWindowManagerOrNull());
+        if (!windows)
+            return;
+        if (const auto prompt = windows->getGameSettingString("sMeditate", {}); !prompt.empty())
+        {
+            windows->messageBox(prompt);
+            return;
+        }
+        // The base plugin doesn't include the executable's rest reminder.
+        // Use the matching labels from the same menu resources as the HUD.
+        const auto& vfs = *env.getResourceSystem()->getVFS();
+        const Ui::TileMenu menu(vfs, "menus/sleep_wait_menu.xml");
+        windows->messageBox(std::format("{} ({} {})", menu.string("_rest"), menu.string("_level"), nextLevel));
+    }
+
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
         const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished)
     {
@@ -148,13 +169,15 @@ namespace Oblivion
         ui.mRest.mAllowInterruption = false;
         ui.mRest.mUntilHealed = false;
         ui.mRest.mLocationError = [](bool underwater) -> std::string_view {
-            return underwater ? MWBase::Environment::get().getWindowManager()->getGameSettingString(
-                "sNoWaitUnderWater", "You cannot wait while underwater.") : "You cannot wait while falling.";
+            const auto& env = MWBase::Environment::get();
+            const auto text = env.getWindowManager()->getGameSettingString(
+                underwater ? "sNoWaitUnderWater" : "sNoWaitWhileFalling", {});
+            if (text.empty())
+                playMenuSound(*env.getESMStore(), "UIMenuCancel");
+            return text;
         };
         ui.mRest.mCombatError = [](bool bed) -> std::string_view {
-            const auto manager = MWBase::Environment::get().getWindowManager();
-            return bed ? manager->getGameSettingString("sNoSleepCombat", "You cannot sleep with enemies nearby.")
-                       : manager->getGameSettingString("sNoWaitInCombat", "You cannot wait when enemies are nearby.");
+            return bed ? "#{sNoSleepCombat}" : "#{sNoWaitInCombat}";
         };
         ui.mRest.mHours = [](int hours) -> std::string {
             const auto l10n = MWBase::Environment::get().getL10nManager()->getContext("Interface");
