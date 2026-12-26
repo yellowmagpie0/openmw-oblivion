@@ -312,6 +312,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/tileview.cpp
         ui/tileview.hpp
         ui/itemdetails.hpp
+        ui/characterdata.cpp
+        ui/characterdata.hpp
         ui/effectpopup.cpp
         ui/effectpopup.hpp
         ui/inventorypage.cpp
@@ -322,6 +324,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/panel.hpp
         ui/playermenu.cpp
         ui/playermenu.hpp
+        ui/statspage.cpp
+        ui/statspage.hpp
         ui/console.cpp
         ui/trade.cpp
         ui/presentation.cpp

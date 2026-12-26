@@ -1,0 +1,133 @@
+#include "characterdata.hpp"
+
+#include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/classprojection.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
+#include <games/oblivion/world/oblivionskilltraining.hpp>
+#include <games/oblivion/rules/characterdefaults.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
+
+#include <apps/openmw/mwmechanics/npcstats.hpp>
+#include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <components/esm4/loadfact.hpp>
+#include <components/esm4/loadgmst.hpp>
+#include <components/esm4/loadskil.hpp>
+#include <components/misc/strings/algorithm.hpp>
+#include <components/toutf8/toutf8.hpp>
+
+#include <algorithm>
+#include <bit>
+#include <set>
+
+namespace Oblivion::Ui
+{
+    std::string textSetting(const MWWorld::ESMStore& store, std::string_view key)
+    {
+        const auto& settings = store.get<ESM4::GameSetting>();
+        for (const auto& setting : settings)
+            if (Misc::StringUtils::ciEqual(setting.mEditorId, key) && settings.search(setting.mId) == &setting)
+                if (const auto* text = std::get_if<std::string>(&setting.mData))
+                    return *text;
+        return {};
+    }
+
+    std::string recordText(const ESM4::RawSubRecord& sub)
+    {
+        if (sub.mData.empty())
+            return {};
+        const std::string_view bytes(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
+        ToUTF8::Utf8Encoder encoder(ToUTF8::WINDOWS_1252);
+        return std::string(encoder.getUtf8(bytes.substr(0, bytes.find('\0'))));
+    }
+
+    std::vector<CharacterSkill> characterSkills(MWWorld::World& world)
+    {
+        const auto& store = world.getStore();
+        const auto player = world.getPlayerPtr();
+        const auto& stats = player.getClass().getNpcStats(player);
+        const auto classId = player.get<ESM::NPC>()->mBase->mClass;
+        const auto& ids = MWWorld::oblivionSkillIds();
+        std::uint32_t temporary = ESM4::DefaultTemporaryClass;
+        for (const auto& setting : store.get<ESM4::GameSetting>())
+            if (Misc::StringUtils::ciEqual(setting.mEditorId, ESM4::TemporaryClassSetting))
+                if (auto* value = std::get_if<std::int32_t>(&setting.mData))
+                    temporary = std::bit_cast<std::uint32_t>(*value);
+        std::set<unsigned> majors;
+        const auto id = store.resolveEsm4RuntimeFormId(temporary);
+        if (!id || classId != ESM::RefId(*id))
+        {
+            if (const auto* cls = store.get<ESM4::Class>().search(classId))
+                majors.insert(cls->mData.mMajorSkills.begin(), cls->mData.mMajorSkills.end());
+            else if (const auto* custom = store.get<ESM::Class>().search(classId))
+                MWWorld::visitOblivionMajors(custom->mData.mSkills, [&](std::size_t, const ESM::RefId& skill) {
+                    if (const auto it = std::ranges::find(ids, skill); it != ids.end())
+                        majors.insert(ESM4::AV::skillId(it - ids.begin()));
+                });
+        }
+
+        std::vector<CharacterSkill> result;
+        const auto& definitions = store.get<ESM4::Skill>();
+        for (const auto& definition : definitions)
+        {
+            if (!definition.mIndex || !ESM4::AV::isSkill(*definition.mIndex) || !definition.mData
+                || definitions.search(definition.mId) != &definition)
+                continue;
+            auto& row = result.emplace_back();
+            row.mId = *definition.mIndex;
+            const auto index = ESM4::AV::skillIndex(row.mId);
+            row.mName = definition.mFullName.empty() ? ESM4::playerSkillName(index) : definition.mFullName;
+            for (const auto& sub : definition.mSubRecords)
+            {
+                if (sub.mType == ESM::fourCC("DESC"))
+                    row.mDescription = recordText(sub);
+                else if (sub.mType == ESM::fourCC("ICON"))
+                    row.mIcon = recordText(sub);
+            }
+            const auto& skill = stats.getSkill(ids[index]);
+            row.mValue = static_cast<int>(skill.getModified());
+            row.mBase = static_cast<int>(skill.getBase());
+            row.mMajor = majors.contains(row.mId);
+            row.mExperience = skill.getProgress();
+            row.mRequirement = MWWorld::oblivionPlayerSkillProgressRequirement(store, player, row.mId);
+        }
+        std::sort(result.begin(), result.end(), [](const CharacterSkill& a, const CharacterSkill& b) {
+            return a.mMajor != b.mMajor ? a.mMajor : a.mId < b.mId;
+        });
+        return result;
+    }
+
+    std::vector<FactionRank> characterFactions(const MWWorld::World& world)
+    {
+        std::vector<FactionRank> result;
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        const bool female = !world.getPlayerConstPtr().get<ESM::NPC>()->mBase->isMale();
+        for (const auto& entry : MWWorld::Game::getReferenceFactions(world, player))
+        {
+            const auto* record = world.getStore().get<ESM4::Faction>().search(ESM::FormId::fromUint32(entry.faction));
+            if (!record || entry.rank < 0 || record->mFullName.empty() || record->has(ESM4::FactionFlag::Hidden))
+                continue;
+            auto& row = result.emplace_back();
+            row.mName = record->mFullName;
+            int rank = -1;
+            for (const auto& sub : record->mSubRecords)
+            {
+                if (sub.mType == ESM::fourCC("RNAM") && sub.mData.size() == 4)
+                {
+                    rank = sub.mData[0] | sub.mData[1] << 8 | sub.mData[2] << 16 | sub.mData[3] << 24;
+                    continue;
+                }
+                if (rank != entry.rank && rank != entry.rank + 1)
+                    continue;
+                if (rank == entry.rank && sub.mType == ESM::fourCC("INAM"))
+                    row.mIcon = recordText(sub);
+                auto& name = rank == entry.rank ? row.mRank : row.mNext;
+                if ((sub.mType == ESM::fourCC("MNAM") && name.empty())
+                    || (sub.mType == ESM::fourCC("FNAM") && female))
+                    if (auto title = recordText(sub); !title.empty())
+                        name = std::move(title);
+            }
+        }
+        return result;
+    }
+}

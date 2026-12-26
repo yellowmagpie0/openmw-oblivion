@@ -1,0 +1,54 @@
+#pragma once
+
+#include <components/esm4/actorvalueids.hpp>
+
+#include <array>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace ESM4
+{
+    struct RawSubRecord;
+}
+
+namespace MWWorld
+{
+    class ESMStore;
+    class World;
+}
+
+namespace Oblivion::Ui
+{
+    std::string textSetting(const MWWorld::ESMStore& store, std::string_view key);
+    std::string recordText(const ESM4::RawSubRecord& sub);
+
+    struct CharacterField
+    {
+        std::string mName;
+        std::string mDescription;
+        std::string mIcon;
+    };
+
+    struct CharacterSkill : CharacterField
+    {
+        unsigned mId = 0;
+        int mValue = 0;
+        int mBase = 0;
+        float mExperience = 0;
+        float mRequirement = 0;
+        bool mMajor = false;
+    };
+
+    std::vector<CharacterSkill> characterSkills(MWWorld::World& world);
+
+    struct FactionRank
+    {
+        std::string mName;
+        std::string mRank;
+        std::string mNext;
+        std::string mIcon;
+    };
+
+    std::vector<FactionRank> characterFactions(const MWWorld::World& world);
+}
