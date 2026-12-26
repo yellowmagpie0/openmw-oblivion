@@ -1152,6 +1152,18 @@ namespace MWRender
                         (*offsets)[i].set(
                             delta.x * target.mScale, delta.y * target.mScale, delta.z * target.mScale);
                     }
+                    // Hair length belongs to the persistent base, independent
+                    // of visemes, blinking and expression animation.
+                    if (Misc::StringUtils::ciEqual(target.mName, "HairMorph"))
+                    {
+                        const float length = std::isfinite(traits.mHairLength)
+                            ? std::clamp(traits.mHairLength, 0.f, 1.f) : 0.f;
+                        for (std::size_t i = 0; i < base->size(); ++i)
+                            (*base)[i] += (*offsets)[i] * length;
+                        geometry->setVertexArray(new osg::Vec3Array(*base));
+                        geometry->dirtyBound();
+                        continue;
+                    }
                     tracked.mOffsets.emplace_back(std::move(offsets));
                     tracked.mNames.push_back(Misc::StringUtils::lowerCase(target.mName));
                 }

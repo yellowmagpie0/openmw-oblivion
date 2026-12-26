@@ -1,0 +1,594 @@
+#include "modewindow.hpp"
+#include "racedata.hpp"
+#include "textentry.hpp"
+
+#include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/playerstate.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwrender/characterpreview.hpp>
+#include <components/debug/debuglog.hpp>
+#include <components/esm4/loadrace.hpp>
+#include <components/misc/strings/algorithm.hpp>
+#include <components/myguiplatform/myguitexture.hpp>
+#include <components/vfs/manager.hpp>
+
+#include <MyGUI_ImageBox.h>
+#include <MyGUI_InputManager.h>
+#include <osg/Texture2D>
+#include <osgViewer/Viewer>
+#include <SDL_gamecontroller.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <deque>
+
+namespace Oblivion::Ui
+{
+    namespace
+    {
+        using MWBase::Environment;
+        using namespace MWGui;
+
+        class RacePage final : public Panel
+        {
+            enum class Page { Main, Hair, Face, Feature, Complexion };
+            enum class Kind { Button, Toggle, Slider };
+            static constexpr int Rows = 6;
+            struct Entry
+            {
+                Kind mKind;
+                std::string mLabel;
+                std::string mValue;
+                float mPosition = 0;
+                std::function<void(int)> mClick;
+                std::function<void(float)> mSlide;
+            };
+
+            RaceData mData;
+            RaceDraft mOriginal;
+            ESM4::FaceGenControls mControls;
+            std::deque<RaceDraft> mHistory;
+            std::vector<Entry> mEntries;
+            std::unique_ptr<NameDialog> mName;
+            MyGUI::ImageBox* mImage;
+            std::unique_ptr<MWRender::RaceSelectionPreview> mPreview;
+            std::unique_ptr<MyGUIPlatform::OSGTexture> mTexture;
+            float mAngle = 0;
+            int mLastX = 0;
+            bool mDirty = false;
+            Page mPage = Page::Main;
+            std::string mFeature;
+            std::string mFace;
+            int mTop = 0;
+            int mSelected = 0;
+            int mDrag = -1;
+
+            static MWWorld::World& world() { return dynamic_cast<MWWorld::World&>(*Environment::get().getWorld()); }
+
+            void releasePreview()
+            {
+                mImage->setRenderItemTexture(nullptr);
+                mTexture.reset();
+                mPreview.reset();
+            }
+
+            void rebuildPreview()
+            {
+                mDirty = false;
+                auto& game = world();
+                if (!mPreview)
+                {
+                    auto* viewer = game.getRuntimeViewer();
+                    if (!viewer || !viewer->getSceneData())
+                        return;
+                    mPreview = std::make_unique<MWRender::RaceSelectionPreview>(
+                        viewer->getSceneData()->asGroup(), MWWorld::Game::resources(game));
+                }
+                const PlayerState::Preview draft(playerState(game.getPlayer()), mData.mDraft.mFace);
+                mPreview->setPrototype(mData.prototype(game));
+                mPreview->setAngle(mAngle);
+                if (!mTexture)
+                {
+                    mTexture = std::make_unique<MyGUIPlatform::OSGTexture>(
+                        mPreview->getTexture(), mPreview->getTextureStateSet());
+                    mImage->setRenderItemTexture(mTexture.get());
+                    mImage->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0, 1, 1, 0));
+                }
+            }
+
+            void rotate(float angle)
+            {
+                mAngle += angle;
+                if (mPreview)
+                    mPreview->setAngle(mAngle);
+            }
+
+            void startRotate(MyGUI::Widget*, int x, int, MyGUI::MouseButton) { mLastX = x; }
+
+            void turn(MyGUI::Widget*, int x, int, MyGUI::MouseButton button)
+            {
+                if (button == MyGUI::MouseButton::Left)
+                    rotate((x - mLastX) * 4.f / std::max(1, mImage->getWidth()));
+                mLastX = x;
+            }
+
+            void button(std::string text, Command action)
+            {
+                mEntries.push_back({ Kind::Button, {}, std::move(text), 0,
+                    [action = std::move(action)](int) { action(); }, {} });
+            }
+
+            void toggle(std::string_view label, std::string text, std::function<void(int)> action)
+            {
+                mEntries.push_back({ Kind::Toggle, mView->string(label), std::move(text), 0, std::move(action), {} });
+            }
+
+            void slider(std::string label, float value, std::function<void(float)> action)
+            {
+                mEntries.push_back({ Kind::Slider, std::move(label), {}, std::clamp(value, 0.f, 1.f), {},
+                    std::move(action) });
+            }
+
+            static std::string feature(std::string_view name)
+            {
+                auto result = std::string(name.substr(0, name.find('-')));
+                Misc::StringUtils::trim(result);
+                return result;
+            }
+
+            void save()
+            {
+                if (mHistory.size() >= 64)
+                    mHistory.pop_front();
+                mHistory.push_back(mData.mDraft);
+            }
+
+            void changed()
+            {
+                mDirty = true;
+                populate();
+                redraw();
+            }
+
+            void edit(Command action)
+            {
+                save();
+                action();
+                changed();
+            }
+
+            void undo()
+            {
+                if (mHistory.empty())
+                    return;
+                mData.mDraft = std::move(mHistory.back());
+                mHistory.pop_back();
+                mData.refresh(world());
+                changed();
+            }
+
+            void rename()
+            {
+                if (!mName)
+                    mName = std::make_unique<NameDialog>(mMenus);
+                mName->show(mView->string("_name"), mData.mDraft.mName, [this](std::string name) {
+                    save();
+                    mData.mDraft.mName = std::move(name);
+                    redraw();
+                });
+            }
+
+            void accept()
+            {
+                if (mPage != Page::Main)
+                {
+                    show(mPage == Page::Feature || mPage == Page::Complexion ? Page::Face : Page::Main);
+                    return;
+                }
+                if (mData.mDraft.mName.empty())
+                    return rename();
+                releasePreview();
+                mData.commit(world());
+                Environment::get().getWindowManager()->popGuiMode();
+            }
+
+            void choose(bool hair, int step)
+            {
+                auto& list = hair ? mData.mHair : mData.mEyes;
+                auto& face = mData.mDraft.mFace;
+                auto& key = hair ? face.mHair : face.mEyes;
+                const int count = static_cast<int>(list.size()) + (hair ? 1 : 0);
+                if (count < 2)
+                    return;
+                const auto index = std::ranges::find(list, key, &RaceChoice::mId) - list.begin();
+                const auto next = (index + step + count) % count;
+                edit([&] { key = next == static_cast<int>(list.size()) ? ESM::FormKey{} : list[next].mId; });
+            }
+
+            void hairOptions()
+            {
+                auto& face = mData.mDraft.mFace;
+                const auto it = std::ranges::find(mData.mHair, face.mHair, &RaceChoice::mId);
+                toggle("_style", it == mData.mHair.end() ? mView->string("_bald") : it->mName,
+                    [this](int step) { choose(true, step); });
+                if (it != mData.mHair.end())
+                {
+                    if (!it->mFixed)
+                        slider(mView->string("_length"), face.mHairLength,
+                            [this](float v) { mData.mDraft.mFace.mHairLength = v; });
+                    constexpr std::array colours{ "_red", "_green", "_blue" };
+                    for (std::size_t i = 0; i < colours.size(); ++i)
+                        slider(mView->string(colours[i]), face.mHairColour[i] / 255.f, [this, i](float v) {
+                            mData.mDraft.mFace.mHairColour[i] = static_cast<std::uint8_t>(std::lround(v * 255.f));
+                        });
+                }
+                button(mView->string("_undo"), [this] { undo(); });
+            }
+
+            void faceOptions()
+            {
+                if (!mControls.mAge.mShapeWeights.empty())
+                    slider(mView->string("_age"), (mData.age(mControls.mAge) - 18.f) / 62.f,
+                        [this](float v) { mData.setAge(mControls.mAge, 18.f + v * 62.f); });
+                if (!mControls.mGroups[2].empty())
+                    button(mView->string("_complexion"), [this] { show(Page::Complexion); });
+                button(mView->string("_random"), [this] { edit([this] { mData.randomize(world()); }); });
+                button(mView->string("_undo"), [this] { undo(); });
+                button(mView->string("_reset"), [this] {
+                    edit([this] {
+                        auto& face = mData.mDraft.mFace;
+                        face.mShape = mOriginal.mFace.mShape;
+                        face.mAsymmetry = mOriginal.mFace.mAsymmetry;
+                        face.mTexture = mOriginal.mFace.mTexture;
+                    });
+                });
+                std::vector<std::string> names;
+                for (int group : { 0, 1 })
+                    for (const auto& axis : mControls.mGroups[group])
+                    {
+                        const auto name = feature(axis.mName);
+                        if (name.empty() || std::ranges::find(names, name) != names.end())
+                            continue;
+                        names.push_back(name);
+                        button(name, [this, name] {
+                            mFeature = name;
+                            show(Page::Feature);
+                        });
+                    }
+            }
+
+            void controls()
+            {
+                const bool texture = mPage == Page::Complexion;
+                for (int group = texture ? 2 : 0; group < (texture ? 3 : 2); ++group)
+                    for (const auto& axis : mControls.mGroups[group])
+                    {
+                        if (!texture && feature(axis.mName) != mFeature)
+                            continue;
+                        slider(axis.mName, 0.5f + mData.value(group, axis) / 6.f, [this, group, &axis](float v) {
+                            mData.setValue(group, axis, (v - 0.5f) * 6.f);
+                        });
+                    }
+                button(mView->string("_undo"), [this] { undo(); });
+            }
+
+            void populate()
+            {
+                mEntries.clear();
+                if (mPage == Page::Hair)
+                    return hairOptions();
+                if (mPage == Page::Face)
+                    return faceOptions();
+                if (mPage != Page::Main)
+                    return controls();
+                toggle("_gender", mData.genderName(), [this](int step) {
+                    edit([&] { mData.select(world(), step, true); });
+                });
+                toggle("_race", mData.mDraft.mRace->mFullName, [this](int step) {
+                    edit([&] { mData.select(world(), step, false); });
+                });
+                button(mFace, [this] { show(Page::Face); });
+                button(mView->string("_hair"), [this] { show(Page::Hair); });
+                const auto eye = std::ranges::find(mData.mEyes, mData.mDraft.mFace.mEyes, &RaceChoice::mId);
+                toggle("_eyes", eye == mData.mEyes.end() ? mView->string("_none") : eye->mName,
+                    [this](int step) { choose(false, step); });
+                button(mData.mDraft.mRace->mFullName, [this] {
+                    Environment::get().getWindowManager()->interactiveMessageBox(mData.mDraft.mRace->mDesc,
+                        { mView->string("_ok") }, false, 0);
+                });
+            }
+
+            int count() const { return static_cast<int>(mEntries.size()); }
+            int last() const { return std::max(0, count() - Rows); }
+
+            static std::string tile(Kind kind, int slot)
+            {
+                constexpr std::array names{ "action", "option", "bar" };
+                return names[static_cast<int>(kind)] + std::to_string(slot);
+            }
+
+            void highlight(int slot)
+            {
+                if (mTop + slot < count())
+                    mSelected = mTop + slot;
+            }
+
+            void focus(int index)
+            {
+                mSelected = std::clamp(index, -1, count());
+                if (mSelected < 0 || mSelected == count())
+                {
+                    setFocus(mSelected < 0 ? "race_name" : "race_button_done");
+                    return;
+                }
+                mTop = std::clamp(mTop, mSelected - Rows + 1, mSelected);
+                redraw();
+                setFocus(tile(mEntries[mSelected].mKind, mSelected - mTop));
+            }
+
+            void show(Page page)
+            {
+                mPage = page;
+                mTop = 0;
+                populate();
+                focus(0);
+            }
+
+            void activate(int index, int step = 1)
+            {
+                if (index < 0)
+                    return rename();
+                if (index >= count())
+                    return accept();
+                mSelected = index;
+                const auto entry = mEntries[index];
+                if (entry.mClick)
+                    entry.mClick(step);
+                else if (entry.mSlide)
+                    edit([&] { entry.mSlide(std::clamp(entry.mPosition + 0.025f * step, 0.f, 1.f)); });
+            }
+
+            void scroll(int step) override
+            {
+                mTop = std::clamp(mTop + step, 0, last());
+                mSelected = std::clamp(mSelected, mTop, std::min(count() - 1, mTop + Rows - 1));
+                redraw();
+            }
+
+            void scrollTo(int y)
+            {
+                const auto bar = mView->bounds("race_scroll_bar");
+                scroll(std::lround(last() * static_cast<float>(y - bar.top) / std::max(1, bar.height)) - mTop);
+            }
+
+            void slide(int slot, int x, bool dragging)
+            {
+                const int index = mTop + slot;
+                if (index >= count() || !mEntries[index].mSlide)
+                    return;
+                const auto name = tile(Kind::Slider, slot);
+                const auto bar = mView->bounds(name + "/race_template_slider_bar");
+                const auto thumb = mView->bounds(name + "/horizontal_scroll_marker").width;
+                const float value = static_cast<float>(x - bar.left - thumb / 2) / std::max(1, bar.width - thumb);
+                if (mDrag != index)
+                    save();
+                mDrag = dragging ? index : -1;
+                mSelected = index;
+                mEntries[index].mSlide(std::clamp(value, 0.f, 1.f));
+                changed();
+            }
+
+            void drag(MyGUI::Widget* sender, int x, int y) override
+            {
+                if (sender == mView->button("race_scroll_bar")
+                    || sender == mView->button("race_scroll_bar/vertical_scroll_marker"))
+                    return scrollTo(y);
+                for (int i = 0; i < Rows; ++i)
+                    for (auto* suffix : { "/race_template_slider_bar", "/horizontal_scroll_marker",
+                             "/horizontal_scroll_leftside", "/horizontal_scroll_rightside" })
+                        if (sender == mView->button(tile(Kind::Slider, i) + suffix))
+                            return slide(i, x, true);
+            }
+
+            void bindRow(int i)
+            {
+                const auto hover = [this, i] { highlight(i); };
+                const auto inc = [this, i] { activate(mTop + i); };
+                const auto dec = [this, i] { activate(mTop + i, -1); };
+                const auto action = tile(Kind::Button, i);
+                const auto option = tile(Kind::Toggle, i);
+                const auto bar = tile(Kind::Slider, i);
+                mView->instantiate("race_template_button", "pane", action);
+                mView->instantiate("race_template_toggle", "pane", option);
+                mView->instantiate("race_template_slider", "pane", bar);
+                bind(action, inc, hover);
+                bind(option, inc, hover);
+                bind(option + "/race_template_toggle_left", dec, hover);
+                bind(option + "/race_template_toggle_right", inc, hover);
+                const auto move = [this, i] { slide(i, MyGUI::InputManager::getInstance().getMousePosition().left, false); };
+                bind(bar, move, hover);
+                for (auto* suffix : { "/race_template_slider_bar", "/horizontal_scroll_marker",
+                         "/horizontal_scroll_leftside", "/horizontal_scroll_rightside" })
+                    bind(bar + suffix, move, hover);
+                bind(bar + "/horizontal_scroll_left", dec, hover);
+                bind(bar + "/horizontal_scroll_right", inc, hover);
+            }
+
+        public:
+            RacePage(MyGUI::Widget& parent, MenuFactory menus)
+                : Panel(parent, menus, "menus/chargen/race_sex_menu.xml")
+                , mImage(mHost->createWidget<MyGUI::ImageBox>(MyGUI::WidgetStyle::Overlapped,
+                    "ImageBox", {}, MyGUI::Align::Default))
+            {
+                mImage->eventMouseButtonPressed += MyGUI::newDelegate(this, &RacePage::startRotate);
+                mImage->eventMouseDrag += MyGUI::newDelegate(this, &RacePage::turn);
+                mView->instantiate("race_template_pane", "race_window", "pane");
+                bind("race_background", {});
+                bind("race_name", [this] { rename(); }, [this] { mSelected = -1; });
+                bind("race_button_done", [this] { accept(); }, [this] { mSelected = count(); });
+                bind("race_scroll_bar", [this] { scrollTo(MyGUI::InputManager::getInstance().getMousePosition().top); });
+                bind("race_scroll_bar/vertical_scroll_top", [this] { scroll(-1); });
+                bind("race_scroll_bar/vertical_scroll_bottom", [this] { scroll(1); });
+                bind("race_scroll_bar/vertical_scroll_marker", {});
+                for (int i = 0; i < Rows; ++i)
+                    bindRow(i);
+                if (auto stream = menus.mVfs->find(VFS::Path::NormalizedView("facegen/si.ctl")))
+                    mControls = ESM4::loadFaceGenControls(*stream);
+                mFace = mView->string("_complexion");
+                for (const auto& axis : mControls.mGroups[0])
+                    if (const auto name = feature(axis.mName); Misc::StringUtils::ciEqual(name, "Face"))
+                    {
+                        mFace = name;
+                        break;
+                    }
+            }
+
+            ~RacePage() override { releasePreview(); }
+
+            void start()
+            {
+                mData.start(world());
+                mOriginal = mData.mDraft;
+                mHistory.clear();
+                mAngle = 0;
+                mDrag = -1;
+                mDirty = true;
+                show(Page::Main);
+            }
+
+            void clear() override
+            {
+                releasePreview();
+                mEntries.clear();
+                mHistory.clear();
+                mData = {};
+                mOriginal = {};
+                mDirty = false;
+            }
+
+            void close() override
+            {
+                if (mName)
+                    mName->setVisible(false);
+                Panel::close();
+            }
+
+            void update(float) override
+            {
+                if (mDirty && mHost->getInheritedVisible())
+                    rebuildPreview();
+            }
+
+            void redraw() override
+            {
+                if (mEntries.empty())
+                    return Panel::redraw();
+                mView->set("race_name", "string", mData.mDraft.mName);
+                mView->set("race_button_done", "user0", mView->string(mPage == Page::Main ? "_done" : "_return"));
+                mView->set("RaceSexMenu", "user1", count());
+                mTop = std::clamp(mTop, 0, last());
+                mView->set("race_scroll_bar", "user2", last());
+                mView->set("race_scroll_bar", "user5", mTop);
+                mView->set("race_scroll_bar", "user7", mTop);
+                mView->set("race_scroll_bar", "visible", last() > 0 ? 2 : 1);
+                mView->set("pane", "width", last() ? 460 : 500);
+                for (int i = 0; i < Rows; ++i)
+                {
+                    const int index = mTop + i;
+                    for (const auto kind : { Kind::Button, Kind::Toggle, Kind::Slider })
+                        mView->set(tile(kind, i), "visible", index < count() && mEntries[index].mKind == kind ? 2 : 1);
+                    if (index >= count())
+                        continue;
+                    const auto& entry = mEntries[index];
+                    const auto name = tile(entry.mKind, i);
+                    mView->set(name, "listindex", index);
+                    mView->set(name, "user2", entry.mLabel);
+                    if (entry.mKind != Kind::Slider)
+                        mView->set(name, "user6", entry.mValue);
+                    else
+                    {
+                        const auto bar = name + "/race_template_slider_bar";
+                        mView->set(bar, "user5", entry.mPosition);
+                        mView->set(bar, "user7", entry.mPosition);
+                        mView->set(name + "/horizontal_scroll_marker", "_value_scrolled_to", entry.mPosition);
+                    }
+                }
+                Panel::redraw();
+                const auto size = mHost->getSize();
+                const int edge = mView->bounds("race_background").right();
+                const int side = std::min(size.height, size.width - edge);
+                mImage->setCoord((edge + size.width - side) / 2, (size.height - side) / 2, side, side);
+                if (mName)
+                    mName->onResChange(size.width, size.height);
+            }
+
+            bool key(MyGUI::KeyCode key, bool repeat) override
+            {
+                using Key = MyGUI::KeyCode;
+                if (key == Key::ArrowDown || key == Key::ArrowUp)
+                    focus(mSelected + (key == Key::ArrowDown ? 1 : -1));
+                else if (key == Key::PageDown || key == Key::PageUp)
+                    focus(std::clamp(mSelected + (key == Key::PageDown ? Rows : -Rows), 0, count() - 1));
+                else if (key == Key::Home || key == Key::End)
+                    focus(key == Key::Home ? 0 : count() - 1);
+                else if (key == Key::ArrowLeft || key == Key::ArrowRight)
+                {
+                    if (mSelected >= 0 && mSelected < count() && mEntries[mSelected].mKind != Kind::Button)
+                        activate(mSelected, key == Key::ArrowLeft ? -1 : 1);
+                }
+                else if (key == Key::Return || key == Key::Space || key == Key::NumpadEnter)
+                {
+                    if (!repeat)
+                        activate(mSelected);
+                }
+                else if (key == Key::N && !repeat)
+                    rename();
+                else if (key == Key::Z && !repeat)
+                    undo();
+                else if (key == Key::Tab && !repeat)
+                    focus(mSelected == count() ? -1 : count());
+                else if (key == Key::Backspace && mPage != Page::Main && !repeat)
+                    accept();
+                else
+                    return false;
+                return true;
+            }
+
+            bool controller(int button) override
+            {
+                using Key = MyGUI::KeyCode;
+                switch (button)
+                {
+                    case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(Key::ArrowUp, false);
+                    case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(Key::ArrowDown, false);
+                    case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return key(Key::ArrowLeft, false);
+                    case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return key(Key::ArrowRight, false);
+                    case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: rotate(-0.25f); return true;
+                    case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: rotate(0.25f); return true;
+                    case SDL_CONTROLLER_BUTTON_A: activate(mSelected); return true;
+                    case SDL_CONTROLLER_BUTTON_B: accept(); return true;
+                    case SDL_CONTROLLER_BUTTON_X: undo(); return true;
+                    case SDL_CONTROLLER_BUTTON_Y: rename(); return true;
+                    default: return false;
+                }
+            }
+        };
+
+        class RaceWindow final : public ModeWindow
+        {
+            std::unique_ptr<Panel> makePanel() override { return std::make_unique<RacePage>(*mMainWidget, mMenus); }
+
+        public:
+            using ModeWindow::ModeWindow;
+            bool exit() override { return false; }
+            void setPtr(const MWWorld::Ptr&) override { static_cast<RacePage&>(*mPanel).start(); }
+        };
+    }
+
+    std::unique_ptr<MWGui::GameWindow> createRaceWindow(MWGui::MenuFactory menus)
+    {
+        return std::make_unique<RaceWindow>(menus);
+    }
+}

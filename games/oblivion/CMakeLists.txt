@@ -347,6 +347,9 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/levelpage.cpp
         ui/birthpage.cpp
         ui/classpage.cpp
+        ui/racepage.cpp
+        ui/racedata.cpp
+        ui/racedata.hpp
         ui/textentry.cpp
         ui/textentry.hpp
         ui/choices.cpp

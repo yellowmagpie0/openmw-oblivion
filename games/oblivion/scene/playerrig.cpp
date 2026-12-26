@@ -1,5 +1,6 @@
 #include <games/oblivion/rules/sequencegroup.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scene/attachments.hpp>
 #include <games/oblivion/scene/heldarrow.hpp>
 #include "rules.hpp"
@@ -155,6 +156,25 @@ namespace MWRender
         const ESM4::Npc* player = findOblivionPlayer(store);
         if (player == nullptr)
             return;
+        const auto& session = Oblivion::playerState(MWBase::Environment::get().getWorld()->getPlayer());
+        const auto* appearance = mView.mViewMode == VM_HeadOnly ? session.preview() : nullptr;
+        if (!appearance && session.appearance())
+            appearance = &*session.appearance();
+        std::optional<ESM4::Npc> customized;
+        if (appearance)
+        {
+            auto& traits = customized.emplace(*player);
+            const ESM::FormKeyResolver resolver(MWBase::Environment::get().getWorld()->getContentFiles());
+            traits.mHair = resolver.toFormId(appearance->mHair).value_or(ESM::FormId{});
+            traits.mEyes = resolver.toFormId(appearance->mEyes).value_or(ESM::FormId{});
+            traits.mHairLength = appearance->mHairLength;
+            const auto& rgb = appearance->mHairColour;
+            traits.mHairColour = { rgb[0], rgb[1], rgb[2], 0 };
+            traits.mSymShapeModeCoefficients.assign(appearance->mShape.begin(), appearance->mShape.end());
+            traits.mAsymShapeModeCoefficients.assign(appearance->mAsymmetry.begin(), appearance->mAsymmetry.end());
+            traits.mSymTextureModeCoefficients.assign(appearance->mTexture.begin(), appearance->mTexture.end());
+            player = &traits;
+        }
         const ESM::RefId selectedRace = mView.mNpc != nullptr ? mView.mNpc->mRace : ESM::RefId(player->mRace);
         const ESM4::Race* race = store.get<ESM4::Race>().search(selectedRace);
         if (race == nullptr)
@@ -306,8 +326,8 @@ namespace MWRender
                         shouldCorrectTes4HeadPartOrientation(i)))
                     configureTes4HeadPartLighting(*node, i);
             }
-            const ESM::FormId hairId
-                = player->mHair.isZeroOrUnset() ? race->mDefaultHair[female ? 1 : 0] : player->mHair;
+            const ESM::FormId hairId = !appearance && player->mHair.isZeroOrUnset()
+                ? race->mDefaultHair[female ? 1 : 0] : player->mHair;
             if ((covered & ESM4::Armor::TES4_Hair) == 0 && !hairId.isZeroOrUnset())
                 if (const ESM4::Hair* hair = store.get<ESM4::Hair>().search(hairId))
                     if (const osg::ref_ptr<osg::Node> node
