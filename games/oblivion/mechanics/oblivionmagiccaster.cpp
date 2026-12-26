@@ -4,6 +4,12 @@
 #include "oblivionmagiccaster.hpp"
 
 #include "oblivioncombat.hpp"
+#include "oblivioncombatmagic.hpp"
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
+#include <games/oblivion/world/altarcasting.hpp>
+#include <apps/openmw/mwworld/timestamp.hpp>
+#include <components/esm4/gamehours.hpp>
+#include <components/esm4/loadspel.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
@@ -22,6 +28,117 @@
 
 namespace MWMechanics
 {
+    std::string_view PlayerSpellCast::powerLogName() const
+    {
+        switch (mPower)
+        {
+            case Power::Voice: return "Voice of the Emperor";
+            case Power::Dementia: return "Blessing of Dementia";
+            case Power::Grace: return "Pilgrim's Grace";
+            case Power::Star: return "Star of the West";
+            case Power::Accession: return "accession summon";
+            case Power::None: return {};
+        }
+        return {};
+    }
+
+    PlayerSpellCast::Result PlayerSpellCast::check(
+        int skill, float magicka, bool silenced, bool powerReady, bool godMode) const
+    {
+        if (silenced)
+            return Result::Silenced;
+        if (mPower != Power::None && !powerReady)
+            return Result::PowerUsed;
+        if (mSkill && (mRank > 4 || skill < static_cast<int>(requiredSkill())))
+            return Result::Skill;
+        if (!godMode && magicka < mCost)
+            return Result::Magicka;
+        return Result::Ready;
+    }
+
+    PlayerSpellCast::Result PlayerSpellCast::check(MWWorld::World& world, const ESM::FormKey& key) const
+    {
+        const auto* service = combatService(world);
+        bool ready = true;
+        if (mPower != Power::None)
+        {
+            const auto time = world.getTimeStamp();
+            ready = service->canUsePlayerPower(key, ESM4::elapsedGameHours(time.getDay(), time.getHour()));
+        }
+        return check(mSkill ? service->getPlayerIntegerValue(mSkill) : 0, service->getPlayerValue(ESM4::AV::Magicka),
+            service->getPlayerValue(ESM4::AV::Silence) > 0, ready, world.getGodModeState());
+    }
+
+    std::optional<PlayerSpellCast> resolvePlayerScrollCast(const MWWorld::ESMStore& store, const ESM4::Book& scroll)
+    {
+        PlayerSpellCast result;
+        result.mAimed = MWWorld::resolveOblivionScrollProjectile(store, scroll).has_value();
+        result.mTouch = MWWorld::resolveOblivionTouchMagickaDamageScroll(store, scroll) != nullptr;
+        if (!result.mAimed && !result.mTouch && !MWWorld::supportsOblivionSelfScroll(store, scroll))
+            return std::nullopt;
+        return result;
+    }
+
+    std::optional<PlayerSpellCast> resolvePlayerSpellCast(MWWorld::World& world, const ESM::FormKey& key)
+    {
+        const auto& store = world.getStore();
+        const auto* spell = store.get<ESM4::Spell>().search(key);
+        PlayerSpellCast result;
+        if (spell && spell->mData)
+        {
+            const bool open = MWWorld::resolveOblivionOpenSpell(store, *spell).has_value();
+            const bool target = open || MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value();
+            const bool charmPower = MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
+            const bool dementia = MWWorld::resolveOblivionDementiaBlessing(store, *spell).has_value();
+            const bool absorb = MWWorld::supportsOblivionStarOfWest(store, *spell);
+            const bool charm = MWWorld::supportsOblivionCaptivate(store, *spell);
+            const bool restore = MWWorld::resolveOblivionTouchRestoration(*spell);
+            const bool talos = MWWorld::supportsOblivionBlessingOfTalos(store, *spell);
+            const bool buoyancy = MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
+            const auto* summon = MWWorld::resolveOblivionSummonHaskill(*spell);
+            const auto* scripts = summon ? MWWorld::scriptHost(world) : nullptr;
+            const bool haskill = scripts && scripts->supportsUpdatingEffect(summon->mScriptEffect->mScript);
+
+            if (charmPower)
+                result.mPower = PlayerSpellCast::Power::Voice;
+            else if (dementia)
+                result.mPower = PlayerSpellCast::Power::Dementia;
+            else if (MWWorld::supportsOblivionPilgrimsGrace(store, *spell))
+                result.mPower = PlayerSpellCast::Power::Grace;
+            else if (absorb)
+                result.mPower = PlayerSpellCast::Power::Star;
+            else if (MWWorld::resolveOblivionAccessionSummon(store, *spell))
+                result.mPower = PlayerSpellCast::Power::Accession;
+
+            result.mTouch = absorb || charm || restore;
+            result.mAimed = target || charmPower || dementia;
+            const bool ranked = result.mPower == PlayerSpellCast::Power::None && !talos && !haskill;
+            if (!ranked || target || buoyancy || charm || restore || MWWorld::resolveOblivionSpellRestoration(store, *spell))
+            {
+                if (ranked)
+                {
+                    result.mSkill = charm ? ESM4::AV::Illusion : (open || buoyancy) ? ESM4::AV::Alteration
+                        : target ? ESM4::AV::Destruction : ESM4::AV::Restoration;
+                    result.mRank = spell->mData->mLevel;
+                }
+                const auto cost = MWWorld::describeOblivionPlayerSpell(world, *spell).mCost;
+                if (!cost)
+                    return std::nullopt;
+                result.mCost = *cost;
+                return result;
+            }
+        }
+        const auto design = MWWorld::resolveAltarCast(world, key, true);
+        if (!design)
+            return std::nullopt;
+        result.mAimed = design->mRange == ESM4::SpellEffect::Target;
+        result.mTouch = design->mRange == ESM4::SpellEffect::Touch;
+        result.mCost = design->mCost;
+        result.mSkill = design->mSkill;
+        result.mRank = design->mRank;
+        return result;
+    }
+
     float oblivionCombatSpellPower(MWBase::World& world, const MWWorld::Ptr& actor)
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion

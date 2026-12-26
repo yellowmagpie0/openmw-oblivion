@@ -6,24 +6,85 @@
 #include "hotkeywheel.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/statemanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwgui/presentationrules.hpp>
 #include <apps/openmw/mwgui/spellwindow.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
+#include <components/debug/debuglog.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/esm4/loadingr.hpp>
-#include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
+#include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadspel.hpp>
 
 #include <MyGUI_Window.h>
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <exception>
 #include <format>
 #include <set>
 
 namespace Oblivion::Ui
 {
+    bool ReadiedMagic::canCast()
+    {
+        auto& env = MWBase::Environment::get();
+        auto* world = dynamic_cast<MWWorld::World*>(env.getWorldOrNull());
+        if (!world || env.getStateManager()->getState() != MWBase::StateManager::State_Running)
+            return false;
+        const auto* service = MWMechanics::combatService(*world);
+        const auto windows = env.getWindowManager();
+        const auto scroll = windows->getSelectedEnchantItem();
+        if (!scroll.isEmpty())
+        {
+            const auto& store = world->getStore();
+            const auto& ref = scroll.getCellRef();
+            const auto key = store.get<ESM4::Book>().findFormKey(ref.getRefId());
+            if (!key || ref.getCount() < 1)
+                return false;
+            if (mSpell != key)
+            {
+                const auto* book = store.get<ESM4::Book>().search(*key);
+                mCast = book ? MWMechanics::resolvePlayerScrollCast(store, *book) : std::nullopt;
+                mSpell = key;
+            }
+            return mCast.has_value();
+        }
+        const auto id = windows->getSelectedSpell();
+        if (!service || id.empty())
+        {
+            mSpell.reset();
+            return false;
+        }
+        const auto key = id.is<ESM::GeneratedRefId>() ? MWWorld::OblivionInventory::sharedKey(id)
+                                                     : world->getStore().get<ESM4::Spell>().findFormKey(id);
+        if (!key)
+            return false;
+        std::array<int, 7> skills;
+        for (unsigned int i = 0; i < 6; ++i)
+            skills[i] = service->getPlayerIntegerValue(static_cast<std::uint8_t>(ESM4::AV::Alteration + i));
+        skills.back() = service->getPlayerIntegerValue(ESM4::AV::Luck);
+        if (key != mSpell || skills != mSkills)
+        {
+            try
+            {
+                mCast = MWMechanics::resolvePlayerSpellCast(*world, *key);
+            }
+            catch (const std::exception& error)
+            {
+                Log(Debug::Warning) << "Cannot determine spell readiness for " << key->serialize() << ": " << error.what();
+                mCast.reset();
+            }
+            mSpell = key;
+            mSkills = skills;
+        }
+        return mCast && mCast->check(*world, *key) == MWMechanics::PlayerSpellCast::Result::Ready;
+    }
+
     namespace
     {
         using namespace MWGui;

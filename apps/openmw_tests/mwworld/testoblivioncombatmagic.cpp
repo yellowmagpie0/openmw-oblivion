@@ -3,10 +3,12 @@
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
+#include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include "games/oblivion/classes/oblivionmiscconsumables.hpp"
 
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/ability.hpp>
 #include <components/esm4/loadarmo.hpp>
@@ -93,6 +95,38 @@ namespace
 
         bool supported() const { return MWWorld::supportsOblivionDefaultCombatParalysis(mStore); }
     };
+}
+
+TEST(OblivionReadiedMagic, RankAndAvailableMagickaAreIndependentOfMenuRounding)
+{
+    using Cast = MWMechanics::PlayerSpellCast;
+    using Result = Cast::Result;
+    Cast spell;
+    spell.mCost = 18.5f;
+    spell.mRank = 2;
+    spell.mSkill = ESM4::AV::Alteration;
+    EXPECT_EQ(spell.requiredSkill(), 50u);
+    EXPECT_EQ(spell.check(49, 80, false, true, false), Result::Skill);
+    EXPECT_EQ(spell.check(50, 18, false, true, false), Result::Magicka);
+    EXPECT_EQ(spell.check(50, 18.5f, false, true, false), Result::Ready);
+    EXPECT_EQ(spell.check(50, 0, false, true, true), Result::Ready);
+    EXPECT_EQ(spell.check(49, 0, false, true, true), Result::Skill);
+    EXPECT_EQ(spell.check(50, 80, true, true, true), Result::Silenced);
+    spell.mRank = 5;
+    EXPECT_EQ(spell.check(150, 80, false, true, false), Result::Skill);
+}
+
+TEST(OblivionReadiedMagic, SpentPowersAndSilenceUpdateWithoutReselecting)
+{
+    using Cast = MWMechanics::PlayerSpellCast;
+    using Result = Cast::Result;
+    Cast power;
+    power.mPower = Cast::Power::Voice;
+    EXPECT_EQ(power.check(0, 0, false, true, false), Result::Ready);
+    EXPECT_EQ(power.check(0, 0, false, false, true), Result::PowerUsed);
+    EXPECT_EQ(power.check(0, 0, true, false, false), Result::Silenced);
+    EXPECT_EQ(power.check(0, 0, true, true, false), Result::Silenced);
+    EXPECT_EQ(power.check(0, 0, false, true, false), Result::Ready);
 }
 
 TEST(OblivionCombatMagicStore, SelectsStableDefaultSpellAndWinningOverridesThroughActualRecordLoading)
@@ -856,8 +890,14 @@ TEST(OblivionCombatMagicStore, FrostShellRequiresItsWinningRecoverableSelfEffect
     EXPECT_TRUE(MWWorld::supportsOblivionFrostShell(fixture.mStore, *scroll));
     EXPECT_TRUE(MWWorld::supportsOblivionSelfScroll(fixture.mStore, *scroll));
     EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
+    const auto ready = MWMechanics::resolvePlayerScrollCast(fixture.mStore, *scroll);
+    ASSERT_TRUE(ready);
+    EXPECT_FALSE(ready->mAimed);
+    EXPECT_FALSE(ready->mTouch);
+    EXPECT_EQ(ready->mCost, 0);
     fixture.load("patch.esp", {"oblivion.esm"}, {enchantment(2)});
     EXPECT_FALSE(MWWorld::supportsOblivionSelfScroll(fixture.mStore, *scroll));
+    EXPECT_FALSE(MWMechanics::resolvePlayerScrollCast(fixture.mStore, *scroll));
 }
 
 namespace
@@ -1314,6 +1354,10 @@ TEST(OblivionMagicContent, BeguileScrollRequiresWinningTargetCharmWithAuthoredDu
     ASSERT_TRUE(scroll);
     const auto resolved = MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll);
     ASSERT_TRUE(resolved);
+    const auto ready = MWMechanics::resolvePlayerScrollCast(fixture.mStore, *scroll);
+    ASSERT_TRUE(ready);
+    EXPECT_TRUE(ready->mAimed);
+    EXPECT_FALSE(ready->mTouch);
     EXPECT_EQ(resolved->mEffectCode, charm);
     EXPECT_FLOAT_EQ(resolved->mMagnitude, 30.f);
     EXPECT_EQ(resolved->mResistanceActorValue, 64);

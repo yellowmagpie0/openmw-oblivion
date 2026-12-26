@@ -1,4 +1,5 @@
 #include "compass.hpp"
+#include "magicpage.hpp"
 #include "tileview.hpp"
 #include "tilemenu.hpp"
 
@@ -609,6 +610,7 @@ namespace Oblivion::Ui
         class HudView final : public View
         {
             Compass mCompass;
+            ReadiedMagic mReadiedMagic;
 
         public:
             using View::View;
@@ -616,6 +618,7 @@ namespace Oblivion::Ui
             void render(int width, int height) override
             {
                 mCompass.update(*this);
+                set("hudmain_magic_icon", "user2", mReadiedMagic.canCast() ? 2 : 1);
                 View::render(width, height);
             }
         };

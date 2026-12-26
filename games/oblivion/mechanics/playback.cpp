@@ -3,7 +3,6 @@
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/actiontiming.hpp>
-#include <components/esm4/gamehours.hpp>
 #include <games/oblivion/rules/locomotiongroups.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
@@ -1518,88 +1517,53 @@ namespace MWMechanics
                 const auto key = scroll ? store.get<ESM4::Book>().findFormKey(item.getCellRef().getRefId())
                     : selected.is<ESM::GeneratedRefId>() ? MWWorld::OblivionInventory::sharedKey(selected)
                                                         : store.get<ESM4::Spell>().findFormKey(selected);
-                const auto* spell = !scroll && key ? store.get<ESM4::Spell>().search(*key) : nullptr;
-                const bool open = spell && MWWorld::resolveOblivionOpenSpell(store, *spell).has_value();
-                const bool target = scroll ? MWWorld::resolveOblivionScrollProjectile(store, *scroll).has_value()
-                    : open || (spell && MWWorld::resolveOblivionTargetSpellDamage(store, *spell).has_value());
-                const bool selfScroll = scroll && MWWorld::supportsOblivionSelfScroll(store, *scroll);
-                const bool touchScroll = scroll && MWWorld::resolveOblivionTouchMagickaDamageScroll(store, *scroll);
-                const bool charmPower = spell && MWWorld::resolveOblivionVoiceOfEmperor(store, *spell).has_value();
-                const bool dementiaPower = spell && MWWorld::resolveOblivionDementiaBlessing(store, *spell);
-                const bool targetPower = charmPower || dementiaPower;
-                const bool fortifyPower = spell && MWWorld::supportsOblivionPilgrimsGrace(store, *spell);
-                const bool absorbPower = spell && MWWorld::supportsOblivionStarOfWest(store, *spell);
-                const bool accessionSummon = spell && MWWorld::resolveOblivionAccessionSummon(store, *spell);
-                const bool greaterPower = targetPower || fortifyPower || absorbPower || accessionSummon;
-                const bool talosPower = spell && MWWorld::supportsOblivionBlessingOfTalos(store, *spell);
-                const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
-                const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
-                const bool touchRestoration = spell && MWWorld::resolveOblivionTouchRestoration(*spell);
-                const bool summonHaskill = summonHaskillEffect(spell);
-                const bool ordinary = !scroll && !target && !greaterPower && !talosPower && !buoyancy && !touchCharm
-                    && !touchRestoration && !summonHaskill && (!spell || !MWWorld::resolveOblivionSpellRestoration(store, *spell));
-                const auto design = key && ordinary ? MWWorld::resolveAltarCast(*world, *key, true) : std::nullopt;
                 float cost = 0.f;
+                bool aimed = false;
+                bool touch = false;
                 if (scroll)
                 {
-                    if (!key || (!target && !selfScroll && !touchScroll) || item.getCellRef().getCount() < 1) return false;
+                    const auto selection = resolvePlayerScrollCast(store, *scroll);
+                    if (!selection || !key || item.getCellRef().getCount() < 1)
+                        return false;
+                    aimed = selection->mAimed;
+                    touch = selection->mTouch;
                 }
                 else
                 {
-                    if (service->getPlayerValue(ESM4::AV::Silence) > 0)
+                    const auto selection = key && ownsSpell(*key) ? resolvePlayerSpellCast(*world, *key) : std::nullopt;
+                    if (!selection)
                     {
-                        Oblivion::notifySilenced(store);
+                        const auto* spell = key ? store.get<ESM4::Spell>().search(*key) : nullptr;
+                        if (service->getPlayerValue(ESM4::AV::Silence) > 0)
+                            Oblivion::notifySilenced(store);
+                        else
+                            windows->messageBox(Oblivion::unavailableItem(spell ? spell->mFullName : std::string{}));
                         return false;
                     }
-                    if (!key || !ownsSpell(*key) || (ordinary && !design))
+                    using Result = PlayerSpellCast::Result;
+                    switch (selection->check(*world, *key))
                     {
-                        windows->messageBox(Oblivion::unavailableItem(spell ? spell->mFullName : std::string{}));
-                        return false;
-                    }
-                    if (greaterPower)
-                    {
-                        const auto time = world->getTimeStamp();
-                        if (!service->canUsePlayerPower(*key, ESM4::elapsedGameHours(time.getDay(), time.getHour())))
-                        {
-                            Oblivion::notifyPowerUsed(store, spell->mFullName);
-                            if (charmPower) Log(Debug::Info) << "M16 Voice of the Emperor rejected: reason=daily-use";
-                            else if (dementiaPower) Log(Debug::Info) << "M16 Blessing of Dementia rejected: reason=daily-use";
-                            else if (fortifyPower) Log(Debug::Info) << "M16 Pilgrim's Grace rejected: reason=daily-use";
-                            else if (absorbPower) Log(Debug::Info) << "M16 Star of the West rejected: reason=daily-use";
-                            else Log(Debug::Info) << "M16 accession summon rejected: reason=daily-use";
+                        case Result::Silenced:
+                            Oblivion::notifySilenced(store);
                             return false;
-                        }
+                        case Result::PowerUsed:
+                            Oblivion::notifyPowerUsed(store, store.get<ESM4::Spell>().search(*key)->mFullName);
+                            Log(Debug::Info) << "M16 " << selection->powerLogName() << " rejected: reason=daily-use";
+                            return false;
+                        case Result::Skill:
+                            Oblivion::notifySkillRequired(store, selection->mSkill,
+                                service->getPlayerIntegerValue(selection->mSkill), selection->requiredSkill());
+                            return false;
+                        case Result::Magicka:
+                            Oblivion::notifyMagicCost(store, service->getPlayerValue(ESM4::AV::Magicka), selection->mCost);
+                            return false;
+                        case Result::Ready:
+                            break;
                     }
-                    constexpr unsigned pointsPerSpellRank = 25;
-                    const auto skill = design ? static_cast<ESM4::AV::Id>(design->mSkill) : touchCharm ? ESM4::AV::Illusion
-                        : (open || buoyancy) ? ESM4::AV::Alteration : target ? ESM4::AV::Destruction : ESM4::AV::Restoration;
-                    const auto rank = design ? design->mRank : spell->mData->mLevel;
-                    if (!greaterPower && !talosPower && !summonHaskill && (rank > 4
-                        || service->getPlayerIntegerValue(skill) < int(rank * pointsPerSpellRank)))
-                    {
-                        Oblivion::notifySkillRequired(store, skill, service->getPlayerIntegerValue(skill),
-                            rank * pointsPerSpellRank);
-                        return false;
-                    }
-                    if (design)
-                        cost = design->mCost;
-                    else
-                    {
-                        const auto description = MWWorld::describeOblivionPlayerSpell(*world, *spell);
-                        if (!description.mCost) return false;
-                        cost = *description.mCost;
-                    }
-                    if (world->getGodModeState())
-                        cost = 0.f;
-                    if (service->getPlayerValue(ESM4::AV::Magicka) < cost)
-                    {
-                        Oblivion::notifyMagicCost(store, service->getPlayerValue(ESM4::AV::Magicka), cost);
-                        return false;
-                    }
+                    cost = world->getGodModeState() ? 0.f : selection->mCost;
+                    aimed = selection->mAimed;
+                    touch = selection->mTouch;
                 }
-                const bool touch = absorbPower || touchCharm || touchScroll || touchRestoration
-                    || (design && design->mRange == ESM4::SpellEffect::Touch);
-                const bool aimed = target || targetPower || (design && design->mRange == ESM4::SpellEffect::Target);
                 std::string group = aimed ? "casttarget" : touch ? "casttouch" : "castself";
                 auto& inventory = mController.mPtr.getClass().getInventoryStore(mController.mPtr);
                 const auto weapon = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
