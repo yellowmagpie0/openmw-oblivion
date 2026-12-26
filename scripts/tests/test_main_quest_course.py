@@ -42,6 +42,7 @@ class DeliveryTest(unittest.TestCase):
                 g.since.return_value = 'melee hit committed: actor=' + course.FORM + (
                     attacker or '024e3b') + ' id=1 victim=dynamic:player'
                 course.rescue(g)
+                g.click.assert_any_call(310, 596)
                 self.assertEqual([k.args[0] for k in g.kill.call_args_list], [attacker] if attacker else [])
                 self.assertEqual([k.args[0] for k in g.save.call_args_list], ['Released', 'Xarxes'])
 

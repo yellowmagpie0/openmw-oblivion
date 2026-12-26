@@ -1392,7 +1392,8 @@ def rescue(g):
     g.wait(pos, 'result=read ref=' + FORM + '01e746')
     time.sleep(.8)
     g.shot('xarxes')
-    g.click(336,603)
+    # Stay inside the narrower Take icon on the illustrated book.
+    g.click(310,596)
     g.wait(pos, 'result=taken ref=' + FORM + '01e746')
     g.save('Xarxes')
 

@@ -24,6 +24,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run 798 clicked inside the narrower Take icon on the illustrated
+book. It verified Jeelius’s release, the take event for 01E746 and
+the Xarxes save without a retry. This used the isolated runtime69
+build, before the later replacement of the reading window.
+
 Main CTest 75 passed all cipher conversations and stopped after 42
 chapters. Probe 795 read Silver Dagger as Silwer Daaacr. Runs 796
 and 797 recognized the weapon and verified Recovered from both Altar
