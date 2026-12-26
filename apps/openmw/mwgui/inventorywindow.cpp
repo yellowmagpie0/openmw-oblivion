@@ -588,10 +588,16 @@ namespace MWGui
             mArmorRating->setCaptionWithReplacing(rating);
     }
 
+    void InventoryWindow::rotatePreview(float angle)
+    {
+        mPreview->setAngle(angle);
+    }
+
     void InventoryWindow::showPreview(MyGUI::ImageBox* avatar)
     {
         if (!avatar)
         {
+            mPreview->setAngle(0.f);
             updatePreviewSize();
             return;
         }

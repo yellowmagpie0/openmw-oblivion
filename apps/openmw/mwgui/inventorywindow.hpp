@@ -60,6 +60,7 @@ namespace MWGui
 
         void updateItemView();
         bool hasPendingUpdate() const { return mUpdateNextFrame; }
+        void rotatePreview(float angle);
         void showPreview(MyGUI::ImageBox* avatar);
         enum class ControllerAction
         {

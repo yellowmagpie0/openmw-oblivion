@@ -9,7 +9,6 @@
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
-#include <MyGUI_ImageBox.h>
 #include <MyGUI_InputManager.h>
 #include <SDL_gamecontroller.h>
 
@@ -79,7 +78,6 @@ namespace Oblivion::Ui
         class InventoryPage final : public ListPanel
         {
             InventoryWindow& mInventory;
-            MyGUI::ImageBox* mPreview;
             std::vector<ItemRow> mItems;
             int mSort = 0;
             bool mDescending = false;
@@ -227,9 +225,7 @@ namespace Oblivion::Ui
             InventoryPage(MyGUI::Widget& parent, MenuFactory menus, InventoryWindow& inventory)
                 : ListPanel(parent, menus, "menus/main/inventory_menu.xml")
                 , mInventory(inventory)
-                , mPreview(mHost->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default))
             {
-                mPreview->setNeedMouseFocus(false);
                 makeTabs("inv_tabs_p", 5);
                 makeList("inv_item_template", "inv_list_contents", 6, "inv_scroll_bar");
                 mHeaderStep = 81;
@@ -246,13 +242,11 @@ namespace Oblivion::Ui
             void open() override
             {
                 populate();
-                mInventory.showPreview(mPreview);
                 Panel::open();
             }
 
             void close() override
             {
-                mInventory.showPreview(nullptr);
                 mItems.clear();
                 mCount = 0;
                 Panel::close();
@@ -268,11 +262,6 @@ namespace Oblivion::Ui
                 mView->set("inv_p4p5_header_top", "_headernum",
                     mItems.empty() ? (mTab == 4 ? 1 : 5) : mTab == 4 ? group - 1 : group);
                 ListPanel::redraw();
-                const auto size = mHost->getSize();
-                const auto edge = mView->bounds("inv_background").right();
-                const int height = std::min(size.height, std::max(0, size.width - edge) * 2);
-                mPreview->setCoord((edge + size.width - height / 2) / 2, (size.height - height) / 2,
-                    height / 2, height);
             }
 
             void update(float dt) override

@@ -375,6 +375,12 @@ namespace MWRender
     {
     }
 
+    void InventoryPreview::setAngle(float angle)
+    {
+        mNode->setAttitude(osg::Quat(angle, osg::Vec3f(0, 0, 1)));
+        redraw();
+    }
+
     void InventoryPreview::setViewport(int sizeX, int sizeY)
     {
         sizeX = std::max(sizeX, 0);

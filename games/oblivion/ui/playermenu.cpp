@@ -10,6 +10,7 @@
 #include <apps/openmw/mwgui/spellwindow.hpp>
 #include <apps/openmw/mwgui/statswindow.hpp>
 
+#include <MyGUI_ImageBox.h>
 #include <MyGUI_Window.h>
 #include <MyGUI_LayerManager.h>
 #include <MyGUI_RenderManager.h>
@@ -31,13 +32,47 @@ namespace Oblivion::Ui
             StatsWindow& mStats;
             MapWindow& mMap;
             std::array<std::unique_ptr<Panel>, sPages.size()> mPages;
+            MyGUI::ImageBox* mPreview;
+            float mAngle = 0;
+            int mLastX = 0;
             WindowBase* mSharedWindow = nullptr;
             Panel* mPage = nullptr;
             int mAllowed = GW_ALL;
             int mIndex = 1;
 
+            void positionPreview()
+            {
+                if (!mPage || !mPreview->getVisible())
+                    return;
+                constexpr std::array<std::string_view, 3> names{ "stat_background", "inv_background", "magic_background" };
+                const auto size = mMainWidget->getSize();
+                const auto edge = mPage->view().bounds(names.at(mIndex)).right();
+                const int height = std::min(size.height, std::max(0, size.width - edge) * 2);
+                mPreview->setCoord((edge + size.width - height / 2) / 2, (size.height - height) / 2, height / 2, height);
+            }
+
+            void startRotate(MyGUI::Widget*, int x, int, MyGUI::MouseButton)
+            {
+                mLastX = x;
+            }
+
+            void rotate(MyGUI::Widget*, int x, int, MyGUI::MouseButton button)
+            {
+                if (button == MyGUI::MouseButton::Left)
+                {
+                    mAngle += (x - mLastX) * 4.f / std::max(mPreview->getWidth(), 1);
+                    mInventory.rotatePreview(mAngle);
+                }
+                mLastX = x;
+            }
+
             void hidePage()
             {
+                if (mPreview->getVisible())
+                {
+                    mPreview->setVisible(false);
+                    mInventory.showPreview(nullptr);
+                }
                 if (mPage)
                     mPage->close();
                 if (mSharedWindow)
@@ -65,7 +100,16 @@ namespace Oblivion::Ui
                 }
                 mPage = page.get();
                 if (mPage)
+                {
                     mPage->open();
+                    if (sPages[mIndex] != GW_Map)
+                    {
+                        mPreview->setVisible(true);
+                        positionPreview();
+                        mInventory.showPreview(mPreview);
+                        mInventory.rotatePreview(mAngle);
+                    }
+                }
                 if (mSharedWindow)
                     mSharedWindow->setVisible(true);
             }
@@ -79,7 +123,11 @@ namespace Oblivion::Ui
                 , mSpells(spells)
                 , mStats(stats)
                 , mMap(map)
+                , mPreview(mMainWidget->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default))
             {
+                mPreview->setVisible(false);
+                mPreview->eventMouseButtonPressed += MyGUI::newDelegate(this, &PlayerMenu::startRotate);
+                mPreview->eventMouseDrag += MyGUI::newDelegate(this, &PlayerMenu::rotate);
                 MyGUI::LayerManager::getInstance().attachToLayerNode("PlayerMenu", mMainWidget);
                 mMainWidget->setInheritsPick(true);
             }
@@ -136,13 +184,18 @@ namespace Oblivion::Ui
                 showPage();
             }
 
-            void onClose() override { hidePage(); }
+            void onClose() override
+            {
+                hidePage();
+                mAngle = 0;
+            }
 
             void onResChange(int width, int height) override
             {
                 setCoord(0, 0, width, height);
                 if (mPage)
                     mPage->redraw();
+                positionPreview();
             }
 
             void onFrame(float dt) override
