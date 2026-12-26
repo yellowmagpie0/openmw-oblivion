@@ -241,6 +241,9 @@ namespace MWRender
             resourceSystem);
         osg::ref_ptr<osg::StateSet> stateset = lightManager->getOrCreateStateSet();
         stateset->setDefine("FORCE_OPAQUE", "1", osg::StateAttribute::ON);
+        // The preview camera can live outside the world root. Use the same
+        // depth comparison as its projection, including reverse Z.
+        stateset->setAttributeAndModes(new SceneUtil::AutoDepth, osg::StateAttribute::ON);
         stateset->setMode(GL_NORMALIZE, osg::StateAttribute::ON);
         stateset->setMode(GL_CULL_FACE, osg::StateAttribute::ON);
         osg::ref_ptr<osg::Material> defaultMat(new osg::Material);
