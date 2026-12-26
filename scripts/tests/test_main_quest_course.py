@@ -142,14 +142,17 @@ class DeliveryTest(unittest.TestCase):
     @unittest.mock.patch.object(course.time, "sleep")
     def test_mine_east_branch_returns_around_the_supports(self, sleep):
         from unittest.mock import Mock
-        g = Mock()
-        g.since.return_value = ''
-        g.wait.side_effect = [None, (None, 'true'), (None, '-23'), (None, '-75', '200'),
-                              (None, '2194', '601'), (None, '2133', '1244'), None]
-        course.workings(g)
-        self.assertIn('step 2073 841 -102', [c.args[0] for c in g.move.call_args_list])
-        self.assertEqual(g.walk.call_args_list[2].args[0], [(2073,841,-102), (2074,991,-100)])
-        g.save.assert_called_with('PullRope')
+        for position, by_post in [(('2194', '601'), False), (('2170', '793'), True)]:
+            g = Mock()
+            g.since.return_value = ''
+            g.wait.side_effect = [None, (None, 'true'), (None, '-23'), (None, '-75', '200'),
+                                  (None, *position), (None, '2133', '1244'), None]
+            course.workings(g)
+            moves = [c.args[0] for c in g.move.call_args_list]
+            self.assertIn('step 2073 841 -102', moves)
+            self.assertEqual('step 2100 715 -98' in moves, by_post)
+            self.assertEqual(g.walk.call_args_list[2].args[0], [(2073,841,-102), (2074,991,-100)])
+            g.save.assert_called_with('PullRope')
 
     @unittest.mock.patch.object(course.time, "sleep")
     def test_mine_reaches_the_rope_side_of_the_post_from_the_north(self, sleep):

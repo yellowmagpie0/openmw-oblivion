@@ -23,6 +23,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 64 passed 64 chapters before 09820B stood behind the
+timber at (2170, 793) on both mine entry saves. Runs 756 and 757
+stepped south of the post and verified PullRope on their first
+attempts. Run 757 also verified the lower mine.
+
 Main CTest 63 verified 76 chapters. The first turret attacker drew
 Bendu east of a cliff on both bridge saves. Using pathfinding for
 the return verified NorthRoad on the first attempt in 754 and 755

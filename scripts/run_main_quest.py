@@ -1976,6 +1976,9 @@ def workings(g):
             hit = re.compile('melee hit committed: actor=' + FORM + '09820b .*victim=dynamic:player')
             # Pass west of the timber post before turning toward the patrol.
             bend = [(1906,1173,-94), (2042,1258,-98)] if north else [(2074,991,-100), (2073,841,-102)]
+            # Clear the south face of the post when he is pressed against it.
+            if east and math.hypot(float(second[1]) - 2170, float(second[2]) - 790) < 50:
+                bend.append((2100,715,-98))
             if alcove:
                 bend = [(1794,1152,-86)]
                 g.key('Tab')
