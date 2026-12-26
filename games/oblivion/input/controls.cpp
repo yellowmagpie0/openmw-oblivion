@@ -27,6 +27,7 @@ namespace Oblivion
         rules.mView = SDL_SCANCODE_R;
         rules.mInventory = SDL_SCANCODE_TAB;
         rules.mRightButton = MWInput::A_Block;
+        rules.mPlayerMenuShortcuts = true;
         rules.mBlockLabel = "#{OMWControls:Block_name}";
         rules.mImmediate[MWInput::A_Jump] = [] {
             if (enabled("playerjumping"))

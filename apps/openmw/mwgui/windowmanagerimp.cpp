@@ -2947,6 +2947,11 @@ namespace MWGui
             && !MyGUI::InputManager::getInstance().isModalAny() && SDL_IsTextInputActive() != SDL_TRUE
             && mRuntime->mPlayerMenu->keyPress(key, repeat))
             return true;
+        // Player-page shortcuts still belong to the menu while a modal,
+        // movie or control lock prevents opening it. Do not dispatch a
+        // second action (e.g. the post-processor HUD) for that same key.
+        if (mRuntime->mPlayerMenu && key >= MyGUI::KeyCode::F1 && key <= MyGUI::KeyCode::F4)
+            return true;
         if ((key == MyGUI::KeyCode::PageDown || key == MyGUI::KeyCode::PageUp) && getMode() == GM_Inventory && !isConsoleMode()
             && SDL_IsTextInputActive() != SDL_TRUE && !MyGUI::InputManager::getInstance().isModalAny()
             && mRuntime->mMap->browseMapPlace(key == MyGUI::KeyCode::PageDown ? 1 : -1))
