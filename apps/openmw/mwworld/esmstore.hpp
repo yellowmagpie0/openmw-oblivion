@@ -159,6 +159,7 @@ namespace ESM4
     struct Weapon;
     struct Water;
     struct Weather;
+    struct LoadScreen;
     struct World;
 }
 
@@ -235,7 +236,7 @@ namespace MWWorld
             Store<ESM4::Script>, Store<ESM4::Quest>, Store<ESM4::DialogInfo>, Store<ESM4::Sound>,
             Store<ESM4::SoundReference>, Store<ESM4::Static>, Store<ESM4::StaticCollection>,
             Store<ESM4::Terminal>, Store<ESM4::TextureSet>, Store<ESM4::Tree>, Store<ESM4::Water>,
-            Store<ESM4::Weapon>, Store<ESM4::Weather>, Store<ESM4::World>>;
+            Store<ESM4::Weapon>, Store<ESM4::Weather>, Store<ESM4::World>, Store<ESM4::LoadScreen>>;
 
     private:
         template <typename T>

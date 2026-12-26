@@ -291,11 +291,11 @@ namespace MWWorld
                     {
                         if constexpr (std::is_same_v<T, ESM4::CombatStyle> || std::is_same_v<T, ESM4::Faction>
                             || std::is_same_v<T, ESM4::Skill> || std::is_same_v<T, ESM4::Spell> || std::is_same_v<T, ESM4::LevelledSpell>
-                            || std::is_same_v<T, ESM4::Enchantment>
+                            || std::is_same_v<T, ESM4::Enchantment> || std::is_same_v<T, ESM4::LoadScreen>
                             || std::is_same_v<T, ESM4::EffectSetting> || std::is_same_v<T, ESM4::EffectShader>)
                         {
                             if (!ESM4::isTes4Format(reader))
-                                return false; // Later-game layouts are not TES4 combat/crime data.
+                                return false; // These semantic decoders handle the TES4 layouts only.
                         }
                         reader.getRecordData();
                         T value{};

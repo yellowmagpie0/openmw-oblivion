@@ -1,4 +1,5 @@
 #include <components/esm4/loadskil.hpp>
+#include <components/esm4/loadlscr.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/reader.hpp>
@@ -81,6 +82,31 @@ namespace
 
 namespace
 {
+    TEST(ESM4LoadScreen, KeepsTheIllustrationAndCaptionTogetherAndMatchesDirectAndExteriorLocations)
+    {
+        std::vector<std::uint8_t> data;
+        sub(data, "ICON", { 'a', '.', 'd', 'd', 's', 0 });
+        sub(data, "DESC", { 'a', 0x92, 's', 0 });
+        const auto read = [&] { return load<ESM4::LoadScreen>(data, true, 0, 1.f, "LSCR"); };
+        auto screen = read();
+        EXPECT_EQ(screen.mIcon, "a.dds");
+        EXPECT_EQ(screen.mDescription, "a’s");
+        EXPECT_TRUE(screen.matches({}, {}, 0, 0));
+        std::vector<std::uint8_t> locations(24);
+        put(locations, 0, 0x808);
+        put(locations, 16, 0x809);
+        put(locations, 20, 0x0002fffb);
+        sub(data, "LNAM", locations);
+        screen = read();
+        ASSERT_EQ(screen.mLocations.size(), 2u);
+        EXPECT_TRUE(screen.matches(ESM::FormKey::content("fixture.esm", 0x808), {}, 0, 0));
+        EXPECT_TRUE(screen.matches({}, ESM::FormKey::content("fixture.esm", 0x809), -5, 2));
+        EXPECT_FALSE(screen.matches({}, ESM::FormKey::content("fixture.esm", 0x809), -5, 3));
+        EXPECT_FALSE(screen.matches({}, {}, 0, 0));
+        sub(data, "LNAM", { 1, 2, 3 });
+        EXPECT_ANY_THROW(read());
+    }
+
     std::vector<std::uint8_t> skillData()
     {
         std::vector<std::uint8_t> result(20);

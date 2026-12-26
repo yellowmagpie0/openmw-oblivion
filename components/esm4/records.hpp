@@ -76,6 +76,7 @@
 #include <components/esm4/loadscrl.hpp>
 #include <components/esm4/loadsgst.hpp>
 #include <components/esm4/loadskil.hpp>
+#include <components/esm4/loadlscr.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadlvsp.hpp>
 #include <components/esm4/loadench.hpp>

@@ -252,6 +252,7 @@ add_component_dir (esm4
     loadlvsp
     loadench
     loadskil
+    loadlscr
     loadfact
     ability
     physicalmotion
