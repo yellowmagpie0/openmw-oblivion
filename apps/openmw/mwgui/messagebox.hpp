@@ -1,7 +1,10 @@
 #ifndef MWGUI_MESSAGE_BOX_H
 #define MWGUI_MESSAGE_BOX_H
 
+#include <deque>
 #include <memory>
+
+#include "menuview.hpp"
 
 #include "windowbase.hpp"
 
@@ -14,13 +17,26 @@ namespace MyGUI
 
 namespace MWGui
 {
+    struct QuestNotification
+    {
+        std::string mTitle;
+        std::string mText;
+        std::string mIcon;
+        std::string mDate;
+        bool mFirst = false;
+        bool mFinished = false;
+    };
+
     class InteractiveMessageBox;
     class MessageBoxManager;
     class MessageBox;
     class MessageBoxManager
     {
     public:
-        MessageBoxManager(float timePerChar);
+        MessageBoxManager(float timePerChar, MenuFactory menus = {});
+        void queueQuest(QuestNotification notice);
+        bool showNextQuest();
+        MenuFactory menus() const { return mMenus; }
         ~MessageBoxManager();
         void onFrame(float frameDuration);
         void createMessageBox(std::string_view message, bool stat = false);
@@ -61,6 +77,8 @@ namespace MWGui
         const std::vector<std::unique_ptr<MessageBox>>& getActiveMessageBoxes() const;
 
     private:
+        MenuFactory mMenus;
+        std::deque<QuestNotification> mQuests;
         std::vector<std::unique_ptr<MessageBox>> mMessageBoxes;
         std::unique_ptr<InteractiveMessageBox> mInterMessageBoxe;
         MessageBox* mStaticMessageBox;
@@ -84,7 +102,7 @@ namespace MWGui
     protected:
         MessageBoxManager& mMessageBoxManager;
         std::string mMessage;
-        MyGUI::EditBox* mMessageWidget;
+        MyGUI::EditBox* mMessageWidget = nullptr;
         int mBottomPadding;
         int mNextBoxPadding;
     };
@@ -93,7 +111,10 @@ namespace MWGui
     {
     public:
         InteractiveMessageBox(MessageBoxManager& parMessageBoxManager, const std::string& message,
-            const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus);
+            const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus,
+            const QuestNotification* quest = nullptr);
+        bool isQuest() const { return mQuest; }
+        void onResChange(int width, int height) override;
         void mousePressed(MyGUI::Widget* widget);
         int readPressedButton();
 
@@ -107,10 +128,12 @@ namespace MWGui
 
     private:
         void buttonActivated(MyGUI::Widget* widget);
+        std::unique_ptr<MenuView> mView;
+        bool mQuest = false;
 
         MessageBoxManager& mMessageBoxManager;
-        MyGUI::EditBox* mMessageWidget;
-        MyGUI::Widget* mButtonsWidget;
+        MyGUI::EditBox* mMessageWidget = nullptr;
+        MyGUI::Widget* mButtonsWidget = nullptr;
         std::vector<MyGUI::Button*> mButtons;
 
         int mButtonPressed;

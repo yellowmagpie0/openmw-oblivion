@@ -66,6 +66,9 @@ namespace MWWorld
                 const auto& key = condition.mParameter1.mReferenceKey;
                 switch (condition.mFunction)
                 {
+                    // Match the PC script host, including when a controller is connected.
+                    case ESM4::FUN_IsXBox:
+                        return Value::value(0);
                     case ESM4::FUN_GetQuestRunning:
                     case ESM4::FUN_GetStage:
                     case ESM4::FUN_GetStageDone:

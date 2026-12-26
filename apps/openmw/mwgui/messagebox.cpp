@@ -1,6 +1,7 @@
 #include "messagebox.hpp"
 
 #include <MyGUI_Button.h>
+#include <MyGUI_TextIterator.h>
 #include <MyGUI_EditBox.h>
 #include <MyGUI_LanguageManager.h>
 #include <MyGUI_RenderManager.h>
@@ -17,7 +18,8 @@
 namespace MWGui
 {
 
-    MessageBoxManager::MessageBoxManager(float timePerChar)
+    MessageBoxManager::MessageBoxManager(float timePerChar, MenuFactory menus)
+        : mMenus(menus)
     {
         mStaticMessageBox = nullptr;
         mLastButtonPressed = -1;
@@ -42,6 +44,7 @@ namespace MWGui
             mInterMessageBoxe.reset();
         }
 
+        mQuests.clear();
         mMessageBoxes.clear();
         mStaticMessageBox = nullptr;
 
@@ -86,7 +89,10 @@ namespace MWGui
 
         if (mInterMessageBoxe != nullptr && mInterMessageBoxe->mMarkedToDelete)
         {
-            mLastButtonPressed = mInterMessageBoxe->readPressedButton();
+            if (!mInterMessageBoxe->isQuest())
+                mLastButtonPressed = mInterMessageBoxe->readPressedButton();
+            else if (!mQuests.empty())
+                mQuests.pop_front();
             mInterMessageBoxe->setVisible(false);
             mInterMessageBoxe.reset();
             MWBase::Environment::get().getInputManager()->changeInputMode(
@@ -127,12 +133,31 @@ namespace MWGui
         mStaticMessageBox = nullptr;
     }
 
+    void MessageBoxManager::queueQuest(QuestNotification notice)
+    {
+        if (mMenus)
+            mQuests.push_back(std::move(notice));
+    }
+
+    bool MessageBoxManager::showNextQuest()
+    {
+        if (mInterMessageBoxe || mQuests.empty())
+            return false;
+        const auto& quest = mQuests.front();
+        mInterMessageBoxe = std::make_unique<InteractiveMessageBox>(
+            *this, quest.mText, std::vector<std::string>{}, false, 0, &quest);
+        return true;
+    }
+
     bool MessageBoxManager::createInteractiveMessageBox(
         std::string_view message, const std::vector<std::string>& buttons, bool immediate, int defaultFocus)
     {
         if (mInterMessageBoxe != nullptr)
         {
-            Log(Debug::Warning) << "Warning: replacing an interactive message box that was not answered yet";
+            // Script prompts take priority. The interrupted notification stays
+            // at the front of the queue until the player acknowledges it.
+            if (!mInterMessageBoxe->isQuest())
+                Log(Debug::Warning) << "Warning: replacing an interactive message box that was not answered yet";
             mInterMessageBoxe->setVisible(false);
         }
 
@@ -218,8 +243,10 @@ namespace MWGui
     }
 
     InteractiveMessageBox::InteractiveMessageBox(MessageBoxManager& parMessageBoxManager, const std::string& message,
-        const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus)
-        : WindowModal(MWBase::Environment::get().getWindowManager()->isGuiMode()
+        const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus, const QuestNotification* quest)
+        : WindowModal(parMessageBoxManager.menus() && buttons.size() <= 10
+                ? ""
+                : MWBase::Environment::get().getWindowManager()->isGuiMode()
                 ? "openmw_interactive_messagebox_notransp.layout"
                 : "openmw_interactive_messagebox.layout")
         , mMessageBoxManager(parMessageBoxManager)
@@ -228,6 +255,58 @@ namespace MWGui
         , mImmediate(immediate)
         , mControllerFocus(0)
     {
+        mMarkedToDelete = false;
+        if (parMessageBoxManager.menus() && buttons.size() <= 10)
+        {
+            mQuest = quest != nullptr;
+            mView = parMessageBoxManager.menus()(*mMainWidget,
+                quest ? "menus/generic/quest_added.xml" : "menus/message_menu.xml");
+            if (!mView)
+                throw std::runtime_error("Missing game message menu");
+            const auto bind = [&](const std::string& name) {
+                auto* button = mView->button(name);
+                if (!button)
+                    throw std::runtime_error("Missing message menu button " + name);
+                button->eventMouseButtonClick += MyGUI::newDelegate(this, &InteractiveMessageBox::mousePressed);
+                mButtons.push_back(button);
+            };
+            if (quest)
+            {
+                std::string heading = quest->mFirst && !quest->mFinished ? mView->string("_questadded") : quest->mTitle;
+                if (heading.size() >= 2 && heading.front() == '"' && heading.back() == '"')
+                    heading = heading.substr(1, heading.size() - 2);
+                mView->set("questaddedmenu", "user0", heading);
+                mView->set("questaddedmenu", "user1", heading == quest->mTitle ? std::string{} : quest->mTitle);
+                mView->set("questaddedmenu", "user2", quest->mDate);
+                mView->set("questaddedmenu", "user3", quest->mText);
+                mView->set("questaddedmenu", "user4", quest->mIcon);
+                mView->set("questaddedmenu", "user5", mView->string("_ok"));
+                bind("qadd_button");
+            }
+            else
+            {
+                const auto expand = [](const std::string& value) {
+                    return MyGUI::TextIterator::getOnlyText(MyGUI::LanguageManager::getInstance().replaceTags(value))
+                        .asUTF8();
+                };
+                mView->set("message_text", "string", expand(message));
+                for (std::size_t i = 0; i < std::max<std::size_t>(1, buttons.size()); ++i)
+                {
+                    const auto name = "button_" + std::to_string(i + 1);
+                    mView->set(name, "visible", 2);
+                    mView->set(name, "string", buttons.empty() ? mView->string("_ok") : expand(buttons[i]));
+                    bind(name);
+                }
+            }
+            mDefaultFocus = defaultFocus < mButtons.size() ? defaultFocus : 0;
+            mControllerFocus = mDefaultFocus;
+            mDisableGamepadCursor = Settings::gui().mControllerMenus;
+            const auto size = MyGUI::RenderManager::getInstance().getViewSize();
+            onResChange(size.width, size.height);
+            setVisible(true);
+            return;
+        }
+
         int textPadding = 10; // padding between text-widget and main-widget
         int textButtonPadding = 10; // padding between the text-widget und the button-widget
         int buttonLeftPadding = 10; // padding between the buttons if horizontal
@@ -396,6 +475,15 @@ namespace MWGui
         setVisible(true);
     }
 
+    void InteractiveMessageBox::onResChange(int width, int height)
+    {
+        if (mView)
+        {
+            setCoord(0, 0, width, height);
+            mView->render(width, height);
+        }
+    }
+
     MyGUI::Widget* InteractiveMessageBox::getDefaultKeyFocus()
     {
         if (mDefaultFocus < mButtons.size())
@@ -431,6 +519,8 @@ namespace MWGui
             if (button == widget)
             {
                 mButtonPressed = index;
+                if (mQuest)
+                    return;
                 mMessageBoxManager.onButtonPressed(mButtonPressed);
                 if (!mImmediate)
                     return;
@@ -475,6 +565,8 @@ namespace MWGui
             setControllerFocus(mButtons, mControllerFocus, false);
             mControllerFocus = wrap(mControllerFocus, mButtons.size(), -1);
             setControllerFocus(mButtons, mControllerFocus, true);
+            if (mView)
+                MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons[mControllerFocus]);
         }
         else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_DOWN || arg.button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT)
         {
@@ -486,6 +578,8 @@ namespace MWGui
             setControllerFocus(mButtons, mControllerFocus, false);
             mControllerFocus = wrap(mControllerFocus, mButtons.size(), 1);
             setControllerFocus(mButtons, mControllerFocus, true);
+            if (mView)
+                MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons[mControllerFocus]);
         }
 
         return true;

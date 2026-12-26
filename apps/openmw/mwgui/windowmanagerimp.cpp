@@ -525,8 +525,9 @@ namespace MWGui
             mRuntime->mWindows.push_back(std::move(journal));
         }
 
+        const MenuFactory menus{ mMenuAssets ? mMenuAssets->mCreateView : nullptr, mResourceSystem->getVFS() };
         mRuntime->mMessageBoxManager = std::make_unique<MessageBoxManager>(
-            mStore->get<ESM::GameSetting>().find("fMessageTimePerChar")->mValue.getFloat());
+            mStore->get<ESM::GameSetting>().find("fMessageTimePerChar")->mValue.getFloat(), menus);
 
         auto spellBuyingWindow = std::make_unique<SpellBuyingWindow>();
         mRuntime->mGuiModeStates[GM_SpellBuying] = GuiModeState(spellBuyingWindow.get());
@@ -1001,6 +1002,12 @@ namespace MWGui
         updateVisible();
     }
 
+    void WindowManager::queueQuestNotification(QuestNotification notice)
+    {
+        if (mRuntime && mRuntime->mMessageBoxManager)
+            mRuntime->mMessageBoxManager->queueQuest(std::move(notice));
+    }
+
     void WindowManager::showHudEvent(HudEventKind kind, std::string text)
     {
         if (mRuntime && mRuntime->mHud)
@@ -1204,6 +1211,13 @@ namespace MWGui
                 if (window->isVisible())
                     window->onFrame(frameDuration);
         }
+
+        // Wait for dialogue, blocking scripts, loading and other modals to
+        // finish before displaying journal entries in their original order.
+        if (mRuntime->mMessageBoxManager && !isGuiMode() && mRuntime->mCurrentModals.empty()
+            && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running
+            && mRuntime->mMessageBoxManager->showNextQuest())
+            updateVisible();
 
         // Make sure message boxes are always in front
         // This is an awful workaround for a series of awfully interwoven issues that couldn't be worked around

@@ -1,5 +1,11 @@
 #include <games/oblivion/world/game.hpp>
-#include <games/oblivion/world/game.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
+#include <apps/openmw/mwbase/inputmanager.hpp>
+#include <apps/openmw/mwinput/actions.hpp>
+#include <apps/openmw/mwworld/datetimemanager.hpp>
+#include <components/esm4/loadqust.hpp>
+
+#include <format>
 #include "windows.hpp"
 #include "../audio/music.hpp"
 #include "hotkeys.hpp"
@@ -20,6 +26,58 @@
 
 namespace Oblivion
 {
+    void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
+        const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished)
+    {
+        auto* windows = dynamic_cast<MWGui::WindowManager*>(MWBase::Environment::get().getWindowManagerOrNull());
+        if (!windows)
+            return;
+
+        // Ordinals are relative to the recorded stage. Reading those ordinals
+        // avoids reevaluating conditions after a result script changes state.
+        std::string body;
+        std::uint32_t ordinal = 0;
+        for (const auto& entry : quest.mJournalEntries)
+        {
+            if (entry.mStage != update.mStage)
+                continue;
+            if (!std::ranges::binary_search(update.mEntries, ordinal++) || entry.mText.empty())
+                continue;
+            if (!body.empty())
+                body += "\n";
+            body += entry.mText;
+        }
+        if (body.empty() && !finished)
+            return;
+
+        using namespace MWInput;
+        static constexpr std::pair<std::string_view, int> bindings[]{
+            { "&sUActnForward;", A_MoveForward }, { "&sUActnBack;", A_MoveBackward },
+            { "&sUActnSldleft;", A_MoveLeft }, { "&sUActnSldright;", A_MoveRight },
+            { "&sUActnActivate;", A_Activate }, { "&sUActnMenumode;", A_Inventory },
+            { "&sUActnRun;", A_Run }, { "&sUActnCrouch;", A_Sneak },
+            { "&sUActnCast;", A_ToggleSpell }, { "&sUActnRdyitem;", A_ToggleWeapon },
+            { "&sUActnUse;", A_Use }, { "&sUActnBlock;", A_Block },
+        };
+        for (const auto& [token, action] : bindings)
+        {
+            auto pos = body.find(token);
+            if (pos == std::string::npos)
+                continue;
+            const auto input = MWBase::Environment::get().getInputManager();
+            const auto key = input->getActionKeyBindingName(action);
+            while (pos != std::string::npos)
+            {
+                body.replace(pos, token.size(), key);
+                pos = body.find(token, pos + key.size());
+            }
+        }
+        const auto date = world.getTimeManager()->getEpochTimeStamp();
+        const auto icon = quest.mFileName.empty() ? "quest/icon_miscellaneous.dds" : quest.mFileName;
+        windows->queueQuestNotification({ quest.mQuestName, std::move(body), "menus/icons/" + icon,
+            std::format("{}/{}/{}", date.mMonth + 1, date.mDay, date.mYear), first, finished });
+    }
+
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows)
     {
         MWWorld::Game::setLockpickPrompt(world, [&windows](const MWWorld::LockpickRequest& request) {

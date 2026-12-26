@@ -5,6 +5,7 @@
 
 namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct TradeRules; struct DialogueRules; struct ConsoleRules; }
 namespace MWWorld { class World; }
+namespace ESM4 { struct Quest; struct RuntimeQuestJournalStage; }
 
 namespace Oblivion
 {
@@ -14,6 +15,8 @@ namespace Oblivion
     const MWGui::ContainerRules& containerRules();
     const MWGui::ConsoleRules& consoleRules();
     const MWGui::DialogueRules& dialogueRules();
+    void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
+        const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished);
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows);
 }
 

@@ -14,6 +14,7 @@
 #include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <games/oblivion/mechanics/combatselection.hpp>
 #include <games/oblivion/mechanics/oblivionquestguidance.hpp>
+#include <games/oblivion/ui/windows.hpp>
 
 #include <components/settings/values.hpp>
 #include <components/esm4/aiconditions.hpp>
@@ -2204,13 +2205,9 @@ namespace MWWorld
                 const bool visible = !update->mEntries.empty();
                 const bool first = std::ranges::none_of(state.mJournal, [](const auto& entry) { return !entry.mEntries.empty(); });
                 state.mJournal.push_back(std::move(*update));
-                if (visible)
-                    if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
-                    {
-                        const bool finished = isOblivionQuestFinished(mWorld, *this, *definition, state);
-                        const char* label = finished ? "Quest complete" : first ? "Quest started" : "Quest updated";
-                        windows->showHudEvent(MWGui::HudEventKind::Quest, std::string(label) + "  " + definition->mQuestName);
-                    }
+                if (visible && MWBase::Environment::get().getWindowManagerOrNull())
+                    Oblivion::notifyQuest(mWorld, *definition, state.mJournal.back(), first,
+                        isOblivionQuestFinished(mWorld, *this, *definition, state));
             }
         if (const auto programs = mQuestResults.find(quest); programs != mQuestResults.end())
             for (const auto& program : programs->second)

@@ -15,6 +15,15 @@ namespace MWGui
         mLayoutName = layout;
 
         mPrefix = MyGUI::utility::toString(this, "_");
+        // A game-supplied modal builds its children from the session's own
+        // resources. It still participates in ordinary focus and input routing.
+        if (layout.empty())
+        {
+            mMainWidget = MyGUI::Gui::getInstance().createWidgetReal<MyGUI::Widget>(
+                {}, 0, 0, 1, 1, MyGUI::Align::Stretch, "Modal", mPrefix + mainWindow);
+            mListWindowRoot.push_back(mMainWidget);
+            return;
+        }
         mListWindowRoot = MyGUI::LayoutManager::getInstance().loadLayout(mLayoutName, mPrefix);
 
         const std::string mainName = mPrefix + mainWindow;

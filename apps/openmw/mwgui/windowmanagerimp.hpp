@@ -162,6 +162,7 @@ namespace MWGui
             bool (*mHasSpell)(const MWWorld::ESMStore&, const ESM::RefId&) = nullptr;
             int (*mItemCharge)(const MWWorld::ESMStore&, const MWWorld::Ptr&) = nullptr;
         };
+        void queueQuestNotification(QuestNotification notice);
         void configure(GameWindows windows) { mGameWindows = std::move(windows); }
 
         class RetainedRuntime

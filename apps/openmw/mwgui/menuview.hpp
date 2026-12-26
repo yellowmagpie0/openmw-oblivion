@@ -34,4 +34,17 @@ namespace MWGui
     };
 
     using CreateMenuView = std::unique_ptr<MenuView> (*)(MyGUI::Widget&, const VFS::Manager&, std::string_view);
+
+    struct MenuFactory
+    {
+        CreateMenuView mCreate = nullptr;
+        const VFS::Manager* mVfs = nullptr;
+
+        explicit operator bool() const { return mCreate && mVfs; }
+
+        std::unique_ptr<MenuView> operator()(MyGUI::Widget& parent, std::string_view path) const
+        {
+            return *this ? mCreate(parent, *mVfs, path) : nullptr;
+        }
+    };
 }
