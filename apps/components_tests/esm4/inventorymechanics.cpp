@@ -1,6 +1,7 @@
 #include <components/esm4/alchemy.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/ui/lockpickrules.hpp>
+#include <games/oblivion/ui/persuasionrules.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <games/oblivion/rules/training.hpp>
 #include <components/esm4/inventory.hpp>
@@ -667,5 +668,77 @@ TEST(OblivionLessons, AbsentCountAndInvalidSavedCounters)
     {
         player.mActorValues[ESM4::TrainingCountKey] = value;
         EXPECT_THROW(ESM4::lessonsTaken(player), std::invalid_argument);
+    }
+}
+
+TEST(OblivionPersuasion, WheelUsesTheAuthoredQuadrantsAndNoCentralAction)
+{
+    using namespace Oblivion::Persuasion;
+    EXPECT_EQ(hit(0.f, -.6f), Admire);
+    EXPECT_EQ(hit(.6f, .05f), Joke);
+    EXPECT_EQ(hit(.05f, .6f), Coerce);
+    EXPECT_EQ(hit(-.6f, 0.f), Boast);
+    EXPECT_EQ(hit(0.f, 0.f), -1);
+    EXPECT_EQ(hit(1.f, 1.f), -1);
+}
+
+TEST(OblivionPersuasion, OneOfEachReactionAndOnlyOneUsePerRound)
+{
+    using namespace Oblivion::Persuasion;
+    Round round;
+    round.prepare(31, 25, 50);
+    auto attitudes = round.mReactions;
+    std::sort(attitudes.begin(), attitudes.end());
+    EXPECT_EQ(attitudes, (std::array{ -2, -1, 1, 2 }));
+    EXPECT_FALSE(round.start(round.mLimit, 17));
+    ASSERT_TRUE(round.start(10, 17));
+    EXPECT_FALSE(round.start(10, 123));
+    const auto sizes = round.mSizes;
+    ASSERT_TRUE(round.rotate());
+    EXPECT_EQ(round.mSizes[1], sizes[0]);
+    EXPECT_FALSE(round.rotate());
+    for (int i = 0; i < ActionCount; ++i)
+    {
+        ASSERT_TRUE(round.selectable(i));
+        EXPECT_EQ(round.score(i) > 0, round.mReactions[i] > 0);
+        const auto before = round.mSizes;
+        round.choose(i, 42);
+        EXPECT_FALSE(round.selectable(i));
+        EXPECT_EQ(round.choose(i, 42), 0);
+        EXPECT_EQ(round.mSizes[0], before[3]);
+        EXPECT_EQ(round.mPlaying, i < ActionCount - 1);
+    }
+    EXPECT_EQ(round.decay(10), 0);
+    ASSERT_TRUE(round.start(10, 18));
+    EXPECT_TRUE(round.selectable(0));
+    EXPECT_TRUE(round.rotate());
+}
+
+TEST(OblivionPersuasion, RankPerksDecayAndCaps)
+{
+    using namespace Oblivion::Persuasion;
+    Round novice;
+    Round master;
+    novice.prepare(51, 5, 40);
+    master.prepare(51, 100, 40);
+    EXPECT_EQ(novice.mReactions, master.mReactions);
+    ASSERT_TRUE(novice.start(20, 8));
+    ASSERT_TRUE(master.start(20, 8));
+    EXPECT_FALSE(novice.rotate());
+    EXPECT_EQ(novice.decay(1.5f), 0);
+    EXPECT_EQ(novice.decay(.5f), 1);
+    EXPECT_EQ(master.decay(2.f), 0);
+    EXPECT_EQ(master.decay(2.f), 1);
+    EXPECT_LT(master.bribeCost(5), novice.bribeCost(5));
+    EXPECT_EQ(master.bribeGain(99), 1);
+    EXPECT_EQ(master.bribeGain(100), 0);
+    for (int i = 0; i < ActionCount; ++i)
+    {
+        EXPECT_GE(master.score(i), novice.score(i));
+        master.choose(i, 40);
+        if (novice.score(i) > 0)
+            EXPECT_EQ(novice.choose(i, novice.mLimit - 1), 1);
+        else
+            EXPECT_EQ(novice.choose(i, 0), 0);
     }
 }

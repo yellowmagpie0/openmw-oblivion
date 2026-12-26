@@ -337,6 +337,9 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/levelpage.cpp
         ui/conversation.cpp
         ui/trainingpage.cpp
+        ui/menusprite.hpp
+        ui/persuasionrules.hpp
+        ui/persuasion.cpp
         ui/reading.cpp
         ui/booklayout.hpp
         ui/booklayout.cpp

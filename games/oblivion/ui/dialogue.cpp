@@ -31,6 +31,11 @@ namespace Oblivion
 
     bool playMenuResponse(const MWWorld::Ptr& speaker, std::string_view topic, bool showText)
     {
+        return playMenuResponse(speaker, topic, showText, nullptr);
+    }
+
+    bool playMenuResponse(const MWWorld::Ptr& speaker, std::string_view topic, bool showText, std::string* subtitle)
+    {
         auto& env = MWBase::Environment::get();
         auto* world = dynamic_cast<MWWorld::World*>(env.getWorldOrNull());
         auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
@@ -48,7 +53,12 @@ namespace Oblivion
             env.getSoundManager()->say(speaker, VFS::Path::Normalized(files.front()));
         }
         if (files.empty() || showText || Ui::dialogueSubtitles())
-            env.getWindowManager()->messageBox(info->mResponses.front().mText, MWGui::ShowInDialogueMode_Never);
+        {
+            if (subtitle)
+                *subtitle = info->mResponses.front().mText;
+            else
+                env.getWindowManager()->messageBox(info->mResponses.front().mText, MWGui::ShowInDialogueMode_Never);
+        }
         return true;
     }
 

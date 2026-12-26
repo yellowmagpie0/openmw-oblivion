@@ -707,9 +707,11 @@ namespace MWGui
 
         if (menus && mMenuAssets->mCreateWindow)
         {
+            // This service has no independent legacy window to adapt.
+            mRuntime->mGuiModeStates.try_emplace(GM_Persuasion);
             for (auto& [mode, state] : mRuntime->mGuiModeStates)
             {
-                if (state.mWindows.empty())
+                if (state.mWindows.empty() && mode != GM_Persuasion)
                     continue;
                 if (auto window = mMenuAssets->mCreateWindow(menus, mode, state.mWindows, *mRuntime->mInventoryWindow))
                 {

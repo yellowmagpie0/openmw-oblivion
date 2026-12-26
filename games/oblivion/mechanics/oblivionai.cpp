@@ -2775,10 +2775,8 @@ namespace MWMechanics
                             return value(windows->containsMode(MWGui::GM_Race));
                         if (menu == ESM4::ScriptQuery::DialogueMenu)
                             return value(windows->containsMode(MWGui::GM_Dialogue));
-                        // Persuasion has no independent shared mode. Its
-                        // absence is known outside GUI; an active view needs
-                        // an explicit native persuasion-menu binding.
-                        if (menu == ESM4::ScriptQuery::PersuasionMenu && !windows->isGuiMode()) return value(0);
+                        if (menu == ESM4::ScriptQuery::PersuasionMenu)
+                            return value(windows->containsMode(MWGui::GM_Persuasion));
                         return ESM4::ConditionValue::unsupported();
                     }
                     case ESM4::FUN_GetScriptVariable:

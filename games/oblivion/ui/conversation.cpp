@@ -153,10 +153,11 @@ namespace Oblivion::Ui
                         mServices.push_back({ tile, mode, check });
                 };
                 const int flags = actor.getClass().getServices(actor);
-                service("dialog_persuade", GM_Dialogue, Manager::Any, false);
+                const auto* npc = actor.getType() == ESM::REC_NPC_4 ? actor.get<ESM4::Npc>()->mBase : nullptr;
+                service("dialog_persuade", GM_Persuasion, Manager::Any,
+                    npc && !(npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_NoPersuasion));
                 service("dialog_barter", GM_Barter, Manager::Barter, flags & ESM::NPC::AllItems);
-                service("dialog_training", GM_Training, Manager::Training, actor.getType() == ESM::REC_NPC_4
-                    && (actor.get<ESM4::Npc>()->mBase->mAIData.aiFlags & ESM::NPC::Training));
+                service("dialog_training", GM_Training, Manager::Training, npc && (npc->mAIData.aiFlags & ESM::NPC::Training));
                 service("dialog_goodbye", GM_None, Manager::Any, true);
                 mService = -1;
             }
