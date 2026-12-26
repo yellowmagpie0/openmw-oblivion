@@ -1,6 +1,7 @@
 #include "playermenu.hpp"
 #include "panel.hpp"
 #include "inventorypage.hpp"
+#include "magicpage.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -92,7 +93,7 @@ namespace Oblivion::Ui
                     switch (sPages[mIndex])
                     {
                         case GW_Inventory: page = createInventoryPage(*mMainWidget, mMenus, mInventory); break;
-                        case GW_Magic: mSharedWindow = &mSpells; break;
+                        case GW_Magic: page = createMagicPage(*mMainWidget, mMenus, mSpells); break;
                         case GW_Stats: mSharedWindow = &mStats; break;
                         case GW_Map: mSharedWindow = &mMap; break;
                         default: break;

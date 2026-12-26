@@ -118,6 +118,14 @@ namespace MWGui
         mSpellView->setModel(new SpellModel(MWMechanics::getPlayer(), mFilterEdit->getCaption()));
     }
 
+    void SpellWindow::selectSpell(const Spell& spell)
+    {
+        if (spell.mType == Spell::Type_EnchantedItem)
+            onEnchantedItemSelected(spell.mItem, spell.mActive);
+        else
+            onSpellSelected(spell.mId);
+    }
+
     void SpellWindow::onEnchantedItemSelected(MWWorld::Ptr item, bool alreadyEquipped)
     {
         MWWorld::Ptr player = MWMechanics::getPlayer();
@@ -303,10 +311,7 @@ namespace MWGui
         if (nextIndex != currentIndex)
         {
             const Spell& selectedSpell = mSpellView->getModel()->getItem(nextIndex);
-            if (selectedSpell.mType == Spell::Type_EnchantedItem)
-                onEnchantedItemSelected(selectedSpell.mItem, selectedSpell.mActive);
-            else
-                onSpellSelected(selectedSpell.mId);
+            selectSpell(selectedSpell);
         }
     }
 

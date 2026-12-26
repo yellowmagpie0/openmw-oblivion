@@ -1,0 +1,244 @@
+#include "magicpage.hpp"
+#include "effectpopup.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwgui/presentationrules.hpp>
+#include <apps/openmw/mwgui/spellwindow.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
+#include <components/misc/strings/algorithm.hpp>
+#include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
+
+#include <MyGUI_Window.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <format>
+#include <set>
+
+namespace Oblivion::Ui
+{
+    namespace
+    {
+        using namespace MWGui;
+
+        constexpr std::array<std::string_view, 4> sHeaders{
+            "magic_greater_header", "magic_lesser_header", "magic_spells_header", "magic_scrolls_header"
+        };
+
+        struct Entry
+        {
+            Spell mSpell;
+            int mGroup = 0;
+            int mTab = 1;
+            std::vector<EffectLine> mEffects;
+            std::string mMagnitude;
+            std::string mTime;
+            std::string mSource;
+        };
+
+        class MagicPage final : public ListPanel
+        {
+            SpellWindow& mSpells;
+            EffectPopup mPopup;
+            std::vector<Entry> mEntries;
+            bool mDescending = false;
+            bool mSortCost = false;
+
+            void addSpells(MWBase::World& world)
+            {
+                SpellModel model(world.getPlayerPtr());
+                model.update();
+                for (std::size_t i = 0; i < model.getItemCount(); ++i)
+                {
+                    Entry row;
+                    row.mSpell = model.getItem(static_cast<int>(i));
+                    std::span<const ESM4::SpellEffect> effects;
+                    if (row.mSpell.mType == Spell::Type_EnchantedItem)
+                    {
+                        effects = effectsForItem(row.mSpell.mItem);
+                        row.mGroup = 4;
+                    }
+                    else if (const auto* spell = world.getStore().get<ESM4::Spell>().search(row.mSpell.mId);
+                             spell && spell->mData)
+                    {
+                        effects = spell->mEffects;
+                        const auto type = spell->mData->mType;
+                        row.mGroup = type == ESM4::SpellData::Power ? 1 : type == ESM4::SpellData::LesserPower ? 2 : 3;
+                    }
+                    else
+                        continue;
+                    // The range tabs in the archive are target, touch, self.
+                    // Multi-effect spells are available under each applicable range.
+                    const auto matches = [this](const ESM4::SpellEffect& effect) {
+                        return effect.mRange <= 2 && static_cast<int>(4 - effect.mRange) == mTab;
+                    };
+                    if (mTab != 1 && !std::ranges::any_of(effects, matches))
+                        continue;
+                    row.mTab = mTab == 1 && !effects.empty() ? 4 - static_cast<int>(effects.front().mRange) : mTab;
+                    row.mEffects = mPopup.describe(effects, row.mSpell.mNativeDescription);
+                    mEntries.push_back(std::move(row));
+                }
+            }
+
+            void addActive(MWBase::World& world)
+            {
+                const auto* rules = presentationRules(world);
+                if (!rules)
+                    return;
+                std::set<ESM::RefId> seen;
+                for (const auto& active : rules->mActive(world))
+                {
+                    const auto* spell = world.getStore().get<ESM4::Spell>().search(active.mId);
+                    if (!spell || !seen.insert(active.mId).second)
+                        continue;
+                    const auto details = rules->mDisplay(world, active.mId);
+                    auto lines = mPopup.describe(spell->mEffects, details.mDescription);
+                    for (std::size_t i = 0; i < lines.size(); ++i)
+                    {
+                        Entry row;
+                        row.mTab = 5;
+                        row.mSource = active.mName;
+                        row.mSpell.mName = lines[i].mText;
+                        row.mSpell.mId = active.mId;
+                        row.mEffects.push_back(std::move(lines[i]));
+                        const auto& effect = spell->mEffects[i];
+                        if (effect.mMagnitude)
+                            row.mMagnitude = std::to_string(effect.mMagnitude);
+                        if (active.mRemaining)
+                            row.mTime = std::to_string(static_cast<int>(std::ceil(*active.mRemaining)));
+                        mEntries.push_back(std::move(row));
+                    }
+                }
+            }
+
+            void sortEntries()
+            {
+                std::stable_sort(mEntries.begin(), mEntries.end(), [&](const Entry& a, const Entry& b) {
+                    if (a.mGroup != b.mGroup)
+                        return a.mGroup < b.mGroup;
+                    const auto& lhs = mDescending ? b.mSpell : a.mSpell;
+                    const auto& rhs = mDescending ? a.mSpell : b.mSpell;
+                    if (mSortCost && lhs.mCostColumn != rhs.mCostColumn)
+                    {
+                        if (lhs.mCostColumn.size() != rhs.mCostColumn.size())
+                            return lhs.mCostColumn.size() < rhs.mCostColumn.size();
+                        return lhs.mCostColumn < rhs.mCostColumn;
+                    }
+                    return Misc::StringUtils::ciLess(lhs.mName, rhs.mName);
+                });
+            }
+
+            void sortBy(bool cost)
+            {
+                mDescending = mSortCost == cost ? !mDescending : cost;
+                mSortCost = cost;
+                mSelected = mTop = 0;
+                sortEntries();
+                redraw();
+            }
+
+            void populate() override
+            {
+                leave();
+                mEntries.clear();
+                auto& world = *MWBase::Environment::get().getWorld();
+                if (mTab == 5)
+                    addActive(world);
+                else
+                    addSpells(world);
+                sortEntries();
+                mCount = static_cast<int>(mEntries.size());
+                mView->set("magicmenu", "user0", mTab);
+                mView->set("magicmenu", "user5", mCount);
+                mView->set("magic_list_contents", "user0", mCount);
+                const float power = MWMechanics::oblivionCombatSpellPower(world, world.getPlayerPtr());
+                mView->set("magicmenu", "user6", std::format("{:.0f}%", power * 100));
+            }
+
+            std::string_view header(int index) const override
+            {
+                const int group = mEntries[index].mGroup;
+                if (group && group != mEntries[index - 1].mGroup)
+                    return sHeaders[group - 1];
+                return {};
+            }
+
+            void display(int index, const std::string& tile, MyGUI::Button*) override
+            {
+                const auto& row = mEntries[index];
+                const auto& spell = row.mSpell;
+                const auto count = spell.mCount > 1 ? " (" + std::to_string(spell.mCount) + ")" : "";
+                mView->set(tile, "user1", spell.mName + count);
+                mView->set(tile, "user3", row.mMagnitude);
+                mView->set(tile, "user4", row.mTime);
+                mView->set(tile, "user5", spell.mCostColumn);
+                mView->set(tile, "user6", row.mEffects.empty() ? "" : row.mEffects.front().mIcon);
+                mView->set(tile, "user7", row.mGroup);
+                mView->set(tile, "user8", 2);
+                mView->set(tile, "user9", row.mTab - 1);
+                mView->set(tile, "user10", spell.mSelected ? 2 : 1);
+                mView->set(tile, "user11", index);
+            }
+
+            void activate(int index) override
+            {
+                if (mTab == 5)
+                    return;
+                mSpells.selectSpell(mEntries[index].mSpell);
+                populate();
+                redraw();
+            }
+
+            void hover(int index) override
+            {
+                const auto& row = mEntries[index];
+                mPopup.show(*mView, "magic_background", "entry" + std::to_string(index - mTop),
+                    row.mEffects, row.mSource);
+            }
+
+            void leave() override { mPopup.hide(); }
+
+        public:
+            MagicPage(MyGUI::Widget& parent, MenuFactory menus, SpellWindow& spells)
+                : ListPanel(parent, menus, "menus/main/magic_menu.xml")
+                , mSpells(spells)
+                , mPopup(*mHost, menus)
+            {
+                makeTabs("magic_tabs_p", 5);
+                makeList("magic_item_template", "magic_list_contents", 6, "magic_scroll_bar");
+                mHeaderStep = 81;
+                bind("magic_p1234_header_top", [this] { sortBy(false); });
+                bind("magic_cost_icon", [this] { sortBy(true); });
+            }
+
+            void open() override
+            {
+                populate();
+                Panel::open();
+            }
+
+            void close() override
+            {
+                mEntries.clear();
+                mCount = 0;
+                Panel::close();
+            }
+
+            void redraw() override
+            {
+                for (auto name : sHeaders)
+                    mView->set(name, "visible", 1);
+                const auto group = mEntries.empty() ? 0 : mEntries[std::clamp(mTop, 0, firstFor(mCount - 1))].mGroup;
+                mView->set("magic_headers_top", "_headernum", group);
+                ListPanel::redraw();
+            }
+        };
+    }
+
+    std::unique_ptr<Panel> createMagicPage(MyGUI::Widget& parent, MWGui::MenuFactory menus, MWGui::SpellWindow& spells)
+    {
+        return std::make_unique<MagicPage>(parent, menus, spells);
+    }
+}

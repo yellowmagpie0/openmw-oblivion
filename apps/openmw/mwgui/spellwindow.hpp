@@ -17,6 +17,7 @@ namespace MWGui
         SpellWindow(DragAndDrop* drag);
 
         void updateSpells();
+        void selectSpell(const Spell& spell);
 
         void onFrame(float dt) override;
 
