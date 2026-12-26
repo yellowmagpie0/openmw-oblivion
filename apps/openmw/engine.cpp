@@ -4,6 +4,7 @@
 
 #include <cerrno>
 #include <chrono>
+#include <cstdlib>
 #include <future>
 #include <optional>
 #include <system_error>
@@ -916,6 +917,12 @@ void OMW::Engine::prepareEngine()
     // hack fix for https://github.com/openscenegraph/OpenSceneGraph/issues/1028
     if (!osg::isGLExtensionSupported(exts.contextID, "NV_framebuffer_multisample_coverage"))
         exts.glRenderbufferStorageMultisampleCoverageNV = nullptr;
+
+    // OSG 3.6.5 calls glTexStorage2D a second time when a post-processing
+    // attachment reuses a pooled texture after a load or resolution change.
+    // Use mutable storage for this context unless explicitly configured.
+    if (Settings::postProcessing().mEnabled && !std::getenv("OSG_GL_TEXTURE_STORAGE"))
+        exts.isTextureStorageEnabled = false;
 #endif
 
     osg::ref_ptr<osg::Group> guiRoot = new osg::Group;
