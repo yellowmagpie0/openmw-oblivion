@@ -120,6 +120,8 @@ add_library(oblivion-resources STATIC
     ui/oblivionui.hpp
     ui/tilemenu.cpp
     ui/tilemenu.hpp
+    ui/creditlist.cpp
+    ui/creditlist.hpp
 )
 target_link_libraries(oblivion-resources PUBLIC components oblivion-conditions)
 

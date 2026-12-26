@@ -183,6 +183,7 @@ list(APPEND UNITTEST_SRC_FILES
     obscript/frontend.cpp
     resource/testoblivionui.cpp
     resource/testtilemenu.cpp
+    resource/testcreditlist.cpp
     sceneutil/actorragdollpose.cpp
     sceneutil/nifscenetraversal.cpp
     sceneutil/riggeometry.cpp
