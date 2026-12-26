@@ -2167,7 +2167,10 @@ namespace MWWorld
             placesFound = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(placesFound), 1);
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             {
-                windows->showHudEvent(MWGui::HudEventKind::Discovery, "Discovered  " + marker->mFullName);
+                const auto* text = setting("sDiscoveredText");
+                const auto* prefix = text ? std::get_if<std::string>(&text->mData) : nullptr;
+                windows->showHudEvent(MWGui::HudEventKind::Discovery,
+                    prefix && !prefix->empty() ? *prefix + " " + marker->mFullName : marker->mFullName);
             }
             trace("discovered ref=" + key.serialize() + " location=" + marker->mFullName);
         }
@@ -6500,7 +6503,7 @@ namespace MWWorld
                         const auto id = mStore.findEsm4FormKey("sMapMarkerAdded");
                         const auto* setting = id ? mStore.search<ESM4::GameSetting>(*id) : nullptr;
                         const auto* message = setting ? std::get_if<std::string>(&setting->mData) : nullptr;
-                        windows->messageBox(message ? *message : "Map marker added.");
+                        windows->messageBox(message ? *message : marker->mFullName);
                     }
                 }
                 trace("showmap ref=" + key->serialize() + " flags="

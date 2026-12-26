@@ -341,6 +341,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/tileview.hpp
         ui/loading.cpp
         ui/loading.hpp
+        ui/compass.cpp
+        ui/compass.hpp
         ui/itemdetails.hpp
         ui/characterdata.cpp
         ui/characterdata.hpp

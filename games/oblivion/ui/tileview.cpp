@@ -1,3 +1,4 @@
+#include "compass.hpp"
 #include "tileview.hpp"
 #include "tilemenu.hpp"
 
@@ -33,7 +34,7 @@ namespace Oblivion::Ui
     {
         using Tile = TileMenu::Tile;
 
-        class View final : public MWGui::MenuView
+        class View : public MWGui::MenuView
         {
             const VFS::Manager& mVfs;
             TileMenu mMenu;
@@ -595,12 +596,28 @@ namespace Oblivion::Ui
                 mRendering = false;
             }
         };
+
+        class HudView final : public View
+        {
+            Compass mCompass;
+
+        public:
+            using View::View;
+
+            void render(int width, int height) override
+            {
+                mCompass.update(*this);
+                View::render(width, height);
+            }
+        };
     }
 
     std::unique_ptr<MWGui::MenuView> createView(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)
     {
         try
         {
+            if (path == "menus/main/hud_main_menu.xml")
+                return std::make_unique<HudView>(parent, vfs, path);
             return std::make_unique<View>(parent, vfs, path);
         }
         catch (const std::exception& e)
