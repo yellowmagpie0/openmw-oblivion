@@ -117,18 +117,25 @@ namespace MWWorld
         return definition;
     }
 
+    std::size_t knownOblivionIngredientEffects(MWBase::World& world)
+    {
+        const auto* native = dynamic_cast<const World*>(&world);
+        const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
+        if (!combat) return 0;
+        const auto skill = combat->getPlayerIntegerValue(ESM4::AV::Alchemy); // Native Alchemy.
+        const auto mastery = resolveOblivionFatigueSettings(world.getStore()).mMastery;
+        std::size_t known = 1;
+        for (std::size_t i = 0; i < 3; ++i)
+            if (skill >= mastery.mMinimumSkill[i]) ++known;
+        return known;
+    }
+
     std::string describeOblivionIngredient(MWBase::World& world, const ConstPtr& item)
     {
         const auto& store = world.getStore();
         const auto* ingredient = store.get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
-        const auto* native = dynamic_cast<const World*>(&world);
-        const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
-        if (!ingredient || !combat) return {};
-        const auto skill = combat->getPlayerIntegerValue(ESM4::AV::Alchemy); // Native Alchemy.
-        const auto mastery = resolveOblivionFatigueSettings(store).mMastery;
-        std::size_t known = 1;
-        for (std::size_t i = 0; i < 3; ++i)
-            if (skill >= mastery.mMinimumSkill[i]) ++known;
+        if (!ingredient) return {};
+        const auto known = knownOblivionIngredientEffects(world);
         std::string result;
         for (std::size_t i = 0; i < std::min(known, ingredient->mEffects.size()); ++i)
             if (const auto* effect = ingredientEffectDefinition(store, ingredient->mEffects[i].mId))

@@ -60,7 +60,7 @@ namespace Oblivion::Ui
                     const auto info = MWWorld::describeOblivionPlayerSpell(world(), spell);
                     mEntries.push_back({ offer, spell.mFullName,
                         info.mCost ? std::format("{:.0f}", std::floor(*info.mCost)) : std::to_string(spell.mData->mCost),
-                        mPopup.describe(spell.mEffects, info.mDescription) });
+                        mPopup.describe(spell.mEffects, EffectPopup::Details::Spell) });
                 }
                 std::ranges::stable_sort(mEntries, [](const Entry& a, const Entry& b) {
                     return Misc::StringUtils::ciLess(a.mName, b.mName);

@@ -32,6 +32,7 @@ namespace MWWorld
     std::optional<ESM4::IngredientFatigueProfile> resolveOblivionIngredientHealthRestoration(
         const ESMStore& store, const ESM4::Ingredient& ingredient);
     bool consumeOblivionIngredient(MWBase::World& world, const Ptr& item, const Ptr& actor);
+    std::size_t knownOblivionIngredientEffects(MWBase::World& world);
     std::string describeOblivionIngredient(MWBase::World& world, const ConstPtr& item);
     void validateOblivionIngredientRestoration(const ESMStore& store, const ESM4::RuntimeState& state);
 

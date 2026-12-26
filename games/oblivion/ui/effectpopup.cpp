@@ -27,6 +27,7 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/misc/resourcehelpers.hpp>
+#include <components/misc/strings/algorithm.hpp>
 #include <components/vfs/manager.hpp>
 
 #include <MyGUI_RenderManager.h>
@@ -110,28 +111,81 @@ namespace Oblivion::Ui
         return {};
     }
 
+    // The stock desktop archive lists these labels in tab order in the
+    // magic menu's type trait. A localized strings.xml can supply them directly.
+    std::array<std::string, 3> rangeLabels(const MWGui::MenuFactory& menus, const MWGui::MenuView& view)
+    {
+        std::array<std::string, 3> result{ view.string("_self"), view.string("_touch"), view.string("_target") };
+        if (const auto* world = MWBase::Environment::get().getWorldOrNull())
+        {
+            constexpr std::array keys{ "sMagicRangeSelf", "sMagicRangeTouch", "sMagicRangeTarget" };
+            for (std::size_t i = 0; i < keys.size(); ++i)
+                if (auto label = textSetting(world->getStore(), keys[i]); !label.empty())
+                    result[i] = std::move(label);
+        }
+        if (std::ranges::none_of(result, &std::string::empty))
+            return result;
+        const VFS::Path::Normalized path("menus/main/magic_menu.xml");
+        if (!menus.mVfs->exists(path))
+            return result;
+        auto stream = menus.mVfs->get(path);
+        std::string line;
+        while (std::getline(*stream, line))
+        {
+            const auto marker = line.find("type (");
+            if (marker == std::string::npos || line.find("user9") == std::string::npos)
+                continue;
+            std::size_t from = marker + 6;
+            for (int i = 2; i >= 0; --i)
+            {
+                const auto to = line.find(',', from);
+                if (to == std::string::npos)
+                    break;
+                if (result[i].empty())
+                {
+                    result[i] = line.substr(from, to - from);
+                    Misc::StringUtils::trim(result[i]);
+                    if (!result[i].empty() && result[i][0] >= 'a' && result[i][0] <= 'z')
+                        result[i][0] -= 'a' - 'A';
+                }
+                from = to + 1;
+            }
+            break;
+        }
+        return result;
+    }
+
     EffectPopup::EffectPopup(MyGUI::Widget& parent, MWGui::MenuFactory menus)
         : mView(menus(parent, "menus/main/magic_popup_menu.xml"))
         , mVfs(*menus.mVfs)
     {
+        if (!mView)
+            return;
+        mLabels.mRanges = rangeLabels(menus, *mView);
+        mLabels.mArea = mView->string("_area");
+        mLabels.mDuration = mView->string("_duration");
+        if (const auto* world = MWBase::Environment::get().getWorldOrNull())
+        {
+            const auto label = [&](std::string_view key) { return textSetting(world->getStore(), key); };
+            mLabels.mPoints = { label("sMagicEffectItemPointsSingular"), label("sMagicEffectItemPointsPlural") };
+            mLabels.mSeconds = { label("sMagicEffectItemSecondsSingular"), label("sMagicEffectItemSecondsPlural") };
+            mLabels.mFor = label("sMagicEffectItemFor");
+            mLabels.mIn = label("sMagicEffectItemIn");
+            mLabels.mOn = label("sMagicEffectItemOn");
+            mLabels.mFeet = label("sMagicEffectItemFeet");
+        }
         hide();
     }
 
     std::vector<EffectLine> EffectPopup::describe(
-        std::span<const ESM4::SpellEffect> effects, std::string_view description, bool onlyKnown) const
+        std::span<const ESM4::SpellEffect> effects, Details details) const
     {
         std::vector<EffectLine> lines;
         const auto& store = MWBase::Environment::get().getWorld()->getStore().get<ESM4::EffectSetting>();
         for (std::size_t i = 0; i < effects.size(); ++i)
         {
             const auto& effect = effects[i];
-            while (description.starts_with('\n'))
-                description.remove_prefix(1);
-            if (onlyKnown && description.empty())
-                break;
-            const auto end = description.find('\n');
-            EffectLine line{ std::string(description.substr(0, end)), {}, {}, i };
-            description.remove_prefix(end == std::string_view::npos ? description.size() : end + 1);
+            EffectLine line{ {}, {}, {}, i };
             for (const auto& candidate : store)
             {
                 if (candidate.mEffectCode != effect.mId || store.search(candidate.mId) != &candidate
@@ -164,17 +218,10 @@ namespace Oblivion::Ui
                         line.mName.replace(pos, generic.size(), subject);
                     else
                         line.mName += " " + subject;
-                    if (line.mText.starts_with(candidate.mFullName))
-                        line.mText.replace(0, candidate.mFullName.size(), line.mName);
                 }
-                if (line.mText.empty())
-                {
-                    line.mText = line.mName;
-                    if (effect.mMagnitude)
-                        line.mText += " " + std::to_string(effect.mMagnitude);
-                    if (effect.mDuration && mView)
-                        line.mText += "  " + mView->string("_duration") + " " + std::to_string(effect.mDuration);
-                }
+                line.mText = details == Details::Name || effect.mScriptEffect ? line.mName
+                    : mLabels.describe(line.mName, effect, candidate.mData ? candidate.mData->mFlags : 0,
+                          details == Details::Spell);
                 if (const auto icon = effectIcon(MWBase::Environment::get().getWorld()->getStore(), effect.mId);
                     !icon.empty())
                     line.mIcon = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(icon), mVfs).value();
@@ -192,11 +239,12 @@ namespace Oblivion::Ui
         const auto effects = effectsForItem(item);
         const auto& id = item.getCellRef().getRefId();
         if (world.getStore().get<ESM4::Ingredient>().search(id))
-            return describe(effects, MWWorld::describeOblivionIngredient(world, item), true);
-        if (world.getStore().get<ESM4::Potion>().search(id))
-            return describe(effects, MWWorld::describeOblivionPotion(world, item));
+        {
+            const auto known = MWWorld::knownOblivionIngredientEffects(world);
+            return describe(std::span(effects).first(std::min(known, effects.size())), Details::Name);
+        }
         if (world.getStore().get<ESM4::Book>().search(id))
-            return describe(effects, MWWorld::describeOblivionScroll(world, item));
+            return describe(effects, Details::Spell);
         return describe(effects);
     }
 

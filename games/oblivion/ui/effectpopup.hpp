@@ -1,5 +1,7 @@
 #pragma once
 
+#include "effecttext.hpp"
+
 #include <apps/openmw/mwgui/menuview.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm/refid.hpp>
@@ -24,6 +26,7 @@ namespace Oblivion::Ui
     };
 
     std::string effectIcon(const MWWorld::ESMStore& store, std::uint32_t code);
+    std::array<std::string, 3> rangeLabels(const MWGui::MenuFactory& menus, const MWGui::MenuView& view);
     std::vector<ESM4::SpellEffect> effectsForRecord(const MWWorld::ESMStore& store, const ESM::RefId& id);
     std::vector<ESM4::SpellEffect> effectsForItem(const MWWorld::Ptr& item);
 
@@ -31,11 +34,13 @@ namespace Oblivion::Ui
     {
         std::unique_ptr<MWGui::MenuView> mView;
         const VFS::Manager& mVfs;
+        EffectLabels mLabels;
 
     public:
         EffectPopup(MyGUI::Widget& parent, MWGui::MenuFactory menus);
-        std::vector<EffectLine> describe(std::span<const ESM4::SpellEffect> effects,
-            std::string_view description = {}, bool onlyKnown = false) const;
+        enum class Details { Effect, Name, Spell };
+        std::vector<EffectLine> describe(
+            std::span<const ESM4::SpellEffect> effects, Details details = Details::Effect) const;
         std::vector<EffectLine> describe(const MWWorld::Ptr& item) const;
         void showItem(const MWGui::MenuView& source, std::string_view background, std::string_view row,
             const MWWorld::Ptr& item);

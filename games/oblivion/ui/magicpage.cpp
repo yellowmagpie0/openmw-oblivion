@@ -148,7 +148,7 @@ namespace Oblivion::Ui
                     if (mTab != 1 && !std::ranges::any_of(effects, matches))
                         continue;
                     row.mTab = mTab == 1 && !effects.empty() ? 4 - static_cast<int>(effects.front().mRange) : mTab;
-                    row.mEffects = mPopup.describe(effects, row.mSpell.mNativeDescription);
+                    row.mEffects = mPopup.describe(effects, EffectPopup::Details::Spell);
                     mEntries.push_back(std::move(row));
                 }
             }
@@ -190,8 +190,7 @@ namespace Oblivion::Ui
                             effects.push_back({ effect->mCode, static_cast<unsigned>(std::round(effect->mMagnitude)),
                                 0, static_cast<unsigned>(effect->mDuration), ESM4::SpellEffect::Self, effect->mActorValue, {} });
                     }
-                    const auto details = rules->mDisplay(world, active.mId);
-                    auto lines = mPopup.describe(effects, details.mDescription);
+                    auto lines = mPopup.describe(effects);
                     for (std::size_t i = 0; i < lines.size(); ++i)
                     {
                         Entry row;

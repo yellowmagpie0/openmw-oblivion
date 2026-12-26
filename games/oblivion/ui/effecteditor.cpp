@@ -1,13 +1,12 @@
 #include "effecteditor.hpp"
 
 #include "characterdata.hpp"
+#include "effectpopup.hpp"
 
 #include <games/oblivion/world/game.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <components/esm4/actorvalueids.hpp>
-#include <components/misc/strings/algorithm.hpp>
-#include <components/vfs/manager.hpp>
 
 #include <MyGUI_InputManager.h>
 
@@ -22,38 +21,6 @@ namespace Oblivion::Ui
         using Kind = ESM4::AltarKind;
         using Design = ESM4::MagicDesign;
         using Key = MyGUI::KeyCode;
-
-        // The stock desktop archive lists these labels in tab order in the
-        // magic menu's type trait. A localized strings.xml can supply them directly.
-        std::array<std::string, 3> rangeLabels(const MWGui::MenuFactory& menus, MWGui::MenuView& view)
-        {
-            std::array<std::string, 3> result{ view.string("_self"), view.string("_touch"), view.string("_target") };
-            auto stream = menus.mVfs->get(VFS::Path::Normalized("menus/main/magic_menu.xml"));
-            std::string line;
-            while (std::getline(*stream, line))
-            {
-                const auto marker = line.find("type (");
-                if (marker == std::string::npos || line.find("user9") == std::string::npos)
-                    continue;
-                std::size_t from = marker + 6;
-                for (int i = 2; i >= 0; --i)
-                {
-                    const auto to = line.find(',', from);
-                    if (to == std::string::npos)
-                        break;
-                    if (result[i].empty())
-                    {
-                        result[i] = line.substr(from, to - from);
-                        Misc::StringUtils::trim(result[i]);
-                        if (!result[i].empty() && result[i][0] >= 'a' && result[i][0] <= 'z')
-                            result[i][0] -= 'a' - 'A';
-                    }
-                    from = to + 1;
-                }
-                break;
-            }
-            return result;
-        }
 
         class EditorPage final : public Panel
         {
