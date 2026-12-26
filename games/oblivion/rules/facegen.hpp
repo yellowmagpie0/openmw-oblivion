@@ -1,6 +1,7 @@
 #ifndef OPENMW_COMPONENTS_ESM4_FACEGEN_H
 #define OPENMW_COMPONENTS_ESM4_FACEGEN_H
 
+#include <array>
 #include <cstdint>
 #include <istream>
 #include <string>
@@ -81,6 +82,23 @@ namespace ESM4
         float evaluate(const std::vector<float>& shape) const;
     };
 
+    struct FaceGenControl
+    {
+        std::string mName;
+        std::vector<float> mWeights;
+
+        float evaluate(const std::vector<float>& coefficients) const;
+        void adjust(std::vector<float>& coefficients, float difference) const;
+    };
+
+    struct FaceGenControls
+    {
+        // Symmetric shape, asymmetric shape, symmetric texture, asymmetric texture.
+        std::array<std::vector<FaceGenControl>, 4> mGroups;
+        FaceGenAgeControl mAge;
+    };
+
+    FaceGenControls loadFaceGenControls(std::istream& stream);
     FaceGenAgeControl loadFaceGenAgeControl(std::istream& stream);
     FaceGenTri loadFaceGenTri(std::istream& stream);
     FaceGenEgm loadFaceGenEgm(std::istream& stream);

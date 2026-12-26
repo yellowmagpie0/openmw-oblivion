@@ -44,8 +44,35 @@ TEST(Esm4FaceGen, ReadsAgeProjectionAfterLabelledControls)
     const auto control = ESM4::loadFaceGenAgeControl(stream);
     EXPECT_FLOAT_EQ(control.evaluate({ 4.f, 1.f }), 45.f);
     EXPECT_FLOAT_EQ(control.evaluate({}), 40.f);
+    std::istringstream labelled(data);
+    const auto controls = ESM4::loadFaceGenControls(labelled);
+    ASSERT_EQ(controls.mGroups.front().size(), 1);
+    EXPECT_EQ(controls.mGroups.front()[0].mName, "abc");
+    EXPECT_EQ(controls.mGroups.front()[0].mWeights.size(), 2);
+    ASSERT_EQ(controls.mGroups[2].size(), 1);
+    EXPECT_EQ(controls.mGroups[2][0].mWeights.size(), 1);
+    EXPECT_EQ(controls.mAge.mShapeWeights, control.mShapeWeights);
     std::istringstream truncated(data.substr(0, data.size() - 1));
     EXPECT_THROW(ESM4::loadFaceGenAgeControl(truncated), std::runtime_error);
+}
+
+TEST(Esm4FaceGen, LabelledProjectionKeepsUnrelatedFaceDetail)
+{
+    const ESM4::FaceGenControl axis{ {}, { 3.f, 4.f, 0.f } };
+    std::vector<float> shape{ 4.f, -3.f, 7.f };
+    EXPECT_FLOAT_EQ(axis.evaluate(shape), 0.f);
+    axis.adjust(shape, 10.f);
+    EXPECT_NEAR(axis.evaluate(shape), 10.f, 1e-5f);
+    EXPECT_NEAR(4.f * shape[0] - 3.f * shape[1], 25.f, 1e-5f);
+    EXPECT_FLOAT_EQ(shape[2], 7.f);
+    axis.adjust(shape, -10.f);
+    EXPECT_NEAR(shape[0], 4.f, 1e-5f);
+    EXPECT_NEAR(shape[1], -3.f, 1e-5f);
+    axis.adjust(shape, std::numeric_limits<float>::infinity());
+    EXPECT_NEAR(axis.evaluate(shape), 0.f, 1e-5f);
+    std::vector<float> empty;
+    axis.adjust(empty, 5.f);
+    EXPECT_NEAR(axis.evaluate(empty), 5.f, 1e-5f);
 }
 
 TEST(Esm4FaceGen, LoadsEgmShapeModes)

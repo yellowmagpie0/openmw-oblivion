@@ -95,32 +95,63 @@ namespace
 
 namespace ESM4
 {
-    FaceGenAgeControl loadFaceGenAgeControl(std::istream& stream)
+    FaceGenControls loadFaceGenControls(std::istream& stream)
     {
+        FaceGenControls result;
         constexpr std::string_view format = "CTL";
         expectHeader(stream, "FRCTL", "001");
         skip(stream, 2 * sizeof(std::uint32_t), format); // basis versions
         std::array<std::uint32_t, 4> dimensions;
         for (auto& size : dimensions)
             size = count(stream, format, sMaxMorphs);
-        for (const auto size : dimensions)
+        for (std::size_t i = 0; i < dimensions.size(); ++i)
         {
-            const auto controls = count(stream, format, sMaxMorphs);
-            for (std::uint32_t i = 0; i < controls; ++i)
+            auto& group = result.mGroups[i];
+            group.resize(count(stream, format, sMaxMorphs));
+            for (auto& control : group)
             {
-                skip(stream, size * sizeof(float), format);
-                skip(stream, count(stream, format, sMaxString), format);
+                control.mWeights.resize(dimensions[i]);
+                readBytes(stream, control.mWeights.data(), control.mWeights.size() * sizeof(float), format);
+                if (!std::ranges::all_of(control.mWeights, [](float value) { return std::isfinite(value); }))
+                    fail(format, "non-finite control weight");
+                control.mName = readString(stream, format);
             }
         }
         // The first demographic control is the all-populations age projection.
-        FaceGenAgeControl result;
-        result.mShapeWeights.resize(dimensions.front());
-        readBytes(stream, result.mShapeWeights.data(), result.mShapeWeights.size() * sizeof(float), format);
-        result.mOffset = read<float>(stream, format);
-        if (!std::isfinite(result.mOffset) || !std::all_of(result.mShapeWeights.begin(),
-                result.mShapeWeights.end(), [](float value) { return std::isfinite(value); }))
+        auto& age = result.mAge;
+        age.mShapeWeights.resize(dimensions.front());
+        readBytes(stream, age.mShapeWeights.data(), age.mShapeWeights.size() * sizeof(float), format);
+        age.mOffset = read<float>(stream, format);
+        if (!std::isfinite(age.mOffset)
+            || !std::ranges::all_of(age.mShapeWeights, [](float value) { return std::isfinite(value); }))
             fail(format, "non-finite age control");
         return result;
+    }
+
+    FaceGenAgeControl loadFaceGenAgeControl(std::istream& stream)
+    {
+        return loadFaceGenControls(stream).mAge;
+    }
+
+    float FaceGenControl::evaluate(const std::vector<float>& coefficients) const
+    {
+        float value = 0;
+        for (std::size_t i = 0; i < std::min(coefficients.size(), mWeights.size()); ++i)
+            value += coefficients[i] * mWeights[i];
+        return value;
+    }
+
+    void FaceGenControl::adjust(std::vector<float>& coefficients, float difference) const
+    {
+        // Move along this control's axis, preserving perpendicular detail.
+        // Age and the labelled controls need not have unit-length weights.
+        const float normSquared = evaluate(mWeights);
+        if (!std::isfinite(difference) || !std::isfinite(normSquared) || normSquared < 1e-8f)
+            return;
+        if (coefficients.size() < mWeights.size())
+            coefficients.resize(mWeights.size());
+        for (std::size_t i = 0; i < mWeights.size(); ++i)
+            coefficients[i] += mWeights[i] * (difference / normSquared);
     }
 
     float FaceGenAgeControl::evaluate(const std::vector<float>& shape) const
