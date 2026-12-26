@@ -8,6 +8,7 @@
 #include "oblivionjournalwindow.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/gameplayermenu.hpp>
 #include <apps/openmw/mwgui/inventorywindow.hpp>
@@ -20,7 +21,9 @@
 #include <MyGUI_LayerManager.h>
 #include <MyGUI_RenderManager.h>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 
 namespace Oblivion::Ui
 {
@@ -42,6 +45,7 @@ namespace Oblivion::Ui
             MyGUI::ImageBox* mPreview;
             static constexpr float sInitialAngle = -0.35f;
             float mAngle = sInitialAngle;
+            float mZoomOut = 0.f;
             int mLastX = 0;
             Panel* mPage = nullptr;
             int mAllowed = GW_ALL;
@@ -67,6 +71,28 @@ namespace Oblivion::Ui
             void startRotate(MyGUI::Widget*, int x, int, MyGUI::MouseButton)
             {
                 mLastX = x;
+            }
+
+            void framePreview()
+            {
+                mInventory.framePreview(std::lerp(sPlayerCamera.mDistance, 700.f, mZoomOut),
+                    std::lerp(sPlayerCamera.mTargetHeight, 68.f, mZoomOut));
+            }
+
+            void zoom(float delta)
+            {
+                const float next = std::clamp(mZoomOut + delta, 0.f, 1.f);
+                if (mZoomOut != next)
+                {
+                    mZoomOut = next;
+                    framePreview();
+                }
+            }
+
+            void wheelPreview(MyGUI::Widget*, int delta)
+            {
+                if (delta)
+                    zoom(delta > 0 ? -0.2f : 0.2f);
             }
 
             void rotate(MyGUI::Widget*, int x, int, MyGUI::MouseButton button)
@@ -126,6 +152,7 @@ namespace Oblivion::Ui
                         mPreview->setVisible(true);
                         positionPreview();
                         mInventory.showPreview(mPreview);
+                        framePreview();
                         mInventory.rotatePreview(mAngle);
                     }
                 }
@@ -145,6 +172,7 @@ namespace Oblivion::Ui
                 mPreview->setVisible(false);
                 mPreview->eventMouseButtonPressed += MyGUI::newDelegate(this, &PlayerMenu::startRotate);
                 mPreview->eventMouseDrag += MyGUI::newDelegate(this, &PlayerMenu::rotate);
+                mPreview->eventMouseWheel += MyGUI::newDelegate(this, &PlayerMenu::wheelPreview);
                 MyGUI::LayerManager::getInstance().attachToLayerNode("PlayerMenu", mMainWidget);
                 mMainWidget->setInheritsPick(true);
             }
@@ -264,6 +292,7 @@ namespace Oblivion::Ui
             {
                 hidePage();
                 mAngle = sInitialAngle;
+                mZoomOut = 0.f;
             }
 
             void onResChange(int width, int height) override
@@ -280,6 +309,24 @@ namespace Oblivion::Ui
             {
                 if (mPage)
                     mPage->update(dt);
+                if (!mPreview->getVisible() || MyGUI::InputManager::getInstance().isModalAny()
+                    || (mWheel && mWheel->selected() >= 0))
+                    return;
+                const auto input = MWBase::Environment::get().getInputManager();
+                if (!input->joystickLastUsed())
+                    return;
+                const auto axis = [&](SDL_GameControllerAxis id) {
+                    const float value = input->getControllerAxisValue(id);
+                    constexpr float deadZone = 0.2f;
+                    return std::abs(value) <= deadZone ? 0.f
+                        : (value - std::copysign(deadZone, value)) / (1.f - deadZone);
+                };
+                if (const float turn = axis(SDL_CONTROLLER_AXIS_RIGHTX); turn != 0.f)
+                {
+                    mAngle += turn * dt * 3.f;
+                    mInventory.rotatePreview(mAngle);
+                }
+                zoom(axis(SDL_CONTROLLER_AXIS_RIGHTY) * dt);
             }
 
             bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override

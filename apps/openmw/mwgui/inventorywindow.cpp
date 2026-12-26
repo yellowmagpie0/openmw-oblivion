@@ -593,6 +593,11 @@ namespace MWGui
         mPreview->setAngle(angle);
     }
 
+    void InventoryWindow::framePreview(float distance, float targetHeight)
+    {
+        mPreview->setFraming(distance, targetHeight);
+    }
+
     void InventoryWindow::showPreview(MyGUI::ImageBox* avatar)
     {
         if (!avatar)

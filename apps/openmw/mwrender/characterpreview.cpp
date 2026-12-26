@@ -382,6 +382,15 @@ namespace MWRender
         redraw();
     }
 
+    void InventoryPreview::setFraming(float distance, float targetHeight)
+    {
+        mPosition.set(0, distance, targetHeight);
+        mLookAt.set(0, 0, targetHeight);
+        const float scale = mNode->getScale().z();
+        mRTTNode->setViewMatrix(osg::Matrixf::lookAt(mPosition * scale, mLookAt * scale, osg::Vec3f(0, 0, 1)));
+        redraw();
+    }
+
     void InventoryPreview::setViewport(int sizeX, int sizeY)
     {
         sizeX = std::max(sizeX, 0);
@@ -513,8 +522,7 @@ namespace MWRender
 
         mNode->setScale(scale);
 
-        auto viewMatrix = osg::Matrixf::lookAt(mPosition * scale.z(), mLookAt * scale.z(), osg::Vec3f(0, 0, 1));
-        mRTTNode->setViewMatrix(viewMatrix);
+        setFraming(mPosition.y(), mLookAt.z());
     }
 
     // --------------------------------------------------------------------------------------------------

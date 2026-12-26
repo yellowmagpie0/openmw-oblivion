@@ -86,6 +86,7 @@ namespace MWRender
         void update(); // Render preview again, e.g. after changed equipment
         void setViewport(int sizeX, int sizeY);
         void setAngle(float angle);
+        void setFraming(float distance, float targetHeight);
 
         int getSlotSelected(int posX, int posY);
 
