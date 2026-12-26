@@ -164,6 +164,7 @@ namespace MWGui
             int (*mItemCharge)(const MWWorld::ESMStore&, const MWWorld::Ptr&) = nullptr;
         };
         void queueGameNotification(GameNotification notice);
+        void showSubtitle(std::string_view text, float duration, bool fromMenu);
         void configure(GameWindows windows) { mGameWindows = std::move(windows); }
 
         class RetainedRuntime

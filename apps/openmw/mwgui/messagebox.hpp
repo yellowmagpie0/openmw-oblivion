@@ -42,6 +42,7 @@ namespace MWGui
         MenuFactory menus() const { return mMenus; }
         ~MessageBoxManager();
         void onFrame(float frameDuration);
+        void showSubtitle(std::string_view text, float duration, bool fromMenu);
         void createMessageBox(std::string_view message, bool stat = false);
         void removeStaticMessageBox();
         bool createInteractiveMessageBox(std::string_view message, const std::vector<std::string>& buttons,
@@ -82,6 +83,8 @@ namespace MWGui
     private:
         MenuFactory mMenus;
         std::deque<GameNotification> mNotifications;
+        std::unique_ptr<MessageBox> mSubtitle;
+        bool mSubtitleFromMenu = false;
         std::vector<std::unique_ptr<MessageBox>> mMessageBoxes;
         std::unique_ptr<InteractiveMessageBox> mInterMessageBoxe;
         MessageBox* mStaticMessageBox;
@@ -93,10 +96,10 @@ namespace MWGui
     class MessageBox : public Layout
     {
     public:
-        MessageBox(MessageBoxManager& parMessageBoxManager, std::string_view message);
+        MessageBox(MessageBoxManager& parMessageBoxManager, std::string_view message, bool subtitle = false);
         const std::string& getMessage() { return mMessage; }
         int getHeight();
-        void update(int height);
+        void update(int height, bool serviceReply = false);
         void setVisible(bool value);
 
         float mCurrentTime;

@@ -298,7 +298,7 @@ namespace MWWorld
         };
         std::unique_ptr<ESM4::IdleTree> mIdleTree;
         bool mShowDialogSubtitles = false;
-        void showSpeechSubtitle(const ESM::FormKey& info, std::size_t response, const Ptr& speaker);
+        void showSpeechSubtitle(const ESM::FormKey& info, std::size_t response, const Ptr& speaker, double duration);
         double playNativeVoiceFiles(const Ptr& speaker, const ESM::FormKey& info, const std::vector<std::string>& files,
             const Ptr& listener);
         // Playback only: result scripts execute when Say starts, never from

@@ -59,6 +59,13 @@ namespace Oblivion
         }
     }
 
+    void showSubtitle(std::string_view text, double duration, bool fromMenu)
+    {
+        auto* manager = MWBase::Environment::get().getWindowManagerOrNull();
+        if (auto* windows = dynamic_cast<MWGui::WindowManager*>(manager))
+            windows->showSubtitle(text, static_cast<float>(duration), fromMenu);
+    }
+
     void notifySkillChange(const ESM4::Skill& skill, int before, int after)
     {
         if (after <= before || !skill.mIndex || !ESM4::AV::isSkill(*skill.mIndex))

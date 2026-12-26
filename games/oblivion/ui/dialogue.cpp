@@ -15,6 +15,7 @@
 
 #include "dialogue.hpp"
 #include "preferences.hpp"
+#include "windows.hpp"
 
 namespace Oblivion
 {
@@ -57,7 +58,11 @@ namespace Oblivion
             if (subtitle)
                 *subtitle = info->mResponses.front().mText;
             else
-                env.getWindowManager()->messageBox(info->mResponses.front().mText, MWGui::ShowInDialogueMode_Never);
+            {
+                const double duration = files.empty() ? 0
+                    : env.getSoundManager()->getSoundFileDuration(VFS::Path::Normalized(files.front()));
+                showSubtitle(info->mResponses.front().mText, duration, true);
+            }
         }
         return true;
     }

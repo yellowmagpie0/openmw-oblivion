@@ -46,6 +46,7 @@ namespace MWGui
         }
 
         mNotifications.clear();
+        mSubtitle.reset();
         mMessageBoxes.clear();
         mStaticMessageBox = nullptr;
 
@@ -68,6 +69,20 @@ namespace MWGui
 
     void MessageBoxManager::onFrame(float frameDuration)
     {
+        if (mSubtitle)
+        {
+            const bool paused = !mSubtitleFromMenu && MWBase::Environment::get().getWindowManager()->isGuiMode();
+            if (!paused)
+                mSubtitle->mCurrentTime += frameDuration;
+            if (mSubtitle->mCurrentTime >= mSubtitle->mMaxTime || (!mSubtitleFromMenu && !Settings::gui().mSubtitles))
+                mSubtitle.reset();
+            else
+            {
+                mSubtitle->setVisible(mVisible && !paused && !mInterMessageBoxe);
+                mSubtitle->update(0, mSubtitleFromMenu);
+            }
+        }
+
         for (auto it = mMessageBoxes.begin(); it != mMessageBoxes.end();)
         {
             (*it)->mCurrentTime += frameDuration;
@@ -99,6 +114,18 @@ namespace MWGui
             MWBase::Environment::get().getInputManager()->changeInputMode(
                 MWBase::Environment::get().getWindowManager()->isGuiMode());
         }
+    }
+
+    void MessageBoxManager::showSubtitle(std::string_view text, float duration, bool fromMenu)
+    {
+        mSubtitle.reset();
+        if (!mMenus || text.empty())
+            return;
+        mSubtitleFromMenu = fromMenu;
+        mSubtitle = std::make_unique<MessageBox>(*this, text, true);
+        mSubtitle->mMaxTime = duration > 0 ? duration : std::max(2.5f, text.size() * mMessageBoxSpeed);
+        mSubtitle->setVisible(mVisible);
+        mSubtitle->update(0, fromMenu);
     }
 
     void MessageBoxManager::createMessageBox(std::string_view message, bool stat)
@@ -205,11 +232,13 @@ namespace MWGui
     void MessageBoxManager::setVisible(bool value)
     {
         mVisible = value;
+        if (!value && mSubtitle)
+            mSubtitle->setVisible(false);
         for (const auto& messageBox : mMessageBoxes)
             messageBox->setVisible(value);
     }
 
-    MessageBox::MessageBox(MessageBoxManager& parMessageBoxManager, std::string_view message)
+    MessageBox::MessageBox(MessageBoxManager& parMessageBoxManager, std::string_view message, bool subtitle)
         : Layout(parMessageBoxManager.menus() ? "" : "openmw_messagebox.layout")
         , mCurrentTime(0)
         , mMaxTime(0)
@@ -228,10 +257,13 @@ namespace MWGui
             if (!mView)
                 throw std::runtime_error("Missing notification menu");
             mView->set("hudsubtitlemenu", "visible", 2);
-            mView->set("hudsubtitle_notice", "visible", 2);
+            const auto* label = subtitle ? "hudsubtitle_text" : "hudsubtitle_notice";
+            mView->set(label, "visible", 2);
+            if (subtitle)
+                mView->set(label, "user1", 100000); // Use the XML's bottom margin.
             mView->set("screen()", "cropx", 12);
             mView->set("screen()", "cropy", 12);
-            mView->set("hudsubtitle_notice", "string", MyGUI::TextIterator::getOnlyText(
+            mView->set(label, "string", MyGUI::TextIterator::getOnlyText(
                 MyGUI::LanguageManager::getInstance().replaceTags(mMessage)).asUTF8());
             return;
         }
@@ -241,13 +273,21 @@ namespace MWGui
         mMessageWidget->setCaptionWithReplacing(mMessage);
     }
 
-    void MessageBox::update(int height)
+    void MessageBox::update(int height, bool serviceReply)
     {
         MyGUI::IntSize gameWindowSize = MyGUI::RenderManager::getInstance().getViewSize();
         if (mView)
         {
             mMainWidget->setCoord(0, height, gameWindowSize.width, gameWindowSize.height);
             mView->render(gameWindowSize.width, gameWindowSize.height);
+            if (serviceReply)
+            {
+                // Service menus already hide the status bars. Use that space
+                // below the paper so a reply doesn't cover the Exit button.
+                const float bottom = gameWindowSize.height / mView->scale() - 20;
+                mView->set("hudsubtitle_text", "y", bottom - mView->number("hudsubtitle_text", "height"));
+                mView->render(gameWindowSize.width, gameWindowSize.height);
+            }
             return;
         }
         MyGUI::IntPoint pos;

@@ -174,7 +174,7 @@ namespace MWWorld
             const auto& [file, duration] = current.mResponses[current.mIndex];
             current.mRemaining = duration;
             MWBase::Environment::get().getSoundManager()->say(speaker, VFS::Path::Normalized(file));
-            showSpeechSubtitle(current.mInfo, current.mIndex, speaker);
+            showSpeechSubtitle(current.mInfo, current.mIndex, speaker, duration);
             ++speech;
         }
         ++mObjectUpdate;

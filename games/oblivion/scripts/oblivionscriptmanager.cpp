@@ -41,6 +41,7 @@
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadefsh.hpp>
 #include <components/esm4/loadgmst.hpp>
+#include <components/esm3/loadgmst.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadskil.hpp>
 #include <components/misc/resourcehelpers.hpp>
@@ -758,16 +759,28 @@ namespace MWWorld
         return {};
     }
 
-    void OblivionScriptManager::showSpeechSubtitle(const ESM::FormKey& info, std::size_t response, const Ptr& speaker)
+    void OblivionScriptManager::showSpeechSubtitle(
+        const ESM::FormKey& info, std::size_t response, const Ptr& speaker, double duration)
     {
-        if (!mShowDialogSubtitles || !Settings::gui().mSubtitles || speaker.isEmpty()
+        if (!Settings::gui().mSubtitles || speaker.isEmpty()
             || !speaker.isInCell() || !mWorld.getWorldScene().isCellActive(*speaker.getCell()))
             return;
+        // Scripted scenes can explicitly include distant speakers. Ambient
+        // speech uses the same voice attenuation radius as the sound manager.
+        if (!mShowDialogSubtitles)
+        {
+            const auto& settings = mStore.get<ESM::GameSetting>();
+            const float range = settings.find("fAudioVoiceDefaultMaxDistance")->mValue.getFloat()
+                * settings.find("fAudioMaxDistanceMult")->mValue.getFloat();
+            const auto offset = speaker.getRefData().getPosition().asVec3()
+                - mWorld.getPlayerPtr().getRefData().getPosition().asVec3();
+            if (offset.length2() > range * range)
+                return;
+        }
         const auto* record = mStore.search<ESM4::DialogInfo>(info);
         if (record && response < record->mResponses.size() && !record->mResponses[response].mText.empty())
         {
-            MWBase::Environment::get().getWindowManager()->messageBox(
-                record->mResponses[response].mText, MWGui::ShowInDialogueMode_Never);
+            Oblivion::showSubtitle(record->mResponses[response].mText, duration, false);
             trace("dialog-subtitle info=" + info.serialize() + " response=" + std::to_string(response));
         }
     }
@@ -795,7 +808,7 @@ namespace MWWorld
             manager->say(speaker, path);
         else
             manager->say(path);
-        showSpeechSubtitle(info, 0, speaker);
+        showSpeechSubtitle(info, 0, speaker, speech.mRemaining);
         mNativeSpeech.insert_or_assign(keyFor(speaker), std::move(speech));
         return duration;
     }
@@ -925,7 +938,8 @@ namespace MWWorld
         if (!voice.mFiles.empty())
         {
             const VFS::Path::Normalized path(voice.mFiles.front());
-            showSpeechSubtitle(*selected, 0, actor);
+            if (Settings::gui().mSubtitles)
+                showSpeechSubtitle(*selected, 0, actor, manager->getSoundFileDuration(path));
             if (actorVoice) manager->say(actor, path);
             else manager->say(path);
         }

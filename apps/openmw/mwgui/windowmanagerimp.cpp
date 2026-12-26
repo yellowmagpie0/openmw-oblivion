@@ -1056,6 +1056,12 @@ namespace MWGui
         updateVisible();
     }
 
+    void WindowManager::showSubtitle(std::string_view text, float duration, bool fromMenu)
+    {
+        if (mMenuAssets && mRuntime && mRuntime->mMessageBoxManager)
+            mRuntime->mMessageBoxManager->showSubtitle(text, duration, fromMenu);
+    }
+
     void WindowManager::queueGameNotification(GameNotification notice)
     {
         if (mRuntime && mRuntime->mMessageBoxManager)

@@ -172,7 +172,9 @@ namespace Oblivion::Ui
                 const int height = face->getDefaultHeight();
                 text->setFontHeight(std::max(1, pixels(height * mMenu.number(tile, "zoom", 100) / 100)));
                 const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
-                text->setTextAlign(MyGUI::Align::Left | MyGUI::Align::Top);
+                const auto alignment = wrap > 0 && mMenu.value(tile, "justify") == "center"
+                    ? MyGUI::Align::HCenter : MyGUI::Align::Left;
+                text->setTextAlign(alignment | MyGUI::Align::Top);
                 text->setSize(wrap > 0 ? wrap : 16384, 16384);
                 text->getSubWidgetText()->setWordWrap(wrap > 0);
                 const MyGUI::UString caption(mMenu.value(tile, "string"));
@@ -267,7 +269,8 @@ namespace Oblivion::Ui
                 {
                     // Leave room for the shadowed glyphs below the baseline
                     // of these bottom-aligned labels, above the icon strip.
-                    if (TileMenu::name(tile) == "hudinfo_name" || TileMenu::name(tile) == "hudinfo_dest")
+                    if (TileMenu::name(tile) == "hudinfo_name" || TileMenu::name(tile) == "hudinfo_dest"
+                        || TileMenu::name(tile) == "hudmain_region")
                         y -= MyGUI::FontManager::getInstance().getByName("ShadowFont")->getDefaultHeight() / 2.f;
                     const auto justify = mMenu.value(tile, "justify");
                     if (justify == "center")
@@ -311,8 +314,6 @@ namespace Oblivion::Ui
                             measure(tile);
                             const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
                             const bool centered = mMenu.value(tile, "justify") == "center" && wrap > 0;
-                            if (centered)
-                                label->setTextAlign(MyGUI::Align::HCenter | MyGUI::Align::Top);
                             label->getParent()->setCoord(pixels(clip.left), pixels(clip.top),
                                 pixels(clip.right - clip.left), pixels(clip.bottom - clip.top));
                             label->setCoord(pixels(x) - pixels(clip.left) - (centered ? (wrap - pixels(w)) / 2 : 0),
