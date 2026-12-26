@@ -6,6 +6,7 @@
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/loadkeym.hpp>
+#include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadskil.hpp>
 
 #include <format>
@@ -150,6 +151,77 @@ namespace Oblivion
         }
     }
 
+    std::string unavailableItem(std::string_view name)
+    {
+        const auto windows = MWBase::Environment::get().getWindowManagerOrNull();
+        if (!windows)
+            return std::string(name);
+        if (name.empty())
+            name = windows->getGameSettingString("sMagic", {});
+        const auto none = windows->getGameSettingString("Interface:None", {});
+        if (name.empty() || none.empty())
+            return std::string(name.empty() ? none : name);
+        return std::format("{} ({})", name, none);
+    }
+
+    // Some releases keep the complete sentences in the executable. With
+    // no GMST override, show the installed labels and the actual amounts.
+    void notifyMagicCost(const MWWorld::ESMStore& store, float available, float cost)
+    {
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        auto message = Ui::textSetting(store, "sMagicCastInsufficientMagicka");
+        if (message.empty())
+            message = std::format("{} {:.0f}   {} {:.0f}", windows->getGameSettingString("sDerivedAttributeNameMagicka", {}),
+                available, windows->getGameSettingString("sCastCost", {}), cost);
+        windows->messageBox(message);
+    }
+
+    void notifySkillRequired(const MWWorld::ESMStore& store, unsigned skill, int current, unsigned required)
+    {
+        auto message = Ui::textSetting(store, "sMagicCastInsufficientSkill");
+        const auto name = Ui::skillLabel(store, skill);
+        if (message.empty())
+            message = std::format("{} {} / {}", name, current, required);
+        else
+            Misc::StringUtils::replaceAll(message, "%s", name);
+        MWBase::Environment::get().getWindowManager()->messageBox(message);
+    }
+
+    void notifyMagicka(const MWWorld::ESMStore& store, float current, float maximum, bool restored)
+    {
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        auto message = Ui::textSetting(store, restored ? "sWelkyndStoneMessage" : "sMagicAlreadyFull");
+        if (message.empty())
+            message = std::format("{} {:.0f} / {:.0f}", windows->getGameSettingString("sDerivedAttributeNameMagicka", {}),
+                current, maximum);
+        windows->messageBox(message);
+    }
+
+    void notifyPowerUsed(const MWWorld::ESMStore& store, std::string_view power)
+    {
+        auto message = Ui::textSetting(store, "sMagicCastPowerUsed");
+        if (message.empty())
+            message = std::format("{} (0 / 1)", power);
+        MWBase::Environment::get().getWindowManager()->messageBox(message);
+    }
+
+    void notifySilenced(const MWWorld::ESMStore& store)
+    {
+        auto message = Ui::textSetting(store, "sMagicCastSilenced");
+        if (message.empty())
+        {
+            const auto& effects = store.get<ESM4::EffectSetting>();
+            for (const auto& effect : effects)
+                if (effect.mEffectCode == ESM::fourCC("SLNC") && effects.search(effect.mId) == &effect)
+                {
+                    message = effect.mFullName;
+                    break;
+                }
+        }
+        if (!message.empty())
+            MWBase::Environment::get().getWindowManager()->messageBox(message);
+    }
+
     void notifyLevelReady(int nextLevel)
     {
         auto& env = MWBase::Environment::get();
@@ -228,7 +300,9 @@ namespace Oblivion
             const auto& vfs = *MWBase::Environment::get().getResourceSystem()->getVFS();
             const Ui::TileMenu menu(vfs, "menus/message_menu.xml");
             for (const auto& [id, tag] : { std::pair{ "sBack", "_back" }, { "sNext", "_next" },
-                     { "sOK", "_ok" }, { "sCancel", "_cancel" }, { "sDone", "_done" } })
+                     { "sOK", "_ok" }, { "sCancel", "_cancel" }, { "sDone", "_done" },
+                     { "sMagic", "_magic" }, { "sCastCost", "_cost" },
+                     { "sDerivedAttributeNameMagicka", "_magicka" } })
             {
                 if (Ui::textSetting(store, id).empty())
                     result.emplace(id, menu.string(tag));

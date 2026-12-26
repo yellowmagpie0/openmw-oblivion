@@ -13,12 +13,11 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/luamanager.hpp>
-#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 #include <components/debug/debuglog.hpp>
-#include <components/esm3/loadgmst.hpp>
 #include <games/oblivion/rules/actorvalues.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadmisc.hpp>
@@ -27,7 +26,6 @@
 #include <cmath>
 #include <stdexcept>
 #include <string>
-#include <string_view>
 #include <utility>
 
 namespace MWWorld
@@ -51,13 +49,6 @@ namespace MWWorld
 
     namespace
     {
-        std::string message(const ESMStore& store, std::string_view key, std::string_view fallback)
-        {
-            if (const auto* setting = store.get<ESM::GameSetting>().search(key);
-                setting && setting->mValue.getType() == ESM::VT_String) return setting->mValue.getString();
-            return std::string(fallback);
-        }
-
         class WelkyndUse final : public Action
         {
         public:
@@ -89,8 +80,7 @@ namespace MWWorld
                 {
                     Log(Debug::Info) << "M16 Welkynd rejected: item=" << OblivionRole::WelkyndStone.serialize()
                         << " reason=magicka-full current=" << current << " maximum=" << maximum;
-                    MWBase::Environment::get().getWindowManager()->messageBox(message(store, "sMagicAlreadyFull",
-                        "Because your Magicka is at maximum, the Welkynd Stone remains charged."));
+                    Oblivion::notifyMagicka(store, current, maximum, false);
                     return;
                 }
                 const float restoration = maximum - current;
@@ -110,8 +100,7 @@ namespace MWWorld
                     << " before=" << current << " maximum=" << maximum << " restored=" << restoration << " count=1";
                 MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
                 debit->notify();
-                MWBase::Environment::get().getWindowManager()->messageBox(
-                    message(store, "sWelkyndStoneMessage", "Magicka restored."));
+                Oblivion::notifyMagicka(store, combat->getPlayerValue(ESM4::AV::Magicka), maximum, true);
             }
         };
     }

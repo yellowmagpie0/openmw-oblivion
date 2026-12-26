@@ -148,7 +148,7 @@ namespace Oblivion
                 return std::make_unique<MWWorld::ActionRead>(ptr);
             if (native && MWWorld::supportsOblivionScrollCast(world.getStore(), *native))
                 return std::make_unique<SelectNativeScroll>(ptr);
-            return std::make_unique<MWWorld::FailedAction>("You cannot use this scroll.");
+            return std::make_unique<MWWorld::FailedAction>(Oblivion::unavailableItem(ptr.getClass().getName(ptr)));
         }
 
         std::optional<std::string> describe(const MWWorld::ConstPtr& ptr, float mass, int value)

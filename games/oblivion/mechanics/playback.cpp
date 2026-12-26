@@ -1,3 +1,4 @@
+#include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <components/esm4/randomdraw.hpp>
@@ -1547,12 +1548,12 @@ namespace MWMechanics
                 {
                     if (service->getPlayerValue(ESM4::AV::Silence) > 0)
                     {
-                        windows->messageBox("You are silenced.");
+                        Oblivion::notifySilenced(store);
                         return false;
                     }
                     if (!key || !ownsSpell(*key) || (ordinary && !design))
                     {
-                        windows->messageBox("Select a supported spell or scroll from the magic menu.");
+                        windows->messageBox(Oblivion::unavailableItem(spell ? spell->mFullName : std::string{}));
                         return false;
                     }
                     if (greaterPower)
@@ -1560,7 +1561,7 @@ namespace MWMechanics
                         const auto time = world->getTimeStamp();
                         if (!service->canUsePlayerPower(*key, ESM4::elapsedGameHours(time.getDay(), time.getHour())))
                         {
-                            windows->messageBox("You can only cast Powers once per day");
+                            Oblivion::notifyPowerUsed(store, spell->mFullName);
                             if (charmPower) Log(Debug::Info) << "M16 Voice of the Emperor rejected: reason=daily-use";
                             else if (dementiaPower) Log(Debug::Info) << "M16 Blessing of Dementia rejected: reason=daily-use";
                             else if (fortifyPower) Log(Debug::Info) << "M16 Pilgrim's Grace rejected: reason=daily-use";
@@ -1576,10 +1577,8 @@ namespace MWMechanics
                     if (!greaterPower && !talosPower && !summonHaskill && (rank > 4
                         || service->getPlayerIntegerValue(skill) < int(rank * pointsPerSpellRank)))
                     {
-                        windows->messageBox(open || buoyancy ? "Your Alteration skill is too low to cast this spell."
-                            : touchCharm ? "Your Illusion skill is too low to cast this spell."
-                            : target ? "Your Destruction skill is too low to cast this spell."
-                            : "Your Restoration skill is too low to cast this spell.");
+                        Oblivion::notifySkillRequired(store, skill, service->getPlayerIntegerValue(skill),
+                            rank * pointsPerSpellRank);
                         return false;
                     }
                     if (design)
@@ -1594,7 +1593,7 @@ namespace MWMechanics
                         cost = 0.f;
                     if (service->getPlayerValue(ESM4::AV::Magicka) < cost)
                     {
-                        windows->messageBox("You do not have enough Magicka to cast this spell.");
+                        Oblivion::notifyMagicCost(store, service->getPlayerValue(ESM4::AV::Magicka), cost);
                         return false;
                     }
                 }
@@ -1735,9 +1734,14 @@ namespace MWMechanics
                     << " applied=" << update->mApplied << " health=" << service->getPlayerValue(ESM4::AV::Health)
                     << " magicka=" << service->getPlayerValue(ESM4::AV::Magicka);
                 if (!update->mApplied)
-                    windows->messageBox((greaterPower || talosPower) ? "The power could not be released."
-                        : scroll ? "The scroll could not be released."
-                                 : "You do not have enough Magicka to cast this spell.");
+                {
+                    const float available = service->getPlayerValue(ESM4::AV::Magicka);
+                    if (available < cast.mCost)
+                        Oblivion::notifyMagicCost(store, available, cast.mCost);
+                    else
+                        windows->messageBox(Oblivion::unavailableItem(
+                            scroll ? scroll->mFullName : spell ? spell->mFullName : std::string{}));
+                }
                 // Release ownership is committed before a hostile response can
                 // run authored combat callbacks. No callback can replay the transfer.
                 if (!touchTarget.isNull())
@@ -2054,7 +2058,9 @@ namespace MWMechanics
                 if (!bowKey || !ammoKey || ammo == inventory.end() || ammo->getCellRef().getCount() <= 0
                     || right->getClass().getItemHealth(*right) <= 0)
                 {
-                    if (player) MWBase::Environment::get().getWindowManager()->messageBox("Equip an unbroken bow and arrows to shoot.");
+                    if (player)
+                        MWBase::Environment::get().getWindowManager()->messageBox(
+                            Oblivion::unavailableItem(definition->mFullName));
                     return true;
                 }
                 const auto* ammunition = world->getStore().get<ESM4::Ammunition>().search(*ammoKey);
@@ -2062,7 +2068,9 @@ namespace MWMechanics
                     || !ammunition || !ammunition->mEnchantment.isZeroOrUnset()
                     || (ammunition->mData.mFlags & ~1u) != 0 || !ammunition->mAmmoEffects.empty())
                 {
-                    if (player) MWBase::Environment::get().getWindowManager()->messageBox("Use an ordinary bow and arrows.");
+                    if (player)
+                        MWBase::Environment::get().getWindowManager()->messageBox(
+                            Oblivion::unavailableItem(ammunition ? ammunition->mFullName : definition->mFullName));
                     return true;
                 }
                 const std::string bowGroup = !mController.mAnimation->hasAnimation("bowattack")

@@ -3,6 +3,7 @@
 
 #include <components/vfs/pathutil.hpp>
 
+#include <string>
 #include <string_view>
 
 namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct TradeRules; struct DialogueRules; struct ConsoleRules; }
@@ -24,6 +25,12 @@ namespace Oblivion
     void notifyLevelReady(int nextLevel);
     void notifyUsedKey(const MWWorld::ESMStore& store, const ESM::RefId& key, bool door);
     void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest);
+    std::string unavailableItem(std::string_view name);
+    void notifyMagicCost(const MWWorld::ESMStore& store, float available, float cost);
+    void notifySkillRequired(const MWWorld::ESMStore& store, unsigned skill, int current, unsigned required);
+    void notifyMagicka(const MWWorld::ESMStore& store, float current, float maximum, bool restored);
+    void notifyPowerUsed(const MWWorld::ESMStore& store, std::string_view power);
+    void notifySilenced(const MWWorld::ESMStore& store);
     void showSubtitle(std::string_view text, double duration, bool fromMenu);
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
         const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished);
