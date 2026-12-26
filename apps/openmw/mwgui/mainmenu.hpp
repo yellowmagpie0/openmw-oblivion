@@ -1,6 +1,7 @@
 #ifndef OPENMW_GAME_MWGUI_MAINMENU_H
 #define OPENMW_GAME_MWGUI_MAINMENU_H
 
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <thread>
@@ -34,13 +35,14 @@ namespace MWGui
         VideoWidget* mVideo;
         VFS::Path::Normalized mVideoPath;
         std::thread mThread;
-        bool mRunning;
+        std::atomic<bool> mRunning;
+        std::atomic<bool> mRestart{ false };
 
         void run();
 
     public:
         MenuVideo(const VFS::Manager* vfs, VFS::Path::Normalized video);
-        void resize(int w, int h);
+        void resize(int w, int h, bool fillMap);
         void commitFrame();
         ~MenuVideo();
     };

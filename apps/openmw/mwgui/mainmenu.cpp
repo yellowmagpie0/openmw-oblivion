@@ -36,6 +36,11 @@ namespace MWGui
         bool paused = false;
         while (mRunning)
         {
+            if (mRestart)
+            {
+                frameRateLimiter.limit();
+                continue;
+            }
             if (windowManager.isWindowVisible())
             {
                 if (paused)
@@ -43,9 +48,10 @@ namespace MWGui
                     mVideo->resume();
                     paused = false;
                 }
-                // If finished playing, start again
+                // Replacing the texture touches MyGUI widgets. Leave this
+                // to the UI thread, also when a resize coincides with EOF.
                 if (!mVideo->update())
-                    mVideo->playVideo(mVideoPath.value());
+                    mRestart = true;
             }
             else if (!paused)
             {
@@ -73,18 +79,31 @@ namespace MWGui
         mThread = std::thread([this] { run(); });
     }
 
-    void MenuVideo::resize(int screenWidth, int screenHeight)
+    void MenuVideo::resize(int screenWidth, int screenHeight, bool fillMap)
     {
         const bool stretch = Settings::gui().mStretchMenuBackground;
         mVideoBackground->setSize(screenWidth, screenHeight);
-        mVideo->autoResize(stretch);
+        // The title buttons sit just inside the decorative borders of
+        // the map movie. Keep both borders aligned with the viewport.
+        const int height = mVideo->getVideoHeight();
+        if (fillMap && !stretch && height > 0)
+        {
+            const int width = std::max(screenWidth, mVideo->getVideoWidth() * screenHeight / height);
+            mVideo->setCoord((screenWidth - width) / 2, 0, width, screenHeight);
+        }
+        else
+            mVideo->autoResize(stretch);
         mVideo->setVisible(true);
     }
 
     void MenuVideo::commitFrame()
     {
-        if (mVideo)
-            mVideo->commitFrame();
+        if (mRestart)
+        {
+            mVideo->playVideo(mVideoPath.value());
+            mRestart = false;
+        }
+        mVideo->commitFrame();
     }
 
     MenuVideo::~MenuVideo()
@@ -144,7 +163,7 @@ namespace MWGui
 
         updateMenu();
         if (mVideo)
-            mVideo->resize(w, h);
+            mVideo->resize(w, h, mTitle != nullptr);
         if (mGameDialog && mGameDialog->isVisible())
         {
             mTitle->setVisible(false);
@@ -342,7 +361,7 @@ namespace MWGui
             const auto& viewSize = MyGUI::RenderManager::getInstance().getViewSize();
             int screenWidth = viewSize.width;
             int screenHeight = viewSize.height;
-            mVideo->resize(screenWidth, screenHeight);
+            mVideo->resize(screenWidth, screenHeight, mTitle != nullptr);
         }
         else
         {
