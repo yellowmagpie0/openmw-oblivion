@@ -66,6 +66,44 @@ namespace
         EXPECT_GE(documents, 63);
     }
 
+    TEST_P(InstalledOblivionMenus, ExtendMagicPopupUsingTheLastInstalledEffectRow)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu menu(manager, "menus/main/magic_popup_menu.xml");
+        const auto* original = menu.find("magicpop_effect_8");
+        ASSERT_NE(original, nullptr);
+        menu.set(*original, "user0", "8");
+        menu.set(*original, "visible", "1");
+        menu.layout(1280, 960);
+        ASSERT_FALSE(menu.visible(*original));
+        ASSERT_EQ(menu.instantiate("magicpop_effect_8", "magicpop_background", "other"), nullptr);
+        for (int i = 9; i <= 12; ++i)
+        {
+            const auto name = "magicpop_effect_" + std::to_string(i);
+            const auto* row = menu.instantiate("magicpop_effect_8", "magicpop_contents", name);
+            ASSERT_NE(row, nullptr);
+            ASSERT_EQ(menu.parent(*row), menu.parent(*original));
+            EXPECT_TRUE(menu.visible(*row));
+            EXPECT_TRUE(menu.value(*row, "user0").empty());
+            menu.set(*row, "user0", std::to_string(i));
+        }
+        menu.layout(1280, 960);
+        for (int i = 9; i <= 12; ++i)
+        {
+            const auto prefix = "magicpop_effect_" + std::to_string(i) + "/magicpop_effect_8_";
+            const auto* text = menu.find(prefix + "text");
+            ASSERT_NE(text, nullptr);
+            EXPECT_EQ(menu.value(*text, "string"), std::to_string(i));
+            EXPECT_NE(menu.find(prefix + "icon"), nullptr);
+            const auto* divider = menu.find(prefix + "divider");
+            ASSERT_NE(divider, nullptr);
+            EXPECT_EQ(menu.value(*divider, "filename"), menu.value(*menu.find("magicpop_effect_8_divider"), "filename"));
+        }
+        EXPECT_EQ(menu.value(*menu.find("magicpop_effect_8_text"), "string"), "8");
+    }
+
     TEST(OblivionTiles, PrefabsForwardReferencesAndDynamicTextMetrics)
     {
         TileMenu menu([](std::string_view path) -> std::string {

@@ -32,6 +32,8 @@ namespace Oblivion::Ui
 
     class EffectPopup
     {
+        static constexpr std::size_t sFixedRows = 8; // magic_popup_menu.xml
+        std::size_t mRows = sFixedRows;
         std::unique_ptr<MWGui::MenuView> mView;
         const VFS::Manager& mVfs;
         EffectLabels mLabels;

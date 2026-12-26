@@ -39,7 +39,10 @@ namespace Oblivion::Ui
 {
     namespace
     {
-        constexpr std::size_t sEffectRows = 8; // magic_popup_menu.xml
+        std::string effectRow(std::size_t index)
+        {
+            return "magicpop_effect_" + std::to_string(index + 1);
+        }
     }
 
     std::vector<ESM4::SpellEffect> effectsForItem(const MWWorld::Ptr& item)
@@ -275,9 +278,7 @@ namespace Oblivion::Ui
             }
             else if (const auto* potion = store.get<ESM4::Potion>().search(poison))
                 name = potion->mFullName;
-            if (!name.empty() && effects.size() >= sEffectRows)
-                footer = footer.empty() ? name : name + "\n" + footer;
-            else if (!name.empty())
+            if (!name.empty())
                 effects.push_back({ name, "menus/icons/icon_poisoned_weapon.dds", name, effects.size() });
         }
         show(source, background, row, effects, footer);
@@ -297,9 +298,18 @@ namespace Oblivion::Ui
         const auto size = MyGUI::RenderManager::getInstance().getViewSize();
         const auto scale = source.scale();
         const auto anchor = source.bounds(row);
-        for (std::size_t i = 0; i < sEffectRows; ++i)
+        // The XML lists eight rows explicitly, but winning records include
+        // scrolls with nine effects and spells with twelve.
+        const auto last = effectRow(sFixedRows - 1);
+        while (mRows < lines.size() && mView->instantiate(last, "magicpop_contents", effectRow(mRows)))
+            ++mRows;
+        mView->reset("magicpop_background", "height");
+        mView->reset(last + "_text", "width");
+        for (std::size_t i = 0; i < mRows; ++i)
         {
-            const std::string tile = "magicpop_effect_" + std::to_string(i + 1);
+            const auto tile = effectRow(i);
+            mView->reset(tile, "height");
+            mView->reset(tile, "y");
             mView->set(tile, "visible", i < lines.size() ? 2 : 1);
             if (i < lines.size())
             {
@@ -317,6 +327,42 @@ namespace Oblivion::Ui
         mView->set("magicpopupmenu", "user1", 24);
         mView->setVisible(true);
         mView->render(size.width, size.height);
+        // Preserve the original row pitch wherever the text fits. Account
+        // for extra lines in a translated label before placing the next row.
+        const float height = mView->number("magicpopupmenu", "_item_height");
+        const float gap = mView->number("magicpopupmenu", "_buffer");
+        float y = mView->number(effectRow(0), "y");
+        float extra = 0;
+        float widest = mView->number(last + "_text", "width");
+        const auto count = std::min(mRows, lines.size());
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            const auto tile = effectRow(i);
+            const auto label = i < sFixedRows ? tile + "_text" : tile + "/" + last + "_text";
+            const float h = std::max(height, mView->number(label, "height"));
+            if (i >= sFixedRows)
+            {
+                widest = std::max(widest, mView->number(label, "width"));
+                extra += height + gap;
+            }
+            if (h > height)
+            {
+                mView->set(tile, "height", h);
+                extra += h - height;
+            }
+            if (extra > 0)
+                mView->set(tile, "y", y);
+            y += h + gap;
+        }
+        if (extra > 0)
+        {
+            // Feed the maximum back into the XML width expression so the
+            // same padding and width limits apply to additional effects.
+            if (count > sFixedRows)
+                mView->set(last + "_text", "width", widest);
+            mView->set("magicpop_background", "height", mView->number("magicpop_background", "height") + extra);
+            mView->render(size.width, size.height);
+        }
         // Centered workbenches leave less space on the right than the
         // inventory page. Measure the full parchment before clipping.
         const float limit = size.width / scale - mView->number("magicpop_background", "width") - 12;

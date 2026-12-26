@@ -171,6 +171,23 @@ namespace Oblivion::Ui
             }
         }
 
+        // Some menus supply a fixed set of rows instead of a template.
+        // Reuse their trait programs, never runtime bindings or cached
+        // values from the original row.
+        void repeatRow(const Tile& source, Tile& owner)
+        {
+            if (mTiles.size() >= 16384)
+                throw std::runtime_error("Excessive menu size");
+            auto& tile = mTiles.emplace_back();
+            tile.mName = source.mName;
+            tile.mType = source.mType;
+            tile.mTraits = source.mTraits;
+            tile.mParent = &owner;
+            owner.mChildren.push_back(&tile);
+            for (const auto* child : source.mChildren)
+                repeatRow(*child, tile);
+        }
+
         const Tile* resolve(const Tile& tile, std::string_view src) const
         {
             if (src == "me()" || src == "me")
@@ -357,11 +374,19 @@ namespace Oblivion::Ui
     {
         const auto it = mData->mTemplates.find(lowerCase(name));
         auto* owner = const_cast<Tile*>(find(parentName));
-        if (!owner || it == mData->mTemplates.end() || find(instance))
+        if (!owner || find(instance))
             return nullptr;
         const auto index = owner->mChildren.size();
         const auto first = mData->mTiles.size();
-        mData->parse(mData->mLoad, *owner, *it->second, 0);
+        if (it != mData->mTemplates.end())
+            mData->parse(mData->mLoad, *owner, *it->second, 0);
+        else
+        {
+            const auto* row = find(name);
+            if (!row || row->mParent != owner || row->mType != "rect")
+                return nullptr;
+            mData->repeatRow(*row, *owner);
+        }
         if (owner->mChildren.size() == index)
             return nullptr;
         const auto* child = owner->mChildren[index];
