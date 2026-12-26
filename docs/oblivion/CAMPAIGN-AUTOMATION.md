@@ -24,6 +24,13 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 66 stalled after 66 chapters. The fourth brother stood
+between supports in the north alcove. Six dagger attempts stalled
+across two Deep saves. Approaching from the south worked in runs
+760 and 762 but needed a retry in 762. Runs 763 and 764 took the
+north angle and cast three Flares each. Both verified FourthBrother
+and Freed on the first attempt.
+
 Main CTest 65 stopped at dawn after 61 chapters. A Mythic Dawn
 acolyte (022E44) pursued Bendu to the shrine and killed him six
 times across the two arrival saves. Run 758 defended before speaking

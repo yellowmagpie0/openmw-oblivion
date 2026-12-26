@@ -2111,7 +2111,7 @@ def last_brethren(g):
     west = north = by_crates = False
     if not close.search(g.since(0)):
         x, y = location('098207')
-        orc_x = x
+        orc_x, orc_y = x, y
         west = x < 700
         north = 700 <= x < 1250 and y > 2450
         by_crates = 700 <= x < 1100 and 2250 < y <= 2450
@@ -2161,9 +2161,28 @@ def last_brethren(g):
         g.move('step 519 2327 -420', interrupt=close)
         if not close.search(g.since(0)):
             g.move('step 376 2419 -420', interrupt=close)
+    # The dagger catches on the timbers. Cast through the gap from the north.
+    wedged = north and math.hypot(orc_x - 1006, orc_y - 2602) < 32
+    if wedged:
+        g.move('step 1095 2690 -402')
+        g.key('Tab')
+        time.sleep(1)
+        g.click(854,456)
+        time.sleep(.5)
+        g.key('Escape')
     g.move('aim 098207 60')
     g.shot('orc')
-    g.kill('098207', 58, reach=124, counter=True)
+    dead = 'actor=' + FORM + '098207 killer=dynamic:player'
+    if wedged:
+        for _ in range(4):
+            if dead in g.since(0):
+                break
+            pos = g.move('aim 098207 58')
+            g.key('c')
+            g.wait(pos, 'native cast release: spell=' + FORM + '0a97df applied=1', 6)
+            time.sleep(1.7)
+    if not wedged or dead not in g.since(0):
+        g.kill('098207', 58, reach=124, counter=True)
     if not sentry_first:
         g.save('FourthBrother')
         if sentry_west and not west:

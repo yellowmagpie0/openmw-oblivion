@@ -2117,7 +2117,26 @@ class DeliveryTest(unittest.TestCase):
             with patch.object(course.time, 'sleep'):
                 course.last_brethren(g)
             self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098207', '098208'])
-            self.assertEqual([c.args[0] for c in g.move.call_args_list].count('use 06e79b'), 3)
+            moves = [c.args[0] for c in g.move.call_args_list]
+            self.assertEqual(moves.count('use 06e79b'), 3)
+            self.assertNotIn('step 1095 2690 -402', moves)
+
+    def test_cast_through_the_gap_until_the_orc_dies_or_four_casts(self):
+        from unittest.mock import Mock, patch
+        for killed in (True, False):
+            g = Mock()
+            g.wait.side_effect = [None, (None, 'true'), (None, '1006', '2602'),
+                                  (None, '654', '2324')] + [None] * 8
+            dead = 'actor=' + form(0x98207) + ' killer=dynamic:player'
+            g.since.side_effect = lambda _: dead if killed and sum(
+                c.args == ('c',) for c in g.key.call_args_list) >= 3 else ''
+            with patch.object(course.time, 'sleep'):
+                course.last_brethren(g)
+            moves = [c.args[0] for c in g.move.call_args_list]
+            self.assertLess(moves.index('step 1095 2690 -402'), moves.index('aim 098207 60'))
+            self.assertEqual(moves.count('aim 098207 58'), 3 if killed else 4)
+            self.assertEqual([c.args[0] for c in g.kill.call_args_list],
+                             ['098208'] if killed else ['098207', '098208'])
 
     def test_north_alcove_takes_the_bend_without_breaking_planks(self):
         from unittest.mock import Mock, patch
