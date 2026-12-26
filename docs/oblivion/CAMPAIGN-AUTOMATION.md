@@ -24,6 +24,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run 793 reached Tar-Meena but selected Mysterium Xarxes where
+Mankar Camoran and Mysterium Xarxes wrapped onto two lines. Run 794
+recognized reply 022B3D, asked about Mythic Dawn below it and reused
+the adjusted row on both return visits. Hint, HintTwo, Cipher and
+two 24-hour waits verified without retries.
+
 Main CTest 74 cleared 36 chapters without retries. Both normal and
 gold-only OCR returned empty text for World in Elven Gardens. Single
 word mode read Warld. Run 793 verified two arrivals at the Arcane

@@ -2307,6 +2307,19 @@ class DeliveryTest(unittest.TestCase):
                            if course.wide_loot_title(reader, Mock(), 706, 488, name)]
                 self.assertEqual(matches, [title] if text == label else [])
 
+    def test_cipher_remembers_a_wrapped_topic_list_for_both_return_visits(self):
+        from unittest.mock import Mock, patch
+        for reply, clicks in [('024e6c', [482]*3), ('022b3d', [482, 518, 518, 518])]:
+            with self.subTest(reply=reply), patch.object(course, 'cross'), patch.object(course, 'travel'), \
+                    patch.object(course.time, 'sleep'):
+                g = Mock()
+                g.wait.return_value = (None, reply)
+                course.cipher(g)
+                self.assertEqual([c.args[1] for c in g.click.call_args_list if c.args[0] == 955], clicks)
+                self.assertEqual([c.args[1] for c in g.dialogue.call_args_list],
+                                 ['024e6c', '024e6b', '022b3f', '024e81'])
+                self.assertEqual([c.args[0] for c in g.rest.call_args_list], [24, 24])
+
     def test_raven_wide_font_still_requires_the_fourth_volume(self):
         from unittest.mock import Mock, call, patch
         g = Mock()

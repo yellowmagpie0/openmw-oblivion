@@ -1160,13 +1160,21 @@ def cipher(g):
     travel(g, 'Imperial City, The Arcane University')
     g.walk(route('university'))
     cross(g, '003884', 'ICArcaneUniversityArchMagesTowerLobby')
+    topic_y = 482
     for save, info, last in [('Hint', '024e6c', 5), ('HintTwo', '024e6b', 5), ('Cipher', '024e81', 4)]:
         if save != 'Hint':
             g.rest(24)
         pos = g.move('talk 034ebc', 45)
         g.wait(pos, 'Native dialogue menu: actor=' + FORM + '034ebc ')
         time.sleep(.6)
-        g.click(955, 482)
+        topic = g.mark()
+        g.click(955, topic_y)
+        if save == 'Hint':
+            # Wrapping Mankar Camoran and Mysterium Xarxes shifts Mythic Dawn down.
+            reply = g.wait(topic, 'Native dialogue menu: actor=' + FORM + '034ebc info=' + FORM + '(022b3d|024e6c)')
+            if reply[1] == '022b3d':
+                topic_y = 518
+                g.click(955, topic_y)
         if save == 'Cipher':
             g.dialogue(pos, '022b3f')
             g.key('1')
