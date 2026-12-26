@@ -87,13 +87,16 @@ namespace MWGui
 
         const MyGUI::IntSize& viewSize = MyGUI::RenderManager::getInstance().getViewSize();
 
-        if (!mEnabled)
-        {
-            return;
-        }
-
         MWBase::WindowManager* winMgr = MWBase::Environment::get().getWindowManager();
-        bool guiMode = winMgr->isGuiMode();
+        const bool guiMode = winMgr->isGuiMode();
+        if (auto* hud = winMgr->getHud())
+        {
+            const bool handled = hud->setTarget(mEnabled && !guiMode ? mFocusObject : MWWorld::Ptr{});
+            if (handled && !guiMode)
+                return;
+        }
+        if (!mEnabled)
+            return;
 
         if (guiMode)
         {

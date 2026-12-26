@@ -128,6 +128,14 @@ namespace MWGui
     {
         mStatusView = create(*mMainWidget, vfs, "menus/main/hud_main_menu.xml");
         mReticleView = create(*mMainWidget, vfs, "menus/main/hud_reticle.xml");
+        mTargetView = create(*mMainWidget, vfs, "menus/main/hud_info_menu.xml");
+        if (mTargetView)
+        {
+            mTargetView->setVisible(false);
+            mTargetView->set("hudinfomenu", "visible", 2);
+            mTargetView->set("screen()", "cropx", 12);
+            mTargetView->set("screen()", "cropy", 12);
+        }
         mBreathView = create(*mMainWidget, vfs, "menus/breath_meter_menu.xml");
         if (mStatusView)
         {
@@ -171,6 +179,32 @@ namespace MWGui
             mDrowningBar->setVisible(false);
     }
 
+    bool HUD::setTarget(const MWWorld::Ptr& target)
+    {
+        if (!mTargetView)
+            return false;
+        if (target.isEmpty())
+        {
+            mTargetIcon = 0;
+            mTargetView->setVisible(false);
+            return true;
+        }
+
+        auto& world = *MWBase::Environment::get().getWorld();
+        const auto* rules = presentationRules(world);
+        if (!rules || !rules->mTarget)
+            return false;
+
+        mTargetIcon = rules->mTarget(world, *mTargetView, target);
+        mTargetView->setVisible(mTargetIcon != 0);
+        if (mTargetIcon != 0)
+        {
+            const auto size = MyGUI::RenderManager::getInstance().getViewSize();
+            mTargetView->render(size.width, size.height);
+        }
+        return true;
+    }
+
     void HUD::updateViews()
     {
         const auto& size = MyGUI::RenderManager::getInstance().getViewSize();
@@ -192,6 +226,11 @@ namespace MWGui
                 mReticleView->set("hudreticle", "visible", 2);
                 mReticleView->set("hudreticle_reticle", "visible", mShowReticle && !mShowSneak ? 2 : 1);
                 mReticleView->set("hudreticle_reticle", "user1", mOwned ? 2 : 1);
+                mReticleView->set("hudreticle_reticle", "user5", mTargetIcon);
+                if (mTargetIcon)
+                    mReticleView->set("hudreticle_reticle", "user2", 255);
+                else
+                    mReticleView->reset("hudreticle_reticle", "user2");
                 mReticleView->set("hudreticle_sneak", "user8", mShowSneak ? 255 : 0);
                 mReticleView->render(size.width, size.height);
             }

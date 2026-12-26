@@ -107,6 +107,8 @@ namespace MWGui
         box->mCurrentTime = 0;
         auto realMessage = MyGUI::LanguageManager::getInstance().replaceTags({ message.data(), message.size() });
         box->mMaxTime = realMessage.length() * mMessageBoxSpeed;
+        if (mMenus)
+            box->mMaxTime = std::max(2.5f, box->mMaxTime);
 
         if (stat)
             mStaticMessageBox = box.get();

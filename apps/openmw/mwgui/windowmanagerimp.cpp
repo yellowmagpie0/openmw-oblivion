@@ -1010,7 +1010,9 @@ namespace MWGui
 
     void WindowManager::showHudEvent(HudEventKind kind, std::string text)
     {
-        if (mRuntime && mRuntime->mHud)
+        if (mMenuAssets && mRuntime && mRuntime->mMessageBoxManager)
+            mRuntime->mMessageBoxManager->createMessageBox(text);
+        else if (mRuntime && mRuntime->mHud)
             mRuntime->mHud->addEvent(kind, std::move(text));
     }
 
@@ -1390,7 +1392,7 @@ namespace MWGui
         mRuntime->mToolTips->setFocusObject(focus);
 
         const int showOwned = Settings::game().mShowOwned;
-        if (mRuntime->mHud && (showOwned == 2 || showOwned == 3))
+        if (mRuntime->mHud && (mMenuAssets || showOwned == 2 || showOwned == 3))
         {
             bool owned = mRuntime->mToolTips->checkOwned();
             mRuntime->mHud->setCrosshairOwned(owned);

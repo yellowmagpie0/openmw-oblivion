@@ -10,6 +10,7 @@
 namespace MWGui
 {
     struct Spell;
+    class MenuView;
 
     struct SpellDisplay
     {
@@ -33,6 +34,7 @@ namespace MWGui
         bool mShowClassPortrait;
         bool mAllowSpellRemoval;
         std::optional<int> mCastChance;
+        int (*mTarget)(MWBase::World&, MenuView&, const MWWorld::Ptr&) = nullptr;
     };
 
     inline const PresentationRules* presentationRules(const MWBase::World& world)

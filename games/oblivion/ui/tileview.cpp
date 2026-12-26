@@ -128,12 +128,16 @@ namespace Oblivion::Ui
             {
                 shown = shown && mMenu.visible(tile);
                 float x = ox + mMenu.number(tile, "x");
-                const float y = oy + mMenu.number(tile, "y");
+                float y = oy + mMenu.number(tile, "y");
                 const float w = mMenu.number(tile, "width");
                 const float h = mMenu.number(tile, "height");
                 const bool text = TileMenu::type(tile) == "text";
                 if (text)
                 {
+                    // Leave room for the shadowed glyphs below the baseline
+                    // of these bottom-aligned labels, above the icon strip.
+                    if (TileMenu::name(tile) == "hudinfo_name" || TileMenu::name(tile) == "hudinfo_dest")
+                        y -= MyGUI::FontManager::getInstance().getByName("ShadowFont")->getDefaultHeight() / 2.f;
                     const auto justify = mMenu.value(tile, "justify");
                     if (justify == "center")
                         x -= w / 2;
