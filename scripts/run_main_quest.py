@@ -1062,6 +1062,26 @@ def loot_raven(g):
                       ('commentary', 'mythic dawn commentaries 4', (444,488,530,572))])
 
 
+# The wider font puts the title lower. Read the same frame, keeping
+# distinctive words and the volume number when glyphs are ambiguous.
+WIDE_LOOT = {
+    'sigil key': (55, r'\bsi[gac]il k[eo][yun]\b'),
+    'sunken sewers key': (100, r'\bsunken sewers k[eo][yun]\b'),
+    'mythic dawn commentaries 4': (160, r'thic dawn c[ao]mm\w{5,10} 4\b'),
+    'kastav': (145, r'\bward[eo]n kasta\w{1,2}.[sc] k[eo][ynu]\b'),
+    'miscarcand key': (85, r'\bmis[ce]arcand k[eo][iynu]?\b'),
+    'bands': (145, r'\bbands [oa]f the ch[oa]sen\b'),
+}
+
+
+def wide_loot_title(reader, frame, x, y, title):
+    if title not in WIDE_LOOT:
+        return False
+    width, pattern = WIDE_LOOT[title]
+    label = reader.read(frame.crop((x-width, y+42, x+width, y+60)))
+    return bool(re.search(pattern, label, re.I))
+
+
 def loot_by_title(g, items, columns=(706,664,748)):
     from oblivion_campaign_map import Text, screen
     reader = Text()
@@ -1078,16 +1098,8 @@ def loot_by_title(g, items, columns=(706,664,748)):
                         label = reader.read(frame.crop((x-46, y+32, x+46, y+55)))
                     if title in label.lower():
                         break
-                    # The Oblivion font puts Raven's tooltip lower and widens
-                    # the book title. Require the volume even with noisy glyphs.
-                    if title == 'sunken sewers key':
-                        label = reader.read(frame.crop((x-100, y+42, x+100, y+60)))
-                        if re.search(r'\bsunken sewers k[eo][yun]\b', label, re.I):
-                            break
-                    elif title == 'mythic dawn commentaries 4':
-                        label = reader.read(frame.crop((x-160, y+42, x+160, y+60)))
-                        if re.search(r'thic dawn c[ao]mm\w{5,10} 4\b', label, re.I):
-                            break
+                    if wide_loot_title(reader, frame, x, y, title):
+                        break
                 else:
                     continue
                 break

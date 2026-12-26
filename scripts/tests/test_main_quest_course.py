@@ -2295,6 +2295,18 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'door lock'):
             check_key(state, 'SigilKey', TOWER, True)
 
+    def test_wide_tooltip_keys_and_bands_are_distinct(self):
+        from unittest.mock import Mock
+        examples = {'sigil key': '| Siail Kou!', 'miscarcand key': '~~ | Misearcand Ke!',
+                    'kastav': '| Warden Kastanu’s Kon!', 'bands': '| Bands af the Chasen !'}
+        reader = Mock()
+        for title, label in examples.items():
+            for text in (label, 'Dacedra Heart !', 'Wardens Robe', 'Key', 'Iron Mace'):
+                reader.read.return_value = text
+                matches = [name for name in course.WIDE_LOOT
+                           if course.wide_loot_title(reader, Mock(), 706, 488, name)]
+                self.assertEqual(matches, [title] if text == label else [])
+
     def test_raven_wide_font_still_requires_the_fourth_volume(self):
         from unittest.mock import Mock, call, patch
         g = Mock()

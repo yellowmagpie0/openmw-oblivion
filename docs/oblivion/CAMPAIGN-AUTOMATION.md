@@ -24,6 +24,13 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+The same font change affected later loot. Probes 782, 783, 785 and
+786 missed Kastav’s key, the Miscarcand key, the Bands and a Sigil Key.
+Runs 787, 789 and 790 passed Warden, Chosen Bands and Breaker Key
+on attempt one. Run 788 needed a retry. Narrowing the Miscarcand crop
+let 791 pass immediately. Probes 781 and 784 missed a guard joining
+the fight. Run 792 verified all three guards and Sigillum on attempt one.
+
 Main CTest 73 passed First Edition but could not read the key on
 Raven. Probe 778 showed his item tooltips lower in the new font.
 Runs 779 and 780 used the second crop on the same frames and verified
