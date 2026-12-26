@@ -1524,7 +1524,10 @@ namespace MWMechanics
                 {
                     const auto selection = resolvePlayerScrollCast(store, *scroll);
                     if (!selection || !key || item.getCellRef().getCount() < 1)
+                    {
+                        windows->messageBox(Oblivion::unavailableItem(scroll->mFullName));
                         return false;
+                    }
                     aimed = selection->mAimed;
                     touch = selection->mTouch;
                 }

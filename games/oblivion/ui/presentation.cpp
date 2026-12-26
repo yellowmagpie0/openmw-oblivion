@@ -268,11 +268,9 @@ namespace Oblivion
             for (auto it = inventory.begin(); it != inventory.end(); ++it)
             {
                 const auto* book = store.get<ESM4::Book>().search(it->getCellRef().getRefId());
-                if (!book) continue;
+                if (!book || !MWWorld::resolveOblivionScrollEnchantment(store, *book))
+                    continue;
                 const auto description = MWWorld::describeOblivionScroll(world, *it);
-                if (description.empty()) continue;
-                const auto projectile = MWWorld::resolveOblivionScrollProjectile(store, *book);
-                const bool frostShell = MWWorld::supportsOblivionFrostShell(store, *book);
                 const auto name = std::string(it->getClass().getName(*it));
                 if (Utf8Stream::lowerCaseUtf8(name + " " + description).find(filter) == std::string::npos) continue;
                 Spell entry;
@@ -284,11 +282,9 @@ namespace Oblivion
                 entry.mName = name;
                 entry.mCount = it->getCellRef().getCount();
                 entry.mSelected = inventory.getSelectedEnchantItem() == it;
-                if (frostShell || (projectile && projectile->mEffectCode == ESM::fourCC("CHRM")))
-                    entry.mCostColumn = "0";
-                else if (const auto* enchantment = store.get<ESM4::Enchantment>().search(book->mEnchantment);
-                    enchantment && enchantment->mData)
-                    entry.mCostColumn = std::to_string(enchantment->mData->mCost);
+                // A scroll spends an item, never the enchantment's base
+                // cost in magicka.
+                entry.mCostColumn = "0";
                 out.push_back(std::move(entry));
             }
         }

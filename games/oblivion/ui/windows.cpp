@@ -444,7 +444,7 @@ namespace Oblivion
         };
         ui.mItemCharge = [](const MWWorld::ESMStore& store, const MWWorld::Ptr& item) {
             const auto* book = item.isEmpty() ? nullptr : store.get<ESM4::Book>().search(item.getCellRef().getRefId());
-            if (!book || !MWWorld::supportsOblivionScrollCast(store, *book))
+            if (!book || !MWWorld::resolveOblivionScrollEnchantment(store, *book))
                 throw std::invalid_argument("unsupported native selected magic item");
             return 100;
         };

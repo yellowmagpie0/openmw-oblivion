@@ -901,19 +901,28 @@ namespace MWWorld
         return reference && reference->mCustomState.contains(sSummonSpell);
     }
 
-    const ESM4::Enchantment* SpellRules::resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book)
+    const ESM4::Enchantment* resolveOblivionScrollEnchantment(const ESMStore& store, const ESM4::Book& book)
     {
         if ((book.mFlags & ESM4::Rec_Deleted) || !(book.mData.flags & ESM4::Book::Flag_Scroll)
-            || !book.mScriptId.isZeroOrUnset()) return nullptr;
+            || book.mEnchantment.isZeroOrUnset()) return nullptr;
         if (const auto key = store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId)))
             if (const auto* winner = store.getFormKeyIndex().winner(*key);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_BOOK)) return nullptr;
         const auto* enchantment = store.get<ESM4::Enchantment>().search(book.mEnchantment);
         if (!enchantment || (enchantment->mFlags & ESM4::Rec_Deleted) || !enchantment->mData
-            || static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType) != MWWorld::OblivionEnchantmentType::Scroll || enchantment->mEffects.size() != 1) return nullptr;
+            || static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType) != MWWorld::OblivionEnchantmentType::Scroll
+            || enchantment->mEffects.empty()) return nullptr;
         if (const auto* winner = store.getFormKeyIndex().winner(enchantment->mFormKey);
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ENCH)) return nullptr;
         return enchantment;
+    }
+
+    const ESM4::Enchantment* SpellRules::resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book)
+    {
+        if (!book.mScriptId.isZeroOrUnset())
+            return nullptr;
+        const auto* enchantment = resolveOblivionScrollEnchantment(store, book);
+        return enchantment && enchantment->mEffects.size() == 1 ? enchantment : nullptr;
     }
 
     std::optional<OblivionTargetDamage> resolveOblivionScrollProjectile(const ESMStore& store, const ESM4::Book& book)
@@ -1012,35 +1021,25 @@ namespace MWWorld
     {
         const auto& store = world.getStore();
         const auto* book = store.get<ESM4::Book>().search(item.getCellRef().getRefId());
-        if (book && supportsOblivionFrostShell(world.getStore(), *book))
+        const auto* enchantment = book ? resolveOblivionScrollEnchantment(store, *book) : nullptr;
+        if (!enchantment)
+            return {};
+
+        // Filter on the installed effect names. The magic and inventory
+        // popups format the complete effects with their own XML labels.
+        std::string result;
+        for (const auto& effect : enchantment->mEffects)
         {
-            const auto* effect = ingredientEffectDefinition(world.getStore(), ESM::fourCC("FRSH"));
-            const auto& shield = resolveSingleScrollEnchantment(store, *book)->mEffects.front();
-            return effect->mFullName + " " + std::to_string(shield.mMagnitude) + " pts for "
-                + std::to_string(shield.mDuration) + "s on Self";
+            const auto* definition = ingredientEffectDefinition(store, effect.mId);
+            const auto* name = effect.mScriptEffect && effect.mScriptEffect->mName
+                ? &*effect.mScriptEffect->mName : definition ? &definition->mFullName : nullptr;
+            if (!name || name->empty())
+                continue;
+            if (!result.empty())
+                result += '\n';
+            result += *name;
         }
-        const auto damage = book ? resolveOblivionScrollProjectile(world.getStore(), *book) : std::nullopt;
-        if (!damage)
-        {
-            if (const auto* touch = book ? resolveOblivionTouchMagickaDamageScroll(store, *book) : nullptr)
-            {
-                const auto* effect = ingredientEffectDefinition(store, touch->mId);
-                return effect->mFullName + " " + std::to_string(touch->mMagnitude) + " pts on Touch";
-            }
-            if (!book || !resolveOblivionScrollChameleon(world.getStore(), *book)) return {};
-            const auto* effect = ingredientEffectDefinition(world.getStore(), ESM::fourCC("CHML"));
-            const auto& authored = resolveSingleScrollEnchantment(store, *book)->mEffects.front();
-            return effect->mFullName + " " + std::to_string(authored.mMagnitude) + " pts for "
-                + std::to_string(authored.mDuration) + "s on Self";
-        }
-        const auto* effect = ingredientEffectDefinition(world.getStore(), damage->mEffectCode);
-        if (!effect) return {};
-        const auto* enchantment = world.getStore().get<ESM4::Enchantment>().search(book->mEnchantment);
-        const auto& applied = enchantment->mEffects.front();
-        auto description = effect->mFullName + " " + std::to_string(applied.mMagnitude) + " pts";
-        if (applied.mDuration)
-            description += " for " + std::to_string(applied.mDuration) + "s";
-        return description + " on Target";
+        return result;
     }
 
     bool selectOblivionScroll(MWBase::World& world, const Ptr& item, const Ptr& actor)
@@ -1051,7 +1050,7 @@ namespace MWWorld
         if (item.getContainerStore() != &inventory) return false;
         const auto* book = world.getStore().get<ESM4::Book>().search(item.getCellRef().getRefId());
         const auto key = world.getStore().get<ESM4::Book>().findFormKey(item.getCellRef().getRefId());
-        if (!book || !key || !supportsOblivionScrollCast(world.getStore(), *book)) return false;
+        if (!book || !key || !resolveOblivionScrollEnchantment(world.getStore(), *book)) return false;
         for (auto it = inventory.begin(); it != inventory.end(); ++it)
             if (*it == item)
             {

@@ -805,6 +805,58 @@ TEST(OblivionCombatMagicStore, FlashBoltScrollRejectsUnsupportedShapesAndDeleted
     EXPECT_FALSE(resolveFlashBolt(fixture));
 }
 
+TEST(OblivionCombatMagicStore, ScrollMenuReadsEveryRangeWithoutBypassingCastValidation)
+{
+    const auto effect = [](unsigned range) {
+        return sub(ESM::fourCC("EFID"), bytes(ESM::fourCC("FIDG")))
+            + sub(ESM::fourCC("EFIT"), bytes(ESM::fourCC("FIDG")) + bytes(20u)
+                + bytes(0u) + bytes(0u) + bytes(range) + bytes(8u));
+    };
+    const auto enchantment = record(ESM4::REC_ENCH, 0x5c057,
+        sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(52u) + bytes(52u) + bytes(0u))
+        + effect(2) + effect(1) + effect(0));
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, { flashBoltBook(), enchantment, flashBoltEffect() });
+    const auto& store = fixture.mStore;
+    const auto* book = store.get<ESM4::Book>().search(ESM::FormId{ 0x888bf, 1 });
+    ASSERT_NE(book, nullptr);
+    const auto* selected = MWWorld::resolveOblivionScrollEnchantment(store, *book);
+    ASSERT_NE(selected, nullptr);
+    ASSERT_EQ(selected->mEffects.size(), 3u);
+    EXPECT_EQ(selected->mEffects[0].mRange, 2u);
+    EXPECT_EQ(selected->mEffects[1].mRange, 1u);
+    EXPECT_EQ(selected->mEffects[2].mRange, 0u);
+    EXPECT_FALSE(MWWorld::supportsOblivionScrollCast(store, *book));
+    EXPECT_FALSE(MWMechanics::resolvePlayerScrollCast(store, *book));
+}
+
+TEST(OblivionCombatMagicStore, ScrollMenuRequiresWinningScrollAndNonemptyScrollEnchantment)
+{
+    const auto selected = [](const Fixture& fixture) {
+        const auto& store = fixture.mStore;
+        const auto* book = store.get<ESM4::Book>().search(ESM::FormId{ 0x888bf, 1 });
+        return book && MWWorld::resolveOblivionScrollEnchantment(store, *book);
+    };
+    for (const auto& records : std::vector<std::vector<std::string>>{
+        { flashBoltBook(0), flashBoltEnchantment() }, { flashBoltBook(), flashBoltEnchantment(2) },
+        { flashBoltBook() }, { flashBoltBook(), record(ESM4::REC_ENCH, 0x5c057,
+            sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(52u) + bytes(52u) + bytes(0u))) } })
+    {
+        Fixture fixture;
+        fixture.load("oblivion.esm", {}, records);
+        EXPECT_FALSE(selected(fixture));
+    }
+    for (const bool deleteBook : { true, false })
+    {
+        Fixture fixture;
+        fixture.load("oblivion.esm", {}, { flashBoltBook(), flashBoltEnchantment(), flashBoltEffect() });
+        EXPECT_TRUE(selected(fixture));
+        fixture.load("patch.esp", { "oblivion.esm" },
+            { deleteBook ? record(ESM4::REC_BOOK, 0x888bf, {}, true) : record(ESM4::REC_ENCH, 0x5c057, {}, true) });
+        EXPECT_FALSE(selected(fixture));
+    }
+}
+
 namespace
 {
     std::string chameleonBook()

@@ -301,7 +301,14 @@ namespace Oblivion::Ui
             {
                 const auto& row = mEntries[index];
                 auto footer = row.mSource;
-                if (mTab != 5 && row.mSpell.mType != Spell::Type_EnchantedItem)
+                if (mTab != 5 && row.mSpell.mType == Spell::Type_EnchantedItem)
+                {
+                    const auto& store = MWBase::Environment::get().getWorld()->getStore();
+                    const auto* book = store.get<ESM4::Book>().search(row.mSpell.mId);
+                    if (!book || !MWMechanics::resolvePlayerScrollCast(store, *book))
+                        footer = unavailableItem(row.mSpell.mName);
+                }
+                else if (mTab != 5)
                 {
                     auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
                     const auto& id = row.mSpell.mId;
