@@ -60,6 +60,10 @@ namespace MWGui
 
         MWGui::ItemView* getItemView() { return mItemView; }
         ItemModel* getModel() { return mModel; }
+        bool hasPendingUpdate() const { return mUpdateNextFrame; }
+        bool canTakeAll() const;
+        void takeAll() { onTakeAllButtonClicked(nullptr); }
+        void selectItem(int sourceIndex);
 
     private:
         const ContainerRules* mRules;
@@ -77,6 +81,7 @@ namespace MWGui
         MyGUI::Button* mCloseButton;
 
         void onItemSelected(int index);
+        void selectStack(const ItemStack& item, int sourceIndex, bool direct);
         void onBackgroundSelected();
         void dragItem(MyGUI::Widget* sender, std::size_t count);
         void transferItem(MyGUI::Widget* sender, std::size_t count);

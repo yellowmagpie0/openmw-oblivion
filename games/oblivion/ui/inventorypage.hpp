@@ -12,6 +12,8 @@ namespace MWGui
 
 namespace Oblivion::Ui
 {
+    class ExchangeWindow;
+
     struct ItemRow
     {
         MWGui::ItemStack mStack;
@@ -26,5 +28,5 @@ namespace Oblivion::Ui
     ItemRow describeItem(const MWGui::ItemStack& item, int sourceIndex, const VFS::Manager& vfs);
     std::string itemAmount(std::size_t count);
     std::unique_ptr<Panel> createInventoryPage(MyGUI::Widget& parent, MWGui::MenuFactory menus,
-        MWGui::InventoryWindow& inventory);
+        MWGui::InventoryWindow& inventory, ExchangeWindow* exchange = nullptr);
 }

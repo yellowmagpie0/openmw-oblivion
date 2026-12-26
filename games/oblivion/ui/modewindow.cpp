@@ -1,4 +1,5 @@
 #include "modewindow.hpp"
+#include "exchange.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -74,6 +75,7 @@ namespace Oblivion::Ui
     {
         switch (mode)
         {
+            case MWGui::GM_Container: return createLootWindow(menus, *controllers.front(), inventory);
             case MWGui::GM_Book:
             case MWGui::GM_Scroll: return createReadingWindow(menus, *controllers.back(), mode == MWGui::GM_Scroll);
             case MWGui::GM_Rest: return createWaitWindow(menus, *controllers.back());

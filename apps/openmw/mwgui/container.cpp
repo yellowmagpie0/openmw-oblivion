@@ -68,6 +68,17 @@ namespace MWGui
         mControllerButtons.mL2 = "#{Interface:Inventory}";
     }
 
+    bool ContainerWindow::canTakeAll() const
+    {
+        return mTakeButton->getVisible();
+    }
+
+    void ContainerWindow::selectItem(int sourceIndex)
+    {
+        if (mModel && sourceIndex >= 0 && static_cast<std::size_t>(sourceIndex) < mModel->getItemCount())
+            selectStack(mModel->getItem(sourceIndex), sourceIndex, true);
+    }
+
     void ContainerWindow::onItemSelected(int index)
     {
         if (mDragAndDrop->mIsOnDragAndDrop)
@@ -76,8 +87,12 @@ namespace MWGui
             return;
         }
 
-        const ItemStack& item = mSortModel->getItem(index);
+        selectStack(mSortModel->getItem(index), mSortModel->mapToSource(index),
+            mRules && mRules->mDirectTransfer(mPtr, canTakeAll()));
+    }
 
+    void ContainerWindow::selectStack(const ItemStack& item, int sourceIndex, bool direct)
+    {
         // We can't take a conjured item from a container (some NPC we're pickpocketing, a box, etc)
         if (item.mFlags & ItemStack::Flag_Bound)
         {
@@ -88,14 +103,13 @@ namespace MWGui
         MWWorld::Ptr object = item.mBase;
         size_t count = item.mCount;
         bool shift = MyGUI::InputManager::getInstance().isShiftPressed();
-        const bool direct = mRules && mRules->mDirectTransfer(mPtr, mTakeButton->getVisible());
         const bool transferAllGold = direct && object.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId;
         const bool transfer = direct || Settings::gui().mControllerMenus
             || MyGUI::InputManager::getInstance().isAltPressed();
         if (MyGUI::InputManager::getInstance().isControlPressed())
             count = 1;
 
-        mSelectedItem = mSortModel->mapToSource(index);
+        mSelectedItem = sourceIndex;
 
         if (count > 1 && !shift && !transferAllGold)
         {

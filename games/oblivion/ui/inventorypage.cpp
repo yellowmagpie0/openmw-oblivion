@@ -1,5 +1,6 @@
 #include "inventorypage.hpp"
 #include "effectpopup.hpp"
+#include "exchange.hpp"
 #include "hotkeywheel.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -77,14 +78,36 @@ namespace Oblivion::Ui
             "inv_ingr_header", "inv_book_header", "inv_keys_header", "inv_stones_header", "inv_misc_header"
         };
 
+        constexpr std::array<std::string_view, 9> sContainerHeaders{
+            "cont_weapon_header", "cont_apparel_header", "cont_apparatus_header", "cont_potions_header",
+            "cont_ingr_header", "cont_book_header", "cont_keys_header", "cont_stones_header", "cont_misc_header"
+        };
+
         class InventoryPage final : public ListPanel
         {
             InventoryWindow& mInventory;
+            ExchangeWindow* mExchange;
+            bool mOther = false;
             EffectPopup mPopup;
             std::vector<ItemRow> mItems;
             int mSort = 0;
             bool mDescending = false;
             bool mRefresh = false;
+
+            ItemModel* currentModel() const
+            {
+                return mOther ? mExchange->otherModel() : mInventory.getModel();
+            }
+
+            const auto& headers() const { return mExchange ? sContainerHeaders : sHeaders; }
+
+            void switchSide(bool other)
+            {
+                if (mOther == other)
+                    return;
+                mOther = other;
+                changeTab(mTab);
+            }
 
             void sortBy(int column)
             {
@@ -100,7 +123,7 @@ namespace Oblivion::Ui
                 leave();
                 mRefresh = false;
                 mItems.clear();
-                auto* model = mInventory.getModel();
+                auto* model = currentModel();
                 if (!model)
                 {
                     mCount = 0;
@@ -110,7 +133,8 @@ namespace Oblivion::Ui
                 for (std::size_t i = 0; i < model->getItemCount(); ++i)
                 {
                     const auto stack = model->getItem(static_cast<int>(i));
-                    if (!stack.mCount || stack.mBase.isEmpty() || stack.mBase.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId)
+                    if (!stack.mCount || stack.mBase.isEmpty()
+                        || (!mOther && stack.mBase.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId))
                         continue;
                     auto item = describeItem(stack, static_cast<int>(i), *mMenus.mVfs);
                     if (mTab == 1 || item.mTab == mTab)
@@ -140,28 +164,36 @@ namespace Oblivion::Ui
                     return Misc::StringUtils::ciLess(left.mName, right.mName);
                 });
                 mCount = static_cast<int>(mItems.size());
-                mView->set("inventorymenu", "user0", mTab);
-                mView->set("inventorymenu", "user5", mCount);
-                mView->set("inv_list_contents", "user0", mCount);
+                const auto menu = mExchange ? "containermenu" : "inventorymenu";
+                mView->set(menu, "user0", mTab);
+                mView->set(menu, "user5", mCount);
+                mView->set(mExchange ? "cont_list_contents" : "inv_list_contents", "user0", mCount);
                 const auto player = MWBase::Environment::get().getWorld()->getPlayerPtr();
                 const auto& cls = player.getClass();
-                mView->set("inventorymenu", "user6", std::floor(cls.getEncumbrance(player)));
-                mView->set("inventorymenu", "user7", std::floor(cls.getCapacity(player)));
-                mView->set("inventorymenu", "user8", std::floor(cls.getArmorRating(player, true)));
-                mView->set("inventorymenu", "user9", cls.getContainerStore(player).count(MWWorld::ContainerStore::sGoldId));
+                mView->set(menu, mExchange ? "user13" : "user6", std::floor(cls.getEncumbrance(player)));
+                mView->set(menu, mExchange ? "user14" : "user7", std::floor(cls.getCapacity(player)));
+                mView->set(menu, mExchange ? "user6" : "user9", cls.getContainerStore(player).count(MWWorld::ContainerStore::sGoldId));
+                if (mExchange)
+                {
+                    mView->set(menu, "user7", mOther ? 2 : 1);
+                    mView->set(menu, "user8", mExchange->canTakeAll() ? 2 : 1);
+                    mView->set(menu, "user9", 1);
+                }
+                else
+                    mView->set(menu, "user8", std::floor(cls.getArmorRating(player, true)));
             }
 
             std::string_view header(int index) const override
             {
                 if (mItems[index].mGroup != mItems[index - 1].mGroup)
-                    return sHeaders[mItems[index].mGroup - 1];
+                    return headers()[mItems[index].mGroup - 1];
                 return {};
             }
 
             void hover(int index) override
             {
                 const auto lines = mPopup.describe(mItems[index].mStack.mBase);
-                mPopup.show(*mView, "inv_background", "entry" + std::to_string(index - mTop), lines);
+                mPopup.show(*mView, mExchange ? "cont_background" : "inv_background", rowName(index - mTop), lines);
             }
 
             void leave() override { mPopup.hide(); }
@@ -182,6 +214,16 @@ namespace Oblivion::Ui
                 mView->set(tile, "user9", item.mGroup);
                 mView->set(tile, "user10", stack.mType == ItemStack::Type_Equipped ? 2 : 1);
                 mView->set(tile, "user11", item.mSourceIndex);
+                if (mExchange)
+                {
+                    mView->set(tile, "user14", mOther ? 2 : 1);
+                    // ContainerMenu uses separate icon layers for equipped
+                    // stacks. Both take the same native inventory icon.
+                    mView->set(tile, "user0", item.mIcon);
+                    const bool equipped = stack.mType == ItemStack::Type_Equipped;
+                    mView->set(tile + "/cont_item_icon", "visible", equipped ? 1 : 2);
+                    mView->set(tile + "/cont_item_over_icon", "visible", equipped ? 2 : 1);
+                }
                 int status = 0;
                 std::string path;
                 if (data.mCondition == 0)
@@ -215,14 +257,22 @@ namespace Oblivion::Ui
                     return;
                 using Action = InventoryWindow::ControllerAction;
                 const auto& item = mItems[index];
-                auto* model = mInventory.getModel();
+                auto* model = currentModel();
                 if (!model)
                     return;
-                // Resolve the stack again: using or unequipping an item can
-                // restack it and invalidate the previous model index.
-                const auto source = model->getIndex(item.mStack);
+                // Some proxy models hide equipped or untradeable items.
+                // getIndex() would return an index in their unfiltered source.
+                // Resolve the exact stack in the same view used for display.
                 mRefresh = true;
-                if (source >= 0)
+                int source = 0;
+                const auto size = static_cast<int>(model->getItemCount());
+                while (source < size && model->getItem(source).mBase != item.mStack.mBase)
+                    ++source;
+                if (source == size)
+                    return;
+                if (mExchange)
+                    mExchange->transfer(source, mOther);
+                else
                     mInventory.selectItem(source, drop ? Action::Drop : Action::Use);
             }
 
@@ -235,15 +285,33 @@ namespace Oblivion::Ui
             }
 
         public:
-            InventoryPage(MyGUI::Widget& parent, MenuFactory menus, InventoryWindow& inventory)
-                : ListPanel(parent, menus, "menus/main/inventory_menu.xml")
+            InventoryPage(MyGUI::Widget& parent, MenuFactory menus, InventoryWindow& inventory, ExchangeWindow* exchange)
+                : ListPanel(parent, menus, exchange ? "menus/container_menu.xml" : "menus/main/inventory_menu.xml")
                 , mInventory(inventory)
+                , mExchange(exchange)
+                , mOther(exchange != nullptr)
                 , mPopup(*mHost, menus)
             {
-                makeTabs("inv_tabs_p", 5);
-                makeList("inv_item_template", "inv_list_contents", 6, "inv_scroll_bar");
+                if (exchange)
+                {
+                    mTabs = 5;
+                    for (int i = 1; i <= mTabs; ++i)
+                        bind("cont_p" + std::to_string(i) + "_tab", [this, i] { changeTab(i); });
+                    bind("cont_tabs_prev", [this] { changeTab(mTab - 1); });
+                    bind("cont_tabs_next", [this] { changeTab(mTab + 1); });
+                    for (auto tile : { "cont_select_left", "cont_icon_inv_off" })
+                        bind(tile, [this] { switchSide(false); });
+                    for (auto tile : { "cont_select_right", "cont_icon_cont_off" })
+                        bind(tile, [this] { switchSide(true); });
+                    bind("cont_button_take_all", [this] { mExchange->takeAll(); });
+                    bind("cont_button_exit", [this] { mExchange->exitMenu(); });
+                }
+                else
+                    makeTabs("inv_tabs_p", 5);
+                const std::string root = exchange ? "cont_" : "inv_";
+                makeList(root + "item_template", root + "list_contents", 6, root + "scroll_bar");
                 mHeaderStep = 81;
-                for (const std::string prefix : { "inv_p123_header_", "inv_p4p5_header_" })
+                for (const auto& prefix : { root + "p123_header_", root + "p4p5_header_" })
                 {
                     bind(prefix + "text", [this] { sortBy(0); });
                     for (int i = 1; i <= 4; ++i)
@@ -251,6 +319,14 @@ namespace Oblivion::Ui
                     for (auto suffix : { "img3a", "img3b", "img3c" })
                         bind(prefix + suffix, [this] { sortBy(3); });
                 }
+            }
+
+            void clear() override
+            {
+                ListPanel::clear();
+                mOther = mExchange != nullptr;
+                mItems.clear();
+                leave();
             }
 
             void open() override
@@ -261,6 +337,7 @@ namespace Oblivion::Ui
 
             void close() override
             {
+                leave();
                 mItems.clear();
                 mCount = 0;
                 Panel::close();
@@ -268,19 +345,25 @@ namespace Oblivion::Ui
 
             void redraw() override
             {
-                for (auto name : sHeaders)
+                for (auto name : headers())
                     mView->set(name, "visible", 1);
                 const auto group = mItems.empty() ? (mTab == 1 ? 9 : mTab - 1)
                     : mItems[std::clamp(mTop, 0, firstFor(mCount - 1))].mGroup;
-                mView->set("inv_p123_header_top", "_headernum", group);
-                mView->set("inv_p4p5_header_top", "_headernum",
+                mView->set(mExchange ? "cont_p123_header_top" : "inv_p123_header_top", "_headernum", group);
+                mView->set(mExchange ? "cont_p4p5_header_top" : "inv_p4p5_header_top", "_headernum",
                     mItems.empty() ? (mTab == 4 ? 1 : 5) : mTab == 4 ? group - 1 : group);
                 ListPanel::redraw();
             }
 
             void update(float dt) override
             {
-                const bool refresh = mRefresh || mInventory.hasPendingUpdate();
+                const bool refresh = mRefresh || mInventory.hasPendingUpdate() || (mExchange && mExchange->pending());
+                if (mExchange)
+                {
+                    mExchange->updateOther(dt);
+                    if (!mExchange->isVisible())
+                        return;
+                }
                 mInventory.onFrame(dt);
                 if (refresh)
                 {
@@ -291,6 +374,22 @@ namespace Oblivion::Ui
 
             bool key(MyGUI::KeyCode key, bool repeat) override
             {
+                if (mExchange)
+                {
+                    if (key == MyGUI::KeyCode::Tab || key == MyGUI::KeyCode::Space)
+                    {
+                        if (!repeat)
+                            switchSide(!mOther);
+                        return true;
+                    }
+                    if (key == MyGUI::KeyCode::A && mOther)
+                    {
+                        if (!repeat && mExchange->canTakeAll())
+                            mExchange->takeAll();
+                        return true;
+                    }
+                    return ListPanel::key(key, repeat);
+                }
                 if (key != MyGUI::KeyCode::Delete)
                     return ListPanel::key(key, repeat);
                 if (!repeat)
@@ -300,6 +399,17 @@ namespace Oblivion::Ui
 
             bool controller(int button) override
             {
+                if (mExchange)
+                {
+                    if (button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER || button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)
+                    {
+                        switchSide(button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
+                        return true;
+                    }
+                    if (button == SDL_CONTROLLER_BUTTON_X)
+                        return key(MyGUI::KeyCode::A, false);
+                    return ListPanel::controller(button);
+                }
                 if (button != SDL_CONTROLLER_BUTTON_X)
                     return ListPanel::controller(button);
                 act(mSelected, true);
@@ -309,8 +419,8 @@ namespace Oblivion::Ui
     }
 
     std::unique_ptr<Panel> createInventoryPage(
-        MyGUI::Widget& parent, MenuFactory menus, InventoryWindow& inventory)
+        MyGUI::Widget& parent, MenuFactory menus, InventoryWindow& inventory, ExchangeWindow* exchange)
     {
-        return std::make_unique<InventoryPage>(parent, menus, inventory);
+        return std::make_unique<InventoryPage>(parent, menus, inventory, exchange);
     }
 }
