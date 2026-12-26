@@ -367,6 +367,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/classpage.cpp
         ui/alchemypage.cpp
         ui/altarpage.cpp
+        ui/enchantingpage.cpp
         ui/altarpage.hpp
         ui/effecteditor.cpp
         ui/effecteditor.hpp

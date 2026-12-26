@@ -45,6 +45,8 @@ namespace Oblivion::Ui
                 const auto& [option, row] = mOptions[mIndices[index]];
                 mView->set(tile, "user1", row.mName);
                 mView->set(tile, "user5", option.mValue);
+                // The repair template normally shows a percentage. Soul charges can take four digits.
+                mView->set(tile + "/rep_item_health", "wrapwidth", 80);
                 mView->set(tile, "user6", row.mIcon);
                 mView->set(tile, "user7", itemAmount(row.mStack.mCount));
                 mView->set(tile, "user10", option.mEquipped ? 2 : 1);

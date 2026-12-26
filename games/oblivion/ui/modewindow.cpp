@@ -85,6 +85,7 @@ namespace Oblivion::Ui
             case MWGui::GM_Birth: return createBirthWindow(menus);
             case MWGui::GM_Persuasion: return createPersuasionWindow(menus);
             case MWGui::GM_SpellCreation: return createSpellmakingWindow(menus);
+            case MWGui::GM_Enchanting: return createEnchantingWindow(menus);
             case MWGui::GM_Alchemy: return createAlchemyWindow(menus);
             case MWGui::GM_Repair:
             case MWGui::GM_MerchantRepair:

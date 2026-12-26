@@ -115,6 +115,11 @@ namespace Oblivion
                         repair ? "sCanNotEquipRepairHammer" : "sCanNotEquipSoulGem"));
                     return;
                 }
+                if (!repair && world.getStore().get<ESM4::SigilStone>().search(getTarget().getCellRef().getRefId()))
+                {
+                    windows.pushGuiMode(MWGui::GM_Enchanting, getTarget());
+                    return;
+                }
                 if (!repair && !MWWorld::soulPoints(world.getStore(), getTarget()))
                 {
                     windows.messageBox(Ui::textSetting(world.getStore(), "sNoSoulInGem"));
@@ -131,7 +136,8 @@ namespace Oblivion
         {
             auto& world = currentWorld();
             if (ptr.getType() == ESM::REC_REPA || (ptr.getType() == ESM::REC_MISC
-                    && world.getStore().get<ESM4::SoulGem>().search(ptr.getCellRef().getRefId())))
+                    && (world.getStore().get<ESM4::SoulGem>().search(ptr.getCellRef().getRefId())
+                        || world.getStore().get<ESM4::SigilStone>().search(ptr.getCellRef().getRefId()))))
                 return std::make_unique<UseMaintenanceTool>(ptr);
             if (ptr.getType() == ESM::REC_MISC)
                 return MWWorld::createOblivionMiscConsumableUse(world, ptr);

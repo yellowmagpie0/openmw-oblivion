@@ -287,7 +287,14 @@ namespace Oblivion::Ui
             return;
         }
         if (mReady && publish())
+        {
             clear();
+            if (mType == Type::Sigil)
+            {
+                leave();
+                return;
+            }
+        }
         mAltar = MWWorld::magicAltar(world());
         refresh();
     }
