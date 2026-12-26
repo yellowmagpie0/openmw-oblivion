@@ -19,6 +19,27 @@ namespace
         float maximum(unsigned i) const { return mActor.mValues.at(i).mModifiers[0].value_or(0.f); }
     };
 
+    TEST(ApparelMagic, SumsOnlyConstantSelfModifiersAndSplitsElementalShields)
+    {
+        std::array<float, AV::Count> modifiers{};
+        const std::array<SpellEffect, 7> effects{ {
+            { ESM::fourCC("FOAT"), 7, 0, 0, 0, AV::Strength, {} },
+            { ESM::fourCC("FOAT"), 2, 0, 0, 0, AV::Strength, {} },
+            { ESM::fourCC("FISH"), 15, 0, 0, 0, 0, {} },
+            { ESM::fourCC("FTHR"), 10, 0, 0, 0, 0, {} },
+            { ESM::fourCC("NEYE"), 0, 0, 0, 0, 0, {} },
+            { ESM::fourCC("FOSP"), 12, 0, 1, 0, 0, {} },
+            { ESM::fourCC("FOSP"), 23, 0, 0, 1, 0, {} },
+        } };
+        addApparelModifiers(modifiers, effects);
+        EXPECT_EQ(modifiers[AV::Strength], 9.f);
+        EXPECT_EQ(modifiers[AV::ResistFire], 15.f);
+        EXPECT_EQ(modifiers[AV::DefendBonus], 15.f);
+        EXPECT_EQ(modifiers[AV::Encumbrance], -10.f);
+        EXPECT_EQ(modifiers[AV::NightEyeBonus], 1.f);
+        EXPECT_EQ(modifiers[AV::Magicka], 0.f);
+    }
+
     TEST_F(TimedApplications, MixtureAppliesAndExpiresEveryContributionOnce)
     {
         const std::array<SpellEffect, 3> effects{ {

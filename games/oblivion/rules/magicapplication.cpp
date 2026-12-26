@@ -136,6 +136,23 @@ namespace ESM4
             && effect.mMagnitude <= 65535 && effect.mDuration <= 65535;
     }
 
+    void addApparelModifiers(std::span<float> modifiers, std::span<const SpellEffect> effects)
+    {
+        for (const auto& entry : effects)
+        {
+            if (entry.mRange != SpellEffect::Self || entry.mArea || entry.mDuration || !supportsTimedMagic(entry))
+                continue;
+            const auto op = operation(entry.mId, entry.mActorValue);
+            if ((op.mAction != Action::Raise && op.mAction != Action::Lower) || op.mTarget >= modifiers.size())
+                continue;
+            const float amount = op.mBinary ? 1.f : static_cast<float>(entry.mMagnitude);
+            modifiers[op.mTarget] += op.mAction == Action::Raise ? amount : -amount;
+            if ((entry.mId == fourCC("FISH") || entry.mId == fourCC("FRSH") || entry.mId == fourCC("LISH"))
+                && AV::DefendBonus < modifiers.size())
+                modifiers[AV::DefendBonus] += amount;
+        }
+    }
+
     bool harmfulMagic(std::uint32_t code)
     {
         if (code == fourCC("FTHR"))
