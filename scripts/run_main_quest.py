@@ -1078,6 +1078,16 @@ def loot_by_title(g, items, columns=(706,664,748)):
                         label = reader.read(frame.crop((x-46, y+32, x+46, y+55)))
                     if title in label.lower():
                         break
+                    # The Oblivion font puts Raven's tooltip lower and widens
+                    # the book title. Require the volume even with noisy glyphs.
+                    if title == 'sunken sewers key':
+                        label = reader.read(frame.crop((x-100, y+42, x+100, y+60)))
+                        if re.search(r'\bsunken sewers k[eo][yun]\b', label, re.I):
+                            break
+                    elif title == 'mythic dawn commentaries 4':
+                        label = reader.read(frame.crop((x-160, y+42, x+160, y+60)))
+                        if re.search(r'thic dawn c[ao]mm\w{5,10} 4\b', label, re.I):
+                            break
                 else:
                     continue
                 break

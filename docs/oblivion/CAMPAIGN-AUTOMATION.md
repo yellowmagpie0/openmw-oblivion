@@ -24,6 +24,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 73 passed First Edition but could not read the key on
+Raven. Probe 778 showed his item tooltips lower in the new font.
+Runs 779 and 780 used the second crop on the same frames and verified
+the key, fourth volume and quest handoff on both saves without retries.
+
 Main CTest 72 reached First Edition. The new font shifted the wait
 slider, so seven clicks advanced 22 hours instead of seven. On both
 Scholar saves, runs 776 and 777 used Up to wait eight hours and

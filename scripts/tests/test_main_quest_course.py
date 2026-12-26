@@ -2295,6 +2295,21 @@ class DeliveryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'door lock'):
             check_key(state, 'SigilKey', TOWER, True)
 
+    def test_raven_wide_font_still_requires_the_fourth_volume(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        with patch('oblivion_campaign_map.Text') as text, patch('oblivion_campaign_map.screen') as screen, \
+                patch.object(course.time, 'sleep'):
+            text.return_value.read.side_effect = [
+                'mH eta Reersre Ko Oo', 'Sunken Sewers Kou =',
+                'Dawn', 'Mythic Dawn Commentaries 3',
+                'Nedhie Naess Cammontariog 1 |', 'Miuthic Dawn Cammeoentarics 4 |']
+            course.loot_raven(g)
+        self.assertEqual(screen.call_count, 3)
+        self.assertEqual(g.x.call_args_list, [
+            call('mousemove', 706, 572), call('click', 1), call('mousemove', 706, 444),
+            call('mousemove', 706, 488), call('click', 1)])
+
     def test_raven_tooltips_prevent_taking_a_scroll_in_place_of_the_book(self):
         from unittest.mock import Mock, call, patch
         for scroll in (False, True):
@@ -2302,7 +2317,7 @@ class DeliveryTest(unittest.TestCase):
             with self.subTest(scroll=scroll), patch('oblivion_campaign_map.Text') as text, \
                     patch('oblivion_campaign_map.screen'), patch.object(course.time, 'sleep'):
                 reader = text.return_value
-                reader.read.side_effect = (['. Sunken Sewers Key ='] + ['Minor Gnervation |'] * scroll
+                reader.read.side_effect = (['. Sunken Sewers Key ='] + ['Minor Gnervation |', 'Minor Gnervation |'] * scroll
                                            + ['Mythic Dawn Commentaries 4 |'])
                 course.loot_raven(g)
                 self.assertEqual(g.x.call_args_list, [
