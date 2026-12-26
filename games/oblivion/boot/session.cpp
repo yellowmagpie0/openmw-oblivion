@@ -12,6 +12,7 @@
 #include "../mechanics/actors.hpp"
 #include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
 #include "../ui/windows.hpp"
+#include "../ui/tileview.hpp"
 #include <apps/openmw/mwgui/menuassets.hpp>
 #include <components/fontloader/fontloader.hpp>
 #include <components/debug/debuglog.hpp>
@@ -90,6 +91,7 @@ namespace Oblivion
                 VFS::Path::NormalizedView("textures/menus/loading/"),
                 [](std::size_t count) { Log(Debug::Info) << "M10 native loading media: images=" << count; },
                 fonts,
+                Ui::createView,
             };
             return &assets;
         }

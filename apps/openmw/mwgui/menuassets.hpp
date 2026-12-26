@@ -1,5 +1,7 @@
 #pragma once
 
+#include "menuview.hpp"
+
 #include <components/vfs/pathutil.hpp>
 #include <span>
 
@@ -17,5 +19,6 @@ namespace MWGui
         VFS::Path::NormalizedView mFallbackScreens;
         void (*mReportScreens)(std::size_t count);
         std::span<const Gui::BitmapFont> mFonts{};
+        CreateMenuView mCreateView = nullptr;
     };
 }

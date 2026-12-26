@@ -1,0 +1,270 @@
+#include "tileview.hpp"
+#include "tilemenu.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <map>
+
+#include <MyGUI_Button.h>
+#include <MyGUI_FontManager.h>
+#include <MyGUI_Gui.h>
+#include <MyGUI_IFont.h>
+#include <MyGUI_ImageBox.h>
+#include <MyGUI_InputManager.h>
+#include <MyGUI_TextBox.h>
+#include <MyGUI_TextIterator.h>
+#include <MyGUI_ISubWidgetText.h>
+
+#include <components/debug/debuglog.hpp>
+#include <components/vfs/manager.hpp>
+
+namespace Oblivion::Ui
+{
+    namespace
+    {
+        using Tile = TileMenu::Tile;
+
+        class View final : public MWGui::MenuView
+        {
+            const VFS::Manager& mVfs;
+            TileMenu mMenu;
+            MyGUI::Widget* mCanvas;
+            std::map<const Tile*, MyGUI::Widget*> mWidgets;
+            std::map<const Tile*, MyGUI::Button*> mButtons;
+            std::map<const Tile*, std::string> mTextures;
+            MyGUI::Widget* mFocus = nullptr;
+            bool mRendering = false;
+            float mScale = 1;
+            int mWidth = 0;
+            int mHeight = 0;
+
+            int pixels(float n) const
+            {
+                return static_cast<int>(std::round(std::clamp(n * mScale, -65536.f, 65536.f)));
+            }
+
+            void create(const Tile& tile)
+            {
+                MyGUI::Widget* widget = nullptr;
+                if (TileMenu::type(tile) == "image")
+                    widget = mCanvas->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
+                else if (TileMenu::type(tile) == "text")
+                    widget = mCanvas->createWidget<MyGUI::TextBox>("NormalText", {}, MyGUI::Align::Default);
+                if (widget)
+                {
+                    widget->setNeedMouseFocus(false);
+                    widget->setVisible(false);
+                    mWidgets[&tile] = widget;
+                }
+                auto children = TileMenu::children(tile);
+                std::stable_sort(children.begin(), children.end(), [&](auto* a, auto* b) {
+                    return mMenu.number(*a, "depth") < mMenu.number(*b, "depth");
+                });
+                for (auto* child : children)
+                    create(*child);
+            }
+
+            std::pair<float, float> measure(const Tile& tile)
+            {
+                auto* text = mWidgets.at(&tile)->castType<MyGUI::TextBox>();
+                static const std::string fonts[]{ "DefaultFont", "ShadowFont", "MonoFont", "ScrollFont", "HandwrittenFont" };
+                const auto& font = fonts[static_cast<int>(std::clamp(mMenu.number(tile, "font", 1), 1.f, 5.f)) - 1];
+                text->setFontName(font);
+                const int height = MyGUI::FontManager::getInstance().getByName(font)->getDefaultHeight();
+                text->setFontHeight(std::max(1, pixels(height * mMenu.number(tile, "zoom", 100) / 100)));
+                const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
+                text->setTextAlign(MyGUI::Align::Left | MyGUI::Align::Top);
+                text->setSize(wrap > 0 ? wrap : 16384, 16384);
+                text->getSubWidgetText()->setWordWrap(wrap > 0);
+                text->setCaption(MyGUI::TextIterator::toTagsString(mMenu.value(tile, "string")));
+                const auto size = text->getTextSize();
+                return { size.width / mScale, size.height / mScale };
+            }
+
+            bool image(const Tile& tile, MyGUI::ImageBox& widget, float w, float h, float dx, float dy)
+            {
+                auto file = mMenu.value(tile, "filename");
+                if (file.empty())
+                    return false;
+                VFS::Path::Normalized path(file);
+                if (!path.value().starts_with("textures/"))
+                    path = VFS::Path::Normalized("textures/" + std::string(path.value()));
+                if (!mVfs.exists(path))
+                    return false;
+                auto& current = mTextures[&tile];
+                if (current != path.value())
+                {
+                    current = path.value();
+                    widget.setImageTexture(current);
+                }
+                // Unzoomed tiles sample a rectangle of an atlas. A zoom
+                // of -1 explicitly stretches the entire texture.
+                const auto zoom = mMenu.number(tile, "zoom", 100);
+                if (zoom > 0)
+                {
+                    const auto coord = [&](float n) {
+                        return static_cast<int>(std::round(std::clamp(n * 100 / zoom, -65536.f, 65536.f)));
+                    };
+                    widget.setImageCoord({ coord(mMenu.number(tile, "cropx") + dx),
+                        coord(mMenu.number(tile, "cropy") + dy), coord(w), coord(h) });
+                }
+                return true;
+            }
+
+            struct Clip
+            {
+                float left, top, right, bottom;
+            };
+
+            void draw(const Tile& tile, float ox, float oy, bool shown, Clip clip)
+            {
+                shown = shown && mMenu.visible(tile);
+                float x = ox + mMenu.number(tile, "x");
+                const float y = oy + mMenu.number(tile, "y");
+                const float w = mMenu.number(tile, "width");
+                const float h = mMenu.number(tile, "height");
+                const bool text = TileMenu::type(tile) == "text";
+                if (text)
+                {
+                    const auto justify = mMenu.value(tile, "justify");
+                    if (justify == "center")
+                        x -= w / 2;
+                    else if (justify == "right")
+                        x -= w;
+                }
+                const float left = std::max(clip.left, x);
+                const float top = std::max(clip.top, y);
+                const float right = std::min(clip.right, x + w);
+                const float bottom = std::min(clip.bottom, y + h);
+                const MyGUI::IntCoord bounds(pixels(left), pixels(top), std::max(0, pixels(right) - pixels(left)),
+                    std::max(0, pixels(bottom) - pixels(top)));
+                const bool drawTile = shown && bounds.width > 0 && bounds.height > 0;
+                if (auto it = mButtons.find(&tile); it != mButtons.end())
+                {
+                    it->second->setCoord(bounds);
+                    it->second->setVisible(drawTile);
+                    it->second->setEnabled(mMenu.number(tile, "target", 2) > 1);
+                }
+                if (auto it = mWidgets.find(&tile); it != mWidgets.end())
+                {
+                    auto* widget = it->second;
+                    const auto channel = [&](std::string_view key, float fallback) {
+                        return std::clamp(mMenu.number(tile, key, fallback) / 255.f, 0.f, 1.f);
+                    };
+                    const float alpha = channel("alpha", 255);
+                    const bool visible = drawTile && alpha > 0
+                        && (text || image(tile, *widget->castType<MyGUI::ImageBox>(), right - left, bottom - top,
+                            left - x, top - y));
+                    widget->setVisible(visible);
+                    if (visible)
+                    {
+                        widget->setAlpha(alpha);
+                        if (text)
+                        {
+                            auto* label = widget->castType<MyGUI::TextBox>();
+                            measure(tile);
+                            const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
+                            label->setCoord(pixels(x), pixels(y), wrap > 0 ? wrap : bounds.width + 2, bounds.height + 2);
+                            label->setTextColour({ channel("red", 117), channel("green", 59), channel("blue", 33) });
+                        }
+                        else
+                        {
+                            widget->setCoord(bounds);
+                            widget->setColour({ channel("red", 255), channel("green", 255), channel("blue", 255) });
+                        }
+                    }
+                }
+                if (mMenu.number(tile, "clipwindow") > 1)
+                    clip = { left, top, right, bottom };
+                const bool locus = mMenu.number(tile, "locus") > 1;
+                for (auto* child : TileMenu::children(tile))
+                    draw(*child, locus ? x : ox, locus ? y : oy, shown, clip);
+            }
+
+            void focus(MyGUI::Widget* sender, MyGUI::Widget*)
+            {
+                mFocus = sender;
+                if (mWidth > 0 && !mRendering)
+                    render(mWidth, mHeight);
+            }
+
+            void blur(MyGUI::Widget* sender, MyGUI::Widget* next)
+            {
+                if (sender == mFocus)
+                    focus(next, nullptr);
+            }
+
+        public:
+            View(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)
+                : mVfs(vfs)
+                , mMenu(vfs, path)
+                , mCanvas(parent.createWidget<MyGUI::Widget>({}, {}, MyGUI::Align::Default))
+            {
+                mCanvas->setInheritsPick(true);
+                create(mMenu.root());
+            }
+
+            ~View() override
+            {
+                mWidth = 0;
+                MyGUI::Gui::getInstance().destroyWidget(mCanvas);
+            }
+
+            void set(std::string_view tile, std::string_view key, std::string value) override
+            {
+                mMenu.set(tile, key, std::move(value));
+            }
+            void set(std::string_view tile, std::string_view key, float value) override { mMenu.set(tile, key, value); }
+            void reset(std::string_view tile, std::string_view key) override { mMenu.reset(tile, key); }
+            std::string string(std::string_view key) const override { return mMenu.string(key); }
+            void setVisible(bool visible) override { mCanvas->setVisible(visible); }
+
+            MyGUI::Button* button(std::string_view name) override
+            {
+                const auto* tile = mMenu.find(name);
+                if (!tile)
+                    return nullptr;
+                auto& result = mButtons[tile];
+                if (!result)
+                {
+                    result = mCanvas->createWidget<MyGUI::Button>({}, {}, MyGUI::Align::Default);
+                    result->setNeedKeyFocus(true);
+                    result->eventMouseSetFocus += MyGUI::newDelegate(this, &View::focus);
+                    result->eventMouseLostFocus += MyGUI::newDelegate(this, &View::blur);
+                    result->eventKeySetFocus += MyGUI::newDelegate(this, &View::focus);
+                    result->eventKeyLostFocus += MyGUI::newDelegate(this, &View::blur);
+                }
+                return result;
+            }
+
+            void render(int width, int height) override
+            {
+                if (width <= 0 || height <= 0)
+                    return;
+                mRendering = true;
+                mWidth = width;
+                mHeight = height;
+                mCanvas->setSize(width, height);
+                mScale = std::min(width / 1280.f, height / 960.f);
+                for (const auto& [tile, button] : mButtons)
+                    mMenu.set(*tile, "mouseover", mFocus == button ? "1" : "0");
+                mMenu.layout(width / mScale, height / mScale, [&](const Tile& tile) { return measure(tile); });
+                draw(mMenu.root(), 0, 0, true, { 0, 0, width / mScale, height / mScale });
+                mRendering = false;
+            }
+        };
+    }
+
+    std::unique_ptr<MWGui::MenuView> createView(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)
+    {
+        try
+        {
+            return std::make_unique<View>(parent, vfs, path);
+        }
+        catch (const std::exception& e)
+        {
+            Log(Debug::Error) << "Failed to open menu " << path << ": " << e.what();
+            return nullptr;
+        }
+    }
+}

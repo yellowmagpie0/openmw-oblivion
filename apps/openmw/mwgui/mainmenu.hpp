@@ -8,6 +8,7 @@
 #include <components/vfs/pathutil.hpp>
 
 #include "savegamedialog.hpp"
+#include "menuview.hpp"
 #include "windowbase.hpp"
 
 namespace Gui
@@ -84,6 +85,10 @@ namespace MWGui
         void showBackground(bool show);
 
         void updateMenu();
+        void updateGameMenu(bool title, bool canSave, bool canLoad);
+        std::unique_ptr<MenuView> mTitle;
+        std::unique_ptr<MenuView> mPause;
+        float mLogoTime = 0;
 
         std::unique_ptr<SaveGameDialog> mSaveGameDialog;
     };

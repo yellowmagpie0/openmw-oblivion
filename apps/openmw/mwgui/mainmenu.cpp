@@ -19,6 +19,7 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwworld/globals.hpp"
+#include "../mwstate/character.hpp"
 
 #include "backgroundimage.hpp"
 #include "confirmationdialog.hpp"
@@ -114,11 +115,22 @@ namespace MWGui
         mVersionText->setCaption(versionDescription);
 
         constexpr VFS::Path::NormalizedView menuBackgroundVideo("video/menu_background.bik");
-        mUseTextButtons = assets && mVFS->exists(assets->mAlternateVideo);
-        if (mVFS->exists(menuBackgroundVideo))
-            mVideoPath = menuBackgroundVideo;
-        else if (mUseTextButtons)
+        mUseTextButtons = assets != nullptr;
+        if (assets && assets->mCreateView)
+        {
+            mTitle = assets->mCreateView(*mMainWidget, *vfs, "menus/options/main_menu.xml");
+            mPause = assets->mCreateView(*mMainWidget, *vfs, "menus/options/pause_menu.xml");
+            if (!mTitle || !mPause)
+            {
+                mTitle.reset();
+                mPause.reset();
+            }
+        }
+        if (assets && mVFS->exists(assets->mAlternateVideo))
             mVideoPath = assets->mAlternateVideo;
+        else if (mVFS->exists(menuBackgroundVideo))
+            mVideoPath = menuBackgroundVideo;
+
         mDisableGamepadCursor = Settings::gui().mControllerMenus;
 
         updateMenu();
@@ -148,7 +160,9 @@ namespace MWGui
         {
             if (isMainMenu)
             {
-                if (mButtons["loadgame"]->getVisible())
+                if (mTitle && mButtons["continue"]->getVisible())
+                    MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["continue"]);
+                else if (mButtons["loadgame"]->getVisible())
                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["loadgame"]);
                 else
                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["newgame"]);
@@ -177,7 +191,21 @@ namespace MWGui
 
         const std::string& name = *sender->getUserData<std::string>();
         winMgr->playSound(ESM::RefId::stringRefId("Menu Click"));
-        if (name == "return")
+        if (name == "continue")
+        {
+            auto state = MWBase::Environment::get().getStateManager();
+            const MWState::Character* owner = nullptr;
+            const MWState::Slot* latest = nullptr;
+            for (auto it = state->characterBegin(); it != state->characterEnd(); ++it)
+                if (it->begin() != it->end() && (!latest || it->begin()->mTimeStamp > latest->mTimeStamp))
+                {
+                    latest = &*it->begin();
+                    owner = &*it;
+                }
+            if (latest)
+                state->requestLoad(owner, latest->mPath);
+        }
+        else if (name == "return")
             winMgr->removeGuiMode(GM_MainMenu);
         else if (name == "credits")
             winMgr->playVideo(mVFS->exists(VFS::Path::NormalizedView("video/creditsmenu.bik"))
@@ -235,18 +263,20 @@ namespace MWGui
         }
         else if (arg.button == SDL_CONTROLLER_BUTTON_B || arg.button == SDL_CONTROLLER_BUTTON_START)
         {
-            if (mButtons["return"]->getVisible())
+            if (mButtons.contains("return") && mButtons["return"]->getVisible())
                 onButtonClicked(mButtons["return"]);
             else
                 MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Escape, 0, false);
         }
-        else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_UP)
+        else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_UP
+            || (mTitle && arg.button == SDL_CONTROLLER_BUTTON_DPAD_LEFT))
         {
             MyGUI::InputManager::getInstance().injectKeyPress(MyGUI::KeyCode::LeftShift);
             MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Tab, 0, false);
             MyGUI::InputManager::getInstance().injectKeyRelease(MyGUI::KeyCode::LeftShift);
         }
-        else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_DOWN)
+        else if (arg.button == SDL_CONTROLLER_BUTTON_DPAD_DOWN
+            || (mTitle && arg.button == SDL_CONTROLLER_BUTTON_DPAD_RIGHT))
         {
             MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Tab, 0, false);
         }
@@ -288,14 +318,21 @@ namespace MWGui
             {
                 mBackground = MyGUI::Gui::getInstance().createWidgetReal<BackgroundImage>(
                     "ImageBox", 0, 0, 1, 1, MyGUI::Align::Stretch, "MainMenuBackground");
-                mBackground->setBackgroundImage("textures\\menu_morrowind.dds", true, stretch);
+                mBackground->setBackgroundImage(mUseTextButtons ? "textures/menus/loading/loading_background.dds"
+                                                                  : "textures/menu_morrowind.dds", true, stretch);
             }
             mBackground->setVisible(true);
         }
     }
 
-    void MainMenu::onFrame(float)
+    void MainMenu::onFrame(float dt)
     {
+        if (mTitle && mVideo && mLogoTime < 3)
+        {
+            mLogoTime = std::min(3.f, mLogoTime + dt);
+            mTitle->set("mainmenu", "user3", 255 * (1 - mLogoTime / 3));
+            mTitle->render(mWidth, mHeight);
+        }
         if (mVideo)
             mVideo->commitFrame();
     }
@@ -309,6 +346,49 @@ namespace MWGui
         }
 
         return MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running;
+    }
+
+    void MainMenu::updateGameMenu(bool title, bool canSave, bool canLoad)
+    {
+        mVersionText->setVisible(false);
+        mTitle->setVisible(title);
+        mPause->setVisible(!title);
+        auto& view = title ? *mTitle : *mPause;
+        mButtons.clear();
+        const auto bind = [&](std::string_view tile, const std::string& action) {
+            if (auto* button = view.button(tile))
+            {
+                if (!button->getUserData<std::string>(false))
+                {
+                    button->setUserData(action);
+                    button->eventMouseButtonClick += MyGUI::newDelegate(this, &MainMenu::onButtonClicked);
+                }
+                mButtons[action] = button;
+            }
+        };
+        if (title)
+        {
+            view.set("version", "visible", 1);
+            view.set("main_continue", "visible", canLoad ? 2 : 1);
+            view.set("main_load", "visible", canLoad ? 2 : 1);
+            bind("main_continue", "continue");
+            bind("main_new", "newgame");
+            bind("main_load", "loadgame");
+            bind("main_options", "options");
+            bind("main_credits", "credits");
+            bind("main_exit", "exitgame");
+        }
+        else
+        {
+            view.set("pause_save_button", "user1", canSave ? 2 : 1);
+            view.set("pause_load_button", "user1", canLoad ? 2 : 1);
+            bind("pause_return_button", "return");
+            bind("pause_save_button", "savegame");
+            bind("pause_load_button", "loadgame");
+            bind("pause_options_button", "options");
+            bind("pause_quit_button", "exitgame");
+        }
+        view.render(mWidth, mHeight);
     }
 
     void MainMenu::updateMenu()
@@ -347,6 +427,14 @@ namespace MWGui
             buttons.emplace_back("credits");
 
         buttons.emplace_back("exitgame");
+
+        if (mTitle)
+        {
+            updateGameMenu(state == MWBase::StateManager::State_NoGame,
+                std::ranges::find(buttons, "savegame") != buttons.end(),
+                std::ranges::find(buttons, "loadgame") != buttons.end());
+            return;
+        }
 
         // Create new buttons if needed
         for (std::string_view id : { "return", "newgame", "savegame", "loadgame", "options", "credits", "exitgame" })
