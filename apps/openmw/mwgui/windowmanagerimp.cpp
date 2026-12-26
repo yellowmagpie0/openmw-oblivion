@@ -921,7 +921,18 @@ namespace MWGui
 
         if ((getMode() == GM_Inventory || getMode() == GM_Journal || getMode() == GM_QuickKeysMenu)
             && mRuntime->mPlayerMenu)
-            mRuntime->mPlayerMenu->setAllowed(mRuntime->mAllowed & ~mRuntime->mForceHidden);
+        {
+            int pages = mRuntime->mAllowed & ~mRuntime->mForceHidden;
+            if (mRuntime->mStatsWindow->isDisabledByLua())
+                pages &= ~GW_Stats;
+            if (mRuntime->mInventoryWindow->isDisabledByLua())
+                pages &= ~GW_Inventory;
+            if (mRuntime->mSpellWindow->isDisabledByLua())
+                pages &= ~GW_Magic;
+            if (mRuntime->mMap->isDisabledByLua())
+                pages &= ~GW_Map;
+            mRuntime->mPlayerMenu->setAllowed(pages);
+        }
         else if (getMode() == GM_Inventory)
         {
             // For the inventory mode, compute the effective set of windows to show.
@@ -3065,6 +3076,9 @@ namespace MWGui
         auto it = mRuntime->mLuaIdToWindow.find(windowId);
         if (it == mRuntime->mLuaIdToWindow.end())
             throw std::logic_error("Invalid window name: " + std::string(windowId));
+        if (mRuntime->mPlayerMenu && mRuntime->mPlayerMenu->isVisible()
+            && mRuntime->mPlayerMenu->getWindowIdForLua() == windowId)
+            return true;
         return it->second->isVisible();
     }
 

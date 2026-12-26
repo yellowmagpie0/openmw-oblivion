@@ -147,6 +147,20 @@ namespace Oblivion::Ui
                 mWheel = std::make_unique<HotkeyWheel>(*mMainWidget, mMenus, keys);
             }
 
+            std::string_view getWindowIdForLua() const override
+            {
+                if (!mPage)
+                    return {};
+                switch (sPages[mIndex])
+                {
+                    case GW_Stats: return "Stats";
+                    case GW_Inventory: return mInventory.getWindowIdForLua();
+                    case GW_Magic: return mSpells.getWindowIdForLua();
+                    case GW_Map: return mMap.getWindowIdForLua();
+                    default: return {};
+                }
+            }
+
             void setAllowed(int mask) override
             {
                 mAllowed = mask;
