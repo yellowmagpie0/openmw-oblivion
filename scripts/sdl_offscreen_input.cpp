@@ -7,6 +7,8 @@
 // Relative mouse input: <sequence> motion <signed x delta> <signed y delta>.
 // Buttons: <sequence> button-down|button-up <SDL button 1..5>.
 // Read-only uinput barriers: controller-axis|controller-button <SDL enum> <value>.
+// With OPENMW_SDL_VIRTUAL_GAMEPAD=1, pad-axis|pad-button actuate this process's
+// own SDL virtual joystick. The same state and queue checks apply to both.
 // These acknowledge actual SDL state only after its native event queue drains.
 // Complete lines are consumed only after SDL's existing event queue is empty.
 // The helper supplies input events; it has no engine or game-state interface.
@@ -24,6 +26,20 @@
 
 namespace
 {
+    bool isolatedDisplay()
+    {
+        const char* driver = SDL_GetCurrentVideoDriver();
+        const char* declared = std::getenv("OPENMW_SDL_REPLAY_VIDEO_DRIVER");
+        const char* display = std::getenv("DISPLAY");
+        const char* privateDisplay = std::getenv("OPENMW_SDL_REPLAY_XVFB_DISPLAY");
+        const bool offscreen = driver && std::string(driver) == "offscreen"
+            && (!declared || std::string(declared) == "offscreen");
+        const bool xvfb = driver && std::string(driver) == "x11" && declared
+            && std::string(declared) == "x11" && display && privateDisplay
+            && std::string(display) == privateDisplay;
+        return offscreen || xvfb;
+    }
+
     struct Replay
     {
         const char* path = std::getenv("OPENMW_SDL_INPUT");
@@ -32,6 +48,7 @@ namespace
         bool failed = false;
         std::array<Uint8, SDL_NUM_SCANCODES> held{};
         Uint32 buttons = 0;
+        SDL_JoystickID virtualPad = -1;
 
         bool next(SDL_Event& event)
         {
@@ -44,16 +61,7 @@ namespace
             std::string line;
             if (!std::getline(input, line) || input.eof())
                 return false; // An append may not have completed the final newline yet.
-            const char* driver = SDL_GetCurrentVideoDriver();
-            const char* declared = std::getenv("OPENMW_SDL_REPLAY_VIDEO_DRIVER");
-            const char* display = std::getenv("DISPLAY");
-            const char* privateDisplay = std::getenv("OPENMW_SDL_REPLAY_XVFB_DISPLAY");
-            const bool offscreen = driver && std::string(driver) == "offscreen"
-                && (!declared || std::string(declared) == "offscreen");
-            const bool xvfb = driver && std::string(driver) == "x11" && declared
-                && std::string(declared) == "x11" && display && privateDisplay
-                && std::string(display) == privateDisplay;
-            if (!offscreen && !xvfb)
+            if (!isolatedDisplay())
                 return fail(event, "replay requires offscreen or its declared private Xvfb display");
             const auto end = input.tellg();
             std::istringstream fields(line);
@@ -101,15 +109,21 @@ namespace
                     event.text.text[i / 2] = static_cast<char>(high * 16 + low);
                 }
             }
-            else if (operation == "controller-axis" || operation == "controller-button")
+            else if (operation == "controller-axis" || operation == "controller-button"
+                || operation == "pad-axis" || operation == "pad-button")
             {
                 int value = 0;
-                const bool axis = operation == "controller-axis";
+                const bool axis = operation == "controller-axis" || operation == "pad-axis";
+                const bool actuate = operation == "pad-axis" || operation == "pad-button";
                 if (!(fields >> code >> value) || (fields >> extra) || code < 0
                     || code >= (axis ? static_cast<int>(SDL_CONTROLLER_AXIS_MAX)
                                      : static_cast<int>(SDL_CONTROLLER_BUTTON_MAX))
                     || (axis ? value < -32768 || value > 32767 : value < 0 || value > 1))
                     return fail(event, "invalid controller state barrier");
+                const bool trigger = axis && (code == SDL_CONTROLLER_AXIS_TRIGGERLEFT
+                    || code == SDL_CONTROLLER_AXIS_TRIGGERRIGHT);
+                if (actuate && (virtualPad < 0 || (trigger && value < 0)))
+                    return fail(event, "invalid virtual gamepad request");
                 SDL_GameController* controller = nullptr;
                 for (int i = 0; i < SDL_NumJoysticks(); ++i)
                 {
@@ -122,11 +136,27 @@ namespace
                 }
                 if (!controller)
                     return false;
+                auto* joystick = SDL_GameControllerGetJoystick(controller);
+                if (actuate && SDL_JoystickInstanceID(joystick) != virtualPad)
+                    return fail(event, "expected this replay's virtual gamepad");
                 const int actual = axis
                     ? SDL_GameControllerGetAxis(controller, static_cast<SDL_GameControllerAxis>(code))
                     : SDL_GameControllerGetButton(controller, static_cast<SDL_GameControllerButton>(code));
                 if (actual != value)
+                {
+                    if (actuate)
+                    {
+                        // SDL maps the full signed joystick range to [0,32767]
+                        // for triggers. Choose a value inside the requested bin.
+                        const int raw = trigger ? (value == 0 ? -32768 : 2 * value - 32767) : value;
+                        const int result = axis ? SDL_JoystickSetVirtualAxis(joystick, code, raw)
+                                                : SDL_JoystickSetVirtualButton(joystick, code, value);
+                        if (result != 0)
+                            return fail(event, "cannot actuate virtual gamepad");
+                        SDL_JoystickUpdate();
+                    }
                     return false; // Retry next pump, without consuming or acknowledging the line.
+                }
                 event.type = SDL_USEREVENT; // Readiness receipt, never a synthetic controller input.
             }
             else if (operation == "motion")
@@ -205,6 +235,24 @@ namespace
         static Replay value;
         return value;
     }
+}
+
+extern "C" int SDL_Init(Uint32 flags)
+{
+    static auto original = reinterpret_cast<decltype(&SDL_Init)>(dlsym(RTLD_NEXT, "SDL_Init"));
+    const int result = original(flags);
+    const char* option = std::getenv("OPENMW_SDL_VIRTUAL_GAMEPAD");
+    if (result || !(flags & SDL_INIT_GAMECONTROLLER) || !option || std::string(option) != "1"
+        || !replay().path || !isolatedDisplay())
+        return result;
+    if (SDL_NumJoysticks() != 0)
+        return SDL_SetError("SDL replay requires an isolated controller list");
+    const int index = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,
+        SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0);
+    if (index < 0 || !SDL_IsGameController(index))
+        return SDL_SetError("SDL replay could not attach its virtual gamepad");
+    replay().virtualPad = SDL_JoystickGetDeviceInstanceID(index);
+    return replay().virtualPad >= 0 ? 0 : -1;
 }
 
 extern "C" int SDL_PollEvent(SDL_Event* event)

@@ -118,6 +118,7 @@ class SdlOffscreenReplayTest(unittest.TestCase):
 
     def test_controller_receipts_use_sdl_controller_enums_and_check_dpad_neutral(self):
         control = object.__new__(replay.Replay)
+        control.virtual_gamepad = False
         control.send = mock.Mock()
         control.controller_button('rightshoulder', True)
         control.controller_axis('right_x', -16384)
@@ -129,6 +130,21 @@ class SdlOffscreenReplayTest(unittest.TestCase):
             mock.call('controller-axis', '5 32767'), mock.call('controller-button', '13 1'),
             mock.call('controller-button', '14 0'), mock.call('controller-button', '13 0'),
             mock.call('controller-button', '14 0')])
+
+    def test_virtual_sdl_controller_requires_isolation_and_explicit_actuation(self):
+        with self.assertRaisesRegex(ValueError, "isolated"):
+            replay.validate(dict(virtual_gamepad="sdl"))
+        with self.assertRaisesRegex(ValueError, "virtual_gamepad"):
+            replay.validate(dict(virtual_gamepad="unknown", sdl_offscreen_input=True))
+        replay.validate(dict(virtual_gamepad="sdl", sdl_offscreen_input=True,
+                             actions=[dict(type="gamepad_button", value="b")]))
+        control = object.__new__(replay.Replay)
+        control.virtual_gamepad = True
+        control.send = mock.Mock()
+        control.controller_button("b", True)
+        control.controller_axis("left_trigger", 0)
+        self.assertEqual(control.send.call_args_list, [
+            mock.call("pad-button", "1 1"), mock.call("pad-axis", "4 0")])
 
     def test_mouse_buttons_deliver_acknowledged_down_up_and_click_protocol(self):
         control = object.__new__(replay.Replay)

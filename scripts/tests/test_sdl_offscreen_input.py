@@ -34,7 +34,10 @@ int main() {
     std::cout << "ready" << std::endl;
     std::string line;
     while (std::getline(std::cin, line)) {
-        if (line == "controller") {
+        if (line == "openpad") {
+            controller = SDL_GameControllerOpen(0);
+            std::cout << "controller " << (controller != nullptr) << std::endl;
+        } else if (line == "controller") {
             const int index = SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER,
                 SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0);
             controller = SDL_GameControllerOpen(index);
@@ -134,7 +137,8 @@ int main() {
 
     def launch(self, *, enabled=True, driver="offscreen", replay_environment=None):
         env = dict(os.environ, SDL_VIDEODRIVER=driver, LD_PRELOAD=str(self.library))
-        for key in ("OPENMW_SDL_INPUT", "OPENMW_SDL_REPLAY_VIDEO_DRIVER", "OPENMW_SDL_REPLAY_XVFB_DISPLAY"):
+        for key in ("OPENMW_SDL_INPUT", "OPENMW_SDL_REPLAY_VIDEO_DRIVER", "OPENMW_SDL_REPLAY_XVFB_DISPLAY",
+                    "OPENMW_SDL_VIRTUAL_GAMEPAD"):
             env.pop(key, None)
         env.update(replay_environment or {})
         if enabled:
@@ -199,6 +203,29 @@ int main() {
         self.append("3 up 24\n4 up 44\n")
         self.assertEqual(self.command(process, 'drain'), 'batch 0 0 0')
         self.assertEqual(Path(str(self.input) + '.delivered').read_text(), self.input.read_text())
+
+    def test_sdl_pad_delivers_native_events_and_exact_trigger_values_before_receipts(self):
+        process = self.launch(replay_environment={"OPENMW_SDL_VIRTUAL_GAMEPAD": "1"})
+        self.assertEqual(self.command(process, "openpad"), "controller 1")
+        receipt = Path(str(self.input) + ".delivered")
+        expected = ""
+        for index, (operation, native_type, state) in enumerate((
+                ("pad-axis 5 32767", 1616, "32767 0"),
+                ("pad-axis 5 16384", 1616, "16384 0"),
+                ("pad-axis 5 0", 1616, "0 0"),
+                ("pad-button 0 1", 1617, "0 1"),
+                ("pad-button 0 0", 1618, "0 0")), 1):
+            line = f"{index} {operation}\n"
+            self.append(line)
+            expected += line
+            events = []
+            for _ in range(100):
+                events.append(self.event(process)[1])
+                if receipt.exists() and receipt.read_text() == expected:
+                    break
+            self.assertIn(native_type, events)
+            self.assertEqual(receipt.read_text(), expected)
+            self.assertEqual(self.command(process, "padstate"), "state " + state)
 
     def test_controller_barriers_wait_for_real_device_state_and_preserve_native_events(self):
         process = self.launch()

@@ -1372,6 +1372,20 @@ class OblivionCompatTests(unittest.TestCase):
                 ["a", "space", "period", "minus", "underscore"],
             )
 
+    def test_sdl_virtual_gamepad_runs_without_a_kernel_gamepad(self):
+        pad = mock.Mock(virtual_gamepad=True)
+        with tempfile.TemporaryDirectory() as temporary, mock.patch.object(
+            MODULE, "_VIRTUAL_GAMEPAD", None
+        ), mock.patch.object(MODULE.time, "sleep"):
+            for action in (dict(type="gamepad_button", value="a"),
+                           dict(type="gamepad_axis", axis="left_trigger", value=1),
+                           dict(type="gamepad_axis", axis="left_trigger", value=0)):
+                result = MODULE._run_action(action, environment={}, output=Path(temporary), offscreen_input=pad)
+                self.assertTrue(result["passed"])
+        self.assertEqual(pad.mock_calls, [
+            mock.call.controller_button("a", True), mock.call.controller_button("a", False),
+            mock.call.controller_axis("left_trigger", 32767), mock.call.controller_axis("left_trigger", 0)])
+
     def test_virtual_gamepad_actions_emit_xbox_button_and_axis_events(self):
         self.assertEqual(
             [MODULE.VirtualGamepad.BUTTONS[name] for name in ("back", "start", "guide", "leftstick", "rightstick")],

@@ -1550,17 +1550,20 @@ def _run_action(action: dict[str, Any], *, environment: dict[str, str], output: 
             "duration_seconds": round(time.monotonic() - started, 6),
         }
     if action_type in ("gamepad_button", "gamepad_axis"):
-        if _VIRTUAL_GAMEPAD is None:
+        sdl_pad = getattr(offscreen_input, "virtual_gamepad", False) is True
+        if not sdl_pad and _VIRTUAL_GAMEPAD is None:
             raise RuntimeError("gamepad action requires virtual_gamepad=true in the scenario")
         if action_type == "gamepad_button":
             button = str(action["value"]).casefold()
             if button not in VirtualGamepad.BUTTONS:
                 raise ValueError(f"Unknown gamepad button {button!r}")
-            _VIRTUAL_GAMEPAD.event(VirtualGamepad.EV_KEY, VirtualGamepad.BUTTONS[button], 1)
+            if not sdl_pad:
+                _VIRTUAL_GAMEPAD.event(VirtualGamepad.EV_KEY, VirtualGamepad.BUTTONS[button], 1)
             if offscreen_input is not None:
                 offscreen_input.controller_button(button, True)
             time.sleep(float(action.get("hold_seconds", 0.08)))
-            _VIRTUAL_GAMEPAD.event(VirtualGamepad.EV_KEY, VirtualGamepad.BUTTONS[button], 0)
+            if not sdl_pad:
+                _VIRTUAL_GAMEPAD.event(VirtualGamepad.EV_KEY, VirtualGamepad.BUTTONS[button], 0)
             if offscreen_input is not None:
                 offscreen_input.controller_button(button, False)
         else:
@@ -1572,7 +1575,8 @@ def _run_action(action: dict[str, Any], *, environment: dict[str, str], output: 
                 raw = round(max(0.0, value) * 32767)
             else:
                 raw = round(value * (1 if axis.startswith("dpad") else 32767))
-            _VIRTUAL_GAMEPAD.event(VirtualGamepad.EV_ABS, VirtualGamepad.AXES[axis], raw)
+            if not sdl_pad:
+                _VIRTUAL_GAMEPAD.event(VirtualGamepad.EV_ABS, VirtualGamepad.AXES[axis], raw)
             if offscreen_input is not None:
                 offscreen_input.controller_axis(axis, raw)
         return {"type": action_type, "passed": True, "duration_seconds": time.monotonic() - started}
@@ -2243,6 +2247,7 @@ def run_scenario(manifest_path: Path, output: Path, variables: dict[str, str],
             raise ValueError("Offscreen scenarios require private output/userdata")
         offscreen_input = sdl_offscreen_replay.Replay(
             output, environment, manifest.get("sdl_input_timeout_seconds", 10),
+            virtual_gamepad=manifest.get("virtual_gamepad") == "sdl",
             video_driver='x11' if manifest.get('sdl_xvfb_input', False) else 'offscreen')
     m14_config = manifest.get("m14")
     if isinstance(m14_config, dict):
@@ -2261,7 +2266,7 @@ def run_scenario(manifest_path: Path, output: Path, variables: dict[str, str],
     process: subprocess.Popen[str] | None = None
     shutdown_requested = False
     try:
-        if manifest.get("virtual_gamepad", False):
+        if manifest.get("virtual_gamepad", False) is True:
             _VIRTUAL_GAMEPAD = VirtualGamepad()
         if manifest.get("xvfb", False):
             xvfb_process, display = _start_xvfb(

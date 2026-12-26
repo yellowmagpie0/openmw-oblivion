@@ -157,6 +157,11 @@ def validate(manifest):
         if type(manifest.get(flag, False)) is not bool:
             raise ValueError(f"{flag} must be a boolean")
     offscreen, xvfb = (manifest.get(flag, False) for flag in ('sdl_offscreen_input', 'sdl_xvfb_input'))
+    gamepad = manifest.get("virtual_gamepad", False)
+    if type(gamepad) is not bool and gamepad != "sdl":
+        raise ValueError("virtual_gamepad must be a boolean or 'sdl'")
+    if gamepad == "sdl" and not (offscreen or xvfb):
+        raise ValueError("SDL virtual gamepads require isolated SDL replay")
     if (offscreen and xvfb) or (xvfb and manifest.get('xvfb') is not True):
         raise ValueError('SDL Xvfb input requires its own Xvfb server and no offscreen input')
     if not offscreen and not xvfb:
@@ -174,8 +179,7 @@ def validate(manifest):
             continue  # The scenario validator checks loop bounds and read-only scope.
         if action.get("type") in GAMEPAD_ACTIONS:
             if not manifest.get("virtual_gamepad", False):
-                raise ValueError("Offscreen gamepad actions require virtual_gamepad=true (Linux uinput)")
-            # Delivered by the existing uinput backend, not the SDL replay hook.
+                raise ValueError("Offscreen gamepad actions require virtual_gamepad=true (Linux uinput) or 'sdl'")
             continue
         if action.get("type") not in INPUT_ACTIONS | PASSIVE_ACTIONS:
             raise ValueError(f"Unsupported offscreen action: {action.get('type')!r}")
@@ -197,10 +201,12 @@ def validate(manifest):
 
 
 class Replay:
-    def __init__(self, output, environment, receipt_timeout_seconds=10, *, video_driver="offscreen"):
+    def __init__(self, output, environment, receipt_timeout_seconds=10, *, video_driver="offscreen",
+                 virtual_gamepad=False):
         if video_driver not in ('offscreen', 'x11'):
             raise ValueError('SDL replay requires offscreen or private Xvfb')
         self.video_driver = video_driver
+        self.virtual_gamepad = virtual_gamepad
         self.receipt_timeout_seconds = receipt_timeout(receipt_timeout_seconds)
         self.output = Path(output).resolve()
         self.path = self.output / "sdl-input.txt"
@@ -221,6 +227,10 @@ class Replay:
                            OPENMW_SDL_REPLAY_VIDEO_DRIVER=video_driver,
                            MESA_SHADER_CACHE_DISABLE="true", OPENMW_SDL_INPUT=str(self.path))
         environment.pop('OPENMW_SDL_REPLAY_XVFB_DISPLAY', None)
+        environment.pop('OPENMW_SDL_VIRTUAL_GAMEPAD', None)
+        if virtual_gamepad:
+            environment.pop("SDL_GAMECONTROLLERCONFIG", None)
+            environment["OPENMW_SDL_VIRTUAL_GAMEPAD"] = "1"
         if video_driver == 'offscreen':
             environment['EGL_PLATFORM'] = 'surfaceless'
         else:
@@ -232,6 +242,7 @@ class Replay:
                            "library_sha256": hashlib.sha256(library.read_bytes()).hexdigest(),
                            "compile_command": command,
                            "video_driver": video_driver,
+                           "sdl_virtual_gamepad": virtual_gamepad,
                            "environment": {key: environment[key] for key in
                                            ("SDL_VIDEODRIVER", "LIBGL_ALWAYS_SOFTWARE", "EGL_PLATFORM",
                                             "MESA_SHADER_CACHE_DISABLE", "OPENMW_SDL_INPUT", "LD_PRELOAD",
@@ -280,7 +291,8 @@ class Replay:
         self.send("up", code)
 
     def controller_button(self, name, pressed):
-        self.send("controller-button", f"{CONTROLLER_BUTTONS[name]} {int(pressed)}")
+        self.send("pad-button" if self.virtual_gamepad else "controller-button",
+                  f"{CONTROLLER_BUTTONS[name]} {int(pressed)}")
 
     def controller_axis(self, name, raw):
         if name in ("dpad_x", "dpad_y"):
@@ -288,7 +300,8 @@ class Replay:
             self.controller_button(negative, raw < 0)
             self.controller_button(positive, raw > 0)
         else:
-            self.send("controller-axis", f"{CONTROLLER_AXES[name]} {raw}")
+            self.send("pad-axis" if self.virtual_gamepad else "controller-axis",
+                      f"{CONTROLLER_AXES[name]} {raw}")
 
     def action(self, action):
         kind = action["type"]
