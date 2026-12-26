@@ -707,12 +707,12 @@ namespace MWGui
 
         if (menus && mMenuAssets->mCreateWindow)
         {
-            // This service has no independent legacy window to adapt.
-            mRuntime->mGuiModeStates.try_emplace(GM_Persuasion);
+            // These modes have no independent legacy window to adapt.
+            for (GuiMode mode : { GM_Persuasion, GM_Name, GM_Race, GM_Birth, GM_Class, GM_ClassPick,
+                     GM_ClassGenerate, GM_ClassCreate, GM_Review })
+                mRuntime->mGuiModeStates.try_emplace(mode);
             for (auto& [mode, state] : mRuntime->mGuiModeStates)
             {
-                if (state.mWindows.empty() && mode != GM_Persuasion)
-                    continue;
                 if (auto window = mMenuAssets->mCreateWindow(menus, mode, state.mWindows, *mRuntime->mInventoryWindow))
                 {
                     state = GuiModeState(window.get());
@@ -942,7 +942,8 @@ namespace MWGui
             case GM_Birth:
             case GM_ClassGenerate:
             case GM_Review:
-                mRuntime->mCharGen->spawnDialog(mode);
+                if (!standaloneWindow)
+                    mRuntime->mCharGen->spawnDialog(mode);
                 break;
             default:
                 break;

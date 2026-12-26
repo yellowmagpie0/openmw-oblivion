@@ -344,6 +344,9 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/quantity.cpp
         ui/waitpage.cpp
         ui/levelpage.cpp
+        ui/birthpage.cpp
+        ui/choices.cpp
+        ui/choices.hpp
         ui/conversation.cpp
         ui/trainingpage.cpp
         ui/menusprite.hpp
