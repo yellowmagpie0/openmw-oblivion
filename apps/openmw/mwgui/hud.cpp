@@ -162,7 +162,7 @@ namespace MWGui
             // Keep the existing controls as the authoritative state for the
             // stats listener, equipment changes and temporary visibility.
             for (auto* widget : { mHealthFrame, mMagicka->getParent(), mStamina->getParent(), mWeapBox,
-                     mSpellBox, mMinimapBox })
+                     mSpellBox, mMinimapBox, mEffectBox })
             {
                 widget->setAlpha(0);
                 widget->setNeedMouseFocus(false);
