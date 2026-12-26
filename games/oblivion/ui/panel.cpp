@@ -47,8 +47,24 @@ namespace Oblivion::Ui
     void Panel::redraw()
     {
         const auto size = MyGUI::RenderManager::getInstance().getViewSize();
+        const auto old = mHost->getSize();
         mHost->setSize(size);
         mView->render(size.width, size.height);
+        // A popup can have its own XML canvas. Re-anchor it to the new
+        // row bounds even when the focused widget hasn't changed.
+        if (old.width > 0 && old != size && mHost->getInheritedVisible())
+        {
+            auto& input = MyGUI::InputManager::getInstance();
+            for (auto* widget : { input.getMouseFocusWidget(), input.getKeyFocusWidget() })
+            {
+                const auto it = mBindings.find(widget);
+                if (it != mBindings.end() && it->second.mHover && widget->getInheritedVisible())
+                {
+                    focused(widget, nullptr);
+                    break;
+                }
+            }
+        }
     }
 
     MyGUI::Button* Panel::bind(std::string_view tile, Command action, Command hover)
