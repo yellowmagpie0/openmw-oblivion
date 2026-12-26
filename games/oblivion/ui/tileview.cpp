@@ -18,7 +18,14 @@
 #include <MyGUI_ISubWidgetText.h>
 
 #include <components/debug/debuglog.hpp>
+#include <components/nif/controller.hpp>
+#include <components/nif/data.hpp>
+#include <components/nif/niffile.hpp>
+#include <components/nif/node.hpp>
+#include <components/nif/texture.hpp>
 #include <components/vfs/manager.hpp>
+
+#include <osg/BoundingBox>
 
 namespace Oblivion::Ui
 {
@@ -34,6 +41,7 @@ namespace Oblivion::Ui
             std::map<const Tile*, MyGUI::Widget*> mWidgets;
             std::map<const Tile*, MyGUI::Button*> mButtons;
             std::map<const Tile*, std::string> mTextures;
+            std::vector<std::string> mHealthFrames;
             std::map<const Tile*, MyGUI::IntCoord> mBounds;
             MyGUI::Widget* mFocus = nullptr;
             std::string mListFocus;
@@ -49,6 +57,55 @@ namespace Oblivion::Ui
                 return static_cast<int>(std::round(std::clamp(n * mScale, -65536.f, 65536.f)));
             }
 
+            void loadHealthBar(const Tile& tile)
+            {
+                // The reticle NIF is a single textured quad. Its flip controller
+                // supplies the ordered frames, from full health down to empty.
+                const VFS::Path::Normalized path("meshes/menus/" + mMenu.value(tile, "filename"));
+                if (!mVfs.exists(path))
+                    return;
+                try
+                {
+                    Nif::NIFFile file(path);
+                    Nif::Reader(file, nullptr).parse(mVfs.get(path));
+                    osg::BoundingBoxf bounds;
+                    for (const auto& record : file.mRecords)
+                    {
+                        if (const auto* flip = dynamic_cast<const Nif::NiFlipController*>(record.get()))
+                        {
+                            for (const auto& source : flip->mSources)
+                                if (!source.empty())
+                                    mHealthFrames.push_back(source->mFile);
+                        }
+                        else if (const auto* quad = dynamic_cast<const Nif::NiGeometry*>(record.get());
+                            quad && !quad->mData.empty())
+                        {
+                            osg::Matrixf matrix;
+                            auto remaining = file.mRecords.size();
+                            for (const Nif::NiAVObject* node = quad; node;
+                                 node = node->mParents.empty() ? nullptr : node->mParents.front())
+                            {
+                                if (remaining-- == 0)
+                                    throw std::runtime_error("Cyclic reticle model hierarchy");
+                                matrix = matrix * node->mTransform.toMatrix();
+                            }
+                            for (const auto& vertex : quad->mData->mVertices)
+                                bounds.expandBy(vertex * matrix);
+                        }
+                    }
+                    if (bounds.valid())
+                    {
+                        mMenu.set(tile, "width", std::to_string(bounds.xMax() - bounds.xMin()));
+                        mMenu.set(tile, "height", std::to_string(bounds.zMax() - bounds.zMin()));
+                        mMenu.set(tile, "zoom", "-1");
+                    }
+                }
+                catch (const std::exception& e)
+                {
+                    Log(Debug::Warning) << "Cannot load reticle health bar " << path.value() << ": " << e.what();
+                }
+            }
+
             void create(const Tile& root)
             {
                 // Depth is relative to the parent. A descendant of an
@@ -58,7 +115,10 @@ namespace Oblivion::Ui
                 const auto collect = [&](const auto& self, const Tile& tile, float base) -> void {
                     const float depth = base + mMenu.number(tile, "depth");
                     const auto name = TileMenu::name(tile);
+                    if (name == "hudreticle_enemy_health")
+                        loadHealthBar(tile);
                     if (TileMenu::type(tile) == "image" || TileMenu::type(tile) == "text"
+                        || (name == "hudreticle_enemy_health" && !mHealthFrames.empty())
                         || name == "background_selector_image2" || name == "selector_image"
                         || name == "map_local_map_window" || name == "map_world_map_window")
                         layers.emplace_back(depth, &tile);
@@ -150,6 +210,11 @@ namespace Oblivion::Ui
             bool image(const Tile& tile, MyGUI::ImageBox& widget, float w, float h, float dx, float dy)
             {
                 auto file = mMenu.value(tile, "filename");
+                if (TileMenu::name(tile) == "hudreticle_enemy_health" && !mHealthFrames.empty())
+                {
+                    const float fraction = std::clamp(mMenu.number(tile, "user2"), 0.f, 1.f);
+                    file = mHealthFrames[std::lround((1.f - fraction) * (mHealthFrames.size() - 1))];
+                }
                 if (file.empty())
                     return false;
                 VFS::Path::Normalized path(file);
@@ -191,6 +256,11 @@ namespace Oblivion::Ui
                 float y = oy + mMenu.number(tile, "y");
                 const float w = mMenu.number(tile, "width");
                 const float h = mMenu.number(tile, "height");
+                if (TileMenu::name(tile) == "hudreticle_enemy_health")
+                {
+                    x -= w / 2;
+                    y -= h / 2;
+                }
                 const bool text = TileMenu::type(tile) == "text";
                 if (text)
                 {

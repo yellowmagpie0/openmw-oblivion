@@ -265,9 +265,15 @@ namespace MWGui
         }
         if (mReticleView)
         {
-            mReticleView->setVisible(mShowReticle || mShowSneak);
-            if (mShowReticle || mShowSneak)
+            const bool enemy = mEnemyActor.isSet() && mEnemyHealthTimer > 0
+                && MWBase::Environment::get().getWindowManager()->getMode() == GM_None;
+            mReticleView->setVisible(mShowReticle || mShowSneak || enemy);
+            if (mShowReticle || mShowSneak || enemy)
             {
+                if (enemy)
+                    updateEnemyHealthBar();
+                else
+                    mReticleView->set("hudreticle_enemy_health", "user8", 0);
                 mReticleView->set("hudreticle", "visible", 2);
                 mReticleView->set("hudreticle_reticle", "visible", mShowReticle && !mShowSneak ? 2 : 1);
                 mReticleView->set("hudreticle_reticle", "user1", mOwned ? 2 : 1);
@@ -977,6 +983,17 @@ namespace MWGui
     void HUD::updateEnemyHealthBar()
     {
         MWWorld::Ptr enemy = MWBase::Environment::get().getWorldModel()->getPtr(mEnemyActor);
+        if (mReticleView)
+        {
+            constexpr std::string_view tile = "hudreticle_enemy_health";
+            const float ratio = enemy.isEmpty() ? 0.f
+                : enemy.getClass().getCreatureStats(enemy).getHealth().getRatio();
+            const float fade = mReticleView->number(tile, "user9");
+            const float alpha = fade > 0 ? std::clamp(mEnemyHealthTimer / fade, 0.f, 1.f) : 1.f;
+            mReticleView->set(tile, "user2", ratio);
+            mReticleView->set(tile, "user8", ratio > 0 ? 255.f * alpha : 0.f);
+            return;
+        }
         if (enemy.isEmpty())
             return;
         MWMechanics::CreatureStats& stats = enemy.getClass().getCreatureStats(enemy);
@@ -1008,6 +1025,8 @@ namespace MWGui
         else
             mEnemyHealthTimer = environment.getESMStore()->get<ESM::GameSetting>()
                                    .find("fNPCHealthBarTime")->mValue.getFloat();
+        if (mReticleView)
+            return;
         if (!mEnemyHealth->getVisible())
             mWeaponSpellBox->setPosition(mWeaponSpellBox->getPosition() - MyGUI::IntPoint(0, 20));
         mEnemyHealth->setVisible(true);
