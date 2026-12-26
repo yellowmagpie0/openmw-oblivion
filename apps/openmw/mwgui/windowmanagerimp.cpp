@@ -462,6 +462,8 @@ namespace MWGui
         // The initial loading animation runs concurrently with plugin loading.
         // Only query content-backed tips after the loading worker has joined.
         mRuntime->mLoadingScreen->setContentReady();
+        if (mGameWindows.mLoadMenuLabels && mMenuLabels.empty())
+            mMenuLabels = mGameWindows.mLoadMenuLabels(*mStore);
         // Get size info from the Gui object
         int w = MyGUI::RenderManager::getInstance().getViewSize().width;
         int h = MyGUI::RenderManager::getInstance().getViewSize().height;
@@ -1114,6 +1116,8 @@ namespace MWGui
 
     std::string_view WindowManager::getGameSettingString(std::string_view id, std::string_view defaultValue)
     {
+        if (auto it = mMenuLabels.find(id); it != mMenuLabels.end())
+            return it->second;
         const ESM::GameSetting* setting = mStore->get<ESM::GameSetting>().search(id);
 
         if (setting && setting->mValue.getType() == ESM::VT_String)
@@ -1537,6 +1541,8 @@ namespace MWGui
             result.assign(cellName.data(), cellName.size());
             result = MyGUI::TextIterator::toTagsString(result);
         }
+        else if (auto it = mMenuLabels.find(tagView); it != mMenuLabels.end())
+            result = it->second;
         else if (Gui::replaceTag(tagView, result))
         {
             return;

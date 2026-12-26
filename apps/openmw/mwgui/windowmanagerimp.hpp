@@ -7,6 +7,7 @@
    and retrieving information from the Gui.
 **/
 
+#include <map>
 #include <memory>
 #include <span>
 #include <vector>
@@ -144,6 +145,7 @@ namespace MWGui
             Files::ConfigurationManager& cfgMgr, const MenuAssets* assets = nullptr);
         virtual ~WindowManager();
 
+        using MenuLabels = std::map<std::string, std::string, std::less<>>;
         struct GameWindows
         {
             const ConsoleRules* mConsole = nullptr;
@@ -159,6 +161,7 @@ namespace MWGui
             bool mRestRequiresChargen = true;
             std::string_view mEncumbranceMessage = "#{sNotifyMessage59}";
             std::span<const std::string_view> mInterfaceLabels;
+            MenuLabels (*mLoadMenuLabels)(const MWWorld::ESMStore&) = nullptr;
             const std::string& (*mSpellName)(const MWWorld::ESMStore&, const ESM::RefId&) = nullptr;
             bool (*mHasSpell)(const MWWorld::ESMStore&, const ESM::RefId&) = nullptr;
             int (*mItemCharge)(const MWWorld::ESMStore&, const MWWorld::Ptr&) = nullptr;
@@ -577,6 +580,7 @@ namespace MWGui
             GamePlayerMenu* mPlayerMenu = nullptr;
         };
         GameWindows mGameWindows;
+        MenuLabels mMenuLabels;
         std::unique_ptr<Runtime> mRuntime;
         RetainedRuntime::Data* mRetainedRuntime = nullptr;
         bool mPlayingVideo = false;

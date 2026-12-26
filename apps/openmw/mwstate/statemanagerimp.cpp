@@ -252,12 +252,15 @@ void MWState::StateManager::askLoadRecent()
                 }
             }
 
-            std::vector<std::string> buttons;
-            buttons.emplace_back("#{Interface:Yes}");
-            buttons.emplace_back("#{Interface:No}");
-            auto l10n = MWBase::Environment::get().getL10nManager()->getContext("OMWEngine");
-            std::string message = l10n->formatMessage("AskLoadLastSave", { "save" }, { L10n::toUnicode(saveName) });
-            MWBase::Environment::get().getWindowManager()->interactiveMessageBox(message, buttons);
+            const auto windows = MWBase::Environment::get().getWindowManager();
+            if (auto prompt = windows->getGameSettingString("sContinueText", {}); !prompt.empty())
+                windows->interactiveMessageBox(std::string(prompt) + "\n" + saveName, { "#{sOK}", "#{sCancel}" });
+            else
+            {
+                auto l10n = MWBase::Environment::get().getL10nManager()->getContext("OMWEngine");
+                const auto message = l10n->formatMessage("AskLoadLastSave", { "save" }, { L10n::toUnicode(saveName) });
+                windows->interactiveMessageBox(message, { "#{Interface:Yes}", "#{Interface:No}" });
+            }
             mLoadPrompt = LoadPrompt::Recent;
         }
     }

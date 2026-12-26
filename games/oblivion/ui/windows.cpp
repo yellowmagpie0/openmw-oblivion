@@ -175,6 +175,22 @@ namespace Oblivion
             "sArmorRating", "sCondition", "sLight", "sMedium", "sHeavy", "sWeight", "sValue"
         };
         MWGui::WindowManager::GameWindows ui;
+        // Prefer the supplied menu strings over the compatibility settings
+        // generated for shared code. Explicit plugin settings still win.
+        ui.mLoadMenuLabels = [](const MWWorld::ESMStore& store) {
+            MWGui::WindowManager::MenuLabels result;
+            const auto& vfs = *MWBase::Environment::get().getResourceSystem()->getVFS();
+            const Ui::TileMenu menu(vfs, "menus/message_menu.xml");
+            for (const auto& [id, tag] : { std::pair{ "sBack", "_back" }, { "sNext", "_next" },
+                     { "sOK", "_ok" }, { "sCancel", "_cancel" }, { "sDone", "_done" } })
+            {
+                if (Ui::textSetting(store, id).empty())
+                    result.emplace(id, menu.string(tag));
+            }
+            result.emplace("Interface:OK", menu.string("_ok"));
+            result.emplace("Interface:Cancel", menu.string("_cancel"));
+            return result;
+        };
         ui.mContainers = &containerRules();
         ui.mConsole = &consoleRules();
         ui.mDialogue = &dialogueRules();
