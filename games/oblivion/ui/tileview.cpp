@@ -411,6 +411,14 @@ namespace Oblivion::Ui
             ~View() override
             {
                 mWidth = 0;
+                // MyGUI sends lost-focus events while unlinking the focused
+                // child. Its owning panel may already have destroyed the
+                // popup or released this view, so it must not redraw here.
+                for (const auto& [tile, button] : mButtons)
+                {
+                    button->eventMouseLostFocus.clear();
+                    button->eventKeyLostFocus.clear();
+                }
                 MyGUI::Gui::getInstance().destroyWidget(mCanvas);
             }
 
