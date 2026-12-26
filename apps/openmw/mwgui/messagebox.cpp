@@ -392,7 +392,7 @@ namespace MWGui
             }
             mDefaultFocus = defaultFocus < mButtons.size() ? defaultFocus : 0;
             mControllerFocus = mDefaultFocus;
-            mDisableGamepadCursor = Settings::gui().mControllerMenus;
+            mDisableGamepadCursor = true;
             const auto size = MyGUI::RenderManager::getInstance().getViewSize();
             onResChange(size.width, size.height);
             setVisible(true);

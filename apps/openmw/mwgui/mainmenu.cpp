@@ -157,7 +157,7 @@ namespace MWGui
         else if (mVFS->exists(menuBackgroundVideo))
             mVideoPath = menuBackgroundVideo;
 
-        mDisableGamepadCursor = Settings::gui().mControllerMenus;
+        mDisableGamepadCursor = mTitle || Settings::gui().mControllerMenus;
 
         updateMenu();
     }
