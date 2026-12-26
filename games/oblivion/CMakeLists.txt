@@ -364,6 +364,10 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/birthpage.cpp
         ui/classpage.cpp
         ui/alchemypage.cpp
+        ui/altarpage.cpp
+        ui/altarpage.hpp
+        ui/effecteditor.cpp
+        ui/effecteditor.hpp
         ui/itemselector.cpp
         ui/itemselector.hpp
         ui/racepage.cpp

@@ -6377,6 +6377,16 @@ namespace MWWorld
             return std::int64_t(0);
         }
 
+        if (name == "showspellmaking" || name == "showenchantment")
+        {
+            auto windows = MWBase::Environment::get().getWindowManager();
+            const auto mode = name == "showspellmaking" ? MWGui::GM_SpellCreation : MWGui::GM_Enchanting;
+            if (windows->getMode() != mode)
+                windows->pushGuiMode(mode);
+            trace("magic_menu command=" + name);
+            return std::int64_t(0);
+        }
+
         if (name == "showracemenu" || name == "showclassmenu" || name == "showbirthsignmenu")
         {
             MWBase::WindowManager* window = MWBase::Environment::get().getWindowManager();

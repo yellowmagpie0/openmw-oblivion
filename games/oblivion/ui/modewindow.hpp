@@ -35,6 +35,7 @@ namespace Oblivion::Ui
     std::unique_ptr<MWGui::GameWindow> createNameWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createBirthWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createPersuasionWindow(MWGui::MenuFactory menus);
+    std::unique_ptr<MWGui::GameWindow> createSpellmakingWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createAlchemyWindow(MWGui::MenuFactory menus);
     std::unique_ptr<MWGui::GameWindow> createMaintenanceWindow(MWGui::MenuFactory menus, MWGui::GuiMode mode);
     std::unique_ptr<MWGui::GameWindow> createSpellShopWindow(MWGui::MenuFactory menus);
