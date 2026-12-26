@@ -45,7 +45,7 @@ namespace MWGui
             mInterMessageBoxe.reset();
         }
 
-        mQuests.clear();
+        mNotifications.clear();
         mMessageBoxes.clear();
         mStaticMessageBox = nullptr;
 
@@ -90,10 +90,10 @@ namespace MWGui
 
         if (mInterMessageBoxe != nullptr && mInterMessageBoxe->mMarkedToDelete)
         {
-            if (!mInterMessageBoxe->isQuest())
+            if (!mInterMessageBoxe->isNotification())
                 mLastButtonPressed = mInterMessageBoxe->readPressedButton();
-            else if (!mQuests.empty())
-                mQuests.pop_front();
+            else if (!mNotifications.empty())
+                mNotifications.pop_front();
             mInterMessageBoxe->setVisible(false);
             mInterMessageBoxe.reset();
             MWBase::Environment::get().getInputManager()->changeInputMode(
@@ -136,19 +136,19 @@ namespace MWGui
         mStaticMessageBox = nullptr;
     }
 
-    void MessageBoxManager::queueQuest(QuestNotification notice)
+    void MessageBoxManager::queueNotification(GameNotification notice)
     {
         if (mMenus)
-            mQuests.push_back(std::move(notice));
+            mNotifications.push_back(std::move(notice));
     }
 
-    bool MessageBoxManager::showNextQuest()
+    bool MessageBoxManager::showNextNotification()
     {
-        if (mInterMessageBoxe || mQuests.empty())
+        if (mInterMessageBoxe || mNotifications.empty())
             return false;
-        const auto& quest = mQuests.front();
+        const auto& notice = mNotifications.front();
         mInterMessageBoxe = std::make_unique<InteractiveMessageBox>(
-            *this, quest.mText, std::vector<std::string>{}, false, 0, &quest);
+            *this, notice.mText, std::vector<std::string>{}, false, 0, &notice);
         return true;
     }
 
@@ -159,7 +159,7 @@ namespace MWGui
         {
             // Script prompts take priority. The interrupted notification stays
             // at the front of the queue until the player acknowledges it.
-            if (!mInterMessageBoxe->isQuest())
+            if (!mInterMessageBoxe->isNotification())
                 Log(Debug::Warning) << "Warning: replacing an interactive message box that was not answered yet";
             mInterMessageBoxe->setVisible(false);
         }
@@ -270,7 +270,7 @@ namespace MWGui
     }
 
     InteractiveMessageBox::InteractiveMessageBox(MessageBoxManager& parMessageBoxManager, const std::string& message,
-        const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus, const QuestNotification* quest)
+        const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus, const GameNotification* notice)
         : WindowModal(parMessageBoxManager.menus() && buttons.size() <= 10
                 ? ""
                 : MWBase::Environment::get().getWindowManager()->isGuiMode()
@@ -285,9 +285,10 @@ namespace MWGui
         mMarkedToDelete = false;
         if (parMessageBoxManager.menus() && buttons.size() <= 10)
         {
-            mQuest = quest != nullptr;
+            mNotification = notice != nullptr;
+            const bool perk = notice && notice->mKind == GameNotification::Kind::SkillPerk;
             mView = parMessageBoxManager.menus()(*mMainWidget,
-                quest ? "menus/generic/quest_added.xml" : "menus/message_menu.xml");
+                perk ? "menus/generic/skill_perk.xml" : notice ? "menus/generic/quest_added.xml" : "menus/message_menu.xml");
             if (!mView)
                 throw std::runtime_error("Missing game message menu");
             const auto bind = [&](const std::string& name) {
@@ -297,16 +298,23 @@ namespace MWGui
                 button->eventMouseButtonClick += MyGUI::newDelegate(this, &InteractiveMessageBox::mousePressed);
                 mButtons.push_back(button);
             };
-            if (quest)
+            if (perk)
             {
-                std::string heading = quest->mFirst && !quest->mFinished ? mView->string("_questadded") : quest->mTitle;
+                mView->set("skillperkmenu", "user0", notice->mIcon);
+                mView->set("skillperkmenu", "user1", notice->mText);
+                mView->set("skillperkmenu", "user2", mView->string("_ok"));
+                bind("skillperk_ok_button");
+            }
+            else if (notice)
+            {
+                std::string heading = notice->mFirst && !notice->mFinished ? mView->string("_questadded") : notice->mTitle;
                 if (heading.size() >= 2 && heading.front() == '"' && heading.back() == '"')
                     heading = heading.substr(1, heading.size() - 2);
                 mView->set("questaddedmenu", "user0", heading);
-                mView->set("questaddedmenu", "user1", heading == quest->mTitle ? std::string{} : quest->mTitle);
-                mView->set("questaddedmenu", "user2", quest->mDate);
-                mView->set("questaddedmenu", "user3", quest->mText);
-                mView->set("questaddedmenu", "user4", quest->mIcon);
+                mView->set("questaddedmenu", "user1", heading == notice->mTitle ? std::string{} : notice->mTitle);
+                mView->set("questaddedmenu", "user2", notice->mDate);
+                mView->set("questaddedmenu", "user3", notice->mText);
+                mView->set("questaddedmenu", "user4", notice->mIcon);
                 mView->set("questaddedmenu", "user5", mView->string("_ok"));
                 bind("qadd_button");
             }
@@ -548,7 +556,7 @@ namespace MWGui
             if (button == widget)
             {
                 mButtonPressed = index;
-                if (mQuest)
+                if (mNotification)
                     return;
                 mMessageBoxManager.onButtonPressed(mButtonPressed);
                 if (!mImmediate)

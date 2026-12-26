@@ -23,6 +23,7 @@
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/skilltraining.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -327,6 +328,8 @@ namespace MWWorld
                 throw std::logic_error("Prepared TES4 training payment changed during publication");
             payment->notify();
         }
+        if (count > 0)
+            Oblivion::notifySkillChange(*context.mDefinition, base, training.mBase);
         if (majorCount > previousProgress)
         {
             const auto* threshold = gameWorld.getStore().get<ESM::GameSetting>().search("iLevelUpTotal");

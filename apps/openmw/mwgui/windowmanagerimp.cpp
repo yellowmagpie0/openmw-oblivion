@@ -1053,10 +1053,10 @@ namespace MWGui
         updateVisible();
     }
 
-    void WindowManager::queueQuestNotification(QuestNotification notice)
+    void WindowManager::queueGameNotification(GameNotification notice)
     {
         if (mRuntime && mRuntime->mMessageBoxManager)
-            mRuntime->mMessageBoxManager->queueQuest(std::move(notice));
+            mRuntime->mMessageBoxManager->queueNotification(std::move(notice));
     }
 
     void WindowManager::showHudEvent(HudEventKind kind, std::string text)
@@ -1271,10 +1271,10 @@ namespace MWGui
         }
 
         // Wait for dialogue, blocking scripts, loading and other modals to
-        // finish before displaying journal entries in their original order.
+        // finish before showing journal entries and skill perks in their original order.
         if (mRuntime->mMessageBoxManager && !isGuiMode() && mRuntime->mCurrentModals.empty()
             && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running
-            && mRuntime->mMessageBoxManager->showNextQuest())
+            && mRuntime->mMessageBoxManager->showNextNotification())
             updateVisible();
 
         // Make sure message boxes are always in front

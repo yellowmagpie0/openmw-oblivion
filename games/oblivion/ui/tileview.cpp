@@ -495,7 +495,24 @@ namespace Oblivion::Ui
                 const auto layout = [&] {
                     mMenu.layout(width / mScale, height / mScale, [&](const Tile& tile) { return measure(tile); });
                 };
+                const bool perk = TileMenu::name(mMenu.root()) == "skillperkmenu";
+                if (perk)
+                    mMenu.reset("skillperk_background", "user0");
                 layout();
+                if (perk)
+                {
+                    // Keep long mastery messages clear of the acknowledgement button.
+                    const auto* description = mMenu.find("skillperk_description");
+                    const auto* ok = mMenu.find("skillperk_ok_button");
+                    for (int paper = 880; description && ok && paper <= 1120; paper += 80)
+                    {
+                        const float bottom = mMenu.number(*description, "y") + mMenu.number(*description, "height");
+                        if (bottom + 16 <= mMenu.number(*ok, "y"))
+                            break;
+                        mMenu.set("skillperk_background", "user0", paper);
+                        layout();
+                    }
+                }
                 const bool message = TileMenu::name(mMenu.root()) == "messagemenu";
                 if (message || TileMenu::name(mMenu.root()) == "questaddedmenu")
                 {

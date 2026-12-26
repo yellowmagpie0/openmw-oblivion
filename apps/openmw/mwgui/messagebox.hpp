@@ -17,14 +17,17 @@ namespace MyGUI
 
 namespace MWGui
 {
-    struct QuestNotification
+    struct GameNotification
     {
+        enum class Kind { Quest, SkillPerk };
+
         std::string mTitle;
         std::string mText;
         std::string mIcon;
         std::string mDate;
         bool mFirst = false;
         bool mFinished = false;
+        Kind mKind = Kind::Quest;
     };
 
     class InteractiveMessageBox;
@@ -34,8 +37,8 @@ namespace MWGui
     {
     public:
         MessageBoxManager(float timePerChar, MenuFactory menus = {});
-        void queueQuest(QuestNotification notice);
-        bool showNextQuest();
+        void queueNotification(GameNotification notice);
+        bool showNextNotification();
         MenuFactory menus() const { return mMenus; }
         ~MessageBoxManager();
         void onFrame(float frameDuration);
@@ -78,7 +81,7 @@ namespace MWGui
 
     private:
         MenuFactory mMenus;
-        std::deque<QuestNotification> mQuests;
+        std::deque<GameNotification> mNotifications;
         std::vector<std::unique_ptr<MessageBox>> mMessageBoxes;
         std::unique_ptr<InteractiveMessageBox> mInterMessageBoxe;
         MessageBox* mStaticMessageBox;
@@ -113,8 +116,8 @@ namespace MWGui
     public:
         InteractiveMessageBox(MessageBoxManager& parMessageBoxManager, const std::string& message,
             const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus,
-            const QuestNotification* quest = nullptr);
-        bool isQuest() const { return mQuest; }
+            const GameNotification* notice = nullptr);
+        bool isNotification() const { return mNotification; }
         void onResChange(int width, int height) override;
         void mousePressed(MyGUI::Widget* widget);
         int readPressedButton();
@@ -130,7 +133,7 @@ namespace MWGui
     private:
         void buttonActivated(MyGUI::Widget* widget);
         std::unique_ptr<MenuView> mView;
-        bool mQuest = false;
+        bool mNotification = false;
 
         MessageBoxManager& mMessageBoxManager;
         MyGUI::EditBox* mMessageWidget = nullptr;

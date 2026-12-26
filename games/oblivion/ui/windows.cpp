@@ -5,9 +5,12 @@
 #include <apps/openmw/mwinput/actions.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <components/esm4/loadqust.hpp>
+#include <components/esm4/loadskil.hpp>
+#include <games/oblivion/rules/playermechanics.hpp>
 
 #include <format>
 #include "windows.hpp"
+#include "characterdata.hpp"
 #include "../audio/music.hpp"
 #include "hotkeys.hpp"
 #include "oblivionjournalwindow.hpp"
@@ -53,6 +56,44 @@ namespace Oblivion
         }
     }
 
+    void notifySkillChange(const ESM4::Skill& skill, int before, int after)
+    {
+        if (after <= before || !skill.mIndex || !ESM4::AV::isSkill(*skill.mIndex))
+            return;
+        auto* manager = MWBase::Environment::get().getWindowManagerOrNull();
+        auto* windows = dynamic_cast<MWGui::WindowManager*>(manager);
+        if (!windows)
+            return;
+        const auto name = skill.mFullName.empty() ? ESM4::playerSkillName(ESM4::AV::skillIndex(*skill.mIndex))
+                                                 : std::string_view(skill.mFullName);
+        manager->showHudEvent(MWGui::HudEventKind::Gain, std::format("{} {}", name, after));
+
+        // The winning SKIL owns both the illustration and four mastery messages.
+        const auto text = [&](std::uint32_t code) {
+            for (const auto& sub : skill.mSubRecords)
+                if (sub.mType == code)
+                    return Ui::recordText(sub);
+            return std::string{};
+        };
+        static constexpr std::pair<int, std::uint32_t> ranks[]{
+            { 25, ESM::fourCC("ANAM") }, { 50, ESM::fourCC("JNAM") },
+            { 75, ESM::fourCC("ENAM") }, { 100, ESM::fourCC("MNAM") },
+        };
+        for (const auto& [threshold, code] : ranks)
+        {
+            if (before >= threshold || after < threshold)
+                continue;
+            MWGui::GameNotification perk;
+            perk.mKind = MWGui::GameNotification::Kind::SkillPerk;
+            perk.mText = text(code);
+            if (perk.mText.empty())
+                continue;
+            expandActionNames(perk.mText);
+            perk.mIcon = text(ESM::fourCC("ICON"));
+            windows->queueGameNotification(std::move(perk));
+        }
+    }
+
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
         const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished)
     {
@@ -80,7 +121,7 @@ namespace Oblivion
         expandActionNames(body);
         const auto date = world.getTimeManager()->getEpochTimeStamp();
         const auto icon = quest.mFileName.empty() ? "quest/icon_miscellaneous.dds" : quest.mFileName;
-        windows->queueQuestNotification({ quest.mQuestName, std::move(body), "menus/icons/" + icon,
+        windows->queueGameNotification({ quest.mQuestName, std::move(body), "menus/icons/" + icon,
             std::format("{}/{}/{}", date.mMonth + 1, date.mDay, date.mYear), first, finished });
     }
 
