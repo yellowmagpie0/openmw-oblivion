@@ -226,16 +226,20 @@ namespace MWInput
         if (xAxis == 0 && yAxis == 0)
             return;
 
-        const float cameraSensitivity = Settings::input().mCameraSensitivity;
+        auto input = MWBase::Environment::get().getInputManager();
+        float horizontal = Settings::input().mCameraSensitivity;
+        float vertical = horizontal;
+        bool invertY = Settings::input().mInvertYAxis;
+        if (const auto adjust = mBindingsManager->rules().mAdjustStickLook; adjust && input->joystickLastUsed())
+            adjust(horizontal, vertical, invertY);
         const float rot[3] = {
-            -yAxis * dt * 1000.0f * cameraSensitivity * (Settings::input().mInvertYAxis ? -1 : 1)
-                * Settings::input().mCameraYMultiplier / 256.f,
+            -yAxis * dt * 1000.0f * vertical * (invertY ? -1 : 1) * Settings::input().mCameraYMultiplier / 256.f,
             0.0f,
-            -xAxis * dt * 1000.0f * cameraSensitivity * (Settings::input().mInvertXAxis ? -1 : 1) / 256.f,
+            -xAxis * dt * 1000.0f * horizontal * (Settings::input().mInvertXAxis ? -1 : 1) / 256.f,
         };
 
         // Only actually turn player when we're not in vanity mode
-        bool playerLooking = MWBase::Environment::get().getInputManager()->getControlSwitch("playerlooking");
+        bool playerLooking = input->getControlSwitch("playerlooking");
         if (!MWBase::Environment::get().getWorld()->vanityRotateCamera(rot) && playerLooking)
         {
             MWWorld::Player& player = MWBase::Environment::get().getWorld()->getPlayer();

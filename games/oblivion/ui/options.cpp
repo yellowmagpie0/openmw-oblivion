@@ -3,8 +3,10 @@
 #include "preferences.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwbase/statemanager.hpp>
 #include <components/settings/values.hpp>
+#include <components/vfs/manager.hpp>
 
 #include <algorithm>
 #include <array>
@@ -121,6 +123,10 @@ namespace Oblivion::Ui
 
             void select(OptionsPage page)
             {
+                if (page == OptionsPage::Controls
+                    && MWBase::Environment::get().getInputManager()->joystickLastUsed()
+                    && mMenus.mVfs->exists(VFS::Path::NormalizedView("menus/options/xcontrols_menu.xml")))
+                    page = OptionsPage::Controller;
                 if (mCurrent == page)
                 {
                     if (page == OptionsPage::Index)
@@ -140,7 +146,10 @@ namespace Oblivion::Ui
                             next = std::make_unique<AudioPage>(*mMainWidget, mMenus, back);
                             break;
                         case OptionsPage::Video: next = createVideoOptions(*mMainWidget, mMenus, back); break;
-                        case OptionsPage::Controls: next = createControlOptions(*mMainWidget, mMenus, *this, back); break;
+                        case OptionsPage::Controls:
+                        case OptionsPage::Controller:
+                            next = createControlOptions(*mMainWidget, mMenus, *this, page == OptionsPage::Controller, back);
+                            break;
                         case OptionsPage::Content:
                             next = createContentOptions(*mMainWidget, mMenus, back, mPlugins);
                             break;

@@ -20,6 +20,7 @@ namespace Oblivion::Ui
         Video,
         Audio,
         Controls,
+        Controller,
         Content
     };
 
@@ -78,5 +79,5 @@ namespace Oblivion::Ui
         Panel::Command back, const std::vector<std::string>& plugins);
     std::unique_ptr<Panel> createVideoOptions(MyGUI::Widget& parent, MWGui::MenuFactory menus, Panel::Command back);
     std::unique_ptr<Panel> createControlOptions(MyGUI::Widget& parent, MWGui::MenuFactory menus,
-        MWGui::GameDialog& owner, Panel::Command back);
+        MWGui::GameDialog& owner, bool controller, Panel::Command back);
 }

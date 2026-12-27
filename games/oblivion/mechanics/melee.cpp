@@ -1,4 +1,5 @@
 #include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/input/gamepad.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/enchanting.hpp>
 #include <components/esm3/loadench.hpp>
@@ -555,6 +556,10 @@ namespace MWMechanics
             const MWWorld::Ptr& victim, const ESM::FormKey& weapon)
         {
             if (victim.isEmpty()) return;
+            if (victim == world.getPlayerPtr())
+                Oblivion::Gamepad::vibrate(Oblivion::Gamepad::Feedback::Hit);
+            else if (attacker == world.getPlayerPtr())
+                Oblivion::Gamepad::vibrate(Oblivion::Gamepad::Feedback::Strike);
             const bool npc = victim.getType() == ESM::REC_NPC_4;
             bool provokedIdleDefender = false;
             if (auto* combat = MWMechanics::combatService(world); combat && attacker == world.getPlayerPtr()

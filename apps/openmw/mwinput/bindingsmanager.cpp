@@ -267,6 +267,8 @@ namespace MWInput
 
     float BindingsManager::getActionValue(int id) const
     {
+        if (id == A_MoveLeftRight || id == A_MoveForwardBackward || id == A_LookLeftRight || id == A_LookUpDown)
+            id = mRules.stickAction(id);
         return mInputBinder->getChannel(id)->getValue();
     }
 

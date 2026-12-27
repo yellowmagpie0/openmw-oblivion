@@ -92,12 +92,32 @@ TEST(GameSession, KeepsJumpAndCastEdgesOnExactlyOneInputPath)
     EXPECT_EQ(base.mRightButton, MWInput::A_Inventory);
     EXPECT_FALSE(base.mPlayerMenuShortcuts);
     EXPECT_FALSE(base.mControllerMenus);
+    EXPECT_EQ(base.mSwapSticks, nullptr);
+    EXPECT_EQ(base.mAdjustStickLook, nullptr);
     EXPECT_EQ(game.mSpell, SDL_SCANCODE_C);
     EXPECT_EQ(game.mView, SDL_SCANCODE_R);
     EXPECT_EQ(game.mInventory, SDL_SCANCODE_TAB);
     EXPECT_EQ(game.mRightButton, MWInput::A_Block);
     EXPECT_TRUE(game.mPlayerMenuShortcuts);
     EXPECT_TRUE(game.mControllerMenus);
+    EXPECT_NE(game.mSwapSticks, nullptr);
+    EXPECT_NE(game.mAdjustStickLook, nullptr);
+}
+
+TEST(GameSession, ControllerStickSwapRedirectsBothAxesWithoutChangingDigitalActions)
+{
+    using namespace MWInput;
+    InputRules rules;
+    EXPECT_EQ(rules.stickAction(A_LookUpDown), A_LookUpDown);
+    rules.mSwapSticks = [] { return true; };
+    EXPECT_EQ(rules.stickAction(A_LookLeftRight), A_MoveLeftRight);
+    EXPECT_EQ(rules.stickAction(A_MoveLeftRight), A_LookLeftRight);
+    EXPECT_EQ(rules.stickAction(A_LookUpDown), A_MoveForwardBackward);
+    EXPECT_EQ(rules.stickAction(A_MoveForwardBackward), A_LookUpDown);
+    EXPECT_EQ(rules.stickAction(A_MoveForward), A_MoveForward);
+    EXPECT_EQ(rules.stickAction(A_Block), A_Block);
+    rules.mSwapSticks = [] { return false; };
+    EXPECT_EQ(rules.stickAction(A_MoveForwardBackward), A_MoveForwardBackward);
 }
 
 TEST(GameSession, KeepsProfileBindingsSeparateAcrossResetAndReload)

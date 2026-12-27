@@ -29,5 +29,23 @@ namespace MWInput
         std::string_view mBlockLabel;
         std::array<void (*)(), A_Last> mImmediate{};
         std::array<void (*)(float, float), A_Last> mTrace{};
+        bool (*mSwapSticks)() = nullptr;
+        void (*mAdjustStickLook)(float& horizontal, float& vertical, bool& invertY) = nullptr;
+
+        // Read the opposite pair of channels without rebinding the device.
+        // A change while a stick is held must also redirect its release.
+        int stickAction(int action) const
+        {
+            if (!mSwapSticks || !mSwapSticks())
+                return action;
+            switch (action)
+            {
+                case A_LookLeftRight: return A_MoveLeftRight;
+                case A_LookUpDown: return A_MoveForwardBackward;
+                case A_MoveLeftRight: return A_LookLeftRight;
+                case A_MoveForwardBackward: return A_LookUpDown;
+                default: return action;
+            }
+        }
     };
 }

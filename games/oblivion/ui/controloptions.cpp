@@ -1,19 +1,26 @@
 #include "options.hpp"
 #include "calendartext.hpp"
+#include "characterdata.hpp"
 #include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwgui/confirmationdialog.hpp>
 #include <apps/openmw/mwgui/gamedialog.hpp>
 #include <apps/openmw/mwinput/actions.hpp>
+#include <games/oblivion/input/gamepad.hpp>
+#include <components/sdlutil/sdlmappings.hpp>
+#include <components/settings/settings.hpp>
 #include <components/settings/values.hpp>
 
 #include <SDL_gamecontroller.h>
 
 #include <algorithm>
+#include <array>
 #include <cctype>
+#include <cmath>
 #include <format>
 
 namespace Oblivion::Ui
@@ -22,6 +29,35 @@ namespace Oblivion::Ui
     {
         using namespace MWGui;
         using MWBase::Environment;
+
+        constexpr std::string_view sControllerMenu = "menus/options/xcontrols_menu.xml";
+        constexpr std::string_view sControlsMenu = "menus/options/controls_menu.xml";
+
+        // The PC and Xbox panels read the same bindings. The XML's crop
+        // table indexes the atlas by the original button order.
+        int controllerIcon(std::string_view binding)
+        {
+            constexpr std::array buttons{ SDL_CONTROLLER_BUTTON_START, SDL_CONTROLLER_BUTTON_BACK,
+                SDL_CONTROLLER_BUTTON_LEFTSTICK, SDL_CONTROLLER_BUTTON_RIGHTSTICK, SDL_CONTROLLER_BUTTON_A,
+                SDL_CONTROLLER_BUTTON_B, SDL_CONTROLLER_BUTTON_X, SDL_CONTROLLER_BUTTON_Y,
+                SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, SDL_CONTROLLER_BUTTON_LEFTSHOULDER };
+            for (std::size_t i = 0; i < buttons.size(); ++i)
+                if (binding == SDLUtil::sdlControllerButtonToString(buttons[i]))
+                    return static_cast<int>(i);
+            if (binding == SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERLEFT))
+                return 10;
+            if (binding == SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERRIGHT))
+                return 11;
+            return -1;
+        }
+
+        void controllerFooter(MenuView& view, bool mapping)
+        {
+            view.set("xcontrolsmenu", "user2", mapping ? 2 : 1);
+            view.set("xcontrols_icon_1", "filename", mapping
+                ? "Menus\\Icons\\icon_xbox_y_large.dds" : "Menus\\Icons\\icon_xbox_x_large.dds");
+            view.set("xcontrols_text_1", "string", view.string(mapping ? "_defaults" : "_controls"));
+        }
 
         std::string deviceName(const MenuView& view, bool keyboard)
         {
@@ -49,6 +85,13 @@ namespace Oblivion::Ui
                 return view.string("_weapons");
             if (action == A_ToggleSpell)
                 return view.string("_magic");
+            if (action == A_Sneak || action == A_Block)
+            {
+                const auto actorValue = action == A_Sneak ? ESM4::AV::Sneak : ESM4::AV::Block;
+                if (const auto* world = Environment::get().getWorldOrNull())
+                    if (auto label = skillLabel(world->getStore(), actorValue); !label.empty())
+                        return label;
+            }
 
             // Key bindings are engine metadata. The PC XML only supplies
             // empty label slots. Expose the registered action identifier
@@ -65,6 +108,8 @@ namespace Oblivion::Ui
             }
             if (key.ends_with("Cmd"))
                 key.remove_suffix(3);
+            if (key.ends_with("_name"))
+                key.remove_suffix(5);
             std::string label;
             for (unsigned char c : key)
             {
@@ -78,7 +123,8 @@ namespace Oblivion::Ui
         class Bindings final : public ListPanel
         {
             std::vector<int> mActions;
-            bool mKeyboard = true;
+            const bool mControllerPage;
+            bool mKeyboard;
             bool mDetecting = false;
 
             void populate() override
@@ -87,14 +133,28 @@ namespace Oblivion::Ui
                 auto input = Environment::get().getInputManager();
                 const auto& actions = mKeyboard ? input->getActionKeySorting() : input->getActionControllerSorting();
                 mActions.clear();
+                if (mControllerPage)
+                {
+                    // Present the stock bindable buttons first. Keep other
+                    // engine actions reachable, including unassigned ones.
+                    mActions = { A_Activate, A_Use, A_Block, A_ToggleWeapon, A_ToggleSpell, A_Jump,
+                        A_Inventory, A_Journal, A_Sneak, A_TogglePOV, A_Rest };
+                }
                 for (int action : actions)
                 {
                     if (action == A_QuickKey9 || action == A_QuickKey10 || action == A_QuickKeysMenu
-                        || action == A_TogglePostProcessorHUD || actionName(*mView, action).empty())
+                        || action == A_TogglePostProcessorHUD || actionName(*mView, action).empty()
+                        || std::ranges::find(mActions, action) != mActions.end())
                         continue;
                     mActions.push_back(action);
                 }
                 mCount = static_cast<int>(mActions.size());
+                if (mControllerPage)
+                {
+                    mView->set("xcontrols_list_pane", "childcount", mCount);
+                    mView->set("xcontrolsmenu", "user1", mDetecting ? 1 : 2);
+                    return;
+                }
                 mView->set("controls_list_pane", "childcount", mCount);
                 mView->set("controlsmenu", "user5",
                     (mKeyboard ? mView->string("_keys") + " / " : "") + deviceName(*mView, mKeyboard));
@@ -103,7 +163,7 @@ namespace Oblivion::Ui
 
             void changeDevice()
             {
-                if (mDetecting)
+                if (mDetecting || mControllerPage)
                     return;
                 mKeyboard = !mKeyboard;
                 mSelected = mTop = 0;
@@ -116,9 +176,26 @@ namespace Oblivion::Ui
                 const int action = mActions[index];
                 std::string binding = actionBindingName(action, !mKeyboard);
                 if (index == mSelected && mDetecting)
-                    binding = mView->string("_change");
+                    binding = mControllerPage ? std::string() : mView->string("_change");
                 mView->set(tile, "user0", index);
                 auto label = actionName(*mView, action);
+                if (mControllerPage)
+                {
+                    const auto icon = tile + "/xcontrols_template_button_icon";
+                    const int button = controllerIcon(binding);
+                    mView->set(icon, "visible", button >= 0 ? 2 : 1);
+                    if (button >= 0)
+                        mView->set(icon, "cropx", mView->number(icon, "_crop_" + std::to_string(button)));
+                    else if (!binding.empty())
+                        label += "  " + binding;
+                    mView->set(tile + "/xcontrols_template_label", "zoom", label.size() > 20 ? 76 : 95);
+                    mView->set(tile, "user1", std::move(label));
+                    mView->set(tile, "height", 64);
+                    mView->set(tile, "y", index * 64);
+                    for (auto* channel : { "red", "green", "blue" })
+                        mView->set(tile, channel, mView->number("xcontrolsmenu", channel));
+                    return;
+                }
                 mView->set(tile + "/controls_template_label", "zoom", label.size() > 15 ? 72 : 92);
                 mView->set(tile + "/controls_template_button", "zoom", binding.size() > 10 ? 72 : 92);
                 mView->set(tile, "user1", std::move(label));
@@ -136,8 +213,11 @@ namespace Oblivion::Ui
                     return;
                 mSelected = index;
                 mDetecting = true;
-                mView->set("controlsmenu", "user4", 1);
-                mView->set("controls_instructions", "string",
+                if (mControllerPage)
+                    mView->set("xcontrolsmenu", "user1", 1);
+                else
+                    mView->set("controlsmenu", "user4", 1);
+                mView->set(mControllerPage ? "xcontrols_instructions" : "controls_instructions", "string",
                     mView->string("_change") + " " + actionName(*mView, mActions[index]));
                 redraw();
                 Environment::get().getWindowManager()->disallowMouse();
@@ -164,9 +244,24 @@ namespace Oblivion::Ui
             }
 
         public:
-            Bindings(MyGUI::Widget& parent, MenuFactory menus, Command back)
-                : ListPanel(parent, menus, "menus/options/controls_menu.xml")
+            Bindings(MyGUI::Widget& parent, MenuFactory menus, bool controller, Command back)
+                : ListPanel(parent, menus, controller ? sControllerMenu : sControlsMenu)
+                , mControllerPage(controller)
+                , mKeyboard(!controller)
             {
+                if (controller)
+                {
+                    controllerFooter(*mView, true);
+                    mView->set("xcontrols_main_rect", "clipwindow", 1);
+                    mView->set("xcontrols_main_rect", "height", 384);
+                    mView->set("xcontrolsmenu", "user0", 64);
+                    for (auto* tile : { "xcontrols_icon_1", "xcontrols_text_1" })
+                        bind(tile, [this] { confirmReset(); });
+                    for (auto* tile : { "xcontrols_icon_2", "xcontrols_text_2" })
+                        bind(tile, back);
+                    makeList("xcontrols_template", "xcontrols_list_pane", 6, "xcontrols_vertical_scroll");
+                    return;
+                }
                 mView->set("controlsmenu", "user0", 2);
                 mView->set("controls_page_1", "visible", 1);
                 mView->set("controls_main_rect", "clipwindow", 1);
@@ -216,7 +311,50 @@ namespace Oblivion::Ui
 
         class Controls final : public OptionPanel
         {
+            GameDialog& mOwner;
+            const bool mControllerPage;
             Bindings mBindings;
+
+            void showBindings()
+            {
+                OptionPanel::close();
+                mBindings.open();
+            }
+
+            void stickSensitivity(const std::string& tile, bool vertical)
+            {
+                slider(tile, 99, [vertical] {
+                    const float value = Gamepad::sensitivity(vertical, Settings::input().mCameraSensitivity);
+                    return std::clamp(static_cast<int>(std::lround(value * 20)) - 1, 0, 99);
+                }, [vertical](int value) {
+                    Settings::Manager::setFloat(Gamepad::sensitivityKey(vertical), "Oblivion", (value + 1) / 20.f);
+                }, [vertical] {
+                    Settings::Manager::setFloat(Gamepad::sensitivityKey(vertical), "Oblivion", 1.f);
+                });
+            }
+
+            void setupController(Command exit)
+            {
+                controllerFooter(*mView, false);
+                // Leave room for the selected slider's highlight under its caption.
+                mView->set("xcontrols_vertsens_slider", "y", 36);
+                mView->set("xcontrols_horizsens_slider", "y", 36);
+                stickSensitivity("xcontrols_vertsens_slider", true);
+                stickSensitivity("xcontrols_horizsens_slider", false);
+                const auto invert = [](bool value) { Settings::Manager::setBool("invert stick y", "Oblivion", value); };
+                toggle("xcontrols_invert_y_button", [] { return Gamepad::inverted(Settings::input().mInvertYAxis); },
+                    invert, [invert] { invert(false); });
+                const auto vibrate = [](bool value) { Settings::Manager::setBool("vibration", "Oblivion", value); };
+                toggle("xcontrols_rumble_button", Gamepad::vibration, [vibrate](bool value) {
+                    vibrate(value);
+                    if (value)
+                        Gamepad::vibrate(Gamepad::Feedback::Preview);
+                }, [vibrate] { vibrate(true); });
+                for (auto* tile : { "xcontrols_icon_1", "xcontrols_text_1" })
+                    bind(tile, [this] { showBindings(); });
+                for (auto* tile : { "xcontrols_icon_2", "xcontrols_text_2" })
+                    bind(tile, exit);
+            }
 
             void back()
             {
@@ -225,31 +363,43 @@ namespace Oblivion::Ui
             }
 
         public:
-            Controls(MyGUI::Widget& parent, MenuFactory menus, GameDialog& owner, Command exit)
-                : OptionPanel(parent, menus, "menus/options/controls_menu.xml")
-                , mBindings(parent, menus, [this] { back(); })
+            Controls(MyGUI::Widget& parent, MenuFactory menus, GameDialog& owner, bool controller, Command exit)
+                : OptionPanel(parent, menus, controller ? sControllerMenu : sControlsMenu)
+                , mOwner(owner)
+                , mControllerPage(controller)
+                , mBindings(parent, menus, controller, [this] { back(); })
             {
-                owner.mBindingChanged = [this] { mBindings.refresh(); };
+                if (controller)
+                {
+                    setupController(std::move(exit));
+                    return;
+                }
                 mView->set("controlsmenu", "user0", 1);
                 mView->set("controls_main_rect", "visible", 1);
                 mView->set("controls_device_activate_highlight", "visible", 1);
-                // The stick swap entries are Xbox settings, outside the PC input pages.
-                for (auto* tile : { "controls_swap_button", "controls_left_stick_label", "controls_left_stick_setting",
-                         "controls_right_stick_label", "controls_right_stick_setting" })
-                    mView->set(tile, "visible", 1);
                 mView->set("controls_sensitivity_label", "y", 76);
                 mView->set("controls_sensitivity_slider", "y", 142);
                 range("controls_sensitivity_slider", Settings::input().mCameraSensitivity, .1f, 5.f);
                 toggle("controls_invert_y_button", Settings::input().mInvertYAxis);
-                command("controls_more_button", [this] {
-                    OptionPanel::close();
-                    mBindings.open();
-                });
+                button("controls_swap_button", [this] {
+                    const bool swapped = Gamepad::swapped();
+                    mView->set("controlsmenu", "user2", mView->string(swapped ? "_look" : "_move"));
+                    mView->set("controlsmenu", "user3", mView->string(swapped ? "_move" : "_look"));
+                    return mView->string("_swapstickcontrols");
+                }, [](int) { Gamepad::swapSticks(!Gamepad::swapped()); }, [] { Gamepad::swapSticks(false); });
+                command("controls_more_button", [this] { showBindings(); });
                 command("controls_return_button_2", std::move(exit));
+            }
+
+            void open() override
+            {
+                mOwner.mBindingChanged = [this] { mBindings.refresh(); };
+                OptionPanel::open();
             }
 
             void close() override
             {
+                mOwner.mBindingChanged = {};
                 mBindings.close();
                 OptionPanel::close();
             }
@@ -264,6 +414,12 @@ namespace Oblivion::Ui
 
             bool key(MyGUI::KeyCode code, bool repeat) override
             {
+                if (mControllerPage && code == MyGUI::KeyCode::X && !mBindings.host().getVisible())
+                {
+                    if (!repeat)
+                        showBindings();
+                    return true;
+                }
                 if (!mBindings.host().getVisible())
                     return OptionPanel::key(code, repeat);
                 if (code != MyGUI::KeyCode::Backspace)
@@ -274,14 +430,19 @@ namespace Oblivion::Ui
 
             bool controller(int button) override
             {
+                if (mControllerPage && button == SDL_CONTROLLER_BUTTON_X && !mBindings.host().getVisible())
+                {
+                    showBindings();
+                    return true;
+                }
                 return mBindings.host().getVisible() ? mBindings.controller(button) : OptionPanel::controller(button);
             }
         };
     }
 
     std::unique_ptr<Panel> createControlOptions(MyGUI::Widget& parent, MWGui::MenuFactory menus,
-        MWGui::GameDialog& owner, Panel::Command back)
+        MWGui::GameDialog& owner, bool controller, Panel::Command back)
     {
-        return std::make_unique<Controls>(parent, menus, owner, std::move(back));
+        return std::make_unique<Controls>(parent, menus, owner, controller, std::move(back));
     }
 }
