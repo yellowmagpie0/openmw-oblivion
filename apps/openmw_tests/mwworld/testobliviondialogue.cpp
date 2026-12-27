@@ -2400,6 +2400,24 @@ TEST(OblivionTutorialAction, DefaultPlayerActivationInsideOnActivateDoesNotReent
     }
 }
 
+TEST(OblivionGate, PlayerGateClosuresCountEachLinkedGateOnce)
+{
+    ESM4::RuntimeState runtime;
+    const auto key = ESM4::playerMiscStatKey(ESM4::MiscStat::GatesShut);
+    runtime.mPlayer.mActorValues[key] = 3;
+    ESM4::RuntimeReferenceState gate;
+    MWWorld::finishPlayerGateClosure(gate, &runtime);
+    EXPECT_TRUE(MWWorld::needsOblivionGateCollapse(gate));
+    EXPECT_EQ(runtime.mPlayer.mActorValues.at(key), 4);
+    auto loaded = runtime;
+    auto restoredGate = gate;
+    MWWorld::finishPlayerGateClosure(restoredGate, &loaded);
+    EXPECT_EQ(loaded.mPlayer.mActorValues.at(key), 4);
+    ESM4::RuntimeReferenceState next;
+    MWWorld::finishPlayerGateClosure(next, &loaded);
+    EXPECT_EQ(loaded.mPlayer.mActorValues.at(key), 5);
+}
+
 TEST(OblivionGate, DestroyedGateReplacesOldIdleAndNeverRestartsTheRemovalGroup)
 {
     ESM4::RuntimeReferenceState gate;

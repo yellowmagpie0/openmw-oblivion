@@ -8,6 +8,7 @@
 #include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <components/esm4/loadwrld.hpp>
+#include <games/oblivion/state/miscstats.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
@@ -91,6 +92,14 @@ namespace MWWorld
     {
         const auto destroyed = gate.mCustomState.find("obscript.destroyed");
         return destroyed != gate.mCustomState.end() && destroyed->second == ESM4::RuntimeValue(true);
+    }
+
+    void finishPlayerGateClosure(ESM4::RuntimeReferenceState& gate, ESM4::RuntimeState* runtime)
+    {
+        if (isDestroyedOblivionGate(gate))
+            return;
+        gate.mCustomState["obscript.destroyed"] = true;
+        ESM4::incrementPlayerStat(runtime, ESM4::MiscStat::GatesShut);
     }
 
     bool needsOblivionGateCollapse(const ESM4::RuntimeReferenceState& gate)
