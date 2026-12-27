@@ -125,7 +125,11 @@ namespace Oblivion::Ui
                 const auto era = journal ? eraPrefix(journal->mText) : std::string_view();
                 const auto time = clockTime(minutes, orders ? std::string_view(orders->mText) : std::string_view());
                 mView->set("sleepwaitmenu", "user0", mWait.usesBed() ? 2 : 1);
-                if (!mWait.usesBed())
+                // This panel survives closing. Release the Wait override so
+                // the bed action uses the installed Rest button again.
+                if (mWait.usesBed())
+                    mView->reset("sleep_button_sleep_wait", "user0");
+                else
                     mView->set("sleep_button_sleep_wait", "user0",
                         waitLabel(mView->string("_rest"), mView->string("_saveonrest"), mView->string("_saveonwait")));
                 mView->set("sleep_scroll_disable", "target", mBusy ? 2 : 1);
