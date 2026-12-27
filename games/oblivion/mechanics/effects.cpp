@@ -1064,7 +1064,8 @@ namespace MWWorld
             return true;
         }
         const auto enchantment = resolveOblivionScrollChameleon(world.getStore(), *book);
-        if (!enchantment) return false;
+        if (!enchantment)
+            return MWWorld::Game::updatePlayerBoundSpells(*native, scroll, 0.0);
         auto& effects = values.mScrollChameleon;
         const auto previous = std::find_if(effects.begin(), effects.end(),
             [&](const auto& effect) { return effect.mEnchantment == *enchantment; });

@@ -2,6 +2,10 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionbounditems.hpp"
+#include "oblivioncombatmagic.hpp"
+#include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadench.hpp>
+#include <span>
 
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include <games/oblivion/world/oblivionprofileservices.hpp>
@@ -91,16 +95,29 @@ namespace MWWorld
             return grant;
         }
 
-        std::optional<ESM4::BoundEquipmentGrant> scriptedBoundGrant(const ESMStore& store,
+        std::span<const ESM4::SpellEffect> boundEffects(const ESMStore& store, const ESM::FormKey& key)
+        {
+            if (const auto* spell = store.get<ESM4::Spell>().searchStatic(key);
+                spell && spell->mData && !(spell->mFlags & ESM4::Rec_Deleted))
+                return spell->mEffects;
+            // The book remains the saved source after the last copy is spent.
+            // Its winning ENCH owns the effect order and duration.
+            if (const auto* book = store.search<ESM4::Book>(key); book && book->mScriptId.isZeroOrUnset())
+                if (const auto* enchantment = resolveOblivionScrollEnchantment(store, *book))
+                    return enchantment->mEffects;
+            return {};
+        }
+
+        std::optional<ESM4::BoundEquipmentGrant> playerBoundGrant(const ESMStore& store,
             const ESM::FormKey& key, unsigned int& duration)
         {
-            const auto* spell = store.get<ESM4::Spell>().searchStatic(key);
-            if (!spell || !spell->mData || spell->mFlags & ESM4::Rec_Deleted || spell->mEffects.empty())
+            const auto effects = boundEffects(store, key);
+            if (effects.empty())
                 return std::nullopt;
-            duration = spell->mEffects.front().mDuration;
+            duration = effects.front().mDuration;
             ESM4::BoundEquipmentGrant grant{ key, {} };
             std::uint32_t slots = 0;
-            for (const auto& effect : spell->mEffects)
+            for (const auto& effect : effects)
             {
                 if ((!playerWeaponEffect(effect.mId) && !playerArmorEffect(effect.mId))
                     || effect.mRange != ESM4::SpellEffect::Self
@@ -167,7 +184,7 @@ namespace MWWorld
         unsigned duration = 0;
         try
         {
-            return scriptedBoundGrant(store, spell, duration).has_value();
+            return playerBoundGrant(store, spell, duration).has_value();
         }
         catch (const std::invalid_argument&)
         {
@@ -252,7 +269,7 @@ namespace MWWorld
                 for (const auto& ability : abilities)
                 {
                     unsigned int duration = 0;
-                    auto grant = scriptedBoundGrant(store, ability.mSpell, duration);
+                    auto grant = playerBoundGrant(store, ability.mSpell, duration);
                     if (!grant || ability.mRemainingSeconds <= 0 || ability.mRemainingSeconds > duration)
                         throw std::invalid_argument("invalid player bound spell or duration");
                     OblivionProfileServices::prepareActorInventory(store, resolver, ability.mDisplacedEquipment, incoming);
@@ -389,8 +406,17 @@ namespace MWWorld
         std::uint32_t replacedSlots = 0;
         if (!cast.isNull())
         {
+            if (gameWorld.mStore.search<ESM4::Book>(cast))
+            {
+                // A script's Cast invocation cannot substitute a book for a
+                // spell and bypass the readied stack's inventory debit.
+                const auto* combat = MWMechanics::combatService(gameWorld);
+                const auto* pending = combat ? combat->findSpellCast(key) : nullptr;
+                if (!pending || pending->mSpell != cast || pending->mCost != 0 || pending->mReleased)
+                    return false;
+            }
             unsigned int duration = 0;
-            auto grant = scriptedBoundGrant(gameWorld.mStore, cast, duration);
+            auto grant = playerBoundGrant(gameWorld.mStore, cast, duration);
             if (!grant)
                 return false;
             for (const auto& item : grant->mItems)
@@ -405,7 +431,7 @@ namespace MWWorld
             if (entry.mRemainingSeconds <= elapsed || entry.mSpell == cast)
                 continue;
             unsigned int duration = 0;
-            auto grant = scriptedBoundGrant(gameWorld.mStore, entry.mSpell, duration);
+            auto grant = playerBoundGrant(gameWorld.mStore, entry.mSpell, duration);
             if (!grant)
                 throw std::invalid_argument("active player bound spell is missing its grant");
             if (std::any_of(grant->mItems.begin(), grant->mItems.end(),

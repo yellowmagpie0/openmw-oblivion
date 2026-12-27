@@ -77,6 +77,7 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <games/oblivion/rules/ingredientuse.hpp>
 #include <games/oblivion/rules/magicapplication.hpp>
+#include <games/oblivion/mechanics/oblivionbounditems.hpp>
 
 namespace MWWorld
 {
@@ -1056,8 +1057,11 @@ namespace MWWorld
 
     bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book)
     {
-        return supportsOblivionFrostShell(store, book) || resolveOblivionScrollChameleon(store, book)
-            || resolveOblivionTimedScroll(store, book);
+        if (supportsOblivionFrostShell(store, book) || resolveOblivionScrollChameleon(store, book)
+            || resolveOblivionTimedScroll(store, book))
+            return true;
+        const auto key = store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId));
+        return key && supportsPlayerBoundSpell(store, *key);
     }
 
     bool supportsOblivionScrollCast(const ESMStore& store, const ESM4::Book& book)
