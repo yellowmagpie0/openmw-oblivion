@@ -303,7 +303,19 @@ def build_controller_scenario(profile: str) -> dict:
     press("b", "inventory", 5)
     press("y", "wheel")
     press("dpad_right", "slot")
-    press("b rightshoulder", "magic", 1.5)
+    # Keep both axes deflected through capture. Releasing one before
+    # sampling the wheel would select its neighbouring cardinal slot.
+    actions.extend([{"type": "gamepad_axis", "axis": "left_x", "value": -0.7},
+                    {"type": "gamepad_axis", "axis": "left_y", "value": 0.7}])
+    press("", "diagonal")
+    actions.extend([{"type": "gamepad_axis", "axis": "left_x", "value": 0},
+                    {"type": "gamepad_axis", "axis": "left_y", "value": 0}])
+    press("b")
+    actions.extend([{"type": "gamepad_axis", "axis": "left_x", "value": 0.85},
+                    {"type": "sleep", "seconds": 0.18},
+                    {"type": "gamepad_axis", "axis": "left_x", "value": 0}])
+    press("", "stick-tab")
+    press("rightshoulder", "magic", 1.5)
     press("rightshoulder", "map", 1.5)
     press("rightshoulder", "stats", 1.5)
     press("b start", "pause")
@@ -409,6 +421,10 @@ def inspect_controller(folder: Path, profile: str) -> dict:
         results[name] = round(value, 2)
 
     changed("wheel-selection", "wheel", "slot", (right - 337, 321, right - 227, 426), False)
+    changed("stick-wheel", "slot", "diagonal", (right - 410, 506, right - 305, 607), False)
+    # This character owns apparel only. Moving to Weapons must clear
+    # the first rows on the page, even with an invisible cursor.
+    changed("stick-tab", "inventory", "stick-tab", (100, 233, 440, 365), False)
     changed("toggles", "controller", "changed", (108, 464, 205, 590))
     changed("list", "buttons", "scroll", (-256, 299, 222, 665))
     changed("device", "controller", "keyboard", (-190, 219, 185, 608))

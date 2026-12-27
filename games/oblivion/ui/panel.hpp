@@ -37,6 +37,7 @@ namespace Oblivion::Ui
 
         MyGUI::Button* bind(std::string_view tile, Command action, Command hover = {});
         void setFocus(std::string_view tile);
+        void refreshFocus();
         MWGui::MenuView& view() { return *mView; }
         MyGUI::Widget& host() { return *mHost; }
 

@@ -91,11 +91,14 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertIn("--load-savegame={save}", run["command"])
             self.assertIn("TES4 UI text check: menu=quickkeysmenu labels=[1-9]", run["expected_log"])
             self.assertIn("TES4 UI text check: menu=controlsmenu labels=[1-9]", run["expected_log"])
-            events = [a for a in run["actions"] if a["type"] in ("key", "gamepad_button", "screenshot")]
+            events = [a for a in run["actions"] if a["type"] in ("key", "gamepad_button", "gamepad_axis", "screenshot")]
+            self.assertEqual([(a["axis"], a["value"]) for a in events if a["type"] == "gamepad_axis"],
+                             [("left_x", -0.7), ("left_y", 0.7), ("left_x", 0), ("left_y", 0),
+                              ("left_x", 0.85), ("left_x", 0)])
             self.assertTrue(all(a["capture"] == "xvfb" for a in events if a["type"] == "screenshot"))
             screens = [a["name"] for a in events if a["type"] == "screenshot"]
             self.assertEqual(screens, [name + ".png" for name in (
-                "inventory", "wheel", "slot", "magic", "map", "stats", "pause", "options", "controller",
+                "inventory", "wheel", "slot", "diagonal", "stick-tab", "magic", "map", "stats", "pause", "options", "controller",
                 "changed", "buttons", "detect", "remapped", "confirm", "defaults", "scroll", "keyboard")])
             previous = {a["name"]: events[i - 1]["value"] for i, a in enumerate(events) if a["type"] == "screenshot"}
             self.assertEqual([previous[x + ".png"] for x in ("detect", "remapped", "confirm", "defaults", "keyboard")],

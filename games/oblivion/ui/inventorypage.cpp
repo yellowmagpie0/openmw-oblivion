@@ -192,6 +192,8 @@ namespace Oblivion::Ui
 
             void hover(int index) override
             {
+                if (mWheel && mWheel->selected() >= 0)
+                    return leave();
                 mPopup.showItem(*mView, mExchange ? "cont_background" : "inv_background",
                     rowName(index - mTop), mItems[index].mStack.mBase);
             }
@@ -342,16 +344,22 @@ namespace Oblivion::Ui
                 if (!mExchange)
                 {
                     const bool selected = mSelected >= 0 && mSelected < mCount;
+                    const bool choosing = mWheel && mWheel->selected() >= 0;
+                    if (choosing)
+                        leave();
                     mView->set("inventorymenu", "user18", selected ? 2 : 1);
-                    mView->set("inv_hint_drop", "visible", selected ? 2 : 1);
-                    mView->set("inv_hint_quickkey", "visible", selected ? 2 : 1);
+                    mView->set("inv_hint_drop", "visible", selected || choosing ? 2 : 1);
+                    mView->set("inv_hint_drop", "user0", mView->string(choosing ? "_remove" : "_drop"));
+                    mView->set("inv_hint_quickkey", "visible", selected || choosing ? 2 : 1);
+                    mView->set("inv_hint_quickkey", "user0", mView->string(choosing ? "_done" : "_quickkey"));
+                    mView->set("inv_hint_left_stick", "user0", mView->string(choosing ? "_move" : "_move_tab"));
                     if (selected)
                     {
                         const auto& item = mItems[mSelected];
                         const bool equipped = item.mStack.mType == ItemStack::Type_Equipped;
                         const bool wearable = item.mGroup <= 2 || item.mDetails.mType == ESM4::InventoryItemType::Light;
-                        mView->set("inventorymenu", "user11",
-                            mView->string(equipped ? "_unequip" : wearable ? "_equip" : "_activate"));
+                        const auto verb = equipped ? "_unequip" : wearable ? "_equip" : "_activate";
+                        mView->set("inventorymenu", "user11", mView->string(choosing ? "_quickkey" : verb));
                     }
                 }
                 for (auto name : headers())

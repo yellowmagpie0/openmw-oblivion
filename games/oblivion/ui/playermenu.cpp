@@ -6,6 +6,7 @@
 #include "statspage.hpp"
 #include "mappage.hpp"
 #include "oblivionjournalwindow.hpp"
+#include "sticknavigation.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
@@ -43,6 +44,7 @@ namespace Oblivion::Ui
             std::unique_ptr<HotkeyWheel> mWheel;
             int mHeld = -1;
             bool mController = false;
+            StickNavigation mStick;
             MyGUI::ImageBox* mPreview;
             static constexpr float sInitialAngle = -0.35f;
             float mAngle = sInitialAngle;
@@ -111,8 +113,20 @@ namespace Oblivion::Ui
                 return mPage && mWheel && (sPages[mIndex] == GW_Inventory || sPages[mIndex] == GW_Magic);
             }
 
+            void showWheel(int slot)
+            {
+                if (slot < 0)
+                    mWheel->close();
+                else
+                    mWheel->choose(slot);
+                mPage->redraw();
+                if (slot < 0)
+                    mPage->refreshFocus();
+            }
+
             void hidePage()
             {
+                mStick = {};
                 mHeld = -1;
                 if (mWheel)
                     mWheel->close();
@@ -170,6 +184,7 @@ namespace Oblivion::Ui
                 , mMap(map)
                 , mPreview(mMainWidget->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default))
             {
+                mDisableGamepadCursor = true;
                 mPreview->setVisible(false);
                 mPreview->eventMouseButtonPressed += MyGUI::newDelegate(this, &PlayerMenu::startRotate);
                 mPreview->eventMouseDrag += MyGUI::newDelegate(this, &PlayerMenu::rotate);
@@ -250,7 +265,7 @@ namespace Oblivion::Ui
                     if (!repeat)
                     {
                         mHeld = key.getValue() - MyGUI::KeyCode::One;
-                        mWheel->choose(mHeld);
+                        showWheel(mHeld);
                     }
                     return true;
                 }
@@ -271,7 +286,7 @@ namespace Oblivion::Ui
                 if (!mWheel->used() && !input.isModalAny())
                     mPage->assignFocused();
                 mHeld = -1;
-                mWheel->close();
+                showWheel(-1);
                 return true;
             }
 
@@ -286,7 +301,7 @@ namespace Oblivion::Ui
                 onResChange(size.width, size.height);
                 showPage();
                 if (mode == GM_QuickKeysMenu && canAssign())
-                    mWheel->choose(0);
+                    showWheel(0);
             }
 
             void onClose() override
@@ -318,10 +333,23 @@ namespace Oblivion::Ui
                 }
                 if (mPage)
                     mPage->update(dt);
-                if (!mPreview->getVisible() || MyGUI::InputManager::getInstance().isModalAny()
-                    || (mWheel && mWheel->selected() >= 0))
+                if (!controller || !mPage || MyGUI::InputManager::getInstance().isModalAny())
+                {
+                    mStick = {};
                     return;
-                if (!controller)
+                }
+                const float x = input->getControllerAxisValue(SDL_CONTROLLER_AXIS_LEFTX);
+                const float y = input->getControllerAxisValue(SDL_CONTROLLER_AXIS_LEFTY);
+                if (mWheel && mWheel->selected() >= 0)
+                {
+                    const int slot = StickNavigation::slot(x, y);
+                    if (slot >= 0 && slot != mWheel->selected())
+                        mWheel->choose(slot);
+                    return;
+                }
+                if (const auto move = mStick.move(x, y, dt); move != SDL_CONTROLLER_BUTTON_INVALID)
+                    mPage->controller(move);
+                if (!mPreview->getVisible())
                     return;
                 const auto axis = [&](SDL_GameControllerAxis id) {
                     const float value = input->getControllerAxisValue(id);
@@ -337,14 +365,18 @@ namespace Oblivion::Ui
                 zoom(axis(SDL_CONTROLLER_AXIS_RIGHTY) * dt);
             }
 
+            bool onControllerThumbstickEvent(const SDL_ControllerAxisEvent&) override
+            {
+                // The left stick navigates and the right stick pans or
+                // rotates onFrame. Neither should scroll the mouse target.
+                return true;
+            }
+
             bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override
             {
                 if (canAssign() && arg.button == SDL_CONTROLLER_BUTTON_Y)
                 {
-                    if (mWheel->selected() >= 0)
-                        mWheel->close();
-                    else
-                        mWheel->choose(0);
+                    showWheel(mWheel->selected() >= 0 ? -1 : 0);
                     return true;
                 }
                 if (canAssign() && mWheel->selected() >= 0)
@@ -354,7 +386,7 @@ namespace Oblivion::Ui
                         case SDL_CONTROLLER_BUTTON_DPAD_LEFT: mWheel->choose(mWheel->selected() - 1); return true;
                         case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: mWheel->choose(mWheel->selected() + 1); return true;
                         case SDL_CONTROLLER_BUTTON_X: mWheel->unassign(); return true;
-                        case SDL_CONTROLLER_BUTTON_B: mWheel->close(); return true;
+                        case SDL_CONTROLLER_BUTTON_B: showWheel(-1); return true;
                         default: break;
                     }
                 }

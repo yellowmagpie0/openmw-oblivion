@@ -53,16 +53,19 @@ namespace Oblivion::Ui
         // A popup can have its own XML canvas. Re-anchor it to the new
         // row bounds even when the focused widget hasn't changed.
         if (old.width > 0 && old != size && mHost->getInheritedVisible())
+            refreshFocus();
+    }
+
+    void Panel::refreshFocus()
+    {
+        auto& input = MyGUI::InputManager::getInstance();
+        for (auto* widget : { input.getMouseFocusWidget(), input.getKeyFocusWidget() })
         {
-            auto& input = MyGUI::InputManager::getInstance();
-            for (auto* widget : { input.getMouseFocusWidget(), input.getKeyFocusWidget() })
+            const auto it = mBindings.find(widget);
+            if (it != mBindings.end() && it->second.mHover && widget->getInheritedVisible())
             {
-                const auto it = mBindings.find(widget);
-                if (it != mBindings.end() && it->second.mHover && widget->getInheritedVisible())
-                {
-                    focused(widget, nullptr);
-                    break;
-                }
+                focused(widget, nullptr);
+                break;
             }
         }
     }

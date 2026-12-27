@@ -1,5 +1,6 @@
 #include <games/oblivion/ui/controllericon.hpp>
 #include <games/oblivion/ui/effectterms.hpp>
+#include <games/oblivion/ui/sticknavigation.hpp>
 #include <games/oblivion/ui/tilemenu.hpp>
 
 #include <components/vfs/bsaarchive.hpp>
@@ -147,6 +148,35 @@ namespace
         EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERLEFT)), 10);
         EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERRIGHT)), 11);
         EXPECT_EQ(controllerIcon({}), -1);
+    }
+
+    TEST(OblivionTiles, LeftStickNavigatesOnceThenRepeatsUntilReleased)
+    {
+        Oblivion::Ui::StickNavigation stick;
+        EXPECT_EQ(stick.move(.22f, .14f, 1), SDL_CONTROLLER_BUTTON_INVALID);
+        EXPECT_EQ(stick.move(.86f, .11f, .016f), SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+        EXPECT_EQ(stick.move(.48f, .15f, .01f), SDL_CONTROLLER_BUTTON_INVALID);
+        EXPECT_EQ(stick.move(.90f, .15f, .27f), SDL_CONTROLLER_BUTTON_INVALID);
+        EXPECT_EQ(stick.move(.90f, .15f, .14f), SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+        EXPECT_EQ(stick.move(.80f, .15f, .14f), SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+        EXPECT_EQ(stick.move(.10f, -.94f, .01f), SDL_CONTROLLER_BUTTON_DPAD_UP);
+        EXPECT_EQ(stick.move(0, 0, .1f), SDL_CONTROLLER_BUTTON_INVALID);
+        EXPECT_EQ(stick.move(0, -.78f, .01f), SDL_CONTROLLER_BUTTON_DPAD_UP);
+        EXPECT_EQ(stick.move(-.93f, 0, .01f), SDL_CONTROLLER_BUTTON_DPAD_LEFT);
+        EXPECT_EQ(stick.move(0, .8f, .01f), SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+    }
+
+    TEST(OblivionTiles, WheelSelectsClockwiseFromTopAndIgnoresDrift)
+    {
+        using Oblivion::Ui::StickNavigation;
+        EXPECT_EQ(StickNavigation::slot(.12f, -.25f), -1);
+        int slot = 0;
+        for (const auto& [x, y] : { std::pair{ 0, -1 }, { 1, -1 }, { 1, 0 }, { 1, 1 }, { 0, 1 },
+                 { -1, 1 }, { -1, 0 }, { -1, -1 } })
+        {
+            EXPECT_EQ(StickNavigation::slot(x * .68f, y * .68f), slot);
+            ++slot;
+        }
     }
 
     TEST_P(InstalledOblivionMenus, ActionPromptUsesTheSameControllerAtlasAsTheBindingsPage)

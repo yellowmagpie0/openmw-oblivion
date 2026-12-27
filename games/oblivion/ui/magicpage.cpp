@@ -309,6 +309,8 @@ namespace Oblivion::Ui
 
             void hover(int index) override
             {
+                if (mWheel && mWheel->selected() >= 0)
+                    return leave();
                 const auto& row = mEntries[index];
                 auto footer = row.mSource;
                 if (mTab != 5 && row.mSpell.mType == Spell::Type_EnchantedItem)
@@ -363,8 +365,15 @@ namespace Oblivion::Ui
             void redraw() override
             {
                 const bool selectable = mTab != 5 && mSelected >= 0 && mSelected < mCount;
-                mView->set("magicmenu", "user11", !selectable || mEntries[mSelected].mSpell.mSelected ? 2 : 1);
-                mView->set("magic_hint_quickkey", "visible", selectable ? 2 : 1);
+                const bool choosing = mWheel && mWheel->selected() >= 0;
+                if (choosing)
+                    leave();
+                const bool canSelect = selectable && (choosing || !mEntries[mSelected].mSpell.mSelected);
+                mView->set("magicmenu", "user11", canSelect ? 1 : 2);
+                mView->set("magic_hint_equip", "user0", mView->string(choosing ? "_quickkey" : "_equip"));
+                mView->set("magic_hint_quickkey", "visible", selectable || choosing ? 2 : 1);
+                mView->set("magic_hint_quickkey", "user0", mView->string(choosing ? "_done" : "_quickkey"));
+                mView->set("magic_hint_left_stick", "user0", mView->string(choosing ? "_move" : "_move_tab"));
                 for (auto name : sHeaders)
                     mView->set(name, "visible", 1);
                 const auto group = mEntries.empty() ? 0 : mEntries[std::clamp(mTop, 0, firstFor(mCount - 1))].mGroup;
