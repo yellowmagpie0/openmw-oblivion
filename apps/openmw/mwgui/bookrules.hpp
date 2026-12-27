@@ -15,5 +15,6 @@ namespace MWGui
         void (*mRead)(const MWWorld::Ptr& player, const MWWorld::Ptr& book);
         void (*mTake)(const MWWorld::Ptr& player, const MWWorld::Ptr& book);
         void (*mPage)(const MWWorld::Ptr& book, size_t first, size_t count);
+        bool (*mTakeOnActivate)(const MWWorld::Ptr& book) = nullptr;
     };
 }

@@ -29,6 +29,12 @@ namespace MWWorld
             return;
 
         const auto* rules = MWClass::itemRules().mBooks;
+        if (rules && rules->mTakeOnActivate && actor == player && getTarget().isInCell()
+            && rules->mTakeOnActivate(getTarget()))
+        {
+            rules->mTake(player, getTarget());
+            return;
+        }
         if (!rules && MWMechanics::isPlayerInCombat()
             // Reading in combat is still allowed if the scroll/book is not in the player inventory yet
             // (since otherwise, there would be no way to pick it up)

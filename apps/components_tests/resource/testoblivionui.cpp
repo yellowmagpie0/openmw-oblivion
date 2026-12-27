@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/books.hpp>
 #include <games/oblivion/rules/locklevels.hpp>
 #include <games/oblivion/ui/calendartext.hpp>
 #include <games/oblivion/ui/effecttext.hpp>
@@ -12,6 +13,24 @@
 
 namespace
 {
+    TEST(OblivionUi, TakeBlankSpellScrollsDirectlyAndReadNotes)
+    {
+        ESM4::Book book{};
+        book.mData.flags = ESM4::Book::Flag_Scroll;
+        EXPECT_FALSE(Oblivion::takeSpellScrollDirectly(book));
+        book.mEnchantment = ESM::FormId{ 0x123, 0 };
+        EXPECT_TRUE(Oblivion::takeSpellScrollDirectly(book));
+        book.mText = " \r\n";
+        EXPECT_TRUE(Oblivion::takeSpellScrollDirectly(book));
+        book.mText = "<IMG SRC='page.dds'>";
+        EXPECT_FALSE(Oblivion::takeSpellScrollDirectly(book));
+        book.mText.clear();
+        book.mData.flags |= ESM4::Book::Flag_NoTake;
+        EXPECT_FALSE(Oblivion::takeSpellScrollDirectly(book));
+        book.mData.flags = 0;
+        EXPECT_FALSE(Oblivion::takeSpellScrollDirectly(book));
+    }
+
     TEST(OblivionUi, CompletionWithoutAnAuthoredNoteDoesNotOpenABlankDialog)
     {
         using Entry = ESM4::Quest::JournalEntry;

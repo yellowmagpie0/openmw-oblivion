@@ -26,6 +26,7 @@
 #include <components/esm3/loadarmo.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadgmst.hpp>
+#include <games/oblivion/rules/books.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <games/oblivion/rules/physicalcombat.hpp>
 #include <cmath>
@@ -187,6 +188,11 @@ namespace Oblivion
             .mPage = [](const MWWorld::Ptr& book, size_t first, size_t count) {
                 Log(Debug::Info) << "M13 native book page: base=" << book.getCellRef().getRefId()
                                  << " first=" << first << " pages=" << count;
+            },
+            .mTakeOnActivate = [](const MWWorld::Ptr& book) {
+                const auto* record = currentWorld().getStore().get<ESM4::Book>().search(book.getCellRef().getRefId());
+                return record && takeSpellScrollDirectly(*record)
+                    && MWBase::Environment::get().getWindowManager()->isAllowed(MWGui::GW_Inventory);
             },
         };
         static const MWClass::ItemRules rules{

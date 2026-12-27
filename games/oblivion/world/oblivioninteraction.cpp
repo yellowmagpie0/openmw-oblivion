@@ -1,4 +1,5 @@
 #include <games/oblivion/audio/menusound.hpp>
+#include <games/oblivion/rules/books.hpp>
 #include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <games/oblivion/rules/locklevels.hpp>
@@ -1024,9 +1025,12 @@ namespace MWWorld
         if (ptr.isEmpty() || !ptr.isInCell() || ptr.getContainerStore() || ptr.getClass().isActor()
             || !ptr.getClass().isItem(ptr) || ptr.getClass().useAnim() || ptr.getCellRef().getCount() <= 0)
             return;
-        if (ptr.getType() == ESM::REC_BOOK4
-            && (ptr.get<ESM4::Book>()->mBase->mData.flags & ESM4::Book::Flag_NoTake))
-            return;
+        if (ptr.getType() == ESM::REC_BOOK4 || ptr.getType() == ESM::REC_BOOK)
+        {
+            const auto* book = gameWorld.mStore.get<ESM4::Book>().search(ptr.getCellRef().getRefId());
+            if (!book || (book->mData.flags & ESM4::Book::Flag_NoTake))
+                return;
+        }
         const auto canonical = [](const ESM::FormKey& value) {
             return ESM::FormKey::deserialize(value.serialize()) == value;
         };
@@ -1661,7 +1665,7 @@ namespace MWWorld
         // dispatch its activation script a second time.
         if (kind == OblivionInteractionKind::TakeBook)
         {
-            if (ptr.getType() == ESM::REC_BOOK4)
+            if (ptr.getType() == ESM::REC_BOOK4 || ptr.getType() == ESM::REC_BOOK)
                 MWWorld::Game::takeReference(gameWorld, ptr);
             return;
         }
@@ -1695,7 +1699,10 @@ namespace MWWorld
             return;
         }
 
-        if (kind == OblivionInteractionKind::Take)
+        if (kind == OblivionInteractionKind::Take
+            || (kind == OblivionInteractionKind::Book && ptr.getType() == ESM::REC_BOOK4
+                && Oblivion::takeSpellScrollDirectly(*ptr.get<ESM4::Book>()->mBase)
+                && MWBase::Environment::get().getWindowManager()->isAllowed(MWGui::GW_Inventory)))
         {
             MWWorld::Game::takeReference(gameWorld, ptr);
             return;
