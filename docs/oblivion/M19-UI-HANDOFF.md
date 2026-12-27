@@ -121,6 +121,20 @@ as text overflows.
 | Timed equipment | `bound144`, `dual178`, `bound179.log` | Bought Bound Bow and Bound Cuirass. Cast both with instrumented Conjuration, saved with both equipped, reloaded and observed separate expiry and clothing restoration. |
 | Breath | `dive182`, `dive183.log`, `underrestored`, `denywater`, `drownafter` | A level increase on land left the meter hidden. Underwater wait was refused, the partial supply survived F9, and surfacing restored 18.1 seconds. |
 | Captured souls | `petty184`, `drops185.log`, `loose185`, `retrieved187` | A Longsword of Soul Embers kill filled one gem from a stack. Recharge restored five points. A second captured soul survived dropping, saving, reloading, picking up and resaving. |
+| Recharge choices | `brews195.log`, `star191`, `star196run.log`, `blackservice199` | A rat filled Azura's Star. Recharging emptied it and a second rat filled it again. After reload a human soul filled a black gem instead. Recharge consumed only that gem. |
+| World items | `spellstack`, `readscrawled`, `brew190`, `brewtaken190` | Picking up a blank spell scroll grew its stack. The readable note offered Take. A dropped custom mixture retained its effects after F9. |
+| Vampirism | `three208run.log`, `natural207`, `hungry208`, `hunger200run.log`, `fed202` | Added the disease, waited three days, slept and saw the first dream. A later dream increased the penalties. Sun damage paused in menus. A separate seeded run on a sleeper offered Feed, Talk and Cancel. The quest consumed the feeding once across F5 and F9. |
+| Ownership | `owner209run.log`, `owner209save`, `owned209f9` | The red hand followed the owned part of a split stack and an enchanted weapon after reload. |
+| Vision | `hunters210`, `vision212run.log`, `renew212`, `expired212`, `timed212.xml` | Hunter's Sight cost five magicka. The room brightened and a sleeping NPC showed LifeDetected. The spell expired while an independent worn source remained. Removing that source cleared the effect. Recasting without it cleared both at expiry. Night Eye uses the renderer's ambient boost. |
+
+`replay188/verification.json` passed all 12 title, character, resume and
+input runs on `pc33` at 960×720, 1280×720 and 1280×800 with 1.25 UI scale
+on the last. `pairs203` contains local comparisons with original captures.
+The same executable passed Morrowind boot, menu and magic in `mw190*`.
+The first rest and wait runs lacked their starting save. Both passed in
+`mw197*` with the boot quicksave. `broad200` verified 3,514 component tests
+and 2,531 engine tests against their exact inventories, with no skips.
+That build predates split ownership, timed powers and the two view effects.
 
 The `sanct185` ASan/UBSan component inventory passed all 3,511 tests
 with leak detection disabled. It includes the updated v135 wire checks
@@ -145,7 +159,10 @@ guidance tests in `guidance116.xml` also covered direct targets. Continue
 the fresh input run and compare less frequent screens with the original.
 `escape145` reached the substructure before the player died on the stairs.
 `escape150` reached the goblin caverns from a checkpoint. Both used
-additional live input. A title-to-exterior run still needs a matched
+additional live input. On `pc34`, `escape205` reached segment 20 before
+low health, low magicka and a skill promotion interrupted recovery. The
+manually recovered save `turn20_205` passed the corridor in `escape213`.
+A continuous title-to-exterior run still needs a matched
 binary and resources and a fresh Continue. Recheck the complete inventories
 and Morrowind at integration. No individual page check certifies every
 class, race, plugin, locale or input device.
