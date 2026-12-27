@@ -2220,7 +2220,7 @@ namespace MWMechanics
             {
                 const auto* combat = MWMechanics::combatService(mWorld);
                 // Check the crime manager's list for this offense.
-                return combat && combat->crimeContracts().mIncidents.empty()
+                return combat && !combat->crimeContracts().hasUnresolvedIncidents()
                     ? value(0.0) : ESM4::ConditionValue::missing();
             }
             if (function == "GetCrimeGold" || function == "CanPayCrimeGold")
@@ -3166,7 +3166,7 @@ namespace MWMechanics
             {
                 const auto* combat = MWMechanics::combatService(mWorld);
                 // Check the crime manager's list for this offense.
-                return combat && combat->crimeContracts().mIncidents.empty()
+                return combat && !combat->crimeContracts().hasUnresolvedIncidents()
                     ? value(0.0) : ESM4::ConditionValue::missing();
             }
             if (function == "GetCrimeGold" || function == "CanPayCrimeGold")

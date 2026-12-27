@@ -63,6 +63,34 @@ namespace
     }
 }
 
+TEST(ESM4CrimeContracts, AGuardCanEnforceAnExistingBalanceOnceAndOnlyServingAppliesPenalties)
+{
+    ESM4::CrimeStateContracts state;
+    ESM4::JailTransaction jail;
+    jail.mPrison = content(5);
+    jail.mEvidence = jail.mBelongings = content(6);
+    jail.mRelease = content(7);
+    jail.mRemainingHours = 48;
+    state.admitPlayer(1, content(2), content(3), content(4), 200, jail);
+    EXPECT_FALSE(state.hasUnresolvedIncidents());
+    ASSERT_NE(state.playerSentence(), nullptr);
+    EXPECT_EQ(state.playerSentence()->mRemainingHours, 48);
+    EXPECT_THROW(state.admitPlayer(2, content(2), content(3), content(4), 200, jail), std::invalid_argument);
+    for (bool escaped : { true, false })
+    {
+        auto after = state;
+        after.finishPlayerSentence(escaped);
+        EXPECT_EQ(after.playerSentence(), nullptr);
+        EXPECT_THROW(after.finishPlayerSentence(escaped), std::logic_error);
+        EXPECT_TRUE(after.mJails.front().mReleaseCommitted);
+        EXPECT_EQ(after.mJails.front().mSkillPenaltyCommitted, !escaped);
+        EXPECT_EQ(after.mJails.front().mTimePenaltyCommitted, !escaped);
+        EXPECT_EQ(after.mJails.front().mRemainingHours, 0);
+        after.admitPlayer(2, content(2), content(3), content(4), 100, jail);
+        EXPECT_EQ(after.playerSentence()->mTransaction, 2);
+    }
+}
+
 TEST(ESM4CrimeContracts, EmptyAndPopulatedContractsValidateWithoutMutation)
 {
     EXPECT_NO_THROW(ESM4::CrimeStateContracts{}.validate());

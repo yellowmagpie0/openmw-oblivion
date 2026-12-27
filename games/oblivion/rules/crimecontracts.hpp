@@ -150,6 +150,11 @@ namespace ESM4
         std::vector<ArrestTransaction> mArrests;
         std::vector<JailTransaction> mJails;
 
+        bool hasUnresolvedIncidents() const;
+        const JailTransaction* playerSentence() const;
+        void admitPlayer(std::uint64_t action, const ESM::FormKey& authority, const ESM::FormKey& origin,
+            const ESM::FormKey& destination, std::int32_t fine, JailTransaction sentence);
+        void finishPlayerSentence(bool escaped);
         void validate() const;
         friend bool operator==(const CrimeStateContracts&, const CrimeStateContracts&) = default;
     };

@@ -7,6 +7,7 @@
 #include <set>
 #include <stdexcept>
 #include <tuple>
+#include <utility>
 
 namespace
 {
@@ -134,6 +135,64 @@ namespace ESM4
             "Jail release commit disagrees with its phase");
         require(mPhase != JailPhase::Cancelled || (!mPropertyCommitted && !mSkillPenaltyCommitted && !mTimePenaltyCommitted),
             "Cancelled jail contains committed consequences");
+    }
+
+    bool CrimeStateContracts::hasUnresolvedIncidents() const
+    {
+        for (const auto& incident : mIncidents)
+            if (incident.mOutcome.mReportPhase != CrimeReportPhase::Resolved)
+                return true;
+        return false;
+    }
+
+    const JailTransaction* CrimeStateContracts::playerSentence() const
+    {
+        for (const auto& sentence : mJails)
+            if (sentence.mPhase == JailPhase::Serving
+                && runtimeReferenceKey(sentence.mActor) == ESM::FormKey::dynamic("player", 1))
+                return &sentence;
+        return nullptr;
+    }
+
+    void CrimeStateContracts::admitPlayer(std::uint64_t action, const ESM::FormKey& authority,
+        const ESM::FormKey& origin, const ESM::FormKey& destination, std::int32_t fine, JailTransaction sentence)
+    {
+        require(!playerSentence(), "Player is already serving a sentence");
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        CrimeIncident balance;
+        balance.mRequest.mAction = action;
+        balance.mRequest.mOffense = CrimeOffense::OutstandingBounty;
+        balance.mRequest.mCell = origin;
+        balance.mRequest.mPerpetrator = player;
+        balance.mOutcome.mIncident = mNextIncident++;
+        balance.mOutcome.mConsequencesCommitted = true;
+        balance.mOutcome.mReportPhase = CrimeReportPhase::Resolved;
+        sentence.mTransaction = mNextTransaction++;
+        sentence.mActor = player;
+        sentence.mPhase = JailPhase::Serving;
+        sentence.mPropertyCommitted = true;
+        mArrests.push_back({ sentence.mTransaction, balance.mOutcome.mIncident, player, authority, destination,
+            ArrestResolution::Jail, ArrestPhase::Committed, fine, false, true, true });
+        mJails.push_back(std::move(sentence));
+        mIncidents.push_back(std::move(balance));
+        validate();
+    }
+
+    void CrimeStateContracts::finishPlayerSentence(bool escaped)
+    {
+        const auto* active = playerSentence();
+        for (auto& sentence : mJails)
+            if (&sentence == active)
+            {
+                sentence.mPhase = escaped ? JailPhase::Escaped : JailPhase::Released;
+                sentence.mReleaseCommitted = true;
+                sentence.mRemainingHours = 0;
+                sentence.mTimePenaltyCommitted = !escaped;
+                sentence.mSkillPenaltyCommitted = !escaped;
+                validate();
+                return;
+            }
+        throw std::logic_error("No player sentence to finish");
     }
 
     void CrimeStateContracts::validate() const

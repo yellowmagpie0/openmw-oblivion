@@ -18,6 +18,7 @@
 #include <span>
 #include <set>
 #include <string_view>
+#include <utility>
 
 namespace ESM4
 {
@@ -710,6 +711,11 @@ namespace MWMechanics
             mScriptDispositionValue = value;
         }
         const ESM4::CrimeStateContracts& crimeContracts() const noexcept { return mCrimeContracts; }
+        void publishCrimeContracts(ESM4::CrimeStateContracts contracts)
+        {
+            contracts.validate();
+            mCrimeContracts = std::move(contracts);
+        }
         // Legal bounty differs from AV37: realm routing and sub-one minimum,
         // without generic AV modifiers. Absence denotes legacy unowned storage.
         std::optional<float> crimeBounty(const ESM::FormKey& actor) const;
