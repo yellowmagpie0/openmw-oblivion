@@ -50,6 +50,9 @@ namespace MWGui
         void (*mStatus)(MWBase::World&, MenuView&) = nullptr;
         bool (*mUseIsCrime)(MWBase::World&, const MWWorld::Ptr&) = nullptr;
         std::string (*mCrimeMessage)(const MWBase::World&, int bounty) = nullptr;
+        void (*mMapDoors)(const MWBase::World&, const MWWorld::CellStore&, std::vector<MWBase::World::DoorMarker>&)
+            = nullptr;
+        const char* mDoorPin = nullptr;
     };
 
     inline const PresentationRules* presentationRules(const MWBase::World& world)

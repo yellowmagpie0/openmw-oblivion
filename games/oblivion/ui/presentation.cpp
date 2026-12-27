@@ -10,6 +10,7 @@
 #include "windows.hpp"
 #include "effectpopup.hpp"
 #include <components/esm4/loadalch.hpp>
+#include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadingr.hpp>
 #include "itemdetails.hpp"
 #include "characterdata.hpp"
@@ -20,6 +21,7 @@
 #include "locktext.hpp"
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwgui/menuview.hpp>
+#include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <components/esm4/furnituremarkers.hpp>
@@ -557,6 +559,25 @@ namespace Oblivion
             .mCrimeMessage = [](const MWBase::World& world, int bounty) {
                 return Ui::crimeMessage(world.getStore(), bounty);
             },
+            .mMapDoors = [](const MWBase::World& world, const MWWorld::CellStore& cell,
+                             std::vector<MWBase::World::DoorMarker>& doors) {
+                auto& model = *MWBase::Environment::get().getWorldModel();
+                for (const auto& door : cell.getReadOnlyEsm4Doors().mList)
+                {
+                    if (!door.mData.isEnabled() || door.isDeleted() || !door.mRef.getTeleport())
+                        continue;
+                    const auto id = door.mRef.getDestCell();
+                    // Reading a label must not activate or populate the next room.
+                    const auto* destination = id.empty() ? nullptr : model.findCell(id, false);
+                    if (!destination)
+                        continue;
+                    const auto name = world.getCellName(destination);
+                    const auto& pos = door.mData.getPosition();
+                    doors.push_back({ name.empty() ? door.mBase->mFullName : std::string(name),
+                        pos.pos[0], pos.pos[1], id });
+                }
+            },
+            .mDoorPin = "textures/menus/map/local/local_map_icon_door_inactive.dds",
         };
         return rules;
     }

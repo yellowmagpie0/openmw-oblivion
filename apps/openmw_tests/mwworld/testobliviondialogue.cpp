@@ -1,4 +1,6 @@
 #include <games/oblivion/scene/rules.hpp>
+#include <games/oblivion/ui/windows.hpp>
+#include <apps/openmw/mwgui/presentationrules.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -3502,6 +3504,7 @@ namespace
                 destinationPoints += bytes(x) + bytes(0.f) + bytes(0.f) + std::string{char(1),char(0),char(0),char(0)};
             foreign = group(0,record(ESM4::REC_CELL,0xd06,
                 sub(ESM::fourCC("EDID"),std::string("TeleportDestination\0",20))
+                + sub(ESM::fourCC("FULL"),std::string("Destination Hall\0",17))
                 + sub(ESM::fourCC("DATA"),bytes(std::uint16_t{ESM4::CELL_Interior}))),ESM4::REC_CELL)
                 + group(6,group(9,destination + record(ESM4::REC_PGRD,0xd07,
                     sub(ESM::fourCC("DATA"),bytes(std::int16_t{2}))
@@ -3512,6 +3515,31 @@ namespace
             + group(6, group(9, placed(0xd01,0xd00,128,160,0xd02,reachableExit ? 1024.f : unreachableLanding)
                 + sourceExtra + (foreignCell ? std::string{} : destination) + pathgrid)) + foreign + package;
     }
+}
+
+TEST(OblivionQuestGuidance, LocalMapLabelsEnabledDoorsWithTheDestinationCell)
+{
+    MWClass::ESM4Door::registerSelf();
+    SwitchFixture fixture(true, false, sameCellTeleportRecords(true, true), 8, false);
+    auto& world = fixture.mFixture.mWorld;
+    auto& cell = *fixture.mActor.getCell();
+    const auto& rules = Oblivion::presentationRules();
+    ASSERT_NE(rules.mMapDoors, nullptr);
+    std::vector<MWBase::World::DoorMarker> markers;
+    rules.mMapDoors(world, cell, markers);
+    ASSERT_EQ(markers.size(), 1u);
+    EXPECT_EQ(markers.front().name, "Destination Hall");
+    EXPECT_FLOAT_EQ(markers.front().x, 128.f);
+    EXPECT_FLOAT_EQ(markers.front().y, 0.f);
+    const auto* base = world.getStore().search<ESM4::Door>(key(0xd00));
+    ASSERT_NE(base, nullptr);
+    EXPECT_EQ(markers.front().dest, ESM::RefId(ESM::FormId{ 0xd06, base->mId.mContentFile }));
+    auto source = cell.getPtr(ESM::RefId(base->mId));
+    ASSERT_FALSE(source.isEmpty());
+    source.getRefData().disable();
+    markers.clear();
+    rules.mMapDoors(world, cell, markers);
+    EXPECT_TRUE(markers.empty());
 }
 
 TEST(OblivionQuestGuidance, LoadedQuestDrivesTheTargetAndDoorAfterRestore)

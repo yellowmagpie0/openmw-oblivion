@@ -329,8 +329,7 @@ namespace Oblivion::Ui
                         }
                     }
                     mMap.onFrame(dt);
-                    if (mTab == 2)
-                        showLabel();
+                    showLabel();
                 }
             }
 

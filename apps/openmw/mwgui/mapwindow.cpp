@@ -352,6 +352,22 @@ namespace MWGui
     {
         MarkerUserData data(mLocalMapRender);
         data.caption = name;
+        const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
+        if (rules && rules->mDoorPin)
+        {
+            auto* marker = mLocalMap->createWidget<MarkerWidget>(
+                "", getMarkerCoordinates(x, y, data, 18), MyGUI::Align::Default);
+            marker->setDepth(Local_MarkerLayer);
+            marker->setNormalColour(MyGUI::Colour::White);
+            marker->setHoverColour(MyGUI::Colour::White);
+            marker->setNeedMouseFocus(true);
+            marker->setUserData(data);
+            auto* icon = marker->createWidget<MyGUI::ImageBox>(
+                "ImageBox", { 0, 0, marker->getWidth(), marker->getHeight() }, MyGUI::Align::Stretch);
+            icon->setImageTexture(rules->mDoorPin);
+            icon->setNeedMouseFocus(false);
+            return marker;
+        }
         MarkerWidget* markerWidget = mLocalMap->createWidget<MarkerWidget>(
             "MarkerButton", getMarkerCoordinates(x, y, data, 8), MyGUI::Align::Default);
         markerWidget->setNormalColour(
@@ -526,7 +542,7 @@ namespace MWGui
         mNeedDoorMarkersUpdate = true;
 
         for (MyGUI::Widget* widget : currentDoorMarkersWidgets())
-            updateMarkerCoordinates(widget, 8);
+            updateMarkerCoordinates(widget, widget->getWidth());
 
         updateMagicMarkers();
         updateCustomMarkers();
@@ -825,11 +841,24 @@ namespace MWGui
         std::vector<MWBase::World::DoorMarker> doors;
         MWBase::World* world = MWBase::Environment::get().getWorld();
         MWWorld::WorldModel* worldModel = MWBase::Environment::get().getWorldModel();
+        const auto* rules = presentationRules(*world);
+        const auto collect = [&](MWWorld::CellStore& cell) {
+            if (rules && rules->mMapDoors)
+                rules->mMapDoors(*world, cell, doors);
+            else
+                world->getDoorMarkers(cell, doors);
+        };
 
         if (!mActiveCell->isExterior())
         {
-            MWWorld::CellStore& cell = worldModel->getInterior(mActiveCell->getNameId());
-            world->getDoorMarkers(cell, doors);
+            // Reopening an embedded page or uncovering fog also requests a refresh.
+            for (MarkerWidget* widget : mInteriorDoorMarkerWidgets)
+            {
+                widget->setVisible(false);
+                mDoorMarkersToRecycle.push_back(widget);
+            }
+            mInteriorDoorMarkerWidgets.clear();
+            collect(worldModel->getInterior(mActiveCell->getNameId()));
         }
         else
         {
@@ -840,7 +869,7 @@ namespace MWGui
                 if (mExteriorDoorsByCell.contains({ entry.mCellX, entry.mCellY }))
                     continue;
                 ESM::ExteriorCellLocation id(entry.mCellX, entry.mCellY, mActiveCell->getWorldSpace());
-                world->getDoorMarkers(worldModel->getExterior(id), doors);
+                collect(worldModel->getExterior(id));
             }
         }
 
@@ -869,17 +898,19 @@ namespace MWGui
                 data = markerWidget->getUserData<MarkerUserData>();
                 data->notes = std::move(destNotes);
                 data->caption = marker.name;
-                markerWidget->setCoord(getMarkerCoordinates(marker.x, marker.y, *data, 8));
+                markerWidget->setCoord(getMarkerCoordinates(marker.x, marker.y, *data, markerWidget->getWidth()));
                 markerWidget->setVisible(true);
             }
 
+            if (rules && rules->mDoorPin)
+                markerWidget->setUserString("Caption_TextOneLine", marker.name);
             currentDoorMarkersWidgets().push_back(markerWidget);
             if (mActiveCell->isExterior())
                 mExteriorDoorsByCell[{ data->cellX, data->cellY }].push_back(markerWidget);
         }
 
         for (MyGUI::Widget* widget : currentDoorMarkersWidgets())
-            updateMarkerCoordinates(widget, 8);
+            updateMarkerCoordinates(widget, widget->getWidth());
     }
 
     void LocalMapBase::updateMagicMarkers()
@@ -934,7 +965,7 @@ namespace MWGui
 
         MarkerUserData markerPos(mLocalMapRender);
         for (MyGUI::Widget* widget : currentDoorMarkersWidgets())
-            updateMarkerCoordinates(widget, 8);
+            updateMarkerCoordinates(widget, widget->getWidth());
 
         for (MyGUI::Widget* widget : mCustomMarkerWidgets)
         {
@@ -1918,6 +1949,16 @@ namespace MWGui
         mWaypointPin->setImageTexture(pinTexture);
         mWaypointPin->setColour(pinColour);
         mWaypointPin->setVisible(false);
+        if (!global && mActiveCell && mActiveCell->isExterior())
+        {
+            for (auto* widget : mExteriorDoorMarkerWidgets)
+            {
+                widget->setVisible(false);
+                mDoorMarkersToRecycle.push_back(widget);
+            }
+            mExteriorDoorMarkerWidgets.clear();
+            mExteriorDoorsByCell.clear();
+        }
         onOpen();
         mNeedDoorMarkersUpdate = true;
         centerView();
@@ -1958,12 +1999,18 @@ namespace MWGui
 
     MyGUI::Widget* MapWindow::mapPageMarker() const
     {
-        if (mEmbeddedMap != mGlobalMap)
+        if (!mEmbeddedMap)
             return nullptr;
-        auto* mouse = MyGUI::InputManager::getInstance().getMouseFocusWidget();
-        auto* marker = mouse && mouse->isUserString("TravelEnabled")
-                && MWBase::Environment::get().getWindowManager()->getCursorVisible()
-            ? mouse : mSelectedPlace;
+        auto* mouse = MWBase::Environment::get().getWindowManager()->getCursorVisible()
+            ? MyGUI::InputManager::getInstance().getMouseFocusWidget() : nullptr;
+        auto* marker = mouse && mouse->isUserString("TravelEnabled") ? mouse : mSelectedPlace;
+        if (mEmbeddedMap == mLocalMap)
+        {
+            auto* data = mouse ? mouse->getUserData<MarkerUserData>(false) : nullptr;
+            if (!data || !mouse->isUserString("Caption_TextOneLine") || !data->isPositionExplored())
+                return nullptr;
+            marker = mouse;
+        }
         if (!marker)
             return nullptr;
         // The keyboard or gamepad selection survives a pan. Its caption and
