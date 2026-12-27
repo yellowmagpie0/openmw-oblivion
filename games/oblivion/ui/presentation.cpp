@@ -13,7 +13,9 @@
 #include <components/esm4/loadingr.hpp>
 #include "itemdetails.hpp"
 #include "characterdata.hpp"
+#include "controllericon.hpp"
 #include "playerstatistics.hpp"
+#include "recordlabels.hpp"
 #include "preferences.hpp"
 #include "locktext.hpp"
 #include <games/oblivion/world/oblivionprofileservices.hpp>
@@ -31,6 +33,8 @@
 #include "../mechanics/oblivioncombatmagic.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/inputmanager.hpp>
+#include <apps/openmw/mwinput/actions.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/presentationrules.hpp>
@@ -46,6 +50,7 @@
 #include <components/esm4/weapontype.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadgmst.hpp>
+#include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/misc/utf8stream.hpp>
 
@@ -190,6 +195,60 @@ namespace Oblivion
                 && MWWorld::oblivionTakingIsTheft(*world, ptr);
         }
 
+        std::string activationText(MWBase::World& world, const MWGui::MenuView& view, const MWWorld::Ptr& ptr,
+            ActivationIcon icon)
+        {
+            const Ui::RecordLabels labels{world.getStore()};
+            switch (icon)
+            {
+                case Activate:
+                    return view.string("_activate");
+                case Talk:
+                    if (useIsCrime(world, ptr))
+                        return labels.topic(0xe3);
+                    return labels.topic(0x2c57a, "Talk");
+                case Take:
+                    if (useIsCrime(world, ptr))
+                        return labels.topic(0xdf);
+                    return view.string("_take");
+                case Search:
+                    return labels.topic(0x2797d, "Search");
+                case Open:
+                    if (const auto* effect = labels.record<ESM4::EffectSetting>(0x1886))
+                        return effect->mFullName;
+                    return {};
+                case Sit:
+                    return labels.topic(0x98166, "Sit");
+                case Sleep:
+                    return labels.topic(0x79091, "Sleep");
+                case Read:
+                    return labels.book(0x81f8d, "Read");
+                case Ride:
+                    return labels.book(0x6b5ce, "Ride");
+            }
+            return {};
+        }
+
+        ActivationIcon activationIcon(MWBase::World& world, const MWWorld::Ptr& ptr)
+        {
+            const auto& cls = ptr.getClass();
+            if (cls.isActor())
+            {
+                if (cls.getCreatureStats(ptr).isDead())
+                    return Search;
+                return horse(world, ptr) ? Ride : Talk;
+            }
+            if (cls.isDoor())
+                return Open;
+            if (ptr.getType() == ESM::REC_FURN4)
+                return ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & ESM4::FurnitureMarker::Bed ? Sleep : Sit;
+            if (ptr.getType() == ESM::REC_CONT4 || ptr.getType() == ESM::REC_FLOR4)
+                return Search;
+            if (ptr.getType() == ESM::REC_BOOK4 || ptr.getType() == ESM::REC_BOOK)
+                return Read;
+            return cls.isItem(ptr) ? Take : Activate;
+        }
+
         int target(MWBase::World& world, MWGui::MenuView& view, const MWWorld::Ptr& ptr)
         {
             const auto& cls = ptr.getClass();
@@ -225,21 +284,22 @@ namespace Oblivion
             field("hudinfo_armor_text", item && item->mArmor ? std::to_string(*item->mArmor) : "");
             field("hudinfo_quality_text", item && item->mQuality ? std::format("{:.3g}", *item->mQuality) : "");
 
-            if (cls.isActor())
+            const auto icon = activationIcon(world, ptr);
+            const auto input = MWBase::Environment::get().getInputManager();
+            const int button = input->joystickLastUsed()
+                ? Ui::controllerIcon(input->getActionControllerBindingName(MWInput::A_Activate)) : -1;
+            view.set("hudinfomenu", "user2", button >= 0 ? 2 : 1);
+            if (button >= 0)
             {
-                if (cls.getCreatureStats(ptr).isDead())
-                    return Search;
-                return horse(world, ptr) ? Ride : Talk;
+                auto label = activationText(world, view, ptr, icon);
+                if (label.empty())
+                    label = view.string("_activate");
+                view.set("hudinfomenu", "user0", std::move(label));
+                view.set("hudinfomenu", "user5", button);
+                constexpr auto tile = "hudinfo_action_icon";
+                view.set(tile, "cropx", view.number(tile, "_crop_" + std::to_string(button)));
             }
-            if (cls.isDoor())
-                return Open;
-            if (ptr.getType() == ESM::REC_FURN4)
-                return ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & ESM4::FurnitureMarker::Bed ? Sleep : Sit;
-            if (ptr.getType() == ESM::REC_CONT4 || ptr.getType() == ESM::REC_FLOR4)
-                return Search;
-            if (ptr.getType() == ESM::REC_BOOK4 || ptr.getType() == ESM::REC_BOOK)
-                return Read;
-            return cls.isItem(ptr) ? Take : Activate;
+            return icon;
         }
 
         void list(MWBase::World& world, const MWWorld::Ptr& actor, const std::string& query, std::vector<Spell>& out)

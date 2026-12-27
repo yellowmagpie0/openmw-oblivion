@@ -2,16 +2,12 @@
 
 #include "characterdata.hpp"
 #include "questguidance.hpp"
+#include "recordlabels.hpp"
 
 #include <apps/openmw/mwgui/menuview.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/timestamp.hpp>
-#include <components/esm4/loadbook.hpp>
-#include <components/esm4/loaddial.hpp>
-#include <components/esm4/loadinfo.hpp>
 #include <components/esm4/loadingr.hpp>
-#include <components/esm4/loadlscr.hpp>
-#include <components/misc/strings/algorithm.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/rules/crimerules.hpp>
 #include <games/oblivion/rules/playermiscstats.hpp>
@@ -21,81 +17,17 @@
 
 #include <algorithm>
 #include <array>
-#include <cctype>
 
 namespace Oblivion::Ui
 {
     namespace
     {
-        // Most sMisc settings have no DATA in the base master. Use the winning
-        // setting when supplied by a plugin. Otherwise only return words present
-        // in installed text. The lookup keys themselves are never displayed.
-        std::string word(std::string_view source, std::string_view key)
-        {
-            const auto boundary = [](unsigned char c) { return c < 128 && !std::isalnum(c); };
-            for (;;)
-            {
-                const auto pos = Misc::StringUtils::ciFind(source, key);
-                if (pos == std::string_view::npos)
-                    return {};
-                const auto end = pos + key.size();
-                if ((pos == 0 || boundary(source[pos - 1])) && (end == source.size() || boundary(source[end])))
-                {
-                    std::string result(source.substr(pos, key.size()));
-                    result[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(result[0])));
-                    return result;
-                }
-                source.remove_prefix(end);
-            }
-        }
-
         std::string together(std::string first, const std::string& second)
         {
             if (first.empty() || second.empty())
                 return {};
             return first + ' ' + second;
         }
-
-        struct Labels
-        {
-            const MWWorld::ESMStore& mStore;
-
-            template<class T>
-            const T* record(unsigned id) const
-            {
-                const auto* value = mStore.search<T>(ESM::FormKey::content("Oblivion.esm", id));
-                return value && !(value->mFlags & ESM4::Rec_Deleted) ? value : nullptr;
-            }
-
-            std::string topic(unsigned id, std::string_view key = {}) const
-            {
-                if (const auto* topic = record<ESM4::Dialogue>(id))
-                    return key.empty() ? topic->mTopicName : word(topic->mTopicName, key);
-                return {};
-            }
-
-            std::string reply(unsigned id, std::string_view key) const
-            {
-                if (const auto* info = record<ESM4::DialogInfo>(id))
-                    for (const auto& response : info->mResponses)
-                        if (auto label = word(response.mText, key); !label.empty())
-                            return label;
-                return {};
-            }
-
-            std::string hint(unsigned id, std::string_view key) const
-            {
-                if (const auto* screen = record<ESM4::LoadScreen>(id))
-                    return word(screen->mDescription, key);
-                return {};
-            }
-
-            std::string bounty() const
-            {
-                const auto* note = record<ESM4::Book>(0xb073d);
-                return note ? word(note->mFullName, "Bounty") : std::string{};
-            }
-        };
     }
 
     std::string crimeMessage(const MWWorld::ESMStore& store, int bounty)
@@ -105,7 +37,7 @@ namespace Oblivion::Ui
         auto label = textSetting(store, "sMiscBounty");
         if (label.empty())
         {
-            label = Labels{ store }.bounty();
+            label = RecordLabels{ store }.bounty();
             if (label.empty())
                 return {};
             label += ':';
@@ -121,7 +53,7 @@ namespace Oblivion::Ui
         if (!scripts)
             return rows;
         const auto& store = world.getStore();
-        const Labels text{ store };
+        const RecordLabels text{ store };
         const auto add = [&](std::string_view key, std::int64_t value, std::string fallback) {
             auto label = textSetting(store, key);
             if (label.empty() && !fallback.empty())
@@ -173,7 +105,7 @@ namespace Oblivion::Ui
         count("sMiscNumPersonKills", PeopleKilled, together(text.topic(0x38a78, "People"), killed));
         count("sMiscNumPlacesDiscovered", PlacesFound, {});
         count("sMiscNumLocksPicked", LocksPicked, together(text.reply(0x18d210, "Locks"), text.reply(0x2d765, "Picked")));
-        count("sMiscNumPicksBroken", PicksBroken, together(word(textSetting(store, "sNoLockPick"), "Lockpicks"),
+        count("sMiscNumPicksBroken", PicksBroken, together(recordWord(textSetting(store, "sNoLockPick"), "Lockpicks"),
             text.reply(0x3574a, "Broken")));
         count("sMiscSoulsTrapped", SoulsTrapped, together(text.reply(0x579bd, "Souls"), text.reply(0x94ec9, "Trapped")));
         count("sMiscIngredientsEaten", IngredientsEaten, together(menu.string("_ingredients"), text.reply(0x4992d, "Eaten")));
@@ -188,7 +120,7 @@ namespace Oblivion::Ui
         const auto books = together(menu.string("_books"), text.reply(0x277ba, "Read"));
         count("sMiscNumBooksRead", BooksRead, books);
         count("sMiscNumSkillBooksRead", SkillBooksLearned, together(skill, books));
-        const auto found = word(textSetting(store, "sMiscNumPlacesDiscovered"), "Found");
+        const auto found = recordWord(textSetting(store, "sMiscNumPlacesDiscovered"), "Found");
         count("sMiscArtifactsFound", ArtifactsFound, together(text.topic(0x980c3, "Artifacts"), found));
 
         const auto hours = text.reply(0x4e951, "Hours");

@@ -2,6 +2,7 @@
 #include "calendartext.hpp"
 #include "characterdata.hpp"
 #include "windows.hpp"
+#include "controllericon.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
@@ -11,14 +12,12 @@
 #include <apps/openmw/mwgui/gamedialog.hpp>
 #include <apps/openmw/mwinput/actions.hpp>
 #include <games/oblivion/input/gamepad.hpp>
-#include <components/sdlutil/sdlmappings.hpp>
 #include <components/settings/settings.hpp>
 #include <components/settings/values.hpp>
 
 #include <SDL_gamecontroller.h>
 
 #include <algorithm>
-#include <array>
 #include <cctype>
 #include <cmath>
 #include <format>
@@ -32,24 +31,6 @@ namespace Oblivion::Ui
 
         constexpr std::string_view sControllerMenu = "menus/options/xcontrols_menu.xml";
         constexpr std::string_view sControlsMenu = "menus/options/controls_menu.xml";
-
-        // The PC and Xbox panels read the same bindings. The XML's crop
-        // table indexes the atlas by the original button order.
-        int controllerIcon(std::string_view binding)
-        {
-            constexpr std::array buttons{ SDL_CONTROLLER_BUTTON_START, SDL_CONTROLLER_BUTTON_BACK,
-                SDL_CONTROLLER_BUTTON_LEFTSTICK, SDL_CONTROLLER_BUTTON_RIGHTSTICK, SDL_CONTROLLER_BUTTON_A,
-                SDL_CONTROLLER_BUTTON_B, SDL_CONTROLLER_BUTTON_X, SDL_CONTROLLER_BUTTON_Y,
-                SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, SDL_CONTROLLER_BUTTON_LEFTSHOULDER };
-            for (std::size_t i = 0; i < buttons.size(); ++i)
-                if (binding == SDLUtil::sdlControllerButtonToString(buttons[i]))
-                    return static_cast<int>(i);
-            if (binding == SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERLEFT))
-                return 10;
-            if (binding == SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERRIGHT))
-                return 11;
-            return -1;
-        }
 
         void controllerFooter(MenuView& view, bool mapping)
         {

@@ -1,3 +1,4 @@
+#include <games/oblivion/ui/controllericon.hpp>
 #include <games/oblivion/ui/effectterms.hpp>
 #include <games/oblivion/ui/tilemenu.hpp>
 
@@ -7,6 +8,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
@@ -127,6 +129,60 @@ namespace
                     EXPECT_FLOAT_EQ(menu.number(*caption, "y") + height, std::min(960 - 24 - 115.f, bottom));
                     EXPECT_NEAR(menu.number(*caption, "x"), width / 2, .01f);
                 }
+            }
+        }
+    }
+
+    TEST(OblivionTiles, ControllerBindingsUseTheOriginalButtonOrder)
+    {
+        using Oblivion::Ui::controllerIcon;
+        EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerButtonToString(SDL_CONTROLLER_BUTTON_A)), 4);
+        EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerButtonToString(SDL_CONTROLLER_BUTTON_X)), 6);
+        EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerButtonToString(SDL_CONTROLLER_BUTTON_LEFTSHOULDER)), 9);
+        EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERLEFT)), 10);
+        EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERRIGHT)), 11);
+        EXPECT_EQ(controllerIcon({}), -1);
+    }
+
+    TEST_P(InstalledOblivionMenus, ActionPromptUsesTheSameControllerAtlasAsTheBindingsPage)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu hud(manager, "menus/main/hud_info_menu.xml");
+        TileMenu controls(manager, "menus/options/xcontrols_menu.xml");
+        ASSERT_NE(controls.instantiate("xcontrols_template", "xcontrols_list_pane", "binding"), nullptr);
+        const auto* binding = controls.find("binding/xcontrols_template_button_icon");
+        const auto* button = hud.find("hudinfo_action_icon");
+        const auto* text = hud.find("hudinfo_action_text");
+        ASSERT_NE(binding, nullptr);
+        ASSERT_NE(button, nullptr);
+        ASSERT_NE(text, nullptr);
+        hud.set("hudinfomenu", "visible", 2);
+        const auto label = hud.string("_activate");
+        ASSERT_FALSE(label.empty());
+        hud.set("hudinfomenu", "user0", label);
+        controls.layout(1280, 960);
+        for (float width : { 1280.f, 1536.f, 960.f * 16 / 9 })
+        {
+            hud.set("hudinfomenu", "user2", 1);
+            hud.layout(width, 960);
+            EXPECT_FALSE(hud.visible(*text));
+            EXPECT_FALSE(hud.visible(*button));
+            hud.set("hudinfomenu", "user2", 2);
+            for (int index = 0; index < 12; ++index)
+            {
+                const auto key = "_crop_" + std::to_string(index);
+                const float crop = hud.number(*button, key, -1);
+                ASSERT_GE(crop, 0);
+                EXPECT_FLOAT_EQ(controls.number(*binding, key, -1), crop);
+                hud.set("hudinfo_action_icon", "cropx", crop);
+                hud.layout(width, 960);
+                EXPECT_TRUE(hud.visible(*text));
+                EXPECT_TRUE(hud.visible(*button));
+                EXPECT_EQ(hud.value(*text, "string"), label);
+                EXPECT_FLOAT_EQ(hud.number(*button, "cropx"), crop);
+                EXPECT_EQ(hud.value(*button, "filename"), controls.value(*binding, "filename"));
             }
         }
     }

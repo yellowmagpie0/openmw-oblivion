@@ -339,10 +339,11 @@ namespace Oblivion::Ui
                 const bool text = TileMenu::type(tile) == "text";
                 if (text)
                 {
-                    // Leave room for the shadowed glyphs below the baseline
-                    // of these bottom-aligned labels, above the icon strip.
-                    if (TileMenu::name(tile) == "hudinfo_name" || TileMenu::name(tile) == "hudinfo_dest"
-                        || TileMenu::name(tile) == "hudmain_region")
+                    // Apply the same baseline correction to each line, including
+                    // the controller verb centered beside the action icon.
+                    const auto name = TileMenu::name(tile);
+                    if (name == "hudinfo_action_text" || name == "hudinfo_name" || name == "hudinfo_dest"
+                        || name == "hudmain_region")
                         y -= MyGUI::FontManager::getInstance().getByName("ShadowFont")->getDefaultHeight() / 2.f;
                     const auto justify = mMenu.value(tile, "justify");
                     if (justify == "center")
