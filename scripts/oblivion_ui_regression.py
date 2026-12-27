@@ -45,7 +45,12 @@ def text_checks(*menus):
             for menu in ("statsmenu", "inventorymenu", "magicmenu", "mapmenu", *menus)]
 
 
-def build_scenario(profile: str, resume: bool) -> dict:
+def has_addons(data: Path) -> bool:
+    return any(p.is_file() and p.suffix.lower() in (".esp", ".esm") and p.name.lower() != "oblivion.esm"
+               for p in data.iterdir())
+
+
+def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     width, height, scaling = PROFILES[profile]
     actions = []
     expected = ["Selected game profile: oblivion", "Quitting peacefully"]
@@ -90,6 +95,18 @@ def build_scenario(profile: str, resume: bool) -> dict:
     # The map opens underneath the logo and can keep playing across a skip.
     expected.append(r"(?i)M10 video playback: video[\\/]map loop\.bik")
     snap("title", 3.8)
+    if resume:
+        # The Continue title includes all six choices. The credits reel has
+        # its own moving background and text layer outside the static XML.
+        click(width / zoom / 2 + 262, 760)
+        wait("TES4 UI text check: menu=creditsmenu labels=0 images=[1-9]")
+        snap("credits", 1.2)
+        key("space")
+        key("Page_Down")
+        snap("credits-page")
+        actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
+        key("Escape")
+        snap("return-title", 1.5)
     key("Return")
     snap("continue" if resume else "new")
     key("Return")
@@ -146,14 +163,27 @@ def build_scenario(profile: str, resume: bool) -> dict:
     # underneath the pause button can take focus as the panel opens.
     actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
     delay(0.3)
+    if resume:
+        for index, page in enumerate(("save", "load"), 1):
+            for _ in range(index):
+                key("Down")
+            key("Return")
+            wait(f"TES4 UI text check: menu={page}menu labels=[1-9]")
+            snap(page)
+            key("Escape")
     for _ in range(3):
         key("Down")
     key("Return")
     snap("options")
-    for page in ("gameplay", "video", "audio", "controls"):
+    pages = ["gameplay", "video", "audio", "controls"]
+    if resume and addons:
+        pages.append("downloads")
+    for page in pages:
         if page != "gameplay":
             key("Down")
         key("Return")
+        if page == "downloads":
+            wait("TES4 UI text check: menu=downloadsmenu labels=[1-9]")
         snap(page)
         if page == "video":
             key("Return")
@@ -510,7 +540,7 @@ def inspect_focus(folder: Path, profile: str) -> dict:
     return report
 
 
-def inspect_pages(folder: Path, profile: str, resume: bool) -> dict:
+def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = False) -> dict:
     """Check the shipped parchment, page changes and prompts in XML coordinates.
 
     These are coarse visual checks for the stock Data files. Keep the captures
@@ -535,6 +565,14 @@ def inspect_pages(folder: Path, profile: str, resume: bool) -> dict:
     center = (-306, 400, 306, 537)
     parchment("title", center, 0.45, centered=True)
     different("title", "continue" if resume else "new", (-300, 382, 300, 565), True)
+    if resume:
+        different("title", "credits", (-450, 216, 450, 742), True)
+        different("credits", "credits-page", (-360, 215, 360, 730), True)
+        parchment("return-title", center, 0.45, centered=True)
+        for name in ("save", "load"):
+            parchment(name, (-400, 250, -70, 690), 0.56, centered=True)
+        if addons:
+            parchment("downloads", (-210, 315, 210, 635), 0.5, centered=True)
     if not resume:
         parchment("race", panel, 0.6)
         parchment("name", center, 0.75, centered=True)
@@ -629,7 +667,9 @@ def main() -> int:
             parser.error(f"Missing {path}")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    addons = has_addons(args.data)
     report = {"executable": digest(args.openmw), "master": digest(args.data / "Oblivion.esm"),
+              "addons": addons,
               "runs": {}, "passed": False}
     try:
         for name in args.profile or PROFILES:
@@ -640,13 +680,13 @@ def main() -> int:
                          "openmw": str(args.openmw.resolve()), "profile_dir": str(root)}
             for step in ("new", "continue"):
                 manifest = root / (step + ".json")
-                manifest.write_text(json.dumps(build_scenario(name, step == "continue"), indent=2) + "\n")
+                manifest.write_text(json.dumps(build_scenario(name, step == "continue", addons=addons), indent=2) + "\n")
                 print(f"Running {name} {step}", flush=True)
                 result = oblivion_compat.run_scenario(manifest, root / step, variables)
                 run[step] = result["passed"]
                 if not result["passed"]:
                     raise ValueError(f"See {root / step / 'scenario.json'}")
-                run[step + "_pages"] = inspect_pages(root / step, name, step == "continue")
+                run[step + "_pages"] = inspect_pages(root / step, name, step == "continue", addons=addons)
                 saves = list((root / "user/saves").glob("*/Quicksave.omwsave"))
                 if len(saves) != 1:
                     raise ValueError(f"Expected one quicksave, found {saves}")

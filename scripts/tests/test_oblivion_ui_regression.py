@@ -1,6 +1,7 @@
 from pathlib import Path
 import struct
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -147,7 +148,9 @@ class OblivionUiReplayTest(unittest.TestCase):
                         self.assertTrue(0 <= move["y"] < height)
                     screens = [a["name"] for a in run["actions"] if a["type"] == "screenshot"]
                     self.assertEqual(len(screens), len(set(screens)))
-                    self.assertEqual(screens[1:3], ["title.png", "continue.png" if resume else "new.png"])
+                    self.assertEqual(screens[1:6] if resume else screens[1:3],
+                                     ["title.png", "credits.png", "credits-page.png", "return-title.png", "continue.png"]
+                                     if resume else ["title.png", "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)
                     self.assertEqual("reload.png" in screens, resume)
                     start = screens.index("wait.png")
@@ -155,9 +158,28 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertIn("TES4 UI text check: menu=videodisplaymenu labels=[1-9]", run["expected_log"])
                     self.assertEqual(screens[start:], [f"{page}.png" for page in (
                         "wait", "wait-max", "wait-cancel", "stats", "inventory", "magic", "map", "journal",
-                        "pause", "options", "gameplay", "video", "resolutions", "resolutions-back", "audio",
+                        "pause", *(("save", "load") if resume else ()),
+                        "options", "gameplay", "video", "resolutions", "resolutions-back", "audio",
                         "controls", "swapped", "bindings", "gamepad", "quit")])
                     self.assertIn("Quitting peacefully", run["expected_log"])
+
+    def test_downloads_only_for_installed_plugins_and_checked_on_return(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            (data / "Oblivion.esm").touch()
+            (data / "nested.esp").mkdir()
+            (data / "nested.esp/test.esp").touch()
+            self.assertFalse(ui.has_addons(data))
+            (data / "add-on.ESP").touch()
+            self.assertTrue(ui.has_addons(data))
+        for resume in (True, False):
+            for addons in (True, False):
+                scenario = ui.build_scenario("wide", resume, addons=addons)
+                names = {action.get("name") for action in scenario["actions"]}
+                self.assertEqual("downloads.png" in names, resume and addons)
+                for menu in ("save", "load", "credits", "downloads"):
+                    expected = resume and (menu != "downloads" or addons)
+                    self.assertEqual(any(f"menu={menu}menu " in text for text in scenario["expected_log"]), expected)
 
     def test_journal_history_is_optional_and_indexed_by_authored_branch(self):
         def sub(key, data):
