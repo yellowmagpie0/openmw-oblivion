@@ -160,6 +160,14 @@ namespace Oblivion
                 return MWWorld::Game::spendJumpFatigue(world, actor);
             },
             .mPlayerJump = &playerJump,
+            .mNightEye = [](const MWWorld::World& world) {
+                // NEYE is a switch. Stacking sources extends coverage without
+                // multiplying the renderer's ambient boost.
+                const auto* combat = MWMechanics::combatService(world);
+                return combat && combat->findActorValues(ESM::FormKey::dynamic("player", 1))
+                        && combat->getPlayerValue(ESM4::AV::NightEyeBonus) > 0
+                    ? 1.f : 0.f;
+            },
         };
         return actions;
     }

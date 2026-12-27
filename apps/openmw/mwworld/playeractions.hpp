@@ -8,8 +8,7 @@ namespace MWWorld
     class World;
     class Ptr;
 
-    // Installed at load time. Only queried for the corresponding player
-    // event or a jump that reached physics, never for each physics step.
+    // Installed at load time for player input, movement and view updates.
     struct PlayerActions
     {
         // A missing result delegates to the ordinary stack move. A handled
@@ -21,5 +20,7 @@ namespace MWWorld
         std::optional<bool> (*mInCombat)(const World&, const Ptr&);
         bool (*mSpendJump)(World&, const Ptr&);
         void (*mPlayerJump)(World&, const Ptr&, bool groundedTakeoff, float impulse, float before, float after);
+        // Optional per-frame view adjustment from the active game's actor values.
+        float (*mNightEye)(const World&) = nullptr;
     };
 }

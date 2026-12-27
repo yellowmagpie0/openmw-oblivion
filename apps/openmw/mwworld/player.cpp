@@ -520,8 +520,14 @@ namespace MWWorld
             blind = static_cast<int>(magicEffects.getOrDefault(ESM::MagicEffect::Blind).getModifier());
         windowMgr->setBlindness(std::clamp(blind, 0, 100));
 
-        int nightEye = static_cast<int>(magicEffects.getOrDefault(ESM::MagicEffect::NightEye).getMagnitude());
-        rendering->setNightEyeFactor(std::min(1.f, (nightEye / 100.f)));
+        if (const auto* game = dynamic_cast<const World*>(MWBase::Environment::get().getWorldOrNull());
+            game && game->playerActions() && game->playerActions()->mNightEye)
+            rendering->setNightEyeFactor(game->playerActions()->mNightEye(*game));
+        else
+        {
+            const int nightEye = static_cast<int>(magicEffects.getOrDefault(ESM::MagicEffect::NightEye).getMagnitude());
+            rendering->setNightEyeFactor(std::min(1.f, nightEye / 100.f));
+        }
     }
 
 }
