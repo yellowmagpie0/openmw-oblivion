@@ -989,6 +989,53 @@ TEST(OblivionCombatMagicStore, ChameleonDoesNotSubstituteTargetDamagingOrDeleted
     EXPECT_FALSE(resolveChameleon(fixture));
 }
 
+TEST(OblivionCombatMagicStore, TimedScrollReadinessFollowsDeliveryAndWinningProjectile)
+{
+    using Effect = ESM4::SpellEffect;
+    const auto key = ESM::FormKey::content("Oblivion.esm", 0x888bf);
+    for (auto range : { Effect::Target, Effect::Touch })
+    {
+        Fixture fixture;
+        auto& store = fixture.mStore;
+        fixture.load("oblivion.esm", {}, { flashBoltBook(), flashBoltEnchantment(0, 3, 10, range), flashBoltEffect() });
+        const auto* scroll = store.search<ESM4::Book>(key);
+        ASSERT_TRUE(scroll);
+        EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(store, *scroll));
+        EXPECT_FALSE(MWWorld::supportsOblivionSelfScroll(store, *scroll));
+        EXPECT_TRUE(MWWorld::supportsOblivionScrollCast(store, *scroll));
+        const auto cast = MWMechanics::resolvePlayerScrollCast(store, *scroll);
+        ASSERT_TRUE(cast);
+        EXPECT_EQ(cast->mCost, 0);
+        EXPECT_EQ(cast->mAimed, range == Effect::Target);
+        EXPECT_EQ(cast->mTouch, range == Effect::Touch);
+        EXPECT_EQ(bool(MWWorld::altarProjectile(store, key)), range == Effect::Target);
+        auto saved = ESM4::TimedMagic{ key, ESM4::MagicOrigin::Scroll, 1, ESM::fourCC("FIDG"),
+            ESM4::AV::Health, 5.f, 3.f, 1.f };
+        EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, saved, nullptr));
+        saved.mMagnitude = 15.f;
+        EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, saved, nullptr));
+        fixture.load("patch.esp", { "oblivion.esm" }, { record(ESM4::REC_MGEF, 0x1872, {}, true) });
+        EXPECT_FALSE(MWMechanics::resolvePlayerScrollCast(store, *scroll));
+        EXPECT_FALSE(MWWorld::altarProjectile(store, key));
+        EXPECT_THROW(MWWorld::validatePlayerMagic(store, saved, nullptr), std::invalid_argument);
+    }
+}
+
+TEST(OblivionCombatMagicStore, TargetScrollCannotConsumeABookWithoutProjectileArt)
+{
+    const auto data = bytes(0x21001c75u) + bytes(7.5f) + bytes(8u) + bytes(2u) + bytes(61)
+        + std::string(8, '\0') + bytes(1.f) + std::string(32, '\0');
+    const auto effect = record(ESM4::REC_MGEF, 0x1872,
+        sub(ESM::fourCC("EDID"), std::string("FIDG\0", 5)) + sub(ESM::fourCC("DATA"), data));
+    Fixture fixture;
+    auto& store = fixture.mStore;
+    fixture.load("oblivion.esm", {}, { flashBoltBook(), flashBoltEnchantment(0, 4), effect });
+    const auto* book = store.search<ESM4::Book>(ESM::FormKey::content("Oblivion.esm", 0x888bf));
+    ASSERT_TRUE(book);
+    EXPECT_FALSE(MWWorld::supportsOblivionScrollCast(store, *book));
+    EXPECT_FALSE(MWMechanics::resolvePlayerScrollCast(store, *book));
+}
+
 TEST(OblivionCombatMagicStore, SelfScrollRequiresEveryEffectAndRestoresFromTheBookAfterConsumption)
 {
     const auto book = record(ESM4::REC_BOOK, 0x790b3,

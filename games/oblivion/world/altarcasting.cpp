@@ -9,6 +9,8 @@
 #include <games/oblivion/rules/magicapplication.hpp>
 #include <games/oblivion/rules/magicsource.hpp>
 #include <components/esm3/loadspel.hpp>
+#include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadench.hpp>
 
 #include <algorithm>
 
@@ -34,6 +36,10 @@ namespace MWWorld
         {
             if (const auto* custom = customSpell(store, key, incoming))
                 return ESM4::readCraftedEffects(custom->mEffects);
+            if (const auto* book = store.search<ESM4::Book>(key))
+                for (auto range : { ESM4::SpellEffect::Target, ESM4::SpellEffect::Touch })
+                    if (const auto* scroll = resolveOblivionTimedScroll(store, *book, range))
+                        return scroll->mEffects;
             if (const auto* spell = store.search<ESM4::Spell>(key);
                 spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
                 && !(spell->mFlags & ESM4::Rec_Deleted)
@@ -80,10 +86,11 @@ namespace MWWorld
             return {};
         for (const auto& effect : result.mEffects)
             result.mRange = std::max(result.mRange, effect.mRange);
+        result.mScroll = store.search<ESM4::Book>(key) != nullptr;
         if (result.mRange > ESM4::SpellEffect::Target
             || (price && result.mRange == ESM4::SpellEffect::Target && !altarProjectile(store, key)))
             return {};
-        if (!price)
+        if (!price || result.mScroll)
             return result;
         const auto definitions = magicDefinitions(store);
         if (key.isDynamic())

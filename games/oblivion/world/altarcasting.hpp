@@ -8,6 +8,7 @@ namespace ESM { class RefId; }
 namespace MWWorld
 {
     class World;
+    struct OblivionMagicHit;
 
     struct AltarCast
     {
@@ -17,6 +18,7 @@ namespace MWWorld
         std::uint8_t mSkill = 0;
         float mCost = 0;
         bool mDailyPower = false;
+        bool mScroll = false;
     };
 
     // Data-defined self and touch powers can use the same release operation
@@ -25,6 +27,7 @@ namespace MWWorld
     std::optional<AltarCast> resolveAltarCast(World& world, const ESM::FormKey& key, bool price);
     std::optional<OblivionTargetDamage> altarProjectile(
         const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming = nullptr);
-    bool releaseAltarSpell(World& world, const ESM4::SpellCastState& cast, const AltarCast& source, float power);
+    bool releaseAltarSpell(World& world, const ESM4::SpellCastState& cast, const AltarCast& source, float power,
+        std::vector<OblivionMagicHit>& hits);
     void deliverWeaponStrike(World& world, const ESM::RefId& item, const Ptr& direct);
 }

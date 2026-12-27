@@ -135,11 +135,13 @@ namespace MWWorld
         if (effect.mOrigin == Origin::Scroll)
         {
             const auto* book = store.search<ESM4::Book>(effect.mSource);
-            const auto* scroll = book ? resolveOblivionTimedScroll(store, *book) : nullptr;
-            if (!scroll || std::ranges::none_of(scroll->mEffects,
-                    [&](const auto& entry) { return ESM4::matchesScrollEffect(effect, entry); }))
-                throw std::invalid_argument("Saved scroll effect no longer resolves: " + effect.mSource.serialize());
-            return;
+            if (book)
+                for (auto range : { ESM4::SpellEffect::Self, ESM4::SpellEffect::Touch, ESM4::SpellEffect::Target })
+                    if (const auto* scroll = resolveOblivionTimedScroll(store, *book, range))
+                        if (std::ranges::any_of(scroll->mEffects,
+                                [&](const auto& entry) { return ESM4::matchesScrollEffect(effect, entry); }))
+                            return;
+            throw std::invalid_argument("Saved scroll effect no longer resolves: " + effect.mSource.serialize());
         }
         if (effect.mOrigin == Origin::Potion || effect.mOrigin == Origin::Poison)
             effects = mixtureEffects(store, effect.mSource, effect.mOrigin == Origin::Poison, incoming);

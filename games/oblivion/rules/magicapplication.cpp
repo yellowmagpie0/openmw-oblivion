@@ -152,8 +152,15 @@ namespace ESM4
             return false;
         // EFIT may carry an unused actor value. The save stores the actual
         // recipient field (e.g. DefendBonus for Shield).
-        return saved.mActorValue == op.mTarget && saved.mDuration == std::max(1u, effect.mDuration)
-            && saved.mMagnitude > 0 && saved.mMagnitude == (op.mBinary ? 1u : effect.mMagnitude);
+        if (saved.mActorValue != op.mTarget || saved.mDuration != std::max(1u, effect.mDuration)
+            || !(saved.mMagnitude > 0))
+            return false;
+        // Resistance and weakness are resolved on contact. They can change
+        // a harmful spell's magnitude in either direction before saving.
+        if (op.mBinary)
+            return saved.mMagnitude == 1.f;
+        return saved.mMagnitude == effect.mMagnitude
+            || (effect.mRange != SpellEffect::Self && harmfulMagic(effect.mId));
     }
 
     bool isInstantEquipmentDamage(const SpellEffect& effect)

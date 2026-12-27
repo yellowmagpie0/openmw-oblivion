@@ -1010,25 +1010,48 @@ namespace MWWorld
             && definition->mData->mResistanceActorValue == ESM4::EffectProfile::NoResistance;
     }
 
-    const ESM4::Enchantment* resolveOblivionTimedScroll(const ESMStore& store, const ESM4::Book& book)
+    const ESM4::Enchantment* resolveOblivionTimedScroll(
+        const ESMStore& store, const ESM4::Book& book, unsigned range)
     {
-        if (!book.mScriptId.isZeroOrUnset())
+        using Effect = ESM4::SpellEffect;
+        if (!book.mScriptId.isZeroOrUnset() || range > Effect::Target)
             return nullptr;
         const auto* enchantment = resolveOblivionScrollEnchantment(store, book);
-        if (!enchantment)
+        if (!enchantment || std::ranges::none_of(enchantment->mEffects,
+                [range](const auto& effect) { return effect.mRange == range; }))
             return nullptr;
-        // Chameleon and Frost Shell have their own saved timers and stricter
-        // effect profiles. Never fall back to a second owner for either.
+        // A scroll can affect the caster and either a contact or a projectile.
+        // Resolve every entry before admission costs an inventory item.
+        bool projectile = false;
         for (const auto& effect : enchantment->mEffects)
         {
-            if (effect.mRange != ESM4::SpellEffect::Self || effect.mArea || !ESM4::supportsTimedMagic(effect)
-                || effect.mId == ESM::fourCC("CHML") || effect.mId == ESM::fourCC("FRSH"))
+            if ((effect.mRange != Effect::Self && effect.mRange != range)
+                || (effect.mRange == Effect::Self && effect.mArea)
+                || (!ESM4::supportsTimedMagic(effect) && !ESM4::isInstantEquipmentDamage(effect)))
                 return nullptr;
+            // Separate saved timers, paired transfers and object manipulation
+            // must not fall back to modifying one recipient's actor values.
+            switch (effect.mId)
+            {
+                case ESM::fourCC("CHML"):
+                case ESM::fourCC("FRSH"):
+                case ESM::fourCC("TELE"):
+                case ESM::fourCC("ABHE"):
+                case ESM::fourCC("ABFA"):
+                case ESM::fourCC("ABSP"):
+                case ESM::fourCC("ABAT"):
+                case ESM::fourCC("ABSK"): return nullptr;
+            }
             const auto* definition = ingredientEffectDefinition(store, effect.mId);
-            if (!definition || !definition->mData || !(definition->mData->mFlags & ESM4::EffectProfile::AllowSelf))
+            const auto required = effect.mRange == Effect::Target ? ESM4::EffectProfile::AllowTarget
+                : effect.mRange == Effect::Touch ? ESM4::EffectProfile::AllowTouch : ESM4::EffectProfile::AllowSelf;
+            if (!definition || !definition->mData || !(definition->mData->mFlags & required)
+                || (!effect.mMagnitude && !(definition->mData->mFlags & ESM4::EffectProfile::NoMagnitude)))
                 return nullptr;
+            if (!projectile && effect.mRange == Effect::Target)
+                projectile = resolveUtilityProjectile(*definition, effect, ESM4::AV::ResistMagic).has_value();
         }
-        return enchantment;
+        return range != Effect::Target || projectile ? enchantment : nullptr;
     }
 
     bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book)
@@ -1040,7 +1063,9 @@ namespace MWWorld
     bool supportsOblivionScrollCast(const ESMStore& store, const ESM4::Book& book)
     {
         return resolveOblivionScrollProjectile(store, book) || supportsOblivionSelfScroll(store, book)
-            || resolveOblivionTouchMagickaDamageScroll(store, book);
+            || resolveOblivionTouchMagickaDamageScroll(store, book)
+            || resolveOblivionTimedScroll(store, book, ESM4::SpellEffect::Touch)
+            || resolveOblivionTimedScroll(store, book, ESM4::SpellEffect::Target);
     }
 
     std::string describeOblivionScroll(MWBase::World& world, const ConstPtr& item)

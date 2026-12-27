@@ -1718,12 +1718,13 @@ namespace MWMechanics
                 : std::optional<ESM4::CharacterGenerationState>{};
             MWWorld::Ptr powerTarget;
             MWWorld::Ptr restorationRecipient;
+            std::vector<MWWorld::OblivionMagicHit> spellHits;
             ESM::FormKey touchTarget, touchEffect;
             bool charmApplied = false;
             const auto update = (design || target || selfScroll || touchScroll || greaterPower || talosPower || buoyancy || touchCharm
                                     || touchRestoration || summonHaskill)
                 ? service->advanceItemCast(actor, duration,
-                    [&] { return design ? MWWorld::releaseAltarSpell(*world, cast, *design, power)
+                    [&] { return design ? MWWorld::releaseAltarSpell(*world, cast, *design, power, spellHits)
                         : summonHaskill ? cast.mCost == 0
                         : touchCharm ? MWWorld::Game::releasePlayerTouchCharm(*world, cast.mSpell, power, charmApplied)
                         : touchRestoration ? MWWorld::releaseOblivionTouchRestoration(
@@ -1768,6 +1769,8 @@ namespace MWMechanics
                 }
                 // Release ownership is committed before a hostile response can
                 // run authored combat callbacks. No callback can replay the transfer.
+                for (const auto& hit : spellHits)
+                    hit.notify(*world);
                 if (!touchTarget.isNull())
                 {
                     if (auto* ai = packageService(*world))

@@ -73,8 +73,10 @@ namespace MWMechanics
     std::optional<PlayerSpellCast> resolvePlayerScrollCast(const MWWorld::ESMStore& store, const ESM4::Book& scroll)
     {
         PlayerSpellCast result;
-        result.mAimed = MWWorld::resolveOblivionScrollProjectile(store, scroll).has_value();
-        result.mTouch = MWWorld::resolveOblivionTouchMagickaDamageScroll(store, scroll) != nullptr;
+        result.mAimed = MWWorld::resolveOblivionScrollProjectile(store, scroll)
+            || MWWorld::resolveOblivionTimedScroll(store, scroll, ESM4::SpellEffect::Target);
+        result.mTouch = MWWorld::resolveOblivionTouchMagickaDamageScroll(store, scroll)
+            || MWWorld::resolveOblivionTimedScroll(store, scroll, ESM4::SpellEffect::Touch);
         if (!result.mAimed && !result.mTouch && !MWWorld::supportsOblivionSelfScroll(store, scroll))
             return std::nullopt;
         return result;
@@ -130,7 +132,7 @@ namespace MWMechanics
             }
         }
         const auto design = MWWorld::resolveAltarCast(world, key, true);
-        if (!design)
+        if (!design || design->mScroll)
             return std::nullopt;
         result.mAimed = design->mRange == ESM4::SpellEffect::Target;
         result.mTouch = design->mRange == ESM4::SpellEffect::Touch;
