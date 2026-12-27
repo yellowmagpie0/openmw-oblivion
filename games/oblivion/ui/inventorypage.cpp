@@ -292,6 +292,18 @@ namespace Oblivion::Ui
                     makeTabs("inv_tabs_p", 5);
                 const std::string root = exchange ? "cont_" : "inv_";
                 makeList(root + "item_template", root + "list_contents", 6, root + "scroll_bar");
+                if (exchange)
+                {
+                    // The stock container column icons extend into the first
+                    // row. Keep their bottom edge clear of the selection frame.
+                    const float top = mView->number("cont_headers_top", "y");
+                    const float frame = mView->number(rowName(0), "focusinset");
+                    float list = mView->number("cont_window", "y");
+                    for (const auto& prefix : { root + "p123_header_", root + "p4p5_header_" })
+                        list = std::max(list, top + mView->number(prefix + "top", "y")
+                            + mView->number(prefix + "img1", "height") + frame);
+                    mView->set("cont_window", "y", list);
+                }
                 mHeaderStep = 81;
                 for (const auto& prefix : { root + "p123_header_", root + "p4p5_header_" })
                 {
