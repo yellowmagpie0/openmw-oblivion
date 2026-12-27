@@ -71,6 +71,19 @@ class OblivionUiCourseTest(unittest.TestCase):
             self.assertRegex(line, r"^at \d+ command \S+ (GetStage|GetDead)$")
         self.assertNotRegex(self.lua, r"self\.controls\.\w+\s*=[^=]|camera\.set\w+\(|:teleport\(")
 
+    def test_exterior_save_can_finish_before_f5_release_but_cannot_match_a_dungeon_save(self):
+        actions = self.course_data["actions"]
+        f5 = max(i for i, action in enumerate(actions) if action.get("value") == "F5")
+        wait = actions[f5 + 1]
+        self.assertEqual(wait["type"], "wait_log")
+        self.assertTrue(wait["abort_on_failure"])
+        self.assertFalse(wait.get("after_start", False))
+        receipt = "'Quicksave' is saved in 3620ms\n"
+        tutorial = "setstage quest=content:oblivion.esm:01e723 stage=100\n"
+        self.assertNotRegex(receipt + tutorial, wait["pattern"])
+        self.assertNotRegex(tutorial.replace("=100", "=90") + receipt, wait["pattern"])
+        self.assertRegex(receipt + tutorial + "Writing saved game\n" + receipt, wait["pattern"])
+
     def test_last_bridge_waypoint_can_finish_during_camera_alignment(self):
         self.assertIn("print('Adaptive route complete')\n  print('UI bridge stop')", self.lua)
         branch, = [a for a in walk(self.course_data["actions"]) if a.get("pattern", "").startswith("UI bridge ")]

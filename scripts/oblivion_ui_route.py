@@ -412,11 +412,14 @@ def escort(segment, a):
         a[29]["actions"].append(branch("Gate act", 30, activate=[key("space"), sleep(1.8)], walk=[sleep(.001)]))
         a[71]["timeout_seconds"] = 180
         a[72]["timeout_seconds"] = 260
+        # F5 can finish before SDL reports key release. Anchor the receipt
+        # to the outdoor tutorial milestone, excluding every earlier save.
+        saved = wait(TUTORIAL + r"100\b(?s:.*?)'Quicksave' is saved", 85)
         return [
             *a[:56], sleep(1), key("Up"), sleep(.6), a[56], *([key("Down"), sleep(.62)] * 3), a[69],
             key("Return"), *a[71:74], wait(TUTORIAL + "100", 240), sleep(2), snap("outdoors"),
             key("Return"), sleep(3), snap("exterior-after-notice"), *a[74:75],
-            wait("'Quicksave' is saved", 85, fresh=True), *a[75:], sleep(2), snap("outside-hud"),
+            saved, *a[75:], sleep(2), snap("outside-hud"),
             key("F1"), sleep(2), snap("outside-stats"), key("Tab"), sleep(1), *quit_game("outside"),
         ]
     return a
