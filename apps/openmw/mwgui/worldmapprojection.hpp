@@ -5,9 +5,11 @@
 #include <components/esm4/loadwrld.hpp>
 
 #include <MyGUI_Types.h>
+#include <osg/Image>
 #include <osg/Vec2f>
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 
 namespace MWGui
@@ -36,6 +38,41 @@ namespace MWGui
         if (textureHeight <= 0 || textureWidth <= 0)
             return 1.f;
         return std::min(1.f, (float(map.height) / map.width) * (float(textureWidth) / textureHeight));
+    }
+
+    struct WorldMapExtent
+    {
+        int mHeight;
+        float mTextureBottom;
+    };
+
+    inline WorldMapExtent worldMapExtent(const ESM4::World::Map& map, const osg::Image& image)
+    {
+        const float bottom = worldMapTextureBottom(map, image.s(), image.t());
+        const WorldMapExtent full{ static_cast<int>(map.height), bottom };
+        if (!image.data() || image.s() <= 0 || image.t() <= 0 || bottom <= 0)
+            return full;
+
+        // Cyrodiil has black padding even inside the WRLD rectangle. Check
+        // the actual image once per atlas so replacements can use all rows.
+        // Crop both the UV and the canvas, preserving the WRLD projection.
+        const auto blank = [&](int row) {
+            for (int x = 0; x < image.s(); ++x)
+            {
+                const auto pixel = image.getColor(x, row);
+                if (pixel.a() > 0 && (pixel.r() > 0 || pixel.g() > 0 || pixel.b() > 0))
+                    return false;
+            }
+            return true;
+        };
+        const int rows = std::min(image.t(), static_cast<int>(std::ceil(image.t() * bottom)));
+        int visible = rows;
+        while (visible && blank(visible - 1))
+            --visible;
+        if (!visible || rows - visible < 4)
+            return full;
+        const float cropped = float(visible) / image.t();
+        return { std::max(1, static_cast<int>(std::lround(map.height * cropped / bottom))), cropped };
     }
 
     // WRLD describes a north-up image in TES4 exterior cell coordinates.

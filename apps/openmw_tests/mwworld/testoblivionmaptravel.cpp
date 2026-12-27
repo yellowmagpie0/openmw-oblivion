@@ -89,6 +89,28 @@ TEST(OblivionMapTravel, WaypointUsesAtlasCoordinatesAndRejectsClicksOutsideTheIm
     EXPECT_FALSE(MWGui::unprojectWorldMap({}, 0, 0));
 }
 
+TEST(OblivionMapTravel, PaddedAtlasTrimsOnlyTheTrailingEmptyRowsAndKeepsMarkerScale)
+{
+    const ESM4::World::Map map{ 64, 56, -32, 28, 32, -28 };
+    osg::ref_ptr<osg::Image> texture = new osg::Image;
+    texture->allocateImage(32, 32, 1, GL_RGBA, GL_UNSIGNED_BYTE);
+    for (int y = 0; y < texture->t(); ++y)
+        for (int x = 0; x < texture->s(); ++x)
+            texture->setColor({ 0, 0, 0, 1 }, x, y);
+    EXPECT_EQ(MWGui::worldMapExtent(map, *texture).mHeight, 56);
+    texture->setColor({ 1, 1, 1, 1 }, 31, 20);
+    const auto cropped = MWGui::worldMapExtent(map, *texture);
+    EXPECT_EQ(cropped.mHeight, 42);
+    EXPECT_FLOAT_EQ(cropped.mTextureBottom, 21.f / 32);
+    EXPECT_FLOAT_EQ(cropped.mHeight / cropped.mTextureBottom, 64.f);
+
+    // A replacement using the entire authored region keeps its own extent.
+    texture->setColor({ 1, 0, 0, 1 }, 0, 27);
+    const auto full = MWGui::worldMapExtent(map, *texture);
+    EXPECT_EQ(full.mHeight, 56);
+    EXPECT_FLOAT_EQ(full.mTextureBottom, 28.f / 32);
+}
+
 TEST(OblivionMapTravel, ProvinceMapProjectsNorthUpAcrossTheAuthoredBounds)
 {
     ESM4::World::Map map{};

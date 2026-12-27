@@ -5,6 +5,7 @@
 #include "worldmapprojection.hpp"
 
 #include <components/misc/resourcehelpers.hpp>
+#include <components/resource/imagemanager.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/vfs/manager.hpp>
 
@@ -21,7 +22,6 @@
 #include <MyGUI_ScrollView.h>
 #include <MyGUI_TextBox.h>
 #include <MyGUI_TextIterator.h>
-#include <MyGUI_TextureUtility.h>
 #include <MyGUI_Window.h>
 
 #include <components/esm3/esmwriter.hpp>
@@ -1300,10 +1300,10 @@ namespace MWGui
 
         mNativeAtlas = atlas;
         mGlobalMapImage->setImageTexture(path);
-        const auto texture = MyGUI::texture_utility::getTextureSize(path.value());
-        // The DDS can contain power-of-two padding below the usable WRLD map.
-        const float bottom = worldMapTextureBottom(atlas->mMap, texture.width, texture.height);
-        mGlobalMapImage->getSubWidgetMain()->_setUVSet({ 0.f, 0.f, 1.f, bottom });
+        const auto image = env.getResourceSystem()->getImageManager()->getImage(path);
+        const auto extent = worldMapExtent(atlas->mMap, *image);
+        mNativeMapHeight = extent.mHeight;
+        mGlobalMapImage->getSubWidgetMain()->_setUVSet({ 0.f, 0.f, 1.f, extent.mTextureBottom });
         mGlobalMapOverlay->setVisible(false);
         mPlayerArrowGlobal->setImageTexture("textures/menus/map/world_map_arrow_icon.dds");
         mGlobalMapZoom = 0.5f;
@@ -1732,7 +1732,7 @@ namespace MWGui
     MyGUI::IntSize MapWindow::globalMapSize() const
     {
         if (mNativeAtlas)
-            return { static_cast<int>(mNativeAtlas->mMap.width), static_cast<int>(mNativeAtlas->mMap.height) };
+            return { static_cast<int>(mNativeAtlas->mMap.width), mNativeMapHeight };
         return { static_cast<int>(mGlobalMapRender->getWidth()), static_cast<int>(mGlobalMapRender->getHeight()) };
     }
 
