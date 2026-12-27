@@ -326,6 +326,9 @@ namespace Oblivion
         // The journal and notification queue belong to the same retained GUI
         // runtime. The selected form key survives reordering and save/load.
         auto* journal = dynamic_cast<MWGui::OblivionJournalWindow*>(windows->getGameJournal());
+        if (journal && quest.mFormKey.isContent())
+            for (const auto ordinal : update.mEntries)
+                journal->recordDate({ quest.mFormKey, update.mStage, ordinal }, { date.mDay, date.mMonth, date.mYear });
         if (!finished && journal && !quest.mFormKey.isNull() && journal->tracked() != quest.mFormKey)
             notice.mTrackQuest = [journal, key = quest.mFormKey] { journal->trackQuest(key); };
         windows->queueGameNotification(std::move(notice));

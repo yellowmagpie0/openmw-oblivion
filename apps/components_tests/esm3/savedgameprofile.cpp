@@ -1,5 +1,6 @@
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
+#include <components/esm3/queststate.hpp>
 #include <components/esm3/savedgame.hpp>
 
 #include <gtest/gtest.h>
@@ -9,6 +10,62 @@
 
 namespace
 {
+    ESM::TrackedQuest roundTripJournal(const ESM::TrackedQuest& journal)
+    {
+        auto stream = std::make_unique<std::stringstream>();
+        ESM::ESMWriter writer;
+        writer.setFormatVersion(ESM::CurrentSaveGameFormatVersion);
+        writer.save(*stream);
+        writer.startRecord(ESM::TrackedQuest::sRecordId);
+        journal.save(writer);
+        writer.endRecord(ESM::TrackedQuest::sRecordId);
+        writer.close();
+        ESM::ESMReader reader;
+        reader.open(std::move(stream), "journal-stream");
+        EXPECT_EQ(reader.getRecName(), ESM::TrackedQuest::sRecordId);
+        reader.getRecHeader();
+        ESM::TrackedQuest loaded;
+        loaded.load(reader);
+        EXPECT_FALSE(reader.hasMoreSubs());
+        return loaded;
+    }
+
+    TEST(TrackedQuest, LegacyTrackingAndDatedBranchesRoundTripIndependently)
+    {
+        const auto quest = ESM::FormKey::content("Oblivion.esm", 0x1e723);
+        ESM::TrackedQuest journal;
+        journal.mQuest = quest;
+        const auto legacy = roundTripJournal(journal);
+        EXPECT_EQ(legacy.mQuest, quest);
+        EXPECT_TRUE(legacy.mDates.empty());
+
+        journal.mQuest = {};
+        journal.mDates[{ quest, 10, 0 }] = { 27, 7, 433 };
+        journal.mDates[{ quest, 10, 1 }] = { 28, 7, 433 };
+        journal.mDates[{ quest, 20, 0 }] = { 1, 0, 434 };
+        journal.mDates[{ ESM::FormKey::content("Other.esp", 0x1e723), 10, 0 }] = { 31, 11, 435 };
+        const auto history = roundTripJournal(journal);
+        EXPECT_TRUE(history.mQuest.isNull());
+        EXPECT_EQ(history.mDates, journal.mDates);
+        journal.mQuest = quest;
+        const auto tracked = roundTripJournal(journal);
+        EXPECT_EQ(tracked.mQuest, quest);
+        EXPECT_EQ(tracked.mDates, journal.mDates);
+    }
+
+    TEST(TrackedQuest, RejectsInvalidDateOrMissingSourceQuest)
+    {
+        const auto quest = ESM::FormKey::content("Oblivion.esm", 0x1e723);
+        ESM::TrackedQuest journal;
+        journal.mDates[{ quest, 10, 0 }] = { 27, 12, 433 };
+        EXPECT_THROW(roundTripJournal(journal), std::runtime_error);
+        journal.mDates[{ quest, 10, 0 }] = { 0, 0, 433 };
+        EXPECT_THROW(roundTripJournal(journal), std::runtime_error);
+        journal.mDates.clear();
+        journal.mDates[{ {}, 10, 0 }] = { 27, 7, 433 };
+        EXPECT_THROW(roundTripJournal(journal), std::runtime_error);
+    }
+
     ESM::SavedGame makeProfile(ESM::GameProfile gameProfile)
     {
         ESM::SavedGame profile;

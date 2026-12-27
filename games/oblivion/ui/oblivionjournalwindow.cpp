@@ -1,7 +1,8 @@
 #include "oblivionjournalwindow.hpp"
+#include "calendartext.hpp"
 
 #include <algorithm>
-#include <components/esm3/queststate.hpp>
+#include <components/esm/defs.hpp>
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 
@@ -83,7 +84,7 @@ namespace MWGui
         mQuests.clear();
         mRows.clear();
         mSelected = {};
-        mTracked = {};
+        mState = {};
         mFinished = false;
         mShowDebug = false;
         mList->removeAllItems();
@@ -111,7 +112,7 @@ namespace MWGui
             if (quest.mQuest == mSelected)
                 index = mRows.size();
             mRows.push_back(i);
-            mList->addItem(quest.mTitle + (quest.mQuest == mTracked ? "  •" : ""));
+            mList->addItem(quest.mTitle + (quest.mQuest == mState.mQuest ? "  •" : ""));
         }
         if (index == MyGUI::ITEM_NONE && !mRows.empty())
             index = 0;
@@ -128,10 +129,10 @@ namespace MWGui
         mDebugButton->setEnabled(quest != nullptr);
         mDebugButton->setStateSelected(mShowDebug);
         mTrackButton->setVisible(quest && !quest->mFinished);
-        mTrackButton->setCaptionWithReplacing(quest && quest->mQuest == mTracked ? "#{Interface:QuestJournalAutomatic}"
+        mTrackButton->setCaptionWithReplacing(quest && quest->mQuest == mState.mQuest ? "#{Interface:QuestJournalAutomatic}"
                                                                                  : "#{Interface:QuestJournalTrack}");
         mTitle->setCaption(quest
-                ? quest->mTitle + (quest->mQuest == mTracked ? "  •  " + journalTag("QuestJournalTracked") : "")
+                ? quest->mTitle + (quest->mQuest == mState.mQuest ? "  •  " + journalTag("QuestJournalTracked") : "")
                 : journalTag(mFinished ? "QuestJournalNoFinished" : "QuestJournalNoActive"));
 
         std::string text;
@@ -183,24 +184,42 @@ namespace MWGui
     {
         if (!mFinished && !mSelected.isNull())
         {
-            mTracked = mTracked == mSelected ? ESM::FormKey{} : mSelected;
+            mState.mQuest = mState.mQuest == mSelected ? ESM::FormKey{} : mSelected;
             populate();
         }
     }
 
     std::optional<MWWorld::QuestObjective> OblivionJournalWindow::refreshObjective()
     {
-        auto objective = MWWorld::getOblivionQuestObjective(*MWBase::Environment::get().getWorld(), mTracked);
+        auto objective = MWWorld::getOblivionQuestObjective(*MWBase::Environment::get().getWorld(), mState.mQuest);
         checkTrackedQuest(objective);
         return objective;
     }
 
+    void OblivionJournalWindow::recordDate(ESM::TrackedQuest::Entry entry, ESM::TrackedQuest::Date date)
+    {
+        if (date.mDay < 1 || date.mDay > 31 || date.mMonth < 0 || date.mMonth >= 12)
+            return;
+        mState.mDates.try_emplace(std::move(entry), date);
+    }
+
+    std::string OblivionJournalWindow::entryDate(
+        const ESM::FormKey& quest, const MWWorld::OblivionJournalStep& note) const
+    {
+        const auto it = mState.mDates.find({ quest, note.mStage, note.mOrdinal });
+        if (it == mState.mDates.end())
+            return {};
+        const auto& date = it->second;
+        return Oblivion::Ui::journalDate(MWBase::Environment::get().getWorld()->getStore(),
+            { 0.f, date.mDay, date.mMonth, date.mYear });
+    }
+
     void OblivionJournalWindow::write(ESM::ESMWriter& writer) const
     {
-        if (mTracked.isNull())
+        if (!countSavedGameRecords())
             return;
         writer.startRecord(ESM::TrackedQuest::sRecordId);
-        ESM::TrackedQuest{ mTracked }.save(writer);
+        mState.save(writer);
         writer.endRecord(ESM::TrackedQuest::sRecordId);
     }
 
@@ -210,14 +229,14 @@ namespace MWGui
             throw std::logic_error("Unexpected journal record");
         ESM::TrackedQuest tracked;
         tracked.load(reader);
-        mTracked = tracked.mQuest;
+        mState = std::move(tracked);
     }
 
     void OblivionJournalWindow::checkTrackedQuest(const std::optional<MWWorld::QuestObjective>& objective)
     {
-        if (mTracked.isNull() || (objective && objective->mQuest == mTracked))
+        if (mState.mQuest.isNull() || (objective && objective->mQuest == mState.mQuest))
             return;
-        mTracked = {};
+        mState.mQuest = {};
         if (isVisible())
             populate();
     }

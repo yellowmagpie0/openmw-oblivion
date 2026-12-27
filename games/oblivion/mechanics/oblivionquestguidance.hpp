@@ -23,6 +23,7 @@ namespace MWWorld
     struct OblivionJournalStep
     {
         int mStage;
+        std::uint32_t mOrdinal;
         std::string mText;
     };
 

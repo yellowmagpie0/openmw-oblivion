@@ -18,7 +18,7 @@ import re
 import sys
 
 import oblivion_compat
-from tes4_runtime_state import load_save
+from tes4_runtime_state import load_save, read_journal
 
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -556,7 +556,12 @@ def check_save(path: Path) -> dict:
     actual = {key: player.get(key) for key in expected}
     if actual != expected or not player["appearance"] or stage < 10:
         raise ValueError(f"Unexpected saved character or quest state {actual}, tutorial stage {stage}")
-    return {**actual, "tutorial_stage": stage, "schema_version": state["schema_version"], "sha256": digest(path)}
+    _, dates = read_journal(path.read_bytes())
+    tutorial = [date for (quest, number, _), date in dates.items() if quest == TUTORIAL and number == 10]
+    if tutorial != [(27, 7, 433)]:
+        raise ValueError(f"Unexpected tutorial journal dates {tutorial}")
+    return {**actual, "tutorial_stage": stage, "tutorial_date": tutorial[0],
+            "schema_version": state["schema_version"], "sha256": digest(path)}
 
 
 def compare_reload(root: Path, profile: str) -> dict:

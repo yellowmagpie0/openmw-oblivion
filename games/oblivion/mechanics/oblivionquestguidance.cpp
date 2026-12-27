@@ -120,13 +120,13 @@ namespace MWWorld
             return std::ranges::binary_search(state.mCompletedStages, stage);
         }
 
-        void appendNote(OblivionJournalQuest& row, const ESM4::Quest::JournalEntry& entry)
+        void appendNote(OblivionJournalQuest& row, const ESM4::Quest::JournalEntry& entry, std::uint32_t ordinal)
         {
             row.mFinished |= (entry.mFlags & ESM4::Quest::JournalEntry::CompleteQuest) != 0;
             if (!entry.mText.empty() && std::ranges::none_of(row.mSteps, [&](const auto& step) {
                     return step.mStage == entry.mStage && step.mText == entry.mText;
                 }))
-                row.mSteps.push_back({ entry.mStage, entry.mText });
+                row.mSteps.push_back({ entry.mStage, ordinal, entry.mText });
         }
 
         OblivionJournalQuest projectQuest(const ESM4::Quest& quest, const ESM4::RuntimeQuestState& state,
@@ -148,11 +148,12 @@ namespace MWWorld
             {
                 if (captured.contains(stage))
                     continue;
-                for (const auto* entry : entries)
+                for (std::uint32_t ordinal = 0; ordinal < entries.size(); ++ordinal)
                 {
+                    const auto* entry = entries[ordinal];
                     if (entry->mConditions.empty())
                     {
-                        appendNote(row, *entry);
+                        appendNote(row, *entry, ordinal);
                         continue;
                     }
                     row.mIncompleteHistory
@@ -171,7 +172,7 @@ namespace MWWorld
                     if (entries == byStage.end() || ordinal >= entries->second.size())
                         row.mIncompleteHistory = true;
                     else
-                        appendNote(row, *entries->second[ordinal]);
+                        appendNote(row, *entries->second[ordinal], ordinal);
                 }
             }
             return row;

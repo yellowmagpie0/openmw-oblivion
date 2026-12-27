@@ -32,6 +32,7 @@ namespace Oblivion::Ui
         {
             const Quest* mQuest;
             std::string mText;
+            std::string mDate;
             int mTop = 0;
         };
 
@@ -54,10 +55,11 @@ namespace Oblivion::Ui
 
             static std::string entry(int i) { return "quest" + std::to_string(i); }
 
-            void add(const Quest& quest, std::string text)
+            void add(const Quest& quest, const MWWorld::OblivionJournalStep* step)
             {
+                std::string text = step ? step->mText : std::string{};
                 expandActionNames(text);
-                mRows.push_back({ &quest, std::move(text) });
+                mRows.push_back({ &quest, std::move(text), step ? mJournal.entryDate(quest.mQuest, *step) : "" });
             }
 
             void fillJournal()
@@ -77,15 +79,15 @@ namespace Oblivion::Ui
                 {
                     for (auto it = mDetail->mSteps.rbegin(); it != mDetail->mSteps.rend(); ++it)
                         if (!it->mText.empty())
-                            add(*mDetail, it->mText);
+                            add(*mDetail, &*it);
                     if (mRows.empty())
-                        add(*mDetail, {});
+                        add(*mDetail, nullptr);
                 }
                 else if (mTab >= 4)
                 {
                     for (const auto& quest : mQuests)
                         if (quest.mFinished == (mTab == 5))
-                            add(quest, quest.mSteps.empty() ? std::string{} : quest.mSteps.back().mText);
+                            add(quest, quest.mSteps.empty() ? nullptr : &quest.mSteps.back());
                 }
                 while (mCreated < mRows.size())
                 {
@@ -112,9 +114,7 @@ namespace Oblivion::Ui
                     const auto* record = store.search<ESM4::Quest>(quest.mQuest);
                     const auto icon = record && !record->mFileName.empty() ? record->mFileName : "quest/icon_miscellaneous.dds";
                     mView->set(tile, "user1", quest.mTitle);
-                    // The runtime stores the stage and entry ordinal but
-                    // older saves have no timestamp for individual entries.
-                    mView->set(tile, "user2", "");
+                    mView->set(tile, "user2", row.mDate);
                     mView->set(tile, "user3", row.mText);
                     mView->set(tile, "user4", "menus/icons/" + icon);
                     mView->set(tile, "user6", !mDetail && quest.mQuest == mCurrent ? 2 : 1);

@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from tes4_runtime_state import _save_records, load_save
+from tes4_runtime_state import load_save, read_journal
 
 
 def digest(path):
@@ -13,11 +13,8 @@ def digest(path):
 
 
 def check_tracking(path, expected):
-    data = path.read_bytes()
-    records = [subs for _, _, tag, subs in _save_records(data) if tag == b'TQST']
-    assert len(records) == 1, f'{path} contains {len(records)} tracked quest records'
-    [(name, start, end)] = records[0]
-    assert name == b'ID__' and data[start + 8:end] == expected.encode('ascii'), path
+    tracked, _ = read_journal(path.read_bytes())
+    assert tracked == expected, f'{path} tracks {tracked}, expected {expected}'
 
 
 def check_ending(state):

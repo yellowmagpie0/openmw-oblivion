@@ -5458,6 +5458,35 @@ def _save_records(data: bytes):
         offset = end
 
 
+def read_journal(data: bytes) -> tuple[str | None, dict[tuple[str, int, int], tuple[int, int, int]]]:
+    """Read the optional UI record separately from the native quest state.
+
+    Keys are the quest, stage and authored entry ordinal. Dates are day,
+    zero-based month and year. Older saves can have tracking alone.
+    """
+    records = [subs for _, _, name, subs in _save_records(data) if name == b"TQST"]
+    if not records:
+        return None, {}
+    if len(records) != 1 or not records[0] or records[0][0][0] != b"ID__":
+        raise RuntimeStateError("Invalid tracked quest record")
+    (_, start, end), *fields = records[0]
+    tracked = data[start + 8:end].decode()
+    dates = {}
+    for index in range(0, len(fields), 4):
+        group = fields[index:index + 4]
+        if [tag for tag, _, _ in group] != [b"QID_", b"STGE", b"NOTE", b"DATE"]:
+            raise RuntimeStateError("Malformed dated journal entry")
+        source, stage, ordinal, date = [data[pos + 8:stop] for _, pos, stop in group]
+        if not source.startswith(b"content:") or (len(stage), len(ordinal), len(date)) != (4, 4, 12):
+            raise RuntimeStateError("Invalid dated journal entry")
+        key = source.decode(), struct.unpack("<i", stage)[0], struct.unpack("<I", ordinal)[0]
+        day, month, year = struct.unpack("<iii", date)
+        if key in dates or not 1 <= day <= 31 or not 0 <= month < 12:
+            raise RuntimeStateError("Duplicate or invalid journal date")
+        dates[key] = day, month, year
+    return (None if tracked == "null" else tracked), dates
+
+
 def _find_runtime_record(data: bytes) -> tuple[int, int, int, bytes]:
     found = None
     native_version = None

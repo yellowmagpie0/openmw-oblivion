@@ -1,10 +1,12 @@
 from pathlib import Path
+import struct
 import sys
 import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import oblivion_ui_regression as ui
+from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
@@ -151,12 +153,38 @@ class OblivionUiReplayTest(unittest.TestCase):
                         "controls", "swapped", "bindings", "gamepad", "quit")])
                     self.assertIn("Quitting peacefully", run["expected_log"])
 
+    def test_journal_history_is_optional_and_indexed_by_authored_branch(self):
+        def sub(key, data):
+            return key + struct.pack("<I", len(data)) + data
+
+        def record(data):
+            return b"TQST" + struct.pack("<III", len(data), 0, 0) + data
+
+        def note(ordinal, day):
+            return (sub(b"QID_", ui.TUTORIAL.encode()) + sub(b"STGE", struct.pack("<i", 10))
+                    + sub(b"NOTE", struct.pack("<I", ordinal)) + sub(b"DATE", struct.pack("<iii", day, 7, 433)))
+
+        header = sub(b"ID__", ui.TUTORIAL.encode())
+        self.assertEqual(ui.read_journal(b""), (None, {}))
+        self.assertEqual(ui.read_journal(record(header)), (ui.TUTORIAL, {}))
+        self.assertEqual(ui.read_journal(record(sub(b"ID__", b"null") + note(0, 25) + note(2, 27))),
+                         (None, {(ui.TUTORIAL, 10, 0): (25, 7, 433), (ui.TUTORIAL, 10, 2): (27, 7, 433)}))
+        for bad in (record(header) * 2, record(header + note(1, 0)), record(header + note(1, 2) * 2),
+                    record(header + sub(b"QID_", ui.TUTORIAL.encode()))):
+            with self.assertRaises(RuntimeStateError):
+                ui.read_journal(bad)
+
     def test_reject_incomplete_and_wrong_character_saves(self):
         player = {"cell": ui.PRISON, "name": ui.PLAYER, "female": True, "race": ui.KHAJIIT,
                   "appearance": {"hair": "selected"}}
         state = {"schema_version": 134, "player": player, "quests": [{"quest": ui.TUTORIAL, "stage": 10}]}
-        with mock.patch.object(ui, "load_save", return_value=state), mock.patch.object(ui, "digest", return_value="a"):
+        dates = {(ui.TUTORIAL, 10, 2): (27, 7, 433)}
+        with mock.patch.object(ui, "load_save", return_value=state), mock.patch.object(ui, "digest", return_value="a"), \
+                mock.patch.object(Path, "read_bytes", return_value=b""), \
+                mock.patch.object(ui, "read_journal", return_value=(None, dates)):
             self.assertEqual(ui.check_save(Path())["tutorial_stage"], 10)
+            with mock.patch.dict(dates, {}, clear=True), self.assertRaisesRegex(ValueError, "journal dates"):
+                ui.check_save(Path())
             for field, value in (("cell", ""), ("name", ""), ("race", ""), ("female", False), ("appearance", {})):
                 with self.subTest(field=field), mock.patch.dict(player, {field: value}), self.assertRaises(ValueError):
                     ui.check_save(Path())
