@@ -420,6 +420,23 @@ def _parchment_fraction(region):
     return total / (region.width * region.height)
 
 
+def _check_prison_apparel(crop):
+    # The four starting garments belong to the player. A red stolen hand
+    # covers about 1.4% of this icon strip per garment, too little for the
+    # whole-page comparison across Continue to detect.
+    region = crop("inventory", (40, 180, 100, 550))
+    pixels = region.load()
+    total = 0
+    for y in range(region.height):
+        for x in range(region.width):
+            r, g, b = pixels[x, y]
+            total += r > 110 and g < 55 and b < 55 and r - g >= 100
+    fraction = total / (region.width * region.height)
+    if fraction > 0.005:
+        raise ValueError(f"Starting apparel marked stolen ({fraction:.2%} of inventory icon strip)")
+    return round(fraction, 4)
+
+
 def _check_prison_hud(crop):
     # In this prison cell the bright blue and green bars stand out
     # against the stone even when the scene has no menu tint.
@@ -616,6 +633,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     different("stats", "inventory", panel)
     different("inventory", "magic", panel)
     different("stats", "magic", panel)
+    results["inventory-stolen"] = _check_prison_apparel(crop)
     parchment("map", panel, 0, 0.35)
     parchment("journal", (794, 390, 1140, 702), 0.6)
     parchment("pause", (-102, 305, 102, 650), 0.50, centered=True)

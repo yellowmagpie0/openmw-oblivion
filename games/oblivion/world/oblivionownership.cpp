@@ -426,7 +426,9 @@ namespace MWWorld
     {
         const auto& ref = item.getCellRef();
         const auto owner = ref.getOwner();
-        if (owner.empty())
+        // Initial inventory fill uses the shared Player record as the owner.
+        // After a native reload these same personal stacks have no owner.
+        if (owner.empty() || owner == ESM::RefId::stringRefId("Player"))
             return false;
         const auto& store = world.getStore();
         if (const auto* faction = store.get<ESM4::Faction>().search(owner))

@@ -11,6 +11,20 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_starting_clothes_do_not_have_stolen_hands(self):
+        class Icons:
+            width = 1
+            height = 100
+
+            def load(self):
+                return {(0, y): ((208, 0, 0) if y < marked else (117, 59, 33)) for y in range(100)}
+
+        marked = 0
+        self.assertEqual(ui._check_prison_apparel(lambda name, box: Icons()), 0)
+        marked = 1
+        with self.assertRaisesRegex(ValueError, "apparel marked stolen"):
+            ui._check_prison_apparel(lambda name, box: Icons())
+
     def test_quest_must_hide_and_restore_player_bars(self):
         class Sample:
             width = height = 1

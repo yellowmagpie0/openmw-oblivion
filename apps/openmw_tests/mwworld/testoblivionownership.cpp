@@ -196,6 +196,17 @@ TEST(OblivionOwnership, StolenIconFollowsEachCarriedStackAcrossShiftedContent)
         EXPECT_EQ(Oblivion::Ui::itemStatus(world, item, false, true).mFlags, stolen ? 1 : 0);
         EXPECT_EQ(Oblivion::Ui::itemStatus(world, item, true, true).mFlags, stolen ? 9 : 8);
         EXPECT_EQ(Oblivion::Ui::itemStatus(world, item, false, false).mFlags, 0);
+        if (item.getCellRef().getOwner().empty())
+        {
+            // NPC::ensureCustomData passes this ID into the initial fill.
+            const auto owner = player.getCellRef().getRefId();
+            ASSERT_EQ(owner, ESM::RefId::stringRefId("Player"));
+            item.getCellRef().setOwner(owner);
+            EXPECT_FALSE(MWWorld::oblivionItemIsStolen(world, item));
+            EXPECT_EQ(Oblivion::Ui::itemStatus(world, item, false, true).mFlags, 0);
+            EXPECT_EQ(Oblivion::Ui::itemStatus(world, item, true, true).mFlags, 8);
+            item.getCellRef().setOwner({});
+        }
     }
     EXPECT_EQ(stacks, 3);
 }
