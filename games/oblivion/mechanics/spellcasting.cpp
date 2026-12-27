@@ -7,6 +7,9 @@
 #include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/rules/magicsource.hpp>
 #include "projectilequery.hpp"
+#include "magichit.hpp"
+#include <games/oblivion/input/gamepad.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <components/esm4/gamehours.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
@@ -43,6 +46,7 @@
 #include <apps/openmw/mwworld/scene.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/luamanager.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwworld/projectilemanager.hpp>
@@ -1411,6 +1415,43 @@ namespace MWWorld
         return true;
     }
 
+    void OblivionMagicHit::notify(World& world) const
+    {
+        const auto player = world.getPlayerPtr();
+        if (mCaster == mTarget || mCaster.isEmpty() || mTarget.isEmpty()
+            || (mCaster != player && mTarget != player))
+            return;
+        const auto& other = mCaster == player ? mTarget : mCaster;
+        if ((other.getType() != ESM::REC_NPC_4 && other.getType() != ESM::REC_CREA4)
+            || !other.isInCell() || !other.getRefData().isEnabled() || other.getCellRef().getCount() <= 0)
+            return;
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+            windows->setEnemy(other);
+        using namespace Oblivion::Gamepad;
+        vibrate((mTarget == player) != mReflected ? Feedback::Hit : Feedback::Strike);
+
+        if (mCaster != player || mReflected)
+            return;
+        const auto key = other.getCellRef().getFormKey();
+        const auto source = ESM::FormKey::dynamic("player", 1);
+        auto* combat = MWMechanics::combatService(world);
+        const auto* life = combat ? combat->findActorLife(key) : nullptr;
+        const auto* caster = combat ? combat->findActorLife(source) : nullptr;
+        const bool npc = other.getType() == ESM::REC_NPC_4;
+        if (!life || life->mPhase != ESM4::ActorLifePhase::Alive
+            || !caster || caster->mPhase != ESM4::ActorLifePhase::Alive
+            || Game::hasCombatController(world, key).value_or(false)
+            || (npc && Game::getIgnoreFriendlyHits(world, key).value_or(false))
+            || combat->getNonPlayerIntegerValue(other, ESM4::AV::Confidence) <= 0)
+            return;
+        if (Game::executeStartCombat(world, other, player) && Game::isCombatTarget(world, key, source).value_or(false))
+        {
+            if (npc)
+                recordOblivionProvocation(world, other);
+            Log(Debug::Info) << "M16 hostile spell response: actor=" << key.serialize() << " target=" << source.serialize();
+        }
+    }
+
     void World::Game::updateMagicProjectiles(World& gameWorld, float duration)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !activeSnapshot(gameWorld) || !MWMechanics::combatService(gameWorld)
@@ -1579,6 +1620,7 @@ namespace MWWorld
             ESM::FormKey mEffect;
         };
         std::vector<ObjectEffectHit> objectEffectHits;
+        std::vector<OblivionMagicHit> hostileHits;
         for (auto it = projectiles.begin(); it != projectiles.end();)
         {
             auto& projectile = it->second;
@@ -1797,14 +1839,17 @@ namespace MWWorld
                         else
                             combat->publishNonPlayerValues(affected, std::move(values));
                         adoption.commit();
-                        if (attacker == player)
+                        hostileHits.push_back({caster, recipient, reflected});
+                        if (attacker == player && !reflected)
                             MWWorld::Game::recordPlayerFactionOffense(gameWorld, actorKey(affected), ESM4::FactionFlag::PlayerAttack);
                         Log(Debug::Info) << "TES4 timed shock impact: id=" << serial << " target="
                             << actorKey(affected).serialize() << " rate=" << rate << " weakness=" << amount;
                         continue;
                     }
                     const float damage = applyProjectileDamage(flight, affected, attacker, damageSource);
-                    if (damage > 0 && attacker == player && affected != player
+                    if (damage > 0)
+                        hostileHits.push_back({caster, recipient, reflected});
+                    if (damage > 0 && attacker == player && !reflected && affected != player
                         && !affected.getClass().getCreatureStats(affected).isDead())
                         MWWorld::Game::recordPlayerFactionOffense(gameWorld, affected.getCellRef().getFormKey(), ESM4::FactionFlag::PlayerAttack);
                     Log(Debug::Info) << (environmental ? "TES4 environmental area impact: id=" : "TES4 area staff impact: id=")
@@ -2013,6 +2058,7 @@ namespace MWWorld
                     }
                     if (frost + shock > 0 || fireScale > 0)
                     {
+                        hostileHits.push_back({caster, target});
                         if (caster == player && !target.getClass().getCreatureStats(target).isDead())
                             MWWorld::Game::recordPlayerFactionOffense(gameWorld, key, ESM4::FactionFlag::PlayerAttack);
                         ++destructionUses;
@@ -2054,6 +2100,7 @@ namespace MWWorld
                         MWWorld::Game::adoptActorLife(gameWorld, recipient);
                         writeOblivionEnvironmentalFire(fireEffectOwner(gameWorld, *activeSnapshot(gameWorld), key), burn);
                         adoption.commit();
+                        hostileHits.push_back({caster, recipient});
                         if (caster == player)
                             MWWorld::Game::recordPlayerFactionOffense(gameWorld, key, ESM4::FactionFlag::PlayerAttack);
                         if (gameWorld.mRuntime->mStorage->mReferenceEffects) gameWorld.mRuntime->mStorage->mReferenceEffects->invalidate();
@@ -2107,6 +2154,8 @@ namespace MWWorld
                         MWWorld::Game::findSavedReference(gameWorld, flight.mCaster)->mCustomState.swap(saved.mCustomState);
                         if (gameWorld.mRuntime->mStorage->mReferenceEffects) gameWorld.mRuntime->mStorage->mReferenceEffects->invalidate();
                         appliedDamage += damage;
+                        if (damage > 0)
+                            hostileHits.push_back({caster, recipient});
                         Log(Debug::Info) << "TES4 area fire impact: id=" << serial << " target=" << key.serialize()
                             << " damage=" << damage << " burn=" << burn.mMagnitude * scale
                             << " duration=" << burn.mDuration;
@@ -2127,7 +2176,8 @@ namespace MWWorld
                     const auto playerSettings = resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore);
                     for (const auto& recipient : recipients)
                     {
-                        const auto& affected = reflects(recipient, caster, projectile.mSource) ? caster : recipient;
+                        const bool reflected = reflects(recipient, caster, projectile.mSource);
+                        const auto& affected = reflected ? caster : recipient;
                         const bool isPlayer = affected == player;
                         if (isPlayer && gameWorld.getGodModeState()) continue;
                         const float resistance = actorValue(affected, ESM4::AV::ResistMagic);
@@ -2138,6 +2188,7 @@ namespace MWWorld
                                 -amount, playerSettings);
                         else
                             MWMechanics::combatService(gameWorld)->changeNonPlayerValue(affected, ESM4::AV::Fatigue, ESM4::ActorValueModifier::Damage, -amount);
+                        hostileHits.push_back({caster, recipient, reflected});
                         Log(Debug::Info) << "TES4 staff fatigue impact: id=" << serial
                             << " player=" << isPlayer << " amount=" << amount;
                     }
@@ -2190,6 +2241,8 @@ namespace MWWorld
                         const float damage = applyProjectileDamage(projectile, target,
                             reflected ? hit.mHitObject : caster, damageSource);
                         appliedDamage = damage;
+                        if (damage > 0)
+                            hostileHits.push_back({caster, hit.mHitObject, reflected});
                         trainDestruction = ordinaryDestruction && damage > 0;
 
                         const auto* casterValues = MWMechanics::combatService(gameWorld)->findActorValues(projectile.mCaster);
@@ -2235,6 +2288,8 @@ namespace MWWorld
         }
         // A script can change the world or launch another projectile. Dispatch
         // after consuming the contacts and leaving the projectile iteration.
+        for (const auto& hit : hostileHits)
+            hit.notify(gameWorld);
         for (const auto& hit : objectEffectHits)
             scriptHost(gameWorld)->dispatchObjectEvent(hit.mTarget, "onmagiceffecthit", hit.mCaster, hit.mEffect);
         // Every impact owner is consumed before progression or observers can

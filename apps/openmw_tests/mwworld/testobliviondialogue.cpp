@@ -67,6 +67,7 @@
 #include "games/oblivion/mechanics/oblivioncharactergen.hpp"
 #include "games/oblivion/scene/obliviondooranimation.hpp"
 #include <games/oblivion/world/oblivionownership.hpp>
+#include <games/oblivion/mechanics/magichit.hpp>
 #include <games/oblivion/world/obliviongate.hpp>
 #include <components/esm4/loadwrld.hpp>
 #include <components/esm4/loaddoor.hpp>
@@ -5876,6 +5877,55 @@ TEST(OblivionPlayerStatistics, OneAssaultForAnIdleDefenderEvenWhenTheStrikeHasMu
         EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::LargestBounty), bounty);
         const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
         EXPECT_EQ(saved.mPlayer.mActorValues.at("pc_misc_stat.31"), 1);
+    }
+}
+
+TEST(OblivionMagicHit, PlayerSeesTheOtherActorAndOnlyInitiatingAnAttackCountsAsAssault)
+{
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        std::vector<MWWorld::Ptr> mEnemies;
+        void setEnemy(const MWWorld::Ptr& actor) override { mEnemies.push_back(actor); }
+    };
+    for (bool shifted : {false, true})
+    {
+        Windows windows;
+        MenuFixture f(ESM4::INFO_SayOnce, shifted);
+        auto& world = f.mFixture.mWorld;
+        TestingOpenMW::readNativeSnapshot(f.mFixture, MWWorld::Game::captureRuntimeState(world));
+        ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+        const std::array<MWWorld::Ptr, 1> residents{ f.mActor };
+        auto& combat = *MWMechanics::combatService(world);
+        combat.setNonPlayerBaseValue(f.mActor, ESM4::AV::Aggression, 0, residents);
+        combat.setNonPlayerBaseValue(f.mActor, ESM4::AV::Confidence, 100, residents);
+        combat.setNonPlayerBaseValue(f.mActor, ESM4::AV::Responsibility, 100, residents);
+        const auto player = world.getPlayerPtr();
+        const auto playerKey = ESM::FormKey::dynamic("player", 1);
+        const auto key = f.mActor.getCellRef().getFormKey();
+        auto& scripts = *MWWorld::scriptHost(world);
+        f.mFixture.mEnvironment.setWindowManager(windows);
+
+        MWWorld::OblivionMagicHit{player, player}.notify(world);
+        MWWorld::OblivionMagicHit{player, {}}.notify(world);
+        MWWorld::OblivionMagicHit{f.mActor, f.mActor}.notify(world);
+        EXPECT_TRUE(windows.mEnemies.empty());
+        MWWorld::OblivionMagicHit{f.mActor, player}.notify(world);
+        MWWorld::OblivionMagicHit{f.mActor, player, true}.notify(world);
+        MWWorld::OblivionMagicHit{player, f.mActor, true}.notify(world);
+        ASSERT_TRUE(MWWorld::Game::setIgnoreFriendlyHits(world, key, 1));
+        MWWorld::OblivionMagicHit{player, f.mActor}.notify(world);
+        EXPECT_EQ(windows.mEnemies, std::vector<MWWorld::Ptr>(4, f.mActor));
+        EXPECT_FALSE(MWWorld::Game::hasCombatController(world, key).value_or(false));
+        EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Assaults), 0u);
+        EXPECT_EQ(combat.crimeBounty(playerKey).value_or(0), 0);
+
+        ASSERT_TRUE(MWWorld::Game::setIgnoreFriendlyHits(world, key, 0));
+        MWWorld::OblivionMagicHit{player, f.mActor}.notify(world);
+        ASSERT_TRUE(MWWorld::Game::isCombatTarget(world, key, playerKey).value_or(false));
+        MWWorld::OblivionMagicHit{player, f.mActor}.notify(world);
+        EXPECT_EQ(windows.mEnemies, std::vector<MWWorld::Ptr>(6, f.mActor));
+        EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Assaults), 1u);
+        EXPECT_EQ(combat.crimeBounty(playerKey).value_or(0), 40);
     }
 }
 

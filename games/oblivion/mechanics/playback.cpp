@@ -34,6 +34,7 @@
 
 #include "playback.hpp"
 #include "oblivionai.hpp"
+#include "magichit.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <apps/openmw/mwmechanics/characterframe.hpp>
 #include <apps/openmw/mwworld/timestamp.hpp>
@@ -1768,8 +1769,12 @@ namespace MWMechanics
                 // Release ownership is committed before a hostile response can
                 // run authored combat callbacks. No callback can replay the transfer.
                 if (!touchTarget.isNull())
+                {
+                    if (auto* ai = packageService(*world))
+                        MWWorld::OblivionMagicHit{mController.mPtr, ai->resolveReference(touchTarget)}.notify(*world);
                     if (auto* scripts = MWWorld::scriptHost(*world))
                         scripts->dispatchObjectEvent(touchTarget, "onmagiceffecthit", actor, touchEffect);
+                }
                 if (!restorationRecipient.isEmpty() && spell->mEffects.front().mScriptEffect)
                     if (auto* scripts = MWWorld::scriptHost(*world))
                         scripts->dispatchEffect(spell->mEffects.front().mScriptEffect->mScript,
@@ -1782,18 +1787,8 @@ namespace MWMechanics
                     MWWorld::playOblivionSummonHaskillCastSound(*world, *summonHaskill);
                     summonScripts->dispatchSelfEffect(spell->mFormKey, *summonHaskill);
                 }
-                if (update->mApplied && greaterPower && !powerTarget.isEmpty()
-                    && powerTarget.getRefData().isEnabled() && powerTarget.getCellRef().getCount() > 0)
-                {
-                    const auto key = powerTarget.getCellRef().getFormKey();
-                    const auto* targetLife = service->findActorLife(key);
-                    if (targetLife && targetLife->mPhase == ESM4::ActorLifePhase::Alive
-                        && service->getNonPlayerIntegerValue(powerTarget, ESM4::AV::Confidence) > 0
-                        && !MWWorld::Game::isCombatTarget(*world, key, actor).value_or(false)
-                        && MWWorld::Game::executeStartCombat(*world, powerTarget, mController.mPtr))
-                        Log(Debug::Info) << "M16 Star of the West hostile response: actor=" << key.serialize()
-                            << " target=" << actor.serialize();
-                }
+                if (update->mApplied && greaterPower && !powerTarget.isEmpty())
+                    MWWorld::OblivionMagicHit{mController.mPtr, powerTarget}.notify(*world);
             }
             return true;
         }
