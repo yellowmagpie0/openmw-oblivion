@@ -52,6 +52,7 @@
 #include <apps/openmw/mwbase/world.hpp>
 #include "oblivioncombat.hpp"
 #include "oblivionai.hpp"
+#include "oblivionbounditems.hpp"
 #include "oblivionmelee.hpp"
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
@@ -1352,7 +1353,10 @@ namespace MWWorld
             if (effect.mRange == ESM4::SpellEffect::Touch)
                 touch = true;
         }
-        if (!self.empty() && !ESM4::applyTimedMagic(values, cast.mSpell, ESM4::MagicOrigin::Spell, self, power))
+        // Bound spells own the equipment change and its timer together. The actor-value
+        // path rejects the whole effect list before it changes any values.
+        if (!self.empty() && !ESM4::applyTimedMagic(values, cast.mSpell, ESM4::MagicOrigin::Spell, self, power)
+            && !Game::updatePlayerBoundSpells(world, cast.mSpell, 0.0))
             return false;
         const auto contact = touch ? touchSpellContact(world, player) : std::optional<Ptr>();
         std::map<std::uint64_t, ESM4::MagicProjectileState> flight;

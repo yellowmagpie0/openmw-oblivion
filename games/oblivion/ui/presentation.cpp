@@ -5,6 +5,7 @@
 #include <components/esm3/loadench.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "windows.hpp"
 #include "effectpopup.hpp"
 #include <components/esm4/loadalch.hpp>
@@ -315,6 +316,11 @@ namespace Oblivion
             if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
                 for (const auto& key : scripts->playerScriptedAbilities())
                     sources.try_emplace(key);
+            if (const auto* state = world ? MWWorld::activeSnapshot(*world) : nullptr)
+                if (const auto it = state->mNativeBoundAbilities.find(state->mPlayer.mReference);
+                    it != state->mNativeBoundAbilities.end())
+                    for (const auto& ability : it->second)
+                        addTimed(ability.mSpell, static_cast<float>(ability.mRemainingSeconds));
             if (const auto* combat = world ? MWMechanics::combatService(*world) : nullptr)
                 if (const auto* values = combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
                 {

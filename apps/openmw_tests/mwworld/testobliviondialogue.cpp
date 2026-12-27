@@ -3933,6 +3933,37 @@ TEST(OblivionBoundItems, AbilityDefinitionsResolveItemsAndSlotsWithoutVmodOrDura
     }
 }
 
+TEST(OblivionBoundItems, PlayerSpellsRequireCompatibleTemporaryItemsWithOneExpiry)
+{
+    BoundDefinitionFixture fixture(true, ESM4::EFI_BWBO);
+    auto& store = fixture.mFixture.mWorld.getStore();
+    auto spell = *store.get<ESM4::Spell>().searchStatic(key(0xe00));
+    spell.mData->mType = ESM4::SpellData::Spell;
+    spell.mEffects.resize(2);
+    spell.mEffects[0].mId = ESM4::EFI_BWBO;
+    spell.mEffects[1].mId = ESM4::EFI_BACU;
+    const auto admitted = [&] {
+        store.getWritable<ESM4::Spell>().insertStatic(spell, spell.mFormKey);
+        return MWWorld::supportsPlayerBoundSpell(store, spell.mFormKey);
+    };
+    EXPECT_FALSE(admitted());
+    auto armor = *store.get<ESM4::EffectSetting>().searchStatic(key(0xe20));
+    armor.mEffectCode = ESM4::EFI_BACU;
+    store.getWritable<ESM4::EffectSetting>().insertStatic(armor, armor.mFormKey);
+    ASSERT_TRUE(admitted());
+    spell.mEffects[0].mDuration -= 1;
+    EXPECT_FALSE(admitted());
+    spell.mEffects[0].mDuration += 1;
+    spell.mEffects[0].mRange = ESM4::SpellEffect::Touch;
+    EXPECT_FALSE(admitted());
+    spell.mEffects[0] = spell.mEffects[1];
+    EXPECT_FALSE(admitted());
+    spell.mEffects.resize(1);
+    ASSERT_TRUE(admitted());
+    spell.mEffects[0].mDuration = 0;
+    EXPECT_FALSE(admitted());
+}
+
 TEST(OblivionBoundItems, CombatPowerStartsOnceAndExpiresWithItsSavedLifetime)
 {
     LiveBoundFixture f(false);

@@ -27,6 +27,8 @@ namespace MWWorld
     std::vector<OblivionBoundAbilityInput> resolveOblivionNpcBoundAbilityInputs(
         const ESMStore& store, const ESM::FormKey& base, bool includeCombatPower = false);
 
+    bool supportsPlayerBoundSpell(const ESMStore& store, const ESM::FormKey& spell);
+
     void validateOblivionBoundEquipment(const ESM4::RuntimeState& state, const ESMStore& store,
         const ESM::FormKeyResolver& resolver, const ESMStore* incoming = nullptr);
 }

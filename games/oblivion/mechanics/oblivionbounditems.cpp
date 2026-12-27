@@ -27,14 +27,25 @@ namespace MWWorld
 {
     namespace
     {
-        bool boundWeaponEffect(std::uint32_t code)
+        bool npcBoundWeaponEffect(std::uint32_t code)
         {
             return code == ESM4::EFI_BWMA || code == ESM4::EFI_BWDA || code == ESM4::EFI_BWSW;
         }
 
+        bool playerWeaponEffect(std::uint32_t code)
+        {
+            return npcBoundWeaponEffect(code) || code == ESM4::EFI_BWAX || code == ESM4::EFI_BWBO;
+        }
+
+        bool playerArmorEffect(std::uint32_t code)
+        {
+            return code == ESM4::EFI_BABO || code == ESM4::EFI_BACU || code == ESM4::EFI_BAGA
+                || code == ESM4::EFI_BAGR || code == ESM4::EFI_BAHE || code == ESM4::EFI_BASH;
+        }
+
         bool admittedBoundEffect(std::uint32_t code)
         {
-            return code == ESM4::EFI_MYTH || code == ESM4::EFI_MYHL || boundWeaponEffect(code);
+            return code == ESM4::EFI_MYTH || code == ESM4::EFI_MYHL || npcBoundWeaponEffect(code);
         }
 
         ESM4::RuntimeInventoryItem boundItem(const ESMStore& store, const ESM::FormKey& spell,
@@ -42,7 +53,8 @@ namespace MWWorld
         {
             const ESM4::EffectSetting* definition = nullptr;
             for (const auto& candidate : store.get<ESM4::EffectSetting>())
-                if (candidate.mEffectCode == effectCode)
+                if (candidate.mEffectCode == effectCode
+                    && store.get<ESM4::EffectSetting>().search(candidate.mId) == &candidate)
                 {
                     if (definition) throw std::invalid_argument("ambiguous native bound effect code");
                     definition = &candidate;
@@ -51,7 +63,7 @@ namespace MWWorld
                 || definition->mFlags & ESM4::Rec_Deleted)
                 throw std::invalid_argument("native bound effect has no winning associated item");
             const auto& itemKey = *definition->mData->mAssociatedForm;
-            const bool weapon = boundWeaponEffect(effectCode);
+            const bool weapon = playerWeaponEffect(effectCode);
             std::optional<ESM4::InventoryItemDefinition> item;
             if (weapon)
             {
@@ -87,12 +99,17 @@ namespace MWWorld
                 return std::nullopt;
             duration = spell->mEffects.front().mDuration;
             ESM4::BoundEquipmentGrant grant{ key, {} };
+            std::uint32_t slots = 0;
             for (const auto& effect : spell->mEffects)
             {
-                if ((!boundWeaponEffect(effect.mId) && effect.mId != ESM4::EFI_BAGA) || effect.mRange != ESM4::SpellEffect::Self
+                if ((!playerWeaponEffect(effect.mId) && !playerArmorEffect(effect.mId))
+                    || effect.mRange != ESM4::SpellEffect::Self
                     || effect.mArea != 0 || effect.mScriptEffect || !duration || effect.mDuration != duration)
                     return std::nullopt;
                 grant.mItems.push_back(boundItem(store, key, effect.mId, static_cast<std::uint32_t>(grant.mItems.size())));
+                if (slots & grant.mItems.back().mEquippedSlots)
+                    return std::nullopt;
+                slots |= grant.mItems.back().mEquippedSlots;
             }
             return grant;
         }
@@ -145,6 +162,20 @@ namespace MWWorld
         }
     }
 
+    bool supportsPlayerBoundSpell(const ESMStore& store, const ESM::FormKey& spell)
+    {
+        unsigned duration = 0;
+        try
+        {
+            return scriptedBoundGrant(store, spell, duration).has_value();
+        }
+        catch (const std::invalid_argument&)
+        {
+            // A malformed association must not make an entire spell list unusable.
+            return false;
+        }
+    }
+
     std::vector<OblivionBoundAbilityInput> resolveOblivionNpcBoundAbilityInputs(
         const ESMStore& store, const ESM::FormKey& base, bool includeCombatPower)
     {
@@ -172,7 +203,7 @@ namespace MWWorld
                 competing = true;
             if (spell && spell->mData && spell->mData->mType == ESM4::SpellData::Ability
                 && std::any_of(spell->mEffects.begin(), spell->mEffects.end(),
-                    [](const auto& effect) { return boundWeaponEffect(effect.mId); }))
+                    [](const auto& effect) { return npcBoundWeaponEffect(effect.mId); }))
                 weaponSpell = id;
         }
         for (const auto id : npc->mSpell)
@@ -193,7 +224,7 @@ namespace MWWorld
                 const auto& effect = spell->mEffects[index];
                 if (!admittedBoundEffect(effect.mId) || effect.mRange != ESM4::SpellEffect::Self || effect.mArea != 0 || effect.mScriptEffect)
                     throw std::invalid_argument("unsupported native bound ability effect class, range or area");
-                if (boundWeaponEffect(effect.mId) && weaponSpell && id != *weaponSpell)
+                if (npcBoundWeaponEffect(effect.mId) && weaponSpell && id != *weaponSpell)
                     continue;
                 auto grant = boundItem(store, *key, effect.mId, static_cast<std::uint32_t>(index));
                 if (occupiedSlots & grant.mEquippedSlots)

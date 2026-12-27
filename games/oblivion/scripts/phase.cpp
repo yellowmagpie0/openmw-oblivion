@@ -12,6 +12,7 @@
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/combatselection.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <games/oblivion/world/obliviongate.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
@@ -30,7 +31,9 @@ namespace MWWorld
 {
     void OblivionScriptManager::runPhase(double secondsPassed)
     {
-        MWWorld::Game::advanceBoundEquipment(mWorld, secondsPassed);
+        // MenuMode scripts still run while the world is paused. Keep death
+        // cleanup live, but only spend a bound spell's lifetime in game time.
+        MWWorld::Game::advanceBoundEquipment(mWorld, mWorld.getTimeManager()->isPaused() ? 0.0 : secondsPassed);
         update(secondsPassed);
         if (mWorld.runtimeStorage()->mDispatchingOblivionDeathEvents)
             return;

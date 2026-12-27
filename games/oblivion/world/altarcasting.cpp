@@ -4,6 +4,7 @@
 #include "game.hpp"
 
 #include <games/oblivion/mechanics/spellrules.hpp>
+#include <games/oblivion/mechanics/oblivionbounditems.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/magicapplication.hpp>
 #include <games/oblivion/rules/magicsource.hpp>
@@ -22,7 +23,9 @@ namespace MWWorld
                 return ESM4::readCraftedEffects(custom->mEffects);
             if (const auto* spell = store.search<ESM4::Spell>(key);
                 spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
-                && !(spell->mFlags & ESM4::Rec_Deleted) && std::ranges::all_of(spell->mEffects, ESM4::supportsTimedMagic))
+                && !(spell->mFlags & ESM4::Rec_Deleted)
+                && (std::ranges::all_of(spell->mEffects, ESM4::supportsTimedMagic)
+                    || supportsPlayerBoundSpell(store, key)))
                 return spell->mEffects;
             return {};
         }
