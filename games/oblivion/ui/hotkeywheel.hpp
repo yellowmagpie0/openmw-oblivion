@@ -1,5 +1,6 @@
 #pragma once
 
+#include "menumodel.hpp"
 #include "panel.hpp"
 
 #include <components/esm3/quickkeys.hpp>
@@ -26,6 +27,7 @@ namespace Oblivion::Ui
 
     private:
         MWGui::QuickKeysMenu& mKeys;
+        const MenuModel mSelector;
         int mSlot = -1;
         bool mUsed = false;
 

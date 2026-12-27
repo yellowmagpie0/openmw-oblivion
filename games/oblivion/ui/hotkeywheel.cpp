@@ -1,5 +1,6 @@
 #include "hotkeywheel.hpp"
 #include "hotkeys.hpp"
+#include "tileview.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -12,7 +13,6 @@
 #include <MyGUI_RenderManager.h>
 
 #include <format>
-#include <numbers>
 
 namespace Oblivion::Ui
 {
@@ -24,14 +24,16 @@ namespace Oblivion::Ui
     HotkeyWheel::HotkeyWheel(MyGUI::Widget& parent, MWGui::MenuFactory menus, MWGui::QuickKeysMenu& keys)
         : Panel(parent, menus, "menus/main/quickkeys_menu.xml")
         , mKeys(keys)
+        , mSelector(*menus.mVfs, tiles(*mView), "selector_image")
     {
         mHost->setDepth(-10);
-        // The PC art is stored on two flat meshes. Use their original
-        // textures and rotate the cursor about the centre of the wheel.
+        // The selector model supplies both metal layers. The numbered
+        // paper is a separate PC mesh behind them.
+        const MenuModel paper(*menus.mVfs, tiles(*mView), "background_selector_image2");
         mView->set("background_selector_image", "visible", 2);
-        mView->set("background_selector_image", "filename", "menus/quick-keys/pc_background_paper_numbers.dds");
-        mView->set("background_selector_image2", "filename", "menus/quick-keys/metal_wheel.dds");
-        mView->set("selector_image", "filename", "menus/quick-keys/selector.dds");
+        mView->set("background_selector_image", "filename", paper.texture("Wheel"));
+        mView->set("background_selector_image2", "filename", mSelector.texture("Wheel"));
+        mView->set("selector_image", "filename", mSelector.texture("Selector"));
         for (const auto* layer : { "background_selector_image", "background_selector_image2", "selector_image" })
         {
             mView->set(layer, "x", -56);
@@ -122,7 +124,7 @@ namespace Oblivion::Ui
         }
         mView->set("quick_key_text", "string", std::move(label));
         mView->set("quick_key_selector", "user0", mSlot + 1);
-        mView->set("selector_image", "rotation", (mSlot - 1) * std::numbers::pi_v<float> / 4);
+        mView->set("selector_image", "rotation", -mSelector.sample(mSlot + 1, "Selector", 0).mRotateZ);
         redraw();
     }
 

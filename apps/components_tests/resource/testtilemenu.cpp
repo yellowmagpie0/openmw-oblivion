@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
+#include <numbers>
 
 namespace
 {
@@ -113,6 +114,28 @@ namespace
                 EXPECT_TRUE(breath.visible(breath.root()));
                 EXPECT_FLOAT_EQ(breath.number(*fill, "width"), 284 * remaining / 100);
             }
+        }
+    }
+
+    TEST_P(InstalledOblivionMenus, HotkeyWheelBindsAllEightNamedSelectorPosesInSlotOrder)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(
+            GetParam().parent_path() / "Oblivion - Meshes.bsa", nullptr));
+        manager.buildIndex();
+        TileMenu menu(manager, "menus/main/quickkeys_menu.xml");
+        const Oblivion::Ui::MenuModel paper(manager, menu, "background_selector_image2");
+        const Oblivion::Ui::MenuModel wheel(manager, menu, "selector_image");
+        EXPECT_TRUE(paper.texture("Wheel").ends_with("/pc_background_paper_numbers.dds"));
+        EXPECT_TRUE(wheel.texture("Wheel").ends_with("/metal_wheel.dds"));
+        EXPECT_TRUE(wheel.texture("Selector").ends_with("/selector.dds"));
+        // The installed poses vary slightly from 45-degree increments.
+        for (int slot = 1; slot <= 8; ++slot)
+        {
+            const auto pose = wheel.sample(slot, "Selector", 0);
+            const float angle = (slot - 2) * std::numbers::pi_v<float> / 4;
+            EXPECT_NEAR(std::remainder(pose.mRotateZ + angle, 2 * std::numbers::pi_v<float>), 0, .02f);
         }
     }
 
