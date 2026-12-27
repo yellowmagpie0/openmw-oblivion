@@ -6,6 +6,7 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwrender/camera.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
@@ -84,6 +85,17 @@ namespace Oblivion
     {
         bool canActivate(MWWorld::World& world, const MWWorld::Ptr& player, const MWWorld::Ptr& toActivate)
         {
+            // The horse is below the mounted camera and usually outside the
+            // activation ray. Consume Activate before dispatching a target.
+            if (auto* ai = MWMechanics::packageService(world))
+            {
+                const auto* state = ai->state(player);
+                if (state && !state->mMount.isNull())
+                {
+                    ai->dismountHorse(player);
+                    return false;
+                }
+            }
             const char* inputSource
                 = MWBase::Environment::get().getInputManager()->joystickLastUsed() ? "gamepad" : "keyboard-mouse";
             const ESM::Position& playerPosition = player.getRefData().getPosition();
