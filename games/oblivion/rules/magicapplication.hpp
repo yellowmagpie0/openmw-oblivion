@@ -20,6 +20,7 @@ namespace ESM4
     bool hasSoulTrap(const RuntimeActorValues& recipient);
     bool soulTrapStrike(std::span<const SpellEffect> effects);
     bool retreatsFromPlayerMagic(const RuntimeActorValues& recipient, bool undead, int level);
+    bool commandedByPlayerMagic(const RuntimeActorValues& recipient, bool humanoid, int level);
     bool applyTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin,
         std::span<const SpellEffect> effects, float strength = 1.f);
     float advanceTimedMagic(RuntimeActorValues& recipient, float seconds, bool dead);

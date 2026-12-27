@@ -20,7 +20,7 @@ namespace ESM4
         using ESM::fourCC;
         enum class Action
         {
-            None, Damage, Restore, Raise, Lower, Light, CurePoison, CureParalysis, CureDisease, Dispel, Fear, SoulTrap
+            None, Damage, Restore, Raise, Lower, Light, CurePoison, CureParalysis, CureDisease, Dispel, Fear, Command, SoulTrap
         };
         struct Operation
         {
@@ -102,6 +102,8 @@ namespace ESM4
                 case fourCC("CALM"): return { Action::Lower, AV::Aggression };
                 case fourCC("FRNZ"): return { Action::Raise, AV::Aggression };
                 case fourCC("RALY"): return { Action::Raise, AV::Confidence };
+                case fourCC("COHU"):
+                case fourCC("COCR"): return { Action::Command, 0xffffffffu };
                 case fourCC("TURN"):
                 case fourCC("DEMO"): return { Action::Fear, 0xffffffffu };
                 case fourCC("STRP"): return { Action::SoulTrap, 0xffffffffu, true };
@@ -252,6 +254,18 @@ namespace ESM4
         const auto code = undead ? fourCC("TURN") : fourCC("DEMO");
         return std::ranges::any_of(recipient.mTimedMagic, [&](const TimedMagic& effect) {
             return effect.mCode == code && effect.mMagnitude * .25f >= level;
+        });
+    }
+
+    bool commandedByPlayerMagic(const RuntimeActorValues& recipient, bool humanoid, int level)
+    {
+        if (recipient.mOwner != ActorValueOwner::NonPlayer)
+            return false;
+        const auto code = humanoid ? fourCC("COHU") : fourCC("COCR");
+        return std::ranges::any_of(recipient.mTimedMagic, [&](const TimedMagic& effect) {
+            return effect.mCode == code && effect.mMagnitude * .25f >= level
+                && (effect.mOrigin == MagicOrigin::Scroll || effect.mOrigin == MagicOrigin::Spell
+                    || effect.mOrigin == MagicOrigin::Strike);
         });
     }
 

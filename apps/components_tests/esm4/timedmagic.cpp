@@ -125,6 +125,31 @@ namespace
         EXPECT_TRUE(mActor.mTimedMagic.empty());
     }
 
+    TEST_F(TimedApplications, CommandUsesTheResolvedLevelAndRecipientKindAndDoesNotOwnTheActor)
+    {
+        mActor.mOwner = ActorValueOwner::NonPlayer;
+        for (bool humanoid : { true, false })
+        {
+            const auto code = humanoid ? ESM::fourCC("COHU") : ESM::fourCC("COCR");
+            const SpellEffect effect{ code, 24, 0, 30, SpellEffect::Target, AV::Health, {} };
+            EXPECT_FALSE(harmfulMagic(code));
+            ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Scroll, { &effect, 1 }));
+            ASSERT_EQ(mActor.mTimedMagic.size(), 1u);
+            EXPECT_TRUE(matchesScrollEffect(mActor.mTimedMagic.front(), effect));
+            EXPECT_TRUE(commandedByPlayerMagic(mActor, humanoid, 6));
+            EXPECT_FALSE(commandedByPlayerMagic(mActor, !humanoid, 6));
+            EXPECT_FALSE(commandedByPlayerMagic(mActor, humanoid, 7));
+            EXPECT_EQ(maximum(AV::Health), 0.f);
+            advanceTimedMagic(mActor, 30.f, false);
+            EXPECT_FALSE(commandedByPlayerMagic(mActor, humanoid, 1));
+            ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Spell, { &effect, 1 }, .5f));
+            EXPECT_TRUE(commandedByPlayerMagic(mActor, humanoid, 3));
+            EXPECT_FALSE(commandedByPlayerMagic(mActor, humanoid, 4));
+            removeTimedMagic(mActor, mSource, MagicOrigin::Spell);
+            EXPECT_FALSE(commandedByPlayerMagic(mActor, humanoid, 3));
+        }
+    }
+
     TEST_F(TimedApplications, SigilFearUsesTheTargetTypeAndResolvedLevelAndExpires)
     {
         for (bool undead : { true, false })

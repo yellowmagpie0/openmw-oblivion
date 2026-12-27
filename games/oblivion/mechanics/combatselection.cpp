@@ -3,6 +3,7 @@
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/rules/magicapplication.hpp>
 #include "oblivionmelee.hpp"
@@ -279,8 +280,8 @@ namespace MWMechanics
             && find->mTargetData.mDistance > 1;
         const auto player = world.getPlayerPtr();
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
-        const bool playerSummon = MWWorld::Game::isPlayerSummon(*nativeWorld, key);
-        const auto playerOpponents = playerSummon ? combat->combatOpponents(playerKey) : std::vector<ESM::FormKey>{};
+        const bool magicFollower = MWWorld::isPlayerMagicFollower(*nativeWorld, actor);
+        const auto playerOpponents = magicFollower ? combat->combatOpponents(playerKey) : std::vector<ESM::FormKey>{};
         const auto* playerLife = combat->findActorLife(playerKey);
         const bool canDefendPlayer = actor.getType() == ESM::REC_NPC_4 && player.isInCell()
             && playerLife && playerLife->mPhase == ESM4::ActorLifePhase::Alive
@@ -311,12 +312,12 @@ namespace MWMechanics
             if (!targetValues || targetValues->mProcess != ESM4::ActorValueProcess::Active
                 || !targetLife || targetLife->mPhase != ESM4::ActorLifePhase::Alive)
                 continue;
-            const bool targetIsSummon = MWWorld::Game::isPlayerSummon(*nativeWorld, targetKey);
-            if (playerSummon && (target == player || targetIsSummon
+            const bool alliedTarget = target != player && MWWorld::isPlayerMagicFollower(*nativeWorld, target);
+            if (magicFollower && (target == player || alliedTarget
                     || (MWWorld::Game::getCombatTarget(*nativeWorld, targetKey) != playerKey
                         && std::ranges::find(playerOpponents, targetKey) == playerOpponents.end())))
                 continue;
-            if (targetIsSummon && MWWorld::Game::getCombatTarget(*nativeWorld, key) != playerKey
+            if (alliedTarget && MWWorld::Game::getCombatTarget(*nativeWorld, key) != playerKey
                 && oblivionPlayerFightScore(*nativeWorld, actor).value_or(0) <= 0)
                 continue;
             const float distance = (actor.getRefData().getPosition().asVec3()
@@ -350,7 +351,7 @@ namespace MWMechanics
                 && state->mTarget == targetKey && state->mTargetBase == find->mTargetData.mReferenceKey
                 && distance <= huntEngagementRange * huntEngagementRange
                 && nativeWorld->getLOS(actor, target);
-            if (playerSummon)
+            if (magicFollower)
             {
                 if (!nativeWorld->getLOS(actor, target))
                     continue;

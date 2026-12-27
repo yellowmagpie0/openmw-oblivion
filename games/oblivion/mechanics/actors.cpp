@@ -2,6 +2,7 @@
 #include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/magicitems.hpp>
 #include "actors.hpp"
 
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -86,7 +87,7 @@ namespace Oblivion
                         continue;
                     const auto& follower = actor.getPtr();
                     if (follower.isInCell() && follower.getRefData().isEnabled()
-                        && MWWorld::Game::isPlayerSummon(world, follower.getCellRef().getFormKey())
+                        && MWWorld::isPlayerMagicFollower(world, follower)
                         && !follower.getClass().getCreatureStats(follower).isDead())
                         list.push_back(follower);
                 }

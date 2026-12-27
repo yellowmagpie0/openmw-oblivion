@@ -69,6 +69,21 @@ namespace MWWorld
         return effects;
     }
 
+    bool isPlayerMagicFollower(const World& world, const Ptr& actor)
+    {
+        if (actor.isEmpty() || (actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4))
+            return false;
+        const auto key = actor.getCellRef().getFormKey();
+        if (Game::isPlayerSummon(world, key))
+            return true;
+        // A commanded actor keeps its own references, inventory and package.
+        // Expiry resumes the package without invoking summon disposal.
+        const auto* combat = MWMechanics::combatService(world);
+        const auto* values = combat ? combat->findActorValues(key) : nullptr;
+        return values && !values->mTimedMagic.empty() && ESM4::commandedByPlayerMagic(
+            *values, actor.getType() == ESM::REC_NPC_4, actor.getClass().getCreatureStats(actor).getLevel());
+    }
+
     bool applyPlayerMagic(World& world, const Ptr& actor, const ESM::FormKey& source, ESM4::MagicOrigin origin,
         std::span<const ESM4::SpellEffect> effects, float strength)
     {
@@ -98,6 +113,11 @@ namespace MWWorld
         }
         else
         {
+            const auto commanded = [&](const auto& values) {
+                return ESM4::commandedByPlayerMagic(values, actor.getType() == ESM::REC_NPC_4,
+                    actor.getClass().getCreatureStats(actor).getLevel());
+            };
+            const bool newFollower = commanded(candidate) && !commanded(*before);
             // Stage both sides before publishing either one. A miss or full
             // resistance must not grant a bonus, and the caster receives the
             // actual post-resistance magnitude rather than the listed amount.
@@ -121,9 +141,9 @@ namespace MWWorld
             combat->publishNonPlayerValues(actor, std::move(candidate));
             // Interrupt an existing fight once. Subsequent target selection
             // uses the modified aggression until the active effect wears off.
-            if (strength > 0 && std::ranges::any_of(effects, [](const auto& effect) {
+            if (newFollower || (strength > 0 && std::ranges::any_of(effects, [](const auto& effect) {
                     return effect.mId == ESM::fourCC("CALM") && effect.mMagnitude;
-                }))
+                })))
                 Game::executeStopCombat(world, actor);
         }
         Log(Debug::Info) << "Oblivion magic applied: source=" << source.serialize() << " recipient=" << key.serialize()

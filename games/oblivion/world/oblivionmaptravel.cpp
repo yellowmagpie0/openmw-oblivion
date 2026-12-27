@@ -1,6 +1,7 @@
 #include <games/oblivion/rules/actorclock.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/magicitems.hpp>
 #include <apps/openmw/mwworld/travelrules.hpp>
 #include <apps/openmw/mwworld/worldspaceutils.hpp>
 #include "oblivionmaptravel.hpp"
@@ -101,7 +102,7 @@ namespace MWWorld
             {
                 const auto* state = ai->state(actor);
                 const auto key = ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
-                const bool summon = leader == player && MWWorld::Game::isPlayerSummon(world, key);
+                const bool magicFollower = leader == player && MWWorld::isPlayerMagicFollower(world, actor);
                 const bool follows = state && (state->mPackageType == ESM4::AIPackageType::Follow
                         || state->mPackageType == ESM4::AIPackageType::Accompany)
                     && ESM4::runtimeReferenceKey(state->mTarget) == leaderKey
@@ -110,7 +111,7 @@ namespace MWWorld
                 if (actor.isInCell() && (actor.getCell() == player.getCell()
                     || (player.getCell()->isExterior() && actor.getCell()->isExterior()
                         && actor.getCell()->getCell()->getWorldSpace() == player.getCell()->getCell()->getWorldSpace()))
-                    && (summon || follows) && !actor.getClass().getCreatureStats(actor).isDead()
+                    && (magicFollower || follows) && !actor.getClass().getCreatureStats(actor).isDead()
                     && visited.insert(member).second)
                     party.emplace_back(member, actor);
             }

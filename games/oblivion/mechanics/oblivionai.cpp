@@ -12,6 +12,7 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/oblivionenablestate.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
@@ -9254,7 +9255,7 @@ namespace MWMechanics
         if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, actor))
             return;
         const float elapsed = std::clamp(duration, 0.f, sMaxElapsedSeconds);
-        if (MWWorld::Game::isPlayerSummon(mWorld, live.mState.mActor))
+        if (MWWorld::isPlayerMagicFollower(mWorld, actor))
         {
             const auto player = mWorld.getPlayerPtr();
             const auto target = MWWorld::Game::getCombatTarget(mWorld, live.mState.mActor);
