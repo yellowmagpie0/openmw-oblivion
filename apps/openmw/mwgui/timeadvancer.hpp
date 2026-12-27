@@ -8,6 +8,8 @@ namespace MWGui
     class TimeAdvancer
     {
     public:
+        static constexpr float sProgressStepDelay = 1.0f / 60.0f;
+
         TimeAdvancer();
 
         void run(int hours, int interruptAt = -1);

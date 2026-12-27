@@ -12,6 +12,7 @@
 #include <apps/openmw/mwworld/timestamp.hpp>
 #include <components/esm4/loadbook.hpp>
 
+#include <algorithm>
 #include <array>
 #include <format>
 
@@ -169,7 +170,12 @@ namespace Oblivion::Ui
                     static_cast<WaitPage&>(*mPanel).range(1, 24, 1);
             }
 
-            void onFrame(float dt) override { mWait.onFrame(dt); }
+            void onFrame(float dt) override
+            {
+                // One full hour of package simulation can take longer than a frame.
+                // Render its new clock and handle Cancel before advancing again.
+                mWait.onFrame(mWait.isResting() ? std::min(dt, TimeAdvancer::sProgressStepDelay) : dt);
+            }
 
             bool exit() override
             {

@@ -1,11 +1,5 @@
 #include "timeadvancer.hpp"
 
-namespace
-{
-    // Time per hour tick
-    constexpr float kProgressStepDelay = 1.0f / 60.0f;
-}
-
 namespace MWGui
 {
     TimeAdvancer::TimeAdvancer()
@@ -13,7 +7,7 @@ namespace MWGui
         , mCurHour(0)
         , mHours(1)
         , mInterruptAt(-1)
-        , mRemainingTime(kProgressStepDelay)
+        , mRemainingTime(sProgressStepDelay)
     {
     }
 
@@ -22,7 +16,7 @@ namespace MWGui
         mHours = hours;
         mCurHour = 0;
         mInterruptAt = interruptAt;
-        mRemainingTime = kProgressStepDelay;
+        mRemainingTime = sProgressStepDelay;
 
         mRunning = true;
     }
@@ -46,9 +40,9 @@ namespace MWGui
 
         mRemainingTime -= dt;
 
-        while (mRemainingTime <= 0)
+        while (mRunning && mRemainingTime <= 0)
         {
-            mRemainingTime += kProgressStepDelay;
+            mRemainingTime += sProgressStepDelay;
             ++mCurHour;
 
             if (mCurHour <= mHours)
