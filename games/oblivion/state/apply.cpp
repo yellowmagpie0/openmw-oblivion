@@ -576,6 +576,12 @@ namespace MWWorld
         auto playerInventory = retained ? std::move(retained->mPlayerInventory)
             : OblivionProfileServices::stageActorInventory(OblivionProfileServices::prepareActorInventory(
                 gameWorld.mStore, resolver, state.mPlayer.mInventory));
+        if (retained)
+        {
+            const auto player = gameWorld.getPlayerPtr();
+            restoreOblivionScrollSelection(
+                gameWorld.mStore, player.getClass().getInventoryStore(player), *playerInventory);
+        }
         std::map<ESM::FormKey, std::unique_ptr<InventoryStore>> actorInventories;
         if (retained)
             actorInventories = std::move(retained->mActorInventories);

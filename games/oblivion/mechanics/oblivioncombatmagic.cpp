@@ -1045,6 +1045,41 @@ namespace MWWorld
         return result;
     }
 
+    void restoreOblivionScrollSelection(
+        const ESMStore& store, const InventoryStore& loaded, InventoryStore& replacement)
+    {
+        // PLAY stores the selected enchantment as an index. T4ST rebuilds
+        // inventory from native stacks, which may be in a different order.
+        // Bind a fresh iterator only if the same scroll survived that rebuild.
+        const auto selected = loaded.getSelectedEnchantItem();
+        if (selected == loaded.end())
+            return;
+        const auto& source = selected->getCellRef();
+        const auto* book = store.get<ESM4::Book>().search(source.getRefId());
+        if (!book || !resolveOblivionScrollEnchantment(store, *book) || source.getNativeBoundSource())
+            return;
+        const auto matches = [&](const CellRef& ref) {
+            return ref.getRefId() == source.getRefId() && ref.getOwner() == source.getOwner()
+                && ref.getFaction() == source.getFaction() && ref.getFactionRank() == source.getFactionRank()
+                && ref.getCount() > 0 && !ref.getNativeBoundSource();
+        };
+        std::size_t preceding = 0;
+        for (auto it = loaded.begin(); it != loaded.end() && it != selected; ++it)
+            if (matches(it->getCellRef()))
+                ++preceding;
+        for (auto it = replacement.begin(); it != replacement.end(); ++it)
+        {
+            if (!matches(it->getCellRef()))
+                continue;
+            if (preceding == 0)
+            {
+                replacement.setSelectedEnchantItem(it);
+                return;
+            }
+            --preceding;
+        }
+    }
+
     bool selectOblivionScroll(MWBase::World& world, const Ptr& item, const Ptr& actor)
     {
         if (actor.isEmpty() || actor != world.getPlayerPtr() || item.isEmpty()

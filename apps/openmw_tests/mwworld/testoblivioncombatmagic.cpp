@@ -2,6 +2,10 @@
 #include <games/oblivion/mechanics/combatprojection.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
+#include <apps/openmw/mwclass/book.hpp>
+#include <apps/openmw/mwworld/inventorystore.hpp>
+#include <apps/openmw/mwworld/manualref.hpp>
+#include <components/esm3/loadbook.hpp>
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
 #include <games/oblivion/mechanics/spellrules.hpp>
@@ -811,6 +815,44 @@ TEST(OblivionCombatMagicStore, FlashBoltScrollRequiresCompleteWinningNativeItemA
     EXPECT_FALSE(resolveFlashBolt(fixture)); // Staff ENCH cannot masquerade as a scroll.
     fixture.load("final.esp", {"oblivion.esm", "patch.esp"}, {flashBoltEnchantment()});
     EXPECT_TRUE(resolveFlashBolt(fixture));
+}
+
+TEST(OblivionCombatMagicStore, RestoredScrollFollowsTheSelectedStackIntoReorderedInventory)
+{
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, { flashBoltBook(), flashBoltEnchantment(), flashBoltEffect() });
+    auto& store = fixture.mStore;
+    MWClass::Book::registerSelf();
+    ESM::Book book;
+    book.blank();
+    book.mId = ESM::RefId(ESM::FormId{ 0x888bf, 1 });
+    store.insertStatic(book);
+    MWWorld::ManualRef scroll(store, book.mId);
+    struct Inventory : MWWorld::InventoryStore
+    {
+        using ContainerStore::addNewStack;
+    } loaded, replacement, missing;
+    const auto first = loaded.addNewStack(scroll.getPtr(), 1);
+    const auto second = loaded.addNewStack(scroll.getPtr(), 2);
+    const auto owned = replacement.addNewStack(scroll.getPtr(), 1);
+    owned->getCellRef().setOwner(ESM::RefId(ESM::FormId{ 0x876, 1 }));
+    const auto firstCopy = replacement.addNewStack(scroll.getPtr(), 1);
+    const auto secondCopy = replacement.addNewStack(scroll.getPtr(), 2);
+    missing.addNewStack(scroll.getPtr(), 1);
+    MWWorld::restoreOblivionScrollSelection(store, loaded, replacement);
+    EXPECT_EQ(replacement.getSelectedEnchantItem(), replacement.end());
+    loaded.setSelectedEnchantItem(second);
+    MWWorld::restoreOblivionScrollSelection(store, loaded, missing);
+    EXPECT_EQ(missing.getSelectedEnchantItem(), missing.end());
+    MWWorld::restoreOblivionScrollSelection(store, loaded, replacement);
+    EXPECT_EQ(replacement.getSelectedEnchantItem(), secondCopy);
+    EXPECT_EQ(loaded.getSelectedEnchantItem(), second);
+    loaded.setSelectedEnchantItem(first);
+    MWWorld::restoreOblivionScrollSelection(store, loaded, replacement);
+    EXPECT_EQ(replacement.getSelectedEnchantItem(), firstCopy);
+    fixture.load("patch.esp", { "oblivion.esm" }, { flashBoltEnchantment(1) });
+    MWWorld::restoreOblivionScrollSelection(store, loaded, missing);
+    EXPECT_EQ(missing.getSelectedEnchantItem(), missing.end());
 }
 
 TEST(OblivionCombatMagicStore, FlashBoltScrollRejectsUnsupportedShapesAndDeletedSources)

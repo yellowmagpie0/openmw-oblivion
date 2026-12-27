@@ -17,6 +17,7 @@ namespace MWBase { class World; }
 namespace MWWorld
 {
     class ESMStore;
+    class InventoryStore;
     class Ptr;
     class ConstPtr;
     class World;
@@ -218,6 +219,8 @@ namespace MWWorld
     void validateOblivionSelfScrollEffects(const ESMStore& store, const ESM4::RuntimeState& state);
     std::string describeOblivionScroll(MWBase::World& world, const ConstPtr& item);
     bool selectOblivionScroll(MWBase::World& world, const Ptr& item, const Ptr& actor);
+    void restoreOblivionScrollSelection(
+        const ESMStore& store, const InventoryStore& loaded, InventoryStore& replacement);
     bool beginOblivionScrollCast(MWBase::World& world, const Ptr& item, ESM4::SpellCastState cast);
 
     // Winning TES4 store preflight for the narrow default self-PARA owner.
