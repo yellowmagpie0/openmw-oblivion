@@ -1363,7 +1363,7 @@ namespace MWWorld
         std::map<Ptr, std::vector<ESM4::SpellEffect>> targets;
         for (const auto& effect : effects)
         {
-            if (effect.mRange != range)
+            if (effect.mRange != range || effect.mId == ESM::fourCC("TELE"))
                 continue;
             if (origin == ESM4::MagicOrigin::Strike && effect.mId == ESM::fourCC("STRP")
                 && !direct.isEmpty() && direct.getClass().isActor() && direct != caster
@@ -1506,7 +1506,7 @@ namespace MWWorld
         bool touch = false;
         for (const auto& effect : source.mEffects)
         {
-            if (effect.mRange == ESM4::SpellEffect::Self)
+            if (effect.mRange == ESM4::SpellEffect::Self || effect.mId == ESM::fourCC("TELE"))
                 self.push_back(effect);
             if (effect.mRange == ESM4::SpellEffect::Touch)
                 touch = true;
@@ -1522,7 +1522,7 @@ namespace MWWorld
         const auto contact = touch ? touchSpellContact(world, player) : std::optional<Ptr>();
         std::map<std::uint64_t, ESM4::MagicProjectileState> flight;
         auto& snapshot = world.runtimeStorage()->mSnapshots.mActive;
-        if (source.mRange == ESM4::SpellEffect::Target)
+        if (std::ranges::any_of(source.mEffects, requiresMagicProjectile))
         {
             const auto projectile = altarProjectile(world.getStore(), cast.mSpell);
             if (!projectile)

@@ -18,7 +18,9 @@ namespace Oblivion
         ESM::RefNum mReference;
         osg::Vec3f mOffset;
         float mDistance = 0;
+        bool mTelekinesis = false;
     };
 
     void updateGrab(MWWorld::World& world, float duration);
+    bool holdingWithTelekinesis(MWWorld::World& world);
 }

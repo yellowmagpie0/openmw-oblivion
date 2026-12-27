@@ -239,6 +239,10 @@ namespace MWMechanics
 
         void update(float duration) override
         {
+            // Attack and Block adjust the distance of a suspended object.
+            if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                world && mController.mPtr == world->getPlayerPtr() && Oblivion::holdingWithTelekinesis(*world))
+                mController.setAttackingOrSpell(false);
             mController.updateFrame(*this, duration);
             updateLifeDetection(duration);
         }
@@ -1769,6 +1773,9 @@ namespace MWMechanics
                 }
                 // Release ownership is committed before a hostile response can
                 // run authored combat callbacks. No callback can replay the transfer.
+                if (update->mApplied && design && std::ranges::any_of(design->mEffects,
+                        [](const auto& effect) { return effect.mId == ESM::fourCC("TELE"); }))
+                    Oblivion::playerState(world->getPlayer()).requestGrab();
                 if (update->mApplied && selfScroll && summonScripts)
                     if (const auto* effect = MWWorld::resolveOblivionScriptedScroll(store, *scroll))
                         summonScripts->dispatchSelfEffect(cast.mSpell, *effect);
@@ -2565,7 +2572,8 @@ namespace MWMechanics
                 return false;
             }
         }
-        const auto* controls = MWBase::Environment::get().getLuaManager()->getActorControls(mController.mPtr);
+        const auto* controls = player && Oblivion::holdingWithTelekinesis(*world)
+            ? nullptr : MWBase::Environment::get().getLuaManager()->getActorControls(mController.mPtr);
         // Shield block animations use the default weapon family.
         const std::string blockGroup = shield ? "blockidle" : family + "blockidle";
         const auto* blockState = service->findMeleeState(actor);

@@ -51,13 +51,19 @@ namespace MWWorld
         }
     }
 
+    bool requiresMagicProjectile(const ESM4::SpellEffect& effect)
+    {
+        // TELE is aimed at a world object. The caster owns the reach timer.
+        return effect.mRange == ESM4::SpellEffect::Target && effect.mId != ESM::fourCC("TELE");
+    }
+
     std::optional<OblivionTargetDamage> altarProjectile(
         const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming)
     {
         const auto effects = castEffects(store, key, incoming);
         const auto& definitions = store.get<ESM4::EffectSetting>();
         for (const auto& effect : effects)
-            if (effect.mRange == ESM4::SpellEffect::Target)
+            if (requiresMagicProjectile(effect))
                 for (const auto& definition : definitions)
                     if (definition.mEffectCode == effect.mId && !(definition.mFlags & ESM4::Rec_Deleted)
                         && definitions.search(definition.mId) == &definition)
@@ -89,7 +95,7 @@ namespace MWWorld
             result.mRange = std::max(result.mRange, effect.mRange);
         result.mScroll = store.search<ESM4::Book>(key) != nullptr;
         if (result.mRange > ESM4::SpellEffect::Target
-            || (price && result.mRange == ESM4::SpellEffect::Target && !altarProjectile(store, key)))
+            || (price && std::ranges::any_of(result.mEffects, requiresMagicProjectile) && !altarProjectile(store, key)))
             return {};
         if (!price || result.mScroll)
             return result;

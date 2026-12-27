@@ -1067,12 +1067,14 @@ namespace MWWorld
             // Absorb needs a second actor. Never reward a self application.
             if (ESM4::isAbsorbMagic(effect.mId) && effect.mRange != Effect::Touch)
                 return nullptr;
-            // Separate saved timers and object manipulation have their own release paths.
+            if (effect.mId == ESM::fourCC("TELE")
+                && (effect.mRange != Effect::Target || effect.mArea || !effect.mDuration))
+                return nullptr;
+            // These two use separate saved timers.
             switch (effect.mId)
             {
                 case ESM::fourCC("CHML"):
-                case ESM::fourCC("FRSH"):
-                case ESM::fourCC("TELE"): return nullptr;
+                case ESM::fourCC("FRSH"): return nullptr;
             }
             const auto* definition = ingredientEffectDefinition(store, effect.mId);
             const auto required = effect.mRange == Effect::Target ? ESM4::EffectProfile::AllowTarget
@@ -1080,10 +1082,10 @@ namespace MWWorld
             if (!definition || !definition->mData || !(definition->mData->mFlags & required)
                 || (!effect.mMagnitude && !(definition->mData->mFlags & ESM4::EffectProfile::NoMagnitude)))
                 return nullptr;
-            if (!projectile && effect.mRange == Effect::Target)
+            if (!projectile && requiresMagicProjectile(effect))
                 projectile = resolveUtilityProjectile(*definition, effect, ESM4::AV::ResistMagic).has_value();
         }
-        return range != Effect::Target || projectile ? enchantment : nullptr;
+        return projectile || std::ranges::none_of(enchantment->mEffects, requiresMagicProjectile) ? enchantment : nullptr;
     }
 
     const ESM4::SpellEffect* resolveOblivionScriptedScroll(const ESMStore& store, const ESM4::Book& book)

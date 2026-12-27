@@ -1,5 +1,8 @@
 #include "grab.hpp"
 
+#include "oblivioncombat.hpp"
+
+#include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionownership.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <games/oblivion/world/playerstate.hpp>
@@ -16,6 +19,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
+#include <components/misc/constants.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -52,6 +56,12 @@ namespace Oblivion
         }
     }
 
+    bool holdingWithTelekinesis(MWWorld::World& world)
+    {
+        const auto& held = playerState(world.getPlayer()).heldObject();
+        return held && held->mTelekinesis;
+    }
+
     void updateGrab(MWWorld::World& world, float duration)
     {
         auto& session = playerState(world.getPlayer());
@@ -71,13 +81,31 @@ namespace Oblivion
         const auto* camera = world.getRenderingManager()->getCamera();
         const osg::Vec3f direction = camera->getOrient() * osg::Vec3f(0, 1, 0);
         const osg::Vec3f eye = osg::Vec3f(camera->getPosition()) + direction * camera->getCameraDistance();
-        const float reach = world.getMaxActivationDistance();
-        const bool grabbing = input->actionIsActive(MWInput::A_Grab) && input->getControlSwitch("playercontrols")
+        const auto* combat = MWMechanics::combatService(world);
+        const float magic = combat ? Constants::UnitsPerFoot * combat->getPlayerValue(ESM4::AV::Telekinesis) : 0.f;
+        const float reach = std::max(float(world.getMaxActivationDistance()), magic);
+        const bool enabled = input->getControlSwitch("playercontrols")
             && !environment.getWindowManager()->isGuiMode() && !player.getClass().getCreatureStats(player).isDead();
-        if (pressed && grabbing && !held)
+        const bool pulling = input->actionIsActive(MWInput::A_Block);
+        const bool pushing = input->actionIsActive(MWInput::A_Use);
+        const bool release = pressed && held;
+        if (pressed && enabled && !held)
         {
-            const auto item = world.getFocusObject();
-            const float distance = world.getDistanceToFocusObject();
+            Ptr item;
+            float distance;
+            if (magic > 0)
+            {
+                MWPhysics::RayCastingResult hit;
+                if (!world.castRenderingRay(hit, camera->getPosition(), eye + direction * reach, true, false, false, {}))
+                    return;
+                item = hit.mHitObject;
+                distance = (hit.mHitPos - eye) * direction;
+            }
+            else
+            {
+                item = world.getFocusObject();
+                distance = world.getDistanceToFocusObject();
+            }
             if (!available(item, player) || distance < 0 || distance > reach)
                 return;
             const auto id = OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
@@ -87,7 +115,8 @@ namespace Oblivion
             // Keep the picked point under the cursor even on long weapons.
             const auto offset = item.getRefData().getPosition().asVec3() - (eye + direction * distance);
             model->registerPtr(item);
-            held = HeldObject{ item.getCellRef().getRefNum(), offset, std::min(distance, 96.f) };
+            held = HeldObject{ item.getCellRef().getRefNum(), offset, magic > 0 ? distance : std::min(distance, 96.f),
+                magic > 0 };
             recordOblivionGrab(world, item, definition->mValue);
         }
         if (!held)
@@ -99,11 +128,19 @@ namespace Oblivion
             return;
         }
         const auto from = item.getRefData().getPosition().asVec3();
-        if (!grabbing || (from - eye - held->mOffset).length() > reach + 64.f)
+        const bool grabbing = held->mTelekinesis ? magic > 0 && !release && !(pulling && pushing)
+                                                 : input->actionIsActive(MWInput::A_Grab);
+        if (!enabled || !grabbing || (from - eye - held->mOffset).length() > reach + 64.f)
         {
             held.reset();
             putDown(world, item);
             return;
+        }
+        if (held->mTelekinesis && (pulling || pushing))
+        {
+            constexpr float speed = 12.f * Constants::UnitsPerFoot;
+            held->mDistance = std::clamp(held->mDistance + duration * (pushing ? speed : -speed),
+                std::min(48.f, reach), reach);
         }
         // Smooth the initial lift and sweep the path so a fast camera turn
         // cannot drag an object through the far side of a door.

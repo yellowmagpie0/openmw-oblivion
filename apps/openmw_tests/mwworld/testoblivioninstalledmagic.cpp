@@ -1,5 +1,6 @@
 #include <apps/openmw/mwworld/esmstore.hpp>
 
+#include <components/esm4/common.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadspel.hpp>
@@ -17,7 +18,6 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
-#include <set>
 #include <vector>
 
 namespace
@@ -47,27 +47,22 @@ namespace
         reader.updateModIndices({ { "oblivion.esm", 0 } });
         store.loadESM4(reader, nullptr);
 
-        // Include two sources per delivery, mixed ranges, area effects,
-        // bound weapons and armor, instant cures and recoverable timers.
-        std::set<unsigned> required{ 0x15acf, 0x15adb, 0x3001b, 0x790b3, 0x849d2, 0x849d8, 0x849dc, 0x849dd, 0x849f2,
-            0x849f6, 0x849fe, 0x84ae2, 0x84ae7, 0x84aea, 0x84aee, 0x84af1, 0x84af3, 0x84af6, 0x84af7,
-            0x87295, 0x88893, 0x888ad,
-            0x888e0, 0x888e1, 0x888ef, 0x898fa, 0x898ff, 0x89900, 0x89920, 0x8ad8f, 0x9190f, 0xca11d, 0xca11f, 0xcbf7b };
+        // Count the raw BOOK flags independently so an admission failure
+        // cannot silently shrink the inventory under test.
         int total = 0;
         std::array<int, 3> available{};
         for (const auto& book : store.get<ESM4::Book>())
         {
-            const auto* enchantment = MWWorld::resolveOblivionScrollEnchantment(store, book);
-            if (!enchantment)
+            if ((book.mFlags & ESM4::Rec_Deleted) || !(book.mData.flags & ESM4::Book::Flag_Scroll)
+                || book.mEnchantment.isZeroOrUnset())
                 continue;
             SCOPED_TRACE(book.mFullName);
             ++total;
+            const auto* enchantment = MWWorld::resolveOblivionScrollEnchantment(store, book);
+            ASSERT_TRUE(enchantment);
             const auto cast = MWMechanics::resolvePlayerScrollCast(store, book);
-            EXPECT_EQ(bool(cast), MWWorld::supportsOblivionScrollCast(store, book));
-            if (required.erase(book.mId.mIndex))
-            {
-                EXPECT_TRUE(cast);
-            }
+            EXPECT_TRUE(MWWorld::supportsOblivionScrollCast(store, book));
+            EXPECT_TRUE(cast);
             if (!cast)
                 continue;
             const auto delivery = std::ranges::max_element(
@@ -79,13 +74,19 @@ namespace
             EXPECT_EQ(cast->mTouch, delivery == ESM4::SpellEffect::Touch);
             if (cast->mAimed && !MWWorld::resolveOblivionScrollProjectile(store, book))
             {
-                EXPECT_TRUE(MWWorld::altarProjectile(store, ESM::FormKey::content("Oblivion.esm", book.mId.mIndex)));
+                const bool telekinesis = enchantment->mEffects.size() == 1
+                    && enchantment->mEffects.front().mId == ESM::fourCC("TELE");
+                const auto key = ESM::FormKey::content("Oblivion.esm", book.mId.mIndex);
+                EXPECT_EQ(bool(MWWorld::altarProjectile(store, key)), !telekinesis);
             }
         }
         RecordProperty("scrolls", total);
         RecordProperty("self", available[ESM4::SpellEffect::Self]);
         RecordProperty("touch", available[ESM4::SpellEffect::Touch]);
         RecordProperty("target", available[ESM4::SpellEffect::Target]);
-        EXPECT_TRUE(required.empty()) << "Expected scrolls missing from the installed master";
+        EXPECT_EQ(total, 307);
+        EXPECT_EQ(available[ESM4::SpellEffect::Self], 112);
+        EXPECT_EQ(available[ESM4::SpellEffect::Touch], 91);
+        EXPECT_EQ(available[ESM4::SpellEffect::Target], 104);
     }
 }
