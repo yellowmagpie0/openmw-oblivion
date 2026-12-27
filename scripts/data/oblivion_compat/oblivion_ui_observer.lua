@@ -96,6 +96,14 @@ function ui.recovery(segment)
     end
 end
 
+-- A patrol can reach the player before the two rats on the other side
+-- of the corner. Keep the original target unless an attacker is closer.
+function ui.westThreat(target, distance)
+    local patrol, d = nearest({0x38175, 0x38176, 0x38818}, math.min(distance or 170, 170))
+    if patrol then return patrol, d end
+    return target, distance
+end
+
 function ui.rat(segment, original, id)
     if segment == 24 or segment == 25 then
         local first, second = object(0x38174), object(0x159832)
@@ -152,6 +160,9 @@ function ui.ratGoal(segment, rat, distance)
             if p.y < 4090 then goal = vec(-198, 4140, p.z + 96)
             elseif p.y < 4195 then goal = vec(-131, 4250, p.z + 96) end
         end
+    elseif segment == 15 and r.y > 4380 and p.y < 4320 and distance > 170 then
+        if p.x > -650 then goal = vec(-711, 4180, p.z + 100)
+        else goal = vec(-718, 4380, p.z + 100) end
     elseif segment == 16 and p.x > -2700 and r.x < -2700 and distance > 150 then
         if p.y < 4420 and p.z < -290 then goal = vec(-2500, 4515, p.z + 100)
         elseif p.y >= 4420 or p.z < -290 then goal = vec(-2765, 4508, p.z + 100) end

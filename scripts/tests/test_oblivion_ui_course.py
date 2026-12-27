@@ -215,6 +215,18 @@ local south = ui.westApproach(1, start)
 assert(south.x > -160 and south.y < 3790)
 player.position = vec(-161, 3652, -258)
 assert(ui.westApproach(1, start).x == start.x)
+player.position = vec(-573, 4244, -246)
+local distant = {position=vec(-619, 4469, -245)}
+rat = {position=vec(-644, 4207, -253), isValid=function() return true end}
+local near, distance = ui.westThreat(distant, 230)
+assert(near == rat and distance < 90)
+assert(ui.ratGoal(15, near, distance).x == rat.position.x)
+assert(ui.westThreat(distant, 62) == distant)
+rat = nil
+assert(ui.westThreat(nil, nil) == nil)
+assert(ui.ratGoal(15, distant, 230).x < -650)
+player.position = vec(-701, 4205, -252)
+assert(ui.ratGoal(15, distant, 270).y > 4320)
 local nearby = package.loaded['openmw.nearby']
 local goblin = {position = vec(5769, 3770, -445)}
 local result = {hit=true}

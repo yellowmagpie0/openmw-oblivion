@@ -102,7 +102,10 @@ def targets(parts):
         replacement = f"local goal\n goal,distance=ui.ratGoal({n},rat,distance)\n local x,y,f=aim(goal)"
         parts[n] = text[:start] + change(text[start:], marker, replacement)
     marker = "local nearThreat=target and distance<=350"
-    text = change(parts[15], marker, marker + "\n print('UI rat '..(target and distance<=170 and 'fight' or 'approach'))")
+    text = change(parts[15], marker, "target,distance=ui.westThreat(target,distance)\n " + marker
+                  + "\n print('UI rat '..(target and distance<=170 and 'fight' or 'approach'))")
+    text = change(text, "if nearThreat then approach=target.position+util.vector3(0,0,35)",
+                  "if nearThreat then approach=ui.ratGoal(15,target,distance)")
     text = change(text, "approach=util.vector3(points[step].x,points[step].y,self.position.z+100)",
                   "approach=ui.westApproach(step,points[step])")
     parts[15] = change(text, "if movingTime>=.25 or (target and distance<=150) or cleared then",
