@@ -864,7 +864,7 @@ namespace MWGui
         const auto current = mRuntime->mGuiModeStates.find(getMode());
         const bool standaloneWindow = mMenuAssets && current != mRuntime->mGuiModeStates.end()
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
-        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || mainmenucover);
+        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu));
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideHud);

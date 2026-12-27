@@ -29,6 +29,20 @@
 
 namespace Oblivion::Ui
 {
+    namespace
+    {
+        bool hasTemporaryClass(const MWWorld::ESMStore& store, ESM::RefId classId)
+        {
+            std::uint32_t temporary = ESM4::DefaultTemporaryClass;
+            for (const auto& setting : store.get<ESM4::GameSetting>())
+                if (Misc::StringUtils::ciEqual(setting.mEditorId, ESM4::TemporaryClassSetting))
+                    if (auto* value = std::get_if<std::int32_t>(&setting.mData))
+                        temporary = std::bit_cast<std::uint32_t>(*value);
+            const auto id = store.resolveEsm4RuntimeFormId(temporary);
+            return id && classId == ESM::RefId(*id);
+        }
+    }
+
     std::string textSetting(const MWWorld::ESMStore& store, std::string_view key)
     {
         const auto& settings = store.get<ESM4::GameSetting>();
@@ -127,6 +141,10 @@ namespace Oblivion::Ui
             result[2] = { cls->mFullName, cls->mDesc, cls->mIcon };
         else if (const auto* custom = store.get<ESM::Class>().search(npc.mClass))
             result[2] = { custom->mName, custom->mDescription, {} };
+        // During the tutorial both unchosen fields use the placeholder
+        // supplied by the character generation class in the master.
+        if (world.getPlayer().getBirthSign().empty() && hasTemporaryClass(store, npc.mClass))
+            result[1].mName = result[2].mName;
         return result;
     }
 
@@ -137,14 +155,8 @@ namespace Oblivion::Ui
         const auto& stats = player.getClass().getNpcStats(player);
         const auto classId = player.get<ESM::NPC>()->mBase->mClass;
         const auto& ids = MWWorld::oblivionSkillIds();
-        std::uint32_t temporary = ESM4::DefaultTemporaryClass;
-        for (const auto& setting : store.get<ESM4::GameSetting>())
-            if (Misc::StringUtils::ciEqual(setting.mEditorId, ESM4::TemporaryClassSetting))
-                if (auto* value = std::get_if<std::int32_t>(&setting.mData))
-                    temporary = std::bit_cast<std::uint32_t>(*value);
         std::set<unsigned> majors;
-        const auto id = store.resolveEsm4RuntimeFormId(temporary);
-        if (!id || classId != ESM::RefId(*id))
+        if (!hasTemporaryClass(store, classId))
         {
             if (const auto* cls = store.get<ESM4::Class>().search(classId))
                 majors.insert(cls->mData.mMajorSkills.begin(), cls->mData.mMajorSkills.end());
