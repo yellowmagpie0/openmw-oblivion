@@ -57,7 +57,8 @@ def build_scenario(profile: str, resume: bool) -> dict:
 
     def wait(pattern):
         actions.append({"type": "wait_log", "pattern": pattern, "timeout_seconds": 150})
-        expected.append(pattern)
+        if pattern not in expected:
+            expected.append(pattern)
 
     def delay(seconds):
         actions.append({"type": "sleep", "seconds": seconds})
@@ -125,7 +126,11 @@ def build_scenario(profile: str, resume: bool) -> dict:
     snap("wait-cancel")
     for shortcut, screen in (("F1", "stats"), ("F2", "inventory"), ("F3", "magic"), ("F4", "map")):
         key(shortcut)
-        snap(screen)
+        # Cold preview creation may still be assembling the paper doll
+        # when the shortcut returns. Wait for the actual page layout and
+        # let its first frame reach the private X server before capture.
+        wait(f"TES4 UI text check: menu={screen}menu labels=[1-9]")
+        snap(screen, 1.25 if screen == "stats" else 0.65)
     key("Tab")
     key("j")
     snap("journal")

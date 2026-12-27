@@ -70,6 +70,15 @@ class OblivionUiReplayTest(unittest.TestCase):
             for menu in ("statsmenu", "inventorymenu", "magicmenu", "mapmenu", extra):
                 self.assertIn("TES4 UI text check: menu=" + menu + " labels=", required)
 
+    def test_page_captures_follow_the_first_visible_layout_of_each_player_page(self):
+        for resume in (False, True):
+            actions = ui.build_scenario("scaled", resume)["actions"]
+            for page in ("stats", "inventory", "magic", "map"):
+                index = next(i for i, action in enumerate(actions) if action.get("name") == page + ".png")
+                self.assertEqual(actions[index - 2]["type"], "wait_log")
+                self.assertIn("menu=" + page + "menu labels=[1-9]", actions[index - 2]["pattern"])
+                self.assertEqual(actions[index - 1]["type"], "sleep")
+
     def test_controller_route_uses_isolated_sdl_input_and_exercises_remap_and_restore(self):
         for profile in ui.PROFILES:
             run = ui.build_controller_scenario(profile)
