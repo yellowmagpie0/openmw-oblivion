@@ -158,6 +158,10 @@ def build_scenario(profile: str, resume: bool) -> dict:
             key("Down")
             key("Down")
             key("Return")
+            snap("swapped")
+            key("Return")
+            key("Down")
+            key("Return")
             snap("bindings")
             key("Right")
             snap("gamepad")
@@ -261,6 +265,68 @@ def build_focus_scenario(profile: str) -> dict:
     return run
 
 
+def build_controller_scenario(profile: str) -> dict:
+    """Send real SDL controller events without touching the host's input devices."""
+    run = build_scenario(profile, True)
+    ready = "M10 native music state music/dungeon"
+    actions = [
+        {"type": "wait_log", "pattern": ready, "timeout_seconds": 180, "abort_on_failure": True},
+        {"type": "focus_window", "name": "OpenMW"},
+        {"type": "sleep", "seconds": 6},
+    ]
+
+    def press(buttons, name=None, settle=0.5):
+        for button in buttons.split():
+            actions.extend([{"type": "gamepad_button", "value": button},
+                            {"type": "sleep", "seconds": 0.35}])
+        if name:
+            # F12 would switch the input device and interfere with capture.
+            actions.extend([{"type": "sleep", "seconds": settle},
+                            {"type": "screenshot", "capture": "xvfb", "name": name + ".png",
+                             "minimum_entropy": 0.02}])
+
+    press("b", "inventory", 5)
+    press("y", "wheel")
+    press("dpad_right", "slot")
+    press("b rightshoulder", "magic", 1.5)
+    press("rightshoulder", "map", 1.5)
+    press("rightshoulder", "stats", 1.5)
+    press("b start", "pause")
+    # The save is loaded from the sibling profile. This private user
+    # directory is empty, so the pause menu skips its disabled Load row.
+    press("dpad_down dpad_down a", "options")
+    press("dpad_down dpad_down dpad_down a", "controller")
+    press("dpad_right dpad_down dpad_left dpad_down a dpad_down a", "changed")
+    press("a x", "buttons")
+    # Releasing A must not complete the capture. Reassign Activate to Y,
+    # check Jump lost its former binding, then restore the defaults.
+    press("a", "detect")
+    press("y", "remapped")
+    press("y", "confirm")
+    press("a", "defaults")
+    press("dpad_down " * 8, "scroll")
+    press("b b")
+    # Switch devices on the same event that chooses Controls.
+    actions.extend([{"type": "key", "value": "Return"}, {"type": "sleep", "seconds": 0.9},
+                    {"type": "screenshot", "capture": "xvfb", "name": "keyboard.png", "minimum_entropy": 0.02}])
+    press("b b dpad_down dpad_down dpad_down a dpad_up")
+    # Exit takes effect on the press. The process can finish before polling
+    # a release event, so require a receipt for this final press alone.
+    actions.append({"type": "key_down", "value": "Return"})
+
+    config = run["files"][0]
+    config["content"] = config["content"].replace("{profile_dir}/user", "{output}/userdata")
+    run["name"] = f"oblivion-ui-{profile}-controller"
+    run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
+    run["sdl_xvfb_input"] = True
+    run["virtual_gamepad"] = "sdl"
+    run["expected_log"] = ["Selected game profile: oblivion", ready, "Quitting peacefully",
+                           *text_checks("quickkeysmenu", "pausemenu", "optionsmenu", "xcontrolsmenu",
+                                        "controlsmenu", "messagemenu")]
+    run["actions"] = actions
+    return run
+
+
 def _screen_crop(folder: Path, profile: str):
     from PIL import Image
 
@@ -295,6 +361,35 @@ def _parchment_fraction(region):
             r, g, b = pixels[x, y]
             total += r > 175 and g > 135 and r > b + 20
     return total / (region.width * region.height)
+
+
+def inspect_controller(folder: Path, profile: str) -> dict:
+    crop = _screen_crop(folder, profile)
+    width, height, _ = PROFILES[profile]
+    right = width / min(width / 1280, height / 960)
+    results = {}
+
+    def changed(name, first, second, box, centered=True):
+        value = _difference(crop(first, box, centered), crop(second, box, centered))
+        if value < 8:
+            raise ValueError(f"No visible change in {name} from {first} to {second}")
+        results[name] = round(value, 2)
+
+    changed("wheel-selection", "wheel", "slot", (right - 337, 321, right - 227, 426), False)
+    changed("toggles", "controller", "changed", (108, 464, 205, 590))
+    changed("list", "buttons", "scroll", (-256, 299, 222, 665))
+    changed("device", "controller", "keyboard", (-190, 219, 185, 608))
+    # Sample the image bounds separately. A new focus highlight or caption
+    # alone must not pass the check for transferring a button between rows.
+    icons = {"activate": (163, 298, 214, 348), "jump": (163, 617, 214, 667)}
+    changed("capture", "buttons", "detect", icons["activate"])
+    for action, box in icons.items():
+        changed(action, "buttons", "remapped", box)
+        restored = _difference(crop("buttons", box, True), crop("defaults", box, True))
+        if restored > 2:
+            raise ValueError(f"Defaults did not restore the {action} icon")
+        results[action + "-restored"] = round(restored, 2)
+    return results
 
 
 def _tint_fraction(region):
@@ -393,6 +488,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool) -> dict:
     for name in ("options", "gameplay", "video", "resolutions", "audio", "controls", "bindings", "gamepad"):
         parchment(name, (-200, 281, 200, 652), 0.5, centered=True)
     different("resolutions", "resolutions-back", (-90, 653, 74, 716), True)
+    different("controls", "swapped", (76, 516, 164, 576), True)
     different("bindings", "gamepad", (-108, 198, 108, 253), True)
     # Sample a strip of the prison wall clear of the paper and avatar.
     for name in ("wait", "stats", "inventory", "magic", "pause", "wait-cancel", "reload" if resume else "quest"):
@@ -401,6 +497,11 @@ def inspect_pages(folder: Path, profile: str, resume: bool) -> dict:
         if (tinted and fraction < 0.80) or (not tinted and fraction > 0.15):
             raise ValueError(f"Unexpected {name} background tint coverage {fraction:.2%}")
         results[name + "-tint"] = round(fraction, 3)
+    for name in ("wait", "pause", "options"):
+        fraction = _tint_fraction(crop(name, (70, 859, 510, 941)))
+        if fraction < 0.9:
+            raise ValueError(f"HUD still visible under {name}")
+        results[name + "-hud-hidden"] = round(fraction, 3)
     width, height, _ = PROFILES[profile]
     screen_width = width / min(width / 1280, height / 960)
     for name in ("stats", "inventory", "magic"):
@@ -495,6 +596,14 @@ def main() -> int:
             if not result["passed"]:
                 raise ValueError(f"See {root / 'focus/scenario.json'}")
             run["navigation"] = inspect_focus(root / "focus", name)
+            controller = root / "controller.json"
+            controller.write_text(json.dumps(build_controller_scenario(name), indent=2) + "\n")
+            print(f"Running {name} SDL controller navigation and remapping", flush=True)
+            result = oblivion_compat.run_scenario(controller, root / "controller", {**variables, "save": str(saves[0])})
+            run["controller"] = result["passed"]
+            if not result["passed"]:
+                raise ValueError(f"See {root / 'controller/scenario.json'}")
+            run["bindings"] = inspect_controller(root / "controller", name)
             if check_save(saves[0]) != run["save"]:
                 raise ValueError("Menu navigation changed the saved character")
         report["passed"] = True

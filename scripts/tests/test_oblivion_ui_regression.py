@@ -24,7 +24,8 @@ class OblivionUiReplayTest(unittest.TestCase):
                 return self
 
         def sample(name, box, centered=False):
-            tinted = name in ("wait", "stats", "inventory", "magic", "pause") and box[1] == 24
+            tinted = ((name in ("wait", "stats", "inventory", "magic", "pause") and box[1] == 24)
+                      or (name in ("wait", "pause", "options") and box[1] == 859))
             if (name, box[1]) == fault:
                 tinted = not tinted
             return Patch(name, (142, 121, 82) if tinted else (100, 100, 109))
@@ -34,6 +35,7 @@ class OblivionUiReplayTest(unittest.TestCase):
 
         for fault, failure in ((("stats", 24), "stats background tint"),
                                (("wait-cancel", 24), "wait-cancel background tint"),
+                               (("pause", 859), "HUD still visible under pause"),
                                (("inventory", 288), "character preview on inventory")):
             with self.subTest(fault=fault), mock.patch.object(ui, "_screen_crop", return_value=sample), \
                     mock.patch.object(ui, "_difference", return_value=30), \
@@ -44,12 +46,32 @@ class OblivionUiReplayTest(unittest.TestCase):
     def test_each_run_requires_text_measurements_and_rejects_clipped_labels(self):
         for run, extra in ((ui.build_scenario("wide", False), "questaddedmenu"),
                            (ui.build_scenario("standard", True), "mainmenu"),
+                           (ui.build_controller_scenario("wide"), "xcontrolsmenu"),
                            (ui.build_focus_scenario("scaled"), "magicpopupmenu")):
             self.assertEqual(run["environment"]["OPENMW_OBLIVION_UI_AUDIT"], "1")
             self.assertIn("TES4 UI text overflow", run["forbidden_log"])
             required = " ".join(run["expected_log"])
             for menu in ("statsmenu", "inventorymenu", "magicmenu", "mapmenu", extra):
                 self.assertIn("TES4 UI text check: menu=" + menu + " labels=", required)
+
+    def test_controller_route_uses_isolated_sdl_input_and_exercises_remap_and_restore(self):
+        for profile in ui.PROFILES:
+            run = ui.build_controller_scenario(profile)
+            self.assertTrue(run["sdl_xvfb_input"])
+            self.assertEqual(run["virtual_gamepad"], "sdl")
+            self.assertIn('user-data="{output}/userdata"', run["files"][0]["content"])
+            self.assertIn("--load-savegame={save}", run["command"])
+            self.assertIn("TES4 UI text check: menu=quickkeysmenu labels=[1-9]", run["expected_log"])
+            self.assertIn("TES4 UI text check: menu=controlsmenu labels=[1-9]", run["expected_log"])
+            events = [a for a in run["actions"] if a["type"] in ("key", "gamepad_button", "screenshot")]
+            self.assertTrue(all(a["capture"] == "xvfb" for a in events if a["type"] == "screenshot"))
+            screens = [a["name"] for a in events if a["type"] == "screenshot"]
+            self.assertEqual(screens, [name + ".png" for name in (
+                "inventory", "wheel", "slot", "magic", "map", "stats", "pause", "options", "controller",
+                "changed", "buttons", "detect", "remapped", "confirm", "defaults", "scroll", "keyboard")])
+            previous = {a["name"]: events[i - 1]["value"] for i, a in enumerate(events) if a["type"] == "screenshot"}
+            self.assertEqual([previous[x + ".png"] for x in ("detect", "remapped", "confirm", "defaults", "keyboard")],
+                             ["a", "y", "y", "a", "Return"])
 
     def test_focused_close_visits_every_tab_and_exits_while_hovering(self):
         for profile in ui.PROFILES:
@@ -101,7 +123,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertEqual(screens[start:], [f"{page}.png" for page in (
                         "wait", "wait-max", "wait-cancel", "stats", "inventory", "magic", "map", "journal",
                         "pause", "options", "gameplay", "video", "resolutions", "resolutions-back", "audio",
-                        "controls", "bindings", "gamepad", "quit")])
+                        "controls", "swapped", "bindings", "gamepad", "quit")])
                     self.assertIn("Quitting peacefully", run["expected_log"])
 
     def test_reject_incomplete_and_wrong_character_saves(self):
