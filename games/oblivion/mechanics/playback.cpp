@@ -1,5 +1,8 @@
 #include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
+#include <games/oblivion/scene/oblivioneffectshader.hpp>
+#include <components/esm4/loadefsh.hpp>
+#include <components/misc/constants.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/actiontiming.hpp>
@@ -185,6 +188,8 @@ namespace MWMechanics
     class CharacterController::SessionPlayback final : public CharacterPlayback
     {
         CharacterController& mController;
+        bool mLifeDetected = false;
+        bool mDetectionShaderFailed = false;
         bool updateOblivionWeaponState(float duration);
         bool updateOblivionSpellCast(float duration);
         bool updateOblivionCreatureSpellCast(MWWorld::World& world, float duration);
@@ -231,7 +236,57 @@ namespace MWMechanics
 
         static constexpr bool sVerticalLaunch = true;
 
-        void update(float duration) override { mController.updateFrame(*this, duration); }
+        void update(float duration) override
+        {
+            mController.updateFrame(*this, duration);
+            updateLifeDetection(duration);
+        }
+
+        void updateLifeDetection(float duration)
+        {
+            const auto& actor = mController.mPtr;
+            if (!mController.mAnimation || mDetectionShaderFailed || !actor.isInCell()
+                || (actor.getType() != ESM::REC_NPC_4 && actor.getType() != ESM::REC_CREA4))
+                return;
+            auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+            const auto* combat = world ? MWMechanics::combatService(*world) : nullptr;
+            if (!combat || !combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
+                return;
+            const float range = combat->getPlayerValue(ESM4::AV::DetectLifeRange) * Constants::UnitsPerFoot;
+            if (range <= 0 && !mLifeDetected)
+                return;
+            auto* model = mController.mAnimation->getObjectRoot();
+            if (!model)
+                return;
+            // LifeDetected is the through-wall particle effect on the living
+            // subject. The spell's own hit art belongs to the caster.
+            constexpr std::string_view id = "LifeDetected";
+            const auto player = world->getPlayerPtr();
+            if (range <= 0 || actor == player || !actor.getRefData().isEnabled()
+                || (player.getRefData().getPosition().asVec3() - actor.getRefData().getPosition().asVec3()).length2()
+                    > range * range || actor.getClass().getCreatureStats(actor).isDead())
+            {
+                if (mLifeDetected)
+                    MWRender::removeOblivionParticleShader(*model, id);
+                mLifeDetected = false;
+                return;
+            }
+            const auto key = world->getStore().findEsm4FormKey(id);
+            const auto* shader = key ? world->getStore().search<ESM4::EffectShader>(*key) : nullptr;
+            if (!shader || (shader->mFlags & ESM4::Rec_Deleted))
+                return;
+            try
+            {
+                MWRender::advanceOblivionParticleShader(*model, id, *shader,
+                    *MWBase::Environment::get().getResourceSystem(), 0, duration);
+                mLifeDetected = true;
+            }
+            catch (const std::exception& error)
+            {
+                mDetectionShaderFailed = true;
+                Log(Debug::Warning) << "Cannot display LifeDetected: " << error.what();
+            }
+        }
         void cancel() override { cancelOblivionCombatInput(); }
         void persist() const override { persistOblivionMeleeProgress(); }
         void beginFrame() { mOblivionBowOwnsFrameClock = false; }

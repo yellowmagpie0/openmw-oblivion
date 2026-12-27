@@ -191,6 +191,26 @@ namespace
         EXPECT_EQ(maximum(AV::DefendBonus), 0);
     }
 
+    TEST_F(TimedApplications, HuntersSightExpiresWithoutRemovingWornLifeDetection)
+    {
+        const std::array<SpellEffect, 1> worn{ { { ESM::fourCC("DTCT"), 120, 0, 0, 0, 0, {} } } };
+        const std::array<SpellEffect, 2> sight{ {
+            { ESM::fourCC("DTCT"), 100, 0, 30, 0, 0, {} },
+            { ESM::fourCC("NEYE"), 0, 0, 30, 0, 0, {} },
+        } };
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Apparel, worn));
+        const auto spell = ESM::FormKey::content("Oblivion.esm", 0x3beda);
+        ASSERT_TRUE(applyTimedMagic(mActor, spell, MagicOrigin::Spell, sight));
+        advanceTimedMagic(mActor, 29.f, false);
+        EXPECT_EQ(maximum(AV::DetectLifeRange), 220);
+        EXPECT_EQ(maximum(AV::NightEyeBonus), 1);
+        advanceTimedMagic(mActor, 1.f, false);
+        EXPECT_EQ(maximum(AV::DetectLifeRange), 120);
+        EXPECT_EQ(maximum(AV::NightEyeBonus), 0);
+        removeTimedMagic(mActor, mSource, MagicOrigin::Apparel);
+        EXPECT_EQ(maximum(AV::DetectLifeRange), 0);
+    }
+
     TEST_F(TimedApplications, UnknownAndInvalidEffectsDoNotApplyPartialMixtures)
     {
         const std::array<SpellEffect, 2> effects{ {
