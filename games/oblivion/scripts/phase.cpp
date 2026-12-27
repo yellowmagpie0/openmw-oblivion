@@ -5,6 +5,7 @@
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/maintenance.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
+#include "trespass.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
@@ -175,6 +176,8 @@ namespace MWWorld
         if (secondsPassed > 0 && (mElapsed == 0 || std::floor(mElapsed * 4) != std::floor((mElapsed + secondsPassed) * 4)))
         {
             discoverMapMarkers();
+            const double ticks = std::floor((mElapsed + secondsPassed) * 4) - std::floor(mElapsed * 4);
+            updateTrespassWarnings(mWorld, static_cast<float>(ticks > 0 ? ticks / 4 : secondsPassed));
             checkForArrest();
         }
         mElapsed += secondsPassed;

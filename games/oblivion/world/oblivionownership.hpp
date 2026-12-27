@@ -20,6 +20,8 @@ namespace MWWorld
     bool isOblivionPeacefulNpc(World& world, const Ptr& actor);
     void recordOblivionProvocation(World& world, const Ptr& victim);
     void reportOblivionMurder(World& world);
+    float oblivionCrimeAlarmRadius(const World& world);
+    void reportOblivionTrespass(World& world);
     bool oblivionTakingIsTheft(World& world, const ConstPtr& target);
     void recordOblivionHorseTheft(World& world, const Ptr& horse);
     void recordOblivionTheft(World& world, const Ptr& source, const Ptr& item, int count);

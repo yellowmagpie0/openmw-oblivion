@@ -140,6 +140,15 @@ namespace MWWorld
         return received;
     }
 
+    float oblivionCrimeAlarmRadius(const World& world)
+    {
+        const auto& store = world.getStore();
+        const auto setting = store.findEsm4FormKey("iCrimeAlarmRecDistance");
+        const auto* record = setting ? store.search<ESM4::GameSetting>(*setting) : nullptr;
+        const auto* radius = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
+        return radius ? static_cast<float>(*radius) : 10000.f;
+    }
+
     namespace
     {
         void reportObservedCrime(World& gameWorld, ESM4::CrimeOffense offense, int value = 0,
@@ -152,11 +161,8 @@ namespace MWWorld
             std::set<Ptr> followers;
             if (mechanics)
             {
-                const auto setting = store.findEsm4FormKey("iCrimeAlarmRecDistance");
-                const auto* record = setting ? store.search<ESM4::GameSetting>(*setting) : nullptr;
-                const auto* radius = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
                 mechanics->getActorsInRange(player.getRefData().getPosition().asVec3(),
-                    radius ? static_cast<float>(*radius) : 10000.f, neighbors);
+                    oblivionCrimeAlarmRadius(gameWorld), neighbors);
                 mechanics->getActorsSidingWith(player, followers);
             }
             // An idle defender can identify the attacker at contact before
@@ -240,6 +246,12 @@ namespace MWWorld
     void reportOblivionMurder(World& world)
     {
         reportObservedCrime(world, ESM4::CrimeOffense::Murder);
+    }
+
+    void reportOblivionTrespass(World& world)
+    {
+        ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::Trespasses);
+        reportObservedCrime(world, ESM4::CrimeOffense::Trespass);
     }
 
     namespace

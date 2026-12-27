@@ -15,6 +15,7 @@
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
+#include <games/oblivion/state/trespass.hpp>
 /*
   Copyright (C) 2026 OpenMW contributors
 
@@ -2259,7 +2260,10 @@ namespace MWMechanics
                                : ESM4::ConditionValue::missing();
             }
             if (function == "GetTrespassWarningLevel")
-                return value(-1.0);
+            {
+                auto* state = MWWorld::activeSnapshot(mWorld);
+                return value(state ? ESM4::TrespassVisit(state->mPlayer).warningLevel(subjectKey) : -1);
+            }
             if (function == "GetScriptVariable")
             {
                 if (parameterKey.isNull())
@@ -3201,7 +3205,10 @@ namespace MWMechanics
                                : ESM4::ConditionValue::missing();
             }
             if (function == "GetTrespassWarningLevel")
-                return value(-1.0); // No transient trespass package is installed; see unloaded query above.
+            {
+                auto* state = MWWorld::activeSnapshot(mWorld);
+                return value(state ? ESM4::TrespassVisit(state->mPlayer).warningLevel(subjectKey) : -1);
+            }
             if (function == "GetScriptVariable")
             {
                 if (parameterKey.isNull())

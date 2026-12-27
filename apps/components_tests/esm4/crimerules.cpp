@@ -4,6 +4,7 @@
 
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <games/oblivion/rules/factionrules.hpp>
+#include <games/oblivion/state/trespass.hpp>
 #include <components/esm4/loadgmst.hpp>
 
 #include <array>
@@ -12,6 +13,41 @@
 #include <random>
 #include <vector>
 #include <stdexcept>
+
+TEST(ESM4CrimeRules, TrespassWarningsFollowTheVisitAcrossSavesAndChangingSpeakers)
+{
+    ESM4::RuntimePlayerState player;
+    player.mActorValues["pc_misc_stat.30"] = 7;
+    const auto room = ESM::FormKey::content("base.esm", 0x100);
+    const auto first = ESM::FormKey::content("base.esm", 0x101);
+    const auto second = ESM::FormKey::content("extra.esp", 0x102);
+    ESM4::TrespassVisit visit(player);
+    visit.enter(room);
+    EXPECT_EQ(visit.warningLevel(first), -1);
+    visit.setSpeaker(first, 0);
+    EXPECT_EQ(visit.warningLevel(first), 0);
+    EXPECT_EQ(visit.warningLevel(second), -1);
+    visit.setSpeaker(first, 1);
+    visit.setTimer(12.f);
+    auto restored = player;
+    ESM4::TrespassVisit resumed(restored);
+    resumed.enter(room);
+    EXPECT_EQ(resumed.warningLevel(first), 1);
+    EXPECT_EQ(resumed.timer(), 12.f);
+    resumed.setSpeaker(second, resumed.count());
+    EXPECT_EQ(resumed.warningLevel(first), -1);
+    EXPECT_EQ(resumed.warningLevel(second), 1);
+    resumed.setSpeaker(second, ESM4::TrespassVisit::sEscalated);
+    EXPECT_EQ(resumed.warningLevel(second), -1);
+    resumed.enter(room);
+    EXPECT_EQ(resumed.count(), ESM4::TrespassVisit::sEscalated);
+    resumed.enter(ESM::FormKey::content("base.esm", 0x200));
+    EXPECT_EQ(resumed.count(), 0);
+    EXPECT_EQ(resumed.timer(), 0.f);
+    resumed.leave();
+    EXPECT_EQ(restored.mActorValues.size(), 1u);
+    EXPECT_EQ(restored.mActorValues.at("pc_misc_stat.30"), 7);
+}
 
 TEST(ESM4CrimeRules, BaseFinesPreserveFractionalTheftAndNativeOffenseValues)
 {

@@ -107,6 +107,7 @@ add_library(oblivion-resources STATIC
     state/runtimestate.cpp
     state/runtimestate.hpp
     state/miscstats.hpp
+    state/trespass.hpp
     state/playerfencing.hpp
     state/codec.cpp
     state/crimecontractsio.hpp
@@ -334,6 +335,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scripts/oblivionscriptmanager.hpp
         scripts/phase.cpp
         scripts/prison.cpp
+        scripts/trespass.cpp
+        scripts/trespass.hpp
         scripts/worldcommands.cpp
         scripts/visualabilities.cpp
         scripts/visualabilities.hpp
