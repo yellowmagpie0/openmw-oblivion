@@ -1080,6 +1080,9 @@ namespace MWWorld
         const auto* book = world.getStore().get<ESM4::Book>().search(scroll);
         if (!cast || cast->mSpell != scroll || cast->mReleased || cast->mCost != 0
             || !life || life->mPhase != ESM4::ActorLifePhase::Alive || !current || !book) return false;
+        if (const auto* script = resolveOblivionScriptedScroll(world.getStore(), *book))
+            return world.getScriptsEnabled() && scriptHost(*native)
+                && scriptHost(*native)->supportsStartEffect(script->mScriptEffect->mScript);
         if (const auto* enchantment = resolveOblivionTimedScroll(world.getStore(), *book))
             return applyPlayerMagic(*native, world.getPlayerPtr(), scroll, ESM4::MagicOrigin::Scroll, enchantment->mEffects);
         if (const auto summon = resolvePlayerSummon(world.getStore(), scroll))
@@ -1163,6 +1166,10 @@ namespace MWWorld
         const auto* book = store.get<ESM4::Book>().search(item.getCellRef().getRefId());
         const auto key = store.get<ESM4::Book>().findFormKey(item.getCellRef().getRefId());
         if (!book || !key || cast.mSpell != *key || !supportsOblivionScrollCast(store, *book)) return false;
+        if (const auto* effect = resolveOblivionScriptedScroll(store, *book);
+            effect && (!world.getScriptsEnabled() || !scriptHost(*native)
+                || !scriptHost(*native)->supportsStartEffect(effect->mScriptEffect->mScript)))
+            return false;
         auto& inventory = actor.getClass().getInventoryStore(actor);
         if (item.getContainerStore() != &inventory) return false;
         MWBase::Environment::get().getWorldModel()->registerPtr(item);

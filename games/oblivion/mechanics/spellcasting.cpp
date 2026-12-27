@@ -1024,6 +1024,9 @@ namespace MWWorld
         return resolveUtilityProjectile(*ingredientEffectDefinition(store, health->mId), *health, 0);
     }
 
+    static std::vector<Ptr> areaRecipients(const ESMStore& store, const ESM::FormKey& cellKey,
+        const osg::Vec3f& position, float radius, const Ptr& directHit, const Ptr& caster);
+
     bool World::Game::castScriptedUtilitySpell(World& gameWorld, const Ptr& source, const ESM::FormKey& spellKey, const Ptr& target)
     {
         const bool targetsPlayer = target == gameWorld.getPlayerPtr();
@@ -1033,6 +1036,35 @@ namespace MWWorld
         if (source.getType() == ESM::REC_NPC_4
             && (!source.getRefData().isEnabled() || source.getClass().getCreatureStats(source).isDead()))
             return true;
+        // A scripted scroll can move a marker onto the player, then have the
+        // marker cast an area spell. Run the installed effect on each subject.
+        // Its own conditions decide which actors change and which quest runs.
+        if (targetsPlayer && source.getCell() == target.getCell() && gameWorld.getScriptsEnabled()
+            && (source == target || source.getType() == ESM::REC_STAT4))
+        {
+            const auto* spell = gameWorld.mStore.search<ESM4::Spell>(spellKey);
+            if (spell && !(spell->mFlags & ESM4::Rec_Deleted) && spell->mData && spell->mEffects.size() == 1)
+            {
+                const auto& effect = spell->mEffects.front();
+                if (source == target && spell->mData->mType == ESM4::SpellData::Spell
+                    && effect.mId == ESM::fourCC("DGAT") && effect.mRange == ESM4::SpellEffect::Self
+                    && !effect.mArea && !effect.mDuration && !effect.mScriptEffect)
+                    return applyPlayerMagic(gameWorld, target, spellKey, ESM4::MagicOrigin::Spell, spell->mEffects);
+                auto* scripts = scriptHost(gameWorld);
+                if (source != target && spell->mData->mType == ESM4::SpellData::LesserPower
+                    && effect.mId == ESM::fourCC("SEFF") && effect.mRange == ESM4::SpellEffect::Target
+                    && effect.mArea && !effect.mDuration && effect.mScriptEffect && scripts
+                    && scripts->supportsStartEffect(effect.mScriptEffect->mScript))
+                {
+                    const auto& cell = target.getCell()->getCell()->getEsm4();
+                    const auto actors = areaRecipients(gameWorld.mStore, cell.mFormKey,
+                        target.getRefData().getPosition().asVec3(), gameWorld.feetToGameUnits(effect.mArea), target, source);
+                    for (const auto& actor : actors)
+                        scripts->dispatchEffect(effect.mScriptEffect->mScript, "scripteffectstart", actor, source);
+                    return true;
+                }
+            }
+        }
         if (targetsPlayer && source.getType() == ESM::REC_CONT4 && source.getCell() == target.getCell())
         {
             const auto* spell = gameWorld.mStore.search<ESM4::Spell>(spellKey);

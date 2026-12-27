@@ -75,6 +75,7 @@
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadscpt.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <games/oblivion/rules/ingredientuse.hpp>
 #include <games/oblivion/rules/magicapplication.hpp>
@@ -1085,10 +1086,26 @@ namespace MWWorld
         return range != Effect::Target || projectile ? enchantment : nullptr;
     }
 
+    const ESM4::SpellEffect* resolveOblivionScriptedScroll(const ESMStore& store, const ESM4::Book& book)
+    {
+        const auto* enchantment = resolveSingleScrollEnchantment(store, book);
+        if (!enchantment)
+            return nullptr;
+        const auto& effect = enchantment->mEffects.front();
+        if (effect.mId != ESM::fourCC("SEFF") || effect.mRange != ESM4::SpellEffect::Self || effect.mDuration
+            || effect.mArea || !effect.mScriptEffect || effect.mScriptEffect->mScript.isNull())
+            return nullptr;
+        const auto* script = store.search<ESM4::Script>(effect.mScriptEffect->mScript);
+        if (!script || (script->mFlags & ESM4::Rec_Deleted) || !script->mScript.hasHeader
+            || script->mScript.scriptHeader.type != 0x100 || script->mScript.scriptSource.empty())
+            return nullptr;
+        return &effect;
+    }
+
     bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book)
     {
         if (supportsOblivionFrostShell(store, book) || resolveOblivionScrollChameleon(store, book)
-            || resolveOblivionTimedScroll(store, book))
+            || resolveOblivionTimedScroll(store, book) || resolveOblivionScriptedScroll(store, book))
             return true;
         const auto key = store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId));
         return key && (supportsPlayerBoundSpell(store, *key) || resolvePlayerSummon(store, *key));

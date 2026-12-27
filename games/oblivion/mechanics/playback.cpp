@@ -1769,6 +1769,9 @@ namespace MWMechanics
                 }
                 // Release ownership is committed before a hostile response can
                 // run authored combat callbacks. No callback can replay the transfer.
+                if (update->mApplied && selfScroll && summonScripts)
+                    if (const auto* effect = MWWorld::resolveOblivionScriptedScroll(store, *scroll))
+                        summonScripts->dispatchSelfEffect(cast.mSpell, *effect);
                 for (const auto& hit : spellHits)
                     hit.notify(*world);
                 if (!touchTarget.isNull())
