@@ -31,6 +31,8 @@ namespace MWWorld
 {
     void OblivionScriptManager::runPhase(double secondsPassed)
     {
+        if (mPendingPrisonDoor)
+            finishPrisonTravel();
         // MenuMode scripts still run while the world is paused. Keep death
         // cleanup live, but only spend a bound spell's lifetime in game time.
         MWWorld::Game::advanceBoundEquipment(mWorld, mWorld.getTimeManager()->isPaused() ? 0.0 : secondsPassed);

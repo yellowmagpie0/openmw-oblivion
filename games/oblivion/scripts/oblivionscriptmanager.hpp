@@ -396,6 +396,12 @@ namespace MWWorld
         bool storeScriptLocal(const ESM::FormKey& target, std::string_view name, const ObScript::Value& value);
         void trace(std::string value);
         void recordDiagnostic(const ObScript::RuntimeDiagnostic& diagnostic);
+
+        // A dialogue result can change the inventory immediately. Travel must
+        // wait until the speaker and dialogue camera have both been released.
+        std::optional<ESM::FormId> mPendingPrisonDoor;
+        bool payFine(bool waived);
+        void finishPrisonTravel();
     };
 
     // Only the Oblivion session installs this host. A TES3 world has no native runtime.

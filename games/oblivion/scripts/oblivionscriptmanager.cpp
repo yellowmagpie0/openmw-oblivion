@@ -1153,6 +1153,7 @@ namespace MWWorld
         mNativeSpeech.clear();
         mConversations.clear();
         mPendingPlayerGreeting = {};
+        mPendingPrisonDoor.reset();
         mPlayerModelVisuals.clear();
         mEffectVisualOwners.clear();
         mEffectVisualSceneReset = true;
@@ -5971,6 +5972,12 @@ namespace MWWorld
             trace(name + " ref=" + objectKey().serialize() + " requested=" + std::to_string(requested));
             return std::int64_t(0);
         }
+        if (name == "payfine" || name == "payfinethief")
+        {
+            if (objectPtr() == mWorld.getPlayerPtr() && !payFine(name == "payfinethief"))
+                throw ObScript::RuntimeError("OBSV115", "could not settle the player's bounty", name);
+            return std::int64_t(0);
+        }
         if (name == "getcrimegold" || name == "canpaycrimegold")
         {
             const Ptr actor = objectPtr();
@@ -6740,6 +6747,7 @@ namespace MWWorld
         target.mNativeSpeech.clear();
         target.mConversations.swap(mImpl->mConversations);
         target.mPendingPlayerGreeting = {};
+        target.mPendingPrisonDoor.reset();
         target.mMessageBoxOwner = {};
         target.mDiagnosedVoiceTopics.clear();
         mImpl->mTarget = nullptr;

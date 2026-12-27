@@ -332,6 +332,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scripts/oblivionscriptmanager.cpp
         scripts/oblivionscriptmanager.hpp
         scripts/phase.cpp
+        scripts/prison.cpp
         scripts/worldcommands.cpp
         scripts/visualabilities.cpp
         scripts/visualabilities.hpp
