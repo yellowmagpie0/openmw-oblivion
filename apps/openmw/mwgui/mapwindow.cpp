@@ -1476,6 +1476,30 @@ namespace MWGui
 
     bool MapWindow::browseMapPlace(int direction)
     {
+        if (mEmbeddedMap == mLocalMap && mActiveCell)
+        {
+            auto doors = currentDoorMarkersWidgets();
+            std::erase_if(doors, [](MarkerWidget* door) {
+                return !door->getVisible() || door->getUserString("Caption_TextOneLine").empty()
+                    || !door->getUserData<MarkerUserData>()->isPositionExplored();
+            });
+            if (doors.empty())
+                return false;
+            std::ranges::sort(doors, {}, [](MarkerWidget* door) {
+                return std::pair{ door->getTop(), door->getLeft() };
+            });
+            const auto found = std::ranges::find(doors, selectedMapDoor());
+            const auto count = doors.size();
+            const size_t index = found == doors.end() ? (direction > 0 ? 0 : count - 1)
+                : (size_t(found - doors.begin()) + (direction > 0 ? 1 : count - 1)) % count;
+            auto* door = doors[index];
+            mSelectedDoor = *door->getUserData<MarkerUserData>();
+            const auto pos = door->getCoord();
+            const auto size = mLocalMap->getSize();
+            mLocalMap->setViewOffset(
+                { size.width / 2 - pos.left - pos.width / 2, size.height / 2 - pos.top - pos.height / 2 });
+            return true;
+        }
         if ((!isVisible() || !mPlaces->getVisible()) && mEmbeddedMap != mGlobalMap)
             return false;
         if (!mPlaces->getItemCount())
@@ -1970,6 +1994,7 @@ namespace MWGui
             return;
         auto* map = mEmbeddedMap;
         mEmbeddedMap = nullptr;
+        mSelectedDoor.reset();
         mWaypointHandler = {};
         MyGUI::Gui::getInstance().destroyWidget(mWaypointPin);
         mWaypointPin = nullptr;
@@ -1986,6 +2011,7 @@ namespace MWGui
     {
         if (!mEmbeddedMap)
             return;
+        mSelectedDoor.reset();
         updateGlobalQuestMarkers();
         updateLocalQuestMarkers();
         const auto* pin = (globalView() ? mGlobalQuestPins : mLocalQuestPins).firstVisible();
@@ -1997,6 +2023,22 @@ namespace MWGui
         mNeedDoorMarkersUpdate = true;
     }
 
+    MarkerWidget* MapWindow::selectedMapDoor() const
+    {
+        if (!mSelectedDoor || !mActiveCell)
+            return nullptr;
+        // Fog updates recycle widgets, so remember map coordinates instead of a widget pointer.
+        const auto& doors = mActiveCell->isExterior() ? mExteriorDoorMarkerWidgets : mInteriorDoorMarkerWidgets;
+        for (auto* door : doors)
+        {
+            const auto* data = door->getUserData<MarkerUserData>();
+            if (data->cellX == mSelectedDoor->cellX && data->cellY == mSelectedDoor->cellY
+                && data->nX == mSelectedDoor->nX && data->nY == mSelectedDoor->nY)
+                return door;
+        }
+        return nullptr;
+    }
+
     MyGUI::Widget* MapWindow::mapPageMarker() const
     {
         if (!mEmbeddedMap)
@@ -2006,10 +2048,10 @@ namespace MWGui
         auto* marker = mouse && mouse->isUserString("TravelEnabled") ? mouse : mSelectedPlace;
         if (mEmbeddedMap == mLocalMap)
         {
-            auto* data = mouse ? mouse->getUserData<MarkerUserData>(false) : nullptr;
-            if (!data || !mouse->isUserString("Caption_TextOneLine") || !data->isPositionExplored())
+            marker = mouse && mouse->isUserString("Caption_TextOneLine") ? mouse : selectedMapDoor();
+            auto* data = marker ? marker->getUserData<MarkerUserData>(false) : nullptr;
+            if (!data || !data->isPositionExplored())
                 return nullptr;
-            marker = mouse;
         }
         if (!marker)
             return nullptr;

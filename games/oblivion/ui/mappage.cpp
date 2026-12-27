@@ -373,7 +373,7 @@ namespace Oblivion::Ui
                     changePage(mTab + (code == Key::ArrowRight ? 1 : -1));
                 else if (code == Key::Backspace && mDetail && mTab > 3)
                     changePage(mTab);
-                else if (mTab == 2 && (code == Key::PageUp || code == Key::PageDown))
+                else if (mTab <= 2 && (code == Key::PageUp || code == Key::PageDown))
                     return mMap.browseMapPlace(code == Key::PageDown ? 1 : -1);
                 else if (mTab == 2 && (code == Key::T || code == Key::Return))
                     return mMap.travelToMapSelection(repeat);
@@ -411,8 +411,8 @@ namespace Oblivion::Ui
                 {
                     case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return key(Key::ArrowLeft, false);
                     case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return key(Key::ArrowRight, false);
-                    case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(mTab == 2 ? Key::PageUp : Key::ArrowUp, false);
-                    case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(mTab == 2 ? Key::PageDown : Key::ArrowDown, false);
+                    case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(mTab <= 2 ? Key::PageUp : Key::ArrowUp, false);
+                    case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(mTab <= 2 ? Key::PageDown : Key::ArrowDown, false);
                     case SDL_CONTROLLER_BUTTON_A: return key(Key::Return, false);
                     case SDL_CONTROLLER_BUTTON_B: return mDetail && mTab > 3 && key(Key::Backspace, false);
                     case SDL_CONTROLLER_BUTTON_X: return key(mTab <= 2 ? Key::X : Key::Backspace, false);

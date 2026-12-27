@@ -372,6 +372,8 @@ namespace MWGui
         MyGUI::Widget* mAtlasFooter;
         MyGUI::ComboBox* mPlaces;
         MyGUI::Widget* mSelectedPlace = nullptr;
+        std::optional<MarkerUserData> mSelectedDoor;
+        MarkerWidget* selectedMapDoor() const;
         std::unique_ptr<MyGUI::ITexture> mGlobalMapTexture;
         std::unique_ptr<MyGUI::ITexture> mGlobalMapOverlayTexture;
         MyGUI::ImageBox* mGlobalMapImage;
