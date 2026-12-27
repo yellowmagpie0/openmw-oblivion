@@ -4,6 +4,7 @@
 #include <components/esm3/loadench.hpp>
 #include "effectpopup.hpp"
 #include "effectterms.hpp"
+#include "locktext.hpp"
 
 #include "characterdata.hpp"
 #include <games/oblivion/rules/crafting.hpp>
@@ -196,7 +197,8 @@ namespace Oblivion::Ui
         std::span<const ESM4::SpellEffect> effects, Details details) const
     {
         std::vector<EffectLine> lines;
-        const auto& store = MWBase::Environment::get().getWorld()->getStore().get<ESM4::EffectSetting>();
+        const auto& records = MWBase::Environment::get().getWorld()->getStore();
+        const auto& store = records.get<ESM4::EffectSetting>();
         for (std::size_t i = 0; i < effects.size(); ++i)
         {
             const auto& effect = effects[i];
@@ -234,11 +236,12 @@ namespace Oblivion::Ui
                     else
                         line.mName += " " + subject;
                 }
+                const auto lock = code == ESM::fourCC("OPEN") || code == ESM::fourCC("LOCK")
+                    ? lockLabel(records, effect.mMagnitude, true) : std::string();
                 line.mText = details == Details::Name || effect.mScriptEffect ? line.mName
                     : mLabels.describe(line.mName, effect, candidate.mData ? candidate.mData->mFlags : 0,
-                          details == Details::Spell);
-                if (const auto icon = effectIcon(MWBase::Environment::get().getWorld()->getStore(), effect.mId);
-                    !icon.empty())
+                          details == Details::Spell, lock);
+                if (const auto icon = effectIcon(records, effect.mId); !icon.empty())
                     line.mIcon = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(icon), mVfs).value();
                 break;
             }

@@ -1,6 +1,7 @@
 #include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/ui/locktext.hpp>
 #include <games/oblivion/ui/windows.hpp>
 #include "esm4interactive.hpp"
 
@@ -10,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <format>
 #include <limits>
 #include <stdexcept>
 
@@ -148,11 +150,11 @@ namespace MWClass
         {
             if (showLock && ptr.getCellRef().isLocked())
             {
-                if (ptr.getType() == ESM::REC_DOOR4 && ptr.getCellRef().getLockLevel() == ESM4::KeyOnlyLockLevel)
-                    info.text += "\n#{sLockLevelNameImpossible}";
+                const int level = ptr.getCellRef().getLockLevel();
+                if (const auto* world = MWBase::Environment::get().getWorldOrNull())
+                    info.text += "\n" + Oblivion::Ui::lockLabel(world->getStore(), level);
                 else
-                    info.text += "\nLocked (level "
-                        + std::to_string(std::max(0, ptr.getCellRef().getLockLevel())) + ")";
+                    info.text += "\n" + std::to_string(std::max(0, level));
             }
             if (!ptr.getCellRef().getOwner().empty())
                 info.text += "\nOwned";
@@ -665,11 +667,10 @@ namespace MWClass
                                  << ptr.getCellRef().getFormKey().serialize() << " level="
                                  << ptr.getCellRef().getLockLevel();
                 const int level = ptr.getCellRef().getLockLevel();
-                auto action = std::make_unique<MWWorld::FailedAction>(level == ESM4::KeyOnlyLockLevel
+                return std::make_unique<MWWorld::FailedAction>(level == ESM4::KeyOnlyLockLevel
                         ? "#{sImpossibleLock}"
-                        : "Locked (level " + std::to_string(std::max(0, level)) + ")",
+                        : std::format("{} ({})", getName(ptr), Oblivion::Ui::lockLabel(world->getStore(), level)),
                     ptr);
-                return action;
             }
         }
 

@@ -1,6 +1,7 @@
 #include <games/oblivion/audio/menusound.hpp>
 #include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
+#include <games/oblivion/rules/locklevels.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/runtimelimits.hpp>
@@ -1755,14 +1756,8 @@ namespace MWWorld
                     const auto* cacheOwner = activeSnapshot(gameWorld);
                     const auto* referenceOwner = &state;
                     const Ptr player = gameWorld.getPlayerPtr();
-                    constexpr std::array<std::pair<std::string_view, std::int32_t>, 4> lockThresholds{{
-                        { "iLockLevelMaxVeryEasy", 7 }, { "iLockLevelMaxEasy", 20 },
-                        { "iLockLevelMaxAverage", 40 }, { "iLockLevelMaxHard", 80 },
-                    }};
-                    const auto category = std::ranges::find_if(lockThresholds, [&](const auto& threshold) {
-                        return ptr.getCellRef().getLockLevel() <= setting(threshold.first, threshold.second);
-                    });
-                    const auto tumblers = static_cast<std::int32_t>(category - lockThresholds.begin() + 1);
+                    const auto category = Oblivion::Lockpick::difficulty(ptr.getCellRef().getLockLevel(), setting);
+                    const auto tumblers = std::min(category + 1, 5);
                     const auto security = static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Security));
                     report("lockpick_prompt");
                     const auto choice = gameWorld.runtimeStorage()->mLockpickPrompt({ ptr.getClass().getName(ptr),

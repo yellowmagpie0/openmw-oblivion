@@ -1,5 +1,7 @@
+#include <games/oblivion/rules/locklevels.hpp>
 #include <games/oblivion/ui/calendartext.hpp>
 #include <games/oblivion/ui/effecttext.hpp>
+#include <games/oblivion/ui/locktext.hpp>
 #include <games/oblivion/ui/menubackground.hpp>
 #include <games/oblivion/ui/oblivionui.hpp>
 #include <components/testing/util.hpp>
@@ -9,6 +11,41 @@
 
 namespace
 {
+    TEST(OblivionUi, LockDifficultyIncludesEachThresholdAndUsesOverrides)
+    {
+        const auto defaults = [](std::string_view, int value) { return value; };
+        constexpr std::array levels{ 7, 20, 40, 80, 99 };
+        for (int i = 0; i < static_cast<int>(levels.size()); ++i)
+        {
+            EXPECT_EQ(Oblivion::Lockpick::difficulty(levels[i], defaults), i);
+            EXPECT_EQ(Oblivion::Lockpick::difficulty(levels[i] + 1, defaults), i + 1);
+        }
+        const auto harder = [](std::string_view name, int value) { return name == "iLockLevelMaxEasy" ? 16 : value; };
+        EXPECT_EQ(Oblivion::Lockpick::difficulty(16, harder), 1);
+        EXPECT_EQ(Oblivion::Lockpick::difficulty(17, harder), 2);
+    }
+
+    TEST(OblivionUi, OpenAndLockEffectsUseTheSameDifficultyAsTheTarget)
+    {
+        using namespace Oblivion::Ui;
+        OpenScrollNames names{ "Open Very Easy Lock", "Open Easy Lock", "Open Average Lock", "Open Hard Lock",
+            "Open Very Hard Lock" };
+        EXPECT_EQ(scrollDifficulty(names, 0, false), "Very Easy");
+        EXPECT_EQ(scrollDifficulty(names, 4, true), "Very Hard Lock");
+        EXPECT_TRUE(scrollDifficulty(names, 5, true).empty());
+        EffectLabels labels;
+        labels.mRanges[ESM4::SpellEffect::Target] = "Target";
+        labels.mOn = "on";
+        labels.mPoints[1] = "pts";
+        ESM4::SpellEffect effect{ ESM::fourCC("OPEN"), 20, 0, 0, ESM4::SpellEffect::Target, 0, {} };
+        EXPECT_EQ(labels.describe("Open", effect, 0, true, scrollDifficulty(names, 1, true)), "Open Easy Lock on Target");
+        effect.mId = ESM::fourCC("LOCK");
+        EXPECT_EQ(labels.describe("Lock", effect, 0, false, scrollDifficulty(names, 1, true)), "Lock Easy Lock");
+        EXPECT_EQ(labels.describe("Lock", effect, ESM4::EffectProfile::NoMagnitude, false, "Easy"), "Lock");
+        names[3] = "Different";
+        EXPECT_TRUE(scrollDifficulty(names, 1, false).empty());
+    }
+
     TEST(OblivionUi, WaitLabelReusesTheTranslatedSaveActions)
     {
         using Oblivion::Ui::waitLabel;

@@ -1,12 +1,12 @@
 #include "oblivionlockpick.hpp"
 
 #include "lockpickrules.hpp"
+#include "locktext.hpp"
 #include "menusprite.hpp"
 #include "tileview.hpp"
 
 #include <games/oblivion/audio/menusound.hpp>
 #include <apps/openmw/mwbase/world.hpp>
-#include <components/esm4/loadbook.hpp>
 #include <components/resource/resourcesystem.hpp>
 
 #include <bit>
@@ -20,32 +20,6 @@ namespace Oblivion::Ui
         using Result = MWWorld::LockpickResult;
         using MWBase::Environment;
         namespace Pin = Oblivion::Lockpick;
-
-        // The English master supplies all five localized levels as part of
-        // the corresponding Open scroll names. Strip only shared words at
-        // both ends. If the records differ in structure, show the lock rating.
-        std::string difficulty(const MWWorld::ESMStore& store, const MWWorld::LockpickRequest& request)
-        {
-            constexpr std::string_view ids[]{ "ScrollStandardOpen1Novice", "ScrollStandardOpen2Apprentice",
-                "ScrollStandardOpen3Journeyman", "ScrollStandardOpen4Expert", "ScrollStandardOpen5Master" };
-            std::array<std::string_view, Pin::MaxTumblers> names;
-            for (std::size_t i = 0; i < names.size(); ++i)
-            {
-                const auto key = store.findEsm4FormKey(ids[i]);
-                const auto* book = key ? store.search<ESM4::Book>(*key) : nullptr;
-                if (!book || book->mFullName.empty())
-                    return std::to_string(request.mLevel);
-                names[i] = book->mFullName;
-            }
-            const auto name = names[request.mTumblers - 1];
-            const auto begin = name.find(' ');
-            const auto end = name.rfind(' ');
-            if (begin < end && std::ranges::all_of(names, [&](auto other) {
-                    return other.starts_with(name.substr(0, begin + 1)) && other.ends_with(name.substr(end));
-                }))
-                return std::string(name.substr(begin + 1, end - begin - 1));
-            return std::to_string(request.mLevel);
-        }
 
         class LockPanel final : public Panel
         {
@@ -196,7 +170,7 @@ namespace Oblivion::Ui
             {
                 const auto texture = [](std::string_view name) { return std::format("textures/menus/lockpicking/{}.dds", name); };
                 mView->set("lockpick_background", "filename", texture("base"));
-                mView->set("lockpick_background", "user2", difficulty(mStore, mLock));
+                mView->set("lockpick_background", "user2", lockLabel(mStore, mLock.mLevel));
                 mView->set("lockpick_background", "user3", mLock.mPicks);
                 mView->set("lockpick_background", "user4", mLock.mSecurity);
                 mView->set("lockpick_mech", "visible", 1);

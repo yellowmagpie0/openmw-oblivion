@@ -24,7 +24,8 @@ namespace Oblivion::Ui
         std::string mPercent, mLevel;
         float mLevelMultiplier = 0.25f;
 
-        std::string describe(std::string text, const ESM4::SpellEffect& effect, unsigned flags, bool range) const
+        std::string describe(std::string text, const ESM4::SpellEffect& effect, unsigned flags, bool range,
+            std::string_view lock = {}) const
         {
             using namespace ESM4::EffectProfile;
             const auto append = [&](std::string_view word) {
@@ -40,7 +41,9 @@ namespace Oblivion::Ui
                 // this order. Effects doing similar work can use different
                 // units (e.g. resist disease and resist frost).
                 constexpr unsigned percent = 0x8, level = 0x40000000, distance = 0x80000000;
-                if (flags & percent)
+                if (!lock.empty())
+                    append(lock);
+                else if (flags & percent)
                 {
                     append(std::to_string(effect.mMagnitude));
                     append(mPercent.empty() ? "%" : std::string_view(mPercent));

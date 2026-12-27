@@ -12,7 +12,7 @@
 #include "itemdetails.hpp"
 #include "characterdata.hpp"
 #include "preferences.hpp"
-#include <games/oblivion/rules/sociallimits.hpp>
+#include "locktext.hpp"
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <apps/openmw/mwgui/menuview.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
@@ -174,16 +174,7 @@ namespace Oblivion
                 view.set(tile, "user1", text.empty() ? -1 : 0);
                 view.set(tile, "string", std::move(text));
             };
-            std::string lock;
-            if (ref.isLocked())
-            {
-                const int level = std::max(ref.getLockLevel(), 0);
-                lock = std::to_string(level);
-                if (level >= ESM4::KeyOnlyLockLevel)
-                    lock = MWBase::Environment::get().getWindowManager()->getGameSettingString(
-                        "sLockLevelNameImpossible", lock);
-            }
-            field("hudinfo_lock_text", std::move(lock));
+            field("hudinfo_lock_text", ref.isLocked() ? Ui::lockLabel(world.getStore(), ref.getLockLevel()) : "");
 
             const auto item = cls.isItem(ptr) ? Ui::itemDetails(world, ptr) : std::nullopt;
             field("hudinfo_value_text", item ? std::to_string(item->mValue) : "");

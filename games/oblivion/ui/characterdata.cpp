@@ -1,5 +1,7 @@
 #include "characterdata.hpp"
+#include "locktext.hpp"
 
+#include <games/oblivion/rules/locklevels.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/classprojection.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
@@ -12,6 +14,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm3/loadclas.hpp>
 #include <components/esm4/loadbsgn.hpp>
+#include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadfact.hpp>
@@ -34,6 +37,39 @@ namespace Oblivion::Ui
                 if (const auto* text = std::get_if<std::string>(&setting.mData))
                     return *text;
         return {};
+    }
+
+    std::string lockLabel(const MWWorld::ESMStore& store, int level, bool effect)
+    {
+        const auto category = Lockpick::difficulty(level, [&](std::string_view id, std::int32_t fallback) {
+            const auto key = store.findEsm4FormKey(id);
+            const auto* gmst = key ? store.search<ESM4::GameSetting>(*key) : nullptr;
+            const auto* value = gmst ? std::get_if<std::int32_t>(&gmst->mData) : nullptr;
+            return value ? *value : fallback;
+        });
+        constexpr std::array labels{ "sLockLevelNameVeryEasy", "sLockLevelNameEasy", "sLockLevelNameAverage",
+            "sLockLevelNameHard", "sLockLevelNameVeryHard", "sLockLevelNameImpossible" };
+        auto label = textSetting(store, labels[category]);
+        const auto noun = effect ? textSetting(store, "sMagicEffectItemLock") : std::string();
+        if (label.empty())
+        {
+            constexpr std::array ids{ "ScrollStandardOpen1Novice", "ScrollStandardOpen2Apprentice",
+                "ScrollStandardOpen3Journeyman", "ScrollStandardOpen4Expert", "ScrollStandardOpen5Master" };
+            OpenScrollNames names;
+            for (std::size_t i = 0; i < names.size(); ++i)
+            {
+                const auto key = store.findEsm4FormKey(ids[i]);
+                const auto* book = key ? store.search<ESM4::Book>(*key) : nullptr;
+                if (book && !(book->mFlags & ESM4::Rec_Deleted))
+                    names[i] = book->mFullName;
+            }
+            label = scrollDifficulty(names, category, effect && noun.empty());
+        }
+        if (label.empty())
+            label = std::to_string(std::max(0, level));
+        if (!noun.empty())
+            label += " " + noun;
+        return label;
     }
 
     std::string skillLabel(const MWWorld::ESMStore& store, const ESM4::Skill& definition)
