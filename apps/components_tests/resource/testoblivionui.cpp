@@ -4,6 +4,7 @@
 #include <games/oblivion/ui/locktext.hpp>
 #include <games/oblivion/ui/menubackground.hpp>
 #include <games/oblivion/ui/oblivionui.hpp>
+#include <games/oblivion/ui/questtext.hpp>
 #include <components/testing/util.hpp>
 #include <components/vfs/recursivedirectoryiterator.hpp>
 
@@ -11,6 +12,18 @@
 
 namespace
 {
+    TEST(OblivionUi, CompletionWithoutAnAuthoredNoteDoesNotOpenABlankDialog)
+    {
+        using Entry = ESM4::Quest::JournalEntry;
+        const std::array entries{ Entry{ 90, 0, "a", {} }, Entry{ 100, Entry::CompleteQuest, {}, {} },
+            Entry{ 100, 0, " \r\n", {} }, Entry{ 90, 0, "b", {} }, Entry{ 90, 0, {}, {} },
+            Entry{ 90, Entry::CompleteQuest, "c", {} } };
+        EXPECT_TRUE(Oblivion::Ui::questNotificationText(entries, 100, std::array{ 0u, 1u }).empty());
+        EXPECT_TRUE(Oblivion::Ui::questNotificationText(entries, 90, {}).empty());
+        EXPECT_EQ(Oblivion::Ui::questNotificationText(entries, 90, std::array{ 0u, 2u, 3u }), "a\nc");
+        EXPECT_EQ(Oblivion::Ui::questNotificationText(entries, 90, std::array{ 3u }), "c");
+    }
+
     TEST(OblivionUi, LockDifficultyIncludesEachThresholdAndUsesOverrides)
     {
         const auto defaults = [](std::string_view, int value) { return value; };

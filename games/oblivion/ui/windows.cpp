@@ -11,6 +11,7 @@
 
 #include <format>
 #include "windows.hpp"
+#include "questtext.hpp"
 #include "characterdata.hpp"
 #include "tilemenu.hpp"
 #include "../audio/menusound.hpp"
@@ -305,21 +306,10 @@ namespace Oblivion
         if (!windows)
             return;
 
-        // Ordinals are relative to the recorded stage. Reading those ordinals
-        // avoids reevaluating conditions after a result script changes state.
-        std::string body;
-        std::uint32_t ordinal = 0;
-        for (const auto& entry : quest.mJournalEntries)
-        {
-            if (entry.mStage != update.mStage)
-                continue;
-            if (!std::ranges::binary_search(update.mEntries, ordinal++) || entry.mText.empty())
-                continue;
-            if (!body.empty())
-                body += "\n";
-            body += entry.mText;
-        }
-        if (body.empty() && !finished)
+        // Completion without a note still belongs to the saved journal.
+        // For example, MQ01:100 follows the actual instructions at 90.
+        auto body = Ui::questNotificationText(quest.mJournalEntries, update.mStage, update.mEntries);
+        if (body.empty())
             return;
 
         expandActionNames(body);
