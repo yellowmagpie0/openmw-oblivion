@@ -2,6 +2,7 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "oblivionai.hpp"
+#include "obliviondoorstate.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
@@ -40,18 +41,24 @@ namespace MWWorld
         const bool dispatchActors = !chargen && MWBase::Environment::get().getMechanicsManager()->isAIActive();
         const auto playerPosition = player.getRefData().getPosition().asVec3();
         const float range = Settings::game().mActorsProcessingRange;
-        std::map<ESM::FormKey, Ptr> residents;
-        // Disabled actors may still reside in a loaded cell after leaving the public registry.
-        for (const auto& ptr : gameWorld.mWorldModel.getResidentPtrs())
-            if (ptr != player && MWMechanics::combatService(gameWorld)->findActorValues(ptr.getCellRef().getFormKey()))
-                residents.emplace(ptr.getCellRef().getFormKey(), ptr);
-        std::map<ESM::FormKey, const ESM4::RuntimeReferenceState*> savedReferences;
-        if (activeSnapshot(gameWorld))
-            for (const auto& reference : activeSnapshot(gameWorld)->mReferences)
-                savedReferences.emplace(reference.mKey, &reference);
-
         ESM4::RuntimeState snapshot;
         MWMechanics::combatService(gameWorld)->capture(snapshot);
+        std::map<ESM::FormKey, Ptr> residents;
+        if (dispatchActors && snapshot.mNativeActorValues.size() > 1)
+        {
+            // Disabled actors may still reside in a loaded cell after leaving the public registry.
+            for (const auto& ptr : gameWorld.mWorldModel.getResidentPtrs())
+            {
+                if (ptr == player)
+                    continue;
+                const auto key = ptr.getCellRef().getFormKey();
+                if (MWMechanics::combatService(gameWorld)->findActorValues(key))
+                    residents.emplace(key, ptr);
+            }
+        }
+        // Most waits have only resident actors. Consult the saved world only
+        // if one is unloaded, and borrow its key order during this read pass.
+        std::optional<MWMechanics::OblivionSavedReferenceIndex> savedReferences;
         std::vector<MWMechanics::OblivionActorRestoration> updates;
         std::vector<Ptr> projections;
         for (const auto& values : snapshot.mNativeActorValues)
@@ -79,13 +86,16 @@ namespace MWWorld
                         && (ptr.getRefData().getPosition().asVec3() - playerPosition).length2() <= range * range;
                     projections.push_back(ptr);
                 }
-                else if (const auto saved = savedReferences.find(values.mActor); saved != savedReferences.end())
+                else
                 {
-                    if (!saved->second->mEnabled || saved->second->mDeleted)
+                    if (!savedReferences && activeSnapshot(gameWorld))
+                        savedReferences.emplace(activeSnapshot(gameWorld)->mReferences);
+                    const auto* saved = savedReferences ? savedReferences->find(values.mActor) : nullptr;
+                    if (!saved)
+                        throw std::invalid_argument("native rest has no reference state for unloaded actor");
+                    if (!saved->mEnabled || saved->mDeleted)
                         continue;
                 }
-                else
-                    throw std::invalid_argument("native rest has no reference state for unloaded actor");
                 // The ordinary actor update runs even for distant actors. The
                 // High dispatcher additionally restores H/M/F for two seconds.
                 // No native casting item exists before M16's effect integration.
