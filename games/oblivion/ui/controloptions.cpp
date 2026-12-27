@@ -3,6 +3,7 @@
 #include "characterdata.hpp"
 #include "windows.hpp"
 #include "controllericon.hpp"
+#include "recordlabels.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
@@ -12,13 +13,14 @@
 #include <apps/openmw/mwgui/gamedialog.hpp>
 #include <apps/openmw/mwinput/actions.hpp>
 #include <games/oblivion/input/gamepad.hpp>
+#include <components/esm4/loadqust.hpp>
 #include <components/settings/settings.hpp>
 #include <components/settings/values.hpp>
 
 #include <SDL_gamecontroller.h>
 
 #include <algorithm>
-#include <cctype>
+#include <array>
 #include <cmath>
 #include <format>
 
@@ -56,54 +58,74 @@ namespace Oblivion::Ui
                     hotkey.resize(hotkey.size() - 2);
                 return std::format("{} {}", hotkey, action - A_QuickKey1 + 1);
             }
-            if (action == A_Activate)
-                return view.string("_activate");
-            if (action == A_Rest)
-                return waitLabel(view.string("_rest"), view.string("_saveonrest"), view.string("_saveonwait"));
-            if (action == A_Journal)
-                return view.string("_map");
-            if (action == A_ToggleWeapon)
-                return view.string("_weapons");
-            if (action == A_ToggleSpell)
-                return view.string("_magic");
-            if (action == A_Sneak || action == A_Block)
+            const RecordLabels labels{ *Environment::get().getESMStore() };
+            // The controls XML has empty action slots. Use the same wording
+            // as the installed lessons, lookup screens and menu captions.
+            const auto lesson = [&](std::string_view key, std::string fallback) {
+                if (const auto* quest = labels.record<ESM4::Quest>(0x1e723))
+                    for (const auto& entry : quest->mJournalEntries)
+                        if (auto word = recordWord(entry.mText, key); !word.empty())
+                            return word;
+                return fallback;
+            };
+            const auto pair = [](std::string first, const std::string& second) {
+                if (first.empty())
+                    return second;
+                if (!second.empty())
+                    first += " " + second;
+                return first;
+            };
+            switch (action)
             {
-                const auto actorValue = action == A_Sneak ? ESM4::AV::Sneak : ESM4::AV::Block;
-                if (const auto* world = Environment::get().getWorldOrNull())
-                    if (auto label = skillLabel(world->getStore(), actorValue); !label.empty())
-                        return label;
+                case A_MoveForward: return lesson("Move forward", labels.hint(0x6ab02, "Forward"));
+                case A_MoveBackward: return lesson("Move back", view.string("_back"));
+                case A_MoveLeft: return lesson("Move left", recordWord(view.string("_leftstick"), "Left"));
+                case A_MoveRight: return lesson("Move right", recordWord(view.string("_rightstick"), "Right"));
+                case A_TogglePOV: return view.string("_view");
+                case A_ZoomIn:
+                case A_ZoomOut:
+                {
+                    auto zoom = labels.hint(0x6ab15, "Zoom");
+                    if (zoom.empty())
+                        zoom = view.string("_view");
+                    return zoom + (action == A_ZoomIn ? " +" : " -");
+                }
+                case A_Run: return labels.hint(0x6aac4, "Run");
+                case A_AlwaysRun: return pair(labels.hint(0x6aafe, "Always"), labels.hint(0x6aac4, "Run"));
+                case A_AutoMove: return pair(labels.hint(0x6aafe, "Always"), view.string("_move"));
+                case A_Sneak: return skillLabel(labels.mStore, ESM4::AV::Sneak);
+                case A_Activate: return view.string("_activate");
+                case A_Use: return labels.topic(0xdc);
+                case A_Block: return skillLabel(labels.mStore, ESM4::AV::Block);
+                case A_ToggleWeapon: return pair(lesson("Ready", {}), lesson("Weapon", view.string("_weapons")));
+                case A_ToggleSpell: return pair(lesson("Cast", {}), lesson("Spell", view.string("_magic")));
+                case A_CycleSpellLeft:
+                case A_CycleSpellRight:
+                    return pair(view.string(action == A_CycleSpellLeft ? "_prev" : "_next"),
+                        lesson("Spell", view.string("_spells")));
+                case A_CycleWeaponLeft:
+                case A_CycleWeaponRight:
+                    return pair(view.string(action == A_CycleWeaponLeft ? "_prev" : "_next"),
+                        lesson("Weapon", view.string("_weapons")));
+                case A_Jump: return labels.hint(0x6ab12, "Jump");
+                case A_Inventory: return labels.topic(0xb2b7);
+                case A_Journal: return lesson("Journal", view.string("_map"));
+                case A_Rest:
+                    return waitLabel(view.string("_rest"), view.string("_saveonrest"), view.string("_saveonwait"));
+                case A_Console: return labels.book(0x8239f, "Console");
+                case A_QuickSave:
+                case A_QuickLoad:
+                    return pair(labels.reply(0x90995, "Quick"), view.string(action == A_QuickSave ? "_save" : "_load"));
+                case A_ToggleHUD: return pair(labels.topic(0x3e700, "Display"), view.string("_onoff"));
+                case A_Screenshot: return pair(labels.book(0xb1581, "Screen"), labels.book(0x24530, "Shot"));
+                default: return {};
             }
-
-            // Key bindings are engine metadata. The PC XML only supplies
-            // empty label slots. Expose the registered action identifier
-            // for actions without a menu string, without resolving TES3 tags.
-            std::string_view key = Environment::get().getInputManager()->getActionDescription(action);
-            if (key.starts_with("#{") && key.ends_with('}'))
-            {
-                key.remove_prefix(2);
-                key.remove_suffix(1);
-                if (const auto split = key.find(':'); split != key.npos)
-                    key.remove_prefix(split + 1);
-                else if (key.starts_with('s'))
-                    key.remove_prefix(1);
-            }
-            if (key.ends_with("Cmd"))
-                key.remove_suffix(3);
-            if (key.ends_with("_name"))
-                key.remove_suffix(5);
-            std::string label;
-            for (unsigned char c : key)
-            {
-                if (!label.empty() && std::isupper(c) && std::islower(static_cast<unsigned char>(label.back())))
-                    label += ' ';
-                label += c == '_' ? ' ' : c;
-            }
-            return label;
         }
 
         class Bindings final : public ListPanel
         {
             std::vector<int> mActions;
+            std::array<std::string, MWInput::A_Last> mLabels;
             const bool mControllerPage;
             bool mKeyboard;
             bool mDetecting = false;
@@ -124,10 +146,19 @@ namespace Oblivion::Ui
                 for (int action : actions)
                 {
                     if (action == A_QuickKey9 || action == A_QuickKey10 || action == A_QuickKeysMenu
-                        || action == A_TogglePostProcessorHUD || actionName(*mView, action).empty()
+                        || action == A_TogglePostProcessorHUD
                         || std::ranges::find(mActions, action) != mActions.end())
                         continue;
                     mActions.push_back(action);
+                }
+                // Resolve text once per list. Missing translated records must
+                // never make the corresponding binding inaccessible.
+                for (int action : mActions)
+                {
+                    auto& label = mLabels[action];
+                    label = actionName(*mView, action);
+                    if (label.empty())
+                        label = std::format("{} {}", mView->string("_button"), action);
                 }
                 mCount = static_cast<int>(mActions.size());
                 if (mControllerPage)
@@ -159,7 +190,7 @@ namespace Oblivion::Ui
                 if (index == mSelected && mDetecting)
                     binding = mControllerPage ? std::string() : mView->string("_change");
                 mView->set(tile, "user0", index);
-                auto label = actionName(*mView, action);
+                auto label = mLabels[action];
                 if (mControllerPage)
                 {
                     const auto icon = tile + "/xcontrols_template_button_icon";
@@ -199,7 +230,7 @@ namespace Oblivion::Ui
                 else
                     mView->set("controlsmenu", "user4", 1);
                 mView->set(mControllerPage ? "xcontrols_instructions" : "controls_instructions", "string",
-                    mView->string("_change") + " " + actionName(*mView, mActions[index]));
+                    mView->string("_change") + " " + mLabels[mActions[index]]);
                 redraw();
                 Environment::get().getWindowManager()->disallowMouse();
                 Environment::get().getInputManager()->enableDetectingBindingMode(mActions[index], mKeyboard);
