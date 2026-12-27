@@ -293,14 +293,31 @@ function ui.bridge(step, x, y, aim)
     return x, y
 end
 
-function ui.westBank(points)
+function ui.returnBank(points)
     local p = self.position
-    if p.x >= -905 or p.y <= 428 then return points end
-    local route = {vec(-997,510,6542), vec(-997,360,6542), vec(-892,354,6582),
-                   vec(-786,353,6612), vec(-686,350,6612), vec(-549,348,6542)}
-    if p.y > 889 then table.insert(route, 1, vec(-1005,921,6543)) end
+    local route
+    if p.x < -905 and p.y > 428 then
+        route = {vec(-997,510,6542), vec(-997,360,6542), vec(-892,354,6582),
+                 vec(-786,353,6612), vec(-686,350,6612), vec(-549,348,6542)}
+        if p.y > 889 then table.insert(route, 1, vec(-1005,921,6543)) end
+    elseif p.y > 1065 then
+        -- If the rat came down the opposite bank, retrace the narrow side
+        -- of the stone rim. A diagonal from the fight catches on its lip.
+        route = {vec(-509,1030,6543), vec(-519,867,6543)}
+        if p.y > 1340 then table.insert(route, 1, vec(-495,1295,6543)) end
+    else
+        return points
+    end
     for _, point in ipairs(points) do table.insert(route, point) end
     return route
+end
+
+function ui.bankAction(foe, point, x)
+    if math.abs(x) > 800 then return 'align' end
+    if foe then return 'strike' end
+    local d = point - self.position
+    if d.x*d.x + d.y*d.y > 95*95 then return 'walk' end
+    return 'step'
 end
 
 function ui.grate(step, frame)

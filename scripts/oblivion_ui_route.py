@@ -399,6 +399,15 @@ def escort(segment, a):
         bridge["cleanup_actions"].append(MOUSE_UP)
         for attack in a[8:10]:
             attack.update(timeout_seconds=510, maximum_iterations=205)
+    if segment == 66:
+        steps = a[3]["actions"]
+        if steps[-5].get("value") != "w" or steps[-4]["type"] != "mouse_down":
+            raise ValueError("Missing sewer bank approach")
+        # Retain the attack for creatures in range. Keep moving between
+        # encounters, and slow to the recorded stride near a bend.
+        steps[-5:] = [branch("UI bank", 25, align=[sleep(.1)], strike=steps[-5:],
+                             walk=[hold("w", .93)], step=[steps[-5]])]
+        steps.insert(0, RESPONSE)
     if segment == 67:
         a[29]["actions"].append(branch("Gate act", 30, activate=[key("space"), sleep(1.8)], walk=[sleep(.001)]))
         a[71]["timeout_seconds"] = 180

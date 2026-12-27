@@ -135,7 +135,11 @@ def exit_route(parts):
     text = change(text, marker, marker + "\n  print('UI bridge stop')")
     marker = "local x,y=aim(util.vector3(p.x,p.y,self.position.z+100))"
     parts[65] = change(text, marker, marker + "\n  x,y=ui.bridge(step,x,y,aim)")
-    parts[66] = change(parts[66], "local step=1", "points=ui.westBank(points)\nlocal step=1")
+    text = change(parts[66], "local step=1", "points=ui.returnBank(points)\nlocal step=1")
+    marker = "print('Adaptive route complete')"
+    text = change(text, marker, marker + "\n  print('UI bank align')")
+    marker = "print(string.format('Adaptive route aim x=%d y=%d point=%d',x,y,step))"
+    parts[66] = change(text, marker, marker + "\n  print('UI bank '..ui.bankAction(foe,p,x))")
     text = parts[67]
     index = text.index("local step=1")
     marker = "frame=frame+1"

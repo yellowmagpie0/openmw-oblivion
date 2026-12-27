@@ -77,6 +77,13 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertRegex("UI bridge stop", branch["pattern"])
         self.assertEqual(branch["cases"]["stop"], [{"type": "key_up", "value": "w"}])
 
+    def test_bank_swings_only_when_an_enemy_is_in_range(self):
+        branch, = [a for a in walk(self.course_data["actions"]) if a.get("pattern", "").startswith("UI bank ")]
+        attack = [name for name, steps in branch["cases"].items() if any(a["type"] == "mouse_down" for a in steps)]
+        self.assertEqual(attack, ["strike"])
+        self.assertIn("print('Adaptive route complete')\n  print('UI bank align')", self.lua)
+        self.assertGreater(branch["cases"]["walk"][0]["seconds"], branch["cases"]["step"][0]["seconds"])
+
     def test_escort_consumes_one_fresh_recovery_before_returning_to_combat(self):
         recovery, = [a for a in self.course_data["actions"] if "Fresh escort health restored" in a.get("pattern", "")]
         self.assertEqual(recovery["type"], "repeat_until_log")
@@ -174,6 +181,21 @@ if segment == 24 then
     assert(intercepted and action == 'UI patrol align')
     rat = nil
 end
+"""
+        program += """
+local finish = vec(-455, 226, 6524)
+player.position = vec(-525, 1695, 6543)
+local east = ui.returnBank({finish})
+assert(#east == 4 and east[2].x < -495 and east[4] == finish)
+player.position = vec(-910, 1012, 6543)
+local west = ui.returnBank({finish})
+assert(#west == 8 and west[1].x < -990 and west[8] == finish)
+player.position = finish
+assert(#ui.returnBank({finish}) == 1)
+assert(ui.bankAction(nil, west[1], 0) == 'walk')
+assert(ui.bankAction(nil, finish, 0) == 'step')
+assert(ui.bankAction(true, finish, 0) == 'strike')
+assert(ui.bankAction(true, finish, 850) == 'align')
 """
         subprocess.run(["luajit", "-"], input=program, text=True, check=True)
 
