@@ -1845,8 +1845,13 @@ class DeliveryTest(unittest.TestCase):
         ]:
             with self.subTest(room=room), patch.object(course.time, 'sleep'):
                 g = Mock()
-                g.wait.return_value = (None, 'CloudRulerTemple' + room)
+                wrapped = room == 'WestWing'
+                g.wait.side_effect = lambda pos, pattern, *args: (
+                    None, ('092e8b' if wrapped else '020075') if '092e8b' in pattern else 'CloudRulerTemple' + room)
                 course.spies(g)
+                g.click.assert_any_call(926, 454 if wrapped else 437)
+                self.assertEqual([c.args[1] for c in g.click.call_args_list if c.args[0] == 928],
+                                 [555, 590] if wrapped else [555])
                 self.assertEqual([m.args[0] for m in g.move.call_args_list],
                                  ['locate 01cb98'] + ['talk ' + ref for ref in steps + ['0375a0']])
 

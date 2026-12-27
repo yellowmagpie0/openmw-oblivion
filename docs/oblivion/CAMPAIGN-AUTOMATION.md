@@ -24,6 +24,12 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 79 verified 49 chapters. Jauffre’s Spies topic shifted
+below Mehrunes Dagon. Runs 813 and 814 reached Steffan, whose list
+also wrapped Cloud Ruler Temple. Using the layout revealed by the
+first reply, runs 815 and 816 verified Orders and Runestone on attempt
+one from both BookDelivered saves.
+
 Main CTest 78 passed the reception but Baurus stalled near the wheel
 at (4337, 3643) on both Sluice saves. Passing him on either side
 alone failed. After waiting he reached the exit with the intervening

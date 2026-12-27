@@ -1606,7 +1606,12 @@ def spies(g):
     pos, cell = approach_jauffre(g, follow_outside=True)
     g.wait(pos, 'Native dialogue menu: actor=' + FORM + '01cb98 ')
     time.sleep(1)
+    topic = g.mark()
     g.click(928,555)
+    # Cloud Ruler Temple and Mehrunes Dagon can wrap onto two lines.
+    reply = g.wait(topic, 'Native dialogue menu: actor=' + FORM + '01cb98 info=' + FORM + '(092e8b|020075)')
+    if reply[1] == '092e8b':
+        g.click(928,590)
     g.dialogue(pos, '020075')
     g.wait(pos, '_00020075_2.mp3')
     g.key('1')
@@ -1623,7 +1628,7 @@ def spies(g):
     pos = g.move('talk 0375a0', 120)
     g.wait(pos, 'Native dialogue menu: actor=' + FORM + '0375a0 ')
     time.sleep(1)
-    g.click(926,437)
+    g.click(926, 454 if reply[1] == '092e8b' else 437)
     g.dialogue(pos, '020077')
     g.wait(pos, '_00020077_2.mp3')
     g.click(987,654)
