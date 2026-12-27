@@ -25,6 +25,7 @@
 #include "games/oblivion/classes/oblivionnpc.hpp"
 #include "games/oblivion/classes/esm4interactive.hpp"
 #include "apps/openmw/mwworld/cellstore.hpp"
+#include "apps/openmw/mwworld/inventorystore.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
 #include <games/oblivion/world/obliviontrespass.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
@@ -471,6 +472,58 @@ TEST(OblivionOwnership, ScriptedCellOwnerGrantsPlayerAccessAndPersists)
     EXPECT_EQ(MWWorld::oblivionActorTrespassing(world, player, {}, house), true);
     EXPECT_THROW(host.call("SetCellOwnership", {}, {ref(0xb00), ref(0xb01)}, {}, {}), ObScript::RuntimeError);
     EXPECT_EQ(MWWorld::Game::getCellOwner(world, *cell), resolver.toFormId(key(0xb03)));
+}
+
+TEST(OblivionOwnership, EvidenceKeepsLegalAndStolenStacksSeparateWhenFirstAccessedAfterLoad)
+{
+    const auto placed = [](unsigned id, unsigned base) {
+        return record(ESM4::REC_REFR, id, sub(ESM::fourCC("NAME"), bytes(base))
+            + sub(ESM::fourCC("XOWN"), bytes(0xb03u))
+            + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})));
+    };
+    const auto chest = [](unsigned id, const char* editorId) {
+        return record(ESM4::REC_CONT, id, sub(ESM::fourCC("EDID"), std::string(editorId) + '\0')
+            + sub(ESM::fourCC("DATA"), std::string(1, '\0') + bytes(0.f)));
+    };
+    const auto records = packageDoorRecords(0x800, false, placed(0xb53, 0xb50) + placed(0xb54, 0xb51))
+        + record(ESM4::REC_MISC, 0xb52, sub(ESM::fourCC("EDID"), std::string("TestToken") + '\0')
+            + sub(ESM::fourCC("DATA"), bytes(1u) + bytes(1.f)))
+        + chest(0xb50, "StolenGoods") + chest(0xb51, "OrdinaryChest");
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 16);
+    auto& world = fixture.mWorld;
+    MWClass::ESM4Container::registerSelf();
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& room = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb00))));
+    for (const bool evidence : { true, false })
+    {
+        const auto ptr = room.getPtr(ESM::RefId(*resolver.toFormId(key(evidence ? 0xb50 : 0xb51))));
+        ASSERT_FALSE(ptr.isEmpty());
+        MWWorld::Game::prepareContainerInventory(world, ptr);
+        auto* saved = MWWorld::Game::findSavedReference(world, ptr.getCellRef().getFormKey());
+        ASSERT_NE(saved, nullptr);
+        ASSERT_EQ(saved->mOwner, key(0xb03));
+        ASSERT_FALSE(saved->mCustomState.contains("opened"));
+        ESM4::RuntimeInventoryItem item;
+        item.mBase = key(0xb52);
+        item.mCount = 2;
+        saved->mInventory.push_back(item);
+        item.mOwner = key(0x800);
+        item.mCount = 1;
+        saved->mInventory.push_back(item);
+        ptr.getClass().getContainerStore(ptr);
+        const auto loaded = MWWorld::Game::captureInventory(world, ptr);
+        ASSERT_EQ(loaded.size(), 2u);
+        for (const auto& stack : loaded)
+        {
+            if (stack.mCount == 2)
+                EXPECT_EQ(stack.mOwner, evidence ? ESM::FormKey{} : key(0xb03));
+            else
+                EXPECT_EQ(stack.mOwner, key(0x800));
+        }
+    }
 }
 
 TEST(OblivionOwnership, ScriptedInteriorResetRestocksOnlyRespawningContainersOnLoad)

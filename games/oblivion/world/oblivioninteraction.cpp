@@ -1635,11 +1635,16 @@ namespace MWWorld
         auto random = gameWorld.mPrng;
         auto expanded = resolveContainerLists(gameWorld.mStore, resolver, saved->mInventory, level, random);
         auto stock = expanded ? std::move(*expanded) : saved->mInventory;
+        // Evidence contains confiscated stacks from different owners. The
+        // chest's faction controls access to it. Reapplying that faction to
+        // unowned deposits on load makes the prisoner's own property stolen.
+        const bool inheritOwner = saved->mOwner && !saved->mCustomState.contains("opened")
+            && saved->mBase != gameWorld.mStore.findEsm4FormKey("StolenGoods");
         for (auto& item : stock)
         {
             if (item.mCount <= 0 || item.mEquippedSlots != 0 || item.mHotkey >= 0 || item.mBoundSource)
                 throw std::invalid_argument("Invalid native container stack metadata");
-            if (item.mOwner.isNull() && saved->mOwner && !saved->mCustomState.contains("opened"))
+            if (item.mOwner.isNull() && inheritOwner)
                 item.mOwner = *saved->mOwner;
         }
 
