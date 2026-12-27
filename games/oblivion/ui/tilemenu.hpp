@@ -39,6 +39,9 @@ namespace Oblivion::Ui
         void set(std::string_view tile, std::string_view key, std::string value);
         void set(std::string_view tile, std::string_view key, float value);
         void reset(std::string_view tile, std::string_view key);
+        // Change input devices without replacing the loaded menu, its
+        // bound values, or instantiated rows. Returns true on a change.
+        bool setController(bool enabled);
         void layout(float width, float height, Measure measure = {});
         std::string value(const Tile& tile, std::string_view key) const;
         float number(const Tile& tile, std::string_view key, float fallback = 0) const;

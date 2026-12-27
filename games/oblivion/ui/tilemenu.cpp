@@ -1,6 +1,7 @@
 #include "tilemenu.hpp"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cmath>
 #include <deque>
@@ -41,15 +42,28 @@ namespace Oblivion::Ui
         bool truth(float value) { return value > 1; }
         bool alignment(std::string_view value) { return value == "center" || value == "left" || value == "right"; }
 
-        std::string literal(std::string_view text)
+        std::string literal(std::string_view text, bool controller)
         {
             if (text == "&true;" || text == "true")
                 return "2";
-            // On PC, prefabs with a controller shortcut still select the
-            // ordinary mouse button (style 1) via their indexed filename.
-            if (text == "&false;" || text == "false" || text == "&xbox;" || text == "&xenon;"
-                || (text.starts_with("&xbutton") && text.ends_with(';')))
+            if (text == "&xbox;")
+                return boolean(controller);
+            if (text == "&false;" || text == "false" || text == "&xenon;")
                 return "1";
+            if (text.starts_with("&xbutton") && text.ends_with(';'))
+            {
+                // Style 1 draws the PC button. The other styles are relative
+                // to A in the prefab programs, not SDL or binding indices.
+                constexpr std::array<std::string_view, 10> buttons{ "&xbuttona;", "&xbuttonb;", "&xbuttonx;",
+                    "&xbuttony;", "&xbuttonlt;", "&xbuttonrt;", "&xbuttonlb;", "&xbuttonrb;", "&xbuttonls;",
+                    "&xbuttonrs;" };
+                if (controller)
+                {
+                    if (auto it = std::ranges::find(buttons, text); it != buttons.end())
+                        return std::to_string(2 + (it - buttons.begin()));
+                }
+                return "1";
+            }
             if (text == "&center;" || text == "&left;" || text == "&right;")
                 return std::string(text.substr(1, text.size() - 2));
             return std::string(text);
@@ -116,6 +130,7 @@ namespace Oblivion::Ui
         Tile mScreen;
         Tile mStrings;
         Measure mMeasure;
+        bool mController = false;
         mutable unsigned mDepth = 0;
 
         const Node& document(const Loader& load, const std::string& path)
@@ -223,7 +238,7 @@ namespace Oblivion::Ui
         {
             if (level > 64)
                 return {};
-            std::string result = literal(node.value());
+            std::string result = literal(node.value(), mController);
             for (const auto* op = node.first_node(); op; op = op->next_sibling())
             {
                 const std::string_view code(op->name());
@@ -421,6 +436,18 @@ namespace Oblivion::Ui
         if (const auto* item = find(tile))
             item->mBindings.erase(std::string(key));
     }
+
+    bool TileMenu::setController(bool enabled)
+    {
+        if (mData->mController == enabled)
+            return false;
+        mData->mController = enabled;
+        for (const auto& tile : mData->mTiles)
+            tile.mCache.clear();
+        mData->mStrings.mCache.clear();
+        return true;
+    }
+
     void TileMenu::layout(float width, float height, Measure measure)
     {
         mData->mMeasure = std::move(measure);

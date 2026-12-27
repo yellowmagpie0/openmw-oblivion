@@ -42,6 +42,7 @@ namespace Oblivion::Ui
             std::array<std::unique_ptr<Panel>, sPages.size()> mPages;
             std::unique_ptr<HotkeyWheel> mWheel;
             int mHeld = -1;
+            bool mController = false;
             MyGUI::ImageBox* mPreview;
             static constexpr float sInitialAngle = -0.35f;
             float mAngle = sInitialAngle;
@@ -307,13 +308,20 @@ namespace Oblivion::Ui
 
             void onFrame(float dt) override
             {
+                const auto input = MWBase::Environment::get().getInputManager();
+                const bool controller = input->joystickLastUsed();
+                if (controller != mController)
+                {
+                    mController = controller;
+                    if (mPage)
+                        mPage->redraw();
+                }
                 if (mPage)
                     mPage->update(dt);
                 if (!mPreview->getVisible() || MyGUI::InputManager::getInstance().isModalAny()
                     || (mWheel && mWheel->selected() >= 0))
                     return;
-                const auto input = MWBase::Environment::get().getInputManager();
-                if (!input->joystickLastUsed())
+                if (!controller)
                     return;
                 const auto axis = [&](SDL_GameControllerAxis id) {
                     const float value = input->getControllerAxisValue(id);
@@ -353,7 +361,10 @@ namespace Oblivion::Ui
                 if (arg.button == SDL_CONTROLLER_BUTTON_LEFTSHOULDER || arg.button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER)
                     cycle(arg.button == SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
                 else if (arg.button == SDL_CONTROLLER_BUTTON_B)
-                    MWBase::Environment::get().getWindowManager()->exitCurrentGuiMode();
+                {
+                    if (!mPage || !mPage->controller(arg.button))
+                        MWBase::Environment::get().getWindowManager()->exitCurrentGuiMode();
+                }
                 else
                     return mPage && mPage->controller(arg.button);
                 return true;

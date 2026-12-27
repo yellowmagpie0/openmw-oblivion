@@ -101,6 +101,9 @@ namespace Oblivion::Ui
                 mView->set("map_log_window_pane", "user0", mRows.size());
                 mView->set("map_log_back", "visible", mDetail && mTab > 3 ? 2 : 1);
                 mView->set("map_log_mapit", "visible", mDetail && mTab == 3 ? 2 : 1);
+                // The embedded list keeps focus on the selected row instead
+                // of using the XML's independent focus box.
+                mView->set("map_hint_a", "visible", mTab >= 4 && !mDetail && !mRows.empty() ? 2 : 1);
                 mView->set("mapmenu", "user3", mDetail ? mDetail->mTitle : "");
                 const auto& store = MWBase::Environment::get().getWorld()->getStore();
                 for (std::size_t i = 0; i < mCreated; ++i)
@@ -186,6 +189,9 @@ namespace Oblivion::Ui
             {
                 auto* marker = mMap.mapPageMarker();
                 mView->set("map_world_icon_paper", "visible", marker ? 2 : 1);
+                const bool travel = marker && marker->getUserString("TravelEnabled") == "true";
+                mView->set("map_world_icon_paper", "user6", travel ? 2 : 1);
+                mView->set("map_hint_a", "visible", travel && mTab == 2 ? 2 : 1);
                 if (marker)
                 {
                     const auto pos = marker->getAbsolutePosition();
@@ -393,6 +399,7 @@ namespace Oblivion::Ui
                     case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(mTab == 2 ? Key::PageUp : Key::ArrowUp, false);
                     case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(mTab == 2 ? Key::PageDown : Key::ArrowDown, false);
                     case SDL_CONTROLLER_BUTTON_A: return key(Key::Return, false);
+                    case SDL_CONTROLLER_BUTTON_B: return mDetail && mTab > 3 && key(Key::Backspace, false);
                     case SDL_CONTROLLER_BUTTON_X: return key(mTab <= 2 ? Key::X : Key::Backspace, false);
                     case SDL_CONTROLLER_BUTTON_Y: return key(Key::Home, false);
                     default: return false;

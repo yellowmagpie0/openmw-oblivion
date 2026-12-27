@@ -23,6 +23,8 @@
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_ISubWidgetText.h>
 
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/inputmanager.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/nif/controller.hpp>
 #include <components/nif/data.hpp>
@@ -576,6 +578,10 @@ namespace Oblivion::Ui
 
             void render(int width, int height) override
             {
+                const auto root = TileMenu::name(mMenu.root());
+                if (root == "inventorymenu" || root == "magicmenu" || root == "statsmenu" || root == "mapmenu")
+                    if (mMenu.setController(MWBase::Environment::get().getInputManager()->joystickLastUsed()))
+                        mDirty = true;
                 if (width <= 0 || height <= 0 || (!mDirty && width == mWidth && height == mHeight))
                     return;
                 mRendering = true;

@@ -53,7 +53,6 @@ namespace
             for (float width : { 1280.f, 1536.f, 960.f * 16 / 9 })
             {
                 SCOPED_TRACE(width);
-                menu.layout(width, 960, [](const auto&) { return std::pair{ 90.f, 28.f }; });
                 const auto inspect = [&](const auto& self, const TileMenu::Tile& tile) -> void {
                     for (const auto* key : { "x", "y", "width", "height", "visible", "alpha" })
                         EXPECT_TRUE(std::isfinite(menu.number(tile, key))) << TileMenu::name(tile) << " " << key;
@@ -62,7 +61,13 @@ namespace
                     for (const auto* child : menu.children(tile))
                         self(self, *child);
                 };
-                inspect(inspect, menu.root());
+                for (bool controller : { false, true })
+                {
+                    SCOPED_TRACE(controller);
+                    menu.setController(controller);
+                    menu.layout(width, 960, [](const auto&) { return std::pair{ 90.f, 28.f }; });
+                    inspect(inspect, menu.root());
+                }
             }
             ++documents;
         }
@@ -183,6 +188,52 @@ namespace
                 EXPECT_EQ(hud.value(*text, "string"), label);
                 EXPECT_FLOAT_EQ(hud.number(*button, "cropx"), crop);
                 EXPECT_EQ(hud.value(*button, "filename"), controls.value(*binding, "filename"));
+            }
+        }
+    }
+
+    TEST_P(InstalledOblivionMenus, PlayerPageHintsFollowTheInputDeviceAndKeepTheirOwnButton)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        for (const auto& [page, hints] : { std::pair{ "inventory", "inv_xbox_hints" },
+                 std::pair{ "magic", "magic_xbox_hints" }, std::pair{ "stats", "stats_xbox_hints" },
+                 std::pair{ "map", "map_xbox_hints" } })
+        {
+            SCOPED_TRACE(page);
+            TileMenu menu(manager, std::string("menus/main/") + page + "_menu.xml");
+            const auto* group = menu.find(hints);
+            ASSERT_NE(group, nullptr);
+            if (menu.find("inventorymenu"))
+                menu.set("inventorymenu", "user11", menu.string("_equip"));
+            for (float width : { 1280.f, 1536.f, 960.f * 16 / 9 })
+            {
+                menu.layout(width, 960);
+                EXPECT_FALSE(menu.visible(*group));
+                EXPECT_TRUE(menu.setController(true));
+                menu.layout(width, 960);
+                EXPECT_TRUE(menu.visible(*group));
+                EXPECT_FALSE(menu.setController(true));
+                for (const auto* hint : TileMenu::children(*group))
+                {
+                    const auto name = std::string(TileMenu::name(*hint));
+                    SCOPED_TRACE(name);
+                    const auto* icon = menu.find(name + "/xbox_floating_hint_icon");
+                    const auto* text = menu.find(name + "/xbox_floating_hint_text");
+                    ASSERT_NE(icon, nullptr);
+                    ASSERT_NE(text, nullptr);
+                    if (menu.visible(*hint))
+                    {
+                        EXPECT_FALSE(menu.value(*text, "string").empty());
+                    }
+                    const int crop = name.ends_with("left_stick") ? 512 : name.ends_with("right_stick") ? 576
+                        : name.ends_with("quickkey") ? 64 : name.ends_with("drop") || name.ends_with("_x") ? 0 : 128;
+                    EXPECT_EQ(menu.number(*icon, "cropx", -1), crop);
+                }
+                EXPECT_TRUE(menu.setController(false));
+                menu.layout(width, 960);
+                EXPECT_FALSE(menu.visible(*group));
             }
         }
     }

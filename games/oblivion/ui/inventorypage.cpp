@@ -339,6 +339,21 @@ namespace Oblivion::Ui
 
             void redraw() override
             {
+                if (!mExchange)
+                {
+                    const bool selected = mSelected >= 0 && mSelected < mCount;
+                    mView->set("inventorymenu", "user18", selected ? 2 : 1);
+                    mView->set("inv_hint_drop", "visible", selected ? 2 : 1);
+                    mView->set("inv_hint_quickkey", "visible", selected ? 2 : 1);
+                    if (selected)
+                    {
+                        const auto& item = mItems[mSelected];
+                        const bool equipped = item.mStack.mType == ItemStack::Type_Equipped;
+                        const bool wearable = item.mGroup <= 2 || item.mDetails.mType == ESM4::InventoryItemType::Light;
+                        mView->set("inventorymenu", "user11",
+                            mView->string(equipped ? "_unequip" : wearable ? "_equip" : "_activate"));
+                    }
+                }
                 for (auto name : headers())
                     mView->set(name, "visible", 1);
                 const auto group = mItems.empty() ? (mTab == 1 ? 9 : mTab - 1)

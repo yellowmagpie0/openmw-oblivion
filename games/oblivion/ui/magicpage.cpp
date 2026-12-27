@@ -362,6 +362,9 @@ namespace Oblivion::Ui
 
             void redraw() override
             {
+                const bool selectable = mTab != 5 && mSelected >= 0 && mSelected < mCount;
+                mView->set("magicmenu", "user11", !selectable || mEntries[mSelected].mSpell.mSelected ? 2 : 1);
+                mView->set("magic_hint_quickkey", "visible", selectable ? 2 : 1);
                 for (auto name : sHeaders)
                     mView->set(name, "visible", 1);
                 const auto group = mEntries.empty() ? 0 : mEntries[std::clamp(mTop, 0, firstFor(mCount - 1))].mGroup;
