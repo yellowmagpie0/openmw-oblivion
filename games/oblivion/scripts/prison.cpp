@@ -5,25 +5,38 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/timestamp.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
+#include <components/esm4/gamehours.hpp>
 #include <components/esm4/loadcell.hpp>
+#include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadrefr.hpp>
+#include <components/misc/rng.hpp>
 
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/rules/actorclock.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
 #include <games/oblivion/rules/prisonproperty.hpp>
+#include <games/oblivion/rules/sociallimits.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/obliviongate.hpp>
 #include <games/oblivion/world/oblivionmaptravel.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 
+#include <algorithm>
+#include <cmath>
 #include <deque>
 #include <limits>
+#include <map>
 #include <set>
 #include <utility>
 
@@ -125,24 +138,40 @@ namespace MWWorld
             }
             return result;
         }
+
+        std::vector<const ESM4::GameSetting*> prisonSettings(const ESMStore& store)
+        {
+            const auto& gmsts = store.get<ESM4::GameSetting>();
+            std::vector<const ESM4::GameSetting*> result;
+            std::set<ESM::FormId> seen;
+            for (const auto& record : gmsts)
+                if (seen.insert(record.mId).second)
+                    result.push_back(gmsts.search(record.mId));
+            return result;
+        }
     }
 
-    bool OblivionScriptManager::payFine(bool waived)
+    bool OblivionScriptManager::resolveArrest(const ESM::FormKey& authority, bool jail)
     {
         const auto player = mWorld.getPlayerPtr();
         const auto key = ESM::FormKey::dynamic("player", 1);
-        const auto* combat = MWMechanics::combatService(mWorld);
+        auto* combat = MWMechanics::combatService(mWorld);
         const auto* values = combat ? combat->findActorValues(key) : nullptr;
         const auto bounty = values ? combat->crimeBounty(key) : std::nullopt;
         if (!bounty || *bounty < 0 || double(*bounty) > std::numeric_limits<int>::max())
             return false;
-        if (waived || *bounty == 0.f)
+        if (mPendingPrisonDoor || mWorld.isPlayerInJail())
+            return false;
+        if (!jail && *bounty == 0.f)
             return MWWorld::Game::setPlayerCrimeLevel(mWorld, 0);
         const auto prison = nearestPrison(mWorld, values->mPlayerInShiveringIsles);
         const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
         const auto gold = mStore.findEsm4FormKey("Gold001");
-        if (!base || !prison || !gold)
+        const auto* origin = player.isInCell() ? mStore.get<ESM4::Cell>().search(player.getCell()->getCell()->getId()) : nullptr;
+        if (!base || !prison || !gold || !origin)
             return false;
+        const auto duration = jail
+            ? ESM4::jailSentence(*bounty, ESM4::buildJailSettings(prisonSettings(mStore))) : ESM4::JailSentence{};
         const auto chest = ptrFor(prison->mEvidence->mFormKey);
         if (chest.isEmpty() || chest.getType() != ESM::REC_CONT4)
             return false;
@@ -161,22 +190,150 @@ namespace MWWorld
                     def && def->mQuestItem)
                     protectedItems.insert(item.mBase);
         const auto amount = static_cast<int>(*bounty);
-        auto next = ESM4::preparePrisonProperty(
-            std::move(items), ESM4::PrisonTransfer::Fine, *base, protectedItems, *gold, amount, {});
+        auto next = ESM4::preparePrisonProperty(std::move(items),
+            jail ? ESM4::PrisonTransfer::Admission : ESM4::PrisonTransfer::Fine,
+            *base, protectedItems, *gold, amount, mStore.findEsm4FormKey("Lockpick").value_or(ESM::FormKey{}));
         if (!next)
             return false;
+        std::optional<ESM4::CrimeStateContracts> custody;
+        if (jail)
+        {
+            custody = combat->crimeContracts();
+            ESM4::JailTransaction sentence;
+            sentence.mPrison = prison->mInside->mFormKey;
+            sentence.mEvidence = sentence.mBelongings = prison->mEvidence->mFormKey;
+            sentence.mRelease = prison->mOutside->mFormKey;
+            const auto time = mWorld.getTimeStamp();
+            sentence.mSentenceStart = ESM4::elapsedGameHours(time.getDay(), time.getHour());
+            sentence.mRemainingHours = static_cast<float>(duration.mHours);
+            const auto action = combat->allocateAction();
+            combat->consumeAction(action);
+            custody->admitPlayer(action, authority, origin->mFormKey, prison->mInside->mParentKey,
+                amount, std::move(sentence));
+        }
         if (next->mRemovedEquipment)
             if (auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull())
                 mechanics->cancelCombatInput(player);
         publishInventoryTransfer(player, chest, next->mPlayer, next->mEvidence);
         MWWorld::Game::setPlayerCrimeLevel(mWorld, 0);
-        mPendingPrisonDoor = prison->mInside->mId;
+        if (custody)
+        {
+            combat->publishCrimeContracts(std::move(*custody));
+            activeSnapshot(mWorld)->mVersion = ESM4::CurrentRuntimeStateVersion;
+            if (const auto quest = mStore.findEsm4FormKey("Crime"))
+                storeScriptLocal(*quest, "PCEscaped", std::int64_t(0));
+        }
+        mPendingPrisonDoor = jail ? prison->mOutside->mId : prison->mInside->mId;
         player.getClass().getInventoryStore(player).notifyPreparedEquipmentChange();
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->inventoryUpdated(player);
-        trace("payfine amount=" + std::to_string(amount) + " evidence=" + prison->mEvidence->mFormKey.serialize()
+        trace((jail ? "gotojail hours=" + std::to_string(duration.mHours) : "payfine amount=" + std::to_string(amount))
+            + " evidence=" + prison->mEvidence->mFormKey.serialize()
             + " release=" + prison->mOutside->mFormKey.serialize());
         return true;
+    }
+
+    void OblivionScriptManager::usePrisonBed(const Ptr& bed)
+    {
+        requireMutableRuntime();
+        auto* combat = MWMechanics::combatService(mWorld);
+        const auto* active = combat ? combat->crimeContracts().playerSentence() : nullptr;
+        if (!active || mPendingPrisonDoor || !bed.isInCell() || active->mRemainingHours <= 0
+            || double(active->mRemainingHours) > std::numeric_limits<int>::max())
+            return;
+        const auto sentence = *active;
+        const auto* inside = mStore.search<ESM4::Reference>(sentence.mPrison);
+        if (!inside || inside->mParent != bed.getCell()->getCell()->getId()
+            || inside->mDoor.destDoor.isZeroOrUnset() || mResolver.toFormKey(inside->mDoor.destDoor) != sentence.mRelease)
+            return;
+        const int hours = static_cast<int>(std::ceil(sentence.mRemainingHours));
+        if (!Oblivion::confirmPrisonSentence(mStore, hours))
+            return;
+        // The blocking choice can pump frames. Recheck the transaction
+        // before removing anything from the chest.
+        combat = MWMechanics::combatService(mWorld);
+        active = combat ? combat->crimeContracts().playerSentence() : nullptr;
+        if (!active || active->mTransaction != sentence.mTransaction)
+            return;
+        const auto player = mWorld.getPlayerPtr();
+        const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, keyFor(player));
+        const auto chest = ptrFor(sentence.mBelongings);
+        if (!base || chest.isEmpty() || chest.getType() != ESM::REC_CONT4 || !referenceState(keyFor(chest)))
+            return;
+        chest.getClass().getContainerStore(chest);
+        auto next = ESM4::preparePrisonProperty(
+            { MWWorld::Game::captureInventory(mWorld, player), MWWorld::Game::captureInventory(mWorld, chest) },
+            ESM4::PrisonTransfer::Release, *base, {}, {}, 0, {});
+        if (!next)
+            return;
+        auto custody = combat->crimeContracts();
+        custody.finishPlayerSentence(false);
+        const auto settings = resolveOblivionPlayerDynamicBaseSettings(mStore);
+        std::map<std::uint8_t, int> losses;
+        const int checks = std::clamp(hours / ESM4::HoursPerGameDay, 1, ESM4::MaxJailSkillChecks);
+        for (int i = 0; i < checks; ++i)
+        {
+            std::optional<std::uint8_t> skill;
+            do
+            {
+                skill = ESM4::advanceJailSkillSelection(skill, Misc::Rng::rollDice(32768, mWorld.getPrng()));
+            } while (*skill < ESM4::AV::Armorer);
+            auto& loss = losses[*skill];
+            const int before = combat->getPlayerBaseValue(*skill) - loss;
+            if (before > 0 && ESM4::jailSkillBaseAfterPenalty(
+                    static_cast<std::uint8_t>(before), combat->getPlayerValue(*skill) - loss))
+                ++loss;
+        }
+        std::vector<ESM4::ActorBaseValueSet> changes;
+        for (const auto& [skill, loss] : losses)
+            if (loss)
+                changes.push_back({ skill, combat->getPlayerBaseValue(skill) - loss });
+        publishInventoryTransfer(chest, player, next->mEvidence, next->mPlayer);
+        combat->publishCrimeContracts(std::move(custody));
+        if (const auto quest = mStore.findEsm4FormKey("Crime"))
+            storeScriptLocal(*quest, "PCEscaped", std::int64_t(0));
+        mPendingPrisonDoor = inside->mId;
+        combat->setPlayerBaseValues(mWorld.getPlayer(), changes, settings);
+        const float scale = mWorld.getTimeManager()->getGameTimeScale();
+        mWorld.advanceTime(hours);
+        combat->advancePlayerFortifyEffects(mWorld.getPlayer(),
+            static_cast<float>(hours * ESM4::SecondsPerGameHour / (scale > 0 ? scale : 1.f)), settings);
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+            windows->inventoryUpdated(player);
+        for (const auto& [skill, loss] : losses)
+            if (loss)
+                Oblivion::notifyPrisonPenalty(mStore, skill, loss);
+        trace("served sentence hours=" + std::to_string(hours) + " penalties=" + std::to_string(changes.size()));
+    }
+
+    void OblivionScriptManager::usePrisonDoor(const Ptr& door)
+    {
+        requireMutableRuntime();
+        auto* combat = MWMechanics::combatService(mWorld);
+        const auto* sentence = combat ? combat->crimeContracts().playerSentence() : nullptr;
+        if (!sentence || mPendingPrisonDoor)
+            return;
+        const auto decision = ESM4::jailDoorDecision(
+            { true, sentence->mRemainingHours > 0 ? 1 : 0, door.getCellRef().getTeleport(),
+                combat->playerInShiveringIsles().value_or(false) },
+            ESM4::buildCrimeFineSettings(prisonSettings(mStore)));
+        const auto quest = mStore.findEsm4FormKey("Crime");
+        if (decision.mBountyIncrement)
+        {
+            if (quest && ObScript::asInteger(loadScriptLocal(*quest, "PCEscaped")) != 0)
+                return;
+            const auto bounty = combat->crimeBounty(ESM::FormKey::dynamic("player", 1)).value_or(0);
+            const auto amount = std::min<double>(std::numeric_limits<int>::max(), bounty + *decision.mBountyIncrement);
+            MWWorld::Game::setPlayerCrimeLevel(mWorld, static_cast<int>(amount));
+        }
+        if (decision.mSetEscaped && quest)
+            storeScriptLocal(*quest, "PCEscaped", std::int64_t(*decision.mSetEscaped));
+        if (decision.mClearSentence)
+        {
+            auto custody = combat->crimeContracts();
+            custody.finishPlayerSentence(true);
+            combat->publishCrimeContracts(std::move(custody));
+        }
     }
 
     void OblivionScriptManager::finishPrisonTravel()

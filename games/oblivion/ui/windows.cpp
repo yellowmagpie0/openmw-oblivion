@@ -7,6 +7,7 @@
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/loadkeym.hpp>
 #include <components/esm4/loaddial.hpp>
+#include <components/esm4/loadinfo.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadskil.hpp>
 
@@ -39,6 +40,32 @@
 
 namespace Oblivion
 {
+    bool confirmPrisonSentence(const MWWorld::ESMStore& store, int hours)
+    {
+        auto& env = MWBase::Environment::get();
+        auto* windows = env.getWindowManagerOrNull();
+        if (!windows)
+            return false;
+        // The default executable prompt isn't in the master. Use the actual
+        // ServeSentence response and the same time labels as the rest menu.
+        const auto* info = store.search<ESM4::DialogInfo>(ESM::FormKey::content("Oblivion.esm", 0x281b7));
+        std::string prompt;
+        if (info && !(info->mFlags & ESM4::Rec_Deleted) && !info->mResponses.empty())
+            prompt = info->mResponses.front().mText;
+        const Ui::TileMenu menu(*env.getResourceSystem()->getVFS(), "menus/sleep_wait_menu.xml");
+        if (prompt.empty())
+            prompt = menu.string("_rest");
+        prompt += std::format("\n{} {}{}", hours, menu.string("_hour"), hours == 1 ? "" : menu.string("_s"));
+        windows->interactiveMessageBox(prompt, { menu.string("_continue"), "#{sCancel}" }, true, 0);
+        return windows->readPressedButton() == 0;
+    }
+
+    void notifyPrisonPenalty(const MWWorld::ESMStore& store, unsigned skill, int amount)
+    {
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+            windows->messageBox(std::format("{} -{}", Ui::skillLabel(store, skill), amount));
+    }
+
     SleepingActorChoice chooseSleepingActorAction(const MWWorld::ESMStore& store, bool sneak)
     {
         const auto question = Ui::textSetting(store, "sVampireFeedQuestion");

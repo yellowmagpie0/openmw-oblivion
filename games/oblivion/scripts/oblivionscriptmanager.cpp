@@ -5972,10 +5972,15 @@ namespace MWWorld
             trace(name + " ref=" + objectKey().serialize() + " requested=" + std::to_string(requested));
             return std::int64_t(0);
         }
-        if (name == "payfine" || name == "payfinethief")
+        if (name == "payfine" || name == "payfinethief" || name == "gotojail")
         {
-            if (objectPtr() == mWorld.getPlayerPtr() && !payFine(name == "payfinethief"))
-                throw ObScript::RuntimeError("OBSV115", "could not settle the player's bounty", name);
+            if (objectPtr() == mWorld.getPlayerPtr())
+            {
+                const bool settled = name == "payfinethief" ? MWWorld::Game::setPlayerCrimeLevel(mWorld, 0)
+                    : resolveArrest(context.mSelf, name == "gotojail");
+                if (!settled)
+                    throw ObScript::RuntimeError("OBSV115", "could not settle the player's bounty", name);
+            }
             return std::int64_t(0);
         }
         if (name == "getcrimegold" || name == "canpaycrimegold")

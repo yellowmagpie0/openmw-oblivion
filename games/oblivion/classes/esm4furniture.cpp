@@ -1,5 +1,6 @@
 #include <components/esm4/furnituremarkers.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include "esm4furniture.hpp"
 
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
@@ -43,14 +44,19 @@ namespace MWClass
             {
                 const auto& bed = getTarget();
                 auto& world = *MWBase::Environment::get().getWorld();
-                // Jail sentences have their own transition owner; this action
-                // admits ordinary bed rest only.
-                if (world.getGameProfile() != ESM::GameProfile::Oblivion || world.isPlayerInJail()
+                if (world.getGameProfile() != ESM::GameProfile::Oblivion
                     || actor.isEmpty() || actor != world.getPlayerPtr()
                     || bed.isEmpty() || !bed.isInCell() || !bed.getRefData().isEnabled()
                     || bed.mRef->isDeleted() || actor.getClass().getCreatureStats(actor).isDead()
                     || !(bed.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & SleepFurniture))
                     return;
+
+                if (world.isPlayerInJail())
+                {
+                    if (auto* scripts = MWWorld::scriptHost(static_cast<MWWorld::World&>(world)))
+                        scripts->usePrisonBed(bed);
+                    return;
+                }
 
                 // Use the same ownership, crime and danger authority as bed
                 // scripts. Passing the actual bed selects sleep, not waiting.

@@ -674,6 +674,9 @@ namespace MWClass
             }
         }
 
+        if (actor == world->getPlayerPtr() && world->isPlayerInJail())
+            if (auto* scripts = MWWorld::scriptHost(*world))
+                scripts->usePrisonDoor(ptr);
         if (ptr.getCellRef().getTeleport())
         {
             Log(Debug::Info) << "M5 door activation: result=teleport ref="

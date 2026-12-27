@@ -160,7 +160,7 @@ namespace Oblivion::Ui
             void setPtr(const MWWorld::Ptr& ptr) override
             {
                 auto windows = Environment::get().getWindowManager();
-                if (!windows->getRestEnabled())
+                if (!windows->getRestEnabled() || Environment::get().getWorld()->isPlayerInJail())
                 {
                     windows->popGuiMode();
                     return;

@@ -35,6 +35,8 @@ namespace Oblivion
     void showSubtitle(std::string_view text, double duration, bool fromMenu);
     enum class SleepingActorChoice { Feed, Activate, Cancel };
     SleepingActorChoice chooseSleepingActorAction(const MWWorld::ESMStore& store, bool sneak);
+    bool confirmPrisonSentence(const MWWorld::ESMStore& store, int hours);
+    void notifyPrisonPenalty(const MWWorld::ESMStore& store, unsigned skill, int amount);
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
         const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished);
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows);

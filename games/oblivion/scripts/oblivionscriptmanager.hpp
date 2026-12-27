@@ -84,6 +84,8 @@ namespace MWWorld
         // Full script phase including bound equipment and queued death callbacks.
         void runPhase(double secondsPassed);
         void update(double secondsPassed);
+        void usePrisonBed(const Ptr& bed);
+        void usePrisonDoor(const Ptr& door);
         class PreparedItemScriptTransfer
         {
         public:
@@ -400,7 +402,7 @@ namespace MWWorld
         // A dialogue result can change the inventory immediately. Travel must
         // wait until the speaker and dialogue camera have both been released.
         std::optional<ESM::FormId> mPendingPrisonDoor;
-        bool payFine(bool waived);
+        bool resolveArrest(const ESM::FormKey& authority, bool jail);
         void finishPrisonTravel();
     };
 
