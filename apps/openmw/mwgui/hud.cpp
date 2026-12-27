@@ -763,7 +763,7 @@ namespace MWGui
                 mQuestDistance->setPosition(width - right + 3, 3);
             }
         }
-        setLocalQuestMarker(mQuestBearingMarker);
+        setLocalQuestMarkers(objective ? &*objective : nullptr);
     }
 
     int HUD::getQuestObjectiveBottom() const

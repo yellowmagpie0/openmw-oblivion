@@ -1,5 +1,6 @@
 #include "mapwindow.hpp"
 #include "presentationrules.hpp"
+#include "questbearing.hpp"
 #include "localmapview.hpp"
 #include "worldmapprojection.hpp"
 
@@ -687,7 +688,7 @@ namespace MWGui
 
     void LocalMapBase::onFrame(float dt)
     {
-        updateLocalQuestMarker();
+        updateLocalQuestMarkers();
         updateInteriorViewport();
         if (mNeedDoorMarkersUpdate)
         {
@@ -706,39 +707,60 @@ namespace MWGui
         updateRequiredMaps();
     }
 
-    void LocalMapBase::setLocalQuestMarker(const std::optional<MWWorld::QuestMarker>& marker)
+    void LocalMapBase::QuestPins::assign(
+        MyGUI::ScrollView& parent, const MWWorld::QuestObjective* objective, QuestMap map)
     {
-        mLocalQuestMarker = marker;
-        if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
-            marker && rules && rules->mNearbyPin && rules->mDestinationPin)
+        const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
+        const bool supported = rules && rules->mNearbyPin && rules->mDestinationPin;
+        collectQuestMarkers(mMarkers, supported ? objective : nullptr, map);
+        // Objectives are refreshed repeatedly as actors move between cells.
+        // Reuse the image widgets and hide any that are no longer needed.
+        while (mWidgets.size() < mMarkers.size())
         {
-            if (!mLocalQuestPin)
-            {
-                mLocalQuestPin = mLocalMap->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
-                mLocalQuestPin->setDepth(Local_MarkerAboveFogLayer);
-                mLocalQuestPin->setNeedMouseFocus(false);
-            }
-            mLocalQuestPin->setImageTexture(marker->mThroughDoor ? rules->mDestinationPin : rules->mNearbyPin);
+            auto* pin = parent.createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
+            pin->setDepth(map == QuestMap::Local ? int(Local_MarkerAboveFogLayer) : int(Global_MarkerLayer));
+            pin->setNeedMouseFocus(false);
+            mWidgets.push_back(pin);
         }
-        updateLocalQuestMarker();
+        for (std::size_t i = 0; i < mMarkers.size(); ++i)
+            mWidgets[i]->setImageTexture(mMarkers[i].mThroughDoor ? rules->mDestinationPin : rules->mNearbyPin);
+        for (std::size_t i = mMarkers.size(); i < mWidgets.size(); ++i)
+            mWidgets[i]->setVisible(false);
     }
 
-    void LocalMapBase::updateLocalQuestMarker()
+    const MyGUI::ImageBox* LocalMapBase::QuestPins::firstVisible() const
     {
-        if (!mLocalQuestPin)
-            return;
-        mLocalQuestPin->setVisible(false);
-        if (!mLocalQuestMarker || !mActiveCell || mLocalQuestMarker->mSpace != mActiveCell->getWorldSpace())
-            return;
-        const auto& position = mLocalQuestMarker->mPosition;
-        MarkerUserData data(mLocalMapRender);
-        const auto coord = getMarkerCoordinates(position.x(), position.y(), data, 20);
-        const auto canvas = mLocalMap->getCanvasSize();
-        if (coord.left + 10 < 0 || coord.top + 10 < 0 || coord.left + 10 >= canvas.width
-            || coord.top + 10 >= canvas.height)
-            return;
-        mLocalQuestPin->setCoord(coord);
-        mLocalQuestPin->setVisible(true);
+        for (const auto* pin : mWidgets)
+            if (pin->getVisible())
+                return pin;
+        return nullptr;
+    }
+
+    void LocalMapBase::setLocalQuestMarkers(const MWWorld::QuestObjective* objective)
+    {
+        mLocalQuestPins.assign(*mLocalMap, objective, QuestMap::Local);
+        updateLocalQuestMarkers();
+    }
+
+    void LocalMapBase::updateLocalQuestMarkers()
+    {
+        for (std::size_t i = 0; i < mLocalQuestPins.mMarkers.size(); ++i)
+        {
+            auto* pin = mLocalQuestPins.mWidgets[i];
+            const auto& marker = mLocalQuestPins.mMarkers[i];
+            if (!mActiveCell || marker.mSpace != mActiveCell->getWorldSpace())
+            {
+                pin->setVisible(false);
+                continue;
+            }
+            const auto& position = marker.mPosition;
+            MarkerUserData data(mLocalMapRender);
+            const auto coord = getMarkerCoordinates(position.x(), position.y(), data, 20);
+            const auto canvas = mLocalMap->getCanvasSize();
+            pin->setCoord(coord);
+            pin->setVisible(coord.left + 10 >= 0 && coord.top + 10 >= 0 && coord.left + 10 < canvas.width
+                && coord.top + 10 < canvas.height);
+        }
     }
 
     bool widgetCropped(MyGUI::Widget* widget, MyGUI::Widget* cropTo)
@@ -1290,7 +1312,7 @@ namespace MWGui
         createNativeMapMarkers();
         if (mActiveCell)
             updateGlobalMap();
-        updateGlobalQuestMarker();
+        updateGlobalQuestMarkers();
     }
 
     MapWindow::~MapWindow() = default;
@@ -1435,19 +1457,23 @@ namespace MWGui
 
     MyGUI::Widget* MapWindow::objectiveTravelMarker() const
     {
-        if (!mGlobalQuestMarker || !globalView())
+        if (!globalView() || mGlobalQuestPins.mMarkers.empty())
             return nullptr;
         const auto& worlds = MWBase::Environment::get().getESMStore()->get<ESM4::World>();
-        if (MWWorld::resolveWorldspaceInheritance(worlds, mGlobalQuestMarker->mSpace, ESM4::World::UseFlag_Map)
-            != globalMapWorldspace())
+        const auto& markers = mGlobalQuestPins.mMarkers;
+        const auto goal = std::ranges::find_if(markers, [&](const auto& marker) {
+            return MWWorld::resolveWorldspaceInheritance(worlds, marker.mSpace, ESM4::World::UseFlag_Map)
+                == globalMapWorldspace();
+        });
+        if (goal == markers.end())
             return nullptr;
         // Only offer a discovered destination within one exterior cell of the objective.
         float closest = 4096.f * 4096.f;
         MyGUI::Widget* result = nullptr;
         for (const auto& entry : mNativeGlobalMapMarkers)
         {
-            const auto distance = (entry.position - osg::Vec2f(mGlobalQuestMarker->mPosition.x(),
-                mGlobalQuestMarker->mPosition.y())).length2();
+            const auto distance = (entry.position - osg::Vec2f(goal->mPosition.x(),
+                goal->mPosition.y())).length2();
             if (distance <= closest && entry.widget->getUserString("TravelEnabled") == "true")
             {
                 closest = distance;
@@ -1576,7 +1602,7 @@ namespace MWGui
     void MapWindow::onFrame(float dt)
     {
         LocalMapBase::onFrame(dt);
-        updateGlobalQuestMarker();
+        updateGlobalQuestMarkers();
         if (mEmbeddedMap)
         {
             updateMapWaypoint();
@@ -1608,39 +1634,18 @@ namespace MWGui
 
     void MapWindow::setQuestObjective(const std::optional<MWWorld::QuestObjective>& objective)
     {
-        std::optional<MWWorld::QuestMarker> local;
-        mGlobalQuestMarker.reset();
-        const bool hasObjective = objective.has_value();
-        mQuestObjectiveButton->setVisible(hasObjective && isVisible()
+        mQuestObjectiveButton->setVisible(objective && isVisible()
             && MWBase::Environment::get().getWindowManager()->getMode() != GM_None);
-        if (hasObjective)
-        {
+        if (objective)
             mQuestObjectiveButton->setUserString("Caption_Text",
                 objective->mText.empty() ? objective->mTitle : objective->mText);
-            for (const auto& destination : objective->mDestinations)
-            {
-                if (!local)
-                    local = destination.mNearby;
-                if (!mGlobalQuestMarker)
-                    mGlobalQuestMarker = destination.mWorldMap;
-            }
-        }
-        if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
-            mGlobalQuestMarker && rules && rules->mDestinationPin && rules->mNearbyPin)
-        {
-            if (!mGlobalQuestPin)
-            {
-                mGlobalQuestPin = mGlobalMap->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
-                mGlobalQuestPin->setDepth(Global_MarkerLayer);
-                mGlobalQuestPin->setNeedMouseFocus(false);
-            }
-            mGlobalQuestPin->setImageTexture(
-                mGlobalQuestMarker->mThroughDoor ? rules->mDestinationPin : rules->mNearbyPin);
-        }
-        setLocalQuestMarker(local);
-        updateGlobalQuestMarker();
+        const auto* active = objective ? &*objective : nullptr;
+        mGlobalQuestPins.assign(*mGlobalMap, active, QuestMap::World);
+        setLocalQuestMarkers(active);
+        updateGlobalQuestMarkers();
 
-        const std::string action = mGlobalQuestMarker || local ? "#{Interface:ShowObjective}" : "";
+        const bool hasPins = !mGlobalQuestPins.mMarkers.empty() || !mLocalQuestPins.mMarkers.empty();
+        const std::string action = hasPins ? "#{Interface:ShowObjective}" : "";
         if (Settings::gui().mControllerMenus && mControllerButtons.mA != action)
         {
             mControllerButtons.mA = action;
@@ -1648,26 +1653,28 @@ namespace MWGui
         }
     }
 
-    void MapWindow::updateGlobalQuestMarker()
+    void MapWindow::updateGlobalQuestMarkers()
     {
-        if (!mGlobalQuestPin)
-            return;
-        mGlobalQuestPin->setVisible(false);
-        if (!mGlobalQuestMarker || (!mNativeAtlas && !mGlobalMapTexture))
+        if (mGlobalQuestPins.mMarkers.empty())
             return;
         const auto& worlds = MWBase::Environment::get().getESMStore()->get<ESM4::World>();
-        const auto mapSpace = MWWorld::resolveWorldspaceInheritance(
-            worlds, mGlobalQuestMarker->mSpace, ESM4::World::UseFlag_Map);
-        if (mapSpace != globalMapWorldspace())
-            return;
-        const auto& position = mGlobalQuestMarker->mPosition;
-        float x, y;
-        worldPosToGlobalMapImageSpace(position.x(), position.y(), x, y);
         const auto canvas = mGlobalMap->getCanvasSize();
-        if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height)
-            return;
-        mGlobalQuestPin->setCoord(static_cast<int>(x) - 10, static_cast<int>(y) - 10, 20, 20);
-        mGlobalQuestPin->setVisible(true);
+        for (std::size_t i = 0; i < mGlobalQuestPins.mMarkers.size(); ++i)
+        {
+            auto* pin = mGlobalQuestPins.mWidgets[i];
+            const auto& marker = mGlobalQuestPins.mMarkers[i];
+            if ((!mNativeAtlas && !mGlobalMapTexture)
+                || MWWorld::resolveWorldspaceInheritance(worlds, marker.mSpace, ESM4::World::UseFlag_Map)
+                    != globalMapWorldspace())
+            {
+                pin->setVisible(false);
+                continue;
+            }
+            float x, y;
+            worldPosToGlobalMapImageSpace(marker.mPosition.x(), marker.mPosition.y(), x, y);
+            pin->setCoord(static_cast<int>(x) - 10, static_cast<int>(y) - 10, 20, 20);
+            pin->setVisible(x >= 0 && y >= 0 && x < canvas.width && y < canvas.height);
+        }
     }
 
     void MapWindow::onShowQuestObjective(MyGUI::Widget*)
@@ -1676,17 +1683,17 @@ namespace MWGui
         mPlaces->setIndexSelected(MyGUI::ITEM_NONE);
         mPlaces->setCaptionWithReplacing("#{Interface:FindMapPlace}");
         ensureGlobalMapLoaded();
-        updateGlobalQuestMarker();
-        updateLocalQuestMarker();
-        const bool useLocal = mLocalQuestPin && mLocalQuestPin->getVisible()
-            && mActiveCell && !mActiveCell->isExterior();
-        const bool useGlobal = !useLocal && mGlobalQuestPin && mGlobalQuestPin->getVisible();
-        if (!useGlobal && (!mLocalQuestPin || !mLocalQuestPin->getVisible()))
+        updateGlobalQuestMarkers();
+        updateLocalQuestMarkers();
+        const auto* local = mLocalQuestPins.firstVisible();
+        const auto* global = mGlobalQuestPins.firstVisible();
+        const bool useGlobal = global && (!local || !mActiveCell || mActiveCell->isExterior());
+        const auto* pin = useGlobal ? global : local;
+        if (!pin)
             return;
         if (globalView() != useGlobal)
             onWorldButtonClicked(mButton);
         auto* map = useGlobal ? mGlobalMap : mLocalMap;
-        const auto* pin = useGlobal ? mGlobalQuestPin : mLocalQuestPin;
         const auto position = pin->getPosition() + MyGUI::IntPoint{ 10, 10 };
         const auto view = map->getSize();
         map->setViewOffset({ view.width / 2 - position.left, view.height / 2 - position.top });
@@ -1936,10 +1943,10 @@ namespace MWGui
     {
         if (!mEmbeddedMap)
             return;
-        updateGlobalQuestMarker();
-        updateLocalQuestMarker();
-        const MyGUI::Widget* pin = globalView() ? mGlobalQuestPin : mLocalQuestPin;
-        if (!objective || !pin || !pin->getVisible())
+        updateGlobalQuestMarkers();
+        updateLocalQuestMarkers();
+        const auto* pin = (globalView() ? mGlobalQuestPins : mLocalQuestPins).firstVisible();
+        if (!objective || !pin)
             return centerView();
         const auto pos = pin->getCoord();
         const auto size = mEmbeddedMap->getSize();

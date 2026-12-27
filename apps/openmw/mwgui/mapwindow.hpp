@@ -5,6 +5,7 @@
 #include <memory>
 #include <functional>
 #include <optional>
+#include <vector>
 
 #include <osg/Vec2f>
 #include <osg/Vec2d>
@@ -52,6 +53,7 @@ namespace SceneUtil
 namespace MWGui
 {
     class MarkerWidget;
+    enum class QuestMap;
 
     class CustomMarkerCollection
     {
@@ -98,7 +100,7 @@ namespace MWGui
         void setPlayerPos(int cellX, int cellY, const float nx, const float ny);
 
         void onFrame(float dt);
-        void setLocalQuestMarker(const std::optional<MWWorld::QuestMarker>& marker);
+        void setLocalQuestMarkers(const MWWorld::QuestObjective* objective);
 
         bool toggleFogOfWar();
 
@@ -137,9 +139,17 @@ namespace MWGui
         bool mFogOfWarToggled = true;
         bool mFogOfWarEnabled;
         bool mNeedDoorMarkersUpdate = false;
-        MyGUI::ImageBox* mLocalQuestPin = nullptr;
-        std::optional<MWWorld::QuestMarker> mLocalQuestMarker;
-        void updateLocalQuestMarker();
+        struct QuestPins
+        {
+            std::vector<MWWorld::QuestMarker> mMarkers;
+            std::vector<MyGUI::ImageBox*> mWidgets;
+
+            void assign(MyGUI::ScrollView& parent, const MWWorld::QuestObjective* objective, QuestMap map);
+            const MyGUI::ImageBox* firstVisible() const;
+        };
+
+        QuestPins mLocalQuestPins;
+        void updateLocalQuestMarkers();
 
         // Stores markers that were placed by a player. May be shared between multiple map views.
         CustomMarkerCollection& mCustomMarkers;
@@ -321,7 +331,7 @@ namespace MWGui
         void onMouseDrag(MyGUI::Widget* sender, int left, int top, MyGUI::MouseButton id);
         void onWorldButtonClicked(MyGUI::Widget* sender);
         void onShowQuestObjective(MyGUI::Widget* sender);
-        void updateGlobalQuestMarker();
+        void updateGlobalQuestMarkers();
         void onMapDoubleClicked(MyGUI::Widget* sender);
         void onMapZoomed(MyGUI::Widget* sender, int rel);
         void zoomOnCursor(float speedDiff);
@@ -372,8 +382,7 @@ namespace MWGui
         MyGUI::Widget* objectiveTravelMarker() const;
         void onQuestTravel(MyGUI::Widget*);
         MyGUI::Button* mQuestObjectiveButton = nullptr;
-        MyGUI::ImageBox* mGlobalQuestPin = nullptr;
-        std::optional<MWWorld::QuestMarker> mGlobalQuestMarker;
+        QuestPins mGlobalQuestPins;
         MyGUI::IntPoint mLastDragPos;
         MyGUI::IntPoint mDragStartPos;
         bool mMapDragged = false;
