@@ -121,6 +121,18 @@ namespace MWGui
             case ESM::QuickKeys::Type::MagicItem:
             {
                 MWWorld::Ptr item = *mKey[index].button->getUserData<MWWorld::Ptr>();
+                if (mBindings.mReconcile)
+                {
+                    // Native equipment can replace the inventory without
+                    // changing the assigned IDs. A widget may still have the
+                    // address of a retired stack, even for an unchanged key.
+                    const auto& id = mKey[index].id;
+                    for (const auto& current : store)
+                        if (current == item && current.getCellRef().getRefId() == id)
+                            return;
+                    mKey[index].button->setUserData(store.findReplacement(id));
+                    return;
+                }
                 // Make sure the item is available
                 if (item.isEmpty() || item.getCellRef().getCount() < 1)
                 {
@@ -721,35 +733,10 @@ namespace MWGui
 
         ESM::QuickKeys keys;
 
-        // NB: The quick key with index 9 always has Hand-to-Hand type and must not be saved
+        // The binding owns the ID even when the stack has since been
+        // replaced. Slot 10 is always hand-to-hand and is never saved.
         for (int i = 0; i < 9; ++i)
-        {
-            ItemWidget* button = mKey[i].button;
-
-            const ESM::QuickKeys::Type type = mKey[i].type;
-
-            ESM::QuickKeys::QuickKey key;
-            key.mType = type;
-
-            switch (type)
-            {
-                case ESM::QuickKeys::Type::Unassigned:
-                case ESM::QuickKeys::Type::HandToHand:
-                    break;
-                case ESM::QuickKeys::Type::Item:
-                case ESM::QuickKeys::Type::MagicItem:
-                {
-                    MWWorld::Ptr item = *button->getUserData<MWWorld::Ptr>();
-                    key.mId = item.getCellRef().getRefId();
-                    break;
-                }
-                case ESM::QuickKeys::Type::Magic:
-                    key.mId = mKey[i].id;
-                    break;
-            }
-
-            keys.mKeys.push_back(key);
-        }
+            keys.mKeys.push_back({ mKey[i].type, mKey[i].id });
 
         keys.save(writer);
 
