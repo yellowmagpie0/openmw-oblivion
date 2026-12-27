@@ -5731,6 +5731,28 @@ namespace MWWorld
             }
             return std::int64_t(1);
         }
+        if (name == "getpcissex")
+        {
+            const auto sex = lower(ObScript::valueString(argument(0)));
+            const auto player = mWorld.getPlayerPtr();
+            if (player.isEmpty())
+                return std::int64_t(0);
+            const bool male = player.get<ESM::NPC>()->mBase->isMale();
+            return std::int64_t(male ? sex == "male" || sex == "0" : sex == "female" || sex == "1");
+        }
+        if (name == "hasvampirefed")
+        {
+            auto* snapshot = mWorld.runtimeStorage()->mSnapshots.mActive.get();
+            if (!snapshot || ESM4::runtimeReferenceKey(objectKey()) != ESM::FormKey::dynamic("player", 1))
+                return std::int64_t(0);
+            return std::int64_t(snapshot->mPlayer.mActorValues.erase(Oblivion::PendingVampireFeed) != 0);
+        }
+        if (name == "vampirefeed" && objectPtr() == mWorld.getPlayerPtr())
+        {
+            if (const auto victim = keyFromValue(argument(0)))
+                playerFeedOn(ptrFor(*victim));
+            return std::int64_t(0);
+        }
         if (name == "getvampire")
         {
             try
@@ -6560,6 +6582,35 @@ namespace MWWorld
         if (!std::isfinite(integer) || integer < -0x1p63 || integer >= 0x1p63)
             throw ObScript::RuntimeError("OBSV117", "Legacy Player counter cannot fit int64 storage", "getpcinfamy");
         return static_cast<std::int64_t>(integer);
+    }
+
+    bool OblivionScriptManager::playerCanFeedOn(const Ptr& victim) const
+    {
+        const auto player = mWorld.getPlayerPtr();
+        if (victim.isEmpty() || victim.getType() != ESM::REC_NPC_4 || !victim.isInCell()
+            || !victim.getRefData().isEnabled() || victim.getClass().getCreatureStats(victim).isDead()
+            || player.isEmpty() || player.getClass().getCreatureStats(player).isDead()
+            || !MWWorld::Game::getVampire(mWorld, ESM::FormKey::dynamic("player", 1)).value_or(false))
+            return false;
+        const auto key = victim.getCellRef().getFormKey();
+        return MWWorld::Game::getSleeping(mWorld, key, victim) == 3
+            && !MWWorld::Game::isInCombatWith(mWorld, victim, player).value_or(false);
+    }
+
+    bool OblivionScriptManager::playerFeedOn(const Ptr& victim)
+    {
+        requireMutableRuntime();
+        if (!playerCanFeedOn(victim))
+            return false;
+        auto& snapshot = mWorld.runtimeStorage()->mSnapshots.mActive;
+        if (!snapshot)
+            snapshot = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
+        if (!snapshot->mPlayer.mActorValues.try_emplace(Oblivion::PendingVampireFeed, 1.0).second)
+            return false;
+        if (const auto key = mStore.findEsm4FormKey("NPCHumanVampireFeed"))
+            if (const auto* sound = mStore.search<ESM4::Sound>(*key))
+                MWBase::Environment::get().getSoundManager()->playSound3D(victim, sound->mId, 1.f, 1.f);
+        return true;
     }
 
     bool OblivionScriptManager::playerIsMurderer() const

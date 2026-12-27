@@ -34,6 +34,7 @@
 #include <games/oblivion/rules/playermiscstats.hpp>
 #include <games/oblivion/rules/training.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
+#include <games/oblivion/rules/vampirism.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
@@ -95,6 +96,9 @@ namespace MWWorld
             throw std::runtime_error("TES4 runtime state encountered while the Morrowind profile is active");
         MWWorld::Game::validateSnapshotContent(state, gameWorld.runtimeStorage()->mOblivionContentIdentities);
         ESM4::validatePlayerMiscStats(state.mPlayer.mActorValues);
+        if (const auto fed = state.mPlayer.mActorValues.find(Oblivion::PendingVampireFeed);
+            fed != state.mPlayer.mActorValues.end() && fed->second != 1.0)
+            throw std::invalid_argument("Invalid pending vampire feeding");
         ESM4::lessonsTaken(state.mPlayer);
         ESM4::playerAmountSoldStolen(&state);
         if (const auto flag = state.mPlayer.mActorValues.find(std::string(ESM4::PlayerMurdererKey));

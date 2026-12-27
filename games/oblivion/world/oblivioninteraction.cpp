@@ -1682,6 +1682,27 @@ namespace MWWorld
         if (MWWorld::Game::dispatchActivation(gameWorld, ptr, actor))
             return;
 
+        if (kind == OblivionInteractionKind::Actor && actor == gameWorld.getPlayerPtr())
+        {
+            auto* scripts = MWWorld::scriptHost(gameWorld);
+            if (scripts && scripts->playerCanFeedOn(ptr))
+            {
+                const auto& stats = actor.getClass().getCreatureStats(actor);
+                const bool sneak = stats.getStance(MWMechanics::CreatureStats::Stance_Sneak)
+                    && !gameWorld.isSwimming(actor);
+                switch (Oblivion::chooseSleepingActorAction(gameWorld.mStore, sneak))
+                {
+                    case Oblivion::SleepingActorChoice::Feed:
+                        scripts->playerFeedOn(ptr);
+                        return;
+                    case Oblivion::SleepingActorChoice::Cancel:
+                        return;
+                    case Oblivion::SleepingActorChoice::Activate:
+                        break;
+                }
+            }
+        }
+
         const bool isDoor = kind == OblivionInteractionKind::Door;
         const auto* doorReference = isDoor ? ptr.getCellRef().getNativeReference() : nullptr;
         const ESM::RefId doorKey = doorReference ? oblivionDoorLockKey(gameWorld.mStore, *doorReference) : ESM::RefId{};

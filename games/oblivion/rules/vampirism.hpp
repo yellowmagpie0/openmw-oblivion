@@ -7,6 +7,10 @@
 
 namespace Oblivion
 {
+    // The quest polls HasVampireFed on its next GameMode update. A save
+    // made between activation and that update must retain the event.
+    inline constexpr char PendingVampireFeed[] = "vampire.fed";
+
     inline bool isVampirismAbility(const ESM4::Spell& spell)
     {
         if (!spell.mData || spell.mData->mType != ESM4::SpellData::Ability || (spell.mFlags & ESM4::Rec_Deleted))

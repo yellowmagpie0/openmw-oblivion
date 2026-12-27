@@ -6,6 +6,7 @@
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/loadkeym.hpp>
+#include <components/esm4/loaddial.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadskil.hpp>
 
@@ -38,6 +39,31 @@
 
 namespace Oblivion
 {
+    SleepingActorChoice chooseSleepingActorAction(const MWWorld::ESMStore& store, bool sneak)
+    {
+        const auto question = Ui::textSetting(store, "sVampireFeedQuestion");
+        // The master only overrides the question. Take the verb from the
+        // feeding sound and the alternative from the installed dialogue.
+        const auto soundKey = store.findEsm4FormKey("NPCHumanVampireFeed");
+        const auto* sound = soundKey ? store.search<ESM4::Sound>(*soundKey) : nullptr;
+        constexpr std::string_view prefix = "NPCHumanVampire";
+        const auto topicKey = store.findEsm4FormKey(sneak ? "Pickpocket" : "FGD04Choice3");
+        const auto* topic = topicKey ? store.search<ESM4::Dialogue>(*topicKey) : nullptr;
+        if (question.empty() || !sound || !sound->mEditorId.starts_with(prefix) || !topic || topic->mTopicName.empty())
+            return SleepingActorChoice::Activate;
+        const auto action = sneak ? topic->mTopicName : topic->mTopicName.substr(0, topic->mTopicName.find(' '));
+        auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+        if (!windows || action.empty())
+            return SleepingActorChoice::Activate;
+        windows->interactiveMessageBox(question, { sound->mEditorId.substr(prefix.size()), action, "#{sCancel}" }, true, 0);
+        switch (windows->readPressedButton())
+        {
+            case 0: return SleepingActorChoice::Feed;
+            case 1: return SleepingActorChoice::Activate;
+            default: return SleepingActorChoice::Cancel;
+        }
+    }
+
     std::string actionBindingName(int action, bool controller)
     {
         auto& env = MWBase::Environment::get();

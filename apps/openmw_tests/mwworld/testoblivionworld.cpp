@@ -171,6 +171,7 @@
 #include "apps/openmw/mwworld/worldimp.hpp"
 #include "apps/openmw/mwworld/scene.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
+#include <games/oblivion/rules/vampirism.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include "apps/openmw/mwworld/timestamp.hpp"
 #include "games/oblivion/state/saveadmission.hpp"
@@ -39123,6 +39124,38 @@ TEST(OblivionWorldTest, VampireScriptsAndDialogueUseSignedNativeIntegerAuthority
         EXPECT_EQ(ObScript::asInteger(scripts->call("GetVampire",
             ObScript::ReferenceValue{key, {}}, {}, {}, {})), 0);
     EXPECT_FALSE(MWWorld::Game::getVampire(world, ESM::FormKey::content("headless.esm", 0xdead)));
+}
+
+TEST(OblivionWorldTest, VampireQuestReadsThePlayerAndConsumesOneFeedingAcrossSave)
+{
+    NativeWorldFixture fixture;
+    setupCommonHitPlayer(fixture);
+    prepareNativeCombatCommandPlayer(fixture);
+    auto& world = fixture.mWorld;
+    auto* scripts = MWWorld::scriptHost(world);
+    ASSERT_TRUE(scripts);
+    const auto sex = [&](std::string name) {
+        return ObScript::asInteger(scripts->call("GetPCIsSex", {},
+            { ObScript::ReferenceValue{ {}, std::move(name) } }, {}, {}));
+    };
+    const bool male = world.getPlayerPtr().get<ESM::NPC>()->mBase->isMale();
+    EXPECT_EQ(sex("Male"), male);
+    EXPECT_EQ(sex("female"), !male);
+    EXPECT_EQ(sex("invalid"), 0);
+    const auto fed = [&](ESM::FormKey actor) {
+        return ObScript::asInteger(scripts->call("HasVampireFed", ObScript::ReferenceValue{ actor, {} }, {}, {}, {}));
+    };
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    EXPECT_EQ(fed(player), 0);
+    auto state = MWWorld::Game::captureRuntimeState(world);
+    state.mPlayer.mActorValues.emplace(Oblivion::PendingVampireFeed, 1.0);
+    readNativeSnapshot(fixture, ESM4::RuntimeState::deserializeBinary(state.serializeBinary()));
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    EXPECT_EQ(fed(ESM::FormKey::content("headless.esm", 0x901)), 0);
+    EXPECT_EQ(fed(ESM::FormKey::content("Oblivion.esm", 0x14)), 1);
+    EXPECT_EQ(fed(player), 0);
+    const auto after = MWWorld::Game::captureRuntimeState(world);
+    EXPECT_FALSE(after.mPlayer.mActorValues.contains(Oblivion::PendingVampireFeed));
 }
 
 TEST(OblivionWorldTest, CombatSpellPowerReadsCurrentPlayerStatsAndActuallyWornArmorWithoutMutation)

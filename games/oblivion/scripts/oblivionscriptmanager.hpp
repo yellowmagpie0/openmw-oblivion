@@ -143,6 +143,8 @@ namespace MWWorld
         void markTalkedToPlayer(const ESM::FormKey& actor);
         std::uint32_t playerMiscStat(std::int64_t index) const;
         bool playerIsMurderer() const;
+        bool playerCanFeedOn(const Ptr& victim) const;
+        bool playerFeedOn(const Ptr& victim);
         bool hasNoRumors(const ESM::FormKey& actor) const;
         const ESM4::Reference* resolveRandomOblivionGate(const ESM4::Reference& entrance);
         bool isUnconscious(const ESM::FormKey& actor) const;
