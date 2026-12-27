@@ -2,6 +2,7 @@
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "magicpage.hpp"
+#include "magiccolumns.hpp"
 #include "effectpopup.hpp"
 #include "effectterms.hpp"
 #include "hotkeywheel.hpp"
@@ -31,7 +32,6 @@
 #include <exception>
 #include <format>
 #include <set>
-#include <utility>
 
 namespace Oblivion::Ui
 {
@@ -308,6 +308,13 @@ namespace Oblivion::Ui
                 mView->set(tile, "user9", row.mTab - 1);
                 mView->set(tile, "user10", spell.mSelected ? 2 : 1);
                 mView->set(tile, "user11", index);
+                const auto width = magicNameWidth([&](std::string_view name, std::string_view trait) {
+                    return mView->number(tile + "/" + std::string(name), trait);
+                }, !row.mMagnitude.empty(), !row.mTime.empty(), !spell.mCostColumn.empty());
+                if (width > 0)
+                    mView->set(tile + "/magic_item_name", "wrapwidth", width);
+                else
+                    mView->reset(tile + "/magic_item_name", "wrapwidth");
             }
 
             void activate(int index) override
@@ -385,22 +392,16 @@ namespace Oblivion::Ui
             {
                 // A cast or expiry can finish in the frame the menu opens.
                 // Keep the selected row and tooltip undisturbed while paused.
-                if (mTab != 5)
-                    return;
-                mCheckEffects -= dt;
-                if (mCheckEffects > 0.f)
+                if (mTab != 5 || (mCheckEffects -= dt) > 0.f)
                     return;
                 mCheckEffects = .2f;
                 auto& world = *MWBase::Environment::get().getWorld();
                 const auto* rules = MWGui::presentationRules(world);
-                if (!rules)
-                    return;
                 const auto* values = playerValues(world);
-                const bool unchanged = values ? values->mTimedMagic == mApplications : mApplications.empty();
-                const auto sameSource = [](const auto& saved, const ActiveIcon& live) {
-                    return saved.first == live.mId && saved.second == live.mRemaining;
-                };
-                if (unchanged && std::ranges::equal(mSources, rules->mActive(world), sameSource))
+                if (!rules || ((values ? values->mTimedMagic == mApplications : mApplications.empty())
+                        && std::ranges::equal(mSources, rules->mActive(world), [](const auto& saved, const ActiveIcon& live) {
+                               return saved.first == live.mId && saved.second == live.mRemaining;
+                           })))
                     return;
                 populate();
                 redraw();

@@ -1,5 +1,6 @@
 #include <games/oblivion/ui/controllericon.hpp>
 #include <games/oblivion/ui/effectterms.hpp>
+#include <games/oblivion/ui/magiccolumns.hpp>
 #include <games/oblivion/ui/sticknavigation.hpp>
 #include <games/oblivion/ui/tilemenu.hpp>
 
@@ -367,6 +368,31 @@ namespace
             EXPECT_FALSE(menu.visible(*hint));
             menu.setController(false);
         }
+    }
+
+    TEST_P(InstalledOblivionMenus, SpellAndActiveEffectNamesLeaveRoomForTheirVisibleColumns)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu menu(manager, "menus/main/magic_menu.xml");
+        ASSERT_NE(menu.instantiate("magic_item_template", "magic_list_contents", "row"), nullptr);
+        menu.layout(1280, 960);
+        const auto read = [&](std::string_view name, std::string_view trait) {
+            const auto* tile = menu.find("row/" + std::string(name));
+            EXPECT_NE(tile, nullptr);
+            return tile ? menu.number(*tile, trait) : 0.f;
+        };
+        using Oblivion::Ui::magicNameWidth;
+        const auto start = read("magic_item_name", "x");
+        const auto check = [&](float width, std::string_view column) {
+            EXPECT_GT(width, 0);
+            EXPECT_LT(start + width, read(column, "x") - read(column, "wrapwidth") / 2);
+        };
+        check(magicNameWidth(read, false, false, true), "magic_item_cost");
+        check(magicNameWidth(read, false, true, false), "magic_item_duration");
+        check(magicNameWidth(read, true, true, false), "magic_item_magnitude");
+        EXPECT_EQ(magicNameWidth(read, false, false, false), 0);
     }
 
     TEST_P(InstalledOblivionMenus, UseInstalledUnitsWhenTheMasterOmitsMagicSentenceFragments)
