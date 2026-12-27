@@ -54,11 +54,12 @@ class OblivionUiCoverageTest(unittest.TestCase):
 
     def test_diagnostic_without_layout_fails_combined_report(self):
         other = self.root / "errors.log"
-        other.write_bytes(b"TES4 UI missing image: name=icon\nTES4 UI text overflow: name=text\n")
+        other.write_bytes(b"TES4 UI missing image: name=icon\nTES4 UI text overflow: name=text\n"
+                          b"TES4 UI text overlap: menu=magicmenu tiles=magic_item_name,magic_item_duration\n")
         result = audit.coverage(MASTER, [self.root], [])
         self.assertFalse(result["passed"])
-        self.assertEqual(result["diagnostics"], 2)
-        self.assertEqual([entry["line"] for entry in result["logs"][str(other.resolve())]["problems"]], [1, 2])
+        self.assertEqual(result["diagnostics"], 3)
+        self.assertEqual([entry["line"] for entry in result["logs"][str(other.resolve())]["problems"]], [1, 2, 3])
 
     def test_empty_or_unrelated_logs_cannot_satisfy_requirement(self):
         self.log.write_bytes(b"TES4 UI text check: menu=Other labels=1 images=0 canvas=960x720\n")

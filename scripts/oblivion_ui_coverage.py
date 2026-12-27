@@ -19,7 +19,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path.home() / ".local/share/Steam/steamapps/common/Oblivion/Data"
 CHECK = re.compile(rb"TES4 UI text check: menu=(\w+) labels=(\d+) images=(\d+) canvas=([1-9]\d*x[1-9]\d*)\b")
-ISSUE = re.compile(rb"TES4 UI (?:text overflow|missing image): .*")
+ISSUE = re.compile(rb"TES4 UI (?:text overflow|text overlap|missing image): .*")
 
 
 def inventory(document: bytes) -> set[str]:

@@ -237,7 +237,7 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         "command": ["{openmw}", "--replace=config", "--config", "{output}/config", "--no-grab"],
         "xvfb": True, "width": width, "height": height,
         "actions": actions, "timeout_seconds": 480, "expected_exit": 0, "expected_log": expected,
-        "forbidden_log": ["TES4 UI text overflow", "TES4 UI missing image",
+        "forbidden_log": ["TES4 UI text overflow", "TES4 UI text overlap", "TES4 UI missing image",
                           "Selected game profile: morrowind", "Error in frame", "onFrame failed",
                           "Failed to load saved game", "Failed to save game", "RigGeometry did not find bone",
                           "Warning: detected OpenGL error", "doesn.t match OpenMW binary",

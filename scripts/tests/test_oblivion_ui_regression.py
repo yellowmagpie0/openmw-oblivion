@@ -83,6 +83,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                            (ui.build_focus_scenario("scaled"), "magicpopupmenu")):
             self.assertEqual(run["environment"]["OPENMW_OBLIVION_UI_AUDIT"], "1")
             self.assertIn("TES4 UI text overflow", run["forbidden_log"])
+            self.assertIn("TES4 UI text overlap", run["forbidden_log"])
             self.assertIn("TES4 UI missing image", run["forbidden_log"])
             required = " ".join(run["expected_log"])
             for menu in ("statsmenu", "inventorymenu", "magicmenu", "mapmenu", extra):

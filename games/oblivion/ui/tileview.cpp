@@ -11,6 +11,7 @@
 #include <ios>
 #include <map>
 #include <set>
+#include <vector>
 
 #include <MyGUI_Button.h>
 #include <MyGUI_FontManager.h>
@@ -77,6 +78,7 @@ namespace Oblivion::Ui
             std::array<int, 4> mLastAudit{};
             std::map<const Tile*, std::string> mMissingImages;
             std::set<std::pair<std::string, std::string>> mReportedImages;
+            std::set<std::pair<const Tile*, const Tile*>> mReportedOverlaps;
             std::map<std::pair<std::string, std::string>, std::string> mInputs;
             float mScale = 1;
             int mWidth = 0;
@@ -108,6 +110,7 @@ namespace Oblivion::Ui
                 mAuditPending = false;
                 int count = 0;
                 int images = 0;
+                std::map<const Tile*, std::vector<std::pair<const Tile*, MyGUI::IntCoord>>> siblings;
                 for (const auto& [tile, path] : mMissingImages)
                 {
                     const auto name = TileMenu::name(*tile);
@@ -146,6 +149,27 @@ namespace Oblivion::Ui
                             << " text=" << size.width << "x" << size.height << " box=" << bounds.width << "x"
                             << bounds.height << " clip=" << clip.left << "," << clip.top << "," << clip.width
                             << "," << clip.height;
+                    // A name and its timer can both fit the paper but still
+                    // overlap. Compare visible sibling captions in the same
+                    // row, allowing for blank space above/below the glyphs.
+                    const int left = std::max(x, clip.left);
+                    const int top = std::max(bounds.top, clip.top);
+                    const int right = std::min(x + size.width, clip.right());
+                    const int bottom = std::min(bounds.top + size.height, clip.bottom());
+                    if (left >= right || top >= bottom)
+                        continue;
+                    auto& row = siblings[TileMenu::parent(*tile)];
+                    for (const auto& [other, previous] : row)
+                    {
+                        const int dx = std::min(right, previous.right()) - std::max(left, previous.left);
+                        const int dy = std::min(bottom, previous.bottom()) - std::max(top, previous.top);
+                        if (dx > tolerance && dy > std::max(tolerance, std::min(previous.height, bottom - top) / 2)
+                            && mReportedOverlaps.emplace(other, tile).second)
+                            Log(Debug::Info) << "TES4 UI text overlap: menu=" << TileMenu::name(mMenu.root())
+                                << " tiles=" << TileMenu::name(*other) << "," << TileMenu::name(*tile)
+                                << " overlap=" << std::dec << dx << "x" << dy;
+                    }
+                    row.emplace_back(tile, MyGUI::IntCoord(left, top, right - left, bottom - top));
                 }
                 // Include image-only displays such as the breath meter. A
                 // resize also needs a receipt if the labels did not change.
