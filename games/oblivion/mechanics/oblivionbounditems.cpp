@@ -8,6 +8,8 @@
 #include <span>
 
 #include "apps/openmw/mwworld/esmstore.hpp"
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include "apps/openmw/mwworld/worldimp.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
@@ -452,10 +454,27 @@ namespace MWWorld
             next.erase(key);
         else
             next.insert_or_assign(key, std::move(update.mAbilities));
+        auto& inventory = player.getClass().getInventoryStore(player);
+        restoreOblivionScrollSelection(gameWorld.mStore, inventory, *contents);
         publishBoundInventory(gameWorld.mWorldModel, player, *contents);
         state.mPlayer.mInventory.swap(update.mInventory);
         owners.swap(next);
-        player.getClass().getInventoryStore(player).notifyPreparedEquipmentChange();
+        // A cast can replace every stack after this frame's HUD update.
+        // Rebind before the old store dies and World::preloadSpells runs.
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+        {
+            const auto weapon = inventory.getSlot(InventoryStore::Slot_CarriedRight);
+            if (weapon == inventory.end())
+                windows->unsetSelectedWeapon();
+            else
+                windows->setSelectedWeapon(*weapon);
+            const auto selected = inventory.getSelectedEnchantItem();
+            if (selected != inventory.end())
+                windows->setSelectedEnchantItem(*selected);
+            else if (!windows->getSelectedEnchantItem().isEmpty())
+                windows->unsetSelectedSpell();
+        }
+        inventory.notifyPreparedEquipmentChange();
         return true;
     }
 
