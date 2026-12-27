@@ -84,6 +84,11 @@ namespace MWWorld
         if (!MWMechanics::combatService(gameWorld))
             return std::nullopt;
         const bool player = actor == gameWorld.mPlayer->getPlayer();
+        // Level-up and class changes can raise the maximum while simulation
+        // is paused. The last breath sample then looks partially depleted
+        // until the next physical update, even on dry land.
+        if (player && (!actor.isInCell() || !actor.getCell()->getCell()->hasWater() || !gameWorld.isSwimming(actor)))
+            return std::nullopt;
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         const auto remaining = MWMechanics::combatService(gameWorld)->findActorBreath(key);
         if (!remaining)
