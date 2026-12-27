@@ -50,6 +50,7 @@ namespace Oblivion::Ui
             bool mLayout = false;
             float mPanX = 0;
             float mPanY = 0;
+            float mZoomDelay = 0;
             const Quest* mDetail = nullptr;
             ESM::FormKey mCurrent;
 
@@ -128,7 +129,7 @@ namespace Oblivion::Ui
 
             void changePage(int tab, const Quest* detail = nullptr)
             {
-                mPanX = mPanY = 0;
+                mPanX = mPanY = mZoomDelay = 0;
                 if (mTab <= 2)
                     mMap.closeMapPage();
                 mTab = (tab + 4) % 5 + 1;
@@ -307,10 +308,25 @@ namespace Oblivion::Ui
                             remainder -= pixels;
                             return pixels;
                         };
-                        const int dx = pan(SDL_CONTROLLER_AXIS_RIGHTX, mPanX);
-                        const int dy = pan(SDL_CONTROLLER_AXIS_RIGHTY, mPanY);
-                        if (dx || dy)
-                            mMap.panMapPage(dx, dy);
+                        if (input->isControllerButtonPressed(SDL_CONTROLLER_BUTTON_RIGHTSTICK))
+                        {
+                            const float y = input->getControllerAxisValue(SDL_CONTROLLER_AXIS_RIGHTY);
+                            if (std::abs(y) < .35f)
+                                mZoomDelay = 0;
+                            else if ((mZoomDelay -= dt) <= 0)
+                            {
+                                mMap.zoomMapPage(y < 0 ? 1 : -1);
+                                mZoomDelay = .12f;
+                            }
+                        }
+                        else
+                        {
+                            mZoomDelay = 0;
+                            const int dx = pan(SDL_CONTROLLER_AXIS_RIGHTX, mPanX);
+                            const int dy = pan(SDL_CONTROLLER_AXIS_RIGHTY, mPanY);
+                            if (dx || dy)
+                                mMap.panMapPage(dx, dy);
+                        }
                     }
                     mMap.onFrame(dt);
                     if (mTab == 2)
@@ -402,6 +418,7 @@ namespace Oblivion::Ui
                     case SDL_CONTROLLER_BUTTON_B: return mDetail && mTab > 3 && key(Key::Backspace, false);
                     case SDL_CONTROLLER_BUTTON_X: return key(mTab <= 2 ? Key::X : Key::Backspace, false);
                     case SDL_CONTROLLER_BUTTON_Y: return key(Key::Home, false);
+                    case SDL_CONTROLLER_BUTTON_RIGHTSTICK: return mTab <= 2;
                     default: return false;
                 }
             }

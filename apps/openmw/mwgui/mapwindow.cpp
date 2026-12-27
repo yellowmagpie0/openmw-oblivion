@@ -1011,8 +1011,6 @@ namespace MWGui
         mEventBoxGlobal->eventMouseDrag += MyGUI::newDelegate(this, &MapWindow::onMouseDrag);
         mEventBoxGlobal->eventMouseButtonPressed += MyGUI::newDelegate(this, &MapWindow::onDragStart);
 
-        const bool allowZooming = Settings::map().mAllowZooming;
-
         mEventBoxGlobal->eventMouseWheel += MyGUI::newDelegate(this, &MapWindow::onMapZoomed);
         mEventBoxGlobal->setDepth(Global_ExploreOverlayLayer);
 
@@ -1020,8 +1018,7 @@ namespace MWGui
         mEventBoxLocal->eventMouseDrag += MyGUI::newDelegate(this, &MapWindow::onMouseDrag);
         mEventBoxLocal->eventMouseButtonPressed += MyGUI::newDelegate(this, &MapWindow::onDragStart);
         mEventBoxLocal->eventMouseButtonDoubleClick += MyGUI::newDelegate(this, &MapWindow::onMapDoubleClicked);
-        if (allowZooming)
-            mEventBoxLocal->eventMouseWheel += MyGUI::newDelegate(this, &MapWindow::onMapZoomed);
+        mEventBoxLocal->eventMouseWheel += MyGUI::newDelegate(this, &MapWindow::onMapZoomed);
 
         LocalMapBase::init(mLocalMap, mPlayerArrowLocal, getLocalViewingDistance());
 
@@ -1111,10 +1108,10 @@ namespace MWGui
         return { worldPos.x(), worldPos.y(), getCellIdInWorldSpace(*mActiveCell, x, y), {} };
     }
 
-    void MapWindow::onMapZoomed(MyGUI::Widget* /*sender*/, int rel)
+    void MapWindow::onMapZoomed(MyGUI::Widget* sender, int rel)
     {
         const int localWidgetSize = Settings::map().mLocalMapWidgetSize;
-        if (!Settings::map().mAllowZooming && !(globalView() && mNativeAtlas))
+        if (!mEmbeddedMap && !Settings::map().mAllowZooming && !(globalView() && mNativeAtlas))
             return;
         const bool zoomOut = rel < 0;
         const bool zoomIn = !zoomOut;
@@ -1138,6 +1135,10 @@ namespace MWGui
             if (zoomIn && mGlobalMapZoom > 4.f)
             {
                 mGlobalMapZoom = currentGlobalZoom;
+                // The player menu owns its tabs. Toggling the separate map
+                // window here would hide the canvas still attached to the tab.
+                if (mEmbeddedMap)
+                    return;
                 mLocalMapZoom = currentMinLocalMapZoom;
                 onWorldButtonClicked(nullptr);
                 updateLocalMap();
@@ -1164,6 +1165,8 @@ namespace MWGui
             if (zoomOut && mLocalMapZoom < currentMinLocalMapZoom)
             {
                 mLocalMapZoom = currentLocalZoom;
+                if (mEmbeddedMap)
+                    return;
 
                 float zoomRatio = 4.f / mGlobalMapZoom;
                 mGlobalMapZoom = 4.f;
@@ -1176,13 +1179,14 @@ namespace MWGui
             if (zoomOut)
                 mNeedDoorMarkersUpdate = true;
         }
-        zoomOnCursor(speedDiff);
+        zoomOnCursor(speedDiff, mEmbeddedMap && !sender);
     }
 
-    void MapWindow::zoomOnCursor(float speedDiff)
+    void MapWindow::zoomOnCursor(float speedDiff, bool center)
     {
         auto map = globalView() ? mGlobalMap : mLocalMap;
-        auto cursor = MyGUI::InputManager::getInstance().getMousePosition() - map->getAbsolutePosition();
+        const auto cursor = center ? MyGUI::IntPoint{ map->getWidth() / 2, map->getHeight() / 2 }
+                                   : MyGUI::InputManager::getInstance().getMousePosition() - map->getAbsolutePosition();
         if (!globalView() && mInteriorFullGrid)
         {
             const auto offset = map->getViewOffset();
@@ -2150,8 +2154,7 @@ namespace MWGui
     {
         marker->eventMouseDrag += MyGUI::newDelegate(this, &MapWindow::onMouseDrag);
         marker->eventMouseButtonPressed += MyGUI::newDelegate(this, &MapWindow::onDragStart);
-        if (Settings::map().mAllowZooming)
-            marker->eventMouseWheel += MyGUI::newDelegate(this, &MapWindow::onMapZoomed);
+        marker->eventMouseWheel += MyGUI::newDelegate(this, &MapWindow::onMapZoomed);
     }
 
     void MapWindow::asyncPrepareSaveMap()

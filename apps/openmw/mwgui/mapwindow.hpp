@@ -334,7 +334,7 @@ namespace MWGui
         void updateGlobalQuestMarkers();
         void onMapDoubleClicked(MyGUI::Widget* sender);
         void onMapZoomed(MyGUI::Widget* sender, int rel);
-        void zoomOnCursor(float speedDiff);
+        void zoomOnCursor(float speedDiff, bool center = false);
         void updateGlobalMap();
         void onCustomMarkerDoubleClicked(MyGUI::Widget* sender);
         void onNoteEditOk();
