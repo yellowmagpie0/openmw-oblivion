@@ -11,6 +11,35 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_wait_requires_a_live_cancel_and_a_new_hud_after_quickload(self):
+        for profile in ui.PROFILES:
+            run = ui.build_wait_scenario(profile)
+            actions = run["actions"]
+            cancel = next(i for i, action in enumerate(actions) if action["type"] == "mouse_click")
+            self.assertTrue(any(a.get("pattern") == ui.REST_HOUR + "3 total=24" for a in actions[:cancel]))
+            self.assertEqual([a["value"] for a in actions[cancel:] if a["type"] == "key"], ["F5", "F9", "t"])
+            self.assertTrue(any(a.get("pattern") == ui.HUD and a["after_start"] for a in actions[cancel:]))
+            self.assertIn("TES4 UI text overlap", run["forbidden_log"])
+
+    def test_wait_persists_exactly_the_completed_hours(self):
+        clock = {"year": 433, "month": 7, "day": 27, "hour": 22}
+        later = dict(clock, day=28, hour=2.1)
+        window = "TES4 UI text check: menu=sleepwaitmenu labels=7"
+        ticks = [f"M13 native rest hour: sleeping=false completed={i} total=24" for i in range(1, 25)]
+
+        def log(events):
+            return "\n".join([window, *events, "'Quicksave' is saved", window])
+
+        valid = log(ticks[:4])
+        self.assertEqual(ui.verify_wait(valid, clock, later), {"completed_hours": 4, "elapsed_hours": 4.1})
+        for text in (log(ticks), log(ticks[:2]), log(ticks[1:5]), log([*ticks[:3], ticks[2]]),
+                     valid.removesuffix(window), valid + "\n" + ticks[4]):
+            with self.assertRaises(ValueError):
+                ui.verify_wait(text, clock, later)
+        for after in (clock, dict(later, hour=3), dict(later, hour=1), dict(later, month=8)):
+            with self.assertRaises(ValueError):
+                ui.verify_wait(valid, clock, after)
+
     def test_starting_clothes_do_not_have_stolen_hands(self):
         class Icons:
             width = 1

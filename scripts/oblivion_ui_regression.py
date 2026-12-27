@@ -248,18 +248,80 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
 TAB_PAGES = (("F1", "stats"), ("F2", "inventory"), ("F4", "map"), ("F3", "magic"))
 
 
+DUNGEON = "M10 native music state music/dungeon"
+HUD = "TES4 UI text check: menu=hudmainmenu labels=[1-9]"
+WAIT_MENU = "TES4 UI text check: menu=sleepwaitmenu labels=[1-9]"
+REST_HOUR = "M13 native rest hour: sleeping=false completed="
+
+
+def _require_log(pattern, *, fresh=False):
+    return {"type": "wait_log", "pattern": pattern, "timeout_seconds": 180,
+            "abort_on_failure": True, "after_start": fresh}
+
+
+def _resume_actions():
+    return [
+        _require_log(DUNGEON), _require_log(HUD),
+        {"type": "focus_window", "name": "OpenMW"},
+        {"type": "sleep", "seconds": 6},
+    ]
+
+
+def build_wait_scenario(profile: str) -> dict:
+    """Cancel a running 24-hour wait, save in a separate profile and reopen the clock."""
+    run = build_scenario(profile, True)
+    run["name"] = f"oblivion-ui-{profile}-wait"
+    run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
+    run["terminate_after_actions"] = True
+    width, height = run["width"], run["height"]
+    zoom = min(width / 1280, height / 960)
+    actions = _resume_actions()
+
+    def capture(key, name):
+        actions.extend([{"type": "key", "value": key}, {"type": "sleep", "seconds": 1.2},
+                        {"type": "screenshot", "name": name + ".png", "minimum_entropy": .02}])
+
+    capture("t", "before")
+    capture("End", "full-day")
+    capture("Return", "starting")
+    actions.extend([
+        _require_log(REST_HOUR + "3 total=24"),
+        # The Cancel button remains live while the hour slider and Wait
+        # button are disabled. Its XML position is relative to the center.
+        {"type": "mouse_move_absolute", "x": round(width / 2 + 238 * zoom), "y": round(height / 2 + 147 * zoom)},
+        {"type": "sleep", "seconds": .32}, {"type": "mouse_click"}, {"type": "sleep", "seconds": 2},
+        {"type": "screenshot", "name": "cancelled.png", "minimum_entropy": .02},
+        {"type": "key", "value": "F5"}, _require_log("'Quicksave' is saved"),
+        {"type": "sleep", "seconds": 1.5}, {"type": "key", "value": "F9"},
+        _require_log(HUD, fresh=True), {"type": "sleep", "seconds": 4},
+    ])
+    capture("t", "resumed")
+    run["actions"] = actions
+    run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, WAIT_MENU, "Quitting peacefully"]
+    return run
+
+
+def verify_wait(log: str, before: dict, after: dict) -> dict:
+    """Allow input latency, but only persist the hours actually reported before Cancel."""
+    ticks = [int(n) for n in re.findall(REST_HOUR + r"(\d+) total=24\b", log)]
+    if not 3 <= len(ticks) < 24 or ticks != list(range(1, len(ticks) + 1)):
+        raise ValueError(f"Wait did not stop cleanly after Cancel: {ticks}")
+    saved, separator, resumed = log.partition("'Quicksave' is saved")
+    if not separator or REST_HOUR in resumed or not re.search(WAIT_MENU, saved) or not re.search(WAIT_MENU, resumed):
+        raise ValueError("Expected a stopped wait and a reopened clock after reload")
+    # The fresh course starts on Last Seed 27. Even a slow cancellation
+    # cannot cross a month boundary. Allow ordinary play time around F5.
+    elapsed = (after["day"] - before["day"]) * 24 + after["hour"] - before["hour"]
+    if (before["year"], before["month"]) != (after["year"], after["month"]) or not 0 <= elapsed - len(ticks) < .5:
+        raise ValueError(f"Wait advanced {elapsed} hours after {len(ticks)} updates")
+    return {"completed_hours": len(ticks), "elapsed_hours": round(elapsed, 3)}
+
+
 def build_focus_scenario(profile: str) -> dict:
     """Reopen the save and close the window with a live mouse and keyboard focus."""
     run = build_scenario(profile, True)
     zoom = min(run["width"] / 1280, run["height"] / 960)
-    ready = "M10 native music state music/dungeon"
-    actions = [
-        {"type": "wait_log", "pattern": ready, "timeout_seconds": 180, "abort_on_failure": True},
-        {"type": "wait_log", "pattern": "TES4 UI text check: menu=hudmainmenu labels=[1-9]",
-         "timeout_seconds": 180, "abort_on_failure": True},
-        {"type": "focus_window", "name": "OpenMW"},
-        {"type": "sleep", "seconds": 6},
-    ]
+    actions = _resume_actions()
 
     def capture(action, name, settle=0.85):
         actions.extend([action, {"type": "sleep", "seconds": settle},
@@ -301,7 +363,7 @@ def build_focus_scenario(profile: str) -> dict:
     capture({"type": "mouse_move_absolute", "x": round(200 * zoom), "y": round(678 * zoom)}, "hover-exit")
     run["name"] = f"oblivion-ui-{profile}-focus"
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
-    run["expected_log"] = ["Selected game profile: oblivion", ready, "Quitting peacefully",
+    run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, "Quitting peacefully",
                            *text_checks("magicpopupmenu")]
     run["actions"] = actions
     run["terminate_after_actions"] = True
@@ -311,14 +373,7 @@ def build_focus_scenario(profile: str) -> dict:
 def build_controller_scenario(profile: str) -> dict:
     """Send real SDL controller events without touching the host's input devices."""
     run = build_scenario(profile, True)
-    ready = "M10 native music state music/dungeon"
-    actions = [
-        {"type": "wait_log", "pattern": ready, "timeout_seconds": 180, "abort_on_failure": True},
-        {"type": "wait_log", "pattern": "TES4 UI text check: menu=hudmainmenu labels=[1-9]",
-         "timeout_seconds": 180, "abort_on_failure": True},
-        {"type": "focus_window", "name": "OpenMW"},
-        {"type": "sleep", "seconds": 6},
-    ]
+    actions = _resume_actions()
 
     def press(buttons, name=None, settle=0.5):
         for button in buttons.split():
@@ -377,7 +432,7 @@ def build_controller_scenario(profile: str) -> dict:
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
     run["sdl_xvfb_input"] = True
     run["virtual_gamepad"] = "sdl"
-    run["expected_log"] = ["Selected game profile: oblivion", ready, "Quitting peacefully",
+    run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, "Quitting peacefully",
                            *text_checks("quickkeysmenu", "pausemenu", "optionsmenu", "xcontrolsmenu",
                                         "controlsmenu", "messagemenu")]
     run["actions"] = actions
@@ -728,6 +783,17 @@ def main() -> int:
             if not result["passed"]:
                 raise ValueError(f"See {root / 'controller/scenario.json'}")
             run["bindings"] = inspect_controller(root / "controller", name)
+            rest = root / "wait.json"
+            rest.write_text(json.dumps(build_wait_scenario(name), indent=2) + "\n")
+            print(f"Running {name} wait cancellation and quickload", flush=True)
+            folder = root / "wait"
+            result = oblivion_compat.run_scenario(rest, folder, {
+                **variables, "profile_dir": str(folder), "save": str(saves[0])})
+            if not result["passed"]:
+                raise ValueError(f"See {folder / 'scenario.json'}")
+            saved, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+            run["wait"] = verify_wait((folder / "process.log").read_text(errors="replace"),
+                                      load_save(saves[0])["clock"], load_save(saved)["clock"])
             if check_save(saves[0]) != run["save"]:
                 raise ValueError("Menu navigation changed the saved character")
         report["passed"] = True
