@@ -321,7 +321,8 @@ namespace MWWorld
                 if (!stack)
                     continue;
                 auto& item = *stack;
-                if (const auto previous = previousHotkeys.find(item.mBase); previous != previousHotkeys.end())
+                if (const auto previous = previousHotkeys.find(item.mBase);
+                    !item.mBoundSource && previous != previousHotkeys.end())
                 {
                     item.mHotkey = previous->second;
                     previousHotkeys.erase(previous);

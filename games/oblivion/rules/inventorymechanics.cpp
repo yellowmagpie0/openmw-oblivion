@@ -250,8 +250,11 @@ namespace ESM4
     {
         if (!Oblivion::validHotkey(hotkey))
             return false;
-        auto found = std::find_if(inventory.begin(), inventory.end(),
-            [&](const RuntimeInventoryItem& item) { return item.mBase == base && item.mCount > 0; });
+        // A bound item belongs to a live spell. Its temporary instance cannot
+        // own a saved shortcut, even if an ordinary copy has the same base.
+        const auto found = std::find_if(inventory.begin(), inventory.end(), [&](const RuntimeInventoryItem& item) {
+            return item.mBase == base && item.mCount > 0 && !item.mBoundSource;
+        });
         if (found == inventory.end())
             return false;
         if (hotkey >= 0)
@@ -261,8 +264,6 @@ namespace ESM4
         for (RuntimeInventoryItem& item : inventory)
             if (item.mBase == base)
                 item.mHotkey = Oblivion::UnassignedHotkey;
-        found = std::find_if(inventory.begin(), inventory.end(),
-            [&](const RuntimeInventoryItem& item) { return item.mBase == base && item.mCount > 0; });
         found->mHotkey = static_cast<std::int8_t>(hotkey);
         normalizeInventory(inventory);
         return true;

@@ -288,6 +288,25 @@ namespace
         EXPECT_FALSE(ESM4::setInventoryHotkey(inventory, key(2), 8));
     }
 
+    TEST(ESM4InventoryMechanics, BoundItemsNeverOwnShortcutsOrClearExistingSlots)
+    {
+        ESM4::RuntimeInventoryItem ordinary;
+        ordinary.mBase = key(1);
+        ordinary.mCount = 1;
+        std::vector<ESM4::RuntimeInventoryItem> inventory(2, ordinary);
+        inventory.front().mBoundSource = ESM4::BoundItemSource{ key(3), 0 };
+        inventory.back().mBase = key(2);
+        inventory.back().mHotkey = 4;
+        const auto initial = inventory;
+        EXPECT_FALSE(ESM4::setInventoryHotkey(inventory, key(1), 4));
+        EXPECT_EQ(inventory, initial);
+        inventory.push_back(ordinary);
+        ASSERT_TRUE(ESM4::setInventoryHotkey(inventory, key(1), 4));
+        ASSERT_EQ(inventory.size(), 3);
+        for (const auto& item : inventory)
+            EXPECT_EQ(item.mHotkey, item.mBase == key(1) && !item.mBoundSource ? 4 : -1);
+    }
+
     TEST(ESM4InventoryMechanics, twoRingsChooseDifferentSlotsAndIdenticalCopiesCanBothEquip)
     {
         constexpr std::uint32_t rightRing = 1u << 6;
