@@ -9,6 +9,28 @@ import sdl_offscreen_replay as replay
 
 
 class SdlOffscreenReplayTest(unittest.TestCase):
+    def test_passive_capture_requires_private_display_and_does_not_send_f12(self):
+        action = dict(type="screenshot", name="binding.png", capture="xvfb")
+        replay.validate(dict(sdl_xvfb_input=True, xvfb=True, actions=[action]))
+        with self.assertRaisesRegex(ValueError, "private Xvfb"):
+            replay.validate(dict(sdl_offscreen_input=True, actions=[action]))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(replay.subprocess, "run") as run:
+            driver = replay.Replay.__new__(replay.Replay)
+            driver.output = Path(tmp).resolve()
+            driver.sequence = 6
+            driver.video_driver = "x11"
+            driver.provenance = {"environment": {}}
+            with self.assertRaisesRegex(ValueError, "No private"):
+                driver.action(action)
+            driver.bind_xvfb_display({}, ":88")
+            with self.assertRaisesRegex(ValueError, "below output"):
+                driver.action(dict(action, name="../escaped.png"))
+            run.assert_not_called()
+            self.assertEqual(driver.action(action)["backend"], "xvfb")
+            run.assert_called_once_with(["import", "-display", ":88", "-window", "root",
+                                         "png:" + str(driver.output / "binding.png")], check=True, timeout=30)
+            self.assertEqual(driver.sequence, 6)
+
     def test_xvfb_replay_requires_exclusive_private_server(self):
         replay.validate(dict(sdl_xvfb_input=True, xvfb=True,
                              actions=[dict(type="keys_down", values=["u", "space"])]))

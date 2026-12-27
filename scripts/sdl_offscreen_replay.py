@@ -185,7 +185,11 @@ def validate(manifest):
             continue
         if action.get("type") not in INPUT_ACTIONS | PASSIVE_ACTIONS:
             raise ValueError(f"Unsupported offscreen action: {action.get('type')!r}")
-        if action["type"] == "keys_down":
+        if action["type"] == "screenshot":
+            capture = action.get("capture", "native")
+            if capture not in ("native", "xvfb") or (capture == "xvfb" and not xvfb):
+                raise ValueError("Xvfb screenshots require the private Xvfb server")
+        elif action["type"] == "keys_down":
             chord_scancodes(action.get("values"))
         elif action["type"] == "keys_transition":
             transition_scancodes(action)
@@ -257,6 +261,7 @@ class Replay:
         if self.video_driver != 'x11' or not re.fullmatch(r':[0-9]+', display):
             raise ValueError('SDL Xvfb input needs the private server display')
         environment['DISPLAY'] = environment['OPENMW_SDL_REPLAY_XVFB_DISPLAY'] = display
+        self._private_display = display
         self.provenance['environment'].update(DISPLAY=display, OPENMW_SDL_REPLAY_XVFB_DISPLAY=display)
         (self.output / 'sdl-input-provenance.json').write_text(json.dumps(self.provenance, indent=2) + '\n')
 
@@ -346,6 +351,19 @@ class Replay:
                 self.key(scancode(action["value"]), seconds)
                 time.sleep(pause)
         elif kind == "screenshot":
+            destination = self.output / action["name"]
+            if not destination.resolve().is_relative_to(self.output):
+                raise ValueError("Screenshot must stay below output")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            # A binding dialog or a text editor may consume F12. For these
+            # frames observe the private display without injecting any key.
+            if action.get("capture") == "xvfb":
+                display = getattr(self, "_private_display", None)
+                if not display or self.video_driver != "x11":
+                    raise ValueError("No private Xvfb server bound")
+                subprocess.run(["import", "-display", display, "-window", "root", "png:" + str(destination)],
+                               check=True, timeout=30)
+                return {"type": kind, "passed": True, "backend": "xvfb"}
             images = self.output / "userdata/screenshots"
             before = set(images.glob("*.png"))
             self.key(69)
@@ -356,10 +374,6 @@ class Replay:
                     source = candidates.pop()
                     data = source.read_bytes()
                     if data.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"):
-                        destination = self.output / action["name"]
-                        if not destination.resolve().is_relative_to(self.output):
-                            raise ValueError("Screenshot must stay below output")
-                        destination.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copyfile(source, destination)
                         break
                 elif len(candidates) > 1:
