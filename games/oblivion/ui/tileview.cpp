@@ -4,6 +4,7 @@
 #include "tilemenu.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <format>
@@ -53,7 +54,7 @@ namespace Oblivion::Ui
             bool mDirty = true;
             const bool mAuditText = std::getenv("OPENMW_OBLIVION_UI_AUDIT") != nullptr;
             bool mAuditPending = false;
-            int mLastLabelCount = 0;
+            std::array<int, 4> mLastAudit{};
             std::map<std::pair<std::string, std::string>, std::string> mInputs;
             float mScale = 1;
             int mWidth = 0;
@@ -67,10 +68,16 @@ namespace Oblivion::Ui
                     return;
                 mAuditPending = false;
                 int count = 0;
+                int images = 0;
                 for (const auto& [tile, widget] : mWidgets)
                 {
-                    if (TileMenu::type(*tile) != "text" || !widget->getInheritedVisible())
+                    if (!widget->getInheritedVisible())
                         continue;
+                    if (TileMenu::type(*tile) != "text")
+                    {
+                        ++images;
+                        continue;
+                    }
                     auto* label = widget->castType<MyGUI::TextBox>();
                     if (label->getCaption().empty())
                         continue;
@@ -94,10 +101,14 @@ namespace Oblivion::Ui
                             << bounds.height << " clip=" << clip.left << "," << clip.top << "," << clip.width
                             << "," << clip.height;
                 }
-                if (count && count != mLastLabelCount)
+                // Include image-only displays such as the breath meter. A
+                // resize also needs a receipt if the labels did not change.
+                const std::array measured{ count, images, mWidth, mHeight };
+                if ((count || images) && measured != mLastAudit)
                     Log(Debug::Info) << "TES4 UI text check: menu=" << TileMenu::name(mMenu.root())
-                                     << " labels=" << std::dec << count;
-                mLastLabelCount = count;
+                                     << " labels=" << std::dec << count << " images=" << images << " canvas="
+                                     << mWidth << "x" << mHeight;
+                mLastAudit = measured;
             }
 
             int pixels(float n) const
