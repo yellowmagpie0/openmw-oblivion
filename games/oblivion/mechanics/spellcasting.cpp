@@ -1425,8 +1425,9 @@ namespace MWWorld
                         continue;
                     adjusted.mMagnitude = static_cast<unsigned>(std::clamp(std::round(effect.mMagnitude * factor), 0.f, 65535.f));
                 }
-                if ((origin == ESM4::MagicOrigin::Strike || origin == ESM4::MagicOrigin::Scroll)
-                    && ESM4::isInstantEquipmentDamage(adjusted))
+                // Disintegrate is delivered on impact from a learned spell,
+                // a scroll or an enchanted strike. Its result is item wear.
+                if (ESM4::isInstantEquipmentDamage(adjusted))
                 {
                     damageEnchantedTargetEquipment(world, ptr, adjusted);
                     if (hits)

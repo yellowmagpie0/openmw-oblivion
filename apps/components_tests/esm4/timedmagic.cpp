@@ -48,9 +48,14 @@ namespace
             EXPECT_TRUE(harmfulMagic(code));
             EXPECT_TRUE(isInstantEquipmentDamage(effect));
             EXPECT_FALSE(supportsTimedMagic(effect));
+            effect.mRange = SpellEffect::Target;
+            EXPECT_TRUE(isInstantEquipmentDamage(effect));
+            EXPECT_FALSE(supportsTimedMagic(effect));
             effect.mDuration = 1;
             EXPECT_FALSE(isInstantEquipmentDamage(effect));
             effect.mDuration = 0;
+            effect.mRange = 3;
+            EXPECT_FALSE(isInstantEquipmentDamage(effect));
             effect.mRange = SpellEffect::Self;
             EXPECT_FALSE(isInstantEquipmentDamage(effect));
             effect.mRange = SpellEffect::Touch;

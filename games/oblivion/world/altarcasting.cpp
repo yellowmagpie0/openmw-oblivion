@@ -43,7 +43,9 @@ namespace MWWorld
             if (const auto* spell = store.search<ESM4::Spell>(key);
                 spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
                 && !(spell->mFlags & ESM4::Rec_Deleted)
-                && (std::ranges::all_of(spell->mEffects, ESM4::supportsTimedMagic)
+                && (std::ranges::all_of(spell->mEffects, [](const auto& effect) {
+                        return ESM4::supportsTimedMagic(effect) || ESM4::isInstantEquipmentDamage(effect);
+                    })
                     || (spell->mEffects.size() == 1 && SpellRules::supportsCharmDelivery(store, spell->mEffects.front()))
                     || supportsPlayerBoundSpell(store, key) || SpellRules::resolvePlayerSummon(store, key)))
                 return spell->mEffects;

@@ -194,7 +194,8 @@ namespace ESM4
     bool isInstantEquipmentDamage(const SpellEffect& effect)
     {
         return (effect.mId == fourCC("DIWE") || effect.mId == fourCC("DIAR"))
-            && effect.mRange == SpellEffect::Touch && !effect.mDuration && !effect.mArea
+            && (effect.mRange == SpellEffect::Touch || effect.mRange == SpellEffect::Target)
+            && !effect.mDuration && !effect.mArea
             && !effect.mScriptEffect && effect.mMagnitude <= 65535;
     }
 
