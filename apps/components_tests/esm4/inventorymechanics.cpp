@@ -4,6 +4,7 @@
 #include <games/oblivion/ui/persuasionrules.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <games/oblivion/rules/maintenance.hpp>
+#include <games/oblivion/rules/prisonproperty.hpp>
 #include <games/oblivion/rules/training.hpp>
 #include <components/esm4/inventory.hpp>
 #include <components/esm4/repair.hpp>
@@ -171,6 +172,58 @@ namespace
     ESM::FormKey key(std::uint32_t id)
     {
         return ESM::FormKey::content("Oblivion.esm", id);
+    }
+
+    TEST(ESM4InventoryMechanics, PayingFineConfiscatesOnlyEligibleInstancesAndChargesOnce)
+    {
+        using namespace ESM4;
+        const PrisonProperty before{ {
+            { key(15), 250 },
+            { key(20), 2 },
+            { key(20), 1, 14, 5.f, InventorySlotWeapon, 2, key(30) },
+            { key(21), 1, -1, -1.f, 0, -1, key(30) },
+            { key(22), 1, -1, -1.f, 0, -1, key(7) },
+        }, { { key(31), 1 } } };
+        EXPECT_FALSE(preparePrisonProperty(before, PrisonTransfer::Fine, key(7), { key(21) }, key(15), 251, {}));
+        const auto paid = preparePrisonProperty(before, PrisonTransfer::Fine, key(7), { key(21) }, key(15), 50, {});
+        ASSERT_TRUE(paid);
+        EXPECT_EQ(inventoryCount(paid->mPlayer, key(15)), 200);
+        EXPECT_EQ(inventoryCount(paid->mPlayer, key(20)), 2);
+        EXPECT_EQ(inventoryCount(paid->mPlayer, key(21)), 1);
+        EXPECT_EQ(inventoryCount(paid->mPlayer, key(22)), 1);
+        EXPECT_TRUE(paid->mRemovedEquipment);
+        ASSERT_EQ(paid->mEvidence.size(), 2u);
+        const auto& taken = paid->mEvidence.back();
+        EXPECT_EQ(taken.mBase, key(20));
+        EXPECT_EQ(taken.mOwner, key(30));
+        EXPECT_EQ(taken.mCondition, 14);
+        EXPECT_EQ(taken.mCharge, 5.f);
+        EXPECT_EQ(taken.mEquippedSlots, 0u);
+        EXPECT_EQ(taken.mHotkey, Oblivion::UnassignedHotkey);
+    }
+
+    TEST(ESM4InventoryMechanics, JailLeavesOnePickAndQuestItemsThenReturnsOnlyLegalProperty)
+    {
+        using namespace ESM4;
+        PrisonProperty items{ {
+            { key(10), 4 }, { key(15), 6 }, { key(20), 3 }, { key(21), 1 },
+            { key(20), 1, 22, -1.f, 0, -1, key(30) },
+        }, {} };
+        auto admission = preparePrisonProperty(
+            std::move(items), PrisonTransfer::Admission, key(7), { key(21) }, {}, 0, key(10));
+        ASSERT_TRUE(admission);
+        EXPECT_EQ(inventoryCount(admission->mPlayer, key(10)), 1);
+        EXPECT_EQ(inventoryCount(admission->mPlayer, key(21)), 1);
+        EXPECT_EQ(inventoryCount(admission->mPlayer, key(15)), 0);
+        EXPECT_EQ(inventoryCount(admission->mEvidence, key(20)), 4);
+        const auto released = preparePrisonProperty(std::move(*admission), PrisonTransfer::Release, key(7), {}, {}, 0, {});
+        ASSERT_TRUE(released);
+        EXPECT_EQ(inventoryCount(released->mPlayer, key(10)), 4);
+        EXPECT_EQ(inventoryCount(released->mPlayer, key(15)), 6);
+        EXPECT_EQ(inventoryCount(released->mPlayer, key(20)), 3);
+        ASSERT_EQ(released->mEvidence.size(), 1u);
+        EXPECT_EQ(released->mEvidence.front().mOwner, key(30));
+        EXPECT_EQ(released->mEvidence.front().mCondition, 22);
     }
 
     TEST(ESM4InventoryMechanics, capturedSoulsStackOnlyAtTheSameLevel)

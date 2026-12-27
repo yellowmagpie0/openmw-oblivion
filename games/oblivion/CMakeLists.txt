@@ -36,6 +36,7 @@ add_library(oblivion-resources STATIC
     rules/crimecontracts.hpp
     rules/crimerules.cpp
     rules/crimerules.hpp
+    rules/prisonproperty.hpp
     rules/detection.cpp
     rules/detection.hpp
     rules/magiccaster.cpp
