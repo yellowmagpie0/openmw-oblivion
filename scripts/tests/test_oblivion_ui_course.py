@@ -79,6 +79,65 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertTrue(any("M16 native cast release" in a.get("pattern", "") for a in recovery["actions"]))
 
     @unittest.skipUnless(shutil.which("luajit"), "LuaJIT not installed")
+    def test_corridor_observer_reaches_the_final_input_gate_on_each_recorded_path(self):
+        # Walk the installed read-only observer over its own waypoint lists
+        # without a live player. An early stop leaves the host aligning forever.
+        program = """
+local player = {}
+local vector = {}
+vector.__index = vector
+local function vec(x, y, z)
+    return setmetatable({x=x, y=y, z=z}, vector)
+end
+function vector.__sub(a, b) return vec(a.x-b.x, a.y-b.y, a.z-b.z) end
+function vector.__add(a, b) return vec(a.x+b.x, a.y+b.y, a.z+b.z) end
+function vector:length() return math.sqrt(self.x^2 + self.y^2 + self.z^2) end
+local util = {vector3=vec}
+package.loaded['openmw.util'] = util
+package.loaded['openmw.self'] = player
+package.loaded['openmw.core'] = {getFormId=function(_, id) return id end}
+local rat
+package.loaded['openmw.nearby'] = {getObjectByFormId=function(id)
+    if id == 0x38173 then return rat end
+end}
+package.loaded['openmw.camera'] = {}
+package.loaded['openmw.types'] = {Actor={isDead=function() return false end}}
+""" + self.lua.split("\nend)()\n", 1)[0] + "\nend)()\n"
+        for segment in (13, 16, 26):
+            before = self.lua.split(f"local observe=ui.corridor({segment},", 1)[0]
+            points = before.rsplit("local points=", 1)[1].splitlines()[0]
+            gate, = [entry["pattern"] for entry in self.course_data["actions"]
+                     if entry["type"] == "repeat_until_log"
+                     and entry["pattern"].startswith(f"Escape segment {segment}:")
+                     and "Joined corridor waypoint" in entry["pattern"]]
+            last = int(re.search(r"waypoint (\d+) reached", gate)[1])
+            program += f"\nlocal points = {points}\nlocal segment = {segment}\nlocal last = {last}\n" + """
+assert(#points == last)
+player.position = points[1]
+local reached = {}
+local action
+local observe = ui.corridor(segment, points, function() return 0, 0 end, function(line)
+    action = line
+    local step = line:match('Joined corridor waypoint (%d+) reached')
+    if step then table.insert(reached, tonumber(step)) end
+end)
+for i, p in ipairs(points) do
+    player.position = p
+    if segment == 13 and i == 4 then
+        rat = {position=p + vec(90, 0, 0), isValid=function() return true end}
+        observe()
+        assert(action == 'UI pillar hit' and #reached == i - 1)
+        rat = nil
+    end
+    observe()
+end
+observe()
+assert(#reached == last, 'incomplete corridor ' .. segment)
+for i, n in ipairs(reached) do assert(i == n) end
+"""
+        subprocess.run(["luajit", "-"], input=program, text=True, check=True)
+
+    @unittest.skipUnless(shutil.which("luajit"), "LuaJIT not installed")
     def test_embedded_observer_compiles(self):
         source = self.manifest.parent / "ui-observer.lua"
         source.write_text(self.lua)

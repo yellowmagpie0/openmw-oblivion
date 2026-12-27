@@ -223,7 +223,6 @@ end
 -- behind the stone wall south of waypoint 11. Return through the arch.
 function ui.corridor(segment, points, aim, report)
     local label = ({[13]='UI pillar', [16]='UI path', [26]='UI cave'})[segment]
-    local limit = ({[13]=1, [16]=7, [26]=20})[segment]
     local step, best = 1, math.huge
     local lower = false
     if segment == 26 then
@@ -242,14 +241,20 @@ function ui.corridor(segment, points, aim, report)
             elseif p.x < -2850 then future = vec(-2790,1590,p.z)
             else lower, future = false, points[step] end
         end
-        if not future or step > limit then
+        if not future then
             report(label .. ' aim x=0 y=0')
             report(label .. ' align')
             return
         end
         local d = future - p
         local target, radius
-        if segment == 16 then
+        local reach = 138
+        if segment == 13 and step >= 4 then
+            -- A rat sometimes runs down the steps before the room encounter.
+            -- Keep the current waypoint until the path is clear again.
+            target, radius = nearest({0x38173, 0x38171, 0x38172}, step >= 5 and 245 or 100)
+            reach = 110
+        elseif segment == 16 then
             target, radius = nearest({0x38176, 0x38818, 0x159838, 0x38175}, step >= 4 and 338 or 221)
         end
         if step == 15 and p.y > 1020 and p.x > -2745 then future = vec(-2765,1035,p.z) end
@@ -259,7 +264,7 @@ function ui.corridor(segment, points, aim, report)
         end
         local x, y = aim(target and target.position + vec(0,0,35) or vec(future.x,future.y,p.z+100))
         report(label .. ' aim x=' .. x .. ' y=' .. y)
-        report(label .. ' ' .. (math.abs(x) >= 850 and 'align' or target and radius < 138 and 'hit' or 'run'))
+        report(label .. ' ' .. (math.abs(x) >= 850 and 'align' or target and radius < reach and 'hit' or 'run'))
     end
 end
 
