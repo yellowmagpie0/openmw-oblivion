@@ -117,6 +117,42 @@ namespace
         }
     }
 
+    TEST_P(InstalledOblivionMenus, PersuasionWedgesTurnFromThePreviousChoiceToTheInstalledSelector)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(
+            GetParam().parent_path() / "Oblivion - Meshes.bsa", nullptr));
+        manager.buildIndex();
+        using Oblivion::Ui::MenuModel;
+        TileMenu menu(manager, "menus/dialog/persuasion_menu.xml");
+        const MenuModel dimmer(manager, menu, "dimmer_1");
+        const MenuModel cursor(manager, menu, "gradient_image");
+        EXPECT_TRUE(cursor.texture("Selector").ends_with("/selector.dds"));
+        EXPECT_TRUE(cursor.texture("Frame").ends_with("/frame.dds"));
+        EXPECT_TRUE(dimmer.texture("dimer").ends_with("/dimer.dds"));
+        for (const int size : { 25, 50, 75, 100 })
+        {
+            const MenuModel gradient(manager, menu, "gradient_" + std::to_string(size));
+            EXPECT_TRUE(gradient.texture("Gr").ends_with("/admire_" + std::to_string(size) + ".dds"));
+            for (unsigned i = 1; i <= 4; ++i)
+            {
+                SCOPED_TRACE(std::to_string(size) + " sector " + std::to_string(i));
+                const auto duration = gradient.duration(i);
+                const auto start = gradient.sample(i, "Gr", 0).mRotateY;
+                const auto half = gradient.sample(i, "Gr", duration / 2).mRotateY;
+                const auto stop = gradient.sample(i, "Gr", duration).mRotateY;
+                EXPECT_GT(duration, .5f);
+                EXPECT_LT(start, half);
+                EXPECT_LT(half, stop);
+                // Allow the small offsets in the exported selector poses.
+                EXPECT_NEAR(stop - start, std::numbers::pi_v<float> / 2, .02f);
+                for (const auto target : { cursor.sample(i, "Selector", 0), dimmer.sample(i, "dimer", 0) })
+                    EXPECT_NEAR(std::remainder(stop - target.mRotateY, 2 * std::numbers::pi_v<float>), 0, .02f);
+            }
+        }
+    }
+
     TEST_P(InstalledOblivionMenus, HotkeyWheelBindsAllEightNamedSelectorPosesInSlotOrder)
     {
         VFS::Manager manager;

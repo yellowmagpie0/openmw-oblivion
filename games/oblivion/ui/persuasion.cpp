@@ -1,7 +1,9 @@
 #include "dialogue.hpp"
+#include "menumodel.hpp"
 #include "menusprite.hpp"
 #include "modewindow.hpp"
 #include "persuasionrules.hpp"
+#include "tileview.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -19,7 +21,6 @@
 #include <MyGUI_InputManager.h>
 #include <SDL_gamecontroller.h>
 
-#include <format>
 #include <numbers>
 
 namespace Oblivion::Ui
@@ -40,6 +41,9 @@ namespace Oblivion::Ui
                 "persuasion_rotate_button", "persuasion_bribe_button", "persuasion_exit_button" };
 
             MyGUI::Widget& mLayer;
+            const std::array<MenuModel, ActionCount> mGradients;
+            const MenuModel mDimmer;
+            const MenuModel mCursor;
             MenuSprite mFrame;
             MenuSprite mSelector;
             MenuSprite mBackground;
@@ -50,7 +54,8 @@ namespace Oblivion::Ui
             int mLevel = 1;
             int mSelected = -1;
             int mButton = 0;
-            float mAngle = 0.f;
+            float mTurnTime = 0.f;
+            float mTurnDuration = 0.f;
             float mCenterX = 0.f;
             float mCenterY = 0.f;
             int mReaction = 0;
@@ -127,17 +132,33 @@ namespace Oblivion::Ui
             {
                 if (mPtr.isEmpty() || !mRound.start(mDisposition, world().getPrng()()))
                     return;
-                mAngle = 0;
+                mTurnDuration = 0;
                 mSelected = Admire;
                 mButton = -1;
                 redraw();
+            }
+
+            const MenuModel& gradient(int index) const
+            {
+                return mGradients[mRound.mSizes[index] - 1];
+            }
+
+            void beginTurn()
+            {
+                // The round has already advanced the sizes. Each sequence
+                // is named for its destination and starts one sector earlier.
+                mTurnDuration = 0;
+                mTurnTime = 0;
+                if (mRound.mPlaying)
+                    for (int i = 0; i < ActionCount; ++i)
+                        mTurnDuration = std::max(mTurnDuration, gradient(i).duration(i + 1));
             }
 
             void rotate()
             {
                 if (mRound.rotate())
                 {
-                    mAngle = -Turn;
+                    beginTurn();
                     redraw();
                 }
             }
@@ -159,7 +180,7 @@ namespace Oblivion::Ui
                     ESM4::incrementPlayerStat(MWWorld::activeSnapshot(world()), ESM4::MiscStat::JokesTold);
                 mReaction = mRound.mReactions[index];
                 mReactTime = 1.2f;
-                mAngle = -Turn;
+                beginTurn();
                 respond(std::string(actions[index]) + responses[2 + mReaction]);
                 if (!mRound.mPlaying)
                 {
@@ -207,26 +228,37 @@ namespace Oblivion::Ui
                 for (int i = 0; i < ActionCount; ++i)
                 {
                     mWedges[i].show(mRound.mPlaying);
-                    mWedges[i].rotate(scale, mCenterX, mCenterY, Turn * i + mAngle);
+                    const auto& model = gradient(i);
+                    const auto t = mTurnTime < mTurnDuration ? mTurnTime : model.duration(i + 1);
+                    const auto pose = model.sample(i + 1, "Gr", t);
+                    // The DDS wedges face up at a quarter turn in model space.
+                    mWedges[i].rotate(scale, mCenterX, mCenterY, pose.mRotateY - Turn);
                     mCovers[i].show(mRound.mPlaying && !mRound.selectable(i));
                 }
                 mSelector.show(mRound.selectable(mSelected));
-                mSelector.rotate(scale, mCenterX, mCenterY, Turn * mSelected);
+                if (mRound.selectable(mSelected))
+                    mSelector.rotate(scale, mCenterX, mCenterY,
+                        mCursor.sample(mSelected + 1, "Selector", 0).mRotateY - Turn);
             }
 
         public:
             PersuasionPage(MyGUI::Widget& parent, MenuFactory menus, MyGUI::Widget& layer)
                 : Panel(parent, menus, "menus/dialog/persuasion_menu.xml")
                 , mLayer(layer)
+                , mGradients{ { { *menus.mVfs, tiles(*mView), "gradient_25" },
+                    { *menus.mVfs, tiles(*mView), "gradient_50" }, { *menus.mVfs, tiles(*mView), "gradient_75" },
+                    { *menus.mVfs, tiles(*mView), "gradient_100" } } }
+                , mDimmer(*menus.mVfs, tiles(*mView), "dimmer_1")
+                , mCursor(*menus.mVfs, tiles(*mView), "gradient_image")
             {
                 mBackground.create(layer, "textures/menus/persuasion/gr03.dds");
                 mBackground.alpha(0.22f);
                 for (auto& wedge : mWedges)
                     wedge.create(layer, {}, true);
                 for (auto& dark : mCovers)
-                    dark.create(layer, "textures/menus/persuasion/dimer.dds", true);
-                mFrame.create(layer, "textures/menus/persuasion/frame.dds");
-                mSelector.create(layer, "textures/menus/persuasion/selector.dds", true);
+                    dark.create(layer, mDimmer.texture("dimer"), true);
+                mFrame.create(layer, mCursor.texture("Frame"));
+                mSelector.create(layer, mCursor.texture("Selector"), true);
                 mView->set("gradient_image", "x", -31);
                 mView->set("gradient_image", "y", 25);
                 mView->set("persuasion_bribe_words", "y", 544);
@@ -260,7 +292,7 @@ namespace Oblivion::Ui
                 mButton = mDisposition < mRound.mLimit ? 0 : 3;
                 mSelected = -1;
                 mReactTime = 0;
-                mAngle = 0;
+                mTurnDuration = 0;
                 respond("PersuasionEnter");
                 redraw();
                 setFocus(sButtons[mButton]);
@@ -299,9 +331,9 @@ namespace Oblivion::Ui
                 mReactTime = std::max(0.f, mReactTime - dt);
                 face(dt, mRound.selectable(mSelected) ? mRound.mReactions[mSelected]
                         : mReactTime > 0 ? mReaction : 0);
-                if (mAngle < 0)
+                if (mTurnTime < mTurnDuration)
                 {
-                    mAngle = std::min(0.f, mAngle + dt * 8);
+                    mTurnTime += dt;
                     showWedges();
                 }
                 if (const auto loss = mRound.decay(dt); loss > 0 && mDisposition > 0)
@@ -347,10 +379,9 @@ namespace Oblivion::Ui
                 for (int i = 0; i < ActionCount; ++i)
                 {
                     center(mWedges[i]);
-                    mWedges[i].setTexture(std::format("textures/menus/persuasion/new/admire/admire_{}.dds",
-                        25 * mRound.mSizes[i]));
+                    mWedges[i].setTexture(gradient(i).texture("Gr"));
                     mCovers[i].place(scale, mCenterX - 94, mCenterY - 135, 235, 127);
-                    mCovers[i].rotate(scale, mCenterX, mCenterY, Turn * i);
+                    mCovers[i].rotate(scale, mCenterX, mCenterY, mDimmer.sample(i + 1, "dimer", 0).mRotateY - Turn);
                 }
                 mSelector.place(scale, mCenterX - 108, mCenterY - 166, 230, 230);
                 mWheel->setCoord((mCenterX - Radius) * scale, (mCenterY - Radius) * scale, Radius * 2 * scale,
