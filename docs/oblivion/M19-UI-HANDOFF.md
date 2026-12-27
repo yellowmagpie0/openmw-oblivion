@@ -60,14 +60,20 @@ service or cell. Such checks establish individual UI behavior only.
 | Magic descriptions | `terms87flash`, `terms87stdlong`, `units88cham`, `units88chronicle`, `units88storm`, `units88game.log` | Installed units and effectiveness label, long nine-effect popup at 16:9 and 4:3, subsequent percent and area order checks at 16:9 |
 | Locks | `lock100cases/{labels,modals}.jpg`, `lock99pick`, `lock99needs` | Instrumented lock ratings, keys, picks, ordinary and inaccessible doors |
 | Controller options | `pad101game.log`, `pad104restored`, `pad104sticks`, `ctrl111/controller` | Virtual SDL rumble callback, per-game saved bindings, stick swap and reset. This checks the commands sent to the driver. |
-| Prison to exterior | `escape94`, `escape95`, `escape99`, `escape101`, `escape112`, `restart112/compare.json` | Emperor, birthsign, Baurus, class, quest notices, review at the grate, tutorial exit, save, fresh title Continue and resave |
+| Prison to exterior | `escape94`, `escape95`, `escape99`, `escape101`, `escape130`, `restart130/compare.json` | Emperor, birthsign, Baurus, class, dated quest notices, review at the grate, tutorial exit, outdoor compass, save, fresh title Continue and resave |
+| Combat enchantments | `turn130.log`, `dmgfirst131.log`, `dmgbroken132.log`, `armorhit133.log` | Sigil weapons on an undead soldier and a guard. Observed retreat, sword wear to breakage across reload, armor wear and charge use. |
+| Paired service screens | `audit117/{standard,wide}/` | Inventory and container transfers, quantities, reading, brews, soul gem details, repair, recharge, sigil stones, both altars, skill notices, persuasion, haggling, barter, training and spell purchases at 960×720 and 1280×720. |
 
 Run `scripts/oblivion_ui_regression.py` with a matched executable and
 resources. `replay96` passed the nine fresh processes for New, Continue
 and focus at 1280×720, 960×720 and 1280×800 with 1.25 UI scale. All 12
 page regions matched on reload. These runs end in the prison. The focus
 course visits all 20 tabs, resizes the window and exits with focus on a
-spell. The controller course was added later.
+spell. The later `replay125/verification.json` covered New, Continue,
+focus and controller at 1280×720 and 960×720. All eight runs passed.
+The entry date survives a change of day and reload. For in-game checks
+use `OPENMW_OBLIVION_UI_AUDIT=1` to log visible menu text and image
+counts, canvas dimensions and overflow diagnostics.
 
 Set `OBLIVION_UI_DATA` to the local Data directory to include BSA-backed
 layout checks in `components-tests`. The `sanct90` ASan/UBSan component
@@ -100,17 +106,19 @@ the wording. Casting eligibility and effect application have separate checks.
 
 ## Remaining acceptance work
 
-The segmented input runs from `escape52` through `escape112` reached
+The segmented input runs from `escape52` through `escape130` reached
 daylight. They used extra live input and copied quicksaves between
 attempts. Resume near the Emperor with `ready49phase4.omwsave`, after
 class selection with `class88.omwsave`, or at the grate with
 `grate101.omwsave`. Include the matching read-only observer in the
-content list. The 76-action grate run used `pc29`. After a separate title
-launch and Continue, `restart112` matched identity, appearance and stages
+content list. The 76-action grate run used `journal125`. After a separate title
+launch and Continue, `restart130` matched identity, appearance and stages
 100 (Tutorial), 88 (Charactergen) and 20 (Deliver the Amulet).
 
-Finish a continuous input run, check compass and quest targets, expand
-multi-resolution captures and text checks for less frequent screens and
-compare original and OpenMW montages. Repeat both test inventories and
-Morrowind checks at integration. No individual page check certifies every
-class, race, plugin, locale or input device.
+The through-door target used the red arrow outside the sewers. The nine
+guidance tests in `guidance116.xml` also covered direct targets. Continue
+the fresh input run and compare less frequent screens with the original.
+In the guild hall, check the sleeping speaker camera and the requirements
+shown for purchased bound spells. Repeat both test inventories and Morrowind
+checks at integration. No individual page check certifies every class, race,
+plugin, locale or input device.
