@@ -125,16 +125,19 @@ as text overflows.
 | World items | `spellstack`, `readscrawled`, `brew190`, `brewtaken190` | Picking up a blank spell scroll grew its stack. The readable note offered Take. A dropped custom mixture retained its effects after F9. |
 | Vampirism | `three208run.log`, `natural207`, `hungry208`, `hunger200run.log`, `fed202` | Added the disease, waited three days, slept and saw the first dream. A later dream increased the penalties. Sun damage paused in menus. A separate seeded run on a sleeper offered Feed, Talk and Cancel. The quest consumed the feeding once across F5 and F9. |
 | Ownership | `owner209run.log`, `owner209save`, `owned209f9` | The red hand followed the owned part of a split stack and an enchanted weapon after reload. |
+| Arrest and prison | `fine216run.log`, `jail220run.log`, `served225run.log`, `chey225run.log`, `guard226run.log` | Automatic arrest, unaffordable fines, payment, resistance, jail, evidence, lockpicking out and serving time in two towns. |
+| Statistics | `stats229run.log`, `sleep231run.log`, `gain237run.log`, `vamp240run.log`, `wait244run.log` | Scroll and reset the statistics tab. Save and reload after a sentence, a wait, a meal, brewing, capturing a soul and feeding. The counters share storage with GetPCMiscStat. |
 | Vision | `hunters210`, `vision212run.log`, `renew212`, `expired212`, `timed212.xml` | Hunter's Sight cost five magicka. The room brightened and a sleeping NPC showed LifeDetected. The spell expired while an independent worn source remained. Removing that source cleared the effect. Recasting without it cleared both at expiry. Night Eye uses the renderer's ambient boost. |
 
-`replay188/verification.json` passed all 12 title, character, resume and
-input runs on `pc33` at 960×720, 1280×720 and 1280×800 with 1.25 UI scale
-on the last. `pairs203` contains local comparisons with original captures.
-The same executable passed Morrowind boot, menu and magic in `mw190*`.
+`replay229/verification.json` passed all 12 title, character, resume and
+input runs on `pc36` (`38fb189bad`) at 960×720, 1280×720 and 1280×800
+with 1.25 UI scale on the last. The controller and keyboard checks include
+the expanded statistics tab. `pairs203` contains local comparisons with
+original captures. `pc33` passed Morrowind boot, menu and magic in `mw190*`.
 The first rest and wait runs lacked their starting save. Both passed in
-`mw197*` with the boot quicksave. `broad200` verified 3,514 component tests
-and 2,531 engine tests against their exact inventories, with no skips.
-That build predates split ownership, timed powers and the two view effects.
+`mw197*` with the boot quicksave. `broad212` verified 3,515 component tests
+and 2,533 engine tests against their exact inventories, with no skips.
+That build predates the new prison and statistics work.
 
 The `sanct185` ASan/UBSan component inventory passed all 3,511 tests
 with leak detection disabled. It includes the updated v135 wire checks
@@ -154,14 +157,18 @@ content list. The 76-action grate run used `journal125`. After a separate title
 launch and Continue, `restart130` matched identity, appearance and stages
 100 (Tutorial), 88 (Charactergen) and 20 (Deliver the Amulet).
 
+`escape236` started two segments before the exit on `pc34`, using
+`western65_229` and the corresponding read-only observer. All 128 actions
+passed. The scenario failed its extra expectation for Charactergen stage
+30, which preceded that save. A new process restored the exterior save
+through Continue. `restart236/compare.json` matched appearance, identity,
+cell and all three quest stages. `escape240` exposed a separate test issue.
+A character with full health consumed the potion in segment 10 and the
+observer waited for health to rise above maximum. Check consumption and
+unchanged full health separately from healing an injured player.
+
 The through-door target used the red arrow outside the sewers. The nine
-guidance tests in `guidance116.xml` also covered direct targets. Continue
-the fresh input run and compare less frequent screens with the original.
-`escape145` reached the substructure before the player died on the stairs.
-`escape150` reached the goblin caverns from a checkpoint. Both used
-additional live input. On `pc34`, `escape205` reached segment 20 before
-low health, low magicka and a skill promotion interrupted recovery. The
-manually recovered save `turn20_205` passed the corridor in `escape213`.
+guidance tests in `guidance116.xml` also covered direct targets.
 A continuous title-to-exterior run still needs a matched
 binary and resources and a fresh Continue. Recheck the complete inventories
 and Morrowind at integration. No individual page check certifies every
