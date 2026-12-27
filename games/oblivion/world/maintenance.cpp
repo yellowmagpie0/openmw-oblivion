@@ -52,18 +52,29 @@ namespace MWWorld
         {
             return mode == Maintenance::Repair || mode == Maintenance::Recharge;
         }
+
+        int soulValue(const ESMStore& store, unsigned level)
+        {
+            constexpr std::string_view levels[]{ "iSoulLevelValuePetty", "iSoulLevelValueLesser",
+                "iSoulLevelValueCommon", "iSoulLevelValueGreater", "iSoulLevelValueGrand" };
+            return level > 0 && level <= std::size(levels) ? setting(store, levels[level - 1], 0) : 0;
+        }
     }
 
     int soulPoints(const ESMStore& store, const Ptr& gem)
     {
-        constexpr std::string_view levels[]{ "iSoulLevelValuePetty", "iSoulLevelValueLesser",
-            "iSoulLevelValueCommon", "iSoulLevelValueGreater", "iSoulLevelValueGrand" };
         if (gem.isEmpty())
             return 0;
         const auto* record = store.get<ESM4::SoulGem>().search(gem.getCellRef().getRefId());
-        if (!record || !record->mSoul || record->mSoul > std::size(levels) || record->mSoul > record->mSoulCapacity)
+        return record && record->mSoul <= record->mSoulCapacity ? soulValue(store, record->mSoul) : 0;
+    }
+
+    int soulCapacity(const ESMStore& store, const Ptr& gem)
+    {
+        if (gem.isEmpty())
             return 0;
-        return setting(store, levels[record->mSoul - 1], 0);
+        const auto* record = store.get<ESM4::SoulGem>().search(gem.getCellRef().getRefId());
+        return record ? soulValue(store, record->mSoulCapacity) : 0;
     }
 
     std::optional<MaintenanceList> serviceItems(World& world, Maintenance mode, const Ptr& provider)

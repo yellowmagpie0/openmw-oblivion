@@ -17,6 +17,7 @@
 #include <apps/openmw/mwworld/ptr.hpp>
 
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/world/maintenance.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 
@@ -281,6 +282,11 @@ namespace Oblivion::Ui
             const auto current = ref.getEnchantmentCharge();
             footer = std::format("{} {}/{}", source.string("_charge"),
                 current < 0 ? maximum : std::lround(current), maximum);
+        }
+        else if (definition && definition->mType == ESM4::InventoryItemType::SoulGem)
+        {
+            if (const int capacity = MWWorld::soulCapacity(store, item); capacity > 0)
+                footer = std::format("{} {}/{}", source.string("_soul"), MWWorld::soulPoints(store, item), capacity);
         }
         auto effects = describe(item);
         if (const auto& poison = ref.getNativeWeaponPoison(); !poison.isNull())

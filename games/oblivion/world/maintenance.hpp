@@ -32,6 +32,7 @@ namespace MWWorld
     };
 
     int soulPoints(const ESMStore& store, const Ptr& gem);
+    int soulCapacity(const ESMStore& store, const Ptr& gem);
     std::optional<MaintenanceList> serviceItems(World& world, Maintenance mode, const Ptr& provider);
     bool serviceInventory(World& world, Maintenance mode, const Ptr& provider, std::span<const ServiceItem> orders);
 }
