@@ -285,8 +285,11 @@ def ranged_encounter(a):
     # Fire the scroll before switching to Flare. The scroll disappears when
     # spent, so return to the first row before choosing the healing spell.
     target = a[11]["actions"][:5]
+    position = branch("UI cavern shot", 12, clear=[sleep(.05)], advance=[hold("w", .54)],
+                      sidestep=[hold("d", .5)])
+    line_up = repeat("UI cavern shot clear", [*target, position, sleep(.18)], 15, 52, fresh=True)
     cast = repeat(a[13]["pattern"], [*target, key("c"), sleep(2.25)], 9, 100, fresh=True)
-    return [a[0], WEAPON, *a[7:11], *choose("ranged-scroll", "End"), *target, *target, key("c"),
+    return [a[0], WEAPON, *a[7:11], line_up, *choose("ranged-scroll", "End"), *target, *target, key("c"),
             sleep(3.6), snap("s42-bolt"), *choose("ranged-flare", "Home", "Down", "Down"), cast,
             *choose("ranged-heal", "Home", "Down", "Down", "Down"), *a[14:]]
 

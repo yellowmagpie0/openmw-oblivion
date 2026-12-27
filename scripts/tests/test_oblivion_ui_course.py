@@ -97,6 +97,15 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertIn("print('Adaptive route complete')\n  print('UI bank align')", self.lua)
         self.assertGreater(branch["cases"]["walk"][0]["seconds"], branch["cases"]["step"][0]["seconds"])
 
+    def test_cavern_scroll_requires_a_clear_shot_before_opening_magic(self):
+        steps = self.course_data["actions"]
+        gate, = [i for i, step in enumerate(steps) if step.get("pattern") == "UI cavern shot clear"]
+        self.assertTrue(steps[gate]["after_start"])
+        self.assertTrue(steps[gate]["abort_on_failure"])
+        self.assertEqual(steps[gate + 1]["value"], "F3")
+        self.assertIn("aim(ui.cavernShot(rat))", self.lua)
+        self.assertNotIn("c", [a.get("value") for a in walk(steps[gate]["actions"])])
+
     def test_escort_consumes_one_fresh_recovery_before_returning_to_combat(self):
         recovery, = [a for a in self.course_data["actions"] if "Fresh escort health restored" in a.get("pattern", "")]
         self.assertEqual(recovery["type"], "repeat_until_log")
@@ -206,6 +215,27 @@ local south = ui.westApproach(1, start)
 assert(south.x > -160 and south.y < 3790)
 player.position = vec(-161, 3652, -258)
 assert(ui.westApproach(1, start).x == start.x)
+local nearby = package.loaded['openmw.nearby']
+local goblin = {position = vec(5769, 3770, -445)}
+local result = {hit=true}
+function nearby.castRay(from, to, options)
+    assert(options.ignore == player and to.z > goblin.position.z)
+    return result
+end
+local oldPrint, action = print
+print = function(msg) action = msg end
+player.position = vec(4322, 2986, -434)
+assert(ui.cavernShot(goblin).z > goblin.position.z + 35 and action == 'UI cavern shot advance')
+player.position = vec(4450, 3070, -434)
+ui.cavernShot(goblin)
+assert(action == 'UI cavern shot sidestep')
+result.hitObject = goblin
+ui.cavernShot(goblin)
+assert(action == 'UI cavern shot clear')
+result = {hit=false}
+ui.cavernShot(goblin)
+assert(action == 'UI cavern shot clear')
+print = oldPrint
 local finish = vec(-455, 226, 6524)
 player.position = vec(-525, 1695, 6543)
 local east = ui.returnBank({finish})

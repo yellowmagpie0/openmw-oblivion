@@ -217,6 +217,22 @@ function ui.westApproach(step, point)
     return vec(point.x,point.y,p.z+100)
 end
 
+-- The second cavern goblin can stop on either side of a pillar. Line
+-- up the single-use scroll from the ledge before opening the spell list.
+function ui.cavernShot(target)
+    local p = self.position
+    local aim = target.position + vec(0,0,72)
+    local ray = nearby.castRay(p + vec(0,0,95), target.position + vec(0,0,48), {ignore=self})
+    if not ray.hit or ray.hitObject == target then
+        print('UI cavern shot clear')
+    elseif p.x < 4440 then
+        print('UI cavern shot advance')
+    else
+        print('UI cavern shot sidestep')
+    end
+    return aim
+end
+
 function ui.eastApproach(step, point)
     local p = self.position
     if step == 1 and p.x < -4320 then

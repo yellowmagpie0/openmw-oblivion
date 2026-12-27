@@ -119,6 +119,7 @@ def targets(parts):
                      ("and distance and distance<=150", "and distance and distance<=111"),
                      ("elseif hp<55 and mp>=19", "elseif hp<67 and mp>=19")):
         parts[41] = change(parts[41], old, new)
+    parts[42] = change(parts[42], "aim(rat.position+util.vector3(0,0,35))", "aim(ui.cavernShot(rat))")
     parts[44] = change(parts[44], "elseif distance<=150 then choice='attack'",
                        "elseif distance<=111 then choice='attack'")
 
