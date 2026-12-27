@@ -24,6 +24,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 82 verified 49 chapters. Six attempts to leave Jauffre
+in the west wing stopped at the weapons rack. Returning through the
+Great Hall verified Orders and Runestone on both saves in 819 and 820.
+Run 820 continued to Hestra. Neither replay needed a retry.
+
 Main CTest 81 stopped on the plaza check after 17 chapters. All six
 attackers were dead, but Savlian was unconscious for the third time.
 The saved log reproduced the pending recovery check. Run 818 verified

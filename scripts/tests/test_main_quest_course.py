@@ -1840,7 +1840,7 @@ class DeliveryTest(unittest.TestCase):
         from unittest.mock import Mock, patch
         for room, steps in [
             ('GreatHall', ['01cb98', '031468']),
-            ('WestWing', ['03fe81', '01cb98', '000b77']),
+            ('WestWing', ['03fe81', '01cb98', '031468']),
             ('Exterior02', ['031468', '01cb98']),
         ]:
             with self.subTest(room=room), patch.object(course.time, 'sleep'):
@@ -1852,8 +1852,10 @@ class DeliveryTest(unittest.TestCase):
                 g.click.assert_any_call(926, 454 if wrapped else 437)
                 self.assertEqual([c.args[1] for c in g.click.call_args_list if c.args[0] == 928],
                                  [555, 590] if wrapped else [555])
-                self.assertEqual([m.args[0] for m in g.move.call_args_list],
-                                 ['locate 01cb98'] + ['talk ' + ref for ref in steps + ['0375a0']])
+                expected = ['locate 01cb98'] + ['talk ' + ref for ref in steps + ['0375a0']]
+                if wrapped:
+                    expected.insert(expected.index('talk 031468'), 'use 03fe82')
+                self.assertEqual([m.args[0] for m in g.move.call_args_list], expected)
 
     def test_temple_and_bridge_party_checks_dispatch_independently(self):
         from unittest.mock import call, patch

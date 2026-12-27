@@ -1628,8 +1628,10 @@ def spies(g):
     time.sleep(1)
     g.save('Orders')
     if not cell.startswith('CloudRulerTempleExterior'):
-        exit_door = '000b77' if cell == 'CloudRulerTempleWestWing' else '031468'
-        pos = g.move('talk ' + exit_door, 60)
+        # Retrace the hall route instead of crossing the west wing weapon rack.
+        if cell == 'CloudRulerTempleWestWing':
+            cross(g, '03fe82', 'CloudRulerTempleGreatHall')
+        pos = g.move('talk 031468', 60)
         g.wait(pos, 'Course player CloudRulerTempleExterior', 90)
     pos = g.move('talk 0375a0', 120)
     g.wait(pos, 'Native dialogue menu: actor=' + FORM + '0375a0 ')
