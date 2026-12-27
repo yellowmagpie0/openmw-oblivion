@@ -44,7 +44,7 @@ namespace MWWorld
                 spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
                 && !(spell->mFlags & ESM4::Rec_Deleted)
                 && (std::ranges::all_of(spell->mEffects, ESM4::supportsTimedMagic)
-                    || supportsPlayerBoundSpell(store, key)))
+                    || supportsPlayerBoundSpell(store, key) || SpellRules::resolvePlayerSummon(store, key)))
                 return spell->mEffects;
             return {};
         }

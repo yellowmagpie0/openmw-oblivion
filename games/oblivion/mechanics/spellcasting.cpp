@@ -426,6 +426,62 @@ namespace MWWorld
         return references;
     }
 
+    static void dismissPlayerSummon(World& world, ESM4::RuntimeReferenceState& reference)
+    {
+        const auto key = reference.mKey;
+        reference.mCustomState.erase(reference.mCustomState.find(sSummonSpell));
+        reference.mCustomState.erase(reference.mCustomState.find(sSummonRemaining));
+        reference.mEnabled = false;
+        world.runtimeStorage()->mReferenceEffects->forgetSummon(key);
+        if (const auto actor = world.getWorldModel().getDynamicNativePtr(key); !actor.isEmpty())
+        {
+            Game::executeStopCombat(world, actor);
+            world.disable(actor);
+        }
+        Log(Debug::Info) << "M16 player summon expired: actor=" << key.serialize();
+    }
+
+    bool SpellRules::placePlayerSummon(World& world, const ESM::FormKey& source, const PlayerSummon& summon)
+    {
+        const auto player = world.getPlayerPtr();
+        if (!player.isInCell())
+            return false;
+        auto position = player.getRefData().getPosition();
+        constexpr float summonDistance = 96.f;
+        position.pos[0] += summonDistance * std::sin(position.rot[2]);
+        position.pos[1] += summonDistance * std::cos(position.rot[2]);
+        const auto actor = Game::placeActorAt(world, player, *summon.mDefinition.mData->mAssociatedForm, false, position);
+        auto* reference = Game::findSavedReference(world, actor);
+        if (!reference)
+            return false;
+        auto& index = world.runtimeStorage()->mReferenceEffects;
+        if (!index)
+            index = std::make_unique<OblivionReferenceEffectIndex>();
+        reference->mCustomState.emplace(sSummonSpell, source.serialize());
+        reference->mCustomState.emplace(sSummonRemaining, double(summon.mDuration));
+        index->invalidate();
+        // Ordinary spells and scrolls share one slot. Keep the previous actor
+        // until its replacement has a live reference and a saved timer.
+        const auto isPower = [&](const ESM::FormKey& key) {
+            const auto* spell = world.getStore().search<ESM4::Spell>(key);
+            return spell && spell->mData && spell->mData->mType == ESM4::SpellData::Power;
+        };
+        if (!isPower(source))
+        {
+            const auto summons = index->summons(*activeSnapshot(world));
+            for (const auto& key : summons)
+                if (key != actor)
+                    if (auto* previous = Game::findSavedReference(world, key))
+                        if (const auto old = readAccessionSummon(*previous); old && !isPower(old->mSpell))
+                            dismissPlayerSummon(world, *previous);
+        }
+        if (const auto summoned = world.getWorldModel().getDynamicNativePtr(actor); !summoned.isEmpty())
+            playOblivionSelfCastEffect(world, summoned, summon.mDefinition);
+        Log(Debug::Info) << "M16 player summon: source=" << source.serialize()
+                         << " actor=" << actor.serialize() << " duration=" << summon.mDuration;
+        return true;
+    }
+
     bool World::Game::releaseAccessionSummon(World& gameWorld, const ESM4::Spell& spell)
     {
         const auto* definition = resolveOblivionAccessionSummon(gameWorld.mStore, spell);
@@ -449,25 +505,10 @@ namespace MWWorld
             candidate.mUsedPowers.push_back(use);
         else
             *previous = use;
-        auto position = player.getRefData().getPosition();
-        constexpr float summonDistance = 96.f;
-        position.pos[0] += summonDistance * std::sin(position.rot[2]);
-        position.pos[1] += summonDistance * std::cos(position.rot[2]);
-        const auto actor = MWWorld::Game::placeActorAt(gameWorld, player, *definition->mData->mAssociatedForm, false, position);
-        auto* reference = MWWorld::Game::findSavedReference(gameWorld, actor);
-        if (!reference)
+        if (!placePlayerSummon(gameWorld, spell.mFormKey, { *definition, spell.mEffects.front().mDuration }))
             return false;
-        reference->mCustomState.emplace(sSummonSpell, spell.mFormKey.serialize());
-        const auto duration = spell.mEffects.front().mDuration;
-        reference->mCustomState.emplace(sSummonRemaining, double(duration));
-        if (gameWorld.mRuntime->mStorage->mReferenceEffects)
-            gameWorld.mRuntime->mStorage->mReferenceEffects->invalidate();
         MWMechanics::combatService(gameWorld)->publishPlayerValues(
             *gameWorld.mPlayer, std::move(candidate), resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore));
-        if (const auto summoned = gameWorld.mWorldModel.getDynamicNativePtr(actor); !summoned.isEmpty())
-            playOblivionSelfCastEffect(gameWorld, summoned, *definition);
-        Log(Debug::Info) << "M16 accession summon: spell=" << spell.mFormKey.serialize()
-                         << " actor=" << actor.serialize() << " duration=" << duration;
         return true;
     }
 
@@ -495,16 +536,7 @@ namespace MWWorld
                 reference->mCustomState.find(sSummonRemaining)->second = effect->mRemaining - duration;
                 continue;
             }
-            reference->mCustomState.erase(reference->mCustomState.find(sSummonSpell));
-            reference->mCustomState.erase(reference->mCustomState.find(sSummonRemaining));
-            reference->mEnabled = false;
-            gameWorld.mRuntime->mStorage->mReferenceEffects->forgetSummon(key);
-            if (const auto actor = gameWorld.mWorldModel.getDynamicNativePtr(key); !actor.isEmpty())
-            {
-                MWWorld::Game::executeStopCombat(gameWorld, actor);
-                gameWorld.disable(actor);
-            }
-            Log(Debug::Info) << "M16 accession summon expired: actor=" << key.serialize();
+            dismissPlayerSummon(gameWorld, *reference);
         }
     }
 
@@ -1384,11 +1416,14 @@ namespace MWWorld
             if (effect.mRange == ESM4::SpellEffect::Touch)
                 touch = true;
         }
-        // Bound spells own the equipment change and its timer together. The actor-value
-        // path rejects the whole effect list before it changes any values.
+        // Equipment and summoned actors own their timers separately.
         if (!self.empty() && !ESM4::applyTimedMagic(values, cast.mSpell, origin, self, power)
             && !Game::updatePlayerBoundSpells(world, cast.mSpell, 0.0))
-            return false;
+        {
+            const auto summon = resolvePlayerSummon(world.getStore(), cast.mSpell);
+            if (!summon || !placePlayerSummon(world, cast.mSpell, *summon))
+                return false;
+        }
         const auto contact = touch ? touchSpellContact(world, player) : std::optional<Ptr>();
         std::map<std::uint64_t, ESM4::MagicProjectileState> flight;
         auto& snapshot = world.runtimeStorage()->mSnapshots.mActive;
@@ -2320,6 +2355,7 @@ namespace MWWorld
     void World::Game::validateMagicProjectiles(const World& gameWorld, const ESM4::RuntimeState& state)
     {
         std::set<ESM::FormKey> activeSummons;
+        bool ordinarySummon = false;
         for (const auto& reference : state.mReferences)
         {
             for (auto it = reference.mCustomState.lower_bound(sDemoralizedPrefix);
@@ -2339,7 +2375,12 @@ namespace MWWorld
             if (const auto summon = readAccessionSummon(reference))
             {
                 const auto* spell = gameWorld.mStore.get<ESM4::Spell>().search(summon->mSpell);
-                const auto* definition = spell ? resolveOblivionAccessionSummon(gameWorld.mStore, *spell) : nullptr;
+                const auto ordinary = resolvePlayerSummon(gameWorld.mStore, summon->mSpell);
+                if (ordinary && ordinarySummon)
+                    throw std::invalid_argument("duplicate saved player summon");
+                ordinarySummon |= ordinary.has_value();
+                const auto* definition = ordinary ? &ordinary->mDefinition
+                    : spell ? resolveOblivionAccessionSummon(gameWorld.mStore, *spell) : nullptr;
                 const auto source = reference.mCustomState.find("native.spawn.source");
                 const auto* owner = source == reference.mCustomState.end() ? nullptr
                     : std::get_if<std::string>(&source->second);
@@ -2347,7 +2388,8 @@ namespace MWWorld
                 const auto* requestedBase = requested == reference.mCustomState.end() ? nullptr
                     : std::get_if<std::string>(&requested->second);
                 // Spawn validation checks that the saved leaf was eligible at the recorded player level.
-                const bool correctBase = definition && summon->mRemaining <= spell->mEffects.front().mDuration
+                const bool correctBase = definition
+                    && summon->mRemaining <= (ordinary ? ordinary->mDuration : spell->mEffects.front().mDuration)
                     && (gameWorld.mStore.search<ESM4::LevelledCreature>(*definition->mData->mAssociatedForm)
                     ? requestedBase && *requestedBase == definition->mData->mAssociatedForm->serialize()
                         && gameWorld.mStore.search<ESM4::Creature>(reference.mBase)
@@ -2355,7 +2397,7 @@ namespace MWWorld
                 if (!correctBase
                     || !owner || *owner != state.mPlayer.mReference.serialize()
                     || !reference.mEnabled || reference.mDeleted || !activeSummons.insert(summon->mSpell).second)
-                    throw std::invalid_argument("saved native accession summon no longer resolves");
+                    throw std::invalid_argument("saved native player summon no longer resolves");
             }
             for (const auto& effect : readOblivionCharms(reference))
             {

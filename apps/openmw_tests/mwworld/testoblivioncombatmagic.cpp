@@ -1,3 +1,4 @@
+#include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <games/oblivion/mechanics/combatprojection.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
@@ -2221,6 +2222,59 @@ TEST(OblivionLevelledActor, NestedAttackListCanRepeatButNotReplaceTheSpawnTempla
     EXPECT_TRUE(MWWorld::supportsOblivionLevelledActor(fixture.mStore, root, 1, true));
     fixture.load("patch.esp", {"oblivion.esm"}, {list(0x46828, 0x12002, 0x12002)});
     EXPECT_FALSE(MWWorld::supportsOblivionLevelledActor(fixture.mStore, root, 1, true));
+}
+
+TEST(OblivionCombatMagicStore, SummonSpellsAndScrollsRequireTheirOwnWinningActorAndSelfTimer)
+{
+    Fixture fixture;
+    const auto code = ESM::fourCC("ZSKE");
+    const auto source = ESM::FormKey::content("Oblivion.esm", 0x15acf);
+    const auto learned = ESM::FormKey::content("Oblivion.esm", 0xaa05f);
+    const auto effect = [=](unsigned range, unsigned time) {
+        return sub(ESM::fourCC("EFID"), bytes(code))
+            + sub(ESM::fourCC("EFIT"), bytes(code) + bytes(0u) + bytes(0u) + bytes(time) + bytes(range) + bytes(8u));
+    };
+    const auto scroll = record(ESM4::REC_BOOK, 0x15acf,
+        sub(ESM::fourCC("DATA"), bytes(std::uint8_t{ 1 }) + bytes(std::int8_t{ -1 }) + bytes(0u) + bytes(.1f))
+        + sub(ESM::fourCC("ENAM"), bytes(0x1001u)));
+    const auto enchantment = [&](unsigned range, unsigned time) {
+        return record(ESM4::REC_ENCH, 0x1001,
+            sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(0u) + bytes(0u) + bytes(0u)) + effect(range, time));
+    };
+    const auto spell = record(ESM4::REC_SPEL, 0xaa05f,
+        sub(ESM::fourCC("SPIT"), bytes(0u) + bytes(45u) + bytes(1u) + bytes(4u)) + effect(0, 40));
+    const auto definition = record(ESM4::REC_MGEF, 0x1002,
+        sub(ESM::fourCC("EDID"), bytes(code) + '\0')
+        + sub(ESM::fourCC("DATA"), bytes(0x42912u) + bytes(1.f) + bytes(0xc8bcfu) + bytes(1u) + bytes(-1)
+            + std::string(44, '\0')));
+    fixture.load("oblivion.esm", {}, { scroll, enchantment(0, 25), spell, record(ESM4::REC_CREA, 0xc8bcf, {}) });
+    auto& store = fixture.mStore;
+    const auto* book = store.search<ESM4::Book>(source);
+    ASSERT_NE(book, nullptr);
+    EXPECT_FALSE(MWMechanics::resolvePlayerScrollCast(store, *book));
+    EXPECT_FALSE(MWWorld::SpellRules::resolvePlayerSummon(store, learned));
+    fixture.load("patch.esp", { "oblivion.esm" }, { definition });
+    const auto* setting = MWWorld::SpellRules::ingredientEffectDefinition(store, code);
+    ASSERT_TRUE(setting && setting->mData && setting->mData->mAssociatedForm);
+    EXPECT_EQ(*setting->mData->mAssociatedForm, ESM::FormKey::content("Oblivion.esm", 0xc8bcf));
+    ASSERT_TRUE(store.search<ESM4::Creature>(*setting->mData->mAssociatedForm));
+    ASSERT_TRUE(MWWorld::SpellRules::resolveSingleScrollEnchantment(store, *book));
+    ASSERT_TRUE(MWWorld::SpellRules::resolvePlayerSummon(store, source));
+    const auto cast = MWMechanics::resolvePlayerScrollCast(store, *book);
+    ASSERT_TRUE(cast);
+    EXPECT_FALSE(cast->mTouch || cast->mAimed);
+    EXPECT_EQ(cast->mCost, 0);
+    const auto summon = MWWorld::SpellRules::resolvePlayerSummon(store, source);
+    const auto ordinary = MWWorld::SpellRules::resolvePlayerSummon(store, learned);
+    ASSERT_TRUE(summon && ordinary);
+    EXPECT_EQ(summon->mDuration, 25);
+    EXPECT_EQ(ordinary->mDuration, 40);
+    EXPECT_EQ(summon->mDefinition.mData->mAssociatedForm, ESM::FormKey::content("Oblivion.esm", 0xc8bcf));
+    fixture.load("other.esm", { "oblivion.esm" }, { enchantment(1, 25) });
+    EXPECT_FALSE(MWMechanics::resolvePlayerScrollCast(store, *book));
+    fixture.load("final.esp", { "oblivion.esm" }, { enchantment(0, 0), record(ESM4::REC_CREA, 0xc8bcf, {}, true) });
+    EXPECT_FALSE(MWMechanics::resolvePlayerScrollCast(store, *book));
+    EXPECT_FALSE(MWWorld::SpellRules::resolvePlayerSummon(store, learned));
 }
 
 TEST(OblivionCombatMagicStore, FleshAtronachGreaterPowerRequiresItsWinningLeveledCreatureList)

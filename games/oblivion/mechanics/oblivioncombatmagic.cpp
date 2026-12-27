@@ -11,6 +11,7 @@
 #include <components/esm4/loadstat.hpp>
 #include "oblivioncombatmagic.hpp"
 #include "spellrules.hpp"
+#include <games/oblivion/rules/magicdesign.hpp>
 #include <games/oblivion/world/oblivionhealthability.hpp>
 
 #include <apps/openmw/mwworld/esmstore.hpp>
@@ -275,6 +276,36 @@ namespace MWWorld
         }
         const auto* npc = store.search<ESM4::Npc>(base);
         return npc && npc->mIsTES4 && !(npc->mFlags & ESM4::Rec_Deleted) ? definition : nullptr;
+    }
+
+    std::optional<SpellRules::PlayerSummon> SpellRules::resolvePlayerSummon(
+        const ESMStore& store, const ESM::FormKey& source)
+    {
+        const ESM4::SpellEffect* effect = nullptr;
+        if (const auto* spell = store.search<ESM4::Spell>(source);
+            spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
+            && !(spell->mFlags & ESM4::Rec_Deleted) && spell->mEffects.size() == 1)
+            effect = &spell->mEffects.front();
+        else if (const auto* book = store.search<ESM4::Book>(source))
+            if (const auto* enchantment = resolveSingleScrollEnchantment(store, *book))
+                effect = &enchantment->mEffects.front();
+        if (!effect || (effect->mId & 0xff) != 'Z' || effect->mScriptEffect || !effect->mDuration
+            || effect->mRange != ESM4::SpellEffect::Self || effect->mArea || effect->mMagnitude)
+            return {};
+        const auto* definition = ingredientEffectDefinition(store, effect->mId);
+        if (!definition || !definition->mData)
+            return {};
+        const auto& data = *definition->mData;
+        if ((data.mFlags & ~ESM4::MagicDesign::Spellmaking) != ESM4::EffectProfile::Summon
+            || !data.mAssociatedForm || data.mSchool != ESM4::EffectProfile::Conjuration
+            || data.mResistanceActorValue != ESM4::EffectProfile::NoResistance)
+            return {};
+        const auto* creature = store.search<ESM4::Creature>(*data.mAssociatedForm);
+        const auto* npc = store.search<ESM4::Npc>(*data.mAssociatedForm);
+        if ((!creature || (creature->mFlags & ESM4::Rec_Deleted))
+            && (!npc || !npc->mIsTES4 || (npc->mFlags & ESM4::Rec_Deleted)))
+            return {};
+        return PlayerSummon{ *definition, effect->mDuration };
     }
 
     const ESM4::SpellEffect* resolveOblivionXeddefenEmbraceScript(const ESM4::Spell& spell)
@@ -1061,7 +1092,7 @@ namespace MWWorld
             || resolveOblivionTimedScroll(store, book))
             return true;
         const auto key = store.get<ESM4::Book>().findFormKey(ESM::RefId(book.mId));
-        return key && supportsPlayerBoundSpell(store, *key);
+        return key && (supportsPlayerBoundSpell(store, *key) || resolvePlayerSummon(store, *key));
     }
 
     bool supportsOblivionScrollCast(const ESMStore& store, const ESM4::Book& book)

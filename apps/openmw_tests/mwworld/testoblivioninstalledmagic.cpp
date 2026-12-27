@@ -49,8 +49,8 @@ namespace
 
         // Include two sources per delivery, mixed ranges, area effects,
         // bound weapons and armor, instant cures and recoverable timers.
-        std::set<unsigned> required{ 0x790b3, 0x849f6, 0x849fe, 0x84ae2, 0x87295, 0x88893,
-            0x888ad, 0x888ef, 0x89920, 0x8ad8f, 0xca11d, 0xca11f };
+        std::set<unsigned> required{ 0x15acf, 0x15adb, 0x790b3, 0x849f6, 0x849fe, 0x84ae2, 0x87295,
+            0x88893, 0x888ad, 0x888ef, 0x89920, 0x8ad8f, 0x9190f, 0xca11d, 0xca11f };
         int total = 0;
         std::array<int, 3> available{};
         for (const auto& book : store.get<ESM4::Book>())

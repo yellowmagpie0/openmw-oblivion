@@ -31,6 +31,7 @@
 #include <components/esm4/loadweap.hpp>
 #include <format>
 #include "../mechanics/oblivioncombatmagic.hpp"
+#include "../mechanics/spellrules.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
@@ -421,10 +422,19 @@ namespace Oblivion
                 for (const auto& key : scripts->playerScriptedAbilities())
                     sources.try_emplace(key);
             if (const auto* state = world ? MWWorld::activeSnapshot(*world) : nullptr)
+            {
                 if (const auto it = state->mNativeBoundAbilities.find(state->mPlayer.mReference);
                     it != state->mNativeBoundAbilities.end())
                     for (const auto& ability : it->second)
                         addTimed(ability.mSpell, static_cast<float>(ability.mRemainingSeconds));
+                auto& index = world->runtimeStorage()->mReferenceEffects;
+                if (!index)
+                    index = std::make_unique<MWWorld::OblivionReferenceEffectIndex>();
+                for (const auto& key : index->summons(*state))
+                    if (const auto* ref = MWWorld::Game::findSavedReference(*world, key))
+                        if (const auto summon = MWWorld::SpellRules::readAccessionSummon(*ref))
+                            addTimed(summon->mSpell, static_cast<float>(summon->mRemaining));
+            }
             if (const auto* combat = world ? MWMechanics::combatService(*world) : nullptr)
                 if (const auto* values = combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
                 {

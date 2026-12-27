@@ -35,6 +35,15 @@ namespace MWWorld::SpellRules
         double mRemaining;
     };
 
+    struct PlayerSummon
+    {
+        const ESM4::EffectSetting& mDefinition;
+        unsigned mDuration;
+    };
+
+    std::optional<PlayerSummon> resolvePlayerSummon(const ESMStore& store, const ESM::FormKey& source);
+    bool placePlayerSummon(World& world, const ESM::FormKey& source, const PlayerSummon& summon);
+
     const ESM4::EffectSetting* ingredientEffectDefinition(const ESMStore& store, std::uint32_t code);
     bool ingredientCuresDisease(const ESMStore& store, const ESM4::Ingredient& ingredient);
     float talosAttributeMagnitude(const ESM4::SpellEffect& effect);

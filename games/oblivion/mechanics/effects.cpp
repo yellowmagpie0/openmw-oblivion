@@ -1043,6 +1043,8 @@ namespace MWWorld
             || !life || life->mPhase != ESM4::ActorLifePhase::Alive || !current || !book) return false;
         if (const auto* enchantment = resolveOblivionTimedScroll(world.getStore(), *book))
             return applyPlayerMagic(*native, world.getPlayerPtr(), scroll, ESM4::MagicOrigin::Scroll, enchantment->mEffects);
+        if (const auto summon = resolvePlayerSummon(world.getStore(), scroll))
+            return placePlayerSummon(*native, scroll, *summon);
         auto values = *current;
         if (supportsOblivionFrostShell(world.getStore(), *book))
         {
