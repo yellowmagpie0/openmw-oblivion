@@ -1467,6 +1467,8 @@ namespace MWGui
         if ((!isVisible() || !mQuestTravelButton->getVisible()) && mEmbeddedMap != mGlobalMap)
             return false;
         auto* marker = mEmbeddedMap ? mapPageMarker() : mSelectedPlace;
+        if (mEmbeddedMap && mSelectedPlace && !marker)
+            return false;
         if (!marker)
             marker = objectiveTravelMarker();
         if (!marker)
@@ -1951,9 +1953,17 @@ namespace MWGui
         if (mEmbeddedMap != mGlobalMap)
             return nullptr;
         auto* mouse = MyGUI::InputManager::getInstance().getMouseFocusWidget();
-        if (mouse && mouse->isUserString("TravelEnabled"))
-            return mouse;
-        return mSelectedPlace;
+        auto* marker = mouse && mouse->isUserString("TravelEnabled")
+                && MWBase::Environment::get().getWindowManager()->getCursorVisible()
+            ? mouse : mSelectedPlace;
+        if (!marker)
+            return nullptr;
+        // The keyboard or gamepad selection survives a pan. Its caption and
+        // travel action belong to the map only while the marker is in view.
+        const auto pos = marker->getAbsoluteCoord();
+        if (!mEmbeddedMap->getAbsoluteCoord().inside({ pos.left + pos.width / 2, pos.top + pos.height / 2 }))
+            return nullptr;
+        return marker;
     }
 
     void MapWindow::onOpen()
