@@ -118,10 +118,6 @@ function ui.rat(segment, original, id)
     return original
 end
 
-function ui.patrolNear()
-    return nearest({0x38174, 0x159832}, 140) ~= nil
-end
-
 local aroundPillar = {
     vec(-3030,4470,-260), vec(-3360,4469,-260), vec(-3510,4240,-255), vec(-3450,3930,-254),
     vec(-3670,3920,-254), vec(-3828,4048,-254), vec(-4115,3980,-258),
@@ -222,7 +218,7 @@ end
 -- Rejoin the tunnel where the fight ended. A rat can lead the player
 -- behind the stone wall south of waypoint 11. Return through the arch.
 function ui.corridor(segment, points, aim, report)
-    local label = ({[13]='UI pillar', [16]='UI path', [26]='UI cave'})[segment]
+    local label = ({[13]='UI pillar', [16]='UI path', [24]='UI patrol', [26]='UI cave'})[segment]
     local step, best = 1, math.huge
     local lower = false
     if segment == 26 then
@@ -235,6 +231,12 @@ function ui.corridor(segment, points, aim, report)
     return function()
         local p = self.position
         local future = points[step]
+        -- A rat can reach the player as soon as the second point is passed.
+        -- Hand control to the encounter without reporting a false arrival.
+        if segment == 24 and step == 3 and nearest({0x38174, 0x159832}, 140) then
+            report('Joined northern patrol intercepted')
+            step, future = step + 1, nil
+        end
         if lower then
             step = 11
             if p.y < 1500 and p.x < -3020 then future = vec(-3085,1543,p.z)
@@ -258,7 +260,8 @@ function ui.corridor(segment, points, aim, report)
             target, radius = nearest({0x38176, 0x38818, 0x159838, 0x38175}, step >= 4 and 338 or 221)
         end
         if step == 15 and p.y > 1020 and p.x > -2745 then future = vec(-2765,1035,p.z) end
-        if not target and not lower and math.sqrt(d.x*d.x + d.y*d.y) < 63 then
+        local margin = segment == 24 and 55 or 63
+        if not target and not lower and math.sqrt(d.x*d.x + d.y*d.y) < margin then
             report('Joined corridor waypoint ' .. step .. ' reached ' .. tostring(p))
             step = step + 1
         end

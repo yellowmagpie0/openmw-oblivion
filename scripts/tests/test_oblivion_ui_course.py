@@ -120,18 +120,20 @@ package.loaded['openmw.self'] = player
 package.loaded['openmw.core'] = {getFormId=function(_, id) return id end}
 local rat
 package.loaded['openmw.nearby'] = {getObjectByFormId=function(id)
-    if id == 0x38173 then return rat end
+    if id == 0x38173 or id == 0x38174 then return rat end
 end}
 package.loaded['openmw.camera'] = {}
 package.loaded['openmw.types'] = {Actor={isDead=function() return false end}}
 """ + self.lua.split("\nend)()\n", 1)[0] + "\nend)()\n"
-        for segment in (13, 16, 26):
+        for segment in (13, 16, 24, 26):
             before = self.lua.split(f"local observe=ui.corridor({segment},", 1)[0]
             points = before.rsplit("local points=", 1)[1].splitlines()[0]
             gate, = [entry["pattern"] for entry in self.course_data["actions"]
                      if entry["type"] == "repeat_until_log"
                      and entry["pattern"].startswith(f"Escape segment {segment}:")
-                     and "Joined corridor waypoint" in entry["pattern"]]
+                     and "corridor waypoint" in entry["pattern"]]
+            if segment == 24:
+                self.assertRegex("Escape segment 24: West course phase 1: Joined northern patrol intercepted", gate)
             last = int(re.search(r"waypoint (\d+) reached", gate)[1])
             program += f"\nlocal points = {points}\nlocal segment = {segment}\nlocal last = {last}\n" + """
 assert(#points == last)
@@ -156,6 +158,22 @@ end
 observe()
 assert(#reached == last, 'incomplete corridor ' .. segment)
 for i, n in ipairs(reached) do assert(i == n) end
+if segment == 24 then
+    local intercepted = false
+    player.position = points[1]
+    local early = ui.corridor(segment, points, function() return 0, 0 end, function(line)
+        if line == 'Joined northern patrol intercepted' then intercepted = true end
+        assert(not line:find('waypoint 3 reached'))
+        action = line
+    end)
+    early()
+    player.position = points[2]
+    early()
+    rat = {position=player.position + vec(75, 0, 0), isValid=function() return true end}
+    early()
+    assert(intercepted and action == 'UI patrol align')
+    rat = nil
+end
 """
         subprocess.run(["luajit", "-"], input=program, text=True, check=True)
 

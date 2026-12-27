@@ -71,8 +71,6 @@ def approach(parts, segment, phase=1):
 
 
 def lower_patrol(parts):
-    parts[24] = change(parts[24], "if math.sqrt(d.x*d.x+d.y*d.y)<55 then",
-                       "if math.sqrt(d.x*d.x+d.y*d.y)<55 or step==3 and ui.patrolNear() then")
     marker = "if Actor.isDead(rat) then print('Joined northern rat dead') end"
     parts[24] = change(parts[24], marker, """if Actor.isDead(rat) then
   print('Joined northern rat dead')
@@ -159,6 +157,7 @@ def adapt_observer(source):
     targets(chunks)
     approach(chunks, 13)
     approach(chunks, 16, 5)
+    approach(chunks, 24)
     approach(chunks, 26)
     exit_route(chunks)
     header = "local ui=(function()\n" + HELPER.read_text() + "\nend)()\n"

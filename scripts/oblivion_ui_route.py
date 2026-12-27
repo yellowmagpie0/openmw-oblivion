@@ -260,7 +260,12 @@ def dungeon(segment, a):
                 step["pattern"] = step["pattern"].replace("Joined northern rat dead", label)
             if step.get("name", "").startswith("segment24-phase2-joined-actual-root-attacker-victory"):
                 step["name"] = "segment24-east-patrol.png"
-        return [*a[:strike - 107], *fight(a, strike, walk=True), *a[strike + 4:]]
+        before = a[:strike - 107]
+        if segment == 24:
+            a[103]["pattern"] = a[103]["pattern"].replace(
+                "Joined corridor waypoint 3 reached", "Joined (?:corridor waypoint 3 reached|northern patrol intercepted)")
+            before = [*a[:3], *corridor(a, "UI patrol", 3, 103), *a[105:strike - 107]]
+        return [*before, *fight(a, strike, walk=True), *a[strike + 4:]]
     if segment == 26:
         return [*a[:3], *corridor(a, "UI cave", 3, 681), *a[683:]]
     if segment == 28:
