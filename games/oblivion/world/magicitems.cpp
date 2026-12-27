@@ -119,6 +119,12 @@ namespace MWWorld
                 combat->publishPlayerValues(world.getPlayer(), std::move(caster), settings);
             }
             combat->publishNonPlayerValues(actor, std::move(candidate));
+            // Interrupt an existing fight once. Subsequent target selection
+            // uses the modified aggression until the active effect wears off.
+            if (strength > 0 && std::ranges::any_of(effects, [](const auto& effect) {
+                    return effect.mId == ESM::fourCC("CALM") && effect.mMagnitude;
+                }))
+                Game::executeStopCombat(world, actor);
         }
         Log(Debug::Info) << "Oblivion magic applied: source=" << source.serialize() << " recipient=" << key.serialize()
                          << " effects=" << effects.size() << " origin=" << static_cast<unsigned>(origin);

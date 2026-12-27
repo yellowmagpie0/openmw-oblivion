@@ -100,6 +100,31 @@ namespace
         }
     }
 
+    TEST_F(TimedApplications, CalmFrenzyAndRallyModifyOnlyTheirOwnAiValuesUntilExpiry)
+    {
+        mActor.mOwner = ActorValueOwner::NonPlayer;
+        const SpellEffect calm{ ESM::fourCC("CALM"), 20, 0, 15, SpellEffect::Touch, AV::Aggression, {} };
+        const SpellEffect frenzy{ ESM::fourCC("FRNZ"), 40, 0, 40, SpellEffect::Target, AV::Aggression, {} };
+        const SpellEffect rally{ ESM::fourCC("RALY"), 25, 0, 20, SpellEffect::Target, AV::Confidence, {} };
+        for (const auto& effect : { calm, frenzy, rally })
+        {
+            EXPECT_FALSE(harmfulMagic(effect.mId));
+            ASSERT_TRUE(applyTimedMagic(mActor, ESM::FormKey::content("Oblivion.esm", effect.mDuration),
+                MagicOrigin::Scroll, { &effect, 1 }));
+            ASSERT_TRUE(matchesScrollEffect(mActor.mTimedMagic.back(), effect));
+        }
+        EXPECT_EQ(maximum(AV::Aggression), 20);
+        EXPECT_EQ(maximum(AV::Confidence), 25);
+        advanceTimedMagic(mActor, 15.f, false);
+        EXPECT_EQ(maximum(AV::Aggression), 40);
+        advanceTimedMagic(mActor, 5.f, false);
+        EXPECT_EQ(maximum(AV::Confidence), 0);
+        EXPECT_EQ(maximum(AV::Aggression), 40);
+        advanceTimedMagic(mActor, 20.f, false);
+        EXPECT_EQ(maximum(AV::Aggression), 0);
+        EXPECT_TRUE(mActor.mTimedMagic.empty());
+    }
+
     TEST_F(TimedApplications, SigilFearUsesTheTargetTypeAndResolvedLevelAndExpires)
     {
         for (bool undead : { true, false })

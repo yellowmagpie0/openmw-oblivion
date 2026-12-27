@@ -99,6 +99,9 @@ namespace ESM4
                 case fourCC("CUPA"): return { Action::CureParalysis };
                 case fourCC("CUDI"): return { Action::CureDisease };
                 case fourCC("DSPL"): return { Action::Dispel };
+                case fourCC("CALM"): return { Action::Lower, AV::Aggression };
+                case fourCC("FRNZ"): return { Action::Raise, AV::Aggression };
+                case fourCC("RALY"): return { Action::Raise, AV::Confidence };
                 case fourCC("TURN"):
                 case fourCC("DEMO"): return { Action::Fear, 0xffffffffu };
                 case fourCC("STRP"): return { Action::SoulTrap, 0xffffffffu, true };
@@ -214,7 +217,7 @@ namespace ESM4
     {
         if (code == fourCC("DIWE") || code == fourCC("DIAR"))
             return true;
-        if (code == fourCC("FTHR"))
+        if (code == fourCC("FTHR") || code == fourCC("CALM"))
             return false;
         const auto action = operation(code, code == fourCC("DGSK") || code == fourCC("DRSK")
             || code == fourCC("ABSK") ? AV::Armorer : AV::Strength).mAction;
