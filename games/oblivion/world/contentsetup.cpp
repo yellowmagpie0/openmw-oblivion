@@ -26,6 +26,7 @@
 #include "oblivionprofileservices.hpp"
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/state/restorebindings.hpp>
+#include <games/oblivion/state/miscstats.hpp>
 #include <apps/openmw/mwworld/scene.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
@@ -197,7 +198,11 @@ namespace MWWorld
             world.mRuntime->mStorage->mScriptRuntime = std::make_unique<OblivionScriptManager>(world, world.mStore, world.mContentFiles);
         };
         setup.mGlobalAliases = calendarAliases;
-        setup.mAfterGlobals = &synchronizeOblivionCalendarGlobals;
+        setup.mAfterGlobals = [](World& world, int elapsedDays) {
+            synchronizeOblivionCalendarGlobals(world.mGlobalVariables);
+            if (elapsedDays > 0 && getVampire(world, ESM::FormKey::dynamic("player", 1)).value_or(false))
+                ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::DaysAsVampire, elapsedDays);
+        };
         setup.mPrepareClear = [](World& world) -> std::unique_ptr<PreparedClear> {
             // Static graph registrations outlive the game. Stage their initial
             // overlay before invalidating references or touching the old scene.

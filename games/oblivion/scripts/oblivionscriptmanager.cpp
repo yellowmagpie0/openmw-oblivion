@@ -3634,7 +3634,12 @@ namespace MWWorld
                 {
                     const std::array requested{*key};
                     const auto abilities = resolveOblivionPassiveAbilityInputs(mStore, requested);
+                    const bool newDisease = spell->mData && spell->mData->mType == ESM4::SpellData::Disease
+                        && (!current->mPassiveAbilities || std::ranges::find(*current->mPassiveAbilities, *key,
+                            &ESM4::RuntimePassiveAbility::mSpell) == current->mPassiveAbilities->end());
                     combat->grantPlayerPassiveAbilities(mWorld.getPlayer(), abilities, settings);
+                    if (newDisease)
+                        ESM4::incrementPlayerStat(activeSnapshot(mWorld), ESM4::MiscStat::DiseasesContracted);
                 }
                 else if (current->mPassiveAbilities)
                 {
@@ -6636,6 +6641,7 @@ namespace MWWorld
             snapshot = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
         if (!snapshot->mPlayer.mActorValues.try_emplace(Oblivion::PendingVampireFeed, 1.0).second)
             return false;
+        ESM4::incrementPlayerStat(snapshot.get(), ESM4::MiscStat::PeopleFedOn);
         if (const auto key = mStore.findEsm4FormKey("NPCHumanVampireFeed"))
             if (const auto* sound = mStore.search<ESM4::Sound>(*key))
                 MWBase::Environment::get().getSoundManager()->playSound3D(victim, sound->mId, 1.f, 1.f);

@@ -147,20 +147,20 @@ namespace MWWorld
             mYear += years;
     }
 
-    void DateTimeManager::advanceTime(double hours, Globals& globalVariables)
+    int DateTimeManager::advanceTime(double hours, Globals& globalVariables)
     {
         hours += mGameHour;
         setHour(hours);
 
-        int days = static_cast<int>(hours / 24);
-        if (days > 0)
-            mDaysPassed += days;
+        const int days = std::max(0, static_cast<int>(hours / 24));
+        mDaysPassed += days;
 
         globalVariables[Globals::sGameHour].setFloat(mGameHour);
         globalVariables[Globals::sDaysPassed].setInteger(mDaysPassed);
         globalVariables[Globals::sDay].setInteger(mDay);
         globalVariables[Globals::sMonth].setInteger(mMonth);
         globalVariables[Globals::sYear].setInteger(mYear);
+        return days;
     }
 
     static std::vector<std::string> getMonthNames()

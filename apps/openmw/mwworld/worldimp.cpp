@@ -344,7 +344,7 @@ namespace MWWorld
         mGlobalVariables.fill(mStore);
         mTimeManager->setup(mGlobalVariables);
         if (mContentSetup.mAfterGlobals)
-            mContentSetup.mAfterGlobals(mGlobalVariables);
+            mContentSetup.mAfterGlobals(*this, 0);
     }
 
     void World::startNewGame(bool bypass)
@@ -669,7 +669,7 @@ namespace MWWorld
         mTimeManager->updateGlobalInt(canonical, value);
         mGlobalVariables[canonical].setInteger(value);
         if (mContentSetup.mAfterGlobals)
-            mContentSetup.mAfterGlobals(mGlobalVariables);
+            mContentSetup.mAfterGlobals(*this, 0);
     }
 
     void World::setGlobalFloat(GlobalVariableName name, float value)
@@ -678,7 +678,7 @@ namespace MWWorld
         mTimeManager->updateGlobalFloat(canonical, value);
         mGlobalVariables[canonical].setFloat(value);
         if (mContentSetup.mAfterGlobals)
-            mContentSetup.mAfterGlobals(mGlobalVariables);
+            mContentSetup.mAfterGlobals(*this, 0);
     }
 
     int World::getGlobalInt(GlobalVariableName name) const
@@ -950,9 +950,9 @@ namespace MWWorld
         }
 
         mWeatherManager->advanceTime(hours, incremental);
-        mTimeManager->advanceTime(hours, mGlobalVariables);
+        const int days = mTimeManager->advanceTime(hours, mGlobalVariables);
         if (mContentSetup.mAfterGlobals)
-            mContentSetup.mAfterGlobals(mGlobalVariables);
+            mContentSetup.mAfterGlobals(*this, days);
 
         if (!incremental)
         {

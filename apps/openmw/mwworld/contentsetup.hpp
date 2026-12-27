@@ -74,7 +74,9 @@ namespace MWWorld
         // Stable names owned by the selected game, in alias-to-canonical order.
         std::span<const std::pair<GlobalVariableName, GlobalVariableName>> mGlobalAliases{};
         GlobalVariableName canonicalGlobal(GlobalVariableName name) const;
-        void (*mAfterGlobals)(Globals&) = nullptr;
+        // Elapsed days come only from advancing the clock. Setting a global
+        // or loading an existing calendar must not replay daily events.
+        void (*mAfterGlobals)(World&, int elapsedDays) = nullptr;
         std::unique_ptr<PreparedClear> (*mPrepareClear)(World&) = nullptr;
         ESM::GameProfile mProfile = ESM::GameProfile::Morrowind;
         void (*mBegin)(World&) = nullptr;

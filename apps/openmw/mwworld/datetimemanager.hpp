@@ -59,7 +59,7 @@ namespace MWWorld
         void setup(Globals& globalVariables);
         void updateGlobalInt(GlobalVariableName name, int value);
         void updateGlobalFloat(GlobalVariableName name, float value);
-        void advanceTime(double hours, Globals& globalVariables);
+        int advanceTime(double hours, Globals& globalVariables);
 
         void setHour(double hour);
         void setDay(int day);

@@ -2,6 +2,7 @@
 #include <games/oblivion/rules/sequencegroup.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
+#include <games/oblivion/state/miscstats.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -1048,7 +1049,10 @@ namespace MWWorld
         }
         else publish(this);
         if (mData->mContractedDisease)
+        {
+            ESM4::incrementPlayerStat(activeSnapshot(*mData->mWorld), ESM4::MiscStat::DiseasesContracted);
             MWBase::Environment::get().getWindowManager()->messageBox(*mData->mContractedDisease);
+        }
         return true;
     }
 

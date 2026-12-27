@@ -3,6 +3,9 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
+#include <games/oblivion/rules/playermiscstats.hpp>
+#include <apps/openmw/mwworld/contentsetup.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include <apps/openmw/session.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
 #include <games/oblivion/ui/questguidance.hpp>
@@ -1075,6 +1078,69 @@ TEST(OblivionDialogueMenu, AbsentTrespassPackageRejectsWarningGreetings)
                 level == -1 ? ESM4::ConditionResult::True : ESM4::ConditionResult::False);
         }
     }
+}
+
+TEST(OblivionPlayerStatistics, MidnightAndCalendarRestoreAreDifferentEvents)
+{
+    MenuFixture f;
+    auto& world = f.mFixture.mWorld;
+    TestingOpenMW::readNativeSnapshot(f.mFixture, MWWorld::Game::captureRuntimeState(world));
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    auto& combat = *MWMechanics::combatService(world);
+    const auto& scripts = *MWWorld::scriptHost(world);
+    const auto advance = MWWorld::Game::contentSetup().mAfterGlobals;
+    ASSERT_NE(advance, nullptr);
+    advance(world, 2);
+    EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::DaysAsVampire), 0u);
+    const auto setVampirism = [&](float amount) {
+        auto values = *combat.findActorValues(ESM::FormKey::dynamic("player", 1));
+        values.mValues[ESM4::AV::Vampirism].mModifiers[1] = amount;
+        combat.publishPlayerValues(world.getPlayer(), values,
+            MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
+    };
+    setVampirism(25);
+    advance(world, 1);
+    advance(world, 2);
+    EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::DaysAsVampire), 3u);
+    advance(world, 0);
+    setVampirism(0);
+    advance(world, 1);
+    EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::DaysAsVampire), 3u);
+}
+
+TEST(OblivionPlayerStatistics, ContractDiseaseOnlyOnceUntilCured)
+{
+    MenuFixture f;
+    auto& world = f.mFixture.mWorld;
+    TestingOpenMW::readNativeSnapshot(f.mFixture, MWWorld::Game::captureRuntimeState(world));
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    auto& scripts = *MWWorld::scriptHost(world);
+    auto& store = world.getStore();
+    const auto file = f.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile;
+    ESM4::EffectSetting drain{};
+    drain.mId = {0xe20, file};
+    drain.mFormKey = key(0xe20);
+    drain.mEffectCode = ESM::fourCC("DRFA");
+    drain.mFullName = "Drain Fatigue";
+    drain.mData.emplace();
+    drain.mData->mFlags = 0x1000077;
+    drain.preparePassiveValueModifierDefinition(nullptr);
+    store.getWritable<ESM4::EffectSetting>().insertStatic(drain, drain.mFormKey);
+    ESM4::Spell disease{};
+    disease.mId = {0xe00, file};
+    disease.mFormKey = key(0xe00);
+    disease.mData = ESM4::SpellData{ESM4::SpellData::Disease, 0, 0, 0, {}};
+    disease.mEffects.push_back({*drain.mEffectCode, 5, 0, 0, 0, ESM4::AV::Fatigue, {}});
+    store.getWritable<ESM4::Spell>().insertStatic(disease, disease.mFormKey);
+    const std::vector<ObScript::Value> grant{ObScript::ReferenceValue{disease.mFormKey, {}}};
+    ObScript::RuntimeContext context;
+    context.mSelf = ESM::FormKey::dynamic("player", 1);
+    scripts.call("AddSpell", {}, grant, context, {});
+    scripts.call("AddSpell", {}, grant, context, {});
+    EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::DiseasesContracted), 1u);
+    scripts.call("RemoveSpell", {}, grant, context, {});
+    scripts.call("AddSpell", {}, grant, context, {});
+    EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::DiseasesContracted), 2u);
 }
 
 TEST(OblivionPlayerStatistics, CreditOnlyThePlayersOwnKillAndConsumeItOnce)
