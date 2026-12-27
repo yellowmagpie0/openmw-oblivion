@@ -369,10 +369,14 @@ TEST(OblivionDialogueMenu, ScriptCrimeGoldCommandsRouteActorBountyAndPreserveFra
                 &ESM4::RuntimeActorValues::mActor);
             ASSERT_NE(saved, restored.mNativeActorValues.end());
             EXPECT_EQ(saved->mBounty, changed->mBounty);
+            EXPECT_EQ(scripts.playerMiscStat(4), player ? 609u : 0u);
+            if (player)
+                EXPECT_EQ(restored.mPlayer.mActorValues.at("pc_misc_stat.4"), 609);
             scripts.call("SetCrimeGold", {}, {std::int64_t{-5}}, context, {});
             EXPECT_EQ(combat.crimeBounty(actorKey), scenario == 2 ? -5.f : 0.f);
             scripts.call("ModCrimeGold", {}, {std::int64_t{-500}}, context, {});
             EXPECT_EQ(combat.crimeBounty(actorKey), scenario == 2 ? -505.f : 0.f);
+            EXPECT_EQ(scripts.playerMiscStat(4), player ? 609u : 0u);
             EXPECT_THROW(scripts.call("ModCrimeGold", {}, {}, context, {}), ObScript::RuntimeError);
             EXPECT_THROW(scripts.call("SetCrimeGold", {}, {}, context, {}), ObScript::RuntimeError);
             EXPECT_THROW(scripts.call("SetCrimeGold", {}, {std::int64_t{1}, std::int64_t{2}}, context, {}),

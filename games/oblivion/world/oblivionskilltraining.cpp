@@ -18,7 +18,7 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadskil.hpp>
 #include <components/esm4/loadbook.hpp>
-#include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/state/miscstats.hpp>
 #include <components/debug/debuglog.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/skilltraining.hpp>
@@ -277,28 +277,22 @@ namespace MWWorld
             if (count != 1 || !payment->isValid())
                 throw std::logic_error("TES4 lesson changed during purchase");
             counters[ESM4::TrainingCountKey] = ESM4::lessonsTaken(activeSnapshot(gameWorld)->mPlayer) + 1;
+            ESM4::incrementPlayerStat(counters, ESM4::MiscStat::TrainingSessions);
         }
         if ((ordinaryUse || payment) && count > 0)
-        {
-            auto& increases = counters[ESM4::playerMiscStatKey(ESM4::MiscStat::SkillIncreases)];
-            increases = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(increases), count);
-        }
+            ESM4::incrementPlayerStat(counters, ESM4::MiscStat::SkillIncreases, count);
         // Prepare all allocations before native skill publication. The history
         // is by book base, independently of the placed reference or container.
         std::set<ESM::FormKey> awardedBooks;
         if (readingBook)
         {
             awardedBooks = activeSnapshot(gameWorld)->mPlayer.mAwardedSkillBooks;
-            const auto increment = [&](int index) {
-                auto& value = counters[ESM4::playerMiscStatKey(index)];
-                value = ESM4::addPlayerMiscStat(ESM4::playerMiscStatValue(value), 1);
-            };
-            increment(ESM4::MiscStat::BooksRead); // Every actual read, including repeats and skill100.
+            ESM4::incrementPlayerStat(counters, ESM4::MiscStat::BooksRead); // Every actual read, including repeats and skill100.
             if (count != 0)
             {
                 awardedBooks.insert(skillBook);
-                increment(ESM4::MiscStat::SkillBooksLearned); // Learned skill books.
-                increment(ESM4::MiscStat::SkillIncreases);  // Actual skill increases, not scripted ModPCSkill.
+                ESM4::incrementPlayerStat(counters, ESM4::MiscStat::SkillBooksLearned); // Learned skill books.
+                ESM4::incrementPlayerStat(counters, ESM4::MiscStat::SkillIncreases);  // Actual skill increases, not scripted ModPCSkill.
             }
         }
         auto& advances = counters["skill_advances." + std::to_string(skill)];

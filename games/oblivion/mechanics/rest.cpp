@@ -11,6 +11,7 @@
 #include <games/oblivion/world/oblivionactorupdatesettings.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
+#include <games/oblivion/state/miscstats.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
 #include <components/settings/values.hpp>
 
@@ -96,6 +97,7 @@ namespace MWWorld
             if (!update.mUpdates.empty())
                 updates.push_back(std::move(update));
         }
+        gameWorld.ensureActiveSnapshot();
         MWMechanics::combatService(gameWorld)->restoreResourceBatch(*gameWorld.mPlayer, updates, projections, settings, nextManagerTime);
         // Each admitted Charm lasts 30 simulation seconds; a completed ordinary
         // hour expires it without touching permanent script disposition changes.
@@ -104,6 +106,8 @@ namespace MWWorld
                 std::erase_if(reference.mCustomState,
                     [](const auto& entry) { return entry.first.starts_with("native.charm."); });
         gameWorld.advanceTime(1);
+        ESM4::incrementPlayerStat(activeSnapshot(gameWorld),
+            sleeping ? ESM4::MiscStat::HoursSlept : ESM4::MiscStat::HoursWaited);
         if (MWMechanics::packageService(gameWorld) && MWBase::Environment::get().getMechanicsManager()->isAIActive())
             MWMechanics::packageService(gameWorld)->fastForward(1.f);
     }

@@ -1,3 +1,4 @@
+#include <games/oblivion/state/miscstats.hpp>
 #include <games/oblivion/audio/menusound.hpp>
 #include <games/oblivion/rules/books.hpp>
 #include <games/oblivion/ui/windows.hpp>
@@ -1863,6 +1864,7 @@ namespace MWWorld
                         if (!unbreakable)
                         {
                             MWWorld::Game::changePlayerInventory(gameWorld, *lockpick, -1);
+                            ESM4::incrementPlayerStat(activeSnapshot(gameWorld), ESM4::MiscStat::PicksBroken);
                             state.mCustomState["lockpick_broken"] = true;
                         }
                         Oblivion::playMenuSound(gameWorld.mStore, unbreakable ? "UILockTumblerFall" : "UILockPickBreak");
@@ -1876,6 +1878,7 @@ namespace MWWorld
                     state.mLockLevel = 0;
                     state.mCustomState["locked"] = false;
                     state.mCustomState["unlocked_with_lockpick"] = true;
+                    ESM4::incrementPlayerStat(activeSnapshot(gameWorld), ESM4::MiscStat::LocksPicked);
                     report(autoAttempt ? "lockpick_auto_opened" : "lockpick_manual_opened");
                     Oblivion::playMenuSound(gameWorld.mStore, "UILockSuccess");
                     break;

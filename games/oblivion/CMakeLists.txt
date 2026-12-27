@@ -106,6 +106,7 @@ add_library(oblivion-resources STATIC
     state/weatherstate.hpp
     state/runtimestate.cpp
     state/runtimestate.hpp
+    state/miscstats.hpp
     state/playerfencing.hpp
     state/codec.cpp
     state/crimecontractsio.hpp

@@ -35,7 +35,7 @@
 #include <games/oblivion/state/observation.hpp>
 #include <games/oblivion/rules/scriptreferenceangle.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
-#include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/state/miscstats.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/rules/dropplacement.hpp>
 #include <games/oblivion/rules/skilltraining.hpp>
@@ -5975,8 +5975,15 @@ namespace MWWorld
             values.mBounty = ESM4::modifyCrimeBounty(
                 *values.mBounty, delta, player, values.mPlayerInShiveringIsles).mState;
             if (player)
+            {
+                const auto bounty = ESM4::queryCrimeBounty(*values.mBounty, true, values.mPlayerInShiveringIsles);
+                auto& snapshot = mWorld.runtimeStorage()->mSnapshots.mActive;
+                if (bounty >= 1 && !snapshot)
+                    snapshot = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
                 combat->publishPlayerValues(mWorld.getPlayer(), std::move(values),
                     resolveOblivionPlayerDynamicBaseSettings(mStore));
+                ESM4::recordLargestBounty(snapshot.get(), bounty);
+            }
             else
                 combat->publishNonPlayerValues(actor, std::move(values));
             trace(name + " ref=" + objectKey().serialize() + " requested=" + std::to_string(requested));

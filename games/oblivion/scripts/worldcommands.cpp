@@ -21,7 +21,7 @@
 #include <components/esm4/loadcrea.hpp>
 #include <games/oblivion/rules/factionrules.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
-#include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/state/miscstats.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -65,8 +65,11 @@ namespace MWWorld
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(gameWorld) || gameWorld.getPlayerPtr().isEmpty()
             || !MWMechanics::combatService(gameWorld)->findActorValues(ESM::FormKey::dynamic("player", 1)))
             return false;
+        if (amount > 0)
+            gameWorld.ensureActiveSnapshot();
         MWMechanics::combatService(gameWorld)->setPlayerCrimeLevel(gameWorld.getPlayer(), amount,
             resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore));
+        ESM4::recordLargestBounty(activeSnapshot(gameWorld), amount);
         return true;
     }
 

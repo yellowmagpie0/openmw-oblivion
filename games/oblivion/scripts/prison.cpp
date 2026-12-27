@@ -22,6 +22,7 @@
 
 #include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/state/miscstats.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <games/oblivion/rules/prisonproperty.hpp>
@@ -345,6 +346,8 @@ namespace MWWorld
         combat->setPlayerBaseValues(mWorld.getPlayer(), changes, settings);
         const float scale = mWorld.getTimeManager()->getGameTimeScale();
         mWorld.advanceTime(hours);
+        ESM4::incrementPlayerStat(activeSnapshot(mWorld), ESM4::MiscStat::DaysJailed,
+            std::max(1, hours / ESM4::HoursPerGameDay));
         combat->advancePlayerFortifyEffects(mWorld.getPlayer(),
             static_cast<float>(hours * ESM4::SecondsPerGameHour / (scale > 0 ? scale : 1.f)), settings);
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
