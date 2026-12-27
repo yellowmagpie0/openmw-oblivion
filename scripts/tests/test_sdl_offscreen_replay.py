@@ -227,7 +227,7 @@ class SdlOffscreenReplayTest(unittest.TestCase):
 
     def test_key_map_and_rejection_of_chords_or_raw_codes(self):
         for name, code in [("a", 4), ("z", 29), ("1", 30), ("9", 38), ("0", 39),
-                           ("F5", 62), ("F12", 69), ("Return", 40), ("grave", 53),
+                           ("F5", 62), ("F12", 69), ("Return", 40), ("minus", 45), ("equal", 46), ("grave", 53),
                            ("Home", 74), ("Page_Up", 75), ("Delete", 76), ("End", 77), ("Page_Down", 78),
                            ("Right", 79), ("Left", 80), ("Down", 81), ("Up", 82),
                            ("KP_2", 90), ("Shift_L", 225), ("Control_L", 224)]:
