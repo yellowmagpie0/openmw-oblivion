@@ -41,10 +41,27 @@ namespace Oblivion::Ui
     {
         using Tile = TileMenu::Tile;
 
+        bool usesControllerHints(std::string_view name)
+        {
+            // The title, settings index and video menu also use &xbox;
+            // to remove PC features. Only switch panels with corresponding
+            // controller actions and a compatible layout.
+            static constexpr std::string_view menus[]{
+                "inventorymenu", "magicmenu", "statsmenu", "mapmenu", "questaddedmenu", "skillperkmenu",
+                "classmenu", "racesexmenu", "skillsmenu", "levelupmenu", "containermenu", "alchemymenu",
+                "enchantmentmenu", "effectsettingmenu", "bookmenu", "dialogmenu",
+                "persuasionmenu", "sigilstonemenu", "spellpurchasemenu", "spellmakingmenu", "lockpickmenu",
+                "negotiatemenu", "audiomenu", "downloadsmenu", "gameplaymenu", "loadmenu", "pausemenu",
+                "savemenu", "quantitymenu", "rechargemenu", "repairmenu", "sleepwaitmenu", "trainingmenu"
+            };
+            return std::ranges::find(menus, name) != std::end(menus);
+        }
+
         class View : public MWGui::MenuView
         {
             const VFS::Manager& mVfs;
             TileMenu mMenu;
+            const bool mControllerHints;
             MyGUI::Widget* mCanvas;
             std::map<const Tile*, MyGUI::Widget*> mWidgets;
             std::map<const Tile*, MyGUI::Button*> mButtons;
@@ -64,6 +81,23 @@ namespace Oblivion::Ui
             float mScale = 1;
             int mWidth = 0;
             int mHeight = 0;
+
+            bool inputChanged()
+            {
+                return mControllerHints
+                    && mMenu.setController(MWBase::Environment::get().getInputManager()->joystickLastUsed());
+            }
+
+            // Mouse motion over empty space and stick motion can both
+            // switch devices without sending a widget focus event.
+            void updateHints(float)
+            {
+                if (mWidth > 0 && mCanvas->getInheritedVisible() && inputChanged())
+                {
+                    mDirty = true;
+                    render(mWidth, mHeight);
+                }
+            }
 
             // Wait for the completed layout. A panel may measure and position
             // a popup several times before it is shown in the same frame.
@@ -437,6 +471,7 @@ namespace Oblivion::Ui
             View(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)
                 : mVfs(vfs)
                 , mMenu(vfs, path)
+                , mControllerHints(usesControllerHints(TileMenu::name(mMenu.root())))
                 , mCanvas(parent.createWidget<MyGUI::Widget>({}, {}, MyGUI::Align::Default))
             {
                 mCanvas->setInheritsPick(true);
@@ -446,6 +481,13 @@ namespace Oblivion::Ui
                 {
                     mMenu.set("message_focus_box", "depth", 8);
                     mMenu.set("focus_center", "visible", 1);
+                }
+                // The two-piece selection background has depths 1 and 2.
+                // Keep each controller icon with its label above the highlight.
+                if (mMenu.find("qadd_button"))
+                {
+                    mMenu.set("qadd_button/button_no_background_icon", "depth", 3);
+                    mMenu.set("qadd_button_2/button_no_background_icon", "depth", 3);
                 }
                 // Resolution List shares the Return highlight with the mode
                 // rows. Set its layer before create() sorts the widgets.
@@ -487,12 +529,16 @@ namespace Oblivion::Ui
                     mMenu.set("map_world_icon_paper", "user0", 115);
                 }
                 create(mMenu.root());
+                if (mControllerHints)
+                    MyGUI::Gui::getInstance().eventFrameStart += MyGUI::newDelegate(this, &View::updateHints);
                 if (mAuditText)
                     MyGUI::Gui::getInstance().eventFrameStart += MyGUI::newDelegate(this, &View::auditText);
             }
 
             ~View() override
             {
+                if (mControllerHints)
+                    MyGUI::Gui::getInstance().eventFrameStart -= MyGUI::newDelegate(this, &View::updateHints);
                 if (mAuditText)
                     MyGUI::Gui::getInstance().eventFrameStart -= MyGUI::newDelegate(this, &View::auditText);
                 mWidth = 0;
@@ -578,10 +624,8 @@ namespace Oblivion::Ui
 
             void render(int width, int height) override
             {
-                const auto root = TileMenu::name(mMenu.root());
-                if (root == "inventorymenu" || root == "magicmenu" || root == "statsmenu" || root == "mapmenu")
-                    if (mMenu.setController(MWBase::Environment::get().getInputManager()->joystickLastUsed()))
-                        mDirty = true;
+                if (inputChanged())
+                    mDirty = true;
                 if (width <= 0 || height <= 0 || (!mDirty && width == mWidth && height == mHeight))
                     return;
                 mRendering = true;
@@ -667,6 +711,21 @@ namespace Oblivion::Ui
                             mMenu.set("message_focus_box", "width", mMenu.number(button, "width") + 20);
                             mMenu.set("message_focus_box", "height", mMenu.number(button, "height"));
                         }
+                    }
+                    else if (paper)
+                    {
+                        // The prefab shifts its text by 40 units but retains
+                        // the PC focus width. Centre the whole icon and label.
+                        for (const std::string name : { "qadd_button", "qadd_button_2" })
+                        {
+                            const auto* button = mMenu.find(name);
+                            const auto* text = mMenu.find(name + "/button_no_background_text");
+                            if (button && text && mMenu.number(*button, "_is_xbox") > 1)
+                                mMenu.set(name, "width", mMenu.number(*text, "width") + 120);
+                            else
+                                mMenu.reset(name, "width");
+                        }
+                        layout();
                     }
                 }
                 if (!mListFocus.empty())

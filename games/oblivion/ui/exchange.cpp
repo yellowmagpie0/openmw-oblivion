@@ -3,6 +3,8 @@
 #include <apps/openmw/mwgui/container.hpp>
 #include <apps/openmw/mwgui/inventorywindow.hpp>
 
+#include <SDL_gamecontroller.h>
+
 namespace Oblivion::Ui
 {
     using namespace MWGui;
@@ -31,6 +33,12 @@ namespace Oblivion::Ui
         ModeWindow::onClose();
         mController.onClose();
         mInventory.onClose();
+    }
+
+    void ExchangeWindow::cycle(bool next)
+    {
+        if (mPanel)
+            mPanel->controller(next ? SDL_CONTROLLER_BUTTON_RIGHTSHOULDER : SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
     }
 
     void ExchangeWindow::setPtr(const MWWorld::Ptr& ptr)

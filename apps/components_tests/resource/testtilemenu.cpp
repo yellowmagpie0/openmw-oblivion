@@ -268,6 +268,107 @@ namespace
         }
     }
 
+    TEST_P(InstalledOblivionMenus, ServiceAndNotificationActionsResolveScopedButtonArt)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        struct Action
+        {
+            const char* mPath;
+            const char* mButton;
+            int mOffset;
+        };
+        constexpr Action actions[]{
+            { "generic/quest_added", "qadd_button", 128 },
+            { "generic/quest_added", "qadd_button_2", 0 },
+            { "generic/skill_perk", "skillperk_ok_button", 128 },
+            { "book_menu", "book_prev", 320 },
+            { "book_menu", "book_next", 256 },
+            { "book_menu", "book_take", 0 },
+            { "book_menu", "book_scroll_exit", 192 },
+            { "dialog/persuasion_menu", "persuasion_bribe_button", 64 },
+            { "dialog/persuasion_menu", "persuasion_start_button", 128 },
+            { "dialog/persuasion_menu", "persuasion_rotate_button", 0 },
+            { "dialog/persuasion_menu", "persuasion_exit_button", 192 },
+            { "lockpick_menu", "lockpick_auto_attempt", 0 },
+            { "dialog/alchemy", "alchemy_button_create", 0 },
+            { "training_menu", "train_button_train", 128 },
+            { "training_menu", "train_button_exit", 192 },
+            { "container_menu", "cont_button_haggle", 64 },
+            { "container_menu", "cont_button_take_all", 0 },
+            { "repair_menu", "rep_button_repair_all", 64 },
+            { "sleep_wait_menu", "sleep_button_sleep_wait", 128 },
+            { "sleep_wait_menu", "sleep_button_cancel", 192 },
+            { "quantity_menu", "quantity_button_okay", 128 },
+            { "quantity_menu", "quantity_button_cancel", 192 },
+            { "options/save_menu", "save_button_return", 192 },
+            { "options/load_menu", "load_return_button", 192 },
+        };
+        for (const auto& [path, name, offset] : actions)
+        {
+            SCOPED_TRACE(name);
+            TileMenu menu(manager, std::string("menus/") + path + ".xml");
+            const auto* button = menu.find(name);
+            ASSERT_NE(button, nullptr);
+            const TileMenu::Tile* icon = nullptr;
+            for (const auto* child : menu.children(*button))
+            {
+                const auto tile = TileMenu::name(*child);
+                if (tile.ends_with("_on") || tile == "button_no_background_icon")
+                    icon = child;
+            }
+            ASSERT_NE(icon, nullptr);
+            for (const bool pad : { false, true, false })
+            {
+                menu.setController(pad);
+                menu.layout(1280, 960);
+                EXPECT_EQ(menu.value(*icon, "filename").ends_with("all_xbox_buttons.dds"), pad);
+                if (pad)
+                {
+                    EXPECT_EQ(menu.number(*icon, "cropx", -1), offset);
+                }
+                else
+                {
+                    EXPECT_EQ(menu.number(*button, "user20"), 1);
+                }
+            }
+        }
+    }
+
+    TEST_P(InstalledOblivionMenus, DialogueShortcutNamesTheFocusedServiceAndClearsForTopics)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu menu(manager, "menus/dialog/dialog_menu.xml");
+        const auto* hint = menu.find("dialog_hint_a");
+        const auto* caption = menu.find("dialog_hint_a_text");
+        const auto* button = menu.find("dialog_goodbye");
+        ASSERT_NE(hint, nullptr);
+        ASSERT_NE(caption, nullptr);
+        ASSERT_NE(button, nullptr);
+        for (const auto& [service, key] : { std::pair{ "dialog_persuade", "_persuade" },
+                 { "dialog_barter", "_barter" }, { "dialog_spell_buy", "_buy_spell" }, { "dialog_repair", "_repair" },
+                 { "dialog_training", "_train" }, { "dialog_recharge", "_recharge" } })
+        {
+            SCOPED_TRACE(service);
+            menu.set(service, "mouseover", 1);
+            menu.layout(1280, 960);
+            EXPECT_FALSE(menu.visible(*hint));
+            menu.setController(true);
+            menu.layout(1280, 960);
+            EXPECT_TRUE(menu.visible(*hint));
+            EXPECT_FALSE(menu.string(key).empty());
+            EXPECT_EQ(menu.value(*caption, "string"), menu.string(key));
+            EXPECT_TRUE(menu.value(*button, "filename").ends_with("xbox_dialog_button_goodbye.dds"));
+            menu.set(service, "mouseover", 0);
+            menu.layout(1280, 960);
+            EXPECT_FALSE(menu.visible(*hint));
+            menu.setController(false);
+        }
+    }
+
     TEST_P(InstalledOblivionMenus, UseInstalledUnitsWhenTheMasterOmitsMagicSentenceFragments)
     {
         using namespace Oblivion::Ui;

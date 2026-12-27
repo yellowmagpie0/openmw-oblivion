@@ -43,7 +43,6 @@ namespace Oblivion::Ui
             std::array<std::unique_ptr<Panel>, sPages.size()> mPages;
             std::unique_ptr<HotkeyWheel> mWheel;
             int mHeld = -1;
-            bool mController = false;
             StickNavigation mStick;
             MyGUI::ImageBox* mPreview;
             static constexpr float sInitialAngle = -0.35f;
@@ -325,12 +324,6 @@ namespace Oblivion::Ui
             {
                 const auto input = MWBase::Environment::get().getInputManager();
                 const bool controller = input->joystickLastUsed();
-                if (controller != mController)
-                {
-                    mController = controller;
-                    if (mPage)
-                        mPage->redraw();
-                }
                 if (mPage)
                     mPage->update(dt);
                 if (!controller || !mPage || MyGUI::InputManager::getInstance().isModalAny())

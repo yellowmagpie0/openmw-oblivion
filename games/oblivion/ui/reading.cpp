@@ -274,6 +274,10 @@ namespace Oblivion::Ui
             {
             }
             void setPtr(const MWWorld::Ptr& ptr) override { static_cast<ReadingPage&>(*mPanel).read(ptr); }
+            void cycle(bool next) override
+            {
+                keyPress(next ? MyGUI::KeyCode::PageDown : MyGUI::KeyCode::PageUp, false);
+            }
             std::string_view getWindowIdForLua() const override { return mController.getWindowIdForLua(); }
         };
     }

@@ -27,6 +27,7 @@ namespace Oblivion::Ui
         mView->set("SkillsMenu", "user3", static_cast<int>(type));
         mHeading = std::move(heading);
         mView->set("SkillsMenu", "user8", mBack ? 2 : 1);
+        mView->set("SkillsMenu", "user9", mBack ? 2 : 1);
         mView->set("skills_button_done", "user0", mView->string(mBack ? "_ok" : "_done"));
         if (mRequired == 1 && mCount && mChecked.empty())
             mChecked.push_back(0);

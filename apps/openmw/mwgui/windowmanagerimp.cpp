@@ -1223,6 +1223,22 @@ namespace MWGui
                 mRuntime->mPlayerMenu->cycle(next);
             return;
         }
+        // A profile can present several pages inside a single window.
+        // Deliver the trigger edge to that window, including when the
+        // profile enables controller menus independently of the GUI setting.
+        if (mMenuAssets && mRuntime->mCurrentModals.empty() && !isConsoleMode())
+        {
+            const auto it = mRuntime->mGuiModeStates.find(mode);
+            if (it != mRuntime->mGuiModeStates.end() && it->second.mWindows.size() == 1)
+            {
+                if (auto* window = dynamic_cast<GameWindow*>(it->second.mWindows.front());
+                    window && window->isVisible())
+                {
+                    window->cycle(next);
+                    return;
+                }
+            }
+        }
         if (!Settings::gui().mControllerMenus)
             return;
         size_t winCount = mRuntime->mGuiModeStates[mode].mWindows.size();
