@@ -128,6 +128,19 @@ as text overflows.
 | Arrest and prison | `fine216run.log`, `jail220run.log`, `served225run.log`, `chey225run.log`, `guard226run.log` | Automatic arrest, unaffordable fines, payment, resistance, jail, evidence, lockpicking out and serving time in two towns. |
 | Statistics | `stats229run.log`, `sleep231run.log`, `gain237run.log`, `vamp240run.log`, `wait244run.log` | Scroll and reset the statistics tab. Save and reload after a sentence, a wait, a meal, brewing, capturing a soul and feeding. The counters share storage with GetPCMiscStat. |
 | Vision | `hunters210`, `vision212run.log`, `renew212`, `expired212`, `timed212.xml` | Hunter's Sight cost five magicka. The room brightened and a sleeping NPC showed LifeDetected. The spell expired while an independent worn source remained. Removing that source cleared the effect. Recasting without it cleared both at expiry. Night Eye uses the renderer's ambient boost. |
+| Theft and pickpocketing | `guild245run.log`, `pocket246`, `again246`, `panel251run.log` | Bought and stolen copies had separate rows. Taking the guild alembic produced a bounty of 25. Pickpocketing a key brought the totals to two thefts and one pickpocket after reload. The container name and player header fit at both ratios. |
+| Closing a gate | `stone252run.log`, `sigilreturn252run.log`, `stoneverify252.console` | Activate at the Kvatch sigil stone advanced Breaking the Siege of Kvatch from stage 40 to 50, showed a dated update and changed the gate count from zero to one. A new process restored the exterior, stone, quest stage and count. |
+| Assault | `hit267run.log`, `attack267`, `assault267` | Striking Angalmo produced a bounty of 40 in the HUD and one assault in statistics. |
+| Horse | `horse266run.log`, `return269run.log`, `steer271run.log` | The red horseshoe preceded a bounty of 250. A fresh load of `riding266` restored the rider, one stolen horse and the bounty. Forward, steering, reverse and Activate to dismount all moved the expected references. The third-person rider still needs the riding pose. |
+| Private interiors | `firstward275`, `wardcaption2751`, `final2761`, `trespass276`, `subtitle278run.log`, `location278` | In Hammer and Axe, F9 after the first warning led to the second warning. The call for guards displayed a bounty of 5. Statistics showed one trespass. Leaving early avoided the fine and re-entry restarted the warnings. A two-line subtitle cleared the shop name at both ratios. |
+| Spell attacks | `bolt277`, `prebolt277run.log`, `flare277run.log`, `afterbolt277`, `crimebolt277` | Flare reduced Angalmo's health from 76 to 70. After the fix the reticle showed his remaining health, combat began and the bounty rose to 40. A second cast reduced health to 64 with no second bounty. `cast277.xml` includes the separate reflection, friendly hit and repeated attack checks. |
+
+The first `broad273` inventory passed 3,520 component tests. Two of
+2,542 engine tests failed when pickup tried to look up an unnamed permission
+global by name. Both failures and the extra NPC and faction cases passed in
+`reglob275.xml` (36 tests) after resolving the value by form. `visit275.xml`
+passed 92 engine tests. `captions278.xml` passed 13 installed and synthetic
+menu tests. These focused checks predate subsequent controller changes.
 
 `replay229/verification.json` passed all 12 title, character, resume and
 input runs on `pc36` (`38fb189bad`) at 960×720, 1280×720 and 1280×800
