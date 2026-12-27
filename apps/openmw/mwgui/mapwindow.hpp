@@ -373,6 +373,7 @@ namespace MWGui
         MyGUI::ComboBox* mPlaces;
         MyGUI::Widget* mSelectedPlace = nullptr;
         std::optional<MarkerUserData> mSelectedDoor;
+        bool mCenterLocalPlayer = false;
         MarkerWidget* selectedMapDoor() const;
         std::unique_ptr<MyGUI::ITexture> mGlobalMapTexture;
         std::unique_ptr<MyGUI::ITexture> mGlobalMapOverlayTexture;

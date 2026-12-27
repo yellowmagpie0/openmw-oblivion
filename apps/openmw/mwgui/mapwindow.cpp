@@ -1216,6 +1216,20 @@ namespace MWGui
     void MapWindow::zoomOnCursor(float speedDiff, bool center)
     {
         auto map = globalView() ? mGlobalMap : mLocalMap;
+        if (map == mLocalMap && mEmbeddedMap)
+        {
+            if (!center)
+                mCenterLocalPlayer = false;
+            // A small interior can fit the entire canvas, clamping its scroll
+            // offset. Recompute the player center as soon as it can scroll again.
+            if (mCenterLocalPlayer && mHavePlayerMapPosition)
+            {
+                setInteriorViewCenter(mPlayerMapPosition.x(), mPlayerMapPosition.y());
+                updateLocalMap();
+                LocalMapBase::centerView();
+                return;
+            }
+        }
         const auto cursor = center ? MyGUI::IntPoint{ map->getWidth() / 2, map->getHeight() / 2 }
                                    : MyGUI::InputManager::getInstance().getMousePosition() - map->getAbsolutePosition();
         if (!globalView() && mInteriorFullGrid)
@@ -1493,6 +1507,7 @@ namespace MWGui
             const size_t index = found == doors.end() ? (direction > 0 ? 0 : count - 1)
                 : (size_t(found - doors.begin()) + (direction > 0 ? 1 : count - 1)) % count;
             auto* door = doors[index];
+            mCenterLocalPlayer = false;
             mSelectedDoor = *door->getUserData<MarkerUserData>();
             const auto pos = door->getCoord();
             const auto size = mLocalMap->getSize();
@@ -1847,6 +1862,7 @@ namespace MWGui
 
         if (!globalView())
         {
+            mCenterLocalPlayer = false;
             mNeedDoorMarkersUpdate = true;
             mLocalMap->setViewOffset(mLocalMap->getViewOffset() + diff);
         }
@@ -2017,6 +2033,7 @@ namespace MWGui
         const auto* pin = (globalView() ? mGlobalQuestPins : mLocalQuestPins).firstVisible();
         if (!objective || !pin)
             return centerView();
+        mCenterLocalPlayer = false;
         const auto pos = mapFlagTip(pin->getCoord());
         const auto size = mEmbeddedMap->getSize();
         mEmbeddedMap->setViewOffset({ size.width / 2 - pos.left, size.height / 2 - pos.top });
@@ -2098,6 +2115,7 @@ namespace MWGui
 
     void MapWindow::centerView()
     {
+        mCenterLocalPlayer = mEmbeddedMap == mLocalMap;
         LocalMapBase::centerView();
         // set the view offset so that player is in the center
         MyGUI::IntSize viewsize = mGlobalMap->getSize();
@@ -2286,6 +2304,7 @@ namespace MWGui
 
         if (!globalView())
         {
+            mCenterLocalPlayer = false;
             mNeedDoorMarkersUpdate = true;
             mLocalMap->setViewOffset(
                 MyGUI::IntPoint(mLocalMap->getViewOffset().left + dx, mLocalMap->getViewOffset().top + dy));
