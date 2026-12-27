@@ -5,6 +5,8 @@
 #include <functional>
 #include <memory>
 
+#include <MyGUI_KeyCode.h>
+
 #include "menuview.hpp"
 
 #include "windowbase.hpp"
@@ -123,6 +125,7 @@ namespace MWGui
             const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus,
             const GameNotification* notice = nullptr);
         bool isNotification() const { return mNotification; }
+        bool keyPress(MyGUI::KeyCode key);
         void onResChange(int width, int height) override;
         void mousePressed(MyGUI::Widget* widget);
         int readPressedButton();
@@ -137,6 +140,7 @@ namespace MWGui
 
     private:
         void buttonActivated(MyGUI::Widget* widget);
+        void syncFocus();
         MyGUI::Button* mCancel = nullptr;
         std::unique_ptr<MenuView> mView;
         bool mNotification = false;

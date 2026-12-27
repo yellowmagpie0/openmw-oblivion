@@ -33,6 +33,7 @@
 #include "gameplayermenu.hpp"
 #include "gamewindow.hpp"
 #include "gamedialog.hpp"
+#include "messagebox.hpp"
 
 #include <components/resource/imagemanager.hpp>
 #include <components/resource/resourcesystem.hpp>
@@ -2962,9 +2963,14 @@ namespace MWGui
     bool WindowManager::injectKeyPress(MyGUI::KeyCode key, unsigned int text, bool repeat)
     {
         if (!mRuntime->mCurrentModals.empty() && !isConsoleMode())
+        {
+            if (auto* box = dynamic_cast<InteractiveMessageBox*>(mRuntime->mCurrentModals.back());
+                box && box->keyPress(key))
+                return true;
             if (auto* modal = dynamic_cast<GameDialog*>(mRuntime->mCurrentModals.back());
                 modal && modal->keyPress(key, repeat))
                 return true;
+        }
         if (mMenuAssets && !isConsoleMode() && !MyGUI::InputManager::getInstance().isModalAny()
             && SDL_IsTextInputActive() != SDL_TRUE)
         {

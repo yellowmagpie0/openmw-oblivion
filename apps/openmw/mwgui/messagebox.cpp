@@ -2,11 +2,14 @@
 
 #include <MyGUI_Button.h>
 #include <MyGUI_EditBox.h>
+#include <MyGUI_InputManager.h>
 #include <MyGUI_LanguageManager.h>
 #include <MyGUI_LayerManager.h>
 #include <MyGUI_RenderManager.h>
 #include <MyGUI_TextIterator.h>
 #include <MyGUI_UString.h>
+
+#include <algorithm>
 
 #include <components/debug/debuglog.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -637,8 +640,51 @@ namespace MWGui
         return false;
     }
 
+    void InteractiveMessageBox::syncFocus()
+    {
+        if (!mView)
+            return;
+        const auto* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
+        const auto it = std::find(mButtons.begin(), mButtons.end(), focus);
+        if (it != mButtons.end())
+            mControllerFocus = it - mButtons.begin();
+    }
+
+    bool InteractiveMessageBox::keyPress(MyGUI::KeyCode key)
+    {
+        if (!mView || mButtons.empty() || mMarkedToDelete)
+            return false;
+
+        // The installed menu centers each button independently. A long
+        // caption can put the next row's left edge farther away horizontally
+        // than vertically, so navigate by the script's button order.
+        syncFocus();
+        auto next = mControllerFocus;
+        switch (key.getValue())
+        {
+            case MyGUI::KeyCode::Home: next = 0; break;
+            case MyGUI::KeyCode::End: next = mButtons.size() - 1; break;
+            case MyGUI::KeyCode::ArrowUp:
+            case MyGUI::KeyCode::ArrowLeft:
+                if (next > 0)
+                    --next;
+                break;
+            case MyGUI::KeyCode::ArrowDown:
+            case MyGUI::KeyCode::ArrowRight:
+                if (next + 1 < mButtons.size())
+                    ++next;
+                break;
+            default: return false;
+        }
+        setControllerFocus(mButtons, mControllerFocus, false);
+        mControllerFocus = next;
+        MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons[next]);
+        return true;
+    }
+
     bool InteractiveMessageBox::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
     {
+        syncFocus();
         if (arg.button == SDL_CONTROLLER_BUTTON_X && mNotification && mButtons.size() == 2)
             buttonActivated(mButtons[1]);
         else if (arg.button == SDL_CONTROLLER_BUTTON_A)
