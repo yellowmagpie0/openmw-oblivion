@@ -31,6 +31,7 @@
 #include <exception>
 #include <format>
 #include <set>
+#include <utility>
 
 namespace Oblivion::Ui
 {
@@ -117,6 +118,11 @@ namespace Oblivion::Ui
             std::vector<Entry> mEntries;
             bool mDescending = false;
             bool mSortCost = false;
+            float mCheckEffects = 0.f;
+            // ActiveIcon names are borrowed for one update. Retain only stable
+            // identities and times, including shorter effects on the same item.
+            std::vector<std::pair<ESM::RefId, std::optional<float>>> mSources;
+            std::vector<ESM4::TimedMagic> mApplications;
 
             void addSpells(MWBase::World& world)
             {
@@ -162,18 +168,26 @@ namespace Oblivion::Ui
                 }
             }
 
+            static const ESM4::RuntimeActorValues* playerValues(MWBase::World& world)
+            {
+                const auto* native = dynamic_cast<MWWorld::World*>(&world);
+                const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
+                return combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+            }
+
             void addActive(MWBase::World& world)
             {
                 const auto* rules = MWGui::presentationRules(world);
                 if (!rules)
                     return;
-                const auto* native = dynamic_cast<MWWorld::World*>(&world);
-                const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
-                const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+                const auto* values = playerValues(world);
+                if (values)
+                    mApplications = values->mTimedMagic;
                 const ESM::FormKeyResolver resolver(world.getContentFiles());
                 std::set<ESM::RefId> seen;
                 for (const auto& active : rules->mActive(world))
                 {
+                    mSources.emplace_back(active.mId, active.mRemaining);
                     auto effects = effectsForRecord(world.getStore(), active.mId);
                     if (effects.empty() || !seen.insert(active.mId).second)
                         continue;
@@ -183,12 +197,12 @@ namespace Oblivion::Ui
                     // A bottle or spell may have multiple simultaneous applications,
                     // different durations or a mix of instant and lasting effects.
                     std::vector<const ESM4::TimedMagic*> live;
-                    if (values && !values->mTimedMagic.empty())
+                    if (!mApplications.empty())
                     {
                         auto source = MWWorld::OblivionInventory::sharedKey(active.mId);
                         if (const auto* id = active.mId.getIf<ESM::FormId>())
                             source = resolver.toFormKey(*id);
-                        for (const auto& effect : values->mTimedMagic)
+                        for (const auto& effect : mApplications)
                             if (source && *source == effect.mSource)
                                 live.push_back(&effect);
                     }
@@ -252,6 +266,9 @@ namespace Oblivion::Ui
             {
                 leave();
                 mEntries.clear();
+                mSources.clear();
+                mApplications.clear();
+                mCheckEffects = 0.f;
                 auto& world = *MWBase::Environment::get().getWorld();
                 if (mTab == 5)
                     addActive(world);
@@ -358,8 +375,36 @@ namespace Oblivion::Ui
             void close() override
             {
                 mEntries.clear();
+                mSources.clear();
+                mApplications.clear();
                 mCount = 0;
                 Panel::close();
+            }
+
+            void update(float dt) override
+            {
+                // A cast or expiry can finish in the frame the menu opens.
+                // Keep the selected row and tooltip undisturbed while paused.
+                if (mTab != 5)
+                    return;
+                mCheckEffects -= dt;
+                if (mCheckEffects > 0.f)
+                    return;
+                mCheckEffects = .2f;
+                auto& world = *MWBase::Environment::get().getWorld();
+                const auto* rules = MWGui::presentationRules(world);
+                if (!rules)
+                    return;
+                const auto* values = playerValues(world);
+                const bool unchanged = values ? values->mTimedMagic == mApplications : mApplications.empty();
+                const auto sameSource = [](const auto& saved, const ActiveIcon& live) {
+                    return saved.first == live.mId && saved.second == live.mRemaining;
+                };
+                if (unchanged && std::ranges::equal(mSources, rules->mActive(world), sameSource))
+                    return;
+                populate();
+                redraw();
+                refreshFocus();
             }
 
             void redraw() override
