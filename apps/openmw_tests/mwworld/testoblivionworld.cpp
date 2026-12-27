@@ -24627,6 +24627,10 @@ TEST(OblivionWorldTest, ScriptCutsceneAllowsLookingUnlessExplicitlyLocked)
     NativeWeaponFactoryFixture fixture;
     auto& world = fixture.mWorld;
     auto& input = *fixture.mInput;
+    const auto player = world.getPlayerPtr();
+    auto position = player.getRefData().getPosition();
+    position.rot[0] = 0.25f;
+    player.getRefData().setPosition(position);
     MWWorld::OblivionScriptManager host(world, world.getStore(), { "headless.esm" });
     ObScript::RuntimeContext context;
     context.mSelf = ESM::FormKey::dynamic("player", 1);
@@ -24635,10 +24639,12 @@ TEST(OblivionWorldTest, ScriptCutsceneAllowsLookingUnlessExplicitlyLocked)
     EXPECT_FALSE(input.getControlSwitch("playerfighting"));
     EXPECT_FALSE(input.getControlSwitch("playerviewswitch"));
     EXPECT_TRUE(input.getControlSwitch("playerlooking"));
+    EXPECT_EQ(player.getRefData().getPosition().rot[0], 0.25f);
 
     const std::vector<ObScript::Value> lookOnly{ std::int64_t(0), std::int64_t(0), std::int64_t(0), std::int64_t(1) };
     host.call("DisablePlayerControls", {}, lookOnly, context, {});
     EXPECT_FALSE(input.getControlSwitch("playerlooking"));
+    EXPECT_EQ(player.getRefData().getPosition().rot[0], 0.f);
     host.call("EnablePlayerControls", {}, {}, context, {});
     EXPECT_TRUE(input.getControlSwitch("playerlooking"));
     EXPECT_TRUE(input.getControlSwitch("playercontrols"));

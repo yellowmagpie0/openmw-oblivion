@@ -1446,6 +1446,11 @@ namespace MWWorld
 
         ptr.getRefData().setPosition(pos);
 
+        // A scripted look lock can reset the player's orientation in a
+        // headless world. There is no rendered or paged object to update.
+        if (!mRendering)
+            return;
+
         mRendering->pagingBlacklistObject(mStore.find(ptr.getCellRef().getRefId()), ptr);
         mWorldScene->removeFromPagedRefs(ptr);
 
