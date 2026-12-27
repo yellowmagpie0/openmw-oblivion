@@ -255,13 +255,22 @@ namespace MWWorld
         }
         const auto hotkeys = Game::playerItemHotkeys(world);
         std::vector<std::unique_ptr<InventoryStore::PreparedItemRemoval>> debits;
+        auto& store = world.getStore();
+        const bool reusable = soul && reusableSoulGem(store, material);
+        if (reusable)
+            inventory.unstack(material, 1);
         debits.push_back(inventory.prepareItemRemoval(item, 1));
-        debits.push_back(inventory.prepareItemRemoval(material, 1));
+        if (!reusable)
+            debits.push_back(inventory.prepareItemRemoval(material, 1));
+        const auto itemDebits = debits.size();
         if (quote->mGold)
             debits.push_back(inventory.prepareItemRemoval(ContainerStore::sGoldId, quote->mGold));
         const auto valid = [&] {
+            if (reusable && (material.getContainerStore() != &inventory || material.getCellRef().getCount() != 1
+                    || soulPoints(store, material) != soul))
+                return false;
             for (std::size_t i = 0; i < debits.size(); ++i)
-                if (debits[i]->getCount() != (i < 2 ? 1 : quote->mGold) || !debits[i]->isValid()
+                if (debits[i]->getCount() != (i < itemDebits ? 1 : quote->mGold) || !debits[i]->isValid()
                     || (i && debits[i]->depletesEquipment()))
                     return false;
             return true;
@@ -275,7 +284,6 @@ namespace MWWorld
         enchantment.mData.mCost = quote->mCost;
         enchantment.mData.mCharge = kind == Kind::Weapon ? (soul ? soul : quote->mCost * quote->mUses) : 0;
         enchantment.mEffects = std::move(saved);
-        auto& store = world.getStore();
         const auto enchantmentId = store.insert(enchantment)->mId;
         const auto copyItem = [&]<class T>() {
             auto record = *item.get<T>()->mBase;
@@ -310,6 +318,8 @@ namespace MWWorld
         for (auto debit = debits.rbegin(); debit != debits.rend(); ++debit)
             if (!(*debit)->commit())
                 throw std::logic_error("Enchanting debit changed during publication");
+        if (reusable)
+            material.getCellRef().setNativeSoulLevel(0);
         const auto created = addition->commit();
         if (created.isEmpty())
             throw std::logic_error("Enchanted item changed during publication");

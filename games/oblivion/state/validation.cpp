@@ -402,6 +402,12 @@ namespace MWWorld
                     throw std::invalid_argument("native coating weapon base cannot be resolved");
                 OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, ESM::RefId(*baseId), reference.mWeaponPoison, incoming);
             }
+            if (reference.mSoulLevel)
+            {
+                if (!baseId)
+                    throw std::invalid_argument("Native soul gem base cannot be resolved");
+                OblivionProfileServices::validateCapturedSoul(gameWorld.mStore, ESM::RefId(*baseId), reference.mSoulLevel);
+            }
             if (reference.mItemCondition || reference.mItemCharge)
             {
                 const auto item = baseId ? OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*baseId))

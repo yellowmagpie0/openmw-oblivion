@@ -280,6 +280,8 @@ namespace MWWorld
         item.mBoundSource = itemPtr.getCellRef().getNativeBoundSource();
         item.mScriptOwner = itemPtr.getCellRef().getNativeScriptOwner();
         item.mWeaponPoison = itemPtr.getCellRef().getNativeWeaponPoison();
+        item.mSoulLevel = itemPtr.getCellRef().getNativeSoulLevel();
+        OblivionProfileServices::validateCapturedSoul(store, itemPtr.getCellRef().getRefId(), item.mSoulLevel);
         item.mOwnershipRank = itemPtr.getCellRef().getNativeOwnershipRank();
         item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(
             store, resolver, itemPtr.getCellRef());
@@ -369,6 +371,7 @@ namespace MWWorld
         if (!actorReference)
         {
             reference.mWeaponPoison = ptr.getCellRef().getNativeWeaponPoison();
+            reference.mSoulLevel = ptr.getCellRef().getNativeSoulLevel();
             reference.mItemCondition = ptr.getCellRef().getNativeItemCondition();
             const float charge = ptr.getCellRef().getEnchantmentCharge();
             if (charge >= 0.f) reference.mItemCharge = charge;

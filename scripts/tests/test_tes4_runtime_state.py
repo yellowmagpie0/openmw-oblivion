@@ -786,6 +786,39 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         with self.assertRaises(state_io.RuntimeStateError):
             state_io.encode_payload(state)
 
+    def test_captured_soul135_belongs_to_the_stack_or_loose_reference(self):
+        state = make_state()
+        state.update(schema_version=135, ai_rng_state=1)
+        gem = state["player"]["inventory"][0]
+        gem.update(base="content:oblivion.esm:000193", condition=-1, charge=-1, equipped_slots=0,
+                   remaining_usage_time=-1, soul_level=2)
+        loose = dict(key="content:oblivion.esm:000901", base="content:oblivion.esm:015b8e",
+                     cell=state["player"]["cell"], enabled=True, deleted=False, position=[0.] * 6,
+                     inventory=[], custom_state={}, owner=None, lock_level=0, soul_level=4)
+        state["references"].append(loose)
+        encoded = state_io.encode_payload(state)
+        decoded = state_io.decode_payload(encoded)
+        self.assertEqual(decoded["player"]["inventory"][0]["soul_level"], 2)
+        self.assertEqual(decoded["references"][0]["soul_level"], 4)
+        self.assertEqual(state_io.encode_payload(decoded), encoded)
+        for obj in (gem, loose):
+            level = obj["soul_level"]
+            for invalid in (False, -1, 1.5, 6):
+                obj["soul_level"] = invalid
+                with self.assertRaises(state_io.RuntimeStateError):
+                    state_io.encode_payload(state)
+            obj["soul_level"] = level
+        state["schema_version"] = 134
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del gem["soul_level"]
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del loose["soul_level"]
+        old = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertNotIn("soul_level", old["player"]["inventory"][0])
+        self.assertNotIn("soul_level", old["references"][0])
+
     def test_timed_magic134_preserves_independent_applications_and_legacy_absence(self):
         state = self.combat_controller_state()
         state["schema_version"] = 134
@@ -2820,6 +2853,23 @@ class Tes4RuntimeStateTests(unittest.TestCase):
                     state_io.write_save(source, target, restored)
                     promoted = state_io.load_save(target)
                 self.assertEqual(promoted["physical_actions"], {"next": 1, "pending": []})
+
+    def test_captured_soul135_preserves_a_pending_kill_and_rejects_downgrade(self):
+        state = self.combat_controller_state()
+        state["schema_version"] = 135
+        actor = state["references"][0]
+        state["native_actor_life"] = [dict(actor=actor["key"], base=actor["base"], phase=1,
+                                           recovery_remaining=0.0, killer="null")]
+        state["next_death_event"] = 2
+        event = dict(id=1, actor=actor["key"], killer=state["player"]["reference"], soul_trapped=True)
+        state["pending_death_events"] = [event]
+        encoded = state_io.encode_payload(state)
+        loaded = state_io.decode_payload(encoded)
+        self.assertEqual(loaded["pending_death_events"], [event])
+        self.assertEqual(state_io.encode_payload(loaded), encoded)
+        state["schema_version"] = 134
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
 
     def test_lifecycle_preserves_fifo_and_fractional_timer(self) -> None:
         state = make_state()
@@ -5672,6 +5722,22 @@ class MagicProjectile88Tests(unittest.TestCase):
             'position': [3., 4., 5.], 'velocity': [0., 2000., 0.], 'distance': 250.,
             'maximum_distance': 10000., 'model': 'MagicEffects/shockbolt.nif'}]
         return state
+
+    def test_captured_soul_staff_flight_keeps_duration_in_the_source(self):
+        state = self.make_state()
+        state["schema_version"] = 135
+        flight = state["native_magic_projectiles"][0]
+        flight.update(effect_code=int.from_bytes(b"STRP", "little"), magnitude=0.)
+        decoded = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertEqual(decoded["native_magic_projectiles"], [flight])
+        for field, value in (("magnitude", 1.), ("target", flight["source"]), ("caster", flight["source"])):
+            state["native_magic_projectiles"] = [{**flight, field: value}]
+            with self.assertRaises(state_io.RuntimeStateError):
+                state_io.encode_payload(state)
+        state["native_magic_projectiles"] = [flight]
+        state["schema_version"] = 134
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
 
     def test_crafted_cast_and_flight_require_an_owned_shared_spell(self):
         key = "dynamic:shared-item:0000000000000001"

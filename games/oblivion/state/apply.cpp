@@ -426,7 +426,7 @@ namespace MWWorld
                 }
             }
             const bool hasItemExtras = reference.mItemCondition || reference.mItemCharge
-                || !reference.mWeaponPoison.isNull();
+                || !reference.mWeaponPoison.isNull() || reference.mSoulLevel;
             if (hasItemExtras && !itemClass.isItem(found->second))
                 throw std::invalid_argument("TES4 loose item extras require a native takeable reference");
             if (itemClass.isItem(found->second))
@@ -442,6 +442,8 @@ namespace MWWorld
                 itemCellRef->setEnchantmentCharge(reference.mItemCharge.value_or(Oblivion::NoItemCharge));
                 OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, actualBaseId, reference.mWeaponPoison);
                 itemCellRef->setNativeWeaponPoison(reference.mWeaponPoison);
+                OblivionProfileServices::validateCapturedSoul(gameWorld.mStore, actualBaseId, reference.mSoulLevel);
+                itemCellRef->setNativeSoulLevel(reference.mSoulLevel);
             }
 
             if (state.mVersion >= ESM4::SaveVersion::OwnershipExtras)

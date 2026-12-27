@@ -546,7 +546,8 @@ namespace MWWorld
         const float charge = rawCharge == Oblivion::NoItemCharge ? inputs->mMaximumCharge : rawCharge;
         if (!std::isfinite(charge) || charge < chargeCost) return false;
         const bool player = actor == gameWorld.getPlayerPtr();
-        if (inputs->mDamage.mEffectCode == ESM::fourCC("SEFF") && !player)
+        if (!player && (inputs->mDamage.mEffectCode == ESM::fourCC("SEFF")
+            || inputs->mDamage.mEffectCode == ESM::fourCC("STRP")))
             return false;
         const auto casterKey = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         osg::Vec3f position = actor.getRefData().getPosition().asVec3();
@@ -1272,6 +1273,11 @@ namespace MWWorld
         {
             if (effect.mRange != range)
                 continue;
+            if (origin == ESM4::MagicOrigin::Strike && effect.mId == ESM::fourCC("STRP")
+                && !direct.isEmpty() && direct.getClass().isActor() && direct != caster
+                && direct.getClass().getCreatureStats(direct).isDead()
+                && combat.getNonPlayerValue(direct, ESM4::AV::ResistMagic) < 100)
+                combat.markLethalSoulTrap(direct.getCellRef().getFormKey());
             const float radius = static_cast<float>(effect.mArea) * std::ceil(Constants::UnitsPerFoot);
             for (const auto& ptr : areaRecipients(world.getStore(), cell, position, radius, direct, caster))
             {
@@ -1304,14 +1310,25 @@ namespace MWWorld
 
     void deliverWeaponStrike(World& world, const ESM::RefId& item, const Ptr& direct)
     {
-        const auto* enchantment = itemEnchantment(world.getStore(), item);
-        if (!enchantment || direct.isEmpty() || !direct.isInCell() || !direct.getCell()->getCell()->isEsm4())
+        if (direct.isEmpty() || !direct.isInCell() || !direct.getCell()->getCell()->isEsm4())
             return;
-        const auto source = OblivionInventory::sharedKey(enchantment->mId);
-        if (source)
-            deliverSpell(world, *source, ESM4::readCraftedEffects(enchantment->mEffects), ESM4::SpellEffect::Touch,
+        const auto& store = world.getStore();
+        const auto strike = [&](const ESM::FormKey& source, std::span<const ESM4::SpellEffect> effects) {
+            deliverSpell(world, source, effects, ESM4::SpellEffect::Touch,
                 direct.getCell()->getCell()->getEsm4().mFormKey, direct.getRefData().getPosition().asVec3(), direct,
                 1.f, ESM4::MagicOrigin::Strike);
+        };
+        if (const auto* custom = itemEnchantment(store, item))
+        {
+            if (const auto source = OblivionInventory::sharedKey(custom->mId))
+                strike(*source, ESM4::readCraftedEffects(custom->mEffects));
+            return;
+        }
+        const auto* weapon = store.get<ESM4::Weapon>().search(item);
+        if (weapon && !weapon->mEnchantment.isZeroOrUnset())
+            if (const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon->mEnchantment);
+                enchantment && ESM4::soulTrapStrike(enchantment->mEffects))
+                strike(enchantment->mFormKey, enchantment->mEffects);
     }
 
     bool releaseAltarSpell(World& world, const ESM4::SpellCastState& cast, const AltarCast& source, float power)
@@ -1619,6 +1636,15 @@ namespace MWWorld
             const osg::Vec3f to(next.mPosition[0], next.mPosition[1], next.mPosition[2]);
             const auto hit = gameWorld.mPhysics->castRay(from, to, caster.isEmpty() ? std::vector<ConstPtr>{} : std::vector<ConstPtr>{caster},
                 {}, Oblivion::ProjectileRayMask, MWPhysics::CollisionType_Projectile);
+            if (projectile.mEffectCode == ESM::fourCC("STRP") && hit.mHit)
+            {
+                const auto flight = projectile;
+                it = projectiles.erase(it);
+                if (const auto* staff = gameWorld.mStore.search<ESM4::Enchantment>(flight.mSource))
+                    deliverSpell(gameWorld, flight.mSource, staff->mEffects, ESM4::SpellEffect::Target,
+                        flight.mCell, hit.mHitPos, hit.mHitObject, 1.f, ESM4::MagicOrigin::Strike);
+                continue;
+            }
             if (projectile.mEffectCode == ESM4::SpellProjectile && hit.mHit)
             {
                 const auto flight = projectile;

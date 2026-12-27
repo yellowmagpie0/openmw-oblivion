@@ -1302,6 +1302,7 @@ namespace MWMechanics
         // Pop before invoking the callback. Callback-triggered saves retain
         // remaining FIFO work and never replay the event being dispatched.
         std::optional<ESM4::RuntimeActorDeathEvent> takeNextDeathEvent();
+        void markLethalSoulTrap(const ESM::FormKey& actor);
         std::int32_t getDeadCount(const ESM::FormKey& base) const;
         void capture(ESM4::RuntimeState& state) const;
         void restore(const ESM4::RuntimeState& state);

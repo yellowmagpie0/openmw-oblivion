@@ -10,6 +10,8 @@
 #include <games/oblivion/mechanics/services.hpp>
 #include <games/oblivion/rules/maintenance.hpp>
 
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/servicerules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -17,10 +19,12 @@
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadweap.hpp>
+#include <components/misc/strings/algorithm.hpp>
 
 #include <limits>
 #include <set>
@@ -66,7 +70,10 @@ namespace MWWorld
         if (gem.isEmpty())
             return 0;
         const auto* record = store.get<ESM4::SoulGem>().search(gem.getCellRef().getRefId());
-        return record && record->mSoul <= record->mSoulCapacity ? soulValue(store, record->mSoul) : 0;
+        if (!record)
+            return 0;
+        const auto level = record->mSoul ? record->mSoul : gem.getCellRef().getNativeSoulLevel();
+        return level <= record->mSoulCapacity ? soulValue(store, level) : 0;
     }
 
     int soulCapacity(const ESMStore& store, const Ptr& gem)
@@ -75,6 +82,68 @@ namespace MWWorld
             return 0;
         const auto* record = store.get<ESM4::SoulGem>().search(gem.getCellRef().getRefId());
         return record ? soulValue(store, record->mSoulCapacity) : 0;
+    }
+
+    bool reusableSoulGem(const ESMStore& store, const Ptr& gem)
+    {
+        if (gem.isEmpty() || !gem.getCellRef().getNativeSoulLevel())
+            return false;
+        const auto* record = store.get<ESM4::SoulGem>().search(gem.getCellRef().getRefId());
+        return record && Misc::StringUtils::ciEqual(record->mEditorId, "AzurasStar");
+    }
+
+    void captureSoul(World& world, const ESM::FormKey& victimBase)
+    {
+        const auto& store = world.getStore();
+        const auto* creature = store.search<ESM4::Creature>(victimBase);
+        const bool npc = !creature && store.search<ESM4::Npc>(victimBase);
+        const std::uint8_t level = creature ? creature->mData.soul : npc ? 5 : 0;
+        if (!level || level > 5)
+            return;
+
+        const auto player = world.getPlayerPtr();
+        auto& inventory = player.getClass().getInventoryStore(player);
+        Ptr chosen;
+        unsigned best = std::numeric_limits<unsigned>::max();
+        for (auto it = inventory.begin(); it != inventory.end(); ++it)
+        {
+            const auto& ref = it->getCellRef();
+            if (ref.getCount() <= 0 || ref.getNativeSoulLevel() || ref.getNativeBoundSource()
+                || !ref.getNativeScriptOwner().isNull() || !ref.getRefId().is<ESM::FormId>())
+                continue;
+            const auto* gem = store.get<ESM4::SoulGem>().search(ref.getRefId());
+            if (!gem || gem->mSoul || (gem->mFlags & ESM4::Rec_Deleted))
+                continue;
+            const auto def = OblivionProfileServices::itemDefinition(store, ref.getRefId(), &world);
+            if (!def || def->mQuestItem)
+                continue;
+            const bool black = Misc::StringUtils::ciEqual(gem->mEditorId, "BlackSoulGem")
+                || Misc::StringUtils::ciEqual(gem->mEditorId, "BlackSoulGemGrand");
+            const auto priority = ESM4::soulGemPriority(level, npc, gem->mSoulCapacity, black,
+                Misc::StringUtils::ciEqual(gem->mEditorId, "AzurasStar"));
+            if (priority && *priority < best)
+            {
+                best = *priority;
+                chosen = *it;
+            }
+        }
+        auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+        if (chosen.isEmpty())
+        {
+            const auto message = setting(store, "sSoulGemTooSmall", std::string{});
+            if (windows && !message.empty())
+                windows->messageBox(message);
+            return;
+        }
+
+        // Keep the captured soul attached to one stack, including its owner.
+        inventory.unstack(chosen, 1);
+        chosen.getCellRef().setNativeSoulLevel(level);
+        Log(Debug::Info) << "Oblivion soul captured: victim=" << victimBase.serialize()
+                         << " gem=" << chosen.getCellRef().getRefId() << " level=" << unsigned(level);
+        inventory.restack(chosen);
+        if (windows)
+            Oblivion::playMenuSound(store, "ITMSoulTrap");
     }
 
     std::optional<MaintenanceList> serviceItems(World& world, Maintenance mode, const Ptr& provider)
@@ -196,10 +265,19 @@ namespace MWWorld
                 staged.setEnchantmentCharge(order.mMaximum);
         }
 
-        auto payment = paid(mode) ? inventory.prepareItemRemoval(ContainerStore::sGoldId, total)
-                                  : inventory.prepareItemRemoval(provider, 1);
-        if (payment->getCount() != (paid(mode) ? total : 1) || !payment->isValid() || !payment->commit())
-            return false;
+        std::unique_ptr<InventoryStore::PreparedItemRemoval> payment;
+        if (mode == Maintenance::Soul && reusableSoulGem(world.getStore(), provider))
+        {
+            inventory.unstack(provider, 1);
+            provider.getCellRef().setNativeSoulLevel(0);
+        }
+        else
+        {
+            payment = paid(mode) ? inventory.prepareItemRemoval(ContainerStore::sGoldId, total)
+                                 : inventory.prepareItemRemoval(provider, 1);
+            if (payment->getCount() != (paid(mode) ? total : 1) || !payment->isValid() || !payment->commit())
+                return false;
+        }
         for (std::size_t i = 0; i < orders.size(); ++i)
         {
             auto& ref = orders[i].mItem.getCellRef();
@@ -208,7 +286,8 @@ namespace MWWorld
         }
         Log(Debug::Info) << "TES4 equipment service: repair=" << repair << " stacks=" << orders.size()
                          << " price=" << total << " soul=" << list->mSoul;
-        payment->notify();
+        if (payment)
+            payment->notify();
         if (repair)
             Oblivion::playMenuSound(world.getStore(), "UIArmorWeaponRepair");
         return true;

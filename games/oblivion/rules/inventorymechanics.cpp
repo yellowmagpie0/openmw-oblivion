@@ -20,6 +20,7 @@ namespace ESM4
             return left.mNegativeCount == right.mNegativeCount && !left.mBoundSource && !right.mBoundSource
                 && left.mScriptOwner.isNull() && right.mScriptOwner.isNull()
                 && left.mWeaponPoison.isNull() && right.mWeaponPoison.isNull()
+                && left.mSoulLevel == right.mSoulLevel
                 && left.mBase == right.mBase && left.mCondition == right.mCondition
                 && left.mCharge == right.mCharge && left.mRemainingUsageTime == right.mRemainingUsageTime
                 && left.mEquippedSlots == right.mEquippedSlots
@@ -107,6 +108,8 @@ namespace ESM4
             return false;
         if (!item.mWeaponPoison.isNull() && (!weaponPoisonIdentity(item.mWeaponPoison) || item.mCount != 1
             || item.mBoundSource || ESM::FormKey::deserialize(item.mWeaponPoison.serialize()) != item.mWeaponPoison))
+            return false;
+        if (item.mSoulLevel && (item.mSoulLevel > 5 || !item.mWeaponPoison.isNull() || item.mBoundSource))
             return false;
         item.mEquippedSlots &= InventorySlotMask;
         if (!Oblivion::validHotkey(item.mHotkey))

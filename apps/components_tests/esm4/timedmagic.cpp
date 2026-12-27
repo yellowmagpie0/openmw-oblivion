@@ -59,6 +59,47 @@ namespace
         }
     }
 
+    TEST_F(TimedApplications, ElementalSoulWeaponsApplyOneTouchSequence)
+    {
+        std::array<SpellEffect, 2> effects{ {
+            { ESM::fourCC("SHDG"), 5, 0, 0, SpellEffect::Touch, AV::Health, {} },
+            { ESM::fourCC("STRP"), 0, 0, 5, SpellEffect::Touch, AV::Health, {} },
+        } };
+        ASSERT_TRUE(soulTrapStrike(effects));
+        EXPECT_FALSE(soulTrapStrike(std::span(effects).first(1)));
+        EXPECT_TRUE(soulTrapStrike(std::span(effects).last(1)));
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Strike, effects));
+        EXPECT_TRUE(hasSoulTrap(mActor));
+        EXPECT_FLOAT_EQ(advanceTimedMagic(mActor, 1.f, false), 5.f);
+        EXPECT_TRUE(hasSoulTrap(mActor));
+        EXPECT_FLOAT_EQ(advanceTimedMagic(mActor, 4.f, false), 0.f);
+        EXPECT_FALSE(hasSoulTrap(mActor));
+        effects.back().mRange = SpellEffect::Target;
+        EXPECT_FALSE(soulTrapStrike(effects));
+        effects.back().mRange = SpellEffect::Touch;
+        effects.front().mId = ESM::fourCC("SEFF");
+        EXPECT_FALSE(soulTrapStrike(effects));
+    }
+
+    TEST_F(TimedApplications, SoulTrapUsesDurationWithoutRequiringMagnitude)
+    {
+        const std::array<SpellEffect, 1> effects{ {
+            { ESM::fourCC("STRP"), 0, 0, 5, SpellEffect::Touch, AV::Health, {} },
+        } };
+        EXPECT_TRUE(harmfulMagic(effects.front().mId));
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Strike, effects, 0.f));
+        EXPECT_FALSE(hasSoulTrap(mActor));
+        for (auto origin : { MagicOrigin::Strike, MagicOrigin::Spell, MagicOrigin::Scroll })
+        {
+            ASSERT_TRUE(applyTimedMagic(mActor, mSource, origin, effects, 1.f));
+            EXPECT_TRUE(hasSoulTrap(mActor));
+            EXPECT_EQ(advanceTimedMagic(mActor, 4.5f, false), 0);
+            EXPECT_TRUE(hasSoulTrap(mActor));
+            EXPECT_EQ(advanceTimedMagic(mActor, .5f, false), 0);
+            EXPECT_FALSE(hasSoulTrap(mActor));
+        }
+    }
+
     TEST_F(TimedApplications, SigilFearUsesTheTargetTypeAndResolvedLevelAndExpires)
     {
         for (bool undead : { true, false })

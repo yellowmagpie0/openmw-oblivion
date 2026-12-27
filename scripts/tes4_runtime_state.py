@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 134
+CURRENT_VERSION = 135
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -368,6 +368,10 @@ def _inventory(reader: _Reader, version: int) -> list[dict[str, Any]]:
             if version >= 104:
                 poison = reader.string()
                 item["weapon_poison"] = None if poison == "null" else poison
+            if version >= 135:
+                level = reader.unpack("<B")
+                if level:
+                    item["soul_level"] = level
         result.append(item)
     return result
 
@@ -405,6 +409,8 @@ def _write_inventory(writer: _Writer, value: list[dict[str, Any]], version: int)
                 if owner is not None: writer.string(owner)
             if version >= 104:
                 writer.string(item.get("weapon_poison") or "null")
+            if version >= 135:
+                writer.pack("<B", item.get("soul_level", 0))
 
 
 def _finite_float(reader: _Reader, label: str) -> float:
@@ -887,6 +893,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
 
         _validate_ownership_extras(reference, version)
         _validate_drop_relations(reference, version)
+        _validate_soul_level(reference, version)
         poison = reference.get("weapon_poison")
         if poison is not None and (not _weapon_poison_key(poison, version)):
             raise RuntimeStateError("Invalid loose weapon coating")
@@ -1644,7 +1651,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
 
     for reference in references:
         if ((any(reference.get(name) is not None for name in ("item_condition", "item_charge"))
-                or reference.get("weapon_poison") is not None)
+                or reference.get("weapon_poison") is not None or reference.get("soul_level", 0))
                 and (reference.get("actor_draw_state") is not None or reference["key"] in native_keys
                      or reference["key"] in life_keys or reference["key"] == player["reference"])):
             raise RuntimeStateError("TES4 actor reference cannot own loose item extras")
@@ -2133,6 +2140,8 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             codes += (b'REHE',)
         if version >= 134:
             codes += (b'SPEL',)
+        if version >= 135:
+            codes += (b'STRP',)
         if type(projectile["effect_code"]) is not int or projectile["effect_code"] not in {
                 int.from_bytes(code, 'little') for code in codes}:
             raise RuntimeStateError("Unsupported native magic projectile effect")
@@ -2169,6 +2178,10 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         if projectile["effect_code"] == int.from_bytes(b'FOHE', 'little') and (
                 not projectile["caster"].startswith("content:") or magnitude <= 0):
             raise RuntimeStateError("Invalid Xeddefen Fortify Health projectile")
+        if projectile["effect_code"] == int.from_bytes(b'STRP', 'little') and (
+                projectile["caster"] != player["reference"] or magnitude != 0
+                or projectile.get("target", "null") != "null"):
+            raise RuntimeStateError("Invalid Soul Trap staff projectile")
         if projectile["effect_code"] == int.from_bytes(b'SEFF', 'little') and magnitude != 0:
             raise RuntimeStateError("Invalid scripted projectile source, caster, or magnitude")
         if (magnitude < 0 or distance < 0 or maximum <= 0 or distance > maximum
@@ -2911,6 +2924,9 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         if type(identity) is not int or not previous < identity < next_death or actor not in life_keys:
             raise RuntimeStateError("Invalid TES4 pending death event identity, order or reference")
         life_source(event.get("killer"))
+        if "soul_trapped" in event and (event["soul_trapped"] is not True
+                or version < 135 or actor == player["reference"]):
+            raise RuntimeStateError("Invalid pending soul trap")
         previous = identity
 
     inventory_script_owners = set()
@@ -3124,6 +3140,13 @@ def _validate_bound_abilities(state):
             raise RuntimeStateError("Bound ability has no owned inventory instance")
 
 
+def _validate_soul_level(item: dict[str, Any], version: int) -> None:
+    level = item.get("soul_level", 0)
+    if type(level) is not int or not 0 <= level <= 5 or (level and (
+            version < 135 or item.get("weapon_poison") is not None or item.get("bound_source") is not None)):
+        raise RuntimeStateError("Invalid captured soul level")
+
+
 def _validate_inventory(value: list[dict[str, Any]], version: int, actor: bool) -> None:
     occupied_slots = 0
     occupied_hotkeys = 0
@@ -3132,6 +3155,7 @@ def _validate_inventory(value: list[dict[str, Any]], version: int, actor: bool) 
     }
     for item in value:
         _validate_ownership_extras(item, version)
+        _validate_soul_level(item, version)
         if "negative_count" in item and (version < 109 or item["negative_count"] is not True
                 or not 0 < item.get("count", 0) <= 0x7fffffff):
             raise RuntimeStateError("Invalid signed native inventory stack")
@@ -3328,6 +3352,10 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
         if version >= 104:
             poison = reader.string()
             reference["weapon_poison"] = None if poison == "null" else poison
+        if version >= 135:
+            level = reader.unpack("<B")
+            if level:
+                reference["soul_level"] = level
         if version >= 41:
             _read_ownership_extras(reader, reference)
         if version >= 47:
@@ -3694,10 +3722,16 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
              "recovery_remaining": reader.unpack("<f"), "killer": reader.string()} for _ in range(reader.count())
         ]
         result["next_death_event"] = reader.unpack("<Q")
-        result["pending_death_events"] = [
-            {"id": reader.unpack("<Q"), "actor": reader.string(), "killer": reader.string()}
-            for _ in range(reader.count())
-        ]
+        result["pending_death_events"] = []
+        for _ in range(reader.count()):
+            event = {"id": reader.unpack("<Q"), "actor": reader.string(), "killer": reader.string()}
+            if version >= 135:
+                trapped = reader.unpack("<B")
+                if trapped > 1:
+                    raise RuntimeStateError("Invalid pending soul trap flag")
+                if trapped:
+                    event["soul_trapped"] = True
+            result["pending_death_events"].append(event)
     if version >= 13:
         result["native_death_counts"] = [
             {"base": reader.string(), "count": reader.unpack("<H")} for _ in range(reader.count())
@@ -4449,6 +4483,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
                     writer.pack("<f", extra)
         if version >= 104:
             writer.string(reference.get("weapon_poison") or "null")
+        if version >= 135:
+            writer.pack("<B", reference.get("soul_level", 0))
         if version >= 41:
             _write_ownership_extras(writer, reference)
         if version >= 47:
@@ -4815,6 +4851,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
             writer.pack("<Q", event["id"])
             writer.string(event["actor"])
             writer.string(event["killer"])
+            if version >= 135:
+                writer.pack("<B", int(event.get("soul_trapped", False)))
     if version >= 13:
         counts = sorted(state.get("native_death_counts", []), key=lambda item: item["base"])
         writer.pack("<I", len(counts))

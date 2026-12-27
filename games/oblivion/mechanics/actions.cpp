@@ -3736,6 +3736,21 @@ namespace MWMechanics
         return true;
     }
 
+    void OblivionCombatService::markLethalSoulTrap(const ESM::FormKey& actor)
+    {
+        // The physical hit commits before its on-strike enchantment. Tag only
+        // the corresponding pending kill, including when a spell also trapped it.
+        const auto* life = findActorLife(actor);
+        if (!life || life->mPhase != ESM4::ActorLifePhase::Dead || life->mKiller != ESM::FormKey::dynamic("player", 1))
+            return;
+        for (auto it = mPendingDeathEvents.rbegin(); it != mPendingDeathEvents.rend(); ++it)
+            if (it->mActor == actor && it->mKiller == life->mKiller)
+            {
+                it->mSoulTrapped = true;
+                return;
+            }
+    }
+
     std::optional<ESM4::RuntimeActorDeathEvent> OblivionCombatService::takeNextDeathEvent()
     {
         if (mPendingDeathEvents.empty())

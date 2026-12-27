@@ -518,6 +518,29 @@ namespace ESM
             }
         }
 
+        TEST_P(Esm3SaveLoadRecordTest, capturedSoulPreservesStackRankIndependentlyOfCharge)
+        {
+            CellRef record;
+            record.blank();
+            record.mRefID = ESM::RefId::stringRefId("native_soul");
+            record.mCount = 3;
+            for (std::uint8_t level = 0; level <= 5; ++level)
+            {
+                record.mNativeSoulLevel = level;
+                CellRef restored;
+                saveAndLoadRecord(record, GetParam(), restored);
+                EXPECT_EQ(restored.mNativeSoulLevel, level);
+                EXPECT_EQ(restored.mCount, 3);
+                EXPECT_EQ(restored.mEnchantmentCharge, record.mEnchantmentCharge);
+                EXPECT_TRUE(restored.mSoul.empty());
+                restored.blank();
+                EXPECT_EQ(restored.mNativeSoulLevel, 0);
+            }
+            CellRef invalid;
+            record.mNativeSoulLevel = 6;
+            EXPECT_THROW(saveAndLoadRecord(record, GetParam(), invalid), std::runtime_error);
+        }
+
         TEST_P(Esm3SaveLoadRecordTest, nativeConditionRetainsBitsAndDoesNotAliasCharges)
         {
             for (const std::uint32_t bits : {0u, 0x80000000u, 1u, 0x33800000u,

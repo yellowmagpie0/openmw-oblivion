@@ -97,6 +97,17 @@ namespace ESM
                     case fourCC("XSOL"):
                         getRefIdOrSkip(cellRef.mSoul);
                         break;
+                    case fourCC("NSOL"):
+                        if constexpr (load)
+                        {
+                            std::uint8_t level;
+                            esm.getHT(level);
+                            if (cellRef.mNativeSoulLevel || level == 0 || level > 5)
+                                throw std::runtime_error("Invalid native captured soul");
+                            cellRef.mNativeSoulLevel = level;
+                        }
+                        else esm.skipHT<std::uint8_t>();
+                        break;
                     case fourCC("CNAM"):
                         getRefIdOrSkip(cellRef.mFaction);
                         break;
@@ -251,6 +262,10 @@ namespace ESM
 
         esm.writeHNOCString("BNAM", mGlobalVariable);
         esm.writeHNOCRefId("XSOL", mSoul);
+        if (mNativeSoulLevel > 5)
+            throw std::runtime_error("Invalid native captured soul");
+        if (mNativeSoulLevel)
+            esm.writeHNT("NSOL", mNativeSoulLevel);
 
         if (!inInventory)
         {
@@ -332,6 +347,7 @@ namespace ESM
         mChargeInt = -1;
         mChargeIntRemainder = 0.0f;
         mNativeItemCondition.reset();
+        mNativeSoulLevel = 0;
         mNativeItemScale.reset();
         mNativeOwnershipRank.reset();
         mNativeOwnershipGlobal = {};

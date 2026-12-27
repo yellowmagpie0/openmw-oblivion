@@ -846,6 +846,7 @@ namespace ESM4
                         if (!item.mScriptOwner.isNull()) writeKey(writer, item.mScriptOwner);
                     }
                     if (version >= SaveVersion::WeaponPoison) writeKey(writer, item.mWeaponPoison);
+                    if (version >= SaveVersion::CapturedSouls) writer.integer(item.mSoulLevel);
                 }
             }
         }
@@ -896,6 +897,7 @@ namespace ESM4
                         if (present) item.mScriptOwner = readKey(reader);
                     }
                     if (version >= SaveVersion::WeaponPoison) item.mWeaponPoison = readKey(reader);
+                    if (version >= SaveVersion::CapturedSouls) item.mSoulLevel = reader.integer<std::uint8_t>();
                 }
                 result.push_back(std::move(item));
             }
@@ -953,6 +955,7 @@ namespace ESM4
                         if (item.mWeaponPoison.isNull()) stream << "null";
                         else stream << '"' << escapeJson(item.mWeaponPoison.serialize()) << '"';
                     }
+                    if (item.mSoulLevel) stream << ",\"soul_level\":" << unsigned(item.mSoulLevel);
                 }
                 stream << '}';
             }
@@ -1188,6 +1191,7 @@ namespace ESM4
                     if (extra) writer.floating(*extra);
                 }
             if (mVersion >= SaveVersion::WeaponPoison) writeKey(writer, reference.mWeaponPoison);
+            if (mVersion >= SaveVersion::CapturedSouls) writer.integer(reference.mSoulLevel);
             if (mVersion >= SaveVersion::OwnershipExtras)
                 writeOwnershipExtras(writer, reference.mOwnershipRank, reference.mOwnershipGlobal);
             if (mVersion >= SaveVersion::DropRelations)
@@ -1755,6 +1759,8 @@ namespace ESM4
                 writer.integer(event.mId);
                 writeKey(writer, event.mActor);
                 writeKey(writer, event.mKiller);
+                if (mVersion >= SaveVersion::CapturedSouls)
+                    writer.integer<std::uint8_t>(event.mSoulTrapped);
             }
         }
         if (mVersion >= SaveVersion::DeathCounts)
@@ -2614,6 +2620,7 @@ namespace ESM4
                     if (present) *extra = reader.float32();
                 }
             if (result.mVersion >= SaveVersion::WeaponPoison) reference.mWeaponPoison = readKey(reader);
+            if (result.mVersion >= SaveVersion::CapturedSouls) reference.mSoulLevel = reader.integer<std::uint8_t>();
             if (result.mVersion >= SaveVersion::OwnershipExtras)
                 readOwnershipExtras(reader, reference.mOwnershipRank, reference.mOwnershipGlobal);
             if (result.mVersion >= SaveVersion::DropRelations)
@@ -3264,7 +3271,16 @@ namespace ESM4
             result.mNextDeathEvent = reader.integer<std::uint64_t>();
             const auto events = reader.count();
             for (std::uint32_t i = 0; i < events; ++i)
-                result.mPendingDeathEvents.push_back({reader.integer<std::uint64_t>(), nativeKey(), nativeKey(true)});
+            {
+                RuntimeActorDeathEvent event{reader.integer<std::uint64_t>(), nativeKey(), nativeKey(true)};
+                if (result.mVersion >= SaveVersion::CapturedSouls)
+                {
+                    const auto trapped = reader.integer<std::uint8_t>();
+                    if (trapped > 1) throw std::runtime_error("Invalid pending soul trap flag");
+                    event.mSoulTrapped = trapped != 0;
+                }
+                result.mPendingDeathEvents.push_back(std::move(event));
+            }
         }
         if (result.mVersion >= SaveVersion::DeathCounts)
         {
@@ -4450,6 +4466,7 @@ namespace ESM4
                 if (reference.mWeaponPoison.isNull()) stream << "null";
                 else stream << '"' << escapeJson(reference.mWeaponPoison.serialize()) << '"';
             }
+            if (reference.mSoulLevel) stream << ",\"soul_level\":" << unsigned(reference.mSoulLevel);
             if (mVersion >= SaveVersion::OwnershipExtras)
                 writeJsonOwnershipExtras(stream, reference.mOwnershipRank, reference.mOwnershipGlobal);
             if (mVersion >= SaveVersion::DropRelations)
@@ -5156,7 +5173,9 @@ namespace ESM4
                 const auto& event = mPendingDeathEvents[i];
                 if (i) stream << ',';
                 stream << "{\"id\":" << event.mId << ",\"actor\":\"" << escapeJson(event.mActor.serialize())
-                       << "\",\"killer\":\"" << escapeJson(event.mKiller.serialize()) << "\"}";
+                       << "\",\"killer\":\"" << escapeJson(event.mKiller.serialize()) << '"';
+                if (event.mSoulTrapped) stream << ",\"soul_trapped\":true";
+                stream << '}';
             }
             stream << ']';
         }

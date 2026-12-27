@@ -73,6 +73,8 @@ namespace ESM
         float mEnchantmentCharge;
 
         int32_t mCount;
+        // Captured TES4 soul rank, independent of the TES3 creature ID (XSOL).
+        std::uint8_t mNativeSoulLevel = 0;
 
         // For doors - true if this door teleports to somewhere else, false
         // if it should open through animation.

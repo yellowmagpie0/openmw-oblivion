@@ -1163,6 +1163,15 @@ namespace MWWorld
     std::optional<OblivionTargetDamage> SpellRules::resolveStaffProjectile(
         const ESMStore& store, const ESM4::Enchantment& enchantment, const OblivionScriptManager* scripts)
     {
+        if (enchantment.mEffects.size() == 1 && enchantment.mEffects.front().mId == ESM::fourCC("STRP"))
+        {
+            const auto& trap = enchantment.mEffects.front();
+            const auto* definition = ingredientEffectDefinition(store, trap.mId);
+            if (!definition || trap.mRange != ESM4::SpellEffect::Target || !trap.mDuration
+                || trap.mDuration > 65535 || trap.mScriptEffect || trap.mMagnitude || trap.mArea)
+                return {};
+            return resolveUtilityProjectile(*definition, trap, ESM4::AV::ResistMagic);
+        }
         if (const auto* effect = resolveOblivionVoiceOfSheogorath(enchantment))
         {
             const auto* visual = ingredientEffectDefinition(store, *effect->mScriptEffect->mVisualEffect);

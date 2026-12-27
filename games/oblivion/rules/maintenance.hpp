@@ -7,6 +7,16 @@
 
 namespace ESM4
 {
+    // Prefer the smallest empty gem that fits. On a tie use the reusable
+    // gem first and preserve black gems for souls that require them.
+    constexpr std::optional<unsigned> soulGemPriority(
+        unsigned level, bool npc, unsigned capacity, bool black, bool reusable)
+    {
+        if (level == 0 || level > capacity || capacity > 5 || (npc && !black))
+            return std::nullopt;
+        return 3 * capacity + (black ? 2 : reusable ? 0 : 1);
+    }
+
     inline constexpr bool canRepairEnchantment(int armorer) { return armorer >= 50; }
 
     inline constexpr int repairLimit(int maximum, int armorer)

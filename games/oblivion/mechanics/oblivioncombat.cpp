@@ -2598,7 +2598,10 @@ namespace MWMechanics
         {
             if (mNextDeathEvent == std::numeric_limits<std::uint64_t>::max())
                 throw std::overflow_error("native death event namespace exhausted");
-            prepared.mEvents.push_back({mNextDeathEvent, life.mActor, life.mKiller});
+            const auto* values = findActorValues(life.mActor);
+            const bool trapped = !afterRevival && values && values->mOwner != ESM4::ActorValueOwner::Player
+                && ESM4::hasSoulTrap(*values);
+            prepared.mEvents.push_back({mNextDeathEvent, life.mActor, life.mKiller, trapped});
             auto& count = prepared.mCounts[life.mBase];
             count = static_cast<std::uint16_t>(static_cast<std::uint32_t>(count) + 1);
         }

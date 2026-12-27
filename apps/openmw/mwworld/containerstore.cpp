@@ -516,6 +516,7 @@ struct MWWorld::ContainerStore::PreparedItemAddition::Impl
             && actual.getNativeBoundSource() == expected.getNativeBoundSource()
             && actual.getNativeScriptOwner() == expected.getNativeScriptOwner()
             && actual.getNativeWeaponPoison() == expected.getNativeWeaponPoison()
+            && actual.getNativeSoulLevel() == expected.getNativeSoulLevel()
             && actual.getNativeOwnershipGlobal() == expected.getNativeOwnershipGlobal()
             && actual.getFaction() == expected.getFaction()
             && actual.getFactionRank() == expected.getFactionRank()

@@ -1050,6 +1050,8 @@ namespace MWWorld
         item.mCondition = condition.value_or(Oblivion::NoItemCondition);
         item.mCharge = charge;
         item.mWeaponPoison = ptr.getCellRef().getNativeWeaponPoison();
+        item.mSoulLevel = ptr.getCellRef().getNativeSoulLevel();
+        OblivionProfileServices::validateCapturedSoul(gameWorld.mStore, sourceId, item.mSoulLevel);
         OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, sourceId, item.mWeaponPoison);
         item.mRemainingUsageTime = definition->mMaxUsageTime < 0 ? Oblivion::NoUsageTime
             : ptr.getClass().getRemainingUsageTime(ptr);

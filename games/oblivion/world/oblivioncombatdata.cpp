@@ -7,6 +7,7 @@
 #include <components/esm/records.hpp>
 #include <games/oblivion/rules/combatstylepolicy.hpp>
 #include <games/oblivion/rules/weaponenchantment.hpp>
+#include <games/oblivion/rules/magicapplication.hpp>
 
 #include <cmath>
 #include <limits>
@@ -60,6 +61,9 @@ namespace MWWorld
         const auto* enchantment = store.get<ESM4::Enchantment>().search(bow.mEnchantment);
         if (!enchantment || !enchantment->mData || static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType) != MWWorld::OblivionEnchantmentType::Weapon
             || (enchantment->mData->mFlags & ~1u) || enchantment->mEffects.empty()) return {};
+        // These effects travel with the charged bow and are applied at impact.
+        if (ESM4::soulTrapStrike(enchantment->mEffects))
+            return result;
         for (const auto& effect : enchantment->mEffects)
         {
             if (effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch || effect.mArea || effect.mDuration) return {};

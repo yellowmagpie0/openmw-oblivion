@@ -45,8 +45,11 @@ namespace ESM4
             && mEffectCode != ESM::fourCC("DSPL") && mEffectCode != ESM::fourCC("FOSP")
             && mEffectCode != ESM::fourCC("SEFF") && mEffectCode != ESM::fourCC("DGHE")
             && mEffectCode != ESM::fourCC("DEMO") && mEffectCode != ESM::fourCC("FOHE")
-            && mEffectCode != ESM::fourCC("REHE"))
+            && mEffectCode != ESM::fourCC("REHE") && mEffectCode != ESM::fourCC("STRP"))
             throw std::invalid_argument("unsupported native projectile effect");
+        if (mEffectCode == ESM::fourCC("STRP")
+            && (mCaster != ESM::FormKey::dynamic("player", 1) || mMagnitude != 0.f || !mTarget.isNull()))
+            throw std::invalid_argument("Invalid Soul Trap staff projectile");
         if (mEffectCode == ESM::fourCC("FOHE") && (!mCaster.isContent() || !(mMagnitude > 0.f)))
             throw std::invalid_argument("invalid Fortify Health projectile");
         if (mEffectCode == ESM::fourCC("REHE") && !mCaster.isContent())

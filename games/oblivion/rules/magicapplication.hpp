@@ -15,6 +15,8 @@ namespace ESM4
     bool isInstantEquipmentDamage(const SpellEffect& effect);
     void addApparelModifiers(std::span<float> modifiers, std::span<const SpellEffect> effects);
     bool harmfulMagic(std::uint32_t code);
+    bool hasSoulTrap(const RuntimeActorValues& recipient);
+    bool soulTrapStrike(std::span<const SpellEffect> effects);
     bool retreatsFromPlayerMagic(const RuntimeActorValues& recipient, bool undead, int level);
     bool applyTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin,
         std::span<const SpellEffect> effects, float strength = 1.f);

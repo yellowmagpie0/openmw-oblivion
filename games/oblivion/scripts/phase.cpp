@@ -1,6 +1,7 @@
 #include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/maintenance.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -45,6 +46,10 @@ namespace MWWorld
                 // Consumption precedes loot and callback execution. Callback-created
                 // deaths append behind existing work; callback saves cannot
                 // replay this event after a restart.
+                if (event->mSoulTrapped)
+                    if (const auto* life = MWMechanics::combatService(mWorld)->findActorLife(event->mActor);
+                        life && life->mPhase == ESM4::ActorLifePhase::Dead)
+                        captureSoul(mWorld, life->mBase);
                 addDeathItems(event->mActor);
                 if (event->mKiller == ESM::FormKey::dynamic("player", 1) && event->mKiller != event->mActor)
                     MWWorld::Game::recordPlayerFactionOffense(mWorld, event->mActor, ESM4::FactionFlag::PlayerMurder);

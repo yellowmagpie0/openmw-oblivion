@@ -331,6 +331,7 @@ namespace MWWorld
                 item.getCellRef().setNativeItemCondition(*condition);
             item.getCellRef().setEnchantmentCharge(stack.getEnchantmentCharge());
             item.getCellRef().setNativeWeaponPoison(stack.getNativeWeaponPoison());
+            item.getCellRef().setNativeSoulLevel(stack.getNativeSoulLevel());
             ESM4::DropRelations dropped;
             dropped.mDropper = dropperKey;
             item.getCellRef().setNativeDropRelations(std::move(dropped));

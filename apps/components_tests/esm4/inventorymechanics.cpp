@@ -173,6 +173,23 @@ namespace
         return ESM::FormKey::content("Oblivion.esm", id);
     }
 
+    TEST(ESM4InventoryMechanics, capturedSoulsStackOnlyAtTheSameLevel)
+    {
+        std::vector<ESM4::RuntimeInventoryItem> inventory;
+        ESM4::RuntimeInventoryItem gem{ key(1), 1 };
+        for (const auto level : { 0, 1, 2, 1, 0 })
+        {
+            gem.mSoulLevel = level;
+            ASSERT_TRUE(ESM4::addInventoryItem(inventory, gem));
+        }
+        ASSERT_EQ(inventory.size(), 3u);
+        EXPECT_EQ(inventory[0].mCount, 2);
+        EXPECT_EQ(inventory[1].mCount, 2);
+        EXPECT_EQ(inventory[2].mCount, 1);
+        gem.mSoulLevel = 6;
+        EXPECT_FALSE(ESM4::addInventoryItem(inventory, gem));
+    }
+
     TEST(ESM4InventoryMechanics, stacksOnlyIdenticalInstancesAndSaturatesCounts)
     {
         std::vector<ESM4::RuntimeInventoryItem> inventory;
@@ -758,6 +775,23 @@ TEST(ESM4Repair, JourneymanRepairsEnchantmentsAndExpertCanOverRepair)
     EXPECT_EQ(ESM4::repairLimit(std::numeric_limits<int>::max(), 75), std::numeric_limits<int>::max());
     EXPECT_EQ(ESM4::repairedCondition(200, ESM4::repairLimit(200, 75), 79), 250.f);
     EXPECT_FALSE(ESM4::repairedCondition(250, ESM4::repairLimit(200, 75), 79));
+}
+
+TEST(ESM4InventoryMechanics, SoulTrapFitsTheSmallestSuitableGemAndReservesBlackGemsForNpcs)
+{
+    using ESM4::soulGemPriority;
+    EXPECT_FALSE(soulGemPriority(0, false, 5, false, false));
+    EXPECT_FALSE(soulGemPriority(3, false, 2, false, false));
+    EXPECT_FALSE(soulGemPriority(5, true, 5, false, true));
+    EXPECT_TRUE(soulGemPriority(5, true, 5, true, false));
+    const auto petty = soulGemPriority(1, false, 1, false, false);
+    const auto reusable = soulGemPriority(1, false, 5, false, true);
+    const auto grand = soulGemPriority(1, false, 5, false, false);
+    const auto black = soulGemPriority(1, false, 5, true, false);
+    ASSERT_TRUE(petty && reusable && grand && black);
+    EXPECT_LT(*petty, *reusable);
+    EXPECT_LT(*reusable, *grand);
+    EXPECT_LT(*grand, *black);
 }
 
 TEST(ESM4InventoryMechanics, RechargingRetainsFractionalChargeWithoutOverfillingOrWastingSouls)

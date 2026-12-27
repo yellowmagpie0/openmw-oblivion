@@ -819,6 +819,15 @@ namespace MWWorld
             || !mixtureEffects(store, poison, true, incoming).empty());
     }
 
+    void OblivionProfileServices::validateCapturedSoul(const ESMStore& store, const ESM::RefId& id, std::uint8_t level)
+    {
+        if (!level)
+            return;
+        const auto* gem = store.get<ESM4::SoulGem>().search(id);
+        if (!gem || gem->mSoul || gem->mSoulCapacity < level || level > 5 || (gem->mFlags & ESM4::Rec_Deleted))
+            throw std::invalid_argument("Captured soul disagrees with the winning soul gem");
+    }
+
     void OblivionProfileServices::validateWeaponPoison(const ESMStore& store,
         const ESM::RefId& item, const ESM::FormKey& poison, const ESMStore* incoming)
     {
@@ -918,6 +927,8 @@ namespace MWWorld
             ptr.getCellRef().setNativeScriptOwner(item.mScriptOwner);
             validateWeaponPoison(store, ptr.getCellRef().getRefId(), item.mWeaponPoison, incoming);
             ptr.getCellRef().setNativeWeaponPoison(item.mWeaponPoison);
+            validateCapturedSoul(store, ptr.getCellRef().getRefId(), item.mSoulLevel);
+            ptr.getCellRef().setNativeSoulLevel(item.mSoulLevel);
             std::optional<int> slot;
             if (item.mEquippedSlots != 0)
             {

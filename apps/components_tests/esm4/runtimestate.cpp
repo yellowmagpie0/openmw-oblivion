@@ -6890,6 +6890,34 @@ TEST(ESM4RuntimeState, NativeMagicProjectilePreservesFlightAndRejectsReusedSeria
     EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(invalid.serializeBinary()).mNativeMagicProjectiles.empty());
 }
 
+TEST(ESM4RuntimeState, CapturedSoulsAllowOnlyPlayerStaffShotsWithNoDamageMagnitude)
+{
+    auto state = makeState();
+    state.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
+    ESM4::RuntimeActorValues values;
+    values.mActor = state.mPlayer.mReference;
+    values.mBase = ESM::FormKey::content("Oblivion.esm", 7);
+    values.mOwner = ESM4::ActorValueOwner::Player;
+    state.mNativeActorValues.push_back(values);
+    auto& flight = state.mNativeMagicProjectiles[1];
+    state.mNextMagicProjectile = 2;
+    flight.mSource = ESM::FormKey::content("Oblivion.esm", 0x123);
+    flight.mCaster = values.mActor;
+    flight.mCell = state.mPlayer.mCell;
+    flight.mEffectCode = ESM::fourCC("STRP");
+    flight.mModel = "staff.nif";
+    flight.mVelocity = { 0, 1000, 0 };
+    EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()), state);
+    flight.mMagnitude = 1;
+    EXPECT_THROW(state.serializeBinary(), std::invalid_argument);
+    flight.mMagnitude = 0;
+    flight.mCaster = values.mBase;
+    EXPECT_THROW(state.serializeBinary(), std::invalid_argument);
+    flight.mCaster = values.mActor;
+    state.mVersion = 134;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+}
+
 TEST(ESM4RuntimeState, DailyPackageHistoryRoundTripsAndRejectsDanglingOrInvalidDays)
 {
     auto state = makeM14State();
@@ -7408,6 +7436,55 @@ TEST(ESM4RuntimeState, TimedMagicRetainsSeparateApplicationsAndRejectsInvalidLif
     actor.mTimedMagic.clear();
     EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary())
                     .mNativeActorValues.front().mTimedMagic.empty());
+}
+
+TEST(ESM4RuntimeState, CapturedSoulsPreservePendingDeathAcrossSaveAndRestart)
+{
+    auto state = makeState();
+    const auto& ref = state.mReferences.front();
+    state.mNativeActorLife = {{ref.mKey, ref.mBase, ESM4::ActorLifePhase::Dead, 0, {}}};
+    state.mNextDeathEvent = 3;
+    state.mPendingDeathEvents = {{2, ref.mKey, state.mPlayer.mReference, true}};
+    const auto bytes = state.serializeBinary();
+    const auto decoded = ESM4::RuntimeState::deserializeBinary(bytes);
+    ASSERT_EQ(decoded.mPendingDeathEvents.size(), 1u);
+    EXPECT_TRUE(decoded.mPendingDeathEvents.front().mSoulTrapped);
+    EXPECT_EQ(decoded.serializeBinary(), bytes);
+    state.mVersion = 134;
+    EXPECT_ANY_THROW(state.serializeBinary());
+    state.mPendingDeathEvents.front().mSoulTrapped = false;
+    EXPECT_FALSE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mPendingDeathEvents.front().mSoulTrapped);
+}
+
+TEST(ESM4RuntimeState, CapturedSoulsBelongToStacksAndLooseItemsAndCannotBeSilentlyDowngraded)
+{
+    auto state = makeState();
+    auto& stack = state.mPlayer.mInventory.emplace_back();
+    stack.mBase = ESM::FormKey::content("Oblivion.esm", 0x193);
+    stack.mCount = 1;
+    stack.mSoulLevel = 2;
+    auto& loose = state.mReferences.front();
+    loose.mSoulLevel = 4;
+    const auto bytes = state.serializeBinary();
+    const auto decoded = ESM4::RuntimeState::deserializeBinary(bytes);
+    EXPECT_EQ(decoded.mPlayer.mInventory.back().mSoulLevel, 2);
+    EXPECT_EQ(decoded.mReferences.front().mSoulLevel, 4);
+    EXPECT_EQ(decoded.serializeBinary(), bytes);
+    EXPECT_NE(decoded.canonicalJson().find("\"soul_level\":2"), std::string::npos);
+    stack.mSoulLevel = 6;
+    EXPECT_ANY_THROW(state.serializeBinary());
+    stack.mSoulLevel = 2;
+    loose.mSoulLevel = 6;
+    EXPECT_ANY_THROW(state.serializeBinary());
+    loose.mSoulLevel = 4;
+    state.mVersion = 134;
+    EXPECT_ANY_THROW(state.serializeBinary());
+    stack.mSoulLevel = 0;
+    EXPECT_ANY_THROW(state.serializeBinary());
+    loose.mSoulLevel = 0;
+    const auto old = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_EQ(old.mPlayer.mInventory.back().mSoulLevel, 0);
+    EXPECT_EQ(old.mReferences.front().mSoulLevel, 0);
 }
 
 TEST(ESM4RuntimeState, CraftedWeaponPoison105RetainsRemainingLifetimeAndRejectsLoss)

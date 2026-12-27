@@ -243,6 +243,26 @@ namespace MWWorld
         return true;
     }
 
+    std::uint8_t CellRef::getNativeSoulLevel() const
+    {
+        if (const auto* item = std::get_if<ESM::CellRef>(&mCellRef.mVariant))
+            return item->mNativeSoulLevel;
+        return mNativePlacedSoulLevel;
+    }
+
+    void CellRef::setNativeSoulLevel(std::uint8_t level)
+    {
+        if (level > 5 || std::holds_alternative<ESM4::ActorCharacter>(mCellRef.mVariant))
+            throw std::invalid_argument("Invalid native captured soul");
+        if (getNativeSoulLevel() == level)
+            return;
+        if (auto* item = std::get_if<ESM::CellRef>(&mCellRef.mVariant))
+            item->mNativeSoulLevel = level;
+        else
+            mNativePlacedSoulLevel = level;
+        mChanged = true;
+    }
+
     std::optional<float> CellRef::getNativeItemCondition() const
     {
         const auto* ref = std::get_if<ESM::CellRef>(&mCellRef.mVariant);

@@ -1,4 +1,5 @@
 #include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/rules/magicapplication.hpp>
 #include <games/oblivion/input/gamepad.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/enchanting.hpp>
@@ -1714,6 +1715,8 @@ namespace MWMechanics
             PreparedWeaponEnchantment result;
             result.mCharge = captureOblivionPhysicalEnchantmentChargeChange(attacker, item, *charge.mAfter);
             result.mActive = true;
+            if (attacker == player && ESM4::soulTrapStrike(enchantment->mEffects))
+                return result;
             const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
                 : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;
             const auto instantElementalDamage = [&](const ESM4::SpellEffect& effect) -> std::optional<float> {

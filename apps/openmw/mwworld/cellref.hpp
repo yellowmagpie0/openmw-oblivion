@@ -131,6 +131,8 @@ namespace MWWorld
         }
         void setScale(float scale);
 
+        std::uint8_t getNativeSoulLevel() const;
+        void setNativeSoulLevel(std::uint8_t level);
         const ESM::FormKey& getNativeWeaponPoison() const noexcept { return mNativeWeaponPoison; }
         void setNativeWeaponPoison(ESM::FormKey poison)
         {
@@ -398,6 +400,7 @@ namespace MWWorld
         // until the complete native release has committed.
         friend class InventoryStore;
         bool mChanged = false;
+        std::uint8_t mNativePlacedSoulLevel = 0;
         ESM::ReferenceVariant mCellRef;
         // Runtime extras belong to this live REFR instance, never its winning
         // authored record. Native save capture/restore must carry them.

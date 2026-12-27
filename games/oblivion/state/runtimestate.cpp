@@ -1489,6 +1489,8 @@ namespace ESM4
             if (event.mId <= previousEvent || event.mId >= mNextDeathEvent || !lives.contains(event.mActor)
                 || !knownSource(event.mKiller))
                 throw std::runtime_error("Invalid TES4 pending death event identity, order or reference");
+            if (event.mSoulTrapped && (mVersion < SaveVersion::CapturedSouls || event.mActor == mPlayer.mReference))
+                throw std::runtime_error("Invalid pending soul trap");
             previousEvent = event.mId;
         }
         if (mVersion < SaveVersion::PhysicalActions && mPhysicalActions != ActionLedgerState{})
@@ -1883,6 +1885,8 @@ namespace ESM4
         for (const auto& [id, projectile] : mNativeMagicProjectiles)
         {
             projectile.validate();
+            if (projectile.mEffectCode == ESM::fourCC("STRP") && mVersion < SaveVersion::CapturedSouls)
+                throw std::runtime_error("Soul Trap staff projectiles require native save v135");
             if ((projectile.mEffectCode == SpellProjectile && mVersion < SaveVersion::TimedMagic)
                 || (projectile.mSource.isDynamic() && !mPlayerSpellOverrides.contains(projectile.mSource)))
                 throw std::runtime_error("Unknown player spell projectile source");
@@ -2003,6 +2007,9 @@ namespace ESM4
             for (const RuntimeInventoryItem& item : inventory)
             {
                 validateOwnershipExtras(item.mOwnershipRank, item.mOwnershipGlobal, mVersion);
+                if (item.mSoulLevel && (mVersion < SaveVersion::CapturedSouls || item.mSoulLevel > 5
+                    || !item.mWeaponPoison.isNull() || item.mBoundSource))
+                    throw std::runtime_error("Invalid captured soul level");
                 if (item.mNegativeCount && (mVersion < SaveVersion::NegativeInventoryCounts || item.mCount <= 0))
                     throw std::runtime_error("Invalid signed native inventory stack");
                 if (!item.mWeaponPoison.isNull() && (mVersion < SaveVersion::WeaponPoison || !weaponPoisonIdentity(item.mWeaponPoison)
@@ -2143,7 +2150,11 @@ namespace ESM4
             for (const auto extra : {reference.mItemCondition, reference.mItemCharge})
                 if (extra && (mVersion < SaveVersion::PlacedItemState || !std::isfinite(*extra) || *extra < 0))
                     throw std::runtime_error("Invalid TES4 loose item extra or runtime-state version");
-            if ((reference.mItemCondition || reference.mItemCharge || !reference.mWeaponPoison.isNull())
+            if (reference.mSoulLevel && (mVersion < SaveVersion::CapturedSouls || reference.mSoulLevel > 5
+                || !reference.mWeaponPoison.isNull()))
+                throw std::runtime_error("Invalid loose captured soul level");
+            if ((reference.mItemCondition || reference.mItemCharge || !reference.mWeaponPoison.isNull()
+                    || reference.mSoulLevel)
                 && (reference.mActorDrawState || nativeActors.contains(reference.mKey)
                     || lives.contains(reference.mKey) || reference.mKey == mPlayer.mReference))
                 throw std::runtime_error("TES4 actor reference cannot own loose item extras");

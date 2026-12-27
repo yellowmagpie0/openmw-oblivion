@@ -62,6 +62,7 @@ namespace Oblivion
                 && ptr2.getCellRef().getNativeScriptOwner().isNull()
                 && ptr1.getCellRef().getNativeWeaponPoison().isNull()
                 && ptr2.getCellRef().getNativeWeaponPoison().isNull()
+                && ptr1.getCellRef().getNativeSoulLevel() == ptr2.getCellRef().getNativeSoulLevel()
                 && ptr1.getCellRef().getNativeOwnershipGlobal() == ptr2.getCellRef().getNativeOwnershipGlobal()
                 && ptr1.getCellRef().getNativeItemScale() == ptr2.getCellRef().getNativeItemScale();
         }

@@ -305,6 +305,9 @@ namespace MWWorld
                         if (!bow)
                             throw std::runtime_error("Missing bow source for arrow in flight");
                         const auto crafted = OblivionInventory::sharedId(it->second.mBow);
+                        std::optional<ESM::RefId> strike;
+                        if (caster == player && it->second.mEnchanted)
+                            strike = crafted.value_or(ESM::RefId(bow->mId));
                         const auto* ammo = gameWorld.mStore.get<ESM4::Ammunition>().search(it->second.mAmmunition);
                         const bool ignoresResistance = crafted || (bow->mData.flags & 1u) || (ammo->mData.mFlags & 1u);
                         const auto resolved = MWMechanics::resolveOblivionArrowContact(gameWorld, caster, target,
@@ -326,7 +329,7 @@ namespace MWWorld
                             if (!prepared || !prepared->commit()) throw std::runtime_error("stale native arrow contact");
                             notifications.push_back({target, caster, it->second.mAmmunition, it->second.mPoison,
                                 std::move(prepared),
-                                std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f, crafted});
+                                std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f, strike});
                         }
                         catch (...)
                         {

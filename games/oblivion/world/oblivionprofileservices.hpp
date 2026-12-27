@@ -50,6 +50,7 @@ namespace MWWorld
         static std::optional<ESM4::InventoryItemDefinition> itemDefinition(
             const ESMStore& store, const ESM::RefId& id, const World* world = nullptr);
         static ESM::RefId sharedItemId(const ESMStore& store, const ESM::RefId& nativeId);
+        static void validateCapturedSoul(const ESMStore& store, const ESM::RefId& id, std::uint8_t level);
         static void validateWeaponPoison(const ESMStore& store, const ESM::RefId& weapon,
             const ESM::FormKey& poison, const ESMStore* incoming = nullptr);
         static bool isCraftedWeaponPoison(const ESMStore& store, const ESM::FormKey& poison,

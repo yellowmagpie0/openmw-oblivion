@@ -11,7 +11,10 @@ namespace ESM4
     namespace
     {
         using ESM::fourCC;
-        enum class Action { None, Damage, Restore, Raise, Lower, Light, CurePoison, CureParalysis, CureDisease, Dispel, Fear };
+        enum class Action
+        {
+            None, Damage, Restore, Raise, Lower, Light, CurePoison, CureParalysis, CureDisease, Dispel, Fear, SoulTrap
+        };
         struct Operation
         {
             Action mAction = Action::None;
@@ -91,6 +94,7 @@ namespace ESM4
                 case fourCC("DSPL"): return { Action::Dispel };
                 case fourCC("TURN"):
                 case fourCC("DEMO"): return { Action::Fear, 0xffffffffu };
+                case fourCC("STRP"): return { Action::SoulTrap, 0xffffffffu, true };
                 default: return {};
             }
         }
@@ -171,7 +175,27 @@ namespace ESM4
         const auto action = operation(code, code == fourCC("DGSK") || code == fourCC("DRSK")
             || code == fourCC("ABSK") ? AV::Armorer : AV::Strength).mAction;
         return action == Action::Damage || action == Action::Lower || action == Action::Fear || code == fourCC("BRDN")
-            || code == fourCC("PARA") || code == fourCC("SLNC");
+            || action == Action::SoulTrap || code == fourCC("PARA") || code == fourCC("SLNC");
+    }
+
+    bool hasSoulTrap(const RuntimeActorValues& recipient)
+    {
+        return std::ranges::any_of(recipient.mTimedMagic, [](const TimedMagic& effect) {
+            return effect.mCode == fourCC("STRP") && effect.mMagnitude > 0
+                && (effect.mOrigin == MagicOrigin::Spell || effect.mOrigin == MagicOrigin::Scroll
+                    || effect.mOrigin == MagicOrigin::Strike);
+        });
+    }
+
+    bool soulTrapStrike(std::span<const SpellEffect> effects)
+    {
+        // The elemental damage and trap on a soul weapon belong to the same
+        // application. Do not also charge or deal instant damage on contact.
+        return std::ranges::any_of(effects, [](const SpellEffect& effect) {
+            return effect.mId == fourCC("STRP") && effect.mDuration;
+        }) && std::ranges::all_of(effects, [](const SpellEffect& effect) {
+            return effect.mRange == SpellEffect::Touch && supportsTimedMagic(effect);
+        });
     }
 
     bool retreatsFromPlayerMagic(const RuntimeActorValues& recipient, bool undead, int level)

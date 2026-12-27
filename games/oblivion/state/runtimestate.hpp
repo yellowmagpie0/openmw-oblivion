@@ -94,7 +94,7 @@ namespace ESM4
     // v126 retains the remaining duration of running scripted self effects.
     // v127 retains scripted cell ownership changes.
     // v128 retains interior resets until the next cell load.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 134;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 135;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -156,6 +156,9 @@ namespace ESM4
 
         // Signed stock uses the same positive physical quantity in menus and transfers.
         bool mNegativeCount = false;
+        // Zero keeps the SLGM record's original soul. A captured soul belongs
+        // to the individual stack and never changes the base item.
+        std::uint8_t mSoulLevel = 0;
 
         friend bool operator==(const RuntimeInventoryItem&, const RuntimeInventoryItem&) = default;
     };
@@ -188,6 +191,7 @@ namespace ESM4
         ESM::FormKey mOwnershipGlobal = {};
 
         DropRelations mDropRelations; // v47; older saves do not replace live relation extras.
+        std::uint8_t mSoulLevel = 0;
 
         friend bool operator==(const RuntimeReferenceState&, const RuntimeReferenceState&) = default;
     };
@@ -1034,6 +1038,8 @@ namespace ESM4
         std::uint64_t mId = 0;
         ESM::FormKey mActor;
         ESM::FormKey mKiller;
+        // The effect can expire before the script phase consumes this death.
+        bool mSoulTrapped = false;
 
         friend bool operator==(const RuntimeActorDeathEvent&, const RuntimeActorDeathEvent&) = default;
     };
