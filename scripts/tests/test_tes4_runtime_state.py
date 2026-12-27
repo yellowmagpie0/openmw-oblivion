@@ -2101,6 +2101,26 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         self.assertEqual(restored["package_type"], 255)
         self.assertEqual(restored["procedure"], 0)
 
+    def test_m14_previous_rider_can_remember_the_players_mount(self) -> None:
+        state = make_state()
+        state["schema_version"] = 5
+        state["ai_rng_state"] = 1
+        horse = "content:oblivion.esm:03f6fd"
+        previous = dict(horse=horse, rider="content:oblivion.esm:0293f8",
+                        owner="null", last_ridden=horse, mounted=False)
+        player = dict(previous, rider="dynamic:player:0000000000000001", mounted=True)
+        state["mounts"] = [previous, player]
+        for mounted in (True, False):
+            player["mounted"] = mounted
+            saved = state_io.decode_payload(state_io.encode_payload(state))
+            self.assertEqual(saved["mounts"], state["mounts"])
+        previous["mounted"] = player["mounted"] = True
+        with self.assertRaisesRegex(state_io.RuntimeStateError, "duplicate"):
+            state_io.encode_payload(state)
+        previous.update(mounted=False, rider=player["rider"])
+        with self.assertRaisesRegex(state_io.RuntimeStateError, "duplicate"):
+            state_io.encode_payload(state)
+
     def test_m14_rejects_non_reciprocal_mounted_actor_state(self) -> None:
         state = make_state()
         state["schema_version"] = 5

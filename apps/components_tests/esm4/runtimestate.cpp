@@ -481,6 +481,27 @@ namespace
         EXPECT_EQ(restored.mActorAi.front().mPackageType, ESM4::AIPackageType::Unknown);
     }
 
+    TEST(ESM4RuntimeState, lastRiddenHistorySurvivesTakingAnotherActorsHorse)
+    {
+        auto state = makeState();
+        state.mAiRngState = 1;
+        const auto horse = ESM::FormKey::content("Oblivion.esm", 0x3f6fd);
+        const auto previous = ESM::FormKey::content("Oblivion.esm", 0x293f8);
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        state.mMounts = { { horse, previous, {}, horse, false }, { horse, player, {}, horse, true } };
+        for (const bool mounted : {true, false})
+        {
+            state.mMounts[1].mMounted = mounted;
+            const auto restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+            EXPECT_EQ(restored.mMounts, state.mMounts);
+        }
+        state.mMounts[0].mMounted = state.mMounts[1].mMounted = true;
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+        state.mMounts[0].mMounted = false;
+        state.mMounts[0].mRider = player;
+        EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    }
+
     TEST(ESM4RuntimeState, rejectsNonReciprocalMountedActorState)
     {
         ESM4::RuntimeState state = makeState();

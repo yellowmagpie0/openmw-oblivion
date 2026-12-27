@@ -615,20 +615,20 @@ def _validate_ai(state: dict[str, Any]) -> None:
     for leader in sorted(edges):
         visit(leader)
 
-    horses: set[str] = set()
+    # A previous rider's XHRS history does not occupy the saddle.
+    occupied_horses: set[str] = set()
     riders: set[str] = set()
-    mount_pairs: set[tuple[str, str]] = set()
     for relation in state.get("mounts", []):
         horse, rider = str(relation.get("horse", "null")), str(relation.get("rider", "null"))
+        mounted = bool(relation.get("mounted", False))
         if (horse == "null" or rider == "null" or horse == rider
-                or (horse, rider) in mount_pairs or horse in horses or rider in riders):
+                or (mounted and horse in occupied_horses) or rider in riders):
             raise RuntimeStateError("Invalid or duplicate TES4 mount relation")
-        mount_pairs.add((horse, rider))
-        horses.add(horse)
         riders.add(rider)
         horse_state = actor_ai_by_key.get(horse)
         rider_state = actor_ai_by_key.get(rider)
-        if bool(relation.get("mounted", False)):
+        if mounted:
+            occupied_horses.add(horse)
             if ((horse_state is not None and str(horse_state.get("rider", "null")) != rider)
                     or (rider_state is not None and str(rider_state.get("mount", "null")) != horse)):
                 raise RuntimeStateError("TES4 mounted relation is not reciprocal in actor AI state")

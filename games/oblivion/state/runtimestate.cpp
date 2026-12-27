@@ -2361,14 +2361,16 @@ namespace ESM4
                 if (hasCycle(leader))
                     throw std::runtime_error("TES4 companion relations contain a cycle");
 
-            std::set<std::pair<ESM::FormKey, ESM::FormKey>> mountPairs;
-            std::set<ESM::FormKey> horses;
+            // ACHR.XHRS records the actor's last horse. Its previous rider
+            // keeps that history even if the player subsequently takes it.
+            // Only the current occupant has an exclusive claim to the saddle.
+            std::set<ESM::FormKey> occupiedHorses;
             std::set<ESM::FormKey> riders;
             for (const RuntimeMountRelation& relation : mMounts)
             {
                 if (relation.mHorse.isNull() || relation.mRider.isNull() || relation.mHorse == relation.mRider
-                    || !mountPairs.emplace(relation.mHorse, relation.mRider).second
-                    || !horses.insert(relation.mHorse).second || !riders.insert(relation.mRider).second)
+                    || (relation.mMounted && !occupiedHorses.insert(relation.mHorse).second)
+                    || !riders.insert(relation.mRider).second)
                     throw std::runtime_error("Invalid or duplicate TES4 mount relation");
 
                 const auto horse = actorAiByKey.find(relation.mHorse);
