@@ -24,6 +24,13 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 78 passed the reception but Baurus stalled near the wheel
+at (4337, 3643) on both Sluice saves. Passing him on either side
+alone failed. After waiting he reached the exit with the intervening
+gate closed. In 810 Bendu opened it but died to a fourth mudcrab.
+Runs 811 and 812 cleared that crab before the bend and verified
+Works with Baurus on the first attempt from both Sluice saves.
+
 Run 804 then missed the gate exchange three times. Waiting one
 in-game hour outside once stage 35 starts gave Jauffre time to take
 his post. Runs 805 and 806 verified stage 36 before 40 and the full

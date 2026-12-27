@@ -79,13 +79,14 @@ class DeliveryTest(unittest.TestCase):
     def test_works_passes_baurus_only_if_he_is_still_at_the_wheel(self):
         from unittest.mock import Mock, patch
         transition = f'actor={form(0x32A17)} package={form(0x22B8F)} reason=door-transition-complete'
-        for x, y, crossed, detour in [(4164,3714,False,True), (4368,3725,False,False),
+        for x, y, crossed, detour in [(4164,3714,False,True), (4337,3639,False,True),
+                                      (4337,3646,False,True), (4368,3725,False,False),
                                       (4100,3200,False,False), (4164,3714,True,False)]:
             with self.subTest(x=x, y=y, crossed=crossed), patch.object(course.time, 'sleep'), patch.object(
                     course, 'defeated_on_load', side_effect=StopIteration) as loaded:
                 g = Mock()
                 g.since.side_effect = [''] * 6 + [transition if crossed else '', transition]
-                g.wait.side_effect = [None, (None, 'true'), (None, str(x), str(y)), None]
+                g.wait.side_effect = [None, (None, 'true'), (None, str(x), str(y)), (None, str(y)), None]
                 with self.assertRaises(StopIteration):
                     course.works(g)
                 loaded.assert_called_once_with(g)
@@ -93,6 +94,23 @@ class DeliveryTest(unittest.TestCase):
                 if detour:
                     self.assertEqual(g.walk.call_args.args[0][-1], (4760,3710,5406))
                 self.assertEqual(g.move.call_args_list[-1].args[0], 'locate 032a17' if crossed else 'approach 032a17')
+
+    def test_open_the_gate_if_baurus_has_already_reached_the_exit(self):
+        from unittest.mock import Mock, patch, call
+        g = Mock()
+        g.since.return_value = ''
+        g.wait.side_effect = [None, (None, 'true'), (None, '4337', '3643'), (None, '-306'), None]
+        with patch.object(course.time, 'sleep'), patch.object(course, 'defeated_on_load',
+                return_value={form(0x6AF1B), form(0x6B60C)}), patch.object(course, 'fight_with_allies') as fight, \
+                patch.object(course, 'follow_baurus') as follow, patch.object(course, 'regroup_in_works'), \
+                patch.object(course, 'cross'):
+            course.works(g)
+        g.rest.assert_called_once_with(1, optional=True)
+        g.move.assert_any_call('use 06aed7')
+        g.wait.assert_any_call(g.move.return_value, 'result=animated ref=' + form(0x6AED7))
+        self.assertEqual(fight.call_args_list, [call(g, form(0x6AF1A), 20), call(g, form(0x6AF1D), 20)])
+        follow.assert_called_once()
+        g.save.assert_called_once_with('Works')
 
     def test_works_stops_for_attacking_crab(self):
         from unittest.mock import Mock, patch

@@ -900,6 +900,7 @@ def works(g):
         g.key('f')
         time.sleep(.8)
     transition = re.compile('actor=' + FORM + '032a17 package=' + FORM + '022b8f .*reason=door-transition-complete')
+    ahead = False
     for attempt in range(100):
         if transition.search(g.since(0)):
             break
@@ -910,12 +911,26 @@ def works(g):
             if transition.search(g.since(0)):
                 break
             loc = g.wait(mark, r'Course location ImperialSewersElvenGardens01 \(([-.0-9]+), ([-.0-9]+),')
-            if float(loc[1]) < 4250 and float(loc[2]) > 3500:
+            x, y = float(loc[1]), float(loc[2])
+            if (x < 4250 and y > 3500) or math.hypot(x - 4337, y - 3643) < 45:
                 g.walk([(4280,3585,5423), (4500,3716,5406), (4760,3710,5406)])
+                if x >= 4250:
+                    g.rest(1, optional=True)
+                    # After waiting, Baurus can be at the far exit while
+                    # the intermediate gate is still closed behind him.
+                    mark = g.move('locate 032a17')
+                    loc = g.wait(mark, r'Course location ImperialSewersElvenGardens01 \([-.0-9]+, ([-.0-9]+),')
+                    if float(loc[1]) < 0:
+                        g.walk([(4940,3409,5406), (4960,2740,5404), (4970,2280,5404)])
+                        mark = g.move('use 06aed7')
+                        g.wait(mark, 'result=animated ref=' + FORM + '06aed7')
+                        ahead = True
+                        break
                 time.sleep(4)
         g.move('approach 032a17', 35, interrupt=transition)
         time.sleep(1)
-    g.wait(0, transition.pattern)
+    if not ahead:
+        g.wait(0, transition.pattern)
     pos = g.mark()
     # Other actors can clear the passage before the wheel checkpoint.
     defeated = defeated_on_load(g)
@@ -927,7 +942,14 @@ def works(g):
         g.move('approach 06af1b', 45, interrupt=death)
         fight_with_allies(g, crab, 20)
         g.move('trek 4957 2850 5423', 35)
-    g.walk(route('works'))
+    if ahead:
+        path = route('works')
+        g.walk(path[:3])
+        if form(0x6AF1A) not in defeated:
+            fight_with_allies(g, form(0x6AF1A), 20)
+        g.walk(path[3:])
+    else:
+        g.walk(route('works'))
     if form(0x6AF1D) not in defeated:
         fight_with_allies(g, form(0x6AF1D), 20)
     # Stay within sight until Baurus rounds the corner after the fight.
