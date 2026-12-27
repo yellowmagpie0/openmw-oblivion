@@ -210,7 +210,7 @@ namespace
         auto archive = Resource::makeOblivionUiArchive(vfs);
         VFS::FileMap files;
         archive->listResources(files);
-        ASSERT_EQ(files.size(), 128);
+        ASSERT_EQ(files.size(), 129);
         for (const auto& [path, file] : files)
             EXPECT_THROW(file->open(), std::runtime_error) << path.value();
         EXPECT_FALSE(archive->contains(VFS::Path::NormalizedView("textures/missing-mod.dds")));
@@ -223,12 +223,14 @@ namespace
         TestingOpenMW::VFSTestFile override("mod texture");
         TestingOpenMW::VFSTestFile icon("native icon");
         TestingOpenMW::VFSTestFile mask("native mask");
+        TestingOpenMW::VFSTestFile marker("native marker");
         vfs.addArchive(Resource::makeOblivionUiArchive(vfs));
         VFS::FileMap files;
         files.emplace(VFS::Path::Normalized("textures/target.dds"), &override);
         files.emplace(VFS::Path::Normalized("textures/menus/icons/weapons/handtohand.dds"), &icon);
         files.emplace(VFS::Path::Normalized("textures/menus/misc/cursor.dds"), &icon);
         files.emplace(VFS::Path::Normalized("textures/menus/focus/focus_center_x4.dds"), &mask);
+        files.emplace(VFS::Path::Normalized("textures/menus/dialog/dialog_selection_cut.dds"), &marker);
         vfs.addArchive(std::make_unique<Overlay>(std::move(files)));
         vfs.buildIndex();
         const auto read = [&vfs](VFS::Path::NormalizedView path) {
@@ -239,6 +241,7 @@ namespace
         EXPECT_EQ(read(VFS::Path::NormalizedView("icons/k/stealth_handtohand.dds")), "native icon");
         EXPECT_EQ(read(VFS::Path::NormalizedView("textures/tx_cursor.dds")), "native icon");
         EXPECT_EQ(read(VFS::Path::NormalizedView("textures/menus/shared/shared_white.dds")), "native mask");
+        EXPECT_EQ(read(VFS::Path::NormalizedView("textures/dialog/dialog_selection_cut.dds")), "native marker");
         EXPECT_TRUE(vfs.exists(VFS::Path::NormalizedView("textures/menu_bar_gray.dds")));
         EXPECT_THROW(read(VFS::Path::NormalizedView("textures/unknown.dds")), std::runtime_error);
     }

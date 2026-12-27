@@ -61,13 +61,14 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, failure):
                 ui.inspect_pages(Path(), "wide", True)
 
-    def test_each_run_requires_text_measurements_and_rejects_clipped_labels(self):
+    def test_each_run_requires_measurements_and_rejects_clipped_labels_and_missing_images(self):
         for run, extra in ((ui.build_scenario("wide", False), "questaddedmenu"),
                            (ui.build_scenario("standard", True), "mainmenu"),
                            (ui.build_controller_scenario("wide"), "xcontrolsmenu"),
                            (ui.build_focus_scenario("scaled"), "magicpopupmenu")):
             self.assertEqual(run["environment"]["OPENMW_OBLIVION_UI_AUDIT"], "1")
             self.assertIn("TES4 UI text overflow", run["forbidden_log"])
+            self.assertIn("TES4 UI missing image", run["forbidden_log"])
             required = " ".join(run["expected_log"])
             for menu in ("statsmenu", "inventorymenu", "magicmenu", "mapmenu", extra):
                 self.assertIn("TES4 UI text check: menu=" + menu + " labels=", required)

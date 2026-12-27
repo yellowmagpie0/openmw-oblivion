@@ -10,6 +10,7 @@
 #include <format>
 #include <ios>
 #include <map>
+#include <set>
 
 #include <MyGUI_Button.h>
 #include <MyGUI_FontManager.h>
@@ -55,6 +56,8 @@ namespace Oblivion::Ui
             const bool mAuditText = std::getenv("OPENMW_OBLIVION_UI_AUDIT") != nullptr;
             bool mAuditPending = false;
             std::array<int, 4> mLastAudit{};
+            std::map<const Tile*, std::string> mMissingImages;
+            std::set<std::pair<std::string, std::string>> mReportedImages;
             std::map<std::pair<std::string, std::string>, std::string> mInputs;
             float mScale = 1;
             int mWidth = 0;
@@ -69,6 +72,13 @@ namespace Oblivion::Ui
                 mAuditPending = false;
                 int count = 0;
                 int images = 0;
+                for (const auto& [tile, path] : mMissingImages)
+                {
+                    const auto name = TileMenu::name(*tile);
+                    if (mReportedImages.emplace(name, path).second)
+                        Log(Debug::Info) << "TES4 UI missing image: menu=" << TileMenu::name(mMenu.root())
+                                         << " tile=" << name << " file=" << path;
+                }
                 for (const auto& [tile, widget] : mWidgets)
                 {
                     if (!widget->getInheritedVisible())
@@ -282,7 +292,11 @@ namespace Oblivion::Ui
                 if (!path.value().starts_with("textures/") && !path.value().starts_with("icons/"))
                     path = VFS::Path::Normalized("textures/" + std::string(path.value()));
                 if (!mVfs.exists(path))
+                {
+                    if (mAuditText)
+                        mMissingImages[&tile] = path.value();
                     return false;
+                }
                 auto& current = mTextures[&tile];
                 if (current != path.value())
                 {
@@ -678,6 +692,8 @@ namespace Oblivion::Ui
                         break;
                     }
                 }
+                if (mAuditText)
+                    mMissingImages.clear();
                 draw(mMenu.root(), 0, 0, true, { 0, 0, width / mScale, height / mScale });
                 mAuditPending = mAuditText;
                 mRendering = false;
