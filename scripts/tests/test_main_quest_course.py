@@ -1913,6 +1913,18 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(march.call_args_list[1].args[1], course.route('ramp'))
             g.save.assert_called_once_with('Ramp')
 
+    def test_plaza_waits_for_savlians_last_recovery(self):
+        from unittest.mock import Mock, call, patch
+        down = 'recovery body admitted: actor=' + course.SAVLIAN + ' state=4 restored=0'
+        up = 'essential recovery completed: actor=' + course.SAVLIAN + ' phase=0'
+        for trace, pending in [('', False), (down + up, False), (down + up + down, True)]:
+            g = Mock()
+            g.since.return_value = trace + ''.join(f'actor={ref} killer=guard ' for ref in course.ATTACKERS)
+            with patch.object(course.time, 'sleep'):
+                course.plaza(g)
+            self.assertEqual(call(g.mark.return_value, up, 60) in g.wait.call_args_list, pending)
+            g.save.assert_called_once_with('Cleared')
+
     def test_plaza_stays_below_the_wall_when_the_patrol_is_in_the_square(self):
         from unittest.mock import Mock, call, patch
         for x, z, climb in [('-144463', '11559', False), ('-145318', '11627', True),

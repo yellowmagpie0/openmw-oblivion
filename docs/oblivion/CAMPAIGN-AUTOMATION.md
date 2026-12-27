@@ -24,6 +24,14 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 81 stopped on the plaza check after 17 chapters. All six
+attackers were dead, but Savlian was unconscious for the third time.
+The saved log reproduced the pending recovery check. Run 818 verified
+Cleared and the chapel on attempt one without a knockdown. All 341
+focused tests passed. The broad Python gate in dark-auto-python66
+reported 20 fixture errors and three HUD and input failures outside
+the campaign tests (1,031 tests total).
+
 Main CTest 80 automatically replayed Defense to recover Amulet. A
 diagnostic screenshot timeout then masked the retryable approach
 timeout in Drain. Run 817 injected both failures on the first attempt

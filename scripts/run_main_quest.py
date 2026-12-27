@@ -416,6 +416,12 @@ def plaza(g):
         clear(roof)
     g.wait(0, 'setstage quest=' + FORM + '0224d8 stage=80', 100)
     g.key('f')
+    # Savlian can be knocked unconscious again just before the last kill.
+    mark = g.mark()
+    trace = g.since(0)
+    recovered = 'essential recovery completed: actor=' + SAVLIAN + ' phase=0'
+    if trace.rfind('recovery body admitted: actor=' + SAVLIAN + ' state=4') > trace.rfind(recovered):
+        g.wait(mark, recovered, 60)
     g.shot('cleared')
     g.save('Cleared')
 
