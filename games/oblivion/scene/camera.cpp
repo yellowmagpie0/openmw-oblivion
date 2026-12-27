@@ -56,24 +56,41 @@ namespace MWRender
             front = toPlayer;
 
         // Find room in front of the face without moving either participant.
-        const auto* physics = MWBase::Environment::get().getWorld()->getRayCasting();
-        const float distance = std::clamp((head.z() - position.pos[2]) * 0.36f, 27.f, 44.f);
-        const osg::Vec3f side(front.y(), -front.x(), 0.f);
-        const float nearSide = side * toPlayer >= 0.f ? 1.f : -1.f;
-        for (const float angle : { 0.f, nearSide * 0.65f, -nearSide * 0.65f })
-        {
-            const osg::Vec3f direction = front * std::cos(angle) + side * std::sin(angle);
-            osg::Vec3f eye = head + direction * distance + osg::Vec3f(0.f, 0.f, 2.f);
+        MWBase::World* world = MWBase::Environment::get().getWorld();
+        const auto* physics = world->getRayCasting();
+        const osg::Vec3f up(0.f, 0.f, 1.f);
+        const auto portrait = [&](osg::Vec3f direction, float distance) {
+            direction.normalize();
+            osg::Vec3f eye = head + direction * distance;
             const auto obstacle = physics->castSphere(head, eye, 5.f, mCollisionType);
             if (obstacle.mHit)
                 eye = obstacle.mHitPos + obstacle.mHitNormal * 5.f;
             if ((eye - head) * direction < distance * 0.6f
                 || physics->castRay(head, eye, { speaker, mTrackingPtr }, {}, MWPhysics::CollisionType_Actor).mHit)
-                continue;
+                return false;
             // Leave the lower half of the frame for the response pane.
-            const osg::Vec3f focus = head - osg::Vec3f(0.f, 0.f, (eye - head).length() * 0.14f);
-            mDialogueView = osg::Matrixf::lookAt(eye, focus, osg::Vec3f(0.f, 0.f, 1.f));
-            return;
+            const osg::Vec3f focus = head - up * ((eye - head).length() * 0.14f);
+            mDialogueView = osg::Matrixf::lookAt(eye, focus, up);
+            return true;
+        };
+        if (const auto* native = dynamic_cast<const MWWorld::World*>(world);
+            native && MWWorld::Game::getSleeping(*native, speaker.getCellRef().getFormKey(), speaker) == 3)
+        {
+            // Bed markers describe the direction of the bed. A sleeper may
+            // face across it, so use the animated head's forward axis and
+            // look down from above the pillow without disturbing the pose.
+            auto face = world->getActorHeadTransform(speaker).getRotate() * osg::Vec3f(0.f, 1.f, 0.f);
+            face.z() = 0.f;
+            if (face.normalize() > 0.15f)
+                for (const float height : { 0.4f, 0.85f, 1.5f })
+                    if (portrait(face + up * height, 42.f))
+                        return;
         }
+        const float distance = std::clamp((head.z() - position.pos[2]) * 0.36f, 27.f, 44.f);
+        const osg::Vec3f side(front.y(), -front.x(), 0.f);
+        const float nearSide = side * toPlayer >= 0.f ? 1.f : -1.f;
+        for (const float angle : { 0.f, nearSide * 0.65f, -nearSide * 0.65f })
+            if (portrait(front * std::cos(angle) + side * std::sin(angle) + up * (2.f / distance), distance))
+                return;
     }
 }
