@@ -13,6 +13,7 @@
 #include <components/esm4/loadingr.hpp>
 #include "itemdetails.hpp"
 #include "characterdata.hpp"
+#include "playerstatistics.hpp"
 #include "preferences.hpp"
 #include "locktext.hpp"
 #include <games/oblivion/world/oblivionprofileservices.hpp>
@@ -475,6 +476,9 @@ namespace Oblivion
             },
             .mStatus = status,
             .mUseIsCrime = useIsCrime,
+            .mCrimeMessage = [](const MWBase::World& world, int bounty) {
+                return Ui::crimeMessage(world.getStore(), bounty);
+            },
         };
         return rules;
     }

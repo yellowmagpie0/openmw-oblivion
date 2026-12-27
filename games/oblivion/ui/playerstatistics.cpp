@@ -89,7 +89,28 @@ namespace Oblivion::Ui
                     return word(screen->mDescription, key);
                 return {};
             }
+
+            std::string bounty() const
+            {
+                const auto* note = record<ESM4::Book>(0xb073d);
+                return note ? word(note->mFullName, "Bounty") : std::string{};
+            }
         };
+    }
+
+    std::string crimeMessage(const MWWorld::ESMStore& store, int bounty)
+    {
+        if (auto message = textSetting(store, "sCrimeMessage"); !message.empty())
+            return message;
+        auto label = textSetting(store, "sMiscBounty");
+        if (label.empty())
+        {
+            label = Labels{ store }.bounty();
+            if (label.empty())
+                return {};
+            label += ':';
+        }
+        return label + ' ' + std::to_string(bounty);
     }
 
     PlayerStatistics playerStatistics(MWWorld::World& world, const MWGui::MenuView& menu)
@@ -131,8 +152,7 @@ namespace Oblivion::Ui
         const auto bounty = [&](bool isles) {
             return values && values->mBounty ? ESM4::queryCrimeBounty(*values->mBounty, true, isles) : 0.f;
         };
-        const auto* note = text.record<ESM4::Book>(0xb073d);
-        const auto bountyWord = note ? word(note->mFullName, "Bounty") : std::string{};
+        const auto bountyWord = text.bounty();
         add("sMiscBounty", bounty(false), bountyWord);
         if (store.findEsm4FormKey("SEWorld"))
             add("sMiscSEBounty", bounty(true), {});

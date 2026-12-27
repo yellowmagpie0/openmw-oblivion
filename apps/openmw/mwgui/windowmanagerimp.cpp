@@ -30,6 +30,7 @@
 
 #include <components/fontloader/fontloader.hpp>
 #include "menuassets.hpp"
+#include "presentationrules.hpp"
 #include "gameplayermenu.hpp"
 #include "gamewindow.hpp"
 #include "gamedialog.hpp"
@@ -1391,7 +1392,17 @@ namespace MWGui
         if (currentBounty != mRuntime->mPlayerBounty)
         {
             if (mRuntime->mPlayerBounty >= 0 && currentBounty > mRuntime->mPlayerBounty)
-                messageBox("#{sCrimeMessage}");
+            {
+                auto& world = *MWBase::Environment::get().getWorld();
+                if (const auto* rules = presentationRules(world); rules && rules->mCrimeMessage)
+                {
+                    auto message = rules->mCrimeMessage(world, currentBounty);
+                    if (!message.empty())
+                        showHudEvent(HudEventKind::Loss, std::move(message));
+                }
+                else
+                    messageBox("#{sCrimeMessage}");
+            }
 
             mRuntime->mPlayerBounty = currentBounty;
         }

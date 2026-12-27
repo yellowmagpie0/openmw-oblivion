@@ -1,6 +1,7 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/ui/characterdata.hpp>
+#include <games/oblivion/ui/playerstatistics.hpp>
 #include "apps/openmw/mwlua/luamanagerimp.hpp"
 #include "oblivionworldfixture.hpp"
 
@@ -35,6 +36,29 @@
 
 namespace
 {
+    TEST(OblivionPlayerStatistics, CrimeNoticeUsesInstalledWordingAndNeverPrintsAnUnresolvedKey)
+    {
+        MWWorld::ESMStore store;
+        EXPECT_TRUE(Oblivion::Ui::crimeMessage(store, 250).empty());
+        ESM4::Book note{};
+        note.mId = { 0xb073d, 0 };
+        note.mFullName = "Bounty";
+        store.getWritable<ESM4::Book>().insertStatic(note, ESM::FormKey::content("Oblivion.esm", 0xb073d));
+        EXPECT_EQ(Oblivion::Ui::crimeMessage(store, 250), "Bounty: 250");
+
+        ESM4::GameSetting setting{};
+        setting.mId = { 0x810, 1 };
+        setting.mEditorId = "sMiscBounty";
+        setting.mData = std::string("Prime :");
+        store.getWritable<ESM4::GameSetting>().insertStatic(setting, ESM::FormKey::content("test.esp", 0x810));
+        EXPECT_EQ(Oblivion::Ui::crimeMessage(store, 40), "Prime : 40");
+        setting.mId = { 0x811, 1 };
+        setting.mEditorId = "sCrimeMessage";
+        setting.mData = std::string("Crime signalé");
+        store.getWritable<ESM4::GameSetting>().insertStatic(setting, ESM::FormKey::content("test.esp", 0x811));
+        EXPECT_EQ(Oblivion::Ui::crimeMessage(store, 40), "Crime signalé");
+    }
+
     TEST(OblivionSkillLabels, UsesSkillAndLocalizedRecordsOnAllPages)
     {
         MWWorld::ESMStore store;

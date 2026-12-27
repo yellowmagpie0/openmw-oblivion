@@ -48,6 +48,7 @@ namespace MWGui
         std::string (*mTravelPrompt)(const MWBase::World&, std::string_view) = nullptr;
         void (*mStatus)(MWBase::World&, MenuView&) = nullptr;
         bool (*mUseIsCrime)(MWBase::World&, const MWWorld::Ptr&) = nullptr;
+        std::string (*mCrimeMessage)(const MWBase::World&, int bounty) = nullptr;
     };
 
     inline const PresentationRules* presentationRules(const MWBase::World& world)
