@@ -1,5 +1,7 @@
 #include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/state/miscstats.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/maintenance.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
@@ -37,6 +39,11 @@ namespace MWWorld
         // cleanup live, but only spend a bound spell's lifetime in game time.
         MWWorld::Game::advanceBoundEquipment(mWorld, mWorld.getTimeManager()->isPaused() ? 0.0 : secondsPassed);
         update(secondsPassed);
+        dispatchDeathEvents();
+    }
+
+    void OblivionScriptManager::dispatchDeathEvents()
+    {
         if (mWorld.runtimeStorage()->mDispatchingOblivionDeathEvents)
             return;
         mWorld.runtimeStorage()->mDispatchingOblivionDeathEvents = true;
@@ -51,12 +58,23 @@ namespace MWWorld
                 // Consumption precedes loot and callback execution. Callback-created
                 // deaths append behind existing work; callback saves cannot
                 // replay this event after a restart.
-                if (event->mSoulTrapped)
-                    if (const auto* life = MWMechanics::combatService(mWorld)->findActorLife(event->mActor);
-                        life && life->mPhase == ESM4::ActorLifePhase::Dead)
+                const auto player = ESM::FormKey::dynamic("player", 1);
+                const bool playerKill = event->mKiller == player && event->mActor != player;
+                if (const auto* life = MWMechanics::combatService(mWorld)->findActorLife(event->mActor);
+                    life && life->mPhase == ESM4::ActorLifePhase::Dead)
+                {
+                    if (playerKill)
+                    {
+                        if (mStore.search<ESM4::Npc>(life->mBase))
+                            ESM4::incrementPlayerStat(activeSnapshot(mWorld), ESM4::MiscStat::PeopleKilled);
+                        else if (mStore.search<ESM4::Creature>(life->mBase))
+                            ESM4::incrementPlayerStat(activeSnapshot(mWorld), ESM4::MiscStat::CreaturesKilled);
+                    }
+                    if (event->mSoulTrapped)
                         captureSoul(mWorld, life->mBase);
+                }
                 addDeathItems(event->mActor);
-                if (event->mKiller == ESM::FormKey::dynamic("player", 1) && event->mKiller != event->mActor)
+                if (playerKill)
                     MWWorld::Game::recordPlayerFactionOffense(mWorld, event->mActor, ESM4::FactionFlag::PlayerMurder);
                 if (isPlayerMurder(*event))
                     notifyPlayerMurder();

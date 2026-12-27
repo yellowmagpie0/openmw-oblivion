@@ -84,6 +84,7 @@ namespace MWWorld
         // Full script phase including bound equipment and queued death callbacks.
         void runPhase(double secondsPassed);
         void update(double secondsPassed);
+        void dispatchDeathEvents();
         void usePrisonBed(const Ptr& bed);
         void usePrisonDoor(const Ptr& door);
         class PreparedItemScriptTransfer

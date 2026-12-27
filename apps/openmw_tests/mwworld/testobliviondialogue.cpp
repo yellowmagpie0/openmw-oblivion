@@ -1077,6 +1077,28 @@ TEST(OblivionDialogueMenu, AbsentTrespassPackageRejectsWarningGreetings)
     }
 }
 
+TEST(OblivionPlayerStatistics, CreditOnlyThePlayersOwnKillAndConsumeItOnce)
+{
+    for (bool killedByPlayer : { false, true })
+    {
+        MenuFixture f;
+        auto& world = f.mFixture.mWorld;
+        TestingOpenMW::readNativeSnapshot(f.mFixture, MWWorld::Game::captureRuntimeState(world));
+        ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+        auto& scripts = *MWWorld::scriptHost(world);
+        const auto killer = killedByPlayer ? ESM::FormKey::dynamic("player", 1) : ESM::FormKey{};
+        ASSERT_TRUE(MWWorld::Game::killActor(world, f.mActor, killer));
+        scripts.dispatchDeathEvents();
+        scripts.dispatchDeathEvents();
+        EXPECT_EQ(scripts.playerMiscStat(5), 0u);
+        ASSERT_EQ(scripts.playerMiscStat(6), killedByPlayer ? 1u : 0u);
+        const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+        EXPECT_TRUE(saved.mPendingDeathEvents.empty());
+        if (killedByPlayer)
+            EXPECT_EQ(saved.mPlayer.mActorValues.at("pc_misc_stat.6"), 1);
+    }
+}
+
 TEST(OblivionDialogueMenu, PlayerMiscStatsShareUnsignedScriptConditionAndSavedState)
 {
     for (const bool shifted : {false, true})

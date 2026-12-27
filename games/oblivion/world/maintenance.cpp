@@ -4,6 +4,8 @@
 #include "combatservice.hpp"
 #include "game.hpp"
 #include "oblivionprofileservices.hpp"
+#include <games/oblivion/state/miscstats.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionroles.hpp"
 #include <games/oblivion/audio/menusound.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
@@ -139,6 +141,7 @@ namespace MWWorld
         // Keep the captured soul attached to one stack, including its owner.
         inventory.unstack(chosen, 1);
         chosen.getCellRef().setNativeSoulLevel(level);
+        ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::SoulsTrapped);
         Log(Debug::Info) << "Oblivion soul captured: victim=" << victimBase.serialize()
                          << " gem=" << chosen.getCellRef().getRefId() << " level=" << unsigned(level);
         inventory.restack(chosen);

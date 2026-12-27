@@ -3,6 +3,8 @@
 #include "combatservice.hpp"
 #include "game.hpp"
 #include "oblivionactorstats.hpp"
+#include <games/oblivion/state/miscstats.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 
 #include <games/oblivion/audio/menusound.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
@@ -164,6 +166,7 @@ namespace MWWorld
         if (addition->commit().isEmpty())
             throw std::logic_error("Mixture changed during prepared alchemy transaction");
         registration.commit();
+        ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::PotionsMade);
         Log(Debug::Info) << "Oblivion mixture created: " << record->mId << " ingredients=" << debits.size()
                          << " effects=" << mixture.mEffects.size() << " poison=" << mixture.mPoison;
         Game::usePlayerSkill(world, ESM4::AV::Alchemy, 0);

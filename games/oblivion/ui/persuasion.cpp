@@ -13,6 +13,8 @@
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/state/miscstats.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 
 #include <MyGUI_InputManager.h>
 #include <SDL_gamecontroller.h>
@@ -153,6 +155,8 @@ namespace Oblivion::Ui
                     mRound = before;
                     return;
                 }
+                if (index == 1)
+                    ESM4::incrementPlayerStat(MWWorld::activeSnapshot(world()), ESM4::MiscStat::JokesTold);
                 mReaction = mRound.mReactions[index];
                 mReactTime = 1.2f;
                 mAngle = -Turn;

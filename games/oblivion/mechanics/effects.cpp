@@ -3,6 +3,8 @@
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/state/miscstats.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -243,7 +245,10 @@ namespace MWWorld
         const auto* ingredient = store.get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
         auto* scripts = MWWorld::scriptHost(*native);
         if (ingredient && scripts && scripts->consumeInstantScriptedIngredient(item, actor, *ingredient))
+        {
+            ESM4::incrementPlayerStat(activeSnapshot(*native), ESM4::MiscStat::IngredientsEaten);
             return true;
+        }
         const bool attributeRestoration = ingredient && supportsEnduranceFood(store, *ingredient);
         const bool healthDrain = ingredient && supportsDrainHealthFood(store, *ingredient);
         const auto healthRestoration = ingredient
@@ -297,6 +302,7 @@ namespace MWWorld
             combat->publishPlayerValues(world.getPlayer(), std::move(candidate), settings);
         }
         if (!debit->commit()) throw std::logic_error("native ingredient debit changed during publication");
+        ESM4::incrementPlayerStat(activeSnapshot(*native), ESM4::MiscStat::IngredientsEaten);
         if (!scriptOwner.isNull()) scripts->retireConsumedInventoryOwner(scriptOwner);
         if (!(ingredient->mEnchantment.flags & 2))
         {
