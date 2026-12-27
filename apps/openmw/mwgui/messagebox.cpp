@@ -367,7 +367,10 @@ namespace MWGui
                 bind("qadd_button");
                 if (notice->mTrackQuest)
                 {
-                    mView->set("questaddedmenu", "user7", mView->string("_setmarker"));
+                    const auto fallback = mView->string("_setmarker");
+                    const auto label = MWBase::Environment::get().getWindowManager()->getGameSettingString(
+                        "Interface:TrackQuest", fallback);
+                    mView->set("questaddedmenu", "user7", std::string(label));
                     bind("qadd_button_2");
                 }
                 mCancel = mButtons.front();

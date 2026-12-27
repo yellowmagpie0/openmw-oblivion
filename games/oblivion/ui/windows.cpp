@@ -386,6 +386,10 @@ namespace Oblivion
             result.emplace("Interface:OK", menu.string("_ok"));
             result.emplace("Interface:Cancel", menu.string("_cancel"));
             result.emplace("Interface:None", menu.string("_none"));
+            if (const auto key = store.findEsm4FormKey("MQ01"))
+                if (const auto* tutorial = store.search<ESM4::Quest>(*key))
+                    if (auto label = Ui::questTrackingLabel(tutorial->mJournalEntries); !label.empty())
+                        result.emplace("Interface:TrackQuest", std::move(label));
             if (Ui::textSetting(store, "sMouse").empty())
             {
                 const auto sensitivity = menu.string("_mousesensitivity");

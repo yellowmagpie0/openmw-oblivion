@@ -31,6 +31,18 @@ namespace
         EXPECT_FALSE(Oblivion::takeSpellScrollDirectly(book));
     }
 
+    TEST(OblivionUi, QuestTrackingUsesTheTutorialActionWithoutTheMapInstructions)
+    {
+        using Entry = ESM4::Quest::JournalEntry;
+        std::array entries{ Entry{ 95, 0, "A. Select a quest and press X", {} },
+            Entry{ 96, 0, "B. Select an active quest and press X", {} } };
+        EXPECT_EQ(Oblivion::Ui::questTrackingLabel(entries), "Select an active quest");
+        entries[1].mText = "B. Select an active quest";
+        EXPECT_TRUE(Oblivion::Ui::questTrackingLabel(entries).empty());
+        entries[1].mText = "B. Select an item and press X";
+        EXPECT_TRUE(Oblivion::Ui::questTrackingLabel(entries).empty());
+    }
+
     TEST(OblivionUi, CompletionWithoutAnAuthoredNoteDoesNotOpenABlankDialog)
     {
         using Entry = ESM4::Quest::JournalEntry;
