@@ -332,11 +332,23 @@ def build_focus_scenario(profile: str) -> dict:
         actions.extend([action, {"type": "sleep", "seconds": settle},
                         {"type": "screenshot", "name": name + ".png", "minimum_entropy": 0.02}])
 
+    def map_zoom(key, count, name):
+        capture({"type": "command", "command": [
+            "xdotool", "key", "--repeat", str(count), "--delay", "120", key]}, name)
+
     for shortcut, page in TAB_PAGES:
         # Building the first paper doll also compiles its shaders on Mesa.
         capture({"type": "key", "value": shortcut}, f"{page}-1", 5 if shortcut == "F1" else 1.5)
+        if page == "map":
+            # Going past either limit must keep the current map attached.
+            map_zoom("equal", 16, "local-near")
+            map_zoom("minus", 35, "local-far")
+            map_zoom("equal", 25, "local-again")
         for tab in range(2, 6):
             capture({"type": "key", "value": "Right"}, f"{page}-{tab}")
+            if page == "map" and tab == 2:
+                map_zoom("equal", 47, "atlas-near")
+                map_zoom("minus", 50, "atlas-far")
         if page == "stats":
             for key, name in (("Down", "step"), ("Page_Down", "middle"), ("End", "last"), ("Home", "first")):
                 capture({"type": "key", "value": key}, "statistics-" + name)
@@ -407,6 +419,13 @@ def build_controller_scenario(profile: str) -> dict:
     press("", "stick-tab")
     press("rightshoulder", "magic", 1.5)
     press("rightshoulder", "map", 1.5)
+    press("dpad_right", "atlas")
+    press("dpad_down", "place")
+    press("dpad_up", "province")
+    press("x", "set-marker")
+    press("a", "landmark")
+    press("x", "change-marker")
+    press("dpad_right a", "removed-marker")
     press("rightshoulder", "stats", 1.5)
     press("b start", "pause")
     # The save is loaded from the sibling profile. This private user
@@ -572,6 +591,22 @@ def inspect_controller(folder: Path, profile: str) -> dict:
     # This character owns apparel only. Moving to Weapons must clear
     # the first rows on the page, even with an invisible cursor.
     changed("stick-tab", "inventory", "stick-tab", (100, 233, 440, 365), False)
+    # Both maps are anchored to the left page. Modal confirmations are
+    # centered on the display, including on widescreen layouts.
+    changed("world-map", "map", "atlas", (265, 321, 950, 645), False)
+    changed("place", "place", "province", (435, 448, 795, 542), False)
+    changed("place-dialog", "province", "set-marker", (-230, 409, 230, 597))
+    changed("edit-dialog", "set-marker", "change-marker", (-130, 428, 130, 570))
+    # A closed dialog alone does not demonstrate marker placement. Only
+    # count the blue pin inside the atlas, well clear of the button hints.
+    blue = []
+    for screen in ("province", "landmark", "removed-marker"):
+        region = crop(screen, (535, 392, 695, 540))
+        blue.append(sum(n for n, (r, g, b) in region.getcolors(region.width * region.height)
+                        if b > r + 55 and b > g + 38))
+    if blue[1] - max(blue[0], blue[2]) < 25 or abs(blue[0] - blue[2]) > 5:
+        raise ValueError(f"Map marker did not appear and disappear: {blue}")
+    results["marker"] = blue
     changed("toggles", "controller", "changed", (108, 464, 205, 590))
     changed("list", "buttons", "scroll", (-256, 299, 222, 665))
     changed("device", "controller", "keyboard", (-190, 219, 185, 608))
@@ -615,6 +650,15 @@ def inspect_focus(folder: Path, profile: str) -> dict:
         if min(changes) < 4 or max(changes) > 45:
             raise ValueError(f"Missing or repeated {page} tab, differences {changes}")
         report[page] = [round(x, 2) for x in changes]
+
+    local = (452, 406, 778, 626)
+    atlas = (296, 332, 935, 646)
+    for name, reference, box in (("local-near", "local-far", local), ("local-again", "local-far", local),
+                                 ("atlas-near", "atlas-far", atlas)):
+        difference = _difference(crop(name, box), crop(reference, box))
+        if difference < 7:
+            raise ValueError(f"Map did not zoom between {name} and {reference}: {difference}")
+        report[name] = round(difference, 2)
 
     # Stay inside the scrolling text, clear of the player model and the thumb.
     # A single step must visibly move the text, and Home must restore it.

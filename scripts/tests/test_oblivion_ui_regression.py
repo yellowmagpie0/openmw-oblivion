@@ -183,9 +183,12 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertTrue(all(a["capture"] == "xvfb" for a in events if a["type"] == "screenshot"))
             screens = [a["name"] for a in events if a["type"] == "screenshot"]
             self.assertEqual(screens, [name + ".png" for name in (
-                "inventory", "wheel", "slot", "diagonal", "stick-tab", "magic", "map", "stats", "pause", "options", "controller",
+                "inventory", "wheel", "slot", "diagonal", "stick-tab", "magic", "map", "atlas", "place", "province",
+                "set-marker", "landmark", "change-marker", "removed-marker", "stats", "pause", "options", "controller",
                 "changed", "buttons", "detect", "remapped", "confirm", "defaults", "scroll", "keyboard")])
             previous = {a["name"]: events[i - 1]["value"] for i, a in enumerate(events) if a["type"] == "screenshot"}
+            self.assertEqual([previous[x + ".png"] for x in ("set-marker", "landmark", "change-marker", "removed-marker")],
+                             ["x", "a", "x", "a"])
             self.assertEqual([previous[x + ".png"] for x in ("detect", "remapped", "confirm", "defaults", "keyboard")],
                              ["a", "y", "y", "a", "Return"])
 
@@ -201,7 +204,9 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(captures[5:9], ["statistics-step.png", "statistics-middle.png",
                                             "statistics-last.png", "statistics-first.png"])
             self.assertEqual(captures[14:18], ["zoom-out.png", "rotate.png", "preview-stats.png", "reset.png"])
-            self.assertEqual(captures[:5] + captures[9:14] + captures[18:-6], [
+            self.assertEqual(captures[19:22], ["local-near.png", "local-far.png", "local-again.png"])
+            self.assertEqual(captures[23:25], ["atlas-near.png", "atlas-far.png"])
+            self.assertEqual(captures[:5] + captures[9:14] + captures[18:19] + captures[22:23] + captures[25:-6], [
                 f"{page}-{tab}.png" for page in ("stats", "inventory", "map", "magic")
                 for tab in range(1, 6)])
             self.assertEqual(captures[-6:], [
