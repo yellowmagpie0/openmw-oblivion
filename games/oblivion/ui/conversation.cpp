@@ -49,7 +49,21 @@ namespace Oblivion::Ui
             float mRemaining = 0;
             bool mSpeaking = false;
             bool mVoiced = false;
-            bool mFramed = false;
+            std::optional<osg::Vec3f> mFramedPosition;
+
+            void frameSpeaker()
+            {
+                const auto begin = dialogueRules().mBegin;
+                if (!begin)
+                    return;
+                // A greeting can start during cell activation, before AI restores
+                // the speaker's final position. Follow placement, not facial motion.
+                const auto position = mPtr.getRefData().getPosition().asVec3();
+                if (mFramedPosition && (position - *mFramedPosition).length2() < 1.f)
+                    return;
+                begin(mPtr);
+                mFramedPosition = position;
+            }
 
             static Manager& manager() { return *Environment::get().getDialogueManager(); }
             static MWBase::WindowManager& windows() { return *Environment::get().getWindowManager(); }
@@ -249,11 +263,7 @@ namespace Oblivion::Ui
                     return onReferenceUnavailable();
                 if (mPtr.isEmpty())
                     return;
-                if (dialogueRules().mBegin)
-                {
-                    dialogueRules().mBegin(mPtr);
-                    mFramed = true;
-                }
+                frameSpeaker();
                 speak();
             }
 
@@ -281,9 +291,9 @@ namespace Oblivion::Ui
 
             void clear() override
             {
-                if (mFramed && !mPtr.isEmpty() && dialogueRules().mEnd)
+                if (mFramedPosition && !mPtr.isEmpty() && dialogueRules().mEnd)
                     dialogueRules().mEnd(mPtr);
-                mFramed = false;
+                mFramedPosition.reset();
                 resetLines();
                 resetReference();
                 mTopics.clear();
@@ -296,6 +306,7 @@ namespace Oblivion::Ui
                 checkReferenceAvailable();
                 if (mPtr.isEmpty())
                     return;
+                frameSpeaker();
                 if (dialogueRules().mUpdate)
                     dialogueRules().mUpdate(mPtr, dt);
                 if (mSpeaking && (mVoiced ? !Environment::get().getSoundManager()->sayActive(mPtr)
