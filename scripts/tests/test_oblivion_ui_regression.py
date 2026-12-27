@@ -40,6 +40,29 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.verify_wait(valid, clock, after)
 
+    def test_title_starts_clear_then_highlights_only_the_navigated_action(self):
+        class Strip:
+            width = 10
+            height = 2
+
+            def __init__(self, focused):
+                self.focused = focused
+
+            def load(self):
+                return {(x, y): (64, 44, 28) if y and (x < 2 or self.focused) else (228, 198, 155)
+                        for x in range(self.width) for y in range(self.height)}
+
+        def sample(name, box, centered):
+            self.assertTrue(centered)
+            action = "new" if box[0] > -300 else "continue"
+            return Strip((name == "title-" + action) != ((name, action) == fault))
+
+        fault = None
+        self.assertEqual(ui._check_title_focus(sample)["title"], [])
+        for fault in (("title", "continue"), ("title-new", "new"), ("title-continue", "new")):
+            with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, "title focus"):
+                ui._check_title_focus(sample)
+
     def test_starting_clothes_do_not_have_stolen_hands(self):
         class Icons:
             width = 1
@@ -116,6 +139,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                                (("pause", 859), "HUD still visible under pause"),
                                (("inventory", 288), "character preview on inventory")):
             with self.subTest(fault=fault), mock.patch.object(ui, "_screen_crop", return_value=sample), \
+                    mock.patch.object(ui, "_check_title_focus", return_value={}), \
                     mock.patch.object(ui, "_difference", return_value=30), \
                     mock.patch.object(ui, "_parchment_fraction", side_effect=coverage), \
                     self.assertRaisesRegex(ValueError, failure):
@@ -208,8 +232,9 @@ class OblivionUiReplayTest(unittest.TestCase):
                         self.assertTrue(0 <= move["y"] < height)
                     screens = [a["name"] for a in run["actions"] if a["type"] == "screenshot"]
                     self.assertEqual(len(screens), len(set(screens)))
-                    self.assertEqual(screens[1:6] if resume else screens[1:3],
-                                     ["title.png", "credits.png", "credits-page.png", "return-title.png", "continue.png"]
+                    self.assertEqual(screens[1:8] if resume else screens[1:3],
+                                     ["title.png", "title-new.png", "title-continue.png", "credits.png",
+                                      "credits-page.png", "return-title.png", "continue.png"]
                                      if resume else ["title.png", "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)
                     self.assertEqual("reload.png" in screens, resume)

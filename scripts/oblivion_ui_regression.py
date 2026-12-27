@@ -96,6 +96,10 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     expected.append(r"(?i)M10 video playback: video[\\/]map loop\.bik")
     snap("title", 3.8)
     if resume:
+        key("Right")
+        snap("title-new")
+        key("Left")
+        snap("title-continue")
         # The Continue title includes all six choices. The credits reel has
         # its own moving background and text layer outside the static XML.
         click(width / zoom / 2 + 262, 760)
@@ -476,6 +480,25 @@ def _parchment_fraction(region):
     return total / (region.width * region.height)
 
 
+def _check_title_focus(crop):
+    # The map scrolls behind the choices. Sample the bottom edge of the
+    # focus box below the letters and above the map's permanent border.
+    regions = {"continue": (-491, 780, -336, 789), "new": (-277, 780, -187, 789)}
+    seen = {}
+    for name, expected in (("title", []), ("title-new", ["new"]), ("title-continue", ["continue"])):
+        selected = []
+        for action, box in regions.items():
+            strip = crop(name, box, centered=True)
+            pixels = strip.load()
+            if any(sum(pixels[x, y][1] < 110 for x in range(strip.width)) >= .7 * strip.width
+                   for y in range(strip.height)):
+                selected.append(action)
+        if selected != expected:
+            raise ValueError(f"Unexpected title focus in {name}, saw {selected}, expected {expected}")
+        seen[name] = selected
+    return seen
+
+
 def _check_prison_apparel(crop):
     # The four starting garments belong to the player. A red stolen hand
     # covers about 1.4% of this icon strip per garment, too little for the
@@ -660,6 +683,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     parchment("title", center, 0.45, centered=True)
     different("title", "continue" if resume else "new", (-300, 382, 300, 565), True)
     if resume:
+        results["title-focus"] = _check_title_focus(crop)
         different("title", "credits", (-450, 216, 450, 742), True)
         different("credits", "credits-page", (-360, 215, 360, 730), True)
         parchment("return-title", center, 0.45, centered=True)
