@@ -1,0 +1,204 @@
+# Oblivion UI evidence archive
+
+The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
+work. These checks were collected across several builds. Reuse a result
+only for the behavior, executable and input state it exercised.
+
+## Input, spells and effects
+
+The focused runs below used the installed English master, an isolated
+profile and private desktop builds. Test instrumentation positioned the
+player and supplied items, spell access, actor values or quest prerequisites.
+Inputs after setup used the actual menus, bindings, combat and save system.
+Evidence names refer to local files in `build/uiwork`. No saves or assets
+are required in the checkout.
+
+| Feature | Local evidence | Result |
+| --- | --- | --- |
+| Charm | `absorb309run.log`, `proof307.console`, `proofarea307.console` | Touch added 12 disposition. Reload showed 57. A second area scroll added 24 for a total of 81 with two separately saved timers. |
+| Bound items | `bound305`, `keys308run.log`, `compare308.console`, `testoff308`, `teston308` | Sword and cuirass survived F9 and expired independently. Saving after both expired preserved the original equipment and slot 3. Pressing 3 restored the Detect Life apparel. |
+| Absorb | `paired309`, `proof309.console`, `speech309`, `ended309` | The same five-point effect appeared on both actors. Speechcraft was 20 across a reload and returned to 15 on expiry. Assault incurred 40 bounty. |
+| AI effects | `timed310.xml`, `timed311.xml`, `scroll311.xml` | Focused rules tests cover Calm, Frenzy, Rally and command ownership. |
+| Scripted scroll | `script312run.log`, `outside312`, `finished312`, `checkring312.console` | Zero Visibility reached stage 40 outside Aleswell. Wearing the ring inside protected Luck. The inn and conversation advanced stages 50, 60 and 100. The family was visible and the journal complete on reload. |
+| Grab | `grab313run.log`, `dropped313`, `independent313.console`, `padgrab313` | Z lifted a helmet, release moved it and F9 restored the saved position. Keyboard rebinding went from Z to K and back. |
+| Telekinesis | `tele314run.log`, `teleproof314.console`, `teleloaded314`, `pushed314` | Cast on a shield beyond manual reach. Pull brought it closer, the 40-foot effect had 52 seconds left on reload, and a second grab pushed the shield away. |
+| Conversation | `portrait319run.log`, `face319`, `wheel319`, `completed319`, `glow319` | Angalmo's face stayed visible through all four persuasion choices. Disposition went from 45 to 42. Detect Life returned on leaving dialogue. |
+| Open | `census323run.log`, `start326run.log`, `check326.console` | Both a projectile and a touch scroll opened the target. The Unwelcome Guest failed at Alteration 5 and opened the level 12 chest at 26. The saved lock state was unlocked. |
+| Powers | `tower327run.log`, `check327.console`, `summonproof327.console`, `next330run.log` | The Tower Key opened a level 40 lock, stayed spent after F9, and Ancestor Guardian summoned a ghost. The remaining 58 seconds were legible after reload. A full day's wait renewed the power. |
+| Installed magic | `installed314.xml`, `timed325.xml`, `installed327.xml` | Resolution covered 307 scrolls (112 self, 91 touch, 104 target), 311 offered spells, racial and birthsign powers, stone and vampire abilities. Resolution alone does not establish each gameplay outcome. |
+| Inventory | `owner329.console`, `replay329/wide`, `replay331/standard` | The original comparison found red hands on all four starter items only before Continue. The corrected first load and reload passed the image check. |
+| Riding | `horserun332.log`, `ride332.xml`, `seated332`, `dismounted332`, `eye332` | The mounted player loaded the horse's idle, forward and reverse rider tracks. Reload restored the mount. Activate dismounted and walking resumed with normal first- and third-person tracks. |
+| Wait | `trial333`, `trialcancel333`, `proof333.console`, `crosscheck337` | The 24-hour wait advanced the date. Cancel after four ticks preserved four hours. The independent clock check corrected a stale output path in the first check. The three prison replays clicked Cancel, used F5/F9 and reopened the clock. |
+
+## Integration checkpoints
+
+The regular `broad306` and sanitizer `sanct306` and `saneng306`
+inventories matched 3,531 component tests and 2,552 engine tests with
+zero skips on the C++ code at `ba1f55a9e7`. ASan and UBSan ran with leak
+checking on for the engine tests and off for components. The paired
+`pc41` release build reports `ae8792f152` after a script-only change.
+`mwtests322` passed the Morrowind boot, menu, magic, rest and wait scripts.
+`replay322` passed 12 runs across three display profiles. Its starter-item
+images exposed the later ownership correction above.
+
+`audit323.json` matches the installed menu list and HUD reticle against
+17 selected logs at logical sizes 1280×720, 960×720 and 1024×640.
+All 51 names were visible at each size. This is cumulative evidence from
+different saves, builds and focused runs. It predates the sibling overlap
+check. The scaled captures in `scale316run.log` include custom class,
+sleep, level-up, underwater breath, perk, book navigation, item selection,
+recharge, haggle, stack quantity, training, spell purchase, lockpicking
+and both altars. `pairs329` contains 28 comparisons to local original
+captures. Its inventory images still show the old ownership issue.
+
+## Earlier runtime evidence
+
+Local captures below are stems under the ignored `build/uiwork/` directory.
+The desktop runs used SDL X11 and Mesa software rendering on a private
+display. Inputs used the actual widgets. Some checks loaded copied saves
+or used a local instrumented executable to reach a specific item, quest,
+service or cell. Such checks establish individual UI behavior only.
+
+| Course | Reusable evidence | Observations |
+| --- | --- | --- |
+| Startup and return | `title25second`, `title25intro`, `title25race`, `title25female`, `title25tutor43`, `rig26stats`, `leave23retb` | Title, New, intro skip, named female Khajiit, tutorial, reload, rotated preview with tail, pause to title |
+| Secondary screens | `credits18end43`, `content20horse`, `resaccept`, `ctrlpad2`, `deletedslot1` | Credits, installed content, resolution, bindings, save deletion |
+| Travel and journal | `lscr16mages`, `weye16discovb`, `weye16reloaded2`, `quest24.log`, `title25long43`, `title25long1610`, `title25long169` | Loading, discovery, queued updates, tracking after F5/F9 and live resizing |
+| HUD and player pages | `sgrestored2`, `perks2.jpg`, `wheelbound3`, `magic-hover`, `mapdetail1`, `levelresume1` | Enchanted combat, 84 mastery notices, quick keys, spell details, journal and level-up |
+| Interaction | `speech22rumor2`, `pers2max`, `train5`, `merch3sold`, `trade37reject`, `trade37accept`, `paidall`, `lockopened`, `loot3caught`, `illustration4` | Subtitles, persuasion, training, trading including voiced refusal, services, lockpicking, pickpocket detection and reading |
+| Controllers and maps | `pad30.log`, `map41reopen`, `map43rsa`, `lua44bgame.log`, `controls46lt`, `controls46rel` | Eight directions, saved waypoint, right-stick pan, Lua page visibility, tutorial prompt and both trigger releases during notifications |
+| Recovery | `prompt27.log`, `defeat28.log`, `defeat28restored` | Instrumented defeat, save list, cancel to title and Continue |
+| Crafting | `alchbrew1.omwsave`, `spellnamed1`, `ember4.log`, `torchreturn3`, `sgremovedstats6`, `gear2final.log` | Brewing, spellmaking, altar and sigil enchantment, equip and attack effects across saves |
+| Saving and loading | `seq52b/bars.jpg`, `load53quick3`, `load53continue`, `seq56/after.jpg` | Save ribbon, installed loading art during validation, first destination frame and HUD |
+| Magic and interaction | `key49used`, `cast51low`, `cast51restored3`, `ready64low`, `ready64up`, `ready64cost` | Key, Welkynd Stone, readied spell and displayed magicka requirement |
+| Scrolls | `hot71b`, `flash71castb`, `scroll73saved4`, `flash75`, `chronicle75` | Inventory seeded with six real scrolls, quick key and reload, release without spending magicka, BOOK icons, ENIT costs and nine visible effects. Release still depends on gameplay support for the enchantment. |
+| Sneaking | `proof75game.log`, `sneak75tip`, `sneak75dim`, `sneak75hit`, `sneak75exit` | Stage 82, hidden behind the cavern goblin, detected on attack, standing reticle |
+| Menu presentation | `flash77`, `nohdr78flash`, `cal80pick`, `cal80after`, `z84far`, `z84stats`, `z84padnear`, `z84reopen` | Scene tint with postprocessing on and off, 23-hour wait past midnight, live equipment, wheel and stick zoom, rotation across pages and reset |
+| Magic descriptions | `terms87flash`, `terms87stdlong`, `units88cham`, `units88chronicle`, `units88storm`, `units88game.log` | Installed units and effectiveness label, long nine-effect popup at 16:9 and 4:3, subsequent percent and area order checks at 16:9 |
+| Locks | `lock100cases/{labels,modals}.jpg`, `lock99pick`, `lock99needs` | Instrumented lock ratings, keys, picks, ordinary and inaccessible doors |
+| Controller options | `pad101game.log`, `pad104restored`, `pad104sticks`, `ctrl111/controller` | Virtual SDL rumble callback, per-game saved bindings, stick swap and reset. This checks the commands sent to the driver. |
+| Prison to exterior | `escape94`, `escape95`, `escape99`, `escape101`, `escape130`, `restart130/compare.json` | Emperor, birthsign, Baurus, class, dated quest notices, review at the grate, tutorial exit, outdoor compass, save, fresh title Continue and resave |
+| Combat enchantments | `turn130.log`, `dmgfirst131.log`, `dmgbroken132.log`, `armorhit133.log` | Sigil weapons on an undead soldier and a guard. Observed retreat, sword wear to breakage across reload, armor wear and charge use. |
+| Paired service screens | `audit117/{standard,wide}/` | Inventory and container transfers, quantities, reading, brews, soul gem details, repair, recharge, sigil stones, both altars, skill notices, persuasion, haggling, barter, training and spell purchases at 960×720 and 1280×720. |
+
+Run `scripts/oblivion_ui_regression.py` with a matched executable and
+resources. `replay96` passed the nine fresh processes for New, Continue
+and focus at 1280×720, 960×720 and 1280×800 with 1.25 UI scale. All 12
+page regions matched on reload. These runs end in the prison. The focus
+course visits all 20 tabs, resizes the window and exits with focus on a
+spell. The later `replay125/verification.json` covered New, Continue,
+focus and controller at 1280×720 and 960×720. All eight runs passed.
+The entry date survives a change of day and reload. For in-game checks
+use `OPENMW_OBLIVION_UI_AUDIT=1` to log visible menu text and image
+counts, canvas dimensions and overflow diagnostics.
+
+Set `OBLIVION_UI_DATA` to the local Data directory to include BSA-backed
+layout checks in `components-tests`. The `sanct90` ASan/UBSan component
+run passed 3,475 tests with leak detection off. The installed archive
+checks include 63 nonempty programs at three aspect ratios. Four more
+files contain only comments. The `profile27tests` regular inventories
+passed 3,477 component and 2,528 engine tests without skips, before the
+latest lock, controls and quest work. `mw28*` covered Morrowind title,
+Balmora boot, save/reload, magic, rest and wait with both expansions.
+
+For an isolated SDL replay on a host with no physical gamepads, use
+`"virtual_gamepad": "sdl"` with offscreen or private Xvfb input. It
+attaches a process-local SDL game controller and records input receipts
+after the native events drain. Boolean true still uses Linux uinput.
+
+### Magic unit evidence
+
+The local `magic87pe.json`, `units88.py` and `units88.log` cover 16 cases
+from the 1.2.0416 formatter at 0x413d41 through 0x413f90. The EXE SHA-256
+was `a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`
+and the ESM SHA-256 was `a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70`.
+The probe supplied raw MGEF flags, magnitude 25, target area 15 and
+duration 3. It intercepted the setting pointer, area and duration reads,
+format arguments and string append. It skipped range formatting. The
+observed precedence was percent, level (default multiplier 0.25), distance,
+then points. Area preceded duration. See the
+[editable unit cases](../../apps/components_tests/resource/testoblivionui.cpp).
+This checks branch selection on supplied flags. The installed menus supply
+the wording. Casting eligibility and effect application have separate checks.
+
+### Additional installed-menu checks
+
+The `inventory180.console` scan matched layout receipts for all 50 menu
+names in the installed master list across different builds and saves.
+It includes the optional safe-zone guide. Each menu may have more states
+than the scan exercised. Set `OPENMW_OBLIVION_UI_SAFE_ZONE=1` to display
+that guide. With the UI audit enabled, visible tiles with unresolved image
+paths now produce a separate diagnostic. The replay rejects these as well
+as text overflows.
+
+| Course | Evidence | Observations |
+| --- | --- | --- |
+| Quest dates | `dated147`, `amuletdaylist`, `amuletrestored` | An entry earned on the 28th kept its date after reloading on the 29th. |
+| Character and guild | `class158.log`, `level169.log`, `dive183.log`, `sleepgame180` | Custom class art, levels 3 and 4, wait to rest transition and a sleeping NPC's dialogue and persuasion portrait. |
+| Timed equipment | `bound144`, `dual178`, `bound179.log` | Bought Bound Bow and Bound Cuirass. Cast both with instrumented Conjuration, saved with both equipped, reloaded and observed separate expiry and clothing restoration. |
+| Breath | `dive182`, `dive183.log`, `underrestored`, `denywater`, `drownafter` | A level increase on land left the meter hidden. Underwater wait was refused, the partial supply survived F9, and surfacing restored 18.1 seconds. |
+| Captured souls | `petty184`, `drops185.log`, `loose185`, `retrieved187` | A Longsword of Soul Embers kill filled one gem from a stack. Recharge restored five points. A second captured soul survived dropping, saving, reloading, picking up and resaving. |
+| Recharge choices | `brews195.log`, `star191`, `star196run.log`, `blackservice199` | A rat filled Azura's Star. Recharging emptied it and a second rat filled it again. After reload a human soul filled a black gem instead. Recharge consumed only that gem. |
+| World items | `spellstack`, `readscrawled`, `brew190`, `brewtaken190` | Picking up a blank spell scroll grew its stack. The readable note offered Take. A dropped custom mixture retained its effects after F9. |
+| Vampirism | `three208run.log`, `natural207`, `hungry208`, `hunger200run.log`, `fed202` | Added the disease, waited three days, slept and saw the first dream. A later dream increased the penalties. Sun damage paused in menus. A separate seeded run on a sleeper offered Feed, Talk and Cancel. The quest consumed the feeding once across F5 and F9. |
+| Ownership | `owner209run.log`, `owner209save`, `owned209f9` | The red hand followed the owned part of a split stack and an enchanted weapon after reload. |
+| Arrest and prison | `fine216run.log`, `jail220run.log`, `served225run.log`, `chey225run.log`, `guard226run.log` | Automatic arrest, unaffordable fines, payment, resistance, jail, evidence, lockpicking out and serving time in two towns. |
+| Statistics | `stats229run.log`, `sleep231run.log`, `gain237run.log`, `vamp240run.log`, `wait244run.log` | Scroll and reset the statistics tab. Save and reload after a sentence, a wait, a meal, brewing, capturing a soul and feeding. The counters share storage with GetPCMiscStat. |
+| Vision | `hunters210`, `vision212run.log`, `renew212`, `expired212`, `timed212.xml` | Hunter's Sight cost five magicka. The room brightened and a sleeping NPC showed LifeDetected. The spell expired while an independent worn source remained. Removing that source cleared the effect. Recasting without it cleared both at expiry. Night Eye uses the renderer's ambient boost. |
+| Theft and pickpocketing | `guild245run.log`, `pocket246`, `again246`, `panel251run.log` | Bought and stolen copies had separate rows. Taking the guild alembic produced a bounty of 25. Pickpocketing a key brought the totals to two thefts and one pickpocket after reload. The container name and player header fit at both ratios. |
+| Closing a gate | `stone252run.log`, `sigilreturn252run.log`, `stoneverify252.console` | Activate at the Kvatch sigil stone advanced Breaking the Siege of Kvatch from stage 40 to 50, showed a dated update and changed the gate count from zero to one. A new process restored the exterior, stone, quest stage and count. |
+| Assault | `hit267run.log`, `attack267`, `assault267` | Striking Angalmo produced a bounty of 40 in the HUD and one assault in statistics. |
+| Horse | `horse266run.log`, `return269run.log`, `steer271run.log` | The red horseshoe preceded a bounty of 250. A fresh load of `riding266` restored the rider, one stolen horse and the bounty. Forward, steering, reverse and Activate to dismount all moved the expected references. The third-person rider still needs the riding pose. |
+| Private interiors | `firstward275`, `wardcaption2751`, `final2761`, `trespass276`, `subtitle278run.log`, `location278` | In Hammer and Axe, F9 after the first warning led to the second warning. The call for guards displayed a bounty of 5. Statistics showed one trespass. Leaving early avoided the fine and re-entry restarted the warnings. A two-line subtitle cleared the shop name at both ratios. |
+| Spell attacks | `bolt277`, `prebolt277run.log`, `flare277run.log`, `afterbolt277`, `crimebolt277` | Flare reduced Angalmo's health from 76 to 70. After the fix the reticle showed his remaining health, combat began and the bounty rose to 40. A second cast reduced health to 64 with no second bounty. `cast277.xml` includes the separate reflection, friendly hit and repeated attack checks. |
+
+The first `broad273` inventory passed 3,520 component tests. Two of
+2,542 engine tests failed when pickup tried to look up an unnamed permission
+global by name. Both failures and the extra NPC and faction cases passed in
+`reglob275.xml` (36 tests) after resolving the value by form. `visit275.xml`
+passed 92 engine tests. `captions278.xml` passed 13 installed and synthetic
+menu tests. These focused checks predate subsequent controller changes.
+
+`replay229/verification.json` passed all 12 title, character, resume and
+input runs on `pc36` (`38fb189bad`) at 960×720, 1280×720 and 1280×800
+with 1.25 UI scale on the last. The controller and keyboard checks include
+the expanded statistics tab. `pairs203` contains local comparisons with
+original captures. `pc33` passed Morrowind boot, menu and magic in `mw190*`.
+The first rest and wait runs lacked their starting save. Both passed in
+`mw197*` with the boot quicksave. `broad212` verified 3,515 component tests
+and 2,533 engine tests against their exact inventories, with no skips.
+That build predates the new prison and statistics work.
+
+The `sanct185` ASan/UBSan component inventory passed all 3,511 tests
+with leak detection disabled. It includes the updated v135 wire checks
+and bound-item hotkey rules. It predates the image diagnostic and
+shared-reference pickup work. `check150` passed 11 bound-item engine
+tests. Follow the [build workflow](../../.codex/skills/openmw-build-test/SKILL.md)
+for the current inventories.
+## Earlier input attempts
+
+The segmented input runs from `escape52` through `escape130` reached
+daylight. They used extra live input and copied quicksaves between
+attempts. Resume near the Emperor with `ready49phase4.omwsave`, after
+class selection with `class88.omwsave`, or at the grate with
+`grate101.omwsave`. Include the matching read-only observer in the
+content list. The 76-action grate run used `journal125`. After a separate title
+launch and Continue, `restart130` matched identity, appearance and stages
+100 (Tutorial), 88 (Charactergen) and 20 (Deliver the Amulet).
+
+`escape236` started two segments before the exit on `pc34`, using
+`western65_229` and the corresponding read-only observer. All 128 actions
+passed. The scenario failed its extra expectation for Charactergen stage
+30, which preceded that save. A new process restored the exterior save
+through Continue. `restart236/compare.json` matched appearance, identity,
+cell and all three quest stages. `escape240` exposed a separate test issue.
+A character with full health consumed the potion in segment 10 and the
+observer waited for health to rise above maximum. Check consumption and
+unchanged full health separately from healing an injured player.
+
+The through-door target used the red arrow outside the sewers. The nine
+guidance tests in `guidance116.xml` also covered direct targets.
+A continuous title-to-exterior run still needs a matched
+binary and resources and a fresh Continue. Recheck the complete inventories
+and Morrowind at integration. No individual page check certifies every
+class, race, plugin, locale or input device.
