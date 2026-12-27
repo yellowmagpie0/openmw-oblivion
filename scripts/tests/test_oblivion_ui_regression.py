@@ -70,6 +70,22 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.subTest(visible=stuck), self.assertRaisesRegex(ValueError, "HUD visibility"):
                 ui._check_prison_hud(lambda name, box: Sample(stuck))
 
+    def test_brackets_must_follow_every_player_page(self):
+        def sample(name, box):
+            return name, box
+
+        def difference(left, right):
+            self.assertEqual(left[1], right[1])
+            self.assertNotEqual(left[0], right[0])
+            return 0 if left[0] == missing else 28
+
+        with mock.patch.object(ui, "_difference", side_effect=difference):
+            missing = None
+            self.assertEqual(set(ui._check_page_brackets(sample)), {"stats", "inventory", "magic", "map"})
+            for missing in ("stats", "inventory", "magic", "map"):
+                with self.subTest(page=missing), self.assertRaisesRegex(ValueError, "change on " + missing):
+                    ui._check_page_brackets(sample)
+
     def test_page_checks_reject_lost_background_filter_and_tinted_avatar(self):
         # Keep the pixel checks independent of the optional image library.
         class Patch:

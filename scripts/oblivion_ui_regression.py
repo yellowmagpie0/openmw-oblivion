@@ -149,7 +149,8 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         # when the shortcut returns. Wait for the actual page layout and
         # let its first frame reach the private X server before capture.
         wait(f"TES4 UI text check: menu={screen}menu labels=[1-9]")
-        snap(screen, 1.25 if screen == "stats" else 0.65)
+        # Let both sides of the HUD selector settle after the page changes.
+        snap(screen, 1.25)
     key("Tab")
     key("j")
     snap("journal")
@@ -510,6 +511,27 @@ def _check_prison_hud(crop):
     return result
 
 
+def _check_page_brackets(crop):
+    # Use one side of each resting HUD selection in XML coordinates. The
+    # prison equipment and health stay fixed while the indicator moves.
+    regions = {
+        "stats": (64, 859, 108, 940),
+        "inventory": (268, 859, 314, 940),
+        "magic": (446, 859, 489, 940),
+        "map": (686, 859, 735, 940),
+    }
+    result = {}
+    for page, box in regions.items():
+        selected = crop(page, box)
+        # Compare against the opposite page, away from any shared edge.
+        opposite = {"stats": "magic", "magic": "stats", "inventory": "map", "map": "inventory"}[page]
+        change = _difference(selected, crop(opposite, box))
+        if change < 8:
+            raise ValueError(f"No visible HUD bracket change on {page} compared with {opposite}")
+        result[page] = round(change, 2)
+    return result
+
+
 def inspect_controller(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
     width, height, _ = PROFILES[profile]
@@ -683,6 +705,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         results[name + "-preview"] = round(1 - fraction, 3)
     for page in ("stats", "inventory", "magic", "map", "journal"):
         parchment(page, (130, 865, 595, 932), 0.18)
+    results["brackets"] = _check_page_brackets(crop)
     for page in ("stats", "inventory", "magic"):
         parchment(page, panel, 0.40)
     different("stats", "inventory", panel)
