@@ -4,6 +4,7 @@
 #include <components/misc/constants.hpp>
 #include <components/esm4/loadwrld.hpp>
 
+#include <MyGUI_Types.h>
 #include <osg/Vec2f>
 
 #include <algorithm>
@@ -11,6 +12,20 @@
 
 namespace MWGui
 {
+    // All three flags occupy the upper portion of a 32 x 64 texture. The
+    // tip is around (14, 38), well above the bottom of the transparent area.
+    // Anchor that tip, not the texture's center, on the projected location.
+    inline MyGUI::IntCoord mapFlagBounds(MyGUI::IntPoint point)
+    {
+        return { point.left - 9, point.top - 24, 20, 40 };
+    }
+
+    inline MyGUI::IntPoint mapFlagTip(const MyGUI::IntCoord& bounds)
+    {
+        const auto origin = mapFlagBounds({});
+        return { bounds.left - origin.left, bounds.top - origin.top };
+    }
+
     inline bool hasWorldMapBounds(const ESM4::World::Map& map)
     {
         return map.width > 0 && map.height > 0 && map.NWcellX < map.SEcellX && map.NWcellY > map.SEcellY;

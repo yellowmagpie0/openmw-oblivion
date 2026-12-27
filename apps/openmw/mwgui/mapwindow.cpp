@@ -718,7 +718,7 @@ namespace MWGui
         while (mWidgets.size() < mMarkers.size())
         {
             auto* pin = parent.createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
-            pin->setDepth(map == QuestMap::Local ? int(Local_MarkerAboveFogLayer) : int(Global_MarkerLayer));
+            pin->setDepth(map == QuestMap::Local ? int(Local_MarkerAboveFogLayer) : int(Global_CompassLayer));
             pin->setNeedMouseFocus(false);
             mWidgets.push_back(pin);
         }
@@ -755,11 +755,10 @@ namespace MWGui
             }
             const auto& position = marker.mPosition;
             MarkerUserData data(mLocalMapRender);
-            const auto coord = getMarkerCoordinates(position.x(), position.y(), data, 20);
+            const auto point = getMarkerPosition(position.x(), position.y(), data);
             const auto canvas = mLocalMap->getCanvasSize();
-            pin->setCoord(coord);
-            pin->setVisible(coord.left + 10 >= 0 && coord.top + 10 >= 0 && coord.left + 10 < canvas.width
-                && coord.top + 10 < canvas.height);
+            pin->setCoord(mapFlagBounds(point));
+            pin->setVisible(point.left >= 0 && point.top >= 0 && point.left < canvas.width && point.top < canvas.height);
         }
     }
 
@@ -1672,7 +1671,7 @@ namespace MWGui
             }
             float x, y;
             worldPosToGlobalMapImageSpace(marker.mPosition.x(), marker.mPosition.y(), x, y);
-            pin->setCoord(static_cast<int>(x) - 10, static_cast<int>(y) - 10, 20, 20);
+            pin->setCoord(mapFlagBounds({ static_cast<int>(x), static_cast<int>(y) }));
             pin->setVisible(x >= 0 && y >= 0 && x < canvas.width && y < canvas.height);
         }
     }
@@ -1694,7 +1693,7 @@ namespace MWGui
         if (globalView() != useGlobal)
             onWorldButtonClicked(mButton);
         auto* map = useGlobal ? mGlobalMap : mLocalMap;
-        const auto position = pin->getPosition() + MyGUI::IntPoint{ 10, 10 };
+        const auto position = mapFlagTip(pin->getCoord());
         const auto view = map->getSize();
         map->setViewOffset({ view.width / 2 - position.left, view.height / 2 - position.top });
         mNeedDoorMarkersUpdate = true;
@@ -1871,11 +1870,10 @@ namespace MWGui
         const auto* pin = mCustomMarkers.waypointIn(local ? mActiveCell->getWorldSpace() : globalMapWorldspace());
         if (!pin)
             return;
-        const int size = mWaypointPin->getWidth();
         if (local)
         {
             MarkerUserData data(mLocalMapRender);
-            mWaypointPin->setCoord(getMarkerCoordinates(pin->mWorldX, pin->mWorldY, data, size));
+            mWaypointPin->setCoord(mapFlagBounds(getMarkerPosition(pin->mWorldX, pin->mWorldY, data)));
         }
         else
         {
@@ -1884,7 +1882,7 @@ namespace MWGui
             const auto canvas = mGlobalMap->getCanvasSize();
             if (!(x >= 0 && y >= 0 && x < canvas.width && y < canvas.height))
                 return;
-            mWaypointPin->setPosition(static_cast<int>(x) - size / 2, static_cast<int>(y) - size / 2);
+            mWaypointPin->setCoord(mapFlagBounds({ static_cast<int>(x), static_cast<int>(y) }));
         }
         mWaypointPin->setVisible(true);
     }
@@ -1910,9 +1908,9 @@ namespace MWGui
         map->setCoord(bounds);
         map->setVisible(true);
         mWaypointHandler = std::move(onPoint);
-        mWaypointPin = map->createWidget<MyGUI::ImageBox>("ImageBox", { 0, 0, 20, 20 }, MyGUI::Align::Default);
+        mWaypointPin = map->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
         mWaypointPin->setNeedMouseFocus(false);
-        mWaypointPin->setDepth(global ? int(Global_MarkerLayer) : int(Local_MarkerAboveFogLayer));
+        mWaypointPin->setDepth(global ? int(Global_CompassLayer) : int(Local_MarkerAboveFogLayer));
         mWaypointPin->setImageTexture(pinTexture);
         mWaypointPin->setColour(pinColour);
         mWaypointPin->setVisible(false);
@@ -1948,10 +1946,9 @@ namespace MWGui
         const auto* pin = (globalView() ? mGlobalQuestPins : mLocalQuestPins).firstVisible();
         if (!objective || !pin)
             return centerView();
-        const auto pos = pin->getCoord();
+        const auto pos = mapFlagTip(pin->getCoord());
         const auto size = mEmbeddedMap->getSize();
-        mEmbeddedMap->setViewOffset({ (size.width - pos.width) / 2 - pos.left,
-            (size.height - pos.height) / 2 - pos.top });
+        mEmbeddedMap->setViewOffset({ size.width / 2 - pos.left, size.height / 2 - pos.top });
         mNeedDoorMarkersUpdate = true;
     }
 

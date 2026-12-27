@@ -9,6 +9,18 @@
 #include <gtest/gtest.h>
 #include <limits>
 
+TEST(OblivionMapTravel, QuestAndWaypointFlagsKeepTheirTipOnTheProjectedPoint)
+{
+    for (const auto point : { MyGUI::IntPoint{ 0, 0 }, MyGUI::IntPoint{ 101, 237 }, MyGUI::IntPoint{ 2054, 1829 } })
+    {
+        const auto bounds = MWGui::mapFlagBounds(point);
+        EXPECT_EQ(bounds.height, 2 * bounds.width);
+        EXPECT_EQ(bounds.left + 9, point.left);
+        EXPECT_EQ(bounds.top + 24, point.top);
+        EXPECT_EQ(MWGui::mapFlagTip(bounds), point);
+    }
+}
+
 TEST(OblivionMapTravel, HiddenUndiscoveredAndDeletedMarkersRejectTravelBeforeMoving)
 {
     TestingOpenMW::NativeWorldFixture fixture;
