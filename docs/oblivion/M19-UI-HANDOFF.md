@@ -58,31 +58,25 @@ service or cell. Such checks establish individual UI behavior only.
 | Sneaking | `proof75game.log`, `sneak75tip`, `sneak75dim`, `sneak75hit`, `sneak75exit` | Stage 82, hidden behind the cavern goblin, detected on attack, standing reticle |
 | Menu presentation | `flash77`, `nohdr78flash`, `cal80pick`, `cal80after`, `z84far`, `z84stats`, `z84padnear`, `z84reopen` | Scene tint with postprocessing on and off, 23-hour wait past midnight, live equipment, wheel and stick zoom, rotation across pages and reset |
 | Magic descriptions | `terms87flash`, `terms87stdlong`, `units88cham`, `units88chronicle`, `units88storm`, `units88game.log` | Installed units and effectiveness label, long nine-effect popup at 16:9 and 4:3, subsequent percent and area order checks at 16:9 |
+| Locks | `lock100cases/{labels,modals}.jpg`, `lock99pick`, `lock99needs` | Instrumented lock ratings, keys, picks, ordinary and inaccessible doors |
+| Controller options | `pad101game.log`, `pad104restored`, `pad104sticks`, `ctrl111/controller` | Virtual SDL rumble callback, per-game saved bindings, stick swap and reset. This checks the commands sent to the driver. |
+| Prison to exterior | `escape94`, `escape95`, `escape99`, `escape101`, `escape112`, `restart112/compare.json` | Emperor, birthsign, Baurus, class, quest notices, review at the grate, tutorial exit, save, fresh title Continue and resave |
 
 Run `scripts/oblivion_ui_regression.py` with a matched executable and
-resources. The `replay82` run with the incremental `inc82` build covered
-New, Continue and focus in nine
-fresh processes at 1280×720, 960×720 and 1280×800 with 1.25 UI scale.
-It verified the saved character, tutorial, Wait, cancellation, scene
-tint and the four player pages before preview zoom was added.
-The subsequent screenshot comparison on those captures had zero mean
-difference on all 12 sampled page regions. This ends in the prison. A
-third launch visits all 20 player tabs on that save and exits with
-the mouse and keyboard focused on a spell. The incremental `trace70` run
-checked visible text bounds for the scaled profile. The `focus74` runs
-passed the tab, tooltip, half-size window, restored window and exit checks
-at all three settings. The earlier `crash62.log` records the teardown failure
-that prompted this check.
+resources. `replay96` passed the nine fresh processes for New, Continue
+and focus at 1280×720, 960×720 and 1280×800 with 1.25 UI scale. All 12
+page regions matched on reload. These runs end in the prison. The focus
+course visits all 20 tabs, resizes the window and exits with focus on a
+spell. The controller course was added later.
 
 Set `OBLIVION_UI_DATA` to the local Data directory to include BSA-backed
-layout checks in `components-tests`. The `sanui45` ASan/UBSan component
-run passed 3,465 tests with leak detection off, including the 63 nonempty
-installed menu programs at three aspect ratios. Four more files contain
-only comments. The `profile21tests` regular inventories passed 3,468
-component and 2,525 engine tests without skips, before the latest
-casting hints and teardown changes. Morrowind title, Balmora boot, save
-and reload, magic, seeded rest and wait passed with `pc25` at `mw25*`.
-That base-master-only fixture logged missing snow and blizzard meshes.
+layout checks in `components-tests`. The `sanct90` ASan/UBSan component
+run passed 3,475 tests with leak detection off. The installed archive
+checks include 63 nonempty programs at three aspect ratios. Four more
+files contain only comments. The `profile27tests` regular inventories
+passed 3,477 component and 2,528 engine tests without skips, before the
+latest lock, controls and quest work. `mw28*` covered Morrowind title,
+Balmora boot, save/reload, magic, rest and wait with both expansions.
 
 For an isolated SDL replay on a host with no physical gamepads, use
 `"virtual_gamepad": "sdl"` with offscreen or private Xvfb input. It
@@ -106,15 +100,17 @@ the wording. Casting eligibility and effect application have separate checks.
 
 ## Remaining acceptance work
 
-Continue through the sewers. The `escape52` title start and the resumed
-`escape55`, `escape60`, `escape62`, `escape63`, `escape66`, `escape79` and
-`escape85` runs reached the Imperial Subterrane. These used normal
-controls, extra live inputs and copied quicksaves between attempts.
-Reuse `ready49.omwsave` just inside the door.
-The runs include death and Continue, looting, equipping, potion use,
-low health, fatigue and magicka prompts and refused and successful waits.
-Track overflow and focus at
-different resolutions and UI scales. Compare the rendered results against
-the original game captures. Include the infrequent dialogs, gameplay
-branches and Morrowind gameplay. Repeat both inventories at integration.
-No individual page check certifies every class, race, plugin, locale or input device.
+The segmented input runs from `escape52` through `escape112` reached
+daylight. They used extra live input and copied quicksaves between
+attempts. Resume near the Emperor with `ready49phase4.omwsave`, after
+class selection with `class88.omwsave`, or at the grate with
+`grate101.omwsave`. Include the matching read-only observer in the
+content list. The 76-action grate run used `pc29`. After a separate title
+launch and Continue, `restart112` matched identity, appearance and stages
+100 (Tutorial), 88 (Charactergen) and 20 (Deliver the Amulet).
+
+Finish a continuous input run, check compass and quest targets, expand
+multi-resolution captures and text checks for less frequent screens and
+compare original and OpenMW montages. Repeat both test inventories and
+Morrowind checks at integration. No individual page check certifies every
+class, race, plugin, locale or input device.
