@@ -1869,7 +1869,7 @@ class DeliveryTest(unittest.TestCase):
             with patch.object(course.time, 'sleep'):
                 course.welcome(g)
             self.assertEqual([name for name, _, _ in g.method_calls if name in ('rest', 'walk')],
-                             (['rest'] if away else []) + ['walk'] * 3)
+                             (['rest'] if away else []) + ['walk', 'rest', 'walk', 'walk'])
             stages = [c.args[1].split('stage=')[-1] for c in g.wait.call_args_list
                       if c.args[1].startswith('setstage quest=')]
             self.assertEqual(stages[:3], ['35', '36', '40'])

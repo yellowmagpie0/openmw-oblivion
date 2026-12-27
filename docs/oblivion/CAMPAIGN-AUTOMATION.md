@@ -24,6 +24,11 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Run 804 then missed the gate exchange three times. Waiting one
+in-game hour outside once stage 35 starts gave Jauffre time to take
+his post. Runs 805 and 806 verified stage 36 before 40 and the full
+Reception save on attempt one from two separate arrivals.
+
 Main CTest 77 stopped at TempleArrival. Jauffre had reached the
 door edge when the map opened, leaving him inside the priory.
 Run 804 waited for both door transitions and verified TempleArrival

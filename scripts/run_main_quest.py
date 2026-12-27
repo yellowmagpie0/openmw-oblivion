@@ -625,6 +625,8 @@ def welcome(g):
     g.walk(steps[:7])
     g.wait(0, stage + '35', 45)
     g.shot('gates')
+    # Give Jauffre time to take his post before Cyrus calls down from the gate.
+    g.rest(1)
     g.wait(0, stage + '36', 90)
     g.wait(0, stage + '40', 150)
     g.walk(steps[7:-1])
