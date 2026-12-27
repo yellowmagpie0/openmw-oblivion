@@ -218,7 +218,7 @@ end
 -- Rejoin the tunnel where the fight ended. A rat can lead the player
 -- behind the stone wall south of waypoint 11. Return through the arch.
 function ui.corridor(segment, points, aim, report)
-    local label = ({[13]='UI pillar', [16]='UI path', [24]='UI patrol', [26]='UI cave'})[segment]
+    local label = ({[13]='UI pillar', [16]='UI path', [18]='UI west', [24]='UI patrol', [26]='UI cave'})[segment]
     local step, best = 1, math.huge
     local lower = false
     if segment == 26 then
@@ -258,6 +258,12 @@ function ui.corridor(segment, points, aim, report)
             reach = 110
         elseif segment == 16 then
             target, radius = nearest({0x38176, 0x38818, 0x159838, 0x38175}, step >= 4 and 338 or 221)
+        elseif segment == 18 then
+            -- A second rat may follow the first up the ramp. Step clear
+            -- of the timber on the left before crossing the lower floor.
+            target, radius = nearest({0x38818, 0x38175}, 185)
+            reach = 111
+            if step == 1 and p.x > -1580 and p.y > 4715 then future = vec(-1626,4660,p.z) end
         end
         if step == 15 and p.y > 1020 and p.x > -2745 then future = vec(-2765,1035,p.z) end
         local margin = segment == 24 and 55 or 63

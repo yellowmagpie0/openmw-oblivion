@@ -243,6 +243,8 @@ def dungeon(segment, a):
         return [*a[:2], WEAPON, *a[2:44], *fight(a, 78), *a[82:90], *fight(a, 124), *a[128:136],
                 *rest(segment), *a[141:149], *corridor(a, "UI path", 149, 385), *a[387:394],
                 *fight(a, 428), *a[432:]]
+    if segment == 18:
+        return [*a[:3], *corridor(a, "UI west", 3, 137), *a[139:]]
     if segment in (19, 21):
         return [*a[:3], *fight(a, 110, walk=segment == 19, stride=1.05 if segment == 19 else .76), *a[114:]]
     if segment == 20:
@@ -450,14 +452,14 @@ def stabilize(segment, actions):
                               ("health restored", 390), ("Joined northern rat dead", 180)):
             if text in pattern:
                 action["timeout_seconds"] = seconds
-    if segment in (18, 25):
+    if segment == 25:
         # An enemy can move as the last hit lands. Re-aim at the slope
         # from the actual end of the fight instead of holding W blindly.
         i = next(i for i, a in enumerate(actions) if "Joined corridor waypoint 1 reached" in a.get("pattern", ""))
         mouse, down, settled, up, _, walk, reached, stop = actions[i - 6:i + 2]
         if mouse["type"] != "mouse_move" or walk != press("w") or stop != release("w"):
             raise ValueError("Unexpected lower corridor movement")
-        steps = [mouse, down, settled, up, walk, sleep(.68 if segment == 18 else .55), stop]
+        steps = [mouse, down, settled, up, walk, sleep(.55), stop]
         actions[i - 1:i + 2] = [repeat(reached["pattern"], steps, 185, 360, [stop, up])]
     if segment == 20:
         # The recovery fight can carry the player past one or more points.
