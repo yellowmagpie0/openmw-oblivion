@@ -65,6 +65,9 @@ namespace Resource
                 alias("textures/grey.dds", "textures/characters/hair/grey.dds");
                 alias("textures/characters/hair/grey_mane.dds", "textures/characters/hair/mane.dds");
                 alias("textures/menu_bar_gray.dds", "textures/menus/misc/healthbar3dbw.dds");
+                // The safe-zone menu names a missing mask. The installed focus
+                // center is an opaque, uniform patch suitable for XML tinting.
+                alias("textures/menus/shared/shared_white.dds", "textures/menus/focus/focus_center_x4.dds");
                 alias("textures/menu_small_energy_bar_top.dds", "textures/menus/genericbackground/edge_top.dds");
                 alias("textures/menu_small_energy_bar_bottom.dds", "textures/menus/genericbackground/edge_bottom.dds");
                 alias("textures/menu_small_energy_bar_vert.dds", "textures/menus/genericbackground/edge_vertical.dds");
