@@ -77,14 +77,15 @@ TEST(GameSession, SharedMusicFilesDoNotSelectGameRules)
     EXPECT_EQ(game->audio(*fallback).mPlaylist, nullptr);
 }
 
-TEST(GameSession, KeepsJumpAndCastEdgesOnExactlyOneInputPath)
+TEST(GameSession, KeepsJumpCastAndGrabEdgesOnExactlyOneInputPath)
 {
     const auto base = OMW::makeSession(ESM::GameProfile::Morrowind)->controls();
     const auto game = OMW::makeSession(ESM::GameProfile::Oblivion)->controls();
     for (int action = 0; action < MWInput::A_Last; ++action)
     {
         EXPECT_EQ(base.mImmediate[action], nullptr) << action;
-        EXPECT_EQ(game.mImmediate[action] != nullptr, action == MWInput::A_Jump || action == MWInput::A_ToggleSpell)
+        EXPECT_EQ(game.mImmediate[action] != nullptr,
+            action == MWInput::A_Jump || action == MWInput::A_ToggleSpell || action == MWInput::A_Grab)
             << action;
     }
     EXPECT_EQ(base.mSpell, SDL_SCANCODE_R);
@@ -145,6 +146,10 @@ TEST(GameSession, KeepsProfileBindingsSeparateAcrossResetAndReload)
         EXPECT_EQ(morrowind.getKeyBinding(A_TogglePOV), SDL_SCANCODE_TAB);
         EXPECT_EQ(oblivion.getKeyBinding(A_Inventory), SDL_SCANCODE_TAB);
         EXPECT_EQ(oblivion.getKeyBinding(A_ToggleSpell), SDL_SCANCODE_C);
+        EXPECT_EQ(oblivion.getKeyBinding(A_Grab), SDL_SCANCODE_Z);
+        EXPECT_EQ(morrowind.getKeyBinding(A_Grab), SDL_SCANCODE_UNKNOWN);
+        EXPECT_EQ(oblivion.getActionControllerBindingName(A_Grab), "Left Shoulder");
+        EXPECT_EQ(morrowind.getActionControllerBindingName(A_Journal), "Left Shoulder");
         EXPECT_EQ(morrowind.getActionControllerBindingName(A_Jump), "Left Trigger");
         EXPECT_EQ(morrowind.getActionControllerBindingName(A_ToggleSpell), "Y Button");
         EXPECT_EQ(oblivion.getActionControllerBindingName(A_Block), "Left Trigger");
@@ -313,6 +318,12 @@ TEST(GameSession, PlayerRequestsAndCharacterChoicesBelongToOneSimulation)
     retained->nameChanged();
     live->requestJump();
     live->requestCast();
+    live->requestGrab();
+    live->heldObject().emplace();
+    EXPECT_FALSE(next->consumeGrabRequest());
+    EXPECT_FALSE(next->heldObject());
+    EXPECT_TRUE(live->consumeGrabRequest());
+    EXPECT_FALSE(live->consumeGrabRequest());
     EXPECT_FALSE(next->consumeJumpRequest());
     EXPECT_FALSE(next->consumeCastRequest());
     EXPECT_EQ(next->getCharacterGenerationFlags(), 0);
@@ -320,6 +331,7 @@ TEST(GameSession, PlayerRequestsAndCharacterChoicesBelongToOneSimulation)
     EXPECT_FALSE(live->consumeJumpRequest());
     retained->discardRequests();
     EXPECT_FALSE(live->consumeCastRequest());
+    EXPECT_FALSE(live->heldObject());
     retained->reviewCompleted();
     EXPECT_EQ(live->getCharacterGenerationFlags(), 0x11);
     live->requestJump();

@@ -193,6 +193,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/playback.hpp
         mechanics/actors.cpp
         mechanics/resources.cpp
+        mechanics/grab.cpp
+        mechanics/grab.hpp
         mechanics/actors.hpp
         mechanics/oblivionquestguidance.cpp
         mechanics/oblivionquestguidance.hpp

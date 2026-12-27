@@ -287,6 +287,8 @@ namespace MWInput
 
         // Gets the Keyvalue from the Scancode; gives the button in the same place reguardless of keyboard format
         defaultKeyBindings[A_Activate] = SDL_SCANCODE_SPACE;
+        if (mRules.mImmediate[A_Grab])
+            defaultKeyBindings[A_Grab] = SDL_SCANCODE_Z;
         defaultKeyBindings[A_MoveBackward] = SDL_SCANCODE_S;
         defaultKeyBindings[A_MoveForward] = SDL_SCANCODE_W;
         defaultKeyBindings[A_MoveLeft] = SDL_SCANCODE_A;
@@ -411,7 +413,7 @@ namespace MWInput
         // defaultButtonBindings[A_QuickButtonsMenu] = SDL_GetButtonFromScancode(SDL_SCANCODE_F1); // Need to implement,
         // should be ToggleSpell(5) AND Wait(9)
         defaultButtonBindings[A_Sneak] = SDL_CONTROLLER_BUTTON_LEFTSTICK;
-        defaultButtonBindings[A_Journal] = SDL_CONTROLLER_BUTTON_LEFTSHOULDER;
+        defaultButtonBindings[mRules.mImmediate[A_Grab] ? A_Grab : A_Journal] = SDL_CONTROLLER_BUTTON_LEFTSHOULDER;
         defaultButtonBindings[A_Rest] = mRules.mRestButton;
         defaultButtonBindings[A_TogglePOV] = SDL_CONTROLLER_BUTTON_RIGHTSTICK;
         defaultButtonBindings[A_Inventory] = SDL_CONTROLLER_BUTTON_B;

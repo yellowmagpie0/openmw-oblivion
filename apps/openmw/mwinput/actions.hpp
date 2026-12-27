@@ -26,6 +26,7 @@ namespace MWInput
         A_AutoMove = 12, // Toggle Auto-move forward
         A_Rest = 13, // Rest
         A_Journal = 14, // Journal
+        A_Grab = 15, // Hold a loose object in games that support it
         A_Run = 17, // Run when held
         A_CycleSpellLeft = 18, // cycling through spells
         A_CycleSpellRight = 19,

@@ -24,6 +24,7 @@ namespace MWWorld
     void reportOblivionTrespass(World& world);
     bool oblivionTakingIsTheft(World& world, const ConstPtr& target);
     void recordOblivionHorseTheft(World& world, const Ptr& horse);
+    void recordOblivionGrab(World& world, const Ptr& source, int unitValue);
     void recordOblivionTheft(World& world, const Ptr& source, const Ptr& item, int count);
     // Read-only native ARMO/CLOT REFR owner resolution, including direct teleport owner
     // and current-cell inheritance. Does not create actor inventory/custom data.

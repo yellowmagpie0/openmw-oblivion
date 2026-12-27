@@ -10,6 +10,7 @@
 #include <apps/openmw/mwmechanics/movement.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
 #include "oblivioncombat.hpp"
+#include "grab.hpp"
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -113,6 +114,8 @@ namespace MWWorld
             return false;
         const auto settings = resolveOblivionFrameSettings(gameWorld.mStore);
         const bool player = actor == gameWorld.getPlayerPtr();
+        if (player && duration > 0)
+            Oblivion::updateGrab(gameWorld, duration);
         const auto key = player ? ESM::FormKey::dynamic("player", 1)
                                 : ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
         std::optional<std::vector<ESM4::FriendHitEntry>> friendHits;

@@ -95,6 +95,7 @@ namespace Oblivion::Ui
                 case A_AutoMove: return pair(labels.hint(0x6aafe, "Always"), view.string("_move"));
                 case A_Sneak: return skillLabel(labels.mStore, ESM4::AV::Sneak);
                 case A_Activate: return view.string("_activate");
+                case A_Grab: return view.string("_grab");
                 case A_Use: return labels.topic(0xdc);
                 case A_Block: return skillLabel(labels.mStore, ESM4::AV::Block);
                 case A_ToggleWeapon: return pair(lesson("Ready", {}), lesson("Weapon", view.string("_weapons")));
@@ -141,7 +142,7 @@ namespace Oblivion::Ui
                     // Present the stock bindable buttons first. Keep other
                     // engine actions reachable, including unassigned ones.
                     mActions = { A_Activate, A_Use, A_Block, A_ToggleWeapon, A_ToggleSpell, A_Jump,
-                        A_Inventory, A_Journal, A_Sneak, A_TogglePOV, A_Rest };
+                        A_Inventory, A_Grab, A_Sneak, A_TogglePOV, A_Rest };
                 }
                 for (int action : actions)
                 {
@@ -150,6 +151,8 @@ namespace Oblivion::Ui
                         || std::ranges::find(mActions, action) != mActions.end())
                         continue;
                     mActions.push_back(action);
+                    if (action == A_Activate)
+                        mActions.push_back(A_Grab);
                 }
                 // Resolve text once per list. Missing translated records must
                 // never make the corresponding binding inaccessible.

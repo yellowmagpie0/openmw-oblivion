@@ -1,6 +1,7 @@
 #pragma once
 
 #include <apps/openmw/mwworld/player.hpp>
+#include <games/oblivion/mechanics/grab.hpp>
 #include <games/oblivion/rules/charactergenstate.hpp>
 #include <games/oblivion/rules/appearance.hpp>
 
@@ -18,6 +19,8 @@ namespace Oblivion
         std::optional<ESM4::CharacterGenerationState> mCharacterGeneration;
         std::optional<ESM4::PlayerAppearance> mAppearance;
         const ESM4::PlayerAppearance* mPreview = nullptr;
+        bool mGrabRequested = false;
+        std::optional<HeldObject> mHeldObject;
 
     public:
         void clear() noexcept override
@@ -53,6 +56,8 @@ namespace Oblivion
         {
             mJumpRequested = false;
             mCastRequested = false;
+            mGrabRequested = false;
+            mHeldObject.reset();
         }
 
         void nameChanged() noexcept override { markCharacterGeneration(0x01); }
@@ -81,6 +86,15 @@ namespace Oblivion
             static_assert(std::is_nothrow_swappable_v<std::optional<ESM4::CharacterGenerationState>>);
             mCharacterGeneration.swap(state);
         }
+
+        void requestGrab() { mGrabRequested = true; }
+        bool consumeGrabRequest()
+        {
+            const bool requested = mGrabRequested;
+            mGrabRequested = false;
+            return requested;
+        }
+        std::optional<HeldObject>& heldObject() { return mHeldObject; }
 
         void requestCast() { mCastRequested = true; }
         bool consumeCastRequest()

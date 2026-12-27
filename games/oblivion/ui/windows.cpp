@@ -115,6 +115,7 @@ namespace Oblivion
             { "&sUActnRun;", A_Run }, { "&sUActnCrouch;", A_Sneak },
             { "&sUActnCast;", A_ToggleSpell }, { "&sUActnRdyitem;", A_ToggleWeapon },
             { "&sUActnUse;", A_Use }, { "&sUActnBlock;", A_Block },
+            { "&sUActnGrab;", A_Grab },
         };
         for (const auto& [token, action] : bindings)
         {

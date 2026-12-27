@@ -72,6 +72,10 @@ namespace Oblivion
             invertY = Gamepad::inverted(invertY);
         };
         rules.mBlockLabel = "#{OMWControls:Block_name}";
+        rules.mImmediate[MWInput::A_Grab] = [] {
+            if (enabled("playercontrols"))
+                Oblivion::playerState(MWBase::Environment::get().getWorld()->getPlayer()).requestGrab();
+        };
         rules.mImmediate[MWInput::A_Jump] = [] {
             if (enabled("playerjumping"))
                 Oblivion::playerState(MWBase::Environment::get().getWorld()->getPlayer()).requestJump();

@@ -322,6 +322,18 @@ namespace MWWorld
         reportObservedCrime(world, ESM4::CrimeOffense::HorseTheft, 0, owner);
     }
 
+    void recordOblivionGrab(World& world, const Ptr& source, int unitValue)
+    {
+        const auto owner = theftOwner(world, source);
+        if (owner.isNull())
+            return;
+        // Grabbing an owned object is observable even if it never enters
+        // inventory. Leave ownership and the player's stolen stacks intact.
+        const auto value = std::int64_t(std::max(0, unitValue)) * source.getCellRef().getCount();
+        reportObservedCrime(world, ESM4::CrimeOffense::Theft,
+            static_cast<int>(std::min<std::int64_t>(value, std::numeric_limits<std::int32_t>::max())), owner);
+    }
+
     void recordOblivionTheft(World& gameWorld, const Ptr& source, const Ptr& item, int count)
     {
         if (item.isEmpty() || count <= 0)
