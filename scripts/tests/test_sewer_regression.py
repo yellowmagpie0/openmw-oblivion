@@ -46,6 +46,27 @@ class SewerRegressionTest(unittest.TestCase):
             compare_entry({'player': {'health': 80}}, {'player': {'health': 79}})
         self.assertEqual(compare_entry({'a': 1}, {'a': 1}), [])
 
+    def test_restore_only_consumes_pending_lock_on_an_unchanged_door(self):
+        pending = 'native.package.lock_projection_pending'
+        fields = {'locked': False, 'record_type': 1389317956}
+        applied = {'lock_level': -30, 'custom_state': fields}
+        saved = {**applied, 'custom_state': {**fields, pending: True}}
+        def check(before, after):
+            return compare_entry({'references': [before]}, {'references': [after]})
+        self.assertEqual(check(saved, applied), [
+            {'path': '/references/0/custom_state/' + pending, 'expected': True, 'actual': None}])
+        for changed in ({**applied, 'lock_level': 30}, {**applied, 'custom_state': {**fields, 'locked': True}},
+                        {**applied, 'custom_state': {**fields, 'locked': 0}}):
+            with self.assertRaises(ValueError):
+                check(saved, changed)
+        for change in ({'record_type': 0}, {pending: False}, {pending: 1}):
+            before = {**saved, 'custom_state': {**saved['custom_state'], **change}}
+            after = {**before, 'custom_state': {k: v for k, v in before['custom_state'].items() if k != pending}}
+            with self.assertRaises(ValueError):
+                check(before, after)
+        with self.assertRaises(ValueError):
+            check(applied, saved)
+
     def test_original_death_gate_allows_observed_shaman_friendly_fire(self):
         player = 'dynamic:player:0000000000000001'
         ref = lambda x: 'content:oblivion.esm:' + x

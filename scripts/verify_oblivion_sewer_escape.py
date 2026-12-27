@@ -46,10 +46,26 @@ def check_saved_receipt(course,run,path,state):
             f'Run did not finish with clear native error/pending counts: {course}')
     return saves[-1]
 
+PENDING_DOOR_LOCK = 'native.package.lock_projection_pending'
+DOOR4 = int.from_bytes(b'DOOR', 'little') | 0x00800000  # ESM::esm4Recname
+
+
 def compare_entry(expected,actual,path=''):
     if expected==actual:
         return []
     if isinstance(expected,dict) and isinstance(actual,dict):
+        # Registering a door applies its deferred AI package lock once and
+        # consumes the marker. The lock, level and every other field survive.
+        if re.fullmatch(r'/references/\d+', path):
+            custom = expected.get('custom_state', {})
+            if (custom.get('record_type') == DOOR4 and custom.get(PENDING_DOOR_LOCK) is True
+                    and isinstance(custom.get('locked'), bool) and type(expected.get('lock_level')) is int):
+                projected = {k: v for k, v in custom.items() if k != PENDING_DOOR_LOCK}
+                if (actual == {**expected, 'custom_state': projected}
+                        and actual['custom_state']['locked'] is custom['locked']
+                        and type(actual['lock_level']) is int):
+                    return [{'path': path + '/custom_state/' + PENDING_DOOR_LOCK,
+                             'expected': True, 'actual': None}]
         require(expected.keys()==actual.keys(),f'Changed state keys at {path}')
         return sum((compare_entry(expected[k],actual[k],path+'/'+k) for k in expected),[])
     if isinstance(expected,list) and isinstance(actual,list):
