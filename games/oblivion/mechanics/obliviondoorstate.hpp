@@ -74,7 +74,8 @@ namespace MWMechanics
 
     // A read-only view for one low-process pass, before package callbacks run.
     // Index identities, not values: in-place state edits remain authoritative.
-    // Insertion, removal, reordering or key edits require a new view.
+    // Only a known single append can extend the view. Other edits to the
+    // vector or its keys require a new view.
     class OblivionSavedReferenceIndex
     {
         std::span<const ESM4::RuntimeReferenceState> mSource;
@@ -100,6 +101,27 @@ namespace MWMechanics
         bool matches(std::span<const ESM4::RuntimeReferenceState> references) const
         {
             return references.data() == mSource.data() && references.size() == mSource.size();
+        }
+
+        // Called by the package door writer immediately after push_back.
+        // Never infer that an unrelated size change was an append.
+        void afterAppend(std::span<const ESM4::RuntimeReferenceState> references)
+        {
+            if (references.data() != mSource.data() || references.size() != mSource.size() + 1)
+            {
+                *this = OblivionSavedReferenceIndex(references);
+                return;
+            }
+            const auto& item = references.back();
+            if (mTail.empty() && (mSortedPrefix.empty() || !(item.mKey < mSortedPrefix.back().mKey)))
+                mSortedPrefix = references;
+            else
+            {
+                const auto pos = std::upper_bound(mTail.begin(), mTail.end(), item.mKey,
+                    [](const ESM::FormKey& key, const auto* other) { return key < other->mKey; });
+                mTail.insert(pos, &item);
+            }
+            mSource = references;
         }
 
         const ESM4::RuntimeReferenceState* find(const ESM::FormKey& key) const

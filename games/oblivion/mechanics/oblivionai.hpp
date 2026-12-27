@@ -107,6 +107,9 @@ namespace MWMechanics
         // list commits those transitions after its iteration has finished.
         void commitPendingTransitions();
         void fastForward(float gameHours);
+        // Conditions and faction checks enter the world through the same
+        // reference queries as scripts. Borrow the index only in this pass.
+        const OblivionSavedReferenceIndex* lowProcessReferenceIndex() const { return mLowProcessReferenceIndex; }
 
         bool evaluatePackage(const MWWorld::Ptr& actor);
         void questStageChanged(const ESM::FormKey& quest);
@@ -311,7 +314,7 @@ namespace MWMechanics
         };
 
         MWWorld::World& mWorld;
-        const OblivionSavedReferenceIndex* mLowProcessReferenceIndex = nullptr;
+        OblivionSavedReferenceIndex* mLowProcessReferenceIndex = nullptr;
         std::map<ESM::FormKey, LiveActor> mActors;
         std::map<ESM::FormKey, bool> mPackageWaiting;
         OblivionPackageDoneQueue mPendingPackageDone;

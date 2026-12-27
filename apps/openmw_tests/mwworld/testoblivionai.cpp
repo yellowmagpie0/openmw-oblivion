@@ -1069,6 +1069,35 @@ namespace
             EXPECT_EQ(references[i].mKey, order[i]);
     }
 
+    TEST(OblivionAiTest, PackageDoorAppendsPreserveOrderedAndUnorderedSavedReferences)
+    {
+        std::vector<ESM4::RuntimeReferenceState> references;
+        references.reserve(5);
+        MWMechanics::OblivionSavedReferenceIndex index(references);
+        for (unsigned id : { 4, 7, 3, 6, 1, 8, 2, 5, 9 })
+        {
+            const auto appended = key(id);
+            ASSERT_TRUE(index.matches(references));
+            ASSERT_EQ(index.find(appended), nullptr);
+            references.emplace_back().mKey = appended;
+            ASSERT_FALSE(index.matches(references));
+            index.afterAppend(references);
+            EXPECT_EQ(index.find(appended), &references.back());
+            for (auto& door : references)
+            {
+                door.mLockLevel += 1;
+                EXPECT_EQ(index.find(door.mKey), &door);
+            }
+        }
+        // The read pass must agree with the existing first-match lookup,
+        // even if save validation later rejects a duplicate identity.
+        references.emplace_back().mKey = key(3);
+        index.afterAppend(references);
+        EXPECT_EQ(index.find(key(3)), &references[2]);
+        references.pop_back();
+        EXPECT_FALSE(index.matches(references));
+    }
+
     TEST(OblivionAiTest, SavedReferenceLookupRevalidatesOffsetsAfterEveryStructuralChange)
     {
         MWMechanics::OblivionSavedReferenceLookup lookup;

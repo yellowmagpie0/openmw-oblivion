@@ -553,7 +553,11 @@ namespace MWWorld
     const ESM4::RuntimeReferenceState* World::Game::findSavedReference(const World& gameWorld, const ESM::FormKey& key)
     {
         if (!activeSnapshot(gameWorld)) return nullptr;
-        return gameWorld.mRuntime->mStorage->mReferenceLookup.find(activeSnapshot(gameWorld)->mReferences, key);
+        const auto& references = activeSnapshot(gameWorld)->mReferences;
+        if (const auto* packages = MWMechanics::packageService(gameWorld))
+            if (const auto* index = packages->lowProcessReferenceIndex(); index && index->matches(references))
+                return index->find(key);
+        return gameWorld.mRuntime->mStorage->mReferenceLookup.find(references, key);
     }
 
     ESM4::RuntimeReferenceState* World::Game::findSavedReference(World& gameWorld, const ESM::FormKey& key)

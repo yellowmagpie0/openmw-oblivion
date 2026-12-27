@@ -6315,8 +6315,8 @@ namespace MWMechanics
             references.emplace(std::span<const ESM4::RuntimeReferenceState>(mWorld.runtimeStorage()->mSnapshots.mActive->mReferences));
         struct ResetIndex
         {
-            const OblivionSavedReferenceIndex*& mSlot;
-            const OblivionSavedReferenceIndex* mPrevious;
+            OblivionSavedReferenceIndex*& mSlot;
+            OblivionSavedReferenceIndex* mPrevious;
             ~ResetIndex() { mSlot = mPrevious; }
         } reset{mLowProcessReferenceIndex, mLowProcessReferenceIndex};
         mLowProcessReferenceIndex = references ? &*references : nullptr;
@@ -6707,9 +6707,8 @@ namespace MWMechanics
                 mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(
                     MWWorld::Game::captureRuntimeState(mWorld));
             auto& references = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
-            auto found = std::find_if(references.begin(), references.end(),
-                [&](const auto& reference) { return reference.mKey == door.mReference; });
-            if (found == references.end())
+            auto* found = MWWorld::Game::findSavedReference(mWorld, door.mReference);
+            if (!found)
             {
                 ESM4::RuntimeReferenceState reference;
                 reference.mKey = door.mReference;
@@ -6722,8 +6721,11 @@ namespace MWMechanics
                 reference.mCustomState["record_type"] = std::int64_t(ESM::REC_DOOR4);
                 reference.mCustomState["count"] = std::int64_t(record->mCount);
                 reference.mCustomState["scale"] = double(record->mScale);
+                const bool indexed = mLowProcessReferenceIndex && mLowProcessReferenceIndex->matches(references);
                 references.push_back(std::move(reference));
-                found = std::prev(references.end());
+                if (indexed)
+                    mLowProcessReferenceIndex->afterAppend(references);
+                found = &references.back();
             }
             found->mLockLevel = lock ? magnitude : -magnitude;
             found->mCustomState["locked"] = lock;
@@ -9731,7 +9733,7 @@ namespace MWMechanics
         // actions and resident reconciliation can mutate the saved world, so
         // no index is installed during them and the next step rebuilds it.
         std::optional<OblivionSavedReferenceIndex> references;
-        const auto currentReferences = [&]() -> const OblivionSavedReferenceIndex* {
+        const auto currentReferences = [&]() -> OblivionSavedReferenceIndex* {
             if (mWorld.runtimeStorage()->mSnapshots.mActive)
             {
                 const auto& source = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
@@ -9745,8 +9747,8 @@ namespace MWMechanics
         const auto executeStep = [&](LiveActor& live, float duration) {
             struct ResetIndex
             {
-                const OblivionSavedReferenceIndex*& mSlot;
-                const OblivionSavedReferenceIndex* mPrevious;
+                OblivionSavedReferenceIndex*& mSlot;
+                OblivionSavedReferenceIndex* mPrevious;
                 ~ResetIndex() { mSlot = mPrevious; }
             } reset{mLowProcessReferenceIndex, mLowProcessReferenceIndex};
             mLowProcessReferenceIndex = currentReferences();
