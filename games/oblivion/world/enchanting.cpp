@@ -25,6 +25,7 @@
 #include <components/esm4/loadweap.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <components/misc/rng.hpp>
 
 #include <algorithm>
 #include <limits>
@@ -34,6 +35,11 @@ namespace MWWorld
     namespace
     {
         using Kind = ESM4::AltarKind;
+
+        bool supportedEnchantment(const ESM4::SpellEffect& effect)
+        {
+            return ESM4::supportsTimedMagic(effect) || ESM4::isInstantEquipmentDamage(effect);
+        }
 
         template <class T>
         const T* resolve(const ESMStore& store, const ESM::RefId& item, const ESMStore* incoming)
@@ -112,7 +118,7 @@ namespace MWWorld
             || effects.empty() || effects.size() > 8
             || !std::ranges::all_of(effects, [weapon](const ESM4::SpellEffect& effect) {
                    return effect.mRange == (weapon ? ESM4::SpellEffect::Touch : ESM4::SpellEffect::Self)
-                       && ESM4::supportsTimedMagic(effect);
+                       && supportedEnchantment(effect);
                }))
             throw std::invalid_argument("Invalid generated equipment source, charge or effects");
     }
@@ -167,9 +173,42 @@ namespace MWWorld
     std::optional<ESM4::DesignQuote> sigilQuote(const MagicAltar& altar, const Sigil& stone, Kind type)
     {
         const auto effects = stone.forItem(type);
-        if (!std::ranges::all_of(effects, ESM4::supportsTimedMagic))
+        if (!std::ranges::all_of(effects, supportedEnchantment))
             return {};
         return ESM4::stoneQuote(type, stone.mUses, altar.mDefinitions, effects, altar.mSettings.mEnchantments);
+    }
+
+    void damageEnchantedTargetEquipment(World& world, const Ptr& target, const ESM4::SpellEffect& effect)
+    {
+        if (!effect.mMagnitude || !ESM4::isInstantEquipmentDamage(effect)
+            || !target.getClass().hasInventoryStore(target))
+            return;
+        auto& inventory = target.getClass().getInventoryStore(target);
+        const bool weapon = effect.mId == ESM::fourCC("DIWE");
+        // Select a worn item, counting multi-slot armor only once. The hit
+        // has already committed any ordinary weapon and shield wear.
+        std::vector<std::pair<Ptr, float>> items;
+        for (auto it = inventory.begin(); it != inventory.end(); ++it)
+        {
+            const auto& ref = it->getCellRef();
+            if (it->getType() != (weapon ? ESM::REC_WEAP : ESM::REC_ARMO) || !inventory.isEquipped(*it)
+                || ref.getCount() != 1 || ref.getNativeBoundSource() || !ref.supportsNativeItemCondition())
+                continue;
+            const auto def = OblivionProfileServices::itemDefinition(world.getStore(), ref.getRefId(), &world);
+            if (!def || !def->mMaxCondition)
+                continue;
+            if (const float condition = ref.getItemCondition(def->mMaxCondition); condition > 0)
+                items.emplace_back(*it, condition);
+        }
+        if (items.empty())
+            return;
+        const auto& [gear, before] = items[items.size() == 1 ? 0 : Misc::Rng::rollDice(items.size(), world.getPrng())];
+        const float after = std::max(0.f, before - effect.mMagnitude);
+        gear.getCellRef().setNativeItemCondition(after);
+        Log(Debug::Info) << "Oblivion disintegration: item=" << gear.getCellRef().getRefId()
+                         << " condition=" << before << "->" << after;
+        if (after == 0)
+            inventory.unequipItem(gear);
     }
 
     bool enchantItem(World& world, const Ptr& item, const Ptr& material, std::string name,

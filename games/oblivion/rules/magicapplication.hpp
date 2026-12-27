@@ -12,8 +12,10 @@ namespace ESM4
     // Operate on staged actor values. The combat service owns publication,
     // resource recomputation, death and attribution of damage to the player.
     bool supportsTimedMagic(const SpellEffect& effect);
+    bool isInstantEquipmentDamage(const SpellEffect& effect);
     void addApparelModifiers(std::span<float> modifiers, std::span<const SpellEffect> effects);
     bool harmfulMagic(std::uint32_t code);
+    bool retreatsFromPlayerMagic(const RuntimeActorValues& recipient, bool undead, int level);
     bool applyTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin,
         std::span<const SpellEffect> effects, float strength = 1.f);
     float advanceTimedMagic(RuntimeActorValues& recipient, float seconds, bool dead);

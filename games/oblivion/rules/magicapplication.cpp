@@ -11,7 +11,7 @@ namespace ESM4
     namespace
     {
         using ESM::fourCC;
-        enum class Action { None, Damage, Restore, Raise, Lower, Light, CurePoison, CureParalysis, CureDisease, Dispel };
+        enum class Action { None, Damage, Restore, Raise, Lower, Light, CurePoison, CureParalysis, CureDisease, Dispel, Fear };
         struct Operation
         {
             Action mAction = Action::None;
@@ -89,6 +89,8 @@ namespace ESM4
                 case fourCC("CUPA"): return { Action::CureParalysis };
                 case fourCC("CUDI"): return { Action::CureDisease };
                 case fourCC("DSPL"): return { Action::Dispel };
+                case fourCC("TURN"):
+                case fourCC("DEMO"): return { Action::Fear, 0xffffffffu };
                 default: return {};
             }
         }
@@ -136,6 +138,13 @@ namespace ESM4
             && effect.mMagnitude <= 65535 && effect.mDuration <= 65535;
     }
 
+    bool isInstantEquipmentDamage(const SpellEffect& effect)
+    {
+        return (effect.mId == fourCC("DIWE") || effect.mId == fourCC("DIAR"))
+            && effect.mRange == SpellEffect::Touch && !effect.mDuration && !effect.mArea
+            && !effect.mScriptEffect && effect.mMagnitude <= 65535;
+    }
+
     void addApparelModifiers(std::span<float> modifiers, std::span<const SpellEffect> effects)
     {
         for (const auto& entry : effects)
@@ -155,12 +164,24 @@ namespace ESM4
 
     bool harmfulMagic(std::uint32_t code)
     {
+        if (code == fourCC("DIWE") || code == fourCC("DIAR"))
+            return true;
         if (code == fourCC("FTHR"))
             return false;
         const auto action = operation(code, code == fourCC("DGSK") || code == fourCC("DRSK")
             || code == fourCC("ABSK") ? AV::Armorer : AV::Strength).mAction;
-        return action == Action::Damage || action == Action::Lower || code == fourCC("BRDN")
+        return action == Action::Damage || action == Action::Lower || action == Action::Fear || code == fourCC("BRDN")
             || code == fourCC("PARA") || code == fourCC("SLNC");
+    }
+
+    bool retreatsFromPlayerMagic(const RuntimeActorValues& recipient, bool undead, int level)
+    {
+        // Use the level scale of the magic menu. Resistance and spell
+        // effectiveness are already folded into the applied magnitude.
+        const auto code = undead ? fourCC("TURN") : fourCC("DEMO");
+        return std::ranges::any_of(recipient.mTimedMagic, [&](const TimedMagic& effect) {
+            return effect.mCode == code && effect.mMagnitude * .25f >= level;
+        });
     }
 
     unsigned activePotionCount(const RuntimeActorValues& recipient)

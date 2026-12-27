@@ -40,6 +40,45 @@ namespace
         EXPECT_EQ(modifiers[AV::Magicka], 0.f);
     }
 
+    TEST(StrikeMagic, DisintegrationIsAnInstantHitOnWornEquipment)
+    {
+        for (const auto code : { ESM::fourCC("DIWE"), ESM::fourCC("DIAR") })
+        {
+            SpellEffect effect{ code, 50, 0, 0, SpellEffect::Touch, AV::Health, {} };
+            EXPECT_TRUE(harmfulMagic(code));
+            EXPECT_TRUE(isInstantEquipmentDamage(effect));
+            EXPECT_FALSE(supportsTimedMagic(effect));
+            effect.mDuration = 1;
+            EXPECT_FALSE(isInstantEquipmentDamage(effect));
+            effect.mDuration = 0;
+            effect.mRange = SpellEffect::Self;
+            EXPECT_FALSE(isInstantEquipmentDamage(effect));
+            effect.mRange = SpellEffect::Touch;
+            effect.mArea = 10;
+            EXPECT_FALSE(isInstantEquipmentDamage(effect));
+        }
+    }
+
+    TEST_F(TimedApplications, SigilFearUsesTheTargetTypeAndResolvedLevelAndExpires)
+    {
+        for (bool undead : { true, false })
+        {
+            const auto code = undead ? ESM::fourCC("TURN") : ESM::fourCC("DEMO");
+            const SpellEffect effect{ code, 80, 0, 30, SpellEffect::Touch, AV::Health, {} };
+            EXPECT_TRUE(harmfulMagic(code));
+            ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Strike, { &effect, 1 }, .5f));
+            ASSERT_EQ(mActor.mTimedMagic.size(), 1u);
+            mActor.mTimedMagic.front().validate();
+            EXPECT_TRUE(retreatsFromPlayerMagic(mActor, undead, 10));
+            EXPECT_FALSE(retreatsFromPlayerMagic(mActor, !undead, 10));
+            EXPECT_FALSE(retreatsFromPlayerMagic(mActor, undead, 11));
+            EXPECT_EQ(advanceTimedMagic(mActor, 29.f, false), 0.f);
+            EXPECT_TRUE(retreatsFromPlayerMagic(mActor, undead, 10));
+            advanceTimedMagic(mActor, 1.f, false);
+            EXPECT_FALSE(retreatsFromPlayerMagic(mActor, undead, 1));
+        }
+    }
+
     TEST_F(TimedApplications, MixtureAppliesAndExpiresEveryContributionOnce)
     {
         const std::array<SpellEffect, 3> effects{ {

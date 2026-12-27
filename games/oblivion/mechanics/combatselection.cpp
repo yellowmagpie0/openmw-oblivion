@@ -4,6 +4,7 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
+#include <games/oblivion/rules/magicapplication.hpp>
 #include "oblivionmelee.hpp"
 #include <games/oblivion/mechanics/combatselection.hpp>
 
@@ -417,6 +418,14 @@ namespace MWMechanics
                     retreatCaster = effect.mOtherActor;
                     break;
                 }
+        if (retreatCaster.isNull() && values && !values->mTimedMagic.empty())
+        {
+            const bool undead = actor.getType() == ESM::REC_CREA4
+                && actor.get<ESM4::Creature>()->mBase->mData.creatureType
+                    == static_cast<std::uint8_t>(MWWorld::OblivionRole::CreatureType::Undead);
+            if (ESM4::retreatsFromPlayerMagic(*values, undead, stats.getLevel()))
+                retreatCaster = ESM::FormKey::dynamic("player", 1);
+        }
         if (retreatCaster.isNull() && MWWorld::Game::isDemoralized(*nativeWorld, key))
             retreatCaster = ESM::FormKey::dynamic("player", 1);
         const bool retreating = !retreatCaster.isNull();

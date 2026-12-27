@@ -42,6 +42,7 @@ namespace MWWorld
 
     EnchantingMaterials enchantingMaterials(World& world);
     Sigil sigilStone(World& world, const Ptr& stone);
+    void damageEnchantedTargetEquipment(World& world, const Ptr& target, const ESM4::SpellEffect& effect);
     std::optional<ESM4::DesignQuote> sigilQuote(const MagicAltar& altar, const Sigil& stone, ESM4::AltarKind type);
     bool enchantItem(World& world, const Ptr& item, const Ptr& material, std::string name,
         std::span<const ESM4::SpellEffect> effects, const ESM4::DesignQuote& expected);

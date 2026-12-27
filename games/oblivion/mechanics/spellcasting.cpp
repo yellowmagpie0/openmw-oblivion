@@ -1287,7 +1287,10 @@ namespace MWWorld
                         continue;
                     adjusted.mMagnitude = static_cast<unsigned>(std::clamp(std::round(effect.mMagnitude * factor), 0.f, 65535.f));
                 }
-                targets[ptr].push_back(adjusted);
+                if (origin == ESM4::MagicOrigin::Strike && ESM4::isInstantEquipmentDamage(adjusted))
+                    damageEnchantedTargetEquipment(world, ptr, adjusted);
+                else
+                    targets[ptr].push_back(adjusted);
             }
         }
         for (const auto& [recipient, applied] : targets)
