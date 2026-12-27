@@ -115,7 +115,7 @@ def build_scenario(profile: str, resume: bool) -> dict:
         click(506, 805)
         wait("M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + " stage=10")
         snap("quest", 1.2)
-        key("Return")
+        key("Escape" if profile == "scaled" else "Return")
         wait("'Autosave' is saved")
         snap("hud")
     key("t")

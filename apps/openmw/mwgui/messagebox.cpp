@@ -662,6 +662,14 @@ namespace MWGui
         auto next = mControllerFocus;
         switch (key.getValue())
         {
+            case MyGUI::KeyCode::Escape:
+                // Blocking prompts suspend gameplay bindings. Deliver Escape
+                // through the same cancel choice as the controller's B button.
+                if (mButtons.size() == 1)
+                    buttonActivated(mButtons.front());
+                else
+                    exit();
+                return true;
             case MyGUI::KeyCode::Home: next = 0; break;
             case MyGUI::KeyCode::End: next = mButtons.size() - 1; break;
             case MyGUI::KeyCode::ArrowUp:
