@@ -5,6 +5,7 @@
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/esm3/spellstate.hpp>
+#include <components/esm4/loadspel.hpp>
 
 #include <components/esm3/loadmgef.hpp>
 
@@ -20,6 +21,19 @@
 
 namespace MWMechanics
 {
+    namespace
+    {
+        // Projected races keep their powers visible to record consumers. The
+        // game's own magic service applies them, outside the TES3 spell list.
+        bool isNativePower(const MWWorld::ESMStore& store, const ESM::RefId& id)
+        {
+            if (!id.is<ESM::FormId>())
+                return false;
+            const auto* power = store.get<ESM4::Spell>().search(id);
+            return power && !(power->mFlags & ESM4::Rec_Deleted);
+        }
+    }
+
     Spells::Spells() {}
 
     Spells::Spells(const Spells& spells)
@@ -235,7 +249,10 @@ namespace MWMechanics
         {
             const auto* spell = store.searchForRestore<ESM::Spell>(id, incoming);
             if (!spell)
-                result.mMissing.push_back(id);
+            {
+                if (!isNativePower(store, id))
+                    result.mMissing.push_back(id);
+            }
             else if (std::find(result.mAdditions.begin(), result.mAdditions.end(), spell) == result.mAdditions.end())
                 result.mAdditions.push_back(spell);
         }
@@ -417,12 +434,13 @@ namespace MWMechanics
 
     void Spells::addAllToInstance(const std::vector<ESM::RefId>& spells)
     {
+        const auto& store = *MWBase::Environment::get().getESMStore();
         for (const ESM::RefId& id : spells)
         {
-            const ESM::Spell* spell = MWBase::Environment::get().getESMStore()->get<ESM::Spell>().search(id);
+            const ESM::Spell* spell = store.get<ESM::Spell>().search(id);
             if (spell)
                 addSpell(spell);
-            else
+            else if (!isNativePower(store, id))
                 Log(Debug::Warning) << "Warning: ignoring nonexistent spell " << id;
         }
     }
