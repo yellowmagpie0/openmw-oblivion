@@ -586,8 +586,12 @@ def temple_road(g):
         g.rest((7 - hour) % 24 or 1)
     g.walk([(480, 385, -152), (488, 254, -152), (488, 157, -152), (321, 202, -152),
             (169, 214, -152), (11, 216, -278), (-30, 148, -278), (-34, -94, -476), (-35, -256, -476)])
+    pos = g.mark()
     cross(g, '0260e5', 'WeynonPrioryExterior')
-    time.sleep(5)
+    # Jauffre follows Martin. Opening the map at the door can pause
+    # the second transition and leave Jauffre behind in the priory.
+    for actor, package in [('01e745', '064c4b'), ('01cb98', '01ee32')]:
+        g.wait(pos, 'actor=' + FORM + actor + ' package=' + FORM + package + ' .*reason=door-transition-complete', 90)
     travel(g, 'Cloud Ruler Temple')
     time.sleep(4)
     g.shot('temple')

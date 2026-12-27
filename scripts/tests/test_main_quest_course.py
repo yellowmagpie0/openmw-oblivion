@@ -1847,6 +1847,18 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(escort.call_args_list, [call(self.state, temple.stem), call(self.state, arrival.stem)])
         guards.assert_called_once_with(bridge, BRIDGE)
 
+    def test_wait_for_both_companions_before_travel_from_weynon(self):
+        from unittest.mock import Mock, patch
+        g = Mock()
+        g.wait.return_value = (None, 'WeynonPrioryHouse', '0', '0')
+        with patch.object(course.time, 'sleep'), patch.object(course, 'cross'), \
+                patch.object(course, 'travel', side_effect=StopIteration), self.assertRaises(StopIteration):
+            course.temple_road(g)
+        checks = [c.args[1] for c in g.wait.call_args_list if 'door-transition-complete' in c.args[1]]
+        self.assertEqual(len(checks), 2)
+        self.assertIn(form(0x1E745), checks[0])
+        self.assertIn(form(0x1CB98), checks[1])
+
     def test_cyrus_gets_time_to_assemble_before_the_gate_greeting(self):
         from unittest.mock import Mock, patch
         for cell, y, away in [('CloudRulerTempleExterior02', '162432', False),
