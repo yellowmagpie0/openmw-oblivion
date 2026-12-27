@@ -358,6 +358,7 @@ namespace MWWorld
 
         void compileCorpus();
         void discoverMapMarkers();
+        void checkForArrest();
         void removeAllItems(const Ptr& source, const Ptr& destination, bool retainOwnership);
         void publishInventoryTransfer(const Ptr& source, const Ptr& destination,
             std::vector<ESM4::RuntimeInventoryItem>& kept, std::vector<ESM4::RuntimeInventoryItem>& received);

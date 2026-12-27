@@ -2932,6 +2932,11 @@ namespace MWMechanics
         return cls && !(cls->mFlags & ESM4::Rec_Deleted) && actual == ESM::RefId(cls->mId);
     }
 
+    bool OblivionAiService::isGuard(const MWWorld::Ptr& actor) const
+    {
+        return !actor.isEmpty() && actor.getType() == ESM::REC_NPC_4 && nativeIsGuard(mWorld, actor, baseKey(actor));
+    }
+
     bool OblivionAiService::playableRace(const MWWorld::Ptr& actor, const ESM::FormKey& base) const
     {
         ESM::RefId race;
@@ -3378,7 +3383,7 @@ namespace MWMechanics
             if (function == "IsInMyOwnedCell")
                 return nativeOwnedCellCondition(mWorld, subjectPtr);
             if (function == "IsGuard")
-                return value(nativeIsGuard(mWorld, subjectPtr, baseKey(subjectPtr)) ? 1.0 : 0.0);
+                return value(isGuard(subjectPtr) ? 1.0 : 0.0);
             if (function == "GetIsClass")
                 return value(matchesClass(subjectPtr, baseKey(subjectPtr), parameterKey) ? 1.0 : 0.0);
             if (function == "GetDisease")

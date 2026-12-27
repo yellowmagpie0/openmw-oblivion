@@ -3,6 +3,7 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
@@ -15,9 +16,11 @@
 #include <components/esm4/gamehours.hpp>
 #include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadgmst.hpp>
+#include <components/esm4/loadinfo.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <components/misc/rng.hpp>
 
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
@@ -231,6 +234,52 @@ namespace MWWorld
             + " evidence=" + prison->mEvidence->mFormKey.serialize()
             + " release=" + prison->mOutside->mFormKey.serialize());
         return true;
+    }
+
+    void OblivionScriptManager::checkForArrest()
+    {
+        const auto* combat = MWMechanics::combatService(mWorld);
+        const auto playerKey = ESM::FormKey::dynamic("player", 1);
+        if (!combat || combat->crimeBounty(playerKey).value_or(0) < 1 || mPendingPrisonDoor
+            || combat->isInCombat(playerKey) || mWorld.isPlayerInJail() || !mWorld.getScriptsEnabled())
+            return;
+        const auto& env = MWBase::Environment::get();
+        auto* windows = env.getWindowManagerOrNull();
+        auto* mechanics = env.getMechanicsManagerOrNull();
+        const auto* ai = MWMechanics::packageService(mWorld);
+        if (!windows || windows->isGuiMode() || !mechanics || !ai || mWorld.getTimeManager()->isPaused())
+            return;
+        const auto player = mWorld.getPlayerPtr();
+        if (player.isEmpty() || !player.isInCell() || player.getClass().getCreatureStats(player).isDead())
+            return;
+        const auto origin = player.getRefData().getPosition().asVec3();
+        std::vector<Ptr> nearby;
+        mechanics->getActorsInRange(origin, mWorld.getMaxActivationDistance(), nearby);
+        const auto greeting = mStore.findEsm4FormKey("GREETING");
+        const auto crime = mStore.findEsm4FormKey(combat->playerInShiveringIsles().value_or(false) ? "SECrime" : "Crime");
+        if (!greeting || !crime)
+            return;
+        std::ranges::sort(nearby, {}, [&](const Ptr& actor) {
+            return (actor.getRefData().getPosition().asVec3() - origin).length2();
+        });
+        for (const auto& guard : nearby)
+        {
+            if (guard == player || !ai->isGuard(guard) || !guard.getRefData().isEnabled()
+                || !guard.isInCell() || guard.getCellRef().getCount() <= 0)
+                continue;
+            const auto key = keyFor(guard);
+            const auto& stats = guard.getClass().getCreatureStats(guard);
+            if (stats.isDead() || stats.isParalyzed() || stats.getKnockedDown()
+                || isActorAiDisabled(key) || isUnconscious(key) || combat->isInCombat(key)
+                || !mWorld.getLOS(guard, player) || !mechanics->awarenessCheck(player, guard))
+                continue;
+            // A guard may have a higher priority quest greeting. Do not
+            // interrupt the player with it or bypass the winning conditions.
+            const auto selected = selectNativeDialogueInfo(*greeting, guard, player);
+            const auto* info = selected ? mStore.search<ESM4::DialogInfo>(*selected) : nullptr;
+            if (info && info->mQuestKey == *crime && openPlayerGreeting(guard))
+                break;
+        }
     }
 
     void OblivionScriptManager::usePrisonBed(const Ptr& bed)

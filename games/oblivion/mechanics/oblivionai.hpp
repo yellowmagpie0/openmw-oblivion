@@ -189,6 +189,7 @@ namespace MWMechanics
         bool playableRace(const MWWorld::Ptr& actor, const ESM::FormKey& base) const;
         bool matchesRace(const MWWorld::Ptr& actor, const ESM::FormKey& base, const ESM::FormKey& race) const;
         bool matchesClass(const MWWorld::Ptr& actor, const ESM::FormKey& base, const ESM::FormKey& actorClass) const;
+        bool isGuard(const MWWorld::Ptr& actor) const;
 
     private:
         struct TargetRoute

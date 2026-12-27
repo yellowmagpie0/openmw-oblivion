@@ -164,7 +164,10 @@ namespace MWWorld
         updateEffectVisuals(std::max(0.0, secondsPassed));
         mWorld.runtimeStorage()->mLastOblivionScriptSeconds = secondsPassed;
         if (secondsPassed > 0 && (mElapsed == 0 || std::floor(mElapsed * 4) != std::floor((mElapsed + secondsPassed) * 4)))
+        {
             discoverMapMarkers();
+            checkForArrest();
+        }
         mElapsed += secondsPassed;
         for (auto speech = mNativeSpeech.begin(); speech != mNativeSpeech.end();)
         {
