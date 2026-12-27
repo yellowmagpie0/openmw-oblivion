@@ -363,6 +363,24 @@ def _parchment_fraction(region):
     return total / (region.width * region.height)
 
 
+def _check_prison_hud(crop):
+    # In this prison cell the bright blue and green bars stand out
+    # against the stone even when the scene has no menu tint.
+    result = {}
+    for name in ("quest", "hud"):
+        region = crop(name, (34, 865, 164, 925))
+        pixels = region.load()
+        total = 0
+        for y in range(region.height):
+            for x in range(region.width):
+                r, g, b = pixels[x, y]
+                total += max(g, b) > r + 30
+        result[name] = round(total / (region.width * region.height), 3)
+    if result["quest"] > 0.03 or result["hud"] < 0.08:
+        raise ValueError(f"Unexpected HUD visibility across quest notification {result}")
+    return result
+
+
 def inspect_controller(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
     width, height, _ = PROFILES[profile]
@@ -480,6 +498,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool) -> dict:
         parchment("name", center, 0.75, centered=True)
         different("race", "khajiit", (705, 250, 1220, 905))
         parchment("quest", center, 0.65, centered=True)
+        results["quest-hud"] = _check_prison_hud(crop)
     parchment("reload" if resume else "hud", center, 0, 0.15, centered=True)
     for name in ("wait", "wait-max"):
         parchment(name, (-279, 335, 279, 600), 0.70, centered=True)

@@ -8,6 +8,22 @@ import oblivion_ui_regression as ui
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_quest_must_hide_and_restore_player_bars(self):
+        class Sample:
+            width = height = 1
+
+            def __init__(self, visible):
+                self.color = (20, 101, 138) if visible else (31, 30, 39)
+
+            def load(self):
+                return {(0, 0): self.color}
+
+        self.assertEqual(ui._check_prison_hud(lambda name, box: Sample(name == "hud")),
+                         {"quest": 0.0, "hud": 1.0})
+        for stuck in (True, False):
+            with self.subTest(visible=stuck), self.assertRaisesRegex(ValueError, "HUD visibility"):
+                ui._check_prison_hud(lambda name, box: Sample(stuck))
+
     def test_page_checks_reject_lost_background_filter_and_tinted_avatar(self):
         # Keep the pixel checks independent of the optional image library.
         class Patch:

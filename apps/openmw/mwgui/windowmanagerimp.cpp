@@ -865,7 +865,10 @@ namespace MWGui
         const auto current = mRuntime->mGuiModeStates.find(getMode());
         const bool standaloneWindow = mMenuAssets && current != mRuntime->mGuiModeStates.end()
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
-        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu));
+        const auto* message
+            = mRuntime->mMessageBoxManager ? mRuntime->mMessageBoxManager->getInteractiveMessageBox() : nullptr;
+        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu)
+            || (message && message->isNotification()));
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideHud);
@@ -1345,8 +1348,16 @@ namespace MWGui
 
         mRuntime->mKeyboardNavigation->onFrame();
 
-        if (mRuntime->mMessageBoxManager)
-            mRuntime->mMessageBoxManager->onFrame(frameDuration);
+        if (auto& boxes = mRuntime->mMessageBoxManager)
+        {
+            // Notifications close without popping a GUI mode. Restore the
+            // HUD as soon as the corresponding modal leaves the queue.
+            const auto* message = boxes->getInteractiveMessageBox();
+            const bool notification = message && message->isNotification();
+            boxes->onFrame(frameDuration);
+            if (notification && !boxes->isInteractiveMessageBox())
+                updateVisible();
+        }
 
         mRuntime->mToolTips->onFrame(frameDuration);
 
