@@ -104,6 +104,31 @@ then points. Area preceded duration. See the
 This checks branch selection on supplied flags. The installed menus supply
 the wording. Casting eligibility and effect application have separate checks.
 
+### Additional installed-menu checks
+
+The `inventory180.console` scan matched layout receipts for all 50 menu
+names in the installed master list across different builds and saves.
+It includes the optional safe-zone guide. Each menu may have more states
+than the scan exercised. Set `OPENMW_OBLIVION_UI_SAFE_ZONE=1` to display
+that guide. With the UI audit enabled, visible tiles with unresolved image
+paths now produce a separate diagnostic. The replay rejects these as well
+as text overflows.
+
+| Course | Evidence | Observations |
+| --- | --- | --- |
+| Quest dates | `dated147`, `amuletdaylist`, `amuletrestored` | An entry earned on the 28th kept its date after reloading on the 29th. |
+| Character and guild | `class158.log`, `level169.log`, `dive183.log`, `sleepgame180` | Custom class art, levels 3 and 4, wait to rest transition and a sleeping NPC's dialogue and persuasion portrait. |
+| Timed equipment | `bound144`, `dual178`, `bound179.log` | Bought Bound Bow and Bound Cuirass. Cast both with instrumented Conjuration, saved with both equipped, reloaded and observed separate expiry and clothing restoration. |
+| Breath | `dive182`, `dive183.log`, `underrestored`, `denywater`, `drownafter` | A level increase on land left the meter hidden. Underwater wait was refused, the partial supply survived F9, and surfacing restored 18.1 seconds. |
+| Captured souls | `petty184`, `drops185.log`, `loose185`, `retrieved187` | A Longsword of Soul Embers kill filled one gem from a stack. Recharge restored five points. A second captured soul survived dropping, saving, reloading, picking up and resaving. |
+
+The `sanct185` ASan/UBSan component inventory passed all 3,511 tests
+with leak detection disabled. It includes the updated v135 wire checks
+and bound-item hotkey rules. It predates the image diagnostic and
+shared-reference pickup work. `check150` passed 11 bound-item engine
+tests. Follow the [build workflow](../../.codex/skills/openmw-build-test/SKILL.md)
+for the current inventories.
+
 ## Remaining acceptance work
 
 The segmented input runs from `escape52` through `escape130` reached
@@ -118,7 +143,9 @@ launch and Continue, `restart130` matched identity, appearance and stages
 The through-door target used the red arrow outside the sewers. The nine
 guidance tests in `guidance116.xml` also covered direct targets. Continue
 the fresh input run and compare less frequent screens with the original.
-In the guild hall, check the sleeping speaker camera and the requirements
-shown for purchased bound spells. Repeat both test inventories and Morrowind
-checks at integration. No individual page check certifies every class, race,
-plugin, locale or input device.
+`escape145` reached the substructure before the player died on the stairs.
+`escape150` reached the goblin caverns from a checkpoint. Both used
+additional live input. A title-to-exterior run still needs a matched
+binary and resources and a fresh Continue. Recheck the complete inventories
+and Morrowind at integration. No individual page check certifies every
+class, race, plugin, locale or input device.
