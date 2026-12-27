@@ -936,6 +936,11 @@ namespace Oblivion::Ui
                 }
             }
 
+            void setQuestObjective(const MWWorld::QuestObjective* objective) override
+            {
+                mCompass.setQuestObjective(objective);
+            }
+
             void render(int width, int height) override
             {
                 mCompass.update(*this);

@@ -155,12 +155,6 @@ namespace MWGui
             // Keep the lower edge of the compass and frame inside the safe area.
             mStatusView->set("screen()", "cropy", 12);
             mStatusView->set("screen()", "cropx", 12);
-            mStatusView->instantiate("hudmain_compass_icon", "hudmain_compass_heading", "quest_marker");
-            mStatusView->set("quest_marker", "user5", 99);
-            mStatusView->set("quest_marker", "user6", 1);
-            mStatusView->set("quest_marker", "user9", 1);
-            mStatusView->set("quest_marker", "user11", 2);
-            mStatusView->set("quest_marker", "visible", 1);
             mStatusView->instantiate("hudmain_compass_icon", "hudmain_compass_heading", "player_marker");
             // The compass template uses type 99 for both goals. Its subtype
             // selects the quest or player marker image and user12 the tint.
@@ -381,15 +375,6 @@ namespace MWGui
                 return std::fmod(osg::RadiansToDegrees(std::atan2(x, y)) + 360.f, 360.f);
             };
             view.set("hudmain_compass_window", "user0", degrees(forward.x(), forward.y()));
-            const bool marker = mQuestBearingMarker
-                && mQuestBearingMarker->mSpace == player.getCell()->getCell()->getWorldSpace();
-            view.set("quest_marker", "visible", marker ? 2 : 1);
-            if (marker)
-            {
-                const auto delta = mQuestBearingMarker->mPosition - player.getRefData().getPosition().asVec3();
-                view.set("quest_marker", "user0", degrees(delta.x(), delta.y()));
-                view.set("quest_marker", "user10", mQuestBearingMarker->mThroughDoor ? 2 : 1);
-            }
             const auto* waypoint = mCustomMarkers.waypointIn(player.getCell()->getCell()->getWorldSpace());
             view.set("player_marker", "visible", waypoint ? 2 : 1);
             if (waypoint)
@@ -728,7 +713,13 @@ namespace MWGui
     void HUD::setQuestObjective(const std::optional<MWWorld::QuestObjective>& objective)
     {
         mQuestBearingMarker.reset();
-        mQuestObjective->setVisible(!mStatusView && objective.has_value() && !MWBase::Environment::get().getWindowManager()->isGuiMode());
+        if (mStatusView)
+        {
+            mQuestObjective->setVisible(false);
+            mStatusView->setQuestObjective(objective ? &*objective : nullptr);
+            return;
+        }
+        mQuestObjective->setVisible(objective.has_value() && !MWBase::Environment::get().getWindowManager()->isGuiMode());
         if (objective)
         {
             std::string caption = objective->mTitle;

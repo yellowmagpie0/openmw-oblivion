@@ -3,6 +3,7 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/statemanager.hpp>
 #include <apps/openmw/mwgui/menuview.hpp>
+#include <apps/openmw/mwgui/questbearing.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/refdata.hpp>
@@ -30,6 +31,11 @@ namespace Oblivion::Ui
                     return static_cast<float>(*value);
             return fallback;
         }
+    }
+
+    void Compass::setQuestObjective(const MWWorld::QuestObjective* objective)
+    {
+        MWGui::collectQuestMarkers(mGoals, objective, MWGui::QuestMap::Local);
     }
 
     void Compass::update(MWGui::MenuView& view)
@@ -81,6 +87,32 @@ namespace Oblivion::Ui
             }
         }
         constexpr std::string_view heading = "hudmain_compass_heading";
+        const auto bearing = [](const osg::Vec3f& offset) {
+            const auto angle = osg::RadiansToDegrees(std::atan2(offset.x(), offset.y()));
+            return std::fmod(angle + 360.f, 360.f);
+        };
+        while (mGoalTiles.size() < mGoals.size())
+        {
+            auto tile = std::format("quest_marker_{}", mGoalTiles.size());
+            if (!view.instantiate("hudmain_compass_icon", heading, tile))
+                break;
+            view.set(tile, "user5", 99);
+            view.set(tile, "user6", 1);
+            view.set(tile, "user9", 1);
+            view.set(tile, "user11", 2);
+            mGoalTiles.push_back(std::move(tile));
+        }
+        for (std::size_t i = 0; i < mGoalTiles.size(); ++i)
+        {
+            const auto& tile = mGoalTiles[i];
+            const bool show = i < mGoals.size() && mGoals[i].mSpace == space;
+            view.set(tile, "visible", show ? 2 : 1);
+            if (show)
+            {
+                view.set(tile, "user0", bearing(mGoals[i].mPosition - pos));
+                view.set(tile, "user10", mGoals[i].mThroughDoor ? 2 : 1);
+            }
+        }
         while (mTiles.size() < mNearby.size())
         {
             auto tile = std::format("location_{}", mTiles.size());
@@ -96,8 +128,7 @@ namespace Oblivion::Ui
                 continue;
             const auto& pin = mNearby[i];
             const auto delta = pin.mPosition - pos;
-            const auto angle = osg::RadiansToDegrees(std::atan2(delta.x(), delta.y()));
-            view.set(tile, "user0", std::fmod(angle + 360.f, 360.f));
+            view.set(tile, "user0", bearing(delta));
             view.set(tile, "user1", std::max(mReveal, delta.length()));
             view.set(tile, "user5", pin.mType);
             view.set(tile, "user6", pin.mDiscovered ? 2 : 1);

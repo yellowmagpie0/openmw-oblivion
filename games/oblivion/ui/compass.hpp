@@ -1,5 +1,6 @@
 #pragma once
 
+#include <apps/openmw/mwworld/questobjective.hpp>
 #include <components/esm/refid.hpp>
 
 #include <osg/Vec3f>
@@ -26,6 +27,8 @@ namespace Oblivion::Ui
 
         std::vector<Pin> mNearby;
         std::vector<std::string> mTiles;
+        std::vector<MWWorld::QuestMarker> mGoals;
+        std::vector<std::string> mGoalTiles;
         ESM::RefId mSpace;
         osg::Vec3f mOrigin;
         float mReveal = 0;
@@ -33,6 +36,7 @@ namespace Oblivion::Ui
         std::chrono::steady_clock::time_point mRefresh{};
 
     public:
+        void setQuestObjective(const MWWorld::QuestObjective* objective);
         void update(MWGui::MenuView& view);
     };
 }

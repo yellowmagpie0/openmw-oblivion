@@ -17,6 +17,11 @@ namespace VFS
     class Manager;
 }
 
+namespace MWWorld
+{
+    struct QuestObjective;
+}
+
 namespace MWGui
 {
     // A session can supply a presentation backed by its own menu resources.
@@ -36,6 +41,7 @@ namespace MWGui
         virtual MyGUI::IntCoord bounds(std::string_view tile) const = 0;
         virtual float number(std::string_view tile, std::string_view trait) const = 0;
         virtual float scale() const = 0;
+        virtual void setQuestObjective(const MWWorld::QuestObjective*) {}
     };
 
     using CreateMenuView = std::unique_ptr<MenuView> (*)(MyGUI::Widget&, const VFS::Manager&, std::string_view);
