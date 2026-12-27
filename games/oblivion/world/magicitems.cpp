@@ -97,7 +97,29 @@ namespace MWWorld
             }
         }
         else
+        {
+            // Stage both sides before publishing either one. A miss or full
+            // resistance must not grant a bonus, and the caster receives the
+            // actual post-resistance magnitude rather than the listed amount.
+            std::vector<ESM4::SpellEffect> transfers;
+            if (origin == ESM4::MagicOrigin::Spell || origin == ESM4::MagicOrigin::Scroll)
+                for (const auto& effect : effects)
+                    if (ESM4::isAbsorbMagic(effect.mId) && effect.mMagnitude)
+                        transfers.push_back(effect);
+            if (!transfers.empty())
+            {
+                const auto* current = combat->findActorValues(ESM::FormKey::dynamic("player", 1));
+                if (!current)
+                    return false;
+                auto caster = *current;
+                if (!ESM4::applyTimedMagic(caster, source, origin, transfers, strength))
+                    return false;
+                caster.validate();
+                const auto settings = resolveOblivionPlayerDynamicBaseSettings(world.getStore());
+                combat->publishPlayerValues(world.getPlayer(), std::move(caster), settings);
+            }
             combat->publishNonPlayerValues(actor, std::move(candidate));
+        }
         Log(Debug::Info) << "Oblivion magic applied: source=" << source.serialize() << " recipient=" << key.serialize()
                          << " effects=" << effects.size() << " origin=" << static_cast<unsigned>(origin);
         return true;

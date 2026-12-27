@@ -8,6 +8,13 @@
 
 namespace ESM4
 {
+    bool isAbsorbMagic(std::uint32_t code)
+    {
+        using ESM::fourCC;
+        return code == fourCC("ABHE") || code == fourCC("ABFA") || code == fourCC("ABSP")
+            || code == fourCC("ABAT") || code == fourCC("ABSK");
+    }
+
     namespace
     {
         using ESM::fourCC;
@@ -105,9 +112,25 @@ namespace ESM4
             state = changeActorValueModifier(state, values.mOwner, static_cast<std::uint8_t>(index), type, amount);
         }
 
+        Operation recipientOperation(const RuntimeActorValues& values, const TimedMagic& effect)
+        {
+            auto op = operation(effect.mCode, effect.mActorValue);
+            // Player spell and scroll applications use the same source and
+            // effect code on both owners. Only the caster receives the gain.
+            if (values.mOwner == ActorValueOwner::Player && isAbsorbMagic(effect.mCode)
+                && (effect.mOrigin == MagicOrigin::Spell || effect.mOrigin == MagicOrigin::Scroll))
+            {
+                if (op.mAction == Action::Lower)
+                    op.mAction = Action::Raise;
+                else if (op.mAction == Action::Damage)
+                    op.mAction = Action::Restore;
+            }
+            return op;
+        }
+
         void modify(RuntimeActorValues& values, const TimedMagic& effect, float direction)
         {
-            const auto op = operation(effect.mCode, effect.mActorValue);
+            const auto op = recipientOperation(values, effect);
             if (op.mAction != Action::Raise && op.mAction != Action::Lower)
                 return;
             const float delta = direction * effect.mMagnitude * (op.mAction == Action::Raise ? 1.f : -1.f);
@@ -259,6 +282,11 @@ namespace ESM4
         if (effects.empty() || !std::ranges::all_of(effects, supportsTimedMagic)
             || !std::isfinite(strength) || strength < 0.f)
             return false;
+        if ((origin == MagicOrigin::Scroll || origin == MagicOrigin::Spell)
+            && std::ranges::any_of(effects, [](const auto& entry) {
+                   return isAbsorbMagic(entry.mId) && entry.mRange == SpellEffect::Self;
+               }))
+            return false;
         if (origin == MagicOrigin::Spell || origin == MagicOrigin::Scroll || origin == MagicOrigin::Apparel)
             removeTimedMagic(recipient, source, origin);
         const auto application = nextApplication(recipient);
@@ -314,7 +342,7 @@ namespace ESM4
                 return false;
             if (!dead)
             {
-                const auto op = operation(effect.mCode, effect.mActorValue);
+                const auto op = recipientOperation(recipient, effect);
                 if (resting && op.mAction == Action::Damage && op.mTarget == AV::Health)
                     return false;
                 const float amount = std::min(effect.mDuration - effect.mElapsed, seconds);

@@ -1063,18 +1063,15 @@ namespace MWWorld
                 || (effect.mRange == Effect::Self && effect.mArea)
                 || (!ESM4::supportsTimedMagic(effect) && !ESM4::isInstantEquipmentDamage(effect)))
                 return nullptr;
-            // Separate saved timers, paired transfers and object manipulation
-            // must not fall back to modifying one recipient's actor values.
+            // Absorb needs a second actor. Never reward a self application.
+            if (ESM4::isAbsorbMagic(effect.mId) && effect.mRange != Effect::Touch)
+                return nullptr;
+            // Separate saved timers and object manipulation have their own release paths.
             switch (effect.mId)
             {
                 case ESM::fourCC("CHML"):
                 case ESM::fourCC("FRSH"):
-                case ESM::fourCC("TELE"):
-                case ESM::fourCC("ABHE"):
-                case ESM::fourCC("ABFA"):
-                case ESM::fourCC("ABSP"):
-                case ESM::fourCC("ABAT"):
-                case ESM::fourCC("ABSK"): return nullptr;
+                case ESM::fourCC("TELE"): return nullptr;
             }
             const auto* definition = ingredientEffectDefinition(store, effect.mId);
             const auto required = effect.mRange == Effect::Target ? ESM4::EffectProfile::AllowTarget

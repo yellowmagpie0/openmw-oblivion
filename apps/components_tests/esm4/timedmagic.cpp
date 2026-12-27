@@ -265,6 +265,71 @@ namespace
         EXPECT_EQ(maximum(AV::DetectLifeRange), 0);
     }
 
+    TEST_F(TimedApplications, AbsorbChangesBothOwnersAndExpiresWithoutRemovingUnrelatedBuffs)
+    {
+        RuntimeActorValues target;
+        target.mOwner = ActorValueOwner::NonPlayer;
+        const auto source = ESM::FormKey::content("Oblivion.esm", 0x849f2);
+        const auto modifier = [](const auto& actor, unsigned av) {
+            return actor.mValues.at(av).mModifiers[0].value_or(0.f);
+        };
+        const std::array<SpellEffect, 2> effects{ {
+            { ESM::fourCC("ABSK"), 5, 0, 10, SpellEffect::Touch, AV::Speechcraft, {} },
+            { ESM::fourCC("ABAT"), 8, 0, 20, SpellEffect::Touch, AV::Endurance, {} },
+        } };
+        const SpellEffect fortify{ ESM::fourCC("FOAT"), 4, 0, 30, SpellEffect::Self, AV::Endurance, {} };
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Potion, { &fortify, 1 }));
+        for (auto* actor : { &target, &mActor })
+        {
+            ASSERT_TRUE(applyTimedMagic(*actor, source, MagicOrigin::Scroll, effects, .5f));
+            ASSERT_TRUE(applyTimedMagic(*actor, source, MagicOrigin::Scroll, effects, .5f));
+            EXPECT_TRUE(matchesScrollEffect(actor->mTimedMagic.back(), effects.back()));
+        }
+        EXPECT_FLOAT_EQ(maximum(AV::Endurance), 8.f);
+        EXPECT_FLOAT_EQ(modifier(target, AV::Endurance), -4.f);
+        EXPECT_FLOAT_EQ(maximum(AV::Speechcraft), 2.5f);
+        EXPECT_FLOAT_EQ(modifier(target, AV::Speechcraft), -2.5f);
+        for (auto* actor : { &target, &mActor })
+        {
+            advanceTimedMagic(*actor, 10, false);
+            EXPECT_FLOAT_EQ(modifier(*actor, AV::Speechcraft), 0);
+            advanceRestingMagic(*actor, 10);
+        }
+        EXPECT_FLOAT_EQ(modifier(target, AV::Endurance), 0);
+        EXPECT_FLOAT_EQ(maximum(AV::Endurance), 4);
+        EXPECT_TRUE(target.mTimedMagic.empty());
+        ASSERT_EQ(mActor.mTimedMagic.size(), 1u);
+        EXPECT_EQ(mActor.mTimedMagic.front().mSource, mSource);
+    }
+
+    TEST_F(TimedApplications, AbsorbRestoresResourcesOnTheCasterAndAttributesHealthLossToTheAttack)
+    {
+        RuntimeActorValues target;
+        target.mOwner = ActorValueOwner::NonPlayer;
+        std::array<SpellEffect, 3> effects{ {
+            { ESM::fourCC("ABHE"), 10, 0, 0, SpellEffect::Touch, AV::Health, {} },
+            { ESM::fourCC("ABFA"), 4, 0, 0, SpellEffect::Touch, AV::Fatigue, {} },
+            { ESM::fourCC("ABSP"), 5, 0, 2, SpellEffect::Touch, AV::Magicka, {} },
+        } };
+        for (auto av : { AV::Health, AV::Fatigue, AV::Magicka })
+            mActor.mValues[av].mModifiers[2] = -7.f;
+        for (auto* actor : { &target, &mActor })
+            ASSERT_TRUE(applyTimedMagic(*actor, mSource, MagicOrigin::Spell, effects));
+        EXPECT_FLOAT_EQ(advanceTimedMagic(target, 1.f, false), 10.f);
+        EXPECT_FLOAT_EQ(advanceTimedMagic(mActor, 1.f, false), 0.f);
+        EXPECT_FLOAT_EQ(mActor.mValues[AV::Health].mModifiers[2].value_or(0), 0);
+        EXPECT_FLOAT_EQ(mActor.mValues[AV::Fatigue].mModifiers[2].value_or(0.f), -3);
+        EXPECT_FLOAT_EQ(target.mValues[AV::Fatigue].mModifiers[2].value_or(0.f), -4);
+        EXPECT_FLOAT_EQ(mActor.mValues[AV::Magicka].mModifiers[2].value_or(0.f), -2);
+        EXPECT_FLOAT_EQ(target.mValues[AV::Magicka].mModifiers[2].value_or(0.f), -5);
+        effects.front().mRange = SpellEffect::Self;
+        EXPECT_FALSE(applyTimedMagic(mActor, mSource, MagicOrigin::Spell, effects));
+        ASSERT_EQ(mActor.mTimedMagic.size(), 1u);
+        advanceTimedMagic(mActor, 1.f, false);
+        EXPECT_FLOAT_EQ(mActor.mValues[AV::Magicka].mModifiers[2].value_or(0), 0);
+        EXPECT_TRUE(mActor.mTimedMagic.empty());
+    }
+
     TEST_F(TimedApplications, UnknownAndInvalidEffectsDoNotApplyPartialMixtures)
     {
         const std::array<SpellEffect, 2> effects{ {
