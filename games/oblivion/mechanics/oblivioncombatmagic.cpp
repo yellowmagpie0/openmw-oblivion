@@ -284,7 +284,9 @@ namespace MWWorld
     {
         const ESM4::SpellEffect* effect = nullptr;
         if (const auto* spell = store.search<ESM4::Spell>(source);
-            spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
+            spell && spell->mData && (spell->mData->mType == ESM4::SpellData::Spell
+                || (spell->mData->mType == ESM4::SpellData::Power && !spell->mData->mCost)
+                || spell->mData->mType == ESM4::SpellData::LesserPower)
             && !(spell->mFlags & ESM4::Rec_Deleted) && spell->mEffects.size() == 1)
             effect = &spell->mEffects.front();
         else if (const auto* book = store.search<ESM4::Book>(source))
@@ -435,7 +437,7 @@ namespace MWWorld
         if (knownCost && manualSchool)
             total = ESM4::manualSpellMagickaCost(spell.mData->mCost, schoolSkills[*manualSchool], luck, costs);
         if (knownCost && std::isfinite(total)) result.mCost = total;
-        if (supportsPlayerTimedPower(spell))
+        if (supportsPlayerPowerCast(store, spell))
             result.mCost = static_cast<float>(spell.mData->mCost);
         if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)
             || resolveOblivionDementiaBlessing(store, spell)

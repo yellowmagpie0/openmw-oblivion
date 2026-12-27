@@ -24,6 +24,7 @@ namespace MWWorld
     // Data-defined self and touch powers can use the same release operation
     // as spells. Neither kind of power has a school skill requirement.
     bool supportsPlayerTimedPower(const ESM4::Spell& spell);
+    bool supportsPlayerPowerCast(const ESMStore& store, const ESM4::Spell& spell);
     bool requiresMagicProjectile(const ESM4::SpellEffect& effect);
     std::optional<AltarCast> resolveAltarDelivery(const ESMStore& store, const ESM::FormKey& key, bool checkProjectile);
     std::optional<AltarCast> resolveAltarCast(World& world, const ESM::FormKey& key, bool price);

@@ -3,8 +3,10 @@
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadbsgn.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadnpc.hpp>
+#include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/reader.hpp>
 
@@ -82,6 +84,50 @@ namespace
         }
         RecordProperty("merchant_spells", total);
         EXPECT_EQ(total, 311);
+    }
+
+    TEST_P(InstalledOblivionMagic, PlayableRaceBirthsignVampireAndDoomstonePowers)
+    {
+        std::set<ESM::FormId> granted;
+        for (const auto& race : store.get<ESM4::Race>())
+            if (!(race.mFlags & ESM4::Rec_Deleted) && (race.mRaceFlags & 1))
+                granted.insert(race.mBonusSpells.begin(), race.mBonusSpells.end());
+        for (const auto& sign : store.get<ESM4::BirthSign>())
+            if (!(sign.mFlags & ESM4::Rec_Deleted))
+                granted.insert(sign.mSpells.begin(), sign.mSpells.end());
+
+        const auto& spells = store.get<ESM4::Spell>();
+        int grantedPowers = 0;
+        int otherPowers = 0;
+        for (const auto& spell : spells)
+        {
+            if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+                || (spell.mData->mType != ESM4::SpellData::Power && spell.mData->mType != ESM4::SpellData::LesserPower))
+                continue;
+            if (granted.contains(spell.mId))
+                ++grantedPowers;
+            else if (spell.mEditorId.starts_with("Vampire") || spell.mEditorId.starts_with("Doomstone"))
+                ++otherPowers;
+            else
+                continue;
+
+            SCOPED_TRACE(spell.mEditorId);
+            const auto key = spells.findFormKey(ESM::RefId(spell.mId));
+            ASSERT_TRUE(key);
+            const auto delivery = MWWorld::resolveAltarDelivery(store, *key, true);
+            EXPECT_TRUE(delivery);
+            if (!delivery)
+                continue;
+            EXPECT_EQ(delivery->mRange,
+                std::ranges::max_element(spell.mEffects, {}, &ESM4::SpellEffect::mRange)->mRange);
+            EXPECT_EQ(delivery->mDailyPower, spell.mData->mType == ESM4::SpellData::Power);
+            EXPECT_EQ(delivery->mCost, spell.mData->mCost);
+            EXPECT_EQ(MWWorld::describeOblivionSpell(store, spell, {}, 50).mCost, delivery->mCost);
+        }
+        RecordProperty("race_birthsign_powers", grantedPowers);
+        RecordProperty("vampire_doomstone_powers", otherPowers);
+        EXPECT_EQ(grantedPowers, 19);
+        EXPECT_EQ(otherPowers, 27);
     }
 
     TEST_P(InstalledOblivionMagic, ScrollReadinessAndDeliveryAgreeAcrossTheMagicMenu)

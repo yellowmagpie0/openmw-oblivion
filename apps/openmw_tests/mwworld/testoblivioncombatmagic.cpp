@@ -157,9 +157,11 @@ TEST(OblivionReadiedMagic, TimedPowersCheckEveryEffectBeforeAdmission)
     power.mEffects.back().mArea = 0;
     power.mEffects.back().mRange = ESM4::SpellEffect::Target;
     EXPECT_FALSE(MWWorld::supportsPlayerTimedPower(power));
+    EXPECT_FALSE(MWWorld::supportsPlayerPowerCast(fixture.mStore, power));
     power.mEffects.back().mRange = ESM4::SpellEffect::Self;
     power.mEffects.back().mScriptEffect.emplace();
     EXPECT_FALSE(MWWorld::supportsPlayerTimedPower(power));
+    EXPECT_FALSE(MWWorld::supportsPlayerPowerCast(fixture.mStore, power));
     power.mEffects.clear();
     EXPECT_FALSE(MWWorld::supportsPlayerTimedPower(power));
 }
@@ -1804,6 +1806,16 @@ TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
     effect.mMagnitude = 12;
     effect.mDuration = 2;
     EXPECT_FALSE(MWWorld::SpellRules::supportsOpenDelivery(fixture.mStore, effect));
+    auto power = *fixture.mStore.get<ESM4::Spell>().search(key);
+    power.mData->mType = ESM4::SpellData::Power;
+    power.mEffects.front().mRange = ESM4::SpellEffect::Target;
+    power.mEffects.front().mArea = 15;
+    EXPECT_FALSE(MWWorld::supportsPlayerPowerCast(fixture.mStore, power));
+    power.mData->mCost = 0;
+    EXPECT_TRUE(MWWorld::supportsPlayerPowerCast(fixture.mStore, power));
+    EXPECT_EQ(MWWorld::describeOblivionSpell(fixture.mStore, power, {}, 50).mCost, 0.f);
+    power.mEffects.front().mRange = ESM4::SpellEffect::Self;
+    EXPECT_FALSE(MWWorld::supportsPlayerPowerCast(fixture.mStore, power));
     fixture.load("final.esp", {"oblivion.esm"}, {makeSpell(0)});
     EXPECT_FALSE(MWWorld::resolveAltarDelivery(fixture.mStore, key, true));
     EXPECT_FALSE(MWWorld::resolveOblivionOpenSpell(fixture.mStore,

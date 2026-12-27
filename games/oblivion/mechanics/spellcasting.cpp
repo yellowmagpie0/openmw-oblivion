@@ -2507,19 +2507,21 @@ namespace MWWorld
                         && !resolveOblivionVoiceOfEmperor(gameWorld.mStore, *spell) && !supportsOblivionPilgrimsGrace(gameWorld.mStore, *spell)
                         && !resolveOblivionDementiaBlessing(gameWorld.mStore, *spell)
                         && !resolveOblivionAccessionSummon(gameWorld.mStore, *spell)
-                        && !(supportsPlayerTimedPower(*spell) && spell->mData->mType == ESM4::SpellData::Power)))
+                        && !(supportsPlayerPowerCast(gameWorld.mStore, *spell)
+                            && spell->mData->mType == ESM4::SpellData::Power)))
                     throw std::invalid_argument("saved native greater-power source no longer resolves");
             }
         for (const auto& [actor, cast] : state.mNativeSpellCasts)
         {
             if (const auto* spell = gameWorld.mStore.search<ESM4::Spell>(cast.mSpell);
-                spell && actor == state.mPlayer.mReference && supportsPlayerTimedPower(*spell))
+                spell && actor == state.mPlayer.mReference && supportsPlayerPowerCast(gameWorld.mStore, *spell))
             {
-                const bool touch = std::ranges::any_of(spell->mEffects,
-                    [](const auto& effect) { return effect.mRange == ESM4::SpellEffect::Touch; });
+                const auto range = std::ranges::max_element(
+                    spell->mEffects, {}, &ESM4::SpellEffect::mRange)->mRange;
+                const std::string group = range == ESM4::SpellEffect::Target ? "casttarget"
+                    : range == ESM4::SpellEffect::Touch ? "casttouch" : "castself";
                 if ((cast.mCost != 0 && cast.mCost != static_cast<float>(spell->mData->mCost))
-                    || (touch ? cast.mAnimationGroup != "casttouch" && cast.mAnimationGroup != "onehandcasttouch"
-                              : cast.mAnimationGroup != "castself" && cast.mAnimationGroup != "onehandcastself"))
+                    || (cast.mAnimationGroup != group && cast.mAnimationGroup != "onehand" + group))
                     throw std::invalid_argument("saved player power no longer matches its source");
                 if (spell->mData->mType == ESM4::SpellData::LesserPower)
                     continue;
@@ -2560,7 +2562,7 @@ namespace MWWorld
                 if (actor != ESM::FormKey::dynamic("player", 1) || cast.mCost != 0
                     || (!supportsOblivionStarOfWest(gameWorld.mStore, *spell)
                         && !resolveOblivionVoiceOfEmperor(gameWorld.mStore, *spell) && !supportsOblivionPilgrimsGrace(gameWorld.mStore, *spell)
-                        && !accessionSummon && !dementiaBlessing && !supportsPlayerTimedPower(*spell))
+                        && !accessionSummon && !dementiaBlessing && !supportsPlayerPowerCast(gameWorld.mStore, *spell))
                     || (dementiaBlessing && cast.mAnimationGroup != "casttarget" && cast.mAnimationGroup != "onehandcasttarget")
                     || (accessionSummon && cast.mAnimationGroup != "castself" && cast.mAnimationGroup != "onehandcastself"))
                     throw std::invalid_argument("saved native greater-power cast no longer resolves");

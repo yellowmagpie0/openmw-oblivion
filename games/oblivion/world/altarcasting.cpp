@@ -9,6 +9,7 @@
 #include <games/oblivion/rules/magicapplication.hpp>
 #include <games/oblivion/rules/magicsource.hpp>
 #include <components/esm3/loadspel.hpp>
+#include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadench.hpp>
 
@@ -16,16 +17,59 @@
 
 namespace MWWorld
 {
-    bool supportsPlayerTimedPower(const ESM4::Spell& spell)
+    static bool validPower(const ESM4::Spell& spell)
     {
         if (!spell.mData || (spell.mFlags & ESM4::Rec_Deleted) || spell.mEffects.empty())
             return false;
         const auto& data = *spell.mData;
-        if (data.mType != ESM4::SpellData::LesserPower && !(data.mType == ESM4::SpellData::Power && data.mCost == 0))
-            return false;
-        return std::ranges::all_of(spell.mEffects, [](const auto& effect) {
+        return data.mType == ESM4::SpellData::LesserPower || (data.mType == ESM4::SpellData::Power && data.mCost == 0);
+    }
+
+    bool supportsPlayerTimedPower(const ESM4::Spell& spell)
+    {
+        return validPower(spell) && std::ranges::all_of(spell.mEffects, [](const auto& effect) {
             return (effect.mRange == ESM4::SpellEffect::Self || effect.mRange == ESM4::SpellEffect::Touch)
                 && !effect.mArea && ESM4::supportsTimedMagic(effect);
+        });
+    }
+
+    bool supportsPlayerPowerCast(const ESMStore& store, const ESM4::Spell& spell)
+    {
+        if (!validPower(spell))
+            return false;
+        if (supportsPlayerTimedPower(spell))
+            return true;
+        if (spell.mEffects.size() == 1)
+        {
+            const auto& effect = spell.mEffects.front();
+            if (SpellRules::supportsOpenDelivery(store, effect) || SpellRules::supportsCharmDelivery(store, effect))
+                return true;
+            if ((effect.mId & 0xff) == 'Z')
+            {
+                const auto& spells = store.get<ESM4::Spell>();
+                const auto key = spells.findFormKey(ESM::RefId(spell.mId));
+                return key && spells.search(*key) == &spell && SpellRules::resolvePlayerSummon(store, *key);
+            }
+        }
+
+        // Area effects and aimed powers need the winning MGEF, including
+        // its projectile model and speed for ranged delivery.
+        using Effect = ESM4::SpellEffect;
+        using namespace ESM4::EffectProfile;
+        return std::ranges::all_of(spell.mEffects, [&](const auto& effect) {
+            if (!ESM4::supportsTimedMagic(effect) || effect.mRange > Effect::Target
+                || (effect.mRange == Effect::Self && effect.mArea))
+                return false;
+            const auto* setting = SpellRules::ingredientEffectDefinition(store, effect.mId);
+            if (!setting || !setting->mData)
+                return false;
+            const auto flags = setting->mData->mFlags;
+            const auto range = effect.mRange == Effect::Target ? AllowTarget
+                : effect.mRange == Effect::Touch ? AllowTouch : AllowSelf;
+            return (flags & range) && (!effect.mArea || !(flags & NoArea))
+                && (effect.mMagnitude || (flags & NoMagnitude))
+                && (!requiresMagicProjectile(effect)
+                    || SpellRules::resolveUtilityProjectile(*setting, effect, ESM4::AV::ResistMagic));
         });
     }
 
@@ -40,8 +84,10 @@ namespace MWWorld
                 for (auto range : { ESM4::SpellEffect::Target, ESM4::SpellEffect::Touch })
                     if (const auto* scroll = SpellRules::resolveDeliveredScroll(store, *book, range))
                         return scroll->mEffects;
-            if (const auto* spell = store.search<ESM4::Spell>(key);
-                spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
+            const auto* spell = store.search<ESM4::Spell>(key);
+            if (spell && supportsPlayerPowerCast(store, *spell))
+                return spell->mEffects;
+            if (spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
                 && !(spell->mFlags & ESM4::Rec_Deleted)
                 && (std::ranges::all_of(spell->mEffects, [](const auto& effect) {
                         return ESM4::supportsTimedMagic(effect) || ESM4::isInstantEquipmentDamage(effect);
@@ -82,20 +128,18 @@ namespace MWWorld
     std::optional<AltarCast> resolveAltarDelivery(const ESMStore& store, const ESM::FormKey& key, bool checkProjectile)
     {
         AltarCast result;
-        if (const auto* spell = store.search<ESM4::Spell>(key); spell && supportsPlayerTimedPower(*spell))
-        {
-            result.mEffects = spell->mEffects;
-            result.mRange = std::ranges::max_element(result.mEffects, {}, &ESM4::SpellEffect::mRange)->mRange;
-            result.mCost = static_cast<float>(spell->mData->mCost);
-            result.mDailyPower = spell->mData->mType == ESM4::SpellData::Power;
-            return result;
-        }
         result.mEffects = castEffects(store, key, nullptr);
         if (result.mEffects.empty())
             return {};
         for (const auto& effect : result.mEffects)
             result.mRange = std::max(result.mRange, effect.mRange);
         result.mScroll = store.search<ESM4::Book>(key) != nullptr;
+        if (const auto* spell = store.search<ESM4::Spell>(key); spell && spell->mData
+            && spell->mData->mType != ESM4::SpellData::Spell)
+        {
+            result.mCost = static_cast<float>(spell->mData->mCost);
+            result.mDailyPower = spell->mData->mType == ESM4::SpellData::Power;
+        }
         if (result.mRange > ESM4::SpellEffect::Target
             || (checkProjectile && std::ranges::any_of(result.mEffects, requiresMagicProjectile) && !altarProjectile(store, key)))
             return {};
