@@ -143,20 +143,29 @@ namespace MWWorld
     namespace
     {
         void reportObservedCrime(World& gameWorld, ESM4::CrimeOffense offense, int value = 0,
-            const ESM::FormKey& theftOwner = {})
+            const ESM::FormKey& theftOwner = {}, const Ptr& defender = {})
         {
             const auto player = gameWorld.getPlayerPtr();
             const auto& store = gameWorld.getStore();
             auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
-            if (!mechanics) return;
-            const auto setting = store.findEsm4FormKey("iCrimeAlarmRecDistance");
-            const auto* record = setting ? store.search<ESM4::GameSetting>(*setting) : nullptr;
-            const auto* radius = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
             std::vector<Ptr> neighbors;
-            mechanics->getActorsInRange(player.getRefData().getPosition().asVec3(),
-                radius ? static_cast<float>(*radius) : 10000.f, neighbors);
             std::set<Ptr> followers;
-            mechanics->getActorsSidingWith(player, followers);
+            if (mechanics)
+            {
+                const auto setting = store.findEsm4FormKey("iCrimeAlarmRecDistance");
+                const auto* record = setting ? store.search<ESM4::GameSetting>(*setting) : nullptr;
+                const auto* radius = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
+                mechanics->getActorsInRange(player.getRefData().getPosition().asVec3(),
+                    radius ? static_cast<float>(*radius) : 10000.f, neighbors);
+                mechanics->getActorsSidingWith(player, followers);
+            }
+            // An idle defender can identify the attacker at contact before
+            // the next detection update. Other observers still need sight.
+            const bool recognized = !defender.isEmpty()
+                && MWWorld::Game::isCombatTarget(gameWorld, defender.getCellRef().getFormKey(),
+                    ESM::FormKey::dynamic("player", 1)).value_or(false);
+            if (recognized && std::ranges::find(neighbors, defender) == neighbors.end())
+                neighbors.push_back(defender);
             bool detected = false;
             for (const auto& witness : neighbors)
             {
@@ -164,8 +173,10 @@ namespace MWWorld
                     || !witness.isInCell() || !witness.getRefData().isEnabled() || witness.getCellRef().getCount() <= 0)
                     continue;
                 const auto& stats = witness.getClass().getCreatureStats(witness);
-                if (stats.isDead() || stats.isParalyzed() || stats.getKnockedDown()
-                    || !gameWorld.getLOS(witness, player) || !mechanics->awarenessCheck(player, witness))
+                if (stats.isDead() || stats.isParalyzed() || stats.getKnockedDown())
+                    continue;
+                if (!(recognized && witness == defender)
+                    && (!mechanics || !gameWorld.getLOS(witness, player) || !mechanics->awarenessCheck(player, witness)))
                     continue;
                 if (!detected && !theftOwner.isNull())
                     MWWorld::Game::recordPlayerFactionOffense(gameWorld, theftOwner, ESM4::FactionFlag::PlayerTheft);
@@ -223,7 +234,7 @@ namespace MWWorld
         if (!isOblivionPeacefulNpc(world, victim))
             return;
         ESM4::incrementPlayerStat(state, ESM4::MiscStat::Assaults);
-        reportObservedCrime(world, ESM4::CrimeOffense::Assault);
+        reportObservedCrime(world, ESM4::CrimeOffense::Assault, 0, {}, victim);
     }
 
     void reportOblivionMurder(World& world)

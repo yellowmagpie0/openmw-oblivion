@@ -5858,7 +5858,9 @@ TEST(OblivionPlayerStatistics, OneAssaultForAnIdleDefenderEvenWhenTheStrikeHasMu
         TestingOpenMW::readNativeSnapshot(f.mFixture, MWWorld::Game::captureRuntimeState(world));
         ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
         const std::array<MWWorld::Ptr, 1> residents{ f.mActor };
-        MWMechanics::combatService(world)->setNonPlayerBaseValue(f.mActor, 33, 0, residents);
+        auto& combat = *MWMechanics::combatService(world);
+        combat.setNonPlayerBaseValue(f.mActor, ESM4::AV::Aggression, 0, residents);
+        combat.setNonPlayerBaseValue(f.mActor, ESM4::AV::Responsibility, shifted ? 100 : 0, residents);
         ASSERT_TRUE(MWWorld::isOblivionPeacefulNpc(world, f.mActor));
         EXPECT_FALSE(MWWorld::isOblivionPeacefulNpc(world, world.getPlayerPtr()));
         EXPECT_FALSE(MWWorld::isOblivionPeacefulNpc(world, {}));
@@ -5869,6 +5871,9 @@ TEST(OblivionPlayerStatistics, OneAssaultForAnIdleDefenderEvenWhenTheStrikeHasMu
         MWWorld::recordOblivionProvocation(world, f.mActor);
         EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Assaults), 1u);
         EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Murders), 0u);
+        const auto bounty = shifted ? 40 : 0;
+        EXPECT_EQ(combat.crimeBounty(ESM::FormKey::dynamic("player", 1)).value_or(0), bounty);
+        EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::LargestBounty), bounty);
         const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
         EXPECT_EQ(saved.mPlayer.mActorValues.at("pc_misc_stat.31"), 1);
     }
