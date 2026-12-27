@@ -67,6 +67,43 @@ namespace
         EXPECT_GE(documents, 63);
     }
 
+    TEST_P(InstalledOblivionMenus, HiddenHudOverlaysFollowScreenInsetsAndRemainingBreath)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu guide(manager, "menus/main/safe_zone.xml");
+        TileMenu breath(manager, "menus/breath_meter_menu.xml");
+        guide.layout(1280, 960);
+        breath.layout(1280, 960);
+        EXPECT_FALSE(guide.visible(guide.root()));
+        EXPECT_FALSE(breath.visible(breath.root()));
+        guide.set("hudsafezone", "visible", 2);
+        guide.set("screen()", "cropx", 12);
+        guide.set("screen()", "cropy", 8);
+        breath.set("breathmenu", "visible", 2);
+        const auto* right = guide.find("safe_right_2");
+        const auto* bottom = guide.find("safe_bottom");
+        const auto* fill = breath.find("breath_progress_ribbon");
+        ASSERT_NE(right, nullptr);
+        ASSERT_NE(bottom, nullptr);
+        ASSERT_NE(fill, nullptr);
+        for (float width : { 1280.f, 1536.f, 960.f * 16 / 9 })
+        {
+            guide.layout(width, 960);
+            EXPECT_TRUE(guide.visible(guide.root()));
+            EXPECT_NEAR(guide.number(*right, "x"), width - 24, .01f);
+            EXPECT_FLOAT_EQ(guide.number(*bottom, "y"), 952);
+            for (float remaining : { 100.f, 50.f, 0.f })
+            {
+                breath.set("breath_progress_ribbon", "user1", remaining);
+                breath.layout(width, 960);
+                EXPECT_TRUE(breath.visible(breath.root()));
+                EXPECT_FLOAT_EQ(breath.number(*fill, "width"), 284 * remaining / 100);
+            }
+        }
+    }
+
     TEST_P(InstalledOblivionMenus, UseInstalledUnitsWhenTheMasterOmitsMagicSentenceFragments)
     {
         using namespace Oblivion::Ui;

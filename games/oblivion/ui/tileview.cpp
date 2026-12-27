@@ -413,6 +413,9 @@ namespace Oblivion::Ui
                     focus(next, nullptr);
             }
 
+        protected:
+            MyGUI::Widget& canvas() const { return *mCanvas; }
+
         public:
             View(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)
                 : mVfs(vfs)
@@ -685,15 +688,33 @@ namespace Oblivion::Ui
         {
             Compass mCompass;
             ReadiedMagic mReadiedMagic;
+            std::unique_ptr<MWGui::MenuView> mSafeZone;
 
         public:
-            using View::View;
+            HudView(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)
+                : View(parent, vfs, path)
+            {
+                // The stock overscan guide is an optional diagnostic. Parent it
+                // to the HUD so it follows visibility and uses the same insets.
+                if (std::getenv("OPENMW_OBLIVION_UI_SAFE_ZONE"))
+                {
+                    mSafeZone = createView(canvas(), vfs, "menus/main/safe_zone.xml");
+                    if (mSafeZone)
+                        mSafeZone->set("hudsafezone", "visible", 2);
+                }
+            }
 
             void render(int width, int height) override
             {
                 mCompass.update(*this);
                 set("hudmain_magic_icon", "user2", mReadiedMagic.canCast() ? 2 : 1);
                 View::render(width, height);
+                if (mSafeZone)
+                {
+                    for (const auto* inset : { "cropx", "cropy" })
+                        mSafeZone->set("screen()", inset, number("screen()", inset));
+                    mSafeZone->render(width, height);
+                }
             }
         };
     }
