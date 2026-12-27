@@ -4704,7 +4704,17 @@ namespace MWWorld
                     }
                     ptr.getCellRef().unlock();
                 }
-                else ptr.getCellRef().lock(arguments.empty() ? 0 : boundedCount(arguments.back()));
+                else
+                {
+                    // Bare Lock is used on each jail admission. A previous
+                    // unlock or successful pick can negate or clear the live
+                    // difficulty. Look up the winning placement again.
+                    const auto* placed = arguments.empty() ? mStore.search<ESM4::Reference>(objectKey()) : nullptr;
+                    const int level = !arguments.empty() ? boundedCount(arguments.front())
+                        : placed && placed->mLockLevel != 0 ? std::abs(int(placed->mLockLevel))
+                                                          : std::abs(ptr.getCellRef().getLockLevel());
+                    ptr.getCellRef().lock(level);
+                }
                 if (auto* saved = referenceState(objectKey()))
                 {
                     saved->mLockLevel = ptr.getCellRef().getLockLevel();

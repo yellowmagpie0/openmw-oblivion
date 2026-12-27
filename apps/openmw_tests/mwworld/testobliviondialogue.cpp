@@ -5325,6 +5325,34 @@ TEST(OblivionTutorialDoor, AbstractRouteCannotLeaveADisabledOrLockedOnlyExitAcro
         }
 }
 
+TEST(OblivionTutorialDoor, ScriptRelockRestoresPlacedDifficultyAndAcceptsExplicitLevel)
+{
+    for (const bool shifted : { false, true })
+    {
+        MWClass::ESM4Door::registerSelf();
+        SwitchFixture fixture(shifted, false, sameCellTeleportRecords(true, true, true), 8);
+        auto& world = fixture.mFixture.mWorld;
+        auto* scripts = MWWorld::scriptHost(world);
+        ASSERT_NE(scripts, nullptr);
+        ObScript::RuntimeContext context;
+        context.mSelf = key(0xd01);
+        const auto door = fixture.mActor.getCell()->getPtr(ESM::RefId(world.getStore().search<ESM4::Door>(key(0xd00))->mId));
+        ASSERT_FALSE(door.isEmpty());
+        ASSERT_EQ(door.getCellRef().getFormKey(), context.mSelf);
+        ASSERT_EQ(door.getCellRef().getLockLevel(), 64);
+        scripts->call("Unlock", {}, {}, context, {});
+        ASSERT_FALSE(door.getCellRef().isLocked());
+        // A successful pick also clears the live level. The prison INFO
+        // relocks all cell doors with no arguments on the next admission.
+        door.getCellRef().setLockLevel(0);
+        scripts->call("Lock", {}, {}, context, {});
+        EXPECT_TRUE(door.getCellRef().isLocked());
+        EXPECT_EQ(door.getCellRef().getLockLevel(), 64);
+        scripts->call("Lock", {}, { std::int64_t(30) }, context, {});
+        EXPECT_EQ(door.getCellRef().getLockLevel(), 30);
+    }
+}
+
 TEST(OblivionTutorialDoor, OwnedLockedTeleportRetainsLockAcrossAbstractTransitionAndActivationDenial)
 {
     for (bool shifted : {false,true})
