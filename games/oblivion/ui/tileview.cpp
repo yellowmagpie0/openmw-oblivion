@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <format>
+#include <ios>
 #include <map>
 
 #include <MyGUI_Button.h>
@@ -88,14 +89,14 @@ namespace Oblivion::Ui
                         || (!scroll && (bounds.top < clip.top - tolerance
                             || bounds.top + size.height > clip.bottom() + tolerance)))
                         Log(Debug::Info) << "TES4 UI text overflow: menu=" << TileMenu::name(mMenu.root())
-                            << " tile=" << TileMenu::name(*tile) << " at=" << x << "," << bounds.top
+                            << " tile=" << TileMenu::name(*tile) << " at=" << std::dec << x << "," << bounds.top
                             << " text=" << size.width << "x" << size.height << " box=" << bounds.width << "x"
                             << bounds.height << " clip=" << clip.left << "," << clip.top << "," << clip.width
                             << "," << clip.height;
                 }
                 if (count && count != mLastLabelCount)
                     Log(Debug::Info) << "TES4 UI text check: menu=" << TileMenu::name(mMenu.root())
-                                     << " labels=" << count;
+                                     << " labels=" << std::dec << count;
                 mLastLabelCount = count;
             }
 
