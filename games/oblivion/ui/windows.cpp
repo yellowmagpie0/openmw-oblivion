@@ -11,6 +11,7 @@
 
 #include <format>
 #include "windows.hpp"
+#include "calendartext.hpp"
 #include "questtext.hpp"
 #include "characterdata.hpp"
 #include "tilemenu.hpp"
@@ -319,7 +320,7 @@ namespace Oblivion
         notice.mTitle = quest.mQuestName;
         notice.mText = std::move(body);
         notice.mIcon = "menus/icons/" + icon;
-        notice.mDate = std::format("{}/{}/{}", date.mMonth + 1, date.mDay, date.mYear);
+        notice.mDate = Ui::journalDate(world.getStore(), date);
         notice.mFirst = first;
         notice.mFinished = finished;
         // The journal and notification queue belong to the same retained GUI

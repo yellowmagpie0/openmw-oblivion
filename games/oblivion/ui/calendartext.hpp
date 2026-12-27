@@ -6,8 +6,54 @@
 #include <string>
 #include <string_view>
 
+namespace ESM
+{
+    struct EpochTimeStamp;
+}
+
+namespace MWWorld
+{
+    class ESMStore;
+}
+
 namespace Oblivion::Ui
 {
+    std::string journalDate(const MWWorld::ESMStore& store, const ESM::EpochTimeStamp& date);
+
+    // A day in the journal has the same ordinal as the last digit,
+    // except for days 11 to 13. The dated books supply the four forms.
+    inline int ordinalExample(int day)
+    {
+        if (day >= 11 && day <= 13)
+            return 8;
+        switch (day % 10)
+        {
+            case 1: return 1;
+            case 2: return 2;
+            case 3: return 23;
+            default: return 8;
+        }
+    }
+
+    inline std::string_view dayEnding(std::string_view text, int example)
+    {
+        // Keep the suffix and connecting word together. If a translation
+        // does not follow this date pattern, use the calendar's short form.
+        const auto number = std::to_string(example);
+        constexpr auto isLower = [](char c) { return c >= 'a' && c <= 'z'; };
+        for (auto pos = text.find(number); pos != text.npos; pos = text.find(number, pos + 1))
+        {
+            if (pos && text[pos - 1] >= '0' && text[pos - 1] <= '9')
+                continue;
+            const auto following = text.substr(pos + number.size());
+            if (following.size() > 6 && isLower(following[0]) && isLower(following[1]) && following[2] == ' '
+                && isLower(following[3]) && isLower(following[4]) && following[5] == ' '
+                && following[6] >= 'A' && following[6] <= 'Z')
+                return following.substr(0, 6);
+        }
+        return {};
+    }
+
     // The sleep/wait XML has only a Rest label. The gameplay options
     // provide both actions in matching "save on ..." strings.
     inline std::string waitLabel(std::string rest, std::string_view onRest, std::string_view onWait)

@@ -92,6 +92,25 @@ namespace
         EXPECT_TRUE(eraPrefix({}).empty());
     }
 
+    TEST(OblivionUi, JournalUsesTheDatedExamplesAndHandlesTeensAndMissingText)
+    {
+        using namespace Oblivion::Ui;
+        for (int day : { 1, 21, 31 })
+            EXPECT_EQ(ordinalExample(day), 1);
+        for (int day : { 2, 22 })
+            EXPECT_EQ(ordinalExample(day), 2);
+        for (int day : { 3, 23 })
+            EXPECT_EQ(ordinalExample(day), 23);
+        for (int day : { 4, 10, 11, 12, 13, 20, 27, 30 })
+            EXPECT_EQ(ordinalExample(day), 8);
+        EXPECT_EQ(dayEnding("12th of Month, 2nd of Month", 2), "nd of ");
+        EXPECT_EQ(dayEnding("23rd of Month", 23), "rd of ");
+        EXPECT_EQ(dayEnding("1ab cd Name", 1), "ab cd ");
+        EXPECT_TRUE(dayEnding("8th of", 8).empty());
+        EXPECT_TRUE(dayEnding("18th of Name", 8).empty());
+        EXPECT_TRUE(dayEnding("Month 8, Year", 8).empty());
+    }
+
     TEST(OblivionUi, WorldTintFollowsPlayerPagesAndLockpicking)
     {
         using namespace MWGui;

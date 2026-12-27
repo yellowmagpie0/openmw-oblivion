@@ -178,6 +178,24 @@ namespace Oblivion::Ui
         };
     }
 
+    std::string journalDate(const MWWorld::ESMStore& store, const ESM::EpochTimeStamp& date)
+    {
+        const auto month = monthName(store, date.mMonth);
+        if (month.empty())
+            return std::format("{}/{}/{}", date.mMonth + 1, date.mDay, date.mYear);
+
+        const auto* journal = findBook(store, 0x7f3e7);
+        const auto era = journal ? eraPrefix(journal->mText) : std::string_view{};
+        // The Old Ways has the first and second, Rislav the Righteous
+        // the twenty-third, and The Madness of Pelagius the eighth.
+        const int example = ordinalExample(date.mDay);
+        const auto* book = findBook(store, example == 23 ? 0x2440f : example == 8 ? 0x43f76 : 0x2458e);
+        if (book)
+            if (const auto ending = dayEnding(book->mText, example); !ending.empty())
+                return std::format("{}{}{}, {}{}", date.mDay, ending, month, era, date.mYear);
+        return std::format("{} {}, {}{}", month, date.mDay, era, date.mYear);
+    }
+
     std::unique_ptr<MWGui::GameWindow> createWaitWindow(MWGui::MenuFactory menus, MWGui::WindowBase& controller)
     {
         return std::make_unique<WaitWindow>(menus, dynamic_cast<MWGui::WaitDialog&>(controller));

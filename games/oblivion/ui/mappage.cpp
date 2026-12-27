@@ -1,4 +1,5 @@
 #include "mappage.hpp"
+#include "calendartext.hpp"
 #include "oblivionjournalwindow.hpp"
 #include "windows.hpp"
 
@@ -18,7 +19,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <format>
 #include <vector>
 
 namespace Oblivion::Ui
@@ -258,7 +258,7 @@ namespace Oblivion::Ui
                 const bool shortcut = MWBase::Environment::get().getWindowManager()->getMode() == GM_Journal;
                 const auto date = world.getTimeManager()->getEpochTimeStamp();
                 mView->set("mapmenu", "user1", std::string(world.getCellName()));
-                mView->set("mapmenu", "user2", std::format("{}/{}/{}", date.mMonth + 1, date.mDay, date.mYear));
+                mView->set("mapmenu", "user2", journalDate(world.getStore(), date));
                 mQuests = MWWorld::getOblivionJournal(world);
                 const auto objective = mJournal.refreshObjective();
                 mCurrent = objective ? objective->mQuest : mJournal.tracked();
