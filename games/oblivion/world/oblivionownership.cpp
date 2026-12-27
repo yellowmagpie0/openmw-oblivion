@@ -244,6 +244,21 @@ namespace MWWorld
 
     namespace
     {
+        std::optional<float> ownershipPermission(const World& world, const ESM4::GlobalVariable* setting)
+        {
+            if (!setting || (setting->mFlags & ESM4::Rec_Deleted))
+                return std::nullopt;
+            // XGLB can refer to a GLOB by FormID even without an EDID.
+            // Only named globals present in the live table can be overridden.
+            if (!setting->mEditorId.empty())
+            {
+                const GlobalVariableName name(setting->mEditorId);
+                if (world.getGlobalVariableType(name) != ' ')
+                    return world.getGlobalFloat(name);
+            }
+            return setting->mValue;
+        }
+
         // Use the same claim, permission global and effective rank for the
         // red activation icon and the completed transfer. A horse has its
         // own actor reference and does not belong to the surrounding cell.
@@ -271,9 +286,7 @@ namespace MWWorld
             const auto base = MWWorld::Game::getReferenceBaseKey(gameWorld, playerKey);
             const bool faction = store.search<ESM4::Faction>(ownership.mOwner);
             if (!faction && !store.search<ESM4::Npc>(ownership.mOwner)) return {};
-            const auto* permission = store.search<ESM4::GlobalVariable>(ownership.mGlobal);
-            const auto global = permission ? std::optional{gameWorld.getGlobalFloat(GlobalVariableName(permission->mEditorId))}
-                                           : std::nullopt;
+            const auto global = ownershipPermission(gameWorld, store.search<ESM4::GlobalVariable>(ownership.mGlobal));
             const int rank
                 = faction ? MWWorld::Game::getFactionRank(gameWorld, playerKey, ownership.mOwner) : ESM4::NoFactionRank;
             if (ESM4::hasOwnershipClaim({faction ? ESM4::CrimeOwnerKind::Faction : ESM4::CrimeOwnerKind::Actor,
@@ -401,8 +414,8 @@ namespace MWWorld
         {
             if (Misc::StringUtils::ciEqual(npc->mEditorId, "Player"))
                 return false;
-            if (const auto* permission = store.get<ESM4::GlobalVariable>().search(ref.getNativeOwnershipGlobal()))
-                return world.getGlobalFloat(GlobalVariableName(permission->mEditorId)) == 0;
+            const auto* setting = store.get<ESM4::GlobalVariable>().search(ref.getNativeOwnershipGlobal());
+            return ownershipPermission(world, setting).value_or(0) == 0;
         }
         return true;
     }
@@ -576,10 +589,7 @@ namespace MWWorld
         if (const auto* owner = store.search<ESM4::Npc>(ownership.mOwner);
             owner && !(owner->mFlags & ESM4::Rec_Deleted))
         {
-            std::optional<float> global;
-            if (const auto* setting = store.search<ESM4::GlobalVariable>(ownership.mGlobal);
-                setting && !(setting->mFlags & ESM4::Rec_Deleted))
-                global = world.getGlobalFloat(GlobalVariableName(setting->mEditorId));
+            const auto global = ownershipPermission(world, store.search<ESM4::GlobalVariable>(ownership.mGlobal));
             return ESM4::hasOwnershipClaim({ ESM4::CrimeOwnerKind::Actor, owner->mId == oblivionPlayerBase(store).mId,
                 global, -1, ownership.mRank, true });
         }

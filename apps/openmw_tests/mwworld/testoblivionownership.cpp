@@ -7,6 +7,7 @@
 #include "apps/openmw/mwclass/misc.hpp"
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadcont.hpp>
+#include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadpack.hpp>
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadslgm.hpp>
@@ -530,6 +531,39 @@ TEST(OblivionOwnership, HorseUsesItsOwnClaimEvenInAnOwnedCell)
     MWWorld::recordOblivionHorseTheft(world, horse);
     EXPECT_EQ(host.playerMiscStat(ESM4::MiscStat::HorsesStolen), 1u);
     EXPECT_EQ(host.playerMiscStat(ESM4::MiscStat::Thefts), 0u);
+}
+
+TEST(OblivionOwnership, PermissionGlobalCanBeReferencedWithoutAnEditorId)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownedChestRecords(), 16);
+    auto& world = fixture.mWorld;
+    MWClass::ESM4Container::registerSelf();
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& room = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb00))));
+    const auto chest = room.getPtr(ESM::RefId(*resolver.toFormId(key(0xb51))));
+    ASSERT_FALSE(chest.isEmpty());
+    const auto faction = chest.getCellRef().getOwner();
+    ESM4::Npc owner{};
+    owner.mFormKey = key(0xb72);
+    owner.mId = *resolver.toFormId(owner.mFormKey);
+    world.getStore().getWritable<ESM4::Npc>().insertStatic(owner, owner.mFormKey);
+    for (const unsigned allowed : { 0u, 1u })
+    {
+        const auto permission = key(0xb70 + allowed);
+        ESM4::GlobalVariable global{};
+        global.mId = *resolver.toFormId(permission);
+        global.mType = 'f';
+        global.mValue = allowed;
+        world.getStore().getWritable<ESM4::GlobalVariable>().insertStatic(global, permission);
+        chest.getCellRef().setOwner(ESM::RefId(owner.mId));
+        chest.getCellRef().setNativeOwnershipGlobal(ESM::RefId(global.mId));
+        EXPECT_EQ(MWWorld::oblivionTakingIsTheft(world, chest), !allowed);
+        EXPECT_EQ(MWWorld::oblivionItemIsStolen(world, chest), !allowed);
+        chest.getCellRef().setOwner(faction);
+        EXPECT_TRUE(MWWorld::oblivionTakingIsTheft(world, chest));
+        EXPECT_TRUE(MWWorld::oblivionItemIsStolen(world, chest));
+    }
 }
 
 TEST(OblivionOwnership, CountOnlyCompletedContainerTransfersAndKeepLegitimateGoodsSeparate)
