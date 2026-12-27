@@ -21,6 +21,9 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/debug/debuglog.hpp>
 
+#include <algorithm>
+#include <cmath>
+
 namespace Oblivion
 {
     namespace
@@ -108,6 +111,7 @@ namespace Oblivion
             std::optional<MWWorld::ScopedOblivionActorSettings> mSettings;
             std::optional<MWWorld::OblivionScriptManager::ScopedReferenceQueries> mQueries;
             std::vector<MWWorld::Ptr> mCandidates;
+            ESM::FormKey mPlayerMount;
 
             static void activate(const MWWorld::Ptr& ptr)
             {
@@ -161,6 +165,9 @@ namespace Oblivion
 
                 // Unloaded actors have a single AI owner. Resident actors run in the shared pass.
                 auto* ai = MWMechanics::packageService(mWorld);
+                if (ai)
+                    if (const auto* rider = ai->state(mWorld.getPlayerPtr()))
+                        mPlayerMount = rider->mMount;
                 if (aiActive && ai)
                     ai->updateUnloaded(duration);
                 if (auto* scripts = MWWorld::scriptHost(mWorld))
@@ -232,6 +239,8 @@ namespace Oblivion
             void updateAi(const MWWorld::Ptr& ptr, MWMechanics::CharacterController& ctrl, bool enabled,
                 bool inRange, Misc::TimerStatus timer, float duration)
             {
+                if (!mPlayerMount.isNull() && ptr.getCellRef().getFormKey() == mPlayerMount)
+                    return;
                 if (enabled)
                 {
                     try
@@ -274,8 +283,50 @@ namespace Oblivion
             void finishAi()
             {
                 // Teleporting doors may invalidate the resident list. Commit between passes.
-                if (auto* ai = MWMechanics::packageService(mWorld))
-                    ai->commitPendingTransitions();
+                auto* ai = MWMechanics::packageService(mWorld);
+                if (!ai)
+                    return;
+                ai->commitPendingTransitions();
+                if (mPlayerMount.isNull())
+                    return;
+
+                // All keyboard and gamepad controls have been applied by now.
+                // Drive the horse through its normal movement controller, then
+                // let beforePlayer attach the rider to the saddle.
+                const auto player = mWorld.getPlayerPtr();
+                const auto horse = ai->resolveReference(mPlayerMount);
+                const auto* rider = ai->state(player);
+                if (!rider || rider->mMount != mPlayerMount)
+                    return;
+                if (horse.isEmpty() || !horse.isInCell() || !horse.getRefData().isEnabled()
+                    || !ai->isHorse(horse) || horse.getClass().getCreatureStats(horse).isDead())
+                {
+                    ai->dismountHorse(player);
+                    return;
+                }
+                using MWMechanics::CreatureStats;
+                const auto& riderStats = player.getClass().getCreatureStats(player);
+                auto& horseStats = horse.getClass().getCreatureStats(horse);
+                auto& movement = horse.getClass().getMovementSettings(horse);
+                std::ranges::fill(movement.mPosition, 0.f);
+                std::ranges::fill(movement.mRotation, 0.f);
+                if (riderStats.isDead() || riderStats.getKnockedDown() || riderStats.isParalyzed()
+                    || horseStats.isParalyzed() || horseStats.getKnockedDown())
+                    return;
+                const auto& input = player.getClass().getMovementSettings(player);
+                horseStats.setMovementFlag(CreatureStats::Flag_Sneak, false);
+                horseStats.setMovementFlag(CreatureStats::Flag_Run, riderStats.getStance(CreatureStats::Stance_Run));
+                movement.mPosition[2] = input.mPosition[2];
+                const float side = input.mPosition[0];
+                const float forward = input.mPosition[1];
+                const float speed = std::min(1.f, std::hypot(side, forward));
+                if (speed > 0)
+                {
+                    const float heading = player.getRefData().getPosition().rot[2] + std::atan2(side, std::abs(forward));
+                    MWMechanics::zTurn(horse, heading);
+                    const float turn = heading - horse.getRefData().getPosition().rot[2];
+                    movement.mPosition[1] = std::copysign(speed * std::max(0.f, std::cos(turn)), forward);
+                }
             }
 
             void beforePlayer()
