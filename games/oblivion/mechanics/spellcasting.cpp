@@ -1341,6 +1341,19 @@ namespace MWWorld
         if (!current || !player.isInCell() || cast.mReleased || combat.getPlayerValue(ESM4::AV::Magicka) < cast.mCost)
             return false;
         auto values = *current;
+        if (source.mDailyPower)
+        {
+            const auto time = world.getTimeStamp();
+            const auto hours = ESM4::elapsedGameHours(time.getDay(), time.getHour());
+            if (cast.mCost != 0 || !combat.canUsePlayerPower(cast.mSpell, hours))
+                return false;
+            // Publish the cooldown together with the effects, only on release.
+            auto use = std::ranges::find(values.mUsedPowers, cast.mSpell, &ESM4::PowerUseState::mSpell);
+            if (use == values.mUsedPowers.end())
+                values.mUsedPowers.push_back({cast.mSpell, hours});
+            else
+                use->mUsedAt = hours;
+        }
         auto& magicka = values.mValues[ESM4::AV::Magicka];
         magicka = ESM4::changeActorValueModifier(magicka, values.mOwner, ESM4::AV::Magicka,
             ESM4::ActorValueModifier::Damage, -cast.mCost);
@@ -2298,11 +2311,24 @@ namespace MWWorld
                 if (!spell || (!supportsOblivionStarOfWest(gameWorld.mStore, *spell)
                         && !resolveOblivionVoiceOfEmperor(gameWorld.mStore, *spell) && !supportsOblivionPilgrimsGrace(gameWorld.mStore, *spell)
                         && !resolveOblivionDementiaBlessing(gameWorld.mStore, *spell)
-                        && !resolveOblivionAccessionSummon(gameWorld.mStore, *spell)))
+                        && !resolveOblivionAccessionSummon(gameWorld.mStore, *spell)
+                        && !(supportsPlayerTimedPower(*spell) && spell->mData->mType == ESM4::SpellData::Power)))
                     throw std::invalid_argument("saved native greater-power source no longer resolves");
             }
         for (const auto& [actor, cast] : state.mNativeSpellCasts)
         {
+            if (const auto* spell = gameWorld.mStore.search<ESM4::Spell>(cast.mSpell);
+                spell && actor == state.mPlayer.mReference && supportsPlayerTimedPower(*spell))
+            {
+                const bool touch = std::ranges::any_of(spell->mEffects,
+                    [](const auto& effect) { return effect.mRange == ESM4::SpellEffect::Touch; });
+                if ((cast.mCost != 0 && cast.mCost != static_cast<float>(spell->mData->mCost))
+                    || (touch ? cast.mAnimationGroup != "casttouch" && cast.mAnimationGroup != "onehandcasttouch"
+                              : cast.mAnimationGroup != "castself" && cast.mAnimationGroup != "onehandcastself"))
+                    throw std::invalid_argument("saved player power no longer matches its source");
+                if (spell->mData->mType == ESM4::SpellData::LesserPower)
+                    continue;
+            }
             if (const auto* spell = gameWorld.mStore.search<ESM4::Spell>(cast.mSpell);
                 spell && resolveOblivionSummonHaskill(*spell))
             {
@@ -2339,7 +2365,7 @@ namespace MWWorld
                 if (actor != ESM::FormKey::dynamic("player", 1) || cast.mCost != 0
                     || (!supportsOblivionStarOfWest(gameWorld.mStore, *spell)
                         && !resolveOblivionVoiceOfEmperor(gameWorld.mStore, *spell) && !supportsOblivionPilgrimsGrace(gameWorld.mStore, *spell)
-                        && !accessionSummon && !dementiaBlessing)
+                        && !accessionSummon && !dementiaBlessing && !supportsPlayerTimedPower(*spell))
                     || (dementiaBlessing && cast.mAnimationGroup != "casttarget" && cast.mAnimationGroup != "onehandcasttarget")
                     || (accessionSummon && cast.mAnimationGroup != "castself" && cast.mAnimationGroup != "onehandcastself"))
                     throw std::invalid_argument("saved native greater-power cast no longer resolves");

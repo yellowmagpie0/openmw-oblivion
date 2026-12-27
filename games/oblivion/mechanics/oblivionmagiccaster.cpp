@@ -37,6 +37,7 @@ namespace MWMechanics
             case Power::Grace: return "Pilgrim's Grace";
             case Power::Star: return "Star of the West";
             case Power::Accession: return "accession summon";
+            case Power::Timed: return "greater power";
             case Power::None: return {};
         }
         return {};
@@ -134,6 +135,8 @@ namespace MWMechanics
         result.mAimed = design->mRange == ESM4::SpellEffect::Target;
         result.mTouch = design->mRange == ESM4::SpellEffect::Touch;
         result.mCost = design->mCost;
+        if (design->mDailyPower)
+            result.mPower = PlayerSpellCast::Power::Timed;
         result.mSkill = design->mSkill;
         result.mRank = design->mRank;
         return result;

@@ -1653,7 +1653,8 @@ namespace MWMechanics
             mOblivionCastGroup = cast.mAnimationGroup;
             mController.mUpperBodyState = UpperBodyState::Casting;
             auto magnitudes = amounts.value_or(std::array<float, 3>{});
-            const float power = (scroll || greaterPower || talosPower || summonHaskill)
+            const float power = (scroll || greaterPower || talosPower || summonHaskill
+                || (design && spell && spell->mData && spell->mData->mType != ESM4::SpellData::Spell))
                 ? 1.f : oblivionCombatSpellPower(*world, mController.mPtr);
             for (float& magnitude : magnitudes) magnitude *= power;
             auto skillUse = amounts && !target && !selfScroll && !greaterPower && !cast.mReleased && nextTime >= cast.mReleaseTime
@@ -1689,7 +1690,7 @@ namespace MWMechanics
                 // Successful ordinary self-restoration uses SKIL's spellcast
                 // slot, after the saved release owner commits. Powers, scrolls
                 // and rejected releases do not train Restoration here.
-                if (update->mApplied && design)
+                if (update->mApplied && design && design->mSkill)
                     MWWorld::Game::usePlayerSkill(*world, design->mSkill, 1);
                 if (update->mApplied && amounts && !scroll && !greaterPower)
                     MWWorld::Game::usePlayerSkill(*world, ESM4::AV::Restoration, 1);

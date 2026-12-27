@@ -6,6 +6,7 @@
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
+#include <games/oblivion/world/altarcasting.hpp>
 #include "games/oblivion/classes/oblivionmiscconsumables.hpp"
 
 #include <components/esm4/actorvalueids.hpp>
@@ -127,6 +128,34 @@ TEST(OblivionReadiedMagic, SpentPowersAndSilenceUpdateWithoutReselecting)
     EXPECT_EQ(power.check(0, 0, true, false, false), Result::Silenced);
     EXPECT_EQ(power.check(0, 0, true, true, false), Result::Silenced);
     EXPECT_EQ(power.check(0, 0, false, true, false), Result::Ready);
+}
+
+TEST(OblivionReadiedMagic, TimedPowersCheckEveryEffectBeforeAdmission)
+{
+    Fixture fixture;
+    ESM4::Spell power{};
+    power.mData = ESM4::SpellData{ESM4::SpellData::LesserPower, 5, 4};
+    power.mEffects = {{ESM::fourCC("NEYE"), 0, 0, 30, ESM4::SpellEffect::Self, 8, {}},
+        {ESM::fourCC("DTCT"), 100, 0, 30, ESM4::SpellEffect::Self, 8, {}}};
+    EXPECT_TRUE(MWWorld::supportsPlayerTimedPower(power));
+    EXPECT_EQ(MWWorld::describeOblivionSpell(fixture.mStore, power, {}, 50).mCost, 5.f);
+    power.mData->mType = ESM4::SpellData::Power;
+    EXPECT_FALSE(MWWorld::supportsPlayerTimedPower(power));
+    power.mData->mCost = 0;
+    EXPECT_TRUE(MWWorld::supportsPlayerTimedPower(power));
+    EXPECT_EQ(MWWorld::describeOblivionSpell(fixture.mStore, power, {}, 50).mCost, 0.f);
+    power.mEffects.back().mRange = ESM4::SpellEffect::Touch;
+    EXPECT_TRUE(MWWorld::supportsPlayerTimedPower(power));
+    power.mEffects.back().mArea = 10;
+    EXPECT_FALSE(MWWorld::supportsPlayerTimedPower(power));
+    power.mEffects.back().mArea = 0;
+    power.mEffects.back().mRange = ESM4::SpellEffect::Target;
+    EXPECT_FALSE(MWWorld::supportsPlayerTimedPower(power));
+    power.mEffects.back().mRange = ESM4::SpellEffect::Self;
+    power.mEffects.back().mScriptEffect.emplace();
+    EXPECT_FALSE(MWWorld::supportsPlayerTimedPower(power));
+    power.mEffects.clear();
+    EXPECT_FALSE(MWWorld::supportsPlayerTimedPower(power));
 }
 
 TEST(OblivionCombatMagicStore, SelectsStableDefaultSpellAndWinningOverridesThroughActualRecordLoading)

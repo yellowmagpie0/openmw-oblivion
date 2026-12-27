@@ -14,6 +14,19 @@
 
 namespace MWWorld
 {
+    bool supportsPlayerTimedPower(const ESM4::Spell& spell)
+    {
+        if (!spell.mData || (spell.mFlags & ESM4::Rec_Deleted) || spell.mEffects.empty())
+            return false;
+        const auto& data = *spell.mData;
+        if (data.mType != ESM4::SpellData::LesserPower && !(data.mType == ESM4::SpellData::Power && data.mCost == 0))
+            return false;
+        return std::ranges::all_of(spell.mEffects, [](const auto& effect) {
+            return (effect.mRange == ESM4::SpellEffect::Self || effect.mRange == ESM4::SpellEffect::Touch)
+                && !effect.mArea && ESM4::supportsTimedMagic(effect);
+        });
+    }
+
     namespace
     {
         std::vector<ESM4::SpellEffect> castEffects(
@@ -54,6 +67,14 @@ namespace MWWorld
     {
         AltarCast result;
         const auto& store = world.getStore();
+        if (const auto* spell = store.search<ESM4::Spell>(key); spell && supportsPlayerTimedPower(*spell))
+        {
+            result.mEffects = spell->mEffects;
+            result.mRange = std::ranges::max_element(result.mEffects, {}, &ESM4::SpellEffect::mRange)->mRange;
+            result.mCost = static_cast<float>(spell->mData->mCost);
+            result.mDailyPower = spell->mData->mType == ESM4::SpellData::Power;
+            return result;
+        }
         result.mEffects = castEffects(store, key, nullptr);
         if (result.mEffects.empty())
             return {};

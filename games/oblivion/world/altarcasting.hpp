@@ -16,8 +16,12 @@ namespace MWWorld
         unsigned mRank = 0;
         std::uint8_t mSkill = 0;
         float mCost = 0;
+        bool mDailyPower = false;
     };
 
+    // Data-defined self and touch powers can use the same release operation
+    // as spells. Neither kind of power has a school skill requirement.
+    bool supportsPlayerTimedPower(const ESM4::Spell& spell);
     std::optional<AltarCast> resolveAltarCast(World& world, const ESM::FormKey& key, bool price);
     std::optional<OblivionTargetDamage> altarProjectile(
         const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming = nullptr);

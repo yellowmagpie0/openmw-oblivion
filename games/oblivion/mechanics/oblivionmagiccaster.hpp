@@ -24,7 +24,7 @@ namespace MWMechanics
         unsigned int mRank = 0;
         bool mAimed = false;
         bool mTouch = false;
-        enum class Power { None, Voice, Dementia, Grace, Star, Accession };
+        enum class Power { None, Voice, Dementia, Grace, Star, Accession, Timed };
         Power mPower = Power::None;
         std::string_view powerLogName() const;
 

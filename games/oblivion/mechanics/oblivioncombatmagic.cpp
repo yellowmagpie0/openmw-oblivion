@@ -3,6 +3,7 @@
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
@@ -400,6 +401,8 @@ namespace MWWorld
         if (knownCost && manualSchool)
             total = ESM4::manualSpellMagickaCost(spell.mData->mCost, schoolSkills[*manualSchool], luck, costs);
         if (knownCost && std::isfinite(total)) result.mCost = total;
+        if (supportsPlayerTimedPower(spell))
+            result.mCost = static_cast<float>(spell.mData->mCost);
         if (supportsOblivionStarOfWest(store, spell) || resolveOblivionVoiceOfEmperor(store, spell)
             || resolveOblivionDementiaBlessing(store, spell)
             || supportsOblivionPilgrimsGrace(store, spell) || supportsOblivionBlessingOfTalos(store, spell)
