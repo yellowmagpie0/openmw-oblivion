@@ -15110,6 +15110,43 @@ TEST(OblivionWorldTest, NativePickupRecursiveObserverCannotRepeatSourceTransfer)
     inventory.setContListener(nullptr);
 }
 
+TEST(OblivionWorldTest, NativePickupOfSharedDropDebitsOnlyTheRegisteredStack)
+{
+    NativePickupFixture fixture;
+    auto& world = fixture.mWorld;
+    const auto player = world.getPlayerPtr();
+    auto& inventory = player.getClass().getInventoryStore(player);
+    const auto id = fixture.mSource.getCellRef().getRefId();
+    auto shared = ESM::makeBlankCellRef();
+    shared.mRefID = id;
+    MWWorld::LiveCellRef<ESM::Weapon> loose(shared, world.getStore().get<ESM::Weapon>().find(id));
+    loose.mRef.setCount(2);
+    loose.mRef.setNativeItemCondition(42.5f);
+    loose.mRef.setEnchantmentCharge(5.25f);
+    auto& cell = *fixture.mSource.getCell();
+    const MWWorld::Ptr dropped(cell.insert(&loose), &cell);
+    ASSERT_TRUE(dropped.getCellRef().getFormKey().isNull());
+    const auto take = [&] {
+        MWWorld::Game::interactWithReference(world, dropped, MWWorld::OblivionInteractionKind::Take);
+    };
+    EXPECT_THROW(take(), std::invalid_argument);
+    EXPECT_EQ(dropped.getCellRef().getCount(), 2);
+    world.getWorldModel().registerPtr(dropped);
+    ASSERT_FALSE(dropped.getCellRef().getRefNum().hasContentFile());
+    ASSERT_NO_THROW(take());
+    EXPECT_EQ(dropped.getCellRef().getCount(), 0);
+    EXPECT_EQ(fixture.mSource.getCellRef().getCount(), 2);
+    EXPECT_NO_THROW(take());
+    EXPECT_EQ(inventory.count(id), 2);
+    const auto item = inventory.search(id);
+    ASSERT_FALSE(item.isEmpty());
+    EXPECT_EQ(item.getCellRef().getNativeItemCondition(), 42.5f);
+    EXPECT_EQ(item.getCellRef().getEnchantmentCharge(), 5.25f);
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
+    for (const auto& ref : saved.mReferences)
+        EXPECT_FALSE(ref.mKey.isNull());
+}
+
 TEST(OblivionWorldTest, NativePickupAdoptsNewLiveReferenceWithoutReplacingCachedState)
 {
     for (const bool dynamic : {false, true})

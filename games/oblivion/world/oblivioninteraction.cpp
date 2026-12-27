@@ -1032,50 +1032,67 @@ namespace MWWorld
         };
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const ESM::FormKey key = ptr.getCellRef().getFormKey();
-        const ESM::RefId sourceId = ptr.getCellRef().getRefId();
-        const auto* id = sourceId.getIf<ESM::FormId>();
-        if (!id || key.isNull() || !canonical(key)
-            || gameWorld.mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr)
-            throw std::invalid_argument("pickup source has no current native reference identity");
-        const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id));
-        if (!definition)
-            throw std::invalid_argument("pickup source has no winning native item definition");
+        const auto refNum = ptr.getCellRef().getRefNum();
+        if (!refNum.isSet() || gameWorld.mWorldModel.getPtr(refNum) != ptr)
+            throw std::invalid_argument("pickup source is not the registered world item");
+
+        // Inventory drops without a native loose-body definition are shared
+        // cell references. Their generated refnum already owns persistence.
+        // Do not invent a second reference in the TES4 save snapshot.
+        const bool projected = !ptr.getCellRef().getNativeReference() && !refNum.hasContentFile();
         ESM4::RuntimeInventoryItem item;
-        item.mBase = resolver.toFormKey(*id);
-        item.mCount = ptr.getCellRef().getCount();
-        const auto condition = ptr.getCellRef().getNativeItemCondition();
-        const float charge = ptr.getCellRef().getEnchantmentCharge();
-        if ((condition && definition->mMaxCondition < 0) || (charge >= 0 && definition->mMaxCharge < 0))
-            throw std::invalid_argument("pickup extras are unsupported by the native item definition");
-        item.mCondition = condition.value_or(Oblivion::NoItemCondition);
-        item.mCharge = charge;
-        item.mWeaponPoison = ptr.getCellRef().getNativeWeaponPoison();
-        item.mSoulLevel = ptr.getCellRef().getNativeSoulLevel();
-        OblivionProfileServices::validateCapturedSoul(gameWorld.mStore, sourceId, item.mSoulLevel);
-        OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, sourceId, item.mWeaponPoison);
-        item.mRemainingUsageTime = definition->mMaxUsageTime < 0 ? Oblivion::NoUsageTime
-            : ptr.getClass().getRemainingUsageTime(ptr);
-        ESM::RefId owner = ptr.getCellRef().getOwner();
-        // Loose items authored in a shop or home can inherit the cell's
-        // owner. Capture that claim while the item still belongs to the cell.
-        if (owner.empty() && key.isContent() && ptr.getCell()->getCell()->isEsm4())
+        if (projected)
         {
-            const auto& cell = ptr.getCell()->getCell()->getEsm4();
-            const auto cellOwner = MWWorld::Game::getCellOwner(gameWorld, cell);
-            if (!cellOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(gameWorld, gameWorld.getPlayerPtr(), *ptr.getCell()))
-                owner = ESM::RefId(cellOwner);
+            const auto stack = OblivionInventory::captureStack(gameWorld.mStore, resolver, ptr);
+            if (!stack || stack->mNegativeCount || stack->mBoundSource || !stack->mScriptOwner.isNull())
+                throw std::invalid_argument("invalid dropped inventory stack");
+            item = *stack;
         }
-        if (!owner.empty())
+        else
         {
-            const auto* ownerId = owner.getIf<ESM::FormId>();
-            if (!ownerId)
-                throw std::invalid_argument("pickup source ownership is not a native identity");
-            item.mOwner = resolver.toFormKey(*ownerId);
-            if (item.mOwner.isNull() || !resolver.toFormId(item.mOwner))
-                throw std::invalid_argument("pickup owner cannot be resolved to native content");
+            const ESM::RefId sourceId = ptr.getCellRef().getRefId();
+            const auto* id = sourceId.getIf<ESM::FormId>();
+            if (!id || key.isNull() || !canonical(key))
+                throw std::invalid_argument("pickup source has no current native reference identity");
+            const auto definition = OblivionProfileServices::itemDefinition(gameWorld.mStore, ESM::RefId(*id));
+            if (!definition)
+                throw std::invalid_argument("pickup source has no winning native item definition");
+            item.mBase = resolver.toFormKey(*id);
+            item.mCount = ptr.getCellRef().getCount();
+            const auto condition = ptr.getCellRef().getNativeItemCondition();
+            const float charge = ptr.getCellRef().getEnchantmentCharge();
+            if ((condition && definition->mMaxCondition < 0) || (charge >= 0 && definition->mMaxCharge < 0))
+                throw std::invalid_argument("pickup extras are unsupported by the native item definition");
+            item.mCondition = condition.value_or(Oblivion::NoItemCondition);
+            item.mCharge = charge;
+            item.mWeaponPoison = ptr.getCellRef().getNativeWeaponPoison();
+            item.mSoulLevel = ptr.getCellRef().getNativeSoulLevel();
+            OblivionProfileServices::validateCapturedSoul(gameWorld.mStore, sourceId, item.mSoulLevel);
+            OblivionProfileServices::validateWeaponPoison(gameWorld.mStore, sourceId, item.mWeaponPoison);
+            item.mRemainingUsageTime = definition->mMaxUsageTime < 0 ? Oblivion::NoUsageTime
+                : ptr.getClass().getRemainingUsageTime(ptr);
+            ESM::RefId owner = ptr.getCellRef().getOwner();
+            // Loose items authored in a shop or home can inherit the cell's
+            // owner. Capture that claim while the item still belongs to the cell.
+            if (owner.empty() && key.isContent() && ptr.getCell()->getCell()->isEsm4())
+            {
+                const auto& cell = ptr.getCell()->getCell()->getEsm4();
+                const auto cellOwner = MWWorld::Game::getCellOwner(gameWorld, cell);
+                if (!cellOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(gameWorld, gameWorld.getPlayerPtr(), *ptr.getCell()))
+                    owner = ESM::RefId(cellOwner);
+            }
+            if (!owner.empty())
+            {
+                const auto* ownerId = owner.getIf<ESM::FormId>();
+                if (!ownerId)
+                    throw std::invalid_argument("pickup source ownership is not a native identity");
+                item.mOwner = resolver.toFormKey(*ownerId);
+                if (item.mOwner.isNull() || !resolver.toFormId(item.mOwner))
+                    throw std::invalid_argument("pickup owner cannot be resolved to native content");
+            }
+            item.mOwnershipRank = ptr.getCellRef().getNativeOwnershipRank();
+            item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(gameWorld.mStore, resolver, ptr.getCellRef());
         }
-        item.mOwnershipRank = ptr.getCellRef().getNativeOwnershipRank();
-        item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(gameWorld.mStore, resolver, ptr.getCellRef());
         if (item.mBase.isNull() || !canonical(item.mBase) || !canonical(item.mOwner)
             || !std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != Oblivion::NoItemCondition)
             || item.mCondition > std::numeric_limits<float>::max()
@@ -1084,14 +1101,14 @@ namespace MWWorld
             throw std::invalid_argument("invalid native pickup metadata");
         gameWorld.ensureActiveSnapshot();
         const auto findSource = [&]() -> ESM4::RuntimeReferenceState* {
-            if (!activeSnapshot(gameWorld)) return nullptr;
+            if (projected || !activeSnapshot(gameWorld)) return nullptr;
             const auto found = std::find_if(activeSnapshot(gameWorld)->mReferences.begin(), activeSnapshot(gameWorld)->mReferences.end(),
                 [&](const auto& reference) { return reference.mKey == key; });
             return found == activeSnapshot(gameWorld)->mReferences.end() ? nullptr : &*found;
         };
         auto* cached = findSource();
         std::optional<ESM4::RuntimeReferenceState> newSource;
-        if (!cached)
+        if (!projected && !cached)
         {
             // Newly admitted references need not have existed when the save
             // cache was last refreshed. Import only this live reference; a
@@ -1100,7 +1117,7 @@ namespace MWWorld
             activeSnapshot(gameWorld)->mReferences.reserve(activeSnapshot(gameWorld)->mReferences.size() + 1);
             cached = &*newSource;
         }
-        if (cached->mBase != item.mBase)
+        if (cached && cached->mBase != item.mBase)
             throw std::invalid_argument("pickup source is absent from the current native state");
         const auto* cacheOwner = activeSnapshot(gameWorld);
         const auto cachedSize = activeSnapshot(gameWorld)->mReferences.size();
@@ -1110,12 +1127,16 @@ namespace MWWorld
         std::vector<ESM4::RuntimeReferenceState> preparedReferences;
         if (newSource) preparedReferences.resize(cachedSize + 1);
 #endif
-        const auto cachedRelations = cached->mDropRelations;
+        const auto cachedRelations = cached ? cached->mDropRelations : ESM4::DropRelations{};
         const auto sourceRelations = ptr.getCellRef().getNativeDropRelations();
         auto takenRelations = sourceRelations;
-        auto custom = cached->mCustomState;
-        custom["taken"] = true;
-        if (!owner.empty()) custom["ownership_checked"] = true;
+        decltype(cached->mCustomState) custom;
+        if (cached)
+        {
+            custom = cached->mCustomState;
+            custom["taken"] = true;
+            if (!item.mOwner.isNull()) custom["ownership_checked"] = true;
+        }
         const bool transferredIngredient = ptr.getType() == ESM::REC_INGR4
             && !ptr.get<ESM4::Ingredient>()->mBase->mScriptId.isZeroOrUnset()
             && key.isDynamic() && MWWorld::scriptHost(gameWorld);
@@ -1172,7 +1193,7 @@ namespace MWWorld
                 : findSource() != cached)
             || ptr.getCellRef().getCount() != item.mCount
             || ptr.getCellRef().getNativeDropRelations() != sourceRelations
-            || cached->mDropRelations != cachedRelations || !dropper.isValid()
+            || (cached && cached->mDropRelations != cachedRelations) || !dropper.isValid()
             || gameWorld.mWorldModel.getPtr(ptr.getCellRef().getRefNum()) != ptr
             || (scriptTransfer && (gameWorld.runtimeStorage()->mNextOblivionDynamicSerial != scriptSerial || !scriptTransfer->isValid()))
             || !addition->isValid() || (registration && !registration->isValid())
@@ -1193,8 +1214,11 @@ namespace MWWorld
             throw std::logic_error("validated pickup inventory addition was rejected");
         if (registration) registration->commit();
         dropper.commit();
-        std::swap(cached->mDropRelations, takenRelations);
-        cached->mCustomState.swap(custom);
+        if (cached)
+        {
+            std::swap(cached->mDropRelations, takenRelations);
+            cached->mCustomState.swap(custom);
+        }
         if (newSource)
         {
 #ifdef _MSC_VER
@@ -1203,7 +1227,7 @@ namespace MWWorld
                     reference.mEnabled, reference.mDeleted, reference.mPosition, reference.mOwner,
                     reference.mLockLevel, reference.mInventory, reference.mCustomState,
                     reference.mActorDrawState, reference.mItemCondition, reference.mItemCharge,
-                    reference.mOwnershipRank, reference.mOwnershipGlobal, reference.mDropRelations);
+                    reference.mWeaponPoison, reference.mSoulLevel, reference.mOwnershipRank, reference.mOwnershipGlobal, reference.mDropRelations);
             };
             static_assert(std::is_nothrow_swappable_v<decltype(fields(*newSource))>);
             const auto exchange = [&fields](ESM4::RuntimeReferenceState& left,
