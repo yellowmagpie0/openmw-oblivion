@@ -128,6 +128,14 @@ namespace Oblivion::Ui
         return std::string(encoder.getUtf8(bytes.substr(0, bytes.find('\0'))));
     }
 
+    std::string specializationIcon(unsigned specialization)
+    {
+        constexpr std::array artwork{ "warrior", "mage", "thief" };
+        if (specialization >= artwork.size())
+            return {};
+        return "menus/level_up/class_creation/class_creation_" + std::string(artwork[specialization]) + ".dds";
+    }
+
     std::array<CharacterField, 3> characterIdentity(MWWorld::World& world)
     {
         const auto& store = world.getStore();
@@ -140,7 +148,7 @@ namespace Oblivion::Ui
         if (const auto* cls = store.get<ESM4::Class>().search(npc.mClass))
             result[2] = { cls->mFullName, cls->mDesc, cls->mIcon };
         else if (const auto* custom = store.get<ESM::Class>().search(npc.mClass))
-            result[2] = { custom->mName, custom->mDescription, {} };
+            result[2] = { custom->mName, custom->mDescription, specializationIcon(custom->mData.mSpecialization) };
         // During the tutorial both unchosen fields use the placeholder
         // supplied by the character generation class in the master.
         if (world.getPlayer().getBirthSign().empty() && hasTemporaryClass(store, npc.mClass))

@@ -126,7 +126,10 @@ namespace Oblivion::Ui
                 const auto& store = *env.getESMStore();
                 const int level = stats.getLevel() + 1;
                 mView->set("levelupmenu", "user3", std::format("{} {}", mView->string("_level"), level));
-                mView->set("levelupmenu", "user2", textSetting(store, "sLevelUp" + std::to_string(level)));
+                auto description = textSetting(store, "sLevelUp" + std::to_string(level));
+                if (description.empty())
+                    description = textSetting(store, "sLevelDefault");
+                mView->set("levelupmenu", "user2", std::move(description));
                 if (mRules.mHeading)
                     mView->set("levelupmenu", "user4", mRules.mHeading(level).mIcon);
                 std::size_t available = 0;

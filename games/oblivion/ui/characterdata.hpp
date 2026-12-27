@@ -25,6 +25,7 @@ namespace Oblivion::Ui
     std::string skillLabel(const MWWorld::ESMStore& store, const ESM4::Skill& definition);
     std::string skillLabel(const MWWorld::ESMStore& store, unsigned actorValue);
     std::string recordText(const ESM4::RawSubRecord& sub);
+    std::string specializationIcon(unsigned specialization);
 
     struct CharacterField
     {

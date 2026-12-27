@@ -33,8 +33,6 @@
 #include <components/esm4/actorvalueids.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/world/oblivionskilltraining.hpp>
-#include <components/esm3/loadnpc.hpp>
-#include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadspel.hpp>
 
@@ -415,9 +413,8 @@ namespace Oblivion
                 "textures/menus/level_up/attributes_icons/attributes_icon_large_" + id + ".dds" };
         };
         ui.mLevelup.mHeading = [&world](int level) {
-            const auto player = world.getPlayerPtr();
-            const auto* cls = world.getStore().get<ESM4::Class>().search(player.get<ESM::NPC>()->mBase->mClass);
-            return MWGui::LevelupRules::Heading{ cls && !cls->mIcon.empty() ? "textures/" + cls->mIcon : "",
+            const auto icon = Ui::characterIdentity(world)[2].mIcon;
+            return MWGui::LevelupRules::Heading{ icon.empty() ? "" : "textures/" + icon,
                 "#{sLevel} " + std::to_string(level), "#{Interface:LevelUpAttributes}" };
         };
         ui.mLevelup.mAdvance = [&world](std::span<const ESM::Attribute::AttributeID> choices) {

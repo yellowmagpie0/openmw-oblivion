@@ -214,7 +214,6 @@ namespace Oblivion::Ui
                 {
                     // Each specialization page shows the skills that receive
                     // that bonus, in the order given by the actor values.
-                    constexpr std::array artwork{ "warrior", "mage", "thief" };
                     for (std::size_t i = 0; i < sSpecialization.size(); ++i)
                     {
                         std::string skills;
@@ -225,8 +224,7 @@ namespace Oblivion::Ui
                                     skills += ", ";
                                 skills += skill.mName;
                             }
-                        options.push_back({ view.string(sSpecialization[i]), std::move(skills),
-                            "menus/level_up/class_creation/class_creation_" + std::string(artwork[i]) + ".dds" });
+                        options.push_back({ view.string(sSpecialization[i]), std::move(skills), specializationIcon(i) });
                     }
                     choices().configure(ChoiceType::Specialization, std::move(options),
                         view.string("_specialization"), selection);
