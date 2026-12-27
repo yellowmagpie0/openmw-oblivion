@@ -1,5 +1,6 @@
 #include <games/oblivion/ui/controllericon.hpp>
 #include <games/oblivion/ui/effectterms.hpp>
+#include <games/oblivion/ui/hudmeter.hpp>
 #include <games/oblivion/ui/magiccolumns.hpp>
 #include <games/oblivion/ui/sticknavigation.hpp>
 #include <games/oblivion/ui/tilemenu.hpp>
@@ -111,6 +112,63 @@ namespace
                 EXPECT_FLOAT_EQ(breath.number(*fill, "width"), 284 * remaining / 100);
             }
         }
+    }
+
+    TEST(OblivionTiles, MeterFollowsTheEffectThatWillExpireLast)
+    {
+        using namespace Oblivion::Ui;
+        EffectTimer timer;
+        timer.include(0, 30);
+        EXPECT_FALSE(timer.mRemaining);
+        timer.include(20, 40);
+        timer.include(7, 90);
+        ASSERT_EQ(timer.mRemaining, 20);
+        EXPECT_EQ(timer.mDuration, 40);
+        EXPECT_EQ(meterFrame(*timer.mRemaining / timer.mDuration, 31), 15);
+        timer.include(25, 25);
+        EXPECT_EQ(meterFrame(*timer.mRemaining / timer.mDuration, 31), 0);
+        EXPECT_EQ(meterFrame(1.1f, 31), 0);
+        EXPECT_EQ(meterFrame(-0.2f, 31), 30);
+        EXPECT_EQ(meterFrame(0, 1), 0);
+    }
+
+    TEST_P(InstalledOblivionMenus, TimedHudEffectsUseSeparateClocksAndWrapAfterTheFirstRow)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu hud(manager, "menus/main/hud_main_menu.xml");
+        TileMenu reticle(manager, "menus/main/hud_reticle.xml");
+        const auto* enemy = reticle.find("hudreticle_enemy_health");
+        ASSERT_NE(enemy, nullptr);
+        const auto* first = hud.instantiate("icon_template", "magic_icons", "first");
+        const auto* next = hud.instantiate("icon_template", "magic_icons", "next");
+        ASSERT_NE(first, nullptr);
+        ASSERT_NE(next, nullptr);
+        const auto* timer = hud.find("first/icon_timer");
+        const auto* other = hud.find("next/icon_timer");
+        ASSERT_NE(timer, nullptr);
+        ASSERT_NE(other, nullptr);
+        hud.set("first", "alpha", 255);
+        hud.set("first", "user1", 15);
+        hud.set("first/icon_timer", "user2", 0.5f);
+        hud.set("next", "alpha", 255);
+        hud.set("next", "user0", 15);
+        hud.set("next", "user1", 7);
+        hud.set("next/icon_timer", "user2", 0.25f);
+        hud.layout(1280, 960);
+        EXPECT_EQ(hud.value(*timer, "filename"), reticle.value(*enemy, "filename"));
+        EXPECT_FALSE(hud.value(*timer, "filename").empty());
+        EXPECT_TRUE(hud.visible(*timer));
+        EXPECT_TRUE(hud.visible(*other));
+        EXPECT_FLOAT_EQ(hud.number(*timer, "user2"), 0.5f);
+        EXPECT_FLOAT_EQ(hud.number(*other, "user2"), 0.25f);
+        EXPECT_FLOAT_EQ(hud.number(*first, "x"), hud.number(*next, "x"));
+        EXPECT_GT(hud.number(*next, "y"), hud.number(*first, "y"));
+        hud.set("first", "alpha", 128);
+        hud.layout(1280, 960);
+        EXPECT_FALSE(hud.visible(*timer));
+        EXPECT_TRUE(hud.visible(*other));
     }
 
     TEST_P(InstalledOblivionMenus, SubtitleReservesTheHudAndReturnsToTheStockMarginWhenItClears)

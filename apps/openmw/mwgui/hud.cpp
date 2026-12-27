@@ -276,6 +276,8 @@ namespace MWGui
                 }
                 view.set(tile, "visible", 2);
                 view.set(tile, "user1", std::ceil(*active.mRemaining));
+                view.set(tile + "/icon_timer", "user2",
+                    active.mDuration > 0 ? *active.mRemaining / active.mDuration : 1.f);
                 view.set(tile, "alpha", std::clamp(*active.mRemaining * 255.f, 0.f, 255.f));
                 ++index;
             }

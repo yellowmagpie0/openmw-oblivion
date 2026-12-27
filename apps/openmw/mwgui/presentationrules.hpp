@@ -22,6 +22,7 @@ namespace MWGui
         ESM::RefId mId;
         std::string_view mName; // Record storage, valid for the current update.
         std::optional<float> mRemaining;
+        float mDuration = 0;
     };
 
     enum class SaveEvent

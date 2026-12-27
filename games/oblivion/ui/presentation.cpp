@@ -55,6 +55,8 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/misc/utf8stream.hpp>
 
+#include "hudmeter.hpp"
+
 #include <cmath>
 #include <map>
 #include <sstream>
@@ -410,13 +412,10 @@ namespace Oblivion
             auto* world = dynamic_cast<MWWorld::World*>(&base);
             // Keep one icon per source. A source can apply more than one
             // modifier and can outlive the inventory stack it came from.
-            std::map<ESM::FormKey, std::optional<float>> sources;
-            const auto addTimed = [&](const ESM::FormKey& key, float remaining) {
+            std::map<ESM::FormKey, Ui::EffectTimer> sources;
+            const auto addTimed = [&](const ESM::FormKey& key, float remaining, float duration = 0) {
                 if (remaining > 0)
-                {
-                    auto& time = sources[key];
-                    time = std::max(time.value_or(0.f), remaining);
-                }
+                    sources[key].include(remaining, duration);
             };
             if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
                 for (const auto& key : scripts->playerScriptedAbilities())
@@ -451,19 +450,19 @@ namespace Oblivion
                         if (*effect)
                             addTimed((*effect)->mSpell, (*effect)->mRemaining);
                     for (const auto& effect : values->mScrollChameleon)
-                        addTimed(effect.mScroll, effect.mDuration - effect.mElapsed);
+                        addTimed(effect.mScroll, effect.mDuration - effect.mElapsed, effect.mDuration);
                     for (const auto& effect : values->mPotionAttributeEffects)
-                        addTimed(effect.mPotion, effect.mDuration - effect.mElapsed);
+                        addTimed(effect.mPotion, effect.mDuration - effect.mElapsed, effect.mDuration);
                     for (const auto& effect : values->mPotionLightEffects)
-                        addTimed(effect.mPotion, effect.mDuration - effect.mElapsed);
+                        addTimed(effect.mPotion, effect.mDuration - effect.mElapsed, effect.mDuration);
                     for (const auto& effect : values->mIngredientRestoration)
-                        addTimed(effect.mIngredient, effect.mDuration - effect.mElapsed);
+                        addTimed(effect.mIngredient, effect.mDuration - effect.mElapsed, effect.mDuration);
                     for (const auto& effect : values->mTimedMagic)
                     {
                         if (effect.mOrigin == ESM4::MagicOrigin::Apparel)
                             sources.try_emplace(effect.mSource);
                         else
-                            addTimed(effect.mSource, effect.mDuration - effect.mElapsed);
+                            addTimed(effect.mSource, effect.mDuration - effect.mElapsed, effect.mDuration);
                     }
                     for (const auto& effect : values->mMeleeEnchantmentModifiers)
                         addTimed(effect.mEnchantment, effect.mRemaining);
@@ -484,19 +483,28 @@ namespace Oblivion
                         result.push_back({ id, it->getClass().getName(*it), {} });
                 }
             }
-            for (const auto& [key, remaining] : sources)
+            for (const auto& [key, timer] : sources)
             {
+                const auto emit = [&](const ESM::RefId& id, std::string_view name) {
+                    float duration = timer.mDuration;
+                    // Older native effects and summons save only time left.
+                    // Recover the starting duration from the source record.
+                    if (timer.mRemaining && duration <= 0)
+                        for (const auto& effect : Ui::effectsForRecord(store, id))
+                            duration = std::max(duration, static_cast<float>(effect.mDuration));
+                    result.push_back({ id, name, timer.mRemaining, duration });
+                };
                 const auto add = [&](const auto* record) {
-                    result.push_back({ ESM::RefId(record->mId), record->mFullName, remaining });
+                    emit(ESM::RefId(record->mId), record->mFullName);
                 };
                 if (const auto id = MWWorld::OblivionInventory::sharedId(key))
                 {
                     if (const auto* potion = store.get<ESM::Potion>().search(*id))
-                        result.push_back({ *id, potion->mName, remaining });
+                        emit(*id, potion->mName);
                     else if (const auto* spell = store.get<ESM::Spell>().search(*id))
-                        result.push_back({ *id, spell->mName, remaining });
+                        emit(*id, spell->mName);
                     else if (store.get<ESM::Enchantment>().search(*id))
-                        result.push_back({ *id, {}, remaining });
+                        emit(*id, {});
                 }
                 else if (const auto* spell = store.search<ESM4::Spell>(key))
                     add(spell);
