@@ -363,6 +363,7 @@ namespace MWGui
             {
                 const auto delta = mQuestBearingMarker->mPosition - player.getRefData().getPosition().asVec3();
                 view.set("quest_marker", "user0", degrees(delta.x(), delta.y()));
+                view.set("quest_marker", "user10", mQuestBearingMarker->mThroughDoor ? 2 : 1);
             }
             const auto* waypoint = mCustomMarkers.waypointIn(player.getCell()->getCell()->getWorldSpace());
             view.set("player_marker", "visible", waypoint ? 2 : 1);

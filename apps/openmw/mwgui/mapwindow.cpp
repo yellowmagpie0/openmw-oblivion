@@ -710,12 +710,15 @@ namespace MWGui
     {
         mLocalQuestMarker = marker;
         if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
-            marker && !mLocalQuestPin && rules && rules->mNearbyPin)
+            marker && rules && rules->mNearbyPin && rules->mDestinationPin)
         {
-            mLocalQuestPin = mLocalMap->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
-            mLocalQuestPin->setDepth(Local_MarkerAboveFogLayer);
-            mLocalQuestPin->setNeedMouseFocus(false);
-            mLocalQuestPin->setImageTexture(rules->mNearbyPin);
+            if (!mLocalQuestPin)
+            {
+                mLocalQuestPin = mLocalMap->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
+                mLocalQuestPin->setDepth(Local_MarkerAboveFogLayer);
+                mLocalQuestPin->setNeedMouseFocus(false);
+            }
+            mLocalQuestPin->setImageTexture(marker->mThroughDoor ? rules->mDestinationPin : rules->mNearbyPin);
         }
         updateLocalQuestMarker();
     }
@@ -1621,12 +1624,16 @@ namespace MWGui
             }
         }
         if (const auto* rules = presentationRules(*MWBase::Environment::get().getWorld());
-            mGlobalQuestMarker && !mGlobalQuestPin && rules && rules->mDestinationPin)
+            mGlobalQuestMarker && rules && rules->mDestinationPin && rules->mNearbyPin)
         {
-            mGlobalQuestPin = mGlobalMap->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
-            mGlobalQuestPin->setDepth(Global_MarkerLayer);
-            mGlobalQuestPin->setNeedMouseFocus(false);
-            mGlobalQuestPin->setImageTexture(rules->mDestinationPin);
+            if (!mGlobalQuestPin)
+            {
+                mGlobalQuestPin = mGlobalMap->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default);
+                mGlobalQuestPin->setDepth(Global_MarkerLayer);
+                mGlobalQuestPin->setNeedMouseFocus(false);
+            }
+            mGlobalQuestPin->setImageTexture(
+                mGlobalQuestMarker->mThroughDoor ? rules->mDestinationPin : rules->mNearbyPin);
         }
         setLocalQuestMarker(local);
         updateGlobalQuestMarker();

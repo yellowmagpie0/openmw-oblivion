@@ -14,6 +14,7 @@ namespace MWWorld
     {
         ESM::RefId mSpace;
         osg::Vec3f mPosition;
+        bool mThroughDoor = false;
     };
 
     struct QuestDestination

@@ -148,7 +148,7 @@ namespace MWMechanics
             auto doorPosition = door.mPosition;
             if (const auto resident = loadedPtrFor(door.mReference); !resident.isEmpty())
                 doorPosition = resident.getRefData().getPosition().asVec3();
-            return MWWorld::QuestMarker{ space, doorPosition };
+            return MWWorld::QuestMarker{ space, doorPosition, true };
         };
         // Most exterior objectives use one entrance. Start with the world's cached
         // lookup and index the snapshot only if the search expands to other doors.

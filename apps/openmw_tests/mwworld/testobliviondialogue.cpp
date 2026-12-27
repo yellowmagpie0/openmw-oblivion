@@ -3453,6 +3453,7 @@ TEST(OblivionQuestGuidance, LoadedQuestDrivesTheTargetAndDoorAfterRestore)
         ASSERT_EQ(objective->mDestinations.size(), 1u);
         ASSERT_TRUE(objective->mDestinations[0].mNearby);
         EXPECT_FLOAT_EQ(objective->mDestinations[0].mNearby->mPosition.x(), 128.f);
+        EXPECT_TRUE(objective->mDestinations[0].mNearby->mThroughDoor);
         const auto active = MWWorld::getOblivionJournal(world);
         ASSERT_EQ(active.size(), 1u);
         EXPECT_FALSE(active.front().mFinished);
@@ -3471,6 +3472,7 @@ TEST(OblivionQuestGuidance, LoadedQuestDrivesTheTargetAndDoorAfterRestore)
         ASSERT_EQ(inside->mDestinations.size(), 1u);
         ASSERT_TRUE(inside->mDestinations[0].mNearby);
         EXPECT_FLOAT_EQ(inside->mDestinations[0].mNearby->mPosition.x(), 1280.f);
+        EXPECT_FALSE(inside->mDestinations[0].mNearby->mThroughDoor);
 
         ESM4::RuntimeState after;
         scripts.capture(after);
@@ -3583,7 +3585,10 @@ TEST(OblivionQuestGuidance, UsesTheReachableTeleportBetweenDisconnectedPassagesI
         const auto destination = MWMechanics::packageService(world)->questDestination(key(0xd03), world.getPlayerPtr());
         ASSERT_EQ(destination.mNearby.has_value(), reachesTarget);
         if (reachesTarget)
+        {
+            EXPECT_TRUE(destination.mNearby->mThroughDoor);
             EXPECT_FLOAT_EQ(destination.mNearby->mPosition.x(), 128.f);
+        }
     }
 }
 
