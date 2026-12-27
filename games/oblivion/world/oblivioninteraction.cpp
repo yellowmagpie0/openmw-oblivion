@@ -1348,8 +1348,7 @@ namespace MWWorld
             || !item.getClass().canSell(item, merchant.getClass().getServices(merchant)))
             return std::nullopt;
         const auto& store = gameWorld.getStore();
-        ownedSale = !buying && (!item.getCellRef().getOwner().empty() || !item.getCellRef().getFaction().empty()
-            || item.getCellRef().getNativeOwnershipRank() || !item.getCellRef().getNativeOwnershipGlobal().empty());
+        ownedSale = !buying && oblivionItemIsStolen(gameWorld, item);
         if (ownedSale)
         {
             const auto fences = store.findEsm4FormKey("Fences");

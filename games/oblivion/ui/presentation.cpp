@@ -1,5 +1,6 @@
 #include <games/oblivion/world/magicaltar.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/esm3/loadench.hpp>
@@ -29,7 +30,6 @@
 #include "../mechanics/oblivioncombatmagic.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
-#include <apps/openmw/mwbase/mechanicsmanager.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/presentationrules.hpp>
@@ -79,7 +79,7 @@ namespace Oblivion
         return result;
     }
 
-    Ui::ItemStatus Ui::itemStatus(const MWBase::World& world, const MWWorld::ConstPtr& item, bool broken)
+    Ui::ItemStatus Ui::itemStatus(const MWBase::World& world, const MWWorld::ConstPtr& item, bool broken, bool carried)
     {
         const auto& store = world.getStore();
         const auto& ref = item.getCellRef();
@@ -96,8 +96,10 @@ namespace Oblivion
             || enchanted(store.get<ESM4::Armor>().search(native)) || enchanted(store.get<ESM4::Clothing>().search(native))
             || enchanted(store.get<ESM4::Ammunition>().search(native)))
             flags |= 2;
-        if (!MWBase::Environment::get().getMechanicsManager()->getStolenItemOwners(id).empty())
-            flags |= 1;
+        if (carried)
+            if (const auto* nativeWorld = dynamic_cast<const MWWorld::World*>(&world);
+                nativeWorld && MWWorld::oblivionItemIsStolen(*nativeWorld, item))
+                flags |= 1;
         switch (flags)
         {
             case 0: return {};
@@ -130,7 +132,7 @@ namespace Oblivion
                 const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, right->getCellRef().getRefId());
                 if (const auto* weapon = store.get<ESM4::Weapon>().search(id))
                 {
-                    badge = Ui::itemStatus(world, *right, right->getClass().getItemHealth(*right) <= 0);
+                    badge = Ui::itemStatus(world, *right, right->getClass().getItemHealth(*right) <= 0, true);
                     if (weapon->mData.type == ESM4::WeaponType::Bow)
                     {
                         const auto ammo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);

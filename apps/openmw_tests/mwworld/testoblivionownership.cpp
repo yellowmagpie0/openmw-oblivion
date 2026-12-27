@@ -19,6 +19,7 @@
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include "games/oblivion/world/oblivioninteraction.hpp"
 #include <games/oblivion/world/oblivionownership.hpp>
+#include <games/oblivion/ui/itemdetails.hpp>
 #include <components/esm4/loadachr.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "games/oblivion/classes/oblivionnpc.hpp"
@@ -156,6 +157,38 @@ TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncoding
         EXPECT_EQ(isOwner({}), 0);
         EXPECT_EQ(isOwner({ref(0xb03)}), 0);
     }
+}
+
+TEST(OblivionOwnership, StolenIconFollowsEachCarriedStackAcrossShiftedContent)
+{
+    const auto records = ownershipRecords() + record(ESM4::REC_MISC, 0xb52,
+        sub(ESM::fourCC("EDID"), std::string("TestToken") + '\0')
+        + sub(ESM::fourCC("DATA"), bytes(1u) + bytes(1.f)));
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 5);
+    auto& world = fixture.mWorld;
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    const auto token = ESM::RefId(*resolver.toFormId(key(0xb52)));
+    const auto faction = ESM::RefId(*resolver.toFormId(key(0xb03)));
+    for (const auto& owner : {ESM::FormKey{}, key(0x800), key(0xb03)})
+        ASSERT_EQ(MWWorld::Game::changePlayerInventory(world, key(0xb52), 1, owner), 1);
+
+    int stacks = 0;
+    const auto player = world.getPlayerPtr();
+    for (const auto& item : player.getClass().getContainerStore(player))
+    {
+        if (item.getCellRef().getRefId() != token)
+            continue;
+        ++stacks;
+        const bool stolen = item.getCellRef().getOwner() == faction;
+        EXPECT_EQ(MWWorld::oblivionItemIsStolen(world, item), stolen);
+        EXPECT_EQ(Oblivion::Ui::itemStatus(world, item, false, true).mFlags, stolen ? 1 : 0);
+        EXPECT_EQ(Oblivion::Ui::itemStatus(world, item, true, true).mFlags, stolen ? 9 : 8);
+        EXPECT_EQ(Oblivion::Ui::itemStatus(world, item, false, false).mFlags, 0);
+    }
+    EXPECT_EQ(stacks, 3);
 }
 
 TEST(OblivionOwnership, InvalidOwnerKindsAndArgumentsRejectWithoutChangingOwnership)

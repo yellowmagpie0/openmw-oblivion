@@ -13,6 +13,9 @@ namespace MWWorld
     class World;
     class Ptr;
     class ConstPtr;
+    // Check a single carried stack. Purchased and stolen copies of the
+    // same base item retain separate ownership in the native inventory.
+    bool oblivionItemIsStolen(const World& world, const ConstPtr& item);
     // Read-only native ARMO/CLOT REFR owner resolution, including direct teleport owner
     // and current-cell inheritance. Does not create actor inventory/custom data.
     ESM::FormId oblivionBipedReferenceOwner(World& world, const ConstPtr& reference);

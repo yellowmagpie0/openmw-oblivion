@@ -39,5 +39,5 @@ namespace Oblivion::Ui
         std::string mIcon;
     };
 
-    ItemStatus itemStatus(const MWBase::World& world, const MWWorld::ConstPtr& item, bool broken);
+    ItemStatus itemStatus(const MWBase::World& world, const MWWorld::ConstPtr& item, bool broken, bool carried);
 }

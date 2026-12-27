@@ -226,7 +226,7 @@ namespace Oblivion::Ui
                     mView->set(tile + "/cont_item_icon", "visible", equipped ? 1 : 2);
                     mView->set(tile + "/cont_item_over_icon", "visible", equipped ? 2 : 1);
                 }
-                auto status = itemStatus(*MWBase::Environment::get().getWorld(), stack.mBase, data.mCondition == 0);
+                auto status = itemStatus(*MWBase::Environment::get().getWorld(), stack.mBase, data.mCondition == 0, !mOther);
                 mView->set(tile, "user12", status.mFlags);
                 mView->set(tile, "user13", std::move(status.mIcon));
             }

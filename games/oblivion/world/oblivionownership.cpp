@@ -209,6 +209,28 @@ namespace MWWorld
     const ESM4::Npc& oblivionPlayerBase(const ESMStore& store)
     { return nativePlayerBase(store); }
 
+    bool oblivionItemIsStolen(const World& world, const ConstPtr& item)
+    {
+        const auto& ref = item.getCellRef();
+        const auto owner = ref.getOwner();
+        if (owner.empty())
+            return false;
+        const auto& store = world.getStore();
+        if (const auto* faction = store.get<ESM4::Faction>().search(owner))
+        {
+            const int rank = World::Game::getFactionRank(world, ESM::FormKey::dynamic("player", 1), faction->mFormKey);
+            return rank < 0 || rank < ref.getNativeOwnershipRank().value_or(0);
+        }
+        if (const auto* npc = store.get<ESM4::Npc>().search(owner))
+        {
+            if (Misc::StringUtils::ciEqual(npc->mEditorId, "Player"))
+                return false;
+            if (const auto* permission = store.get<ESM4::GlobalVariable>().search(ref.getNativeOwnershipGlobal()))
+                return world.getGlobalFloat(GlobalVariableName(permission->mEditorId)) == 0;
+        }
+        return true;
+    }
+
     ESM::FormId oblivionBipedReferenceOwner(World& world, const ConstPtr& reference)
     {
         if (world.getGameProfile() != ESM::GameProfile::Oblivion || reference.isEmpty()
