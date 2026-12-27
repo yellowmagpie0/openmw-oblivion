@@ -137,9 +137,16 @@ def opening(segment, a):
         for action in inner + patrol["actions"]:
             if "Fresh escort movement stop" in action.get("pattern", ""):
                 action["pattern"] += "|UI response continue|Fresh escort area clear"
+        # The loop already requires a fresh full-health observation. Waiting
+        # for a second one leaves the character idle if another rat arrives
+        # during the cooldown. Let the next combat leg handle that rat.
+        recovery, duplicate = a[98:100]
+        if recovery["pattern"] != duplicate["pattern"] or not recovery["after_start"]:
+            raise ValueError("Missing escort health gate")
+        recovery["actions"][-1] = sleep(2.5)
         return [*a[:4], *(north * 4), wait("Fresh passage facing north", 30), *a[4:94],
                 wait(TUTORIAL + "28", 45), sleep(.72), snap("tutorial-28"), key("Return"), sleep(.25),
-                intercept, patrol, RESPONSE, RESPONSE, *a[96:100], RESPONSE, RESPONSE, *a[100:]]
+                intercept, patrol, RESPONSE, RESPONSE, *a[96:98], recovery, RESPONSE, RESPONSE, *a[100:]]
     if segment == 3:
         a[5]["actions"].insert(0, RESPONSE)
         return [*a[:6], RESPONSE, RESPONSE, *a[6:]]

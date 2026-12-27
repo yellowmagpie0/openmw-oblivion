@@ -71,6 +71,13 @@ class OblivionUiCourseTest(unittest.TestCase):
             self.assertRegex(line, r"^at \d+ command \S+ (GetStage|GetDead)$")
         self.assertNotRegex(self.lua, r"self\.controls\.\w+\s*=[^=]|camera\.set\w+\(|:teleport\(")
 
+    def test_escort_consumes_one_fresh_recovery_before_returning_to_combat(self):
+        recovery, = [a for a in self.course_data["actions"] if "Fresh escort health restored" in a.get("pattern", "")]
+        self.assertEqual(recovery["type"], "repeat_until_log")
+        self.assertTrue(recovery["after_start"])
+        self.assertTrue(recovery["abort_on_failure"])
+        self.assertTrue(any("M16 native cast release" in a.get("pattern", "") for a in recovery["actions"]))
+
     @unittest.skipUnless(shutil.which("luajit"), "LuaJIT not installed")
     def test_embedded_observer_compiles(self):
         source = self.manifest.parent / "ui-observer.lua"
