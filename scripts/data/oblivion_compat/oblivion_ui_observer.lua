@@ -1,0 +1,305 @@
+-- Read-only observations for the title-to-exterior replay. The host sends
+-- ordinary input based on these lines. Never set player controls or game state.
+local camera = require('openmw.camera')
+local core = require('openmw.core')
+local nearby = require('openmw.nearby')
+local self = require('openmw.self')
+local Actor = require('openmw.types').Actor
+local vec = require('openmw.util').vector3
+local ui = {}
+
+local function object(id)
+    return nearby.getObjectByFormId(core.getFormId('Oblivion.esm', id))
+end
+
+local function nearest(ids, radius)
+    local target
+    for _, id in ipairs(ids) do
+        local actor = object(id)
+        if actor and actor:isValid() and actor.cell == self.cell and not Actor.isDead(actor) then
+            local distance = (actor.position - self.position):length()
+            if distance < radius then
+                target, radius = actor, distance
+            end
+        end
+    end
+    return target, radius
+end
+
+local function units(radians)
+    -- The generated replay profile uses 0.05 camera sensitivity.
+    return math.max(-8192, math.min(8192, math.floor(radians * 5120 + .5)))
+end
+
+local function view()
+    local transform = camera.getViewTransform():inverse()
+    local eye = transform:apply(vec(0, 0, 0))
+    return eye, transform:apply(vec(0, 0, -1)) - eye
+end
+
+local function pitch(v)
+    return math.atan2(v.z, math.sqrt(v.x * v.x + v.y * v.y))
+end
+
+function ui.north()
+    local _, v = view()
+    local gain = camera.getMode() == camera.MODE.FirstPerson and 1 or 2
+    print('Fresh passage aim x=' .. units(math.atan2(-v.x, v.y) * gain) .. ' y=' .. units(pitch(v)))
+    if math.abs(v.x) < .012 and v.y > .96 and math.abs(v.z) < .03 then
+        print('Fresh passage facing north')
+    end
+end
+
+function ui.status(segment)
+    local stats = Actor.stats.dynamic
+    local heal = stats.health(self).current < (segment == 11 and 65 or 49) and stats.magicka(self).current >= 19
+    print('UI weapon ' .. (Actor.getStance(self) == Actor.STANCE.Weapon and 'drawn' or 'sheathed'))
+    print('UI view ' .. (camera.getMode() == camera.MODE.FirstPerson and 'first' or 'third'))
+    print('UI response ' .. (core.isWorldPaused() and 'continue' or heal and 'heal' or 'fight'))
+end
+
+-- If a patrol catches up during the healing sequence, aim, defend, then
+-- recheck health. These are targets for the recorded Imperial character.
+local patrols = { [20] = {0x38818}, [39] = {0x3b518}, [43] = {0x3b52f, 0x3b52e, 0x3b541, 0x3b543} }
+function ui.recovery(segment)
+    local sustained = 0
+    return function(hp)
+        local hostile, distance = nearest(patrols[segment], segment == 39 and 1250 or 275)
+        local action = 'rest'
+        local x, y = 0, 0
+        local mp = Actor.stats.dynamic.magicka(self).current
+        if hp < 79.95 or core.isWorldPaused() then sustained = 0 end
+        if core.isWorldPaused() then
+            action = 'continue'
+        elseif hostile then
+            local eye, v = view()
+            local height = segment == 20 and 35 or segment == 39 and 68 or 73
+            local goal = hostile.position + vec(0, 0, height)
+            if segment == 39 and self.position.x < 3870 and distance > 280 then
+                goal = vec(3945, 1390, self.position.z + 90)
+            end
+            local d = goal - eye
+            x = units(math.atan2(v.y * d.x - v.x * d.y, v.x * d.x + v.y * d.y))
+            y = units(pitch(v) - pitch(d))
+            if hp < 35 and mp >= 19 then action = 'cast'
+            elseif math.abs(x) > 900 or math.abs(y) > 1050 then action = 'turn'
+            elseif distance > 109 then action = 'go'
+            else action = 'hit' end
+        elseif hp >= 79.95 then
+            sustained = sustained + 1
+            if sustained >= 16 then print('UI recovery done ' .. segment) end
+        elseif mp >= 19 then
+            action = 'cast'
+        end
+        print(string.format('UI recovery aim x=%d y=%d', x, y))
+        print('UI recovery ' .. action)
+    end
+end
+
+function ui.rat(segment, original, id)
+    if segment == 24 or segment == 25 then
+        local first, second = object(0x38174), object(0x159832)
+        assert(first and second and first:isValid() and second:isValid(), 'Missing lower patrol')
+        -- Either one may arrive first. Segment 25 always selects the live
+        -- one if there is one. Its victory gate requires both deaths.
+        if Actor.isDead(first) then return segment == 24 and first or second end
+        if Actor.isDead(second) then return segment == 24 and second or first end
+        if (first.position - self.position):length() < (second.position - self.position):length() then
+            return first
+        end
+        return second
+    end
+    local distance = (original.position - self.position):length()
+    if id == 0x38176 and not Actor.isDead(original) then
+        return nearest({0x38175, 0x38818}, math.min(distance, 198)) or original
+    elseif id == 0x38171 then
+        return nearest({0x38175}, Actor.isDead(original) and 485 or math.min(485, distance)) or original
+    end
+    return original
+end
+
+function ui.patrolNear()
+    return nearest({0x38174, 0x159832}, 140) ~= nil
+end
+
+local aroundPillar = {
+    vec(-3030,4470,-260), vec(-3360,4469,-260), vec(-3510,4240,-255), vec(-3450,3930,-254),
+    vec(-3670,3920,-254), vec(-3828,4048,-254), vec(-4115,3980,-258),
+}
+
+local aroundTunnel = {
+    vec(-3517,1999,-445), vec(-3475,2133,-445), vec(-3358,2289,-445), vec(-3190,2287,-445),
+    vec(-3026,2311,-445), vec(-2849,2300,-445), vec(-2734,2189,-445), vec(-2695,2068,-445),
+    vec(-2738,1879,-445), vec(-2719,1708,-445), vec(-2733,1537,-445), vec(-2741,1304,-445),
+    vec(-2744,1197,-445), vec(-2759,1091,-445),
+}
+
+local cursor = {}
+local function waypoint(segment, path, margin)
+    local index = cursor[segment] or 1
+    if path[index] and (path[index] - self.position):length() < margin then
+        index = index + 1
+        cursor[segment] = index
+    end
+    return path[index], index
+end
+
+-- Use world landmarks only while a wall blocks the approach. The camera
+-- tracks the live creature again as soon as it is in reach.
+function ui.ratGoal(segment, rat, distance)
+    local p, r = self.position, rat.position
+    local goal = r + vec(0, 0, 35)
+    if segment == 14 then
+        if p.y < 3910 and distance > 230 then
+            goal = vec(-150, 3960, p.z + 100)
+        elseif r.y > 4130 and r.x > -90 and distance > 145 then
+            if p.y < 4090 then goal = vec(-198, 4140, p.z + 96)
+            elseif p.y < 4195 then goal = vec(-131, 4250, p.z + 96) end
+        end
+    elseif segment == 16 and p.x > -2700 and r.x < -2700 and distance > 150 then
+        if p.y < 4420 and p.z < -290 then goal = vec(-2500, 4515, p.z + 100)
+        elseif p.y >= 4420 or p.z < -290 then goal = vec(-2765, 4508, p.z + 100) end
+    elseif segment == 19 then
+        local nextPoint = waypoint(segment, aroundPillar, 62)
+        if nextPoint and distance > 225 and (r - nextPoint):length() < distance + 115 then
+            goal = vec(nextPoint.x, nextPoint.y, p.z + 100)
+        end
+        if r.x > -3910 and r.x < -3500 and r.y < 3660 and p.x < -3350 and p.y < 4090
+                and p.y > 3550 and distance > 155 then
+            goal = vec(-3455, 3432, p.z + 95)
+        end
+        if r.x < -4230 and r.y < 3660 and p.x < -3900 and p.y > 3570 and distance > 160 then
+            if p.x > -4360 then goal = vec(-4440, 3978, p.z + 100)
+            else goal = vec(-4450, 3450, p.z + 100) end
+        end
+        if p.y < 3840 and p.y > 3550 and r.y < 3510 and distance > 155 then
+            goal = vec(-3415, 3510, p.z + 92)
+        end
+        if p.x < -3460 and p.y > 4010 and p.y < 4190 and r.y < 4110 then
+            goal = vec(-3440, 3890, p.z + 95)
+            distance = math.max(distance, 240)
+        end
+    elseif segment == 24 then
+        if r.x > -4310 and distance > 176 then
+            if p.x < -3650 then goal = vec(math.min(-3575, p.x + 225), 1926, p.z + 94)
+            elseif p.x < -3545 then goal = vec(-3499, 1997, p.z + 94) end
+        elseif p.y < 2180 and r.y > 2250 and distance > 155 then
+            goal = vec(-4520, p.y < 2000 and 2025 or 2280, p.z + 94)
+        end
+    elseif segment == 25 then
+        local nextPoint, index = waypoint(segment, aroundTunnel, 72)
+        if nextPoint and distance > 280 then goal = vec(nextPoint.x, nextPoint.y, p.z + 100) end
+        if index >= 11 and r.x < -2950 and r.y > 1100 and r.y < 1700 then
+            goal = r + vec(0, 0, 35)
+            if p.x > -2900 and distance > 160 then goal = vec(-2963, 1589, p.z + 94) end
+        end
+    end
+    return goal, distance
+end
+
+
+function ui.returnPath(points)
+    local p = self.position
+    if p.y < 4110 and p.x < -3650 then
+        return {vec(math.min(-3720, p.x),3978,-254), vec(-3780,3978,-254), vec(-3630,3910,-254),
+                vec(-3450,3930,-254), vec(-3450,4130,-254)}
+    elseif p.x < -3340 then
+        return {vec(-3450,p.y,-254), vec(-3450,4200,-254), vec(-3450,4350,-254),
+                vec(-3360,4450,-254), vec(-3376,4478,-260)}
+    end
+    return points
+end
+
+function ui.eastApproach(step, point)
+    local p = self.position
+    if step == 1 and p.x < -4320 then
+        if p.y > 1980 then return vec(-4525,1860,p.z+100) end
+        return vec(-4130,1855,p.z+100)
+    end
+    return vec(point.x,point.y,p.z+100)
+end
+
+-- Rejoin the tunnel where the fight ended. A rat can lead the player
+-- behind the stone wall south of waypoint 11. Return through the arch.
+function ui.corridor(segment, points, aim, report)
+    local label = ({[13]='UI pillar', [16]='UI path', [26]='UI cave'})[segment]
+    local limit = ({[13]=1, [16]=7, [26]=20})[segment]
+    local step, best = 1, math.huge
+    local lower = false
+    if segment == 26 then
+        lower = self.position.y < 1570 and self.position.x < -2950
+        for i, point in ipairs(points) do
+            local distance = (point - self.position):length()
+            if distance < best then best, step = distance, i end
+        end
+    end
+    return function()
+        local p = self.position
+        local future = points[step]
+        if lower then
+            step = 11
+            if p.y < 1500 and p.x < -3020 then future = vec(-3085,1543,p.z)
+            elseif p.x < -2850 then future = vec(-2790,1590,p.z)
+            else lower, future = false, points[step] end
+        end
+        if not future or step > limit then
+            report(label .. ' aim x=0 y=0')
+            report(label .. ' align')
+            return
+        end
+        local d = future - p
+        local target, radius
+        if segment == 16 then
+            target, radius = nearest({0x38176, 0x38818, 0x159838, 0x38175}, step >= 4 and 338 or 221)
+        end
+        if step == 15 and p.y > 1020 and p.x > -2745 then future = vec(-2765,1035,p.z) end
+        if not target and not lower and math.sqrt(d.x*d.x + d.y*d.y) < 63 then
+            report('Joined corridor waypoint ' .. step .. ' reached ' .. tostring(p))
+            step = step + 1
+        end
+        local x, y = aim(target and target.position + vec(0,0,35) or vec(future.x,future.y,p.z+100))
+        report(label .. ' aim x=' .. x .. ' y=' .. y)
+        report(label .. ' ' .. (math.abs(x) >= 850 and 'align' or target and radius < 138 and 'hit' or 'run'))
+    end
+end
+
+function ui.stairs(point, rat)
+    -- The collision edge of the stone stairs lies inside the navigation mesh.
+    if self.position.x < -905 and self.position.y > 426 and rat.position.y > 925 then
+        if self.position.y < 996 then return vec(-1004,1036,6543) end
+        return rat.position
+    end
+    return point
+end
+
+function ui.bridge(step, x, y, aim)
+    local action = 'step'
+    if step >= 11 then
+        local goblin, distance = nearest({0x66a02}, 185)
+        if goblin then
+            x, y = aim(goblin.position + vec(0,0,58))
+            action = math.abs(x) > 850 and 'turn' or distance <= 111 and 'strike' or 'step'
+        end
+    end
+    print('UI bridge ' .. action)
+    return x, y
+end
+
+function ui.westBank(points)
+    local p = self.position
+    if p.x >= -905 or p.y <= 428 then return points end
+    local route = {vec(-997,510,6542), vec(-997,360,6542), vec(-892,354,6582),
+                   vec(-786,353,6612), vec(-686,350,6612), vec(-549,348,6542)}
+    if p.y > 889 then table.insert(route, 1, vec(-1005,921,6543)) end
+    for _, point in ipairs(points) do table.insert(route, point) end
+    return route
+end
+
+function ui.grate(step, frame)
+    if frame % 2 == 0 and not (self.cell and self.cell.isExterior) then
+        local blocked = step == 1 and frame > 152 and self.position.y > 1687 and self.position.y < 1704
+        print('Gate act ' .. (blocked and 'activate' or 'walk'))
+    end
+end
+
+return ui

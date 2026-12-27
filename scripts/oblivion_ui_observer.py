@@ -1,0 +1,156 @@
+"""Attach the UI replay's read-only observations to the sewer recordings."""
+
+from pathlib import Path
+import re
+
+
+HELPER = Path(__file__).resolve().parent / "data/oblivion_compat/oblivion_ui_observer.lua"
+
+
+def change(text, before, after):
+    """Reject stale hooks instead of applying an edit in a different phase."""
+    if text.count(before) != 1:
+        raise ValueError(f"Expected one observer hook for {before!r}, found {text.count(before)}")
+    return text.replace(before, after)
+
+
+def opening(parts):
+    text = parts[2]
+    marker = "then controls=true print('Fresh passage controls enabled') end"
+    text = change(text, marker, marker + "\n if controls and not aligned and frames%3==0 then ui.north() end")
+    ids = text.rindex("local ids=", 0, text.index("Fresh escort area clear"))
+    text = text[:ids] + "local clearTime=0\n" + text[ids:]
+    parts[2] = change(text, " if clear then\n  print('Fresh escort area clear')", """
+ clearTime=clear and self.position.y>=2500 and (clearTime+dt) or 0
+ if clear then
+  if clearTime>=5.5 then print('Fresh escort area clear') end""")
+    # A wall rat sometimes leads the player behind the broken pillar.
+    # Retrace the south side of the pillar before aiming for the breach.
+    parts[4] = change(parts[4], " local approach=crossing", """
+ if dead>=3 and self.position.x>1600 and self.position.y<3010 then
+  crossing=util.vector3(1560,2885,self.position.z+100)
+ elseif dead>=3 and self.position.x>=560 then
+  crossing=util.vector3(600,3190,self.position.z+100)
+ end
+ local approach=crossing""")
+    parts[7] = change(parts[7], "(p.y-self.position.y)^2)<100)", "(p.y-self.position.y)^2)<77)")
+    # A character arriving at full health consumes the potion but cannot
+    # gain health. Do not accept unchanged health for an injured character.
+    potion = "if inv:countOf(core.getFormId('Oblivion.esm',0x9310))==0"
+    parts[10] = change(parts[10], potion + " and hp>initial then print('Joined potion healed health='..hp) end",
+                       potion + """ then
+  if hp>initial then print('Joined potion healed health='..hp)
+  elseif initial>=Actor.stats.dynamic.health(self).base and hp==initial then
+   print('Joined potion consumed at full health='..hp)
+  end
+ end""")
+    text = change(parts[11], "util.vector3(1052,1280,-68)", "util.vector3(1195,1280,-68)")
+    point = text.index("util.vector3(1052,1900,-68)")
+    marker = "if math.sqrt(d.x*d.x+d.y*d.y)<70 then"
+    check = """local zombie=nearby.getObjectByFormId(core.getFormId('Oblivion.esm',0x491fc))
+  if math.sqrt(d.x*d.x+d.y*d.y)<70 or zombie and zombie:isValid() and (zombie.position-self.position):length()<=130 then"""
+    head, tail = text[:point], text[point:]
+    if marker not in tail:
+        raise ValueError("Missing zombie approach")
+    parts[11] = head + tail.replace(marker, check, 1)
+
+
+def approach(parts, segment, phase=1):
+    text = parts[segment]
+    begin = text.index(f"local function phase{phase}()") if phase > 1 else 0
+    i = text.index("local step=1", begin)
+    j = text.index(" if step<=#points then", i)
+    end = text.index(" if frame%15==0 then", j)
+    bind = f"local observe=ui.corridor({segment},points,aim,print)"
+    parts[segment] = text[:i] + bind + text[i + len("local step=1"):j] + " observe()\n" + text[end:]
+
+
+def lower_patrol(parts):
+    parts[24] = change(parts[24], "if math.sqrt(d.x*d.x+d.y*d.y)<55 then",
+                       "if math.sqrt(d.x*d.x+d.y*d.y)<55 or step==3 and ui.patrolNear() then")
+    marker = "if Actor.isDead(rat) then print('Joined northern rat dead') end"
+    parts[24] = change(parts[24], marker, """if Actor.isDead(rat) then
+  print('Joined northern rat dead')
+ elseif rat.position.x> -3480 and self.position.x< -3850 and distance>570 then
+  print('Joined northern patrol ahead')
+ end""")
+    parts[25] = change(parts[25], marker, "if Actor.isDead(rat) then print('Joined northern patrol both dead') end")
+    parts[25] = change(parts[25], "aim(util.vector3(p.x,p.y,self.position.z+100))",
+                       "aim(ui.eastApproach(step,p))")
+
+
+def targets(parts):
+    # The original aim point at standing eye level misses most rats.
+    for n, text in enumerate(parts):
+        height = 72 if n == 11 else 35
+        text = text.replace("aim(rat.position+util.vector3(0,0,100))", f"aim(rat.position+util.vector3(0,0,{height}))")
+        text = text.replace("target.position+util.vector3(0,0,100)", "target.position+util.vector3(0,0,35)")
+        marker = "if f then print('Joined northern rat facing') end"
+        reach = 111 if n in (14, 17, 19, 21, 24, 25, 31, 33) else 137
+        parts[n] = text.replace(marker, marker + "\n if frame%2==0 then print('UI target '.."
+                                f"(math.abs(x)>=960 and 'align' or distance>{reach} and 'run' or 'fight')) end")
+    for n, form in ((16, "0x38171"), (16, "0x38176"), (24, "0x159832"), (25, "0x38174")):
+        marker = f"local rat=nearby.getObjectByFormId(core.getFormId('Oblivion.esm',{form}))"
+        parts[n] = change(parts[n], marker, marker + f"\n rat=ui.rat({n},rat,{form})")
+    for n in (14, 16, 19, 24, 25):
+        text = parts[n]
+        start = text.index("local function phase6()") if n == 16 else 0
+        marker = "local x,y,f=aim(rat.position+util.vector3(0,0,35))"
+        replacement = f"local goal\n goal,distance=ui.ratGoal({n},rat,distance)\n local x,y,f=aim(goal)"
+        parts[n] = text[:start] + change(text[start:], marker, replacement)
+    marker = "local nearThreat=target and distance<=350"
+    text = change(parts[15], marker, marker + "\n print('UI rat '..(target and distance<=170 and 'fight' or 'approach'))")
+    parts[15] = change(text, "if movingTime>=.25 or (target and distance<=150) or cleared then",
+                       "if movingTime>=.62 or (target and distance<=150) or cleared or step>#points then")
+    phase = parts[20].index("local function phase3()")
+    leg = change(parts[20][:phase], "local step=1", "points=ui.returnPath(points)\nlocal step=1")
+    parts[20] = leg + parts[20][phase:]
+    for n in (20, 39, 43):
+        marker = "if hp>=79.99 then print('Joined zombie health restored') end"
+        text = change(parts[n], "local previous=nil", f"local recovery=ui.recovery({n})\nlocal previous=nil")
+        parts[n] = change(text, marker, marker + "\n recovery(hp)")
+    for old, new in (("homeDistance>100 and (tagged or closeOther)", "homeDistance>520 and closeOther"),
+                     ("target and distance<=150", "target and distance<=111"),
+                     ("and distance and distance<=150", "and distance and distance<=111"),
+                     ("elseif hp<55 and mp>=19", "elseif hp<67 and mp>=19")):
+        parts[41] = change(parts[41], old, new)
+    parts[44] = change(parts[44], "elseif distance<=150 then choice='attack'",
+                       "elseif distance<=111 then choice='attack'")
+
+
+def exit_route(parts):
+    parts[64] = change(parts[64], "5011.9,9344.1,-1440", "5055.0,9344.1,-1440")
+    text = parts[65]
+    for relation in ("<=", ">"):
+        marker = "(rat.position-self.position):length()" + relation
+        text = change(text, marker + "100", marker + "97")
+    text = change(text, "local point=approachPath[approachCursor]",
+                  "local point=ui.stairs(approachPath[approachCursor],rat)")
+    marker = "local x,y=aim(util.vector3(p.x,p.y,self.position.z+100))"
+    parts[65] = change(text, marker, marker + "\n  x,y=ui.bridge(step,x,y,aim)")
+    parts[66] = change(parts[66], "local step=1", "points=ui.westBank(points)\nlocal step=1")
+    text = parts[67]
+    index = text.index("local step=1")
+    marker = "frame=frame+1"
+    if marker not in text[index:]:
+        raise ValueError("Missing grate approach")
+    text = text[:index] + text[index:].replace(marker, marker + "\n ui.grate(step,frame)", 1)
+    marker = "cameraFrame=cameraFrame+1"
+    parts[67] = change(text, marker, marker + "\n if n>=2 and cameraFrame%3==0 then ui.status(n) end")
+
+
+def adapt_observer(source):
+    # The scenario runner expands its command and embedded files with
+    # str.format. Edit plain Lua and quote literal table braces exactly once.
+    chunks = re.split(r"^(?=local function segment\d+\(\)\n)", source.format(), flags=re.MULTILINE)
+    if len(chunks) != 68 or any(not chunks[n].startswith(f"local function segment{n}()") for n in range(1, 68)):
+        raise ValueError("Expected 67 scoped sewer observers")
+    opening(chunks)
+    lower_patrol(chunks)
+    targets(chunks)
+    approach(chunks, 13)
+    approach(chunks, 16, 5)
+    approach(chunks, 26)
+    exit_route(chunks)
+    header = "local ui=(function()\n" + HELPER.read_text() + "\nend)()\n"
+    return (header + "".join(chunks)).replace("{", "{{").replace("}", "}}")

@@ -1,0 +1,478 @@
+"""Adapt the sewer regression's ordinary input to a title start with live menus.
+
+Keep each edit in its original segment. The assembler combines many independent
+recordings, so an edit in one recording must never shift the others. The compact
+ranges below refer to actions within a single source segment, including its
+'ready' wait and the final F7/F8 transition. Validate the recording before use.
+"""
+
+from copy import deepcopy
+import hashlib
+import json
+import re
+
+from oblivion_ui_regression import build_scenario
+
+
+# The assembler has no symbolic IDs for individual key presses. Bind the
+# segment slices to the input sequence, independent of directories or builds.
+RECORDED_ACTIONS = "a4e748c55ebb2b1a3ab5f801e94d30f6b93ebe1931dea2b22109fcc1857648d9"
+
+
+def sleep(seconds):
+    return {"type": "sleep", "seconds": seconds}
+
+
+def key(value):
+    return {"type": "key", "value": value}
+
+
+def button(value):
+    return {"type": "gamepad_button", "value": value}
+
+
+def tap(direction):
+    return [button("dpad_" + direction), sleep(.25)]
+
+
+def hold(value, seconds):
+    return {"type": "key_hold", "value": value, "seconds": seconds}
+
+
+def press(value):
+    return {"type": "key_down", "value": value}
+
+
+def release(value):
+    return {"type": "key_up", "value": value}
+
+
+def wait(pattern, timeout=110, *, fresh=False):
+    action = {"type": "wait_log", "pattern": pattern, "timeout_seconds": timeout, "abort_on_failure": True}
+    if fresh:
+        action["after_start"] = True
+    return action
+
+
+def snap(name):
+    return {"type": "screenshot", "name": name + ".png", "capture": "xvfb"}
+
+
+def aim(label):
+    return {"type": "mouse_move", "x": 0, "y": 0, "from_log": {
+        "path": "process.log", "pattern": label + r" aim x=(?P<x>-?\d+) y=(?P<y>-?\d+)"}}
+
+
+def branch(label, timeout, **cases):
+    pattern = label + " (?P<choice>" + "|".join(cases) + ")"
+    return {"type": "branch_on_log", "pattern": pattern, "timeout_seconds": timeout, "cases": cases}
+
+
+def repeat(pattern, steps, limit, timeout, cleanup=None, *, fresh=False):
+    action = {"type": "repeat_until_log", "pattern": pattern, "actions": steps, "after_start": fresh,
+              "maximum_iterations": limit, "timeout_seconds": timeout, "abort_on_failure": True}
+    if cleanup is not None:
+        action["cleanup_actions"] = cleanup
+    return action
+
+
+def hit(held, recovery):
+    return [{"type": "mouse_down", "button": 1}, sleep(held), MOUSE_UP, sleep(recovery)]
+
+
+MOUSE_UP = {"type": "mouse_up", "button": 1}
+WEAPON = branch("UI weapon", 8, drawn=[sleep(.05)], sheathed=[key("f"), sleep(1.1)])
+FIRST_PERSON = branch("UI view", 15, first=[sleep(.2)], third=[key("r"), sleep(.8)])
+DISMISS = [sleep(.42), key("Return"), sleep(.35)]
+RESPONSE = branch("UI response", 12, **{"continue": DISMISS, "fight": [sleep(.01)],
+                                        "heal": [key("c"), sleep(1.53)]})
+DIALOGUE = "Native dialogue options ready: topics="
+CHARGEN = "setstage quest=content:oblivion.esm:02466e stage="
+TUTORIAL = "setstage quest=content:oblivion.esm:01e723 stage="
+
+
+def title_start():
+    # Reuse the logo and intro gates from the screenshot sweep. The continuous
+    # course runs without a sound device and gates on the assembled model.
+    opening = []
+    for action in build_scenario("wide", False)["actions"]:
+        if action.get("pattern", "").startswith("M10 native music"):
+            break
+        if action.get("name") not in ("logo.png", "intro.png"):
+            opening.append(action)
+    else:
+        raise ValueError("Missing intro handoff")
+    return [
+        *opening, wait("M11 player assembled: sex=male view=third parts=9"), sleep(2), snap("create"),
+        button("b"), wait(TUTORIAL + "10"), sleep(.7), snap("tutorial"), key("Return"),
+        wait("'Autosave' is saved"),
+        # Adjust the difficulty through Gameplay. Combat and quest scripts run
+        # normally while leaving time for the software renderer to deliver input.
+        sleep(1.5), key("Escape"), wait("TES4 UI text check: menu=pausemenu labels="), sleep(.45),
+        *([key("Down"), sleep(.25)] * 3), key("Return"),
+        wait("TES4 UI text check: menu=optionsmenu labels="), sleep(.5), key("Return"),
+        wait("TES4 UI text check: menu=gameplaymenu labels="), sleep(.45),
+        *([key("Left")] * 82), sleep(.7), snap("settings-adjusted"),
+        *([key("Escape"), sleep(.66)] * 3), snap("settings-restored"),
+    ]
+
+
+def opening(segment, a):
+    if segment == 1:
+        # The original recording advanced a dialogue with the stick before
+        # selecting it. Wait for the spoken response and its topics instead.
+        ready = wait(DIALOGUE + "[12] ", 90, fresh=True)
+        return [*title_start(), *a[3:33], ready, *a[33:35], *a[39:41], ready, *a[41:43],
+                *a[47:49], ready, *a[49:53], ready, *a[53:55], *a[59:]]
+    if segment == 2:
+        north = [wait("Fresh passage aim x=", 12, fresh=True), aim("Fresh passage"), sleep(.35)]
+        # Approaching the escort can interrupt either the patrol or an inner
+        # movement leg with a tutorial. Resume the interrupted leg on Return.
+        intercept, patrol = a[94:96]
+        intercept["actions"][0]["pattern"] += "|UI response continue"
+        inner = intercept["actions"][1]["actions"]
+        inner.insert(0, RESPONSE)
+        intercept["actions"] = [RESPONSE, intercept["actions"][0], RESPONSE, *intercept["actions"][1:]]
+        patrol["actions"].insert(0, RESPONSE)
+        for action in inner + patrol["actions"]:
+            if "Fresh escort movement stop" in action.get("pattern", ""):
+                action["pattern"] += "|UI response continue|Fresh escort area clear"
+        return [*a[:4], *(north * 4), wait("Fresh passage facing north", 30), *a[4:94],
+                wait(TUTORIAL + "28", 45), sleep(.72), snap("tutorial-28"), key("Return"), sleep(.25),
+                intercept, patrol, RESPONSE, RESPONSE, *a[96:100], RESPONSE, RESPONSE, *a[100:]]
+    if segment == 3:
+        a[5]["actions"].insert(0, RESPONSE)
+        return [*a[:6], RESPONSE, RESPONSE, *a[6:]]
+    if segment == 4:
+        for action in a[3:5]:
+            action["actions"].insert(0, RESPONSE)
+        return [a[0], RESPONSE, RESPONSE, *a[1:5], RESPONSE, RESPONSE, *a[5:]]
+    if segment == 5:
+        return [*a[:3], RESPONSE, RESPONSE, key("F3"), sleep(1), snap("s5-magic"), *a[23:]]
+    if segment == 7:
+        return [*a[:10], FIRST_PERSON, *a[11:41], *tap("right"), snap("s7-weapons"),
+                *a[42:45], *tap("left"), *a[46:84], RESPONSE, RESPONSE, *a[84:]]
+    if segment == 8:
+        fight = a[9]
+        fight.update(maximum_iterations=60, timeout_seconds=300)
+        fight["actions"].insert(0, RESPONSE)
+        for step in fight["actions"]:
+            if step["type"] == "sleep":
+                step["seconds"] = {3: .28, 1: .75}.get(step["seconds"], step["seconds"])
+        return [*a[:3], FIRST_PERSON, a[4], WEAPON, *a[5:]]
+    if segment == 9:
+        return [*a[:70], sleep(1.4), snap("s9-chest"), button("x"), *a[70:]]
+    if segment == 10:
+        # Equip armor and the axe, then use the potion on the next tab.
+        return [*a[:2], RESPONSE, RESPONSE, a[2], key("F2"), sleep(1.1), *tap("right"), *tap("right"),
+                snap("s10-apparel"), *a[28:33], *tap("down"), *a[33:37], *tap("left"),
+                a[38], key("End"), sleep(.35), *a[39:43], *(tap("right") * 2), *a[57:60],
+                *(tap("right") * 2), *a[62:]]
+    return a
+
+
+def fight(a, strike, *, walk=False, stride=.76):
+    """Replace fixed approach steps and a single swing with a gated approach."""
+    if a[strike]["type"] != "mouse_down" or "Joined northern" not in a[strike + 6]["pattern"]:
+        raise ValueError("Unexpected sewer attack recording")
+    choose = branch("UI target", 15, fight=hit(1.45, 1.03),
+                    run=[press("w"), sleep(stride), release("w")], align=[sleep(.02)])
+    loop = repeat(a[strike + 6]["pattern"], [RESPONSE, *a[strike - 5:strike], choose],
+                  170, 680, [MOUSE_UP, release("w")])
+    if walk:
+        return [WEAPON, press("Shift_L"), loop, release("Shift_L")]
+    return [WEAPON, loop]
+
+
+def corridor(a, label, start, end):
+    """Keep steering around pillars and tunnels as wandering creatures move."""
+    advance = [press("w"), sleep(1.38), release("w")]
+    choose = branch(label, 18, run=advance, hit=hit(1.42, 1.13), align=[sleep(.02)])
+    steps = [RESPONSE, aim(label), *a[start + 2:start + 5], choose]
+    return [WEAPON, repeat(a[end]["pattern"], steps, 240, 950, [MOUSE_UP, release("w")])]
+
+
+def heal(segment):
+    # A surviving enemy can interrupt both the recovery cast and a wait.
+    choose = branch("UI recovery", 45, **{
+        "continue": [key("Return"), sleep(.67)], "rest": [sleep(1.5)], "cast": [key("c"), sleep(2.5)],
+        "hit": hit(1.5, 1.05), "go": [hold("w", .6)], "turn": [sleep(.25)],
+    })
+    return [WEAPON, repeat(f"UI recovery done {segment}", [aim("UI recovery"), sleep(.5), choose],
+                           280, 1100, [MOUSE_UP, release("w")])]
+
+
+def rest(segment):
+    return [key("t"), sleep(1.), snap(f"wait-{segment}"), key("Return"), sleep(5.)]
+
+
+def dungeon(segment, a):
+    if segment == 11:
+        # The zombie is approached with the weapon drawn. Wait for actual
+        # facing and defeat, including interruptions for fatigue tutorials.
+        align = repeat(a[170]["pattern"], a[165:170], 24, 120, fresh=True)
+        swing = [a[184], sleep(1.22), a[186], sleep(.72)]
+        steps = [RESPONSE, *a[174:179], *swing, RESPONSE, *swing]
+        attack = repeat(a[266]["pattern"], steps, 14, 240, [a[186]])
+        return [*a[:3], WEAPON, *a[3:5], RESPONSE, RESPONSE, *a[5:105], *a[106:111], RESPONSE,
+                *a[145:150], WEAPON, *a[150:155], *a[165:170], align, *a[171:174], attack, RESPONSE, *a[264:]]
+    if segment == 12:
+        return [*a[:3], *rest(segment), *a[8:]]
+    if segment == 13:
+        return [*a[:3], *corridor(a, "UI pillar", 3, 239), *a[241:]]
+    if segment in (14, 17):
+        return [*a[:3], *fight(a, 37), *a[41:]]
+    if segment == 15:
+        steps = a[3]["actions"]
+        steps[7]["seconds"] = .33
+        steps[9]["seconds"] = .76
+        steps[11]["pattern"] += "|UI response continue"
+        choose = branch("UI rat", 12, fight=steps[6:10] * 2, approach=[sleep(.01)])
+        steps[6:10] = [choose, RESPONSE]
+        steps.append(RESPONSE)
+        return [*a[:3], WEAPON, press("Shift_L"), a[3], release("Shift_L"), *a[4:]]
+    if segment == 16:
+        return [*a[:2], WEAPON, *a[2:44], *fight(a, 78), *a[82:90], *fight(a, 124), *a[128:136],
+                *rest(segment), *a[141:149], *corridor(a, "UI path", 149, 385), *a[387:394],
+                *fight(a, 428), *a[432:]]
+    if segment in (19, 21):
+        return [*a[:3], *fight(a, 110, walk=segment == 19, stride=1.05 if segment == 19 else .76), *a[114:]]
+    if segment == 20:
+        return [*a[:3], *heal(segment), *a[9:]]
+    if segment == 22:
+        return [*a[:3], *rest(segment), *a[4:]]
+    if segment in (24, 25):
+        # Both rats can patrol the far side of the east tunnel. The first
+        # check reports the encounter or its location, the second requires
+        # both actors to be dead even if they moved together.
+        strike = 219 if segment == 24 else 185
+        for step in a:
+            if "Joined northern rat dead" in step.get("pattern", ""):
+                label = "Joined northern (?:rat dead|patrol ahead)" if segment == 24 else "Joined northern patrol both dead"
+                step["pattern"] = step["pattern"].replace("Joined northern rat dead", label)
+            if step.get("name", "").startswith("segment24-phase2-joined-actual-root-attacker-victory"):
+                step["name"] = "segment24-east-patrol.png"
+        return [*a[:strike - 107], *fight(a, strike, walk=True), *a[strike + 4:]]
+    if segment == 26:
+        return [*a[:3], *corridor(a, "UI cave", 3, 681), *a[683:]]
+    if segment == 28:
+        for i, step in enumerate(a):
+            if "Joined corridor waypoint 5 reached" in step.get("pattern", ""):
+                a[i] = repeat(step["pattern"], [RESPONSE, press("w"), sleep(.45)], 50, 165)
+    return a
+
+
+def ranged_encounter(a):
+    def choose(name, *keys):
+        selection = [step for value in keys for step in (key(value), sleep(.24))]
+        return [key("F3"), sleep(.85), *selection, key("Return"), sleep(.5), snap(name), key("Tab"), sleep(.56)]
+
+    # Fire the scroll before switching to Flare. The scroll disappears when
+    # spent, so return to the first row before choosing the healing spell.
+    target = a[11]["actions"][:5]
+    cast = repeat(a[13]["pattern"], [*target, key("c"), sleep(2.25)], 9, 100, fresh=True)
+    return [a[0], WEAPON, *a[7:11], *choose("ranged-scroll", "End"), *target, *target, key("c"),
+            sleep(3.6), snap("s42-bolt"), *choose("ranged-flare", "Home", "Down", "Down"), cast,
+            *choose("ranged-heal", "Home", "Down", "Down", "Down"), *a[14:]]
+
+
+def caverns(segment, a):
+    if segment in (31, 33):
+        choice = branch("UI target", 25, fight=hit(1.54, 1.08), run=[hold("w", .87)], align=[sleep(.25)])
+        loop = repeat(a[206]["pattern"], [RESPONSE, *a[3:8], choice], 170, 640, [MOUSE_UP, release("w")])
+        return [*a[:3], WEAPON, loop, key("F5"), sleep(2.8), *a[206:]]
+    if segment in (32, 34, 37):
+        return [a[0], RESPONSE, RESPONSE, RESPONSE, *a[1:]]
+    if segment == 38:
+        return [a[0], WEAPON, *a[14:75], RESPONSE, RESPONSE, *a[75:]]
+    if segment == 39:
+        return [*a[:3], *heal(segment), *a[8:263], sleep(.65), snap("s39-chest"), button("x"), *a[263:]]
+    if segment == 40:
+        return [*a[:3], key("F2"), sleep(.83), *(tap("right") * 3), sleep(.3), snap("s40-potions"),
+                *([button("a"), sleep(.38)] * 3), snap("s40-after"), key("Tab"), *a[16:]]
+    if segment == 41:
+        attack = a[214]
+        cases = attack["actions"][0]["cases"]
+        cases["attack"][8]["seconds"] = 1.5
+        cases["attack"][10]["seconds"] = .94
+        cases["wait"] = cases["move"]
+        attack.update(maximum_iterations=210, timeout_seconds=600)
+        return [*a[:210], WEAPON, *a[210:]]
+    if segment == 42:
+        return ranged_encounter(a)
+    if segment == 43:
+        return [*a[:3], *heal(segment), *a[19:]]
+    if segment == 45:
+        # Inventory remembers the Potions tab from segment 40.
+        return [*a[:3], key("F2"), sleep(1), sleep(.64), snap("s45-hands"),
+                *([button("a"), sleep(.48)] * 2), key("Tab"), *a[12:]]
+    return a
+
+
+def birthsign():
+    result = [
+        sleep(.35), snap("room49"), wait(DIALOGUE + "3 ", 130), sleep(.5), snap("gods"), key("Return"),
+        wait("character_menu command=showbirthsignmenu"), sleep(1.2), snap("birth"), key("End"), sleep(.7),
+        snap("warrior"), key("Return"),
+    ]
+    for n in range(4):
+        result.extend([wait(DIALOGUE, 65, fresh=True), sleep(.6), snap(f"emperor{n}"), key("Return")])
+    return [
+        *result, wait(CHARGEN + "50", 120), sleep(1), snap("response50"),
+        wait(DIALOGUE + "2 services=1", 60), sleep(.5), snap("baurus"), key("Escape"),
+        sleep(.87), key("F5"), sleep(1), snap("early-birthsign"),
+    ]
+
+
+def baurus(a):
+    def reply(n):
+        return [wait(DIALOGUE, 95, fresh=True), sleep(.72), snap(f"baurus-{n}"), key("Return")]
+
+    result = a[:6]
+    for i in range(6, 35, 6):
+        result.extend(reply(i))
+        if i < 30:
+            result.append(a[i + 5])
+    # The class list is already active. Baurus resumes speaking automatically
+    # when closing it. The player does not have to reactivate him.
+    result.extend([*a[35:38], key("End"), sleep(.6), key("Up"), sleep(.7), a[130],
+                   key("Return"), *a[132:136], a[155]])
+    for i in range(156, 173, 6):
+        result.extend(reply(i))
+        if i < 168:
+            result.append(a[i + 5])
+    result.extend([a[173], sleep(8)])
+    for i in range(3):
+        result.extend([snap(f"deliver{i}"), RESPONSE, sleep(1.5)])
+    return [*result, a[174], *a[176:]]
+
+
+def escort(segment, a):
+    if segment == 49:
+        # With the UI enabled the Emperor interrupts the approach. Hold
+        # movement until the birthsign and his response have both completed.
+        return [*a[:854], *birthsign(), *a[854:]]
+    if segment == 50:
+        # The next two recordings walk into the conversation just completed.
+        # Move only the read-only observer forward, using its normal hotkeys.
+        result = a[:108]
+        for n in (51, 52, 53):
+            result.extend([*a[160:], wait(f"Escape outer segment {n} ready", 45), sleep(1)])
+        return result
+    if segment in (51, 52):
+        return []
+    if segment == 53:
+        return [*a[:3], *a[7:]]
+    if segment == 56:
+        # Wait for the escort at F, then close the distance to the Emperor.
+        i = next(i for i, step in enumerate(a) if step.get("pattern") == CHARGEN + "54")
+        ready = dict(a[i], pattern=CHARGEN + "52")
+        approach = repeat(CHARGEN + "54", [hold("w", .74), sleep(1.1)], 8, 55)
+        return [*a[:i], ready, approach, *a[i:]]
+    if segment == 60:
+        return [*a[:12], wait(CHARGEN + "73"), sleep(1),
+                repeat(a[12]["pattern"], [hold("w", .82), sleep(.38)], 12, 55), *a[12:]]
+    if segment == 62:
+        return baurus(a)
+    if segment == 65:
+        bridge = a[7]
+        steps = bridge["actions"]
+        stride = steps.pop()
+        if stride["type"] != "key_hold":
+            raise ValueError("Missing bridge approach")
+        steps.append(branch("UI bridge", 25, step=[stride], strike=hit(1.55, 1), turn=[sleep(.22)]))
+        steps.insert(0, RESPONSE)
+        bridge["cleanup_actions"].append(MOUSE_UP)
+        for attack in a[8:10]:
+            attack.update(timeout_seconds=510, maximum_iterations=205)
+    if segment == 67:
+        a[29]["actions"].append(branch("Gate act", 30, activate=[key("space"), sleep(1.8)], walk=[sleep(.001)]))
+        a[71]["timeout_seconds"] = 180
+        a[72]["timeout_seconds"] = 260
+        return [
+            *a[:56], sleep(1), key("Up"), sleep(.6), a[56], *([key("Down"), sleep(.62)] * 3), a[69],
+            key("Return"), *a[71:74], wait(TUTORIAL + "100", 240), sleep(2), snap("outdoors"),
+            key("Return"), sleep(3), snap("exterior-after-notice"), *a[74:75],
+            wait("'Quicksave' is saved", 85, fresh=True), *a[75:], sleep(2), snap("outside-hud"),
+            key("F1"), sleep(2), snap("outside-stats"), key("Tab"), sleep(1), *quit_game("outside"),
+        ]
+    return a
+
+
+def quit_game(label):
+    return [key("Escape"), sleep(1), snap(label + "-pause"), *([key("Down"), sleep(.6)] * 4),
+            key("Return"), sleep(1), snap(label + "-quit"), key("Up"), sleep(.6), press("Return")]
+
+
+def stabilize(segment, actions):
+    """Scope retries to the current movement leg and preserve all failure gates."""
+    dismiss = branch("UI response", 16, **{"continue": DISMISS, "fight": [sleep(.025)], "heal": [sleep(.025)]})
+    for i in reversed(range(1, len(actions))):
+        step = actions[i]
+        pattern = step.get("pattern", "")
+        if step["type"] == "wait_log" and "M16 native cast release:" in pattern and actions[i - 1].get("value") == "c":
+            actions.insert(i - 1, dismiss)
+    for action in actions:
+        if action["type"] != "wait_log":
+            continue
+        action["abort_on_failure"] = True
+        pattern = action["pattern"]
+        if "Joined potion healed" in pattern:
+            action["pattern"] = pattern.replace("Joined potion healed",
+                                                "Joined potion healed|Joined potion consumed at full health=")
+        for text, seconds in (("M16 native cast release:", 95), ("facing", 265), ("reached", 265),
+                              ("health restored", 390), ("Joined northern rat dead", 180)):
+            if text in pattern:
+                action["timeout_seconds"] = seconds
+    if segment in (18, 25):
+        # An enemy can move as the last hit lands. Re-aim at the slope
+        # from the actual end of the fight instead of holding W blindly.
+        i = next(i for i, a in enumerate(actions) if "Joined corridor waypoint 1 reached" in a.get("pattern", ""))
+        mouse, down, settled, up, _, walk, reached, stop = actions[i - 6:i + 2]
+        if mouse["type"] != "mouse_move" or walk != press("w") or stop != release("w"):
+            raise ValueError("Unexpected lower corridor movement")
+        steps = [mouse, down, settled, up, walk, sleep(.68 if segment == 18 else .55), stop]
+        actions[i - 1:i + 2] = [repeat(reached["pattern"], steps, 185, 360, [stop, up])]
+    if segment == 20:
+        # The recovery fight can carry the player past one or more points.
+        for n in range(1, 6):
+            needle = f"Joined corridor waypoint {n} aim x="
+            start = next(i for i, a in enumerate(actions) if needle in a.get("pattern", ""))
+            reached = actions[start]["pattern"].replace("aim x=", "reached")
+            end = next(i for i in range(start, len(actions)) if actions[i].get("pattern") == reached)
+            cleanup = actions[end + 1]
+            actions[start:end + 2] = [repeat(reached, actions[start:end + 1], 1, 355, [cleanup])]
+    return actions
+
+
+def split_segments(actions):
+    result = {1: []}
+    for action in actions:
+        match = re.fullmatch(r"Escape outer segment (\d+) ready", action.get("pattern", ""))
+        if match:
+            index = int(match.group(1))
+            if index != len(result) + 1:
+                raise ValueError(f"Unexpected outer segment {index}")
+            result[index] = []
+        result[len(result)].append(action)
+    if len(result) != 67:
+        raise ValueError(f"Expected 67 sewer segments, found {len(result)}")
+    return result
+
+
+def adapt_actions(actions):
+    payload = json.dumps(actions, sort_keys=True, separators=(",", ":")).encode()
+    if hashlib.sha256(payload).hexdigest() != RECORDED_ACTIONS:
+        raise ValueError("The sewer recording changed. Recheck the affected UI input segments.")
+    result = []
+    for segment, part in split_segments(deepcopy(actions)).items():
+        if segment <= 10:
+            adapted = opening(segment, part)
+        elif segment <= 30:
+            adapted = dungeon(segment, part)
+        elif segment <= 48:
+            adapted = caverns(segment, part)
+        else:
+            adapted = escort(segment, part)
+        result.extend(stabilize(segment, adapted))
+    return result

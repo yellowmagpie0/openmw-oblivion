@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Play from the Oblivion title through the tutorial, then restart and Continue.
+
+The test profile includes a read-only player observer. Its messages guide the
+mouse, keyboard and SDL controller. All screenshots, saves, exact input
+manifests and observer sources stay in a private output directory.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sys
+
+import oblivion_compat
+from oblivion_ui_observer import adapt_observer
+from oblivion_ui_regression import DEFAULT_DATA, PLAYER, SOURCE, build_scenario, digest
+from oblivion_ui_route import adapt_actions, key, quit_game, sleep, snap, wait
+import sewer_regression
+import verify_oblivion_sewer_escape as sewer_audit
+from tes4_runtime_state import load_save
+
+
+def build_course(args, out):
+    manifest = sewer_regression.prepare(args, out)
+    data = json.loads(manifest.read_text())
+    files = {f["path"]: f for f in data["files"]}
+    config = files["config/openmw.cfg"]
+    config["content"] = (config["content"].replace("start=ImperialDungeon01\n", "")
+                         .replace("skip-menu=1", "skip-menu=0").replace("new-game=1", "new-game=0"))
+    observer = files["test-data/scripts/tutorial_passage_observer.lua"]
+    observer["content"] = adapt_observer(observer["content"])
+    data.update(name="Oblivion title, new game and tutorial escape", terminate_after_actions=False,
+                virtual_gamepad="sdl", sdl_input_timeout_seconds=300, actions=adapt_actions(data["actions"]))
+    data["environment"].update(OPENMW_OBLIVION_UI_AUDIT="1", LP_NUM_THREADS="3",
+                               __GLX_VENDOR_LIBRARY_NAME="mesa", SDL_VIDEO_DRIVER="x11")
+    data["expected_log"].extend("TES4 UI text check: menu=" + menu + " labels=" for menu in (
+        "mainmenu", "racesexmenu", "classmenu", "skillsmenu", "questaddedmenu", "statsmenu"))
+    data["expected_log"].extend([
+        "Selected game profile: oblivion", "Joined northern patrol both dead",
+        "character_menu command=showbirthsignmenu", "Before exiting the sewers.*buttons=4",
+        "setstage quest=content:oblivion.esm:01e723 stage=100", "Quitting peacefully",
+    ])
+    data["forbidden_log"].extend([
+        "TES4 UI text overflow", "TES4 UI text overlap", "TES4 UI missing image",
+        "Selected game profile: morrowind", "Failed to save game", "doesn.t match OpenMW binary",
+    ])
+    oblivion_compat.validate_scenario_manifest(data)
+    sewer_regression.write(manifest, data)
+    return manifest
+
+
+def build_continue(name: str) -> dict:
+    """Drive the actual returning title, with the same observer in the content list."""
+    data = build_scenario("wide", True)
+    config = next(f for f in data["files"] if f["path"] == "config/openmw.cfg")
+    config["content"] += 'data="{observer}"\ncontent=tutorial-passage-observer.omwscripts\n'
+    data["environment"].update(OPENMW_M15_EVENTS="{output}/combat-events.jsonl",
+                               OPENMW_M15_RUN_ID="ui-continue", OPENMW_M15_EPOCH="3")
+    opening = []
+    for action in data["actions"]:
+        if action.get("pattern", "").startswith("M10 native music state"):
+            break
+        if action["type"] == "wait_log":
+            action.update(pattern=action["pattern"].replace(PLAYER, re.escape(name)),
+                          abort_on_failure=True, timeout_seconds=240)
+        opening.append(action)
+    else:
+        raise ValueError("Returning title has no Continue handoff")
+    data.update(name="Oblivion exterior Continue", timeout_seconds=720)
+    data["actions"] = [
+        *opening, wait("TES4 UI text check: menu=hudmainmenu labels=", 325), sleep(4), snap("reloaded"),
+        key("F1"), sleep(4), snap("identity"), key("F4"), sleep(3), snap("map"), key("Tab"), sleep(.75),
+        key("j"), sleep(2), snap("journal"), key("Tab"), sleep(.75),
+        key("F5"), wait("'Quicksave' is saved", 110), *quit_game("continue"),
+    ]
+    data["expected_log"] = [
+        "Selected game profile: oblivion", "Quitting peacefully", "'Quicksave' is saved",
+        *(a["pattern"] for a in opening if a["type"] == "wait_log"),
+        *(f"TES4 UI text check: menu={menu} labels=[1-9]" for menu in (
+            "mainmenu", "messagemenu", "loadingmenu", "statsmenu", "mapmenu", "pausemenu")),
+    ]
+    return data
+
+
+EXTERIOR = "content:oblivion.esm:005e3d"
+MILESTONES = {
+    "content:oblivion.esm:01e723": 100,  # Tutorial
+    "content:oblivion.esm:01e724": 20,   # Deliver the Amulet
+    "content:oblivion.esm:02466e": 88,   # Charactergen
+}
+
+
+def exterior_identity(state):
+    player = state["player"]
+    stages = {q["quest"]: q["stage"] for q in state["quests"] if q["quest"] in MILESTONES}
+    if stages != MILESTONES or player["cell"] != EXTERIOR or player["actor_values"]["health.current"] <= 0:
+        raise ValueError(f"Expected a living player outside the sewers after the tutorial, saw {player['cell']} {stages}")
+    if not player["appearance"] or player["character_generation"]["tracking"]:
+        raise ValueError("The player has no appearance or is still in character creation")
+    identity = {k: player[k] for k in ("name", "race", "female", "class", "birthsign", "cell",
+                                        "character_generation_flags")}
+    face = json.dumps(player["appearance"], sort_keys=True).encode()
+    return {"player": identity, "quests": stages, "appearance_sha256": hashlib.sha256(face).hexdigest()}
+
+
+def native_run(folder: Path):
+    events = sewer_audit.events(folder)
+    starts = [e for e in events if e["event"] == "run-start"]
+    ends = [e for e in events if e["event"] == "run-end"]
+    if len(starts) != 1 or len(ends) != 1 or len({e["pid"] for e in events}) != 1:
+        raise ValueError(f"Expected a single native session in {folder}")
+    if any(ends[0][key] for key in ("error_count", "pending_count", "unsupported_count")):
+        raise ValueError(f"Unresolved native work in {folder}")
+    return events
+
+
+def verify_exit(folder: Path):
+    report = sewer_audit.report(folder)
+    config = (folder / "config/openmw.cfg").read_text()
+    events = native_run(folder)
+    if ("skip-menu=0" not in config or "new-game=0" not in config or report["shutdown_requested"]
+            or any("--load-savegame" in param for param in report["command"])
+            or any(e["event"] == "load-complete" for e in events)):
+        raise ValueError("The run must enter the world from New and exit through Quit without reloading")
+    text = (folder / "process.log").read_text(errors="replace")
+    observed = [int(n) for n in re.findall(r"Escape outer segment (\d+) ready", text)]
+    if observed != list(range(1, 68)):
+        raise ValueError(f"Missing or repeated sewer segments: {observed}")
+    if text.count("M5 door activation: result=teleport ref=content:oblivion.esm:04bed7") != 1:
+        raise ValueError("Expected exactly one sewer exit teleport")
+    path, state = sewer_audit.save(folder)
+    receipt = sewer_audit.check_saved_receipt(folder, events, path, state)
+    return path, {"sha256": receipt["save_sha256"], "actions": len(report["actions"]), **exterior_identity(state)}
+
+
+def play(manifest: Path, folder: Path, variables):
+    trace = manifest.parent / (manifest.stem + "-actions.txt")
+    with trace.open("w", buffering=1) as log:
+        def started(index, action):
+            label = action.get("pattern", action.get("name", action.get("value", "")))
+            print(index, action["type"], str(label)[:160], file=log)
+
+        result = oblivion_compat.run_scenario(manifest, folder, variables, on_action=started)
+    if not result["passed"] or not result["actions_complete"] or result["shutdown_requested"]:
+        raise ValueError(f"See {folder / 'scenario.json'} and {trace}")
+    return result
+
+
+def run_continue(out: Path, source: Path, identity: dict, observer: Path, variables):
+    name = identity["player"]["name"]
+    saved = out / "user/saves/exterior/Quicksave.omwsave"
+    saved.parent.mkdir(parents=True)
+    shutil.copyfile(source, saved)
+    folder = out / "continue"
+    manifest = out / "continue.json"
+    data = build_continue(name)
+    if "library_path" in variables:
+        data["environment"]["LD_LIBRARY_PATH"] = variables["library_path"]
+    sewer_regression.write(manifest, data)
+    result = play(manifest, folder, {**variables, "profile_dir": str(out), "observer": str(observer)})
+    events = native_run(folder)
+    loads = [e for e in events if e["event"] == "load-complete"]
+    if len(loads) != 1 or loads[0]["save_sha256"] != identity["sha256"]:
+        raise ValueError("Continue did not reload the exterior quicksave exactly once")
+    live = folder / loads[0]["live"]
+    if digest(live) != loads[0]["live_sha256"]:
+        raise ValueError("Continue receipt does not match the native snapshot")
+    differences = sewer_audit.compare_entry(load_save(source), json.loads(live.read_text()))
+    restored = load_save(saved)
+    receipt = sewer_audit.check_saved_receipt(folder, events, saved, restored)
+    after = exterior_identity(restored)
+    if any(identity[key] != value for key, value in after.items()):
+        raise ValueError("Player identity, appearance, exterior cell or quest history changed on Continue")
+    return {"actions": len(result["actions"]), "sha256": receipt["save_sha256"], **after,
+            "load_adjustments": differences}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--data", type=Path, default=os.environ.get("OBLIVION_DATA", DEFAULT_DATA))
+    parser.add_argument("--openmw", type=Path, default=SOURCE / "build/openmw")
+    parser.add_argument("--resources", type=Path, default=SOURCE / "build/resources")
+    parser.add_argument("--library-path")
+    parser.add_argument("--prepare-only", action="store_true", help="Assemble and validate inputs without launching")
+    args = parser.parse_args()
+    out = args.output.resolve()
+    args.openmw = args.openmw.resolve()
+    args.data = args.data.resolve()
+    args.resources = args.resources.resolve()
+    master = args.data / "Oblivion.esm"
+    if not args.prepare_only:
+        for path in (args.openmw, args.resources, master):
+            if not path.exists():
+                parser.error(f"Missing {path}")
+    out.mkdir(parents=True, exist_ok=False)
+    manifest = build_course(args, out)
+    if args.prepare_only:
+        print(manifest)
+        return 0
+    variables = {"source": str(SOURCE), "openmw": str(args.openmw), "resources": str(args.resources),
+                 "oblivion_data": str(args.data), "data": str(args.data)}
+    if args.library_path:
+        variables["library_path"] = args.library_path
+    report = {"passed": False, "executable": digest(args.openmw), "master": digest(master),
+              "manifest": digest(manifest)}
+    try:
+        folder = out / "course"
+        print(f"Playing from New. See {manifest.parent / 'course-actions.txt'}", flush=True)
+        play(manifest, folder, variables)
+        path, report["new"] = verify_exit(folder)
+        print("Continuing the exterior save from a fresh title", flush=True)
+        report["continue"] = run_continue(out, path, report["new"], folder / "test-data", variables)
+        report["passed"] = True
+    except Exception as error:
+        report["error"] = str(error)
+        raise
+    finally:
+        sewer_regression.write(out / "verification.json", report)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
