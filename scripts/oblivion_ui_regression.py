@@ -96,6 +96,7 @@ def build_scenario(profile: str, resume: bool) -> dict:
     if resume:
         wait("Loading saved game 'Quicksave' for character '" + PLAYER + "'")
         wait("M10 native music state music/dungeon")
+        wait("TES4 UI text check: menu=hudmainmenu labels=[1-9]")
         snap("reload", 4)
     else:
         wait(r"(?i)M10 video playback: video[\\/]OblivionIntro\.bik")
@@ -103,6 +104,7 @@ def build_scenario(profile: str, resume: bool) -> dict:
         snap("intro", 4)
         key("Escape")
         wait("M10 native music state music/dungeon")
+        wait("TES4 UI text check: menu=racesexmenu labels=[1-9]")
         snap("race", 3)
         click(350, 153)
         snap("name")
@@ -223,6 +225,8 @@ def build_focus_scenario(profile: str) -> dict:
     ready = "M10 native music state music/dungeon"
     actions = [
         {"type": "wait_log", "pattern": ready, "timeout_seconds": 180, "abort_on_failure": True},
+        {"type": "wait_log", "pattern": "TES4 UI text check: menu=hudmainmenu labels=[1-9]",
+         "timeout_seconds": 180, "abort_on_failure": True},
         {"type": "focus_window", "name": "OpenMW"},
         {"type": "sleep", "seconds": 6},
     ]
@@ -236,6 +240,9 @@ def build_focus_scenario(profile: str) -> dict:
         capture({"type": "key", "value": shortcut}, f"{page}-1", 5 if shortcut == "F1" else 1.5)
         for tab in range(2, 6):
             capture({"type": "key", "value": "Right"}, f"{page}-{tab}")
+        if page == "stats":
+            for key, name in (("Down", "step"), ("Page_Down", "middle"), ("End", "last"), ("Home", "first")):
+                capture({"type": "key", "value": key}, "statistics-" + name)
         if page == "inventory":
             # Exercise the preview with real pointer events. Keep the entire
             # drag inside the preview, even on the narrowest profile.
@@ -277,6 +284,8 @@ def build_controller_scenario(profile: str) -> dict:
     ready = "M10 native music state music/dungeon"
     actions = [
         {"type": "wait_log", "pattern": ready, "timeout_seconds": 180, "abort_on_failure": True},
+        {"type": "wait_log", "pattern": "TES4 UI text check: menu=hudmainmenu labels=[1-9]",
+         "timeout_seconds": 180, "abort_on_failure": True},
         {"type": "focus_window", "name": "OpenMW"},
         {"type": "sleep", "seconds": 6},
     ]
@@ -443,6 +452,17 @@ def inspect_focus(folder: Path, profile: str) -> dict:
         if min(changes) < 4 or max(changes) > 45:
             raise ValueError(f"Missing or repeated {page} tab, differences {changes}")
         report[page] = [round(x, 2) for x in changes]
+
+    # Stay inside the scrolling text, clear of the player model and the thumb.
+    # A single step must visibly move the text, and Home must restore it.
+    top, step, middle, last, first = (crop(name, (104, 220, 620, 685)) for name in
+                                      ("stats-5", "statistics-step", "statistics-middle",
+                                       "statistics-last", "statistics-first"))
+    scrolling = [_difference(a, b) for a, b in ((top, step), (step, middle), (middle, last), (top, last))]
+    restored = _difference(top, first)
+    if min(scrolling) < 2 or restored > 1:
+        raise ValueError(f"Statistics did not scroll and return to the first row: {scrolling}, Home {restored}")
+    report["statistics"] = [round(x, 2) for x in (*scrolling, restored)]
 
     width, height, _ = PROFILES[profile]
     screen_width = width / min(width / 1280, height / 960)
