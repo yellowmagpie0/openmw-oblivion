@@ -8,6 +8,7 @@
   Free Software Foundation.
 */
 #include "actionhorse.hpp"
+#include <games/oblivion/world/oblivionownership.hpp>
 #include "../state/runtimestate.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -34,7 +35,7 @@ namespace MWWorld
         const ESM4::RuntimeActorAiState* state = ai->state(actor);
         if (state != nullptr && state->mMount == horse)
             ai->dismountHorse(actor);
-        else
-            ai->mountHorse(actor, getTarget());
+        else if (ai->mountHorse(actor, getTarget()) && actor == world->getPlayerPtr())
+            recordOblivionHorseTheft(*world, getTarget());
     }
 }

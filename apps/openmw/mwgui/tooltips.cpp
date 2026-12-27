@@ -29,6 +29,7 @@
 #include "hud.hpp"
 #include "inventorywindow.hpp"
 #include "mapwindow.hpp"
+#include "presentationrules.hpp"
 
 #include "itemmodel.hpp"
 
@@ -394,6 +395,10 @@ namespace MWGui
     {
         if (mFocusObject.isEmpty())
             return false;
+
+        auto& world = *MWBase::Environment::get().getWorld();
+        if (const auto* rules = presentationRules(world); rules && rules->mUseIsCrime)
+            return rules->mUseIsCrime(world, mFocusObject);
 
         MWWorld::Ptr ptr = MWMechanics::getPlayer();
         MWWorld::Ptr victim;

@@ -35,6 +35,7 @@
 #include <apps/openmw/mwgui/presentationrules.hpp>
 #include <apps/openmw/mwgui/spellmodel.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
@@ -152,6 +153,42 @@ namespace Oblivion
             Take = 1, Search = 2, Sit = 3, Activate = 4, Sleep = 5, Read = 6, Talk = 7, Open = 8, Ride = 9
         };
 
+        bool horse(MWBase::World& world, const MWWorld::Ptr& actor)
+        {
+            if (actor.getType() != ESM::REC_CREA4)
+                return false;
+            auto* native = dynamic_cast<MWWorld::World*>(&world);
+            const auto* ai = native ? MWMechanics::packageService(*native) : nullptr;
+            return ai && ai->isHorse(actor);
+        }
+
+        bool useIsCrime(MWBase::World& base, const MWWorld::Ptr& ptr)
+        {
+            auto* world = dynamic_cast<MWWorld::World*>(&base);
+            if (!world || ptr.isEmpty())
+                return false;
+            const auto& cls = ptr.getClass();
+            const auto player = world->getPlayerPtr();
+            if (cls.isActor())
+            {
+                if (cls.getCreatureStats(ptr).isDead())
+                    return false;
+                if (horse(base, ptr))
+                    return MWWorld::oblivionTakingIsTheft(*world, ptr);
+                return ptr.getType() == ESM::REC_NPC_4 && !player.isEmpty()
+                    && player.getClass().getCreatureStats(player).getStance(MWMechanics::CreatureStats::Stance_Sneak)
+                    && !world->isSwimming(player);
+            }
+            if (cls.isDoor())
+                return ptr.getCellRef().isLocked() && !ptr.getCellRef().getOwner().empty()
+                    && !MWWorld::oblivionPlayerHasDoorOwnershipClaim(*world, ptr, player);
+            if (ptr.getType() == ESM::REC_FURN4)
+                return (ptr.get<ESM4::Furniture>()->mBase->mActiveMarkerFlags & ESM4::FurnitureMarker::Bed)
+                    && MWWorld::oblivionTakingIsTheft(*world, ptr);
+            return (cls.isItem(ptr) || ptr.getType() == ESM::REC_CONT4)
+                && MWWorld::oblivionTakingIsTheft(*world, ptr);
+        }
+
         int target(MWBase::World& world, MWGui::MenuView& view, const MWWorld::Ptr& ptr)
         {
             const auto& cls = ptr.getClass();
@@ -188,7 +225,11 @@ namespace Oblivion
             field("hudinfo_quality_text", item && item->mQuality ? std::format("{:.3g}", *item->mQuality) : "");
 
             if (cls.isActor())
-                return cls.getCreatureStats(ptr).isDead() ? Search : Talk;
+            {
+                if (cls.getCreatureStats(ptr).isDead())
+                    return Search;
+                return horse(world, ptr) ? Ride : Talk;
+            }
             if (cls.isDoor())
                 return Open;
             if (ptr.getType() == ESM::REC_FURN4)
@@ -433,6 +474,7 @@ namespace Oblivion
                 return std::format("{} {}?", question, name);
             },
             .mStatus = status,
+            .mUseIsCrime = useIsCrime,
         };
         return rules;
     }

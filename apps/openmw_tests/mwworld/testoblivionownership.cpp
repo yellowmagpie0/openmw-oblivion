@@ -27,6 +27,7 @@
 #include <games/oblivion/world/oblivionownership.hpp>
 #include <games/oblivion/ui/itemdetails.hpp>
 #include <components/esm4/loadachr.hpp>
+#include <components/esm4/loadcrea.hpp>
 #include "apps/openmw/mwclass/npc.hpp"
 #include "games/oblivion/classes/oblivionnpc.hpp"
 #include "games/oblivion/classes/esm4interactive.hpp"
@@ -497,6 +498,40 @@ static std::string ownedChestRecords()
         + chest(0xb50, "StolenGoods") + chest(0xb51, "OrdinaryChest");
 }
 
+TEST(OblivionOwnership, HorseUsesItsOwnClaimEvenInAnOwnedCell)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, packageDoorRecords(0x800), 11);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    MWClass::ESM4Creature::registerSelf();
+    auto& host = *MWWorld::scriptHost(world);
+    host.call("SetCellOwnership", {}, {ref(0xb00), ref(0xb03)}, {}, {});
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& room = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb00))));
+    ASSERT_FALSE(MWWorld::oblivionActorHasCellOwnershipClaim(world, world.getPlayerPtr(), room));
+    ESM4::Creature base{};
+    base.mId = *resolver.toFormId(key(0xb61));
+    base.mFormKey = key(0xb61);
+    base.mData.creatureType = 4;
+    ESM4::ActorCreature placed{};
+    placed.mId = *resolver.toFormId(key(0xb62));
+    placed.mFormKey = key(0xb62);
+    placed.mBaseObj = base.mId;
+    placed.mBaseKey = base.mFormKey;
+    MWWorld::LiveCellRef<ESM4::Creature> live(placed, &base);
+    const MWWorld::Ptr horse(&live, &room);
+    EXPECT_FALSE(MWWorld::oblivionTakingIsTheft(world, horse));
+    horse.getCellRef().setOwner(ESM::RefId(*resolver.toFormId(key(0x800))));
+    EXPECT_FALSE(MWWorld::oblivionTakingIsTheft(world, horse));
+    MWWorld::recordOblivionHorseTheft(world, horse);
+    horse.getCellRef().setOwner(ESM::RefId(*resolver.toFormId(key(0xb03))));
+    EXPECT_TRUE(MWWorld::oblivionTakingIsTheft(world, horse));
+    EXPECT_EQ(host.playerMiscStat(ESM4::MiscStat::HorsesStolen), 0u);
+    MWWorld::recordOblivionHorseTheft(world, horse);
+    EXPECT_EQ(host.playerMiscStat(ESM4::MiscStat::HorsesStolen), 1u);
+    EXPECT_EQ(host.playerMiscStat(ESM4::MiscStat::Thefts), 0u);
+}
+
 TEST(OblivionOwnership, CountOnlyCompletedContainerTransfersAndKeepLegitimateGoodsSeparate)
 {
     struct Windows : TestingOpenMW::InventoryWindowManager
@@ -530,6 +565,7 @@ TEST(OblivionOwnership, CountOnlyCompletedContainerTransfersAndKeepLegitimateGoo
     auto& scripts = *MWWorld::scriptHost(world);
     from.update();
     ASSERT_EQ(from.getItemCount(), 1u);
+    EXPECT_TRUE(MWWorld::oblivionTakingIsTheft(world, chest));
     EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Thefts), 0u);
     unsigned transfers = 0;
     for (const auto amount : {2u, 1u})

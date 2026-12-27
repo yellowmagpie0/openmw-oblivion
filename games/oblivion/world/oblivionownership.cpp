@@ -231,45 +231,73 @@ namespace MWWorld
         reportObservedCrime(world, ESM4::CrimeOffense::Murder);
     }
 
+    namespace
+    {
+        // Use the same claim, permission global and effective rank for the
+        // red activation icon and the completed transfer. A horse has its
+        // own actor reference and does not belong to the surrounding cell.
+        ESM::FormKey theftOwner(World& gameWorld, const ConstPtr& source)
+        {
+            if (source.isEmpty() || gameWorld.getPlayerPtr().isEmpty())
+                return {};
+            const auto& store = gameWorld.getStore();
+            const ESM::FormKeyResolver resolver(gameWorld.getContentFiles());
+            const auto keyFor = [&](const ESM::RefId& id) {
+                const auto* form = id.getIf<ESM::FormId>();
+                return form ? resolver.toFormKey(*form) : ESM::FormKey{};
+            };
+            const auto& ref = source.getCellRef();
+            std::array<ESM4::OwnershipLayer, 3> layers{};
+            layers[0] = {
+                keyFor(ref.getOwner()), ref.getNativeOwnershipRank().value_or(-1), keyFor(ref.getNativeOwnershipGlobal())};
+            if (!source.getClass().isActor() && ref.getFormKey().isContent() && source.isInCell() && source.getCell()->getCell()->isEsm4())
+                if (const auto* cell = store.get<ESM4::Cell>().search(source.getCell()->getCell()->getId()))
+                    layers[2] = {resolver.toFormKey(MWWorld::Game::getCellOwner(gameWorld, *cell)), cell->mOwnershipRank.value_or(-1),
+                        resolver.toFormKey(cell->mGlobal)};
+            const auto ownership = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Other, layers);
+            if (ownership.mOwner.isNull()) return {};
+            const auto playerKey = ESM::FormKey::dynamic("player", 1);
+            const auto base = MWWorld::Game::getReferenceBaseKey(gameWorld, playerKey);
+            const bool faction = store.search<ESM4::Faction>(ownership.mOwner);
+            if (!faction && !store.search<ESM4::Npc>(ownership.mOwner)) return {};
+            const auto* permission = store.search<ESM4::GlobalVariable>(ownership.mGlobal);
+            const auto global = permission ? std::optional{gameWorld.getGlobalFloat(GlobalVariableName(permission->mEditorId))}
+                                           : std::nullopt;
+            const int rank
+                = faction ? MWWorld::Game::getFactionRank(gameWorld, playerKey, ownership.mOwner) : ESM4::NoFactionRank;
+            if (ESM4::hasOwnershipClaim({faction ? ESM4::CrimeOwnerKind::Faction : ESM4::CrimeOwnerKind::Actor,
+                    !faction && base && ownership.mOwner == *base, global, rank, ownership.mRank, true}))
+                return {};
+            return ownership.mOwner;
+        }
+    }
+
+    bool oblivionTakingIsTheft(World& world, const ConstPtr& target)
+    {
+        return !theftOwner(world, target).isNull();
+    }
+
+    void recordOblivionHorseTheft(World& world, const Ptr& horse)
+    {
+        const auto owner = theftOwner(world, horse);
+        if (owner.isNull())
+            return;
+        ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::HorsesStolen);
+        reportObservedCrime(world, ESM4::CrimeOffense::HorseTheft, 0, owner);
+    }
+
     void recordOblivionTheft(World& gameWorld, const Ptr& source, const Ptr& item, int count)
     {
-        const auto player = gameWorld.getPlayerPtr();
-        if (player.isEmpty() || source.isEmpty() || item.isEmpty() || count <= 0) return;
-
-        const auto& store = gameWorld.getStore();
-        const ESM::FormKeyResolver resolver(gameWorld.getContentFiles());
-        const auto keyFor = [&](const ESM::RefId& id) {
-            const auto* form = id.getIf<ESM::FormId>();
-            return form ? resolver.toFormKey(*form) : ESM::FormKey{};
-        };
-        const auto& ref = source.getCellRef();
-        std::array<ESM4::OwnershipLayer, 3> layers{};
-        layers[0] = {
-            keyFor(ref.getOwner()), ref.getNativeOwnershipRank().value_or(-1), keyFor(ref.getNativeOwnershipGlobal())};
-        if (ref.getFormKey().isContent() && source.isInCell() && source.getCell()->getCell()->isEsm4())
-            if (const auto* cell = store.get<ESM4::Cell>().search(source.getCell()->getCell()->getId()))
-                layers[2] = {resolver.toFormKey(MWWorld::Game::getCellOwner(gameWorld, *cell)), cell->mOwnershipRank.value_or(-1),
-                    resolver.toFormKey(cell->mGlobal)};
-        const auto ownership = ESM4::resolveOwnership(ESM4::OwnershipReferenceKind::Other, layers);
-        if (ownership.mOwner.isNull()) return;
-        const auto playerKey = ESM::FormKey::dynamic("player", 1);
-        const auto base = MWWorld::Game::getReferenceBaseKey(gameWorld, playerKey);
-        const bool faction = store.search<ESM4::Faction>(ownership.mOwner);
-        if (!faction && !store.search<ESM4::Npc>(ownership.mOwner)) return;
-        const auto* permission = store.search<ESM4::GlobalVariable>(ownership.mGlobal);
-        const auto global = permission ? std::optional{gameWorld.getGlobalFloat(GlobalVariableName(permission->mEditorId))}
-                                       : std::nullopt;
-        const int rank
-            = faction ? MWWorld::Game::getFactionRank(gameWorld, playerKey, ownership.mOwner) : ESM4::NoFactionRank;
-        if (ESM4::hasOwnershipClaim({faction ? ESM4::CrimeOwnerKind::Faction : ESM4::CrimeOwnerKind::Actor,
-                !faction && base && ownership.mOwner == *base, global, rank, ownership.mRank, true}))
+        if (item.isEmpty() || count <= 0)
             return;
-
+        const auto owner = theftOwner(gameWorld, source);
+        if (owner.isNull())
+            return;
         ESM4::incrementPlayerStat(activeSnapshot(gameWorld), ESM4::MiscStat::Thefts);
         const int unit = item.getClass().isGold(item) ? 1 : std::max(0, item.getClass().getValue(item));
         constexpr auto limit = std::numeric_limits<std::int32_t>::max();
         const int value = static_cast<int>(std::min<std::int64_t>(std::int64_t(unit) * count, limit));
-        reportObservedCrime(gameWorld, ESM4::CrimeOffense::Theft, value, ownership.mOwner);
+        reportObservedCrime(gameWorld, ESM4::CrimeOffense::Theft, value, owner);
     }
 
     std::uint16_t World::Game::getCellFlags(const World& gameWorld, const ESM4::Cell& cell)
