@@ -1,6 +1,7 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "inventory.hpp"
+#include "oblivionownership.hpp"
 
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <apps/openmw/mwworld/inventoryrules.hpp>
@@ -135,6 +136,7 @@ namespace Oblivion
             },
             .mProject = project,
             .mKeepOwnership = true,
+            .mReceive = MWWorld::receiveOblivionItem,
         };
         return rules;
     }

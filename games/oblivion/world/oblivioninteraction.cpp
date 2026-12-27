@@ -1077,6 +1077,8 @@ namespace MWWorld
             item.mRemainingUsageTime = definition->mMaxUsageTime < 0 ? Oblivion::NoUsageTime
                 : ptr.getClass().getRemainingUsageTime(ptr);
             ESM::RefId owner = ptr.getCellRef().getOwner();
+            item.mOwnershipRank = ptr.getCellRef().getNativeOwnershipRank();
+            item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(gameWorld.mStore, resolver, ptr.getCellRef());
             // Loose items authored in a shop or home can inherit the cell's
             // owner. Capture that claim while the item still belongs to the cell.
             if (owner.empty() && key.isContent() && ptr.getCell()->getCell()->isEsm4())
@@ -1084,7 +1086,11 @@ namespace MWWorld
                 const auto& cell = ptr.getCell()->getCell()->getEsm4();
                 const auto cellOwner = MWWorld::Game::getCellOwner(gameWorld, cell);
                 if (!cellOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(gameWorld, gameWorld.getPlayerPtr(), *ptr.getCell()))
+                {
                     owner = ESM::RefId(cellOwner);
+                    item.mOwnershipRank = cell.mOwnershipRank;
+                    item.mOwnershipGlobal = resolver.toFormKey(cell.mGlobal);
+                }
             }
             if (!owner.empty())
             {
@@ -1095,8 +1101,6 @@ namespace MWWorld
                 if (item.mOwner.isNull() || !resolver.toFormId(item.mOwner))
                     throw std::invalid_argument("pickup owner cannot be resolved to native content");
             }
-            item.mOwnershipRank = ptr.getCellRef().getNativeOwnershipRank();
-            item.mOwnershipGlobal = OblivionProfileServices::captureOwnershipGlobal(gameWorld.mStore, resolver, ptr.getCellRef());
         }
         if (item.mBase.isNull() || !canonical(item.mBase) || !canonical(item.mOwner)
             || !std::isfinite(item.mCondition) || (item.mCondition < 0 && item.mCondition != Oblivion::NoItemCondition)
@@ -1262,9 +1266,10 @@ namespace MWWorld
         // Release navigation/collision locks before any inventory/UI observer.
         scene.reset();
         std::exception_ptr failure;
-        if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
+        if (!item.mOwner.isNull() && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
-            try { MWWorld::Game::recordFactionTheft(gameWorld, ptr); } catch (...) { failure = std::current_exception(); }
+            try { recordOblivionTheft(gameWorld, ptr, addition->getItem(), item.mCount); }
+            catch (...) { failure = std::current_exception(); }
         }
         try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
         if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
@@ -1646,7 +1651,11 @@ namespace MWWorld
             if (item.mCount <= 0 || item.mEquippedSlots != 0 || item.mHotkey >= 0 || item.mBoundSource)
                 throw std::invalid_argument("Invalid native container stack metadata");
             if (item.mOwner.isNull() && inheritOwner)
+            {
                 item.mOwner = *saved->mOwner;
+                item.mOwnershipRank = saved->mOwnershipRank;
+                item.mOwnershipGlobal = saved->mOwnershipGlobal;
+            }
         }
 
         auto staged = OblivionProfileServices::stageActorInventory(

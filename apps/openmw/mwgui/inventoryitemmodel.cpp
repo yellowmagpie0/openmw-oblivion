@@ -8,6 +8,7 @@
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
+#include "../mwworld/inventoryrules.hpp"
 #include "../mwworld/inventorystore.hpp"
 #include "../mwworld/manualref.hpp"
 
@@ -17,6 +18,17 @@
 
 namespace MWGui
 {
+    namespace
+    {
+        MWWorld::Ptr receive(const MWWorld::Ptr& actor, const ItemStack& source, const MWWorld::Ptr& transferred,
+            int count, bool allowAutoEquip)
+        {
+            if (const auto* rules = MWClass::itemRules().mInventory; rules && rules->mReceive)
+                if (const auto* store = source.mBase.getContainerStore())
+                    return rules->mReceive(actor, store->getPtr(), transferred, count, allowAutoEquip);
+            return *actor.getClass().getContainerStore(actor).add(transferred, count, allowAutoEquip);
+        }
+    }
 
     InventoryItemModel::InventoryItemModel(const MWWorld::Ptr& actor)
         : mActor(actor)
@@ -53,7 +65,7 @@ namespace MWGui
     {
         if (item.mBase.getContainerStore() == &mActor.getClass().getContainerStore(mActor))
             throw std::runtime_error("Item to add needs to be from a different container!");
-        return *mActor.getClass().getContainerStore(mActor).add(item.mBase, static_cast<int>(count), allowAutoEquip);
+        return receive(mActor, item, item.mBase, static_cast<int>(count), allowAutoEquip);
     }
 
     MWWorld::Ptr InventoryItemModel::copyItem(const ItemStack& item, size_t count, bool allowAutoEquip)
@@ -62,8 +74,7 @@ namespace MWGui
             throw std::runtime_error("Item to copy needs to be from a different container!");
 
         MWWorld::ManualRef newRef(*MWBase::Environment::get().getESMStore(), item.mBase, static_cast<int>(count));
-        return *mActor.getClass().getContainerStore(mActor).add(
-            newRef.getPtr(), static_cast<int>(count), allowAutoEquip);
+        return receive(mActor, item, newRef.getPtr(), static_cast<int>(count), allowAutoEquip);
     }
 
     void InventoryItemModel::removeItem(const ItemStack& item, size_t count)

@@ -15,6 +15,12 @@
 #include <gtest/gtest.h>
 
 #include "oblivionworldfixture.hpp"
+#include "inventorywindowmanager.hpp"
+#include <apps/openmw/mwmechanics/mechanicsmanagerimp.hpp>
+#include <games/oblivion/mechanics/actors.hpp>
+#include <apps/openmw/mwgui/containeritemmodel.hpp>
+#include <apps/openmw/mwgui/inventoryitemmodel.hpp>
+#include <games/oblivion/rules/playermiscstats.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include "games/oblivion/world/oblivioninteraction.hpp"
@@ -474,7 +480,7 @@ TEST(OblivionOwnership, ScriptedCellOwnerGrantsPlayerAccessAndPersists)
     EXPECT_EQ(MWWorld::Game::getCellOwner(world, *cell), resolver.toFormId(key(0xb03)));
 }
 
-TEST(OblivionOwnership, EvidenceKeepsLegalAndStolenStacksSeparateWhenFirstAccessedAfterLoad)
+static std::string ownedChestRecords()
 {
     const auto placed = [](unsigned id, unsigned base) {
         return record(ESM4::REC_REFR, id, sub(ESM::fourCC("NAME"), bytes(base))
@@ -485,11 +491,68 @@ TEST(OblivionOwnership, EvidenceKeepsLegalAndStolenStacksSeparateWhenFirstAccess
         return record(ESM4::REC_CONT, id, sub(ESM::fourCC("EDID"), std::string(editorId) + '\0')
             + sub(ESM::fourCC("DATA"), std::string(1, '\0') + bytes(0.f)));
     };
-    const auto records = packageDoorRecords(0x800, false, placed(0xb53, 0xb50) + placed(0xb54, 0xb51))
+    return packageDoorRecords(0x800, false, placed(0xb53, 0xb50) + placed(0xb54, 0xb51))
         + record(ESM4::REC_MISC, 0xb52, sub(ESM::fourCC("EDID"), std::string("TestToken") + '\0')
             + sub(ESM::fourCC("DATA"), bytes(1u) + bytes(1.f)))
         + chest(0xb50, "StolenGoods") + chest(0xb51, "OrdinaryChest");
-    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 16);
+}
+
+TEST(OblivionOwnership, CountOnlyCompletedContainerTransfersAndKeepLegitimateGoodsSeparate)
+{
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        bool containsMode(MWGui::GuiMode mode) const override { return mode == MWGui::GM_Container; }
+    } windows;
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownedChestRecords(), 16);
+    auto& world = fixture.mWorld;
+    MWClass::ESM4Container::registerSelf();
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& room = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb00))));
+    const auto chest = room.getPtr(ESM::RefId(*resolver.toFormId(key(0xb51))));
+    ASSERT_FALSE(chest.isEmpty());
+    MWWorld::Game::prepareContainerInventory(world, chest);
+    auto* saved = MWWorld::Game::findSavedReference(world, chest.getCellRef().getFormKey());
+    ASSERT_NE(saved, nullptr);
+    saved->mOwnershipRank = 2;
+    ESM4::RuntimeInventoryItem item;
+    item.mBase = key(0xb52);
+    item.mCount = 3;
+    saved->mInventory.push_back(item);
+    ASSERT_EQ(MWWorld::Game::changePlayerInventory(world, item.mBase, 1), 1);
+    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
+    fixture.mEnvironment.setMechanicsManager(mechanics);
+    fixture.mEnvironment.setWindowManager(windows);
+    MWGui::ContainerItemModel from(chest);
+    MWGui::InventoryItemModel to(world.getPlayerPtr());
+    auto& scripts = *MWWorld::scriptHost(world);
+    from.update();
+    ASSERT_EQ(from.getItemCount(), 1u);
+    EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Thefts), 0u);
+    unsigned transfers = 0;
+    for (const auto amount : {2u, 1u})
+    {
+        auto received = from.moveItem(from.getItem(0), amount, &to, false);
+        ASSERT_FALSE(received.isEmpty());
+        EXPECT_EQ(received.getCellRef().getNativeOwnershipRank(), 2);
+        EXPECT_TRUE(MWWorld::oblivionItemIsStolen(world, received));
+        ++transfers;
+        EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Thefts), transfers);
+        EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::PocketsPicked), 0u);
+        from.update();
+    }
+    EXPECT_EQ(from.getItemCount(), 0u);
+    const auto carried = MWWorld::Game::captureInventory(world, world.getPlayerPtr());
+    ASSERT_EQ(carried.size(), 2u);
+    for (const auto& entry : carried)
+        EXPECT_EQ(entry.mCount, entry.mOwner.isNull() ? 1 : 3);
+}
+
+TEST(OblivionOwnership, EvidenceKeepsLegalAndStolenStacksSeparateWhenFirstAccessedAfterLoad)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownedChestRecords(), 16);
     auto& world = fixture.mWorld;
     MWClass::ESM4Container::registerSelf();
     MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();

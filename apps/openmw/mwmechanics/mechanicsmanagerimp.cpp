@@ -1285,6 +1285,10 @@ namespace MWMechanics
     {
         if (ptr != getPlayer())
             return;
+        // The selected game can own container theft at inventory receipt.
+        // This preflight can also be followed by a denied or cancelled move.
+        if (!container.isEmpty() && mActorRules.mExternalCrimeHandling)
+            return;
 
         MWWorld::Ptr victim;
 
