@@ -12,6 +12,7 @@
 #include "../scene/projectiles.hpp"
 #include <games/oblivion/scene/heldarrow.hpp>
 #include "oblivionai.hpp"
+#include <games/oblivion/world/oblivionownership.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
 
@@ -454,7 +455,14 @@ namespace MWWorld
                 && target.getRefData().isEnabled() && target.getCellRef().getCount() > 0
                 && MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(target, ESM4::AV::Confidence) > 0
                 && !MWWorld::Game::isCombatTarget(gameWorld, key, casterKey).value_or(false))
-                MWWorld::Game::executeStartCombat(gameWorld, target, notification.mCaster);
+            {
+                const bool idle = notification.mCaster == player && target.getType() == ESM::REC_NPC_4
+                    && !MWWorld::Game::hasCombatController(gameWorld, key).value_or(false)
+                    && !MWWorld::Game::getIgnoreFriendlyHits(gameWorld, key).value_or(false);
+                if (MWWorld::Game::executeStartCombat(gameWorld, target, notification.mCaster) && idle
+                    && MWWorld::Game::isCombatTarget(gameWorld, key, casterKey).value_or(false))
+                    MWWorld::recordOblivionProvocation(gameWorld, target);
+            }
             MWBase::Environment::get().getWindowManager()->setEnemy(target);
         }
         std::map<std::uint64_t, ESM4::ArrowProjectileState> visible;

@@ -12,7 +12,7 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
-#include <games/oblivion/mechanics/combatselection.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
@@ -77,7 +77,10 @@ namespace MWWorld
                 if (playerKill)
                     MWWorld::Game::recordPlayerFactionOffense(mWorld, event->mActor, ESM4::FactionFlag::PlayerMurder);
                 if (isPlayerMurder(*event))
+                {
                     notifyPlayerMurder();
+                    reportOblivionMurder(mWorld);
+                }
                 const bool handled = dispatchObjectEvent(
                     event->mActor, "ondeath", event->mKiller);
                 Log(Debug::Info) << "M15 native death callback: id=" << event->mId
@@ -143,20 +146,8 @@ namespace MWWorld
             if (cause == defender->mCustomState.end() || cause->second != ESM4::RuntimeValue(true))
                 return false;
         }
-        const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, event.mActor);
-        if (!base || !mStore.search<ESM4::Npc>(*base))
-            return false;
-        const auto factions = MWWorld::Game::getReferenceFactions(mWorld, event.mActor);
-        if (!factions.empty() && std::ranges::all_of(factions, [&](const auto& entry) {
-                const auto* faction = mStore.get<ESM4::Faction>().search(ESM::FormId::fromUint32(entry.faction));
-                return faction && faction->has(ESM4::FactionFlag::Evil);
-            }))
-            return false;
         const auto victim = MWWorld::Game::actorQuerySubject(mWorld, event.mActor);
-        if (!victim || victim->isEmpty())
-            return false;
-        const auto score = MWMechanics::oblivionPlayerFightScore(mWorld, *victim);
-        return score && *score <= 0;
+        return victim && isOblivionPeacefulNpc(mWorld, *victim);
     }
 
     void OblivionScriptManager::update(double secondsPassed)

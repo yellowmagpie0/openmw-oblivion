@@ -5849,6 +5849,31 @@ TEST(OblivionTutorialDoor, DefaultOpenPoseRetainsLockAndSavedCloseOverridesAutho
     EXPECT_TRUE(f.mDoor.getCellRef().isLocked());
 }
 
+TEST(OblivionPlayerStatistics, OneAssaultForAnIdleDefenderEvenWhenTheStrikeHasMultipleEffects)
+{
+    for (bool shifted : {false, true})
+    {
+        MenuFixture f(ESM4::INFO_SayOnce, shifted);
+        auto& world = f.mFixture.mWorld;
+        TestingOpenMW::readNativeSnapshot(f.mFixture, MWWorld::Game::captureRuntimeState(world));
+        ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+        const std::array<MWWorld::Ptr, 1> residents{ f.mActor };
+        MWMechanics::combatService(world)->setNonPlayerBaseValue(f.mActor, 33, 0, residents);
+        ASSERT_TRUE(MWWorld::isOblivionPeacefulNpc(world, f.mActor));
+        EXPECT_FALSE(MWWorld::isOblivionPeacefulNpc(world, world.getPlayerPtr()));
+        EXPECT_FALSE(MWWorld::isOblivionPeacefulNpc(world, {}));
+        auto& scripts = *MWWorld::scriptHost(world);
+        EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Assaults), 0u);
+        ASSERT_TRUE(MWWorld::Game::executeStartCombat(world, f.mActor, world.getPlayerPtr()));
+        MWWorld::recordOblivionProvocation(world, f.mActor);
+        MWWorld::recordOblivionProvocation(world, f.mActor);
+        EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Assaults), 1u);
+        EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::Murders), 0u);
+        const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+        EXPECT_EQ(saved.mPlayer.mActorValues.at("pc_misc_stat.31"), 1);
+    }
+}
+
 TEST(OblivionTutorialGreeting, NativeFightScoreDistinguishesFriendlyPositiveAggressionWithoutStartingCombat)
 {
     for (bool shifted : {false, true})
@@ -5880,6 +5905,7 @@ TEST(OblivionTutorialGreeting, NativeFightScoreDistinguishesFriendlyPositiveAggr
             combat.setNonPlayerBaseValue(f.mActor, 33, aggression, residents);
             const auto score = MWMechanics::oblivionPlayerFightScore(world, f.mActor);
             ASSERT_TRUE(score);
+            EXPECT_EQ(MWWorld::isOblivionPeacefulNpc(world, f.mActor), aggression != 100);
             if (aggression == 100) EXPECT_GT(*score, 0);
             else EXPECT_LE(*score, 0);
             EXPECT_FALSE(MWWorld::Game::hasCombatController(world, f.mActor.getCellRef().getFormKey()).value_or(false));

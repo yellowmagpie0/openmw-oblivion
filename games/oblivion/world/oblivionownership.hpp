@@ -17,6 +17,9 @@ namespace MWWorld
     // same base item retain separate ownership in the native inventory.
     bool oblivionItemIsStolen(const World& world, const ConstPtr& item);
     Ptr receiveOblivionItem(const Ptr& receiver, const Ptr& source, const Ptr& transferred, int count, bool autoEquip);
+    bool isOblivionPeacefulNpc(World& world, const Ptr& actor);
+    void recordOblivionProvocation(World& world, const Ptr& victim);
+    void reportOblivionMurder(World& world);
     void recordOblivionTheft(World& world, const Ptr& source, const Ptr& item, int count);
     // Read-only native ARMO/CLOT REFR owner resolution, including direct teleport owner
     // and current-cell inheritance. Does not create actor inventory/custom data.

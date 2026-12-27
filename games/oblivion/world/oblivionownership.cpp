@@ -23,6 +23,8 @@
 #include <components/esm4/loadgmst.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
+#include <games/oblivion/mechanics/combatselection.hpp>
+#include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <games/oblivion/rules/crimerules.hpp>
 #include <components/esm4/loadfact.hpp>
@@ -30,6 +32,7 @@
 #include <components/esm4/loadcrea.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <algorithm>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -137,6 +140,97 @@ namespace MWWorld
         return received;
     }
 
+    namespace
+    {
+        void reportObservedCrime(World& gameWorld, ESM4::CrimeOffense offense, int value = 0,
+            const ESM::FormKey& theftOwner = {})
+        {
+            const auto player = gameWorld.getPlayerPtr();
+            const auto& store = gameWorld.getStore();
+            auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
+            if (!mechanics) return;
+            const auto setting = store.findEsm4FormKey("iCrimeAlarmRecDistance");
+            const auto* record = setting ? store.search<ESM4::GameSetting>(*setting) : nullptr;
+            const auto* radius = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
+            std::vector<Ptr> neighbors;
+            mechanics->getActorsInRange(player.getRefData().getPosition().asVec3(),
+                radius ? static_cast<float>(*radius) : 10000.f, neighbors);
+            std::set<Ptr> followers;
+            mechanics->getActorsSidingWith(player, followers);
+            bool detected = false;
+            for (const auto& witness : neighbors)
+            {
+                if (witness == player || witness.getType() != ESM::REC_NPC_4 || followers.contains(witness)
+                    || !witness.isInCell() || !witness.getRefData().isEnabled() || witness.getCellRef().getCount() <= 0)
+                    continue;
+                const auto& stats = witness.getClass().getCreatureStats(witness);
+                if (stats.isDead() || stats.isParalyzed() || stats.getKnockedDown()
+                    || !gameWorld.getLOS(witness, player) || !mechanics->awarenessCheck(player, witness))
+                    continue;
+                if (!detected && !theftOwner.isNull())
+                    MWWorld::Game::recordPlayerFactionOffense(gameWorld, theftOwner, ESM4::FactionFlag::PlayerTheft);
+                detected = true;
+                const auto* cls = store.get<ESM4::Class>().search(witness.get<ESM4::Npc>()->mBase->mClass);
+                const auto responsibility = MWWorld::Game::getScriptActorValue(gameWorld,
+                    witness.getCellRef().getFormKey(), ESM4::AV::Responsibility, false).value_or(0);
+                if (!ESM4::crimeReportEligible({ true, true, false, static_cast<int>(responsibility),
+                        cls && (cls->mData.mFlags & 2u) }))
+                    continue;
+                const auto& gmsts = store.get<ESM4::GameSetting>();
+                std::vector<const ESM4::GameSetting*> settings;
+                std::set<ESM::FormId> seen;
+                for (const auto& entry : gmsts)
+                    if (seen.insert(entry.mId).second)
+                        settings.push_back(gmsts.search(entry.mId));
+                constexpr auto limit = std::numeric_limits<std::int32_t>::max();
+                const double fine = ESM4::baseCrimeFine(offense, value, ESM4::buildCrimeFineSettings(settings));
+                const int bounty = player.getClass().getNpcStats(player).getBounty();
+                MWWorld::Game::setPlayerCrimeLevel(gameWorld, static_cast<int>(std::min<double>(limit, bounty + fine)));
+                break; // All witnesses report the same incident.
+            }
+        }
+    }
+
+    bool isOblivionPeacefulNpc(World& world, const Ptr& actor)
+    {
+        if (actor.isEmpty() || actor.getType() != ESM::REC_NPC_4 || actor == world.getPlayerPtr())
+            return false;
+        const auto factions = World::Game::getReferenceFactions(world, actor.getCellRef().getFormKey());
+        if (!factions.empty() && std::ranges::all_of(factions, [&](const auto& entry) {
+                const auto* faction = world.getStore().get<ESM4::Faction>().search(ESM::FormId::fromUint32(entry.faction));
+                return faction && faction->has(ESM4::FactionFlag::Evil);
+            }))
+            return false;
+        const auto score = MWMechanics::oblivionPlayerFightScore(world, actor);
+        return score && *score <= 0;
+    }
+
+    void recordOblivionProvocation(World& world, const Ptr& victim)
+    {
+        auto* state = activeSnapshot(world);
+        if (!state || victim.isEmpty() || victim.getType() != ESM::REC_NPC_4 || victim == world.getPlayerPtr())
+            return;
+        // Retaliation must not turn the victim into the aggressor. Save the
+        // cause on the same reference StopCombat will clear.
+        const auto key = victim.getCellRef().getFormKey();
+        auto* saved = World::Game::findSavedReference(world, key);
+        if (!saved && !world.getContentFiles().empty())
+            saved = &state->mReferences.emplace_back(
+                World::Game::captureLiveReference(world, victim, ESM::FormKeyResolver(world.getContentFiles())));
+        if (!saved || saved->mCustomState.contains(ESM4::PlayerProvokedKey))
+            return;
+        saved->mCustomState[ESM4::PlayerProvokedKey] = true;
+        if (!isOblivionPeacefulNpc(world, victim))
+            return;
+        ESM4::incrementPlayerStat(state, ESM4::MiscStat::Assaults);
+        reportObservedCrime(world, ESM4::CrimeOffense::Assault);
+    }
+
+    void reportOblivionMurder(World& world)
+    {
+        reportObservedCrime(world, ESM4::CrimeOffense::Murder);
+    }
+
     void recordOblivionTheft(World& gameWorld, const Ptr& source, const Ptr& item, int count)
     {
         const auto player = gameWorld.getPlayerPtr();
@@ -172,49 +266,10 @@ namespace MWWorld
             return;
 
         ESM4::incrementPlayerStat(activeSnapshot(gameWorld), ESM4::MiscStat::Thefts);
-        auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
-        if (!mechanics) return;
-        const auto setting = store.findEsm4FormKey("iCrimeAlarmRecDistance");
-        const auto* record = setting ? store.search<ESM4::GameSetting>(*setting) : nullptr;
-        const auto* radius = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
-        std::vector<Ptr> neighbors;
-        mechanics->getActorsInRange(player.getRefData().getPosition().asVec3(),
-            radius ? static_cast<float>(*radius) : 10000.f, neighbors);
-        std::set<Ptr> followers;
-        mechanics->getActorsSidingWith(player, followers);
-        bool detected = false;
-        for (const auto& witness : neighbors)
-        {
-            if (witness == player || witness.getType() != ESM::REC_NPC_4 || followers.contains(witness)
-                || !witness.isInCell() || !witness.getRefData().isEnabled() || witness.getCellRef().getCount() <= 0)
-                continue;
-            const auto& stats = witness.getClass().getCreatureStats(witness);
-            if (stats.isDead() || stats.isParalyzed() || stats.getKnockedDown()
-                || !gameWorld.getLOS(witness, player) || !mechanics->awarenessCheck(player, witness))
-                continue;
-            if (!detected)
-                MWWorld::Game::recordPlayerFactionOffense(gameWorld, ownership.mOwner, ESM4::FactionFlag::PlayerTheft);
-            detected = true;
-            const auto* cls = store.get<ESM4::Class>().search(witness.get<ESM4::Npc>()->mBase->mClass);
-            const auto responsibility = MWWorld::Game::getScriptActorValue(gameWorld,
-                witness.getCellRef().getFormKey(), ESM4::AV::Responsibility, false).value_or(0);
-            if (!ESM4::crimeReportEligible({ true, true, false, static_cast<int>(responsibility),
-                    cls && (cls->mData.mFlags & 2u) }))
-                continue;
-            const auto& gmsts = store.get<ESM4::GameSetting>();
-            std::vector<const ESM4::GameSetting*> settings;
-            std::set<ESM::FormId> seen;
-            for (const auto& entry : gmsts)
-                if (seen.insert(entry.mId).second)
-                    settings.push_back(gmsts.search(entry.mId));
-            const int unit = item.getClass().isGold(item) ? 1 : std::max(0, item.getClass().getValue(item));
-            constexpr auto limit = std::numeric_limits<std::int32_t>::max();
-            const int value = static_cast<int>(std::min<std::int64_t>(std::int64_t(unit) * count, limit));
-            const double fine = ESM4::baseCrimeFine(ESM4::CrimeOffense::Theft, value, ESM4::buildCrimeFineSettings(settings));
-            const int bounty = player.getClass().getNpcStats(player).getBounty();
-            MWWorld::Game::setPlayerCrimeLevel(gameWorld, static_cast<int>(std::min<double>(limit, bounty + fine)));
-            break; // All witnesses report the same incident.
-        }
+        const int unit = item.getClass().isGold(item) ? 1 : std::max(0, item.getClass().getValue(item));
+        constexpr auto limit = std::numeric_limits<std::int32_t>::max();
+        const int value = static_cast<int>(std::min<std::int64_t>(std::int64_t(unit) * count, limit));
+        reportObservedCrime(gameWorld, ESM4::CrimeOffense::Theft, value, ownership.mOwner);
     }
 
     std::uint16_t World::Game::getCellFlags(const World& gameWorld, const ESM4::Cell& cell)
