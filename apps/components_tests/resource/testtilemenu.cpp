@@ -1,5 +1,6 @@
 #include <games/oblivion/ui/controllericon.hpp>
 #include <games/oblivion/ui/effectterms.hpp>
+#include <games/oblivion/ui/hudbrackets.hpp>
 #include <games/oblivion/ui/hudmeter.hpp>
 #include <games/oblivion/ui/magiccolumns.hpp>
 #include <games/oblivion/ui/sticknavigation.hpp>
@@ -110,6 +111,48 @@ namespace
                 breath.layout(width, 960);
                 EXPECT_TRUE(breath.visible(breath.root()));
                 EXPECT_FLOAT_EQ(breath.number(*fill, "width"), 284 * remaining / 100);
+            }
+        }
+    }
+
+    TEST_P(InstalledOblivionMenus, PageBracketsFollowAllTwelveInstalledAnimationSequences)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(
+            GetParam().parent_path() / "Oblivion - Meshes.bsa", nullptr));
+        manager.buildIndex();
+        TileMenu hud(manager, "menus/main/hud_main_menu.xml");
+        const Oblivion::Ui::HudBrackets brackets(manager, hud);
+        for (const auto& image : brackets.images())
+        {
+            EXPECT_TRUE(image.mTexture.starts_with("textures/menus/hud/"));
+            EXPECT_LT(image.mCrop.mWidth, 1);
+            EXPECT_LT(image.mCrop.mHeight, 1);
+        }
+        for (int from = 1; from <= 4; ++from)
+        {
+            for (int to = 1; to <= 4; ++to)
+            {
+                if (from == to)
+                    continue;
+                SCOPED_TRACE(std::to_string(from) + " to " + std::to_string(to));
+                const auto start = brackets.sample(from, to, 0);
+                const auto moving = brackets.sample(from, to, .18f);
+                const auto end = brackets.sample(from, to, 1);
+                const auto held = brackets.sample(from, to, 60);
+                EXPECT_EQ(brackets.sound(from, to), "UIMenuBracket");
+                for (std::size_t i = 0; i < end.size(); ++i)
+                {
+                    EXPECT_GT(end[i].mWidth, 0);
+                    EXPECT_GT(end[i].mHeight, 0);
+                    EXPECT_FLOAT_EQ(end[i].mLeft, held[i].mLeft);
+                    EXPECT_GT(std::abs(moving[i].mLeft - start[i].mLeft), 1);
+                    if (from < to)
+                        EXPECT_LT(start[i].mLeft, end[i].mLeft);
+                    else
+                        EXPECT_GT(start[i].mLeft, end[i].mLeft);
+                }
             }
         }
     }

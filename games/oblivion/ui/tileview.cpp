@@ -1,4 +1,5 @@
 #include "compass.hpp"
+#include "hudbrackets.hpp"
 #include "hudmeter.hpp"
 #include "magicpage.hpp"
 #include "tileview.hpp"
@@ -6,10 +7,12 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <format>
 #include <ios>
+#include <limits>
 #include <map>
 #include <set>
 #include <vector>
@@ -23,10 +26,13 @@
 #include <MyGUI_TextBox.h>
 #include <MyGUI_RotatingSkin.h>
 #include <MyGUI_TextIterator.h>
+#include <MyGUI_TextureUtility.h>
 #include <MyGUI_ISubWidgetText.h>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <games/oblivion/audio/menusound.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/nif/controller.hpp>
 #include <components/nif/data.hpp>
@@ -510,6 +516,7 @@ namespace Oblivion::Ui
 
         protected:
             MyGUI::Widget& canvas() const { return *mCanvas; }
+            const TileMenu& menu() const { return mMenu; }
 
         public:
             View(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)
@@ -815,11 +822,91 @@ namespace Oblivion::Ui
             Compass mCompass;
             ReadiedMagic mReadiedMagic;
             std::unique_ptr<MWGui::MenuView> mSafeZone;
+            std::unique_ptr<HudBrackets> mBrackets;
+            std::array<MyGUI::ImageBox*, 2> mSides{};
+            std::chrono::steady_clock::time_point mStart;
+            int mPrevious = 0, mPage = 0;
+
+            void createBrackets(const VFS::Manager& vfs)
+            {
+                if (!menu().find("hudmain_brackets"))
+                    return;
+                try
+                {
+                    auto brackets = std::make_unique<HudBrackets>(vfs, menu());
+                    for (std::size_t i = 0; i < mSides.size(); ++i)
+                    {
+                        const auto& image = brackets->images()[i];
+                        const auto size = MyGUI::texture_utility::getTextureSize(image.mTexture);
+                        const auto& uv = image.mCrop;
+                        const MyGUI::IntCoord crop(std::lround(uv.mLeft * size.width), std::lround(uv.mTop * size.height),
+                            std::lround(uv.mWidth * size.width), std::lround(uv.mHeight * size.height));
+                        auto* side = canvas().createWidget<MyGUI::ImageBox>(
+                            MyGUI::WidgetStyle::Overlapped, "ImageBox", {}, MyGUI::Align::Default);
+                        side->setVisible(false);
+                        side->setNeedMouseFocus(false);
+                        side->setImageTexture(image.mTexture);
+                        side->setImageTile(crop.size());
+                        side->setImageCoord(crop);
+                        mSides[i] = side;
+                    }
+                    mBrackets = std::move(brackets);
+                }
+                catch (const std::exception& e)
+                {
+                    Log(Debug::Warning) << "Cannot load HUD brackets: " << e.what();
+                }
+            }
+
+            void updateBrackets()
+            {
+                if (!mBrackets)
+                    return;
+                if (number("hudmainmenu", "user3") != 0)
+                {
+                    if (mPage)
+                        for (auto* side : mSides)
+                            side->setVisible(false);
+                    mPage = 0;
+                    return;
+                }
+                const auto& env = MWBase::Environment::get();
+                const auto& windows = *env.getWindowManager();
+                const int page = windows.isWindowVisible("Map") ? 4 : windows.isWindowVisible("Magic") ? 3
+                    : windows.isWindowVisible("Inventory") ? 2 : 1;
+                const auto now = std::chrono::steady_clock::now();
+                if (mPage != page)
+                {
+                    // Directly opening a page starts at its resting pose. The
+                    // transitions and their sound cues belong to page changes.
+                    mPrevious = mPage ? mPage : (page == 1 ? 2 : 1);
+                    mStart = mPage ? now : std::chrono::steady_clock::time_point{};
+                    if (mPage)
+                        if (const auto sound = mBrackets->sound(mPrevious, page); !sound.empty())
+                            playMenuSound(*env.getESMStore(), sound);
+                    mPage = page;
+                    set("hudmainmenu", "user4", mPage);
+                    set("hudmainmenu", "user5", mPrevious);
+                }
+                const float elapsed = mStart == std::chrono::steady_clock::time_point{}
+                    ? std::numeric_limits<float>::max() : std::chrono::duration<float>(now - mStart).count();
+                const auto pose = mBrackets->sample(mPrevious, mPage, elapsed);
+                const auto x = number("hudmain_background", "x") + number("hudmain_brackets", "x");
+                const auto y = number("hudmain_background", "y") + number("hudmain_brackets", "y");
+                for (std::size_t i = 0; i < mSides.size(); ++i)
+                {
+                    const auto& box = pose[i];
+                    mSides[i]->setCoord(std::lround((x + box.mLeft) * scale()), std::lround((y + box.mTop) * scale()),
+                        std::lround(box.mWidth * scale()), std::lround(box.mHeight * scale()));
+                    mSides[i]->setVisible(true);
+                }
+            }
 
         public:
             HudView(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)
                 : View(parent, vfs, path)
             {
+                createBrackets(vfs);
                 // The stock overscan guide is an optional diagnostic. Parent it
                 // to the HUD so it follows visibility and uses the same insets.
                 if (std::getenv("OPENMW_OBLIVION_UI_SAFE_ZONE"))
@@ -835,6 +922,7 @@ namespace Oblivion::Ui
                 mCompass.update(*this);
                 set("hudmain_magic_icon", "user2", mReadiedMagic.canCast() ? 2 : 1);
                 View::render(width, height);
+                updateBrackets();
                 if (mSafeZone)
                 {
                     for (const auto* inset : { "cropx", "cropy" })
