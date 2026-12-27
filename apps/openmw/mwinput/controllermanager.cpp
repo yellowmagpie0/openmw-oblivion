@@ -145,7 +145,13 @@ namespace MWInput
         if (MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
             if (gamepadToGuiControl(arg))
+            {
+                // Direct menu navigation starts capture on press, while ICS
+                // assigns the binding on release. Ignore that one release.
+                if (mBindingsManager->isDetectingBindingState())
+                    mBindingOpener = static_cast<SDL_GameControllerButton>(arg.button);
                 return;
+            }
 
             if (mGamepadGuiCursorEnabled)
             {
@@ -180,6 +186,11 @@ namespace MWInput
 
     void ControllerManager::buttonReleased(int deviceID, const SDL_ControllerButtonEvent& arg)
     {
+        if (arg.button == mBindingOpener)
+        {
+            mBindingOpener = SDL_CONTROLLER_BUTTON_INVALID;
+            return;
+        }
         if (mBindingsManager->isDetectingBindingState())
         {
             mBindingsManager->controllerButtonReleased(deviceID, arg);
@@ -278,6 +289,7 @@ namespace MWInput
 
     void ControllerManager::controllerRemoved(const SDL_ControllerDeviceEvent& arg)
     {
+        mBindingOpener = SDL_CONTROLLER_BUTTON_INVALID;
         mQuickKeys = {};
         mBindingsManager->controllerRemoved(arg);
     }

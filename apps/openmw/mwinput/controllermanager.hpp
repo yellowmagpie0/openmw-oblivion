@@ -78,6 +78,7 @@ namespace MWInput
         bool mGamepadMousePressed;
         bool mLeftTriggerGuiPressed;
         bool mRightTriggerGuiPressed;
+        SDL_GameControllerButton mBindingOpener = SDL_CONTROLLER_BUTTON_INVALID;
         DirectionalQuickKeys mQuickKeys;
     };
 }

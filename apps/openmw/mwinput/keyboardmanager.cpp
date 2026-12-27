@@ -31,6 +31,12 @@ namespace MWInput
 
     bool KeyboardManager::keyPressed(const SDL_KeyboardEvent& arg)
     {
+        // A menu opened on this press needs the current input device when
+        // choosing between the keyboard and controller layouts.
+        MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
+        if (mBindingsManager->rules().mControllerMenus && !arg.repeat)
+            input->setJoystickLastUsed(false);
+
         // HACK: to make default keybinding for the console work without printing an extra "^" upon closing
         // This assumes that SDL_TextInput events always come *after* the key event
         // (which is somewhat reasonable, and hopefully true for all SDL platforms)
@@ -55,7 +61,6 @@ namespace MWInput
         if (arg.repeat)
             return consumed;
 
-        MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
         if (!input->controlsDisabled() && !consumed)
             mBindingsManager->keyPressed(arg);
 
@@ -65,7 +70,8 @@ namespace MWInput
                 { MWBase::LuaManager::InputEvent::KeyPressed, arg.keysym });
         }
 
-        input->setJoystickLastUsed(false);
+        if (!mBindingsManager->rules().mControllerMenus)
+            input->setJoystickLastUsed(false);
         return consumed;
     }
 
