@@ -5,6 +5,7 @@
 #include <apps/openmw/mwgui/dialoguerules.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwrender/camera.hpp>
+#include <games/oblivion/scene/oblivioneffectshader.hpp>
 #include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -38,6 +39,11 @@ namespace
             if (camera && (camera->getMode() == MWRender::Camera::Mode::FirstPerson
                            || camera->getMode() == MWRender::Camera::Mode::ThirdPerson))
             {
+                // A close-up puts the camera inside the through-wall particles.
+                // Clear only this speaker's marker while dialogue pauses play.
+                // The next actor update restores it if Detect Life is still active.
+                if (animation && animation->getObjectRoot())
+                    MWRender::removeOblivionParticleShader(*animation->getObjectRoot(), "LifeDetected");
                 if (animation && actor.isInCell() && !actor.getCell()->isExterior())
                     animation->lightDialoguePortrait();
                 // A package can initiate dialogue from behind the player. Frame the speaker
