@@ -455,6 +455,7 @@ namespace ESM4
             case CrimeOffense::Murder: return static_cast<float>(settings.mMurder);
             case CrimeOffense::HorseTheft: return static_cast<float>(settings.mHorseTheft);
             case CrimeOffense::JailBreak: return static_cast<float>(settings.mJailBreak);
+            case CrimeOffense::OutstandingBounty: return 0.f;
         }
         throw std::invalid_argument("invalid native crime offense");
     }

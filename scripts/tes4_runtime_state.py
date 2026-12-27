@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 135
+CURRENT_VERSION = 136
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -746,7 +746,7 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
         previous = key
     crime = state.get("native_crime", crime_io.empty_state())
     try:
-        crime_io.validate(crime)
+        crime_io.validate(crime, version=state.get("schema_version", 0))
         actions = state.get("physical_actions", {"next": 1, "pending": []})
         if state.get("schema_version") == 42:
             for incident in crime["incidents"]:

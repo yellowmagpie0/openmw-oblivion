@@ -111,7 +111,13 @@ namespace ESM4
     // evaluated by the crime caller, not folded into this predicate.
     bool hasOwnershipClaim(const OwnershipClaimInput& input);
 
-    enum class CrimeOffense { Theft, Pickpocket, Trespass, Assault, Murder, HorseTheft, JailBreak };
+    enum class CrimeOffense
+    {
+        Theft, Pickpocket, Trespass, Assault, Murder, HorseTheft, JailBreak,
+        // A guard can collect an existing balance set by a script or carried
+        // over from a save with no incident history. Never assess it again.
+        OutstandingBounty
+    };
     struct AttackCrimeAlarmInput
     {
         CrimeOffense mOffense = CrimeOffense::Assault;

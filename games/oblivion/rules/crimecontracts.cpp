@@ -38,7 +38,7 @@ namespace ESM4
         key(mCell);
         key(mOwnership.mOwner, true);
         key(mOwnership.mGlobal, true);
-        require(mOffense >= CrimeOffense::Theft && mOffense <= CrimeOffense::JailBreak,
+        require(mOffense >= CrimeOffense::Theft && mOffense <= CrimeOffense::OutstandingBounty,
             "Crime request has an invalid offense");
         require(mItemValue >= 0 && mCount >= 0, "Crime request has a negative value or quantity");
     }
@@ -151,6 +151,11 @@ namespace ESM4
             incident.mRequest.validate();
             incident.mOutcome.validate();
             const auto& request = incident.mRequest;
+            if (request.mOffense == CrimeOffense::OutstandingBounty)
+                require(incident.mOutcome.mReportPhase == CrimeReportPhase::Resolved
+                        && incident.mOutcome.mBountyDelta == 0 && incident.mOutcome.mInfamyDelta == 0
+                        && incident.mOutcome.mFactionDeltas.empty(),
+                    "An existing bounty cannot add new crime consequences");
             require(request.mAction >= mActionRetentionFloor, "Crime cause is below the retention floor");
             require(incident.mOutcome.mIncident < mNextIncident
                     && incidents.emplace(incident.mOutcome.mIncident, &incident).second,

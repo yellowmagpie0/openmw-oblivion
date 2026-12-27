@@ -3852,6 +3852,26 @@ TEST(ESM4RuntimeState, OwnershipExtras41RejectExplicitZeroGlobalIdentityInBinary
 }
 
 
+TEST(ESM4RuntimeState, ResolvingAnExistingBountyCannotReportANewCrimeOrDowngrade)
+{
+    auto state = makeState();
+    state.mVersion = 136;
+    state.mPhysicalActions.mNext = 10;
+    state.mNativeCrime = Testing::crimeFixture();
+    auto& entry = state.mNativeCrime.mIncidents.front();
+    entry.mRequest.mOffense = ESM4::CrimeOffense::OutstandingBounty;
+    entry.mOutcome.mReportPhase = ESM4::CrimeReportPhase::Resolved;
+    entry.mOutcome.mBountyDelta = 0;
+    entry.mOutcome.mInfamyDelta = 0;
+    entry.mOutcome.mFactionDeltas.clear();
+    EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mNativeCrime, state.mNativeCrime);
+    entry.mOutcome.mBountyDelta = 25;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+    entry.mOutcome.mBountyDelta = 0;
+    state.mVersion = 135;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+}
+
 TEST(ESM4RuntimeState, Crime42PopulatedRoundTripAndOriginalLayoutsRemainDeliberate)
 {
     auto state = makeState();

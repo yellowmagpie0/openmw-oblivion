@@ -88,7 +88,7 @@ def runtime_key(value):
     return "dynamic:player:0000000000000001" if value == "content:oblivion.esm:000014" else value
 
 
-def validate(state):
+def validate(state, version=43):
     validate_shape(state)
     require(all(state[x] > 0 for x in ("next_incident", "next_transaction", "action_retention_floor")), "Zero crime counter")
     incidents, arrests, causes = {}, {}, set()
@@ -96,8 +96,12 @@ def validate(state):
         request, outcome = entry["request"], entry["outcome"]
         for name in ("perpetrator", "cell"):
             key(request[name], False)
-        require(request["action"] >= state["action_retention_floor"] and request["offense"] <= 6
+        require(request["action"] >= state["action_retention_floor"] and request["offense"] <= (7 if version >= 136 else 6)
                 and request["item_value"] >= 0 and request["count"] >= 0, "Invalid crime request")
+        if request["offense"] == 7:
+            require(outcome["report_phase"] == 3 and outcome["bounty_delta"] == 0
+                    and outcome["infamy_delta"] == 0 and not outcome["faction_deltas"],
+                    "An existing bounty cannot add new crime consequences")
         require(abs(outcome["bounty_delta"]) <= 3.4028234663852886e38, "Bounty delta outside native float domain")
         ident = outcome["incident"]
         require(0 < ident < state["next_incident"] and ident not in incidents, "Duplicate/reused crime incident")

@@ -1101,6 +1101,9 @@ namespace ESM4
             throw std::runtime_error("Crime retention floor exceeds the issued action domain");
         for (const auto& incident : mNativeCrime.mIncidents)
         {
+            if (mVersion < SaveVersion::OutstandingBounty
+                && incident.mRequest.mOffense == CrimeOffense::OutstandingBounty)
+                throw std::runtime_error("Collection of an outstanding bounty requires schema136");
             const auto action = incident.mRequest.mAction;
             if (action >= mPhysicalActions.mNext)
                 throw std::runtime_error("Crime incident has an unissued causal action");

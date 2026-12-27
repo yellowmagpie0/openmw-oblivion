@@ -29,6 +29,22 @@ class CrimeContracts42Tests(unittest.TestCase):
         state['native_crime'] = fixture()
         return state
 
+    def test_existing_bounty_requires_136_and_no_new_penalties(self):
+        state = self.state()
+        state['schema_version'] = 136
+        entry = state['native_crime']['incidents'][0]
+        entry['request']['offense'] = 7
+        entry['outcome'].update(report_phase=3, bounty_delta=0, infamy_delta=0, faction_deltas=[])
+        decoded = state_io.decode_payload(state_io.encode_payload(state))
+        self.assertEqual(decoded['native_crime'], state['native_crime'])
+        entry['outcome']['bounty_delta'] = 25
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        entry['outcome']['bounty_delta'] = 0
+        state['schema_version'] = 135
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+
     def test_populated_native_codec_and_property_presence(self):
         state = self.state()
         payload = state_io.encode_payload(state)
