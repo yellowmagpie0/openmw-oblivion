@@ -28,7 +28,7 @@ import sys
 import time
 
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Callable, Iterable
 
 try:
     import fcntl
@@ -2203,7 +2203,8 @@ class _ScenarioDeadlineExceeded(TimeoutError):
 
 
 def run_scenario(manifest_path: Path, output: Path, variables: dict[str, str],
-                 restart_from: tuple[Path, str] | None = None) -> dict[str, Any]:
+                 restart_from: tuple[Path, str] | None = None, *,
+                 on_action: Callable[[int, dict[str, Any]], None] | None = None) -> dict[str, Any]:
     global _VIRTUAL_GAMEPAD
     raw = json.loads(manifest_path.read_text(encoding="utf-8"))
     if isinstance(raw, dict) and "m15" in raw:
@@ -2293,6 +2294,7 @@ def run_scenario(manifest_path: Path, output: Path, variables: dict[str, str],
                 m15_session.start(process.pid)
             action_results: list[dict[str, Any]] = []
             timed_out = False
+            aborted = False
             for action in manifest.get("actions", []):
                 if process.poll() is not None:
                     break
@@ -2308,6 +2310,8 @@ def run_scenario(manifest_path: Path, output: Path, variables: dict[str, str],
                 signal.signal(signal.SIGALRM, scenario_alarm)
                 signal.setitimer(signal.ITIMER_REAL, remaining)
                 try:
+                    if on_action is not None:
+                        on_action(len(action_results) + 1, action)
                     if m15_session is None:
                         if offscreen_input is None:
                             action_results.append(_run_action(action, environment=environment, output=output))
@@ -2320,6 +2324,7 @@ def run_scenario(manifest_path: Path, output: Path, variables: dict[str, str],
                         m15_session.record_action(action, action_result)
                         action_results.append(action_result)
                     if action.get("abort_on_failure", False) and not action_results[-1]["passed"]:
+                        aborted = True
                         break
                 except _ScenarioDeadlineExceeded:
                     timed_out = True
@@ -2337,6 +2342,7 @@ def run_scenario(manifest_path: Path, output: Path, variables: dict[str, str],
                         "type": action.get("type"), "passed": False,
                         "error": f"{type(error).__name__}: {error}",
                     })
+                    aborted = True
                     break
                 finally:
                     signal.setitimer(signal.ITIMER_REAL, 0)
@@ -2353,8 +2359,13 @@ def run_scenario(manifest_path: Path, output: Path, variables: dict[str, str],
                         action_results.append({"type": "offscreen_shutdown", "passed": False,
                                                "error": f"{type(error).__name__}: {error}"})
                         process.send_signal(signal.SIGTERM)
-            if timed_out and process.poll() is None:
-                process.terminate()
+            # An aborted input course can no longer reach its in-game Quit
+            # action. Preserve the failed step immediately, even on a course
+            # with a multi-hour deadline and a required normal exit.
+            if (timed_out or aborted) and process.poll() is None:
+                if not shutdown_requested:
+                    shutdown_requested = aborted
+                    process.terminate()
                 try:
                     process.wait(timeout=5)
                 except subprocess.TimeoutExpired:

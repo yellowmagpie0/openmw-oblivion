@@ -1093,6 +1093,28 @@ class OblivionCompatTests(unittest.TestCase):
                 self.assertFalse(persisted["actions"][0]["passed"])
                 self.assertEqual(len(persisted["actions"]), 1 if abort else 2)
 
+    def test_abort_reports_the_failed_step_without_waiting_for_an_unreachable_quit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / "scenario.json"
+            manifest.write_text(json.dumps({
+                "schema_version": 1, "name": "aborted-input",
+                "command": [sys.executable, "-c", "import time; time.sleep(10)"],
+                "actions": [{"type": "wait_log", "pattern": "ready", "abort_on_failure": True},
+                            {"type": "key", "value": "Return"}],
+                "timeout_seconds": 3,
+            }))
+            started = []
+            with mock.patch.object(MODULE, "_run_action", return_value={"type": "wait_log", "passed": False}):
+                result = MODULE.run_scenario(manifest, root / "output", {},
+                                             on_action=lambda i, action: started.append((i, action["pattern"])))
+            self.assertEqual(started, [(1, "ready")])
+            self.assertFalse(result["passed"])
+            self.assertFalse(result["actions_complete"])
+            self.assertFalse(result["timed_out"])
+            self.assertTrue(result["shutdown_requested"])
+            self.assertFalse(result["actions"][0]["passed"])
+
     def test_abort_on_failure_rejects_non_boolean_before_launch(self):
         for value in (0, 1, None, "true"):
             manifest = {"schema_version": 1, "name": "prerequisite", "command": ["openmw"],
