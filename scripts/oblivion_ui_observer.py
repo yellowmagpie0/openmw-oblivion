@@ -103,6 +103,8 @@ def targets(parts):
         parts[n] = text[:start] + change(text[start:], marker, replacement)
     marker = "local nearThreat=target and distance<=350"
     text = change(parts[15], marker, marker + "\n print('UI rat '..(target and distance<=170 and 'fight' or 'approach'))")
+    text = change(text, "approach=util.vector3(points[step].x,points[step].y,self.position.z+100)",
+                  "approach=ui.westApproach(step,points[step])")
     parts[15] = change(text, "if movingTime>=.25 or (target and distance<=150) or cleared then",
                        "if movingTime>=.62 or (target and distance<=150) or cleared or step>#points then")
     phase = parts[20].index("local function phase3()")

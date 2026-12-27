@@ -206,6 +206,17 @@ function ui.returnPath(points)
     return points
 end
 
+-- If both rats run past the column, retrace the open east side before
+-- turning south. The first waypoint still needs to be reached in person.
+function ui.westApproach(step, point)
+    local p = self.position
+    if step == 1 and p.y > 3790 then
+        if p.x < -160 then return vec(-90,p.y,p.z+100) end
+        return vec(-128,3690,p.z+100)
+    end
+    return vec(point.x,point.y,p.z+100)
+end
+
 function ui.eastApproach(step, point)
     local p = self.position
     if step == 1 and p.x < -4320 then

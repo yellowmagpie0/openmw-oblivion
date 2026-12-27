@@ -196,6 +196,16 @@ if segment == 24 then
 end
 """
         program += """
+local start = vec(-300, 3430, -258)
+player.position = vec(-299, 3951, -258)
+local around = ui.westApproach(1, start)
+assert(around.x > -160 and around.y == player.position.y)
+assert(ui.westApproach(2, start).x == start.x)
+player.position = vec(-60, 3885, -258)
+local south = ui.westApproach(1, start)
+assert(south.x > -160 and south.y < 3790)
+player.position = vec(-161, 3652, -258)
+assert(ui.westApproach(1, start).x == start.x)
 local finish = vec(-455, 226, 6524)
 player.position = vec(-525, 1695, 6543)
 local east = ui.returnBank({finish})
