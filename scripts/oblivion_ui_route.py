@@ -443,6 +443,17 @@ def stabilize(segment, actions):
         pattern = step.get("pattern", "")
         if step["type"] == "wait_log" and "M16 native cast release:" in pattern and actions[i - 1].get("value") == "c":
             actions.insert(i - 1, dismiss)
+        if segment == 47:
+            # The stage 73 notice can arrive after the final healing cast
+            # or during the approach to the shaman. It blocks F5 and aim.
+            if step.get("value") == "F5":
+                actions.insert(i, dismiss)
+            elif step["type"] == "repeat_until_log" and "Joined northern rat" in pattern:
+                step["actions"].insert(0, dismiss)
+                # A low-fatigue power attack may only deal one point.
+                # Allow enough camera samples for repeated swings.
+                if "dead" in pattern:
+                    step["maximum_iterations"] = 80
     for action in actions:
         if action["type"] != "wait_log":
             continue

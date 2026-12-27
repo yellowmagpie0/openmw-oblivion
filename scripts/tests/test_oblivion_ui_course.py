@@ -71,6 +71,19 @@ class OblivionUiCourseTest(unittest.TestCase):
             self.assertRegex(line, r"^at \d+ command \S+ (GetStage|GetDead)$")
         self.assertNotRegex(self.lua, r"self\.controls\.\w+\s*=[^=]|camera\.set\w+\(|:teleport\(")
 
+    def test_shaman_encounter_handles_a_notice_after_the_last_healing_cast(self):
+        actions = self.course_data["actions"]
+        start = next(i for i, a in enumerate(actions) if a.get("pattern") == "Escape outer segment 47 ready")
+        end = next(i for i, a in enumerate(actions) if a.get("pattern") == "Escape outer segment 48 ready")
+        encounter = actions[start:end]
+        first_save = next(i for i, a in enumerate(encounter) if a.get("value") == "F5")
+        gates = [a for a in encounter if a["type"] == "repeat_until_log" and "Joined northern rat" in a["pattern"]]
+        self.assertEqual(len(gates), 2)
+        for prompt in [encounter[first_save - 1], *(gate["actions"][0] for gate in gates)]:
+            self.assertRegex("UI response continue", prompt["pattern"])
+            self.assertIn("Return", [a.get("value") for a in prompt["cases"]["continue"]])
+            self.assertEqual([a["type"] for a in prompt["cases"]["fight"]], ["sleep"])
+
     def test_exterior_save_can_finish_before_f5_release_but_cannot_match_a_dungeon_save(self):
         actions = self.course_data["actions"]
         f5 = max(i for i, action in enumerate(actions) if action.get("value") == "F5")
