@@ -3,6 +3,7 @@
 #include <games/oblivion/ui/hudbrackets.hpp>
 #include <games/oblivion/ui/hudmeter.hpp>
 #include <games/oblivion/ui/magiccolumns.hpp>
+#include <games/oblivion/ui/menumodel.hpp>
 #include <games/oblivion/ui/sticknavigation.hpp>
 #include <games/oblivion/ui/tilemenu.hpp>
 
@@ -113,6 +114,52 @@ namespace
                 EXPECT_FLOAT_EQ(breath.number(*fill, "width"), 284 * remaining / 100);
             }
         }
+    }
+
+    TEST_P(InstalledOblivionMenus, LockModelsBindBothPickMeshesAndPlayTheInstalledOpeningAndBreakSequences)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(
+            GetParam().parent_path() / "Oblivion - Meshes.bsa", nullptr));
+        manager.buildIndex();
+        using Oblivion::Ui::MenuModel;
+        TileMenu menu(manager, "menus/lockpick_menu.xml");
+        const MenuModel bolt(manager, menu, "lockpick_bolt");
+        EXPECT_TRUE(bolt.texture("Loop").ends_with("/loop.dds"));
+        EXPECT_TRUE(bolt.texture("Bolt").ends_with("/bolt.dds"));
+        const float open = bolt.duration(1);
+        EXPECT_GT(open, 1);
+        EXPECT_FLOAT_EQ(bolt.sample(1, "Bolt", -1).mX, 0);
+        EXPECT_GT(bolt.sample(1, "Bolt", .1f).mX, 0);
+        EXPECT_LT(bolt.sample(1, "Bolt", open).mX, -100);
+        EXPECT_FLOAT_EQ(bolt.sample(1, "Bolt", open).mX, bolt.sample(1, "Bolt", 60).mX);
+        for (const auto& name : { "gear_left", "gear_right" })
+        {
+            EXPECT_FALSE(bolt.texture(name).empty());
+            EXPECT_GT(bolt.sample(1, name, .15f).mRotateZ, 0);
+            EXPECT_LT(bolt.sample(1, name, open).mRotateZ, -5);
+        }
+
+        const MenuModel tumbler(manager, menu, "lockpick_tumbler_1");
+        EXPECT_TRUE(tumbler.texture("Tumbler_01").ends_with("/tumbler.dds"));
+        EXPECT_TRUE(tumbler.texture("spring01").ends_with("/spring.dds"));
+        const float up = tumbler.sample(1, "Tumbler_01", tumbler.duration(1)).mY;
+        const float down = tumbler.sample(2, "Tumbler_01", tumbler.duration(2)).mY;
+        EXPECT_GT(up, 50);
+        EXPECT_NEAR(up, -down, 1.f);
+        const MenuModel key(manager, menu, "lockpick_pick", "lockpicking/skeletonkeypick.nif");
+        EXPECT_TRUE(key.texture("pickB").ends_with("/skeletonkeypickb.dds"));
+        const MenuModel pick(manager, menu, "lockpick_pick");
+        EXPECT_TRUE(pick.texture("pickB").ends_with("/pickb.dds"));
+        EXPECT_TRUE(pick.texture("pickC").ends_with("/pickc.dds"));
+        const auto tip = pick.sample(2, "pickC", pick.duration(2) / 2);
+        const auto handle = pick.sample(2, "pickB", pick.duration(2) / 2);
+        EXPECT_GT(tip.mX, 0);
+        EXPECT_LT(handle.mX, 0);
+        EXPECT_LT(tip.mY, 0);
+        EXPECT_LT(handle.mY, 0);
+        EXPECT_LT(tip.mRotateZ * handle.mRotateZ, 0);
     }
 
     TEST_P(InstalledOblivionMenus, PageBracketsFollowAllTwelveInstalledAnimationSequences)

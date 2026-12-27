@@ -2,6 +2,7 @@
 
 #include "lockpickrules.hpp"
 #include "locktext.hpp"
+#include "menumodel.hpp"
 #include "menusprite.hpp"
 #include "tileview.hpp"
 
@@ -34,6 +35,9 @@ namespace Oblivion::Ui
             const MWWorld::ESMStore& mStore;
             const MWWorld::LockpickRequest mLock;
             std::optional<Result>& mResult;
+            const MenuModel mGears;
+            const MenuModel mTumbler;
+            const MenuModel mPick;
             std::array<Slot, Pin::MaxTumblers> mSlots;
             MenuSprite mBolt;
             MenuSprite mLoop;
@@ -51,12 +55,33 @@ namespace Oblivion::Ui
             float mElapsed = 0;
             float mRise = 0;
             float mHold = 0;
-            float mOpenTime = 0;
+            std::optional<Action> mFinishing;
+            float mFinishTime = 0;
             float mLeft = 0;
             float mTop = 0;
             int mLastY = -1;
 
             bool fixed(int index) const { return index < 0 || (mSet & (1u << index)); }
+
+            void finish()
+            {
+                // Closing during the animation may skip the remaining frames,
+                // but the attempt has already succeeded or broken a pick.
+                if (!mResult)
+                    mResult = Result{ mFinishing.value_or(Action::Cancel), mSet };
+            }
+
+            float liftHeight() const
+            {
+                // Play the model over the current skill-dependent catch window.
+                const float top = mTumbler.sample(1, "Tumbler_01", mTumbler.duration(1)).mY;
+                if (mElapsed < mRise)
+                    return mTumbler.sample(1, "Tumbler_01", mTumbler.duration(1) * mElapsed / mRise).mY;
+                if (mElapsed < mRise + mHold)
+                    return top;
+                const float fall = (mElapsed - mRise - mHold) / Pin::FallSeconds;
+                return std::max(0.f, top + mTumbler.sample(2, "Tumbler_01", mTumbler.duration(2) * fall).mY);
+            }
 
             void draw()
             {
@@ -64,41 +89,52 @@ namespace Oblivion::Ui
                 // Orthographic X/-Z offsets of the textured planes in
                 // BoltGearsLoop01, Tumbler02, Pick and SkeletonKeyPick.
                 // Keep the DDS padding, including the pick's off-centre grip.
-                const float opening = std::min(1.f, mOpenTime * 3);
-                mBolt.place(scale, mLeft + 102 + 110 * opening, mTop + 358, 1024, 256);
+                const float opening = mFinishing == Action::Picked ? mFinishTime : 0;
+                const auto bolt = mGears.sample(1, "Bolt", opening);
+                mBolt.place(scale, mLeft + 102 + bolt.mX, mTop + 358 - bolt.mY, 1024, 256);
                 mLoop.place(scale, mLeft + 720, mTop + 345, 128, 256);
                 mGearLeft.place(scale, mLeft + 279, mTop + 506, 128, 128);
                 mGearRight.place(scale, mLeft + 420, mTop + 506, 128, 128);
-                mGearLeft.rotate(scale, mLeft + 343, mTop + 570, opening * 2.2f);
-                mGearRight.rotate(scale, mLeft + 484, mTop + 570, opening * 2.2f);
+                mGearLeft.rotate(scale, mLeft + 343, mTop + 570, -mGears.sample(1, "gear_left", opening).mRotateZ);
+                mGearRight.rotate(scale, mLeft + 484, mTop + 570, -mGears.sample(1, "gear_right", opening).mRotateZ);
 
                 float offset = 0;
+                const float raised = mTumbler.sample(1, "Tumbler_01", mTumbler.duration(1)).mY;
                 for (int i = 0; i < int(mSlots.size()); ++i)
                 {
                     auto& slot = mSlots[i];
                     const int index = Pin::tumbler(mLock.mTumblers, i);
-                    float height = fixed(index) ? 74.f : 0.f;
+                    float height = fixed(index) ? raised : 0.f;
                     if (mLifting != -1 && index == mLifting)
                     {
-                        height = 74.f * (mElapsed < mRise ? mElapsed / mRise
-                            : 1.f - std::max(0.f, mElapsed - mRise - mHold) / Pin::FallSeconds);
+                        height = liftHeight();
                         offset = height + 40;
+                        if (mFinishing == Action::Broken)
+                            height *= std::max(0.f, 1 - mFinishTime / Pin::FallSeconds);
                     }
                     slot.mSpring.place(scale, slot.mLeft + 9.76f, mTop + 231, 64, 115.27f - height);
                     slot.mPin.place(scale, slot.mLeft + 8.35f, mTop + 330.26f - height, 64, 128);
                 }
                 mPlate.place(scale, mLeft + 262, mTop + 188, 512, 256);
                 const float x = mSlots[Pin::column(mLock.mTumblers, mSelected)].mCenter;
+                const auto pose = [&](MenuSprite& piece, std::string_view node, float left, float top,
+                                      float width, float height, float pivot) {
+                    const auto part = mPick.sample(mFinishing == Action::Broken ? 2 : 1, node, mFinishTime);
+                    const float px = x + part.mX;
+                    const float py = mTop - offset - part.mY;
+                    piece.place(scale, px + left, py + top, width, height);
+                    piece.rotate(scale, px + pivot, py + 505, -part.mRotateZ);
+                };
                 if (mLock.mSkeletonKey)
-                    mHandle.place(scale, x - 789.2f, mTop + 440 - offset, 1024, 128);
+                    pose(mHandle, "pickB", -789.2f, 440, 1024, 128, -349.4f);
                 else
-                    mHandle.place(scale, x - 482.8f, mTop + 471.9f - offset, 1024, 64);
-                mTip.place(scale, x - 56.5f, mTop + 470.4f - offset, 128, 64);
+                    pose(mHandle, "pickB", -482.8f, 471.9f, 1024, 64, -43.f);
+                pose(mTip, "pickC", -56.5f, 470.4f, 128, 64, -43.2f);
             }
 
             void select(int index)
             {
-                if (mResult || mOpenTime > 0 || index == mSelected || index < 0 || index >= mLock.mTumblers)
+                if (mResult || mFinishing || index == mSelected || index < 0 || index >= mLock.mTumblers)
                     return;
                 mSelected = index;
                 mLifting = -1;
@@ -108,7 +144,7 @@ namespace Oblivion::Ui
 
             void automatic()
             {
-                if (mResult || mOpenTime > 0)
+                if (mResult || mFinishing)
                     return;
                 playMenuSound(mStore, "UILockPickAttempt");
                 mResult = Result{ Action::AutoAttempt, mSet };
@@ -116,7 +152,7 @@ namespace Oblivion::Ui
 
             void pick(bool set)
             {
-                if (mResult || mOpenTime > 0 || fixed(mSelected))
+                if (mResult || mFinishing || fixed(mSelected))
                     return;
                 if (mLifting == -1)
                 {
@@ -136,13 +172,17 @@ namespace Oblivion::Ui
                     mSet |= 1u << mSelected;
                     mLifting = -1;
                     if (std::popcount(mSet) == mLock.mTumblers)
-                        mOpenTime = 0.001f;
+                        mFinishing = Action::Picked;
                     draw();
                     return;
                 }
                 for (int i = 0; i < Pin::droppedTumblers(mLock.mSecurity) && mSet; ++i)
                     mSet &= mSet - 1;
-                mResult = Result{ Action::Broken, mSet };
+                mFinishing = Action::Broken;
+                if (mLock.mSkeletonKey)
+                    finish();
+                else
+                    playMenuSound(mStore, "UILockPickBreak");
             }
 
             void move(MyGUI::Widget*, int x, int y)
@@ -166,6 +206,10 @@ namespace Oblivion::Ui
                 , mStore(Environment::get().getWorld()->getStore())
                 , mLock(lock)
                 , mResult(result)
+                , mGears(*menus.mVfs, tiles(*mView), "lockpick_bolt")
+                , mTumbler(*menus.mVfs, tiles(*mView), "lockpick_tumbler_1")
+                , mPick(*menus.mVfs, tiles(*mView), "lockpick_pick",
+                    lock.mSkeletonKey ? "lockpicking/skeletonkeypick.nif" : "")
                 , mSet(lock.mSetTumblers)
             {
                 const auto texture = [](std::string_view name) { return std::format("textures/menus/lockpicking/{}.dds", name); };
@@ -174,22 +218,22 @@ namespace Oblivion::Ui
                 mView->set("lockpick_background", "user3", mLock.mPicks);
                 mView->set("lockpick_background", "user4", mLock.mSecurity);
                 mView->set("lockpick_mech", "visible", 1);
-                bind("lockpick_exit", [this] { mResult = Result{}; });
+                bind("lockpick_exit", [this] { finish(); });
                 bind("lockpick_auto_attempt", [this] { automatic(); });
                 mLayer = mHost->createWidget<MyGUI::Widget>(MyGUI::WidgetStyle::Overlapped, {}, {}, MyGUI::Align::Default);
                 mLayer->setInheritsPick(true);
-                mLoop.create(*mLayer, texture("loop"));
-                mBolt.create(*mLayer, texture("bolt"));
-                mGearLeft.create(*mLayer, texture("gearleft"), true);
-                mGearRight.create(*mLayer, texture("gearriht"), true);
+                mLoop.create(*mLayer, mGears.texture("Loop"));
+                mBolt.create(*mLayer, mGears.texture("Bolt"));
+                mGearLeft.create(*mLayer, mGears.texture("gear_left"), true);
+                mGearRight.create(*mLayer, mGears.texture("gear_right"), true);
                 for (auto& slot : mSlots)
                 {
-                    slot.mSpring.create(*mLayer, texture("spring"));
-                    slot.mPin.create(*mLayer, texture("tumbler"));
+                    slot.mSpring.create(*mLayer, mTumbler.texture("spring01"));
+                    slot.mPin.create(*mLayer, mTumbler.texture("Tumbler_01"));
                 }
                 mPlate.create(*mLayer, texture("mech"));
-                mHandle.create(*mLayer, texture(mLock.mSkeletonKey ? "skeletonkeypickb" : "pickb"));
-                mTip.create(*mLayer, texture("pickc"));
+                mHandle.create(*mLayer, mPick.texture("pickB"), true);
+                mTip.create(*mLayer, mPick.texture("pickC"), true);
                 mHit = mLayer->createWidget<MyGUI::Button>({}, {}, MyGUI::Align::Default);
                 mHit->eventMouseMove += MyGUI::newDelegate(this, &LockPanel::move);
                 mHit->eventMouseLostFocus += MyGUI::newDelegate(this, &LockPanel::leave);
@@ -220,11 +264,11 @@ namespace Oblivion::Ui
             {
                 if (mResult)
                     return;
-                if (mOpenTime > 0)
+                if (mFinishing)
                 {
-                    mOpenTime += dt;
-                    if (mOpenTime >= 0.37f)
-                        mResult = Result{ Action::Picked, mSet };
+                    mFinishTime += dt;
+                    if (mFinishTime >= (mFinishing == Action::Picked ? mGears.duration(1) : mPick.duration(2)))
+                        finish();
                 }
                 else if (mLifting != -1)
                 {
@@ -256,7 +300,7 @@ namespace Oblivion::Ui
                         pick(code != Key::ArrowUp);
                 }
                 else if (code == Key::Escape)
-                    mResult = Result{};
+                    finish();
                 else if (code == Key::A && !repeat)
                     automatic();
                 else
@@ -291,7 +335,7 @@ namespace MWGui
 
     bool OblivionLockpickDialog::exit()
     {
-        mResult = MWWorld::LockpickResult{};
+        mPanel->key(MyGUI::KeyCode::Escape, false);
         return true;
     }
 }

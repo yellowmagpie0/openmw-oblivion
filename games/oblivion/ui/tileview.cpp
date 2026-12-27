@@ -669,6 +669,7 @@ namespace Oblivion::Ui
                 return tile ? mMenu.number(*tile, trait) : 0;
             }
 
+            const TileMenu& tiles() const { return mMenu; }
             float scale() const override { return mScale; }
 
             MyGUI::Button* button(std::string_view name) override
@@ -949,6 +950,11 @@ namespace Oblivion::Ui
                 }
             }
         };
+    }
+
+    const TileMenu& tiles(const MWGui::MenuView& view)
+    {
+        return dynamic_cast<const View&>(view).tiles();
     }
 
     std::unique_ptr<MWGui::MenuView> createView(MyGUI::Widget& parent, const VFS::Manager& vfs, std::string_view path)

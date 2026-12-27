@@ -1876,7 +1876,10 @@ namespace MWWorld
                             ESM4::incrementPlayerStat(activeSnapshot(gameWorld), ESM4::MiscStat::PicksBroken);
                             state.mCustomState["lockpick_broken"] = true;
                         }
-                        Oblivion::playMenuSound(gameWorld.mStore, unbreakable ? "UILockTumblerFall" : "UILockPickBreak");
+                        // The manual pick plays its break cue on the first frame
+                        // of the animation, before returning this result.
+                        if (autoAttempt || unbreakable)
+                            Oblivion::playMenuSound(gameWorld.mStore, unbreakable ? "UILockTumblerFall" : "UILockPickBreak");
                         if (autoAttempt)
                             setTumblers = 0;
                         report("lockpick_failed");
