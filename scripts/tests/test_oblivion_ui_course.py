@@ -78,6 +78,22 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertTrue(recovery["abort_on_failure"])
         self.assertTrue(any("M16 native cast release" in a.get("pattern", "") for a in recovery["actions"]))
 
+    def test_substructure_rat_is_reacquired_after_short_steps(self):
+        loop, = [a for a in walk(self.course_data["actions"])
+                 if a["type"] == "repeat_until_log" and "Substructure first rat dead" in a["pattern"]]
+        response, align, approach = loop["actions"]
+        self.assertIn("UI response", response["pattern"])
+        self.assertIn("Substructure rat facing", align["pattern"])
+        self.assertTrue(align["after_start"])
+        self.assertIn("UI stair rat", approach["pattern"])
+        self.assertIn("distance<=130 and 'strike'", self.lua)
+        cases = approach["cases"]
+        self.assertEqual(cases["strike"][0]["type"], "mouse_down")
+        for move in ("close", "advance"):
+            step, = cases[move]
+            self.assertEqual((step["type"], step["value"]), ("key_hold", "w"))
+        self.assertLess(cases["close"][0]["seconds"], cases["advance"][0]["seconds"])
+
     @unittest.skipUnless(shutil.which("luajit"), "LuaJIT not installed")
     def test_corridor_observer_reaches_the_final_input_gate_on_each_recorded_path(self):
         # Walk the installed read-only observer over its own waypoint lists

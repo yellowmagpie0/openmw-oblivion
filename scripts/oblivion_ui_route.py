@@ -161,11 +161,12 @@ def opening(segment, a):
                 *a[42:45], *tap("left"), *a[46:84], RESPONSE, RESPONSE, *a[84:]]
     if segment == 8:
         fight = a[9]
-        fight.update(maximum_iterations=60, timeout_seconds=300)
-        fight["actions"].insert(0, RESPONSE)
-        for step in fight["actions"]:
-            if step["type"] == "sleep":
-                step["seconds"] = {3: .28, 1: .75}.get(step["seconds"], step["seconds"])
+        align = fight["actions"][0]
+        if "Substructure rat facing" not in align["pattern"]:
+            raise ValueError("Unexpected Substructure rat recording")
+        choose = branch("UI stair rat", 15, strike=hit(.28, .75),
+                        close=[hold("w", .28)], advance=[hold("w", .8)])
+        fight.update(maximum_iterations=90, timeout_seconds=480, actions=[RESPONSE, align, choose])
         return [*a[:3], FIRST_PERSON, a[4], WEAPON, *a[5:]]
     if segment == 9:
         return [*a[:70], sleep(1.4), snap("s9-chest"), button("x"), *a[70:]]

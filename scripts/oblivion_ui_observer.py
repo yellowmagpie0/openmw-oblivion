@@ -34,6 +34,11 @@ def opening(parts):
  end
  local approach=crossing""")
     parts[7] = change(parts[7], "(p.y-self.position.y)^2)<100)", "(p.y-self.position.y)^2)<77)")
+    # The first rat can run along either side of the landing. Recheck
+    # its distance after each turn so we don't keep walking past it.
+    marker = "if distance<=130 then print('Substructure rat in reach') end"
+    parts[8] = change(parts[8], marker, marker + """
+ print('UI stair rat '..(distance<=130 and 'strike' or distance<=220 and 'close' or 'advance'))""")
     # A character arriving at full health consumes the potion but cannot
     # gain health. Do not accept unchanged health for an injured character.
     potion = "if inv:countOf(core.getFormId('Oblivion.esm',0x9310))==0"
