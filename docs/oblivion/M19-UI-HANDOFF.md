@@ -20,7 +20,10 @@ Oblivion saves its bindings in `input_oblivion_v3.xml`. Existing
 `input_v3.xml` and legacy `input_v2.xml` files belong to Morrowind. On
 a controller, B opens the player menu. Use shoulders to cycle pages,
 the D-pad to move between tabs and rows, and Y for hotkey assignment.
-Use the right stick to pan a map and X to mark its center. On the other
+Use the right stick to pan a map and X to mark its center. Hold the
+right stick button and move vertically to zoom. The keyboard equivalents
+are minus and equals. Use the D-pad or Page Up and Page Down to browse
+world destinations or local doors. Home recenters the view. On the other
 three pages, drag or turn the right stick to rotate the character. Use
 the wheel or vertical right stick to zoom. In the world,
 use the D-pad for the eight hotkeys, both triggers for block and attack,
@@ -79,18 +82,17 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-On the C++ revision `ba1f55a9e7`, all 3,531 component and 2,552 engine
-tests passed in both regular and sanitizer builds. The Morrowind boot,
-menu, magic, rest and wait scripts passed. The later changes through
-`67efbb5987` cover quick keys, Grab, mounted poses, delivered spells and
-powers, timers, dialogue and ownership. The three focused Cancel checks
-passed. Repeat the integration gates for the new build.
+The paired build at `69a7b0acd5` includes C++ changes through
+`67efbb5987`. All 3,536 component and 2,555 engine tests passed in both
+regular and sanitizer builds. The five Morrowind recordings and all 15
+UI scenarios passed. The corrections through `44ccf9f3c4` include title
+focus, status icons, installed controller tracks, map navigation and
+speaker framing. Repeat the integration gates on the new build.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial
-100, Deliver the Amulet 20 and Charactergen 88. `verification344`
-passed all 84 Continue inputs with a retained exterior save and no
-differences at load on schema 136. `escape328` reached
-the lower east patrol from New. `escape336` needed extra input behind
-a broken pillar. Keep the continuous run open until one unassisted
-process reaches the exterior, quits and passes a separate Continue.
+100, Deliver the Amulet 20 and Charactergen 88. `verification379`
+checked Continue on schema 136. The [replay evidence](M19-UI-EVIDENCE.md)
+covers both the pillar and the obstructed cavern shot. Keep the
+continuous run open until one unassisted process reaches the exterior,
+quits and passes a separate Continue.

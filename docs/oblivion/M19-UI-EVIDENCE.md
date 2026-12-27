@@ -4,6 +4,48 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Player menus, dialogue and markers
+
+The private runs here use an isolated profile with the installed master.
+Probes supplied spells, items, quests or a starting location. The test buttons,
+turns, menu responses and save/load requests went through the running game.
+The early meter and bracket trials used a private binary with a resource
+version warning. Repeat them on the paired build before accepting those visuals.
+
+| Feature | Evidence | What the checks covered |
+| --- | --- | --- |
+| Startup | `mouse360`, `pad363`, `scale363`, `titleproof363` | No highlighted command at rest. Keyboard, mouse and D-pad selected the expected buttons. The test rejected the old highlighted Continue image. |
+| Effects and player tabs | `meters348.xml`, `meter349run.log`, `brackets351.xml`, `brackets351.png` | Timed spell sectors shrank after F5 and F9. All twelve installed HUD bracket tracks loaded. F1 through F4 moved the brackets between player pages. |
+| Waiting | `index356.xml`, `basetime356`, `trial356`, `saves358.console` | 66 focused tests. A five-hour wait took 18.11 s before and 4.39 s after in the private build. Player and quest state matched. Different input timing changes the clock and AI state. |
+| Lockpicking | `picks368run.log`, `verifylock368.console`, `keyproof368.console`, `persistlock368` | Two broken picks, one opened lock, and an unlock with the Skeleton Key. The opener and the retained key survived a reload. |
+| Wheel and speechcraft | `eight368.png`, `portrait369run.log`, `turn369grid.png`, `settled369`, `models369.xml` | All eight quick keys. Four persuasion choices returned to Start with disposition changing from 45 to 43. The installed mesh/controller suite passed 27 tests. |
+| Multi-target maps | `atlas374.log`, `allflags380`, `inside380`, `home380`, `label383`, `up383` | Seven Mages Guild flags on the atlas at midday. In Chorrol, six routes shared one exit and Teekeeus had a separate marker. At minimum zoom the view fit the canvas. The correction in the next run restored the player center when zooming in. Page Down and Page Up identified the basement and the town. |
+| Quest updates | `places383run.log`, `tracer385run.log`, `guestcheck385.console` | Entering stage 20 directly left the guests disabled. Starting with 10 and 15 enabled the guests. Matilde's reply advanced stage 20. A tracked quest offered Continue only. The alternate run also offered tracking. Five actors were enabled with five local objectives. The first staged save omitted the key. The repeat supplied the installed key and passed the stage, life, item and reward checks. |
+| Door labels and zoom | `doors380run.log`, `doorhover380`, `far387`, `near387`, `door387` | A pointer over the prison door showed its destination. Page Down selected the manor living quarters. Home cleared selection. Zoom in after reaching the minimum in the manor brought the player back to the center. |
+| Moving speaker | `follow387run.log`, `entry387`, `choice387`, `afterdialogue387`, `guestcheck387.console` | During the opening greeting Matilde moved into position. The camera followed her, the first reply advanced the contract, and the stage 20 save passed the independent visitor check. |
+
+The PC build reporting `69a7b0acd5` used the C++ changes through
+`67efbb5987`. The regular `broad334` and sanitizer `sanct334` and
+`saneng334` inventories matched 3,536 component and 2,555 engine
+tests with no failures or skips. Leak detection ran on the engine tests.
+The paired `replay347` sweep covered five
+scenarios at each of the three display settings. `mwtests347` passed
+the Morrowind boot, menu, magic, rest and wait recordings. The last two
+used a copy of the boot save. The focused UI builds above also include
+later changes.
+
+The first dungeon replays covered different routes. `escape372` needed a
+health notice dismissed and a sidestep at the west patrol. The one-use
+scroll struck scenery in the caverns. `escape391` reloaded before that
+fight, lined up the shot and inflicted 20 damage with the scroll. Flare
+finished the fight, Heal Minor Wounds restored health to 80, and F5
+succeeded. `escape382` needed a sidestep behind the column in segment 15.
+`escape390` replayed that encounter from the preceding save, passed all
+five waypoints and saved unaided. Each checkpoint proves only its own
+route. `verification379` checked 84 Continue inputs and compared 88,841
+reference rows. Rebuilding the pending door-lock list cleared the transient
+marker on 100 doors. Their identities, lock state and level matched.
+
 ## Input, spells and effects
 
 The focused runs below used the installed English master, an isolated
