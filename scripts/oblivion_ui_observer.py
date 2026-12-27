@@ -131,6 +131,10 @@ def exit_route(parts):
         text = change(text, marker + "100", marker + "97")
     text = change(text, "local point=approachPath[approachCursor]",
                   "local point=ui.stairs(approachPath[approachCursor],rat)")
+    # The last waypoint can be reached while waiting for the camera to settle.
+    # Finish that iteration without taking another step over the edge.
+    marker = "print('Adaptive route complete')"
+    text = change(text, marker, marker + "\n  print('UI bridge stop')")
     marker = "local x,y=aim(util.vector3(p.x,p.y,self.position.z+100))"
     parts[65] = change(text, marker, marker + "\n  x,y=ui.bridge(step,x,y,aim)")
     parts[66] = change(parts[66], "local step=1", "points=ui.westBank(points)\nlocal step=1")

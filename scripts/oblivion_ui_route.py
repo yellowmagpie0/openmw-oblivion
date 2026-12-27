@@ -388,7 +388,8 @@ def escort(segment, a):
         stride = steps.pop()
         if stride["type"] != "key_hold":
             raise ValueError("Missing bridge approach")
-        steps.append(branch("UI bridge", 25, step=[stride], strike=hit(1.55, 1), turn=[sleep(.22)]))
+        steps.append(branch("UI bridge", 25, step=[stride], strike=hit(1.55, 1),
+                            turn=[sleep(.22)], stop=[release("w")]))
         steps.insert(0, RESPONSE)
         bridge["cleanup_actions"].append(MOUSE_UP)
         for attack in a[8:10]:
