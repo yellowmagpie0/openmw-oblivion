@@ -50,7 +50,7 @@ namespace
         // Include two sources per delivery, mixed ranges, area effects,
         // bound weapons and armor, instant cures and recoverable timers.
         std::set<unsigned> required{ 0x15acf, 0x15adb, 0x790b3, 0x849f6, 0x849fe, 0x84ae2, 0x87295,
-            0x88893, 0x888ad, 0x888ef, 0x89920, 0x8ad8f, 0x9190f, 0xca11d, 0xca11f };
+            0x88893, 0x888ad, 0x888ef, 0x898fa, 0x89920, 0x8ad8f, 0x9190f, 0xca11d, 0xca11f, 0xcbf7b };
         int total = 0;
         std::array<int, 3> available{};
         for (const auto& book : store.get<ESM4::Book>())
@@ -63,7 +63,9 @@ namespace
             const auto cast = MWMechanics::resolvePlayerScrollCast(store, book);
             EXPECT_EQ(bool(cast), MWWorld::supportsOblivionScrollCast(store, book));
             if (required.erase(book.mId.mIndex))
+            {
                 EXPECT_TRUE(cast);
+            }
             if (!cast)
                 continue;
             const auto delivery = std::ranges::max_element(
@@ -74,7 +76,9 @@ namespace
             EXPECT_EQ(cast->mAimed, delivery == ESM4::SpellEffect::Target);
             EXPECT_EQ(cast->mTouch, delivery == ESM4::SpellEffect::Touch);
             if (cast->mAimed && !MWWorld::resolveOblivionScrollProjectile(store, book))
+            {
                 EXPECT_TRUE(MWWorld::altarProjectile(store, ESM::FormKey::content("Oblivion.esm", book.mId.mIndex)));
+            }
         }
         RecordProperty("scrolls", total);
         RecordProperty("self", available[ESM4::SpellEffect::Self]);

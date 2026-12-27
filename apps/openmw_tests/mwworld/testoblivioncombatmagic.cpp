@@ -1785,6 +1785,43 @@ TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
         *fixture.mStore.get<ESM4::Spell>().search(key)));
 }
 
+TEST(OblivionMagicContent, OpenScrollUsesTheEnchantmentForRangeAndLockStrength)
+{
+    Fixture fixture;
+    constexpr auto code = ESM::fourCC("OPEN");
+    const auto definition = record(ESM4::REC_MGEF, 0x1886,
+        sub(ESM::fourCC("EDID"), bytes(code) + '\0')
+        + sub(ESM::fourCC("DATA"), bytes(0x38c0u) + bytes(4.3f) + bytes(0u) + bytes(0u) + bytes(-1)
+            + bytes(0u) + bytes(0u) + bytes(1.f) + std::string(32, '\0'))
+        + sub(ESM::fourCC("MODL"), std::string("MagicEffects\\alteration.NIF") + '\0'));
+    const auto enchantment = [=](unsigned range, unsigned area, unsigned time) {
+        return record(ESM4::REC_ENCH, 0x5d242,
+            sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(0u) + bytes(0u) + bytes(0u))
+            + sub(ESM::fourCC("EFID"), bytes(code))
+            + sub(ESM::fourCC("EFIT"), bytes(code) + bytes(80u) + bytes(area) + bytes(time) + bytes(range) + bytes(8u)));
+    };
+    const auto scroll = record(ESM4::REC_BOOK, 0x898fa,
+        sub(ESM::fourCC("DATA"), bytes(std::uint8_t{ 1 }) + bytes(std::int8_t{ -1 }) + bytes(0u) + bytes(.1f))
+        + sub(ESM::fourCC("ENAM"), bytes(0x5d242u)));
+    fixture.load("oblivion.esm", {}, { scroll, enchantment(2, 0, 0), definition });
+    auto& store = fixture.mStore;
+    const auto* book = store.search<ESM4::Book>(ESM::FormKey::content("Oblivion.esm", 0x898fa));
+    ASSERT_NE(book, nullptr);
+    const auto shot = MWWorld::resolveOblivionScrollProjectile(store, *book);
+    ASSERT_TRUE(shot);
+    EXPECT_EQ(shot->mEffectCode, code);
+    EXPECT_FLOAT_EQ(shot->mMagnitude, 80.f);
+    fixture.load("patch.esp", { "oblivion.esm" }, { enchantment(1, 1, 0) });
+    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(store, *book));
+    const auto cast = MWMechanics::resolvePlayerScrollCast(store, *book);
+    ASSERT_TRUE(cast);
+    EXPECT_TRUE(cast->mTouch);
+    EXPECT_FALSE(cast->mAimed);
+    EXPECT_EQ(cast->mCost, 0);
+    fixture.load("final.esp", { "oblivion.esm" }, { enchantment(1, 1, 10) });
+    EXPECT_FALSE(MWMechanics::resolvePlayerScrollCast(store, *book));
+}
+
 TEST(OblivionMagicContent, WeakFireballLoadsTheAuthoredTimedAreaProjectile)
 {
     constexpr auto fire = ESM::fourCC("FIDG");

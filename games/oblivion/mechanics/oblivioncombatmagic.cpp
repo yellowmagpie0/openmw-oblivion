@@ -968,6 +968,8 @@ namespace MWWorld
         const auto& effect = enchantment->mEffects.front();
         if (effect.mId == ESM::fourCC("CHRM"))
             return resolveCharmProjectile(store, effect);
+        if (effect.mId == ESM::fourCC("OPEN"))
+            return resolveOpenProjectile(store, effect);
         if (effect.mMagnitude && (effect.mId == ESM::fourCC("FRDG") || effect.mId == ESM::fourCC("FIDG")))
             return resolveTargetDamage(store, enchantment->mEffects);
         if (effect.mId == ESM::fourCC("FOSP") && effect.mRange == ESM4::SpellEffect::Target && !effect.mArea && !effect.mScriptEffect
@@ -1099,7 +1101,7 @@ namespace MWWorld
     {
         return resolveOblivionScrollProjectile(store, book) || supportsOblivionSelfScroll(store, book)
             || resolveOblivionTouchMagickaDamageScroll(store, book)
-            || resolveOblivionTimedScroll(store, book, ESM4::SpellEffect::Touch)
+            || resolveTouchScroll(store, book)
             || resolveOblivionTimedScroll(store, book, ESM4::SpellEffect::Target);
     }
 

@@ -37,9 +37,12 @@ namespace MWWorld
             if (const auto* custom = customSpell(store, key, incoming))
                 return ESM4::readCraftedEffects(custom->mEffects);
             if (const auto* book = store.search<ESM4::Book>(key))
-                for (auto range : { ESM4::SpellEffect::Target, ESM4::SpellEffect::Touch })
-                    if (const auto* scroll = resolveOblivionTimedScroll(store, *book, range))
-                        return scroll->mEffects;
+            {
+                if (const auto* scroll = resolveOblivionTimedScroll(store, *book, ESM4::SpellEffect::Target))
+                    return scroll->mEffects;
+                if (const auto* scroll = SpellRules::resolveTouchScroll(store, *book))
+                    return scroll->mEffects;
+            }
             if (const auto* spell = store.search<ESM4::Spell>(key);
                 spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
                 && !(spell->mFlags & ESM4::Rec_Deleted)

@@ -5,6 +5,7 @@
 
 #include "oblivioncombat.hpp"
 #include "oblivioncombatmagic.hpp"
+#include "spellrules.hpp"
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <apps/openmw/mwworld/timestamp.hpp>
@@ -76,7 +77,7 @@ namespace MWMechanics
         result.mAimed = MWWorld::resolveOblivionScrollProjectile(store, scroll)
             || MWWorld::resolveOblivionTimedScroll(store, scroll, ESM4::SpellEffect::Target);
         result.mTouch = MWWorld::resolveOblivionTouchMagickaDamageScroll(store, scroll)
-            || MWWorld::resolveOblivionTimedScroll(store, scroll, ESM4::SpellEffect::Touch);
+            || MWWorld::SpellRules::resolveTouchScroll(store, scroll);
         if (!result.mAimed && !result.mTouch && !MWWorld::supportsOblivionSelfScroll(store, scroll))
             return std::nullopt;
         return result;

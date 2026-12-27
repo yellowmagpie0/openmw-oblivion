@@ -25,6 +25,7 @@
 #include <games/oblivion/mechanics/combatprojection.hpp>
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <components/esm4/loadcont.hpp>
+#include <components/esm4/loaddoor.hpp>
 #include <games/oblivion/world/oblivionroles.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <components/esm4/loadstat.hpp>
@@ -1299,6 +1300,28 @@ namespace MWWorld
         return actors;
     }
 
+    static bool applyOpenEffect(World& world, const Ptr& target, float magnitude)
+    {
+        if (target.isEmpty() || (target.getType() != ESM::REC_DOOR4 && target.getType() != ESM::REC_CONT4)
+            || !target.getCellRef().isLocked())
+            return false;
+        const auto key = target.getCellRef().getFormKey();
+        const int level = target.getCellRef().getLockLevel();
+        const bool opened = ESM4::openSpellSucceeds(level, magnitude);
+        if (opened)
+        {
+            if (auto* saved = Game::findSavedReference(world, key))
+            {
+                saved->mCustomState["locked"] = false;
+                saved->mLockLevel = -level;
+            }
+            target.getCellRef().unlock();
+        }
+        Log(Debug::Info) << "TES4 Open spell impact: target=" << key.serialize()
+                         << " level=" << level << " magnitude=" << magnitude << " opened=" << opened;
+        return true;
+    }
+
     static void deliverSpell(World& world, const ESM::FormKey& source, std::span<const ESM4::SpellEffect> effects,
         unsigned range, const ESM::FormKey& cell, const osg::Vec3f& position, const Ptr& direct, float power,
         ESM4::MagicOrigin origin, std::vector<OblivionMagicHit>* hits = nullptr)
@@ -1316,6 +1339,22 @@ namespace MWWorld
                 && combat.getNonPlayerValue(direct, ESM4::AV::ResistMagic) < 100)
                 combat.markLethalSoulTrap(direct.getCellRef().getFormKey());
             const float radius = static_cast<float>(effect.mArea) * std::ceil(Constants::UnitsPerFoot);
+            if (effect.mId == ESM::fourCC("OPEN") && origin == ESM4::MagicOrigin::Scroll)
+            {
+                applyOpenEffect(world, direct, effect.mMagnitude);
+                if (radius > 0 && direct.isInCell())
+                {
+                    const auto nearby = [&](const Ptr& object) {
+                        if (object != direct && !object.mRef->isDeleted() && object.getRefData().isEnabled()
+                            && (object.getRefData().getPosition().asVec3() - position).length2() <= radius * radius)
+                            applyOpenEffect(world, object, effect.mMagnitude);
+                        return true;
+                    };
+                    direct.getCell()->forEachType<ESM4::Door>(nearby);
+                    direct.getCell()->forEachType<ESM4::Container>(nearby);
+                }
+                continue;
+            }
             for (const auto& ptr : areaRecipients(world.getStore(), cell, position, radius, direct, caster))
             {
                 if (!combat.findActorValues(ptr.getCellRef().getFormKey()))
@@ -2035,25 +2074,9 @@ namespace MWWorld
                 const auto fury = furySpell ? resolveWizardsFury(gameWorld.mStore, *furySpell) : std::nullopt;
                 if (projectile.mEffectCode == ESM::fourCC("OPEN"))
                 {
-                    if (!target.isEmpty() && (target.getType() == ESM::REC_DOOR4 || target.getType() == ESM::REC_CONT4)
-                        && target.getCellRef().isLocked())
-                    {
-                        const int level = target.getCellRef().getLockLevel();
-                        const bool opened = ESM4::openSpellSucceeds(level, projectile.mMagnitude);
-                        if (opened)
-                        {
-                            const auto key = target.getCellRef().getFormKey();
-                            if (auto* saved = MWWorld::Game::findSavedReference(gameWorld, key))
-                            {
-                                saved->mCustomState["locked"] = false;
-                                saved->mLockLevel = -level;
-                            }
-                            target.getCellRef().unlock();
-                        }
+                    if (applyOpenEffect(gameWorld, target, projectile.mMagnitude)
+                        && gameWorld.mStore.search<ESM4::Spell>(projectile.mSource))
                         ++alterationUses;
-                        Log(Debug::Info) << "TES4 Open spell impact: target=" << target.getCellRef().getFormKey().serialize()
-                            << " level=" << level << " magnitude=" << projectile.mMagnitude << " opened=" << opened;
-                    }
                 }
                 else if (fury)
                 {

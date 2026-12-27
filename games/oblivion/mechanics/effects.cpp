@@ -881,15 +881,40 @@ namespace MWWorld
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
             || spell.mData->mType != ESM4::SpellData::Spell || spell.mEffects.size() != 1)
             return {};
-        const auto& effect = spell.mEffects.front();
-        if (effect.mId != ESM::fourCC("OPEN") || effect.mRange != ESM4::SpellEffect::Target || effect.mArea
-            || effect.mDuration || effect.mScriptEffect)
-            return {};
+        return resolveOpenProjectile(store, spell.mEffects.front());
+    }
+
+    static const ESM4::EffectSetting* openDefinition(const ESMStore& store, const ESM4::SpellEffect& effect)
+    {
+        if (effect.mId != ESM::fourCC("OPEN") || effect.mDuration || effect.mScriptEffect)
+            return nullptr;
         const auto* definition = ingredientEffectDefinition(store, effect.mId);
         if (!definition || !definition->mData || definition->mData->mSchool != ESM4::EffectProfile::Alteration
             || definition->mData->mResistanceActorValue != ESM4::EffectProfile::NoResistance)
+            return nullptr;
+        return definition;
+    }
+
+    std::optional<OblivionTargetDamage> SpellRules::resolveOpenProjectile(
+        const ESMStore& store, const ESM4::SpellEffect& effect)
+    {
+        if (effect.mRange != ESM4::SpellEffect::Target || effect.mArea)
             return {};
-        return resolveUtilityProjectile(*definition, effect, 0);
+        const auto* definition = openDefinition(store, effect);
+        return definition ? resolveUtilityProjectile(*definition, effect, 0) : std::nullopt;
+    }
+
+    const ESM4::Enchantment* SpellRules::resolveTouchScroll(const ESMStore& store, const ESM4::Book& book)
+    {
+        if (const auto* scroll = resolveSingleScrollEnchantment(store, book))
+        {
+            // Open Very Hard Lock has a one-foot contact effect, even though
+            // the spellmaking definition only offers target delivery.
+            const auto& effect = scroll->mEffects.front();
+            if (effect.mRange == ESM4::SpellEffect::Touch && openDefinition(store, effect))
+                return scroll;
+        }
+        return resolveOblivionTimedScroll(store, book, ESM4::SpellEffect::Touch);
     }
 
     void writeOblivionCharm(ESM4::RuntimeReferenceState& reference, const std::optional<OblivionCharm>& effect)
