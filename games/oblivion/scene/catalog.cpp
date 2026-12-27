@@ -41,6 +41,27 @@ namespace MWRender
         for (const auto& [group, path] : files)
             add(group, path, group);
 
+        // The horse files animate two skeletons. The horse binds Bip02
+        // and the third-person rider binds the Bip01 tracks in the same KF.
+        // Keep these aliases separate from the character's own locomotion.
+        if (directory.value() == "meshes/characters/_male")
+        {
+            static constexpr std::pair<std::string_view, std::string_view> gaits[]{
+                { "idle", "idle" }, { "walkforward", "forward" }, { "runforward", "fastforward" },
+                { "walkback", "backward" }, { "turnleft", "turnleft" }, { "turnright", "turnright" },
+                { "swimidle", "swimidle" }, { "swimwalkforward", "swimforward" },
+                { "swimwalkback", "swimbackward" }, { "swimturnleft", "swimturnleft" },
+                { "swimturnright", "swimturnright" }, { "jumpstart", "jumpstart" },
+                { "jumploop", "jumploop" }, { "jumpland", "jumpland" },
+            };
+            for (const auto& [gait, file] : gaits)
+            {
+                const VFS::Path::Normalized path("meshes/creatures/horse/" + std::string(file) + ".kf");
+                if (mResourceSystem->getVFS()->exists(path))
+                    add("rider_" + std::string(gait), path, std::string(file));
+            }
+        }
+
         // OpenMW mechanics uses its historic canonical movement group names;
         // Oblivion uses "fast" for running and "backward" for "back".
         // Register aliases only when a native file exists and do the rename in

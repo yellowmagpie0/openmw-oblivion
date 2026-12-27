@@ -168,7 +168,7 @@ namespace
             mRoot->addChild(mBone);
             mObjectRoot = mRoot; mSkeleton = mRoot;
         }
-        void directory() { addAnimDirectory(VFS::Path::Normalized("meshes")); }
+        void directory(std::string_view path = "meshes") { addAnimDirectory(VFS::Path::Normalized(path)); }
         void source(std::string_view path, std::string_view alias = {})
         { ASSERT_TRUE(addSingleAnimSource(VFS::Path::Normalized(path), "fixture", alias, false)); }
         std::size_t sources() const { return mAnimSources.size(); }
@@ -219,6 +219,31 @@ namespace
         osg::ref_ptr<IdleAnimation> animation()
         { return new IdleAnimation(mFixture.mWorld.getPlayerPtr(), mFixture.mResources); }
     };
+}
+
+TEST_F(NativeIdleResourceTest, HorseFilesSupplySeparateThirdPersonRiderTracks)
+{
+    write("meshes/characters/_male/idle.kf", kf(3));
+    write("meshes/characters/_1stperson/idle.kf", kf(5));
+    write("meshes/creatures/horse/idle.kf", kf(7));
+    write("meshes/creatures/horse/forward.kf", kf(9));
+    indexFiles();
+    auto body = animation();
+    body->directory("meshes/characters/_male");
+    EXPECT_FALSE(body->hasAnimation("rider_runforward"));
+    for (const auto& [group, x] : { std::pair{ "idle", 3.f }, { "rider_idle", 7.f }, { "rider_walkforward", 9.f } })
+    {
+        ASSERT_TRUE(body->hasAnimation(group));
+        body->sample(group);
+        EXPECT_FLOAT_EQ(body->mBone->getControllerTransform().mTranslation.x(), x);
+    }
+    auto hands = animation();
+    hands->directory("meshes/characters/_1stperson");
+    EXPECT_FALSE(hands->hasAnimation("rider_idle"));
+    auto mount = animation();
+    mount->directory("meshes/creatures/horse");
+    EXPECT_FALSE(mount->hasAnimation("rider_idle"));
+    EXPECT_TRUE(mount->hasAnimation("walkforward"));
 }
 
 TEST_F(NativeIdleResourceTest, CreatureBlockFilesExposeCanonicalHeldGroupsWithoutChangingOriginalSources)

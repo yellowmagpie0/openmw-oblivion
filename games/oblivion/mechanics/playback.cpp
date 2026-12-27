@@ -220,6 +220,7 @@ namespace MWMechanics
         std::vector<std::shared_ptr<const ESM4::RuntimeMeleePoseSnapshot>> mOblivionFirstPersonHeldPoseBindings;
         bool mOblivionMeleeProjection = false;
         bool mOblivionFurnitureActive = false;
+        bool mOblivionRiderActive = false;
         std::uint64_t mOblivionFirstPersonRenderedReaction = 0;
         std::string mOblivionFirstPersonReactionGroup;
         std::shared_ptr<const ESM4::RuntimeMeleePoseSnapshot> mOblivionFirstPersonPoseSnapshot;
@@ -448,6 +449,41 @@ namespace MWMechanics
             }
         }
 
+        bool bindRiderPose(MWWorld::World& world)
+        {
+            const auto* ai = packageService(world);
+            const auto* rider = ai ? ai->state(mController.mPtr) : nullptr;
+            if (!rider || rider->mMount.isNull())
+                return false;
+            const auto horse = ai->resolveReference(rider->mMount);
+            const auto* mount = horse.isEmpty() ? nullptr : std::as_const(world).getAnimation(horse);
+            if (!mount)
+                return false;
+
+            // Use the horse's existing clock. Starting an independent walk
+            // here would drift at turns and replay the horse's sound keys.
+            auto& view = *mController.mAnimation;
+            const auto gait = mount->getActiveGroup(MWRender::BoneGroup_LowerBody);
+            std::string group = "rider_" + std::string(gait);
+            float time = mount->getCurrentTime(gait);
+            if (time < 0 || !view.hasAnimation(group))
+            {
+                group = "rider_idle";
+                if (!view.hasAnimation(group))
+                    return false;
+                time = 0;
+            }
+            if (!mOblivionRiderActive)
+            {
+                cancelOblivionCombatInput();
+                mController.resetCurrentHitState();
+                mController.resetCurrentIdleState();
+                mController.resetCurrentMovementState();
+            }
+            const MWRender::Animation::NativeSequenceLayer body{ .mGroup = std::move(group), .mTime = time };
+            return view.setNativeSequenceLayersForViews(std::span(&body, 1), {});
+        }
+
         bool updatePose(MWBase::World& base, const MWWorld::Class& cls, float duration, bool& nativeRecovery)
         {
             auto* nativeWorld = static_cast<MWWorld::World*>(&base);
@@ -481,6 +517,20 @@ namespace MWMechanics
                     cls.getCreatureStats(mController.mPtr).setHitRecovery(false);
                 }
                 mController.mRecovering = nativeRecovery;
+            }
+            if (!nativeRecovery && cls.isNpc() && !cls.getCreatureStats(mController.mPtr).isDead()
+                && bindRiderPose(*nativeWorld))
+            {
+                mOblivionRiderActive = true;
+                mController.mAnimation->runAnimation(duration);
+                nativeWorld->queueMovement(mController.mPtr, osg::Vec3f());
+                return true;
+            }
+            if (mOblivionRiderActive)
+            {
+                if (!nativeRecovery)
+                    mController.mAnimation->setNativeSequenceLayersForViews({}, {});
+                mOblivionRiderActive = false;
             }
             const bool furniture = MWWorld::Game::getPlayerSitting(*nativeWorld) && mController.mPtr == nativeWorld->getPlayerPtr();
             if (furniture && !mOblivionFurnitureActive && !nativeRecovery)
