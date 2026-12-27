@@ -1883,6 +1883,30 @@ class Tes4RuntimeStateTests(unittest.TestCase):
         expected[offset] = 2
         with self.assertRaises(state_io.RuntimeStateError): state_io.decode_payload(bytes(expected))
 
+    def test_passive_vampirism_fatigue_drain_and_invisibility_round_trip(self):
+        state = make_state()
+        state["schema_version"] = 78
+        state["ai_rng_state"] = 1
+        abilities = [
+            {"spell": "content:oblivion.esm:03db3a", "spell_type": 4,
+             "effects": [[0, int.from_bytes(b"VAMP", "little"), 69, 25., 25.]]},
+            {"spell": "content:oblivion.esm:03db3d", "spell_type": 1,
+             "effects": [[0, int.from_bytes(b"DRFA", "little"), 10, -5., 5.]]},
+            {"spell": "content:abilities.esp:000123", "spell_type": 4,
+             "effects": [[0, int.from_bytes(b"INVI", "little"), 47, 1., 1.]]},
+        ]
+        state["native_actor_values"] = [{
+            "actor": state["player"]["reference"], "base": "content:oblivion.esm:000007",
+            "owner": 0, "process": 0, "values": [[0., None, None, None] for _ in range(72)],
+            "player_form_values": None, "nonplayer_form_health": None, "passive_abilities": abilities,
+        }]
+        payload = state_io.encode_payload(state)
+        restored = state_io.decode_payload(payload)
+        self.assertEqual(restored["native_actor_values"][0]["passive_abilities"], abilities)
+        self.assertEqual(state_io.encode_payload(restored), payload)
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.decode_payload(payload.replace(b"VAMP", b"SEFF"))
+
     def test_disease78_preserves_writer_identity_and_rejects_lossy_downgrade(self):
         state = make_state()
         state["schema_version"] = 77
