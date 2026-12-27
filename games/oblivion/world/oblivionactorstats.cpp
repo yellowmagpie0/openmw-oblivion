@@ -2,6 +2,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/randomdraw.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
+#include <games/oblivion/rules/vampirism.hpp>
 #include "classprojection.hpp"
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -644,6 +645,8 @@ namespace MWWorld
                 const auto& effect = spell->mEffects[index];
                 if (source == PassiveAbilitySource::Creature && isInnateWaterWalking(effect))
                     continue; // The physics movement query owns this innate effect.
+                if (effect.mId == ESM::fourCC("SUDG") && Oblivion::isVampirismAbility(*spell))
+                    continue; // Sunlight exposure varies with time and location.
                 if (health && health->mHasParalysisResistance && effect.mId == ESM::fourCC("REHE"))
                     continue; // The resident Health update owns this lane.
                 if (effect.mRange != ESM4::SpellEffect::Self || effect.mArea != 0 || effect.mScriptEffect

@@ -1,4 +1,5 @@
 #include <games/oblivion/rules/scriptqueries.hpp>
+#include <games/oblivion/rules/vampirism.hpp>
 #include <games/oblivion/rules/ailimits.hpp>
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/randomdraw.hpp>
@@ -1700,6 +1701,8 @@ namespace MWWorld
 
     static bool isPlayerPassiveValueAbility(const ESM4::Spell& spell)
     {
+        if (Oblivion::isVampirismAbility(spell) || Oblivion::isDrainFatigueDisease(spell))
+            return true;
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.empty())
             return false;
         return std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
@@ -3638,9 +3641,12 @@ namespace MWWorld
                     if (found != current->mPassiveAbilities->end())
                     {
                         const std::array owned{*found};
-                        const auto order = resolveOblivionPlayerPassiveRemovalOrder(mStore, owned);
+                        const auto order = found->mSpellType == ESM4::SpellData::Disease
+                            ? resolveOblivionPlayerDiseaseRemovalOrder(mStore, *current)
+                            : resolveOblivionPlayerPassiveRemovalOrder(mStore, owned);
                         for (const auto& effect : order)
-                            combat->removePlayerPassiveEffect(mWorld.getPlayer(), *key, effect.mEffectIndex, settings);
+                            if (effect.mSpell == *key)
+                                combat->removePlayerPassiveEffect(mWorld.getPlayer(), *key, effect.mEffectIndex, settings);
                     }
                 }
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());

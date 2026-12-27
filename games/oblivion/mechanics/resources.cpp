@@ -1,4 +1,5 @@
 #include <components/esm4/actorvalueids.hpp>
+#include <games/oblivion/rules/vampirism.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -251,6 +252,28 @@ namespace MWWorld
             if (player && !gameWorld.getGodModeState() && !actor.getClass().getCreatureStats(actor).isDead()
                 && duration > 0 && gameWorld.mRuntime->mStorage->mScriptRuntime)
             {
+                auto* combat = MWMechanics::combatService(gameWorld);
+                const auto* cell = actor.getCell()->getCell();
+                if (gameWorld.mWeatherManager && (cell->isExterior() || cell->isQuasiExterior())
+                    && combat->getPlayerIntegerValue(ESM4::AV::Vampirism) > 0)
+                {
+                    const auto* values = combat->findActorValues(key);
+                    float damage = 0.f;
+                    if (values && values->mPassiveAbilities)
+                        for (const auto& ability : *values->mPassiveAbilities)
+                            if (const auto* spell = gameWorld.mStore.search<ESM4::Spell>(ability.mSpell))
+                                damage += Oblivion::sunlightDamage(
+                                    *spell, duration, gameWorld.getSunPercentage(), gameWorld.getSunVisibility());
+                    if (damage > 0.f)
+                    {
+                        combat->changePlayerHealth(
+                            *gameWorld.mPlayer, -damage, {}, false, {}, settings.mFatigue.mPlayerBase);
+                        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+                            windows->activateHitOverlay(false);
+                        if (actor.getClass().getCreatureStats(actor).isDead())
+                            return true;
+                    }
+                }
                 for (const auto& spellKey : MWWorld::scriptHost(gameWorld)->playerScriptedAbilities())
                 {
                     const auto* spell = gameWorld.mStore.search<ESM4::Spell>(spellKey);

@@ -106,6 +106,10 @@ namespace ESM4
             std::pair{ESM::fourCC("FTHR"), LoadedEffectSetting{0x1000076, AV::Encumbrance}},
             std::pair{ESM::fourCC("DRAT"), LoadedEffectSetting{0x100077, 0}},
             std::pair{ESM::fourCC("DRHE"), LoadedEffectSetting{0x1000077, AV::Health}},
+            std::pair{ESM::fourCC("DRFA"), LoadedEffectSetting{0x1000077, AV::Fatigue}},
+            // VAMP has its own effect archetype. EFIT's actor value is a
+            // placeholder. Its magnitude drives GetVampire and the quest.
+            std::pair{ESM::fourCC("VAMP"), LoadedEffectSetting{0x1000092, AV::Vampirism}},
             std::pair{ESM::fourCC("FOHE"), LoadedEffectSetting{0x1000072, AV::Health}},
             std::pair{ESM::fourCC("FOSP"), LoadedEffectSetting{0x1000072, AV::Magicka}},
             std::pair{ESM::fourCC("FISH"), LoadedEffectSetting{0x100007a, AV::ResistFire}},

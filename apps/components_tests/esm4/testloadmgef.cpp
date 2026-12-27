@@ -1,4 +1,5 @@
 #include <components/esm4/loadspel.hpp>
+#include <games/oblivion/rules/vampirism.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/common.hpp>
@@ -171,6 +172,43 @@ TEST(ESM4EffectSetting, PreservesAuthoredFlagAndFloatBitsForSeparateReadyGameVal
     EXPECT_EQ(record.mData->mResistanceActorValue,std::numeric_limits<std::int32_t>::min());
     EXPECT_EQ(record.mData->mAssociatedForm,ESM::FormKey{});
     EXPECT_EQ(record.mSubRecords[1].mData,data);
+}
+
+TEST(ESM4LoadEffectSetting, VampirismUsesItsOwnValueAndDistinguishesThePrecedingDisease)
+{
+    ESM4::Spell spell{};
+    spell.mData.emplace().mType = ESM4::SpellData::Ability;
+    auto& effect = spell.mEffects.emplace_back();
+    effect.mId = ESM::fourCC("VAMP");
+    effect.mActorValue = ESM4::AV::Health;
+    effect.mMagnitude = 50;
+    ESM4::EffectSetting setting{};
+    setting.mEffectCode = effect.mId;
+    setting.mData.emplace().mFlags = 0x2092;
+    setting.preparePassiveValueModifierDefinition();
+    ASSERT_TRUE(setting.mPassiveValueModifierDefinition);
+    const auto inputs = ESM4::resolveValueModifierEffectInputs(effect, *setting.mPassiveValueModifierDefinition);
+    EXPECT_EQ(inputs.mActorValue, ESM4::AV::Vampirism);
+    EXPECT_EQ(inputs.mMagnitude, 50);
+    EXPECT_TRUE(Oblivion::isVampirismAbility(spell));
+    EXPECT_EQ(Oblivion::sunlightDamage(spell, 1.f, 1.f, 1.f), 0.f);
+    spell.mEffects.emplace_back().mId = ESM::fourCC("SUDG");
+    spell.mEffects.back().mMagnitude = 4;
+    EXPECT_TRUE(Oblivion::isVampirismAbility(spell));
+    EXPECT_EQ(Oblivion::sunlightDamage(spell, 1.f, 0.f, 1.f), 0.f);
+    EXPECT_EQ(Oblivion::sunlightDamage(spell, 0.5f, 1.f, 0.5f), 1.f);
+    EXPECT_EQ(Oblivion::sunlightDamage(spell, 1.f, 1.f, 1.f), 4.f);
+    spell.mEffects.back().mRange = ESM4::SpellEffect::Touch;
+    EXPECT_FALSE(Oblivion::isVampirismAbility(spell));
+    spell.mEffects.resize(1);
+    spell.mData->mType = ESM4::SpellData::Disease;
+    EXPECT_FALSE(Oblivion::isVampirismAbility(spell));
+    spell.mEffects.front().mId = ESM::fourCC("DRFA");
+    EXPECT_FALSE(Oblivion::isDrainFatigueDisease(spell));
+    spell.mEffects.front().mActorValue = ESM4::AV::Fatigue;
+    EXPECT_TRUE(Oblivion::isDrainFatigueDisease(spell));
+    spell.mFlags |= ESM4::Rec_Deleted;
+    EXPECT_FALSE(Oblivion::isDrainFatigueDisease(spell));
 }
 
 TEST(ESM4LoadEffectSetting, PassivePreparationPreservesAuthoredDataAndCompiledStaticActorValue)
