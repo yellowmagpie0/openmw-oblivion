@@ -216,6 +216,29 @@ namespace MWGui
         return true;
     }
 
+    float HUD::getSubtitleBottom() const
+    {
+        // The subtitle program takes the top edge of the active HUD labels
+        // in menu units. The measured bounds already include wrapped lines
+        // and the adjustment for the shadow font.
+        const auto height = MyGUI::RenderManager::getInstance().getViewSize().height;
+        float bottom = height / (mStatusView ? mStatusView->scale() : 1.f);
+        auto reserve = [&](const MenuView& view, std::string_view name) {
+            const auto box = view.bounds(name);
+            if (box.width > 0 && box.height > 0)
+                bottom = std::min(bottom, box.top / view.scale());
+        };
+        if (mStatusView && mCellNameTimer > 0 && mMapVisible)
+            reserve(*mStatusView, "hudmain_region");
+        if (mTargetView && mTargetIcon)
+        {
+            reserve(*mTargetView, "hudinfo_name");
+            if (mTargetView->number("hudinfomenu", "user2") == 2)
+                reserve(*mTargetView, "hudinfo_action_icon");
+        }
+        return bottom;
+    }
+
     void HUD::updateEffectViews()
     {
         auto& world = *MWBase::Environment::get().getWorld();

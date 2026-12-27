@@ -1,4 +1,5 @@
 #include "messagebox.hpp"
+#include "hud.hpp"
 
 #include <MyGUI_Button.h>
 #include <MyGUI_EditBox.h>
@@ -286,6 +287,12 @@ namespace MWGui
         if (mView)
         {
             mMainWidget->setCoord(0, height, gameWindowSize.width, gameWindowSize.height);
+            if (!serviceReply && mView->number("hudsubtitle_text", "visible") == 2)
+            {
+                const auto* hud = MWBase::Environment::get().getWindowManager()->getHud();
+                if (hud)
+                    mView->set("hudsubtitle_text", "user1", hud->getSubtitleBottom() - 12);
+            }
             mView->render(gameWindowSize.width, gameWindowSize.height);
             if (serviceReply)
             {

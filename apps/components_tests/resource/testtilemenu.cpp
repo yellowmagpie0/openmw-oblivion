@@ -104,6 +104,33 @@ namespace
         }
     }
 
+    TEST_P(InstalledOblivionMenus, SubtitleReservesTheHudAndReturnsToTheStockMarginWhenItClears)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu menu(manager, "menus/main/hud_subtitle_menu.xml");
+        menu.set("hudsubtitlemenu", "visible", 2);
+        menu.set("hudsubtitle_text", "visible", 2);
+        menu.set("screen()", "cropy", 12);
+        const auto* caption = menu.find("hudsubtitle_text");
+        ASSERT_NE(caption, nullptr);
+        for (float width : { 1280.f, 1536.f, 960.f * 16 / 9 })
+        {
+            for (float height : { 32.f, 96.f })
+            {
+                for (float bottom : { 960.f, 675.f, 750.f, 960.f })
+                {
+                    menu.set("hudsubtitle_text", "user1", bottom);
+                    menu.layout(width, 960, [=](const auto&) { return std::pair{ 620.f, height }; });
+                    EXPECT_FLOAT_EQ(menu.number(*caption, "height"), height);
+                    EXPECT_FLOAT_EQ(menu.number(*caption, "y") + height, std::min(960 - 24 - 115.f, bottom));
+                    EXPECT_NEAR(menu.number(*caption, "x"), width / 2, .01f);
+                }
+            }
+        }
+    }
+
     TEST_P(InstalledOblivionMenus, UseInstalledUnitsWhenTheMasterOmitsMagicSentenceFragments)
     {
         using namespace Oblivion::Ui;

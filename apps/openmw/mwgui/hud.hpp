@@ -54,6 +54,7 @@ namespace MWGui
         void setCrosshairVisible(bool visible);
         void setCrosshairOwned(bool owned);
         bool setTarget(const MWWorld::Ptr& target);
+        float getSubtitleBottom() const;
 
         void setMouseEmulationCursorVisible(bool visible);
         void setMouseEmulationCursorPosition(int left, int top);
