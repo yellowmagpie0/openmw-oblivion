@@ -311,6 +311,26 @@ class SelectionTest(unittest.TestCase):
             self.assertTrue(start.call_args.kwargs['start_new_session'])
             stop.assert_called_once_with(123, runtime.signal.SIGKILL)
 
+    def test_capture_timeout_preserves_original_error_and_retry_policy(self):
+        (self.out / 'observer').mkdir()
+        for error, code, retry in [(TimeoutError('approach'), 0, True),
+                                   (TimeoutError('approach'), -11, False),
+                                   (ValueError('verification'), 0, False)]:
+            with self.subTest(error=error, code=code), patch.object(runtime.subprocess, 'Popen') as start, \
+                    patch.object(runtime.Game, 'shot', side_effect=runtime.subprocess.TimeoutExpired('import', 15)), \
+                    patch.object(runtime.traceback, 'print_exc') as report:
+                start.return_value.poll.return_value = None
+                start.return_value.returncode = code
+                with self.assertRaises(type(error)) as caught:
+                    runtime.play(self.out, self.source, self.out, Mock(side_effect=error), 'main')
+                self.assertIs(caught.exception, error)
+                self.assertEqual(report.call_count, 2)
+                marker = self.out / 'retryable.txt'
+                self.assertEqual(marker.exists(), retry)
+                if retry:
+                    self.assertEqual(marker.read_text().strip(), 'approach')
+                    marker.unlink()
+
     def test_modal_shutdown_preserves_retry_but_crash_does_not(self):
         (self.out / 'observer').mkdir()
         for code, retry in ((-9, True), (-11, False), (1, False)):

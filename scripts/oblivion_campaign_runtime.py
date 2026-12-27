@@ -111,7 +111,7 @@ class Game:
         time.sleep(.35)
 
     def shot(self, name):
-        window = subprocess.check_output(['xdotool', 'search', '--onlyvisible', '--name', 'OpenMW'], text=True).splitlines()[-1]
+        window = subprocess.check_output(['xdotool', 'search', '--onlyvisible', '--name', 'OpenMW'], text=True, timeout=10).splitlines()[-1]
         subprocess.run(['import', '-window', window, self.out / (name + '.png')], check=True, timeout=15)
 
     def move(self, command, timeout=18, *, interrupt=None):
@@ -272,7 +272,11 @@ def play(out, seed, build, action, campaign):
             action(g)
         except Exception as error:
             traceback.print_exc()
-            g.shot('failure')
+            # The diagnostic must not replace the chapter failure or its retry policy.
+            try:
+                g.shot('failure')
+            except (subprocess.SubprocessError, OSError, IndexError):
+                traceback.print_exc()
             if isinstance(error, (RetryableAction, TimeoutError)) and process.poll() is None:
                 write(out / 'retryable.txt', str(error))
             raise

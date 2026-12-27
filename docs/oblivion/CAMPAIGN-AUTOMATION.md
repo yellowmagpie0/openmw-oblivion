@@ -24,6 +24,13 @@ from 1,170,852 to 108,984 KiB on the same 64 inputs. Both HTML and JSON
 matched. The Python gate passed 930 tests at 7e17d619a8 in
 `dark-auto-python54` before this change.
 
+Main CTest 80 automatically replayed Defense to recover Amulet. A
+diagnostic screenshot timeout then masked the retryable approach
+timeout in Drain. Run 817 injected both failures on the first attempt
+using a private wrapper. Both were logged, the retry reason was the
+original movement error, and Drain verified on attempt two from the
+same Sponsor save. Engine errors still cancel retries.
+
 Main CTest 79 verified 49 chapters. Jauffre’s Spies topic shifted
 below Mehrunes Dagon. Runs 813 and 814 reached Steffan, whose list
 also wrapped Cloud Ruler Temple. Using the layout revealed by the
