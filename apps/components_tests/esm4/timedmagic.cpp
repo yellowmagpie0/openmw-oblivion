@@ -120,6 +120,60 @@ namespace
         }
     }
 
+    TEST_F(TimedApplications, RecastingAScrollRefreshesOnlyThatBookAndKeepsBothAttributes)
+    {
+        const auto book = ESM::FormKey::content("Oblivion.esm", 0x790b3);
+        const SpellEffect burst[] = {
+            { ESM::fourCC("FOAT"), 100, 0, 5, SpellEffect::Self, AV::Strength, {} },
+            { ESM::fourCC("FOAT"), 100, 0, 5, SpellEffect::Self, AV::Endurance, {} },
+            { ESM::fourCC("SHLD"), 100, 0, 5, SpellEffect::Self, AV::Health, {} },
+        };
+        const SpellEffect potion[] = { { ESM::fourCC("FOAT"), 3, 0, 12, 0, AV::Strength, {} } };
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Potion, potion));
+        ASSERT_TRUE(applyTimedMagic(mActor, book, MagicOrigin::Scroll, burst));
+        advanceTimedMagic(mActor, 3.f, false);
+        ASSERT_TRUE(applyTimedMagic(mActor, book, MagicOrigin::Scroll, burst));
+        ASSERT_EQ(mActor.mTimedMagic.size(), 4u);
+        for (std::size_t i = 0; i < std::size(burst); ++i)
+        {
+            const auto& effect = mActor.mTimedMagic[i + 1];
+            EXPECT_EQ(effect.mSource, book);
+            EXPECT_EQ(effect.mElapsed, 0.f);
+            EXPECT_TRUE(matchesScrollEffect(effect, burst[i]));
+        }
+        EXPECT_FALSE(matchesScrollEffect(mActor.mTimedMagic[1], burst[1]));
+        EXPECT_EQ(maximum(AV::Strength), 103);
+        EXPECT_EQ(maximum(AV::Endurance), 100);
+        EXPECT_EQ(maximum(AV::DefendBonus), 100);
+        advanceTimedMagic(mActor, 4.f, false);
+        EXPECT_EQ(maximum(AV::Strength), 103);
+        advanceTimedMagic(mActor, 1.f, false);
+        EXPECT_EQ(maximum(AV::Strength), 3);
+        EXPECT_EQ(maximum(AV::Endurance), 0);
+        EXPECT_EQ(maximum(AV::DefendBonus), 0);
+        EXPECT_EQ(activePotionCount(mActor), 1);
+    }
+
+    TEST_F(TimedApplications, ScrollValidationDistinguishesBinaryEffectsFromInstantCures)
+    {
+        const SpellEffect effects[] = {
+            { ESM::fourCC("WABR"), 0, 0, 15, SpellEffect::Self, AV::WaterBreathing, {} },
+            { ESM::fourCC("CUPO"), 0, 0, 0, SpellEffect::Self, AV::Health, {} },
+        };
+        const auto book = ESM::FormKey::content("Oblivion.esm", 0x888ef);
+        ASSERT_TRUE(applyTimedMagic(mActor, book, MagicOrigin::Scroll, effects));
+        ASSERT_EQ(mActor.mTimedMagic.size(), 1u);
+        auto saved = mActor.mTimedMagic.front();
+        EXPECT_TRUE(matchesScrollEffect(saved, effects[0]));
+        saved.mMagnitude = 2;
+        EXPECT_FALSE(matchesScrollEffect(saved, effects[0]));
+        saved.mCode = effects[1].mId;
+        saved.mActorValue = 0;
+        saved.mDuration = 1;
+        saved.mMagnitude = 1;
+        EXPECT_FALSE(matchesScrollEffect(saved, effects[1]));
+    }
+
     TEST_F(TimedApplications, MixtureAppliesAndExpiresEveryContributionOnce)
     {
         const std::array<SpellEffect, 3> effects{ {

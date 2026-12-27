@@ -210,6 +210,7 @@ namespace MWWorld
     std::optional<ESM::FormKey> resolveOblivionScrollChameleon(const ESMStore& store, const ESM4::Book& book);
     bool supportsOblivionFrostShell(const ESMStore& store, const ESM4::Book& book);
     bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book);
+    const ESM4::Enchantment* resolveOblivionTimedScroll(const ESMStore& store, const ESM4::Book& book);
     // The menu can inspect and ready an enchanted scroll even when its
     // effect combination cannot be released by the current caster.
     const ESM4::Enchantment* resolveOblivionScrollEnchantment(const ESMStore& store, const ESM4::Book& book);

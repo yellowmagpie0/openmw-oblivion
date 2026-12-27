@@ -76,6 +76,7 @@
 #include <components/esm4/loadbook.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <games/oblivion/rules/ingredientuse.hpp>
+#include <games/oblivion/rules/magicapplication.hpp>
 
 namespace MWWorld
 {
@@ -1009,9 +1010,31 @@ namespace MWWorld
             && definition->mData->mResistanceActorValue == ESM4::EffectProfile::NoResistance;
     }
 
+    const ESM4::Enchantment* resolveOblivionTimedScroll(const ESMStore& store, const ESM4::Book& book)
+    {
+        if (!book.mScriptId.isZeroOrUnset())
+            return nullptr;
+        const auto* enchantment = resolveOblivionScrollEnchantment(store, book);
+        if (!enchantment)
+            return nullptr;
+        // Chameleon and Frost Shell have their own saved timers and stricter
+        // effect profiles. Never fall back to a second owner for either.
+        for (const auto& effect : enchantment->mEffects)
+        {
+            if (effect.mRange != ESM4::SpellEffect::Self || effect.mArea || !ESM4::supportsTimedMagic(effect)
+                || effect.mId == ESM::fourCC("CHML") || effect.mId == ESM::fourCC("FRSH"))
+                return nullptr;
+            const auto* definition = ingredientEffectDefinition(store, effect.mId);
+            if (!definition || !definition->mData || !(definition->mData->mFlags & ESM4::EffectProfile::AllowSelf))
+                return nullptr;
+        }
+        return enchantment;
+    }
+
     bool supportsOblivionSelfScroll(const ESMStore& store, const ESM4::Book& book)
     {
-        return supportsOblivionFrostShell(store, book) || resolveOblivionScrollChameleon(store, book).has_value();
+        return supportsOblivionFrostShell(store, book) || resolveOblivionScrollChameleon(store, book)
+            || resolveOblivionTimedScroll(store, book);
     }
 
     bool supportsOblivionScrollCast(const ESMStore& store, const ESM4::Book& book)

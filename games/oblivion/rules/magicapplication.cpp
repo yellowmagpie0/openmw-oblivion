@@ -142,6 +142,20 @@ namespace ESM4
             && effect.mMagnitude <= 65535 && effect.mDuration <= 65535;
     }
 
+    bool matchesScrollEffect(const TimedMagic& saved, const SpellEffect& effect)
+    {
+        if (saved.mOrigin != MagicOrigin::Scroll || saved.mCode != effect.mId || !supportsTimedMagic(effect))
+            return false;
+        const auto op = operation(effect.mId, effect.mActorValue);
+        if (op.mAction == Action::CureDisease || op.mAction == Action::CureParalysis || op.mAction == Action::CurePoison
+            || op.mAction == Action::Dispel || (op.mAction == Action::Restore && !effect.mDuration))
+            return false;
+        // EFIT may carry an unused actor value. The save stores the actual
+        // recipient field (e.g. DefendBonus for Shield).
+        return saved.mActorValue == op.mTarget && saved.mDuration == std::max(1u, effect.mDuration)
+            && saved.mMagnitude > 0 && saved.mMagnitude == (op.mBinary ? 1u : effect.mMagnitude);
+    }
+
     bool isInstantEquipmentDamage(const SpellEffect& effect)
     {
         return (effect.mId == fourCC("DIWE") || effect.mId == fourCC("DIAR"))
@@ -238,7 +252,7 @@ namespace ESM4
         if (effects.empty() || !std::ranges::all_of(effects, supportsTimedMagic)
             || !std::isfinite(strength) || strength < 0.f)
             return false;
-        if (origin == MagicOrigin::Spell || origin == MagicOrigin::Apparel)
+        if (origin == MagicOrigin::Spell || origin == MagicOrigin::Scroll || origin == MagicOrigin::Apparel)
             removeTimedMagic(recipient, source, origin);
         const auto application = nextApplication(recipient);
         for (const auto& entry : effects)

@@ -13,6 +13,7 @@
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <games/oblivion/world/oblivionhealthability.hpp>
+#include <games/oblivion/world/magicitems.hpp>
 
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
@@ -1040,6 +1041,8 @@ namespace MWWorld
         const auto* book = world.getStore().get<ESM4::Book>().search(scroll);
         if (!cast || cast->mSpell != scroll || cast->mReleased || cast->mCost != 0
             || !life || life->mPhase != ESM4::ActorLifePhase::Alive || !current || !book) return false;
+        if (const auto* enchantment = resolveOblivionTimedScroll(world.getStore(), *book))
+            return applyPlayerMagic(*native, world.getPlayerPtr(), scroll, ESM4::MagicOrigin::Scroll, enchantment->mEffects);
         auto values = *current;
         if (supportsOblivionFrostShell(world.getStore(), *book))
         {

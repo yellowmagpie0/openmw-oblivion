@@ -6,6 +6,7 @@
 #include "oblivioninventoryidentity.hpp"
 
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/weaponpoison.hpp>
 
@@ -131,6 +132,15 @@ namespace MWWorld
     {
         using Origin = ESM4::MagicOrigin;
         std::vector<ESM4::SpellEffect> effects;
+        if (effect.mOrigin == Origin::Scroll)
+        {
+            const auto* book = store.search<ESM4::Book>(effect.mSource);
+            const auto* scroll = book ? resolveOblivionTimedScroll(store, *book) : nullptr;
+            if (!scroll || std::ranges::none_of(scroll->mEffects,
+                    [&](const auto& entry) { return ESM4::matchesScrollEffect(effect, entry); }))
+                throw std::invalid_argument("Saved scroll effect no longer resolves: " + effect.mSource.serialize());
+            return;
+        }
         if (effect.mOrigin == Origin::Potion || effect.mOrigin == Origin::Poison)
             effects = mixtureEffects(store, effect.mSource, effect.mOrigin == Origin::Poison, incoming);
         else if (const auto id = OblivionInventory::sharedId(effect.mSource))
@@ -152,12 +162,6 @@ namespace MWWorld
         {
             if (const auto* ingredient = store.search<ESM4::Ingredient>(effect.mSource))
                 effects = ingredient->mEffects;
-        }
-        else if (effect.mOrigin == Origin::Scroll)
-        {
-            if (const auto* book = store.search<ESM4::Book>(effect.mSource))
-                if (const auto* enchantment = store.get<ESM4::Enchantment>().search(book->mEnchantment))
-                    effects = enchantment->mEffects;
         }
         else if (const auto* enchantment = store.search<ESM4::Enchantment>(effect.mSource))
             effects = enchantment->mEffects;

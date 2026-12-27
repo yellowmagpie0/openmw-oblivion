@@ -8,6 +8,7 @@
 #include <components/esm3/loadbook.hpp>
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
+#include "games/oblivion/world/magicitems.hpp"
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
@@ -986,6 +987,63 @@ TEST(OblivionCombatMagicStore, ChameleonDoesNotSubstituteTargetDamagingOrDeleted
     fixture.load("oblivion.esm", {}, {chameleonBook(), chameleonEnchantment(), chameleonDefinition()});
     fixture.load("patch.esp", {"oblivion.esm"}, {record(ESM4::REC_ENCH, 0x5b044, {}, true)});
     EXPECT_FALSE(resolveChameleon(fixture));
+}
+
+TEST(OblivionCombatMagicStore, SelfScrollRequiresEveryEffectAndRestoresFromTheBookAfterConsumption)
+{
+    const auto book = record(ESM4::REC_BOOK, 0x790b3,
+        sub(ESM::fourCC("DATA"), bytes(std::uint8_t{ 1 }) + bytes(std::int8_t{ -1 }) + bytes(0u) + bytes(.1f))
+        + sub(ESM::fourCC("ENAM"), bytes(0x790b4u)));
+    const auto effect = [](unsigned code, unsigned value, unsigned area = 0) {
+        return sub(ESM::fourCC("EFID"), bytes(code))
+            + sub(ESM::fourCC("EFIT"), bytes(code) + bytes(100u) + bytes(area) + bytes(5u) + bytes(0u) + bytes(value));
+    };
+    const auto definition = [](unsigned id, unsigned code, unsigned flags) {
+        return record(ESM4::REC_MGEF, id, sub(ESM::fourCC("EDID"), bytes(code) + '\0')
+            + sub(ESM::fourCC("DATA"), bytes(flags) + bytes(1.f) + bytes(0u)
+                + bytes(0u) + bytes(-1) + std::string(44, '\0')));
+    };
+    const auto fortify = ESM::fourCC("FOAT");
+    const auto shield = ESM::fourCC("SHLD");
+    const auto enchantment = [&](unsigned area) {
+        return record(ESM4::REC_ENCH, 0x790b4,
+            sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(0u) + bytes(0u) + bytes(0u))
+            + effect(fortify, ESM4::AV::Strength) + effect(fortify, ESM4::AV::Endurance)
+            + effect(shield, ESM4::AV::Health, area));
+    };
+    const auto key = ESM::FormKey::content("Oblivion.esm", 0x790b3);
+    Fixture fixture;
+    auto& store = fixture.mStore;
+    fixture.load("oblivion.esm", {}, { book, enchantment(0), definition(0x1001, fortify, 0x101c72) });
+    const auto ready = [&] { return MWMechanics::resolvePlayerScrollCast(store, *store.search<ESM4::Book>(key)); };
+    ASSERT_TRUE(store.search<ESM4::Book>(key));
+    EXPECT_FALSE(ready());
+    fixture.load("patch.esp", { "oblivion.esm" }, { definition(0x1002, shield, 0x1001c7a) });
+    const auto cast = ready();
+    ASSERT_TRUE(cast);
+    EXPECT_FALSE(cast->mAimed);
+    EXPECT_FALSE(cast->mTouch);
+    EXPECT_EQ(cast->mCost, 0);
+    const auto* resolved = MWWorld::resolveOblivionTimedScroll(store, *store.search<ESM4::Book>(key));
+    ASSERT_TRUE(resolved);
+    ESM4::RuntimeActorValues actor;
+    actor.mActor = ESM::FormKey::dynamic("player", 1);
+    actor.mOwner = ESM4::ActorValueOwner::Player;
+    ASSERT_TRUE(ESM4::applyTimedMagic(actor, key, ESM4::MagicOrigin::Scroll, resolved->mEffects));
+    ASSERT_EQ(actor.mTimedMagic.size(), 3u);
+    for (const auto& saved : actor.mTimedMagic)
+        EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, saved, nullptr));
+    auto changed = actor.mTimedMagic.front();
+    changed.mActorValue = ESM4::AV::Luck;
+    EXPECT_THROW(MWWorld::validatePlayerMagic(store, changed, nullptr), std::invalid_argument);
+    changed = actor.mTimedMagic.front();
+    changed.mDuration += 1.f;
+    EXPECT_THROW(MWWorld::validatePlayerMagic(store, changed, nullptr), std::invalid_argument);
+    fixture.load("other.esm", { "oblivion.esm" }, { enchantment(3) });
+    EXPECT_FALSE(ready());
+    EXPECT_THROW(MWWorld::validatePlayerMagic(store, actor.mTimedMagic.front(), nullptr), std::invalid_argument);
+    fixture.load("final.esp", { "oblivion.esm" }, { enchantment(0), definition(0x1001, fortify, 0x101c62) });
+    EXPECT_FALSE(ready());
 }
 
 TEST(OblivionCombatMagicStore, FrostShellRequiresItsWinningRecoverableSelfEffect)
