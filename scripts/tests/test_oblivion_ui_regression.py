@@ -13,7 +13,8 @@ class OblivionUiReplayTest(unittest.TestCase):
         class Patch:
             width = height = 1
 
-            def __init__(self, color):
+            def __init__(self, name, color):
+                self.name = name
                 self.color = color
 
             def load(self):
@@ -26,14 +27,17 @@ class OblivionUiReplayTest(unittest.TestCase):
             tinted = name in ("wait", "stats", "inventory", "magic", "pause") and box[1] == 24
             if (name, box[1]) == fault:
                 tinted = not tinted
-            return Patch((142, 121, 82) if tinted else (100, 100, 109))
+            return Patch(name, (142, 121, 82) if tinted else (100, 100, 109))
+
+        def coverage(region):
+            return 0.0 if region.name in ("reload", "wait-cancel") else 0.9
 
         for fault, failure in ((("stats", 24), "stats background tint"),
                                (("wait-cancel", 24), "wait-cancel background tint"),
                                (("inventory", 288), "character preview on inventory")):
             with self.subTest(fault=fault), mock.patch.object(ui, "_screen_crop", return_value=sample), \
                     mock.patch.object(ui, "_difference", return_value=30), \
-                    mock.patch.object(ui, "_parchment_fraction", side_effect=[0.8, 0.0, 0.9, 0.9, 0.0]), \
+                    mock.patch.object(ui, "_parchment_fraction", side_effect=coverage), \
                     self.assertRaisesRegex(ValueError, failure):
                 ui.inspect_pages(Path(), "wide", True)
 
@@ -91,10 +95,13 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertEqual(screens[1:3], ["title.png", "continue.png" if resume else "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)
                     self.assertEqual("reload.png" in screens, resume)
-                    self.assertEqual(screens[-10:-7], ["wait.png", "wait-max.png", "wait-cancel.png"])
+                    start = screens.index("wait.png")
                     self.assertIn("TES4 UI text check: menu=sleepwaitmenu labels=[1-9]", run["expected_log"])
-                    self.assertEqual(screens[-7:], [f"{page}.png" for page in
-                                     ("stats", "inventory", "magic", "map", "journal", "pause", "quit")])
+                    self.assertIn("TES4 UI text check: menu=videodisplaymenu labels=[1-9]", run["expected_log"])
+                    self.assertEqual(screens[start:], [f"{page}.png" for page in (
+                        "wait", "wait-max", "wait-cancel", "stats", "inventory", "magic", "map", "journal",
+                        "pause", "options", "gameplay", "video", "resolutions", "resolutions-back", "audio",
+                        "controls", "bindings", "gamepad", "quit")])
                     self.assertIn("Quitting peacefully", run["expected_log"])
 
     def test_reject_incomplete_and_wrong_character_saves(self):

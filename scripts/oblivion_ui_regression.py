@@ -50,7 +50,9 @@ def build_scenario(profile: str, resume: bool) -> dict:
     actions = []
     expected = ["Selected game profile: oblivion", "Quitting peacefully"]
     creation = () if resume else ("racesexmenu", "texteditmenu", "questaddedmenu")
-    expected.extend(text_checks("mainmenu", "loadingmenu", "messagemenu", "pausemenu", "sleepwaitmenu", *creation))
+    expected.extend(text_checks("mainmenu", "loadingmenu", "messagemenu", "pausemenu", "sleepwaitmenu",
+                                "optionsmenu", "gameplaymenu", "videomenu", "videodisplaymenu",
+                                "audiomenu", "controlsmenu", *creation))
     zoom = min(width / 1280, height / 960)
 
     def wait(pattern):
@@ -133,6 +135,35 @@ def build_scenario(profile: str, resume: bool) -> dict:
         wait("'Quicksave' is saved")
     key("Escape")
     snap("pause")
+    # Keep the pointer off the index. Otherwise the option directly
+    # underneath the pause button can take focus as the panel opens.
+    actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
+    delay(0.3)
+    for _ in range(3):
+        key("Down")
+    key("Return")
+    snap("options")
+    for page in ("gameplay", "video", "audio", "controls"):
+        if page != "gameplay":
+            key("Down")
+        key("Return")
+        snap(page)
+        if page == "video":
+            key("Return")
+            snap("resolutions")
+            key("Up")
+            snap("resolutions-back")
+            key("Escape")
+        if page == "controls":
+            key("Down")
+            key("Down")
+            key("Return")
+            snap("bindings")
+            key("Right")
+            snap("gamepad")
+            key("Escape")
+        key("Escape")
+    key("Escape")
     click(width / zoom / 2, 636)
     snap("quit")
     key("Up")
@@ -359,6 +390,10 @@ def inspect_pages(folder: Path, profile: str, resume: bool) -> dict:
         parchment(name, (-279, 335, 279, 600), 0.70, centered=True)
     different("wait", "wait-max", (-187, 388, -127, 435), True)
     parchment("wait-cancel", center, 0, 0.15, centered=True)
+    for name in ("options", "gameplay", "video", "resolutions", "audio", "controls", "bindings", "gamepad"):
+        parchment(name, (-200, 281, 200, 652), 0.5, centered=True)
+    different("resolutions", "resolutions-back", (-90, 653, 74, 716), True)
+    different("bindings", "gamepad", (-108, 198, 108, 253), True)
     # Sample a strip of the prison wall clear of the paper and avatar.
     for name in ("wait", "stats", "inventory", "magic", "pause", "wait-cancel", "reload" if resume else "quest"):
         tinted = name in ("wait", "stats", "inventory", "magic", "pause")
