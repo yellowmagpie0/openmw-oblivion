@@ -62,7 +62,8 @@ namespace MWWorld::SpellRules
     std::optional<OblivionTargetDamage> resolveUtilityProjectile(
         const ESM4::EffectSetting& definition, const ESM4::SpellEffect& effect, std::uint8_t resistance);
     std::optional<OblivionTargetDamage> resolveOpenProjectile(const ESMStore& store, const ESM4::SpellEffect& effect);
-    const ESM4::Enchantment* resolveTouchScroll(const ESMStore& store, const ESM4::Book& book);
+    const ESM4::Enchantment* resolveDeliveredScroll(const ESMStore& store, const ESM4::Book& book, unsigned range);
+    bool supportsCharmDelivery(const ESMStore& store, const ESM4::SpellEffect& effect);
     bool hasDemoralize(const ESM4::RuntimeReferenceState& reference);
     std::optional<AccessionSummon> readAccessionSummon(const ESM4::RuntimeReferenceState& reference);
     const ESM4::Enchantment* resolveSingleScrollEnchantment(const ESMStore& store, const ESM4::Book& book);

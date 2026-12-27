@@ -782,7 +782,7 @@ namespace MWWorld
 
         const ESM4::EffectSetting* charmDefinition(const ESMStore& store, const ESM4::SpellEffect& effect)
         {
-            if (effect.mId != ESM::fourCC("CHRM") || effect.mArea || effect.mActorValue != ESM4::AV::Personality
+            if (effect.mId != ESM::fourCC("CHRM") || effect.mActorValue != ESM4::AV::Personality
                 || effect.mScriptEffect) return nullptr;
             const auto* definition = ingredientEffectDefinition(store, effect.mId);
             if (!definition || !definition->mData) return nullptr;
@@ -796,7 +796,7 @@ namespace MWWorld
         std::optional<OblivionTargetDamage> resolveCharmProjectile(
             const ESMStore& store, const ESM4::SpellEffect& effect)
         {
-            if (!effect.mMagnitude || !effect.mDuration || effect.mRange != ESM4::SpellEffect::Target) return {};
+            if (!effect.mMagnitude || !effect.mDuration || effect.mArea || effect.mRange != ESM4::SpellEffect::Target) return {};
             const auto* definition = charmDefinition(store, effect);
             return definition ? resolveUtilityProjectile(*definition, effect, ESM4::AV::ResistMagic) : std::nullopt;
         }
@@ -1101,8 +1101,8 @@ namespace MWWorld
     {
         return resolveOblivionScrollProjectile(store, book) || supportsOblivionSelfScroll(store, book)
             || resolveOblivionTouchMagickaDamageScroll(store, book)
-            || resolveTouchScroll(store, book)
-            || resolveOblivionTimedScroll(store, book, ESM4::SpellEffect::Target);
+            || resolveDeliveredScroll(store, book, ESM4::SpellEffect::Touch)
+            || resolveDeliveredScroll(store, book, ESM4::SpellEffect::Target);
     }
 
     std::string describeOblivionScroll(MWBase::World& world, const ConstPtr& item)

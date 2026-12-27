@@ -1357,8 +1357,32 @@ namespace MWWorld
             }
             for (const auto& ptr : areaRecipients(world.getStore(), cell, position, radius, direct, caster))
             {
-                if (!combat.findActorValues(ptr.getCellRef().getFormKey()))
+                const auto target = ptr.getCellRef().getFormKey();
+                if (!combat.findActorValues(target))
                     continue;
+                if (effect.mId == ESM::fourCC("CHRM"))
+                {
+                    const float resistance = combat.getNonPlayerValue(ptr, ESM4::AV::ResistMagic);
+                    const float magnitude = effect.mMagnitude * std::min(1.f, power)
+                        * (1.f - std::clamp(resistance * .01f, 0.f, 1.f));
+                    if (magnitude <= 0)
+                        continue;
+                    const OblivionCharm charm{ source, ESM::FormKey::dynamic("player", 1), magnitude, 0 };
+                    auto& snapshot = world.runtimeStorage()->mSnapshots.mActive;
+                    if (!snapshot)
+                        snapshot = std::make_unique<ESM4::RuntimeState>(Game::captureRuntimeState(world));
+                    if (auto* recipient = Game::findSavedReference(world, target))
+                        writeOblivionCharm(*recipient, charm);
+                    else
+                        snapshot->mReferences = prepareCharmRecipient(
+                            *snapshot, target, charm, [&] { return Game::captureRuntimeState(world); });
+                    if (const auto& index = world.runtimeStorage()->mReferenceEffects)
+                        index->invalidate();
+                    Log(Debug::Info) << "M16 Charm applied: target=" << target.serialize()
+                                     << " caster=" << charm.mCaster.serialize() << " magnitude=" << magnitude
+                                     << " duration=" << effect.mDuration;
+                    continue;
+                }
                 auto adjusted = effect;
                 if (ESM4::harmfulMagic(effect.mId))
                 {
@@ -2426,14 +2450,15 @@ namespace MWWorld
             {
                 const auto* spell = gameWorld.mStore.get<ESM4::Spell>().search(effect.mSource);
                 const auto* book = gameWorld.mStore.get<ESM4::Book>().search(effect.mSource);
-                const auto scroll = book ? resolveOblivionScrollProjectile(gameWorld.mStore, *book) : std::nullopt;
-                const bool validSource = (spell && (supportsOblivionCaptivate(gameWorld.mStore, *spell)
-                        || resolveOblivionVoiceOfEmperor(gameWorld.mStore, *spell)))
-                    || (scroll && scroll->mEffectCode == ESM::fourCC("CHRM"));
+                const auto* scroll = book ? resolveSingleScrollEnchantment(gameWorld.mStore, *book) : nullptr;
+                const auto* source = scroll ? &scroll->mEffects.front()
+                    : spell && spell->mData && spell->mEffects.size() == 1 && !(spell->mFlags & ESM4::Rec_Deleted)
+                        && (spell->mData->mType == ESM4::SpellData::Spell || resolveOblivionVoiceOfEmperor(gameWorld.mStore, *spell))
+                    ? &spell->mEffects.front() : nullptr;
                 const auto actor = std::find_if(state.mNativeActorValues.begin(), state.mNativeActorValues.end(),
                     [&](const auto& values) { return values.mActor == reference.mKey; });
-                if (!validSource || effect.mElapsed >= charmDuration(gameWorld.mStore, effect.mSource)
-                    || effect.mMagnitude > (spell ? spell->mEffects.front().mMagnitude : scroll->mMagnitude)
+                if (!source || !supportsCharmDelivery(gameWorld.mStore, *source)
+                    || effect.mElapsed >= source->mDuration || effect.mMagnitude > source->mMagnitude
                     || actor == state.mNativeActorValues.end() || actor->mBase != reference.mBase
                     || (!gameWorld.mStore.get<ESM4::Npc>().search(reference.mBase)
                         && !gameWorld.mStore.get<ESM4::Creature>().search(reference.mBase)))

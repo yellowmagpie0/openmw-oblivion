@@ -873,7 +873,7 @@ namespace MWWorld
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_SPEL)) return false;
         const auto& effect = spell.mEffects.front();
         return effect.mMagnitude && effect.mDuration
-            && effect.mRange == ESM4::SpellEffect::Touch && charmDefinition(store, effect);
+            && !effect.mArea && effect.mRange == ESM4::SpellEffect::Touch && charmDefinition(store, effect);
     }
 
     std::optional<OblivionTargetDamage> resolveOblivionOpenSpell(const ESMStore& store, const ESM4::Spell& spell)
@@ -904,17 +904,31 @@ namespace MWWorld
         return definition ? resolveUtilityProjectile(*definition, effect, 0) : std::nullopt;
     }
 
-    const ESM4::Enchantment* SpellRules::resolveTouchScroll(const ESMStore& store, const ESM4::Book& book)
+    bool SpellRules::supportsCharmDelivery(const ESMStore& store, const ESM4::SpellEffect& effect)
+    {
+        if (!effect.mMagnitude || !effect.mDuration)
+            return false;
+        const auto* definition = charmDefinition(store, effect);
+        return definition && (effect.mRange == ESM4::SpellEffect::Touch
+            || (effect.mRange == ESM4::SpellEffect::Target
+                && resolveUtilityProjectile(*definition, effect, ESM4::AV::ResistMagic)));
+    }
+
+    const ESM4::Enchantment* SpellRules::resolveDeliveredScroll(
+        const ESMStore& store, const ESM4::Book& book, unsigned range)
     {
         if (const auto* scroll = resolveSingleScrollEnchantment(store, book))
         {
+            const auto& effect = scroll->mEffects.front();
+            if (effect.mRange != range)
+                return nullptr;
             // Open Very Hard Lock has a one-foot contact effect, even though
             // the spellmaking definition only offers target delivery.
-            const auto& effect = scroll->mEffects.front();
-            if (effect.mRange == ESM4::SpellEffect::Touch && openDefinition(store, effect))
+            if ((range == ESM4::SpellEffect::Touch && openDefinition(store, effect))
+                || supportsCharmDelivery(store, effect))
                 return scroll;
         }
-        return resolveOblivionTimedScroll(store, book, ESM4::SpellEffect::Touch);
+        return resolveOblivionTimedScroll(store, book, range);
     }
 
     void writeOblivionCharm(ESM4::RuntimeReferenceState& reference, const std::optional<OblivionCharm>& effect)

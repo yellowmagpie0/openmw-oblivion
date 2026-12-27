@@ -1563,14 +1563,14 @@ TEST(OblivionMagicContent, DementiaBlessingUsesWinningAreaDemoralize)
         fixture.mStore, *fixture.mStore.get<ESM4::Spell>().search(key)));
 }
 
-TEST(OblivionMagicContent, BeguileScrollRequiresWinningTargetCharmWithAuthoredDuration)
+TEST(OblivionMagicContent, BeguileScrollFollowsWinningTouchAndAreaCharmDelivery)
 {
     constexpr auto charm = ESM::fourCC("CHRM");
-    const auto enchantment = [&](std::uint32_t duration, std::uint32_t range) {
+    const auto enchantment = [&](std::uint32_t duration, std::uint32_t range, unsigned area = 0) {
         return record(ESM4::REC_ENCH, 0x148af,
             sub(ESM::fourCC("ENIT"), bytes(0u) + bytes(291u) + bytes(291u) + bytes(0u))
             + sub(ESM::fourCC("EFID"), bytes(charm))
-            + sub(ESM::fourCC("EFIT"), bytes(charm) + bytes(30u) + bytes(0u)
+            + sub(ESM::fourCC("EFIT"), bytes(charm) + bytes(30u) + bytes(area)
                 + bytes(duration) + bytes(range) + bytes(6u)));
     };
     const auto book = record(ESM4::REC_BOOK, 0x150b9,
@@ -1592,8 +1592,20 @@ TEST(OblivionMagicContent, BeguileScrollRequiresWinningTargetCharmWithAuthoredDu
     EXPECT_EQ(resolved->mResistanceActorValue, 64);
     fixture.load("patch.esp", {"oblivion.esm"}, {enchantment(30, 2)});
     EXPECT_TRUE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
+    fixture.load("other.esm", {"oblivion.esm"}, {enchantment(20, 2, 20)});
+    EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
+    const auto area = MWMechanics::resolvePlayerScrollCast(fixture.mStore, *scroll);
+    ASSERT_TRUE(area);
+    EXPECT_TRUE(area->mAimed);
+    EXPECT_TRUE(MWWorld::altarProjectile(fixture.mStore, key));
     fixture.load("final.esp", {"oblivion.esm", "patch.esp"}, {enchantment(20, 1)});
     EXPECT_FALSE(MWWorld::resolveOblivionScrollProjectile(fixture.mStore, *scroll));
+    EXPECT_FALSE(MWWorld::altarProjectile(fixture.mStore, key));
+    const auto touch = MWMechanics::resolvePlayerScrollCast(fixture.mStore, *scroll);
+    ASSERT_TRUE(touch);
+    EXPECT_TRUE(touch->mTouch);
+    EXPECT_FALSE(touch->mAimed);
+    EXPECT_EQ(touch->mCost, 0);
 }
 
 TEST(OblivionMagicContent, BeguileCharmKeepsTheScrollSourceAndUsesItsOwnExpiration)

@@ -75,9 +75,9 @@ namespace MWMechanics
     {
         PlayerSpellCast result;
         result.mAimed = MWWorld::resolveOblivionScrollProjectile(store, scroll)
-            || MWWorld::resolveOblivionTimedScroll(store, scroll, ESM4::SpellEffect::Target);
+            || MWWorld::SpellRules::resolveDeliveredScroll(store, scroll, ESM4::SpellEffect::Target);
         result.mTouch = MWWorld::resolveOblivionTouchMagickaDamageScroll(store, scroll)
-            || MWWorld::SpellRules::resolveTouchScroll(store, scroll);
+            || MWWorld::SpellRules::resolveDeliveredScroll(store, scroll, ESM4::SpellEffect::Touch);
         if (!result.mAimed && !result.mTouch && !MWWorld::supportsOblivionSelfScroll(store, scroll))
             return std::nullopt;
         return result;
