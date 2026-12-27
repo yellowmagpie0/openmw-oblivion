@@ -1,11 +1,10 @@
 #include "statspage.hpp"
 #include "characterdata.hpp"
+#include "playerstatistics.hpp"
 
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
-#include <games/oblivion/rules/playermiscstats.hpp>
-#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -35,7 +34,7 @@ namespace Oblivion::Ui
             std::array<CharacterField, sAttributes.size()> mAttributes;
             std::vector<CharacterSkill> mSkills;
             std::vector<FactionRank> mFactions;
-            std::vector<std::pair<std::string, int>> mMisc;
+            PlayerStatistics mMisc;
             int mMajors = 0;
 
             void summary(MWWorld::World& world)
@@ -84,34 +83,6 @@ namespace Oblivion::Ui
                 }
             }
 
-            void miscellaneous(MWWorld::World& world)
-            {
-                mMisc.clear();
-                const auto& store = world.getStore();
-                const auto* scripts = MWWorld::scriptHost(world);
-                if (!scripts)
-                    return;
-                const auto add = [&](std::string label, std::int64_t value) {
-                    if (!label.empty())
-                        mMisc.emplace_back(std::move(label), value);
-                };
-                const auto* combat = MWMechanics::combatService(world);
-                const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
-                if (values && values->mReputation)
-                {
-                    add(textSetting(store, "sMiscFame"), values->mReputation->mFame);
-                    add(textSetting(store, "sMiscInfamy"), values->mReputation->mInfamy);
-                }
-                // Some localized masters only override a subset of the
-                // executable's strings. Never display internal record keys.
-                add(textSetting(store, "sMiscNumPlacesDiscovered"), scripts->playerMiscStat(ESM4::MiscStat::PlacesFound));
-                add(mView->string("_skills"), scripts->playerMiscStat(ESM4::MiscStat::SkillIncreases));
-                add(mView->string("_books"), scripts->playerMiscStat(ESM4::MiscStat::BooksRead));
-                add(mView->string("_skills") + " / " + mView->string("_books"),
-                    scripts->playerMiscStat(ESM4::MiscStat::SkillBooksLearned));
-                add(textSetting(store, "sMiscMurders"), scripts->playerMiscStat(ESM4::MiscStat::Murders));
-            }
-
             void populate() override
             {
                 leave();
@@ -144,7 +115,7 @@ namespace Oblivion::Ui
                         mCount = static_cast<int>(mFactions.size());
                         break;
                     case 5:
-                        miscellaneous(world);
+                        mMisc = playerStatistics(world, *mView);
                         useList(14, "stat_p5_scroll_bar", "misc");
                         mCount = static_cast<int>(mMisc.size());
                         break;
@@ -278,6 +249,19 @@ namespace Oblivion::Ui
 
             bool key(MyGUI::KeyCode code, bool repeat) override
             {
+                // The last tab has no selectable rows. Scroll the viewport
+                // immediately, including on the first D-pad press.
+                if (mTab == 5)
+                {
+                    using Key = MyGUI::KeyCode;
+                    if (code == Key::ArrowUp || code == Key::ArrowDown)
+                        scroll(code == Key::ArrowUp ? -1 : 1);
+                    else if (code == Key::PageUp || code == Key::PageDown)
+                        scroll(code == Key::PageUp ? -mRows : mRows);
+                    else
+                        return ListPanel::key(code, repeat);
+                    return true;
+                }
                 if (mTab < 3 && (code == MyGUI::KeyCode::ArrowUp || code == MyGUI::KeyCode::ArrowDown))
                 {
                     mSelected = std::clamp(mSelected + (code == MyGUI::KeyCode::ArrowUp ? -1 : 1), 0, mCount - 1);

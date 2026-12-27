@@ -13,10 +13,45 @@
 namespace ESM4
 {
     inline constexpr std::string_view PlayerMiscStatPrefix = "pc_misc_stat.";
-    // Selected GetPCMiscStat indices. Keep the numeric suffixes of existing save keys.
+    // GetPCMiscStat indices, also used as the numeric suffixes of save keys.
+    // The statistics page skips slots 1 and 23 in the player counter array.
     namespace MiscStat
     {
-        enum Index { SkillIncreases = 2, PlacesFound = 7, BooksRead = 17, SkillBooksLearned = 18, Murders = 32 };
+        enum Index
+        {
+            DaysJailed = 0,
+            SkillIncreases = 2,
+            TrainingSessions = 3,
+            LargestBounty = 4,
+            CreaturesKilled = 5,
+            PeopleKilled = 6,
+            PlacesFound = 7,
+            LocksPicked = 8,
+            PicksBroken = 9,
+            SoulsTrapped = 10,
+            IngredientsEaten = 11,
+            PotionsMade = 12,
+            GatesShut = 13,
+            HorsesOwned = 14,
+            HousesOwned = 15,
+            StoresInvestedIn = 16,
+            BooksRead = 17,
+            SkillBooksLearned = 18,
+            ArtifactsFound = 19,
+            HoursSlept = 20,
+            HoursWaited = 21,
+            DaysAsVampire = 22,
+            PeopleFedOn = 24,
+            JokesTold = 25,
+            DiseasesContracted = 26,
+            NirnrootsFound = 27,
+            Thefts = 28,
+            PocketsPicked = 29,
+            Trespasses = 30,
+            Assaults = 31,
+            Murders = 32,
+            HorsesStolen = 33
+        };
     }
     inline constexpr std::int32_t PlayerMiscStatCount = 34;
 

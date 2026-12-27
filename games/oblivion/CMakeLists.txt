@@ -414,6 +414,8 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/panel.hpp
         ui/playermenu.cpp
         ui/playermenu.hpp
+        ui/playerstatistics.cpp
+        ui/playerstatistics.hpp
         ui/statspage.cpp
         ui/statspage.hpp
         ui/console.cpp
