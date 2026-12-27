@@ -1,8 +1,10 @@
 #include <apps/openmw/mwworld/esmstore.hpp>
 
+#include <components/esm3/loadnpc.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadench.hpp>
+#include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/reader.hpp>
 
@@ -18,6 +20,7 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <set>
 #include <vector>
 
 namespace
@@ -32,21 +35,57 @@ namespace
 
     class InstalledOblivionMagic : public testing::TestWithParam<std::filesystem::path>
     {
+    protected:
+        MWWorld::ESMStore store;
+
+        void SetUp() override
+        {
+            auto file = std::make_unique<std::ifstream>(GetParam(), std::ios::binary);
+            ASSERT_TRUE(*file);
+            ESM4::Reader reader(std::move(file), GetParam().filename(), nullptr, nullptr, true);
+            reader.setModIndex(0);
+            reader.updateModIndices({ { "oblivion.esm", 0 } });
+            store.loadESM4(reader, nullptr);
+        }
     };
 
     GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(InstalledOblivionMagic);
     INSTANTIATE_TEST_SUITE_P(Stock, InstalledOblivionMagic, testing::ValuesIn(installedMagicFiles()));
 
+    TEST_P(InstalledOblivionMagic, AllNamedOrdinarySpellsOfferedByMerchantsHaveDelivery)
+    {
+        std::set<ESM::FormId> offered;
+        for (const auto& npc : store.get<ESM4::Npc>())
+            if (!(npc.mFlags & ESM4::Rec_Deleted) && (npc.mAIData.aiFlags & ESM::NPC::Spells))
+                offered.insert(npc.mSpell.begin(), npc.mSpell.end());
+
+        int total = 0;
+        const auto& spells = store.get<ESM4::Spell>();
+        for (const auto& spell : spells)
+        {
+            if (!offered.contains(spell.mId) || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+                || spell.mData->mType != ESM4::SpellData::Spell || spell.mEffects.empty() || spell.mFullName.empty())
+                continue;
+            SCOPED_TRACE(spell.mEditorId);
+            ++total;
+            const auto key = spells.findFormKey(ESM::RefId(spell.mId));
+            ASSERT_TRUE(key);
+            const auto delivery = MWWorld::resolveAltarDelivery(store, *key, true);
+            EXPECT_TRUE(delivery);
+            if (delivery)
+            {
+                EXPECT_EQ(delivery->mRange,
+                    std::ranges::max_element(spell.mEffects, {}, &ESM4::SpellEffect::mRange)->mRange);
+                EXPECT_FALSE(delivery->mDailyPower);
+                EXPECT_FALSE(delivery->mScroll);
+            }
+        }
+        RecordProperty("merchant_spells", total);
+        EXPECT_EQ(total, 311);
+    }
+
     TEST_P(InstalledOblivionMagic, ScrollReadinessAndDeliveryAgreeAcrossTheMagicMenu)
     {
-        MWWorld::ESMStore store;
-        auto file = std::make_unique<std::ifstream>(GetParam(), std::ios::binary);
-        ASSERT_TRUE(*file);
-        ESM4::Reader reader(std::move(file), GetParam().filename(), nullptr, nullptr, true);
-        reader.setModIndex(0);
-        reader.updateModIndices({ { "oblivion.esm", 0 } });
-        store.loadESM4(reader, nullptr);
-
         // Count the raw BOOK flags independently so an admission failure
         // cannot silently shrink the inventory under test.
         int total = 0;

@@ -1792,7 +1792,20 @@ TEST(OblivionMagicContent, OpenSpellLoadsTheAuthoredTargetProjectile)
     EXPECT_FLOAT_EQ(resolved->mMagnitude, 20);
     EXPECT_FLOAT_EQ(resolved->mProjectileSpeedFactor, 1);
     EXPECT_EQ(resolved->mModel, model);
-    fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(0)});
+    fixture.load("patch.esp", {"oblivion.esm"}, {makeSpell(1)});
+    const auto touch = MWWorld::resolveAltarDelivery(fixture.mStore, key, true);
+    ASSERT_TRUE(touch);
+    EXPECT_EQ(touch->mRange, ESM4::SpellEffect::Touch);
+    EXPECT_FALSE(touch->mScroll);
+    EXPECT_FALSE(MWWorld::altarProjectile(fixture.mStore, key));
+    auto effect = touch->mEffects.front();
+    effect.mMagnitude = 0;
+    EXPECT_FALSE(MWWorld::SpellRules::supportsOpenDelivery(fixture.mStore, effect));
+    effect.mMagnitude = 12;
+    effect.mDuration = 2;
+    EXPECT_FALSE(MWWorld::SpellRules::supportsOpenDelivery(fixture.mStore, effect));
+    fixture.load("final.esp", {"oblivion.esm"}, {makeSpell(0)});
+    EXPECT_FALSE(MWWorld::resolveAltarDelivery(fixture.mStore, key, true));
     EXPECT_FALSE(MWWorld::resolveOblivionOpenSpell(fixture.mStore,
         *fixture.mStore.get<ESM4::Spell>().search(key)));
 }

@@ -46,7 +46,8 @@ namespace MWWorld
                 && (std::ranges::all_of(spell->mEffects, [](const auto& effect) {
                         return ESM4::supportsTimedMagic(effect) || ESM4::isInstantEquipmentDamage(effect);
                     })
-                    || (spell->mEffects.size() == 1 && SpellRules::supportsCharmDelivery(store, spell->mEffects.front()))
+                    || (spell->mEffects.size() == 1 && (SpellRules::supportsCharmDelivery(store, spell->mEffects.front())
+                        || SpellRules::supportsOpenDelivery(store, spell->mEffects.front())))
                     || supportsPlayerBoundSpell(store, key) || SpellRules::resolvePlayerSummon(store, key)))
                 return spell->mEffects;
             return {};
@@ -78,10 +79,9 @@ namespace MWWorld
         return {};
     }
 
-    std::optional<AltarCast> resolveAltarCast(World& world, const ESM::FormKey& key, bool price)
+    std::optional<AltarCast> resolveAltarDelivery(const ESMStore& store, const ESM::FormKey& key, bool checkProjectile)
     {
         AltarCast result;
-        const auto& store = world.getStore();
         if (const auto* spell = store.search<ESM4::Spell>(key); spell && supportsPlayerTimedPower(*spell))
         {
             result.mEffects = spell->mEffects;
@@ -97,10 +97,21 @@ namespace MWWorld
             result.mRange = std::max(result.mRange, effect.mRange);
         result.mScroll = store.search<ESM4::Book>(key) != nullptr;
         if (result.mRange > ESM4::SpellEffect::Target
-            || (price && std::ranges::any_of(result.mEffects, requiresMagicProjectile) && !altarProjectile(store, key)))
+            || (checkProjectile && std::ranges::any_of(result.mEffects, requiresMagicProjectile) && !altarProjectile(store, key)))
             return {};
-        if (!price || result.mScroll)
-            return result;
+        return result;
+    }
+
+    std::optional<AltarCast> resolveAltarCast(World& world, const ESM::FormKey& key, bool price)
+    {
+        const auto& store = world.getStore();
+        auto delivery = resolveAltarDelivery(store, key, price);
+        if (!delivery || !price || delivery->mScroll)
+            return delivery;
+        if (const auto* spell = store.search<ESM4::Spell>(key); spell && spell->mData
+            && spell->mData->mType != ESM4::SpellData::Spell)
+            return delivery;
+        auto& result = *delivery;
         const auto definitions = magicDefinitions(store);
         if (key.isDynamic())
         {
@@ -123,6 +134,6 @@ namespace MWWorld
             result.mRank = spell->mData->mLevel;
             result.mSkill = static_cast<std::uint8_t>(ESM4::AV::Alteration + primary->mSchool);
         }
-        return result;
+        return delivery;
     }
 }

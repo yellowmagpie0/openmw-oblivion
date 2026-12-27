@@ -1371,7 +1371,8 @@ namespace MWWorld
                 && combat.getNonPlayerValue(direct, ESM4::AV::ResistMagic) < 100)
                 combat.markLethalSoulTrap(direct.getCellRef().getFormKey());
             const float radius = static_cast<float>(effect.mArea) * std::ceil(Constants::UnitsPerFoot);
-            if (effect.mId == ESM::fourCC("OPEN") && origin == ESM4::MagicOrigin::Scroll)
+            if (effect.mId == ESM::fourCC("OPEN")
+                && (origin == ESM4::MagicOrigin::Scroll || origin == ESM4::MagicOrigin::Spell))
             {
                 applyOpenEffect(world, direct, effect.mMagnitude);
                 if (radius > 0 && direct.isInCell())

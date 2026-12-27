@@ -904,6 +904,15 @@ namespace MWWorld
         return definition ? resolveUtilityProjectile(*definition, effect, 0) : std::nullopt;
     }
 
+    bool SpellRules::supportsOpenDelivery(const ESMStore& store, const ESM4::SpellEffect& effect)
+    {
+        // The Unwelcome Guest and Open Very Hard Lock use contact even
+        // though the spellmaking definition only offers target delivery.
+        const auto* definition = openDefinition(store, effect);
+        return definition && effect.mMagnitude && (effect.mRange == ESM4::SpellEffect::Touch
+            || (effect.mRange == ESM4::SpellEffect::Target && resolveUtilityProjectile(*definition, effect, 0)));
+    }
+
     bool SpellRules::supportsCharmDelivery(const ESMStore& store, const ESM4::SpellEffect& effect)
     {
         if (!effect.mMagnitude || !effect.mDuration)
@@ -922,9 +931,7 @@ namespace MWWorld
             const auto& effect = scroll->mEffects.front();
             if (effect.mRange != range)
                 return nullptr;
-            // Open Very Hard Lock has a one-foot contact effect, even though
-            // the spellmaking definition only offers target delivery.
-            if ((range == ESM4::SpellEffect::Touch && openDefinition(store, effect))
+            if ((range == ESM4::SpellEffect::Touch && supportsOpenDelivery(store, effect))
                 || supportsCharmDelivery(store, effect))
                 return scroll;
         }
