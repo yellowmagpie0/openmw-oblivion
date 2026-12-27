@@ -3669,6 +3669,7 @@ TEST(ESM4RuntimeState, OwnershipExtras41HaveIndependentWireAndNullableSignedRank
     reference.mCell = state.mPlayer.mCell;
     constexpr std::string_view marker = "native-ownership-wire-boundary";
     reference.mCustomState.emplace("boundary", std::string(marker));
+    reference.mSoulLevel = 4;
     state.mReferences.push_back(reference);
     const std::array<std::optional<std::int32_t>, 8> ranks{std::nullopt,
         std::numeric_limits<std::int32_t>::min(), -2, -1, 0, 1, 9,
@@ -3682,12 +3683,15 @@ TEST(ESM4RuntimeState, OwnershipExtras41HaveIndependentWireAndNullableSignedRank
         const auto found = std::search(bytes.begin(), bytes.end(), marker.begin(), marker.end());
         ASSERT_NE(found, bytes.end());
         // Public wire: absent draw, condition and charge flags, then the
-        // v104 null coating key, followed by v41 rank/int32 and ownership key.
+        // v104 null coating key, v135 soul level and v41 rank/int32 and ownership key.
         const auto coatingBoundary = std::distance(bytes.begin(), found) + marker.size() + 3;
         const std::array<std::uint8_t, 8> nullCoating{4, 0, 0, 0, 'n', 'u', 'l', 'l'};
         ASSERT_LE(coatingBoundary + nullCoating.size(), bytes.size());
         EXPECT_TRUE(std::equal(nullCoating.begin(), nullCoating.end(), bytes.begin() + coatingBoundary));
-        const auto boundary = coatingBoundary + nullCoating.size();
+        const auto soul = coatingBoundary + nullCoating.size();
+        ASSERT_LT(soul, bytes.size());
+        EXPECT_EQ(bytes[soul], 4);
+        const auto boundary = soul + 1;
         std::vector<std::uint8_t> expected{static_cast<std::uint8_t>(rank.has_value())};
         const auto put32 = [&](std::uint32_t value) {
             for (unsigned i = 0; i < 4; ++i)
@@ -3703,6 +3707,9 @@ TEST(ESM4RuntimeState, OwnershipExtras41HaveIndependentWireAndNullableSignedRank
         EXPECT_EQ(restored.mReferences.front().mOwnershipRank, rank);
         EXPECT_EQ(restored.mReferences.front().mOwnershipGlobal, global);
         auto corrupt = bytes;
+        corrupt[soul] = 6;
+        EXPECT_THROW(ESM4::RuntimeState::deserializeBinary(corrupt), std::runtime_error);
+        corrupt = bytes;
         corrupt[boundary] = 2;
         EXPECT_THROW(ESM4::RuntimeState::deserializeBinary(corrupt), std::runtime_error);
         const auto json = restored.canonicalJson();
@@ -6615,6 +6622,7 @@ TEST(ESM4RuntimeState, BoundEquipment83KeepsInstanceSourcesAndDisplacedEquipment
     std::vector<std::uint8_t> ownerTail{0x01, 0x00, 0x00, 0x00, 0x1b, 0x00, 0x00, 0x00, 0x63, 0x6f, 0x6e, 0x74, 0x65, 0x6e, 0x74, 0x3a, 0x6f, 0x62, 0x6c, 0x69, 0x76, 0x69, 0x6f, 0x6e, 0x2e, 0x65, 0x73, 0x6d, 0x3a, 0x30, 0x30, 0x30, 0x31, 0x30, 0x30, 0x01, 0x00, 0x00, 0x00, 0x1b, 0x00, 0x00, 0x00, 0x63, 0x6f, 0x6e, 0x74, 0x65, 0x6e, 0x74, 0x3a, 0x6f, 0x62, 0x6c, 0x69, 0x76, 0x69, 0x6f, 0x6e, 0x2e, 0x65, 0x73, 0x6d, 0x3a, 0x30, 0x33, 0x65, 0x39, 0x31, 0x62, 0x01, 0x00, 0x00, 0x00, 0x1b, 0x00, 0x00, 0x00, 0x63, 0x6f, 0x6e, 0x74, 0x65, 0x6e, 0x74, 0x3a, 0x6f, 0x62, 0x6c, 0x69, 0x76, 0x69, 0x6f, 0x6e, 0x2e, 0x65, 0x73, 0x6d, 0x3a, 0x30, 0x32, 0x36, 0x32, 0x37, 0x34, 0x01, 0x00, 0x00, 0x00, 0x00, 0xf4, 0x82, 0x45, 0x00, 0x00, 0x80, 0xbf, 0x00, 0x00, 0x01, 0x00, 0xff, 0x1b, 0x00, 0x00, 0x00, 0x63, 0x6f, 0x6e, 0x74, 0x65, 0x6e, 0x74, 0x3a, 0x6f, 0x62, 0x6c, 0x69, 0x76, 0x69, 0x6f, 0x6e, 0x2e, 0x65, 0x73, 0x6d, 0x3a, 0x30, 0x30, 0x30, 0x36, 0x30, 0x30, 0x00, 0x00, 0x80, 0xbf, 0x00, 0x04, 0x00, 0x00, 0x00, 0x6e, 0x75, 0x6c, 0x6c, 0x00};
     if (state.mVersion >= 97) ownerTail.insert(ownerTail.end(), {0, 0}); // Absent bound source and inventory script identity.
     if (state.mVersion >= 104) ownerTail.insert(ownerTail.end(), {4, 0, 0, 0, 'n', 'u', 'l', 'l'}); // Absent weapon coating.
+    if (state.mVersion >= 135) ownerTail.push_back(0); // No soul in the displaced weapon.
     auto emptySuffix = emptyTailAfterSpellCasts(state.mVersion);
     emptySuffix.insert(emptySuffix.begin(), (state.mVersion >= 86 ? 4 : 0) + (state.mVersion >= 87 ? 4 : 0), 0);
     ASSERT_GE(wire.size(), ownerTail.size() + emptySuffix.size());
