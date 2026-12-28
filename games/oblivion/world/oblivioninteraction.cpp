@@ -1410,7 +1410,11 @@ namespace MWWorld
             return false;
         bool ownedSale = false;
         auto stack = merchantStack(gameWorld, merchant, item, buying, ownedSale);
-        if (!stack || count > stack->mCount)
+        // A merchant row can combine several identical leveled drops. Its
+        // representative may hold only part of the order. Check the full
+        // amount against the matching captured stock below. Player sales
+        // debit the specific live item selected in the inventory.
+        if (!stack || (!buying && count > stack->mCount))
             return false;
         const auto key = stack->mBase;
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
