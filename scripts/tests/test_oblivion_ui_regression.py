@@ -12,6 +12,46 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_merchant_visit_repeats_the_offer_and_reopens_the_shop_after_loading(self):
+        for profile in ui.PROFILES:
+            run = ui.build_service_scenario(profile)
+            self.assertTrue(run["sdl_xvfb_input"])
+            actions = run["actions"]
+            self.assertEqual([a["value"] for a in actions if a["type"] == "type"],
+                             ["set GameHour to 12", "player.additem f 5000", "coc ChorrolFireAndSteel"])
+            self.assertNotIn("command", [a["type"] for a in actions])
+            observer, = [f["content"].format() for f in run["files"] if f["path"].endswith("observe_service.lua")]
+            self.assertIn("onFrame = ui.approachSmith", observer)
+            self.assertIn("function ui.approachSmith()", observer)
+            self.assertEqual(sum("training purchased" in a.get("pattern", "") for a in actions), 5)
+            shots = [a["name"] for a in actions if a["type"] == "screenshot"]
+            for name in ("haggle", "quantity", "decline", "repair", "lesson", "limit"):
+                i = shots.index(name + ".png")
+                self.assertEqual(shots[i+1:i+3], [f"paused-{name}.png", f"resumed-{name}.png"])
+            self.assertLess(shots.index("declined.png"), shots.index("again.png"))
+            self.assertEqual(shots[-1], "reloaded.png")
+            save, load = [i for i, a in enumerate(actions) if a.get("value") in ("F5", "F9")]
+            self.assertLess(save, load)
+            self.assertTrue(actions[load + 1]["after_start"])
+
+    def test_merchant_check_rejects_duplicate_payment_restocking_and_missed_lessons(self):
+        purchase = ("TES4 merchant trade committed: merchant=content:oblivion.esm:0234fc "
+                    "chest=content:oblivion.esm:024c4b item=content:oblivion.esm:017829 count=270 gold=540 buying=true\n")
+        log = purchase + "".join(f"TES4 training purchased: skill=12 base={n+5} lessons={n} cost={40+10*n}\n"
+                                 for n in range(1, 6))
+        arrows = {"base": "content:oblivion.esm:017829", "count": 270}
+        gold = {"base": "content:oblivion.esm:00000f", "count": 4110}
+        stock = {"key": "content:oblivion.esm:024c4b", "inventory": []}
+        state = {"references": [stock], "player": {"inventory": [arrows, gold],
+                 "actor_values": {"pc_training_count": 5, "skill_advances.12": 5}}}
+        self.assertEqual(ui.check_merchant_save(log, state)["gold"], 4110)
+        for changed in (purchase + log, log.replace("lessons=4", "lessons=3"), log.replace("gold=540", "gold=530")):
+            with self.assertRaises(ValueError):
+                ui.check_merchant_save(changed, state)
+        stock["inventory"].append(arrows)
+        with self.assertRaises(ValueError):
+            ui.check_merchant_save(log, state)
+
     def test_inventory_actions_use_only_console_setup_and_normal_keys(self):
         for profile in ui.PROFILES:
             run = ui.build_item_scenario(profile)

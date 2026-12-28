@@ -622,10 +622,9 @@ def check_slots(root: Path, profile: str, plugins: list[str], save: Path, conten
     return {**check_save(remaining[0], content), **inspect_slots(folder, profile)}
 
 
-def build_item_scenario(profile: str) -> dict:
-    """Read a carried book and use maintenance tools from a fresh prison inventory."""
+def _inventory_session(profile: str, name: str):
     run = build_scenario(profile, True)
-    run["name"] = f"oblivion-ui-{profile}-items"
+    run["name"] = f"oblivion-ui-{profile}-{name}"
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
     run["terminate_after_actions"] = True
     actions = run["actions"] = _resume_actions()
@@ -648,6 +647,14 @@ def build_item_scenario(profile: str) -> dict:
         capture("paused-" + name, "pausemenu")
         key("Escape")
         capture("resumed-" + name)
+
+    return run, key, capture, pause
+
+
+def build_item_scenario(profile: str) -> dict:
+    """Read a carried book and use maintenance tools from a fresh prison inventory."""
+    run, key, capture, pause = _inventory_session(profile, "items")
+    actions, expected = run["actions"], run["expected_log"]
 
     # The Old Ways, a filled petty soul gem and repair hammers from the
     # base master. The copies live only in this process. No quicksave.
@@ -688,6 +695,107 @@ def build_item_scenario(profile: str) -> dict:
     key("BackSpace")
     key("Tab")
     capture("world")
+    return run
+
+
+ARROW_PURCHASE = (r"TES4 merchant trade committed: merchant=content:oblivion\.esm:0234fc "
+                  r"chest=content:oblivion\.esm:024c4b item=content:oblivion\.esm:017829 "
+                  r"count=(\d+) gold=(\d+) buying=true")
+
+
+def build_service_scenario(profile: str) -> dict:
+    """Visit Fire and Steel during business hours using the prison save."""
+    from oblivion_ui_observer import HELPER
+    from oblivion_ui_route import aim, branch, hold, key, repeat, sleep, wait
+
+    run, press, capture, pause = _inventory_session(profile, "services")
+    actions = run["actions"]
+    run.update(timeout_seconds=850, sdl_input_timeout_seconds=180)
+    _controller_input(run, actions)
+
+    # The same read-only camera observer as the full course. The SDL
+    # driver sends relative mouse motion and keyboard movement.
+    observer = ("local ui=(function()\n" + HELPER.read_text() + "\nend)()\n"
+                "return { engineHandlers = { onFrame = ui.approachSmith } }\n")
+    run["files"][0]["content"] += 'data="{output}/test-data"\ncontent=service-observer.omwscripts\n'
+    run["files"][1]["content"] += "\n[Input]\ncamera sensitivity = 0.05\n"
+    run["files"].extend([
+        {"path": "test-data/service-observer.omwscripts", "content": "PLAYER: scripts/observe_service.lua\n"},
+        {"path": "test-data/scripts/observe_service.lua", "content": observer.replace("{", "{{").replace("}", "}}")},
+    ])
+
+    def keys(sequence):
+        for value in sequence.split():
+            press(value, .9)
+
+    press("grave", 1.5)
+    for command in ("set GameHour to 12", "player.additem f 5000", "coc ChorrolFireAndSteel"):
+        receipt = "Console command succeeded: " + re.escape(command)
+        run["expected_log"].append(receipt)
+        actions.extend([{"type": "type", "value": command}, sleep(.7), key("Return"), wait(receipt), sleep(1.2)])
+    press("grave", 3)
+
+    def greet():
+        actions.extend([
+            repeat("Smith approach ready", [
+                wait("Smith aim", 40, fresh=True), aim("Smith"), sleep(.3),
+                wait("Smith aim", 20, fresh=True),
+                branch("Smith approach", 20, align=[sleep(.12)], walk=[hold("w", .6)],
+                       step=[hold("w", .2)], ready=[sleep(.1)]),
+            ], 42, 230, fresh=True),
+            sleep(.5), key("space"), wait(r"Native dialogue options ready: topics=\d+ services=5", 60, fresh=True),
+        ])
+
+    greet()
+    capture("speaker", "dialogmenu")
+    keys("Right Right Return")
+    capture("shop", "containermenu")
+    press("h")
+    capture("haggle", "negotiatemenu")
+    pause("haggle")
+    keys("BackSpace Home Return")
+    # The level-one chest contains a replenishing arrow stack as well
+    # as ammo from leveled lists. Ask for the whole merged row twice.
+    capture("quantity", "quantitymenu")
+    pause("quantity")
+    keys("End Return")
+    capture("ask", "messagemenu")
+    press("Down")
+    capture("decline")
+    pause("decline")
+    press("Return")
+    capture("declined")
+    keys("Home Return End Return")
+    capture("again")
+    press("Return")
+    actions.append(wait(ARROW_PURCHASE, 30))
+    capture("bought")
+    press("Tab")
+    capture("returned")
+    keys("Right Return")
+    capture("repair", "repairmenu")
+    pause("repair")
+    press("BackSpace")
+    capture("services")
+    keys("Right Return")
+    capture("lesson", "trainingmenu")
+    pause("lesson")
+    for number in range(1, 6):
+        press("Return")
+        actions.append(wait(rf"TES4 training purchased: skill=\d+ base=\d+ lessons={number} cost=\d+"))
+        capture(f"trained-{number}")
+        press("Return")
+    capture("limit")
+    pause("limit")
+    press("Return")
+    capture("done")
+    press("BackSpace")
+    capture("outside-dialogue")
+    actions.extend([key("F5"), wait("'Quicksave' is saved", 240), sleep(1.5),
+                    key("F9"), wait(HUD, 300, fresh=True), sleep(4)])
+    greet()
+    keys("Right Right Return")
+    capture("reloaded")
     return run
 
 
@@ -1457,6 +1565,74 @@ def inspect_items(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_merchant_save(log: str, state: dict) -> dict:
+    """Join the purchase and training receipts to the saved player and merchant stock."""
+    trades = re.findall(ARROW_PURCHASE, log)
+    lessons = [tuple(map(int, match)) for match in re.findall(
+        r"TES4 training purchased: skill=(\d+) base=(\d+) lessons=(\d+) cost=(\d+)", log)]
+    if len(trades) != 1 or log.count("TES4 merchant trade committed:") != 1:
+        raise ValueError(f"Expected one confirmed purchase after declining the first offer, got {trades}")
+    count, price = map(int, trades[0])
+    # Iron arrows from the vendor list add to the 20 in the base chest.
+    if count <= 20 or price <= 0:
+        raise ValueError(f"Expected the combined row of arrows, got {trades}")
+    if ([(skill, base, number) for skill, base, number, _ in lessons] != [(12, 5 + n, n) for n in range(1, 6)]
+            or any(cost <= 0 for _, _, _, cost in lessons)):
+        raise ValueError(f"Expected five paid Armorer lessons, got {lessons}")
+    player = state["player"]
+    stock, = [ref for ref in state["references"] if ref["key"] == "content:oblivion.esm:024c4b"]
+
+    def total(owner, item):
+        return sum(row["count"] for row in owner["inventory"] if row["base"] == "content:oblivion.esm:" + item)
+
+    values = player["actor_values"]
+    results = {"arrows": total(player, "017829"), "remaining": total(stock, "017829"),
+               "gold": total(player, "00000f"), "lessons": values.get("pc_training_count"),
+               "advances": values.get("skill_advances.12")}
+    balance = 5000 - price - sum(cost for _, _, _, cost in lessons)
+    if results != {"arrows": count, "remaining": 0, "gold": balance, "lessons": 5, "advances": 5}:
+        raise ValueError(f"Saved merchant transaction differs from receipts {trades}, {lessons}, {results}")
+    return results
+
+
+def inspect_services(folder: Path, profile: str) -> dict:
+    log = (folder / "process.log").read_text(errors="replace")
+    before, saved, after = log.partition("'Quicksave' is saved")
+    if not saved or "Loading saved game 'Quicksave'" not in after or not re.search(
+            r"Native dialogue options ready: topics=\d+ services=5", after):
+        raise ValueError("Expected to revisit Rasheda from the service quicksave")
+    path, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    results = check_merchant_save(before, load_save(path))
+    crop = _screen_crop(folder, profile)
+    center = (-90, 324, 90, 611)
+    for name in ("haggle", "quantity", "decline", "repair", "lesson", "limit"):
+        original = crop(name, center, True)
+        paused = crop("paused-" + name, center, True)
+        overlay = round(_difference(original, paused), 2)
+        paper = round(_parchment_fraction(paused), 3)
+        restored = round(_difference(original, crop("resumed-" + name, center, True)), 2)
+        if overlay < 12 or paper < .5 or restored > 3:
+            raise ValueError(f"Unexpected {name} across Pause ({overlay}, {paper}, {restored})")
+        results[name] = [overlay, paper, restored]
+
+    def difference(a, b, region, centered=False):
+        return round(_difference(crop(a, region, centered), crop(b, region, centered)), 2)
+
+    # Declining must keep the first row, buying all of it must remove it,
+    # and loading must not refill it. Compare the name and value inside
+    # the selection border, which appears after the first Home key.
+    row = (110, 187, 466, 225)
+    results["declined"] = difference("shop", "declined", row)
+    results["bought"] = difference("declined", "bought", row)
+    results["reloaded"] = difference("bought", "reloaded", row)
+    results["confirmation"] = difference("ask", "again", (-227, 425, 227, 525), True)
+    results["warning"] = difference("lesson", "limit", (-230, 475, 230, 831), True)
+    if (results["bought"] < 4 or results["warning"] < 3 or results["confirmation"] > 3
+            or max(results["declined"], results["reloaded"]) > 4):
+        raise ValueError(f"Unexpected purchase, training or reloaded stock {results}")
+    return results
+
+
 def _check_paused_notice(crop, name):
     # The first tutorial is wide enough that its icon, date and the
     # first words of each line should remain visible on the left.
@@ -1938,6 +2114,8 @@ def main() -> int:
                         help="Create, overwrite, delete and reload saves in a separate disposable profile")
     parser.add_argument("--item-actions", action="store_true",
                         help="Read a book and use maintenance tools from the prison inventory in a separate profile")
+    parser.add_argument("--service-actions", action="store_true",
+                        help="Visit Fire and Steel to barter, inspect repair services and train through dialogue")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args()
@@ -1988,6 +2166,19 @@ def main() -> int:
                 if not result["passed"]:
                     raise ValueError(f"See {folder / 'scenario.json'}")
                 run["items"] = inspect_items(folder, name)
+            if args.service_actions:
+                print(f"Running {name} merchant and training dialogue", flush=True)
+                folder = root / "services"
+                manifest = root / "services.json"
+                before = digest(saves[0])
+                write_scenario(manifest, build_service_scenario(name), plugins)
+                result = oblivion_compat.run_scenario(manifest, folder, {
+                    **variables, "profile_dir": str(folder), "save": str(saves[0])})
+                if not result["passed"]:
+                    raise ValueError(f"See {folder / 'scenario.json'}")
+                if digest(saves[0]) != before:
+                    raise ValueError("Service scenario changed the input quicksave")
+                run["services"] = inspect_services(folder, name)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)
