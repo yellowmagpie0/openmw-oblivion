@@ -15,6 +15,7 @@
 #include <MyGUI_EditBox.h>
 #include <MyGUI_FontManager.h>
 #include <MyGUI_IFont.h>
+#include <MyGUI_InputManager.h>
 
 #include <algorithm>
 #include <cmath>
@@ -46,6 +47,78 @@ namespace Oblivion::Ui
         const auto* face = MyGUI::FontManager::getInstance().getByName(font);
         edit.setFontName(font);
         edit.setFontHeight(std::max(1, static_cast<int>(std::round(face->getDefaultHeight() * view.scale()))));
+    }
+
+    CraftNameField::CraftNameField(Panel& page, const std::string& prefix, std::function<void(std::string)> submit)
+        : mPage(page)
+        , mBackground(prefix + "name_background")
+        , mText(prefix + "name_text")
+        , mEdit(createTextField(page.host()))
+        , mSubmit(std::move(submit))
+    {
+        mEdit->setTextAlign(MyGUI::Align::Left | MyGUI::Align::VCenter);
+        mEdit->setVisible(false);
+        mEdit->eventEditSelectAccept += MyGUI::newDelegate(this, &CraftNameField::entered);
+    }
+
+    void CraftNameField::begin(const std::string& value)
+    {
+        mEdit->setOnlyText(value);
+        mEdit->setVisible(true);
+        mPage.view().set(mText, "alpha", 0);
+        mPage.redraw();
+        MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mEdit);
+        mEdit->setTextSelection(0, mEdit->getTextLength());
+    }
+
+    void CraftNameField::place()
+    {
+        if (!mEdit->getVisible())
+            return;
+        const auto& view = mPage.view();
+        const auto box = view.bounds(mBackground);
+        const int inset = static_cast<int>(std::round(view.number(mText, "x") * view.scale()));
+        const int width = static_cast<int>(std::round(view.number(mText, "wrapwidth") * view.scale()));
+        mEdit->setCoord(box.left + inset, box.top, std::max(1, std::min(width, box.width - inset)), box.height);
+        styleTextField(*mEdit, view, mText);
+    }
+
+    void CraftNameField::reset()
+    {
+        if (!mEdit->getVisible())
+            return;
+        mEdit->setVisible(false);
+        mPage.view().reset(mText, "alpha");
+    }
+
+    bool CraftNameField::finish(bool accept)
+    {
+        if (!mEdit->getVisible())
+            return false;
+        const bool focused = MyGUI::InputManager::getInstance().getKeyFocusWidget() == mEdit;
+        reset();
+        if (accept)
+        {
+            std::string value = mEdit->getOnlyText();
+            Misc::StringUtils::trim(value);
+            mSubmit(std::move(value));
+        }
+        mPage.redraw();
+        if (focused)
+            mPage.setFocus(mBackground);
+        return true;
+    }
+
+    void CraftNameField::entered(MyGUI::EditBox*)
+    {
+        MWBase::Environment::get().getWindowManager()->injectKeyRelease(MyGUI::KeyCode::None);
+        finish(true);
+    }
+
+    void CraftNameField::update()
+    {
+        if (mEdit->getVisible() && MyGUI::InputManager::getInstance().getKeyFocusWidget() != mEdit)
+            finish(true);
     }
 
     TextEntry::TextEntry(MyGUI::Widget& parent, MWGui::MenuFactory menus, Submit submit, Command cancel)

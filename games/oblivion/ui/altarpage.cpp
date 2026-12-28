@@ -54,9 +54,10 @@ namespace Oblivion::Ui
         , mPrefix(type == Type::Spell ? "spell_" : type == Type::Enchantment ? "ench_" : "sigil_")
         , mPopup(*mHost, menus)
         , mRows(type == Type::Spell ? 5 : 4)
+        , mNameField(*this, mPrefix, [this](std::string name) { mName = std::move(name); })
     {
         bind(mPrefix + "background", {});
-        bind(mPrefix + "name_background", [this] { rename(); });
+        bind(mPrefix + "name_background", [this] { mNameField.begin(mName); });
         for (int column = 0; column < 2; ++column)
         {
             const auto section = mPrefix + (column ? "added_effect" : "known_effect");
@@ -93,6 +94,7 @@ namespace Oblivion::Ui
 
     void AltarPage::clear()
     {
+        mNameField.reset();
         mName.clear();
         mEffects.clear();
         mChoices.clear();
@@ -112,12 +114,15 @@ namespace Oblivion::Ui
 
     void AltarPage::close()
     {
+        mNameField.reset();
         if (mEditor)
             mEditor->setVisible(false);
         if (mNaming)
             mNaming->setVisible(false);
         Panel::close();
     }
+
+    void AltarPage::update(float) { mNameField.update(); }
 
     bool AltarPage::editable() const { return true; }
 
@@ -288,6 +293,7 @@ namespace Oblivion::Ui
         else
             mView->set(mPrefix + "name_text", "string", mName);
         Panel::redraw();
+        mNameField.place();
     }
 
     bool AltarPage::publish() { return mQuote && MWWorld::makeSpell(world(), mName, mEffects, *mQuote); }
@@ -305,6 +311,7 @@ namespace Oblivion::Ui
 
     void AltarPage::create()
     {
+        mNameField.finish(true);
         Misc::StringUtils::trim(mName);
         if (const auto error = creationError(); !error.empty())
         {
@@ -373,6 +380,8 @@ namespace Oblivion::Ui
 
     bool AltarPage::key(Key key, bool repeat)
     {
+        if (key == Key::Escape)
+            return mNameField.finish(false);
         const int index = mIndex[mColumn];
         if (key == Key::ArrowLeft || key == Key::ArrowRight || key == Key::Tab)
             select(1 - mColumn, mIndex[1 - mColumn]);

@@ -17,6 +17,7 @@ namespace Oblivion::Ui
         void open() override;
         void clear() override;
         void close() override;
+        void update(float dt) override;
         void redraw() override;
         bool key(MyGUI::KeyCode key, bool repeat) override;
         bool controller(int button) override;
@@ -59,6 +60,7 @@ namespace Oblivion::Ui
     private:
         int mRows;
         std::array<std::string, 2> mBars;
+        CraftNameField mNameField;
         std::unique_ptr<NameDialog> mNaming;
         std::unique_ptr<EffectEditor> mEditor;
         int count(int column) const;
