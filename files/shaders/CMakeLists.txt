@@ -70,6 +70,7 @@ set(SHADER_FILES
     compatibility/gui.vert
     compatibility/gui.frag
     compatibility/oblivionlocalmap.frag
+    compatibility/oblivionpersuasion.frag
     compatibility/debug.vert
     compatibility/debug.frag
     compatibility/sky.vert

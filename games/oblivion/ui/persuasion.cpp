@@ -13,6 +13,13 @@
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/actorvalueids.hpp>
+#include <components/myguiplatform/myguitexture.hpp>
+#include <components/resource/resourcesystem.hpp>
+#include <components/resource/scenemanager.hpp>
+#include <components/shader/shadermanager.hpp>
+#include <MyGUI_RenderManager.h>
+#include <osg/StateSet>
+#include <osg/Texture2D>
 #include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/state/miscstats.hpp>
@@ -46,13 +53,15 @@ namespace Oblivion::Ui
             const MenuModel mCursor;
             MenuSprite mFrame;
             MenuSprite mSelector;
-            MenuSprite mBackground;
+            MyGUI::ImageBox* mGlass = nullptr;
+            std::unique_ptr<MyGUIPlatform::OSGTexture> mGlassTexture;
             std::array<MenuSprite, ActionCount> mWedges;
             std::array<MenuSprite, ActionCount> mCovers;
             Round mRound;
             int mDisposition = 0;
             int mLevel = 1;
             int mSelected = -1;
+            int mLastSector = Admire;
             int mButton = 0;
             float mTurnTime = 0.f;
             float mTurnDuration = 0.f;
@@ -181,6 +190,7 @@ namespace Oblivion::Ui
                 if (index == 1)
                     ESM4::incrementPlayerStat(MWWorld::activeSnapshot(world()), ESM4::MiscStat::JokesTold);
                 mReaction = mRound.mReactions[index];
+                mLastSector = index;
                 mReactTime = 1.2f;
                 beginTurn();
                 respond(std::string(actions[index]) + responses[2 + mReaction]);
@@ -237,10 +247,29 @@ namespace Oblivion::Ui
                     mWedges[i].rotate(scale, mCenterX, mCenterY, pose.mRotateY - Turn);
                     mCovers[i].show(mRound.mPlaying && !mRound.selectable(i));
                 }
-                mSelector.show(mRound.selectable(mSelected));
-                if (mRound.selectable(mSelected))
-                    mSelector.rotate(scale, mCenterX, mCenterY,
-                        mCursor.sample(mSelected + 1, "Selector", 0).mRotateY - Turn);
+                const auto index = mSelected < 0 ? mLastSector : mSelected;
+                mSelector.rotate(scale, mCenterX, mCenterY, mCursor.sample(index + 1, "Selector", 0).mRotateY - Turn);
+            }
+
+            void createGlass()
+            {
+                auto& shaders = Environment::get().getResourceSystem()->getSceneManager()->getShaderManager();
+                auto vertex = shaders.getShader("gui.vert");
+                auto fragment = shaders.getShader("oblivionpersuasion.frag");
+                if (!vertex || !fragment)
+                    return;
+                auto* image = dynamic_cast<MyGUIPlatform::OSGTexture*>(
+                    MyGUI::RenderManager::getInstance().getTexture(mCursor.texture("Circle01")));
+                if (!image || !image->getTexture())
+                    return;
+                osg::ref_ptr<osg::StateSet> state = new osg::StateSet;
+                state->setAttributeAndModes(shaders.getProgram(vertex, fragment), osg::StateAttribute::ON);
+                state->addUniform(new osg::Uniform("diffuseMap", 0));
+                mGlassTexture = std::make_unique<MyGUIPlatform::OSGTexture>(image->getTexture(), state);
+                mGlass = mLayer.createWidget<MyGUI::ImageBox>(
+                    MyGUI::WidgetStyle::Overlapped, "ImageBox", {}, MyGUI::Align::Default);
+                mGlass->setNeedMouseFocus(false);
+                mGlass->setRenderItemTexture(mGlassTexture.get());
             }
 
         public:
@@ -253,12 +282,11 @@ namespace Oblivion::Ui
                 , mDimmer(*menus.mVfs, tiles(*mView), "dimmer_1")
                 , mCursor(*menus.mVfs, tiles(*mView), "gradient_image")
             {
-                mBackground.create(layer, "textures/menus/persuasion/gr03.dds");
-                mBackground.alpha(0.22f);
                 for (auto& wedge : mWedges)
                     wedge.create(layer, {}, true);
                 for (auto& dark : mCovers)
                     dark.create(layer, mDimmer.texture("dimer"), true);
+                createGlass();
                 mFrame.create(layer, mCursor.texture("Frame"));
                 mSelector.create(layer, mCursor.texture("Selector"), true);
                 // The PC menu leaves potential gain hidden. Its bribe
@@ -272,6 +300,12 @@ namespace Oblivion::Ui
                 wheel->eventMouseMove += MyGUI::newDelegate(this, &PersuasionPage::move);
                 wheel->eventMouseButtonClick += MyGUI::newDelegate(this, &PersuasionPage::click);
                 mWheel = wheel;
+            }
+
+            ~PersuasionPage() override
+            {
+                if (mGlass)
+                    mGlass->setRenderItemTexture(nullptr);
             }
 
             void prepare(const Ptr& actor)
@@ -293,6 +327,7 @@ namespace Oblivion::Ui
                 mView->set("persuasion_npc_name", "string", std::string(mPtr.getClass().getName(mPtr)));
                 mButton = mDisposition < mRound.mLimit ? 0 : 3;
                 mSelected = -1;
+                mLastSector = Admire;
                 mReactTime = 0;
                 mTurnDuration = 0;
                 respond("PersuasionEnter");
@@ -377,7 +412,14 @@ namespace Oblivion::Ui
                     sprite.place(scale, mCenterX - 235, mCenterY - 235, 470, 470);
                 };
                 center(mFrame);
-                center(mBackground);
+                if (mGlass)
+                {
+                    // Circle01 occupies 265 of the frame's 480 model units.
+                    const int size = std::lround(scale * 260);
+                    mGlass->setCoord(std::lround((mCenterX - 133) * scale),
+                        std::lround((mCenterY - 126) * scale), size, size);
+                    mGlass->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0, 0, 1, 1));
+                }
                 for (int i = 0; i < ActionCount; ++i)
                 {
                     center(mWedges[i]);
