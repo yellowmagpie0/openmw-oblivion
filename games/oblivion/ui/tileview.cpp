@@ -341,8 +341,15 @@ namespace Oblivion::Ui
                 text->setFontName(font);
                 const auto* face = MyGUI::FontManager::getInstance().getByName(font);
                 const int height = face->getDefaultHeight();
-                text->setFontHeight(std::max(1, pixels(height * mMenu.number(tile, "zoom", 100) / 100)));
-                const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
+                const float logicalHeight = height * mMenu.number(tile, "zoom", 100) / 100;
+                text->setFontHeight(std::max(1, pixels(logicalHeight)));
+                const float width = mMenu.number(tile, "wrapwidth");
+                int wrap = pixels(width);
+                // The magic popup sizes its paper around the measured lines. MyGUI
+                // rounds the font height before advancing the glyphs (e.g. 16.5 to
+                // 17 at 720p). Keep the XML line length in the same font units.
+                if (wrap > 0 && logicalHeight > 0 && TileMenu::name(mMenu.root()) == "magicpopupmenu")
+                    wrap = static_cast<int>(std::clamp(std::round(width * text->getFontHeight() / logicalHeight), 1.f, 65536.f));
                 const auto alignment = wrap > 0 && mMenu.value(tile, "justify") == "center"
                     ? MyGUI::Align::HCenter : MyGUI::Align::Left;
                 text->setTextAlign(alignment | MyGUI::Align::Top);
@@ -488,7 +495,7 @@ namespace Oblivion::Ui
                         {
                             auto* label = widget->castType<MyGUI::TextBox>();
                             measure(tile);
-                            const int wrap = pixels(mMenu.number(tile, "wrapwidth"));
+                            const int wrap = pixels(mMenu.number(tile, "wrapwidth")) > 0 ? label->getWidth() : 0;
                             const bool centered = mMenu.value(tile, "justify") == "center" && wrap > 0;
                             label->getParent()->setCoord(pixels(clip.left), pixels(clip.top),
                                 pixels(clip.right - clip.left), pixels(clip.bottom - clip.top));
