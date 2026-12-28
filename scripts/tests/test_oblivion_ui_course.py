@@ -189,6 +189,7 @@ class OblivionUiCourseTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("luajit"), "LuaJIT not installed")
     def test_corridor_observer_reaches_the_final_input_gate_on_each_recorded_path(self):
+        self.assertIn("rat=ui.rat(17,rat,0x38175)", self.lua)
         # Walk the installed read-only observer over its own waypoint lists
         # without a live player. An early stop leaves the host aligning forever.
         program = """
@@ -273,6 +274,15 @@ assert(ui.rat(14, northRat, 0x38173) == interceptor)
 interceptor.dead = true
 assert(ui.rat(14, northRat, 0x38173) == northRat)
 interceptor = nil
+player.position = vec(-2295,4187,-384)
+local guard = {position=vec(-2182,4091,-383)}
+rat = {position=vec(-2245,4140,-384), isValid=function() return true end}
+assert(ui.rat(17, guard, 0x38175) == rat)
+rat.dead = true
+assert(ui.rat(17, guard, 0x38175) == guard)
+rat.dead, guard.dead = false, true
+assert(ui.rat(17, guard, 0x38175) == guard)
+rat = nil
 player.position = vec(-160,3382,-258)
 assert(ui.ratGoal(14, northRat, 985).y > 3910)
 local post = ui.ratGoal(14, southRat, 377)

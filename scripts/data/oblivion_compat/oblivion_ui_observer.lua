@@ -122,6 +122,11 @@ function ui.rat(segment, original, id)
         -- Either guard can leave the north opening and pin the player
         -- against the chest before the original target comes into reach.
         return nearest({0x38171, 0x38172}, math.min(distance, 178)) or original
+    elseif segment == 17 and not Actor.isDead(original) then
+        -- The west patrol can reach the low corridor from behind the
+        -- pillar. Deal with the nearer attacker, then finish the rat
+        -- guarding the passage before advancing to the next recording.
+        return nearest({0x38818}, math.min(distance, 178)) or original
     elseif id == 0x38176 and not Actor.isDead(original) then
         return nearest({0x38175, 0x38818}, math.min(distance, 198)) or original
     elseif id == 0x38171 then
