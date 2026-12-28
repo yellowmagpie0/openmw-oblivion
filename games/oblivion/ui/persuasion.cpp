@@ -516,6 +516,7 @@ namespace Oblivion::Ui
                         return true;
                     case SDL_CONTROLLER_BUTTON_X: rotate(); return true;
                     case SDL_CONTROLLER_BUTTON_Y: bribe(); return true;
+                    case SDL_CONTROLLER_BUTTON_B: run(3); return true;
                     case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(Key::ArrowUp, false);
                     case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return key(Key::ArrowRight, false);
                     case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(Key::ArrowDown, false);

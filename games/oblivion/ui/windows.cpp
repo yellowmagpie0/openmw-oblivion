@@ -344,6 +344,10 @@ namespace Oblivion
             }
         }
         const auto& cls = item.getClass();
+        // The speaker responds to a bribe in the wheel. A separate
+        // payment banner would cover this response and the next one.
+        if (delta < 0 && windows->getMode() == MWGui::GM_Persuasion && cls.isGold(item))
+            return;
         std::string text(cls.getName(item));
         if (text.empty())
             return;
