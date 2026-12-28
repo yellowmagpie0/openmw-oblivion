@@ -169,6 +169,11 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("inline-typed")
         key("Return")
         snap("name-accepted")
+        click(350, 153)
+        key("BackSpace")
+        snap("name-erased")
+        key("Escape")
+        snap("name-restored")
         click(350, 248)
         snap("race-options")
         click(558, 248)
@@ -1032,6 +1037,10 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         for frame in ("inline-name", "inline-typed", "name-accepted"):
             parchment(frame, panel, 0.6)
         different("inline-name", "inline-typed", (262, 128, 438, 180))
+        different("name-accepted", "name-erased", (262, 128, 438, 180))
+        name_box = (255, 126, 445, 179)
+        if _difference(crop("name-accepted", name_box), crop("name-restored", name_box)) > 1:
+            raise ValueError("Escape failed to restore the inline character name")
         different("race", "khajiit", (705, 250, 1220, 905))
         parchment("quest", center, 0.65, centered=True)
         results["quest-hud"] = _check_prison_hud(crop)

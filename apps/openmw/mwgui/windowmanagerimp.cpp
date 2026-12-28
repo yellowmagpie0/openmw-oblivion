@@ -3009,8 +3009,10 @@ namespace MWGui
                 modal && modal->keyPress(key, repeat))
                 return true;
         }
+        // An inline editor may own Escape. Let the active window consume
+        // cancellation before the global pause action sees the same key.
         if (mMenuAssets && !isConsoleMode() && !MyGUI::InputManager::getInstance().isModalAny()
-            && SDL_IsTextInputActive() != SDL_TRUE)
+            && (SDL_IsTextInputActive() != SDL_TRUE || key == MyGUI::KeyCode::Escape))
         {
             auto it = mRuntime->mGuiModeStates.find(getMode());
             if (it != mRuntime->mGuiModeStates.end() && it->second.mWindows.size() == 1)

@@ -311,9 +311,9 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertEqual("quest.png" in screens, not resume)
                     if not resume:
                         start = screens.index("race.png")
-                        self.assertEqual(screens[start:start + 6], [
+                        self.assertEqual(screens[start:start + 8], [
                             "race.png", "name.png", "inline-name.png", "inline-typed.png",
-                            "name-accepted.png", "race-options.png"])
+                            "name-accepted.png", "name-erased.png", "name-restored.png", "race-options.png"])
                     self.assertEqual("reload.png" in screens, resume)
                     start = screens.index("wait.png")
                     self.assertIn("TES4 UI text check: menu=sleepwaitmenu labels=[1-9]", run["expected_log"])

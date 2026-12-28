@@ -243,15 +243,6 @@ namespace Oblivion::Ui
                 focus(-1);
             }
 
-            void nameKey(MyGUI::Widget*, MyGUI::KeyCode key, MyGUI::Char)
-            {
-                if (key == MyGUI::KeyCode::Escape)
-                {
-                    finishName(false);
-                    focus(-1);
-                }
-            }
-
             void editName()
             {
                 if (mReview)
@@ -654,7 +645,6 @@ namespace Oblivion::Ui
                 mNameField->setVisible(false);
                 mNameField->eventEditSelectAccept += MyGUI::newDelegate(this, &RacePage::nameEntered);
                 mNameField->eventEditTextChange += MyGUI::newDelegate(this, &RacePage::nameChanged);
-                mNameField->eventKeyButtonPressed += MyGUI::newDelegate(this, &RacePage::nameKey);
                 mImage->eventMouseButtonPressed += MyGUI::newDelegate(this, &RacePage::startRotate);
                 mImage->eventMouseDrag += MyGUI::newDelegate(this, &RacePage::turn);
                 mView->instantiate("race_template_pane", "race_window", "pane");
@@ -834,6 +824,12 @@ namespace Oblivion::Ui
             bool key(MyGUI::KeyCode key, bool repeat) override
             {
                 using Key = MyGUI::KeyCode;
+                if (key == Key::Escape && mEditing)
+                {
+                    finishName(false);
+                    focus(-1);
+                    return true;
+                }
                 if (key == Key::ArrowDown || key == Key::ArrowUp)
                     focus(mSelected + (key == Key::ArrowDown ? 1 : -1));
                 else if (key == Key::PageDown || key == Key::PageUp)
@@ -862,7 +858,7 @@ namespace Oblivion::Ui
                     undo();
                 else if (key == Key::Tab && !repeat)
                     focus(mSelected == count() ? -1 : count());
-                else if (key == Key::Backspace && mPage != Page::Main && !repeat)
+                else if ((key == Key::Backspace || key == Key::Escape) && mPage != Page::Main && !repeat)
                     accept();
                 else
                     return false;
