@@ -295,7 +295,7 @@ end
 -- behind the stone wall south of waypoint 11. Return through the arch.
 function ui.corridor(segment, points, aim, report)
     local label = ({[13]='UI pillar', [16]='UI path', [18]='UI west',
-                    [23]='UI descent', [24]='UI patrol', [26]='UI cave'})[segment]
+                    [23]='UI descent', [24]='UI patrol', [25]='UI east', [26]='UI cave'})[segment]
     local step, best = 1, math.huge
     local lower = false
     if segment == 26 then
@@ -345,6 +345,8 @@ function ui.corridor(segment, points, aim, report)
             -- A rat coming up the steps can push the player past the
             -- bend. Deal with contact and then steer back to that point.
             target, radius = nearest({0x38174, 0x159832}, 158)
+        elseif segment == 25 then
+            future = ui.eastApproach(step, future)
         end
         if step == 15 and p.y > 1020 and p.x > -2745 then future = vec(-2765,1035,p.z) end
         local margin = (segment == 23 or segment == 24) and 55 or 63

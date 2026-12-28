@@ -276,6 +276,10 @@ def dungeon(segment, a):
             a[103]["pattern"] = a[103]["pattern"].replace(
                 "Joined corridor waypoint 3 reached", "Joined (?:corridor waypoint 3 reached|northern patrol intercepted)")
             before = [*a[:3], *corridor(a, "UI patrol", 3, 103), *a[105:strike - 107]]
+        else:
+            # The patrol can end inside the first waypoint. Its arrival
+            # then precedes "ready" and no first-waypoint aim is emitted.
+            before = [*a[:3], *corridor(a, "UI east", 3, 69, stride=.55), *a[71:strike - 107]]
         return [*before, *fight(a, strike, walk=True), *a[strike + 4:]]
     if segment == 26:
         return [*a[:3], *corridor(a, "UI cave", 3, 681), *a[683:]]
@@ -484,9 +488,9 @@ def stabilize(segment, actions):
                               ("health restored", 390), ("Joined northern rat dead", 180)):
             if text in pattern:
                 action["timeout_seconds"] = seconds
-    if segment in (22, 25):
-        # Follow the path back around the pillar or down the slope from
-        # the actual end of the fight. Both can require another turn.
+    if segment == 22:
+        # Follow the path back around the pillar from the actual end of
+        # the fight. This can require another turn.
         i = next(i for i, a in enumerate(actions) if "Joined corridor waypoint 1 reached" in a.get("pattern", ""))
         mouse, down, settled, up, _, walk, reached, stop = actions[i - 6:i + 2]
         if mouse["type"] != "mouse_move" or walk != press("w") or stop != release("w"):

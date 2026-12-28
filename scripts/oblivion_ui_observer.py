@@ -78,8 +78,6 @@ def lower_patrol(parts):
   print('Joined northern patrol ahead')
  end""")
     parts[25] = change(parts[25], marker, "if Actor.isDead(rat) then print('Joined northern patrol both dead') end")
-    parts[25] = change(parts[25], "aim(util.vector3(p.x,p.y,self.position.z+100))",
-                       "aim(ui.eastApproach(step,p))")
 
 
 def targets(parts):
@@ -176,6 +174,7 @@ def adapt_observer(source):
     approach(chunks, 18)
     approach(chunks, 23)
     approach(chunks, 24)
+    approach(chunks, 25)
     approach(chunks, 26)
     exit_route(chunks)
     header = "local ui=(function()\n" + HELPER.read_text() + "\nend)()\n"

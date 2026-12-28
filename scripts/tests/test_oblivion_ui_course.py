@@ -77,6 +77,9 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertEqual(list(range(2, 68)), list(dict.fromkeys(segments)))
         self.assertTrue(any("patrol ahead" in p and "segment 24:" in p for p in gates))
         self.assertTrue(any("patrol both dead" in p and "segment 25:" in p for p in gates))
+        east = [p for p in gates if "segment 25:" in p and "corridor waypoint" in p]
+        self.assertEqual(len(east), 1)
+        self.assertIn("waypoint 2 reached", east[0])
         self.assertIn("Joined northern patrol both dead", self.course_data["expected_log"])
         self.assertIn("ui.grate(step,frame)", self.lua)
         self.assertIn("print('Channel act '", self.lua)
@@ -198,7 +201,7 @@ end}
 package.loaded['openmw.camera'] = {}
 package.loaded['openmw.types'] = {Actor={isDead=function() return false end}}
 """ + self.lua.split("\nend)()\n", 1)[0] + "\nend)()\n"
-        for segment in (13, 16, 18, 23, 24, 26):
+        for segment in (13, 16, 18, 23, 24, 25, 26):
             before = self.lua.split(f"local observe=ui.corridor({segment},", 1)[0]
             points = before.rsplit("local points=", 1)[1].splitlines()[0]
             gate, = [entry["pattern"] for entry in self.course_data["actions"]
