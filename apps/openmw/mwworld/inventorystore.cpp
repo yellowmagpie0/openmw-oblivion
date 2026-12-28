@@ -1119,7 +1119,8 @@ bool MWWorld::InventoryStore::notifyPreparedAmmunitionDebit(PreparedAmmunitionDe
     // An observer can replace or clear the inventory. Do not touch its former
     // item pointer after that replacement.
     if (value->mIdentity != mPreparedAmmunitionIdentity) return true;
-    notifyInventoryChange(*this, value->mItem, -1);
+    // A shot updates the ammunition counter. Only transfers should also
+    // announce removal on the HUD. Inventory listeners still need the debit.
     if (mListener) mListener->itemRemoved(value->mItem, 1);
     return true;
 }
