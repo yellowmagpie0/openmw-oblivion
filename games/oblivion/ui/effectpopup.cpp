@@ -11,6 +11,7 @@
 #include <games/oblivion/rules/crafting.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/effectprofiles.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -362,8 +363,38 @@ namespace Oblivion::Ui
                     lines.push_back({ label, icon, {}, i });
             return lines;
         }
-        if (world.getStore().get<ESM4::Book>().search(id))
+        if (effects.empty())
+            return {};
+        const auto& store = world.getStore();
+        const auto native = MWWorld::OblivionProfileServices::nativeItemId(store, id);
+        if (const auto* weapon = store.get<ESM4::Weapon>().search(native))
+        {
+            if (weapon->mData.type == ESM4::WeaponType::Staff)
+                return describe(effects, Details::Spell);
+            auto lines = describe(effects);
+            const auto strike = RecordLabels{ store }.book(0x8dcca, "strike");
+            if (!strike.empty() && !mLabels.mOn.empty())
+                for (auto& line : lines)
+                    if (!effects[line.mIndex].mScriptEffect)
+                        line.mText += " " + mLabels.mOn + " " + strike;
+            return lines;
+        }
+        if (store.get<ESM4::Book>().search(native) || store.get<ESM4::Armor>().search(native)
+            || store.get<ESM4::Clothing>().search(native))
             return describe(effects, Details::Spell);
+        if (store.get<ESM4::Potion>().search(id) || store.get<ESM::Potion>().search(id))
+        {
+            // Purely hostile mixtures coat the weapon. A mixed potion
+            // applies every effect to the drinker, including side effects.
+            const auto hostile = [&](const ESM4::SpellEffect& effect) {
+                if (effect.mScriptEffect)
+                    return (effect.mScriptEffect->mFlags.value_or(0) & 1) != 0;
+                const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
+                return setting && setting->mData && (setting->mData->mFlags & ESM4::EffectProfile::Hostile);
+            };
+            if (!std::ranges::all_of(effects, hostile))
+                return describe(effects, Details::Spell);
+        }
         return describe(effects);
     }
 
@@ -405,6 +436,8 @@ namespace Oblivion::Ui
                 footer = std::format("{} {}/{}", source.string("_soul"), MWWorld::soulPoints(store, item), capacity);
         }
         auto effects = describe(item);
+        if (!effects.empty() && (store.get<ESM4::Armor>().search(base) || store.get<ESM4::Clothing>().search(base)))
+            footer = source.string("_constant_effect");
         const auto addType = [&](std::string label, VFS::Path::Normalized icon) {
             if (!label.empty())
                 effects.insert(effects.begin(), EffectLine{ std::move(label), mVfs.exists(icon) ? icon.value() : "", {}, 0 });
