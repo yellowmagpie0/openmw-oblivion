@@ -20,6 +20,11 @@ namespace Oblivion::Ui
         using Key = MyGUI::KeyCode;
         void leave() { MWBase::Environment::get().getWindowManager()->exitCurrentGuiMode(); }
 
+        bool hasSubjects(const ESM4::MagicDesign& design)
+        {
+            return design.mFlags & (ESM4::MagicDesign::UseSkill | ESM4::MagicDesign::UseAttribute);
+        }
+
         class SpellmakingWindow final : public ModeWindow
         {
             std::unique_ptr<Panel> makePanel() override
@@ -123,14 +128,15 @@ namespace Oblivion::Ui
         {
             if (!design.allows(mKind))
                 continue;
-            // Effects already in the right column can be edited there.
-            // A skill or attribute effect may still have other subjects.
-            if (!(design.mFlags & (ESM4::MagicDesign::UseSkill | ESM4::MagicDesign::UseAttribute))
+            // The spell list filters already added effects. The weapon
+            // altar retains the full list. An effect with selectable skills
+            // or attributes can still have other subjects on either altar.
+            if (mKind == Kind::Spell && !hasSubjects(design)
                 && std::ranges::find(mEffects, design.mCode, &Effect::mId) != mEffects.end())
                 continue;
             auto effect = design.initial(mKind, mSoul, mAltar.mSettings);
             // Show the generic record name before the attribute/skill is chosen.
-            if (design.mFlags & (ESM4::MagicDesign::UseSkill | ESM4::MagicDesign::UseAttribute))
+            if (hasSubjects(design))
                 effect.mActorValue = 0xffffffffu;
             auto lines = mPopup.describe(std::span(&effect, 1));
             if (!lines.empty())
@@ -190,9 +196,12 @@ namespace Oblivion::Ui
         const auto it = std::ranges::find(mAltar.mKnown, code, &ESM4::MagicDesign::mCode);
         if (it == mAltar.mKnown.end())
             return;
-        const int target = column ? index : count(1);
-        auto effect = column ? mEffects[target] : it->initial(mKind, mSoul, mAltar.mSettings);
-        if (!column && mKind != Kind::Apparel)
+        int target = column ? index : count(1);
+        if (!column && mKind == Kind::Weapon && !hasSubjects(*it))
+            target = static_cast<int>(std::ranges::find(mEffects, code, &Effect::mId) - mEffects.begin());
+        const bool editing = target < count(1);
+        auto effect = editing ? mEffects[target] : it->initial(mKind, mSoul, mAltar.mSettings);
+        if (!editing && mKind != Kind::Apparel)
         {
             if (effect.mMagnitude)
                 effect.mMagnitude = 3;
@@ -205,7 +214,7 @@ namespace Oblivion::Ui
         const auto& label = column ? lines.front() : mChoices[index].mLine;
         if (!mEditor)
             mEditor = std::make_unique<EffectEditor>(mMenus);
-        mEditor->show(*it, effect, mKind, label.mName, label.mIcon, column != 0, mAltar.mGold,
+        mEditor->show(*it, effect, mKind, label.mName, label.mIcon, editing, mAltar.mGold,
             [this, target](const Effect& updated) {
                 auto proposed = mEffects;
                 if (target == count(1))
