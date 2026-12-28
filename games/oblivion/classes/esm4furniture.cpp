@@ -10,8 +10,6 @@
 #include <apps/openmw/mwworld/action.hpp>
 #include <apps/openmw/mwworld/nullaction.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
-#include <games/oblivion/world/oblivionownership.hpp>
-#include <games/oblivion/ui/characterdata.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/debug/debuglog.hpp>
@@ -60,15 +58,7 @@ namespace MWClass
                 }
 
                 const auto windows = MWBase::Environment::get().getWindowManager();
-                // Match the red sleep icon. A private bed refuses the action
-                // even without witnesses and never charges a theft bounty.
-                if (MWWorld::oblivionTakingIsTheft(static_cast<MWWorld::World&>(world), bed))
-                {
-                    windows->interactiveMessageBox(
-                        Oblivion::Ui::textSetting(world.getStore(), "sNoSleepInOwnedBed"), { "#{sOK}" });
-                    return;
-                }
-                // The rest window checks nearby enemies and water before opening.
+                // The rest window checks access to the room and then the bed.
                 windows->pushGuiMode(MWGui::GM_Rest, bed);
                 Log(Debug::Info) << "M13 native bed rest: ref=" << bed.getCellRef().getFormKey().serialize()
                                  << " opened=" << (windows->containsMode(MWGui::GM_Rest) ? "true" : "false");

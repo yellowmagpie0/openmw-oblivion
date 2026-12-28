@@ -10,7 +10,10 @@
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/timestamp.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadbook.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
+#include <games/oblivion/world/obliviontrespass.hpp>
 
 #include <algorithm>
 #include <array>
@@ -134,6 +137,24 @@ namespace Oblivion::Ui
             }
         };
 
+        std::string_view accessError(MWWorld::World& world, const MWWorld::Ptr& bed)
+        {
+            const auto player = world.getPlayerPtr();
+            // A public guild hall can contain a private bed. Conversely,
+            // trespassing in the quarters also prevents waiting on foot.
+            if (!player.isEmpty() && player.isInCell())
+            {
+                const auto* cell = player.getCell()->getCell();
+                if (cell->isEsm4()
+                    && MWWorld::oblivionActorTrespassing(world, player, {}, cell->getEsm4().mFormKey).value_or(false))
+                    return bed.isEmpty() ? "Interface:WaitTrespass" : "Interface:SleepTrespass";
+            }
+            // Match the red sleep icon even when no one witnesses the attempt.
+            if (!bed.isEmpty() && MWWorld::oblivionTakingIsTheft(world, bed))
+                return "sNoSleepInOwnedBed";
+            return {};
+        }
+
         class WaitWindow final : public ModeWindow
         {
             WaitDialog& mWait;
@@ -153,9 +174,17 @@ namespace Oblivion::Ui
             void setPtr(const MWWorld::Ptr& ptr) override
             {
                 auto windows = Environment::get().getWindowManager();
-                if (!windows->getRestEnabled() || Environment::get().getWorld()->isPlayerInJail())
+                auto& world = dynamic_cast<MWWorld::World&>(*Environment::get().getWorld());
+                if (!windows->getRestEnabled() || world.isPlayerInJail())
                 {
                     windows->popGuiMode();
+                    return;
+                }
+                if (const auto key = accessError(world, ptr); !key.empty())
+                {
+                    windows->popGuiMode();
+                    if (const auto message = windows->getGameSettingString(key, {}); !message.empty())
+                        windows->interactiveMessageBox(message, { "#{sOK}" });
                     return;
                 }
                 if (mWait.prepareRest(ptr))

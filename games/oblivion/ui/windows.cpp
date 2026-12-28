@@ -73,6 +73,11 @@ namespace Oblivion
                 labels.emplace(key, std::move(result));
             };
             const auto question = words.book(0x243fb, "Do you want to");
+            const auto wait = Ui::textSetting(words.mStore, "sNoWaitUnderWater");
+            const auto trespass = words.book(0x24531, "trespassing");
+            add("Interface:WaitTrespass", { Ui::recordWord(wait, "You cannot wait while"), trespass }, true);
+            add("Interface:SleepTrespass", { Ui::recordWord(Ui::textSetting(words.mStore, "sNoSleepInOwnedBed"),
+                "You cannot sleep"), Ui::recordWord(wait, "while"), trespass }, true);
             // The map supplies the command but the two marker questions
             // are absent from the master. Keep the XML command as fallback.
             const auto marker = menu.string("_setmarker");
