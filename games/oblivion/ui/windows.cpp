@@ -73,6 +73,8 @@ namespace Oblivion
                 labels.emplace(key, std::move(result));
             };
             const auto question = words.book(0x243fb, "Do you want to");
+            add("Interface:LevelUpTitle", { words.book(0x552c9, "You have"),
+                words.book(0x2dd1, "ascended to"), menu.string("_level") }, false);
             const auto selection = words.book(0x6a7fe, "selection");
             const auto plural = menu.string("_s");
             if (!selection.empty() && !plural.empty())

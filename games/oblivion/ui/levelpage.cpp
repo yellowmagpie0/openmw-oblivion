@@ -35,6 +35,7 @@ namespace Oblivion::Ui
                 int mBase;
                 int mGain;
                 std::string mHelp;
+                std::string mIcon;
             };
             const LevelupRules& mRules;
             std::vector<Value> mRows;
@@ -55,7 +56,11 @@ namespace Oblivion::Ui
             void highlight(int i)
             {
                 mIndex = i;
-                mView->set("levelupmenu", "user5", i < int(mRows.size()) ? mRows[i].mHelp : "");
+                if (i < int(mRows.size()))
+                {
+                    mView->set("levelupmenu", "user4", mRows[i].mIcon);
+                    mView->set("levelupmenu", "user5", mRows[i].mHelp);
+                }
                 Panel::redraw();
             }
 
@@ -125,23 +130,27 @@ namespace Oblivion::Ui
                 const auto& stats = player.getClass().getNpcStats(player);
                 const auto& store = *env.getESMStore();
                 const int level = stats.getLevel() + 1;
-                mView->set("levelupmenu", "user3", std::format("{} {}", mView->string("_level"), level));
+                const auto title = env.getWindowManager()->getGameSettingString("Interface:LevelUpTitle", {});
+                mView->set("levelupmenu", "user3", title.empty() ? std::format("{} {}", mView->string("_level"), level)
+                    : std::format("{} {}.", title, level));
                 auto description = textSetting(store, "sLevelUp" + std::to_string(level));
                 if (description.empty())
                     description = textSetting(store, "sLevelDefault");
                 mView->set("levelupmenu", "user2", std::move(description));
-                if (mRules.mHeading)
-                    mView->set("levelupmenu", "user4", mRules.mHeading(level).mIcon);
                 std::size_t available = 0;
                 for (int i = 0; i < ESM::Attribute::Length; ++i)
                 {
-                    const auto& id = store.get<ESM::Attribute>().find(ESM::Attribute::indexToRefId(i))->mId;
+                    const auto& attribute = *store.get<ESM::Attribute>().find(ESM::Attribute::indexToRefId(i));
+                    const auto& id = attribute.mId;
                     const auto name = Misc::StringUtils::lowerCase(id.getValue());
                     const auto base = static_cast<int>(stats.getAttribute(id).getBase());
                     const auto gain = std::clamp(stats.getLevelupAttributeMultiplier(id), 0,
                         std::max(0, ESM4::AttributeCap - base));
                     available += gain > 0;
-                    mRows.push_back({ id, base, gain, textSetting(store, "sAttributeDesc" + name) });
+                    auto [help, icon] = mRules.mTooltip ? mRules.mTooltip(attribute) : std::pair<std::string, std::string>{};
+                    if (help.empty())
+                        help = textSetting(store, "sAttributeDesc" + name);
+                    mRows.push_back({ id, base, gain, std::move(help), std::move(icon) });
                     mView->set(tile(i), "listindex", i);
                     mView->set(tile(i), "user4", mView->string("_" + name));
                     mView->set(tile(i), "user5", "menus/level_up/attributes_icons/attributes_icon_" + name + ".dds");
