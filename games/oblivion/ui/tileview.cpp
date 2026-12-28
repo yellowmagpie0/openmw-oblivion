@@ -115,6 +115,20 @@ namespace Oblivion::Ui
                 }
             }
 
+            // The ammo counter draws its drop shadow as a second text tile.
+            // Both layers still need bounds checks and tests against other labels.
+            bool isTextShadow(const Tile& label, const Tile& shadow) const
+            {
+                constexpr std::string_view suffix = "_shadow";
+                const auto name = TileMenu::name(shadow);
+                return name.ends_with(suffix) && name.substr(0, name.size() - suffix.size()) == TileMenu::name(label)
+                    && mMenu.number(shadow, "depth") < mMenu.number(label, "depth")
+                    && mMenu.number(shadow, "x") == mMenu.number(label, "x") + 2
+                    && mMenu.number(shadow, "y") == mMenu.number(label, "y") + 2
+                    && mMenu.number(shadow, "font") == mMenu.number(label, "font")
+                    && mMenu.value(shadow, "string") == mMenu.value(label, "string");
+            }
+
             // Wait for the completed layout. A panel may measure and position
             // a popup several times before it is shown in the same frame.
             void auditText(float)
@@ -181,6 +195,7 @@ namespace Oblivion::Ui
                             const int dx = std::min(right, previous.right()) - std::max(left, previous.left);
                             const int dy = std::min(bottom, previous.bottom()) - std::max(top, previous.top);
                             if (dx > tolerance && dy > std::max(tolerance, std::min(previous.height, bottom - top) / 2)
+                                && !isTextShadow(*other, *tile) && !isTextShadow(*tile, *other)
                                 && mReportedOverlaps.emplace(other, tile).second)
                                 Log(Debug::Info) << "TES4 UI text overlap: menu=" << TileMenu::name(mMenu.root())
                                     << " tiles=" << TileMenu::name(*other) << "," << TileMenu::name(*tile)
