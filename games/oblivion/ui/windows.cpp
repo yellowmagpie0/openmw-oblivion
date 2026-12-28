@@ -30,7 +30,6 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <components/debug/debuglog.hpp>
-#include <components/l10n/manager.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/vfs/manager.hpp>
 #include <components/misc/resourcehelpers.hpp>
@@ -76,6 +75,9 @@ namespace Oblivion
             const auto wait = Ui::textSetting(words.mStore, "sNoWaitUnderWater");
             const auto trespass = words.book(0x24531, "trespassing");
             add("Interface:WaitTrespass", { Ui::recordWord(wait, "You cannot wait while"), trespass }, true);
+            if (Ui::textSetting(words.mStore, "sNoWaitWhileFalling").empty())
+                add("sNoWaitWhileFalling", { Ui::recordWord(wait, "You cannot wait while"),
+                    words.book(0x24562, "in the air") }, true);
             add("Interface:SleepTrespass", { Ui::recordWord(Ui::textSetting(words.mStore, "sNoSleepInOwnedBed"),
                 "You cannot sleep"), Ui::recordWord(wait, "while"), trespass }, true);
             // The map supplies the command but the two marker questions
@@ -724,6 +726,12 @@ namespace Oblivion
             result.emplace("Interface:OK", menu.string("_ok"));
             result.emplace("Interface:Cancel", menu.string("_cancel"));
             result.emplace("Interface:None", menu.string("_none"));
+            result.emplace("Interface:Rest", menu.string("_rest"));
+            result.emplace("Interface:Wait",
+                Ui::waitLabel(menu.string("_rest"), menu.string("_saveonrest"), menu.string("_saveonwait")));
+            result.emplace("Interface:RestPrompt", menu.string("_restquestion"));
+            result.emplace("Interface:WaitPrompt", menu.string("_waitquestion"));
+            result.emplace("Interface:Hour", menu.string("_hour"));
             result.emplace("Interface:PluralSuffix", menu.string("_s"));
             const auto missing = Ui::recordWord(menu.string("_missing"), "Missing");
             const auto content = Ui::recordWord(menu.string("_downloaded_content"), "Content");
@@ -896,18 +904,24 @@ namespace Oblivion
         ui.mRest.mUntilHealed = false;
         ui.mRest.mLocationError = [](bool underwater) -> std::string_view {
             const auto& env = MWBase::Environment::get();
-            const auto text = env.getWindowManager()->getGameSettingString(
+            const auto manager = env.getWindowManager();
+            const auto text = manager->getGameSettingString(
                 underwater ? "sNoWaitUnderWater" : "sNoWaitWhileFalling", {});
             if (text.empty())
                 playMenuSound(*env.getESMStore(), "UIMenuCancel");
-            return text;
+            else if (underwater)
+                return text;
+            else
+                manager->interactiveMessageBox(text, { "#{sOK}" });
+            return {};
         };
         ui.mRest.mCombatError = [](bool bed) -> std::string_view {
             return bed ? "#{sNoSleepCombat}" : "#{sNoWaitInCombat}";
         };
         ui.mRest.mHours = [](int hours) -> std::string {
-            const auto l10n = MWBase::Environment::get().getL10nManager()->getContext("Interface");
-            return l10n->formatMessage("RestHours", { "hours" }, { hours });
+            const auto manager = MWBase::Environment::get().getWindowManager();
+            return std::format("{} {}{}", hours, manager->getGameSettingString("Interface:Hour", {}),
+                hours == 1 ? "" : manager->getGameSettingString("Interface:PluralSuffix", {}));
         };
         ui.mRest.mSleepButton = "#{Interface:Rest}";
         ui.mRest.mWaitButton = "#{Interface:Wait}";
