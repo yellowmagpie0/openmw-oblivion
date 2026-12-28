@@ -42,6 +42,8 @@
 #include "apps/openmw/mwworld/globalvariablename.hpp"
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadcell.hpp>
+#include <components/esm4/loadregn.hpp>
+#include <components/esm4/loadwrld.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
@@ -436,6 +438,51 @@ namespace
         if (registerDoor) world.getWorldModel().registerPtr(result);
         return result;
     }
+}
+
+TEST(OblivionMap, CurrentAndRemoteCellNamesUseTheHighestPriorityContainingArea)
+{
+    TestingOpenMW::NativeWorldFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    MWClass::Npc::registerSelf();
+    world.setupPlayer();
+    ESM4::World space{};
+    space.mId = { 0xb00, 0 };
+    space.mFullName = "World";
+    store.getWritable<ESM4::World>().insertStatic(space, key(0xb00));
+    ESM4::Cell cell{};
+    cell.mId = ESM::RefId(ESM::FormId{ 0xb01, 0 });
+    cell.mFormKey = key(0xb01);
+    cell.mParent = ESM::RefId(space.mId);
+    cell.mParentKey = key(0xb00);
+    const auto addRegion = [&](unsigned id, const char* name, std::uint8_t priority, float width) {
+        ESM4::Region region;
+        region.mId = { id, 0 };
+        region.mWorldId = space.mId;
+        region.mMapName = name;
+        region.mMapPriority = priority;
+        region.mAreas.emplace_back().mPoints = { { 0, 0 }, { width, 0 }, { width, 4096 }, { 0, 4096 } };
+        store.getWritable<ESM4::Region>().insertStatic(region, key(id));
+        cell.mRegions.push_back(region.mId);
+    };
+    addRegion(0xb02, "", 100, 4096);
+    addRegion(0xb03, "A", 40, 3000);
+    addRegion(0xb04, "B", 80, 1000);
+    store.getWritable<ESM4::Cell>().insertStatic(cell, cell.mFormKey);
+    auto& exterior = world.getWorldModel().getCell(cell.mId);
+    EXPECT_EQ(world.getCellName(&exterior), "A");
+    world.getPlayer().setCell(&exterior);
+    ESM::Position position{};
+    position.pos[1] = 200.f;
+    for (auto [x, expected] : { std::pair{ 900.f, "B" }, { 1001.f, "A" }, { 3500.f, "World" } })
+    {
+        position.pos[0] = x;
+        world.getPlayerPtr().getRefData().setPosition(position);
+        EXPECT_EQ(world.getCellName(&exterior), expected);
+    }
+    cell.mFullName = "Cell";
+    EXPECT_EQ(world.getCellName(MWWorld::Cell(cell)), "Cell");
 }
 
 TEST(OblivionOwnership, ScriptedPublicCellChangesTrespassAndPersistsBothFlagValues)

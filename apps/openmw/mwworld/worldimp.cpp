@@ -48,6 +48,7 @@
 #include <components/esm3/loadregn.hpp>
 #include <components/esm3/loadstat.hpp>
 #include <components/esm4/loadcell.hpp>
+#include <components/esm4/loadregn.hpp>
 #include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadstat.hpp>
 #include <components/esm4/loadwrld.hpp>
@@ -699,6 +700,35 @@ namespace MWWorld
         return mGlobalVariables.getType(name);
     }
 
+    namespace
+    {
+        std::string_view mapRegionName(
+            const ESMStore& store, const Cell& cell, const ESM4::Cell& cellIn, const ConstPtr& player)
+        {
+            // XCLR includes weather and sound regions, and several
+            // named areas can overlap within a single exterior cell.
+            auto point = ESM::indexToPosition(cell.getExteriorCellLocation(), true);
+            if (player.isInCell() && player.getCell()->getCell()->getId() == cell.getId())
+            {
+                const auto& pos = player.getRefData().getPosition();
+                point.set(pos.pos[0], pos.pos[1]);
+            }
+            const ESM4::Region* best = nullptr;
+            for (const auto& id : cellIn.mRegions)
+            {
+                const auto* area = store.get<ESM4::Region>().search(ESM::RefId(id));
+                if (!area || area->mMapName.empty()
+                    || (best && best->mMapPriority >= area->mMapPriority)
+                    || (!area->mWorldId.isZeroOrUnset()
+                        && ESM::RefId(area->mWorldId) != cell.getWorldSpace()))
+                    continue;
+                if (area->mAreas.empty() || area->contains(point.x(), point.y()))
+                    best = area;
+            }
+            return best ? std::string_view(best->mMapName) : std::string_view{};
+        }
+    }
+
     std::string_view World::getCellName(const MWWorld::CellStore* cell) const
     {
         if (!cell)
@@ -720,7 +750,9 @@ namespace MWWorld
                                          return !region->mName.empty() ? region->mName : region->mId.getRefIdString();
                                      return {};
                                  },
-                                 [&](const ESM4::Cell& cellIn) -> std::string_view { return {}; },
+                                 [&](const ESM4::Cell& cellIn) -> std::string_view {
+                                     return mapRegionName(mStore, cell, cellIn, getPlayerConstPtr());
+                                 },
                              },
                     cell);
             if (!regionName.empty())
