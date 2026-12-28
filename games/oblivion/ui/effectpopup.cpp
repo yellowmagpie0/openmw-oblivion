@@ -452,16 +452,16 @@ namespace Oblivion::Ui
         }
         if (const auto& poison = ref.getNativeWeaponPoison(); !poison.isNull())
         {
-            std::string name;
+            std::vector<EffectLine> coating;
             if (const auto id = MWWorld::OblivionInventory::sharedId(poison))
-            {
-                if (const auto* potion = store.get<ESM::Potion>().search(*id))
-                    name = potion->mName;
-            }
+                coating = describe(effectsForRecord(store, *id));
             else if (const auto* potion = store.get<ESM4::Potion>().search(poison))
-                name = potion->mFullName;
-            if (!name.empty())
-                effects.push_back({ name, "menus/icons/icon_poisoned_weapon.dds", name, effects.size() });
+                coating = describe(potion->mEffects);
+            for (auto& line : coating)
+            {
+                line.mIndex = effects.size();
+                effects.push_back(std::move(line));
+            }
         }
         show(source, background, row, effects, footer);
     }
