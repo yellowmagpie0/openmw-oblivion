@@ -601,6 +601,20 @@ assert(ui.upperTunnel(4, exitBend) == exitBend)
         with self.assertRaisesRegex(ValueError, "67 scoped"):
             adapt_observer("local function segment1()\nend")
 
+    def test_exterior_map_requires_outlines_only_in_the_explored_area(self):
+        from PIL import Image
+
+        image = Image.new("RGB", (1280, 720), (226, 211, 177))
+        ink = (142, 108, 74)
+        image.paste(ink, (455, 361, 487, 389))
+        with self.assertRaisesRegex(ValueError, "outlines near the exit"):
+            course.inspect_exterior_map(image)
+        image.paste(ink, (388, 322, 431, 429))
+        self.assertEqual(course.inspect_exterior_map(image)["outside"], 0)
+        image.paste(ink, (204, 322, 247, 429))
+        with self.assertRaisesRegex(ValueError, "outlines near the exit"):
+            course.inspect_exterior_map(image)
+
     def test_continue_loads_the_exact_character_and_resaves(self):
         run = course.build_continue("Bendu Olo")
         course.oblivion_compat.validate_scenario_manifest(run)

@@ -175,7 +175,34 @@ def play(manifest: Path, folder: Path, variables):
     return result
 
 
+def inspect_exterior_map(image):
+    """Check the 720p local map opened at the sewer exit on Continue."""
+    if image.size != (1280, 720):
+        raise ValueError(f"Unexpected exterior map size {image.size}")
+    pixels = image.convert("RGB").load()
+    # The old terrain-only rendering passed a parchment and arrow check.
+    # Look for brown outlines around the exit, excluding the player arrow
+    # and door icon. The outer paper should be largely unexplored.
+    outlines = outside = 0
+    for y in range(235, 515):
+        for x in range(180, 761):
+            d2 = (x - 471) ** 2 + (y - 375) ** 2
+            if d2 < 30 ** 2:
+                continue
+            r, g, b = pixels[x, y]
+            if r - g > 10 and g - b > 5 and max(abs(g - pixels[x - 2, y][1]), abs(g - pixels[x, y - 2][1])) > 20:
+                if d2 < 122 ** 2:
+                    outlines += 1
+                elif d2 > 175 ** 2:
+                    outside += 1
+    if outlines < 500 or outside > 500:
+        raise ValueError(f"Unexpected sewer map outlines near the exit ({outlines}) or beyond it ({outside})")
+    return {"outlines": outlines, "outside": outside}
+
+
 def run_continue(out: Path, source: Path, identity: dict, observer: Path, variables):
+    from PIL import Image
+
     name = identity["player"]["name"]
     saved = out / "user/saves/exterior/Quicksave.omwsave"
     saved.parent.mkdir(parents=True)
@@ -200,8 +227,10 @@ def run_continue(out: Path, source: Path, identity: dict, observer: Path, variab
     after = exterior_identity(restored)
     if any(identity[key] != value for key, value in after.items()):
         raise ValueError("Player identity, appearance, exterior cell or quest history changed on Continue")
+    with Image.open(folder / "map.png") as image:
+        local_map = inspect_exterior_map(image)
     return {"actions": len(result["actions"]), "sha256": receipt["save_sha256"], **after,
-            "load_adjustments": differences}
+            "load_adjustments": differences, "local_map": local_map}
 
 
 def main():
