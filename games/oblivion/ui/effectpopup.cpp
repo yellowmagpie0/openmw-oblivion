@@ -27,6 +27,7 @@
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 
 #include <components/esm4/loadalch.hpp>
+#include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadclot.hpp>
@@ -172,6 +173,8 @@ namespace Oblivion::Ui
             enchantment = clothing->mEnchantment;
         else if (const auto* weapon = store.get<ESM4::Weapon>().search(id))
             enchantment = weapon->mEnchantment;
+        else if (const auto* ammo = store.get<ESM4::Ammunition>().search(id))
+            enchantment = ammo->mEnchantment;
         if (!enchantment.isZeroOrUnset())
             if (const auto* record = store.get<ESM4::Enchantment>().search(enchantment))
                 return record->mEffects;
@@ -367,9 +370,10 @@ namespace Oblivion::Ui
             return {};
         const auto& store = world.getStore();
         const auto native = MWWorld::OblivionProfileServices::nativeItemId(store, id);
-        if (const auto* weapon = store.get<ESM4::Weapon>().search(native))
+        const auto* weapon = store.get<ESM4::Weapon>().search(native);
+        if (weapon || store.get<ESM4::Ammunition>().search(native))
         {
-            if (weapon->mData.type == ESM4::WeaponType::Staff)
+            if (weapon && weapon->mData.type == ESM4::WeaponType::Staff)
                 return describe(effects, Details::Spell);
             auto lines = describe(effects);
             const auto strike = RecordLabels{ store }.book(0x8dcca, "strike");
