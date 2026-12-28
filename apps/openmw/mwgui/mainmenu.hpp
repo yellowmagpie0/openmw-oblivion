@@ -63,7 +63,8 @@ namespace MWGui
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
 
         void setVisible(bool visible) override;
-        void showSaveGameDialog(bool load);
+        void showSaveGameDialog(bool load, bool afterDeath = false);
+        bool hasPauseMenu() const { return mPause && mCreateDialog; }
         std::function<void()> mSaveSettings;
 
         void onFrame(float) override;
@@ -90,12 +91,12 @@ namespace MWGui
         void showBackground(bool show);
 
         void updateMenu();
-        void updateGameMenu(bool title, bool canSave, bool canLoad);
+        void updateGameMenu(bool title, bool canReturn, bool canSave, bool canLoad);
         std::unique_ptr<MenuView> mTitle;
         std::unique_ptr<MenuView> mPause;
         float mLogoTime = 0;
 
-        bool showDialog(DialogId id);
+        bool showDialog(DialogId id, bool keepSceneColour = false);
         CreateGameDialog mCreateDialog = nullptr;
         MenuFactory mMenus;
         std::unique_ptr<GameDialog> mGameDialog;

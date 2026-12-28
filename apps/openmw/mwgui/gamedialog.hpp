@@ -26,6 +26,7 @@ namespace MWGui
 
         std::function<void()> mClosed;
         std::function<void()> mBindingChanged;
+        bool mKeepSceneColour = false;
 
         void onClose() override
         {

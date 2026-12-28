@@ -832,13 +832,21 @@ namespace MWGui
         mRuntime->mConsole->updateSelectedObjectPtr(currentPtr, newPtr);
     }
 
+    namespace
+    {
+        bool keepsSceneColour(const WindowModal* modal)
+        {
+            const auto* dialog = dynamic_cast<const GameDialog*>(modal);
+            return dialog && dialog->mKeepSceneColour;
+        }
+    }
+
     void WindowManager::updateVisible()
     {
         bool loading = (getMode() == GM_Loading || getMode() == GM_LoadingWallpaper);
 
         const auto state = MWBase::Environment::get().getStateManager()->getState();
-        const bool mainmenucover = containsMode(GM_MainMenu)
-            && (state == MWBase::StateManager::State_NoGame || (mMenuAssets && state == MWBase::StateManager::State_Ended));
+        const bool mainmenucover = containsMode(GM_MainMenu) && state == MWBase::StateManager::State_NoGame;
 
         enableScene(!loading && !mainmenucover);
 
@@ -853,7 +861,9 @@ namespace MWGui
                 // The first lock tutorial precedes the lock's sepia effect.
                 const auto tint = mMenuAssets->mMenuTint(
                     getMode(), mRuntime->mShowingBlockingModal && !isInteractiveMessageBoxActive());
-                world->getPostProcessor()->setMenuTint(mainmenucover ? osg::Vec3f() : tint);
+                const bool keepColour = mainmenucover || std::any_of(
+                    mRuntime->mCurrentModals.begin(), mRuntime->mCurrentModals.end(), keepsSceneColour);
+                world->getPostProcessor()->setMenuTint(keepColour ? osg::Vec3f() : tint);
             }
         }
 
@@ -864,7 +874,7 @@ namespace MWGui
         // The title's Load page still needs short notices for deletion.
         const bool consoleOverlay = isConsoleMode() && mRuntime->mConsole->usesOverlay();
         const bool hideMessages = mRuntime->mShowingBlockingModal || consoleOverlay
-            || (mainmenucover && state != MWBase::StateManager::State_NoGame);
+            || (containsMode(GM_MainMenu) && state == MWBase::StateManager::State_Ended);
         const bool hideHud
             = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu) || consoleOverlay);
         if (mMenuAssets)
@@ -2676,6 +2686,8 @@ namespace MWGui
         mRuntime->mKeyboardNavigation->setModalWindow(input->mMainWidget, mMenuAssets != nullptr);
         mRuntime->mKeyboardNavigation->setDefaultFocus(input->mMainWidget, input->getDefaultKeyFocus());
 
+        if (keepsSceneColour(input))
+            updateVisible();
         updateControllerButtonsOverlay();
     }
 
@@ -2710,6 +2722,8 @@ namespace MWGui
         }
         else
             mRuntime->mKeyboardNavigation->setModalWindow(mRuntime->mCurrentModals.back()->mMainWidget);
+        if (keepsSceneColour(input))
+            updateVisible();
     }
 
     void WindowManager::onVideoKeyPressed(MyGUI::Widget* /*sender*/, MyGUI::KeyCode key, MyGUI::Char value)

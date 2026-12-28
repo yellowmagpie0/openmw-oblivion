@@ -244,9 +244,24 @@ void MWState::StateManager::askLoadRecent()
 
     if (mLoadPrompt == LoadPrompt::None)
     {
+        // A game with a separate pause menu keeps the death scene behind
+        // its Load page. Returning from the list must leave the game ended.
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        for (auto* window : windows->getGuiModeWindows(MWGui::GM_MainMenu))
+        {
+            auto* menu = dynamic_cast<MWGui::MainMenu*>(window);
+            if (!menu || !menu->hasPauseMenu())
+                continue;
+            if (mState == State_Running)
+                endGame();
+            windows->pushGuiMode(MWGui::GM_MainMenu);
+            menu->showSaveGameDialog(true, true);
+            return;
+        }
+
         if (mLastSavegame.empty()) // no saves
         {
-            MWBase::Environment::get().getWindowManager()->pushGuiMode(MWGui::GM_MainMenu);
+            windows->pushGuiMode(MWGui::GM_MainMenu);
         }
         else
         {
@@ -265,15 +280,9 @@ void MWState::StateManager::askLoadRecent()
                 }
             }
 
-            const auto windows = MWBase::Environment::get().getWindowManager();
-            if (auto prompt = windows->getGameSettingString("sContinueText", {}); !prompt.empty())
-                windows->interactiveMessageBox(std::string(prompt) + "\n" + saveName, { "#{sOK}", "#{sCancel}" });
-            else
-            {
-                auto l10n = MWBase::Environment::get().getL10nManager()->getContext("OMWEngine");
-                const auto message = l10n->formatMessage("AskLoadLastSave", { "save" }, { L10n::toUnicode(saveName) });
-                windows->interactiveMessageBox(message, { "#{Interface:Yes}", "#{Interface:No}" });
-            }
+            auto l10n = MWBase::Environment::get().getL10nManager()->getContext("OMWEngine");
+            const auto message = l10n->formatMessage("AskLoadLastSave", { "save" }, { L10n::toUnicode(saveName) });
+            windows->interactiveMessageBox(message, { "#{Interface:Yes}", "#{Interface:No}" });
             mLoadPrompt = LoadPrompt::Recent;
         }
     }

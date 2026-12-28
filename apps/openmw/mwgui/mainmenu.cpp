@@ -180,7 +180,7 @@ namespace MWGui
 
         const auto state = MWBase::Environment::get().getStateManager()->getState();
         const bool isMainMenu = MWBase::Environment::get().getWindowManager()->containsMode(MWGui::GM_MainMenu)
-            && (state == MWBase::StateManager::State_NoGame || (mTitle && state == MWBase::StateManager::State_Ended));
+            && state == MWBase::StateManager::State_NoGame;
 
         showBackground(isMainMenu);
 
@@ -194,6 +194,11 @@ namespace MWGui
                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["loadgame"]);
                 else
                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["newgame"]);
+            }
+            else if (mPause && state == MWBase::StateManager::State_Ended)
+            {
+                const auto action = mButtons["loadgame"]->getEnabled() ? "loadgame" : "options";
+                MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons[action]);
             }
             else
                 MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["return"]);
@@ -283,7 +288,7 @@ namespace MWGui
         else if (name == "exitgame")
         {
             MWBase::StateManager* state = MWBase::Environment::get().getStateManager();
-            if (mPause && state->getState() == MWBase::StateManager::State_Running)
+            if (mPause && state->getState() != MWBase::StateManager::State_NoGame)
             {
                 if (auto* session = dynamic_cast<MWState::StateManager*>(state))
                 {
@@ -337,7 +342,7 @@ namespace MWGui
         }
     }
 
-    bool MainMenu::showDialog(DialogId id)
+    bool MainMenu::showDialog(DialogId id, bool keepSceneColour)
     {
         if (!mCreateDialog || !mTitle || !mPause)
             return false;
@@ -346,6 +351,7 @@ namespace MWGui
         mGameDialog = mCreateDialog(mMenus, id);
         if (!mGameDialog)
             return false;
+        mGameDialog->mKeepSceneColour = keepSceneColour;
         mTitle->setVisible(false);
         mPause->setVisible(false);
         mGameDialog->mClosed = [this, id] {
@@ -358,9 +364,11 @@ namespace MWGui
         return true;
     }
 
-    void MainMenu::showSaveGameDialog(bool load)
+    void MainMenu::showSaveGameDialog(bool load, bool afterDeath)
     {
-        if (showDialog(load ? DialogId::Load : DialogId::Save))
+        // The automatic Load page opens directly over the death scene.
+        // Reopening the list from Pause retains that menu's tint.
+        if (showDialog(load ? DialogId::Load : DialogId::Save, afterDeath))
             return;
         if (!mSaveGameDialog)
             mSaveGameDialog = std::make_unique<SaveGameDialog>();
@@ -461,7 +469,7 @@ namespace MWGui
         return MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running;
     }
 
-    void MainMenu::updateGameMenu(bool title, bool canSave, bool canLoad)
+    void MainMenu::updateGameMenu(bool title, bool canReturn, bool canSave, bool canLoad)
     {
         mVersionText->setVisible(false);
         mTitle->setVisible(title);
@@ -493,6 +501,7 @@ namespace MWGui
         }
         else
         {
+            view.set("pause_return_button", "user1", canReturn ? 2 : 1);
             view.set("pause_save_button", "user1", canSave ? 2 : 1);
             view.set("pause_load_button", "user1", canLoad ? 2 : 1);
             bind("pause_return_button", "return");
@@ -544,7 +553,7 @@ namespace MWGui
 
         if (mTitle)
         {
-            updateGameMenu(state != MWBase::StateManager::State_Running,
+            updateGameMenu(state == MWBase::StateManager::State_NoGame, state == MWBase::StateManager::State_Running,
                 std::ranges::find(buttons, "savegame") != buttons.end(),
                 latestSave(*stateManager).second != nullptr);
             return;
