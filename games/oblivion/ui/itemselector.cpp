@@ -133,9 +133,11 @@ namespace Oblivion::Ui
                     auto row = describeItem(MWGui::ItemStack(item, nullptr, item.getCellRef().getCount()), 0, *mMenus.mVfs);
                     mOptions.push_back({ std::move(option), std::move(row) });
                 }
+                // These modes share the repair template, but group weapons
+                // before apparel and mark worn items in place.
                 std::ranges::stable_sort(mOptions, [](const Row& a, const Row& b) {
-                    if (a.mOption.mEquipped != b.mOption.mEquipped)
-                        return a.mOption.mEquipped;
+                    if (a.mRow.mGroup != b.mRow.mGroup)
+                        return a.mRow.mGroup < b.mRow.mGroup;
                     return Misc::StringUtils::ciLess(a.mRow.mName, b.mRow.mName);
                 });
                 mCanRemove = removable;
