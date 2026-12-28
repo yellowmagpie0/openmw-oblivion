@@ -507,15 +507,34 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(screens, [name + ".png" for name in (
                 "sneaking", "standing", "inventory", "wheel", "slot", "diagonal", "stick-tab",
                 "magic", "map", "atlas", "place", "province",
-                "set-marker", "landmark", "change-marker", "removed-marker", "stats", "attribute", "athletics", "blade",
+                "set-marker", "landmark", "change-marker", "kept-marker", "cancelled-marker", "removed-marker",
+                "stats", "attribute", "athletics", "blade",
                 "pause", "options", "controller",
                 "changed", "buttons", "detect", "remapped", "confirm", "defaults", "scroll", "keyboard")])
             previous = {a["name"]: events[i - 1]["value"] for i, a in enumerate(events) if a["type"] == "screenshot"}
             self.assertEqual([previous["sneaking.png"], previous["standing.png"]], ["leftstick", "leftstick"])
-            self.assertEqual([previous[x + ".png"] for x in ("set-marker", "landmark", "change-marker", "removed-marker")],
-                             ["x", "a", "x", "a"])
+            start = next(i for i, e in enumerate(events) if e.get("name") == "province.png")
+            end = next(i for i, e in enumerate(events) if e.get("name") == "removed-marker.png")
+            self.assertEqual([e.get("value", e.get("name")) for e in events[start + 1:end]],
+                             ["x", "set-marker.png", "a", "landmark.png", "x", "change-marker.png",
+                              "dpad_down", "a", "kept-marker.png", "x", "b", "cancelled-marker.png",
+                              "x", "dpad_down", "dpad_down", "a"])
             self.assertEqual([previous[x + ".png"] for x in ("detect", "remapped", "confirm", "defaults", "keyboard")],
                              ["a", "y", "y", "a", "Return"])
+
+    def test_waypoint_must_survive_leaving_and_cancelling_then_disappear(self):
+        pins = {"province": 0, "landmark": 131, "kept-marker": 131, "cancelled-marker": 131, "removed-marker": 0}
+
+        def crop(screen, box):
+            area = mock.Mock(width=80, height=70)
+            area.getcolors.return_value = [(pins[screen], (20, 30, 200)), (410, (200, 150, 90))]
+            return area
+
+        self.assertEqual(ui._check_controller_waypoint(crop), pins)
+        for screen, count in pins.items():
+            with self.subTest(screen=screen), mock.patch.dict(pins, {screen: 0 if count else 131}):
+                with self.assertRaises(ValueError):
+                    ui._check_controller_waypoint(crop)
 
     def test_focused_close_visits_every_tab_and_exits_while_hovering(self):
         for profile in ui.PROFILES:

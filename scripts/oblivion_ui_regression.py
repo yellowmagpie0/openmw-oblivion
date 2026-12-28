@@ -864,7 +864,11 @@ def build_controller_scenario(profile: str) -> dict:
     press("x", "set-marker")
     press("a", "landmark")
     press("x", "change-marker")
-    press("dpad_right a", "removed-marker")
+    # The installed choices run Move, Leave, Remove. Check both ways
+    # of leaving the pin in place before selecting the last row.
+    press("dpad_down a", "kept-marker")
+    press("x b", "cancelled-marker")
+    press("x dpad_down dpad_down a", "removed-marker")
     press("rightshoulder", "stats", 1.5)
     press("dpad_right dpad_down", "attribute")
     press("dpad_right dpad_down", "athletics")
@@ -1319,6 +1323,21 @@ def _check_prison_reticle(crop):
     return result
 
 
+def _check_controller_waypoint(crop):
+    # A closed dialog alone does not demonstrate marker placement. Only
+    # count the blue pin inside the atlas, well clear of the button hints.
+    blue = {}
+    for screen in ("province", "landmark", "kept-marker", "cancelled-marker", "removed-marker"):
+        region = crop(screen, _page_region((535, 392, 695, 540)))
+        blue[screen] = sum(n for n, (r, g, b) in region.getcolors(region.width * region.height)
+                           if b > r + 55 and b > g + 38)
+    absent = blue["province"], blue["removed-marker"]
+    present = blue["landmark"], blue["kept-marker"], blue["cancelled-marker"]
+    if min(present) - max(absent) < 25 or abs(absent[0] - absent[1]) > 5 or max(present) - min(present) > 5:
+        raise ValueError(f"Map marker did not survive Leave and Cancel until Remove: {blue}")
+    return blue
+
+
 def inspect_controller(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
     width, height, _ = PROFILES[profile]
@@ -1348,16 +1367,7 @@ def inspect_controller(folder: Path, profile: str) -> dict:
     changed("place", "place", "province", (435, 448, 795, 542), False)
     changed("place-dialog", "province", "set-marker", (-230, 409, 230, 597))
     changed("edit-dialog", "set-marker", "change-marker", (-130, 428, 130, 570))
-    # A closed dialog alone does not demonstrate marker placement. Only
-    # count the blue pin inside the atlas, well clear of the button hints.
-    blue = []
-    for screen in ("province", "landmark", "removed-marker"):
-        region = crop(screen, _page_region((535, 392, 695, 540)))
-        blue.append(sum(n for n, (r, g, b) in region.getcolors(region.width * region.height)
-                        if b > r + 55 and b > g + 38))
-    if blue[1] - max(blue[0], blue[2]) < 25 or abs(blue[0] - blue[2]) > 5:
-        raise ValueError(f"Map marker did not appear and disappear: {blue}")
-    results["marker"] = blue
+    results["marker"] = _check_controller_waypoint(crop)
     changed("toggles", "controller", "changed", (108, 464, 205, 590))
     changed("list", "buttons", "scroll", (-256, 299, 222, 665))
     changed("device", "controller", "keyboard", (-190, 219, 185, 608))
