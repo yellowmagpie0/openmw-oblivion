@@ -73,6 +73,12 @@ namespace Oblivion
                 labels.emplace(key, std::move(result));
             };
             const auto question = words.book(0x243fb, "Do you want to");
+            const auto selection = words.book(0x6a7fe, "selection");
+            const auto plural = menu.string("_s");
+            if (!selection.empty() && !plural.empty())
+                add("Interface:MaxSelections", { words.book(0x552c9, "You have already"),
+                    words.book(0x82099, "made the"), words.book(0x820aa, "maximum"),
+                    words.hint(0x18ad28, "number of"), selection + plural }, true);
             add("Interface:LevelReady", { words.book(0x8d2fe, "You should"), words.book(0x7178a, "rest and"),
                 words.book(0xa2b3, "meditate on"), words.hint(0x6aac9, "what"),
                 words.book(0x6a7fe, "you've learned") }, true);

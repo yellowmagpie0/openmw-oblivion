@@ -12,6 +12,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm/attr.hpp>
 #include <components/esm3/loadnpc.hpp>
+#include <components/misc/strings/algorithm.hpp>
 
 #include <SDL_gamecontroller.h>
 
@@ -209,22 +210,12 @@ namespace Oblivion::Ui
                 std::vector<CharacterField> options;
                 if (mStep == 0)
                 {
-                    // Each specialization page shows the skills that receive
-                    // that bonus, in the order given by the actor values.
+                    constexpr std::array descriptions{ "sCombatDescription", "sMagicDescription", "sStealthDescription" };
                     for (std::size_t i = 0; i < sSpecialization.size(); ++i)
-                    {
-                        std::string skills;
-                        for (const auto& skill : mSkills)
-                            if (skill.mSpecialization == i)
-                            {
-                                if (!skills.empty())
-                                    skills += ", ";
-                                skills += skill.mName;
-                            }
-                        options.push_back({ view.string(sSpecialization[i]), std::move(skills), specializationIcon(i) });
-                    }
+                        options.push_back({ view.string(sSpecialization[i]), textSetting(store, descriptions[i]),
+                            specializationIcon(i) });
                     choices().configure(ChoiceType::Specialization, std::move(options),
-                        view.string("_specialization"), selection);
+                        textSetting(store, "sSpecialization"), selection);
                 }
                 else if (mStep == 1)
                 {
@@ -235,13 +226,13 @@ namespace Oblivion::Ui
                             "menus/level_up/attributes_icons/attributes_icon_large_" + id + ".dds" });
                     }
                     choices().configure(ChoiceType::Attributes, std::move(options),
-                        view.string("_favored") + " " + view.string("_attributes"), selection, 2);
+                        textSetting(store, "sFavoredAttributes"), selection, 2);
                 }
                 else
                 {
                     for (const auto& skill : mSkills)
                         options.push_back(skill);
-                    choices().configure(ChoiceType::Skills, std::move(options), view.string("_majorskills"),
+                    choices().configure(ChoiceType::Skills, std::move(options), textSetting(store, "sMajorSkills"),
                         selection, 7);
                 }
             }
@@ -299,7 +290,9 @@ namespace Oblivion::Ui
             {
                 mStep = 0;
                 mSkills = characterSkills(world());
-                std::ranges::sort(mSkills, {}, &CharacterSkill::mId);
+                std::ranges::sort(mSkills, [](const CharacterSkill& a, const CharacterSkill& b) {
+                    return Misc::StringUtils::ciLess(a.mName, b.mName);
+                });
                 mSelections = {};
                 showStep();
             }

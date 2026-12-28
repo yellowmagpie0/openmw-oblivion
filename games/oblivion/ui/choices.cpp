@@ -1,5 +1,8 @@
 #include "choices.hpp"
 
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+
 #include <SDL_gamecontroller.h>
 
 #include <algorithm>
@@ -26,13 +29,13 @@ namespace Oblivion::Ui
         mCount = static_cast<int>(mEntries.size());
         mView->set("SkillsMenu", "user3", static_cast<int>(type));
         mHeading = std::move(heading);
+        mView->set("SkillsMenu", "user4", mHeading.empty() ? 1 : 2);
         mView->set("SkillsMenu", "user8", mBack ? 2 : 1);
         mView->set("SkillsMenu", "user9", mBack ? 2 : 1);
         mView->set("skills_button_done", "user0", mView->string(mBack ? "_ok" : "_done"));
-        if (mRequired == 1 && mCount && mChecked.empty())
+        if (type == ChoiceType::BirthSign && mCount && mChecked.empty())
             mChecked.push_back(0);
-        if (!mChecked.empty())
-            mSelected = mChecked.front();
+        mSelected = mChecked.empty() ? 0 : mChecked.front();
         mTop = firstFor(mSelected);
         populate();
         if (mCount)
@@ -43,10 +46,7 @@ namespace Oblivion::Ui
 
     void Choices::populate()
     {
-        std::string label = mHeading;
-        if (mRequired > 1)
-            label += "  " + std::to_string(mChecked.size()) + "/" + std::to_string(mRequired);
-        mView->set("SkillsMenu", "user5", std::move(label));
+        mView->set("SkillsMenu", "user5", mHeading);
         mView->set("skills_button_done", "user1", static_cast<int>(mChecked.size()) == mRequired ? 2 : 1);
     }
 
@@ -72,7 +72,13 @@ namespace Oblivion::Ui
         else if (std::erase(mChecked, index) == 0)
         {
             if (static_cast<int>(mChecked.size()) == mRequired)
-                mChecked.erase(mChecked.begin());
+            {
+                const auto windows = MWBase::Environment::get().getWindowManager();
+                const auto prompt = windows->getGameSettingString("Interface:MaxSelections", {});
+                if (!prompt.empty())
+                    windows->interactiveMessageBox(std::string(prompt), { mView->string("_ok") }, true, 0);
+                return;
+            }
             mChecked.push_back(index);
         }
         populate();
