@@ -31,13 +31,14 @@ void main()
     {
         // Trace steep changes in the visible surface. Depth differences have
         // the same magnitude with either direction of the depth buffer.
-        float dzdx = texture2D(depthMap, uv + dx).r - texture2D(depthMap, uv - dx).r;
-        float dzdy = texture2D(depthMap, uv + dy).r - texture2D(depthMap, uv - dy).r;
-        float slope = length(vec2(dzdx, dzdy)) * 0.5 * depthToTexels;
-        float line = smoothstep(0.8, 2.5, slope) * 0.57 + smoothstep(0.1, 0.38, edge) * 0.12;
+        const float radius = 1.2;
+        float dzdx = texture2D(depthMap, uv + radius * dx).r - texture2D(depthMap, uv - radius * dx).r;
+        float dzdy = texture2D(depthMap, uv + radius * dy).r - texture2D(depthMap, uv - radius * dy).r;
+        float slope = length(vec2(dzdx, dzdy)) * depthToTexels / (2.0 * radius);
+        float line = smoothstep(0.62, 1.9, slope) * 0.40 + smoothstep(0.1, 0.38, edge) * 0.07;
         vec3 wash = texture2D(diffuseMap, uv).rgb;
         float alpha = line + 0.27 * (1.0 - line);
-        gl_FragData[0] = vec4(mix(wash, ink, line / alpha), smoothstep(0.06, 0.95, coverage) * alpha) * passColor;
+        gl_FragData[0] = vec4(mix(wash, ink, line / alpha), smoothstep(0.0, 0.82, coverage) * alpha) * passColor;
         return;
     }
 
