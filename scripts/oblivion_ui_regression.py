@@ -266,6 +266,11 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     key("Tab")
     key("j")
     snap("journal")
+    # The journal shares MapMenu with the preceding local map. Wait for
+    # its text to replace the map and reject the dark prison frame that
+    # can still be visible while the book is opening.
+    actions[-1].update(minimum_mean=.35, wait_for_image_seconds=10, abort_on_failure=True, wait_for_change={
+        "from": "map.png", "box": [round(v * zoom) for v in (79, 170, 516, 342)], "minimum": 10})
     if not resume:
         key("F9")
         snap("blocked-load")

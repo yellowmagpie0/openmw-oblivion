@@ -669,6 +669,10 @@ class OblivionUiReplayTest(unittest.TestCase):
                         self.assertTrue(0 <= move["y"] < height)
                     screens = [a["name"] for a in run["actions"] if a["type"] == "screenshot"]
                     self.assertEqual(len(screens), len(set(screens)))
+                    journal = next(a for a in run["actions"] if a.get("name") == "journal.png")
+                    self.assertEqual(journal["wait_for_change"]["from"], "map.png")
+                    self.assertGreater(journal["minimum_mean"], .2)
+                    self.assertTrue(journal["abort_on_failure"])
                     for name, previous in (("keys-reset", "keys-preserved"), ("keys-cancel", "keys-reset"),
                                            ("keys-restored", "keys-reset")):
                         shot = next(a for a in run["actions"] if a.get("name") == name + ".png")
