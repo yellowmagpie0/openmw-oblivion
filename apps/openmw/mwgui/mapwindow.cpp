@@ -64,6 +64,13 @@ namespace
         return { arrow.getWidth() / 2, arrow.getHeight() / 2 };
     }
 
+    float localTileWidth(const MWWorld::Cell* cell)
+    {
+        const int worldSize = cell && cell->isExterior()
+            ? ESM::getCellSize(cell->getWorldSpace()) : Constants::CellSizeInUnits;
+        return MWGui::LocalMapView::tileWidth(Settings::map().mLocalMapWidgetSize, worldSize);
+    }
+
     enum LocalMapWidgetDepth
     {
         Local_MarkerAboveFogLayer = 0,
@@ -483,6 +490,7 @@ namespace MWGui
         const int y = cell.getGridY();
 
         const MyGUI::IntRect prevGrid = mGrid;
+        const float previousWidth = localTileWidth(mActiveCell);
 
         mHavePlayerMapPosition = false;
         if (cell.isExterior())
@@ -548,7 +556,8 @@ namespace MWGui
 
         rebuildMapEntries();
 
-        if (prevGrid.width() != mGrid.width() || prevGrid.height() != mGrid.height())
+        if (prevGrid.width() != mGrid.width() || prevGrid.height() != mGrid.height()
+            || previousWidth != localTileWidth(mActiveCell))
             updateLocalMap();
 
         // Delay the door markers update until scripts have been given a chance to run.
@@ -637,7 +646,7 @@ namespace MWGui
 
     float LocalMapBase::getWidgetSize() const
     {
-        return mLocalMapZoom * Settings::map().mLocalMapWidgetSize;
+        return mLocalMapZoom * localTileWidth(mActiveCell);
     }
 
     void LocalMapBase::setPlayerPos(int cellX, int cellY, const float nx, const float ny)
@@ -1176,7 +1185,7 @@ namespace MWGui
 
     void MapWindow::onMapZoomed(MyGUI::Widget* sender, int rel)
     {
-        const int localWidgetSize = Settings::map().mLocalMapWidgetSize;
+        const float localWidgetSize = localTileWidth(mActiveCell);
         if (!mEmbeddedMap && !Settings::map().mAllowZooming && !(globalView() && mNativeAtlas))
             return;
         const bool zoomOut = rel < 0;

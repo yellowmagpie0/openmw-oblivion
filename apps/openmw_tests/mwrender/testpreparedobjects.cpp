@@ -479,6 +479,24 @@ namespace
 }
 
 
+TEST(LocalMapViewTest, SmallerExteriorCellsUseTheSameScaleAsTheInterior)
+{
+    constexpr auto size = Constants::ESM4CellSizeInUnits;
+    const auto width = MWGui::LocalMapView::tileWidth(512.f, size);
+    EXPECT_FLOAT_EQ(2 * width, MWGui::LocalMapView::tileWidth(512.f, Constants::CellSizeInUnits));
+    EXPECT_FLOAT_EQ(512.f, MWGui::LocalMapView::tileWidth(512.f, Constants::CellSizeInUnits));
+
+    // Matching landmarks in City Isle and Waterfront at 1280x720.
+    const MyGUI::IntRect grid{ 10, 19, 12, 21 };
+    const auto locate = [&](int x, int y) {
+        return MWGui::LocalMapView::position(grid, x / size, y / size, (x % size) / float(size),
+            1.f - (y % size) / float(size), width * 2.f * .75f);
+    };
+    const auto offset = locate(49000, 85000) - locate(47073, 82958);
+    EXPECT_NEAR(offset.left, 181, 1);
+    EXPECT_NEAR(offset.top, -191, 1);
+}
+
 TEST(LocalMapViewTest, InteriorGridNearIntegerLimitsAllocatesOnlyViewportTiles)
 {
     const MyGUI::IntRect full{-1, -1, std::numeric_limits<int>::max(), std::numeric_limits<int>::max()};

@@ -2,6 +2,7 @@
 #define OPENMW_MWGUI_LOCALMAPVIEW_H
 
 #include <MyGUI_Types.h>
+#include <components/misc/constants.hpp>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -10,6 +11,13 @@
 
 namespace MWGui::LocalMapView
 {
+    // The configured tile width describes an interior segment. Exterior
+    // cells can be smaller while distances on the map stay the same.
+    inline float tileWidth(float width, int worldSize)
+    {
+        return width * (float(worldSize) / Constants::CellSizeInUnits);
+    }
+
     inline MyGUI::IntRect gridForViewport(const MyGUI::IntRect& full, double x, double y,
         int width, int height, double cellSize)
     {
