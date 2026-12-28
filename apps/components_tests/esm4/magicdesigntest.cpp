@@ -16,6 +16,14 @@ namespace
     TEST(MagicDesign, RangesAndSliderLimitsFollowWinningDefinition)
     {
         const auto kind = AltarKind::Spell;
+        auto absorb = MagicDesign{ ESM::fourCC("ABFA"), 0x1003825, AV::Fatigue, Restoration };
+        ASSERT_EQ(absorb.initial(kind, 0).mRange, SpellEffect::Touch);
+        EXPECT_FALSE(absorb.hasRangeChoice(kind));
+        absorb.mFlags |= AllowTarget;
+        EXPECT_TRUE(absorb.hasRangeChoice(kind));
+        EXPECT_TRUE(sFire.hasRangeChoice(kind));
+        EXPECT_FALSE(sFire.hasRangeChoice(AltarKind::Weapon));
+        EXPECT_FALSE(sFortify.hasRangeChoice(AltarKind::Apparel));
         auto effect = sFire.initial(kind, 0);
         EXPECT_EQ(effect.mRange, SpellEffect::Self);
         ASSERT_TRUE(sFire.accepts(effect, kind, 0));

@@ -45,7 +45,7 @@ namespace Oblivion::Ui
                 {
                     case Attribute: return mDesign.mFlags & Design::UseAttribute;
                     case Skill: return mDesign.mFlags & Design::UseSkill;
-                    case Range: return mKind == Kind::Spell;
+                    case Range: return mDesign.hasRangeChoice(mKind);
                     case Magnitude: return mKind != Kind::Apparel && !(mDesign.mFlags & ESM4::EffectProfile::NoMagnitude);
                     case Area: return mKind != Kind::Apparel && mEffect.mRange != Effect::Self
                             && !(mDesign.mFlags & ESM4::EffectProfile::NoArea);

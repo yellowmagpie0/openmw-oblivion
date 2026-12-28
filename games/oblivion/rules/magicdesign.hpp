@@ -7,6 +7,7 @@
 #include <components/esm4/loadspel.hpp>
 
 #include <array>
+#include <bit>
 #include <optional>
 #include <span>
 
@@ -51,6 +52,11 @@ namespace ESM4
 
         bool allows(AltarKind kind) const;
         bool allowsRange(AltarKind kind, unsigned range) const;
+        bool hasRangeChoice(AltarKind kind) const
+        {
+            constexpr auto ranges = EffectProfile::AllowSelf | EffectProfile::AllowTouch | EffectProfile::AllowTarget;
+            return kind == AltarKind::Spell && std::popcount(mFlags & ranges) > 1;
+        }
         bool sameEffect(const SpellEffect& a, const SpellEffect& b) const;
         SpellEffect initial(AltarKind kind, unsigned soul, const AltarSettings& settings = {}) const;
         bool accepts(const SpellEffect& effect, AltarKind kind, unsigned soul, const AltarSettings& settings = {}) const;
