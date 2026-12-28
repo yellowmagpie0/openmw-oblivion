@@ -305,7 +305,7 @@ namespace MWGui
                 else
                     mReticleView->set("hudreticle_enemy_health", "user8", 0);
                 mReticleView->set("hudreticle", "visible", 2);
-                mReticleView->set("hudreticle_reticle", "visible", mShowReticle && !sneaking ? 2 : 1);
+                mReticleView->set("hudreticle_reticle", "visible", mShowReticle ? 2 : 1);
                 mReticleView->set("hudreticle_reticle", "user1", mOwned ? 2 : 1);
                 mReticleView->set("hudreticle_reticle", "user5", mTargetIcon);
                 if (mTargetIcon)
