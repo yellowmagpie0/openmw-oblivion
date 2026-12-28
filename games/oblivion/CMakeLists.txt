@@ -284,6 +284,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         mechanics/oblivioncombat.cpp
         mechanics/oblivioncombat.hpp
         mechanics/obliviondoorstate.hpp
+        mechanics/packagedoor.hpp
         mechanics/oblivionidle.hpp
         mechanics/oblivionmelee.cpp
         mechanics/oblivionmelee.hpp

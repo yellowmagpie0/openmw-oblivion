@@ -1,3 +1,5 @@
+#include <set>
+
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -10,6 +12,7 @@
 #include <games/oblivion/scripts/luarules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/packagedoor.hpp>
 #include <games/oblivion/classes/esm4interactive.hpp>
 #include <games/oblivion/classes/oblivionnpc.hpp>
 #include <games/oblivion/classes/oblivionlight.hpp>
@@ -38,6 +41,32 @@
 
 namespace MWWorld
 {
+    namespace
+    {
+        bool onlyPendingDoorLock(const ESM4::RuntimeReferenceState& reference, const ESMStore& store,
+            const ESM::FormKeyResolver& resolver)
+        {
+            constexpr auto pending = "native.package.lock_projection_pending";
+            if (!reference.mCustomState.contains(pending))
+                return false;
+            const auto* door = store.search<ESM4::Reference>(reference.mKey);
+            const auto locked = reference.mCustomState.find("locked");
+            if (!door || door->mDoor.destDoor.isZeroOrUnset() || store.find(door->mBaseObj) != ESM::REC_DOOR4
+                || locked == reference.mCustomState.end() || !std::holds_alternative<bool>(locked->second))
+                return false;
+            const auto* cell = store.get<ESM4::Cell>().search(door->mParent);
+            if (!cell && !door->mParentKey.isNull())
+                cell = store.search<ESM4::Cell>(door->mParentKey);
+            if (!cell)
+                return false;
+            auto placement = MWMechanics::packageDoorPlacement(*door, cell->mFormKey, resolver);
+            placement.mLockLevel = reference.mLockLevel;
+            placement.mCustomState["locked"] = locked->second;
+            placement.mCustomState[pending] = true;
+            return reference == placement;
+        }
+    }
+
     void World::validateNativeDropRelations(const ESM4::RuntimeState& state, const ESMStore& store,
         const ESM::FormKeyResolver& resolver, const ESMStore* incoming)
     {
@@ -301,6 +330,7 @@ namespace MWWorld
         if (!playerCellId || !playerCellId->hasContentFile())
             throw std::runtime_error("TES4 runtime-state player cell cannot be resolved");
         CellStore& playerCell = gameWorld.mWorldModel.getCell(ESM::RefId(*playerCellId));
+        std::set<ESM::FormKey> deferredDoors;
         // Resolve all target cells before indexing references so moved actors
         // remain independent of record order. Cell caches may load during preflight.
         for (const auto& reference : state.mReferences)
@@ -309,7 +339,13 @@ namespace MWWorld
             if (!cellId || !cellId->hasContentFile())
                 throw std::runtime_error("TES4 runtime-state reference cell cannot be resolved: "
                     + reference.mCell.serialize());
-            gameWorld.mWorldModel.getCell(ESM::RefId(*cellId));
+            // Do not populate an unvisited cell (and future saves) with
+            // every placement just to apply one scheduled lock. A door
+            // loaded for another reason still gets a full binding below.
+            if (preparedAi && onlyPendingDoorLock(reference, gameWorld.mStore, resolver))
+                deferredDoors.insert(reference.mKey);
+            else
+                gameWorld.mWorldModel.getCell(ESM::RefId(*cellId));
         }
         std::map<ESM::FormKey, Ptr> references;
         gameWorld.mWorldModel.forEachLoadedCellStore([&](CellStore& cell) {
@@ -371,6 +407,8 @@ namespace MWWorld
             if (levelled && std::get<bool>(reference.mCustomState.at("native.levelled_actor.empty"))) continue;
             if (isUnresolvedOblivionLevelledPlacement(gameWorld.mStore, reference)) continue;
             auto found = references.find(reference.mKey);
+            if (found == references.end() && deferredDoors.contains(reference.mKey))
+                continue; // Project the saved lock on first registration.
             if (found == references.end() && (levelled || (reference.mKey.isDynamic()
                 && reference.mKey.mNamespace == "native-reference")))
             {

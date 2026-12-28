@@ -951,6 +951,60 @@ TEST(OblivionOwnership, PackageLockUsesInteriorDifficultyAndKeyForReciprocalExte
     checkExterior(MWWorld::Game::captureRuntimeState(world), false);
 }
 
+namespace
+{
+    void reloadPackageState(MWWorld::World& world, const ESM4::RuntimeState& saved)
+    {
+        ESM::ESMWriter writer;
+        auto stream = std::make_unique<std::stringstream>();
+        writer.setFormatVersion(ESM::CurrentSaveGameFormatVersion);
+        writer.save(*stream);
+        writer.startRecord(ESM::REC_T4ST);
+        saved.save(writer);
+        writer.endRecord(ESM::REC_T4ST);
+        ESM::ESMReader reader;
+        reader.open(std::move(stream), "package-lock-restore");
+        ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST);
+        reader.getRecHeader();
+        MWWorld::Game::readState(world, reader);
+        ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    }
+}
+
+TEST(OblivionOwnership, RestoringOnlyADoorLockLeavesRemoteCellUnloadedUntilFirstVisit)
+{
+    for (bool moved : { false, true })
+    {
+        SCOPED_TRACE(moved);
+        TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);
+        auto& world = fixture.mWorld;
+        setupPlayer(world);
+        installDoorPackage(world);
+        auto& ai = *MWMechanics::packageService(world);
+        ai.restore(packageArrivalState(world));
+        ai.updateUnloaded(.25f);
+        auto saved = MWWorld::Game::captureRuntimeState(world);
+        const auto remote = std::ranges::find(saved.mReferences, key(0xb12), &ESM4::RuntimeReferenceState::mKey);
+        ASSERT_NE(remote, saved.mReferences.end());
+        ASSERT_TRUE(remote->mCustomState.contains("native.package.lock_projection_pending"));
+        if (moved)
+            remote->mPosition.pos[2] += 15.f;
+        ASSERT_NO_FATAL_FAILURE(reloadPackageState(world, saved));
+        if (!moved)
+        {
+            const auto beforeVisit = MWWorld::Game::captureRuntimeState(world);
+            EXPECT_EQ(beforeVisit.mReferences, saved.mReferences);
+        }
+        const auto door = boundaryDoor(world);
+        EXPECT_EQ(door.getRefData().getPosition(), remote->mPosition);
+        EXPECT_FALSE(door.getCellRef().isLocked());
+        EXPECT_EQ(door.getCellRef().getLockLevel(), -30);
+        door.getCellRef().lock(55);
+        world.getWorldModel().registerPtr(door);
+        EXPECT_EQ(door.getCellRef().getLockLevel(), 55);
+    }
+}
+
 TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalformedProjectionBeforeCommit)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);
@@ -979,19 +1033,7 @@ TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalform
         EXPECT_THROW(ai.prepareRestore(invalid), std::invalid_argument);
         EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), saved.serializeBinary());
     }
-    ESM::ESMWriter writer;
-    auto stream = std::make_unique<std::stringstream>();
-    writer.setFormatVersion(ESM::CurrentSaveGameFormatVersion);
-    writer.save(*stream);
-    writer.startRecord(ESM::REC_T4ST);
-    saved.save(writer);
-    writer.endRecord(ESM::REC_T4ST);
-    ESM::ESMReader reader;
-    reader.open(std::move(stream), "package-lock-restore");
-    ASSERT_EQ(reader.getRecName(), ESM::REC_T4ST);
-    reader.getRecHeader();
-    MWWorld::Game::readState(world, reader);
-    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    ASSERT_NO_FATAL_FAILURE(reloadPackageState(world, saved));
     const auto door = boundaryDoor(world);
     EXPECT_FALSE(door.getCellRef().isLocked());
     EXPECT_EQ(door.getCellRef().getLockLevel(), -30);

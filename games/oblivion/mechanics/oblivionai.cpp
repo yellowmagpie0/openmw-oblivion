@@ -28,6 +28,7 @@
   later version.
 */
 #include "oblivionai.hpp"
+#include "packagedoor.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
 
 #include <games/oblivion/rules/cellcondition.hpp>
@@ -6705,17 +6706,7 @@ namespace MWMechanics
             auto* found = MWWorld::Game::findSavedReference(mWorld, door.mReference);
             if (!found)
             {
-                ESM4::RuntimeReferenceState reference;
-                reference.mKey = door.mReference;
-                reference.mBase = door.mBase;
-                reference.mCell = door.mCell;
-                reference.mPosition = record->mPos;
-                if (!door.mOwner.isNull()) reference.mOwner = door.mOwner;
-                reference.mOwnershipRank = record->mFactionRank;
-                reference.mOwnershipGlobal = ESM::FormKeyResolver(mWorld.getContentFiles()).toFormKey(record->mGlobal);
-                reference.mCustomState["record_type"] = std::int64_t(ESM::REC_DOOR4);
-                reference.mCustomState["count"] = std::int64_t(record->mCount);
-                reference.mCustomState["scale"] = double(record->mScale);
+                auto reference = packageDoorPlacement(*record, door.mCell, ESM::FormKeyResolver(mWorld.getContentFiles()));
                 const bool indexed = mLowProcessReferenceIndex && mLowProcessReferenceIndex->matches(references);
                 references.push_back(std::move(reference));
                 if (indexed)
