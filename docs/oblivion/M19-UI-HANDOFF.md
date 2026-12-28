@@ -5,7 +5,7 @@ starts at a fresh launch. Use the movie and title menus, create a character,
 play through the prison and sewers, save outside, quit, restart and reload.
 The [sewer regression](SEWER-REGRESSION.md) has separate checkpoint evidence
 and [known gaps](SEWER-ESCAPE-HANDOFF.md). The voiced New to Continue
-course passed on pc54. Visual and interaction checks continue separately.
+course passed on pc55. Visual and interaction checks continue separately.
 
 ## Running and changing the menus
 
@@ -134,20 +134,25 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
 `pc55`, passed 3,566 component and 2,575 engine tests, plus the five
-Morrowind recordings. The pc54 sanitizer checks passed. On pc55 the
+Morrowind recordings. Both pc55 sanitizer inventories passed. On pc55 the
 24 base and 27 add-on scenarios passed, including a repeat at 1.25 scale
 after fixing the save receipt timing. The base sweep and separate
-service probes observed all 51 layouts
-on all three canvases. For the staged level-up check, use the Mages Guild
+service probes observed all 51 layouts on all three canvases.
+For the staged level-up check, use the Mages Guild
 basement bed (03FE23) as a member. Angalmo's bed (01C76A) should refuse
 sleep even for a member. Test both waiting and sleeping before joining.
 
-`escape760` passed all 67 segments from New and restored the same
-exterior save through Continue in a new process. It predates the region
-and map changes. `escape888` uses pc55 with the patrol adjustments in
-`1aa161171e` and `bd7fd1b170` and passed the two previous stops in
-segments 19 and 25. Verify the rest through Continue. Repeat the
-three-canvas sweeps and title course with the integrated journal,
-effect labels, console and death flow. Check the City Isle heading,
-explored outlines, place names, travel and the saved waypoint. Keep
-visual checks separate from the save comparison.
+`escape888` passed all 67 segments from New and the 172-action Continue
+check in a fresh process. It includes both patrol adjustments, the
+City Isle map, destination labels, travel prompts and a waypoint.
+Repeat the three-canvas sweeps and title course at `597535ab4b` with
+the integrated journal, effect labels, console, death flow and dialogue.
+Keep the save comparison separate from the visual checks.
+
+For the merchant checks, Angalmo's lunchtime package closes Barter
+and Training. During service, compare the weapon tab at Mercantile 49
+and 50. With at least 500 gold, compare his topics at 74 and 75.
+Invest once and reload. Verify the saved investment, disposition,
+player funds, statistic 16 and barter limit together. Check the
+Apprentice sale price on a worn item and confirm the Master bonus
+stacks with an investment.

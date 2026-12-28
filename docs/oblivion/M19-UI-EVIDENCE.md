@@ -4,6 +4,70 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Voiced escape, dialogue history and the Invest topic
+
+* At `eafbe2266b`, the pc55 sanitizer inventories matched the regular
+  ones. `saneng780` passed 2,575 engine tests with leak detection.
+  `sanct780` passed 3,566 component tests with leak detection disabled.
+  Both used ASan and UBSan.
+* `escape888/verification.json` passed with pc55 and its matching
+  resources, sound enabled and driver `bd7fd1b170`. New completed all
+  67 segments and saved outside in 7,235 actions. Continue started a
+  fresh process, loaded that save once, exercised both maps, the travel
+  prompt and journal, saved again and quit in 172 actions. The two logs
+  cover 192 and 32 screen captures with no UI text or image diagnostics.
+  The exterior quicksave digest before Continue was
+  `cb991d86149d1c3f680f01d58d734691978a8d65195a544b3a5dd231c40a70f5`.
+  Identity, appearance, cell and quest stages (100, 20, 88) matched.
+  All 264 load adjustments cleared deferred lock flags. The local map
+  check counted 4,298 outline pixels inside the explored area and zero
+  outside. The blue marker test measured 0, 139 and 0 pixels.
+  `again931` used the second save for a third process on the same build.
+  It passed all 172 actions with zero load adjustments.
+* `r903` resumed the earlier pc54 exterior character after the two
+  mud crabs had died. The wait refusal was still present. After eight
+  hits killed slaughterfish 06C64F, travel to Anvil Castle Gate took
+  23.403 game hours. The quest notice opened A Door in Niben Bay.
+  The test runner missed the last save receipt by starting its wait
+  after the log entry. `r909` reopened the actual file in a new process,
+  saved and reloaded again. Both saves selected 0133BF, stage 10, with
+  16 dated notes. The icon and body in (51,196)–(829,471) matched the
+  original journal capture pixel for pixel.
+* The network-isolated original sessions `native908` and `native922`
+  exited normally. Each rechecked four original files. With Angalmo,
+  the available buttons at 10, 12.5, 18.5 and 21.5 hours numbered
+  4, 2, 2 and 4. Persuasion and Goodbye remained during both meals.
+  `r915` matched the counts using staged hours. `r913` and `r919`
+  checked the gray heard topic before and after quickload. `r902`
+  played the installed Rumors reply. `r920` repeated the service, class
+  and crafting screens with the new availability checks.
+* In the original, Angalmo offered Invest (0AA285) at Mercantile 75
+  with 999 gold. At 74 the topic was absent. In `r924` the installed
+  reply 0AA28C played with its matching voice and lip file, took 500
+  gold, added 10 disposition and incremented miscellaneous statistic 16.
+  Both games showed 499 gold and a merchant limit of 1,300. The
+  characters had different initial dispositions. F9 in `r924` restored
+  the same amounts and kept the investment option hidden.
+  `mini923` passed 63 focused tests. The new unloaded-reference case
+  failed on that build in `mini925a`, then passed in the 64-test
+  `mini925` run with the capture change.
+* In `native922` and `r928`, the player could sell weapons to
+  Angalmo at Mercantile 50 but not 49. In `r928` he bought Iron
+  Longsword 000C0C for 10 gold and sold it back for 30. At 100 both
+  builds showed a limit of 1,800. F5 and F9 in `r928` preserved that
+  limit, the investment of 500, both swords and 479 gold. `mini926`
+  and `mini927` passed 65 and 66 tests respectively.
+* The other numbered runs here also used private builds and disposable
+  profiles. `r905` opened both magic altars and the birthsign, class
+  and race menus from the console. In `r910`, edited Health,
+  Aggression and the Tutorial update survived F5 and F9. `r918`
+  and `r921` added and equipped an Iron Longsword, learned Water
+  Breathing, saved, reloaded and removed both. `r921` also selected
+  the spell and checked the last row after reload. The console rejected
+  a malformed count and a gold record in place of a spell. The final
+  inventory held 108 gold and zero swords of that type. `mini917c`
+  passed 62 focused tests.
+
 ## Alchemy, reference selection and death
 
 * On pc55, `replay855` passed all 24 base scenarios. With the installed
