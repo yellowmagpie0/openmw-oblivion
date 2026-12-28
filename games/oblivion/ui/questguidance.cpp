@@ -641,17 +641,23 @@ namespace MWWorld
             return std::nullopt;
 
         const auto& store = world.getStore();
-        auto context = questConditionContext(world, *scripts);
+        const auto journalContext = questConditionContext(world, *scripts);
+        auto context = journalContext;
+        const ESM::FormKey* reference = nullptr;
         // A target can switch as soon as the player acquires or hands in
         // an item, without any change to the last earned journal entry.
-        context.mResolve = [native, resolve = context.mResolve](const auto& condition, auto subject, bool opposite) {
+        context.mResolve = [&](const auto& condition, auto subject, bool opposite) {
+            // Seeking Your Roots checks the individual contact, including
+            // when the player and that contact are in different cells.
+            if (reference && condition.mFunction == ESM4::FUN_GetDead && subject == ESM4::ConditionSubject::Self)
+                return ESM4::ConditionValue::value(scripts->isDead(*reference));
             if (condition.mFunction == ESM4::FUN_GetItemCount && subject == ESM4::ConditionSubject::Self)
             {
                 const auto& item = condition.mParameter1.mReferenceKey;
                 return item.isNull() ? ESM4::ConditionValue::missing()
                                      : ESM4::ConditionValue::value(Game::playerItemCount(*native, item));
             }
-            return resolve(condition, subject, opposite);
+            return journalContext.mResolve(condition, subject, opposite);
         };
         const auto* interior = player.getCell()->isExterior() ? nullptr
             : store.get<ESM4::Cell>().search(player.getCell()->getCell()->getId());
@@ -700,7 +706,7 @@ namespace MWWorld
         for (const auto& [record, state] : quests)
         {
             const auto& quest = *record;
-            auto journal = projectQuest(quest, *state, context);
+            auto journal = projectQuest(quest, *state, journalContext);
             if (journal.mFinished)
             {
                 // Completion clears guidance until the next note or an
@@ -716,6 +722,7 @@ namespace MWWorld
             const auto stage = std::lower_bound(state->mCompletedStages.begin(), state->mCompletedStages.end(), state->mStage);
             for (const auto& target : quest.mTargets)
             {
+                reference = &target.mReference;
                 if (ESM4::evaluateNativeConditions(target.mConditions, context) != ESM4::ConditionResult::True)
                 {
                     // Some objectives hide their marker when the player enters the room.

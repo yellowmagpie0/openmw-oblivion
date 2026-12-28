@@ -3015,6 +3015,17 @@ namespace MWWorld
         return actorFlag(actor, "obscript.ghost");
     }
 
+    bool OblivionScriptManager::isDead(const ESM::FormKey& actor) const
+    {
+        if (const auto* combat = MWMechanics::combatService(mWorld))
+            if (const auto* life = combat->findActorLife(ESM4::runtimeReferenceKey(actor)))
+                return life->mPhase == ESM4::ActorLifePhase::Dead;
+        if (const auto* state = referenceState(actor))
+            if (const auto dead = state->mCustomState.find("obscript.dead"); dead != state->mCustomState.end())
+                return std::get<bool>(dead->second);
+        return false;
+    }
+
     bool OblivionScriptManager::isActorAiDisabled(const ESM::FormKey& actor) const
     {
         return actorFlag(actor, ActorAiDisabledKey);
@@ -5053,16 +5064,7 @@ namespace MWWorld
             throw ObScript::RuntimeError("OBSV115", "GetArmorRating requires a resident actor", name);
         }
         if (name == "getdead")
-        {
-            if (const auto* combat = MWMechanics::combatService(mWorld))
-                if (const auto* life = combat->findActorLife(ESM4::runtimeReferenceKey(objectKey())))
-                    return std::int64_t(life->mPhase == ESM4::ActorLifePhase::Dead);
-            const ESM4::RuntimeReferenceState* state = referenceState(objectKey());
-            if (state)
-                if (const auto dead = state->mCustomState.find("obscript.dead"); dead != state->mCustomState.end())
-                    return std::int64_t(std::get<bool>(dead->second));
-            return std::int64_t(0);
-        }
+            return std::int64_t(isDead(objectKey()));
         if (name == "getdeadcount")
         {
             const auto base = keyFromValue(argument(0));
