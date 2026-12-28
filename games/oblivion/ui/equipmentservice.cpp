@@ -87,7 +87,8 @@ namespace Oblivion::Ui
                 else
                 {
                     mView->set("rechargemenu", "user0", merchant() ? 1 : 0);
-                    mView->set("rechargemenu", "user6", merchant() ? 1 : mFunds);
+                    // Each use opens a single gem, even when it came from a stack.
+                    mView->set("rechargemenu", "user6", 1);
                     if (merchant())
                     {
                         mView->set("rechargemenu", "user2", std::to_string(mFunds));
@@ -98,7 +99,10 @@ namespace Oblivion::Ui
                         const auto gem = describeItem(ItemStack(mPtr, nullptr, mFunds), 0, *mMenus.mVfs);
                         mView->set("rechargemenu", "user1", gem.mIcon);
                         mView->set("rechargemenu", "user2", gem.mName);
-                        mView->set("rechargemenu", "user4", offers->mSoul);
+                        auto points = std::to_string(offers->mSoul);
+                        if (const auto& unit = mPopup.pointsUnit(offers->mSoul); !unit.empty())
+                            points += " " + unit;
+                        mView->set("rechargemenu", "user4", points);
                     }
                 }
             }
@@ -158,7 +162,7 @@ namespace Oblivion::Ui
                     return;
                 if (accepted && merchant())
                     playMenuResponse(mPtr, isRepair() ? "Repair" : "Recharge");
-                if (mPtr.getCellRef().getCount() == 0)
+                if ((accepted && mType == Maintenance::Soul) || mPtr.getCellRef().getCount() == 0)
                 {
                     if (isRepair())
                         Environment::get().getWindowManager()->messageBox(textSetting(world().getStore(), "sNoHammer"));
