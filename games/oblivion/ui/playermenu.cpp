@@ -285,10 +285,11 @@ namespace Oblivion::Ui
                 if (!canAssign() || mHeld < 0 || key.getValue() != MyGUI::KeyCode::One + mHeld)
                     return false;
                 auto& input = MyGUI::InputManager::getInstance();
-                // A held number can be released in Pause. Clear the wheel
+                // A held number can be released behind an overlay. Clear the wheel
                 // without assigning whichever row happened to be focused.
+                const auto mode = MWBase::Environment::get().getWindowManager()->getMode();
                 if (!mWheel->used() && !input.isModalAny()
-                    && MWBase::Environment::get().getWindowManager()->getMode() != GM_MainMenu)
+                    && (mode == GM_Inventory || mode == GM_Journal || mode == GM_QuickKeysMenu))
                     mPage->assignFocused();
                 mHeld = -1;
                 showWheel(-1);

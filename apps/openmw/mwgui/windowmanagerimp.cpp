@@ -890,17 +890,18 @@ namespace MWGui
         const bool consoleOverlay = isConsoleMode() && mRuntime->mConsole->usesOverlay();
         const bool hideMessages = mRuntime->mShowingBlockingModal || consoleOverlay
             || (containsMode(GM_MainMenu) && state == MWBase::StateManager::State_Ended);
-        const bool pausedPlayerMenu = getMode() == GM_MainMenu && mRuntime->mPlayerMenu
-            && mRuntime->mPlayerMenu->isVisible() && (containsMode(GM_Inventory) || containsMode(GM_Journal));
+        const bool coveredPage = mRuntime->mPlayerMenu && mRuntime->mPlayerMenu->isVisible()
+            && (getMode() == GM_MainMenu || getMode() == GM_Book || getMode() == GM_Scroll)
+            && (containsMode(GM_Inventory) || containsMode(GM_Journal));
         const bool hideHud = mMenuAssets
-            && (mRuntime->mShowingBlockingModal || (containsMode(GM_MainMenu) && !pausedPlayerMenu) || consoleOverlay);
+            && (mRuntime->mShowingBlockingModal || (containsMode(GM_MainMenu) && !coveredPage) || consoleOverlay);
         if (mMenuAssets)
         {
-            // The journal's bottom strip belongs to the page under Pause.
-            mRuntime->mHud->mMainWidget->setEnabledSilent(!pausedPlayerMenu);
+            // The bottom strip belongs to the journal page behind the overlay.
+            mRuntime->mHud->mMainWidget->setEnabledSilent(!coveredPage);
             mRuntime->mHud->setWorldPrompt(getMode() == GM_None && isInteractiveMessageBoxActive());
         }
-        mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
+        mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && (!standaloneWindow || coveredPage) && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideMessages);
         mRuntime->mToolTips->setVisible(mRuntime->mHudEnabled && !loading);
@@ -1892,8 +1893,10 @@ namespace MWGui
                 const auto previous = mRuntime->mGuiModes.back();
                 mRuntime->mKeyboardNavigation->saveFocus(previous);
                 auto& state = mRuntime->mGuiModeStates[previous];
-                if (mode == GM_MainMenu && mMenuAssets && mMenuAssets->mPauseOverMenu
-                    && mMenuAssets->mPauseOverMenu(previous))
+                const bool reading = mRuntime->mPlayerMenu && (mode == GM_Book || mode == GM_Scroll)
+                    && (previous == GM_Inventory || previous == GM_Journal);
+                if (reading || (mode == GM_MainMenu && mMenuAssets && mMenuAssets->mPauseOverMenu
+                        && mMenuAssets->mPauseOverMenu(previous)))
                     state.suspend();
                 else
                     state.update(false);
