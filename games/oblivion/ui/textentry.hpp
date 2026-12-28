@@ -9,6 +9,9 @@ namespace MyGUI
 
 namespace Oblivion::Ui
 {
+    MyGUI::EditBox* createTextField(MyGUI::Widget& parent);
+    void styleTextField(MyGUI::EditBox& edit, const MWGui::MenuView& view, std::string_view tile);
+
     class TextEntry final : public Panel
     {
     public:

@@ -160,10 +160,15 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         # The race layout may already be in the log while the loading
         # screen is still frontmost, especially during a cold shader build.
         actions[-1].update(minimum_mean=.24, wait_for_image_seconds=45, abort_on_failure=True)
-        click(350, 153)
+        key("n")
         snap("name")
+        key("Escape")
+        click(350, 153)
+        snap("inline-name")
         actions.append({"type": "type", "value": PLAYER, "delay_ms": 80})
+        snap("inline-typed")
         key("Return")
+        snap("name-accepted")
         click(350, 248)
         snap("race-options")
         click(558, 248)
@@ -1024,6 +1029,9 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     if not resume:
         parchment("race", panel, 0.6)
         parchment("name", center, 0.75, centered=True)
+        for frame in ("inline-name", "inline-typed", "name-accepted"):
+            parchment(frame, panel, 0.6)
+        different("inline-name", "inline-typed", (262, 128, 438, 180))
         different("race", "khajiit", (705, 250, 1220, 905))
         parchment("quest", center, 0.65, centered=True)
         results["quest-hud"] = _check_prison_hud(crop)

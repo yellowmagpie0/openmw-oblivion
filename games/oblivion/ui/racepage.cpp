@@ -17,6 +17,7 @@
 #include <components/myguiplatform/myguitexture.hpp>
 #include <components/vfs/manager.hpp>
 
+#include <MyGUI_EditBox.h>
 #include <MyGUI_ImageBox.h>
 #include <MyGUI_InputManager.h>
 #include <osg/Texture2D>
@@ -69,6 +70,7 @@ namespace Oblivion::Ui
             std::deque<RaceDraft> mHistory;
             std::vector<Entry> mEntries;
             std::unique_ptr<NameDialog> mName;
+            MyGUI::EditBox* mNameField;
             MyGUI::ImageBox* mImage;
             std::unique_ptr<MWRender::RaceSelectionPreview> mPreview;
             std::unique_ptr<MyGUIPlatform::OSGTexture> mTexture;
@@ -85,6 +87,7 @@ namespace Oblivion::Ui
             int mTop = 0;
             int mSelected = 0;
             int mDrag = -1;
+            bool mEditing = false;
 
             static MWWorld::World& world() { return dynamic_cast<MWWorld::World&>(*Environment::get().getWorld()); }
 
@@ -199,6 +202,54 @@ namespace Oblivion::Ui
                 changed();
             }
 
+            void nameChanged(MyGUI::EditBox*) { redraw(); }
+
+            void finishName(bool commit)
+            {
+                if (!mEditing)
+                    return;
+                mEditing = false;
+                std::string name = mNameField->getOnlyText();
+                Misc::StringUtils::trim(name);
+                if (commit && name != mData.mDraft.mName)
+                {
+                    save();
+                    mData.mDraft.mName = std::move(name);
+                }
+                mNameField->setVisible(false);
+                mView->reset("race_name", "alpha");
+                mView->reset("race_name_marker", "alpha");
+                redraw();
+            }
+
+            void nameEntered(MyGUI::EditBox*)
+            {
+                Environment::get().getWindowManager()->injectKeyRelease(MyGUI::KeyCode::None);
+                finishName(true);
+                focus(-1);
+            }
+
+            void nameKey(MyGUI::Widget*, MyGUI::KeyCode key, MyGUI::Char)
+            {
+                if (key == MyGUI::KeyCode::Escape)
+                {
+                    finishName(false);
+                    focus(-1);
+                }
+            }
+
+            void editName()
+            {
+                if (mReview)
+                    return rename();
+                mEditing = true;
+                mNameField->setOnlyText(mData.mDraft.mName);
+                mNameField->setVisible(true);
+                redraw();
+                Environment::get().getWindowManager()->setKeyFocusWidget(mNameField);
+                mNameField->setTextSelection(0, mNameField->getTextLength());
+            }
+
             void rename()
             {
                 if (mReview)
@@ -238,6 +289,7 @@ namespace Oblivion::Ui
 
             void accept()
             {
+                finishName(true);
                 switch (mPage)
                 {
                     case Page::ShapeControls: return show(Page::Shape);
@@ -564,16 +616,21 @@ namespace Oblivion::Ui
             RacePage(MyGUI::Widget& parent, MenuFactory menus, bool review)
                 : Panel(parent, menus, "menus/chargen/race_sex_menu.xml")
                 , mReview(review)
+                , mNameField(createTextField(*mHost))
                 , mImage(mHost->createWidget<MyGUI::ImageBox>(MyGUI::WidgetStyle::Overlapped,
                     "ImageBox", {}, MyGUI::Align::Default))
             {
+                mNameField->setVisible(false);
+                mNameField->eventEditSelectAccept += MyGUI::newDelegate(this, &RacePage::nameEntered);
+                mNameField->eventEditTextChange += MyGUI::newDelegate(this, &RacePage::nameChanged);
+                mNameField->eventKeyButtonPressed += MyGUI::newDelegate(this, &RacePage::nameKey);
                 mImage->eventMouseButtonPressed += MyGUI::newDelegate(this, &RacePage::startRotate);
                 mImage->eventMouseDrag += MyGUI::newDelegate(this, &RacePage::turn);
                 mView->instantiate("race_template_pane", "race_window", "pane");
                 mView->instantiate("race_template_text", "pane", "race_description");
                 bind("race_description", [this] { activate(2); }, [this] { highlight(2); });
                 bind("race_background", {});
-                bind("race_name", [this] { rename(); }, [this] { mSelected = -1; });
+                bind("race_name", [this] { editName(); }, [this] { mSelected = -1; });
                 bind("race_button_done", [this] { accept(); }, [this] { mSelected = count(); });
                 bind("race_scroll_bar", [this] { scrollTo(MyGUI::InputManager::getInstance().getMousePosition().top); });
                 bind("race_scroll_bar/vertical_scroll_top", [this] { scroll(-1); });
@@ -624,6 +681,7 @@ namespace Oblivion::Ui
 
             void clear() override
             {
+                finishName(false);
                 releasePreview();
                 mEntries.clear();
                 mHistory.clear();
@@ -634,6 +692,7 @@ namespace Oblivion::Ui
 
             void close() override
             {
+                finishName(false);
                 if (mName)
                     mName->setVisible(false);
                 if (mReview)
@@ -643,6 +702,8 @@ namespace Oblivion::Ui
 
             void update(float) override
             {
+                if (mEditing && MyGUI::InputManager::getInstance().getKeyFocusWidget() != mNameField)
+                    finishName(true);
                 if (mDirty && mHost->getInheritedVisible())
                     rebuildPreview();
             }
@@ -651,7 +712,16 @@ namespace Oblivion::Ui
             {
                 if (mEntries.empty())
                     return Panel::redraw();
-                mView->set("race_name", "string", mData.mDraft.mName.empty() ? mNamePrompt : mData.mDraft.mName);
+                if (mEditing)
+                {
+                    // Keep the XML tile measured so its selection frame
+                    // follows the typed name while the edit box owns the caret.
+                    mView->set("race_name", "string", mNameField->getOnlyText().asUTF8());
+                    mView->set("race_name", "alpha", 0);
+                    mView->set("race_name_marker", "alpha", 255);
+                }
+                else
+                    mView->set("race_name", "string", mData.mDraft.mName.empty() ? mNamePrompt : mData.mDraft.mName);
                 mView->set("race_button_done", "user0", mView->string(mPage == Page::Main ? "_done" : "_return"));
                 mView->set("RaceSexMenu", "user1", count());
                 mTop = std::clamp(mTop, 0, last());
@@ -686,6 +756,13 @@ namespace Oblivion::Ui
                 }
                 Panel::redraw();
                 const auto size = mHost->getSize();
+                if (mEditing)
+                {
+                    const auto marker = mView->bounds("race_name_marker");
+                    const auto width = static_cast<int>(std::round(mView->number("race_name", "wrapwidth") * mView->scale()));
+                    mNameField->setCoord(marker.left + (marker.width - width) / 2, marker.top, width, marker.height);
+                    styleTextField(*mNameField, *mView, "race_name");
+                }
                 placePreview();
                 if (mName)
                     mName->onResChange(size.width, size.height);
@@ -709,7 +786,12 @@ namespace Oblivion::Ui
                 else if (key == Key::Return || key == Key::Space || key == Key::NumpadEnter)
                 {
                     if (!repeat)
-                        activate(mSelected);
+                    {
+                        if (mSelected < 0)
+                            editName();
+                        else
+                            activate(mSelected);
+                    }
                 }
                 else if (key == Key::N && !repeat)
                     rename();
@@ -727,6 +809,14 @@ namespace Oblivion::Ui
             bool controller(int button) override
             {
                 using Key = MyGUI::KeyCode;
+                if (mEditing)
+                {
+                    finishName(button != SDL_CONTROLLER_BUTTON_B);
+                    focus(-1);
+                    if (button == SDL_CONTROLLER_BUTTON_Y)
+                        rename();
+                    return true;
+                }
                 switch (button)
                 {
                     case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(Key::ArrowUp, false);

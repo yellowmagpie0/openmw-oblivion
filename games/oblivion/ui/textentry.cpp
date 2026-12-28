@@ -1,6 +1,7 @@
 #include "textentry.hpp"
 #include "controllertext.hpp"
 #include "modewindow.hpp"
+#include "tilemenu.hpp"
 #include "tileview.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -20,18 +21,38 @@
 
 namespace Oblivion::Ui
 {
+    MyGUI::EditBox* createTextField(MyGUI::Widget& parent)
+    {
+        auto* edit = parent.createWidget<MyGUI::EditBox>(
+            MyGUI::WidgetStyle::Overlapped, "MW_TextBoxEdit", {}, MyGUI::Align::Default);
+        edit->setNeedKeyFocus(true);
+        edit->setVisibleVScroll(false);
+        edit->setEditStatic(false);
+        edit->setEditReadOnly(false);
+        edit->setMaxTextLength(64);
+        edit->setTextAlign(MyGUI::Align::Center);
+        return edit;
+    }
+
+    void styleTextField(MyGUI::EditBox& edit, const MWGui::MenuView& view, std::string_view name)
+    {
+        const auto& menu = tiles(view);
+        const auto* tile = menu.find(name);
+        if (!tile)
+            return;
+        const auto channel = [&](std::string_view key, float value) { return menu.number(*tile, key, value) / 255.f; };
+        edit.setTextColour({ channel("red", 117), channel("green", 59), channel("blue", 33) });
+        const auto& font = sMenuFonts[static_cast<int>(std::clamp(view.number(name, "font"), 1.f, 5.f)) - 1];
+        const auto* face = MyGUI::FontManager::getInstance().getByName(font);
+        edit.setFontName(font);
+        edit.setFontHeight(std::max(1, static_cast<int>(std::round(face->getDefaultHeight() * view.scale()))));
+    }
+
     TextEntry::TextEntry(MyGUI::Widget& parent, MWGui::MenuFactory menus, Submit submit, Command cancel)
         : Panel(parent, menus, "menus/dialog/texteditmenu.xml")
-        , mEdit(mHost->createWidget<MyGUI::EditBox>(MyGUI::WidgetStyle::Overlapped,
-            "MW_TextBoxEdit", {}, MyGUI::Align::Default))
+        , mEdit(createTextField(*mHost))
         , mSubmit(std::move(submit))
     {
-        mEdit->setNeedKeyFocus(true);
-        mEdit->setVisibleVScroll(false);
-        mEdit->setEditStatic(false);
-        mEdit->setEditReadOnly(false);
-        mEdit->setMaxTextLength(64);
-        mEdit->setTextAlign(MyGUI::Align::Center);
         mEdit->eventEditSelectAccept += MyGUI::newDelegate(this, &TextEntry::accept);
         mEdit->eventEditTextChange += MyGUI::newDelegate(this, &TextEntry::changed);
         bind("textedit_button_ok", [this] { accept(mEdit); });
@@ -78,12 +99,7 @@ namespace Oblivion::Ui
         const auto button = mView->bounds("textedit_button_ok");
         const int pad = static_cast<int>(std::round(mView->scale() * 32));
         mEdit->setCoord(panel.left + pad, prompt.bottom(), panel.width - pad * 2, std::max(1, button.top - prompt.bottom()));
-        const auto channel = [&](std::string_view key) { return mView->number("textedit_text", key) / 255.f; };
-        mEdit->setTextColour({ channel("red"), channel("green"), channel("blue") });
-        const auto& font = sMenuFonts[static_cast<int>(std::clamp(mView->number("textedit_text", "font"), 1.f, 5.f)) - 1];
-        const auto* face = MyGUI::FontManager::getInstance().getByName(font);
-        mEdit->setFontName(font);
-        mEdit->setFontHeight(std::max(1, static_cast<int>(std::round(face->getDefaultHeight() * mView->scale()))));
+        styleTextField(*mEdit, *mView, "textedit_text");
     }
 
     void TextEntry::changed(MyGUI::EditBox*)
