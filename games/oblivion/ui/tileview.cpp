@@ -558,7 +558,7 @@ namespace Oblivion::Ui
 
             void defaultKeyFocus(MyGUI::Widget* sender, MyGUI::Widget*)
             {
-                // The PC title and quest notice accept Enter immediately.
+                // The PC title, quest notice and dialogue accept Enter immediately.
                 // Only highlight after pointer or directional navigation.
                 if (MWBase::Environment::get().getInputManager()->joystickLastUsed())
                     focus(sender, nullptr);
@@ -734,7 +734,7 @@ namespace Oblivion::Ui
                     result->eventMouseSetFocus += MyGUI::newDelegate(this, &View::focus);
                     result->eventMouseLostFocus += MyGUI::newDelegate(this, &View::blur);
                     const auto root = TileMenu::name(mMenu.root());
-                    const bool quietDefault = root == "mainmenu" || root == "questaddedmenu";
+                    const bool quietDefault = root == "mainmenu" || root == "questaddedmenu" || root == "dialogmenu";
                     result->eventKeySetFocus
                         += MyGUI::newDelegate(this, quietDefault ? &View::defaultKeyFocus : &View::focus);
                     result->eventKeyLostFocus
