@@ -25,6 +25,13 @@ namespace MWGui
         float mDuration = 0;
     };
 
+    struct HudTarget
+    {
+        int mIcon = 0;
+        bool mVisible = false;
+        bool mShowHealth = false;
+    };
+
     enum class SaveEvent
     {
         Sleep,
@@ -42,7 +49,7 @@ namespace MWGui
         bool mShowClassPortrait;
         bool mAllowSpellRemoval;
         std::optional<int> mCastChance;
-        int (*mTarget)(MWBase::World&, MenuView&, const MWWorld::Ptr&) = nullptr;
+        HudTarget (*mTarget)(MWBase::World&, MenuView&, const MWWorld::Ptr&) = nullptr;
         bool (*mAutosave)(SaveEvent) = nullptr;
         const char* mNearbyPin = nullptr;
         const char* mDestinationPin = nullptr;

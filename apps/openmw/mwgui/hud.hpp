@@ -7,6 +7,7 @@
 
 #include "mapwindow.hpp"
 #include "menuview.hpp"
+#include "presentationrules.hpp"
 #include "spellicons.hpp"
 #include "statswatcher.hpp"
 
@@ -80,7 +81,7 @@ namespace MWGui
         std::unique_ptr<MenuView> mStatusView;
         std::unique_ptr<MenuView> mReticleView;
         std::unique_ptr<MenuView> mTargetView;
-        int mTargetIcon = 0;
+        HudTarget mTarget;
         std::unique_ptr<MenuView> mBreathView;
         bool mShowReticle = false;
         bool mShowBreath = false;

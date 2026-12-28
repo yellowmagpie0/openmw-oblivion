@@ -199,6 +199,7 @@ namespace Oblivion
         // One-based columns of all_small_activate_icons.dds.
         enum ActivationIcon
         {
+            NoAction = 0,
             Take = 1, Search = 2, Sit = 3, Activate = 4, Sleep = 5, Read = 6, Talk = 7, Open = 8, Ride = 9
         };
 
@@ -209,6 +210,12 @@ namespace Oblivion
             auto* native = dynamic_cast<MWWorld::World*>(&world);
             const auto* ai = native ? MWMechanics::packageService(*native) : nullptr;
             return ai && ai->isHorse(actor);
+        }
+
+        bool fightingPlayer(MWBase::World& base, const MWWorld::Ptr& actor)
+        {
+            auto* world = dynamic_cast<MWWorld::World*>(&base);
+            return world && MWWorld::Game::isInCombatWith(*world, actor, world->getPlayerPtr()).value_or(false);
         }
 
         bool useIsCrime(MWBase::World& base, const MWWorld::Ptr& ptr)
@@ -226,7 +233,7 @@ namespace Oblivion
                     return MWWorld::oblivionTakingIsTheft(*world, ptr);
                 return ptr.getType() == ESM::REC_NPC_4 && !player.isEmpty()
                     && player.getClass().getCreatureStats(player).getStance(MWMechanics::CreatureStats::Stance_Sneak)
-                    && !world->isSwimming(player);
+                    && !world->isSwimming(player) && !fightingPlayer(base, ptr);
             }
             if (cls.isDoor())
                 return ptr.getCellRef().isLocked() && !ptr.getCellRef().getOwner().empty()
@@ -244,6 +251,8 @@ namespace Oblivion
             const Ui::RecordLabels labels{world.getStore()};
             switch (icon)
             {
+                case NoAction:
+                    return {};
                 case Activate:
                     return view.string("_activate");
                 case Talk:
@@ -281,6 +290,8 @@ namespace Oblivion
                     return Search;
                 if (horse(world, ptr))
                     return Ride;
+                if (fightingPlayer(world, ptr) || cls.getCreatureStats(ptr).getKnockedDown())
+                    return NoAction;
                 // Pickpocket shares the theft hand. Talk would tint the
                 // speech icon instead, even when the action label changed.
                 return useIsCrime(world, ptr) ? Take : Talk;
@@ -296,16 +307,16 @@ namespace Oblivion
             return cls.isItem(ptr) ? Take : Activate;
         }
 
-        int target(MWBase::World& world, MWGui::MenuView& view, const MWWorld::Ptr& ptr)
+        MWGui::HudTarget target(MWBase::World& world, MWGui::MenuView& view, const MWWorld::Ptr& ptr)
         {
             const auto& cls = ptr.getClass();
             if (!cls.hasToolTip(ptr))
-                return 0;
+                return {};
 
             const auto& ref = ptr.getCellRef();
             std::string name(cls.getName(ptr));
             if (name.empty())
-                return 0;
+                return {};
             if (const auto count = ref.getCount(); count > 1)
                 name += std::format(" ({})", count);
             view.set("hudinfo_name", "string", std::move(name));
@@ -333,7 +344,7 @@ namespace Oblivion
 
             const auto icon = activationIcon(world, ptr);
             const auto input = MWBase::Environment::get().getInputManager();
-            const int button = input->joystickLastUsed()
+            const int button = icon != NoAction && input->joystickLastUsed()
                 ? Ui::controllerIcon(input->getActionControllerBindingName(MWInput::A_Activate)) : -1;
             view.set("hudinfomenu", "user2", button >= 0 ? 2 : 1);
             if (button >= 0)
@@ -346,7 +357,11 @@ namespace Oblivion
                 constexpr auto tile = "hudinfo_action_icon";
                 view.set(tile, "cropx", view.number(tile, "_crop_" + std::to_string(button)));
             }
-            return icon;
+            // A wounded actor can show a health arc even after combat ends.
+            // While fighting, keep the name and crosshair without a talk prompt.
+            const bool health = cls.isActor() && !cls.getCreatureStats(ptr).isDead()
+                && cls.getCreatureStats(ptr).getHealth().getRatio() < 1.f;
+            return { icon, true, health };
         }
 
         void list(MWBase::World& world, const MWWorld::Ptr& actor, const std::string& query, std::vector<Spell>& out)

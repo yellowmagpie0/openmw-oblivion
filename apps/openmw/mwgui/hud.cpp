@@ -185,7 +185,7 @@ namespace MWGui
             return false;
         if (target.isEmpty())
         {
-            mTargetIcon = 0;
+            mTarget = {};
             mTargetView->setVisible(false);
             return true;
         }
@@ -195,9 +195,12 @@ namespace MWGui
         if (!rules || !rules->mTarget)
             return false;
 
-        mTargetIcon = rules->mTarget(world, *mTargetView, target);
-        mTargetView->setVisible(mTargetIcon != 0);
-        if (mTargetIcon != 0)
+        const auto next = rules->mTarget(world, *mTargetView, target);
+        if (next.mShowHealth && (!mTarget.mShowHealth || mEnemyActor != target.getCellRef().getRefNum()))
+            setEnemy(target);
+        mTarget = next;
+        mTargetView->setVisible(mTarget.mVisible);
+        if (mTarget.mVisible)
         {
             const auto size = MyGUI::RenderManager::getInstance().getViewSize();
             mTargetView->render(size.width, size.height);
@@ -219,7 +222,7 @@ namespace MWGui
         };
         if (mStatusView && mCellNameTimer > 0 && mMapVisible)
             reserve(*mStatusView, "hudmain_region");
-        if (mTargetView && mTargetIcon)
+        if (mTargetView && mTarget.mVisible)
         {
             reserve(*mTargetView, "hudinfo_name");
             if (mTargetView->number("hudinfomenu", "user2") == 2)
@@ -307,8 +310,8 @@ namespace MWGui
                 mReticleView->set("hudreticle", "visible", 2);
                 mReticleView->set("hudreticle_reticle", "visible", mShowReticle ? 2 : 1);
                 mReticleView->set("hudreticle_reticle", "user1", mOwned ? 2 : 1);
-                mReticleView->set("hudreticle_reticle", "user5", mTargetIcon);
-                if (mTargetIcon)
+                mReticleView->set("hudreticle_reticle", "user5", mTarget.mIcon);
+                if (mTarget.mIcon)
                     mReticleView->set("hudreticle_reticle", "user2", 255);
                 else
                     mReticleView->reset("hudreticle_reticle", "user2");
@@ -676,7 +679,10 @@ namespace MWGui
         if (mWeaponSpellTimer < 0)
             mWeaponSpellBox->setVisible(false);
 
-        mEnemyHealthTimer -= dt;
+        // The timer starts on loss of focus. Hits at range still start it
+        // directly, even when the victim is outside activation distance.
+        if (!mTarget.mShowHealth)
+            mEnemyHealthTimer -= dt;
         if (mEnemyHealth->getVisible() && mEnemyHealthTimer < 0)
         {
             mEnemyHealth->setVisible(false);
@@ -1100,6 +1106,7 @@ namespace MWGui
                 row.mText->setVisible(false);
         }
         setQuestObjective(std::nullopt);
+        mTarget = {};
         mEnemyActor = {};
         mEnemyHealthTimer = -1;
 
