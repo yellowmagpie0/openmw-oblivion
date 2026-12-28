@@ -18,6 +18,7 @@
 #include "../mwgui/tooltips.hpp"
 
 #include "classmodel.hpp"
+#include "itemrules.hpp"
 #include "nameorid.hpp"
 
 namespace MWClass
@@ -110,6 +111,9 @@ namespace MWClass
 
     std::unique_ptr<MWWorld::Action> Apparatus::use(const MWWorld::Ptr& ptr, bool force) const
     {
+        if (const auto useItem = itemRules().mUse)
+            if (auto action = useItem(ptr))
+                return action;
         return std::make_unique<MWWorld::ActionAlchemy>(force);
     }
 

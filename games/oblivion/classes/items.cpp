@@ -3,6 +3,7 @@
 #include "../ui/windows.hpp"
 #include "../ui/characterdata.hpp"
 #include "../world/maintenance.hpp"
+#include "../world/alchemybench.hpp"
 #include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadsgst.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -109,6 +110,19 @@ namespace Oblivion
                 if (actor != world.getPlayerPtr())
                     return;
                 auto& windows = *MWBase::Environment::get().getWindowManager();
+                if (getTarget().getType() == ESM::REC_APPA)
+                {
+                    // Any piece of the apparatus opens the same bench, but
+                    // only if there is also a usable mortar in the inventory.
+                    const auto& store = world.getStore();
+                    if (MWWorld::Game::isInCombat(world, actor).value_or(false))
+                        windows.interactiveMessageBox(Ui::textSetting(store, "sCanNotEquipAlchemy"), { "#{sOK}" });
+                    else if (MWWorld::availableAlchemy(world).mApparatus.front().isEmpty())
+                        windows.interactiveMessageBox(Ui::textSetting(store, "sNoMortor"), { "#{sOK}" });
+                    else
+                        windows.pushGuiMode(MWGui::GM_Alchemy);
+                    return;
+                }
                 const bool repair = getTarget().getType() == ESM::REC_REPA;
                 if (MWWorld::Game::isInCombat(world, actor).value_or(false))
                 {
@@ -136,7 +150,7 @@ namespace Oblivion
         std::unique_ptr<MWWorld::Action> useItem(const MWWorld::Ptr& ptr)
         {
             auto& world = currentWorld();
-            if (ptr.getType() == ESM::REC_REPA || (ptr.getType() == ESM::REC_MISC
+            if (ptr.getType() == ESM::REC_APPA || ptr.getType() == ESM::REC_REPA || (ptr.getType() == ESM::REC_MISC
                     && (world.getStore().get<ESM4::SoulGem>().search(ptr.getCellRef().getRefId())
                         || world.getStore().get<ESM4::SigilStone>().search(ptr.getCellRef().getRefId()))))
                 return std::make_unique<UseMaintenanceTool>(ptr);
