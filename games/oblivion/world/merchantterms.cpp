@@ -8,6 +8,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <components/esm3/loadench.hpp>
 #include <components/esm4/effectprofiles.hpp>
+#include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadammo.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadclot.hpp>
@@ -62,28 +63,31 @@ namespace MWWorld
             return settings;
         }
 
+        float autoCost(const ESMStore& store, std::span<const ESM4::SpellEffect> effects, float fallback)
+        {
+            try
+            {
+                return oblivionMagicItemCost(store, effects, costSettings(store)).value_or(fallback);
+            }
+            catch (const std::invalid_argument&)
+            {
+                return fallback;
+            }
+            catch (const std::overflow_error&)
+            {
+                return fallback;
+            }
+        }
+
         float strikeCost(const ESMStore& store, const ESM::FormId& id, bool staff)
         {
             const auto* enchantment = store.get<ESM4::Enchantment>().search(id);
             if (!enchantment || !enchantment->mData)
                 return 0;
-            // Staff projectiles and manual enchantments debit the stored cost.
-            // Auto-calculated effects on arrows and other weapons can differ.
-            const float cost = enchantment->mData->mCost;
-            if (staff || (enchantment->mData->mFlags & 1))
-                return cost;
-            try
-            {
-                return oblivionWeaponEnchantmentCost(store, *enchantment, costSettings(store)).value_or(cost);
-            }
-            catch (const std::invalid_argument&)
-            {
-                return cost;
-            }
-            catch (const std::overflow_error&)
-            {
-                return cost;
-            }
+            const auto& data = *enchantment->mData;
+            if (staff || data.mFlags || data.mType != static_cast<unsigned>(OblivionEnchantmentType::Weapon))
+                return data.mCost;
+            return autoCost(store, enchantment->mEffects, data.mCost);
         }
     }
 
@@ -97,6 +101,13 @@ namespace MWWorld
     int oblivionItemValue(const ESMStore& store, const ESM::RefId& id, int base)
     {
         const auto native = OblivionProfileServices::nativeItemId(store, id);
+        if (const auto* potion = store.get<ESM4::Potion>().search(native))
+        {
+            if (potion->mEffects.empty()
+                || (ESM4::EffectProfile::itemFlags(potion->mItem.flags) & ESM4::EffectProfile::ManualValue))
+                return base;
+            return ESM4::magicItemValue(0, autoCost(store, potion->mEffects, base));
+        }
         if (const auto* weapon = store.get<ESM4::Weapon>().search(native))
         {
             if (const auto* crafted = itemEnchantment(store, id))

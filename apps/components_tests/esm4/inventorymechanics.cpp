@@ -4,6 +4,7 @@
 #include <games/oblivion/ui/persuasionrules.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <games/oblivion/rules/itemvalue.hpp>
+#include <games/oblivion/rules/weaponenchantment.hpp>
 #include <games/oblivion/rules/maintenance.hpp>
 #include <games/oblivion/rules/prisonproperty.hpp>
 #include <games/oblivion/rules/training.hpp>
@@ -43,6 +44,20 @@ namespace
         EXPECT_EQ(magicItemValue(2, apparelEffectValue(65, 20, false)), 1302);
         EXPECT_EQ(magicItemValue(100, apparelEffectValue(-1, 7, false)), 100);
         EXPECT_EQ(magicItemValue(100, apparelEffectValue(std::numeric_limits<float>::infinity(), 2, false)), 100);
+    }
+
+    TEST(ESM4InventoryMechanics, AutoCalculatedPotionValuesUseTheInstalledCostScale)
+    {
+        ESM4::WeaponEnchantmentCostSettings settings;
+        settings.mMagnitudeExponent = 1.28f;
+        const auto value = [&](ESM4::WeaponEnchantmentCostEffect effect) {
+            return ESM4::magicItemValue(0, ESM4::weaponEnchantmentCost({}, { &effect, 1 }, settings));
+        };
+        EXPECT_EQ(value({ 10, 35, 0, 0, 0 }), 94);
+        EXPECT_EQ(value({ 12, 5, 0, 0, 0 }), 9);
+        EXPECT_EQ(value({ 12, 30, 0, 0, 0 }), 93);
+        EXPECT_EQ(value({ 475, 0, 0, 5, 0, true }), 237);
+        EXPECT_EQ(value({ 40, 0, 0, 30, 0, true }), 120);
     }
 
     TEST(ESM4InventoryMechanics, AutoAttemptUsesEachRemainingTumbler)

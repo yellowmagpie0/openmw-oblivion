@@ -9,6 +9,7 @@ namespace ESM4
 {
     struct Enchantment;
     struct EffectSetting;
+    struct SpellEffect;
     struct Weapon;
 }
 
@@ -34,6 +35,8 @@ namespace MWWorld
     };
 
     const ESM4::EffectSetting* oblivionWeaponEffect(const ESMStore& store, std::uint32_t code);
+    std::optional<float> oblivionMagicItemCost(const ESMStore& store, std::span<const ESM4::SpellEffect> effects,
+        std::span<const ESM4::GameSetting* const> settings);
     std::optional<float> oblivionWeaponEnchantmentCost(const ESMStore& store, const ESM4::Enchantment& enchantment,
         std::span<const ESM4::GameSetting* const> settings);
 

@@ -32,26 +32,33 @@ namespace MWWorld
         return result;
     }
 
+    std::optional<float> oblivionMagicItemCost(const ESMStore& store, std::span<const ESM4::SpellEffect> effects,
+        std::span<const ESM4::GameSetting* const> settings)
+    {
+        std::vector<ESM4::WeaponEnchantmentCostEffect> costs;
+        for (const auto& effect : effects)
+        {
+            const auto* setting = oblivionWeaponEffect(store, effect.mId);
+            if (!setting || !setting->mData || effect.mScriptEffect)
+                return {};
+            const auto flags = setting->mData->mFlags;
+            costs.push_back({ setting->mData->mBaseCost, effect.mMagnitude, effect.mArea, effect.mDuration,
+                effect.mRange, bool(flags & ESM4::EffectProfile::NoMagnitude),
+                bool(flags & ESM4::EffectProfile::NoArea), bool(flags & ESM4::EffectProfile::NoDuration),
+                bool(flags & ESM4::EffectProfile::SkipAutoCost) });
+        }
+        return ESM4::weaponEnchantmentCost({}, costs, ESM4::buildWeaponEnchantmentCostSettings(settings));
+    }
+
     std::optional<float> oblivionWeaponEnchantmentCost(const ESMStore& store, const ESM4::Enchantment& enchantment,
         std::span<const ESM4::GameSetting* const> settings)
     {
         if (!enchantment.mData || static_cast<MWWorld::OblivionEnchantmentType>(enchantment.mData->mType) != MWWorld::OblivionEnchantmentType::Weapon || (enchantment.mData->mFlags & ~1u))
             return {};
-        const bool manual = enchantment.mData->mFlags & 1;
-        std::vector<ESM4::WeaponEnchantmentCostEffect> costs;
-        if (!manual)
-            for (const auto& effect : enchantment.mEffects)
-            {
-                const auto* setting = oblivionWeaponEffect(store, effect.mId);
-                if (!setting || !setting->mData || effect.mScriptEffect) return {};
-                const auto flags = setting->mData->mFlags;
-                costs.push_back({ setting->mData->mBaseCost, effect.mMagnitude, effect.mArea, effect.mDuration,
-                    effect.mRange, bool(flags & ESM4::EffectProfile::NoMagnitude),
-                    bool(flags & ESM4::EffectProfile::NoArea), bool(flags & ESM4::EffectProfile::NoDuration),
-                    bool(flags & ESM4::EffectProfile::SkipAutoCost) });
-            }
-        return ESM4::weaponEnchantmentCost(manual ? std::optional(enchantment.mData->mCost) : std::nullopt,
-            costs, ESM4::buildWeaponEnchantmentCostSettings(settings));
+        if (enchantment.mData->mFlags & 1)
+            return ESM4::weaponEnchantmentCost(enchantment.mData->mCost, {},
+                ESM4::buildWeaponEnchantmentCostSettings(settings));
+        return oblivionMagicItemCost(store, enchantment.mEffects, settings);
     }
 
     std::optional<OblivionInstantBowEffects> oblivionInstantBowEffects(const ESMStore& store, const ESM4::Weapon& bow)
