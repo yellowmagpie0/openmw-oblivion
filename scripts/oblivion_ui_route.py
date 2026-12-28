@@ -350,6 +350,20 @@ def caverns(segment, a):
         # Inventory remembers the Potions tab from segment 40.
         return [*a[:3], key("F2"), sleep(1), sleep(.64), snap("s45-hands"),
                 *([button("a"), sleep(.48)] * 2), key("Tab"), *a[12:]]
+    if segment == 46:
+        # The shaman's staff can trigger the low-health tutorial during
+        # the walk. Release movement to dismiss it or cast before resuming.
+        for n in range(8, 12):
+            prefix = f"Joined corridor waypoint {n} "
+            start = next(i for i, step in enumerate(a) if prefix + "aim x=" in step.get("pattern", ""))
+            end = next(i for i, step in enumerate(a) if prefix + "reached" in step.get("pattern", ""))
+            mouse, down, settled, up = a[start + 1:start + 5]
+            if mouse["type"] != "mouse_move" or a[end - 1:end + 2:2] != [press("w"), release("w")]:
+                raise ValueError(f"Unexpected shaman approach at waypoint {n}")
+            move = [RESPONSE, mouse, down, settled, up, press("w"), sleep(.58), release("w")]
+            leg = repeat(a[end]["pattern"], move, 90, 310, [release("w"), up])
+            a[start + 1:end + 2] = [leg]
+        a.insert(a.index(key("F5")), RESPONSE)
     return a
 
 

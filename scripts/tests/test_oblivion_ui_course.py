@@ -63,6 +63,17 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertLess(leg["actions"][-2]["seconds"], .6)
         self.assertIn({"type": "key_up", "value": "w"}, leg["cleanup_actions"])
 
+    def test_low_health_lesson_during_shaman_approach(self):
+        for n in range(8, 12):
+            leg, = [a for a in self.course_data["actions"] if "Escape segment 46:" in a.get("pattern", "")
+                    and f"Joined corridor waypoint {n} reached" in a["pattern"]]
+            self.assertEqual(leg["type"], "repeat_until_log")
+            response = leg["actions"][0]
+            self.assertEqual(response["type"], "branch_on_log")
+            for case, key in (("continue", "Return"), ("heal", "c")):
+                self.assertIn({"type": "key", "value": key}, response["cases"][case])
+            self.assertIn({"type": "key_up", "value": "w"}, leg["cleanup_actions"])
+
     def test_new_game_uses_title_input_and_quits_normally(self):
         config = self.files["config/openmw.cfg"].splitlines()
         self.assertIn("new-game=0", config)
