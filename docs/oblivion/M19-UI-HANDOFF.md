@@ -157,11 +157,17 @@ The pc56 controller and service runs passed at all three sizes.
 The pc56 Wait failure led to a ground-state fix. All six immediate
 add-on attempts refused Wait while airborne. The pc56 course stopped
 at the sewer bank after a pursuit. A replay of that save climbed out
-and reached the exterior. Check the pc57 title course from New, both
-menu sweeps and sanitizer inventories separately.
+and reached the exterior. On pc57 a far patrol led the player into
+the rock wall in segment 33. The checkpoint retry followed it through
+the opening, returned and passed all 16 waypoints in segment 34.
+Check the new voiced run from New, both menu sweeps and the sanitizer
+inventories separately.
 
 The merchant probes in the archive cover package transitions, visitor
-access on older saves and Mercantile ranks 25, 50, 75 and 100. Follow
-the original's haggle position between item and spell shops, including
-reload. Recheck focus after returning to a previously disabled service.
-The latest offer and training changes still need integrated checks.
+access on older saves and Mercantile ranks 25, 50, 75 and 100. The
+confirmed haggle position carries between item and spell shops across
+reload within one session. Test Rasheda at noon on a save that has
+never visited Fire and Steel. Decline an entire arrow stack, buy it
+in one transaction, then check training and stock after reload.
+Check that a service reply clears the icons after returning to dialogue.
+Rebuild and run the integrated gates for these changes.

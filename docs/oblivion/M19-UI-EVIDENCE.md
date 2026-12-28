@@ -4,6 +4,58 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Merchant visits and haggling
+
+* In `native1007`, a fresh launch and load of the unchanged quicksave
+  started Athragar at 162% to buy and 57% to sell. Bound Bow cost 924.
+  After accepting a slider change it cost 781. Loading the same save
+  from Pause kept the new 137% and 82% and the 781 price. The game
+  exited normally and the four monitored hashes matched. Use the
+  position for the running session. Each merchant still supplies
+  their own rates.
+* In `r1012` the item and spell windows shared the confirmed position
+  until F9 rebuilt both windows. Moving the position to the window
+  manager fixed this in `r1019`. The wide keyboard run changed the
+  alembic from 84 to 64, cancelled a second change, then set four
+  steps from the easy end in the spell shop. The alembic now cost 82.
+  Bound Bow stayed at 1,022 through F9. The price list and slider
+  crops each matched before and after load. The scaled keyboard run
+  `r1020` matched on both crops.
+  The earlier `r1011` used
+  the controller at 4:3 to check changes between shops and cancelling,
+  without reloading. All three runs restored the slider after Pause.
+* In `r1015`, Return left the two-gold training refusal, then bought
+  a Mysticism lesson on a fresh visit. Leaving another trainer with
+  Exit selected through Pause spent nothing. Return bought the next
+  lesson on revisiting Angalmo, leaving 4,790 of 5,000 gold.
+* The prison save used in `r1017` reached Rasheda by ordinary movement
+  after a console trip to Fire and Steel. Only Persuasion and Goodbye
+  were available. Setting noon before entering in `r1021` gave five
+  actions, but Barter failed because the save predated the stock cell.
+  The 26 ownership cases in `mini1023b` used the regular pc57 objects
+  with the changed interaction unit and test. They include first use
+  of a chest after snapshot creation and rejection of a mismatched base.
+* `r1024` resolved the installed stock but buying 269 of 270 arrows
+  failed. In `r1027` rejecting the offer for two spent nothing. Buying
+  two and then the other 268 succeeded because the first transaction
+  merged the stock. `r1029` confirmed all 270 in one purchase after
+  checking the combined stock at confirmation. Both quicksaves held
+  270 arrows and 4,410 gold after spending 540 on arrows and 50 on
+  an Armorer lesson. The chest had no arrows and the player had one
+  paid lesson and one Armorer advance. These checks used incremental
+  builds, console travel, gold and time setup and real shop interaction.
+
+## Cavern patrol
+
+* The pc57 voiced run `escape982` reached segment 33 from New.
+  The patrol had taken the southern passage and the replay ran into
+  the rock wall pursuing it. `escape1026` repeated from a copy of
+  the quicksave and turned too late for the pillar. I stopped both
+  runs. `escape1031` followed the patrol through the opening, killed
+  it and returned to the corridor. The 590-action checkpoint run
+  completed the 16 waypoints of segment 34 and reached the start
+  of segment 35. The course tests in `test1026b` passed 31 cases.
+
 ## Offers, training and the sewer bank
 
 * At `8831f5eca3`, pc57 passed the full regular inventories in
