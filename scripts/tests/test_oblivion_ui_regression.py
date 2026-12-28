@@ -12,6 +12,9 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_page_safe_zone_moves_the_blade_focus_frame_before_scaling(self):
+        self.assertEqual(ui._page_region((100, 430, 660, 446)), (108, 414, 668, 430))
+
     def test_wait_requires_a_live_cancel_and_a_new_hud_after_quickload(self):
         for profile in ui.PROFILES:
             run = ui.build_wait_scenario(profile)

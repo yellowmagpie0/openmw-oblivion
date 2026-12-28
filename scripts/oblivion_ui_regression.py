@@ -870,6 +870,13 @@ def _difference(a, b):
     return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
 
 
+def _page_region(box):
+    # The PC XML anchors the four journal pages to the lower left safe
+    # zone. Translate the page's design coordinates before pixel scaling.
+    left, top, right, bottom = box
+    return left + 8, top - 16, right + 8, bottom - 16
+
+
 def _parchment_fraction(region):
     pixels = region.load()
     total = 0
@@ -1199,15 +1206,15 @@ def inspect_controller(folder: Path, profile: str) -> dict:
     changed("stick-wheel", "slot", "diagonal", (right - 410, 506, right - 305, 607), False)
     # This character owns apparel only. Moving to Weapons must clear
     # the first rows on the page, even with an invisible cursor.
-    changed("stick-tab", "inventory", "stick-tab", (100, 233, 440, 365), False)
-    changed("attribute", "stats", "attribute", (124, 233, 622, 612), False)
+    changed("stick-tab", "inventory", "stick-tab", _page_region((100, 233, 440, 365)), False)
+    changed("attribute", "stats", "attribute", _page_region((124, 233, 622, 612)), False)
     # With the pointer hidden, only the narrow lower edge of the XML
     # focus frame changes here. The skill name and meter stay fixed.
-    changed("skill-frame", "athletics", "blade", (100, 430, 660, 446), False)
-    changed("skill-picture", "athletics", "blade", (876, 211, 1045, 348), False)
+    changed("skill-frame", "athletics", "blade", _page_region((100, 430, 660, 446)), False)
+    changed("skill-picture", "athletics", "blade", _page_region((876, 211, 1045, 348)), False)
     # Both maps are anchored to the left page. Modal confirmations are
     # centered on the display, including on widescreen layouts.
-    changed("world-map", "map", "atlas", (265, 321, 950, 645), False)
+    changed("world-map", "map", "atlas", _page_region((265, 321, 950, 645)), False)
     changed("place", "place", "province", (435, 448, 795, 542), False)
     changed("place-dialog", "province", "set-marker", (-230, 409, 230, 597))
     changed("edit-dialog", "set-marker", "change-marker", (-130, 428, 130, 570))
@@ -1215,7 +1222,7 @@ def inspect_controller(folder: Path, profile: str) -> dict:
     # count the blue pin inside the atlas, well clear of the button hints.
     blue = []
     for screen in ("province", "landmark", "removed-marker"):
-        region = crop(screen, (535, 392, 695, 540))
+        region = crop(screen, _page_region((535, 392, 695, 540)))
         blue.append(sum(n for n, (r, g, b) in region.getcolors(region.width * region.height)
                         if b > r + 55 and b > g + 38))
     if blue[1] - max(blue[0], blue[2]) < 25 or abs(blue[0] - blue[2]) > 5:
@@ -1252,7 +1259,10 @@ def _tint_fraction(region):
 
 def inspect_focus(folder: Path, profile: str) -> dict:
     """Check tab selection, keyboard wrap, tooltip placement and mouse handoff."""
-    crop = _screen_crop(folder, profile)
+    screen = _screen_crop(folder, profile)
+
+    def crop(name, box):
+        return screen(name, _page_region(box))
 
     # Compare the tab strip, even for categories with empty lists. A missing
     # menu differs far more than a moved selection with the same parchment.
@@ -1313,7 +1323,7 @@ def inspect_focus(folder: Path, profile: str) -> dict:
     width, height, _ = PROFILES[profile]
     screen_width = width / min(width / 1280, height / 960)
     preview = (0.68 * screen_width, 220, 0.91 * screen_width, 820)
-    near, far, turned, stats, reset = (crop(name, preview) for name in
+    near, far, turned, stats, reset = (screen(name, preview) for name in
                                        ("inventory-5", "zoom-out", "rotate", "preview-stats", "reset"))
     # The zoomed-out model exposes more of the tinted wall. Switching to
     # Stats should preserve the turn and distance, reopening resets both.
@@ -1331,7 +1341,7 @@ def inspect_focus(folder: Path, profile: str) -> dict:
     for name, active in (("last-spell", 1), ("previous-spell", 0), ("small-window", 0),
                          ("restored-window", 0), ("hover-exit", 1)):
         divisor = 2 if name == "small-window" else 1
-        regions = [crop(name, (756 / divisor, top / divisor, 1051 / divisor, (top + 52) / divisor))
+        regions = [screen(name, tuple(v / divisor for v in _page_region((756, top, 1051, top + 52))))
                    for top in (572, 652)]
         coverage = [_parchment_fraction(region) for region in regions]
         if coverage[active] < 0.5 or coverage[1 - active] > 0.2:
