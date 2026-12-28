@@ -200,10 +200,22 @@ namespace Oblivion::Ui
 
             void activate(int index) override
             {
-                if (index < 0 || index >= mCount || !mEntries[index].mOffer.mEnabled)
+                if (index < 0 || index >= mCount)
                     return;
                 leave();
                 const auto& entry = mEntries[index];
+                if (!entry.mOffer.mEnabled)
+                {
+                    // Script-owned stacks can be unavailable independently of Armorer.
+                    if (mType == Maintenance::Hammer && entry.mOffer.mItem.getCellRef().getNativeScriptOwner().isNull())
+                    {
+                        const auto windows = Environment::get().getWindowManager();
+                        const auto text = windows->getGameSettingString("Interface:RepairMagicItems", {});
+                        if (!text.empty())
+                            windows->interactiveMessageBox(std::string(text), { mView->string("_ok") }, true, 0);
+                    }
+                    return;
+                }
                 mPending = { entry.mOffer };
                 if (merchant())
                     confirm(entry.mRow.mName, entry.mOffer.mPrice);

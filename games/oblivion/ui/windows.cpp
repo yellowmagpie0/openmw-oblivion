@@ -72,6 +72,9 @@ namespace Oblivion
                 labels.emplace(key, std::move(result));
             };
             const auto question = words.book(0x243fb, "Do you want to");
+            add("Interface:RepairMagicItems", { words.book(0x6987f, "Only a"), words.reply(0x1bada, "journeyman"),
+                words.hint(0x6aaf7, "armorer"), words.book(0x24559, "or higher"), words.hint(0xcad05, "may"),
+                words.hint(0x6aaf7, "repair"), words.hint(0xc8973, "magic items") }, true);
             add("Interface:PoisonWeapon", { question, words.book(0x2454d, "poison the") }, false);
             add("Interface:PoisonBow", { question, words.hint(0xc75b6, "poison"), words.book(0x396b, "your next"),
                 words.book(0x2453c, "shot"), words.book(0x8dccb, "with the") }, false);
