@@ -1895,8 +1895,12 @@ namespace MWGui
                 auto& state = mRuntime->mGuiModeStates[previous];
                 const bool reading = mRuntime->mPlayerMenu && (mode == GM_Book || mode == GM_Scroll)
                     && (previous == GM_Inventory || previous == GM_Journal);
-                if (reading || (mode == GM_MainMenu && mMenuAssets && mMenuAssets->mPauseOverMenu
-                        && mMenuAssets->mPauseOverMenu(previous)))
+                // A tutorial can overlay a menu whose own Escape binding
+                // normally backs out (for example, picking a class).
+                const bool paused = mode == GM_MainMenu && mMenuAssets
+                    && ((mMenuAssets->mPauseOverMenu && mMenuAssets->mPauseOverMenu(previous))
+                        || (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused()));
+                if (reading || paused)
                     state.suspend();
                 else
                     state.update(false);
@@ -2622,6 +2626,7 @@ namespace MWGui
     bool WindowManager::isSavingAllowed() const
     {
         return !mRuntime->mShowingBlockingModal && !MyGUI::InputManager::getInstance().isModalAny()
+            && !(mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused())
             && !isConsoleMode()
             // TODO: remove this, once we have properly serialized the state of open windows
             && (!isGuiMode() || (mRuntime->mGuiModes.size() == 1 && (getMode() == GM_MainMenu || getMode() == GM_Rest)));
