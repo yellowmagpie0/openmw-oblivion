@@ -466,6 +466,23 @@ def build_slot_scenario(profile: str) -> dict:
     return run
 
 
+def inspect_slots(folder: Path, profile: str) -> dict:
+    crop = _screen_crop(folder, profile)
+    # The camera stays still in Pause. Each successful save adds a
+    # notification in the top left, outside the pause menu.
+    notice = (16, 23, 348, 73)
+    change = min(_difference(crop("pause", notice), crop(frame, notice))
+                 for frame in ("saved-1", "saved-2", "overwritten"))
+    if change < 8:
+        raise ValueError("Missing save receipt in Pause")
+    # The revised slot is now selected. Its picture should show the
+    # original dungeon lighting even though the menu itself is sepia.
+    tinted = _tint_fraction(crop("reordered", (52, 264, 420, 481), True))
+    if tinted > .2:
+        raise ValueError("Menu tint leaked into the save preview")
+    return {"notice_change": round(change, 2), "preview_tint": round(tinted, 3)}
+
+
 def check_slots(root: Path, profile: str, plugins: list[str], save: Path, content: dict, variables: dict) -> dict:
     private = root / "slot-profile"
     slots = private / "user/saves" / PLAYER
@@ -487,7 +504,7 @@ def check_slots(root: Path, profile: str, plugins: list[str], save: Path, conten
     log = (folder / "process.log").read_text(errors="replace")
     if log.count("'Save 1' is saved in") != 2 or log.count("'Save 2' is saved in") != 1:
         raise ValueError("Expected two new manual saves and one overwrite")
-    return check_save(remaining[0], content)
+    return {**check_save(remaining[0], content), **inspect_slots(folder, profile)}
 
 
 def build_wait_scenario(profile: str) -> dict:

@@ -179,6 +179,7 @@ namespace MWRender
 
         void setUnderwaterFlag(bool underwater) { mUnderwater = underwater; }
         void setMenuTint(const osg::Vec3f& tint) { mMenuTint = tint; }
+        osg::Vec3f getMenuTint() const { return mMenuTint; }
 
         void toggleMode();
 

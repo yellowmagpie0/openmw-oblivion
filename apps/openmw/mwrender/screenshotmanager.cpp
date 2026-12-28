@@ -72,7 +72,17 @@ namespace MWRender
 
     void ScreenshotManager::screenshot(osg::Image* image, int w, int h)
     {
-        osg::Camera* camera = MWBase::Environment::get().getWorld()->getPostProcessor()->getHUDCamera();
+        auto& processor = *MWBase::Environment::get().getWorld()->getPostProcessor();
+        // The slot preview shows the scene without the menu filter.
+        // The pause window may remain open throughout this capture.
+        struct RestoreTint
+        {
+            PostProcessor& mProcessor;
+            osg::Vec3f mTint;
+            ~RestoreTint() { mProcessor.setMenuTint(mTint); }
+        } restore{ processor, processor.getMenuTint() };
+        processor.setMenuTint({});
+        osg::Camera* camera = processor.getHUDCamera();
         osg::ref_ptr<osg::Drawable> tempDrw = new osg::Drawable;
         osg::ref_ptr<ReadImageFromFramebufferCallback> readback = new ReadImageFromFramebufferCallback(image, w, h);
         tempDrw->setDrawCallback(readback);

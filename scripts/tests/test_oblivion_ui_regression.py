@@ -406,6 +406,20 @@ class OblivionUiReplayTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "changed its input"):
                     check()
 
+    def test_save_receipts_include_overwrites_and_previews_use_scene_lighting(self):
+        with mock.patch.object(ui, "_screen_crop"), mock.patch.object(ui, "_difference") as delta, \
+                mock.patch.object(ui, "_tint_fraction") as tint:
+            delta.side_effect = [22, 26, 0]
+            with self.assertRaisesRegex(ValueError, "receipt"):
+                ui.inspect_slots(Path(), "wide")
+            delta.side_effect = None
+            delta.return_value = 22
+            tint.return_value = .68
+            with self.assertRaisesRegex(ValueError, "preview"):
+                ui.inspect_slots(Path(), "wide")
+            tint.return_value = .01
+            self.assertEqual(ui.inspect_slots(Path(), "wide"), {"notice_change": 22, "preview_tint": .01})
+
     def test_manual_slots_load_by_title_and_never_reuse_the_original_profile(self):
         for profile in ui.PROFILES:
             run = ui.build_slot_scenario(profile)
