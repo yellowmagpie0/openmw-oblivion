@@ -11,6 +11,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <games/oblivion/classes/oblivionmiscconsumables.hpp>
 
 #include <MyGUI_InputManager.h>
 #include <SDL_gamecontroller.h>
@@ -60,6 +61,9 @@ namespace Oblivion::Ui
             case Type::Key: row.mGroup = 7; break;
             case Type::SigilStone:
             case Type::SoulGem: row.mGroup = 8; break;
+            case Type::Miscellaneous:
+                row.mGroup = MWWorld::ayleidStone(world, ptr) == MWWorld::AyleidStone::Other ? 9 : 8;
+                break;
             default: row.mGroup = 9; break;
         }
         row.mTab = row.mGroup <= 2 ? row.mGroup + 1 : row.mGroup <= 5 ? 4 : 5;

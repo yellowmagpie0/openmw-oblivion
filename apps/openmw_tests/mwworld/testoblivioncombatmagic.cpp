@@ -1322,7 +1322,7 @@ namespace
     bool supportedStone(const Fixture& fixture, ESM::FormId id = {0x191, 1})
     {
         const auto* item = fixture.mStore.get<ESM4::MiscItem>().search(id);
-        return item && MWWorld::isOblivionWelkyndStone(fixture.mStore, *item);
+        return item && MWWorld::ayleidStone(fixture.mStore, *item) == MWWorld::AyleidStone::Welkynd;
     }
 }
 
@@ -1355,7 +1355,26 @@ TEST(OblivionMiscConsumableStore, ScriptedProfileAndDeletedWinningSourceDoNotPar
     const auto previous = *fixture.mStore.get<ESM4::MiscItem>().search(ESM::FormId{0x191, 1});
     fixture.load("final.esp", {"oblivion.esm", "patch.esp"}, {record(ESM4::REC_MISC, 0x191, {}, true)});
     EXPECT_FALSE(supportedStone(fixture));
-    EXPECT_FALSE(MWWorld::isOblivionWelkyndStone(fixture.mStore, previous));
+    EXPECT_EQ(MWWorld::ayleidStone(fixture.mStore, previous), MWWorld::AyleidStone::Other);
+}
+
+TEST(OblivionMiscConsumableStore, VarlaStonesUseTheWinningUnscriptedMasterRecord)
+{
+    using MWWorld::AyleidStone;
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {welkynd(0x194), welkynd(0x1e6fc, false, "VarlaStone")});
+    const auto stone = [&](ESM::FormId id) {
+        const auto* item = fixture.mStore.get<ESM4::MiscItem>().search(id);
+        return item ? MWWorld::ayleidStone(fixture.mStore, *item) : AyleidStone::Other;
+    };
+    EXPECT_EQ(stone({0x194, 1}), AyleidStone::Varla);
+    EXPECT_FALSE(supportedStone(fixture, {0x194, 1}));
+    EXPECT_EQ(stone({0x1e6fc, 1}), AyleidStone::Other);
+    fixture.load("other.esm", {}, {welkynd(0x194, false, "VarlaStone")});
+    ASSERT_NE(fixture.mStore.get<ESM4::MiscItem>().search(ESM::FormId{0x194, 3}), nullptr);
+    EXPECT_EQ(stone({0x194, 3}), AyleidStone::Other);
+    fixture.load("patch.esp", {"oblivion.esm"}, {welkynd(0x194, true, "VarlaStone")});
+    EXPECT_EQ(stone({0x194, 1}), AyleidStone::Other);
 }
 
 namespace

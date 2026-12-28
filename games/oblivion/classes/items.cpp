@@ -231,7 +231,7 @@ namespace Oblivion
             .mUse = useItem,
             .mText = describe,
             .mUseInterfaceLabels = [](const MWWorld::ConstPtr& item) {
-                return MWWorld::isOblivionWelkyndItem(currentWorld(), item);
+                return MWWorld::ayleidStone(currentWorld(), item) != MWWorld::AyleidStone::Other;
             },
             .mIngredient = MWWorld::describeOblivionIngredient,
             .mBrewing = &brewingRules(),

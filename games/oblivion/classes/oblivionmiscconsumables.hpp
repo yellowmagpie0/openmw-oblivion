@@ -13,9 +13,10 @@ namespace MWWorld
     class ESMStore;
     class Ptr;
 
-    // Original built-in MISC role, independent of display/editor names.
-    bool isOblivionWelkyndStone(const ESMStore& store, const ESM4::MiscItem& item);
-    bool isOblivionWelkyndItem(MWBase::World& world, const ConstPtr& item);
+    // Original built-in MISC roles, independent of display/editor names.
+    enum class AyleidStone { Other, Welkynd, Varla };
+    AyleidStone ayleidStone(const ESMStore& store, const ESM4::MiscItem& item);
+    AyleidStone ayleidStone(const MWBase::World& world, const ConstPtr& item);
     std::unique_ptr<Action> createOblivionMiscConsumableUse(MWBase::World& world, const Ptr& item);
 }
 

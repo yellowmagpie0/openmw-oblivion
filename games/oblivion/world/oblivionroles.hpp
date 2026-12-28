@@ -13,6 +13,7 @@ namespace MWWorld::OblivionRole
     // override nor a second plugin using the same local ID changes the role.
     inline const auto PlayerBase = ESM::FormKey::content("Oblivion.esm", 7);
     inline const auto WelkyndStone = ESM::FormKey::content("Oblivion.esm", 0x191);
+    inline const auto VarlaStone = ESM::FormKey::content("Oblivion.esm", 0x194);
     inline const auto DefaultParalysis = ESM::FormKey::content("Oblivion.esm", 0x137);
     inline const auto GenericOwner = ESM::FormKey::content("Oblivion.esm", 0x534f2);
 

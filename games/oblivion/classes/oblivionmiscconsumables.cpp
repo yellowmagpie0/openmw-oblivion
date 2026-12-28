@@ -30,21 +30,25 @@
 
 namespace MWWorld
 {
-    bool isOblivionWelkyndStone(const ESMStore& store, const ESM4::MiscItem& item)
+    AyleidStone ayleidStone(const ESMStore& store, const ESM4::MiscItem& item)
     {
-        if ((item.mFlags & ESM4::Rec_Deleted) || !item.mScriptId.isZeroOrUnset()) return false;
+        if ((item.mFlags & ESM4::Rec_Deleted) || !item.mScriptId.isZeroOrUnset())
+            return AyleidStone::Other;
         const auto key = store.get<ESM4::MiscItem>().findFormKey(ESM::RefId(item.mId));
-        if (!key || *key != MWWorld::OblivionRole::WelkyndStone) return false;
+        if (!key || (*key != OblivionRole::WelkyndStone && *key != OblivionRole::VarlaStone))
+            return AyleidStone::Other;
         if (const auto* winner = store.getFormKeyIndex().winner(*key);
-            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_MISC)) return false;
-        return true;
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_MISC))
+            return AyleidStone::Other;
+        return *key == OblivionRole::VarlaStone ? AyleidStone::Varla : AyleidStone::Welkynd;
     }
 
-    bool isOblivionWelkyndItem(MWBase::World& world, const ConstPtr& item)
+    AyleidStone ayleidStone(const MWBase::World& world, const ConstPtr& item)
     {
-        if (world.getGameProfile() != ESM::GameProfile::Oblivion || item.isEmpty()) return false;
+        if (world.getGameProfile() != ESM::GameProfile::Oblivion || item.isEmpty())
+            return AyleidStone::Other;
         const auto* native = world.getStore().get<ESM4::MiscItem>().search(item.getCellRef().getRefId());
-        return native && isOblivionWelkyndStone(world.getStore(), *native);
+        return native ? ayleidStone(world.getStore(), *native) : AyleidStone::Other;
     }
 
     namespace
@@ -62,7 +66,7 @@ namespace MWWorld
                 auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
                 const auto& item = getTarget();
                 if (!combat || actor.isEmpty() || actor != world.getPlayerPtr()
-                    || !isOblivionWelkyndItem(world, item) || item.getCellRef().getCount() < 1
+                    || ayleidStone(world, item) != AyleidStone::Welkynd || item.getCellRef().getCount() < 1
                     || item.getCellRef().getNativeBoundSource()
                     || actor.getClass().getCreatureStats(actor).isDead()) return;
                 auto& inventory = actor.getClass().getInventoryStore(actor);
@@ -107,7 +111,8 @@ namespace MWWorld
 
     std::unique_ptr<Action> createOblivionMiscConsumableUse(MWBase::World& world, const Ptr& item)
     {
-        if (!isOblivionWelkyndItem(world, item)) return {};
+        if (ayleidStone(world, item) != AyleidStone::Welkynd)
+            return {};
         return std::make_unique<WelkyndUse>(item);
     }
 }
