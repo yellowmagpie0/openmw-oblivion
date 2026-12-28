@@ -868,14 +868,12 @@ namespace MWGui
         const auto current = mRuntime->mGuiModeStates.find(getMode());
         const bool standaloneWindow = mMenuAssets && current != mRuntime->mGuiModeStates.end()
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
-        const auto* message
-            = mRuntime->mMessageBoxManager ? mRuntime->mMessageBoxManager->getInteractiveMessageBox() : nullptr;
         // Clear removes gameplay notices when returning to the title.
         // The title's Load page still needs short notices for deletion.
         const bool hideMessages = mRuntime->mShowingBlockingModal
             || (mainmenucover && state != MWBase::StateManager::State_NoGame);
         const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu)
-            || (message && message->isNotification() && getMode() == GM_None));
+            || (getMode() == GM_None && isInteractiveMessageBoxActive()));
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideMessages);
@@ -1040,6 +1038,8 @@ namespace MWGui
             runBlockingModal([&] { return mRuntime->mMessageBoxManager->readPressedButton(false) == -1; },
                 [&](float dt) { mRuntime->mMessageBoxManager->onFrame(dt); });
             mRuntime->mMessageBoxManager->resetInteractiveMessageBox();
+            if (mMenuAssets && getMode() == GM_None)
+                updateVisible();
         }
     }
 
@@ -1422,12 +1422,10 @@ namespace MWGui
 
         if (auto& boxes = mRuntime->mMessageBoxManager)
         {
-            // Notifications close without popping a GUI mode. Restore the
-            // HUD as soon as the corresponding modal leaves the queue.
-            const auto* message = boxes->getInteractiveMessageBox();
-            const bool notification = message && message->isNotification();
+            // An in-world prompt can close without popping a GUI mode.
+            const bool coveringHud = mMenuAssets && boxes->isInteractiveMessageBox();
             boxes->onFrame(frameDuration);
-            if (notification && !boxes->isInteractiveMessageBox())
+            if (coveringHud && !boxes->isInteractiveMessageBox())
                 updateVisible();
         }
 
