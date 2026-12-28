@@ -31,6 +31,8 @@
 #include "../mwworld/cellmarkers.hpp"
 #include "../mwworld/cellstore.hpp"
 
+#include <optional>
+
 #include "util.hpp"
 #include "vismask.hpp"
 
@@ -57,6 +59,68 @@ namespace
         const int segsY = checkedMapIndex(std::ceil((double(bounds.yMax()) - bounds.yMin()) / mapSize));
         return { segsX, segsY };
     }
+
+    // TES4 saves made before NorthMarker support used a different grid.
+    // Work in map segments. A rotated square intersects at most three
+    // columns and three rows, independent of the size of the whole cell.
+    struct SavedFogRotation
+    {
+        double mCos;
+        double mSin;
+        osg::Vec2d mOrigin;
+
+        SavedFogRotation(const ESM::FogState& fog, const osg::BoundingBox& bounds,
+            const osg::Vec2f& center, double angle, int size)
+            : mCos(std::cos(angle - fog.mNorthMarkerAngle))
+            , mSin(std::sin(angle - fog.mNorthMarkerAngle))
+        {
+            const osg::Vec2d oldCenter(fog.mCenterX, fog.mCenterY);
+            const osg::Vec2d oldMin(fog.mBounds.mMinX, fog.mBounds.mMinY);
+            const osg::Vec2d newMin(bounds.xMin(), bounds.yMin());
+            const osg::Vec2d delta = oldCenter - osg::Vec2d(center);
+            const auto rotated = osg::Vec2d(std::cos(angle) * delta.x() - std::sin(angle) * delta.y(),
+                std::sin(angle) * delta.x() + std::cos(angle) * delta.y());
+            mOrigin = (rotate(oldMin - oldCenter) + rotated + osg::Vec2d(center) - newMin) / size;
+        }
+
+        osg::Vec2d rotate(osg::Vec2d point) const
+        {
+            return { mCos * point.x() - mSin * point.y(), mSin * point.x() + mCos * point.y() };
+        }
+
+        // Sample back into the old image to avoid holes between rotated
+        // pixels. Adjacent textures share the last row and column.
+        void restore(const ESM::FogTexture& texture, const osg::Image& source,
+            std::pair<int, int> size, const auto& write) const
+        {
+            const auto center = mOrigin + rotate({ texture.mX + .5, texture.mY + .5 });
+            if (!(center.x() > -1 && center.x() < double(size.first) + 1 &&
+                    center.y() > -1 && center.y() < double(size.second) + 1))
+                return;
+            constexpr int edge = ESM::FogTexture::Resolution - 1;
+            const auto x0 = static_cast<std::int64_t>(std::floor(center.x()));
+            const auto y0 = static_cast<std::int64_t>(std::floor(center.y()));
+            for (auto y = y0 - 1; y <= y0 + 1; ++y)
+                for (auto x = x0 - 1; x <= x0 + 1; ++x)
+                {
+                    if (x < 0 || y < 0 || x >= size.first || y >= size.second)
+                        continue;
+                    for (int v = 0; v <= edge; ++v)
+                        for (int u = 0; u <= edge; ++u)
+                        {
+                            const double dx = (x - center.x()) * edge + u;
+                            const double dy = (y + 1 - center.y()) * edge - v;
+                            const int i = std::lround(edge * .5 + dx * mCos + dy * mSin);
+                            const int j = std::lround(edge * .5 + dx * mSin - dy * mCos);
+                            if (i < 0 || i > edge || j < 0 || j > edge)
+                                continue;
+                            const auto alpha = source.data(i, j)[3];
+                            if (alpha < 255)
+                                write(static_cast<int>(x), static_cast<int>(y), u, v, alpha);
+                        }
+                }
+        }
+    };
 }
 
 namespace MWRender
@@ -377,9 +441,13 @@ namespace MWRender
         // The following code detects this, and discards the CellStore's fog state if it needs to.
         int xOffset = 0;
         int yOffset = 0;
+        std::optional<SavedFogRotation> rotation;
         if (const ESM::FogState* fog = cell->getFog())
         {
-            if (std::abs(mAngle - fog->mNorthMarkerAngle) < osg::DegreesToRadians(5.f))
+            const float change = std::abs(mAngle - fog->mNorthMarkerAngle);
+            if (cell->getCell()->isEsm4() && change > .0001f)
+                rotation.emplace(*fog, mBounds, mCenter, mAngle, mMapWorldSize);
+            else if (change < osg::DegreesToRadians(5.f))
             {
                 // Expand mBounds so the saved textures fit the same grid
                 if (fog->mBounds.mMinX < mBounds.xMin())
@@ -428,6 +496,20 @@ namespace MWRender
         if (const ESM::FogState* fog = cell->getFog())
             for (const auto& texture : fog->mFogTextures)
             {
+                if (rotation)
+                {
+                    MapSegment source;
+                    source.loadFogOfWar(texture);
+                    if (source.mHasFogState)
+                        rotation->restore(texture, *source.mFogOfWarImage, mInteriorSize,
+                            [&](int x, int y, int u, int v, unsigned char alpha) {
+                                auto* dest = ensureInteriorSegment(x, y, false);
+                                auto& value = dest->mFogOfWarImage->data(u, v)[3];
+                                value = std::min(value, alpha);
+                                dest->mHasFogState = true;
+                            });
+                    continue;
+                }
                 const auto x = std::int64_t(texture.mX) + xOffset;
                 const auto y = std::int64_t(texture.mY) + yOffset;
                 if (x < 0 || y < 0 || x >= mInteriorSize.first || y >= mInteriorSize.second)

@@ -1,7 +1,9 @@
 #include <apps/openmw/mwworld/cellstore.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/esm3/readerscache.hpp>
 #include <components/esm3/loadcell.hpp>
+#include <components/esm4/loadcell.hpp>
 #include <apps/openmw/mwrender/objects.hpp>
 #include <apps/openmw/mwrender/localmap.hpp>
 #include <apps/openmw/mwgui/localmapview.hpp>
@@ -166,6 +168,43 @@ namespace
         EXPECT_EQ(cell.getFog()->mFogTextures.front().mX, 0);
         EXPECT_EQ(cell.getFog()->mFogTextures.front().mY, 0);
         const auto explored = *cell.getFog();
+
+        // Restore a room visited on an older TES4 grid with a different
+        // north angle. The player never visits it on the new map.
+        {
+            map.clear();
+            geometry->removeDrawables(0, geometry->getNumDrawables());
+            geometry->addDrawable(new osg::ShapeDrawable(new osg::Box(osg::Vec3(), 32768.f)));
+            MWBase::Environment environment;
+            environment.setESMStore(store);
+            ESM4::Cell room{};
+            room.mCellFlags = ESM4::CELL_Interior;
+            room.mId = ESM::RefId(ESM::FormId{ 0x800, 0 });
+            MWWorld::CellStore interior{ MWWorld::Cell(room), store, readers };
+            interior.load();
+            auto fog = std::make_unique<ESM::FogState>(explored);
+            fog->mBounds = { -17396.f, -17396.f, 17396.f, 17396.f };
+            fog->mNorthMarkerAngle = osg::PI_4;
+            fog->mFogTextures.front().mX = 3;
+            fog->mFogTextures.front().mY = 2;
+            interior.setFog(std::move(fog));
+            const auto visible = [&](osg::Vec2f p) {
+                map.worldToInteriorMapPosition(p, u, v, x, y);
+                return map.isPositionExplored(u, v, x, y);
+            };
+            for (int pass = 0; pass < 2; ++pass)
+            {
+                map.requestMap(&interior);
+                EXPECT_TRUE(visible({ 5793.f, -5793.f }));
+                EXPECT_FALSE(visible({ 8192.f, 0.f }));
+                EXPECT_FALSE(visible({ 0.f, 0.f }));
+                map.saveFogOfWar(&interior);
+                ASSERT_TRUE(interior.getFog());
+                EXPECT_FLOAT_EQ(interior.getFog()->mNorthMarkerAngle, 0.f);
+                EXPECT_LE(interior.getFog()->mFogTextures.size(), 9u);
+                map.clear();
+            }
+        }
 
         // A saved fragment far from the current viewport must survive without
         // rendering the entire theoretical grid, including a trillion-cell map.
