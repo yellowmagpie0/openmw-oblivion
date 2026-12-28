@@ -5,6 +5,7 @@
 #include "apps/openmw/mwphysics/physicssystem.hpp"
 #include "games/oblivion/scene/oblivionragdoll.hpp"
 #include "apps/openmw/mwrender/animation.hpp"
+#include <apps/openmw/mwrender/actorutil.hpp>
 
 #include <components/nifbullet/actorragdollphysics.hpp>
 
@@ -22,6 +23,24 @@
 
 namespace MWWorld
 {
+    VFS::Path::Normalized physicalActorModel(const Ptr& actor, const VFS::Manager* vfs)
+    {
+        // Match NpcAnimation::updateNpcBase. The player record keeps its
+        // original stock model when RaceSexMenu changes the race. Bind the
+        // current full-body skeleton unless the record supplies a custom one.
+        if (actor.getType() == ESM::REC_NPC_)
+        {
+            const auto& model = actor.get<ESM::NPC>()->mBase->mModel;
+            if (!model.empty())
+            {
+                const auto path = Misc::ResourceHelpers::correctMeshPath(model.getNormalized());
+                if (!MWRender::isDefaultActorSkeleton(path))
+                    return Misc::ResourceHelpers::correctActorModelPath(path, vfs);
+            }
+        }
+        return actor.getClass().getCorrectedModel(actor);
+    }
+
     struct PreparedNativeActorPhysicalPose::Data
     {
         MWPhysics::PhysicsSystem* mPhysics;
@@ -225,11 +244,7 @@ namespace MWWorld
         const auto base = player && values ? values->mBase : nativeActorBase(actor);
         if (!values || !life || base.isNull() || values->mBase != base || life->mBase != base)
             throw std::invalid_argument("native physical admission requires matching actor/base/lifecycle authority");
-        auto model = actor.getClass().getCorrectedModel(actor);
-        if (player && actor.getType() == ESM::REC_NPC_ && !actor.get<ESM::NPC>()->mBase->mModel.empty())
-            model = Misc::ResourceHelpers::correctActorModelPath(
-                Misc::ResourceHelpers::correctMeshPath(actor.get<ESM::NPC>()->mBase->mModel.getNormalized()),
-                gameWorld.mResourceSystem->getVFS());
+        const auto model = physicalActorModel(actor, gameWorld.mResourceSystem->getVFS());
         const auto source = animation.captureNativePhysicalSource(model);
         if (!source || !animation.isCurrentNativePhysicalSource(*source))
             throw std::invalid_argument("native physical admission requires the actual rendered actor NIF");
@@ -273,11 +288,7 @@ namespace MWWorld
         if (!values || !life || base.isNull() || values->mBase != base || life->mBase != base || !previous
             || previous->mBase != base)
             throw std::invalid_argument("native GetUp requires matching physical and actor/base authority");
-        auto model = actor.getClass().getCorrectedModel(actor);
-        if (player && actor.getType() == ESM::REC_NPC_ && !actor.get<ESM::NPC>()->mBase->mModel.empty())
-            model = Misc::ResourceHelpers::correctActorModelPath(
-                Misc::ResourceHelpers::correctMeshPath(actor.get<ESM::NPC>()->mBase->mModel.getNormalized()),
-                gameWorld.mResourceSystem->getVFS());
+        const auto model = physicalActorModel(actor, gameWorld.mResourceSystem->getVFS());
         if (previous->mModel != model.value())
             throw std::invalid_argument("native GetUp cached model differs from the current actor");
         const auto source = animation.captureNativePhysicalSource(model);

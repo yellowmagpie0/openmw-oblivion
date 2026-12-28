@@ -1,6 +1,7 @@
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/scene/idleresources.hpp>
+#include <games/oblivion/scene/oblivionphysicalpose.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/classes/oblivionnpc.hpp>
@@ -33,7 +34,6 @@
 #include <games/oblivion/rules/nativeclampframe.hpp>
 #include <games/oblivion/rules/nativesequencedeactivation.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
-#include <components/misc/resourcehelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/misc/strings/conversion.hpp>
 #include <components/resource/niffilemanager.hpp>
@@ -184,11 +184,7 @@ namespace MWWorld
             placement = ESM4::npcPlacementRoot(
                 resident.getRefData().getPosition(), resident.getCellRef().getScale(), morphology);
             // First-person bones cannot substitute for the full skeleton.
-            auto model = resident.getClass().getCorrectedModel(resident);
-            if (resident.getType() == ESM::REC_NPC_ && !resident.get<ESM::NPC>()->mBase->mModel.empty())
-                model = Misc::ResourceHelpers::correctActorModelPath(
-                    Misc::ResourceHelpers::correctMeshPath(resident.get<ESM::NPC>()->mBase->mModel.getNormalized()),
-                    gameWorld.mResourceSystem->getVFS());
+            const auto model = physicalActorModel(resident, gameWorld.mResourceSystem->getVFS());
             const auto source = animation->captureNativePhysicalSource(model);
             if (!source || !animation->isCurrentNativePhysicalSource(*source))
                 throw std::invalid_argument("native Player Spine query requires the canonical full actor root");
@@ -553,12 +549,8 @@ namespace MWWorld
             && (previous || pendingHit || dead || (raw == ESM4::Knocked::Upright && incapacitated)))
         {
             if (!gameWorld.mPhysics) throw std::invalid_argument("recovery requires World physics");
-            auto model = previous ? VFS::Path::Normalized(previous->mModel) : actor.getClass().getCorrectedModel(actor);
-            if (!previous && actor == gameWorld.getPlayerPtr() && actor.getType() == ESM::REC_NPC_
-                && !actor.get<ESM::NPC>()->mBase->mModel.empty())
-                model = Misc::ResourceHelpers::correctActorModelPath(
-                    Misc::ResourceHelpers::correctMeshPath(actor.get<ESM::NPC>()->mBase->mModel.getNormalized()),
-                    gameWorld.mResourceSystem->getVFS());
+            const auto model = previous ? VFS::Path::Normalized(previous->mModel)
+                                        : physicalActorModel(actor, gameWorld.mResourceSystem->getVFS());
             // A save can outlive the archive that supplied a corpse's skeleton. Keep its
             // last physical pose for that asset and use the ordinary death presentation
             // while a different NIF wins. Compare before constructing a bound ragdoll.

@@ -2,6 +2,7 @@
 #define OPENMW_MWWORLD_OBLIVIONPHYSICALPOSE_HPP
 
 #include <components/esm4/physicalblendsettings.hpp>
+#include <components/vfs/pathutil.hpp>
 #include <span>
 #include <memory>
 #include <string_view>
@@ -11,6 +12,7 @@ namespace ESM { struct FormKey; }
 namespace ESM4 { struct RuntimeActorRagdoll; }
 namespace MWPhysics { class PhysicsSystem; }
 namespace MWRender { class Animation; }
+namespace VFS { class Manager; }
 namespace Nif { struct NiTransform; }
 namespace NifBullet
 {
@@ -25,6 +27,8 @@ namespace NifBullet
 namespace MWWorld
 {
     class Ptr;
+    VFS::Path::Normalized physicalActorModel(const Ptr& actor, const VFS::Manager* vfs);
+
     struct OblivionPhysicalDownRequest
     {
         std::uint32_t mNodeRecord;
