@@ -213,7 +213,12 @@ namespace Oblivion
             return;
         const auto count = std::abs(static_cast<std::int64_t>(delta));
         if (count > 1)
-            text += " (" + std::to_string(count) + ")";
+        {
+            const auto suffix = windows->getGameSettingString("Interface:PluralSuffix", {});
+            text = std::format("{} {}", count, text);
+            if (!suffix.empty())
+                text += std::format("({})", suffix);
+        }
         text += delta > 0 ? " #{sAddItemtoInventory}" : " #{sAddItemtoInventoryText}";
 
         std::string icon;
@@ -236,7 +241,12 @@ namespace Oblivion
         if (!windows)
             return;
         const auto name = Ui::skillLabel(*MWBase::Environment::get().getESMStore(), skill);
-        manager->showHudEvent(MWGui::HudEventKind::Gain, std::format("{} {}", name, after));
+        std::string gain(windows->getGameSettingString("Interface:SkillIncreased", {}));
+        if (gain.empty())
+            gain = std::format("{} {}", name, after);
+        else
+            Misc::StringUtils::replaceAll(gain, "%s", name);
+        manager->showHudEvent(MWGui::HudEventKind::Gain, std::move(gain));
 
         // The winning SKIL owns both the illustration and four mastery messages.
         const auto text = [&](std::uint32_t code) {
@@ -506,6 +516,7 @@ namespace Oblivion
             result.emplace("Interface:OK", menu.string("_ok"));
             result.emplace("Interface:Cancel", menu.string("_cancel"));
             result.emplace("Interface:None", menu.string("_none"));
+            result.emplace("Interface:PluralSuffix", menu.string("_s"));
             const auto autosave = Ui::textSetting(store, "sAutoSaving");
             result.emplace("Interface:Autosaving", autosave.empty() ? menu.string("_save") : autosave);
             const auto missing = Ui::recordWord(menu.string("_missing"), "Missing");
@@ -513,6 +524,19 @@ namespace Oblivion
             result.emplace("Interface:MissingContent",
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
+            auto increased = Ui::textSetting(store, "sSkillIncreased");
+            if (increased.empty())
+            {
+                // The stock master leaves this GMST out. Both phrases
+                // occur in the Alchemy and Thief loading hints.
+                const auto your = words.hint(0xc853f, "Your");
+                const auto skill = words.hint(0xc853f, "Skill");
+                const auto verb = words.hint(0x6ab28, "Increased");
+                if (!your.empty() && !skill.empty() && !verb.empty())
+                    increased = std::format("{} %s {} {}.", your, Misc::StringUtils::lowerCase(skill),
+                        Misc::StringUtils::lowerCase(verb));
+            }
+            result.emplace("Interface:SkillIncreased", std::move(increased));
             if (const auto success = words.book(0x73a69, "Successful"); !success.empty())
                 result.emplace("Interface:SaveSuccessful",
                     menu.string("_save") + " " + Misc::StringUtils::lowerCase(success) + ".");
