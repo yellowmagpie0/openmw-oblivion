@@ -347,9 +347,11 @@ namespace Oblivion::Ui
                 // are always confirmed separately using a mode reported by SDL.
                 arrows("video_resolution", [this] {
                     const auto mode = currentResolution();
-                    const bool wide = mode.first * 3 > mode.second * 4;
-                    mView->set("videomenu", "user4", resolutionLabel(mode) + (wide ? " *" : ""));
-                    mView->set("videomenu", "user3", wide && mTop == 0 ? 2 : 1);
+                    auto text = resolutionLabel(mode);
+                    const auto legend = mView->string("_widescreen");
+                    if (mode.first * 3 > mode.second * 4 && !legend.empty())
+                        text += " " + legend.substr(0, legend.find(' '));
+                    mView->set("videomenu", "user4", std::move(text));
                 }, [this](int step) { resolution(step); }, {}, [this] {
                     Panel::close();
                     mList.open();
@@ -431,6 +433,24 @@ namespace Oblivion::Ui
                     samples.set(levels[(i + 4 + step % 4) % 4]);
                 }, [&samples] { samples.reset(); });
                 footer("video", std::move(back));
+            }
+
+            void update(float dt) override
+            {
+                OptionPanel::update(dt);
+                if (mList.host().getVisible())
+                    return;
+                // The selection frame covers the resolution and both arrows.
+                // The legend disappears when focus moves to a different row.
+                const auto mode = currentResolution();
+                const bool wide = mode.first * 3 > mode.second * 4;
+                const bool selected = mTop == 0 && mView->number("video_resolution_floating", "alpha") > 0;
+                const int visible = wide && selected ? 2 : 1;
+                if (mView->number("videomenu", "user3") != visible)
+                {
+                    mView->set("videomenu", "user3", visible);
+                    Panel::redraw();
+                }
             }
 
             void redraw() override
