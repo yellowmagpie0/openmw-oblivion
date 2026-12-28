@@ -2,6 +2,10 @@
 
 #include "effectpopup.hpp"
 #include "inventorypage.hpp"
+#include "recordlabels.hpp"
+
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/inputmanager.hpp>
 
 #include <apps/openmw/mwworld/cellref.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -28,16 +32,25 @@ namespace Oblivion::Ui
             bool mCanRemove = false;
             bool mCanFilter = false;
             bool mFiltered = false;
+            std::string mViewAll;
+            std::string mFilter;
 
             void populate() override
             {
                 leave();
                 mIndices.clear();
                 for (std::size_t i = 0; i < mOptions.size(); ++i)
-                    if (!mFiltered || mOptions[i].mOption.mPreferred)
+                    if (!mFiltered || mOptions[i].mOption.mMatches)
                         mIndices.push_back(i);
                 mCount = static_cast<int>(mIndices.size());
-                mView->set("rep_button_filter", "user0", mView->string(mFiltered ? "_reset" : "_effects"));
+                mView->set("rep_button_filter", "user0", mFiltered ? mViewAll : mFilter);
+                // Keep used ingredients in the list, including in the
+                // filtered view. They still have tooltips, but may not be
+                // selected twice. Start keyboard navigation on a usable row.
+                const auto first = std::ranges::find_if(mIndices, [&](std::size_t index) {
+                    return !mOptions[index].mOption.mInUse;
+                });
+                mSelected = first == mIndices.end() ? 0 : static_cast<int>(first - mIndices.begin());
             }
 
             void display(int index, const std::string& tile, MyGUI::Button*) override
@@ -50,7 +63,7 @@ namespace Oblivion::Ui
                 mView->set(tile, "user6", row.mIcon);
                 mView->set(tile, "user7", itemAmount(row.mStack.mCount));
                 mView->set(tile, "user10", option.mEquipped ? 2 : 1);
-                mView->set(tile, "user12", option.mPreferred ? 1 : 2);
+                mView->set(tile, "user12", option.mInUse ? 2 : 1);
                 mView->set(tile + "/rep_item_icon", "visible", option.mEquipped ? 1 : 2);
                 mView->set(tile + "/rep_item_over_icon", "visible", option.mEquipped ? 2 : 1);
                 mView->set(tile + "/rep_item_icon", "filename", row.mIcon);
@@ -58,7 +71,9 @@ namespace Oblivion::Ui
 
             void activate(int index) override
             {
-                mChoose(mOptions[mIndices[index]].mOption.mItem);
+                const auto& option = mOptions[mIndices[index]].mOption;
+                if (!option.mInUse)
+                    mChoose(option.mItem);
             }
 
             void hover(int index) override
@@ -76,10 +91,10 @@ namespace Oblivion::Ui
                 if (!mCanFilter)
                     return;
                 mFiltered = !mFiltered;
-                mSelected = mTop = 0;
+                mTop = 0;
                 populate();
                 redraw();
-                selectRow(0);
+                selectRow(mSelected);
             }
 
             void remove()
@@ -101,6 +116,13 @@ namespace Oblivion::Ui
                 bind("rep_button_exit", std::move(close));
                 bind("rep_button_remove", [this] { remove(); });
                 bind("rep_button_filter", [this] { filter(); });
+                const auto all = recordWord(mView->string("_takeall"), "All");
+                mViewAll = all.empty() ? mView->string("_reset") : mView->string("_view") + " " + all;
+                mFilter = recordWord(mView->string("_shadowfiltering"), "Filtering");
+                if (mFilter.ends_with("ing"))
+                    mFilter.resize(mFilter.size() - 3);
+                if (mFilter.empty())
+                    mFilter = mView->string("_effects");
             }
 
             void prepare(ItemSelector::Mode mode, std::string title, std::vector<ItemSelector::Option> options,
@@ -114,16 +136,14 @@ namespace Oblivion::Ui
                     mOptions.push_back({ std::move(option), std::move(row) });
                 }
                 std::ranges::stable_sort(mOptions, [](const Row& a, const Row& b) {
-                    if (a.mOption.mPreferred != b.mOption.mPreferred)
-                        return a.mOption.mPreferred;
                     if (a.mOption.mEquipped != b.mOption.mEquipped)
                         return a.mOption.mEquipped;
                     return Misc::StringUtils::ciLess(a.mRow.mName, b.mRow.mName);
                 });
                 mCanRemove = removable;
-                mCanFilter = mode == ItemSelector::Mode::Ingredient && !mOptions.empty()
-                    && mOptions.front().mOption.mPreferred != mOptions.back().mOption.mPreferred;
-                mFiltered = false;
+                mCanFilter = mode == ItemSelector::Mode::Ingredient
+                    && std::ranges::any_of(mOptions, [](const Row& row) { return row.mOption.mInUse; });
+                mFiltered = mCanFilter;
                 mView->set("RepairMenu", "user0", static_cast<int>(mode));
                 mView->set("rep_title", "visible", title.empty() ? 1 : 2);
                 mView->set("rep_title", "string", std::move(title));
@@ -146,10 +166,10 @@ namespace Oblivion::Ui
             void open() override
             {
                 Panel::open();
-                if (mCount)
-                    selectRow(0);
-                else
+                if (!mCount)
                     setFocus("rep_button_exit");
+                else if (MWBase::Environment::get().getInputManager()->joystickLastUsed())
+                    selectRow(mSelected);
             }
 
             void clear() override

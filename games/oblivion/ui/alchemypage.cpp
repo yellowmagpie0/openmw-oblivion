@@ -2,6 +2,7 @@
 #include "inventorypage.hpp"
 #include "itemselector.hpp"
 #include "modewindow.hpp"
+#include "recordlabels.hpp"
 #include "textentry.hpp"
 
 #include <games/oblivion/audio/menusound.hpp>
@@ -33,6 +34,7 @@ namespace Oblivion::Ui
             std::vector<EffectLine> mEffects;
             std::unique_ptr<NameDialog> mEditor;
             std::unique_ptr<ItemSelector> mPicker;
+            std::string mNamePrompt;
             std::string mName;
             bool mNamed = false;
             int mFocus = 0;
@@ -126,20 +128,17 @@ namespace Oblivion::Ui
                 std::vector<ItemSelector::Option> options;
                 for (const auto& candidate : mKit.mIngredients)
                 {
-                    if (std::ranges::any_of(mIngredients, [&](const Ptr& item) {
+                    const bool inUse = std::ranges::any_of(mIngredients, [&](const Ptr& item) {
                         return !item.isEmpty() && item.getCellRef().getRefId() == candidate.mRecipe.mId;
-                    }))
-                        continue;
-                    options.push_back({ candidate.mItem, {}, compatible(candidate, slot) });
+                    });
+                    options.push_back({ candidate.mItem, {}, inUse || compatible(candidate, slot), false, inUse });
                 }
                 if (!mPicker)
-                {
                     mPicker = std::make_unique<ItemSelector>(mMenus);
-                    mPicker->mClosed = [this] { mHost->setVisible(true); };
-                }
-                mPicker->show(ItemSelector::Mode::Ingredient, mView->string("_ingredients"), std::move(options),
+                // The modal covers the left side. The recipe and its
+                // effects remain visible to the right of the parchment.
+                mPicker->show(ItemSelector::Mode::Ingredient, {}, std::move(options),
                     !mIngredients[slot].isEmpty(), [this, slot](Ptr item) { select(slot, item); });
-                mHost->setVisible(false);
             }
 
             void populate() override
@@ -189,6 +188,11 @@ namespace Oblivion::Ui
 
             void open() override
             {
+                mNamePrompt = mView->string("_name");
+                const auto name = recordWord(mNamePrompt, "Name");
+                const auto potion = RecordLabels{ world().getStore() }.book(0x6a801, "Potion");
+                if (!name.empty() && !potion.empty())
+                    mNamePrompt = name + " " + potion;
                 populate();
                 Panel::open();
                 focus(mFocus);
@@ -218,7 +222,7 @@ namespace Oblivion::Ui
 
             void redraw() override
             {
-                mView->set("name_text", "string", mName.empty() ? mView->string("_name") : mName);
+                mView->set("name_text", "string", mName.empty() ? mNamePrompt : mName);
                 for (std::size_t i = 0; i < 4; ++i)
                 {
                     const auto& tool = mKit.mApparatus[i];

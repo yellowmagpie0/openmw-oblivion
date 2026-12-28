@@ -16,8 +16,9 @@ namespace Oblivion::Ui
         {
             MWWorld::Ptr mItem;
             std::string mValue;
-            bool mPreferred = true;
+            bool mMatches = true;
             bool mEquipped = false;
+            bool mInUse = false;
         };
         using Select = std::function<void(MWWorld::Ptr)>;
 
