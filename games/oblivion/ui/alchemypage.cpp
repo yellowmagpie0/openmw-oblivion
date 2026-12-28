@@ -31,6 +31,7 @@ namespace Oblivion::Ui
             std::array<Ptr, 4> mIngredients;
             ESM4::AlchemyResult mRecipe;
             EffectPopup mPopup;
+            CraftNameField mNameField;
             std::vector<EffectLine> mEffects;
             std::unique_ptr<NameDialog> mEditor;
             std::unique_ptr<ItemSelector> mPicker;
@@ -77,6 +78,7 @@ namespace Oblivion::Ui
 
             void create()
             {
+                mNameField.finish(true);
                 leave();
                 if (mRecipe.mEffects.empty())
                     return;
@@ -178,10 +180,16 @@ namespace Oblivion::Ui
             AlchemyPage(MyGUI::Widget& parent, MenuFactory menus)
                 : ListPanel(parent, menus, "menus/dialog/alchemy.xml")
                 , mPopup(*mHost, menus)
+                , mNameField(*this, "", [this](std::string name) {
+                    mNamed = !name.empty();
+                    mName = std::move(name);
+                    if (!mNamed)
+                        populate();
+                })
             {
                 bind("alchemy_background", {});
                 makeList("effect_template", "effect_list", 5, "effect_list_scroll_bar");
-                bind("name_background", [this] { rename(); }, [this] { mFocus = -1; });
+                bind("name_background", [this] { leave(); mNameField.begin(mName); }, [this] { mFocus = -1; });
                 for (int i = 0; i < 4; ++i)
                     if (auto* row = bind(sSlots[i], [this, i] { choose(i); }, [this, i] { inspect(i); }))
                         row->eventMouseLostFocus += MyGUI::newDelegate(static_cast<ListPanel*>(this), &AlchemyPage::focusLost);
@@ -201,8 +209,11 @@ namespace Oblivion::Ui
                 focus(mFocus);
             }
 
+            void update(float) override { mNameField.update(); }
+
             void close() override
             {
+                mNameField.reset();
                 if (mPicker)
                     mPicker->setVisible(false);
                 if (mEditor)
@@ -213,6 +224,7 @@ namespace Oblivion::Ui
 
             void clear() override
             {
+                mNameField.reset();
                 ListPanel::clear();
                 mKit = {};
                 mIngredients = {};
@@ -247,11 +259,14 @@ namespace Oblivion::Ui
                 }
                 mView->set("alchemy_button_create", "user1", mCount ? 2 : 1);
                 ListPanel::redraw();
+                mNameField.place();
             }
 
             bool key(MyGUI::KeyCode code, bool repeat) override
             {
                 using Key = MyGUI::KeyCode;
+                if (code == Key::Escape)
+                    return mNameField.finish(false);
                 if (code == Key::ArrowUp || code == Key::ArrowDown)
                     focus(mFocus + (code == Key::ArrowUp ? -1 : 1));
                 else if (code == Key::ArrowRight && mFocus == 4)
