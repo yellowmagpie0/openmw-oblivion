@@ -6184,8 +6184,10 @@ namespace MWWorld
                     const auto nativeCommand = mod ? ESM4::ActorValueCommand::Mod
                         : name == "setav" || name == "setactorvalue" ? ESM4::ActorValueCommand::Set
                         : ESM4::ActorValueCommand::Force;
-                    if (!MWWorld::Game::executeActorValueCommand(mWorld, key, *index, nativeCommand,
-                            ESM4::ActorValueCommandSource::Script, static_cast<std::int32_t>(requested)))
+                    const auto source = context.mEvent == "console" ? ESM4::ActorValueCommandSource::Console
+                                                                    : ESM4::ActorValueCommandSource::Script;
+                    if (!MWWorld::Game::executeActorValueCommand(mWorld, key, *index, nativeCommand, source,
+                            static_cast<std::int32_t>(requested)))
                         throw std::invalid_argument("native actor-value command requires a registered actor");
                     return std::int64_t(0);
                 }

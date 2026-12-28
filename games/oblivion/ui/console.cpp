@@ -26,6 +26,7 @@
 #include <deque>
 #include <format>
 #include <iomanip>
+#include <initializer_list>
 #include <istream>
 #include <optional>
 #include <sstream>
@@ -221,35 +222,46 @@ namespace Oblivion
         }
 
         enum class Scope { Object, Quest, Global };
-        enum class Argument { None, ActorValue, Axis, Form, Reference, Number };
+        enum class Argument { ActorValue, Axis, Form, Reference, Number };
         enum class Output { Value, None };
 
         struct Command
         {
             std::string_view mName;
-            Argument mArgument = Argument::None;
+            std::initializer_list<Argument> mArguments = {};
             Scope mScope = Scope::Object;
             Output mOutput = Output::Value;
+            std::string_view mAlias = {};
         };
 
         // Dispatch only commands with a known signature. In particular a
         // numeric token can denote an item FormID in hex or a decimal stage.
         constexpr Command sCommands[] = {
-            { "GetActorValue", Argument::ActorValue }, { "GetBaseActorValue", Argument::ActorValue },
-            { "GetPos", Argument::Axis }, { "GetAngle", Argument::Axis }, { "GetScale" },
+            { "GetActorValue", { Argument::ActorValue }, Scope::Object, Output::Value, "GetAV" },
+            { "GetBaseActorValue", { Argument::ActorValue }, Scope::Object, Output::Value, "GetBaseAV" },
+            { "GetPos", { Argument::Axis } }, { "GetAngle", { Argument::Axis } }, { "GetScale" },
             { "GetLevel" }, { "GetDead" }, { "IsEssential" }, { "GetDisabled" },
             { "GetLocked" }, { "GetLockLevel" }, { "GetCrimeGold" }, { "CanPayCrimeGold" },
-            { "GetItemCount", Argument::Form }, { "GetDistance", Argument::Reference },
-            { "GetInSameCell", Argument::Reference }, { "GetInCell", Argument::Form },
-            { "GetInFaction", Argument::Form }, { "GetFactionRank", Argument::Form },
-            { "GetStage", Argument::None, Scope::Quest }, { "GetStageDone", Argument::Number, Scope::Quest },
-            { "GetQuestRunning", Argument::None, Scope::Quest },
-            { "GetCurrentTime", Argument::None, Scope::Global },
-            { "ShowRaceMenu", Argument::None, Scope::Global, Output::None },
-            { "ShowClassMenu", Argument::None, Scope::Global, Output::None },
-            { "ShowBirthsignMenu", Argument::None, Scope::Global, Output::None },
-            { "ShowSpellMaking", Argument::None, Scope::Global, Output::None },
-            { "ShowEnchantment", Argument::None, Scope::Global, Output::None },
+            { "GetItemCount", { Argument::Form } }, { "GetDistance", { Argument::Reference } },
+            { "GetInSameCell", { Argument::Reference } }, { "GetInCell", { Argument::Form } },
+            { "GetInFaction", { Argument::Form } }, { "GetFactionRank", { Argument::Form } },
+            { "GetStage", {}, Scope::Quest }, { "GetStageDone", { Argument::Number }, Scope::Quest },
+            { "GetQuestRunning", {}, Scope::Quest },
+            { "GetCurrentTime", {}, Scope::Global },
+            { "ShowRaceMenu", {}, Scope::Global, Output::None },
+            { "ShowClassMenu", {}, Scope::Global, Output::None },
+            { "ShowBirthsignMenu", {}, Scope::Global, Output::None },
+            { "ShowSpellMaking", {}, Scope::Global, Output::None },
+            { "ShowEnchantment", {}, Scope::Global, Output::None },
+            { "SetActorValue", { Argument::ActorValue, Argument::Number }, Scope::Object, Output::None, "SetAV" },
+            { "ModActorValue", { Argument::ActorValue, Argument::Number }, Scope::Object, Output::None, "ModAV" },
+            { "ForceActorValue", { Argument::ActorValue, Argument::Number }, Scope::Object, Output::None, "ForceAV" },
+            { "SetCrimeGold", { Argument::Number }, Scope::Object, Output::None },
+            { "ModCrimeGold", { Argument::Number }, Scope::Object, Output::None },
+            { "SetStage", { Argument::Number }, Scope::Quest, Output::None },
+            { "StartQuest", {}, Scope::Quest, Output::None },
+            { "StopQuest", {}, Scope::Quest, Output::None },
+            { "CompleteQuest", {}, Scope::Quest, Output::None },
         };
 
         ESM::FormKey contentKey(MWWorld::World& world, std::string_view text)
@@ -308,11 +320,9 @@ namespace Oblivion
                 verb.remove_prefix(dot + 1);
             }
             using Misc::StringUtils::ciEqual;
-            if (ciEqual(verb, "GetAV"))
-                verb = "GetActorValue";
-            else if (ciEqual(verb, "GetBaseAV"))
-                verb = "GetBaseActorValue";
-            const auto command = std::ranges::find_if(sCommands, [&](const auto& c) { return ciEqual(c.mName, verb); });
+            const auto command = std::ranges::find_if(sCommands, [&](const auto& c) {
+                return ciEqual(c.mName, verb) || (!c.mAlias.empty() && ciEqual(c.mAlias, verb));
+            });
             if (command == std::end(sCommands))
                 return std::nullopt;
             if (command->mScope == Scope::Global && !prefix.empty())
@@ -340,10 +350,10 @@ namespace Oblivion
             }
             std::vector<ObScript::Value> arguments;
             std::string label(command->mName);
-            if (command->mArgument != Argument::None)
+            for (const auto argument : command->mArguments)
             {
                 auto text = nextArgument(input);
-                switch (command->mArgument)
+                switch (argument)
                 {
                     case Argument::ActorValue:
                         if (!ESM4::actorValueIndex(text))
@@ -366,8 +376,6 @@ namespace Oblivion
                         break;
                     case Argument::Number:
                         arguments.emplace_back(number(text));
-                        break;
-                    case Argument::None:
                         break;
                 }
             }

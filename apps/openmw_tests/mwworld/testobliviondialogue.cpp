@@ -3715,6 +3715,36 @@ TEST(OblivionConsole, OpensCharacterAndAltarMenusThroughTheGameScriptCommands)
     EXPECT_EQ(windows.getMode(), MWGui::GM_Enchanting);
 }
 
+TEST(OblivionConsole, AppliesWholeValidatedCommandsAndKeepsScriptModifiersSeparate)
+{
+    MenuFixture fixture(ESM4::INFO_SayOnce, true);
+    auto& world = fixture.mFixture.mWorld;
+    auto& combat = *MWMechanics::combatService(world);
+    const auto actor = fixture.mActor.getCellRef().getFormKey();
+    const auto run = Oblivion::consoleRules().mExecute;
+    EXPECT_EQ(run("setav aggression 10", fixture.mActor), "");
+    ObScript::RuntimeContext context;
+    context.mSelf = actor;
+    MWWorld::scriptHost(world)->call("ModAV", {}, { std::string("Aggression"), std::int64_t{ 7 } }, context, {});
+    EXPECT_EQ(run("a00.ModActorValue Aggression -2", {}), "");
+    EXPECT_EQ(run("getav aggression", fixture.mActor), "GetActorValue: Aggression >> 15.00");
+    const auto& modifiers = combat.findActorValues(actor)->mValues.at(33).mModifiers;
+    EXPECT_EQ(modifiers.at(1), 7);
+    EXPECT_EQ(modifiers.at(2), -2);
+    EXPECT_EQ(run("forceav aggression 8", fixture.mActor), "");
+    EXPECT_EQ(run("GetActorValue Aggression", fixture.mActor), "GetActorValue: Aggression >> 8.00");
+    for (const auto* invalid : { "setav aggression", "modav aggression 2 extra", "forceav aggression 2147483648",
+             "a00.setav xxx 10", "setstage MenuQuest 20x", "setstage a00 10" })
+        EXPECT_THROW(run(invalid, fixture.mActor), std::exception) << invalid;
+    EXPECT_EQ(run("a00.getav aggression", {}), "GetActorValue: Aggression >> 8.00");
+    EXPECT_EQ(run("setstage MenuQuest 20", fixture.mActor), "");
+    EXPECT_EQ(fixture.stage(), 20);
+    EXPECT_EQ(run("stopquest MenuQuest", {}), "");
+    EXPECT_EQ(run("getquestrunning 900", {}), "GetQuestRunning >> 0.00");
+    EXPECT_EQ(run("900.startquest", {}), "");
+    EXPECT_EQ(run("getquestrunning menuquest", {}), "GetQuestRunning >> 1.00");
+}
+
 TEST(OblivionQuestGuidance, PlayerMenuJournalRetainsSelectedQuestAndFirstNoteDatesWithoutOpeningTheMap)
 {
     const auto quest = ESM::FormKey::content("Oblivion.esm", 0x28c05);
