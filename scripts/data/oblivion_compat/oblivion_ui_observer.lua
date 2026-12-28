@@ -199,6 +199,16 @@ function ui.ratGoal(segment, rat, distance)
     elseif segment == 16 and p.x > -2700 and r.x < -2700 and distance > 150 then
         if p.y < 4420 and p.z < -290 then goal = vec(-2500, 4515, p.z + 100)
         elseif p.y >= 4420 or p.z < -290 then goal = vec(-2765, 4508, p.z + 100) end
+    elseif (segment == 19 or segment == 21) and r.x > -3290 then
+        -- Either encounter can find a rat still east of the column.
+        -- Stay on that side when coming from the ramp. From the west
+        -- room, return through the open northern passage first.
+        if distance > 175 then
+            if p.x < -3350 and p.y < 4390 then goal = vec(-3470,4470,p.z + 100)
+            elseif p.x < -3100 or (p.x > -2950 and p.y > 4390 and r.x < -2950) then
+                goal = vec(-3030,4470,p.z + 100)
+            end
+        end
     elseif segment == 19 then
         local nextPoint, index = waypoint(segment, aroundPillar, 62)
         if nextPoint and distance > 225 and (r - nextPoint):length() < distance + 115 then
@@ -226,11 +236,6 @@ function ui.ratGoal(segment, rat, distance)
             goal = vec(-3440, 3890, p.z + 95)
             distance = math.max(distance, 240)
         end
-    elseif segment == 21 and r.x > -3290 and distance > 175 then
-        -- The second rat can stay east of the column after we return
-        -- from the west room. Retrace the open northern passage.
-        if p.x < -3350 and p.y < 4390 then goal = vec(-3470,4470,p.z + 100)
-        elseif p.x < -3100 then goal = vec(-3030,4470,p.z + 100) end
     elseif segment == 24 then
         if r.x > -4310 and distance > 176 then
             if p.x < -3650 then goal = vec(math.min(-3575, p.x + 225), 1926, p.z + 94)
