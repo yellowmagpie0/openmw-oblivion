@@ -103,6 +103,10 @@ namespace MWMechanics
         void updateUnloaded(float duration);
         // Publish a deferred lock into a newly materialized native door.
         void applyPendingDoorLockProjection(const MWWorld::Ptr& door);
+        // A proprietor can admit customers without surrendering ownership or
+        // changing a script's Public flag. Picking a lock grants no such access.
+        static constexpr const char* DoorAccessKey = "native.door.admit_visitors";
+        bool admitsVisitors(const ESM::FormKey& cell) const;
         // Door activation can move an actor between CellStores.  The actor
         // list commits those transitions after its iteration has finished.
         void commitPendingTransitions();

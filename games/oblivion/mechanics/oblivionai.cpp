@@ -6659,6 +6659,28 @@ namespace MWMechanics
         return hasDoorOwnershipPermission(live, owner, actor, cache);
     }
 
+    bool OblivionAiService::admitsVisitors(const ESM::FormKey& cell) const
+    {
+        // A boundary may carry its lock on either side. Use the same indices
+        // as the package action, including while the other cell is unloaded.
+        const auto open = [&](const auto& doors) {
+            const auto found = doors.find(cell);
+            return found != doors.end() && std::ranges::any_of(found->second, [&](std::size_t index) {
+                const auto& door = mUnloadedLocations[index];
+                const auto* saved = savedReferenceState(door.mReference);
+                if (!saved)
+                    return false;
+                const auto access = saved->mCustomState.find(DoorAccessKey);
+                if (access == saved->mCustomState.end() || !std::holds_alternative<bool>(access->second)
+                    || !std::get<bool>(access->second))
+                    return false;
+                const auto state = currentDoorState(door);
+                return state.mAvailable && !state.mLocked;
+            });
+        };
+        return open(mUnloadedDoorsByCell) || open(mUnloadedDoorsByDestinationCell);
+    }
+
     void OblivionAiService::applyPackageDoorPolicy(const LiveActor& live, DoorPolicyEvent event)
     {
         const auto* current = package(live.mState.mPackage);
@@ -6701,9 +6723,14 @@ namespace MWMechanics
             if (!record)
                 continue;
             const auto state = currentDoorState(door);
-            if (!state.mAvailable || state.mLocked == lock)
+            if (!state.mAvailable)
                 continue;
             const auto* saved = savedReferenceState(door.mReference);
+            // An already unlocked entrance (e.g. picked overnight) still
+            // admits customers when the owner's opening action runs.
+            const bool admitting = saved && saved->mCustomState.contains(DoorAccessKey);
+            if (state.mLocked == lock && admitting == unlock)
+                continue;
             auto ptr = loadedPtrFor(door.mReference);
             int level = !ptr.isEmpty() ? ptr.getCellRef().getLockLevel()
                 : saved ? saved->mLockLevel : static_cast<int>(record->mLockLevel);
@@ -6741,6 +6768,10 @@ namespace MWMechanics
             }
             found->mLockLevel = lock ? magnitude : -magnitude;
             found->mCustomState["locked"] = lock;
+            if (lock)
+                found->mCustomState.erase(DoorAccessKey);
+            else
+                found->mCustomState[DoorAccessKey] = true;
             if (ptr.isEmpty())
                 found->mCustomState["native.package.lock_projection_pending"] = true;
             if (!ptr.isEmpty())
@@ -10864,11 +10895,19 @@ namespace MWMechanics
         for (const auto& reference : state.mReferences)
         {
             const auto pending = reference.mCustomState.find("native.package.lock_projection_pending");
-            if (pending == reference.mCustomState.end()) continue;
-            const auto* value = std::get_if<bool>(&pending->second);
-            if (!value)
+            const auto access = reference.mCustomState.find(DoorAccessKey);
+            if (pending == reference.mCustomState.end() && access == reference.mCustomState.end())
+                continue;
+            if (pending != reference.mCustomState.end() && !std::holds_alternative<bool>(pending->second))
                 throw std::invalid_argument("native package door projection flag must be boolean");
-            if (!*value) continue;
+            if (access != reference.mCustomState.end())
+            {
+                const auto* value = std::get_if<bool>(&access->second);
+                if (!value || !*value)
+                    throw std::invalid_argument("native door visitor access requires a true flag");
+            }
+            else if (!std::get<bool>(pending->second))
+                continue;
             const auto locked = reference.mCustomState.find("locked");
             const auto* placed = mWorld.getStore().search<ESM4::Reference>(reference.mKey);
             if (locked == reference.mCustomState.end() || !std::holds_alternative<bool>(locked->second)

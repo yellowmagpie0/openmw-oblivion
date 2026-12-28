@@ -377,6 +377,7 @@ namespace MWWorld
                         || reference.mCustomState.contains("native.fire.spell")
                         || !readOblivionCharms(reference).empty()
                         || reference.mCustomState.contains("native.package.lock_projection_pending")
+                        || reference.mCustomState.contains(MWMechanics::OblivionAiService::DoorAccessKey)
                         || reference.mCustomState.contains(OblivionScriptManager::NoRumorsKey)
                         || reference.mCustomState.contains(OblivionScriptManager::ActorAiDisabledKey)
                         || reference.mCustomState.contains("obscript.unconscious")

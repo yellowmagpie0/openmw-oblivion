@@ -24,6 +24,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <games/oblivion/mechanics/combatselection.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
 #include <games/oblivion/rules/crimerules.hpp>
@@ -376,14 +377,18 @@ namespace MWWorld
 
     std::uint16_t World::Game::getCellFlags(const World& gameWorld, const ESM4::Cell& cell)
     {
+        std::uint16_t flags = cell.mCellFlags;
         if (activeSnapshot(gameWorld))
         {
             const auto& overrides = activeSnapshot(gameWorld)->mCellPublicFlags;
             const auto found = overrides.find(cell.mFormKey);
             if (found != overrides.end())
-                return found->second ? cell.mCellFlags | ESM4::CELL_Public : cell.mCellFlags & ~ESM4::CELL_Public;
+                flags = found->second ? flags | ESM4::CELL_Public : flags & ~ESM4::CELL_Public;
+            if ((flags & ESM4::CELL_Interior) && !getCellOwner(gameWorld, cell).isZeroOrUnset())
+                if (const auto* ai = MWMechanics::packageService(gameWorld); ai && ai->admitsVisitors(cell.mFormKey))
+                    flags |= ESM4::CELL_HandChgd;
         }
-        return cell.mCellFlags;
+        return flags;
     }
 
     bool World::Game::setCellPublicFlag(World& gameWorld, const ESM::FormKey& key, bool flag)

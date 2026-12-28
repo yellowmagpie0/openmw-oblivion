@@ -808,9 +808,16 @@ TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks
         world.getStore().getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
         if (warm) { EXPECT_TRUE(boundaryDoor(world).getCellRef().isLocked()); }
         auto& ai = *MWMechanics::packageService(world);
+        const auto& shop = *world.getStore().search<ESM4::Cell>(key(0xb00));
+        ASSERT_FALSE(MWWorld::Game::getCellFlags(world, shop) & ESM4::CELL_HandChgd);
         const auto before = MWWorld::Game::captureRuntimeState(world);
         ai.restore(packageArrivalState(world));
         ai.updateUnloaded(.25f);
+        const auto flags = MWWorld::Game::getCellFlags(world, shop);
+        EXPECT_EQ(bool(flags & ESM4::CELL_HandChgd), owns);
+        EXPECT_FALSE(flags & ESM4::CELL_Public);
+        EXPECT_EQ(MWWorld::Game::getCellOwner(world, shop), shop.mOwner);
+        EXPECT_FALSE(ai.admitsVisitors(key(0xb21)));
         EXPECT_TRUE(world.getWorldModel().getPtr(
             *ESM::FormKeyResolver(world.getContentFiles()).toFormId(key(0xb20))).isEmpty());
         if (owns && !warm)
@@ -937,13 +944,16 @@ TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArr
     ai.updateUnloaded(.25f);
     const auto door = boundaryDoor(world);
     ASSERT_FALSE(door.getCellRef().isLocked());
+    EXPECT_TRUE(ai.admitsVisitors(key(0xb00)));
     auto saved = MWWorld::Game::captureRuntimeState(world);
     ai.restore(ESM4::RuntimeState::deserializeBinary(saved.serializeBinary()));
+    EXPECT_TRUE(ai.admitsVisitors(key(0xb00)));
     // A manual/script lock after arrival must survive restoration of the
     // already-waiting package. Arrival is an event, not a per-frame repair.
     door.getCellRef().lock(45);
     ai.updateUnloaded(.25f);
     EXPECT_TRUE(door.getCellRef().isLocked());
+    EXPECT_FALSE(ai.admitsVisitors(key(0xb00)));
     EXPECT_EQ(door.getCellRef().getLockLevel(), 45);
     door.getCellRef().unlock();
     auto ended = MWWorld::Game::captureRuntimeState(world);
@@ -955,9 +965,35 @@ TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArr
     EXPECT_TRUE(door.getCellRef().isLocked());
     EXPECT_EQ(door.getCellRef().getLockLevel(), 45);
     EXPECT_EQ(ai.state(key(0xb20))->mPhase, ESM4::PackagePhase::Complete);
+    EXPECT_FALSE(ai.admitsVisitors(key(0xb00)));
     door.getCellRef().unlock();
     ai.updateUnloaded(.25f); // No next package: ending must not be replayed.
     EXPECT_FALSE(door.getCellRef().isLocked());
+    EXPECT_FALSE(ai.admitsVisitors(key(0xb00)));
+}
+
+TEST(OblivionOwnership, OpeningAnAlreadyUnlockedShopIsSeparateFromScriptedPublicAccess)
+{
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    installDoorPackage(world);
+    auto& ai = *MWMechanics::packageService(world);
+    const auto& shop = *world.getStore().search<ESM4::Cell>(key(0xb00));
+    const auto flags = [&] { return MWWorld::Game::getCellFlags(world, shop); };
+    const auto door = boundaryDoor(world);
+    door.getCellRef().unlock();
+    ASSERT_FALSE(flags() & (ESM4::CELL_Public | ESM4::CELL_HandChgd));
+    ASSERT_TRUE(MWWorld::Game::setCellPublicFlag(world, shop.mFormKey, true));
+    EXPECT_TRUE(flags() & ESM4::CELL_Public);
+    EXPECT_FALSE(flags() & ESM4::CELL_HandChgd);
+    ai.restore(packageArrivalState(world));
+    ai.updateUnloaded(.25f);
+    EXPECT_TRUE(flags() & ESM4::CELL_Public);
+    EXPECT_TRUE(flags() & ESM4::CELL_HandChgd);
+    ASSERT_TRUE(MWWorld::Game::setCellPublicFlag(world, shop.mFormKey, false));
+    EXPECT_FALSE(flags() & ESM4::CELL_Public);
+    EXPECT_TRUE(flags() & ESM4::CELL_HandChgd);
 }
 
 TEST(OblivionOwnership, PackageLockUsesInteriorDifficultyAndKeyForReciprocalExteriorDoor)
@@ -1072,6 +1108,7 @@ TEST(OblivionOwnership, RestoringOnlyADoorLockLeavesRemoteCellUnloadedUntilFirst
         if (moved)
             remote->mPosition.pos[2] += 15.f;
         ASSERT_NO_FATAL_FAILURE(reloadPackageState(world, saved));
+        EXPECT_TRUE(MWMechanics::packageService(world)->admitsVisitors(key(0xb00)));
         if (!moved)
         {
             const auto beforeVisit = MWWorld::Game::captureRuntimeState(world);
@@ -1105,13 +1142,16 @@ TEST(OblivionOwnership, DeferredPackageLockSurvivesWorldRestoreAndRejectsMalform
     ASSERT_TRUE(savedDoor->mCustomState.contains("native.package.lock_projection_pending"));
     EXPECT_FALSE(std::get<bool>(savedDoor->mCustomState.at("locked")));
     EXPECT_EQ(savedDoor->mLockLevel, -30);
-    for (const bool badFlag : {false, true})
+    ASSERT_TRUE(std::get<bool>(savedDoor->mCustomState.at(MWMechanics::OblivionAiService::DoorAccessKey)));
+    for (int corruption = 0; corruption < 4; ++corruption)
     {
         auto invalid = saved;
         auto& door = *std::find_if(invalid.mReferences.begin(), invalid.mReferences.end(),
             [&](const auto& reference) { return reference.mKey == key(0xb12); });
-        if (badFlag) door.mCustomState["native.package.lock_projection_pending"] = std::int64_t(1);
-        else door.mCustomState.erase("locked");
+        if (corruption == 0) door.mCustomState.erase("locked");
+        if (corruption == 1) door.mCustomState["native.package.lock_projection_pending"] = std::int64_t(1);
+        if (corruption == 2) door.mCustomState[MWMechanics::OblivionAiService::DoorAccessKey] = std::int64_t(1);
+        if (corruption == 3) door.mCustomState[MWMechanics::OblivionAiService::DoorAccessKey] = false;
         EXPECT_THROW(ai.prepareRestore(invalid), std::invalid_argument);
         EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), saved.serializeBinary());
     }

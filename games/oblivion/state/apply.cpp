@@ -6,6 +6,7 @@
 #include <games/oblivion/world/combatservice.hpp>
 #include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/runtimestorage.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <components/esm4/loadhair.hpp>
 #include <components/esm4/loadeyes.hpp>
@@ -63,6 +64,8 @@ namespace MWWorld
             placement.mLockLevel = reference.mLockLevel;
             placement.mCustomState["locked"] = locked->second;
             placement.mCustomState[pending] = true;
+            if (reference.mCustomState.contains(MWMechanics::OblivionAiService::DoorAccessKey))
+                placement.mCustomState[MWMechanics::OblivionAiService::DoorAccessKey] = true;
             return reference == placement;
         }
     }
