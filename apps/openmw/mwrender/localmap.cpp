@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <limits>
 
+#include <osg/ClipControl>
 #include <osg/ComputeBoundsVisitor>
 #include <osg/Fog>
 #include <osg/PolygonMode>
@@ -129,14 +130,14 @@ namespace MWRender
     {
     public:
         LocalMapRenderToTexture(osg::Node* sceneRoot, int res, int mapWorldSize, float x, float y,
-            const osg::Vec3d& upVector, float zmin, float zmax, bool objectsOnly = false);
+            const osg::Vec3d& upVector, float zmin, float zmax, bool keepDepth);
 
         void setDefaults(osg::Camera* camera) override;
 
         osg::Node* mSceneRoot;
         osg::Matrix mProjectionMatrix;
         osg::Matrix mViewMatrix;
-        bool mObjectsOnly;
+        bool mKeepDepth;
         bool mActive;
     };
 
@@ -247,14 +248,22 @@ namespace MWRender
     void LocalMap::setupRenderToTexture(
         int segmentX, int segmentY, float left, float top, const osg::Vec3d& upVector, float zmin, float zmax)
     {
-        mLocalMapRTTs.emplace_back(
-            new LocalMapRenderToTexture(mSceneRoot, mMapResolution, mMapWorldSize, left, top, upVector, zmin, zmax));
+        const bool keepDepth = mKeepExteriorDepth && !mInterior;
+        mLocalMapRTTs.emplace_back(new LocalMapRenderToTexture(
+            mSceneRoot, mMapResolution, mMapWorldSize, left, top, upVector, zmin, zmax, keepDepth));
 
         mRoot->addChild(mLocalMapRTTs.back());
 
         MapSegment& segment = mInterior ? mInteriorSegments[std::make_pair(segmentX, segmentY)]
                                         : mExteriorSegments[std::make_pair(segmentX, segmentY)];
         segment.mMapTexture = static_cast<osg::Texture2D*>(mLocalMapRTTs.back()->getColorTexture(nullptr));
+        if (keepDepth)
+        {
+            auto& depth = segment.mExteriorDepth;
+            depth.mTexture = static_cast<osg::Texture2D*>(mLocalMapRTTs.back()->getDepthTexture(nullptr));
+            // Far minus near in the orthographic projection, independent of Z direction.
+            depth.mDepthToTexels = (zmax - zmin + 5.f) * mMapResolution / mMapWorldSize;
+        }
     }
 
     void LocalMap::requestMap(const MWWorld::CellStore* cell)
@@ -314,25 +323,23 @@ namespace MWRender
             return found->second.mMapTexture;
     }
 
-    osg::ref_ptr<osg::Texture2D> LocalMap::getExteriorObjects(int x, int y)
+    void LocalMap::enableExteriorDepth()
+    {
+        if (mKeepExteriorDepth)
+            return;
+        mKeepExteriorDepth = true;
+        for (auto& [key, segment] : mExteriorSegments)
+            segment.mLastRenderNeighbourFlags = 0;
+    }
+
+    const LocalMapDepth* LocalMap::getExteriorDepth(int x, int y) const
     {
         if (mInterior)
             return nullptr;
         const auto found = mExteriorSegments.find({ x, y });
-        if (found == mExteriorSegments.end())
+        if (found == mExteriorSegments.end() || !found->second.mExteriorDepth.mTexture)
             return nullptr;
-        auto& texture = found->second.mExteriorObjects;
-        if (!texture)
-        {
-            const auto& bound = mSceneRoot->getBound();
-            const float z = bound.center().z();
-            mLocalMapRTTs.emplace_back(new LocalMapRenderToTexture(mSceneRoot, mMapResolution, mMapWorldSize,
-                (x + .5f) * mMapWorldSize, (y + .5f) * mMapWorldSize, osg::Vec3d(0, 1, 0),
-                z - bound.radius(), z + bound.radius(), true));
-            mRoot->addChild(mLocalMapRTTs.back());
-            texture = static_cast<osg::Texture2D*>(mLocalMapRTTs.back()->getColorTexture(nullptr));
-        }
-        return texture;
+        return &found->second.mExteriorDepth;
     }
 
     osg::ref_ptr<osg::Texture2D> LocalMap::getFogOfWarTexture(int x, int y)
@@ -368,7 +375,6 @@ namespace MWRender
     void LocalMap::requestExteriorMap(const MWWorld::CellStore* cell, MapSegment& segment)
     {
         mInterior = false;
-        segment.mExteriorObjects = nullptr;
 
         const int x = cell->getCell()->getGridX();
         const int y = cell->getCell()->getGridY();
@@ -858,10 +864,10 @@ namespace MWRender
     }
 
     LocalMapRenderToTexture::LocalMapRenderToTexture(osg::Node* sceneRoot, int res, int mapWorldSize, float x, float y,
-        const osg::Vec3d& upVector, float zmin, float zmax, bool objectsOnly)
+        const osg::Vec3d& upVector, float zmin, float zmax, bool keepDepth)
         : RTTNode(res, res, 0, false, 0, StereoAwareness::Unaware_MultiViewShaders, shouldAddMSAAIntermediateTarget())
         , mSceneRoot(sceneRoot)
-        , mObjectsOnly(objectsOnly)
+        , mKeepDepth(keepDepth)
         , mActive(true)
     {
         setNodeMask(Mask_RenderToTexture);
@@ -894,9 +900,7 @@ namespace MWRender
         camera->setClearMask(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         camera->setRenderOrder(osg::Camera::PRE_RENDER);
 
-        unsigned int mask = Mask_Scene | Mask_Object | Mask_Static;
-        if (!mObjectsOnly)
-            mask |= Mask_SimpleWater | Mask_Terrain;
+        const unsigned int mask = Mask_Scene | Mask_Object | Mask_Static | Mask_SimpleWater | Mask_Terrain;
         camera->setCullMask(mask);
         camera->setCullMaskLeft(mask);
         camera->setCullMaskRight(mask);
@@ -905,6 +909,16 @@ namespace MWRender
         camera->setViewMatrix(mViewMatrix);
 
         auto* stateset = camera->getOrCreateStateSet();
+        if (mKeepDepth)
+        {
+            // This camera renders outside the main scene's depth state. Use the same depth
+            // convention as the projection or terrain will cover objects above ground.
+            camera->setName("LocalMapCamera");
+            stateset->setAttributeAndModes(new SceneUtil::AutoDepth, osg::StateAttribute::ON);
+            if (SceneUtil::AutoDepth::isReversed())
+                stateset->setAttributeAndModes(new osg::ClipControl(
+                    osg::ClipControl::LOWER_LEFT, osg::ClipControl::ZERO_TO_ONE), osg::StateAttribute::ON);
+        }
 
         stateset->setAttribute(new osg::PolygonMode(osg::PolygonMode::FRONT_AND_BACK, osg::PolygonMode::FILL),
             osg::StateAttribute::OVERRIDE);

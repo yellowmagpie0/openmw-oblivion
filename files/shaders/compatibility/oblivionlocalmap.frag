@@ -3,8 +3,8 @@
 uniform sampler2D diffuseMap;
 uniform sampler2D exploration;
 uniform bool useExploration;
-uniform sampler2D objectsMap;
-uniform bool useObjects;
+uniform sampler2D depthMap;
+uniform float depthToTexels;
 uniform vec2 texel;
 uniform vec3 ink;
 
@@ -13,7 +13,7 @@ varying vec4 passColor;
 
 float shade(vec2 uv)
 {
-    vec3 color = useObjects ? texture2D(objectsMap, uv).rgb : texture2D(diffuseMap, uv).rgb;
+    vec3 color = texture2D(diffuseMap, uv).rgb;
     return dot(color, vec3(0.299, 0.587, 0.114));
 }
 
@@ -27,16 +27,17 @@ void main()
     vec2 dx = vec2(texel.x, 0.0);
     vec2 dy = vec2(0.0, texel.y);
     float edge = length(vec2(shade(uv + dx) - shade(uv - dx), shade(uv + dy) - shade(uv - dy)));
-    if (useObjects)
+    if (depthToTexels > 0.0)
     {
-        // Terrain provides a light wash. Trace buildings, rocks and trees
-        // independently so ground textures cannot obscure their silhouettes.
-        vec3 ground = texture2D(diffuseMap, uv).rgb;
-        vec3 object = texture2D(objectsMap, uv).rgb;
-        vec3 wash = mix(ground, object, smoothstep(0.0, 0.1, light) * 0.45);
-        float line = smoothstep(0.055, 0.32, edge) * 0.64;
-        float alpha = line + 0.31 * (1.0 - line);
-        gl_FragData[0] = vec4(mix(wash, ink, line / alpha), coverage * alpha) * passColor;
+        // Trace steep changes in the visible surface. Depth differences have
+        // the same magnitude with either direction of the depth buffer.
+        float dzdx = texture2D(depthMap, uv + dx).r - texture2D(depthMap, uv - dx).r;
+        float dzdy = texture2D(depthMap, uv + dy).r - texture2D(depthMap, uv - dy).r;
+        float slope = length(vec2(dzdx, dzdy)) * 0.5 * depthToTexels;
+        float line = smoothstep(0.8, 2.5, slope) * 0.57 + smoothstep(0.1, 0.38, edge) * 0.12;
+        vec3 wash = texture2D(diffuseMap, uv).rgb;
+        float alpha = line + 0.27 * (1.0 - line);
+        gl_FragData[0] = vec4(mix(wash, ink, line / alpha), smoothstep(0.06, 0.95, coverage) * alpha) * passColor;
         return;
     }
 

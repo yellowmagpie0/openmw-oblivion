@@ -135,7 +135,7 @@ namespace
             MWRender::Mask_Static, MWRender::Mask_Scene, Settings::shadows(), shaders);
     }
 
-    TEST(LocalMapCoordinatesTest, ExteriorMapCachesObjectOutlinesSeparatelyAndExploresInWorldUnits)
+    TEST(LocalMapCoordinatesTest, ExteriorMapKeepsDepthOnRequestAndExploresInWorldUnits)
     {
         osg::ref_ptr<osg::Group> root = new osg::Group;
         osg::ref_ptr<osg::Group> scene = new osg::Group;
@@ -164,14 +164,19 @@ namespace
         map.requestMap(&cell);
         const auto terrain = map.getMapTexture(11, 20);
         ASSERT_TRUE(terrain);
+        EXPECT_FALSE(map.getExteriorDepth(11, 20));
+        map.enableExteriorDepth();
+        map.requestMap(&cell);
+        EXPECT_NE(map.getMapTexture(11, 20), terrain);
         const auto children = root->getNumChildren();
-        EXPECT_FALSE(map.getExteriorObjects(12, 20));
-        const auto layer = map.getExteriorObjects(11, 20);
-        ASSERT_TRUE(layer);
-        EXPECT_NE(layer, terrain);
-        EXPECT_EQ(map.getExteriorObjects(11, 20), layer);
-        EXPECT_EQ(map.getMapTexture(11, 20), terrain);
-        EXPECT_EQ(root->getNumChildren(), children + 1);
+        EXPECT_FALSE(map.getExteriorDepth(12, 20));
+        const auto* depth = map.getExteriorDepth(11, 20);
+        ASSERT_TRUE(depth);
+        ASSERT_TRUE(depth->mTexture);
+        EXPECT_NE(depth->mTexture, map.getMapTexture(11, 20));
+        EXPECT_FLOAT_EQ(depth->mDepthToTexels, (8192.f + 5.f) * 32 / 4096);
+        EXPECT_EQ(map.getExteriorDepth(11, 20), depth);
+        EXPECT_EQ(root->getNumChildren(), children);
 
         float u, v;
         int x, y;
@@ -183,7 +188,7 @@ namespace
         EXPECT_TRUE(map.isPositionExplored(u + .25f, v, x, y));
         EXPECT_FALSE(map.isPositionExplored(u + .4f, v, x, y));
         map.removeExteriorCell(x, y);
-        EXPECT_FALSE(map.getExteriorObjects(x, y));
+        EXPECT_FALSE(map.getExteriorDepth(x, y));
         EXPECT_FALSE(map.getMapTexture(x, y));
     }
 
@@ -207,7 +212,7 @@ namespace
         const auto baseChildren = root->getNumChildren();
         map.requestMap(&cell);
         ASSERT_TRUE(map.getMapTexture(0, 0));
-        EXPECT_FALSE(map.getExteriorObjects(0, 0));
+        EXPECT_FALSE(map.getExteriorDepth(0, 0));
         ASSERT_TRUE(map.getFogOfWarTexture(0, 0));
         float u, v; int x, y;
         map.worldToInteriorMapPosition({4294967296.f, 4294967296.f}, u, v, x, y);

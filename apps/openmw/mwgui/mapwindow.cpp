@@ -307,6 +307,8 @@ namespace MWGui
 
     void LocalMapBase::setTileRenderer(TileRenderer renderer)
     {
+        if (renderer)
+            mLocalMapRender->enableExteriorDepth();
         mTileRenderer = std::move(renderer);
         rebuildMapEntries();
         mNeedDoorMarkersUpdate = true;
@@ -835,8 +837,8 @@ namespace MWGui
                             if (!mask)
                                 continue;
                         }
-                        auto objects = mLocalMapRender->getExteriorObjects(entry.mCellX, entry.mCellY);
-                        entry.mMapTexture = mTileRenderer(*texture, mask.get(), objects.get());
+                        const auto* depth = mLocalMapRender->getExteriorDepth(entry.mCellX, entry.mCellY);
+                        entry.mMapTexture = mTileRenderer(*texture, mask.get(), depth);
                     }
                     else
                         entry.mMapTexture = std::make_unique<MyGUIPlatform::OSGTexture>(texture);

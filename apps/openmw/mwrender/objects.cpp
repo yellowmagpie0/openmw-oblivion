@@ -60,11 +60,15 @@ namespace MWRender
             {
                 if (auto* options = Settings::SceneDetail::active())
                 {
-                    if (mRange == &Settings::SceneDetail::mTreeDistance && !options->mCanopyShadows)
+                    if (mRange == &Settings::SceneDetail::mTreeDistance)
                     {
                         auto* cull = dynamic_cast<osgUtil::CullVisitor*>(visitor);
-                        if (cull && cull->getCurrentCamera() && cull->getCurrentCamera()->getName() == "ShadowCamera")
-                            return;
+                        if (cull && cull->getCurrentCamera())
+                        {
+                            const auto& name = cull->getCurrentCamera()->getName();
+                            if (name == "LocalMapCamera" || (!options->mCanopyShadows && name == "ShadowCamera"))
+                                return;
+                        }
                     }
                     const float distance = (options->*mRange).load(std::memory_order_relaxed);
                     if (distance > 0)

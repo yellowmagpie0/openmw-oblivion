@@ -26,6 +26,7 @@ namespace MWRender
 {
     class GlobalMap;
     class LocalMap;
+    struct LocalMapDepth;
 }
 
 namespace ESM
@@ -97,7 +98,7 @@ namespace MWGui
         // A menu can composite exploration into the map itself, allowing
         // unexplored areas to show the paper behind the scroll view.
         using TileRenderer = std::function<std::unique_ptr<MyGUI::ITexture>(
-            osg::Texture2D& scene, osg::Texture2D* fog, osg::Texture2D* objects)>;
+            osg::Texture2D& scene, osg::Texture2D* fog, const MWRender::LocalMapDepth* depth)>;
         void setTileRenderer(TileRenderer renderer);
         void init(MyGUI::ScrollView* widget, MyGUI::ImageBox* compass, int cellDistance = Constants::CellGridRadius);
 

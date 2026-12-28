@@ -34,6 +34,13 @@ namespace MWRender
 {
     class LocalMapRenderToTexture;
 
+    struct LocalMapDepth
+    {
+        osg::ref_ptr<osg::Texture2D> mTexture;
+        // Convert normalized depth differences to distances in map texels.
+        float mDepthToTexels = 0;
+    };
+
     ///
     /// \brief Local map rendering
     ///
@@ -62,8 +69,9 @@ namespace MWRender
 
         osg::ref_ptr<osg::Texture2D> getMapTexture(int x, int y);
 
-        // Optional layer for maps that draw object outlines over terrain.
-        osg::ref_ptr<osg::Texture2D> getExteriorObjects(int x, int y);
+        // Keep the depth attachment after rendering for maps that trace the visible surface.
+        void enableExteriorDepth();
+        const LocalMapDepth* getExteriorDepth(int x, int y) const;
 
         osg::ref_ptr<osg::Texture2D> getFogOfWarTexture(int x, int y);
 
@@ -135,7 +143,7 @@ namespace MWRender
             std::uint8_t mLastRenderNeighbourFlags = 0;
             bool mHasFogState = false;
             osg::ref_ptr<osg::Texture2D> mMapTexture;
-            osg::ref_ptr<osg::Texture2D> mExteriorObjects;
+            LocalMapDepth mExteriorDepth;
             osg::ref_ptr<osg::Texture2D> mFogOfWarTexture;
             osg::ref_ptr<osg::Image> mFogOfWarImage;
         };
@@ -172,6 +180,7 @@ namespace MWRender
         osg::BoundingBox mBounds;
         osg::Vec2f mCenter;
         bool mInterior;
+        bool mKeepExteriorDepth = false;
 
         std::uint8_t getExteriorNeighbourFlags(int cellX, int cellY) const;
     };
