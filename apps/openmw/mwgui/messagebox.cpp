@@ -43,6 +43,7 @@ namespace MWGui
 
     void MessageBoxManager::clear()
     {
+        mPausedNotification.reset();
         if (mInterMessageBoxe)
         {
             mInterMessageBoxe->setVisible(false);
@@ -210,11 +211,29 @@ namespace MWGui
 
     bool MessageBoxManager::showNextNotification()
     {
-        if (mInterMessageBoxe || mNotifications.empty())
+        if (mInterMessageBoxe || mPausedNotification || mNotifications.empty())
             return false;
         const auto& notice = mNotifications.front();
         mInterMessageBoxe = std::make_unique<InteractiveMessageBox>(
             *this, notice.mText, std::vector<std::string>{}, false, 0, &notice);
+        return true;
+    }
+
+    void MessageBoxManager::suspendNotification()
+    {
+        if (!mInterMessageBoxe || !mInterMessageBoxe->isNotification() || mInterMessageBoxe->mMarkedToDelete)
+            return;
+        // Leave a separate slot for a confirmation opened from Pause.
+        mPausedNotification = std::move(mInterMessageBoxe);
+        mPausedNotification->suspend();
+    }
+
+    bool MessageBoxManager::resumeNotification()
+    {
+        if (!mPausedNotification || mInterMessageBoxe)
+            return false;
+        mInterMessageBoxe = std::move(mPausedNotification);
+        mInterMessageBoxe->resume();
         return true;
     }
 
@@ -733,7 +752,23 @@ namespace MWGui
             mControllerFocus = it - mButtons.begin();
     }
 
-    bool InteractiveMessageBox::keyPress(MyGUI::KeyCode key)
+    void InteractiveMessageBox::suspend()
+    {
+        syncFocus();
+        mDefaultFocus = mControllerFocus;
+        WindowModal::onClose();
+        mMainWidget->setEnabledSilent(false);
+        MyGUI::LayerManager::getInstance().attachToLayerNode("Windows", mMainWidget);
+    }
+
+    void InteractiveMessageBox::resume()
+    {
+        MyGUI::LayerManager::getInstance().attachToLayerNode("Modal", mMainWidget);
+        mMainWidget->setEnabledSilent(true);
+        WindowModal::onOpen();
+    }
+
+    bool InteractiveMessageBox::keyPress(MyGUI::KeyCode key, bool repeat)
     {
         if (!mView || mButtons.empty() || mMarkedToDelete)
             return false;
@@ -746,6 +781,12 @@ namespace MWGui
         switch (key.getValue())
         {
             case MyGUI::KeyCode::Escape:
+                if (mNotification)
+                {
+                    if (!repeat)
+                        MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+                    return true;
+                }
                 // Blocking prompts suspend gameplay bindings. Deliver Escape
                 // through the same cancel choice as the controller's B button.
                 if (mButtons.size() == 1)
@@ -776,7 +817,9 @@ namespace MWGui
     bool InteractiveMessageBox::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
     {
         syncFocus();
-        if (arg.button == SDL_CONTROLLER_BUTTON_X && mNotification && mButtons.size() == 2)
+        if (arg.button == SDL_CONTROLLER_BUTTON_START && mNotification && !mMarkedToDelete)
+            MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+        else if (arg.button == SDL_CONTROLLER_BUTTON_X && mNotification && mButtons.size() == 2)
             buttonActivated(mButtons[1]);
         else if (arg.button == SDL_CONTROLLER_BUTTON_A)
         {

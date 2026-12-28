@@ -853,6 +853,11 @@ namespace MWGui
         if (!mRuntime->mMap)
             return; // UI not created yet
 
+        if (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused()
+            && !containsMode(GM_MainMenu) && !loading && !mRuntime->mShowingBlockingModal
+            && mRuntime->mCurrentModals.empty() && state == MWBase::StateManager::State_Running)
+            mRuntime->mMessageBoxManager->resumeNotification();
+
         if (mMenuAssets && mMenuAssets->mMenuTint)
         {
             auto* world = MWBase::Environment::get().getWorldOrNull();
@@ -866,8 +871,11 @@ namespace MWGui
                         background = previous;
                 }
                 // The first lock tutorial precedes the lock's sepia effect.
+                const bool notice = mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused();
+                if (notice && mRuntime->mGuiModes.size() == 1 && background == GM_MainMenu)
+                    background = GM_None;
                 const auto tint = mMenuAssets->mMenuTint(background,
-                    mRuntime->mShowingBlockingModal && !isInteractiveMessageBoxActive(), containsMode(GM_Dialogue));
+                    mRuntime->mShowingBlockingModal && !notice && !isInteractiveMessageBoxActive(), containsMode(GM_Dialogue));
                 const bool keepColour = mainmenucover || std::any_of(
                     mRuntime->mCurrentModals.begin(), mRuntime->mCurrentModals.end(), keepsSceneColour);
                 world->getPostProcessor()->setMenuTint(keepColour ? osg::Vec3f() : tint);
@@ -1109,6 +1117,15 @@ namespace MWGui
                     if (!mRuntime->mCurrentModals.empty())
                         mRuntime->mCurrentModals.back()->onFrame(dt);
                     boxes.onFrame(dt);
+                    return;
+                }
+                if (boxes.notificationPaused())
+                {
+                    // Reinstall the lock's modal input first, then place its
+                    // tutorial above it. Do not advance either on this frame.
+                    dialog.onFrame(0.f);
+                    if (boxes.resumeNotification())
+                        updateVisible();
                     return;
                 }
                 if (boxes.showNextNotification())
@@ -1849,6 +1866,21 @@ namespace MWGui
 
         if (mRuntime->mGuiModes.empty() || mRuntime->mGuiModes.back() != mode)
         {
+            if (mode == GM_MainMenu && mMenuAssets && mRuntime->mMessageBoxManager && !mRuntime->mCurrentModals.empty())
+            {
+                auto& boxes = *mRuntime->mMessageBoxManager;
+                const auto* notice = boxes.getInteractiveMessageBox();
+                if (notice && notice->isNotification() && !notice->mMarkedToDelete && mRuntime->mCurrentModals.back() == notice)
+                {
+                    if (mRuntime->mShowingBlockingModal && mRuntime->mCurrentModals.size() > 1)
+                    {
+                        auto* parent = mRuntime->mCurrentModals[mRuntime->mCurrentModals.size() - 2];
+                        if (auto* dialog = dynamic_cast<GameDialog*>(parent))
+                            dialog->suspendForPause();
+                    }
+                    boxes.suspendNotification();
+                }
+            }
             // If this mode already exists somewhere in the stack, just bring it to the front.
             if (std::find(mRuntime->mGuiModes.begin(), mRuntime->mGuiModes.end(), mode) != mRuntime->mGuiModes.end())
             {
@@ -3094,7 +3126,7 @@ namespace MWGui
         if (!mRuntime->mCurrentModals.empty() && !isConsoleMode())
         {
             if (auto* box = dynamic_cast<InteractiveMessageBox*>(mRuntime->mCurrentModals.back());
-                box && box->keyPress(key))
+                box && box->keyPress(key, repeat))
                 return true;
             if (auto* modal = dynamic_cast<GameDialog*>(mRuntime->mCurrentModals.back());
                 modal && modal->keyPress(key, repeat))

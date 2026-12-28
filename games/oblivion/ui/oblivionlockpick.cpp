@@ -353,13 +353,20 @@ namespace MWGui
     {
         if (mPaused || mResult)
             return;
+        suspendForPause();
+        MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+    }
+
+    void OblivionLockpickDialog::suspendForPause()
+    {
+        if (mPaused || mResult)
+            return;
         // Release modal input without closing or reinitialising the panel.
         // It stays behind Pause with exactly the same pin and catch times.
         WindowModal::onClose();
         mPaused = true;
         mMainWidget->setEnabledSilent(false);
         MyGUI::LayerManager::getInstance().attachToLayerNode("Windows", mMainWidget);
-        MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
     }
 
     void OblivionLockpickDialog::onFrame(float dt)

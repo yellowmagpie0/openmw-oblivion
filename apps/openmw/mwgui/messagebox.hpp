@@ -46,6 +46,9 @@ namespace MWGui
         MessageBoxManager(float timePerChar, MenuFactory menus = {});
         void queueNotification(GameNotification notice);
         bool showNextNotification();
+        void suspendNotification();
+        bool resumeNotification();
+        bool notificationPaused() const { return mPausedNotification != nullptr; }
         MenuFactory menus() const { return mMenus; }
         ~MessageBoxManager();
         void onFrame(float frameDuration);
@@ -102,6 +105,7 @@ namespace MWGui
         bool mSubtitleFromMenu = false;
         std::vector<std::unique_ptr<MessageBox>> mMessageBoxes;
         std::unique_ptr<InteractiveMessageBox> mInterMessageBoxe;
+        std::unique_ptr<InteractiveMessageBox> mPausedNotification;
         MessageBox* mStaticMessageBox;
         float mMessageBoxSpeed;
         int mLastButtonPressed;
@@ -137,7 +141,9 @@ namespace MWGui
             const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus,
             const GameNotification* notice = nullptr);
         bool isNotification() const { return mNotification; }
-        bool keyPress(MyGUI::KeyCode key);
+        bool keyPress(MyGUI::KeyCode key, bool repeat);
+        void suspend();
+        void resume();
         void onResChange(int width, int height) override;
         void mousePressed(MyGUI::Widget* widget);
         int readPressedButton();

@@ -17,6 +17,7 @@ namespace MWGui
         bool keyPress(MyGUI::KeyCode code, bool repeat) override;
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& event) override;
         bool exit() override;
+        void suspendForPause() override;
         const auto& result() const { return mResult; }
 
     private:
