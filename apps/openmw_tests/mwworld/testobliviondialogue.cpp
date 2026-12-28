@@ -1877,6 +1877,7 @@ TEST(OblivionDialogueMenu, NativeMessageBoxRetainsButtonsAfterFormatArgumentsAnd
         std::string mText;
         std::vector<std::string> mButtons;
         bool mBlock = true;
+        bool mHasDone = true;
         int mChoice = -1;
         void interactiveMessageBox(std::string_view text, const std::vector<std::string>& buttons,
             bool block, int) override
@@ -1887,9 +1888,12 @@ TEST(OblivionDialogueMenu, NativeMessageBoxRetainsButtonsAfterFormatArgumentsAnd
         }
         std::string_view getGameSettingString(std::string_view name, std::string_view fallback) override
         {
-            EXPECT_EQ(name, "sDone");
-            EXPECT_EQ(fallback, "Done");
-            return "Acknowledge";
+            EXPECT_TRUE(fallback.empty());
+            if (name == "sDone")
+                return mHasDone ? "Acknowledge" : fallback;
+            EXPECT_EQ(name, "sOK");
+            EXPECT_FALSE(mHasDone);
+            return "Accept";
         }
         int readPressedButton() override { return std::exchange(mChoice, -1); }
     };
@@ -1950,6 +1954,12 @@ TEST(OblivionDialogueMenu, NativeMessageBoxRetainsButtonsAfterFormatArgumentsAnd
         scripts.call("MessageBox", {}, {std::string("Button = %.0f"), std::int64_t(3)}, context, {});
         EXPECT_EQ(windows.mText, "Button = 3");
         EXPECT_EQ(windows.mButtons, (std::vector<std::string>{"Acknowledge"}));
+        EXPECT_TRUE(toast.empty());
+        windows.mChoice = 0;
+        EXPECT_EQ(ObScript::asInteger(scripts.call("GetButtonPressed", {}, {}, context, {})), 0);
+        windows.mHasDone = false;
+        scripts.call("MessageBox", {}, {std::string("Nothing happens.")}, context, {});
+        EXPECT_EQ(windows.mButtons, (std::vector<std::string>{"Accept"}));
         EXPECT_TRUE(toast.empty());
         windows.mChoice = 0;
         EXPECT_EQ(ObScript::asInteger(scripts.call("GetButtonPressed", {}, {}, context, {})), 0);

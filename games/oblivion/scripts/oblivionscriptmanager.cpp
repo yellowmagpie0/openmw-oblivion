@@ -4166,7 +4166,14 @@ namespace MWWorld
             auto buttons = name == "messagebox" ? formatter.buttons() : std::vector<std::string>{};
             const auto windows = MWBase::Environment::get().getWindowManager();
             if (name == "messagebox" && buttons.empty())
-                buttons.emplace_back(windows->getGameSettingString("sDone", "Done"));
+            {
+                // The regular caption comes from the menu's _done string.
+                // Keep one acknowledgement even with a reduced string table.
+                auto label = windows->getGameSettingString("sDone", {});
+                if (label.empty())
+                    label = windows->getGameSettingString("sOK", {});
+                buttons.emplace_back(label);
+            }
             if (buttons.empty())
                 windows->messageBox(formatter.text());
             else

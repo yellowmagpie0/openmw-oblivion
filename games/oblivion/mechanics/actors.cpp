@@ -435,10 +435,7 @@ namespace Oblivion
             .mEngagedOnly = &ActorQueries::engagedOnly,
             .mFixedSpellChance = ESM4::FullPercent,
             .mBarterOffer = &barterOffer,
-            .mSleepCombatError = [] {
-                return MWBase::Environment::get().getWindowManager()->getGameSettingString(
-                    "sNoSleepCombat", "You cannot sleep with enemies nearby.");
-            },
+            .mSleepCombatError = []() -> std::string_view { return "#{sNoSleepCombat}"; },
             .mTheft = [](const MWWorld::Ptr& source) {
                 if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull()))
                     MWWorld::Game::recordFactionTheft(*world, source);
