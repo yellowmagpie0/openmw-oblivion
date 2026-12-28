@@ -491,6 +491,10 @@ def check_missing(root: Path, profile: str, plugins: list[str], save: Path, vari
     return {"copy": copied, "save": before, "difference": round(change, 2)}
 
 
+SAVE_NOTICE = (16, 23, 348, 73)
+SAVE_NOTICE_CHANGE = 8
+
+
 def build_slot_scenario(profile: str) -> dict:
     """Exercise both Load confirmations and accepted edits to disposable saves."""
     run = build_scenario(profile, True)
@@ -510,6 +514,16 @@ def build_slot_scenario(profile: str) -> dict:
         actions.extend([{"type": "sleep", "seconds": delay},
                         {"type": "screenshot", "name": name + ".png", "minimum_entropy": .02}])
 
+    def receipt(name):
+        # Completing the archive queues a notice. Wait for its first
+        # presented frame before advancing to the next save action.
+        width, height, _ = PROFILES[profile]
+        scale = min(width / 1280, height / 960)
+        snap(name)
+        actions[-1].update(wait_for_image_seconds=10, abort_on_failure=True, wait_for_change={
+            "from": "pause.png", "box": [round(v * scale) for v in SAVE_NOTICE],
+            "minimum": SAVE_NOTICE_CHANGE})
+
     keys("Return")
     actions.append(_require_log(f"Loading saved game 'Quicksave' for character '{PLAYER}'"))
     actions.extend(_resume_actions())
@@ -520,19 +534,19 @@ def build_slot_scenario(profile: str) -> dict:
         snap("new-" + str(number))
         keys("Return")
         actions.append(_require_log(f"'Save {number}' is saved in"))
-        snap("saved-" + str(number))
+        receipt("saved-" + str(number))
     keys("Down Return Down Down Return")
     snap("overwrite")
     keys("Down")
     actions.append({"type": "key", "value": "Return"})
     actions.append(_require_log("'Save 1' is saved in", fresh=True))
-    snap("overwritten")
+    receipt("overwritten")
     keys("Down Down Return")
     snap("reordered")
     keys("Down Delete")
     snap("delete")
     keys("Down Return")
-    snap("deleted")
+    receipt("deleted")
     keys("Home Return")
     snap("reload-confirm")
     keys("Down Return")
@@ -548,10 +562,9 @@ def inspect_slots(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
     # The camera stays still in Pause. Save and delete confirmations
     # use the same notice tile, outside the centered menu.
-    notice = (16, 23, 348, 73)
-    change = min(_difference(crop("pause", notice), crop(frame, notice))
+    change = min(_difference(crop("pause", SAVE_NOTICE), crop(frame, SAVE_NOTICE))
                  for frame in ("saved-1", "saved-2", "overwritten", "deleted"))
-    if change < 8:
+    if change < SAVE_NOTICE_CHANGE:
         raise ValueError("Missing save or deletion receipt in Pause")
     # The revised slot is now selected. Its picture should show the
     # original dungeon lighting even though the menu itself is sepia.

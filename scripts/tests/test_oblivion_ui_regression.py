@@ -747,6 +747,17 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual([a["pattern"] for a in saves], [
                 "'Save 1' is saved in", "'Save 2' is saved in", "'Save 1' is saved in"])
             self.assertTrue(saves[-1]["after_start"])
+            receipts = [a for a in actions if a.get("wait_for_change", {}).get("from") == "pause.png"]
+            self.assertEqual([a["name"] for a in receipts],
+                             ["saved-1.png", "saved-2.png", "overwritten.png", "deleted.png"])
+            width, height, _ = ui.PROFILES[profile]
+            scale = min(width / 1280, height / 960)
+            for receipt in receipts:
+                self.assertEqual(receipt["wait_for_change"]["box"],
+                                 [round(v * scale) for v in (16, 23, 348, 73)])
+                self.assertEqual(receipt["wait_for_change"]["minimum"], 8)
+                self.assertTrue(receipt["abort_on_failure"])
+                self.assertGreater(receipt["wait_for_image_seconds"], 0)
             self.assertEqual(sum(a.get("value") == "Delete" for a in actions), 1)
             self.assertIn("Loading saved game 'Save 1' for character 'Miriel'",
                           [a.get("pattern") for a in actions])
