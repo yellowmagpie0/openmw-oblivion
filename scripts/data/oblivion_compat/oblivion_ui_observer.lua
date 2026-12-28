@@ -159,6 +159,29 @@ function ui.guardApproach(rat, distance)
     return rat.position + vec(0,0,35), distance > 111 and 'run' or 'fight'
 end
 
+-- This patrol sometimes reaches the far side of the rock wall before
+-- we enter the cavern. Follow the southern passage from the next leg,
+-- then return to its entrance so the regular corridor checks still run.
+function ui.cavernApproach(target, distance)
+    local p, r = self.position, target.position
+    if Actor.isDead(target) then
+        if p.x < 1090 then return p, 'regrouped' end
+        if p.y > 2020 then return vec(2020, 1890, p.z + 100), 'run' end
+        if p.y > 1690 then return vec(1930, 1570, p.z + 100), 'run' end
+        return vec(905, 1600, p.z + 100), 'run'
+    end
+    if distance > 240 and r.x > 1070 then
+        if p.x < math.min(r.x - 125, 1840) then
+            if p.x < 640 then return vec(760, 1790, p.z + 100), 'run' end
+            if p.y > 1690 then return vec(p.x + 60, 1510, p.z + 100), 'run' end
+            return vec(math.min(p.x + 420, r.x), p.x < 1400 and 1540 or 1635, p.z + 100), 'run'
+        end
+        -- Follow the patrol through the opening west of the pillar.
+        if r.y > 1930 and p.y < 1950 then return vec(2040, 2040, p.z + 100), 'run' end
+    end
+    return r + vec(0, 0, 35), distance > 111 and 'run' or 'fight'
+end
+
 local aroundPillar = {
     vec(-3030,4470,-260), vec(-3360,4469,-260), vec(-3510,4240,-255), vec(-3450,3930,-254),
     vec(-3670,3920,-254), vec(-3828,4048,-254), vec(-4115,3980,-258),

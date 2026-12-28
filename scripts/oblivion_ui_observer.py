@@ -104,9 +104,12 @@ def targets(parts):
         marker = "if f then print('Joined northern rat facing') end"
         reach = 111 if n in (14, 19, 21, 24, 25, 31, 33) else 137
         action = f"distance>{reach} and 'run' or 'fight'"
-        if n == 17:
+        if n in (17, 33):
+            helper = "guardApproach" if n == 17 else "cavernApproach"
             text = change(text, "local x,y,f=aim(rat.position+util.vector3(0,0,35))",
-                          "local goal,action=ui.guardApproach(rat,distance)\n local x,y,f=aim(goal)")
+                          f"local goal,action=ui.{helper}(rat,distance)\n local x,y,f=aim(goal)")
+            if n == 33:
+                text = change(text, marker, marker + "\n if action=='regrouped' then print('UI cavern regrouped') end")
             action = "action"
         parts[n] = text.replace(marker, marker + "\n if frame%2==0 then print('UI target '.."
                                 f"(math.abs(x)>=960 and 'align' or {action})) end")

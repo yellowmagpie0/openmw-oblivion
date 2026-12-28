@@ -330,7 +330,11 @@ def caverns(segment, a):
     if segment in (31, 33):
         choice = branch("UI target", 25, fight=hit(1.54, 1.08), run=[hold("w", .87)], align=[sleep(.25)])
         loop = repeat(a[206]["pattern"], [RESPONSE, *a[3:8], choice], 170, 640, [MOUSE_UP, release("w")])
-        return [*a[:3], WEAPON, loop, key("F5"), sleep(2.8), *a[206:]]
+        regroup = []
+        if segment == 33:
+            move = branch("UI target", 25, run=[hold("w", .87)], align=[sleep(.25)], regrouped=[sleep(.1)])
+            regroup.append(repeat("UI cavern regrouped", [*a[3:8], move], 70, 360, [release("w")]))
+        return [*a[:3], WEAPON, loop, *regroup, key("F5"), sleep(2.8), *a[206:]]
     if segment in (32, 34, 37):
         return [a[0], RESPONSE, RESPONSE, RESPONSE, *a[1:]]
     if segment == 38:

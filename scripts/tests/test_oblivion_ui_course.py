@@ -298,6 +298,17 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertEqual(keys, ["F3", "Home", "Down", "Down", "Return", "Tab", "e", "c",
                                 "F3", "Home", "Down", "Down", "Down", "Return", "Tab"])
 
+    def test_cavern_pursuit_still_requires_the_kill_and_returns_before_saving(self):
+        actions = self.course_data["actions"]
+        self.assertIn("ui.cavernApproach(rat,distance)", self.lua)
+        i, = [i for i, step in enumerate(actions) if "UI cavern regrouped" in step.get("pattern", "")]
+        fight, regroup, save = actions[i-1:i+2]
+        self.assertIn("segment 33:", fight["pattern"])
+        self.assertIn("Joined northern rat dead", fight["pattern"])
+        self.assertEqual(regroup["type"], "repeat_until_log")
+        self.assertEqual(regroup["actions"][-1]["cases"]["run"][0]["value"], "w")
+        self.assertEqual(save["value"], "F5")
+
     @unittest.skipUnless(shutil.which("luajit"), "LuaJIT not installed")
     def test_corridor_observer_reaches_the_final_input_gate_on_each_recorded_path(self):
         self.assertIn("rat=ui.rat(17,rat,0x38175)", self.lua)
@@ -398,6 +409,27 @@ assert(ui.rat(14, northRat, 0x38173) == northRat)
 interceptor = nil
 player.position = vec(-2295,4187,-384)
 local guard = {position=vec(-2182,4091,-383)}
+local patrol = {position=vec(2273,2186,-287)}
+player.position = vec(70,1775,-295)
+assert(ui.cavernApproach(patrol, 2240).x == 760)
+player.position = vec(710,1780,-254)
+assert(ui.cavernApproach(patrol, 1615).y < 1600)
+player.position = vec(1400,1540,-262)
+assert(ui.cavernApproach(patrol, 1086).y < 1660)
+player.position = vec(1910,1650,-288)
+local through = ui.cavernApproach(patrol, 655)
+assert(through.x < 2100 and through.y > 2000)
+player.position = vec(2250,2100,-284)
+assert(select(2, ui.cavernApproach(patrol, 89)) == 'fight')
+patrol.dead = true
+assert(ui.cavernApproach(patrol, 89).x < 2050)
+player.position = vec(2049,1980,-287)
+assert(ui.cavernApproach(patrol, 300).y < 1600)
+player.position = vec(2250,1610,-283)
+assert(ui.cavernApproach(patrol, 580).x < 1090)
+player.position = vec(1050,1600,-230)
+assert(select(2, ui.cavernApproach(patrol, 1350)) == 'regrouped')
+player.position = vec(-2295,4187,-384)
 rat = {position=vec(-2245,4140,-384), isValid=function() return true end}
 assert(ui.rat(17, guard, 0x38175) == rat)
 assert(select(2, ui.guardApproach(guard, 145)) == 'run')
