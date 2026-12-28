@@ -697,14 +697,26 @@ namespace Oblivion
             result.emplace("Interface:Cancel", menu.string("_cancel"));
             result.emplace("Interface:None", menu.string("_none"));
             result.emplace("Interface:PluralSuffix", menu.string("_s"));
-            const auto autosave = Ui::textSetting(store, "sAutoSaving");
-            result.emplace("Interface:Autosaving", autosave.empty() ? menu.string("_save") : autosave);
             const auto missing = Ui::recordWord(menu.string("_missing"), "Missing");
             const auto content = Ui::recordWord(menu.string("_downloaded_content"), "Content");
             result.emplace("Interface:MissingContent",
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
             promptLabels(result, words, menu);
+            // The master has the Autosave command and the participle
+            // in separate records. An explicit GMST takes precedence.
+            const auto saving = words.book(0x1fb53, "saving");
+            auto autosave = Ui::textSetting(store, "sAutoSaving");
+            if (autosave.empty() && !saving.empty())
+            {
+                if (const auto* script = words.record<ESM4::Script>(0x1922d))
+                {
+                    const auto verb = Ui::recordWord(script->mScript.scriptSource, "Autosave");
+                    if (!verb.empty())
+                        autosave = verb.substr(0, 4) + Misc::StringUtils::lowerCase(saving) + "...";
+                }
+            }
+            result.emplace("Interface:Autosaving", autosave.empty() ? menu.string("_save") : autosave);
             if (const auto used = Ui::recordWord(Ui::textSetting(store, "sVarlaStoneMessage"), "used"); !used.empty())
                 result.emplace("Interface:ItemUsed", Misc::StringUtils::lowerCase(used));
             auto increased = Ui::textSetting(store, "sSkillIncreased");
