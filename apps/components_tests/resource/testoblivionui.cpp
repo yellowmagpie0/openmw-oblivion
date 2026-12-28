@@ -254,7 +254,7 @@ namespace
         auto archive = Resource::makeOblivionUiArchive(vfs);
         VFS::FileMap files;
         archive->listResources(files);
-        ASSERT_EQ(files.size(), 129);
+        ASSERT_EQ(files.size(), 130);
         for (const auto& [path, file] : files)
             EXPECT_THROW(file->open(), std::runtime_error) << path.value();
         EXPECT_FALSE(archive->contains(VFS::Path::NormalizedView("textures/missing-mod.dds")));
@@ -283,6 +283,7 @@ namespace
         };
         EXPECT_EQ(read(VFS::Path::NormalizedView("textures/target.dds")), "mod texture");
         EXPECT_EQ(read(VFS::Path::NormalizedView("icons/k/stealth_handtohand.dds")), "native icon");
+        EXPECT_EQ(read(VFS::Path::NormalizedView("icons/weapons/handtohand.dds")), "native icon");
         EXPECT_EQ(read(VFS::Path::NormalizedView("textures/tx_cursor.dds")), "native icon");
         EXPECT_EQ(read(VFS::Path::NormalizedView("textures/menus/shared/shared_white.dds")), "native mask");
         EXPECT_EQ(read(VFS::Path::NormalizedView("textures/dialog/dialog_selection_cut.dds")), "native marker");
