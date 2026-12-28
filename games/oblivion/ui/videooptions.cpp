@@ -1,4 +1,5 @@
 #include "options.hpp"
+#include "recordlabels.hpp"
 #include "videopreferences.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -355,7 +356,13 @@ namespace Oblivion::Ui
                 });
                 range("video_gamma_slider", Settings::video().mGamma, .5f, 2.f);
                 const auto mip = [] { return std::clamp(Manager::getOrDefault<int>("texture mip", "Oblivion", 0), 0, 2); };
-                button("video_texsize_button", [mip] { return std::to_string(100 >> mip()) + "%"; },
+                const RecordLabels words{ *MWBase::Environment::get().getESMStore() };
+                const std::array sizes{ words.reply(0x921b, "Large"), words.book(0x2440b, "Medium"),
+                    words.reply(0x4ed8b, "Small") };
+                button("video_texsize_button", [mip, sizes] {
+                    const int level = mip();
+                    return sizes[level].empty() ? std::to_string(100 >> level) + "%" : sizes[level];
+                },
                     [mip](int step) { Manager::setInt("texture mip", "Oblivion", (mip() + 3 + step % 3) % 3); },
                     [] { Manager::setInt("texture mip", "Oblivion", 0); });
                 distance("tree", "tree distance");

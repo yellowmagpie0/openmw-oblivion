@@ -252,6 +252,13 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
             key("Up")
             snap("resolutions-back")
             key("Escape")
+            key("Home")
+            key("Down")
+            key("Down")
+            for size in ("large", "medium", "small"):
+                snap("texture-" + size)
+                key("Right")
+            snap("texture-restored")
         if page == "controls":
             key("Down")
             key("Down")
@@ -1054,6 +1061,11 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     different("resolutions", "resolutions-back", (-90, 653, 74, 716), True)
     different("controls", "swapped", (76, 516, 164, 576), True)
     different("bindings", "gamepad", (-108, 198, 108, 253), True)
+    texture = (34, 354, 221, 421)
+    different("texture-large", "texture-medium", texture, True)
+    different("texture-medium", "texture-small", texture, True)
+    if _difference(crop("texture-large", texture, True), crop("texture-restored", texture, True)) > 1:
+        raise ValueError("Texture size did not wrap back to its initial setting")
     # Sample a strip of the prison wall clear of the paper and avatar.
     for name in ("wait", "stats", "inventory", "magic", "pause", "wait-cancel", "reload" if resume else "quest"):
         tinted = name in ("wait", "stats", "inventory", "magic", "pause")

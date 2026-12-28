@@ -135,13 +135,19 @@ class OblivionUiReplayTest(unittest.TestCase):
         def coverage(region):
             return 0.0 if region.name in ("reload", "wait-cancel") else 0.9
 
+        def delta(left, right):
+            if (left.name, right.name) == ("texture-large", "texture-restored"):
+                return 30 if fault[0] == "texture" else 0
+            return 30
+
         for fault, failure in ((("stats", 24), "stats background tint"),
+                               (("texture", 354), "Texture size did not wrap"),
                                (("wait-cancel", 24), "wait-cancel background tint"),
                                (("pause", 859), "HUD still visible under pause"),
                                (("inventory", 288), "character preview on inventory")):
             with self.subTest(fault=fault), mock.patch.object(ui, "_screen_crop", return_value=sample), \
                     mock.patch.object(ui, "_check_title_focus", return_value={}), \
-                    mock.patch.object(ui, "_difference", return_value=30), \
+                    mock.patch.object(ui, "_difference", side_effect=delta), \
                     mock.patch.object(ui, "_parchment_fraction", side_effect=coverage), \
                     self.assertRaisesRegex(ValueError, failure):
                 ui.inspect_pages(Path(), "wide", True)
@@ -321,7 +327,8 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertEqual(screens[start:], [f"{page}.png" for page in (
                         "wait", "wait-max", "wait-cancel", "stats", "inventory", "magic", "map", "journal",
                         "pause", *(("save", "load") if resume else ()),
-                        "options", "gameplay", "video", "resolutions", "resolutions-back", "audio",
+                        "options", "gameplay", "video", "resolutions", "resolutions-back",
+                        "texture-large", "texture-medium", "texture-small", "texture-restored", "audio",
                         "controls", "swapped", "bindings", "gamepad", "quit")])
                     self.assertIn("Quitting peacefully", run["expected_log"])
 
