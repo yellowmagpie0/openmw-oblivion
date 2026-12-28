@@ -745,8 +745,12 @@ namespace Oblivion
             // the separate post-defeat prompt, not the title question.
             if (Ui::textSetting(store, "sYes").empty())
                 result.emplace("sYes", words.reply(0x104dd, "Yes"));
-            if (Ui::textSetting(store, "sNo").empty())
-                result.emplace("sNo", words.reply(0x1e8e0, "No"));
+            auto no = Ui::textSetting(store, "sNo");
+            if (no.empty())
+            {
+                no = words.reply(0x1e8e0, "No");
+                result.emplace("sNo", no);
+            }
             const auto leave = Ui::textSetting(store, "sReturnToMainMenu");
             const auto mainMenu = Ui::recordWord(leave, "Main Menu");
             if (!mainMenu.empty())
@@ -764,6 +768,9 @@ namespace Oblivion
                 const auto from = words.hint(0xcad04, "from your");
                 const auto last = words.reply(0x3378d, "last");
                 const auto saved = words.reply(0x8dd5d, "saved");
+                const auto games = words.book(0x243fd, "games");
+                if (!no.empty() && !saved.empty() && !games.empty())
+                    result.emplace("Interface:NoSavedGames", no + " " + lowerCase(saved + " " + games) + ".");
                 if (!from.empty() && !last.empty() && !saved.empty())
                     result.emplace("Interface:ContinueQuestion", menu.string("_continue") + " "
                         + lowerCase(from + " " + last + " " + saved + " " + game) + "?");

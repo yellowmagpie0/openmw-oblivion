@@ -92,7 +92,9 @@ namespace Oblivion::Ui
                 std::stable_sort(mSlots.begin(), mSlots.end(), [](const Row& left, const Row& right) {
                     return left.mSlot->mTimeStamp > right.mSlot->mTimeStamp;
                 });
-                if (!mLoad)
+                // A null slot is the New Save command on the save page
+                // and a read-only status row on an empty load page.
+                if (!mLoad || mSlots.empty())
                     mSlots.insert(mSlots.begin(), { current, nullptr });
                 mCount = static_cast<int>(mSlots.size());
                 mView->set(mPrefixName + "_list_pane", "childcount", mCount);
@@ -117,6 +119,9 @@ namespace Oblivion::Ui
                     label += std::format("\n{}{:02}:{:02}:{:02}", mPlayTime,
                         seconds / 3600, (seconds / 60) % 60, seconds % 60);
                 }
+                else if (mLoad)
+                    label = Environment::get().getWindowManager()->getGameSettingString(
+                        "Interface:NoSavedGames", mView->string("_none"));
                 else
                     label = newSave();
                 mView->set(tile, "user0", index);
@@ -232,15 +237,12 @@ namespace Oblivion::Ui
                 Environment::get().getStateManager()->deleteGame(row.mOwner, row.mSlot);
                 populate();
                 redraw();
-                if (mCount)
-                    selectRow(mSelected);
-                else
-                    mDialog.setVisible(false);
+                selectRow(mSelected);
             }
 
             void activate(int index) override
             {
-                if (index < 0 || index >= mCount)
+                if (index < 0 || index >= mCount || (mLoad && !mSlots[index].mSlot))
                     return;
                 if (MyGUI::InputManager::getInstance().isShiftPressed())
                     return requestDelete(index);

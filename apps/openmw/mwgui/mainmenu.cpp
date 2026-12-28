@@ -190,7 +190,7 @@ namespace MWGui
             {
                 if (mTitle && mButtons["continue"]->getVisible())
                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["continue"]);
-                else if (mButtons["loadgame"]->getVisible())
+                else if (!mTitle && mButtons["loadgame"]->getVisible())
                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["loadgame"]);
                 else
                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["newgame"]);
@@ -483,7 +483,7 @@ namespace MWGui
         {
             view.set("version", "visible", 1);
             view.set("main_continue", "visible", canLoad ? 2 : 1);
-            view.set("main_load", "visible", canLoad ? 2 : 1);
+            // The title always offers the Load page. Only Continue needs a save.
             bind("main_continue", "continue");
             bind("main_new", "newgame");
             bind("main_load", "loadgame");
