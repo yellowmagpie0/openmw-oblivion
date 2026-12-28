@@ -199,9 +199,9 @@ def fight(a, strike, *, walk=False, stride=.76):
     return [WEAPON, loop]
 
 
-def corridor(a, label, start, end):
+def corridor(a, label, start, end, stride=1.38):
     """Keep steering around pillars and tunnels as wandering creatures move."""
-    advance = [press("w"), sleep(1.38), release("w")]
+    advance = [press("w"), sleep(stride), release("w")]
     choose = branch(label, 18, run=advance, hit=hit(1.42, 1.13), align=[sleep(.02)])
     steps = [RESPONSE, aim(label), *a[start + 2:start + 5], choose]
     return [WEAPON, repeat(a[end]["pattern"], steps, 240, 950, [MOUSE_UP, release("w")])]
@@ -258,6 +258,8 @@ def dungeon(segment, a):
         return [*a[:3], *heal(segment), *a[9:]]
     if segment == 22:
         return [*a[:3], *rest(segment), *a[4:]]
+    if segment == 23:
+        return [*a[:3], *corridor(a, "UI descent", 3, 171, stride=.72), *a[173:]]
     if segment in (24, 25):
         # Both rats can patrol the far side of the east tunnel. The first
         # check reports the encounter or its location, the second requires

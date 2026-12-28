@@ -294,7 +294,8 @@ end
 -- Rejoin the tunnel where the fight ended. A rat can lead the player
 -- behind the stone wall south of waypoint 11. Return through the arch.
 function ui.corridor(segment, points, aim, report)
-    local label = ({[13]='UI pillar', [16]='UI path', [18]='UI west', [24]='UI patrol', [26]='UI cave'})[segment]
+    local label = ({[13]='UI pillar', [16]='UI path', [18]='UI west',
+                    [23]='UI descent', [24]='UI patrol', [26]='UI cave'})[segment]
     local step, best = 1, math.huge
     local lower = false
     if segment == 26 then
@@ -340,9 +341,13 @@ function ui.corridor(segment, points, aim, report)
             target, radius = nearest({0x38818, 0x38175}, 185)
             reach = 111
             if step == 1 and p.x > -1580 and p.y > 4715 then future = vec(-1626,4660,p.z) end
+        elseif segment == 23 then
+            -- A rat coming up the steps can push the player past the
+            -- bend. Deal with contact and then steer back to that point.
+            target, radius = nearest({0x38174, 0x159832}, 158)
         end
         if step == 15 and p.y > 1020 and p.x > -2745 then future = vec(-2765,1035,p.z) end
-        local margin = segment == 24 and 55 or 63
+        local margin = (segment == 23 or segment == 24) and 55 or 63
         if not target and not lower and math.sqrt(d.x*d.x + d.y*d.y) < margin then
             report('Joined corridor waypoint ' .. step .. ' reached ' .. tostring(p))
             step = step + 1

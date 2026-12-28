@@ -198,7 +198,7 @@ end}
 package.loaded['openmw.camera'] = {}
 package.loaded['openmw.types'] = {Actor={isDead=function() return false end}}
 """ + self.lua.split("\nend)()\n", 1)[0] + "\nend)()\n"
-        for segment in (13, 16, 18, 24, 26):
+        for segment in (13, 16, 18, 23, 24, 26):
             before = self.lua.split(f"local observe=ui.corridor({segment},", 1)[0]
             points = before.rsplit("local points=", 1)[1].splitlines()[0]
             gate, = [entry["pattern"] for entry in self.course_data["actions"]
@@ -220,10 +220,11 @@ local observe = ui.corridor(segment, points, function() return 0, 0 end, functio
 end)
 for i, p in ipairs(points) do
     player.position = p
-    if segment == 13 and i == 4 or segment == 18 and i == 1 then
+    if segment == 13 and i == 4 or segment == 18 and i == 1 or segment == 23 and i == 4 then
         rat = {position=p + vec(90, 0, 0), isValid=function() return true end}
         observe()
-        assert(action == (segment == 13 and 'UI pillar hit' or 'UI west hit') and #reached == i - 1)
+        local expected = ({[13]='UI pillar hit',[18]='UI west hit',[23]='UI descent hit'})[segment]
+        assert(action == expected and #reached == i - 1)
         rat = nil
     end
     observe()

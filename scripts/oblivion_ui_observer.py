@@ -174,6 +174,7 @@ def adapt_observer(source):
     approach(chunks, 13)
     approach(chunks, 16, 5)
     approach(chunks, 18)
+    approach(chunks, 23)
     approach(chunks, 24)
     approach(chunks, 26)
     exit_route(chunks)
