@@ -20,6 +20,7 @@
 #include <osg/StateSet>
 #include <osg/Texture2D>
 
+#include <MyGUI_ImageBox.h>
 #include <MyGUI_InputManager.h>
 #include <MyGUI_RenderManager.h>
 #include <MyGUI_Window.h>
@@ -36,8 +37,17 @@ namespace Oblivion::Ui
         using namespace MWGui;
         using Quest = MWWorld::OblivionJournalQuest;
 
-        void setupLocalMap(MapWindow& map, const MenuView& view)
+        void setupLocalMap(MapWindow& map, MenuView& view)
         {
+            // The local map slot is empty in the XML. Its own paper must
+            // cover the book fold even where no map tiles have been explored.
+            if (auto* slot = view.button("map_local_map_window"))
+            {
+                auto* paper = slot->createWidget<MyGUI::ImageBox>(
+                    "ImageBox", { 0, 0, slot->getWidth(), slot->getHeight() }, MyGUI::Align::Stretch);
+                paper->setImageTexture("textures/menus/map/local/mappaper01.dds");
+                paper->setNeedMouseFocus(false);
+            }
             auto& shaders = MWBase::Environment::get().getResourceSystem()->getSceneManager()->getShaderManager();
             auto vertex = shaders.getShader("gui.vert");
             auto fragment = shaders.getShader("oblivionlocalmap.frag");
