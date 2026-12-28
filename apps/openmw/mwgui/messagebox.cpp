@@ -361,7 +361,13 @@ namespace MWGui
             }
             else if (notice)
             {
-                std::string heading = notice->mFirst && !notice->mFinished ? mView->string("_questadded") : notice->mTitle;
+                const auto windows = MWBase::Environment::get().getWindowManager();
+                std::string heading;
+                if (notice->mFirst && !notice->mFinished)
+                    heading = mView->string("_questadded");
+                if (heading.empty())
+                    heading = windows->getGameSettingString(
+                        notice->mFinished ? "Interface:QuestCompleted" : "Interface:QuestUpdate", notice->mTitle);
                 if (heading.size() >= 2 && heading.front() == '"' && heading.back() == '"')
                     heading = heading.substr(1, heading.size() - 2);
                 mView->set("questaddedmenu", "user0", heading);
@@ -375,8 +381,7 @@ namespace MWGui
                 if (notice->mTrackQuest)
                 {
                     const auto fallback = mView->string("_setmarker");
-                    const auto label = MWBase::Environment::get().getWindowManager()->getGameSettingString(
-                        "Interface:TrackQuest", fallback);
+                    const auto label = windows->getGameSettingString("Interface:TrackQuest", fallback);
                     mView->set("questaddedmenu", "user7", std::string(label));
                     bind("qadd_button_2");
                 }

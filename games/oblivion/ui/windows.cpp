@@ -15,6 +15,7 @@
 #include "windows.hpp"
 #include "calendartext.hpp"
 #include "questtext.hpp"
+#include "recordlabels.hpp"
 #include "characterdata.hpp"
 #include "tilemenu.hpp"
 #include "../audio/menusound.hpp"
@@ -414,6 +415,16 @@ namespace Oblivion
             result.emplace("Interface:OK", menu.string("_ok"));
             result.emplace("Interface:Cancel", menu.string("_cancel"));
             result.emplace("Interface:None", menu.string("_none"));
+            // The installed XML only supplies a heading for new quests. Keep
+            // the quest name as the fallback when the other words are absent.
+            if (const auto quest = Ui::recordWord(menu.string("_questadded"), "Quest"); !quest.empty())
+            {
+                const Ui::RecordLabels words{ store };
+                if (const auto update = words.reply(0x35672, "Update"); !update.empty())
+                    result.emplace("Interface:QuestUpdate", quest + " " + update);
+                if (const auto completed = words.reply(0x2acbf, "Completed"); !completed.empty())
+                    result.emplace("Interface:QuestCompleted", quest + " " + completed);
+            }
             if (const auto key = store.findEsm4FormKey("MQ01"))
                 if (const auto* tutorial = store.search<ESM4::Quest>(*key))
                     if (auto label = Ui::questTrackingLabel(tutorial->mJournalEntries); !label.empty())
