@@ -3843,6 +3843,36 @@ TEST(OblivionConsole, AppliesWholeValidatedCommandsAndKeepsScriptModifiersSepara
     EXPECT_EQ(run("getquestrunning menuquest", {}), "GetQuestRunning >> 1.00");
 }
 
+TEST(OblivionConsole, InventoryAndSpellCommandsCheckTheRecordAndCountBeforeDispatch)
+{
+    for (const bool shifted : { false, true })
+    {
+        MenuFixture fixture(0, shifted);
+        auto& world = fixture.mFixture.mWorld;
+        auto& store = world.getStore();
+        const auto run = Oblivion::consoleRules().mExecute;
+        for (const auto* invalid : { "player.additem f -2", "player.additem f 0", "player.additem 900 1",
+                 "player.additem f 2 extra", "player.additem f 1x", "player.removeitem f", "player.equipitem 800",
+                 "player.addspell f", "player.removespell 900", "additem f 1" })
+            EXPECT_THROW(run(invalid, {}), std::exception) << invalid;
+        EXPECT_EQ(run("player.getitemcount f", fixture.mActor), "GetItemCount >> 0.00");
+        EXPECT_EQ(run("player.additem 0000000F 12", fixture.mActor), "");
+        EXPECT_EQ(run("player.getitemcount Gold001", {}), "GetItemCount >> 12.00");
+        EXPECT_EQ(run("14.removeitem Gold001 3", {}), "");
+        EXPECT_EQ(run("player.getitemcount f", {}), "GetItemCount >> 9.00");
+        ESM4::Spell spell{};
+        spell.mId = { 0xe57, fixture.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile };
+        spell.mData.emplace();
+        spell.mData->mType = ESM4::SpellData::Spell;
+        spell.mEffects.emplace_back();
+        store.getWritable<ESM4::Spell>().insertStatic(spell, key(0xe57));
+        EXPECT_EQ(run("player.AddSpell e57", fixture.mActor), "");
+        EXPECT_TRUE(MWWorld::Game::captureRuntimeState(world).mPlayerSpellOverrides.at(key(0xe57)));
+        EXPECT_EQ(run("player.removespell e57", fixture.mActor), "");
+        EXPECT_FALSE(MWWorld::Game::captureRuntimeState(world).mPlayerSpellOverrides.at(key(0xe57)));
+    }
+}
+
 TEST(OblivionQuestGuidance, PlayerMenuJournalRetainsSelectedQuestAndFirstNoteDatesWithoutOpeningTheMap)
 {
     const auto quest = ESM::FormKey::content("Oblivion.esm", 0x28c05);

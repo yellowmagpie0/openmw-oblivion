@@ -14,10 +14,13 @@
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm/formkey.hpp>
+#include <components/esm4/loadlvli.hpp>
 #include <components/esm4/loadqust.hpp>
+#include <components/esm4/loadspel.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <games/oblivion/rules/actorvalues.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
+#include <games/oblivion/world/oblivionprofileservices.hpp>
 
 #include <algorithm>
 #include <array>
@@ -222,7 +225,7 @@ namespace Oblivion
         }
 
         enum class Scope { Object, Quest, Global };
-        enum class Argument { ActorValue, Axis, Form, Reference, Number };
+        enum class Argument { ActorValue, Axis, Form, Item, ItemOrList, Spell, Reference, Number, Count };
         enum class Output { Value, None };
 
         struct Command
@@ -242,7 +245,14 @@ namespace Oblivion
             { "GetPos", { Argument::Axis } }, { "GetAngle", { Argument::Axis } }, { "GetScale" },
             { "GetLevel" }, { "GetDead" }, { "IsEssential" }, { "GetDisabled" },
             { "GetLocked" }, { "GetLockLevel" }, { "GetCrimeGold" }, { "CanPayCrimeGold" },
-            { "GetItemCount", { Argument::Form } }, { "GetDistance", { Argument::Reference } },
+            { "GetItemCount", { Argument::Item } }, { "GetDistance", { Argument::Reference } },
+            { "GetEquipped", { Argument::Item } },
+            { "AddItem", { Argument::ItemOrList, Argument::Count }, Scope::Object, Output::None },
+            { "RemoveItem", { Argument::Item, Argument::Count }, Scope::Object, Output::None },
+            { "EquipItem", { Argument::Item }, Scope::Object, Output::None },
+            { "UnequipItem", { Argument::Item }, Scope::Object, Output::None },
+            { "AddSpell", { Argument::Spell }, Scope::Object, Output::None },
+            { "RemoveSpell", { Argument::Spell }, Scope::Object, Output::None },
             { "GetInSameCell", { Argument::Reference } }, { "GetInCell", { Argument::Form } },
             { "GetInFaction", { Argument::Form } }, { "GetFactionRank", { Argument::Form } },
             { "GetCurrentAIPackage" }, { "GetCurrentAIProcedure" }, { "GetOffersServicesNow" },
@@ -371,14 +381,36 @@ namespace Oblivion
                         arguments.emplace_back(text);
                         break;
                     case Argument::Form:
-                        arguments.emplace_back(ObScript::ReferenceValue{ contentKey(world, text), text });
+                    case Argument::Item:
+                    case Argument::ItemOrList:
+                    case Argument::Spell:
+                    {
+                        const auto key = contentKey(world, text);
+                        const auto& store = world.getStore();
+                        if (argument == Argument::Spell && !store.search<ESM4::Spell>(key))
+                            throw std::runtime_error("Expected a spell");
+                        if (argument == Argument::Item || argument == Argument::ItemOrList)
+                        {
+                            const auto id = ESM::FormKeyResolver(world.getContentFiles()).toFormId(key);
+                            const bool list = argument == Argument::ItemOrList && store.search<ESM4::LevelledItem>(key);
+                            if (!list && (!id || !MWWorld::OblivionProfileServices::itemDefinition(store, ESM::RefId(*id))))
+                                throw std::runtime_error("Expected an inventory item");
+                        }
+                        arguments.emplace_back(ObScript::ReferenceValue{ key, text });
                         break;
+                    }
                     case Argument::Reference:
                         arguments.emplace_back(ObScript::ReferenceValue{ referenceKey(world, {}, text), text });
                         break;
                     case Argument::Number:
-                        arguments.emplace_back(number(text));
+                    case Argument::Count:
+                    {
+                        const auto value = number(text);
+                        if (argument == Argument::Count && value <= 0)
+                            throw std::runtime_error("Expected a positive item count");
+                        arguments.emplace_back(value);
                         break;
+                    }
                 }
             }
             if (input >> head)
