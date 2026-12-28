@@ -150,7 +150,7 @@ namespace ESM4
                     settings.mLuck, settings.mSpells);
         }
         const double price = kind == AltarKind::Spell ? cast * settings.mSpellGold
-            : (kind == AltarKind::Apparel ? soul : base) * settings.mEnchantGold;
+            : kind == AltarKind::Apparel ? 2. * soul : base * settings.mEnchantGold;
         if (!(price >= 0 && price <= std::numeric_limits<int>::max())
             || std::max(cast, base) > std::numeric_limits<int>::max())
             return {};

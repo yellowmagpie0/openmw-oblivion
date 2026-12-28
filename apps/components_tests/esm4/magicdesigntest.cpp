@@ -72,6 +72,24 @@ namespace
         EXPECT_FALSE(designQuote(kind, 0, sKnown, {}, {}));
     }
 
+    TEST(MagicDesign, AltarChargesForOneStrikeAndShowsUsesForTheSelectedSoul)
+    {
+        constexpr auto weapon = AltarKind::Weapon;
+        AltarSettings settings;
+        settings.mEnchantments.mMagnitudeExponent = 1.28f;
+        std::array effects{ sFire.initial(weapon, 300) };
+        effects.front().mMagnitude = 3;
+        effects.front().mDuration = 6;
+        const auto lesser = designQuote(weapon, 300, sKnown, effects, settings).value();
+        EXPECT_EQ(lesser.mCost, 18);
+        EXPECT_EQ(lesser.mGold, 180);
+        EXPECT_EQ(lesser.mUses, 16);
+        settings.mEnchantGold = 4.f;
+        const auto grand = designQuote(weapon, 1600, sKnown, effects, settings).value();
+        EXPECT_EQ(grand.mGold, 72);
+        EXPECT_EQ(grand.mUses, 88);
+    }
+
     TEST(MagicDesign, ApparelAndWeaponsHaveSeparateChargeAndDurationRules)
     {
         const auto kind = AltarKind::Weapon;

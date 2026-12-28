@@ -41,7 +41,7 @@ namespace ESM4
         std::array<int, 6> mSkills{};
         int mLuck = 50;
         float mSpellGold = 3.f;
-        float mEnchantGold = 2.f;
+        float mEnchantGold = 10.f;
         std::array<int, 4> mRankCosts{ 26, 63, 150, 400 };
     };
 

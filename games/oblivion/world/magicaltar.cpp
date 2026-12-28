@@ -51,7 +51,7 @@ namespace MWWorld
                 {
                     if (Misc::StringUtils::ciEqual(record.mEditorId, "fSpellMakingGoldMult"))
                         result.mSpellGold = *value;
-                    else if (Misc::StringUtils::ciEqual(record.mEditorId, "fEnchantGoldMult"))
+                    else if (Misc::StringUtils::ciEqual(record.mEditorId, "fEnchantmentGoldMult"))
                         result.mEnchantGold = *value;
                 }
             }
