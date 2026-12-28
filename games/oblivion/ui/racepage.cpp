@@ -1,6 +1,7 @@
 #include "modewindow.hpp"
 #include "characterdata.hpp"
 #include "racedata.hpp"
+#include "recordlabels.hpp"
 #include "textentry.hpp"
 
 #include <games/oblivion/world/game.hpp>
@@ -64,6 +65,7 @@ namespace Oblivion::Ui
             Page mPage = Page::Main;
             std::string mFeature;
             std::string mFace;
+            std::string mColour;
             int mTop = 0;
             int mSelected = 0;
             int mDrag = -1;
@@ -123,13 +125,17 @@ namespace Oblivion::Ui
                     [action = std::move(action)](int) { action(); }, {} });
             }
 
-            void toggle(std::string_view label, std::string text, std::function<void(int)> action)
+            void toggle(std::string label, std::string text, std::function<void(int)> action, bool enabled = true)
             {
-                mEntries.push_back({ Kind::Toggle, mView->string(label), std::move(text), 0, std::move(action), {} });
+                if (!enabled)
+                    action = {};
+                mEntries.push_back({ Kind::Toggle, std::move(label), std::move(text), 0, std::move(action), {} });
             }
 
-            void slider(std::string label, float value, std::function<void(float)> action)
+            void slider(std::string label, float value, std::function<void(float)> action, bool enabled = true)
             {
+                if (!enabled)
+                    action = {};
                 mEntries.push_back({ Kind::Slider, std::move(label), {}, std::clamp(value, 0.f, 1.f), {},
                     std::move(action) });
             }
@@ -226,20 +232,28 @@ namespace Oblivion::Ui
             {
                 auto& face = mData.mDraft.mFace;
                 const auto it = std::ranges::find(mData.mHair, face.mHair, &RaceChoice::mId);
-                toggle("_style", it == mData.mHair.end() ? mView->string("_bald") : it->mName,
-                    [this](int step) { choose(true, step); });
-                if (it != mData.mHair.end())
-                {
-                    if (!it->mFixed)
-                        slider(mView->string("_length"), face.mHairLength,
-                            [this](float v) { mData.mDraft.mFace.mHairLength = v; });
-                    constexpr std::array colours{ "_red", "_green", "_blue" };
-                    for (std::size_t i = 0; i < colours.size(); ++i)
-                        slider(mView->string(colours[i]), face.mHairColour[i] / 255.f, [this, i](float v) {
-                            mData.mDraft.mFace.mHairColour[i] = static_cast<std::uint8_t>(std::lround(v * 255.f));
-                        });
-                }
-                button(mView->string("_undo"), [this] { undo(); });
+                const bool hair = it != mData.mHair.end();
+                const bool colour = hair && !it->mFixedColour;
+                toggle(mView->string("_style"), hair ? it->mName : mView->string("_bald"),
+                    [this](int step) { choose(true, step); }, !mData.mHair.empty());
+                const auto& palette = mData.mColours;
+                const auto match = std::ranges::find(palette, face.mHairColour, &HairColour::mRgb);
+                std::string value;
+                if (colour)
+                    value = match == palette.end() ? recordWord(mView->string("_customclass"), "Custom") : match->mName;
+                const int index = static_cast<int>(match - palette.begin());
+                toggle(mColour, std::move(value), [this, index](int step) {
+                    const int size = static_cast<int>(mData.mColours.size());
+                    const int next = index == size ? (step > 0 ? 0 : size - 1) : (index + step + size) % size;
+                    edit([&] { mData.mDraft.mFace.mHairColour = mData.mColours[next].mRgb; });
+                }, colour && !palette.empty());
+                constexpr std::array channels{ "_red", "_green", "_blue" };
+                for (std::size_t i = 0; i < channels.size(); ++i)
+                    slider(mView->string(channels[i]), face.mHairColour[i] / 255.f, [this, i](float v) {
+                        mData.mDraft.mFace.mHairColour[i] = static_cast<std::uint8_t>(std::lround(v * 255.f));
+                    }, colour);
+                slider(mView->string("_length"), face.mHairLength,
+                    [this](float v) { mData.mDraft.mFace.mHairLength = v; }, hair);
             }
 
             void faceOptions()
@@ -325,20 +339,20 @@ namespace Oblivion::Ui
                     });
                     return;
                 }
-                toggle("_gender", mData.genderName(), [this](int step) {
+                toggle(mView->string("_gender"), mData.genderName(), [this](int step) {
                     edit([&] {
                         mData.select(world(), step, true);
                         mData.flipGender(mControls);
                     });
                 });
-                toggle("_race", mData.mDraft.mRace->mFullName, [this](int step) {
+                toggle(mView->string("_race"), mData.mDraft.mRace->mFullName, [this](int step) {
                     edit([&] { mData.select(world(), step, false); });
                 });
                 button(mFace, [this] { show(Page::Face); });
                 button(mView->string("_hair"), [this] { show(Page::Hair); });
                 const auto eye = std::ranges::find(mData.mEyes, mData.mDraft.mFace.mEyes, &RaceChoice::mId);
-                toggle("_eyes", eye == mData.mEyes.end() ? mView->string("_none") : eye->mName,
-                    [this](int step) { choose(false, step); });
+                toggle(mView->string("_eyes"), eye == mData.mEyes.end() ? mView->string("_none") : eye->mName,
+                    [this](int step) { choose(false, step); }, mData.mEyes.size() > 1);
                 button(mView->string("_skills"), [this] {
                     Environment::get().getWindowManager()->interactiveMessageBox(mData.description(world()),
                         { mView->string("_ok") }, false, 0);
@@ -486,6 +500,10 @@ namespace Oblivion::Ui
                 if (auto stream = menus.mVfs->find(VFS::Path::NormalizedView("facegen/si.ctl")))
                     mControls = ESM4::loadFaceGenControls(*stream);
                 mFace = mView->string("_complexion");
+                mColour = mView->string("_hair");
+                const RecordLabels words{ *Environment::get().getESMStore() };
+                if (const auto label = words.reply(0x48969, "Color"); !label.empty() && mColour.ends_with(':'))
+                    mColour.insert(mColour.size() - 1, " " + label);
                 for (const auto& axis : mControls.mGroups[0])
                     if (const auto name = feature(axis.mName); Misc::StringUtils::ciEqual(name, "Face"))
                     {
@@ -563,6 +581,8 @@ namespace Oblivion::Ui
                     const auto name = tile(entry.mKind, i);
                     mView->set(name, "listindex", index);
                     mView->set(name, "user2", entry.mLabel);
+                    if (entry.mKind != Kind::Button)
+                        mView->set(name, "user13", entry.mClick || entry.mSlide ? 2 : 1);
                     if (entry.mKind != Kind::Slider)
                         mView->set(name, "user6", entry.mValue);
                     else

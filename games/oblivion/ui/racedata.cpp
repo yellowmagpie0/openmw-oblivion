@@ -62,6 +62,22 @@ namespace Oblivion::Ui
     void RaceData::start(MWWorld::World& world)
     {
         const auto& store = world.getStore();
+        // CNAM indexes the named sHairColor settings. The RGB triples
+        // live in NPC_ HCLR records. Read a matching example per slot so
+        // overrides of either source also reach the editor.
+        static constexpr std::array examples{ 0x34df, 0x2e99, 0x2e96, 0x1fc54, 0x34d6, 0x2e94, 0x55c6, 0x34c8,
+            0x2e95, 0x91f5, 0x55c3, 0x1144, 0xfcd, 0x34c2, 0x97a5, 0x34db };
+        mColours.clear();
+        for (unsigned i = 0; i < examples.size(); ++i)
+        {
+            const auto* npc = store.search<ESM4::Npc>(ESM::FormKey::content("Oblivion.esm", examples[i]));
+            if (!npc || (npc->mFlags & ESM4::Rec_Deleted))
+                continue;
+            auto name = textSetting(store, "sHairColor" + std::to_string(i));
+            const auto& colour = npc->mHairColour;
+            if (!name.empty())
+                mColours.push_back({ i, std::move(name), { colour.red, colour.green, colour.blue } });
+        }
         const auto& player = *world.getPlayerPtr().get<ESM::NPC>()->mBase;
         mRaces.clear();
         const auto& races = store.get<ESM4::Race>();
@@ -92,8 +108,19 @@ namespace Oblivion::Ui
                 }
             if (mDraft.mFace.mHair.isNull())
                 mDraft.mFace.mHair = contentId(world, mDraft.mRace->mDefaultHair[mDraft.mFemale]);
+            defaultColour();
         }
         refresh(world);
+    }
+
+    void RaceData::defaultColour()
+    {
+        if (const auto index = mDraft.mRace->mDefaultHairColour)
+        {
+            const auto it = std::ranges::find(mColours, *index, &HairColour::mIndex);
+            if (it != mColours.end())
+                mDraft.mFace.mHairColour = it->mRgb;
+        }
     }
 
     void RaceData::refresh(MWWorld::World& world)
@@ -105,7 +132,7 @@ namespace Oblivion::Ui
         for (const auto id : race.mHairChoices)
         {
             const auto* record = store.get<ESM4::Hair>().search(id);
-            // HAIR bit 0 enables player use. Bits 1/2 exclude male/female.
+            // Bits 1/2 exclude male/female. Bit 3 fixes colour, not length.
             if (record && (record->mData.flags & 1) && !(record->mData.flags & (mDraft.mFemale ? 4 : 2))
                 && !record->mFullName.empty())
                 mHair.push_back({ contentId(world, id), record->mFullName, (record->mData.flags & 8) != 0 });
@@ -136,6 +163,7 @@ namespace Oblivion::Ui
             const int count = static_cast<int>(mRaces.size());
             const auto pos = std::ranges::find(mRaces, mDraft.mRace) - mRaces.begin();
             mDraft.mRace = mRaces.at((pos + count + step) % count);
+            defaultColour();
         }
         mDraft.mFace.mHair = contentId(world, mDraft.mRace->mDefaultHair[mDraft.mFemale]);
         mDraft.mFace.mEyes = {};

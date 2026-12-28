@@ -4,6 +4,8 @@
 #include <games/oblivion/rules/facegen.hpp>
 #include <components/esm3/loadnpc.hpp>
 
+#include <array>
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -24,7 +26,14 @@ namespace Oblivion::Ui
     {
         ESM::FormKey mId;
         std::string mName;
-        bool mFixed = false;
+        bool mFixedColour = false;
+    };
+
+    struct HairColour
+    {
+        unsigned mIndex;
+        std::string mName;
+        std::array<std::uint8_t, 3> mRgb;
     };
 
     struct RaceDraft
@@ -56,10 +65,12 @@ namespace Oblivion::Ui
 
         RaceDraft mDraft;
         std::vector<RaceChoice> mHair;
+        std::vector<HairColour> mColours;
         std::vector<RaceChoice> mEyes;
         std::vector<const ESM4::Race*> mRaces;
 
     private:
+        void defaultColour();
         void copyTraits(const ESM4::Npc& npc, MWWorld::World& world);
     };
 }
