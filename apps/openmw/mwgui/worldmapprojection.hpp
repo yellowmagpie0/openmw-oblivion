@@ -75,12 +75,13 @@ namespace MWGui
         return { std::max(1, static_cast<int>(std::lround(map.height * cropped / bottom))), cropped };
     }
 
-    // WRLD describes a north-up image in TES4 exterior cell coordinates.
+    // WRLD names the corner cells of a north-up image, including both
+    // endpoints. The north and east edges lie beyond the last cell origin.
     inline osg::Vec2f projectWorldMap(const ESM4::World::Map& map, float x, float y)
     {
         constexpr float cellSize = Constants::ESM4CellSizeInUnits;
-        return { (x / cellSize - map.NWcellX) / (map.SEcellX - map.NWcellX) * map.width,
-            (map.NWcellY - y / cellSize) / (map.NWcellY - map.SEcellY) * map.height };
+        return { (x / cellSize - map.NWcellX) / (map.SEcellX + 1 - map.NWcellX) * map.width,
+            (map.NWcellY + 1 - y / cellSize) / (map.NWcellY + 1 - map.SEcellY) * map.height };
     }
 
     inline std::optional<osg::Vec2f> unprojectWorldMap(const ESM4::World::Map& map, float x, float y)
@@ -88,8 +89,8 @@ namespace MWGui
         if (!hasWorldMapBounds(map) || !(x >= 0 && x < map.width && y >= 0 && y < map.height))
             return std::nullopt;
         constexpr float cellSize = Constants::ESM4CellSizeInUnits;
-        return osg::Vec2f((map.NWcellX + x / map.width * (map.SEcellX - map.NWcellX)) * cellSize,
-            (map.NWcellY - y / map.height * (map.NWcellY - map.SEcellY)) * cellSize);
+        return osg::Vec2f((map.NWcellX + x / map.width * (map.SEcellX + 1 - map.NWcellX)) * cellSize,
+            (map.NWcellY + 1 - y / map.height * (map.NWcellY + 1 - map.SEcellY)) * cellSize);
     }
 }
 #endif

@@ -72,13 +72,13 @@ TEST(OblivionMapTravel, OneWaypointMovesAcrossWorldspacesWithoutReplacingCellNot
 TEST(OblivionMapTravel, WaypointUsesAtlasCoordinatesAndRejectsClicksOutsideTheImage)
 {
     ESM4::World::Map map{ 2055, 1830, -59, 47, 59, -58, 0, 0, 0 };
-    for (osg::Vec2f pos : { osg::Vec2f(-59 * 4096, 47 * 4096), osg::Vec2f(-87.5f, 62.25f),
-             osg::Vec2f(58 * 4096, -57 * 4096) })
+    for (osg::Vec2f pos : { osg::Vec2f(-59 * 4096, 48 * 4096), osg::Vec2f(-87.5f, 62.25f),
+             osg::Vec2f(58 * 4096, -57 * 4096), osg::Vec2f(59.75f * 4096, -57.75f * 4096) })
     {
         const auto click = MWGui::projectWorldMap(map, pos.x(), pos.y());
         const auto resolved = MWGui::unprojectWorldMap(map, click.x(), click.y());
         ASSERT_TRUE(resolved);
-        // Sub-unit tolerance for a float round trip across a 118-cell world.
+        // Sub-unit tolerance for a float round trip across a 119-cell world.
         EXPECT_NEAR(resolved->x(), pos.x(), 0.1f);
         EXPECT_NEAR(resolved->y(), pos.y(), 0.1f);
     }
@@ -117,12 +117,30 @@ TEST(OblivionMapTravel, ProvinceMapProjectsNorthUpAcrossTheAuthoredBounds)
     EXPECT_FALSE(MWGui::hasWorldMapBounds(map));
     map = { 2055, 1830, -59, 47, 59, -58 };
     ASSERT_TRUE(MWGui::hasWorldMapBounds(map));
-    EXPECT_EQ(MWGui::projectWorldMap(map, -59 * 4096.f, 47 * 4096.f), osg::Vec2f(0, 0));
-    EXPECT_EQ(MWGui::projectWorldMap(map, 59 * 4096.f, -58 * 4096.f), osg::Vec2f(2055, 1830));
-    EXPECT_EQ(MWGui::projectWorldMap(map, 0, -5.5f * 4096), osg::Vec2f(1027.5f, 915));
+    EXPECT_EQ(MWGui::projectWorldMap(map, -59 * 4096.f, 48 * 4096.f), osg::Vec2f(0, 0));
+    EXPECT_EQ(MWGui::projectWorldMap(map, 60 * 4096.f, -58 * 4096.f), osg::Vec2f(2055, 1830));
+    EXPECT_EQ(MWGui::projectWorldMap(map, 0.5f * 4096, -5 * 4096), osg::Vec2f(1027.5f, 915));
+    EXPECT_GT(MWGui::projectWorldMap(map, -59 * 4096.f, 47 * 4096.f).y(), 0);
+    EXPECT_LT(MWGui::projectWorldMap(map, 59 * 4096.f, -58 * 4096.f).x(), map.width);
     EXPECT_LT(MWGui::projectWorldMap(map, -60 * 4096.f, 0).x(), 0);
     EXPECT_NEAR(MWGui::worldMapTextureBottom(map, 2048, 2048), 1830.f / 2055, 0.0001f);
     EXPECT_EQ(MWGui::worldMapTextureBottom(map, 2048, 1024), 1.f);
     map.SEcellY = map.NWcellY;
     EXPECT_FALSE(MWGui::hasWorldMapBounds(map));
+}
+
+TEST(OblivionMapTravel, ProvinceMapTracksTheOriginalScrollAcrossCyrodiil)
+{
+    const ESM4::World::Map map{ 2055, 1830, -59, 47, 59, -58 };
+    const auto exit = MWGui::projectWorldMap(map, 47073, 82958);
+    // Artwork displacement from the sewer exit in 720p captures at XML zoom 200.
+    // Allow two pixels for texture sampling and integer viewport positioning.
+    const auto check = [&](float x, float y, float dx, float dy) {
+        const auto delta = (MWGui::projectWorldMap(map, x, y) - exit) * 1.5f;
+        EXPECT_NEAR(delta.x(), dx, 2.f);
+        EXPECT_NEAR(delta.y(), dy, 2.f);
+    };
+    check(66239, -31943, 121, 727); // Bravil
+    check(116218, 96940, 437, -88); // Cheydinhal
+    check(-146938, -27082, -1228, 696); // Kvatch
 }
