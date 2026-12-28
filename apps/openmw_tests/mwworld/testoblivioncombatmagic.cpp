@@ -9,6 +9,8 @@
 #include <components/esm3/loadbook.hpp>
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include <games/oblivion/ui/effecttext.hpp>
+#include <games/oblivion/rules/crafting.hpp>
+#include <components/esm3/loadmgef.hpp>
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
 #include "games/oblivion/world/magicitems.hpp"
 #include <games/oblivion/mechanics/spellrules.hpp>
@@ -267,6 +269,30 @@ namespace
         if (!value) throw std::runtime_error("missing fixture spell");
         return MWWorld::describeOblivionSpell(fixture.mStore, *value, {5, 5, 5, 5, 5, 5}, 50);
     }
+}
+
+TEST(OblivionCombatMagicStore, DescribesLegacyPoisonAndMixedPotionsWithTheLoadedEffectTerms)
+{
+    Fixture fixture;
+    const auto data = bytes(0x01000871u) + bytes(12.f) + bytes(8u) + bytes(2u) + bytes(-1) + std::string(44, '\0');
+    fixture.load("oblivion.esm", {}, { healingEffect(),
+        record(ESM4::REC_MGEF, 0x188d, sub(ESM::fourCC("EDID"), std::string("DGHE\0", 5))
+            + sub(ESM::fourCC("FULL"), std::string("Harm\0", 5)) + sub(ESM::fourCC("DATA"), data)) });
+    Oblivion::Ui::EffectLabels labels;
+    labels.mRanges[ESM4::SpellEffect::Self] = "Drinker";
+    labels.mOn = "on";
+    labels.mFor = "for";
+    labels.mPoints = { "point", "points" };
+    labels.mSeconds[1] = "seconds";
+    ESM::EffectList old;
+    old.populate({ { ESM::MagicEffect::DamageHealth, {}, {}, 0, 0, 5, 1, 1 } });
+    auto effects = ESM4::readCraftedEffects(old);
+    ASSERT_EQ(effects.size(), 1u);
+    EXPECT_EQ(labels.describePotion(fixture.mStore, effects), "Harm 1 point for 5 seconds");
+    effects.push_back({ ESM::fourCC("REHE"), 3, 0, 0, ESM4::SpellEffect::Self, ESM4::AV::Health, {} });
+    const auto restored = ESM4::readCraftedEffects(ESM4::storeCraftedEffects(effects));
+    EXPECT_EQ(labels.describePotion(fixture.mStore, restored),
+        "Harm 1 point for 5 seconds on Drinker\nRestore Health 3 points on Drinker");
 }
 
 TEST(OblivionCombatMagicStore, DisplaysTutorialHealingWithWinningNativeCostSettings)

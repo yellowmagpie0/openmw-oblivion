@@ -357,6 +357,38 @@ namespace Oblivion::Ui
         return lines;
     }
 
+    static bool appliesToDrinker(const MWWorld::ESMStore& store, std::span<const ESM4::SpellEffect> effects)
+    {
+        // Purely hostile mixtures coat the weapon. A mixed potion
+        // applies every effect to the drinker, including side effects.
+        const auto hostile = [&](const ESM4::SpellEffect& effect) {
+            if (effect.mScriptEffect)
+                return (effect.mScriptEffect->mFlags.value_or(0) & 1) != 0;
+            const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
+            return setting && setting->mData && (setting->mData->mFlags & ESM4::EffectProfile::Hostile);
+        };
+        return !std::ranges::all_of(effects, hostile);
+    }
+
+    std::string EffectLabels::describePotion(const MWWorld::ESMStore& store, std::span<const ESM4::SpellEffect> effects) const
+    {
+        std::string result;
+        const bool range = appliesToDrinker(store, effects);
+        for (const auto& effect : effects)
+        {
+            const auto* definition = MWWorld::oblivionWeaponEffect(store, effect.mId);
+            if (!definition || (definition->mFlags & ESM4::Rec_Deleted))
+                continue;
+            const auto text = describe(store, *definition, effect, range);
+            if (text.empty())
+                continue;
+            if (!result.empty())
+                result += '\n';
+            result += text;
+        }
+        return result;
+    }
+
     std::vector<EffectLine> EffectPopup::describe(const MWWorld::Ptr& item) const
     {
         auto& world = *MWBase::Environment::get().getWorld();
@@ -402,19 +434,9 @@ namespace Oblivion::Ui
         if (store.get<ESM4::Book>().search(native) || store.get<ESM4::Armor>().search(native)
             || store.get<ESM4::Clothing>().search(native))
             return describe(effects, Details::Spell);
-        if (store.get<ESM4::Potion>().search(id) || store.get<ESM::Potion>().search(id))
-        {
-            // Purely hostile mixtures coat the weapon. A mixed potion
-            // applies every effect to the drinker, including side effects.
-            const auto hostile = [&](const ESM4::SpellEffect& effect) {
-                if (effect.mScriptEffect)
-                    return (effect.mScriptEffect->mFlags.value_or(0) & 1) != 0;
-                const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
-                return setting && setting->mData && (setting->mData->mFlags & ESM4::EffectProfile::Hostile);
-            };
-            if (!std::ranges::all_of(effects, hostile))
-                return describe(effects, Details::Spell);
-        }
+        if ((store.get<ESM4::Potion>().search(id) || store.get<ESM::Potion>().search(id))
+            && appliesToDrinker(store, effects))
+            return describe(effects, Details::Spell);
         return describe(effects);
     }
 

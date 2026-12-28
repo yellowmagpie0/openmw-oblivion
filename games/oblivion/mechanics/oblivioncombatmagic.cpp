@@ -4,6 +4,7 @@
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/ui/effecttext.hpp>
+#include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
@@ -170,13 +171,10 @@ namespace MWWorld
 
     namespace SpellRules
     {
-        constexpr std::array sAttributeNames{ "Strength", "Intelligence", "Willpower", "Agility",
-            "Speed", "Endurance", "Personality", "Luck" };
-
         const ESM4::EffectSetting* resolvePilgrimsGrace(const ESMStore& store, const ESM4::Spell& spell)
         {
             if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
-                || spell.mData->mType != ESM4::SpellData::Power || spell.mData->mCost != 0 || spell.mEffects.empty() || spell.mEffects.size() > sAttributeNames.size())
+                || spell.mData->mType != ESM4::SpellData::Power || spell.mData->mCost != 0 || spell.mEffects.empty() || spell.mEffects.size() > ESM4::AV::AttributeCount)
                 return nullptr;
             const auto* definition = ingredientEffectDefinition(store, ESM::fourCC("FOAT"));
             if (!definition || !definition->mData)
@@ -185,7 +183,7 @@ namespace MWWorld
             if (!ESM4::EffectProfile::matchesRestoration(data, ESM4::EffectProfile::FortifyAttribute, 0))
                 return nullptr;
 
-            std::array<bool, sAttributeNames.size()> seen{};
+            std::array<bool, ESM4::AV::AttributeCount> seen{};
             for (const auto& effect : spell.mEffects)
             {
                 if (effect.mId != ESM::fourCC("FOAT") || effect.mRange != ESM4::SpellEffect::Self || effect.mArea != 0 || effect.mScriptEffect
@@ -212,7 +210,7 @@ namespace MWWorld
                 || !scripted.mDuration || !scripted.mScriptEffect || !scripted.mScriptEffect->mScript.isContent())
                 return nullptr;
 
-            std::array<bool, sAttributeNames.size()> seen{};
+            std::array<bool, ESM4::AV::AttributeCount> seen{};
             for (std::size_t i = 1; i < spell.mEffects.size(); ++i)
             {
                 const auto& effect = spell.mEffects[i];
@@ -656,44 +654,17 @@ namespace MWWorld
 
     std::string describeOblivionPotion(MWBase::World& world, const ConstPtr& item)
     {
-        if (item.getCellRef().getRefId().is<ESM::GeneratedRefId>())
+        const auto& store = world.getStore();
+        const auto& id = item.getCellRef().getRefId();
+        if (id.is<ESM::GeneratedRefId>())
         {
-            const auto* generated = world.getStore().get<ESM::Potion>().search(item.getCellRef().getRefId());
-            if (generated && generated->mData.mFlags == ESM::Potion::OblivionPoison
-                && generated->mEffects.mList.size() == 1)
-            {
-                const auto& effect = generated->mEffects.mList.front().mData;
-                if (effect.mEffectID == ESM::MagicEffect::DamageHealth && effect.mMagnMin == effect.mMagnMax)
-                    return "Poison: Damage Health " + std::to_string(effect.mMagnMin)
-                        + " pt for " + std::to_string(effect.mDuration) + "s";
-            }
+            if (const auto* generated = store.get<ESM::Potion>().search(id))
+                return Oblivion::Ui::effectLabels(world)->describePotion(
+                    store, ESM4::readCraftedEffects(generated->mEffects));
         }
-        const auto* potion = world.getStore().get<ESM4::Potion>().search(item.getCellRef().getRefId());
-        if (!potion) return {};
-        if (const auto effect = resolveSharedPotionEffect(world.getStore(), *potion))
-            return std::string(effect->mName) + " for " + std::to_string(effect->mDuration) + "s on Self";
-        if (resolvePotionLight(world.getStore(), *potion))
-        {
-            const auto& light = potion->mEffects.front();
-            return "Light " + std::to_string(light.mMagnitude) + " ft for " + std::to_string(light.mDuration)
-                + "s on Self";
-        }
-        if (!resolveOblivionPotionAttributes(world.getStore(), *potion)) return {};
-        std::ostringstream result;
-        for (const auto& effect : potion->mEffects)
-        {
-            if (result.tellp() > 0) result << "\n";
-            if (effect.mId == ESM::fourCC("DRAT"))
-                result << "Drain " << sAttributeNames[effect.mActorValue];
-            else if (effect.mId == ESM::fourCC("FOAT"))
-                result << "Fortify " << sAttributeNames[effect.mActorValue];
-            else
-                result << "Restore Fatigue";
-            result << " " << effect.mMagnitude << (effect.mMagnitude == 1 ? " pt" : " pts");
-            if (effect.mDuration) result << " for " << effect.mDuration << "s";
-            result << " on Self";
-        }
-        return result.str();
+        else if (const auto* potion = store.get<ESM4::Potion>().search(id))
+            return Oblivion::Ui::effectLabels(world)->describePotion(store, potion->mEffects);
+        return {};
     }
 
     std::optional<ESM4::AV::Id> SpellRules::elementalResistance(std::uint32_t effect)

@@ -9,6 +9,7 @@
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -45,6 +46,8 @@ namespace Oblivion::Ui
             const ESM4::SpellEffect& effect) const;
         std::string describe(const MWWorld::ESMStore& store, const ESM4::EffectSetting& definition,
             const ESM4::SpellEffect& effect, bool range) const;
+
+        std::string describePotion(const MWWorld::ESMStore& store, std::span<const ESM4::SpellEffect> effects) const;
 
         std::string describe(std::string text, const ESM4::SpellEffect& effect, unsigned flags, bool range,
             std::string_view lock = {}) const
