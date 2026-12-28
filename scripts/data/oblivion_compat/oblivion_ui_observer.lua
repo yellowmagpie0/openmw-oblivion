@@ -391,6 +391,11 @@ function ui.grate(step, frame)
     if frame % 2 == 0 and not (self.cell and self.cell.isExterior) then
         local blocked = step == 1 and frame > 152 and self.position.y > 1687 and self.position.y < 1704
         print('Gate act ' .. (blocked and 'activate' or 'walk'))
+        -- The open upper tunnel meets a raised channel grate. A stride
+        -- can end below its lip instead of stepping onto the grating.
+        local p = self.position
+        local below = step == 5 and p.x > 718 and p.x < 746 and p.z < 6880
+        print('Channel act ' .. (below and 'jump' or 'run'))
     end
 end
 

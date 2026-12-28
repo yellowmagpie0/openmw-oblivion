@@ -415,6 +415,7 @@ def escort(segment, a):
         steps.insert(0, RESPONSE)
     if segment == 67:
         a[29]["actions"].append(branch("Gate act", 30, activate=[key("space"), sleep(1.8)], walk=[sleep(.001)]))
+        a[30]["actions"].append(branch("Channel act", 30, jump=[key("e"), sleep(.8)], run=[sleep(.001)]))
         a[71]["timeout_seconds"] = 180
         a[72]["timeout_seconds"] = 260
         # F5 can finish before SDL reports key release. Anchor the receipt
