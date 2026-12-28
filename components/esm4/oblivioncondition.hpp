@@ -30,7 +30,7 @@ namespace ESM4::OblivionCondition
     };
 
     // Evaluation uses the existing package lookup labels, including legacy aliases.
-    // Parameter masks follow xEdit TES4 wbConditionFunctions independently of callback support.
+    // Parameter masks follow xEdit TES4 wbConditionFunctions except where noted.
     inline constexpr Function Functions[]{
         { FUN_GetDistance, "GetDistance", First },
         { FUN_GetLocked, "GetLocked", Numeric },
@@ -190,7 +190,9 @@ namespace ESM4::OblivionCondition
         { FUN_IsInInterior, "IsInInterior", Numeric },
         { FUN_IsWaterObject, "IsWaterObject", Numeric },
         { FUN_IsActorUsingATorch, "IsActorUsingATorch", Numeric },
-        { FUN_GetInWorldspace, "GetInWorldspace", Numeric },
+        // SE04Shell and SE06 pass the Palace Grounds WRLD in the first
+        // parameter. Resolve that reference even with a shifted master.
+        { FUN_GetInWorldspace, "GetInWorldspace", First },
         { FUN_GetPCMiscStat, "GetPCMiscStat", Numeric },
         { FUN_GetNoRumors, "GetNoRumors", Numeric },
         { FUN_IsRidingHorse, "IsRidingHorse", Numeric },

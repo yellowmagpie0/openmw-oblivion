@@ -29,6 +29,11 @@ TEST(Tes4FormIdFieldsTest, FindsPackedConditionReferencesByFunctionSignature)
     data[8] = 59; // GetStageDone: quest plus numeric stage
     EXPECT_EQ(ESM4::findFormIdOffsets(ESM::fourCC("QUST"), ESM::fourCC("CTDA"), data),
         (std::vector<std::size_t>{ 12 }));
+
+    put(data, 8, 310); // GetInWorldspace on a quest target in SE04Shell and SE06
+    put(data, 12, 0x122e5); // SENSPalace
+    EXPECT_EQ(ESM4::findFormIdOffsets(ESM::fourCC("QUST"), ESM::fourCC("CTDA"), data),
+        (std::vector<std::size_t>{ 12 }));
 }
 
 TEST(Tes4FormIdFieldsTest, DoesNotMisclassifyNumericConditionParameters)
@@ -108,7 +113,7 @@ TEST(Tes4FormIdFieldsTest, EveryNativeAndExtendedConditionKeepsItsRelocationSign
     std::array<unsigned, 65536> expected{};
     for (unsigned id : { 1, 27, 32, 42, 43, 44, 45, 47, 53, 56, 58, 59, 66, 67, 68, 69, 71, 72, 73, 74, 76, 79,
             84, 99, 122, 129, 130, 132, 136, 149, 161, 162, 163, 172, 180, 182, 193, 195, 197, 199, 201, 214,
-            223, 224, 228, 246, 278, 288, 1107, 1122, 2213, 2214, 2215, 2216, 2217, 2218, 2219, 2220, 2221, 2222,
+            223, 224, 228, 246, 278, 288, 310, 1107, 1122, 2213, 2214, 2215, 2216, 2217, 2218, 2219, 2220, 2221, 2222,
             2223, 2224, 2225, 2226, 2227, 2228, 2229, 2230, 2231, 2232, 2233 })
         expected[id] = 1;
     for (unsigned id : { 60, 230, 280 })
