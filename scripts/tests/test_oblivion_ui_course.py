@@ -71,6 +71,20 @@ class OblivionUiCourseTest(unittest.TestCase):
         for diagnostic in ("text overlap", "text overflow", "missing image"):
             self.assertIn("TES4 UI " + diagnostic, self.course_data["forbidden_log"])
 
+    def test_class_tutorial_is_acknowledged_before_selecting_warrior(self):
+        actions = self.course_data["actions"]
+        shots = {a.get("name"): i for i, a in enumerate(actions) if a["type"] == "screenshot"}
+        approach = shots["baurus-approach.png"]
+        self.assertIn("Joined final assassin defeated", actions[approach - 5]["pattern"])
+        self.assertIn("Baurus activation aim", actions[approach - 4]["from_log"]["pattern"])
+        self.assertIn("Native dialogue menu:", actions[approach + 1]["pattern"])
+        prompt = shots["class-tutorial.png"]
+        menu = shots["segment62-native-class-menu.png"]
+        selected = shots["segment62-warrior-selected.png"]
+        self.assertIn("01e723 stage=84", actions[prompt - 2]["pattern"])
+        self.assertEqual([a["value"] for a in actions[prompt:menu] if a["type"] == "key"], ["Return"])
+        self.assertEqual([a["value"] for a in actions[menu:selected] if a["type"] == "key"], ["End", "Up"])
+
     def test_all_segments_and_alternate_patrol_are_checked(self):
         gates = [a.get("pattern", "") for a in self.course_data["actions"]]
         segments = [int(m[1]) for p in gates if (m := re.fullmatch(r"Escape outer segment (\d+) ready", p))]

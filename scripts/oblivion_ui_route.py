@@ -364,14 +364,18 @@ def baurus(a):
     def reply(n):
         return [wait(DIALOGUE, 95, fresh=True), sleep(.72), snap(f"baurus-{n}"), key("Return")]
 
-    result = a[:6]
+    # After the fight Baurus sometimes stops on the far side of the
+    # fallen assassin. Face him and step into greeting range.
+    result = [*a[:5], aim("Baurus activation"), sleep(.35), hold("w", .86), sleep(2),
+              snap("baurus-approach"), a[5]]
     for i in range(6, 35, 6):
         result.extend(reply(i))
         if i < 30:
             result.append(a[i + 5])
-    # The class list is already active. Baurus resumes speaking automatically
-    # when closing it. The player does not have to reactivate him.
-    result.extend([*a[35:38], key("End"), sleep(.6), key("Up"), sleep(.7), a[130],
+    # MQ01 opens a quest update on top of the class list. Acknowledge it
+    # before moving the selection. Baurus resumes after the class is chosen.
+    result.extend([a[35], wait(TUTORIAL + "84", 20), a[36], snap("class-tutorial"), *DISMISS,
+                   a[37], key("End"), sleep(.6), key("Up"), sleep(.7), a[130],
                    key("Return"), *a[132:136], a[155]])
     for i in range(156, 173, 6):
         result.extend(reply(i))
