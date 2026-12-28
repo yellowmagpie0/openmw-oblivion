@@ -248,6 +248,14 @@ if segment == 24 then
 end
 """
         program += """
+local southRat = {position=vec(121,3633,-257)}
+local northRat = {position=vec(-142,4367,-256)}
+player.position = vec(-160,3382,-258)
+assert(ui.ratGoal(14, northRat, 985).y > 3910)
+local post = ui.ratGoal(14, southRat, 377)
+assert(post.x < 0 and post.y > 3665 and post.y < 3910)
+player.position = vec(-118,3900,-258)
+assert(ui.ratGoal(14, southRat, 358).y == southRat.position.y)
 local start = vec(-300, 3430, -258)
 player.position = vec(-42, 4207, -256)
 local opening = ui.westApproach(1, start)
