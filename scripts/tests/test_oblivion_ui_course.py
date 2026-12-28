@@ -195,6 +195,16 @@ class OblivionUiCourseTest(unittest.TestCase):
                          ["Return", "dpad_right", "dpad_right"])
         self.assertEqual(actions[apparel + 1]["value"], "a")
 
+    def test_late_bow_lesson_does_not_consume_the_gear_checkpoint(self):
+        actions = self.course_data["actions"]
+        potion = next(i for i, a in enumerate(actions) if "Joined potion healed" in a.get("pattern", ""))
+        save = next(i for i, a in enumerate(actions) if i > potion and a.get("value") == "F5")
+        check = actions[save - 1]
+        self.assertIn("UI response", check["pattern"])
+        self.assertIn({"type": "key", "value": "Return"}, check["cases"]["continue"])
+        for state in ("fight", "heal"):
+            self.assertEqual([a["type"] for a in check["cases"][state]], ["sleep"])
+
     def test_substructure_rat_is_reacquired_after_short_steps(self):
         loop, = [a for a in walk(self.course_data["actions"])
                  if a["type"] == "repeat_until_log" and "Substructure first rat dead" in a["pattern"]]
