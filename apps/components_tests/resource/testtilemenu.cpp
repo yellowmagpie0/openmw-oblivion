@@ -1,3 +1,4 @@
+#include <games/oblivion/ui/bookmarkup.hpp>
 #include <games/oblivion/ui/controllericon.hpp>
 #include <games/oblivion/ui/controllertext.hpp>
 #include <games/oblivion/ui/effectterms.hpp>
@@ -25,6 +26,17 @@
 namespace
 {
     using Oblivion::Ui::TileMenu;
+
+    TEST(OblivionBooks, RepairMarkupWithoutChangingTextOrSwallowingTheFollowingTag)
+    {
+        using Oblivion::Ui::normalizeBookMarkup;
+        EXPECT_EQ(normalizeBookMarkup("<<font face=5>"), "<font face=5>");
+        EXPECT_EQ(normalizeBookMarkup("<DIV align=\"left>"), "<DIV align=\"left\">");
+        EXPECT_EQ(normalizeBookMarkup("<font color=“753B21”\r\n<div align='center'>"),
+            "<font color=\"753B21\"\r\n><div align='center'>");
+        const std::string original = "<div align=\"center\">“a” 'b'\r\n<BR><img src=\"a b.dds\"></div>";
+        EXPECT_EQ(normalizeBookMarkup(original), original);
+    }
 
     TEST(OblivionItemRatings, WeightUsesATenthWithoutTrailingZeroes)
     {

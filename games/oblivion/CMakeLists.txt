@@ -409,6 +409,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/reading.cpp
         ui/booklayout.hpp
         ui/booklayout.cpp
+        ui/bookmarkup.hpp
         ui/dialogs.hpp
         ui/paneldialog.hpp
         ui/preferences.hpp

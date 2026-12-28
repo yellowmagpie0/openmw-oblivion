@@ -1,4 +1,5 @@
 #include "booklayout.hpp"
+#include "bookmarkup.hpp"
 #include "tileview.hpp"
 
 #include <apps/openmw/mwgui/bookrules.hpp>
@@ -190,7 +191,7 @@ namespace Oblivion::Ui
 
             BookLayout layout(const std::string& markup)
             {
-                Parser parser(markup, false, true);
+                Parser parser(normalizeBookMarkup(markup), false, true);
                 for (;;)
                 {
                     const auto event = parser.next();
