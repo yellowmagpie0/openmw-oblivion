@@ -64,6 +64,12 @@ namespace
         return { arrow.getWidth() / 2, arrow.getHeight() / 2 };
     }
 
+    void sizeDoorIcon(MyGUI::Widget& marker, float scale)
+    {
+        const int size = std::max(1, static_cast<int>(std::round(32 * scale)));
+        marker.setSize(size, size);
+    }
+
     float localTileWidth(const MWWorld::Cell* cell)
     {
         const int worldSize = cell && cell->isExterior()
@@ -388,6 +394,7 @@ namespace MWGui
             auto* icon = marker->createWidget<MyGUI::ImageBox>(
                 "ImageBox", { 0, 0, marker->getWidth(), marker->getHeight() }, MyGUI::Align::Stretch);
             icon->setImageTexture(rules->mDoorPin);
+            marker->setUserString("MapIcon", rules->mDoorPin);
             icon->setNeedMouseFocus(false);
             return marker;
         }
@@ -1484,6 +1491,7 @@ namespace MWGui
             auto* widget = mGlobalMap->createWidget<MyGUI::ImageBox>(
                 "ImageBox", createNativeMarkerCoords(position.x(), position.y()), MyGUI::Align::Default);
             widget->setImageTexture(marker.mTexture);
+            widget->setUserString("MapIcon", marker.mTexture);
             widget->setUserString("Caption_TextOneLine", marker.mName);
             widget->setUserString("ToolTipLayout", "TextToolTipOneLine");
             if (!mEmbeddedMap)
@@ -2034,6 +2042,9 @@ namespace MWGui
         mAtlasScale = scale;
         mGlobalMapZoom = std::min(4.f, relative * scale);
         mLocalMapZoom = std::min(4.f, local * scale);
+        for (const auto* markers : { &mInteriorDoorMarkerWidgets, &mExteriorDoorMarkerWidgets, &mDoorMarkersToRecycle })
+            for (auto* marker : *markers)
+                sizeDoorIcon(*marker, scale);
         const int size = std::max(1, static_cast<int>(std::round(64 * scale)));
         mPlayerArrowLocal->setSize(size, size);
         mPlayerArrowLocal->getSubWidgetMain()->castType<MyGUI::RotatingSkin>()->setCenter(arrowCenter(*mPlayerArrowLocal));
@@ -2357,6 +2368,8 @@ namespace MWGui
 
     void MapWindow::doorMarkerCreated(MyGUI::Widget* marker)
     {
+        if (mAtlasScale > 0)
+            sizeDoorIcon(*marker, mAtlasScale);
         marker->eventMouseDrag += MyGUI::newDelegate(this, &MapWindow::onMouseDrag);
         marker->eventMouseButtonPressed += MyGUI::newDelegate(this, &MapWindow::onDragStart);
         marker->eventMouseWheel += MyGUI::newDelegate(this, &MapWindow::onMapZoomed);

@@ -206,6 +206,7 @@ namespace Oblivion::Ui
                 mView->set("mapmenu", "user1", heading());
                 mView->set("map_background", "user0", mTab);
                 mView->set("map_world_icon_paper", "visible", 1);
+                mView->set("selected_icon", "visible", 1);
                 fillJournal();
                 redraw();
                 if (previous)
@@ -278,16 +279,23 @@ namespace Oblivion::Ui
             {
                 auto* marker = mMap.mapPageMarker();
                 mView->set("map_world_icon_paper", "visible", marker ? 2 : 1);
+                mView->set("selected_icon", "visible", marker ? 2 : 1);
                 const bool travel = marker && marker->getUserString("TravelEnabled") == "true";
                 mView->set("map_world_icon_paper", "user6", travel ? 2 : 1);
                 mView->set("map_hint_a", "visible", travel && mTab == 2 ? 2 : 1);
                 if (marker)
                 {
-                    const auto pos = marker->getAbsolutePosition();
-                    mView->set("map_world_icon_paper", "user1", (pos.left + marker->getWidth() / 2) / mView->scale());
-                    mView->set("map_world_icon_paper", "user2", pos.top / mView->scale());
+                    const auto pos = marker->getAbsoluteCoord();
+                    const float scale = mView->scale();
+                    mView->set("map_world_icon_paper", "user1", pos.left / scale);
+                    mView->set("map_world_icon_paper", "user2", pos.top / scale);
                     mView->set("map_world_icon_paper", "string",
                         std::string(marker->getUserString("Caption_TextOneLine")));
+                    mView->set("selected_icon", "filename", std::string(marker->getUserString("MapIcon")));
+                    mView->set("selected_icon", "x", pos.left / scale);
+                    mView->set("selected_icon", "y", pos.top / scale);
+                    mView->set("selected_icon", "width", pos.width / scale);
+                    mView->set("selected_icon", "height", pos.height / scale);
                 }
                 mView->render(mHost->getWidth(), mHost->getHeight());
             }
@@ -368,6 +376,14 @@ namespace Oblivion::Ui
                 , mJournal(journal)
             {
                 setupLocalMap(map, *mView);
+                // The XML paper sits behind its target. The interactive map
+                // lives in a separate clipping widget, so draw its selected
+                // image once more above the paper, without a second hit box.
+                if (mView->instantiate("map_local_icon", "mapmenu", "selected_icon"))
+                {
+                    mView->set("selected_icon", "visible", 1);
+                    mView->set("selected_icon", "zoom", -1);
+                }
                 for (int i = 1; i <= 5; ++i)
                     bind("map_tabs_p" + std::to_string(i), [this, i] { changePage(i); });
                 bind("map_log_back", [this] { changePage(mTab); });
