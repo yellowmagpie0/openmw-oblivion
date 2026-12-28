@@ -150,7 +150,10 @@ namespace Oblivion::Ui
                         == mKit.mIngredients.end())
                         item = {};
                 mRecipe = mKit.mixture(mIngredients);
-                mEffects = mPopup.describe(mRecipe.mEffects, EffectPopup::Details::Spell);
+                // A poison is applied to a weapon. Its stored Self range
+                // does not describe who will receive the effect.
+                mEffects = mPopup.describe(mRecipe.mEffects,
+                    mRecipe.mPoison ? EffectPopup::Details::Effect : EffectPopup::Details::Spell);
                 mTop = 0;
                 mCount = static_cast<int>(mEffects.size());
                 if (std::ranges::all_of(mIngredients, [](const Ptr& item) { return item.isEmpty(); }))
