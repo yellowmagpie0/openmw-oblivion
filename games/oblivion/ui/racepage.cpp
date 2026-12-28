@@ -647,6 +647,9 @@ namespace Oblivion::Ui
                 : ModeWindow(menus)
                 , mReview(review)
             {
+                // The sheet has direct navigation. A must activate its
+                // selection even when a mouse cursor is still visible.
+                mDisableGamepadCursor = true;
             }
 
             bool exit() override { return false; }
