@@ -25,6 +25,17 @@ namespace Oblivion::Ui
             case MWGui::GM_SpellBuying:
             case MWGui::GM_Repair:
             case MWGui::GM_Recharge:
+            case MWGui::GM_SpellCreation:
+            case MWGui::GM_Enchanting:
+            case MWGui::GM_Alchemy:
+            case MWGui::GM_Race:
+            case MWGui::GM_Birth:
+            case MWGui::GM_Class:
+            case MWGui::GM_ClassGenerate:
+            case MWGui::GM_ClassPick:
+            case MWGui::GM_ClassCreate:
+            case MWGui::GM_Review:
+            case MWGui::GM_Levelup:
                 return true;
             default:
                 return false;
@@ -53,6 +64,7 @@ namespace Oblivion::Ui
             case MWGui::GM_Training:
             case MWGui::GM_MerchantRepair:
             case MWGui::GM_SpellBuying:
+            case MWGui::GM_SpellCreation:
             case MWGui::GM_Name:
             case MWGui::GM_Race:
             case MWGui::GM_Birth:

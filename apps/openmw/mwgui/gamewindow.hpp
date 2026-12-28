@@ -19,5 +19,7 @@ namespace MWGui
         virtual bool keyPress(MyGUI::KeyCode key, bool repeat) = 0;
         virtual bool keyRelease(MyGUI::KeyCode key) { return false; }
         virtual void cycle(bool next) {}
+
+        bool mKeepSceneColour = false;
     };
 }

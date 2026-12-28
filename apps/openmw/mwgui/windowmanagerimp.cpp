@@ -876,8 +876,12 @@ namespace MWGui
                     background = GM_None;
                 const auto tint = mMenuAssets->mMenuTint(background,
                     mRuntime->mShowingBlockingModal && !notice && !isInteractiveMessageBoxActive(), containsMode(GM_Dialogue));
-                const bool keepColour = mainmenucover || std::any_of(
-                    mRuntime->mCurrentModals.begin(), mRuntime->mCurrentModals.end(), keepsSceneColour);
+                const auto modeState = mRuntime->mGuiModeStates.find(background);
+                const auto* page = modeState != mRuntime->mGuiModeStates.end() && modeState->second.mWindows.size() == 1
+                    ? dynamic_cast<const GameWindow*>(modeState->second.mWindows.front())
+                    : nullptr;
+                const bool keepColour = mainmenucover || (page && page->mKeepSceneColour)
+                    || std::any_of(mRuntime->mCurrentModals.begin(), mRuntime->mCurrentModals.end(), keepsSceneColour);
                 world->getPostProcessor()->setMenuTint(keepColour ? osg::Vec3f() : tint);
             }
         }

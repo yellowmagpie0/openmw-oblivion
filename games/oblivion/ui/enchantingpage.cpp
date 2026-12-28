@@ -254,6 +254,8 @@ namespace Oblivion::Ui
             {
                 const auto& store = *MWBase::Environment::get().getESMStore();
                 const bool sigil = !item.isEmpty() && store.get<ESM4::SigilStone>().search(item.getCellRef().getRefId());
+                // The world stays in colour at an altar. A carried sigil stone uses the inventory tint.
+                mKeepSceneColour = !sigil;
                 if (sigil != mSigil)
                 {
                     mSigil = sigil;

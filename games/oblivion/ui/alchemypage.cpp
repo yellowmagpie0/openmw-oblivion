@@ -280,7 +280,7 @@ namespace Oblivion::Ui
                     create();
                 else if (code == Key::N && !repeat)
                     rename();
-                else if ((code == Key::Backspace || code == Key::Delete) && !repeat)
+                else if (code == Key::Delete && !repeat)
                     select(mFocus, {});
                 else
                     return false;

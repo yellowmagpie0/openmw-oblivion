@@ -835,7 +835,7 @@ namespace Oblivion::Ui
                     undo();
                 else if (key == Key::Tab && !repeat)
                     focus(mSelected == count() ? -1 : count());
-                else if ((key == Key::Backspace || key == Key::Escape) && mPage != Page::Main && !repeat)
+                else if (key == Key::Backspace && mPage != Page::Main && !repeat)
                     accept();
                 else
                     return false;
