@@ -543,6 +543,12 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(captures[-6:], [
                 "all-spells.png", "last-spell.png", "previous-spell.png",
                 "small-window.png", "restored-window.png", "hover-exit.png"])
+            popups = [a for a in actions if a.get("name") in ("last-spell.png", "previous-spell.png")]
+            for shot in popups:
+                self.assertTrue(shot["abort_on_failure"])
+                self.assertGreater(shot["wait_for_image_seconds"], 0)
+                self.assertEqual(shot["wait_for_change"]["from"], "all-spells.png")
+            self.assertGreater(popups[0]["wait_for_change"]["box"][1], popups[1]["wait_for_change"]["box"][1])
             resizes = [a["command"] for a in actions if "windowsize" in a.get("command", [])]
             self.assertEqual([r[-5:-3] for r in resizes], [
                 [str(run["width"] // scale), str(run["height"] // scale)] for scale in (2, 1)])

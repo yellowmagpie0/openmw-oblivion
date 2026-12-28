@@ -679,8 +679,13 @@ def build_focus_scenario(profile: str) -> dict:
     # Wrap back to all spells. With this character the final two rows are
     # Flare and Heal Minor Wounds. Move off the keyboard focus with the mouse.
     capture({"type": "key", "value": "Right"}, "all-spells")
-    capture({"type": "key", "value": "End"}, "last-spell")
-    capture({"type": "key", "value": "Up"}, "previous-spell")
+    for key, name, top in (("End", "last-spell", 652), ("Up", "previous-spell", 572)):
+        capture({"type": "key", "value": key}, name)
+        # A focused row can render a frame before its effect parchment.
+        # Wait for the popup itself without repeating the selection.
+        box = _page_region((756, top, 1051, top + 52))
+        actions[-1].update(wait_for_image_seconds=10, abort_on_failure=True, wait_for_change={
+            "from": "all-spells.png", "box": [round(v * zoom) for v in box], "minimum": 45})
     # Keep keyboard focus on Flare through both resizes. The Xvfb root
     # stays full size, with the game window anchored to its upper left.
     for divisor, name in ((2, "small-window"), (1, "restored-window")):
