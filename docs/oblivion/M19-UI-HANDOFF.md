@@ -47,6 +47,11 @@ Select a completed quest to browse its history and use Back to return.
 When the selected quest ends, Active Quest stays empty across a reload
 until a new note arrives for an open quest or you select one yourself.
 
+The expanded Oblivion.esm references resources in the installed Shivering
+Isles archives. When the loader plugin is absent, these stock archives
+supply missing resources at lower priority than the base archives. To
+check this case, load the master alone and open A Door in Niben Bay.
+
 The selected game session installs the menu factory, fonts and input
 rules. Keep game-specific code in [the UI directory](../../games/oblivion/ui/).
 The game supplies the XML, prefab programs, strings, fonts, images, models,
@@ -119,9 +124,11 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
 `pc54`, passed 3,564 component and 2,570 engine tests, plus the five
-Morrowind recordings. The base sweep and separate service probes
-observed all 51 layouts on all three canvases. Repeat the map, quest
-and character checks after integrating the exterior and tint changes.
+Morrowind recordings. The pc54 sanitizer checks and the 27 add-on runs
+passed. The base sweep and separate service probes observed all 51 layouts
+on all three canvases. For the staged level-up check, use the Mages Guild
+basement bed (03FE23) as a member. Angalmo's bed (01C76A) should refuse
+sleep even for a member. Test both waiting and sleeping before joining.
 
 `escape760` passed all 67 segments from New and restored the same
 exterior save through Continue in a new process. It predates the region

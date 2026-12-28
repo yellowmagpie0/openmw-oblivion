@@ -4,6 +4,46 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Quest contacts, expansion assets and rest
+
+* At `14d6052177`, `saneng752` passed all 2,570 engine tests with
+  leak detection. `sanct752` passed all 3,564 component tests without
+  leak detection. Both used ASan and UBSan and matched their inventories
+  with zero skips. `dlc760` passed 27 scenarios on pc54 with the ten
+  installed add-ons, including the missing-file clipboard comparison.
+* The following runs used private development binaries. `again810`
+  continued from the second save of `escape760` with 172 actions, one
+  deferred door lock applied, 4,298 nearby outline pixels and zero in
+  unexplored paper. Marker placement and removal measured 0, 139 and 0
+  blue pixels. The door and world destination kept 281 and 176 icon
+  pixels next to the text. The earlier occluded markers failed this check.
+* The installed master supplied 49 quest icons through the Shivering
+  Isles texture archive. `r815` exposed the missing icon on arrival.
+  `comp816` and `comp818` passed three tests each. In `r819` the Worn
+  Dark Mace and Dark Mace had icons in the smaller installed sets.
+  `r822` used a staged position near Bravil, declined and accepted travel
+  to Anvil Castle Gate, autosaved and arrived after 22.54 game hours.
+  The notice and journal for A Door in Niben Bay had the same icon.
+  The map centered on the Strange Door, including after F5 and F9.
+  `r825` switched to Deliver the Amulet and back on the 4:3 canvas.
+* `comp823b` passed nine relocation tests. `mini830` passed 14 quest
+  tests. `r829` used staged quest and inventory changes. At stage 150 of
+  MG05A, taking and removing the book moved the marker from the Grey Mare
+  to Teekeeus and back. MS39 showed Felen Relas and Selena Orania. With
+  the unfinished staff in inventory, MG08MagesStaff selected the staff
+  recovery text and directed the player to Raminus Polus.
+* `native831` compared Angalmo's bed, the guild basement, jumping,
+  combat, and the MG05A stage 150 notice with an isolated original save.
+  The original session ended before the subsequent map capture. Both
+  processes returned zero and the four input hashes matched.
+  `r832` incorrectly allowed sleep in Angalmo's bed. `r837` tested
+  separate trespass dialogs for waiting and sleeping. In `r840` and
+  `r841`, membership allowed waiting and sleeping in the basement
+  while the personal bed remained private. The bounty stayed at zero.
+  HUD meters disappeared behind the dialogs and returned on dismissal.
+  Only `r841` synchronized the air check with the actual jump. The wait
+  request in `r840` reached the game before takeoff.
+
 ## Voiced playthrough and province map
 
 * `escape760/verification.json` passed on pc54 at `14d6052177` with
