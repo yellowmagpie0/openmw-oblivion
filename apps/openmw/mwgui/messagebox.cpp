@@ -23,6 +23,14 @@
 
 namespace MWGui
 {
+    namespace
+    {
+        bool reading()
+        {
+            const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            return windows && (windows->containsMode(GM_Book) || windows->containsMode(GM_Scroll));
+        }
+    }
 
     MessageBoxManager::MessageBoxManager(float timePerChar, MenuFactory menus)
         : mMenus(menus)
@@ -91,8 +99,21 @@ namespace MWGui
             }
         }
 
+        // The top of the open book can reach the native notice tile.
+        // Pause both the current notice and its queue while the reader
+        // owns the page, including when Pause is open above the book.
+        const bool holdNotices = mMenus && (!mMessageBoxes.empty() || !mHudNotices.empty()) && reading();
         for (auto it = mMessageBoxes.begin(); it != mMessageBoxes.end();)
         {
+            if (mMenus && it->get() != mStaticMessageBox)
+            {
+                (*it)->setVisible(mVisible && !holdNotices);
+                if (holdNotices)
+                {
+                    ++it;
+                    continue;
+                }
+            }
             (*it)->mCurrentTime += frameDuration;
             if ((*it)->mCurrentTime >= (*it)->mMaxTime && it->get() != mStaticMessageBox)
             {
@@ -105,7 +126,7 @@ namespace MWGui
         // Take All and scripted rewards can deliver several changes in
         // one frame. Keep the text and icon together until their turn in
         // the notice tile. The original instance may already be gone.
-        if (mVisible && mMessageBoxes.empty() && !mHudNotices.empty())
+        if (mVisible && !holdNotices && mMessageBoxes.empty() && !mHudNotices.empty())
         {
             const auto& notice = mHudNotices.front();
             displayMessageBox(notice.mMessage, false, notice.mIcon);
@@ -182,7 +203,7 @@ namespace MWGui
         if (stat)
             mStaticMessageBox = box.get();
 
-        box->setVisible(mVisible);
+        box->setVisible(mVisible && (stat || !mMenus || !reading()));
 
         mMessageBoxes.push_back(std::move(box));
 
@@ -301,8 +322,9 @@ namespace MWGui
         mVisible = value;
         if (!value && mSubtitle)
             mSubtitle->setVisible(false);
+        const bool holdNotices = value && mMenus && !mMessageBoxes.empty() && reading();
         for (const auto& messageBox : mMessageBoxes)
-            messageBox->setVisible(value);
+            messageBox->setVisible(value && (!holdNotices || messageBox.get() == mStaticMessageBox));
     }
 
     MessageBox::MessageBox(MessageBoxManager& parMessageBoxManager, std::string_view message, bool subtitle,
