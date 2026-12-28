@@ -248,6 +248,11 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         wait(f"TES4 UI text check: menu={screen}menu labels=[1-9]")
         # Let both sides of the HUD selector settle after the page changes.
         snap(screen, 1.25)
+        if screen == "inventory":
+            key("Escape")
+            snap("paused-inventory", 1.25)
+            key("Escape")
+            snap("resumed-inventory", 1.25)
     key("Tab")
     key("j")
     snap("journal")
@@ -912,6 +917,8 @@ def build_controller_scenario(profile: str) -> dict:
     press("dpad_right dpad_down", "attribute")
     press("dpad_right dpad_down", "athletics")
     press("dpad_down", "blade")
+    press("start", "paused-blade", 1.25)
+    press("start", "resumed-blade", 1.25)
     press("b start", "pause")
     # The save is loaded from the sibling profile. This private user
     # directory is empty, so the pause menu skips its disabled Load row.
@@ -1377,6 +1384,24 @@ def _check_controller_waypoint(crop):
     return blue
 
 
+def _check_pause_overlay(crop, page):
+    left = _page_region((105, 245, 439, 670))
+    center = (-99, 310, 99, 647)
+    result = {}
+    for name in ("paused", "resumed"):
+        frame = f"{name}-{page}"
+        background = _difference(crop(page, left), crop(frame, left))
+        overlay = _difference(crop(page, center, True), crop(frame, center, True))
+        if background > 3:
+            raise ValueError(f"{frame} lost the underlying page ({background:.2f})")
+        if name == "paused" and (overlay < 12 or _parchment_fraction(crop(frame, center, True)) < .5):
+            raise ValueError(f"Missing pause overlay on {page}")
+        if name == "resumed" and overlay > 5:
+            raise ValueError(f"{frame} did not restore the page ({overlay:.2f})")
+        result[name] = [round(background, 2), round(overlay, 2)]
+    return result
+
+
 def inspect_controller(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
     width, height, _ = PROFILES[profile]
@@ -1400,6 +1425,10 @@ def inspect_controller(folder: Path, profile: str) -> dict:
     # focus frame changes here. The skill name and meter stay fixed.
     changed("skill-frame", "athletics", "blade", _page_region((100, 430, 660, 446)), False)
     changed("skill-picture", "athletics", "blade", _page_region((876, 211, 1045, 348)), False)
+    results["pause-skill"] = _check_pause_overlay(crop, "blade")
+    focus = _page_region((100, 430, 660, 446))
+    if _difference(crop("blade", focus), crop("resumed-blade", focus)) > 2:
+        raise ValueError("Pause changed the selected skill")
     # Both maps are anchored to the left page. Modal confirmations are
     # centered on the display, including on widescreen layouts.
     changed("world-map", "map", "atlas", _page_region((265, 321, 950, 645)), False)
@@ -1690,6 +1719,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     different("inventory", "magic", panel)
     different("stats", "magic", panel)
     results["inventory-stolen"] = _check_prison_apparel(crop)
+    results["pause-inventory"] = _check_pause_overlay(crop, "inventory")
     parchment("map", panel, 0.7)
     parchment("journal", (794, 390, 1140, 702), 0.6)
     parchment("pause", (-102, 305, 102, 650), 0.50, centered=True)

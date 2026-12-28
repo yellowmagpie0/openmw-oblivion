@@ -526,11 +526,12 @@ class OblivionUiReplayTest(unittest.TestCase):
                 "sneaking", "standing", "inventory", "wheel", "slot", "diagonal", "stick-tab",
                 "magic", "map", "atlas", "place", "province",
                 "set-marker", "landmark", "change-marker", "kept-marker", "cancelled-marker", "removed-marker",
-                "stats", "attribute", "athletics", "blade",
+                "stats", "attribute", "athletics", "blade", "paused-blade", "resumed-blade",
                 "pause", "options", "controller",
                 "changed", "buttons", "detect", "remapped", "confirm", "defaults", "scroll", "keyboard")])
             previous = {a["name"]: events[i - 1]["value"] for i, a in enumerate(events) if a["type"] == "screenshot"}
             self.assertEqual([previous["sneaking.png"], previous["standing.png"]], ["leftstick", "leftstick"])
+            self.assertEqual([previous["paused-blade.png"], previous["resumed-blade.png"]], ["start", "start"])
             start = next(i for i, e in enumerate(events) if e.get("name") == "province.png")
             end = next(i for i, e in enumerate(events) if e.get("name") == "removed-marker.png")
             self.assertEqual([e.get("value", e.get("name")) for e in events[start + 1:end]],
@@ -635,7 +636,8 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertIn("TES4 UI text check: menu=sleepwaitmenu labels=[1-9]", run["expected_log"])
                     self.assertIn("TES4 UI text check: menu=videodisplaymenu labels=[1-9]", run["expected_log"])
                     self.assertEqual(screens[start:], [f"{page}.png" for page in (
-                        "wait", "wait-max", "wait-cancel", "stats", "inventory", "magic", "map", "journal",
+                        "wait", "wait-max", "wait-cancel", "stats", "inventory", "paused-inventory",
+                        "resumed-inventory", "magic", "map", "journal",
                         *(("pause", "save", "save-confirm", "load", "load-confirm") if resume
                           else ("blocked-load", "quick", "pause", "blocked-save")),
                         "options", "gameplay", "video", "resolutions", "resolutions-back",
