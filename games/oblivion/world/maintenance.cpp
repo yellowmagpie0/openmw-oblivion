@@ -171,7 +171,7 @@ namespace MWWorld
         else
         {
             if (provider.getContainerStore() != &inventory || provider.getCellRef().getNativeBoundSource()
-                || Game::isInCombat(world, player).value_or(false))
+                || (repair && Game::isInCombat(world, player).value_or(false)))
                 return {};
             list.mFunds = provider.getCellRef().getCount();
             if (repair)

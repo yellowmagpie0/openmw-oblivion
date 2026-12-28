@@ -116,7 +116,7 @@ namespace Oblivion
                     // only if there is also a usable mortar in the inventory.
                     const auto& store = world.getStore();
                     if (MWWorld::Game::isInCombat(world, actor).value_or(false))
-                        windows.interactiveMessageBox(Ui::textSetting(store, "sCanNotEquipAlchemy"), { "#{sOK}" });
+                        windows.messageBox(Ui::textSetting(store, "sCanNotEquipAlchemy"));
                     else if (MWWorld::availableAlchemy(world).mApparatus.front().isEmpty())
                         windows.interactiveMessageBox(Ui::textSetting(store, "sNoMortor"), { "#{sOK}" });
                     else
@@ -124,10 +124,11 @@ namespace Oblivion
                     return;
                 }
                 const bool repair = getTarget().getType() == ESM::REC_REPA;
-                if (MWWorld::Game::isInCombat(world, actor).value_or(false))
+                // Enemies prevent repairs, but stones and filled gems can
+                // still be used from the inventory while fighting.
+                if (repair && MWWorld::Game::isInCombat(world, actor).value_or(false))
                 {
-                    windows.messageBox(Ui::textSetting(world.getStore(),
-                        repair ? "sCanNotEquipRepairHammer" : "sCanNotEquipSoulGem"));
+                    windows.messageBox(Ui::textSetting(world.getStore(), "sCanNotEquipRepairHammer"));
                     return;
                 }
                 if (!repair && world.getStore().get<ESM4::SigilStone>().search(getTarget().getCellRef().getRefId()))

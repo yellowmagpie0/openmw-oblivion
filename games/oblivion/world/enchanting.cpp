@@ -217,7 +217,7 @@ namespace MWWorld
         Misc::StringUtils::trim(name);
         const auto player = world.getPlayerPtr();
         if (name.empty() || name.size() > 1024 || name.find('\0') != std::string::npos || item.isEmpty()
-            || material.isEmpty() || Game::isInCombat(world, player).value_or(false))
+            || material.isEmpty())
             return false;
 
         const auto materials = enchantingMaterials(world);
@@ -229,6 +229,8 @@ namespace MWWorld
         const auto stone = sigilStone(world, material);
         const auto gem = std::ranges::find_if(materials.mGems, [&](const auto& pair) { return pair.first == material; });
         const int soul = gem == materials.mGems.end() ? 0 : gem->second;
+        if (soul && Game::isInCombat(world, player).value_or(false))
+            return false;
         const auto quote = soul ? ESM4::designQuote(kind, soul, altar.mKnown, effects, altar.mSettings)
                                 : sigilQuote(altar, stone, kind);
         if (!quote || *quote != expected || !quote->mAffordableCharge || quote->mGold > altar.mGold
