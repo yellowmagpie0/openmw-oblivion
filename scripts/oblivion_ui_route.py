@@ -483,6 +483,7 @@ def escort(segment, a):
         # Retain the attack for creatures in range. Keep moving between
         # encounters, and slow to the recorded stride near a bend.
         steps[-5:] = [branch("UI bank", 25, align=[sleep(.1)], strike=steps[-5:],
+                             jump=[press("w"), sleep(.13), key("e"), sleep(.55), release("w"), sleep(.5)],
                              walk=[hold("w", .93)], step=[steps[-5]])]
         steps.insert(0, RESPONSE)
     if segment == 67:

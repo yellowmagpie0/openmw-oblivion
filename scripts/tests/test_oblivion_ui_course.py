@@ -207,6 +207,7 @@ class OblivionUiCourseTest(unittest.TestCase):
         branch, = [a for a in walk(self.course_data["actions"]) if a.get("pattern", "").startswith("UI bank ")]
         attack = [name for name, steps in branch["cases"].items() if any(a["type"] == "mouse_down" for a in steps)]
         self.assertEqual(attack, ["strike"])
+        self.assertIn({"type": "key", "value": "e"}, branch["cases"]["jump"])
         self.assertIn("print('Adaptive route complete')\n  print('UI bank align')", self.lua)
         self.assertGreater(branch["cases"]["walk"][0]["seconds"], branch["cases"]["step"][0]["seconds"])
 
@@ -596,6 +597,10 @@ local finish = vec(-455, 226, 6524)
 player.position = vec(-525, 1695, 6543)
 local east = ui.returnBank({finish})
 assert(#east == 4 and east[2].x < -495 and east[4] == finish)
+player.position = vec(-558,1335,6433)
+assert(ui.bankAction(nil, east[1], 0, true) == 'jump')
+assert(ui.bankAction(nil, east[1], 0) == 'step')
+assert(ui.bankAction(true, east[1], 0, true) == 'strike')
 player.position = vec(-910, 1012, 6543)
 local west = ui.returnBank({finish})
 assert(#west == 8 and west[1].x < -990 and west[8] == finish)

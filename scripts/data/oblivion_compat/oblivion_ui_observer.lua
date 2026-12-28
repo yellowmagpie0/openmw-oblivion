@@ -474,11 +474,14 @@ function ui.returnBank(points)
     return route
 end
 
-function ui.bankAction(foe, point, x)
+function ui.bankAction(foe, point, x, bank)
     if math.abs(x) > 800 then return 'align' end
     if foe then return 'strike' end
     local d = point - self.position
     if d.x*d.x + d.y*d.y > 95*95 then return 'walk' end
+    -- The last rat can lead the player into the channel, 110 units
+    -- below the rim. Jump at the wall, after turning towards the bank.
+    if bank and d.z > 75 then return 'jump' end
     return 'step'
 end
 
