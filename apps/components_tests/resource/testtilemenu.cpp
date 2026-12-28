@@ -1,4 +1,5 @@
 #include <games/oblivion/ui/controllericon.hpp>
+#include <games/oblivion/ui/controllertext.hpp>
 #include <games/oblivion/ui/effectterms.hpp>
 #include <games/oblivion/ui/hudbrackets.hpp>
 #include <games/oblivion/ui/hudmeter.hpp>
@@ -356,6 +357,58 @@ namespace
         EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERLEFT)), 10);
         EXPECT_EQ(controllerIcon(SDLUtil::sdlControllerAxisToString(SDL_CONTROLLER_AXIS_TRIGGERRIGHT)), 11);
         EXPECT_EQ(controllerIcon({}), -1);
+    }
+
+    TEST(OblivionTiles, ControllerNameEditingReplacesTheDefaultAndAdvancesByCharacter)
+    {
+        Oblivion::Ui::ControllerText edit{ U"Default", 0, 7 };
+        const auto press = [&](int button) { EXPECT_TRUE(edit.press(button, 64)); };
+        press(SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+        EXPECT_EQ(edit.mText, U"Z");
+        press(SDL_CONTROLLER_BUTTON_DPAD_UP);
+        press(SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+        press(SDL_CONTROLLER_BUTTON_DPAD_UP);
+        press(SDL_CONTROLLER_BUTTON_DPAD_UP);
+        EXPECT_EQ(edit.mText, U"Ab");
+        press(SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
+        press(SDL_CONTROLLER_BUTTON_DPAD_UP);
+        press(SDL_CONTROLLER_BUTTON_Y);
+        EXPECT_EQ(edit.mText, U"Ab a");
+        press(SDL_CONTROLLER_BUTTON_DPAD_LEFT);
+        press(SDL_CONTROLLER_BUTTON_X);
+        EXPECT_EQ(edit.mText, U"Aba");
+        EXPECT_EQ(edit.mStart, 2);
+        EXPECT_EQ(edit.mLength, 0);
+        press(SDL_CONTROLLER_BUTTON_X);
+        EXPECT_EQ(edit.mText, U"Aa");
+        press(SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+        press(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
+        press(SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+        EXPECT_EQ(edit.mText, U"Aa9");
+        press(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
+        press(SDL_CONTROLLER_BUTTON_DPAD_UP);
+        EXPECT_EQ(edit.mText, U"Aa-");
+        EXPECT_FALSE(edit.press(SDL_CONTROLLER_BUTTON_B, 64));
+    }
+
+    TEST(OblivionTiles, ControllerNameEditingRespectsTypedTextAndTheFieldLimit)
+    {
+        Oblivion::Ui::ControllerText edit{ U"É水", 2, 0 };
+        const auto press = [&](int button) { EXPECT_TRUE(edit.press(button, 2)); };
+        press(SDL_CONTROLLER_BUTTON_DPAD_UP);
+        press(SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
+        EXPECT_EQ(edit.mText, U"É水");
+        press(SDL_CONTROLLER_BUTTON_DPAD_LEFT);
+        press(SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
+        EXPECT_EQ(edit.mText, U"É水");
+        press(SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+        EXPECT_EQ(edit.mText, U"Éz");
+        press(SDL_CONTROLLER_BUTTON_X);
+        press(SDL_CONTROLLER_BUTTON_X);
+        press(SDL_CONTROLLER_BUTTON_X);
+        EXPECT_TRUE(edit.mText.empty());
+        EXPECT_EQ(edit.mStart, 0);
+        EXPECT_EQ(edit.mLength, 0);
     }
 
     TEST(OblivionTiles, LeftStickNavigatesOnceThenRepeatsUntilReleased)

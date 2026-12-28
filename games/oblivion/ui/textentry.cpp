@@ -1,4 +1,5 @@
 #include "textentry.hpp"
+#include "controllertext.hpp"
 #include "modewindow.hpp"
 #include "tileview.hpp"
 
@@ -105,9 +106,28 @@ namespace Oblivion::Ui
 
     bool TextEntry::controller(int button)
     {
-        if (button != SDL_CONTROLLER_BUTTON_A)
+        if (button == SDL_CONTROLLER_BUTTON_A)
+        {
+            accept(mEdit);
+            return true;
+        }
+
+        const auto value = mEdit->getOnlyText().asUTF32();
+        ControllerText text{ { value.begin(), value.end() }, mEdit->getTextCursor(), 0 };
+        if (mEdit->isTextSelection())
+        {
+            text.mStart = std::min(mEdit->getTextSelectionStart(), mEdit->getTextSelectionEnd());
+            text.mLength = mEdit->getTextSelectionLength();
+        }
+        if (!text.press(button, mEdit->getMaxTextLength()))
             return false;
-        accept(mEdit);
+        if (!std::ranges::equal(text.mText, value))
+        {
+            mEdit->setOnlyText(MyGUI::UString(MyGUI::UString::utf32string(text.mText.begin(), text.mText.end())));
+            changed(mEdit);
+        }
+        mEdit->setTextCursor(text.mStart + text.mLength);
+        mEdit->setTextSelection(text.mStart, text.mStart + text.mLength);
         return true;
     }
 
