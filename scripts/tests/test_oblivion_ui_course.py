@@ -122,6 +122,17 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertRegex("UI bridge stop", branch["pattern"])
         self.assertEqual(branch["cases"]["stop"], [{"type": "key_up", "value": "w"}])
 
+    def test_passage_stops_for_the_turn_and_takes_short_steps_at_the_corner(self):
+        loop, = [a for a in self.course_data["actions"] if "segment 55:" in a.get("pattern", "")
+                 and "Adaptive route complete" in a["pattern"]]
+        steps = loop["actions"]
+        self.assertNotIn("keys_down", {action["type"] for action in steps})
+        branch = steps[-1]
+        self.assertRegex("UI passage align", branch["pattern"])
+        self.assertEqual(branch["cases"]["align"][0]["type"], "sleep")
+        self.assertLess(branch["cases"]["step"][0]["seconds"], branch["cases"]["walk"][0]["seconds"])
+        self.assertIn("print('Adaptive route complete')\n  print('UI passage align')", self.lua)
+
     def test_bank_swings_only_when_an_enemy_is_in_range(self):
         branch, = [a for a in walk(self.course_data["actions"]) if a.get("pattern", "").startswith("UI bank ")]
         attack = [name for name, steps in branch["cases"].items() if any(a["type"] == "mouse_down" for a in steps)]

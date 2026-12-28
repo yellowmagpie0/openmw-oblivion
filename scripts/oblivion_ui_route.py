@@ -387,6 +387,14 @@ def escort(segment, a):
         ready = dict(a[i], pattern=CHARGEN + "52")
         approach = repeat(CHARGEN + "54", [hold("w", .74), sleep(1.1)], 8, 55)
         return [*a[:i], ready, approach, *a[i:]]
+    if segment == 55:
+        # Stop for the right-angle turn into the narrow passage. Running
+        # during camera correction can wedge the player on the east wall.
+        steps = a[3]["actions"]
+        if steps[0].get("values") != ["Shift_L", "w"]:
+            raise ValueError("Missing escort passage run")
+        steps.pop(0)
+        steps.append(branch("UI passage", 25, align=[sleep(.1)], walk=[hold("w", .94)], step=[hold("w", .31)]))
     if segment == 60:
         return [*a[:12], wait(CHARGEN + "73"), sleep(1),
                 repeat(a[12]["pattern"], [hold("w", .82), sleep(.38)], 12, 55), *a[12:]]
