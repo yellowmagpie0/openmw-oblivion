@@ -265,7 +265,7 @@ namespace SDLUtil
                     break;
 
                 default:
-                    Log(Debug::Info) << "Unhandled SDL event of type 0x" << std::hex << evt.type;
+                    Log(Debug::Info) << "Unhandled SDL event of type 0x" << std::hex << evt.type << std::dec;
                     break;
             }
         }
