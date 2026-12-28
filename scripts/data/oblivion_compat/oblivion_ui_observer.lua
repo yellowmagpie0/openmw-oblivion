@@ -172,7 +172,7 @@ function ui.ratGoal(segment, rat, distance)
         if p.y < 4420 and p.z < -290 then goal = vec(-2500, 4515, p.z + 100)
         elseif p.y >= 4420 or p.z < -290 then goal = vec(-2765, 4508, p.z + 100) end
     elseif segment == 19 then
-        local nextPoint = waypoint(segment, aroundPillar, 62)
+        local nextPoint, index = waypoint(segment, aroundPillar, 62)
         if nextPoint and distance > 225 and (r - nextPoint):length() < distance + 115 then
             goal = vec(nextPoint.x, nextPoint.y, p.z + 100)
         end
@@ -189,10 +189,12 @@ function ui.ratGoal(segment, rat, distance)
             if p.x > -4360 then goal = vec(-4440, 3978, p.z + 100)
             else goal = vec(-4450, 3450, p.z + 100) end
         end
-        if p.y < 3840 and p.y > 3550 and r.y < 3510 and distance > 155 then
+        if index <= 4 and p.y < 3840 and p.y > 3550 and r.y < 3510 and distance > 155 then
             goal = vec(-3415, 3510, p.z + 92)
         end
-        if p.x < -3460 and p.y > 4010 and p.y < 4190 and r.y < 4110 then
+        -- The western passage also crosses this band. Once past the
+        -- pillar, turning back east here wedges the player against it.
+        if index <= 4 and p.x < -3460 and p.y > 4010 and p.y < 4190 and r.y < 4110 then
             goal = vec(-3440, 3890, p.z + 95)
             distance = math.max(distance, 240)
         end

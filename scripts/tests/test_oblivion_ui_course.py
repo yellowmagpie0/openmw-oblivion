@@ -286,6 +286,16 @@ assert(ui.ratGoal(15, distant, 230).x < -650)
 player.position = vec(-701, 4205, -252)
 assert(ui.ratGoal(15, distant, 270).y > 4320)
 local rootRat = {position=vec(-4716,3657,-247)}
+for _, p in ipairs({vec(-3030,4470,-260), vec(-3360,4469,-260), vec(-3510,4240,-255)}) do
+    player.position = p
+    ui.ratGoal(19, rootRat, (rootRat.position - p):length())
+end
+player.position = vec(-3492,4070,-255)
+assert(ui.ratGoal(19, rootRat, 1290).x > player.position.x)
+for _, p in ipairs({vec(-3450,3930,-254), vec(-3670,3920,-254), vec(-3808,4033,-254)}) do
+    player.position = p
+    assert(ui.ratGoal(19, rootRat, (rootRat.position - p):length()).x < p.x)
+end
 player.position = vec(-4365,3978,-258)
 local north = ui.ratGoal(19, rootRat, 476)
 assert(north.x < -4540 and north.y > 3900)
