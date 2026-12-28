@@ -7,6 +7,8 @@
 #include <set>
 #include <span>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 #include <type_traits>
 
 #include <components/esm4/loadinfo.hpp>
@@ -15,6 +17,17 @@
 
 namespace ESM4
 {
+    // Viewing a topic is local to its speaker. SayOnce history, in
+    // contrast, is global to the winning INFO. A random group presents
+    // a single topic even when the next reply is a different line.
+    inline constexpr std::string_view HeardDialoguePrefix = "native.dialogue.heard.";
+
+    inline std::string heardDialogueKey(const ESM::FormKey& topic, const DialogInfo& reply)
+    {
+        const auto& key = (reply.mInfoFlags & INFO_Random) ? topic : reply.mFormKey;
+        return std::string(HeardDialoguePrefix) + key.serialize();
+    }
+
     // Skip ineligible entries before evaluating their conditions.
     inline bool dialogueInfoHistoryEligible(const DialogInfo& info, bool hasQuest, bool hasSpoken)
     {

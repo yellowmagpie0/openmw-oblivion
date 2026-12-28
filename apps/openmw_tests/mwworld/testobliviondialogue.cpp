@@ -1729,6 +1729,64 @@ TEST(OblivionDialogueMenu, GeneralConversationUsesItsLocalizedNameSpeakerFlagsAn
     EXPECT_TRUE(f.mMenu.getAvailableTopics().empty());
 }
 
+TEST(OblivionDialogueMenu, HeardTopicsBelongToTheSpeakerAndSurviveRestoringTheReference)
+{
+    for (const auto flags : { 0, int(ESM4::INFO_Random | ESM4::INFO_RandomEnd) })
+    {
+        SCOPED_TRACE(flags);
+        MenuFixture f(0, true, {}, true);
+        f.mFixture.mEnvironment.setDialogueManager(f.mMenu);
+        auto& world = f.mFixture.mWorld;
+        auto& store = world.getStore();
+        auto greeting = *store.search<ESM4::DialogInfo>(key(0x902));
+        greeting.mChoiceTopics.clear();
+        store.getWritable<ESM4::DialogInfo>().insertStatic(greeting, key(0x902));
+        auto reply = *store.search<ESM4::DialogInfo>(key(0x908));
+        reply.mInfoFlags = flags;
+        // Allow the same reply after its result script advances the quest.
+        reply.mCanonicalConditions.clear();
+        store.getWritable<ESM4::DialogInfo>().insertStatic(reply, key(0x908));
+        Callback callback;
+        const auto topic = ESM::RefId::stringRefId("News");
+        ASSERT_TRUE(f.mMenu.startDialogue(f.mActor, &callback));
+        EXPECT_EQ(f.mMenu.getAvailableTopics(), (std::list<std::string>{ "News" }));
+        EXPECT_EQ(f.mMenu.getTopicFlag(topic), 0);
+        const auto before = MWWorld::Game::captureRuntimeState(world);
+        f.mMenu.keywordSelected("News", &callback);
+        ASSERT_EQ(f.stage(), 30);
+        EXPECT_EQ(f.mMenu.getAvailableTopics(), (std::list<std::string>{ "News" }));
+        EXPECT_EQ(f.mMenu.getTopicFlag(topic), MWBase::DialogueManager::Exhausted);
+        const auto after = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+        const auto history = std::string("native.dialogue.heard.") + key(flags ? 0x907 : 0x908).serialize();
+        const auto check = [&](const ESM4::RuntimeState& state, bool heard) {
+            int count = 0;
+            for (const auto& ref : state.mReferences)
+                if (ref.mCustomState.contains(history))
+                {
+                    EXPECT_EQ(ref.mKey, key(0xa00));
+                    ++count;
+                }
+            EXPECT_EQ(count, int(heard));
+        };
+        check(before, false);
+        check(after, true);
+        f.mMenu.goodbyeSelected();
+        TestingOpenMW::readNativeSnapshot(f.mFixture, after);
+        ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+        check(MWWorld::Game::captureRuntimeState(world), true);
+        ASSERT_TRUE(f.mMenu.startDialogue(f.mActor, &callback));
+        EXPECT_EQ(f.mMenu.getAvailableTopics(), (std::list<std::string>{ "News" }));
+        EXPECT_EQ(f.mMenu.getTopicFlag(topic), MWBase::DialogueManager::Exhausted);
+        f.mMenu.goodbyeSelected();
+        TestingOpenMW::readNativeSnapshot(f.mFixture, before);
+        ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+        check(MWWorld::Game::captureRuntimeState(world), false);
+        ASSERT_TRUE(f.mMenu.startDialogue(f.mActor, &callback));
+        EXPECT_EQ(f.mMenu.getAvailableTopics(), (std::list<std::string>{ "News" }));
+        EXPECT_EQ(f.mMenu.getTopicFlag(topic), 0);
+    }
+}
+
 TEST(OblivionDialogueMenu, LearnedNativeTopicsUseConditionsAndPersistAcrossContentRemapping)
 {
     std::string savedTopics;

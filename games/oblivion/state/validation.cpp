@@ -2,6 +2,8 @@
 #include <components/esm3/loadspel.hpp>
 #include <games/oblivion/world/magicaltar.hpp>
 #include <games/oblivion/rules/magicsource.hpp>
+#include <games/oblivion/rules/dialoguevoices.hpp>
+#include <components/esm4/loaddial.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
@@ -365,7 +367,19 @@ namespace MWWorld
                 if (!definitions.search<ESM4::Npc>(reference.mBase))
                     throw std::invalid_argument("Native pickpocket history requires an NPC reference");
             }
-            if (reference.mCustomState.contains("native.dialogue.talked_to_player"))
+            bool dialogueHistory = reference.mCustomState.contains("native.dialogue.talked_to_player");
+            for (const auto& [name, value] : reference.mCustomState)
+            {
+                if (!name.starts_with(ESM4::HeardDialoguePrefix))
+                    continue;
+                const auto id = std::string_view(name).substr(ESM4::HeardDialoguePrefix.size());
+                const auto key = ESM::FormKey::deserialize(id);
+                if (key.serialize() != id || !key.isContent() || !std::get_if<bool>(&value) || !std::get<bool>(value)
+                    || (!gameWorld.mStore.search<ESM4::Dialogue>(key) && !gameWorld.mStore.search<ESM4::DialogInfo>(key)))
+                    throw std::invalid_argument("Invalid native heard dialogue entry");
+                dialogueHistory = true;
+            }
+            if (dialogueHistory)
             {
                 const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : gameWorld.mStore;
                 if (!definitions.search<ESM4::Npc>(reference.mBase)

@@ -13,6 +13,8 @@
 #include <components/esm4/loaddial.hpp>
 #include <components/esm4/loadinfo.hpp>
 
+#include <set>
+
 #include "dialogue.hpp"
 #include "preferences.hpp"
 #include "windows.hpp"
@@ -86,6 +88,7 @@ namespace Oblivion
     {
         // Only live while pushGuiMode opens a conversation synchronously.
         std::optional<std::pair<MWWorld::Ptr, ESM::FormKey>> mScriptedStart;
+        std::set<ESM::RefId> mHeardTopics;
         bool executeNativeDialogue(const ESM::FormKey& info, ResponseCallback* callback);
         bool acceptsTopic(const MWWorld::ESMStore& store, const ESM::RefId& id) const override
         {
@@ -97,6 +100,12 @@ namespace Oblivion
         bool startDialogue(const MWWorld::Ptr& actor, ResponseCallback* callback) override;
         bool startScriptedDialogue(const MWWorld::Ptr& actor, const ESM::FormKey& topic) override;
         std::list<std::string> getAvailableTopics() override;
+        int getTopicFlag(const ESM::RefId& id) const override
+        {
+            if (!mLinkedDialogue)
+                return DialogueManager::getTopicFlag(id);
+            return mHeardTopics.contains(id) ? Exhausted : 0;
+        }
         void keywordSelected(std::string_view keyword, ResponseCallback* callback) override;
         void questionAnswered(int answer, ResponseCallback* callback) override;
         bool checkServiceRefused(ResponseCallback* callback, ServiceType service) override;
@@ -243,6 +252,7 @@ namespace Oblivion
 
     std::list<std::string> Dialogue::getAvailableTopics()
     {
+        mHeardTopics.clear();
         if (!mLinkedDialogue)
             return DialogueManager::getAvailableTopics();
         requireMutableRuntime();
@@ -253,14 +263,21 @@ namespace Oblivion
         auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         if (!scripts) return topics;
         const ESM::FormKeyResolver resolver(world->getContentFiles());
+        const auto append = [&](const ESM4::Dialogue& topic) {
+            using Status = MWWorld::OblivionScriptManager::TopicStatus;
+            const auto status = scripts->dialogueTopicStatus(resolver.toFormKey(topic.mId), mActor, world->getPlayerPtr());
+            if (status == Status::Unavailable)
+                return;
+            if (status == Status::Heard)
+                mHeardTopics.insert(ESM::RefId::stringRefId(topic.mTopicName));
+            topics.push_back(topic.mTopicName);
+        };
         for (const auto& id : mKnownTopics)
             if (const auto* topic = nativeKnownTopic(world->getStore(), id);
-                topic && topic->mDialType == ESM4::DTYP_Topic && !topic->mTopicName.empty()
-                && scripts->hasNativeDialogueInfo(resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
-                topics.push_back(topic->mTopicName);
-        if (const auto* topic = rumorTopic(world->getStore(), *scripts, mActor);
-            topic && scripts->hasNativeDialogueInfo(resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
-            topics.push_back(topic->mTopicName);
+                topic && topic->mDialType == ESM4::DTYP_Topic && !topic->mTopicName.empty())
+                append(*topic);
+        if (const auto* topic = rumorTopic(world->getStore(), *scripts, mActor))
+            append(*topic);
         topics.sort(Misc::StringUtils::ciLess);
         return topics;
     }
@@ -277,21 +294,25 @@ namespace Oblivion
         auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr;
         if (!scripts) return;
         const ESM::FormKeyResolver resolver(world->getContentFiles());
+        const auto choose = [&](const ESM4::Dialogue& topic) {
+            const auto key = resolver.toFormKey(topic.mId);
+            const auto info = scripts->selectNativeDialogueInfo(key, mActor, world->getPlayerPtr());
+            if (!info)
+                return false;
+            // A result script can close the conversation or restore another
+            // world. Only mark the surviving speaker after a complete reply.
+            if (executeNativeDialogue(*info, callback))
+                scripts->markHeardDialogue(mActor, key, *info);
+            return true;
+        };
         for (const auto& id : mKnownTopics)
             if (const auto* topic = nativeKnownTopic(world->getStore(), id);
                 topic && topic->mDialType == ESM4::DTYP_Topic
-                && Misc::StringUtils::ciEqual(topic->mTopicName, keyword))
-                if (const auto info = scripts->selectNativeDialogueInfo(
-                        resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
-                {
-                    executeNativeDialogue(*info, callback);
-                    return;
-                }
+                && Misc::StringUtils::ciEqual(topic->mTopicName, keyword) && choose(*topic))
+                return;
         if (const auto* topic = rumorTopic(world->getStore(), *scripts, mActor);
             topic && Misc::StringUtils::ciEqual(topic->mTopicName, keyword))
-            if (const auto info = scripts->selectNativeDialogueInfo(
-                    resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
-                executeNativeDialogue(*info, callback);
+            choose(*topic);
     }
 
     void Dialogue::questionAnswered(int answer, ResponseCallback* callback)

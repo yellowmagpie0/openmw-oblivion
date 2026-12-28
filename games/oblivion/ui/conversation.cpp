@@ -33,6 +33,7 @@ namespace Oblivion::Ui
             {
                 std::string mText;
                 std::optional<int> mChoice;
+                bool mHeard = false;
             };
             struct Service
             {
@@ -161,7 +162,10 @@ namespace Oblivion::Ui
                     mTopics.push_back({ text, id });
                 if (!forced)
                     for (auto& text : manager().getAvailableTopics())
-                        mTopics.push_back({ std::move(text), std::nullopt });
+                    {
+                        const int flags = manager().getTopicFlag(ESM::RefId::stringRefId(text));
+                        mTopics.push_back({ std::move(text), std::nullopt, (flags & Manager::Exhausted) != 0 });
+                    }
                 mCount = static_cast<int>(mTopics.size());
                 const auto service = [&](std::string_view tile, GuiMode mode, Manager::ServiceType check, bool available) {
                     mView->set(tile, "visible", available && !forced ? 2 : 1);
@@ -185,6 +189,17 @@ namespace Oblivion::Ui
             {
                 mView->set(tile, "string", mTopics[index].mText);
                 mView->set(tile, "focusinset", -3);
+                // Rows are reused when scrolling and when a topic becomes
+                // a forced choice. Restore the template color in both cases.
+                const auto color = [&](std::string_view channel, std::string_view trait) {
+                    if (mTopics[index].mHeard)
+                        mView->set(tile, channel, mView->number("dialog_topics_scroll_pane", trait));
+                    else
+                        mView->reset(tile, channel);
+                };
+                color("red", "user7");
+                color("green", "user8");
+                color("blue", "user9");
             }
 
             void hover(int index) override

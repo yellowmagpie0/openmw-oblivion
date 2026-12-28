@@ -165,7 +165,9 @@ namespace MWWorld
         std::optional<ESM::FormKey> selectNativeDialogueInfo(
             const ESM::FormKey& topic, const Ptr& actor, const Ptr& target,
             std::optional<int> serviceMenu = std::nullopt) const;
-        bool hasNativeDialogueInfo(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) const;
+        enum class TopicStatus { Unavailable, New, Heard };
+        TopicStatus dialogueTopicStatus(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) const;
+        void markHeardDialogue(const Ptr& actor, const ESM::FormKey& topic, const ESM::FormKey& info);
         // Automatic dialogue plays only the first response.
         void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target);
         // Resolve a linked NPC conversation against the participants' current conditions.

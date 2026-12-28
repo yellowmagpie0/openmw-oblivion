@@ -581,10 +581,27 @@ namespace MWWorld
         return findDialogueInfo(topic, actor, target, serviceMenu, false);
     }
 
-    bool OblivionScriptManager::hasNativeDialogueInfo(
+    OblivionScriptManager::TopicStatus OblivionScriptManager::dialogueTopicStatus(
         const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) const
     {
-        return findDialogueInfo(topic, actor, target, std::nullopt, true).has_value();
+        const auto first = findDialogueInfo(topic, actor, target, std::nullopt, true);
+        const auto* reply = first ? mStore.search<ESM4::DialogInfo>(*first) : nullptr;
+        if (!reply)
+            return TopicStatus::Unavailable;
+        const auto* speaker = referenceState(keyFor(actor));
+        return speaker && speaker->mCustomState.contains(ESM4::heardDialogueKey(topic, *reply))
+            ? TopicStatus::Heard : TopicStatus::New;
+    }
+
+    void OblivionScriptManager::markHeardDialogue(
+        const Ptr& actor, const ESM::FormKey& topic, const ESM::FormKey& info)
+    {
+        requireMutableRuntime();
+        const auto* reply = mStore.search<ESM4::DialogInfo>(info);
+        if (!reply || !ESM4::dialogueResultMarksSpoken(reply->mInfoFlags))
+            return;
+        if (auto* speaker = referenceState(keyFor(actor)))
+            speaker->mCustomState[ESM4::heardDialogueKey(topic, *reply)] = true;
     }
 
     std::optional<ESM::FormKey> OblivionScriptManager::findDialogueInfo(const ESM::FormKey& topic, const Ptr& actor,
