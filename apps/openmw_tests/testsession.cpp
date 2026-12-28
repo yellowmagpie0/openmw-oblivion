@@ -53,6 +53,12 @@ TEST(GameSession, MenuAssetsFollowLoadedContent)
     ASSERT_NE(assets, nullptr);
     EXPECT_EQ(assets->mAlternateVideo.value(), "video/map loop.bik");
     EXPECT_EQ(assets->mFallbackScreens.value(), "textures/menus/loading/");
+    ASSERT_NE(assets->mPauseOverMenu, nullptr);
+    for (const auto mode : { MWGui::GM_Inventory, MWGui::GM_Journal, MWGui::GM_QuickKeysMenu,
+             MWGui::GM_Barter, MWGui::GM_Container })
+        EXPECT_TRUE(assets->mPauseOverMenu(mode));
+    for (const auto mode : { MWGui::GM_None, MWGui::GM_MainMenu, MWGui::GM_Loading })
+        EXPECT_FALSE(assets->mPauseOverMenu(mode));
 }
 
 TEST(GameSession, SharedMusicFilesDoNotSelectGameRules)

@@ -1844,8 +1844,14 @@ namespace MWGui
 
             if (!mRuntime->mGuiModes.empty())
             {
-                mRuntime->mKeyboardNavigation->saveFocus(mRuntime->mGuiModes.back());
-                mRuntime->mGuiModeStates[mRuntime->mGuiModes.back()].update(false);
+                const auto previous = mRuntime->mGuiModes.back();
+                mRuntime->mKeyboardNavigation->saveFocus(previous);
+                auto& state = mRuntime->mGuiModeStates[previous];
+                if (mode == GM_MainMenu && mMenuAssets && mMenuAssets->mPauseOverMenu
+                    && mMenuAssets->mPauseOverMenu(previous))
+                    state.suspend();
+                else
+                    state.update(false);
             }
             mRuntime->mGuiModes.push_back(mode);
 
@@ -1972,6 +1978,10 @@ namespace MWGui
                 ++it;
         }
 
+        // A script may remove the page underneath Pause without resuming it.
+        if (auto state = mRuntime->mGuiModeStates.find(mode);
+            state != mRuntime->mGuiModeStates.end() && state->second.mSuspended)
+            state->second.update(false);
         updateVisible();
         MWBase::Environment::get().getLuaManager()->uiModeChanged(MWWorld::Ptr());
     }
@@ -3112,6 +3122,14 @@ namespace MWGui
             && !MyGUI::InputManager::getInstance().isModalAny() && SDL_IsTextInputActive() != SDL_TRUE
             && mRuntime->mPlayerMenu->keyPress(key, repeat))
             return true;
+        if (key == MyGUI::KeyCode::Escape && mMenuAssets && mMenuAssets->mPauseOverMenu
+            && mMenuAssets->mPauseOverMenu(getMode()) && !isConsoleMode()
+            && !MyGUI::InputManager::getInstance().isModalAny() && SDL_IsTextInputActive() != SDL_TRUE)
+        {
+            if (!repeat)
+                pushGuiMode(GM_MainMenu);
+            return true;
+        }
         // Player-page shortcuts still belong to the menu while a modal,
         // movie or control lock prevents opening it. Do not dispatch a
         // second action (e.g. the post-processor HUD) for that same key.
@@ -3166,8 +3184,25 @@ namespace MWGui
         return MyGUI::InputManager::getInstance().injectKeyRelease(key);
     }
 
+    void WindowManager::GuiModeState::suspend()
+    {
+        // Keep the current list, focus and model alive without sending input
+        // through the pause screen or running the trade/loot close actions.
+        for (const auto& window : mWindows)
+            window->mMainWidget->setEnabledSilent(false);
+        mSuspended = true;
+    }
+
     void WindowManager::GuiModeState::update(bool visible)
     {
+        if (mSuspended)
+        {
+            mSuspended = false;
+            for (const auto& window : mWindows)
+                window->mMainWidget->setEnabledSilent(true);
+            if (visible)
+                return;
+        }
         for (const auto& window : mWindows)
             window->setVisible(visible);
     }

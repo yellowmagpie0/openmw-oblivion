@@ -370,6 +370,11 @@ namespace Oblivion::Ui
 
             bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override
             {
+                if (arg.button == SDL_CONTROLLER_BUTTON_START)
+                {
+                    MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+                    return true;
+                }
                 if (canAssign() && arg.button == SDL_CONTROLLER_BUTTON_Y)
                 {
                     showWheel(mWheel->selected() >= 0 ? -1 : 0);

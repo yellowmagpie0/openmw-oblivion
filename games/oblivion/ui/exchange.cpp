@@ -1,5 +1,7 @@
 #include "exchange.hpp"
 
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/container.hpp>
 #include <apps/openmw/mwgui/inventorywindow.hpp>
 
@@ -19,6 +21,14 @@ namespace Oblivion::Ui
     std::unique_ptr<Panel> ExchangeWindow::makePanel()
     {
         return createInventoryPage(*mMainWidget, mMenus, mInventory, this);
+    }
+
+    bool ExchangeWindow::onControllerButtonEvent(const SDL_ControllerButtonEvent& event)
+    {
+        if (event.button != SDL_CONTROLLER_BUTTON_START)
+            return ModeWindow::onControllerButtonEvent(event);
+        MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+        return true;
     }
 
     void ExchangeWindow::onOpen()
