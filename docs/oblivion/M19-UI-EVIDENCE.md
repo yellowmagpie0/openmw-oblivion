@@ -4,6 +4,37 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Shop access, equipment condition and visitor saves
+
+* The pc56 regular build at `597535ab4b` passed the exact 3,570 component
+  and 2,588 engine inventories in `broad916`, the five `mwtests916`
+  Morrowind recordings and 1,099 Python tests in `py916`. `again932`
+  loaded the second pc55 exterior save in pc56, repeated 172 actions
+  through Continue and reported zero load adjustments. The separate
+  pc56 controller and service runs `r933` and `r934` passed on all three
+  canvases. They predate the shop changes below.
+* In the offline original `native936`, Fire and Steel in Chorrol
+  admitted the player while Rasheda offered services. In `night` the
+  doors were locked, services had stopped and the player was trespassing.
+  In `morning` opening the door cleared trespass before services began.
+  In the forced schedule reversal (`verified11`) a service package on
+  its own did not clear trespass through a locked door. Unlocking the
+  inside door did (`consoleunlock`). All four input hashes matched
+  after exit. Keep this access separate from the script's public flag.
+* `r930` refused the daytime customer and `r937` still refused that
+  pre-change save with an already arrived shopkeeper. The private
+  build in `r939` loaded the same character with 499 gold from `r924`.
+  At staged hours 10, 22 and 10, IsTrespassing returned 0, 1 and 0.
+  The interior and exterior doors (0231C4 and 0231AB) were unlocked,
+  locked and unlocked. Rasheda offered five dialogue buttons during
+  business hours and no services overnight. `mini937b`, `mini938`
+  and `mini939b` passed 23, 24 and 25 focused tests respectively.
+* In `r939` an Iron Longsword (000C0C) at 25% condition drew an offer
+  of 1 gold at Mercantile 24. Cancel preserved the item and balance.
+  At 25 the offer was 3. Accepting left 502 gold. The buy list showed
+  the worn sword for 9 alongside a new one for 37. `mini929` passed
+  67 tests. These amounts describe that character and shop.
+
 ## Voiced escape, dialogue history and the Invest topic
 
 * At `eafbe2266b`, the pc55 sanitizer inventories matched the regular

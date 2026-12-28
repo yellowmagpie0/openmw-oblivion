@@ -133,7 +133,7 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
-`pc55`, passed 3,566 component and 2,575 engine tests, plus the five
+`pc56`, passed 3,570 component and 2,588 engine tests, plus the five
 Morrowind recordings. Both pc55 sanitizer inventories passed. On pc55 the
 24 base and 27 add-on scenarios passed, including a repeat at 1.25 scale
 after fixing the save receipt timing. The base sweep and separate
@@ -145,14 +145,13 @@ sleep even for a member. Test both waiting and sleeping before joining.
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
 City Isle map, destination labels, travel prompts and a waypoint.
-Repeat the three-canvas sweeps and title course at `597535ab4b` with
-the integrated journal, effect labels, console, death flow and dialogue.
-Keep the save comparison separate from the visual checks.
+The pc56 controller and service runs passed at all three sizes.
+Check the ongoing pc56 sweeps and title course separately. In the
+first wide wait run the jump reached the wait slider instead of the
+airborne refusal. Keep that refusal in the acceptance checks.
 
-For the merchant checks, Angalmo's lunchtime package closes Barter
-and Training. During service, compare the weapon tab at Mercantile 49
-and 50. With at least 500 gold, compare his topics at 74 and 75.
-Invest once and reload. Verify the saved investment, disposition,
-player funds, statistic 16 and barter limit together. Check the
-Apprentice sale price on a worn item and confirm the Master bonus
-stacks with an investment.
+The merchant probes in the archive cover package transitions, visitor
+access on older saves and Mercantile ranks 25, 50, 75 and 100. Repeat
+the service interactions on the integrated build after changing Pause.
+Check that Escape and controller Start leave the current selection,
+transaction, notification and clock intact until the player returns.
