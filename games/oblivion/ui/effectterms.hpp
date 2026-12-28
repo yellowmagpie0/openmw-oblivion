@@ -76,7 +76,13 @@ namespace Oblivion::Ui
         }
         constexpr VFS::Path::NormalizedView hud("menus/main/hud_main_menu.xml");
         if (labels.mFeet.empty())
+        {
             labels.mFeet = menuAnnotation(vfs, hud, "<user1>", "<!-- distance to icon in ");
+            // The HUD annotation spells the unit out. The magic menus
+            // abbreviate it beside both radii and effect magnitudes.
+            if (labels.mFeet == "feet")
+                labels.mFeet.erase(1, 2);
+        }
         if (labels.mIn.empty() && !labels.mFeet.empty())
             labels.mIn = menuAnnotation(vfs, hud, "<user1>", "<!-- distance to icon ");
     }

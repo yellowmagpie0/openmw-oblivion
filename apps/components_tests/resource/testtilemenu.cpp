@@ -756,8 +756,11 @@ namespace
         fire.mMagnitude = 1;
         fire.mDuration = 5;
         fire.mArea = 10;
-        EXPECT_EQ(labels.describe("Fire", fire, 0, true), "Fire 1 pt in 10 feet for 5 secs on Target");
+        EXPECT_EQ(labels.describe("Fire", fire, 0, true), "Fire 1 pt in 10 ft for 5 secs on Target");
         EXPECT_EQ(labels.mSeconds[0], "custom");
+        labels.mFeet = "custom";
+        supplyEffectTerms(labels, manager, menu);
+        EXPECT_EQ(labels.mFeet, "custom");
     }
 
     TEST_P(InstalledOblivionMenus, ExtendMagicPopupUsingTheLastInstalledEffectRow)
