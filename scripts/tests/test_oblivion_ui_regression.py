@@ -19,11 +19,29 @@ class OblivionUiReplayTest(unittest.TestCase):
         for profile in ui.PROFILES:
             run = ui.build_wait_scenario(profile)
             actions = run["actions"]
+            takeoff = next(i for i, a in enumerate(actions) if a.get("pattern") == ui.JUMP)
+            self.assertEqual(actions[takeoff - 1].get("value"), "e")
+            self.assertEqual(actions[takeoff + 1].get("value"), "t")
+            self.assertEqual(actions[takeoff + 2].get("pattern"), ui.AIR_WAIT)
+            self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"][:4],
+                             ["grounded.png", "in-air.png", "landed.png", "before.png"])
             cancel = next(i for i, action in enumerate(actions) if action["type"] == "mouse_click")
             self.assertTrue(any(a.get("pattern") == ui.REST_HOUR + "3 total=24" for a in actions[:cancel]))
             self.assertEqual([a["value"] for a in actions[cancel:] if a["type"] == "key"], ["F5", "F9", "t"])
             self.assertTrue(any(a.get("pattern") == ui.HUD and a["after_start"] for a in actions[cancel:]))
             self.assertIn("TES4 UI text overlap", run["forbidden_log"])
+
+    def test_airborne_wait_requires_the_jump_dialog_and_landing_in_order(self):
+        sequence = [ui.JUMP, "M16 native wait eligibility: flags=10 solid_ground=0", ui.AIR_WAIT,
+                    "M16 native wait eligibility: flags=8 solid_ground=1", "TES4 UI text check: menu=sleepwaitmenu labels=7"]
+        with mock.patch.object(ui, "_check_prison_hud") as check:
+            ui.verify_airborne_wait("\n".join(sequence), "crop")
+            check.assert_called_once_with("crop", "in-air", ("grounded", "landed"))
+            for i in range(len(sequence)):
+                with self.subTest(i=i), self.assertRaises(ValueError):
+                    ui.verify_airborne_wait("\n".join(sequence[:i] + sequence[i + 1:]), "crop")
+            with self.assertRaises(ValueError):
+                ui.verify_airborne_wait("\n".join(reversed(sequence)), "crop")
 
     def test_wait_persists_exactly_the_completed_hours(self):
         clock = {"year": 433, "month": 7, "day": 27, "hour": 22}

@@ -419,6 +419,8 @@ TAB_PAGES = (("F1", "stats"), ("F2", "inventory"), ("F4", "map"), ("F3", "magic"
 DUNGEON = "M10 native music state music/dungeon"
 HUD = "TES4 UI text check: menu=hudmainmenu labels=[1-9]"
 WAIT_MENU = "TES4 UI text check: menu=sleepwaitmenu labels=[1-9]"
+AIR_WAIT = "TES4 UI text check: menu=messagemenu labels=2 "
+JUMP = "M12 player movement: mode=jump"
 REST_HOUR = "M13 native rest hour: sleeping=false completed="
 
 
@@ -584,7 +586,7 @@ def check_slots(root: Path, profile: str, plugins: list[str], save: Path, conten
 
 
 def build_wait_scenario(profile: str) -> dict:
-    """Cancel a running 24-hour wait, save in a separate profile and reopen the clock."""
+    """Try to wait in the air, cancel a running 24-hour wait and reopen the saved clock."""
     run = build_scenario(profile, True)
     run["name"] = f"oblivion-ui-{profile}-wait"
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
@@ -597,6 +599,19 @@ def build_wait_scenario(profile: str) -> dict:
         actions.extend([{"type": "key", "value": key}, {"type": "sleep", "seconds": 1.2},
                         {"type": "screenshot", "name": name + ".png", "minimum_entropy": .02}])
 
+    def snapshot(name):
+        return {"type": "screenshot", "capture": "xvfb", "name": name + ".png", "minimum_entropy": .02}
+
+    # Wait for takeoff before sending T. A fixed delay can hit either
+    # solid ground or the end of the jump depending on rendering speed.
+    actions.extend([
+        snapshot("grounded"), {"type": "key", "value": "e"}, _require_log(JUMP),
+        {"type": "key", "value": "t"}, _require_log(AIR_WAIT),
+        {"type": "sleep", "seconds": 1}, snapshot("in-air"), {"type": "key", "value": "Escape"},
+        # Physics resumes on dismissal. Allow software rendering to
+        # advance the rest of the jump before trying to open the clock.
+        {"type": "sleep", "seconds": 12}, snapshot("landed"),
+    ])
     capture("t", "before")
     capture("End", "full-day")
     capture("Return", "starting")
@@ -613,8 +628,19 @@ def build_wait_scenario(profile: str) -> dict:
     ])
     capture("t", "resumed")
     run["actions"] = actions
-    run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, WAIT_MENU, "Quitting peacefully"]
+    run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, JUMP, AIR_WAIT, WAIT_MENU, "Quitting peacefully"]
     return run
+
+
+def verify_airborne_wait(log, crop):
+    checks = [JUMP, "M16 native wait eligibility: flags=10 solid_ground=0", AIR_WAIT,
+              "M16 native wait eligibility: flags=8 solid_ground=1", WAIT_MENU]
+    for pattern in checks:
+        found = re.search(pattern, log)
+        if not found:
+            raise ValueError(f"Unexpected airborne wait sequence, missing {pattern}")
+        log = log[found.end():]
+    return _check_prison_hud(crop, "in-air", ("grounded", "landed"))
 
 
 def verify_wait(log: str, before: dict, after: dict) -> dict:
@@ -1184,11 +1210,11 @@ def _check_prison_compass(crop):
     return letters
 
 
-def _check_prison_hud(crop):
+def _check_prison_hud(crop, covered="quest", visible=("hud",)):
     # In this prison cell the bright blue and green bars stand out
     # against the stone even when the scene has no menu tint.
     result = {}
-    for name in ("quest", "hud"):
+    for name in (covered, *visible):
         region = crop(name, (42, 849, 172, 909))
         pixels = region.load()
         total = 0
@@ -1197,8 +1223,8 @@ def _check_prison_hud(crop):
                 r, g, b = pixels[x, y]
                 total += max(g, b) > r + 30
         result[name] = round(total / (region.width * region.height), 3)
-    if result["quest"] > 0.03 or result["hud"] < 0.08:
-        raise ValueError(f"Unexpected HUD visibility across quest notification {result}")
+    if result[covered] > 0.03 or any(result[name] < 0.08 for name in visible):
+        raise ValueError(f"Unexpected HUD visibility across prompt {result}")
     return result
 
 
@@ -1791,8 +1817,9 @@ def main() -> int:
             if not result["passed"]:
                 raise ValueError(f"See {folder / 'scenario.json'}")
             saved, = (folder / "user/saves").glob("*/Quicksave.omwsave")
-            run["wait"] = verify_wait((folder / "process.log").read_text(errors="replace"),
-                                      load_save(saves[0])["clock"], load_save(saved)["clock"])
+            log = (folder / "process.log").read_text(errors="replace")
+            run["airborne_wait"] = verify_airborne_wait(log, _screen_crop(folder, name))
+            run["wait"] = verify_wait(log, load_save(saves[0])["clock"], load_save(saved)["clock"])
             if check_save(saves[0], content) != run["save"]:
                 raise ValueError("Menu navigation changed the saved character")
         report["passed"] = True
