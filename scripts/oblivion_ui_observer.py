@@ -153,7 +153,7 @@ def exit_route(parts):
     text = change(text, marker, marker + "\n  print('UI bank align')")
     marker = "print(string.format('Adaptive route aim x=%d y=%d point=%d',x,y,step))"
     parts[66] = change(text, marker, marker + "\n  print('UI bank '..ui.bankAction(foe,p,x))")
-    text = parts[67]
+    text = change(parts[67], "local p=points[step]", "local p=ui.upperTunnel(step,points[step])")
     index = text.index("local step=1")
     marker = "frame=frame+1"
     if marker not in text[index:]:

@@ -442,6 +442,16 @@ function ui.bankAction(foe, point, x)
     return 'step'
 end
 
+function ui.upperTunnel(step, point)
+    -- Finish the northward turn before aiming east. A short third
+    -- stride leaves the player pressed against the inside corner.
+    local p = self.position
+    if step == 4 and p.x < 415 and p.y < 2010 then
+        return vec(393,2035,p.z + 100)
+    end
+    return point
+end
+
 function ui.grate(step, frame)
     if frame % 2 == 0 and not (self.cell and self.cell.isExterior) then
         local blocked = step == 1 and frame > 152 and self.position.y > 1687 and self.position.y < 1704
