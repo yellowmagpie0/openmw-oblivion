@@ -221,6 +221,7 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertIn("Substructure rat facing", align["pattern"])
         self.assertTrue(align["after_start"])
         self.assertIn("UI stair rat", approach["pattern"])
+        self.assertIn("aim(ui.ratGoal(8,rat,distance))", self.lua)
         self.assertIn("distance<=130 and 'strike'", self.lua)
         cases = approach["cases"]
         self.assertEqual(cases["strike"][0]["type"], "mouse_down")
@@ -319,6 +320,14 @@ if segment == 24 then
 end
 """
         program += """
+local landingRat = {position=vec(784,655,139)}
+player.position = vec(742,402,128)
+local landing = ui.ratGoal(8, landingRat, 257)
+assert(landing.x > 850 and landing.y < 540)
+assert(ui.ratGoal(8, {position=vec(655,405,125)}, 87).x == 655)
+assert(ui.ratGoal(8, {position=vec(465,163,145)}, 366).x == 465)
+player.position = vec(871,475,135)
+assert(ui.ratGoal(8, landingRat, 200).x == 784)
 local southRat = {position=vec(121,3633,-257)}
 local northRat = {position=vec(-142,4367,-256)}
 player.position = vec(-186,3795,-250)

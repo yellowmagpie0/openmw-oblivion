@@ -37,6 +37,7 @@ def opening(parts):
     # The first rat can run along either side of the landing. Recheck
     # its distance after each turn so we don't keep walking past it.
     marker = "if distance<=130 then print('Substructure rat in reach') end"
+    parts[8] = change(parts[8], "aim(rat.position+util.vector3(0,0,100))", "aim(ui.ratGoal(8,rat,distance))")
     parts[8] = change(parts[8], marker, marker + """
  print('UI stair rat '..(distance<=130 and 'strike' or distance<=220 and 'close' or 'advance'))""")
     # A character arriving at full health consumes the potion but cannot

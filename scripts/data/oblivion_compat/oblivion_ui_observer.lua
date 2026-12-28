@@ -186,7 +186,15 @@ end
 function ui.ratGoal(segment, rat, distance)
     local p, r = self.position, rat.position
     local goal = r + vec(0, 0, 35)
-    if segment == 14 then
+    if segment == 8 then
+        -- A rat rounding the north side can stop behind the stone corner.
+        -- Clear its east edge before turning toward the upper landing.
+        if p.x < 846 and p.y < 490 and r.y > 570 and distance > 150 then
+            goal = vec(905, 486, p.z + 100)
+        else
+            goal = r + vec(0, 0, 100)
+        end
+    elseif segment == 14 then
         -- The patrol can be on our side of the opening. Only go north
         -- to clear the wall if the rat is actually past it.
         if r.x > 70 and r.y < 3800 and distance > 150 then
