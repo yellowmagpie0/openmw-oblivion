@@ -4,6 +4,68 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Books, character choices and the return through the sewers
+
+The `pc52` build started at `6b539a1e29`. Its resources report
+`3336ca87dc` after a HUD comment and two test route changes. The
+unfiltered `broad694` inventories matched all 3,563 component and 2,567
+engine cases, with no failures or skips. `py695` ran 1,086 Python tests,
+`boundary695` passed 13 checks and `mwtests694` passed the five Morrowind
+recordings. The earlier `pc51` add-on run `dlc607` passed nine scenarios
+on each canvas. The sanitizer job `san607` passed 2,566 engine cases
+at `469b81bc8b` with leak detection and 3,558 component cases at
+`568781952e` without it. Both ASan and UBSan inventories matched.
+
+The following focused checks used development links with a private
+in-process driver. The corresponding original-game captures, saves,
+screens and logs remain local in `build/uiwork`.
+
+* `r608`, `r608c` and `r609` exercised inline names for player-made
+  spells, enchanted items and potions through quickload. `mage610`
+  and `r610` checked the effect rank gate against `native592`.
+  `r621b` rejected enchanted repairs at 49, allowed them at 50 and
+  charged one weapon per gem from 67 to 217 to 300. `native617`
+  charged one per gem from 2066 to 2216 to 2366. `r646b` tried these
+  menus during rat combat. The sigil stone and gem stayed available
+  while alchemy and repair were blocked. `r628c` checked the Welkynd
+  and Varla Stone prompts, magicka recovery, multiple depleted weapons,
+  inventory debits and quickload.
+* `sign613` checked all 13 birthsigns on each canvas. `native633` and
+  `r642` covered sign order and confirmation. `r644` attempted an eighth
+  major skill, then cancelled and returned to the draft. `r647` accepted
+  the custom class, saved, checked its name, attributes and seven majors
+  in the save and reloaded. `r645` checked the scaled level screen,
+  attempting a fourth choice and replacing a previous selection.
+* `native648` and `native658` varied the player's level with Angalmo.
+  With Speechcraft 15 the observed quotes were 14, 17, 30, 57, 123,
+  205 and 300 at levels 1, 2, 5, 10, 20, 30 and 40. The estimate in
+  `pers661` and `r661` is approximate. `r673` and `r676` exercised
+  controller input including two bribes costing 28 total, starting
+  a round, disabled rotation and an early attempt to leave.
+  `native675` showed a one-button PC notice for all four promotions.
+  `r677` and `r679` checked that notice and the illustrated controller
+  variant respectively.
+* `r684` found 18 blank layouts and 235 failures. After the book changes,
+  the wide and standard `r690` and `r690b` checks ran 5,322 layouts
+  for 887 base books apiece. The scaled `r689c` check ran 7,494 layouts
+  for 1,249 books with ten add-ons. All three finished with zero blank
+  layouts or failures. Three base image references and one add-on
+  test-book image could not be resolved from the loaded files. No
+  substitute art was introduced. `r687` exercised Take on a placed
+  poster and `r683` used a controller. After `r689` exposed stale AI
+  for four placed actors deleted by Thieves Den, `ref692` and `r692b`
+  checked the override, save and reload.
+* `escape672` lost sight of a rat behind the wall at segment 8.
+  `escape680` passed that checkpoint. `escape681` drifted off the rolling
+  logs at segment 39. The voiced `escape703` from `e39_681` reached the
+  chest and was interrupted by the low-health notice at 46.
+  `escape707` from `e46_703` collected the staff, handled stages 72
+  and 73, healed, defeated the shaman and reached 49. `escape704`
+  exposed two closely spaced turns at segment 20. `escape713` from
+  `e20_704` passed those turns and the next segment. `test713` passed
+  24 course checks. These retries used `pc51/play659` and saved
+  checkpoints. They do not establish a continuous pass.
+
 ## Ledge combat, dialogue and layout checks
 
 * `replay607/verification.json` passed the eight base scenarios on

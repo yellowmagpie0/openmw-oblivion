@@ -101,18 +101,19 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 ## Current checkpoint
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the matched test
-inventories, five Morrowind recordings and three-size base sweep for
-`pc51`. The combined service and base logs cover every visible layout
-in each profile. Finish the add-on sweep and review the sanitizer logs
-separately. Stock for a quantity test needs more than one item in the
-selected stack.
+inventories and five Morrowind recordings for `pc52`. The earlier `pc51`
+passed the base and add-on sweeps and sanitizer checks. The combined
+base and service logs reached each visible layout in each profile.
+Repeat those checks on the current build. For the service replay,
+acknowledge the quest notice after class confirmation before reading a
+book, and supply a stack for the quantity test.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial
 100, Deliver the Amulet 20 and Charactergen 88. `out614` checked Continue
-after reviewing the character at the exit on `pc50`. `escape629` stalled
-on a missing combatant before the birthsign choice and `escape651`
-on an elevated rat. Both checkpoints passed on `pc51/play659`.
-Follow the voiced run `escape672` from New. Keep the continuous run open
+after reviewing the character at the exit on `pc50`. Checkpoint replays
+on `pc51/play659` covered the elevated rat, rolling logs, low-health
+notice, shaman fight and Emperor's audience. Follow the voiced run
+`escape714` on `pc52` from New. Keep the continuous run open
 until one unassisted process reaches the exterior, quits and passes a
 separate Continue.
