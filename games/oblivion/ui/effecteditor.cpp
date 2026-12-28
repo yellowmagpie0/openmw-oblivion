@@ -238,7 +238,8 @@ namespace Oblivion::Ui
                 mView->set(menu, "user9", mGold);
                 mView->set("effset_button_ok", "user1", quote ? 2 : 1);
                 mView->set("effset_button_ok", "target", quote ? 2 : 1);
-                mView->set("effset_button_delete", "user1", mEditing ? 2 : 1);
+                // The XML centers the group using the visible Delete button width.
+                mView->set("effset_button_delete", "visible", mEditing ? 2 : 1);
                 mView->set("effset_button_delete", "target", mEditing ? 2 : 1);
                 Panel::redraw();
             }
