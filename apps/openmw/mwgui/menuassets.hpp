@@ -53,7 +53,7 @@ namespace MWGui
         std::unique_ptr<CountDialog> (*mCreateCountDialog)(MenuFactory) = nullptr;
         LoadingImage (*mLoadingImage)(
             const MWWorld::ESMStore&, const VFS::Manager&, const MWWorld::Cell*) = nullptr;
-        osg::Vec3f (*mMenuTint)(GuiMode, bool blocking) = nullptr;
+        osg::Vec3f (*mMenuTint)(GuiMode, bool blocking, bool inDialogue) = nullptr;
         MWRender::InventoryCamera mInventoryCamera{};
         // Escape suspends these pages behind Pause. Their exit buttons and
         // normal inventory bindings still close the underlying menu.

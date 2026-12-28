@@ -858,9 +858,16 @@ namespace MWGui
             auto* world = MWBase::Environment::get().getWorldOrNull();
             if (world && world->getRenderingManager())
             {
+                auto background = getMode();
+                if (background == GM_MainMenu && mRuntime->mGuiModes.size() > 1)
+                {
+                    const auto previous = mRuntime->mGuiModes[mRuntime->mGuiModes.size() - 2];
+                    if (mRuntime->mGuiModeStates[previous].mSuspended)
+                        background = previous;
+                }
                 // The first lock tutorial precedes the lock's sepia effect.
-                const auto tint = mMenuAssets->mMenuTint(
-                    getMode(), mRuntime->mShowingBlockingModal && !isInteractiveMessageBoxActive());
+                const auto tint = mMenuAssets->mMenuTint(background,
+                    mRuntime->mShowingBlockingModal && !isInteractiveMessageBoxActive(), containsMode(GM_Dialogue));
                 const bool keepColour = mainmenucover || std::any_of(
                     mRuntime->mCurrentModals.begin(), mRuntime->mCurrentModals.end(), keepsSceneColour);
                 world->getPostProcessor()->setMenuTint(keepColour ? osg::Vec3f() : tint);

@@ -14,7 +14,6 @@ namespace Oblivion::Ui
         ExchangeWindow(MWGui::MenuFactory menus, MWGui::InventoryWindow& inventory, MWGui::WindowBase& controller);
         void onOpen() override;
         void onClose() override;
-        bool onControllerButtonEvent(const SDL_ControllerButtonEvent& event) override;
         void cycle(bool next) override;
         void setPtr(const MWWorld::Ptr& ptr) override;
         std::string_view getWindowIdForLua() const override;

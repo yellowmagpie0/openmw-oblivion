@@ -55,7 +55,9 @@ TEST(GameSession, MenuAssetsFollowLoadedContent)
     EXPECT_EQ(assets->mFallbackScreens.value(), "textures/menus/loading/");
     ASSERT_NE(assets->mPauseOverMenu, nullptr);
     for (const auto mode : { MWGui::GM_Inventory, MWGui::GM_Journal, MWGui::GM_QuickKeysMenu,
-             MWGui::GM_Barter, MWGui::GM_Container, MWGui::GM_Rest })
+             MWGui::GM_Barter, MWGui::GM_Container, MWGui::GM_Rest, MWGui::GM_Dialogue, MWGui::GM_Book,
+             MWGui::GM_Scroll, MWGui::GM_Persuasion, MWGui::GM_Training, MWGui::GM_Repair, MWGui::GM_MerchantRepair,
+             MWGui::GM_SpellBuying, MWGui::GM_Recharge })
         EXPECT_TRUE(assets->mPauseOverMenu(mode));
     for (const auto mode : { MWGui::GM_None, MWGui::GM_MainMenu, MWGui::GM_Loading })
         EXPECT_FALSE(assets->mPauseOverMenu(mode));

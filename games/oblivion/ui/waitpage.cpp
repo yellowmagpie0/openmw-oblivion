@@ -15,8 +15,6 @@
 #include <games/oblivion/world/oblivionownership.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
 
-#include <SDL_gamecontroller.h>
-
 #include <algorithm>
 #include <array>
 #include <format>
@@ -206,14 +204,6 @@ namespace Oblivion::Ui
                     return ModeWindow::keyPress(key, repeat);
                 if (!repeat)
                     back();
-                return true;
-            }
-
-            bool onControllerButtonEvent(const SDL_ControllerButtonEvent& event) override
-            {
-                if (event.button != SDL_CONTROLLER_BUTTON_START)
-                    return ModeWindow::onControllerButtonEvent(event);
-                Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
                 return true;
             }
 

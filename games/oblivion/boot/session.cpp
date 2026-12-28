@@ -106,20 +106,7 @@ namespace Oblivion
                 Ui::loadingImage,
                 Ui::menuTint,
                 Ui::sPlayerCamera,
-                [](MWGui::GuiMode mode) {
-                    switch (mode)
-                    {
-                        case MWGui::GM_Inventory:
-                        case MWGui::GM_Journal:
-                        case MWGui::GM_QuickKeysMenu:
-                        case MWGui::GM_Barter:
-                        case MWGui::GM_Container:
-                        case MWGui::GM_Rest:
-                            return true;
-                        default:
-                            return false;
-                    }
-                },
+                Ui::pauseOverMenu,
             };
             return &assets;
         }

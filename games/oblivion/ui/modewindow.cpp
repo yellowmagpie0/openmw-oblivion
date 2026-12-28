@@ -1,5 +1,6 @@
 #include "modewindow.hpp"
 #include "exchange.hpp"
+#include "menubackground.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
@@ -50,7 +51,13 @@ namespace Oblivion::Ui
 
     bool ModeWindow::keyPress(MyGUI::KeyCode key, bool repeat)
     {
-        return mPanel && mPanel->key(key, repeat);
+        if (mPanel && mPanel->key(key, repeat))
+            return true;
+        if (key != MyGUI::KeyCode::Backspace || !pauseOverMenu(MWBase::Environment::get().getWindowManager()->getMode()))
+            return false;
+        if (!repeat)
+            back();
+        return true;
     }
 
     void ModeWindow::back()
@@ -60,6 +67,12 @@ namespace Oblivion::Ui
 
     bool ModeWindow::onControllerButtonEvent(const SDL_ControllerButtonEvent& event)
     {
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        if (event.button == SDL_CONTROLLER_BUTTON_START && pauseOverMenu(windows->getMode()))
+        {
+            windows->pushGuiMode(MWGui::GM_MainMenu);
+            return true;
+        }
         if (mPanel && mPanel->controller(event.button))
             return true;
         if (event.button == SDL_CONTROLLER_BUTTON_B)

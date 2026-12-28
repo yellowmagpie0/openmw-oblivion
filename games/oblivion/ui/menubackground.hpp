@@ -6,7 +6,32 @@
 
 namespace Oblivion::Ui
 {
-    inline osg::Vec3f menuTint(MWGui::GuiMode mode, bool blocking)
+    constexpr bool pauseOverMenu(MWGui::GuiMode mode)
+    {
+        switch (mode)
+        {
+            case MWGui::GM_Inventory:
+            case MWGui::GM_Journal:
+            case MWGui::GM_QuickKeysMenu:
+            case MWGui::GM_Barter:
+            case MWGui::GM_Container:
+            case MWGui::GM_Rest:
+            case MWGui::GM_Dialogue:
+            case MWGui::GM_Persuasion:
+            case MWGui::GM_Book:
+            case MWGui::GM_Scroll:
+            case MWGui::GM_Training:
+            case MWGui::GM_MerchantRepair:
+            case MWGui::GM_SpellBuying:
+            case MWGui::GM_Repair:
+            case MWGui::GM_Recharge:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    inline osg::Vec3f menuTint(MWGui::GuiMode mode, bool blocking, bool inDialogue = false)
     {
         // The lockpick dialog runs as a blocking modal without a new
         // GuiMode. Quest messages alone leave the world in full colour.
@@ -16,9 +41,18 @@ namespace Oblivion::Ui
                 if (!blocking)
                     return {};
                 break;
+            case MWGui::GM_Recharge:
+                // The merchant service shares its mode with using a soul gem.
+                if (!inDialogue)
+                    break;
+                return {};
             case MWGui::GM_Dialogue:
             case MWGui::GM_Persuasion:
             case MWGui::GM_Barter:
+            case MWGui::GM_Container:
+            case MWGui::GM_Training:
+            case MWGui::GM_MerchantRepair:
+            case MWGui::GM_SpellBuying:
             case MWGui::GM_Name:
             case MWGui::GM_Race:
             case MWGui::GM_Birth:
