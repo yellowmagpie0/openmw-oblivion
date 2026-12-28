@@ -21,6 +21,7 @@
 
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/world/maintenance.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 
@@ -69,6 +70,39 @@ namespace Oblivion::Ui
             if (skill.empty() || hand.empty() || count.empty())
                 return skill;
             return std::format("{} - {} {}", skill, count, hand);
+        }
+
+        float chargePerUse(const MWWorld::ESMStore& store, const ESM::RefId& id, const ESM4::Weapon& weapon)
+        {
+            if (const auto* crafted = MWWorld::itemEnchantment(store, id))
+                return crafted->mData.mCost;
+            const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon.mEnchantment);
+            if (!enchantment || !enchantment->mData)
+                return 0;
+            // Staff projectiles and manual enchantments use the stored cost.
+            // Other weapons debit the amount calculated for each strike.
+            const float cost = enchantment->mData->mCost;
+            if (weapon.mData.type == ESM4::WeaponType::Staff || (enchantment->mData->mFlags & 1))
+                return cost;
+            constexpr std::array names{ "fMagicAreaBaseCostMult", "fMagicDurMagBaseCostMult",
+                "fMagicCostScale", "fMagicRangeTargetCostMult" };
+            std::vector<const ESM4::GameSetting*> settings;
+            for (const auto* name : names)
+                if (const auto key = store.findEsm4FormKey(name))
+                    if (const auto* setting = store.search<ESM4::GameSetting>(*key))
+                        settings.push_back(setting);
+            try
+            {
+                return MWWorld::oblivionWeaponEnchantmentCost(store, *enchantment, settings).value_or(cost);
+            }
+            catch (const std::invalid_argument&)
+            {
+                return cost;
+            }
+            catch (const std::overflow_error&)
+            {
+                return cost;
+            }
         }
 
         std::string soulLabel(const MWWorld::ESMStore& store, const MWGui::MenuView& source, unsigned level)
@@ -341,13 +375,18 @@ namespace Oblivion::Ui
         const auto& store = *MWBase::Environment::get().getESMStore();
         const auto& ref = item.getCellRef();
         const auto definition = MWWorld::OblivionProfileServices::itemDefinition(store, ref.getRefId());
+        const auto base = MWWorld::OblivionProfileServices::nativeItemId(store, ref.getRefId());
+        const auto* weapon = store.get<ESM4::Weapon>().search(base);
         std::string footer;
-        if (definition && definition->mType == ESM4::InventoryItemType::Weapon && definition->mMaxCharge > 0)
+        if (definition && weapon && definition->mMaxCharge > 0)
         {
             const auto maximum = std::lround(definition->mMaxCharge);
             const auto current = ref.getEnchantmentCharge();
-            footer = std::format("{} {}/{}", source.string("_charge"),
-                current < 0 ? maximum : std::lround(current), maximum);
+            const float charge = current < 0 ? definition->mMaxCharge : current;
+            footer = std::format("{} {}/{}", source.string("_charge"), std::lround(charge), maximum);
+            const auto label = RecordLabels{ store }.book(0x69877, "uses");
+            if (const auto cost = chargePerUse(store, ref.getRefId(), *weapon); cost > 0 && !label.empty())
+                footer += std::format(" {}: {:.0f}", label, std::floor(charge / cost));
         }
         else if (definition && definition->mType == ESM4::InventoryItemType::SoulGem)
         {
@@ -366,12 +405,11 @@ namespace Oblivion::Ui
                 footer = std::format("{} {}/{}", source.string("_soul"), MWWorld::soulPoints(store, item), capacity);
         }
         auto effects = describe(item);
-        const auto base = MWWorld::OblivionProfileServices::nativeItemId(store, ref.getRefId());
         const auto addType = [&](std::string label, VFS::Path::Normalized icon) {
             if (!label.empty())
                 effects.insert(effects.begin(), EffectLine{ std::move(label), mVfs.exists(icon) ? icon.value() : "", {}, 0 });
         };
-        if (const auto* weapon = store.get<ESM4::Weapon>().search(base))
+        if (weapon)
             addType(weaponLabel(store, weapon->mData.type), VFS::Path::Normalized("textures/menus/icons/icon_small_damage.dds"));
         else if (const auto* armor = store.get<ESM4::Armor>().search(base))
         {
