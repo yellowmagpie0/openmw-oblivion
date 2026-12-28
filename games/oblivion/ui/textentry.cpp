@@ -224,16 +224,27 @@ namespace Oblivion::Ui
     {
         mPanel = std::make_unique<TextEntry>(*mMainWidget, menus, [this](std::string value) {
             const auto submit = std::move(mSubmit);
+            mBack = {};
             setVisible(false);
             submit(std::move(value));
         }, [this] { setVisible(false); });
     }
 
-    void NameDialog::show(std::string prompt, const std::string& value, TextEntry::Submit submit)
+    void NameDialog::show(std::string prompt, const std::string& value, TextEntry::Submit submit, Panel::Command back)
     {
         mSubmit = std::move(submit);
+        mBack = std::move(back);
         static_cast<TextEntry&>(*mPanel).prepare(std::move(prompt), value);
         setVisible(true);
+    }
+
+    void NameDialog::onClose()
+    {
+        mSubmit = {};
+        const auto back = std::move(mBack);
+        PanelDialog::onClose();
+        if (back)
+            back();
     }
 
     namespace

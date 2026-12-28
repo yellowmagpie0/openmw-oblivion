@@ -59,9 +59,11 @@ namespace Oblivion::Ui
     {
     public:
         explicit NameDialog(MWGui::MenuFactory menus);
-        void show(std::string prompt, const std::string& value, TextEntry::Submit submit);
+        void show(std::string prompt, const std::string& value, TextEntry::Submit submit, Panel::Command back = {});
+        void onClose() override;
 
     private:
         TextEntry::Submit mSubmit;
+        Panel::Command mBack;
     };
 }

@@ -1,5 +1,6 @@
 #include "choices.hpp"
 #include "modewindow.hpp"
+#include "recordlabels.hpp"
 #include "textentry.hpp"
 
 #include <games/oblivion/world/classprojection.hpp>
@@ -18,6 +19,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 
 namespace Oblivion::Ui
 {
@@ -33,11 +35,19 @@ namespace Oblivion::Ui
             return dynamic_cast<MWWorld::World&>(*Environment::get().getWorld());
         }
 
+        struct ClassDraft
+        {
+            std::array<std::vector<int>, 3> mSelections;
+            std::string mName;
+        };
+
         class Classes final : public ListPanel
         {
             std::vector<const ESM4::Class*> mClasses;
             std::vector<CharacterSkill> mSkills;
             int mChoice = 0;
+            std::optional<ESM::Class> mCustom;
+            ESM4::Class mPreview{};
 
             void display(int index, const std::string& tile, MyGUI::Button*) override
             {
@@ -88,7 +98,10 @@ namespace Oblivion::Ui
                 if (!confirmChoice(world().getStore(), *mView, CharacterChoice::Class, cls.mFullName))
                     return;
                 auto& env = Environment::get();
-                env.getMechanicsManager()->setPlayerClass(ESM::RefId(cls.mId));
+                if (&cls == &mPreview)
+                    env.getMechanicsManager()->setPlayerClass(mCustom.value());
+                else
+                    env.getMechanicsManager()->setPlayerClass(ESM::RefId(cls.mId));
                 env.getWindowManager()->popGuiMode();
             }
 
@@ -99,6 +112,54 @@ namespace Oblivion::Ui
                 makeList("class_template", "class_list_pane", 12, "class_list_scroll_bar");
                 bind("class_button_create", &create);
                 bind("class_button_done", [this] { accept(); });
+            }
+
+            ClassDraft mDraft;
+
+            void begin()
+            {
+                mDraft = {};
+                mCustom.reset();
+                mPreview = {};
+                const auto current = world().getPlayerPtr().get<ESM::NPC>()->mBase->mClass;
+                const auto& store = world().getStore();
+                if (!store.get<ESM4::Class>().search(current))
+                {
+                    if (const auto* custom = store.get<ESM::Class>().search(current))
+                    {
+                        mCustom = *custom;
+                        mDraft.mName = custom->mName;
+                    }
+                }
+                populate();
+            }
+
+            void preview(ESM::Class cls)
+            {
+                // A new custom entry keeps the artwork shown when the
+                // player opened the editor. It has no class ICON of its own.
+                if (mCount)
+                    mPreview.mIcon = mClasses[mChoice]->mIcon;
+                mCustom = std::move(cls);
+                populate();
+            }
+
+            ClassDraft draft(const std::vector<CharacterSkill>& skills) const
+            {
+                if (!mCustom || !mDraft.mSelections[0].empty())
+                    return mDraft;
+                auto result = mDraft;
+                const auto& data = mPreview.mData;
+                result.mSelections[0].push_back(static_cast<int>(data.mSpecialization));
+                for (const auto id : data.mFavoredAttributes)
+                    result.mSelections[1].push_back(static_cast<int>(id));
+                for (const auto id : data.mMajorSkills)
+                {
+                    const auto it = std::ranges::find(skills, id, &CharacterSkill::mId);
+                    if (it != skills.end())
+                        result.mSelections[2].push_back(static_cast<int>(it - skills.begin()));
+                }
+                return result;
             }
 
             void populate() override
@@ -116,7 +177,17 @@ namespace Oblivion::Ui
                         && std::ranges::all_of(data.mMajorSkills, ESM4::AV::isSkill))
                         mClasses.push_back(&cls);
                 }
-                std::ranges::sort(mClasses, {}, &ESM4::Class::mFullName);
+                if (mCustom)
+                {
+                    mPreview.mData = MWWorld::projectOblivionClassData(*mCustom);
+                    mPreview.mFullName = mCustom->mName;
+                    if (mPreview.mIcon.empty())
+                        mPreview.mIcon = specializationIcon(mPreview.mData.mSpecialization);
+                    mClasses.push_back(&mPreview);
+                }
+                std::ranges::sort(mClasses, [](const auto* a, const auto* b) {
+                    return Misc::StringUtils::ciLess(a->mFullName, b->mFullName);
+                });
                 mCount = static_cast<int>(mClasses.size());
                 const auto player = world().getPlayerPtr();
                 const auto current = player.get<ESM::NPC>()->mBase->mClass;
@@ -124,6 +195,8 @@ namespace Oblivion::Ui
                 const auto* preferred = classes.search(current);
                 if ((!preferred || !(preferred->mData.mFlags & 1)) && history && !history->mRecommendedClass.isNull())
                     preferred = world().getStore().search<ESM4::Class>(history->mRecommendedClass);
+                if (mCustom)
+                    preferred = &mPreview;
                 const auto it = std::ranges::find(mClasses, preferred);
                 mChoice = mSelected = it == mClasses.end() ? 0 : static_cast<int>(it - mClasses.begin());
                 mTop = firstFor(mChoice);
@@ -187,15 +260,27 @@ namespace Oblivion::Ui
         public:
             using ModeWindow::ModeWindow;
             bool exit() override { return false; }
-            void setPtr(const MWWorld::Ptr&) override { static_cast<Classes&>(*mPanel).populate(); }
+            Classes& list() { return static_cast<Classes&>(*mPanel); }
+            void setPtr(const MWWorld::Ptr&) override { list().begin(); }
         };
 
         class CustomClassWindow final : public ModeWindow
         {
             int mStep = 0;
-            std::array<std::vector<int>, 3> mSelections;
+            ClassDraft mDraft;
             std::vector<CharacterSkill> mSkills;
             std::unique_ptr<NameDialog> mName;
+
+            static Classes* parent()
+            {
+                const auto windows = Environment::get().getWindowManager();
+                for (auto mode : { GM_ClassPick, GM_ClassGenerate, GM_Class })
+                    if (windows->containsMode(mode))
+                        for (auto* window : windows->getGuiModeWindows(mode))
+                            if (auto* page = dynamic_cast<ClassWindow*>(window))
+                                return &page->list();
+                return nullptr;
+            }
 
             std::unique_ptr<Panel> makePanel() override
             {
@@ -208,7 +293,7 @@ namespace Oblivion::Ui
             void showStep()
             {
                 auto& view = mPanel->view();
-                auto& selection = mSelections[mStep];
+                auto& selection = mDraft.mSelections[mStep];
                 const auto& store = world().getStore();
                 std::vector<CharacterField> options;
                 if (mStep == 0)
@@ -242,16 +327,20 @@ namespace Oblivion::Ui
 
             void previous()
             {
-                mSelections[mStep] = choices().checked();
+                mDraft.mSelections[mStep] = choices().checked();
                 if (mStep == 0)
+                {
+                    if (auto* list = parent())
+                        list->mDraft = mDraft;
                     return Environment::get().getWindowManager()->popGuiMode();
+                }
                 --mStep;
                 showStep();
             }
 
             void advance()
             {
-                mSelections[mStep] = choices().checked();
+                mDraft.mSelections[mStep] = choices().checked();
                 if (mStep < 2)
                 {
                     ++mStep;
@@ -260,30 +349,57 @@ namespace Oblivion::Ui
                 }
                 if (!mName)
                     mName = std::make_unique<NameDialog>(mMenus);
-                mName->show(mPanel->view().string("_name"), mPanel->view().string("_customclass"),
-                    [this](std::string name) { finish(std::move(name)); });
+                const RecordLabels words{ world().getStore() };
+                const auto& view = mPanel->view();
+                auto prompt = view.string("_name");
+                const auto enter = words.hint(0x5258f, "enter");
+                const auto name = words.book(0x1fb53, "a name");
+                const auto forYour = words.hint(0xcad04, "for your");
+                const auto custom = recordWord(view.string("_selectclass"), "custom class");
+                if (!enter.empty() && !name.empty() && !forYour.empty() && !custom.empty())
+                    prompt = enter + " " + Misc::StringUtils::lowerCase(name + " " + forYour + " " + custom) + ":";
+                if (mDraft.mName.empty())
+                    mDraft.mName = words.book(0x6a7fe, "Adventurer");
+                mPanel->close();
+                mName->show(std::move(prompt), mDraft.mName,
+                    [this](std::string value) { finish(std::move(value)); }, [this] { mPanel->open(); });
             }
 
             void finish(std::string name)
             {
+                mDraft.mName = std::move(name);
+                const auto& view = mPanel->view();
+                const auto prompt = view.string("_create") + " " + mDraft.mName + " "
+                    + Misc::StringUtils::lowerCase(view.string("_class")) + "?";
+                const bool create = confirmCharacter(prompt, true);
+                auto* list = parent();
+                if (list)
+                    list->mDraft = mDraft;
+                const auto windows = Environment::get().getWindowManager();
+                if (!create)
+                    return windows->popGuiMode();
+                const auto& selections = mDraft.mSelections;
                 ESM::Class cls;
                 cls.blank();
                 cls.mData.mIsPlayable = 1;
-                cls.mName = std::move(name);
-                cls.mData.mSpecialization = mSelections[0].at(0);
+                cls.mName = mDraft.mName;
+                cls.mData.mSpecialization = selections[0].at(0);
                 for (std::size_t i = 0; i < cls.mData.mAttribute.size(); ++i)
-                    cls.mData.mAttribute[i] = ESM::Attribute::indexToRefId(mSelections[1].at(i));
+                    cls.mData.mAttribute[i] = ESM::Attribute::indexToRefId(selections[1].at(i));
                 const auto& ids = MWWorld::oblivionSkillIds();
                 MWWorld::visitOblivionMajors(cls.mData.mSkills, [&](std::size_t i, ESM::RefId& id) {
-                    const auto& skill = mSkills.at(mSelections[2].at(i));
+                    const auto& skill = mSkills.at(selections[2].at(i));
                     id = ids.at(ESM4::AV::skillIndex(skill.mId));
                 });
-                auto& env = Environment::get();
-                env.getMechanicsManager()->setPlayerClass(cls);
-                const auto windows = env.getWindowManager();
-                for (auto mode : { GM_ClassPick, GM_ClassGenerate, GM_Class })
-                    windows->removeGuiMode(mode);
+                // Keep the draft local until the class list itself is
+                // accepted. Scripted standalone editors have no parent.
+                if (!list)
+                    Environment::get().getMechanicsManager()->setPlayerClass(cls);
                 windows->popGuiMode();
+                // The mode change restores keyboard focus to the old row.
+                // Select the newly inserted class only once that has run.
+                if (list)
+                    list->preview(std::move(cls));
             }
 
         public:
@@ -296,7 +412,8 @@ namespace Oblivion::Ui
                 std::ranges::sort(mSkills, [](const CharacterSkill& a, const CharacterSkill& b) {
                     return Misc::StringUtils::ciLess(a.mName, b.mName);
                 });
-                mSelections = {};
+                const auto* list = parent();
+                mDraft = list ? list->draft(mSkills) : ClassDraft{};
                 showStep();
             }
 
