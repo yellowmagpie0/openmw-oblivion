@@ -90,7 +90,7 @@ def targets(parts):
         reach = 111 if n in (14, 17, 19, 21, 24, 25, 31, 33) else 137
         parts[n] = text.replace(marker, marker + "\n if frame%2==0 then print('UI target '.."
                                 f"(math.abs(x)>=960 and 'align' or distance>{reach} and 'run' or 'fight')) end")
-    for n, form in ((16, "0x38171"), (16, "0x38176"), (24, "0x159832"), (25, "0x38174")):
+    for n, form in ((14, "0x38173"), (16, "0x38171"), (16, "0x38176"), (24, "0x159832"), (25, "0x38174")):
         marker = f"local rat=nearby.getObjectByFormId(core.getFormId('Oblivion.esm',{form}))"
         parts[n] = change(parts[n], marker, marker + f"\n rat=ui.rat({n},rat,{form})")
     for n in (14, 16, 19, 21, 24, 25):

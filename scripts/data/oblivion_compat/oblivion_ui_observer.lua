@@ -118,7 +118,11 @@ function ui.rat(segment, original, id)
         return second
     end
     local distance = (original.position - self.position):length()
-    if id == 0x38176 and not Actor.isDead(original) then
+    if segment == 14 and not Actor.isDead(original) then
+        -- Either guard can leave the north opening and pin the player
+        -- against the chest before the original target comes into reach.
+        return nearest({0x38171, 0x38172}, math.min(distance, 178)) or original
+    elseif id == 0x38176 and not Actor.isDead(original) then
         return nearest({0x38175, 0x38818}, math.min(distance, 198)) or original
     elseif id == 0x38171 then
         return nearest({0x38175}, Actor.isDead(original) and 485 or math.min(485, distance)) or original

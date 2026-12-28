@@ -194,12 +194,13 @@ local util = {vector3=vec}
 package.loaded['openmw.util'] = util
 package.loaded['openmw.self'] = player
 package.loaded['openmw.core'] = {getFormId=function(_, id) return id end}
-local rat
+local rat, interceptor
 package.loaded['openmw.nearby'] = {getObjectByFormId=function(id)
+    if id == 0x38172 then return interceptor end
     if id == 0x38173 or id == 0x38174 or id == 0x38818 then return rat end
 end}
 package.loaded['openmw.camera'] = {}
-package.loaded['openmw.types'] = {Actor={isDead=function() return false end}}
+package.loaded['openmw.types'] = {Actor={isDead=function(actor) return actor.dead or false end}}
 """ + self.lua.split("\nend)()\n", 1)[0] + "\nend)()\n"
         for segment in (13, 16, 18, 23, 24, 25, 26):
             before = self.lua.split(f"local observe=ui.corridor({segment},", 1)[0]
@@ -255,6 +256,12 @@ end
         program += """
 local southRat = {position=vec(121,3633,-257)}
 local northRat = {position=vec(-142,4367,-256)}
+player.position = vec(-186,3795,-250)
+interceptor = {position=vec(-105,3800,-258), isValid=function() return true end}
+assert(ui.rat(14, northRat, 0x38173) == interceptor)
+interceptor.dead = true
+assert(ui.rat(14, northRat, 0x38173) == northRat)
+interceptor = nil
 player.position = vec(-160,3382,-258)
 assert(ui.ratGoal(14, northRat, 985).y > 3910)
 local post = ui.ratGoal(14, southRat, 377)
