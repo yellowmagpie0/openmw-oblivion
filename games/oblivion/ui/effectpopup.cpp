@@ -293,8 +293,7 @@ namespace Oblivion::Ui
                 const auto lock = code == ESM::fourCC("OPEN") || code == ESM::fourCC("LOCK")
                     ? lockLabel(records, effect.mMagnitude, true) : std::string();
                 line.mText = details == Details::Name || effect.mScriptEffect ? line.mName
-                    : mLabels.describe(line.mName, effect, candidate.mData ? candidate.mData->mFlags : 0,
-                          details == Details::Spell, lock);
+                    : mLabels.describe(line.mName, effect, effectDisplayFlags(candidate), details == Details::Spell, lock);
                 if (const auto icon = effectIcon(records, effect.mId); !icon.empty())
                     line.mIcon = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(icon), mVfs).value();
                 break;

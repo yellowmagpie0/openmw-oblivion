@@ -216,6 +216,22 @@ namespace
         EXPECT_EQ(labels.describe("L", effect, 0x80001872, false), "L 3 ft for 1 sec");
     }
 
+    TEST(OblivionUi, MagicUnitsUseLoadedResistanceFlagsWithoutChangingTheMaster)
+    {
+        using namespace Oblivion::Ui;
+        EffectLabels labels;
+        labels.mPoints[1] = "pts";
+        labels.mPercent = "%";
+        ESM4::EffectSetting setting{};
+        setting.mEffectCode = ESM::fourCC("RSFI");
+        setting.mData.emplace().mFlags = 0x01001872;
+        ESM4::SpellEffect effect{ *setting.mEffectCode, 100, 0, 0, ESM4::SpellEffect::Self, 0, {} };
+        EXPECT_EQ(labels.describe("X", effect, effectDisplayFlags(setting), false), "X 100 pts");
+        setting.preparePassiveValueModifierDefinition();
+        EXPECT_EQ(labels.describe("X", effect, effectDisplayFlags(setting), false), "X 100 %");
+        EXPECT_EQ(setting.mData->mFlags, 0x01001872u);
+    }
+
     TEST(OblivionUi, MagicUnitsFollowEffectFlagsAndScaleCommandLevels)
     {
         Oblivion::Ui::EffectLabels labels;

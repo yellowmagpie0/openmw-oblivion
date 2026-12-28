@@ -12,6 +12,16 @@
 
 namespace Oblivion::Ui
 {
+    inline unsigned effectDisplayFlags(const ESM4::EffectSetting& setting)
+    {
+        // Some units are fixed by the effect type. For example, the master
+        // omits the percentage bit for Resist Fire. Use the same merged
+        // flags as the loaded actor value modifier when available.
+        if (setting.mPassiveValueModifierDefinition)
+            return setting.mPassiveValueModifierDefinition->mFlags;
+        return setting.mData ? setting.mData->mFlags : 0;
+    }
+
     // The English master omits the sentence fragments that are normally
     // built into the game. Use the editor's XML field labels in that case.
     struct EffectLabels
@@ -37,9 +47,8 @@ namespace Oblivion::Ui
             };
             if (effect.mMagnitude && !(flags & NoMagnitude))
             {
-                // The formatter tests the winning MGEF's display flags in
-                // this order. Effects doing similar work can use different
-                // units (e.g. resist disease and resist frost).
+                // The formatter tests the loaded MGEF's display flags in
+                // this order, including when several bits are present.
                 constexpr unsigned percent = 0x8, level = 0x40000000, distance = 0x80000000;
                 if (!lock.empty())
                     append(lock);
