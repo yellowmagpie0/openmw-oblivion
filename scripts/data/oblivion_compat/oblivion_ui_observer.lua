@@ -263,6 +263,15 @@ function ui.ratGoal(segment, rat, distance)
             goal = vec(-4520, p.y < 2000 and 2025 or 2280, p.z + 94)
         end
     elseif segment == 25 then
+        -- The survivor can still be in the west alcove after the other
+        -- rat intercepted us. Retrace the passage on the level floor
+        -- before turning north. The eastern tunnel goes behind a wall.
+        if r.x < -3500 and r.y > 1700 and p.x < -3430 then
+            if r.x < -4320 and p.x > -4400 and distance > 165 then
+                goal = vec(-4490, 1925, p.z + 94)
+            end
+            return goal, distance
+        end
         local nextPoint, index = waypoint(segment, aroundTunnel, 72)
         if nextPoint and distance > 280 then goal = vec(nextPoint.x, nextPoint.y, p.z + 100) end
         if index >= 11 and r.x < -2950 and r.y > 1100 and r.y < 1700 then
@@ -403,7 +412,7 @@ function ui.corridor(segment, points, aim, report)
             -- A rat coming up the steps can push the player past the
             -- bend. Deal with contact and then steer back to that point.
             target, radius = nearest({0x38174, 0x159832}, 158)
-        elseif segment == 25 then
+        elseif segment == 25 or segment == 26 and step == 1 and p.x < -4320 then
             future = ui.eastApproach(step, future)
         end
         if step == 15 and p.y > 1020 and p.x > -2745 then future = vec(-2765,1035,p.z) end
