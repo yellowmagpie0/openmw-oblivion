@@ -16,6 +16,8 @@
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/esm4/loadgmst.hpp>
+#include <components/esm4/loadmgef.hpp>
+#include <components/esm4/oblivionfields.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
 #include <algorithm>
@@ -23,6 +25,19 @@
 
 namespace MWWorld
 {
+    ESM4::EnchantmentFactors enchantmentFactors(const ESM4::EffectSetting& record)
+    {
+        // The TES4 DATA tail stores both values after the four sound
+        // IDs. Short forms have neither. Inventory and altar share them.
+        for (const auto& field : record.mSubRecords)
+            if (field.mType == ESM::fourCC("DATA") && field.mData.size() >= 64)
+            {
+                ESM4::OblivionFields factors(std::span(field.mData).subspan(56));
+                return { factors.read<float>(), factors.read<float>() };
+            }
+        return {};
+    }
+
     std::vector<ESM4::MagicDesign> magicDefinitions(const ESMStore& store)
     {
         std::vector<ESM4::MagicDesign> result;
@@ -34,7 +49,8 @@ namespace MWWorld
                 continue;
             const auto& data = *record.mData;
             const auto value = data.mFlags & ESM4::EffectProfile::StaticActorValue ? data.mAssociatedData : 0u;
-            result.push_back({ *record.mEffectCode, data.mFlags, value, data.mSchool, data.mBaseCost });
+            result.push_back({ *record.mEffectCode, data.mFlags, value, data.mSchool, data.mBaseCost,
+                enchantmentFactors(record) });
         }
         return result;
     }

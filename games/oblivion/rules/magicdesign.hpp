@@ -14,6 +14,26 @@ namespace ESM4
 {
     enum class AltarKind { Spell, Weapon, Apparel };
 
+    struct AltarSettings
+    {
+        SpellCostSettings mSpells;
+        WeaponEnchantmentCostSettings mEnchantments;
+        std::array<int, 6> mSkills{};
+        int mLuck = 50;
+        float mSpellGold = 3.f;
+        float mEnchantGold = 10.f;
+        std::array<int, 4> mRankCosts{ 26, 63, 150, 400 };
+        std::array<unsigned, 5> mSoulValues{ 150, 300, 800, 1200, 1600 };
+        unsigned soulLevel(unsigned soul) const;
+        int enchantmentLimit(unsigned soul) const;
+    };
+
+    struct EnchantmentFactors
+    {
+        float mEnchantment = 0;
+        float mBarter = 0;
+    };
+
     struct MagicDesign
     {
         static constexpr std::uint32_t Spellmaking = 0x800;
@@ -26,25 +46,13 @@ namespace ESM4
         std::uint32_t mActorValue = 0;
         std::uint32_t mSchool = 0;
         float mBaseCost = 0;
+        EnchantmentFactors mFactors{};
 
         bool allows(AltarKind kind) const;
         bool allowsRange(AltarKind kind, unsigned range) const;
         bool sameEffect(const SpellEffect& a, const SpellEffect& b) const;
-        SpellEffect initial(AltarKind kind, unsigned soul) const;
-        bool accepts(const SpellEffect& effect, AltarKind kind, unsigned soul) const;
-    };
-
-    struct AltarSettings
-    {
-        SpellCostSettings mSpells;
-        WeaponEnchantmentCostSettings mEnchantments;
-        std::array<int, 6> mSkills{};
-        int mLuck = 50;
-        float mSpellGold = 3.f;
-        float mEnchantGold = 10.f;
-        std::array<int, 4> mRankCosts{ 26, 63, 150, 400 };
-        std::array<unsigned, 5> mSoulValues{ 150, 300, 800, 1200, 1600 };
-        int enchantmentLimit(unsigned soul) const;
+        SpellEffect initial(AltarKind kind, unsigned soul, const AltarSettings& settings = {}) const;
+        bool accepts(const SpellEffect& effect, AltarKind kind, unsigned soul, const AltarSettings& settings = {}) const;
     };
 
     struct DesignQuote

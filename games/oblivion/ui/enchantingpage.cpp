@@ -74,7 +74,7 @@ namespace Oblivion::Ui
                     auto& effect = mEffects.front();
                     if (const auto choice = std::ranges::find(mAltar.mKnown, effect.mId, &ESM4::MagicDesign::mCode);
                         choice != mAltar.mKnown.end())
-                        effect.mMagnitude = choice->initial(mKind, mSoul).mMagnitude;
+                        effect.mMagnitude = choice->initial(mKind, mSoul, mAltar.mSettings).mMagnitude;
                 }
                 refresh();
             }

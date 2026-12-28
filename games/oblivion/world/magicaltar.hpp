@@ -9,6 +9,11 @@ namespace ESM
     struct Spell;
 }
 
+namespace ESM4
+{
+    struct EffectSetting;
+}
+
 namespace MWWorld
 {
     class ESMStore;
@@ -23,6 +28,7 @@ namespace MWWorld
     };
 
     MagicAltar magicAltar(World& world);
+    ESM4::EnchantmentFactors enchantmentFactors(const ESM4::EffectSetting& record);
     std::vector<ESM4::MagicDesign> magicDefinitions(const ESMStore& store);
     ESM4::AltarSettings altarSettings(World& world);
     const ESM::Spell* customSpell(

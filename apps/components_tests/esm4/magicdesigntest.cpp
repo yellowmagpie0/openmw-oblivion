@@ -10,7 +10,7 @@ namespace
     using namespace ESM4::EffectProfile;
     constexpr MagicDesign sFire{ ESM::fourCC("FIDG"), 0x21001c75, AV::Health, Destruction, 7.5f };
     constexpr MagicDesign sRestore{ ESM::fourCC("REHE"), 0x1000870, AV::Health, Restoration, 10.f };
-    constexpr MagicDesign sFortify{ ESM::fourCC("FOAT"), 0x101c72, 0, Restoration, .6f };
+    constexpr MagicDesign sFortify{ ESM::fourCC("FOAT"), 0x101c72, 0, Restoration, .6f, { 1.8f, 100.f } };
     constexpr std::array sKnown{ sFire, sRestore, sFortify };
 
     TEST(MagicDesign, RangesAndSliderLimitsFollowWinningDefinition)
@@ -116,7 +116,8 @@ namespace
         EXPECT_EQ(quote.mUses, 150 / quote.mCost);
         EXPECT_FALSE(designQuote(kind, 1, sKnown, effects, {})->mAffordableCharge);
         const auto apparel = AltarKind::Apparel;
-        EXPECT_FALSE(sFire.allows(apparel));
+        EXPECT_TRUE(sFire.allows(apparel));
+        EXPECT_FALSE(sRestore.allows(apparel));
         std::array small{ sFortify.initial(apparel, 150) };
         const auto strong = sFortify.initial(apparel, 1600);
         EXPECT_GT(strong.mMagnitude, small.front().mMagnitude);
@@ -125,6 +126,35 @@ namespace
         EXPECT_EQ(permanent.mCost, 0);
         EXPECT_EQ(permanent.mUses, 0);
         EXPECT_GT(permanent.mGold, 0);
+    }
+
+    TEST(MagicDesign, ConstantEffectsFollowSoulTierAndTheTwoWinningEffectFactors)
+    {
+        constexpr auto apparel = AltarKind::Apparel;
+        constexpr std::array known{
+            MagicDesign{ ESM::fourCC("CHML"), 0x100187a, AV::Chameleon, Illusion, .63f, { 4.8f, 65 } },
+            MagicDesign{ ESM::fourCC("FTHR"), 0x1001c72, AV::Encumbrance, Alteration, .01f, { 890, 25 } },
+            MagicDesign{ ESM::fourCC("FISH"), 0x1001c7a, AV::ResistFire, Alteration, .95f, { .75f, 100 } },
+            sFire,
+        };
+        constexpr std::array expected{ std::array{ 8u, 11u, 14u, 17u, 20u }, std::array{ 14u, 23u, 32u, 41u, 50u },
+            std::array{ 6u, 6u, 7u, 8u, 9u }, std::array{ 5u, 5u, 5u, 5u, 5u } };
+        AltarSettings settings;
+        for (std::size_t i = 0; i < known.size(); ++i)
+        {
+            for (std::size_t j = 0; j < settings.mSoulValues.size(); ++j)
+            {
+                const auto soul = settings.mSoulValues[j];
+                const auto effect = known[i].initial(apparel, soul, settings);
+                EXPECT_EQ(effect.mMagnitude, expected[i][j]);
+                const auto quote = designQuote(apparel, soul, known, std::span(&effect, 1), settings).value();
+                EXPECT_EQ(quote.mGold, expected[i][j] * known[i].mFactors.mBarter);
+                EXPECT_TRUE(quote.mAffordableCharge);
+                EXPECT_FALSE(designQuote(apparel, 0, known, std::span(&effect, 1), settings));
+            }
+        }
+        settings.mSoulValues[1] = 460;
+        EXPECT_EQ(known[0].initial(apparel, 460, settings).mMagnitude, 11);
     }
 
     TEST(MagicDesign, SigilUsesTheFixedEffectsAndChargeCountWithoutGoldOrSpellKnowledge)

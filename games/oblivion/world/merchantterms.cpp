@@ -17,7 +17,6 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadweap.hpp>
-#include <components/esm4/oblivionfields.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/itemvalue.hpp>
@@ -37,16 +36,8 @@ namespace MWWorld
                 const auto* definition = oblivionWeaponEffect(store, effect.mId);
                 if (!definition || !definition->mData)
                     continue;
-                // The TES4 DATA tail stores the enchantment and barter
-                // factors after the four sound IDs. Short forms lack them.
-                for (const auto& field : definition->mSubRecords)
-                    if (field.mType == ESM::fourCC("DATA") && field.mData.size() >= 64)
-                    {
-                        const auto factor = ESM4::OblivionFields(std::span(field.mData).subspan(60)).read<float>();
-                        bonus += ESM4::apparelEffectValue(factor, effect.mMagnitude,
-                            definition->mData->mFlags & ESM4::EffectProfile::NoMagnitude);
-                        break;
-                    }
+                bonus += ESM4::apparelEffectValue(enchantmentFactors(*definition).mBarter, effect.mMagnitude,
+                    definition->mData->mFlags & ESM4::EffectProfile::NoMagnitude);
             }
             return bonus;
         }

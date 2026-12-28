@@ -124,7 +124,7 @@ namespace Oblivion::Ui
         {
             if (!design.allows(mKind))
                 continue;
-            auto effect = design.initial(mKind, mSoul);
+            auto effect = design.initial(mKind, mSoul, mAltar.mSettings);
             // Show the generic record name before the attribute/skill is chosen.
             if (design.mFlags & (ESM4::MagicDesign::UseSkill | ESM4::MagicDesign::UseAttribute))
                 effect.mActorValue = 0xffffffffu;
@@ -187,7 +187,7 @@ namespace Oblivion::Ui
             target = static_cast<int>(previous - mEffects.begin());
         }
         const bool editing = target < count(1);
-        auto effect = editing ? mEffects[target] : it->mDesign.initial(mKind, mSoul);
+        auto effect = editing ? mEffects[target] : it->mDesign.initial(mKind, mSoul, mAltar.mSettings);
         if (mKind == Kind::Apparel && !column)
         {
             target = 0;
