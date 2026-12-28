@@ -125,8 +125,6 @@ namespace Oblivion::Ui
             {
                 mQuote = sigil() ? MWWorld::sigilQuote(mAltar, mStone, mKind)
                                  : ESM4::designQuote(mKind, mSoul, mAltar.mKnown, mEffects, mAltar.mSettings);
-                mReady = mQuote && !mItem.isEmpty() && !mMaterial.isEmpty() && !mName.empty()
-                    && mQuote->mAffordableCharge && mQuote->mGold <= mAltar.mGold;
                 if (sigil())
                 {
                     setSlot("sigil_item_enchant_rect", "sigil_item_icon", mItem);
@@ -150,6 +148,23 @@ namespace Oblivion::Ui
                     mView->set("ench_gold_cost_text", "user0", mQuote && mQuote->mGold > mAltar.mGold ? 2 : 1);
                     mView->set("ench_gold_cost_text2", "string", std::to_string(mAltar.mGold));
                 }
+            }
+
+            std::string_view creationError() const override
+            {
+                if (mItem.isEmpty())
+                    return "Interface:SelectEnchantItem";
+                if (mMaterial.isEmpty())
+                    return "sNoSoul";
+                if (!mQuote)
+                    return "Interface:AddEnchantEffect";
+                if (!mQuote->mAffordableCharge)
+                    return "sLowSoul";
+                if (mQuote->mGold > mAltar.mGold)
+                    return "Interface:NotEnoughGold";
+                if (mName.empty())
+                    return "Interface:NameEnchantment";
+                return {};
             }
 
             bool publish() override

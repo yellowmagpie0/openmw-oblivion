@@ -53,7 +53,7 @@ namespace Oblivion
     {
         // These prompts are absent from the stock string table. Assemble
         // them only when every phrase is available in the installed records.
-        void poisonLabels(MWGui::WindowManager::MenuLabels& labels, const Ui::RecordLabels& words)
+        void promptLabels(MWGui::WindowManager::MenuLabels& labels, const Ui::RecordLabels& words, const Ui::TileMenu& menu)
         {
             const auto add = [&](const char* key, std::initializer_list<std::string> parts, bool sentence) {
                 std::string result;
@@ -81,11 +81,34 @@ namespace Oblivion
                 Ui::recordWord(Ui::textSetting(words.mStore, "sKeyLocked"), "cannot be"), poisoned }, true);
             if (const auto* arena = words.record<ESM4::Script>(0x38b2d))
             {
+                const auto first = Ui::recordWord(arena->mScript.scriptSource, "You must first");
                 const auto gem = Ui::textSetting(words.mStore, "sNoSoulInGem");
-                add("Interface:PoisonNoWeapon", { Ui::recordWord(arena->mScript.scriptSource, "You must first"),
+                add("Interface:PoisonNoWeapon", { first,
                     Ui::recordWord(gem, "equip"), words.hint(0x6aac0, "a weapon"),
                     words.hint(0x6aade, "to poison"), Ui::recordWord(gem, "it") }, true);
+                const auto soul = Ui::textSetting(words.mStore, "sNoSoul");
+                add("Interface:SelectEnchantItem", { first, Ui::recordWord(soul, "select"),
+                    words.hint(0x6ab18, "an item"), Ui::recordWord(soul, "to enchant") }, true);
+                if (const auto* script = words.record<ESM4::Script>(0x1c10d))
+                {
+                    const auto namePrompt = [&](const char* key, const std::string& noun) {
+                        add(key, { first, words.hint(0x5258f, "enter"), Ui::recordWord(script->mScript.scriptSource, "a valid"),
+                            Ui::recordWord(menu.string("_name"), "name"), words.book(0x8dccb, "for this"), noun }, true);
+                    };
+                    namePrompt("Interface:NameSpell", words.hint(0xc75b4, "spell"));
+                    namePrompt("Interface:NameEnchantment", words.book(0x823a1, "enchantment"));
+                }
             }
+            const auto addEffect = [&](const char* key, const std::string& prefix, const std::string& noun) {
+                add(key, { prefix, Ui::recordWord(menu.string("_additem"), "add"), words.book(0x831b7, "at least one"),
+                    words.book(0x8dcb9, "effect"), words.book(0xc55df, "in order"), words.hint(0xc75b0, "to create"),
+                    noun }, true);
+            };
+            addEffect("Interface:AddSpellEffect", words.hint(0x6aacd, "You must"), words.book(0x98689, "a spell"));
+            addEffect("Interface:AddEnchantEffect", words.book(0x71781, "You need to"), words.book(0x823a1, "an enchantment"));
+            if (const auto* script = words.record<ESM4::Script>(0x366ca))
+                add("Interface:NotEnoughGold", { Ui::recordWord(script->mScript.scriptSource, "You do not have"),
+                    words.book(0x823a1, "enough gold") }, true);
         }
     }
 
@@ -592,7 +615,7 @@ namespace Oblivion
             result.emplace("Interface:MissingContent",
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
-            poisonLabels(result, words);
+            promptLabels(result, words, menu);
             if (const auto used = Ui::recordWord(Ui::textSetting(store, "sVarlaStoneMessage"), "used"); !used.empty())
                 result.emplace("Interface:ItemUsed", Misc::StringUtils::lowerCase(used));
             auto increased = Ui::textSetting(store, "sSkillIncreased");

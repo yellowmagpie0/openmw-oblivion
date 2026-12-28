@@ -44,10 +44,10 @@ namespace Oblivion::Ui
         std::array<int, 2> mTop{};
         std::array<int, 2> mIndex{};
         int mColumn = 0;
-        bool mReady = false;
         static MWWorld::World& world();
         virtual void populate();
         virtual void details();
+        virtual std::string_view creationError() const;
         virtual bool publish();
         virtual bool editable() const;
         void refresh();

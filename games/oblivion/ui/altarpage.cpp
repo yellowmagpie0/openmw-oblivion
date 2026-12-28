@@ -96,7 +96,6 @@ namespace Oblivion::Ui
         mIndex = {};
         mColumn = 0;
         mQuote.reset();
-        mReady = false;
     }
 
     void AltarPage::open()
@@ -258,7 +257,6 @@ namespace Oblivion::Ui
     void AltarPage::details()
     {
         mQuote = ESM4::designQuote(mKind, mSoul, mAltar.mKnown, mEffects, mAltar.mSettings);
-        mReady = mQuote && mQuote->mGold <= mAltar.mGold && !mName.empty();
         mView->set("spellmakingmenu", "user4", mQuote ? mQuote->mCost : 0);
         mView->set("spellmakingmenu", "user5", mQuote ? mQuote->mGold : 0);
         mView->set("spellmakingmenu", "user7", mAltar.mGold);
@@ -280,21 +278,36 @@ namespace Oblivion::Ui
             mView->reset(mPrefix + "name_text", "string");
         else
             mView->set(mPrefix + "name_text", "string", mName);
-        mView->set(mPrefix + "button_create", "user1", mReady ? 2 : 1);
-        mView->set(mPrefix + "button_create", "target", mReady ? 2 : 1);
         Panel::redraw();
     }
 
     bool AltarPage::publish() { return mQuote && MWWorld::makeSpell(world(), mName, mEffects, *mQuote); }
 
-    void AltarPage::create()
+    std::string_view AltarPage::creationError() const
     {
         if (mName.empty())
+            return "Interface:NameSpell";
+        if (!mQuote)
+            return "Interface:AddSpellEffect";
+        if (mQuote->mGold > mAltar.mGold)
+            return "Interface:NotEnoughGold";
+        return {};
+    }
+
+    void AltarPage::create()
+    {
+        Misc::StringUtils::trim(mName);
+        if (const auto error = creationError(); !error.empty())
         {
-            rename();
+            const auto windows = MWBase::Environment::get().getWindowManager();
+            const auto text = windows->getGameSettingString(error, {});
+            if (!text.empty())
+                windows->interactiveMessageBox(std::string(text), { mView->string("_ok") }, true, 0);
+            else if (mName.empty())
+                rename();
             return;
         }
-        if (mReady && publish())
+        if (publish())
         {
             clear();
             if (mType == Type::Sigil)
