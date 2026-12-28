@@ -131,13 +131,13 @@ namespace Oblivion::Ui
                     const bool inUse = std::ranges::any_of(mIngredients, [&](const Ptr& item) {
                         return !item.isEmpty() && item.getCellRef().getRefId() == candidate.mRecipe.mId;
                     });
-                    options.push_back({ candidate.mItem, {}, inUse || compatible(candidate, slot), false, inUse });
+                    options.push_back({ candidate.mItem, inUse || compatible(candidate, slot), false, inUse });
                 }
                 if (!mPicker)
                     mPicker = std::make_unique<ItemSelector>(mMenus);
                 // The modal covers the left side. The recipe and its
                 // effects remain visible to the right of the parchment.
-                mPicker->show(ItemSelector::Mode::Ingredient, {}, std::move(options),
+                mPicker->show(ItemSelector::Mode::Ingredient, std::move(options),
                     !mIngredients[slot].isEmpty(), [this, slot](Ptr item) { select(slot, item); });
             }
 

@@ -87,29 +87,24 @@ namespace Oblivion::Ui
                 std::vector<ItemSelector::Option> options;
                 if (gem)
                 {
-                    for (const auto& [item, soul] : materials.mGems)
-                        options.push_back({ item, std::to_string(soul) });
+                    for (const auto& entry : materials.mGems)
+                        options.push_back({ entry.first });
                 }
                 else
                 {
                     for (const auto& entry : materials.mItems)
-                        options.push_back({ entry.mItem, {}, true, entry.mEquipped });
+                        options.push_back({ entry.mItem, true, entry.mEquipped });
                 }
                 if (!mPicker)
-                {
                     mPicker = std::make_unique<ItemSelector>(mMenus);
-                    mPicker->mClosed = [this] { mHost->setVisible(true); };
-                }
                 const auto mode = gem ? ItemSelector::Mode::SoulGem
                     : sigil() ? ItemSelector::Mode::SigilStone : ItemSelector::Mode::Enchantment;
-                mPicker->show(mode, mView->string(gem ? "_addsoulgem" : "_additem"), std::move(options),
-                    !(gem ? mMaterial : mItem).isEmpty(), [this, gem](const Ptr& item) {
-                        if (gem)
-                            selectGem(item);
-                        else
-                            selectItem(item);
-                    });
-                mHost->setVisible(false);
+                mPicker->show(mode, std::move(options), false, [this, gem](const Ptr& item) {
+                    if (gem)
+                        selectGem(item);
+                    else
+                        selectItem(item);
+                });
             }
 
             void setSlot(std::string_view rect, std::string_view icon, const Ptr& item)

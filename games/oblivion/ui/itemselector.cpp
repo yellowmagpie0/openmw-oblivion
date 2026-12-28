@@ -57,9 +57,8 @@ namespace Oblivion::Ui
             {
                 const auto& [option, row] = mOptions[mIndices[index]];
                 mView->set(tile, "user1", row.mName);
-                mView->set(tile, "user5", option.mValue);
-                // The repair template normally shows a percentage. Soul charges can take four digits.
-                mView->set(tile + "/rep_item_health", "wrapwidth", 80);
+                const auto condition = row.mDetails.mCondition;
+                mView->set(tile, "user5", condition ? std::to_string(*condition) : "");
                 mView->set(tile, "user6", row.mIcon);
                 mView->set(tile, "user7", itemAmount(row.mStack.mCount));
                 mView->set(tile, "user10", option.mEquipped ? 2 : 1);
@@ -125,8 +124,7 @@ namespace Oblivion::Ui
                     mFilter = mView->string("_effects");
             }
 
-            void prepare(ItemSelector::Mode mode, std::string title, std::vector<ItemSelector::Option> options,
-                bool removable)
+            void prepare(ItemSelector::Mode mode, std::vector<ItemSelector::Option> options, bool removable)
             {
                 clear();
                 for (auto& option : options)
@@ -145,22 +143,11 @@ namespace Oblivion::Ui
                     && std::ranges::any_of(mOptions, [](const Row& row) { return row.mOption.mInUse; });
                 mFiltered = mCanFilter;
                 mView->set("RepairMenu", "user0", static_cast<int>(mode));
-                mView->set("rep_title", "visible", title.empty() ? 1 : 2);
-                mView->set("rep_title", "string", std::move(title));
                 mView->set("rep_button_remove", "visible", removable ? 2 : 1);
                 mView->set("rep_button_remove", "user3", removable ? 2 : 1);
                 mView->set("rep_button_filter", "visible", mCanFilter ? 2 : 1);
                 mView->set("rep_button_filter", "user3", mCanFilter ? 2 : 1);
                 populate();
-            }
-
-            void redraw() override
-            {
-                ListPanel::redraw();
-                mView->set("rep_title", "x", mView->number("rep_background_general", "x")
-                    + (mView->number("rep_background_general", "width") - mView->number("rep_title", "width")) / 2);
-                mView->set("rep_title", "y", mView->number("rep_background_general", "y") + 38);
-                Panel::redraw();
             }
 
             void open() override
@@ -220,9 +207,9 @@ namespace Oblivion::Ui
         }, [this] { setVisible(false); });
     }
 
-    void ItemSelector::show(Mode mode, std::string title, std::vector<Option> options, bool removable, Select select)
+    void ItemSelector::show(Mode mode, std::vector<Option> options, bool removable, Select select)
     {
-        static_cast<SelectorPage&>(*mPanel).prepare(mode, std::move(title), std::move(options), removable);
+        static_cast<SelectorPage&>(*mPanel).prepare(mode, std::move(options), removable);
         mSelect = std::move(select);
         setVisible(true);
     }
