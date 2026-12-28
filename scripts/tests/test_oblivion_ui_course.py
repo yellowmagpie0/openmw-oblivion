@@ -229,9 +229,20 @@ class OblivionUiCourseTest(unittest.TestCase):
             self.assertEqual((step["type"], step["value"]), ("key_hold", "w"))
         self.assertLess(cases["close"][0]["seconds"], cases["advance"][0]["seconds"])
 
+    def test_ledge_shot_keeps_the_kill_gate_and_restores_healing(self):
+        loop, = [a for a in self.course_data["actions"] if a["type"] == "repeat_until_log"
+                 and a["pattern"].startswith("Escape segment 17:") and "Joined northern rat dead" in a["pattern"]]
+        cases = loop["actions"][-1]["cases"]
+        self.assertEqual(cases["fight"][0]["type"], "mouse_down")
+        self.assertEqual(cases["run"][0]["value"], "w")
+        keys = [a["value"] for a in cases["flare"] if a["type"] == "key"]
+        self.assertEqual(keys, ["F3", "Home", "Down", "Down", "Return", "Tab", "e", "c",
+                                "F3", "Home", "Down", "Down", "Down", "Return", "Tab"])
+
     @unittest.skipUnless(shutil.which("luajit"), "LuaJIT not installed")
     def test_corridor_observer_reaches_the_final_input_gate_on_each_recorded_path(self):
         self.assertIn("rat=ui.rat(17,rat,0x38175)", self.lua)
+        self.assertIn("ui.guardApproach(rat,distance)", self.lua)
         # Walk the installed read-only observer over its own waypoint lists
         # without a live player. An early stop leaves the host aligning forever.
         program = """
@@ -320,11 +331,20 @@ player.position = vec(-2295,4187,-384)
 local guard = {position=vec(-2182,4091,-383)}
 rat = {position=vec(-2245,4140,-384), isValid=function() return true end}
 assert(ui.rat(17, guard, 0x38175) == rat)
+assert(select(2, ui.guardApproach(guard, 145)) == 'run')
+assert(select(2, ui.guardApproach(guard, 110)) == 'fight')
 rat.dead = true
 assert(ui.rat(17, guard, 0x38175) == guard)
 rat.dead, guard.dead = false, true
 assert(ui.rat(17, guard, 0x38175) == guard)
 rat = nil
+-- Keep a clear shot even when the guard moves away from the ledge.
+player.position = vec(-1508,3992,-352)
+for _, p in ipairs({vec(-1395,3992,-248), vec(-1372,3976,-230)}) do
+    local goal, action = ui.guardApproach({position=p}, (p - player.position):length())
+    assert(action == 'flare' and goal.z < p.z)
+    assert(select(2, ui.guardApproach({position=p}, 290)) == 'run')
+end
 player.position = vec(-160,3382,-258)
 assert(ui.ratGoal(14, northRat, 985).y > 3910)
 local post = ui.ratGoal(14, southRat, 377)

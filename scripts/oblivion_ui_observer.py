@@ -87,9 +87,14 @@ def targets(parts):
         text = text.replace("aim(rat.position+util.vector3(0,0,100))", f"aim(rat.position+util.vector3(0,0,{height}))")
         text = text.replace("target.position+util.vector3(0,0,100)", "target.position+util.vector3(0,0,35)")
         marker = "if f then print('Joined northern rat facing') end"
-        reach = 111 if n in (14, 17, 19, 21, 24, 25, 31, 33) else 137
+        reach = 111 if n in (14, 19, 21, 24, 25, 31, 33) else 137
+        action = f"distance>{reach} and 'run' or 'fight'"
+        if n == 17:
+            text = change(text, "local x,y,f=aim(rat.position+util.vector3(0,0,35))",
+                          "local goal,action=ui.guardApproach(rat,distance)\n local x,y,f=aim(goal)")
+            action = "action"
         parts[n] = text.replace(marker, marker + "\n if frame%2==0 then print('UI target '.."
-                                f"(math.abs(x)>=960 and 'align' or distance>{reach} and 'run' or 'fight')) end")
+                                f"(math.abs(x)>=960 and 'align' or {action})) end")
     for n, form in ((14, "0x38173"), (16, "0x38171"), (16, "0x38176"), (17, "0x38175"),
                     (24, "0x159832"), (25, "0x38174")):
         marker = f"local rat=nearby.getObjectByFormId(core.getFormId('Oblivion.esm',{form}))"

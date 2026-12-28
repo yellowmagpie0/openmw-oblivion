@@ -148,6 +148,17 @@ function ui.rat(segment, original, id)
     return original
 end
 
+-- The guard can stay on the ledge above the low corridor. A swing
+-- from below sometimes connects but pushes it out of reach.
+function ui.guardApproach(rat, distance)
+    if rat.position.z > self.position.z + 80 and distance < 202 then
+        -- Jump to clear the wall. Aim before takeoff and compensate
+        -- for the height gained by the time the spell is released.
+        return rat.position - vec(0,0,18), 'flare'
+    end
+    return rat.position + vec(0,0,35), distance > 111 and 'run' or 'fight'
+end
+
 local aroundPillar = {
     vec(-3030,4470,-260), vec(-3360,4469,-260), vec(-3510,4240,-255), vec(-3450,3930,-254),
     vec(-3670,3920,-254), vec(-3828,4048,-254), vec(-4115,3980,-258),

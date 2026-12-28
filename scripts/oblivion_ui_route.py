@@ -194,13 +194,22 @@ def opening(segment, a):
     return a
 
 
-def fight(a, strike, *, walk=False, stride=.76):
+def choose_spell(name, *keys):
+    selection = [step for value in keys for step in (key(value), sleep(.24))]
+    return [key("F3"), sleep(.85), *selection, key("Return"), sleep(.5), snap(name), key("Tab"), sleep(.56)]
+
+
+def fight(a, strike, *, walk=False, stride=.76, ledge=False):
     """Replace fixed approach steps and a single swing with a gated approach."""
     if a[strike]["type"] != "mouse_down" or "Joined northern" not in a[strike + 6]["pattern"]:
         raise ValueError("Unexpected sewer attack recording")
-    choose = branch("UI target", 15, fight=hit(1.45, 1.03),
-                    run=[press("w"), sleep(stride), release("w")], align=[sleep(.02)])
-    loop = repeat(a[strike + 6]["pattern"], [RESPONSE, *a[strike - 5:strike], choose],
+    target = a[strike - 5:strike]
+    cases = dict(fight=hit(1.45, 1.03), run=[press("w"), sleep(stride), release("w")], align=[sleep(.02)])
+    if ledge:
+        cases["flare"] = [*choose_spell("ledge-flare", "Home", "Down", "Down"), *target,
+                          key("e"), sleep(.06), key("c"), sleep(2.4),
+                          *choose_spell("ledge-heal", "Home", "Down", "Down", "Down")]
+    loop = repeat(a[strike + 6]["pattern"], [RESPONSE, *target, branch("UI target", 15, **cases)],
                   170, 680, [MOUSE_UP, release("w")])
     if walk:
         return [WEAPON, press("Shift_L"), loop, release("Shift_L")]
@@ -244,7 +253,7 @@ def dungeon(segment, a):
     if segment == 13:
         return [*a[:3], *corridor(a, "UI pillar", 3, 239), *a[241:]]
     if segment in (14, 17):
-        return [*a[:3], *fight(a, 37), *a[41:]]
+        return [*a[:3], *fight(a, 37, ledge=segment == 17), *a[41:]]
     if segment == 15:
         steps = a[3]["actions"]
         steps[7]["seconds"] = .33
@@ -299,10 +308,6 @@ def dungeon(segment, a):
 
 
 def ranged_encounter(a):
-    def choose(name, *keys):
-        selection = [step for value in keys for step in (key(value), sleep(.24))]
-        return [key("F3"), sleep(.85), *selection, key("Return"), sleep(.5), snap(name), key("Tab"), sleep(.56)]
-
     # Fire the scroll before switching to Flare. The scroll disappears when
     # spent, so return to the first row before choosing the healing spell.
     target = a[11]["actions"][:5]
@@ -310,9 +315,9 @@ def ranged_encounter(a):
                       sidestep=[hold("d", .5)])
     line_up = repeat("UI cavern shot clear", [*target, position, sleep(.18)], 15, 52, fresh=True)
     cast = repeat(a[13]["pattern"], [*target, key("c"), sleep(2.25)], 9, 100, fresh=True)
-    return [a[0], WEAPON, *a[7:11], line_up, *choose("ranged-scroll", "End"), *target, *target, key("c"),
-            sleep(3.6), snap("s42-bolt"), *choose("ranged-flare", "Home", "Down", "Down"), cast,
-            *choose("ranged-heal", "Home", "Down", "Down", "Down"), *a[14:]]
+    return [a[0], WEAPON, *a[7:11], line_up, *choose_spell("ranged-scroll", "End"), *target, *target, key("c"),
+            sleep(3.6), snap("s42-bolt"), *choose_spell("ranged-flare", "Home", "Down", "Down"), cast,
+            *choose_spell("ranged-heal", "Home", "Down", "Down", "Down"), *a[14:]]
 
 
 def caverns(segment, a):
