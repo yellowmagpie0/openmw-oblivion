@@ -110,6 +110,11 @@ namespace Oblivion::Ui
                 refresh();
             }
 
+            MyGUI::Widget* initialFocus() const
+            {
+                return mOffer ? mView->button(mExit ? "train_button_exit" : "train_button_train") : nullptr;
+            }
+
             void update(float) override { checkReferenceAvailable(); }
 
             void clear() override
@@ -167,6 +172,10 @@ namespace Oblivion::Ui
         public:
             using ModeWindow::ModeWindow;
             void setPtr(const MWWorld::Ptr& actor) override { static_cast<Lessons&>(*mPanel).prepare(actor); }
+            MyGUI::Widget* getDefaultKeyFocus() override
+            {
+                return mPanel ? static_cast<Lessons&>(*mPanel).initialFocus() : nullptr;
+            }
             std::string_view getWindowIdForLua() const override { return "Training"; }
         };
     }

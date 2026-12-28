@@ -1952,10 +1952,15 @@ namespace MWGui
         if (force)
             mRuntime->mContainerWindow->treatNextOpenAsLoot();
 
+        MyGUI::Widget* initialFocus = nullptr;
         try
         {
             for (WindowBase* window : mRuntime->mGuiModeStates[mode].mWindows)
+            {
                 window->setPtr(arg);
+                if (auto* page = dynamic_cast<GameWindow*>(window))
+                    initialFocus = page->getDefaultKeyFocus();
+            }
         }
         catch (...)
         {
@@ -1963,7 +1968,12 @@ namespace MWGui
             throw;
         }
 
-        mRuntime->mKeyboardNavigation->restoreFocus(mode);
+        // A newly bound service may have different actions from the last
+        // visit. Returning from Pause still restores the suspended focus.
+        if (initialFocus)
+            setKeyFocusWidget(initialFocus);
+        else
+            mRuntime->mKeyboardNavigation->restoreFocus(mode);
 
         updateVisible();
         MWBase::Environment::get().getLuaManager()->uiModeChanged(arg);
