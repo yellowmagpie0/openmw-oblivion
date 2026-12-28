@@ -1991,6 +1991,43 @@ TEST(OblivionDialogueMenu, NativeWeekdayUsesElapsedDaysAndPcAchievementHasNoSide
     }
 }
 
+TEST(OblivionDialogueMenu, PausingABlockingInteractionDefersWorldReplacement)
+{
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        int mButton = -1;
+        int mPrompts = 0;
+        void interactiveMessageBox(std::string_view, const std::vector<std::string>&, bool, int) override
+        {
+            ++mPrompts;
+        }
+        int readPressedButton() override { return std::exchange(mButton, -1); }
+    } windows;
+    MenuFixture f;
+    f.mFixture.mEnvironment.setWindowManager(windows);
+    MWState::StateManager state(f.mFixture.mDirectory / "blocking-test", {"headless.esm"});
+    f.mFixture.mEnvironment.setStateManager(state);
+    state.resumeGame();
+    EXPECT_FALSE(state.shouldEndBlockingMenu(-1));
+    state.askLeaveGame({}, {}, {});
+    EXPECT_EQ(windows.mPrompts, 1);
+    EXPECT_FALSE(state.shouldEndBlockingMenu(-1));
+    windows.mButton = 0;
+    EXPECT_FALSE(state.shouldEndBlockingMenu(windows.mButton));
+    EXPECT_EQ(windows.mButton, -1);
+    state.askLeaveGame({}, {}, {});
+    EXPECT_EQ(windows.mPrompts, 2);
+    windows.mButton = 2;
+    EXPECT_TRUE(state.shouldEndBlockingMenu(windows.mButton));
+    EXPECT_EQ(windows.mButton, 2);
+    EXPECT_FALSE(state.hasQuitRequest());
+    state.update(0);
+    EXPECT_TRUE(state.hasQuitRequest());
+    EXPECT_FALSE(state.shouldEndBlockingMenu(-1));
+    state.requestLoad(nullptr, "next.omwsave");
+    EXPECT_TRUE(state.shouldEndBlockingMenu(-1));
+}
+
 TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGame)
 {
     struct Windows : TestingOpenMW::InventoryWindowManager

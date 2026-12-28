@@ -1077,8 +1077,21 @@ namespace MWGui
         {
             dialog.setVisible(true);
             updateVisible();
-            runBlockingModal(pending, [&](float dt) {
-                auto& boxes = *mRuntime->mMessageBoxManager;
+            auto& boxes = *mRuntime->mMessageBoxManager;
+            const auto state = MWBase::Environment::get().getStateManager();
+            const auto active = [&] {
+                return pending() && !state->shouldEndBlockingMenu(boxes.readPressedButton(false));
+            };
+            runBlockingModal(active, [&](float dt) {
+                if (getMode() == GM_MainMenu)
+                {
+                    for (auto* window : mRuntime->mGuiModeStates[GM_MainMenu].mWindows)
+                        window->onFrame(dt);
+                    if (!mRuntime->mCurrentModals.empty())
+                        mRuntime->mCurrentModals.back()->onFrame(dt);
+                    boxes.onFrame(dt);
+                    return;
+                }
                 if (boxes.showNextNotification())
                     updateVisible();
                 if (boxes.isInteractiveMessageBox())
@@ -2540,7 +2553,7 @@ namespace MWGui
 
     bool WindowManager::isSavingAllowed() const
     {
-        return !MyGUI::InputManager::getInstance().isModalAny()
+        return !mRuntime->mShowingBlockingModal && !MyGUI::InputManager::getInstance().isModalAny()
             && !isConsoleMode()
             // TODO: remove this, once we have properly serialized the state of open windows
             && (!isGuiMode() || (mRuntime->mGuiModes.size() == 1 && (getMode() == GM_MainMenu || getMode() == GM_Rest)));
@@ -3049,6 +3062,20 @@ namespace MWGui
             if (auto* modal = dynamic_cast<GameDialog*>(mRuntime->mCurrentModals.back());
                 modal && modal->keyPress(key, repeat))
                 return true;
+        }
+        // Blocking input suppresses gameplay actions, including the usual
+        // menu toggle. Give text fields and message boxes first refusal,
+        // then dismiss only the topmost level of the pause menu.
+        if (mRuntime->mShowingBlockingModal && getMode() == GM_MainMenu && key == MyGUI::KeyCode::Escape)
+        {
+            if (!repeat)
+            {
+                if (!mRuntime->mCurrentModals.empty())
+                    exitCurrentModal();
+                else
+                    exitCurrentGuiMode();
+            }
+            return true;
         }
         // An inline editor may own Escape. Let the active window consume
         // cancellation before the global pause action sees the same key.

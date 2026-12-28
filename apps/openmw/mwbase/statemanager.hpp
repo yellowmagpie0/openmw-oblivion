@@ -98,6 +98,11 @@ namespace MWBase
         /// Game-specific eligibility for a player-initiated save. Only query
         /// this while running, and separately check the current GUI mode.
         virtual bool canQuickSave(const World& world) const = 0;
+
+        /// A nested interaction must return before the outer update can
+        /// load or leave the current world. The button is a non-consuming
+        /// read of the current interactive message box result.
+        virtual bool shouldEndBlockingMenu(int /*pressedButton*/) { return false; }
     };
 }
 

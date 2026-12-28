@@ -10,7 +10,9 @@
 #include <games/oblivion/rules/scriptqueries.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
+#include <MyGUI_LayerManager.h>
 #include <components/resource/resourcesystem.hpp>
 
 #include <bit>
@@ -345,6 +347,56 @@ namespace MWGui
         if (mWorld.getScriptsEnabled())
             if (auto* scripts = MWWorld::scriptHost(mWorld))
                 scripts->dispatchBlockingMenu(ESM4::ScriptQuery::LockpickMenu);
+    }
+
+    void OblivionLockpickDialog::pause()
+    {
+        if (mPaused || mResult)
+            return;
+        // Release modal input without closing or reinitialising the panel.
+        // It stays behind Pause with exactly the same pin and catch times.
+        WindowModal::onClose();
+        mPaused = true;
+        mMainWidget->setEnabledSilent(false);
+        MyGUI::LayerManager::getInstance().attachToLayerNode("Windows", mMainWidget);
+        MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+    }
+
+    void OblivionLockpickDialog::onFrame(float dt)
+    {
+        if (!mPaused)
+            return Oblivion::Ui::PanelDialog::onFrame(dt);
+        if (MWBase::Environment::get().getWindowManager()->containsMode(GM_MainMenu))
+            return;
+        MyGUI::LayerManager::getInstance().attachToLayerNode("Modal", mMainWidget);
+        mMainWidget->setEnabledSilent(true);
+        WindowModal::onOpen();
+        mPaused = false;
+    }
+
+    void OblivionLockpickDialog::onClose()
+    {
+        if (mPaused)
+            mPanel->close(); // Loading or leaving the current game.
+        else
+            Oblivion::Ui::PanelDialog::onClose();
+    }
+
+    bool OblivionLockpickDialog::keyPress(MyGUI::KeyCode code, bool repeat)
+    {
+        if (code != MyGUI::KeyCode::Escape)
+            return Oblivion::Ui::PanelDialog::keyPress(code, repeat);
+        if (!repeat)
+            pause();
+        return true;
+    }
+
+    bool OblivionLockpickDialog::onControllerButtonEvent(const SDL_ControllerButtonEvent& event)
+    {
+        if (event.button != SDL_CONTROLLER_BUTTON_START)
+            return Oblivion::Ui::PanelDialog::onControllerButtonEvent(event);
+        pause();
+        return true;
     }
 
     bool OblivionLockpickDialog::exit()

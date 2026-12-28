@@ -224,6 +224,19 @@ void MWState::StateManager::askLeaveGame(std::string_view message, std::string r
     mLoadPrompt = LoadPrompt::LeaveGame;
 }
 
+bool MWState::StateManager::shouldEndBlockingMenu(int pressedButton)
+{
+    // Loading or clearing a world must wait until Activate has unwound.
+    // Only consume a cancellation here. The normal update owns any
+    // accepted request, including its message box result.
+    if (mLoadPrompt == LoadPrompt::LeaveGame && pressedButton == 0)
+    {
+        MWBase::Environment::get().getWindowManager()->readPressedButton();
+        mLoadPrompt = LoadPrompt::None;
+    }
+    return mLoadRequest || mNewGameRequest || (mLoadPrompt == LoadPrompt::LeaveGame && pressedButton > 0);
+}
+
 void MWState::StateManager::askLoadRecent()
 {
     if (MWBase::Environment::get().getWindowManager()->getMode() == MWGui::GM_MainMenu)

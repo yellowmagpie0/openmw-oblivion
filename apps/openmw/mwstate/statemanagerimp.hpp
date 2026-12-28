@@ -112,6 +112,7 @@ namespace MWState
         void askLoadRecent() override;
         void requestDefeatReload(std::string_view message) override;
         void askLeaveGame(std::string_view message, std::string returnLabel, std::string exitLabel);
+        bool shouldEndBlockingMenu(int pressedButton) override;
 
         void requestNewGame() override { mNewGameRequest = true; }
         void requestLoad(const Character* character, const std::filesystem::path& filepath) override
