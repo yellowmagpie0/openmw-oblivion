@@ -420,6 +420,33 @@ namespace Oblivion
             result.emplace("Interface:MissingContent",
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
+            // The title XML supplies individual commands. sContinueText is
+            // the separate post-defeat prompt, not the title question.
+            if (Ui::textSetting(store, "sYes").empty())
+                result.emplace("sYes", words.reply(0x104dd, "Yes"));
+            if (Ui::textSetting(store, "sNo").empty())
+                result.emplace("sNo", words.reply(0x1e8e0, "No"));
+            const auto leave = Ui::textSetting(store, "sReturnToMainMenu");
+            const auto mainMenu = Ui::recordWord(leave, "Main Menu");
+            if (!mainMenu.empty())
+                result.emplace("Interface:MainMenu", Ui::recordWord(mainMenu, "Main") + " "
+                    + Ui::recordWord(mainMenu, "Menu"));
+            if (const auto game = Ui::recordWord(menu.string("_loadmenuinstructions"), "Game"); !game.empty())
+            {
+                using Misc::StringUtils::lowerCase;
+                result.emplace("Interface:ExitGame", menu.string("_exit") + " " + game);
+                result.emplace("Interface:StartQuestion", menu.string("_start") + " "
+                    + lowerCase(menu.string("_new")) + " " + lowerCase(game) + "?");
+                if (const auto article = Ui::recordWord(leave, "the"); !article.empty())
+                    result.emplace("Interface:ExitQuestion", menu.string("_exit") + " "
+                        + lowerCase(article) + " " + lowerCase(game) + "?");
+                const auto from = words.hint(0xcad04, "from your");
+                const auto last = words.reply(0x3378d, "last");
+                const auto saved = words.reply(0x8dd5d, "saved");
+                if (!from.empty() && !last.empty() && !saved.empty())
+                    result.emplace("Interface:ContinueQuestion", menu.string("_continue") + " "
+                        + lowerCase(from + " " + last + " " + saved + " " + game) + "?");
+            }
             if (const auto copy = words.reply(0x22b50, "Copy"); !copy.empty())
                 result.emplace("Interface:Copy", copy);
             // The installed XML only supplies a heading for new quests. Keep

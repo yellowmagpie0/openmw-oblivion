@@ -249,7 +249,7 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     key("Escape")
     click(width / zoom / 2, 636)
     snap("quit")
-    key("Up")
+    key("End")
     actions.append({"type": "key", "value": "Return"})
     return {
         "schema_version": 1,

@@ -19,9 +19,7 @@ namespace MWGui
     {
         if (mView)
         {
-            mView->set("button_1", "string", mView->string("_ok"));
             mView->set("button_2", "visible", 2);
-            mView->set("button_2", "string", mView->string("_cancel"));
             mOkButton = mView->button("button_1");
             mCancelButton = mView->button("button_2");
             if (!mOkButton || !mCancelButton)
@@ -56,10 +54,18 @@ namespace MWGui
 
     void ConfirmationDialog::askForConfirmation(const std::string& message)
     {
+        askForConfirmation(message, {}, {});
+    }
+
+    void ConfirmationDialog::askForConfirmation(const std::string& message, std::string accept, std::string cancel)
+    {
         setVisible(true);
 
         if (mView)
         {
+            // The same modal is reused by the title, services and settings.
+            mView->set("button_1", "string", accept.empty() ? mView->string("_ok") : std::move(accept));
+            mView->set("button_2", "string", cancel.empty() ? mView->string("_cancel") : std::move(cancel));
             mView->set("message_text", "string", MyGUI::TextIterator::getOnlyText(
                 MyGUI::LanguageManager::getInstance().replaceTags(message)).asUTF8());
             const auto size = MyGUI::RenderManager::getInstance().getViewSize();

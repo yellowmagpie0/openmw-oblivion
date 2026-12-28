@@ -432,7 +432,7 @@ def escort(segment, a):
 
 def quit_game(label):
     return [key("Escape"), sleep(1), snap(label + "-pause"), *([key("Down"), sleep(.6)] * 4),
-            key("Return"), sleep(1), snap(label + "-quit"), key("Up"), sleep(.6), press("Return")]
+            key("Return"), sleep(1), snap(label + "-quit"), key("End"), sleep(.6), press("Return")]
 
 
 def stabilize(segment, actions):

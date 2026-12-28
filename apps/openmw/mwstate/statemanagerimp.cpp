@@ -220,7 +220,7 @@ void MWState::StateManager::askLeaveGame(std::string_view message, std::string r
     if (mLoadPrompt != LoadPrompt::None || mState == State_NoGame)
         return;
     MWBase::Environment::get().getWindowManager()->interactiveMessageBox(
-        message, { std::move(returnLabel), std::move(exitLabel), "#{sCancel}" }, false, 2);
+        message, { "#{sCancel}", std::move(returnLabel), std::move(exitLabel) }, false, 0);
     mLoadPrompt = LoadPrompt::LeaveGame;
 }
 
@@ -932,7 +932,7 @@ void MWState::StateManager::update(float duration)
         if (iButton >= 0 && mLoadPrompt == LoadPrompt::LeaveGame)
         {
             mLoadPrompt = LoadPrompt::None;
-            if (iButton == 0)
+            if (iButton == 1)
             {
                 // Clear the live game only after the modal and its input
                 // callbacks have unwound. Keep the save list and application.
@@ -940,7 +940,7 @@ void MWState::StateManager::update(float duration)
                 MWBase::Environment::get().getWindowManager()->pushGuiMode(MWGui::GM_MainMenu);
                 return;
             }
-            if (iButton == 1)
+            if (iButton == 2)
                 requestQuit();
         }
         else if (iButton >= 0 && mLoadPrompt == LoadPrompt::Defeat)

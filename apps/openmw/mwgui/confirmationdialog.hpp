@@ -12,6 +12,7 @@ namespace MWGui
         explicit ConfirmationDialog(MenuFactory menus = {});
         void onResChange(int width, int height) override;
         void askForConfirmation(const std::string& message);
+        void askForConfirmation(const std::string& message, std::string accept, std::string cancel);
         bool exit() override;
 
         typedef MyGUI::delegates::MultiDelegate<> EventHandle_Void;

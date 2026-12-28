@@ -253,16 +253,17 @@ namespace MWGui
 
         const std::string& name = *sender->getUserData<std::string>();
         winMgr->playSound(ESM::RefId::stringRefId("Menu Click"));
+        const auto label = [winMgr](std::string_view id, std::string_view fallback = {}) {
+            return std::string(winMgr->getGameSettingString(id, fallback));
+        };
         if (name == "continue")
         {
             const auto* latest = latestSave(*MWBase::Environment::get().getStateManager()).second;
             if (!latest)
                 return;
-            auto message = std::string(winMgr->getGameSettingString("sContinueText", {}));
-            if (message.empty())
-                message = mTitle->string("_continue") + "?";
             auto* dialog = winMgr->getConfirmationDialog();
-            dialog->askForConfirmation(message + "\n" + latest->mProfile.mDescription);
+            dialog->askForConfirmation(label("Interface:ContinueQuestion", mTitle->string("_continue") + "?"),
+                label("sYes"), label("sNo"));
             dialog->eventOkClicked.clear();
             dialog->eventOkClicked += MyGUI::newDelegate(this, &MainMenu::onContinueConfirmed);
             dialog->eventCancelClicked.clear();
@@ -293,7 +294,8 @@ namespace MWGui
                 {
                     const auto prompt = mPause->string("_quit") + "?";
                     session->askLeaveGame(winMgr->getGameSettingString("sReturnToMainMenu", prompt),
-                        mPause->string("_return"), mPause->string("_exit"));
+                        label("Interface:MainMenu", mPause->string("_return")),
+                        label("Interface:ExitGame", mPause->string("_exit")));
                     return;
                 }
             }
@@ -302,7 +304,11 @@ namespace MWGui
             else
             {
                 ConfirmationDialog* dialog = winMgr->getConfirmationDialog();
-                dialog->askForConfirmation(mTitle ? mTitle->string("_exit") + "?" : "#{OMWEngine:QuitGameConfirmation}");
+                if (mTitle)
+                    dialog->askForConfirmation(label("Interface:ExitQuestion", mTitle->string("_exit") + "?"),
+                        label("Interface:ExitGame", mTitle->string("_exit")), mTitle->string("_cancel"));
+                else
+                    dialog->askForConfirmation("#{OMWEngine:QuitGameConfirmation}");
                 dialog->eventOkClicked.clear();
                 dialog->eventOkClicked += MyGUI::newDelegate(this, &MainMenu::onExitConfirmed);
                 dialog->eventCancelClicked.clear();
@@ -315,8 +321,11 @@ namespace MWGui
             else
             {
                 ConfirmationDialog* dialog = winMgr->getConfirmationDialog();
-                dialog->askForConfirmation(mTitle ? mTitle->string("_start") + " " + mTitle->string("_new") + "?"
-                                                  : "#{OMWEngine:NewGameConfirmation}");
+                if (mTitle)
+                    dialog->askForConfirmation(label("Interface:StartQuestion", mTitle->string("_new") + "?"),
+                        label("sYes"), label("sNo"));
+                else
+                    dialog->askForConfirmation("#{OMWEngine:NewGameConfirmation}");
                 dialog->eventOkClicked.clear();
                 dialog->eventOkClicked += MyGUI::newDelegate(this, &MainMenu::onNewGameConfirmed);
                 dialog->eventCancelClicked.clear();
