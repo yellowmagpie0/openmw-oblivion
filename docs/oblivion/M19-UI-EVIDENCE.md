@@ -4,6 +4,35 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Ledge combat, dialogue and layout checks
+
+* `replay607/verification.json` passed the eight base scenarios on
+  `pc51` in wide, standard and scaled profiles. `check655.json` combines
+  those 24 process logs with `r631` wide and standard and `r640` scaled.
+  Each canvas reached 51 of 51 visible layouts, with zero reported
+  image or text issues. The service runs use private drivers linked to
+  the regular build. After a single-item offer disrupted the quantity
+  test, the scaled driver gave the merchant a stack in a single slot.
+  Layout coverage measures presence and diagnostics, not visual fidelity.
+* `escape651` reached the segment 17 iteration limit with the player on
+  the lower floor and the rat above the wall. `escape660` landed two
+  melee hits before knockback put it out of reach. `escape663` selected
+  Flare correctly but struck the wall. `escape667` used a jumping cast.
+  The voiced `escape671` checkpoint repeated it on `pc51/play659` from
+  `e17_651.omwsave`. Both released 0a97df, hit the actor for 5.28, saw
+  the death, selected Heal Minor Wounds and quicksaved. The alternate
+  `escape664` from `e17_546` used melee on level ground. `test671`
+  passed all 21 course tests. The checkpoints were stopped after the
+  encounter and are not full-course passes.
+* In the voiced `escape629` recording the audience with the Emperor
+  stalled. `e49_629` contains 017708 alive at height -7896.3. On
+  `pc51`, `escape655` reloaded it and observed a further fall to -8194.8
+  without reaching the conversation. In `escape659`, `pc51/play659`
+  replaced the scene and world objects in the regular link. It recovered
+  the actor once at -990.045, then observed combat death, three dialogue
+  topics, the birthsign menu and stage 50. The observer reads position
+  and health. Neither test modifies actors or sets quest stages.
+
 ## Equipment, services and voiced checkpoints
 
 `pc51` pairs the executable and resources marked `469b81bc8b`. The
