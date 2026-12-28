@@ -111,7 +111,7 @@ def targets(parts):
         parts[n] = text.replace(marker, marker + "\n if frame%2==0 then print('UI target '.."
                                 f"(math.abs(x)>=960 and 'align' or {action})) end")
     for n, form in ((14, "0x38173"), (16, "0x38171"), (16, "0x38176"), (17, "0x38175"),
-                    (24, "0x159832"), (25, "0x38174")):
+                    (19, "0x159838"), (24, "0x159832"), (25, "0x38174")):
         marker = f"local rat=nearby.getObjectByFormId(core.getFormId('Oblivion.esm',{form}))"
         parts[n] = change(parts[n], marker, marker + f"\n rat=ui.rat({n},rat,{form})")
     for n in (14, 16, 19, 21, 24, 25):
