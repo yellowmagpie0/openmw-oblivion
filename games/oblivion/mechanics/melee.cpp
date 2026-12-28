@@ -1048,8 +1048,8 @@ namespace MWMechanics
             : actor.getCellRef().getFormKey());
     }
 
-    ESM4::HandToHandDamage oblivionHandToHandContactDamage(MWBase::World& world,
-        const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim)
+    static ESM4::HandToHandDamage handDamage(MWBase::World& world,
+        const MWWorld::Ptr& attacker, const MWWorld::Ptr* victim)
     {
         auto* nativeWorld = world.getGameProfile() == ESM::GameProfile::Oblivion
             ? dynamic_cast<MWWorld::World*>(&world) : nullptr;
@@ -1070,7 +1070,7 @@ namespace MWMechanics
             player ? service->getPlayerValue(ESM4::AV::Fatigue) : service->getNonPlayerValue(attacker, ESM4::AV::Fatigue),
             player ? service->getPlayerBaseValue(ESM4::AV::Fatigue)
                 : service->getNonPlayerBaseValue(key, ESM4::AV::Fatigue, world.getStore()),
-            oblivionKnockedState(world, victim)};
+            victim ? std::optional(oblivionKnockedState(world, *victim)) : std::nullopt};
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seen;
         for (const auto& record : world.getStore().get<ESM4::GameSetting>())
@@ -1078,6 +1078,17 @@ namespace MWMechanics
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(record.mId));
         return ESM4::handToHandContactDamage(input, ESM4::buildHandToHandSettings(settings),
             ESM4::buildPhysicalCombatSettings(settings));
+    }
+
+    ESM4::HandToHandDamage oblivionHandToHandContactDamage(MWBase::World& world,
+        const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim)
+    {
+        return handDamage(world, attacker, &victim);
+    }
+
+    float oblivionPlayerHandDamage(MWBase::World& world)
+    {
+        return handDamage(world, world.getPlayerPtr(), nullptr).mHealth;
     }
 
     ESM4::HandToHandDamage oblivionCreatureNaturalContactDamage(

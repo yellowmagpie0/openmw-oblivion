@@ -131,6 +131,9 @@ namespace MWMechanics
     ESM4::HandToHandDamage oblivionHandToHandContactDamage(MWBase::World& world,
         const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim);
 
+    // Pre-mitigation Health damage for the player's Hand to Hand skill popup.
+    float oblivionPlayerHandDamage(MWBase::World& world);
+
     // Creature attacks deal Health damage only, with no power multiplier.
     ESM4::HandToHandDamage oblivionCreatureNaturalContactDamage(
         MWBase::World& world, const MWWorld::Ptr& attacker);

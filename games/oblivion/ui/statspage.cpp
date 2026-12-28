@@ -5,6 +5,7 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -48,6 +49,7 @@ namespace Oblivion::Ui
             std::vector<FactionRank> mFactions;
             PlayerStatistics mMisc;
             int mMajors = 0;
+            int mHandDamage = -1;
 
             void summary(MWWorld::World& world)
             {
@@ -115,6 +117,8 @@ namespace Oblivion::Ui
                     case 3:
                         summary(world);
                         mSkills = statsSkills(world, *mView);
+                        mHandDamage = MWMechanics::combatService(world)
+                            ? static_cast<int>(std::lround(MWMechanics::oblivionPlayerHandDamage(world))) : -1;
                         mMajors = std::ranges::count_if(mSkills, &CharacterSkill::mMajor);
                         mView->set("stat_p3", "user3", mMajors);
                         mView->set("stat_p3", "user4", mMajors ? 1 : 2);
@@ -187,6 +191,8 @@ namespace Oblivion::Ui
                     return leave();
                 const auto name = mTab < 3 ? fixedTile(index) : rowName(index - mTop);
                 const auto coord = mView->bounds(name);
+                mView->set("stat_pop_background", "user5",
+                    mTab == 3 && mSkills[index].mId == ESM4::AV::HandToHand ? mHandDamage : -1);
                 if (mTab == 4)
                 {
                     const auto& faction = mFactions[index];

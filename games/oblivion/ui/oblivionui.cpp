@@ -100,6 +100,7 @@ namespace Resource
                             alias(path, "textures/menus/book/book_mark.dds");
                     }
                 alias("icons/k/stealth_handtohand.dds", "textures/menus/icons/weapons/handtohand.dds");
+                alias("icons/weapons/handtohand.dds", "textures/menus/icons/weapons/handtohand.dds");
                 alias("icons/tx_goldicon.dds", "textures/menus/icons/clutter/icongold.dds");
                 alias("icons/k/stealth_sneak.dds", "textures/menus/icons/icon_small_eye.dds");
             }

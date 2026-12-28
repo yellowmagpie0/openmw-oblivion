@@ -612,6 +612,8 @@ def build_focus_scenario(profile: str) -> dict:
         for tab in range(2, 6):
             capture({"type": "key", "value": "Right"}, f"{page}-{tab}")
             if page == "stats" and tab == 3:
+                capture({"type": "mouse_move_absolute", "x": round(224 * zoom), "y": round(611 * zoom)},
+                        "hand-damage")
                 capture({"type": "mouse_move_absolute", "x": round(224 * zoom), "y": round(403 * zoom)},
                         "skill-info")
                 actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
@@ -1208,6 +1210,13 @@ def inspect_focus(folder: Path, profile: str) -> dict:
 
     report["local-map"] = _check_local_map(crop)
     report["skill-icons"] = _check_skill_icons(crop)
+    # The Hand to Hand popup has a fist and damage count beside the
+    # mastery label. Both regions need ink on the popup's parchment.
+    damage = [_parchment_fraction(crop("hand-damage", box))
+              for box in ((1030, 755, 1062, 784), (1070, 765, 1091, 785))]
+    if not all(.45 < fraction < .9 for fraction in damage):
+        raise ValueError(f"Missing Hand to Hand damage or illustration: {damage}")
+    report["hand-damage"] = [round(value, 2) for value in damage]
     report["skill-info"] = _check_skill_info(crop)
     report["statistic-groups"] = _check_statistics(crop)
     report["prison-atlas"] = _check_prison_atlas(crop)

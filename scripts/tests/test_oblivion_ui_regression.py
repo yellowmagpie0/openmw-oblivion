@@ -367,8 +367,8 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertIn("--load-savegame={save}", run["command"])
             actions = run["actions"]
             captures = [a["name"] for a in actions if a["type"] == "screenshot"]
-            self.assertEqual(captures[3], "skill-info.png")
-            captures.remove("skill-info.png")
+            self.assertEqual(captures[3:5], ["hand-damage.png", "skill-info.png"])
+            del captures[3:5]
             self.assertEqual(captures[5:9], ["statistics-step.png", "statistics-middle.png",
                                             "statistics-last.png", "statistics-first.png"])
             self.assertEqual(captures[14:18], ["zoom-out.png", "rotate.png", "preview-stats.png", "reset.png"])
