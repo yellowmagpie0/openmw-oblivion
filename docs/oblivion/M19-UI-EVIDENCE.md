@@ -4,6 +4,41 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Quest, controller, dialogue and service checks
+
+The local evidence below is under `build/uiwork`. Screens from private
+probes use `audit117/{standard,wide,scaled}`. The probes can supply a
+location, items, stages, skills or a menu entry. They exercise the live
+widgets and saves separately from the continuous input course.
+
+| Check | Evidence | Result and boundary |
+| --- | --- | --- |
+| Quest lifecycle | `quest395run.log`, `finished396.omwsave`, `stages399.json`, `journal399run.log`, `paged399`, `stage400` | Whodunit? ran through stages 10, 15, 20, 30, 50 and 100 with the key supplied. The notices distinguished updates from completion. The stopped quest appeared in the completed list. Paging and returning from details kept the selected row visible. A second quest exercised long text. |
+| Timed icons | `meters401`, `spells401`, `light401`, `shield401`, `gills401`, `combined401` | Three scroll effects, simultaneous wedges, player pages, quicksave and quickload. |
+| Names | `craft409run/game/process.log`, `named409run.log`, `named409`, `replay411` | A controller named a potion made with apple and carrot. One named potion was present after reload. The separate controller-only character scenario checked cancelling a draft, case changes and the autosaved male Imperial. |
+| Speaker camera and merchant | `orrin417b.jpg`, `sixty420run.log`, `baurus423run.log`, `sleeper425run.log` | Compared the installed game's barter backdrop. Checked standing and sleeping Angalmo, and Baurus beside a seated player. At the boarding house the third choice led from INFO 022B13 to 022B16, a stage 25 notice, both actors standing and a stage 30 save. `state423.console` verifies the save only. This run staged entry to the house. |
+| Missing files | `dlc407`, `missing431/*/proof.json` | The earlier ten-plugin sweep passed 15 scenarios. A private build with the admission fix opened the resulting saves with only Oblivion.esm at all three sizes. Copy returned the ten names in saved order and spelling. Escape returned to the title, with unchanged save hashes. |
+| Menus and progression | `suite433run.log`, `scaled434run.log`, `saved433.console`, `saved434.console`, `traded434.json`, `advanced434.json` | A probe linked against the regular `39a955e341` libraries selected Magic and all seven magic majors. It exercised reading, repairing, mixing, Sigil Stone, recharge, persuasion, barter, quantity, training, spell sales, a chest, a lock, both altars, an effect editor and the underwater meter. Opening a panel alone does not verify its transactions. |
+
+The merchant's first stack differed between the two runs. Selecting one
+item bought an alembic for 84 gold or a mortar and pestle for 42. From
+5,000 starting gold, five lessons costing 300 through 340 left 3,316
+and 3,358 respectively. The level-one saves had Mysticism 35, five
+lessons and five progress points. A probe then advanced Alchemy six
+times. Resting opened Level Up. Selecting Intelligence, Willpower and
+Endurance resulted in 50, 31 and 41. Both level-two saves retained
+Mysticism 35 and one point of progress. The lesson count reset and
+Training was enabled again.
+
+At `2bb613d6b4`, `broad411`, `saneng411` and `sanct411` matched
+3,545 component and 2,561 engine tests without failures or skips.
+`replay411` passed all 18 scenarios. The `39a955e341` regular
+inventories in `broad426` passed 3,545 and 2,562 respectively.
+`mwtests411` and `mwtests426` passed Morrowind boot, menus, magic,
+rest and wait. `preview436.json` combines the 18 earlier replay logs
+with the two later probe runs. All 51 installed layout names were
+visible at all three sizes with zero reported text or image problems.
+
 ## Player menus, dialogue and markers
 
 The private runs here use an isolated profile with the installed master.

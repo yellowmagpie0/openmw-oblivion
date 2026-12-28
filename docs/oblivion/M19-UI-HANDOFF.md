@@ -29,6 +29,13 @@ the wheel or vertical right stick to zoom. In the world,
 use the D-pad for the eight hotkeys, both triggers for block and attack,
 Y to jump, right shoulder to cast, and Back to wait.
 
+In a naming dialog, press up or down to cycle the selected character.
+Left and right select a character or move to the end to add another.
+Y switches case. The left shoulder adds a space and the right shoulder
+cycles through digits, punctuation and letters. X deletes the selection
+or the previous character. A accepts, B cancels where allowed. The same
+field accepts keyboard input. The controller alphabet is Latin A–Z.
+
 The selected game session installs the menu factory, fonts and input
 rules. Keep game-specific code in [the UI directory](../../games/oblivion/ui/).
 The game supplies the XML, prefab programs, strings, fonts, images, models,
@@ -53,7 +60,12 @@ to the installed Data directory for archive-backed component tests.
 * [Menu regression](../../scripts/oblivion_ui_regression.py) exercises New,
   Continue, all 20 tabs, resize, pointer focus, remapping, controller input
   and cancelling a running wait. It checks the saved clock, HUD and page
-  regions at 1280×720, 960×720 and 1280×800 with 1.25 UI scaling.
+  regions at 1280×720, 960×720 and 1280×800 with 1.25 UI scaling. Add
+  `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
+  The replay checks the saved file fingerprints. With add-ons, it also
+  opens the save without them, compares the Xvfb clipboard to the saved
+  file list in order and checks that cancellation preserves the save.
+  This extra check needs Python's Tk bindings.
 * [Layout coverage](../../scripts/oblivion_ui_coverage.py) reads the installed
   master list and checks visible menu receipts. Set
   `OPENMW_OBLIVION_UI_AUDIT=1` in manual runs. Look for clipped or overlapping
@@ -61,8 +73,9 @@ to the installed Data directory for archive-backed component tests.
   optional guide. The scaled logical canvas is 1024×640.
 * [Title course](../../scripts/oblivion_ui_course.py) uses a read-only
   observer, keyboard, mouse and a process-local SDL controller. It starts
-  from New with sound disabled, skips videos after playback starts and
-  lowers difficulty through Gameplay. It must quit in-game and restore
+  from New, skips videos after playback starts and lowers difficulty
+  through Gameplay. Add `--with-sound` to exercise voice and sound timing
+  with the isolated OpenAL null device. It must quit in-game and restore
   the resulting exterior save from a fresh title. The driver checks
   delivered inputs, native save receipts and loaded state. Use
   `--prepare-only` to validate the recording without launching the game.
@@ -82,12 +95,11 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The paired build at `69a7b0acd5` includes C++ changes through
-`67efbb5987`. All 3,536 component and 2,555 engine tests passed in both
-regular and sanitizer builds. The five Morrowind recordings and all 15
-UI scenarios passed. The corrections through `44ccf9f3c4` include title
-focus, status icons, installed controller tracks, map navigation and
-speaker framing. Repeat the integration gates on the new build.
+The paired build at `2bb613d6b4` passed all 3,545 component and 2,561
+engine tests in regular and sanitizer builds, five Morrowind recordings
+and 18 UI scenarios. At `39a955e341`, the regular inventories passed
+with one more engine test, along with the Morrowind recordings. Repeat
+the gates after the missing-content correction in `084ecfaef5`.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial
