@@ -4,6 +4,9 @@
 #include <components/esm3/loadench.hpp>
 #include "effectpopup.hpp"
 #include "effectterms.hpp"
+#include "tilemenu.hpp"
+#include <games/oblivion/world/game.hpp>
+#include <components/resource/resourcesystem.hpp>
 #include "locktext.hpp"
 
 #include "characterdata.hpp"
@@ -171,24 +174,42 @@ namespace Oblivion::Ui
         return {};
     }
 
-    // The stock desktop archive lists these labels in tab order in the
-    // magic menu's type trait. A localized strings.xml can supply them directly.
-    std::array<std::string, 3> rangeLabels(const MWGui::MenuFactory& menus, const MWGui::MenuView& view)
+    EffectLabels effectSettings(const MWWorld::ESMStore& store)
     {
-        std::array<std::string, 3> result{ view.string("_self"), view.string("_touch"), view.string("_target") };
-        if (const auto* world = MWBase::Environment::get().getWorldOrNull())
-        {
-            constexpr std::array keys{ "sMagicRangeSelf", "sMagicRangeTouch", "sMagicRangeTarget" };
-            for (std::size_t i = 0; i < keys.size(); ++i)
-                if (auto label = textSetting(world->getStore(), keys[i]); !label.empty())
-                    result[i] = std::move(label);
-        }
+        EffectLabels result;
+        const auto label = [&](std::string_view key) { return textSetting(store, key); };
+        result.mRanges = { label("sMagicRangeSelf"), label("sMagicRangeTouch"), label("sMagicRangeTarget") };
+        result.mPoints = { label("sMagicEffectItemPointsSingular"), label("sMagicEffectItemPointsPlural") };
+        result.mSeconds = { label("sMagicEffectItemSecondsSingular"), label("sMagicEffectItemSecondsPlural") };
+        result.mFor = label("sMagicEffectItemFor");
+        result.mIn = label("sMagicEffectItemIn");
+        result.mOn = label("sMagicEffectItemOn");
+        result.mFeet = label("sMagicEffectItemFeet");
+        result.mPercent = label("sMagicEffectItemPercent");
+        result.mLevel = label("sMagicEffectItemUpToLevel");
+        if (const auto key = store.findEsm4FormKey("fMagicLevelMagnitudeMult"))
+            if (const auto* setting = store.search<ESM4::GameSetting>(*key))
+                if (const auto* mult = std::get_if<float>(&setting->mData); mult && std::isfinite(*mult))
+                    result.mLevelMultiplier = *mult;
+        return result;
+    }
+
+    // The stock desktop archive lists these labels in tab order in the
+    // magic menu's type trait. Locale overrides can supply them directly.
+    template <class Menu>
+    static std::array<std::string, 3> loadRanges(const VFS::Manager& vfs, const Menu& view,
+        std::array<std::string, 3> result)
+    {
+        constexpr std::array tags{ "_self", "_touch", "_target" };
+        for (std::size_t i = 0; i < tags.size(); ++i)
+            if (result[i].empty())
+                result[i] = view.string(tags[i]);
         if (std::ranges::none_of(result, &std::string::empty))
             return result;
         const VFS::Path::Normalized path("menus/main/magic_menu.xml");
-        if (!menus.mVfs->exists(path))
+        if (!vfs.exists(path))
             return result;
-        auto stream = menus.mVfs->get(path);
+        auto stream = vfs.get(path);
         std::string line;
         while (std::getline(*stream, line))
         {
@@ -215,35 +236,91 @@ namespace Oblivion::Ui
         return result;
     }
 
+    std::array<std::string, 3> rangeLabels(const MWGui::MenuFactory& menus, const MWGui::MenuView& view)
+    {
+        auto* world = MWBase::Environment::get().getWorldOrNull();
+        return world ? effectLabels(*world)->mRanges : loadRanges(*menus.mVfs, view, {});
+    }
+
+    std::shared_ptr<const EffectLabels> effectLabels(MWBase::World& world)
+    {
+        // A spell list can contain hundreds of entries. Resolve the XML
+        // vocabulary once for this content set, independent of open menus.
+        auto* game = dynamic_cast<MWWorld::World*>(&world);
+        auto* storage = game ? game->runtimeStorage() : nullptr;
+        if (storage && storage->mEffectLabels)
+            return storage->mEffectLabels;
+        auto labels = std::make_shared<EffectLabels>(effectSettings(world.getStore()));
+        const auto* resources = game ? MWWorld::Game::resources(*game) : nullptr;
+        const auto* vfs = resources ? resources->getVFS() : nullptr;
+        constexpr VFS::Path::NormalizedView path("menus/main/magic_popup_menu.xml");
+        if (vfs && vfs->exists(path) && vfs->exists(VFS::Path::NormalizedView("menus/strings.xml")))
+        {
+            const TileMenu menu(*vfs, path.value());
+            labels->mRanges = loadRanges(*vfs, menu, std::move(labels->mRanges));
+            labels->mArea = menu.string("_area");
+            labels->mDuration = menu.string("_duration");
+            if (labels->mLevel.empty())
+                labels->mLevel = menu.string("_level");
+            labels->mSkill = menu.string("_skill");
+            labels->mAttribute = menu.string("_attribute");
+            for (std::size_t i = 0; i < sAttributeNames.size(); ++i)
+                labels->mAttributes[i] = menu.string("_" + std::string(sAttributeNames[i]));
+            supplyEffectTerms(*labels, *vfs, menu);
+        }
+        if (storage)
+            storage->mEffectLabels = labels;
+        return labels;
+    }
+
+    std::string EffectLabels::name(const MWWorld::ESMStore& store, const ESM4::EffectSetting& definition,
+        const ESM4::SpellEffect& effect) const
+    {
+        if (effect.mScriptEffect && effect.mScriptEffect->mName)
+            return *effect.mScriptEffect->mName;
+        auto result = definition.mFullName;
+        const auto code = effect.mId;
+        std::string subject;
+        if (ESM4::AV::isAttribute(effect.mActorValue)
+            && (code == ESM::fourCC("FOAT") || code == ESM::fourCC("DGAT") || code == ESM::fourCC("DRAT")
+                || code == ESM::fourCC("ABAT") || code == ESM::fourCC("REAT")))
+            subject = mAttributes[effect.mActorValue];
+        else if (ESM4::AV::isSkill(effect.mActorValue)
+            && (code == ESM::fourCC("FOSK") || code == ESM::fourCC("DGSK") || code == ESM::fourCC("DRSK")
+                || code == ESM::fourCC("ABSK") || code == ESM::fourCC("RESK")))
+            subject = skillLabel(store, effect.mActorValue);
+        if (!subject.empty())
+        {
+            std::string_view generic = ESM4::AV::isSkill(effect.mActorValue) ? mSkill : mAttribute;
+            if (generic.ends_with(':'))
+                generic.remove_suffix(1);
+            if (const auto pos = result.find(generic); !generic.empty() && pos != std::string::npos)
+                result.replace(pos, generic.size(), subject);
+            else
+                result += (result.empty() ? "" : " ") + subject;
+        }
+        return result;
+    }
+
+    std::string EffectLabels::describe(const MWWorld::ESMStore& store, const ESM4::EffectSetting& definition,
+        const ESM4::SpellEffect& effect, bool range) const
+    {
+        auto title = name(store, definition, effect);
+        if (title.empty() || effect.mScriptEffect)
+            return title;
+        const auto lock = effect.mId == ESM::fourCC("OPEN") || effect.mId == ESM::fourCC("LOCK")
+            ? lockLabel(store, effect.mMagnitude, true) : std::string();
+        return describe(std::move(title), effect, effectDisplayFlags(definition), range, lock);
+    }
+
     EffectPopup::EffectPopup(MyGUI::Widget& parent, MWGui::MenuFactory menus)
         : mView(menus(parent, "menus/main/magic_popup_menu.xml"))
         , mVfs(*menus.mVfs)
     {
         if (!mView)
             return;
-        mLabels.mRanges = rangeLabels(menus, *mView);
-        mLabels.mArea = mView->string("_area");
-        mLabels.mDuration = mView->string("_duration");
-        if (const auto* world = MWBase::Environment::get().getWorldOrNull())
-        {
-            const auto label = [&](std::string_view key) { return textSetting(world->getStore(), key); };
-            mLabels.mPoints = { label("sMagicEffectItemPointsSingular"), label("sMagicEffectItemPointsPlural") };
-            mLabels.mSeconds = { label("sMagicEffectItemSecondsSingular"), label("sMagicEffectItemSecondsPlural") };
-            mLabels.mFor = label("sMagicEffectItemFor");
-            mLabels.mIn = label("sMagicEffectItemIn");
-            mLabels.mOn = label("sMagicEffectItemOn");
-            mLabels.mFeet = label("sMagicEffectItemFeet");
-            mLabels.mPercent = label("sMagicEffectItemPercent");
-            mLabels.mLevel = label("sMagicEffectItemUpToLevel");
-            if (mLabels.mLevel.empty())
-                mLabels.mLevel = mView->string("_level");
-            const auto& store = world->getStore();
-            if (const auto key = store.findEsm4FormKey("fMagicLevelMagnitudeMult"))
-                if (const auto* setting = store.search<ESM4::GameSetting>(*key))
-                    if (const auto* mult = std::get_if<float>(&setting->mData); mult && std::isfinite(*mult))
-                        mLabels.mLevelMultiplier = *mult;
-        }
-        supplyEffectTerms(mLabels, mVfs, *mView);
+        if (auto* world = MWBase::Environment::get().getWorldOrNull())
+            mLabels = *effectLabels(*world);
         hide();
     }
 
@@ -262,41 +339,11 @@ namespace Oblivion::Ui
                 if (candidate.mEffectCode != effect.mId || store.search(candidate.mId) != &candidate
                     || (candidate.mFlags & ESM4::Rec_Deleted))
                     continue;
-                line.mName = effect.mScriptEffect && effect.mScriptEffect->mName
-                    ? *effect.mScriptEffect->mName : candidate.mFullName;
-                // Generic effects name their target through EFIT. Resolve
-                // it before formatting magnitude or time in separate columns.
-                std::string subject;
-                const auto code = effect.mId;
-                if (mView && effect.mActorValue <= ESM4::AV::Luck
-                    && (code == ESM::fourCC("FOAT") || code == ESM::fourCC("DGAT")
-                        || code == ESM::fourCC("DRAT") || code == ESM::fourCC("ABAT") || code == ESM::fourCC("REAT")))
-                {
-                    constexpr std::array attributes{ "_strength", "_intelligence", "_willpower", "_agility",
-                        "_speed", "_endurance", "_personality", "_luck" };
-                    subject = mView->string(attributes[effect.mActorValue]);
-                }
-                if (ESM4::AV::isSkill(effect.mActorValue)
-                    && (code == ESM::fourCC("FOSK") || code == ESM::fourCC("DGSK")
-                        || code == ESM::fourCC("DRSK") || code == ESM::fourCC("ABSK") || code == ESM::fourCC("RESK")))
-                    subject = skillLabel(MWBase::Environment::get().getWorld()->getStore(), effect.mActorValue);
-                if (!subject.empty() && mView)
-                {
-                    auto generic = mView->string(ESM4::AV::isSkill(effect.mActorValue) ? "_skill" : "_attribute");
-                    if (generic.ends_with(':'))
-                        generic.pop_back();
-                    if (const auto pos = line.mName.find(generic); !generic.empty() && pos != std::string::npos)
-                        line.mName.replace(pos, generic.size(), subject);
-                    else
-                        line.mName += " " + subject;
-                }
-                const auto lock = code == ESM::fourCC("OPEN") || code == ESM::fourCC("LOCK")
-                    ? lockLabel(records, effect.mMagnitude, true) : std::string();
+                line.mName = mLabels.name(records, candidate, effect);
                 const bool strike = details == Details::Strike
                     || (details == Details::Sigil && effect.mRange == ESM4::SpellEffect::Touch);
                 const bool range = details == Details::Spell || (details == Details::Sigil && !strike);
-                line.mText = details == Details::Name || effect.mScriptEffect ? line.mName
-                    : mLabels.describe(line.mName, effect, effectDisplayFlags(candidate), range, lock);
+                line.mText = details == Details::Name ? line.mName : mLabels.describe(records, candidate, effect, range);
                 if (strike && !effect.mScriptEffect && !mLabels.mOn.empty())
                     if (auto label = RecordLabels{ records }.book(0x8dcca, "strike"); !label.empty())
                         line.mText += " " + mLabels.mOn + " " + label;

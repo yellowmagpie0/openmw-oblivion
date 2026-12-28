@@ -1,14 +1,19 @@
 #pragma once
 
 #include <components/esm4/effectprofiles.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/loadspel.hpp>
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <limits>
+#include <memory>
 #include <string>
 #include <string_view>
+
+namespace MWBase { class World; }
+namespace MWWorld { class ESMStore; }
 
 namespace Oblivion::Ui
 {
@@ -33,6 +38,13 @@ namespace Oblivion::Ui
         std::string mDuration, mArea;
         std::string mPercent, mLevel;
         float mLevelMultiplier = 0.25f;
+        std::array<std::string, ESM4::AV::AttributeCount> mAttributes;
+        std::string mAttribute, mSkill;
+
+        std::string name(const MWWorld::ESMStore& store, const ESM4::EffectSetting& definition,
+            const ESM4::SpellEffect& effect) const;
+        std::string describe(const MWWorld::ESMStore& store, const ESM4::EffectSetting& definition,
+            const ESM4::SpellEffect& effect, bool range) const;
 
         std::string describe(std::string text, const ESM4::SpellEffect& effect, unsigned flags, bool range,
             std::string_view lock = {}) const
@@ -90,4 +102,7 @@ namespace Oblivion::Ui
             return text;
         }
     };
+
+    EffectLabels effectSettings(const MWWorld::ESMStore& store);
+    std::shared_ptr<const EffectLabels> effectLabels(MWBase::World& world);
 }

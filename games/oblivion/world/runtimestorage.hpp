@@ -8,6 +8,8 @@ namespace MWMechanics { class OblivionAiService; class OblivionCombatService; }
 
 namespace MWRender { class NativeIdleResourceCache; }
 
+namespace Oblivion::Ui { struct EffectLabels; }
+
 namespace MWWorld
 {
     struct LockpickRequest;
@@ -66,6 +68,7 @@ namespace MWWorld
         std::unique_ptr<MWMechanics::OblivionAiService> mActorPackages;
         std::unique_ptr<MWMechanics::OblivionCombatService> mOblivionCombat;
         std::unique_ptr<Debug::EventRecorder> mEventRecorder;
+        std::shared_ptr<const Oblivion::Ui::EffectLabels> mEffectLabels;
     };
 
     inline ESM4::RuntimeState* activeSnapshot(const World& world) noexcept

@@ -8,6 +8,7 @@
 #include <apps/openmw/mwworld/manualref.hpp>
 #include <components/esm3/loadbook.hpp>
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
+#include <games/oblivion/ui/effecttext.hpp>
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
 #include "games/oblivion/world/magicitems.hpp"
 #include <games/oblivion/mechanics/spellrules.hpp>
@@ -254,6 +255,12 @@ namespace
             sub(ESM::fourCC("EDID"), name + '\0') + sub(ESM::fourCC("DATA"), bytes(value)));
     }
 
+    std::string effectSetting(std::uint32_t id, const std::string& name, const std::string& value)
+    {
+        return record(ESM4::REC_GMST, id,
+            sub(ESM::fourCC("EDID"), name + '\0') + sub(ESM::fourCC("DATA"), value + '\0'));
+    }
+
     MWWorld::OblivionSpellPresentation describeHealing(const Fixture& fixture)
     {
         const auto* value = fixture.mStore.get<ESM4::Spell>().search(ESM::FormId{0x136, 1});
@@ -266,6 +273,9 @@ TEST(OblivionCombatMagicStore, DisplaysTutorialHealingWithWinningNativeCostSetti
 {
     Fixture fixture;
     fixture.load("oblivion.esm", {}, {healingEffect(), healingSpell(),
+        effectSetting(0x98700, "sMagicEffectItemPointsPlural", "pts"),
+        effectSetting(0x98701, "sMagicEffectItemOn", "on"),
+        effectSetting(0x98702, "sMagicRangeSelf", "Self"),
         floatSetting(0xcd320, "fMagicCostScale", 1.28f),
         floatSetting(0x6c64c, "fMagicCasterSkillCostBase", .2f)});
     auto value = describeHealing(fixture);
@@ -273,8 +283,12 @@ TEST(OblivionCombatMagicStore, DisplaysTutorialHealingWithWinningNativeCostSetti
     EXPECT_FLOAT_EQ(*value.mCost, 19.f); // Independent original-executable tutorial cost case.
     EXPECT_EQ(value.mDescription, "Restore Health 8 pts on Self");
     EXPECT_EQ(value.mIcon, "magic\\restorehealth.dds");
-    fixture.load("patch.esp", {"oblivion.esm"}, {healingSpell(1)});
+    fixture.load("patch.esp", {"oblivion.esm"}, {healingSpell(1),
+        effectSetting(0x98700, "sMagicEffectItemPointsPlural", "units"),
+        effectSetting(0x98701, "sMagicEffectItemOn", "for"),
+        effectSetting(0x98702, "sMagicRangeSelf", "caster")});
     value = describeHealing(fixture);
+    EXPECT_EQ(value.mDescription, "Restore Health 8 units for caster");
     ASSERT_TRUE(value.mCost);
     EXPECT_NEAR(*value.mCost, 32.16f, .001f); // Manual flag uses authored24, before display rounding.
 }
@@ -1449,15 +1463,23 @@ TEST(OblivionCombatMagicStore, PilgrimsGraceUsesEightSelfEffectsAndRequiresSaved
     const auto key = ESM::FormKey::content("Oblivion.esm", 0x014d23);
     fixture.load("oblivion.esm", {},
         { record(ESM4::REC_MGEF, 0x1886,
-              sub(ESM::fourCC("EDID"), std::string("FOAT\0", 5)) + sub(ESM::fourCC("DATA"), definition)),
+              sub(ESM::fourCC("EDID"), std::string("FOAT\0", 5))
+                  + sub(ESM::fourCC("FULL"), std::string("Fortify Attribute\0", 18)) + sub(ESM::fourCC("DATA"), definition)),
             record(ESM4::REC_SPEL, key.localId(), spell) });
     const auto* power = fixture.mStore.search<ESM4::Spell>(key);
     ASSERT_NE(power, nullptr);
     ASSERT_TRUE(MWWorld::supportsOblivionPilgrimsGrace(fixture.mStore, *power));
-    const auto display = MWWorld::describeOblivionSpell(fixture.mStore, *power, {}, 0);
+    Oblivion::Ui::EffectLabels labels;
+    labels.mAttribute = "Attribute:";
+    labels.mAttributes[ESM4::AV::Agility] = "Agility";
+    const auto display = MWWorld::describeOblivionSpell(fixture.mStore, *power, {}, 0, labels);
     ASSERT_TRUE(display.mCost);
     EXPECT_FLOAT_EQ(*display.mCost, 0.f);
     EXPECT_NE(display.mDescription.find("Fortify Agility"), std::string::npos);
+    labels.mAttributes[ESM4::AV::Agility] = "AGI";
+    const auto changed = MWWorld::describeOblivionSpell(fixture.mStore, *power, {}, 0, labels);
+    EXPECT_NE(changed.mDescription.find("Fortify AGI"), std::string::npos);
+    EXPECT_EQ(changed.mDescription.find("Agility"), std::string::npos);
     auto duplicate = *power;
     duplicate.mEffects.back().mActorValue = duplicate.mEffects.front().mActorValue;
     EXPECT_FALSE(MWWorld::supportsOblivionPilgrimsGrace(fixture.mStore, duplicate));

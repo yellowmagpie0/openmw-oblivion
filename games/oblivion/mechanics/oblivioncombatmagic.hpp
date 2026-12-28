@@ -13,6 +13,7 @@
 #include <games/oblivion/rules/ingredientuse.hpp>
 namespace ESM4 { struct EffectSetting; struct Enchantment; struct Potion; struct Ingredient; struct RuntimeState; struct Book; struct SpellCastState; struct Spell; struct SpellEffect; struct Weapon; struct RuntimeReferenceState; }
 namespace MWBase { class World; }
+namespace Oblivion::Ui { struct EffectLabels; }
 
 namespace MWWorld
 {
@@ -46,6 +47,8 @@ namespace MWWorld
     // Native display and cost inputs only; no selection, resource write or cast.
     OblivionSpellPresentation describeOblivionSpell(const ESMStore& store, const ESM4::Spell& spell,
         const std::array<std::int32_t, 6>& schoolSkills, std::int32_t luck);
+    OblivionSpellPresentation describeOblivionSpell(const ESMStore& store, const ESM4::Spell& spell,
+        const std::array<std::int32_t, 6>& schoolSkills, std::int32_t luck, const Oblivion::Ui::EffectLabels& labels);
     OblivionSpellPresentation describeOblivionPlayerSpell(MWBase::World& world, const ESM4::Spell& spell);
     bool supportsOblivionStarOfWest(const ESMStore& store, const ESM4::Spell& spell);
     bool supportsOblivionPilgrimsGrace(const ESMStore& store, const ESM4::Spell& spell);

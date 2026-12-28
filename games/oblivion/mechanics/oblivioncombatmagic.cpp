@@ -3,6 +3,7 @@
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/ui/effecttext.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <components/esm4/loadcont.hpp>
@@ -335,7 +336,8 @@ namespace MWWorld
         std::array<std::int32_t, ESM4::AV::Restoration - ESM4::AV::Alteration + 1> skills;
         for (std::size_t i = 0; i < skills.size(); ++i)
             skills[i] = combat->getPlayerIntegerValue(static_cast<std::uint8_t>(ESM4::AV::Alteration + i));
-        return describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(ESM4::AV::Luck));
+        return describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(ESM4::AV::Luck),
+            *Oblivion::Ui::effectLabels(world));
     }
 
     const ESM4::SpellEffect* resolveOblivionTouchRestoration(const ESM4::Spell& spell)
@@ -360,6 +362,12 @@ namespace MWWorld
 
     OblivionSpellPresentation describeOblivionSpell(const ESMStore& store, const ESM4::Spell& spell,
         const std::array<std::int32_t, 6>& schoolSkills, std::int32_t luck)
+    {
+        return describeOblivionSpell(store, spell, schoolSkills, luck, Oblivion::Ui::effectSettings(store));
+    }
+
+    OblivionSpellPresentation describeOblivionSpell(const ESMStore& store, const ESM4::Spell& spell,
+        const std::array<std::int32_t, 6>& schoolSkills, std::int32_t luck, const Oblivion::Ui::EffectLabels& labels)
     {
         OblivionSpellPresentation result;
         if (!spell.mData || (spell.mFlags & ESM4::Rec_Deleted)) return result;
@@ -399,26 +407,18 @@ namespace MWWorld
                         result.mIcon.assign(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
                         if (const auto end = result.mIcon.find('\0'); end != std::string::npos) result.mIcon.resize(end);
                     }
+            if (const auto line = labels.describe(store, *definition, effect, true); !line.empty())
+            {
+                if (description.tellp() > 0)
+                    description << '\n';
+                description << line;
+            }
             if (effect.mScriptEffect)
             {
-                if (description.tellp() > 0) description << '\n';
-                description << effect.mScriptEffect->mName.value_or(definition->mFullName);
                 knownCost = false;
                 continue;
             }
             const auto& data = *definition->mData;
-            if (description.tellp() > 0) description << '\n';
-            if (effect.mId == ESM::fourCC("FOAT") && effect.mActorValue < sAttributeNames.size())
-                description << "Fortify " << sAttributeNames[effect.mActorValue];
-            else
-                description << definition->mFullName;
-            if (!(data.mFlags & ESM4::EffectProfile::NoMagnitude))
-                description << " " << effect.mMagnitude << " pts";
-            if (!(data.mFlags & ESM4::EffectProfile::NoDuration) && effect.mDuration)
-                description << " for " << effect.mDuration << " sec";
-            if (!(data.mFlags & ESM4::EffectProfile::NoArea) && effect.mRange && effect.mArea)
-                description << " in " << effect.mArea << " ft";
-            description << (effect.mRange == ESM4::SpellEffect::Self ? " on Self" : effect.mRange == ESM4::SpellEffect::Touch ? " on Touch" : " on Target");
             if (data.mSchool >= schoolSkills.size()) { knownCost = false; continue; }
             if (manualCost)
             {
