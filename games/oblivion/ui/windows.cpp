@@ -1,4 +1,5 @@
 #include <components/esm3/loadspel.hpp>
+#include <components/esm3/loadalch.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
@@ -208,6 +209,24 @@ namespace Oblivion
         auto* windows = dynamic_cast<MWGui::WindowManager*>(env.getWindowManagerOrNull());
         if (!windows)
             return;
+        // The alchemy menu reports the finished mixture once. The
+        // transaction still notifies inventory and script listeners.
+        if (windows->getMode() == MWGui::GM_Alchemy)
+        {
+            const auto created = windows->getGameSettingString("Interface:PotionCreated", {});
+            if (!created.empty())
+            {
+                if (delta == -1 && item.getType() == ESM::REC_INGR)
+                    return;
+                if (delta == 1 && item.getType() == ESM::REC_ALCH
+                    && (item.get<ESM::Potion>()->mBase->mData.mFlags
+                        & (ESM::Potion::OblivionMixture | ESM::Potion::OblivionPoison)))
+                {
+                    windows->queueHudNotice(std::string(created), {});
+                    return;
+                }
+            }
+        }
         const auto& cls = item.getClass();
         std::string text(cls.getName(item));
         if (text.empty())
@@ -538,6 +557,13 @@ namespace Oblivion
                         Misc::StringUtils::lowerCase(verb));
             }
             result.emplace("Interface:SkillIncreased", std::move(increased));
+            const auto you = words.hint(0x6aae8, "You");
+            const auto created = words.book(0x24590, "have created a");
+            const auto potion = words.book(0x6a801, "Potion");
+            const auto fresh = menu.string("_new");
+            if (!you.empty() && !created.empty() && !fresh.empty() && !potion.empty())
+                result.emplace("Interface:PotionCreated",
+                    you + " " + Misc::StringUtils::lowerCase(created + " " + fresh + " " + potion));
             if (const auto success = words.book(0x73a69, "Successful"); !success.empty())
                 result.emplace("Interface:SaveSuccessful",
                     menu.string("_save") + " " + Misc::StringUtils::lowerCase(success) + ".");
