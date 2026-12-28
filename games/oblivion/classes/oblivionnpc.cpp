@@ -40,6 +40,7 @@
 #include <apps/openmw/mwworld/customdata.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/oblivioninteraction.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
@@ -359,6 +360,15 @@ namespace MWClass
         // Native Lockpick is MISC; its shared inventory projection is a
         // TES3 Lockpick and therefore asks for Picks during UI filtering.
         if (services & ESM::NPC::Misc) services |= ESM::NPC::Picks;
+        // Journeymen can trade outside the shop's usual categories.
+        // Only existing traders qualify. Stolen goods and bound items
+        // still go through the normal filters and transaction checks.
+        if (services && ptr.isInCell())
+        {
+            const auto* world = dynamic_cast<const MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+            if (world && MWWorld::playerTradesAllGoods(*world))
+                return ESM::NPC::AllItems;
+        }
         return services;
     }
 

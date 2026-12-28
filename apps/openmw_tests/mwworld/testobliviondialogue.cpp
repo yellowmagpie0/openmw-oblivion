@@ -934,6 +934,24 @@ TEST(OblivionDialogueMenu, InvestmentChangesTheShopLimitAndTheDialogueConditionA
     check(0);
 }
 
+TEST(OblivionDialogueMenu, JourneymanMercantileExpandsOnlyExistingMerchants)
+{
+    MenuFixture f(0, true);
+    auto merchant = *f.mActor.get<ESM4::Npc>()->mBase;
+    merchant.mIsTES4 = true;
+    merchant.mAIData.aiFlags = ESM::NPC::Ingredients | ESM::NPC::Training;
+    ESM4::ActorCharacter placed{};
+    MWWorld::LiveCellRef<ESM4::Npc> reference(placed, &merchant);
+    const MWWorld::Ptr actor(&reference, f.mActor.getCell());
+    const auto run = Oblivion::consoleRules().mExecute;
+    ASSERT_EQ(run("player.setav mercantile 49", f.mActor), "");
+    EXPECT_EQ(actor.getClass().getServices(actor), ESM::NPC::Ingredients);
+    ASSERT_EQ(run("player.setav mercantile 50", f.mActor), "");
+    EXPECT_EQ(actor.getClass().getServices(actor), ESM::NPC::AllItems);
+    merchant.mAIData.aiFlags = ESM::NPC::Training | ESM::NPC::Spells;
+    EXPECT_EQ(actor.getClass().getServices(actor), 0);
+}
+
 TEST(OblivionDialogueMenu, MasterBarterBonusUsesTheInstalledSettingWithoutChangingTheInvestment)
 {
     const std::string setting = "iPerkExtraBarterGoldMaster";

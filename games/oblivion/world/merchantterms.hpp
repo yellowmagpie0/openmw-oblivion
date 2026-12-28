@@ -25,6 +25,7 @@ namespace MWWorld
     int merchantInvestment(const World& world, const ESM::FormKey& merchant);
     int merchantBudget(const World& world, const ESM::FormKey& merchant);
     int merchantBudget(const World& world, const Ptr& merchant);
+    bool playerTradesAllGoods(const World& world);
 
     float oblivionChargePerUse(const ESMStore& store, const ESM::RefId& id, const ESM4::Weapon& weapon);
     int oblivionItemValue(const ESMStore& store, const ESM::RefId& id, int base);

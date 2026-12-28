@@ -159,6 +159,11 @@ namespace MWWorld
         }
     }
 
+    bool playerTradesAllGoods(const World& world)
+    {
+        return mercantileRank(world) >= 50;
+    }
+
     int merchantBudget(const World& world, const ESM::FormKey& merchant)
     {
         const auto base = Game::getReferenceBaseKey(world, merchant);
