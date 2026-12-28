@@ -872,8 +872,9 @@ namespace MWGui
         // The title's Load page still needs short notices for deletion.
         const bool hideMessages = mRuntime->mShowingBlockingModal
             || (mainmenucover && state != MWBase::StateManager::State_NoGame);
-        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu)
-            || (getMode() == GM_None && isInteractiveMessageBoxActive()));
+        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu));
+        if (mMenuAssets)
+            mRuntime->mHud->setWorldPrompt(getMode() == GM_None && isInteractiveMessageBoxActive());
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideMessages);

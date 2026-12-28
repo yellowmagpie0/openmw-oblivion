@@ -29,6 +29,7 @@ namespace MWGui
         HUD(CustomMarkerCollection& customMarkers, DragAndDrop* dragAndDrop, MWRender::LocalMap* localMapRender);
         virtual ~HUD();
         void initViews(CreateMenuView create, const VFS::Manager& vfs);
+        void setWorldPrompt(bool active);
         void setValue(std::string_view id, const MWMechanics::DynamicStat<float>& value) override;
 
         /// Set time left for the player to start drowning
@@ -85,6 +86,7 @@ namespace MWGui
         std::unique_ptr<MenuView> mBreathView;
         bool mShowReticle = false;
         bool mShowBreath = false;
+        bool mWorldPrompt = false;
         bool mShowSneak = false;
         bool mOwned = false;
         void updateViews(float dt);

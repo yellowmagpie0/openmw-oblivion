@@ -179,6 +179,19 @@ namespace MWGui
             mDrowningBar->setVisible(false);
     }
 
+    void HUD::setWorldPrompt(bool active)
+    {
+        if (mWorldPrompt == active)
+            return;
+        mWorldPrompt = active;
+        if (mStatusView)
+            mStatusView->setVisible(!active);
+        if (mTargetView)
+            mTargetView->setVisible(!active && mTarget.mVisible);
+        if (active && mReticleView)
+            mReticleView->setVisible(false);
+    }
+
     bool HUD::setTarget(const MWWorld::Ptr& target)
     {
         if (!mTargetView)
@@ -199,7 +212,7 @@ namespace MWGui
         if (next.mShowHealth && (!mTarget.mShowHealth || mEnemyActor != target.getCellRef().getRefNum()))
             setEnemy(target);
         mTarget = next;
-        mTargetView->setVisible(mTarget.mVisible);
+        mTargetView->setVisible(!mWorldPrompt && mTarget.mVisible);
         if (mTarget.mVisible)
         {
             const auto size = MyGUI::RenderManager::getInstance().getViewSize();
@@ -291,6 +304,10 @@ namespace MWGui
                 mBreathView->render(size.width, size.height);
             }
         }
+        // The breath meter remains over the world during an underwater
+        // message. The status strip, target and reticle stay hidden.
+        if (mWorldPrompt)
+            return;
         if (mReticleView)
         {
             const auto& env = MWBase::Environment::get();
