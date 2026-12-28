@@ -6,9 +6,26 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include <string_view>
 
 namespace Oblivion::Ui
 {
+    // Movement tokens stand for the whole instruction, including the
+    // verb. Preserve multi-word key names other than sided modifiers.
+    inline std::string movementInstruction(std::string_view verb, std::string binding)
+    {
+        for (const auto side : { "Left ", "Right " })
+        {
+            if (!binding.starts_with(side))
+                continue;
+            const auto key = std::string_view(binding).substr(std::string_view(side).size());
+            if (key == "Shift" || key == "Alt" || key == "Ctrl" || key == "Control")
+                binding = binding.front() + std::string("-") + std::string(key);
+            break;
+        }
+        return verb.empty() || binding.empty() ? binding : std::string(verb) + " " + binding;
+    }
+
     // MQ01's map tutorial names the action. The menu XML only supplies
     // the fallback for placing a marker, which is a different operation.
     inline std::string questTrackingLabel(std::span<const ESM4::Quest::JournalEntry> entries)

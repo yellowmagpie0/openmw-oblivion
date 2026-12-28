@@ -126,9 +126,14 @@ namespace Oblivion
             const auto input = MWBase::Environment::get().getInputManager();
             // The shipped PC movement paragraph names the mouse explicitly.
             // Other prompts follow the active device and its current bindings.
-            const auto key = actionBindingName(action, input->joystickLastUsed()
-                && action != A_MoveForward && action != A_MoveBackward && action != A_MoveLeft
-                && action != A_MoveRight && action != A_Run);
+            const bool movement = action == A_MoveForward || action == A_MoveBackward || action == A_MoveLeft
+                || action == A_MoveRight || action == A_Run;
+            auto key = actionBindingName(action, input->joystickLastUsed() && !movement);
+            if (movement)
+            {
+                const auto windows = MWBase::Environment::get().getWindowManager();
+                key = Ui::movementInstruction(windows->getGameSettingString("Interface:Push", {}), std::move(key));
+            }
             while (pos != std::string::npos)
             {
                 body.replace(pos, token.size(), key);
@@ -383,7 +388,15 @@ namespace Oblivion
             for (const auto ordinal : update.mEntries)
                 journal->recordDate({ quest.mFormKey, update.mStage, ordinal }, { date.mDay, date.mMonth, date.mYear });
         if (!finished && journal && !quest.mFormKey.isNull() && journal->tracked() != quest.mFormKey)
-            notice.mTrackQuest = [journal, key = quest.mFormKey] { journal->trackQuest(key); };
+        {
+            // Automatic tracking already follows a lone quest. Offer a
+            // switch only once there is another active journal entry.
+            if (!journal->tracked().isNull()
+                || std::ranges::any_of(MWWorld::getOblivionJournal(world), [&](const auto& other) {
+                    return other.mQuest != quest.mFormKey && !other.mFinished && !other.mSteps.empty();
+                }))
+                notice.mTrackQuest = [journal, key = quest.mFormKey] { journal->trackQuest(key); };
+        }
         windows->queueGameNotification(std::move(notice));
     }
 
@@ -420,6 +433,7 @@ namespace Oblivion
             result.emplace("Interface:MissingContent",
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
+            result.emplace("Interface:Push", Misc::StringUtils::lowerCase(words.reply(0x2508c, "push")));
             // The title XML supplies individual commands. sContinueText is
             // the separate post-defeat prompt, not the title question.
             if (Ui::textSetting(store, "sYes").empty())

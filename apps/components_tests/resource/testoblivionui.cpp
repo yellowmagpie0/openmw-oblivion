@@ -31,6 +31,17 @@ namespace
         EXPECT_FALSE(Oblivion::takeSpellScrollDirectly(book));
     }
 
+    TEST(OblivionUi, MovementTutorialExpandsCurrentKeysAndModifierSides)
+    {
+        using Oblivion::Ui::movementInstruction;
+        EXPECT_EQ(movementInstruction("push", "W"), "push W");
+        EXPECT_EQ(movementInstruction("push", "Left Shift"), "push L-Shift");
+        EXPECT_EQ(movementInstruction("push", "Right Alt"), "push R-Alt");
+        EXPECT_EQ(movementInstruction("push", "Left Arrow"), "push Left Arrow");
+        EXPECT_EQ(movementInstruction("", "Space"), "Space");
+        EXPECT_EQ(movementInstruction("push", ""), "");
+    }
+
     TEST(OblivionUi, QuestTrackingUsesTheTutorialActionWithoutTheMapInstructions)
     {
         using Entry = ESM4::Quest::JournalEntry;
