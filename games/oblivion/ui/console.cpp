@@ -17,10 +17,13 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <deque>
 #include <format>
+#include <iomanip>
 #include <istream>
+#include <optional>
 
 namespace Oblivion
 {
@@ -163,20 +166,48 @@ namespace Oblivion
             }
         };
 
+        std::optional<std::uint32_t> formNumber(std::string_view text)
+        {
+            if (text.starts_with("0x") || text.starts_with("0X"))
+                text.remove_prefix(2);
+            if (text.empty() || text.size() > 8)
+                return {};
+            std::uint32_t value;
+            const auto end = text.data() + text.size();
+            const auto parsed = std::from_chars(text.data(), end, value, 16);
+            if (parsed.ec != std::errc{} || parsed.ptr != end)
+                return {};
+            return value;
+        }
+
+        std::optional<ESM::FormId> formId(std::string_view text)
+        {
+            auto& environment = MWBase::Environment::get();
+            if (const auto number = formNumber(text))
+            {
+                if ((*number >> 24) == 0xff)
+                    return ESM::FormId{ *number & 0xffffff, -1 };
+                return environment.getESMStore()->resolveEsm4RuntimeFormId(*number);
+            }
+            const auto key = text.starts_with("content:") ? ESM::FormKey::deserialize(text)
+                : environment.getESMStore()->findEsm4FormKey(text).value_or(ESM::FormKey{});
+            if (!key.isContent())
+                return {};
+            const ESM::FormKeyResolver resolver(environment.getWorld()->getContentFiles());
+            return resolver.toFormId(key);
+        }
+
         MWWorld::Ptr resolve(std::istream& input)
         {
             auto& environment = MWBase::Environment::get();
             std::string reference, extra;
-            if (!(input >> reference) || (input >> extra))
-                throw std::runtime_error("prid requires one stable FormKey or placed-reference editor ID");
-            const auto key = reference.starts_with("content:") ? ESM::FormKey::deserialize(reference)
-                : environment.getESMStore()->findEsm4FormKey(reference).value_or(ESM::FormKey{});
-            if (!key.isContent())
-                throw std::runtime_error("prid requires a content reference; use content:plugin.esm:xxxxxx");
-            const ESM::FormKeyResolver resolver(environment.getWorld()->getContentFiles());
-            const auto id = resolver.toFormId(key);
-            if (!id)
-                throw std::runtime_error("prid reference plugin is not loaded");
+            if (!(input >> std::quoted(reference)) || (input >> extra))
+                throw std::runtime_error("prid requires one FormID, stable FormKey or placed-reference editor ID");
+            if (formNumber(reference) == 0x14 || Misc::StringUtils::ciEqual(reference, "player"))
+                return environment.getWorld()->getPlayerPtr();
+            const auto id = formId(reference);
+            if (!id || id->isZeroOrUnset())
+                throw std::runtime_error("prid requires a reference in the current load order");
             const auto ptr = environment.getWorldModel()->getResidentPtr(*id);
             if (ptr.isEmpty() || !ptr.isInCell() || ptr.mRef->isDeleted())
                 throw std::runtime_error("prid reference is not loaded or is deleted");

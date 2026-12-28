@@ -1,6 +1,7 @@
 #include <games/oblivion/scene/rules.hpp>
 #include <games/oblivion/ui/windows.hpp>
 #include <apps/openmw/mwgui/presentationrules.hpp>
+#include <apps/openmw/mwgui/consolerules.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -3586,6 +3587,28 @@ namespace
         return record(ESM4::REC_DOOR, 0xd00, sub(ESM::fourCC("EDID"), std::string("TestTeleportDoor\0",17)))
             + group(6, group(9, placed(0xd01,0xd00,128,160,0xd02,reachableExit ? 1024.f : unreachableLanding)
                 + sourceExtra + (foreignCell ? std::string{} : destination) + pathgrid)) + foreign + package;
+    }
+}
+
+TEST(OblivionConsole, SelectsPlacedReferencesByHexInPluginOrderEvenAfterScriptFiles)
+{
+    for (const bool shifted : { false, true })
+    {
+        MenuFixture fixture(ESM4::INFO_SayOnce, shifted);
+        const auto select = [](const char* text) {
+            std::istringstream arguments(text);
+            return Oblivion::consoleRules().mResolve(arguments);
+        };
+        const auto player = fixture.mFixture.mWorld.getPlayerPtr();
+        EXPECT_EQ(select("14"), player);
+        EXPECT_EQ(select("Player"), player);
+        EXPECT_EQ(select("00000014"), player);
+        EXPECT_EQ(select("a00"), fixture.mActor);
+        EXPECT_EQ(select("0X00000A00"), fixture.mActor);
+        EXPECT_EQ(select("\"00000a00\""), fixture.mActor);
+        EXPECT_EQ(select("content:headless.esm:000a00"), fixture.mActor);
+        for (const auto* bad : { "", "0", "14 extra", "800", "100000a00", "01000a00", "A00z", "-1", "ff000000" })
+            EXPECT_THROW(select(bad), std::exception) << bad;
     }
 }
 
