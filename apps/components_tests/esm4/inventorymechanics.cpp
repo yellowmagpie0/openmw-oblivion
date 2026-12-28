@@ -821,7 +821,7 @@ TEST(OblivionPersuasion, OneOfEachReactionAndOnlyOneUsePerRound)
 {
     using namespace Oblivion::Persuasion;
     Round round;
-    round.prepare(31, 25, 50);
+    round.prepare(31, 25, 50, 8);
     auto attitudes = round.mReactions;
     std::sort(attitudes.begin(), attitudes.end());
     EXPECT_EQ(attitudes, (std::array{ -2, -1, 1, 2 }));
@@ -854,8 +854,8 @@ TEST(OblivionPersuasion, RankPerksDecayAndCaps)
     using namespace Oblivion::Persuasion;
     Round novice;
     Round master;
-    novice.prepare(51, 5, 40);
-    master.prepare(51, 100, 40);
+    novice.prepare(51, 5, 0, 1);
+    master.prepare(51, 100, 0, 1);
     EXPECT_EQ(novice.mReactions, master.mReactions);
     ASSERT_TRUE(novice.start(20, 8));
     ASSERT_TRUE(master.start(20, 8));
@@ -876,6 +876,33 @@ TEST(OblivionPersuasion, RankPerksDecayAndCaps)
         else
             EXPECT_EQ(novice.choose(i, 0), 0);
     }
+}
+
+TEST(OblivionPersuasion, BribeQuotesFollowBothLevelsAndSpeechcraft)
+{
+    // Original PC quotes with a level 12 speaker at Speechcraft 36.
+    Oblivion::Persuasion::Round round;
+    round.prepare(1, 15, 36, 12);
+    for (const auto& [level, price] : std::array{ std::pair{ 1, 14 }, std::pair{ 5, 30 }, std::pair{ 10, 57 },
+             std::pair{ 20, 123 }, std::pair{ 30, 205 }, std::pair{ 40, 300 } })
+        EXPECT_NEAR(round.bribeCost(level), price, 1);
+    for (const auto& [disposition, gain] : std::array{ std::pair{ 20, 14 }, std::pair{ 32, 11 }, std::pair{ 48, 7 },
+             std::pair{ 55, 5 }, std::pair{ 62, 2 }, std::pair{ 65, 2 } })
+        EXPECT_NEAR(round.bribeGain(disposition), gain, 1);
+    EXPECT_FALSE(round.start(55, 6));
+    EXPECT_TRUE(round.start(54, 6));
+    round.prepare(1, 15, 36, 40);
+    EXPECT_EQ(round.bribeCost(1), 25);
+    round.prepare(1, 15, 100, 12);
+    EXPECT_NEAR(round.bribeCost(10), 68, 1);
+    EXPECT_NEAR(round.bribeGain(20), 8, 1);
+    round.prepare(1, 100, 36, 12);
+    EXPECT_EQ(round.bribeCost(1), 2);
+    EXPECT_NEAR(round.bribeCost(40), 137, 1);
+    EXPECT_NEAR(round.bribeGain(20), 23, 1);
+    EXPECT_EQ(round.bribeGain(95), 0);
+    EXPECT_FALSE(round.start(84, 6));
+    EXPECT_TRUE(round.start(82, 6));
 }
 
 TEST(ESM4Repair, JourneymanRepairsEnchantmentsAndExpertCanOverRepair)

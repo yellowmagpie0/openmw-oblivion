@@ -10,9 +10,11 @@
 #include <apps/openmw/mwgui/referenceinterface.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/loadgmst.hpp>
 #include <components/myguiplatform/myguitexture.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
@@ -39,6 +41,23 @@ namespace Oblivion::Ui
         using MWWorld::Game;
         using MWWorld::Ptr;
         using namespace Persuasion;
+
+        BribeSettings bribeSettings(const MWWorld::ESMStore& store)
+        {
+            BribeSettings settings;
+            const auto read = [&](std::string_view name, float& field) {
+                const auto key = store.findEsm4FormKey(name);
+                const auto* record = key ? store.search<ESM4::GameSetting>(*key) : nullptr;
+                const auto* value = record ? std::get_if<float>(&record->mData) : nullptr;
+                if (value && std::isfinite(*value) && *value > 0)
+                    field = *value;
+            };
+            read("fBribeBase", settings.mBase);
+            read("fBribeScale", settings.mScale);
+            read("fBribeCurve", settings.mCurve);
+            read("fPersuasionMod", settings.mPersuasionMod);
+            return settings;
+        }
 
         class PersuasionPage final : public Panel, public ReferenceInterface
         {
@@ -319,11 +338,11 @@ namespace Oblivion::Ui
                     return onReferenceUnavailable();
                 mDisposition = *value;
                 const auto player = world().getPlayerPtr();
-                const auto& stats = player.getClass().getNpcStats(player);
-                mLevel = stats.getLevel();
+                mLevel = player.getClass().getNpcStats(player).getLevel();
                 mRound.prepare(actor.getCellRef().getRefNum().toUint32(),
                     static_cast<int>(player.getClass().getSkill(player, ESM::Skill::Speechcraft)),
-                    static_cast<int>(stats.getAttribute(ESM::Attribute::Personality).getModified()));
+                    static_cast<int>(actor.getClass().getSkill(actor, ESM::Skill::Speechcraft)),
+                    actor.getClass().getNpcStats(actor).getLevel(), bribeSettings(world().getStore()));
                 mView->set("persuasion_npc_name", "string", std::string(mPtr.getClass().getName(mPtr)));
                 mButton = mDisposition < mRound.mLimit ? 0 : 3;
                 mSelected = -1;
@@ -402,6 +421,8 @@ namespace Oblivion::Ui
                     gain > 0 && inventory().count(MWWorld::ContainerStore::sGoldId) >= price, !playing };
                 for (std::size_t i = 0; i < sButtons.size(); ++i)
                     mView->set(sButtons[i], "user1", available[i] ? 2 : 1);
+                if (!playing && (mButton < 0 || !available[mButton]))
+                    mButton = capped ? 3 : 0;
                 Panel::redraw();
                 const float scale = mView->scale();
                 mLayer.setSize(mHost->getSize());

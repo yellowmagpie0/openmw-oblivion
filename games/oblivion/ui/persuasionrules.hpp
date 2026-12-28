@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <random>
 
 namespace Oblivion::Persuasion
@@ -20,6 +21,14 @@ namespace Oblivion::Persuasion
         return std::abs(x) > std::abs(y) ? x > 0.f ? Joke : Boast : y > 0.f ? Coerce : Admire;
     }
 
+    struct BribeSettings
+    {
+        float mBase = 2.f;
+        float mScale = 1.f;
+        float mCurve = .75f;
+        float mPersuasionMod = .3f;
+    };
+
     struct Round
     {
         std::array<int, ActionCount> mReactions{ -2, -1, 1, 2 };
@@ -30,15 +39,21 @@ namespace Oblivion::Persuasion
         float mTime = 0;
         int mSpeech = 0;
         int mLimit = 0;
+        int mAdvantage = 0;
+        int mTargetLevel = 1;
+        BribeSettings mBribe;
 
         // Keep the same four attitudes throughout a conversation and after
         // reloading. The starting wedge order changes with each round.
-        void prepare(std::uint32_t actor, int speech, int personality)
+        void prepare(std::uint32_t actor, int speech, int targetSpeech, int targetLevel, BribeSettings settings = {})
         {
             *this = Round{};
             std::shuffle(mReactions.begin(), mReactions.end(), std::minstd_rand{ actor });
             mSpeech = std::clamp(speech, 0, 100);
-            mLimit = std::clamp(50 + mSpeech / 2 + personality / 4, 0, 100);
+            mAdvantage = mSpeech - std::clamp(targetSpeech, 0, 100);
+            mTargetLevel = std::max(targetLevel, 1);
+            mBribe = settings;
+            mLimit = 62 + static_cast<int>(std::ceil(mAdvantage / 3.));
         }
 
         bool start(int disposition, unsigned seed)
@@ -101,13 +116,22 @@ namespace Oblivion::Persuasion
 
         int bribeCost(int level) const
         {
-            const int cost = 10 * std::clamp(level, 1, 100);
-            return mSpeech >= 100 ? cost / 2 : cost;
+            // Approximate the installed quotes. The player level has ten
+            // times the weight of the speaker's, before applying the curve.
+            const double difficulty = std::max(1, level)
+                + (mTargetLevel + mBribe.mPersuasionMod * (100 - mAdvantage)) / 10.;
+            const double quote = mBribe.mScale * std::pow(difficulty, mBribe.mBase * mBribe.mCurve);
+            const auto cost = static_cast<int>(std::clamp(quote, 1., double(std::numeric_limits<int>::max())));
+            return mSpeech >= 100 ? std::max(1, cost / 2) : cost;
         }
 
         int bribeGain(int disposition) const
         {
-            return std::clamp(100 - disposition, 0, 5 + mSpeech / 15);
+            // A bribe can still help above the wheel's limit. Its bonus
+            // drops on each payment until the speaker can no longer be bought.
+            const int current = std::clamp(disposition, 0, 100);
+            const double gain = mBribe.mPersuasionMod * (75. - current + mAdvantage / 3.);
+            return static_cast<int>(std::clamp(std::round(gain), 0., 100. - current));
         }
     };
 }
