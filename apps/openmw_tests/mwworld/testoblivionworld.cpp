@@ -37691,6 +37691,46 @@ TEST(OblivionWorldTest, BaseObjectIdentityCompiledNamesAndReferenceLocalsSurvive
     EXPECT_EQ(std::get<std::int64_t>(MWWorld::Game::captureRuntimeState(world).mScriptInstances.front().mLocals[0]), 3);
 }
 
+TEST(OblivionWorldTest, CaughtPickpocketIsRememberedByTheIndividualVictimAcrossSaves)
+{
+    PopulatedMigrationFixture fixture;
+    auto& world = fixture.mWorld;
+    const auto& victim = fixture.mActor;
+    const auto placed = addNativeNpc(fixture, 0x901);
+    const auto other = placed.getCell()->moveTo(placed, victim.getCell());
+    world.getWorldModel().registerPtr(other);
+    ASSERT_EQ(other.getCellRef().getRefId(), victim.getCellRef().getRefId());
+    const auto key = victim.getCellRef().getFormKey();
+    ASSERT_NE(other.getCellRef().getFormKey(), key);
+
+    const auto before = MWWorld::Game::captureRuntimeState(world);
+    readNativeSnapshot(fixture, before);
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    const auto active = MWWorld::Game::captureRuntimeState(world).serializeBinary();
+    EXPECT_FALSE(MWWorld::caughtOblivionPickpocket(world, victim));
+    EXPECT_EQ(MWWorld::Game::captureRuntimeState(world).serializeBinary(), active);
+    MWWorld::recordOblivionPickpocketDetection(world, victim);
+    EXPECT_TRUE(MWWorld::caughtOblivionPickpocket(world, victim));
+    EXPECT_FALSE(MWWorld::caughtOblivionPickpocket(world, other));
+    EXPECT_FALSE(MWWorld::scriptHost(world)->hasTalkedToPlayer(key));
+
+    const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+    auto invalid = saved;
+    const auto reference = std::ranges::find(invalid.mReferences, key, &ESM4::RuntimeReferenceState::mKey);
+    ASSERT_NE(reference, invalid.mReferences.end());
+    reference->mCustomState[MWWorld::CaughtPickpocketKey] = std::int64_t(1);
+    EXPECT_THROW(MWWorld::Game::prepareSaveState(world, invalid), std::invalid_argument);
+    EXPECT_TRUE(MWWorld::caughtOblivionPickpocket(world, victim));
+
+    readNativeSnapshot(fixture, before);
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    EXPECT_FALSE(MWWorld::caughtOblivionPickpocket(world, victim));
+    readNativeSnapshot(fixture, saved);
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    EXPECT_TRUE(MWWorld::caughtOblivionPickpocket(world, victim));
+    EXPECT_FALSE(MWWorld::caughtOblivionPickpocket(world, other));
+}
+
 TEST(OblivionWorldTest, TalkedToPcScriptQueryReadsTheSelectedActorsDialogueState)
 {
     PopulatedMigrationFixture fixture;
