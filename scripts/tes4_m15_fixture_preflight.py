@@ -156,6 +156,9 @@ def creature_gamepad_setup_only(manifest):
 def is_current_fixture_schema(target, current, minimum):
     """Admit reviewed current schemas without duplicating version lists.
 
+    Version 136 distinguishes outstanding bounty collection from new crimes.
+    Versions 133–135 preserve player appearance, timed magic and captured
+    souls. Earlier fixtures start without those optional records.
     Version 132 stores timed effect casters, marker targets and scroll lifetimes.
     Version 131 preserves optional shared NPC class overrides.
     Version 130 repairs carried-forward equipment in the engine without changing
@@ -227,7 +230,7 @@ def is_current_fixture_schema(target, current, minimum):
     Each fixture retains its own minimum schema and complete state assertions.
     """
     return (type(target) is int and type(current) is int and type(minimum) is int
-            and target == current and minimum <= target <= 132)
+            and target == current and minimum <= target <= 136)
 
 
 def creature_passive_course_state(state, actor, abilities, *, stage):
