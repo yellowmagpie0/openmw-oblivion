@@ -1123,6 +1123,12 @@ def _check_save_notice(crop, name="quest"):
     fraction = ink / (region.width * region.height)
     if fraction < .04:
         raise ValueError(f"Missing save notice in {name} ({fraction:.2%})")
+    if name == "quick":
+        # F5 keeps the scene visible under the HUD. The cell-transition
+        # ribbon must not also appear at the bottom of the screen.
+        ribbon = (-97, 765, 97, 802)
+        if _difference(crop("hud", ribbon, True), crop(name, ribbon, True)) > 15:
+            raise ValueError("Unexpected transition bar during quicksave")
     return round(fraction, 3)
 
 

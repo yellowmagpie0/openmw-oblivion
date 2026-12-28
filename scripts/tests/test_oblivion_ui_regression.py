@@ -222,8 +222,12 @@ class OblivionUiReplayTest(unittest.TestCase):
         notice.ink = (254, 244, 183)
         self.assertEqual(ui._check_save_notice(crop), .1)
         self.assertEqual(crop.call_args.args, ("quest", (167, 40, 265, 76)))
-        self.assertEqual(ui._check_save_notice(crop, "quick"), .1)
-        self.assertEqual(crop.call_args.args[0], "quick")
+        with mock.patch.object(ui, "_difference", return_value=.5):
+            self.assertEqual(ui._check_save_notice(crop, "quick"), .1)
+        self.assertEqual(crop.call_args.args, ("quick", (-97, 765, 97, 802), True))
+        with mock.patch.object(ui, "_difference", return_value=74):
+            with self.assertRaisesRegex(ValueError, "transition bar"):
+                ui._check_save_notice(crop, "quick")
         for notice.ink in ((33, 42, 56), (244, 244, 244)):
             with self.assertRaisesRegex(ValueError, "save notice"):
                 ui._check_save_notice(crop)
