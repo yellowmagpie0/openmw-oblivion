@@ -1001,10 +1001,29 @@ def _check_prison_atlas(crop):
 def _check_local_map(crop):
     # The prison is enclosed, and the test hasn't left the opening
     # room. Both unexplored sides should show the XML parchment.
-    sides = [_parchment_fraction(crop("map-1", box))
-             for box in ((104, 317, 370, 656), (853, 350, 1070, 666))]
+    right = crop("map-1", (853, 350, 1070, 666))
+    sides = [_parchment_fraction(crop("map-1", (104, 317, 370, 656))), _parchment_fraction(right)]
     if min(sides) < .8:
         raise ValueError(f"Covered local map parchment {sides}")
+    # Missing map paper exposes the lighter journal underneath. Both
+    # textures pass the parchment check, with mean blue 183 and 220.
+    pixels = right.load()
+    blue = sum(pixels[x, y][2] for y in range(right.height) for x in range(right.width))
+    if blue / (right.width * right.height) > 201:
+        raise ValueError("Missing local map paper")
+    # In the opening cell the gold arrow has a fixed heading. Its ink
+    # spans 31 of these 131 pixels in both 720p reference captures.
+    center = crop("map-1", (523, 421, 697, 580))
+    pixels = center.load()
+    columns = []
+    for y in range(center.height):
+        for x in range(center.width):
+            r, g, b = pixels[x, y]
+            if r > 178 and g > 120 and b < 83:
+                columns.append(x)
+    arrow = (max(columns) - min(columns) + 1) / center.width if columns else 0
+    if not .20 <= arrow <= .29:
+        raise ValueError(f"Incorrect local map arrow width ({arrow:.2%})")
     # A blank map also passes a paper-only check. Check the room outline
     # inside the explored area when zoomed in on the starting cell.
     room = crop("local-near", (448, 383, 751, 612))
@@ -1017,7 +1036,7 @@ def _check_local_map(crop):
     ink = count / (room.width * room.height)
     if ink < .03:
         raise ValueError(f"Missing local map outline ({ink:.2%})")
-    return [round(x, 3) for x in (*sides, ink)]
+    return [round(x, 3) for x in (*sides, ink, arrow)]
 
 
 def _check_empty_load(crop):
