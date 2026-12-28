@@ -80,10 +80,26 @@ def build_continue(name: str) -> dict:
     else:
         raise ValueError("Returning title has no Continue handoff")
     data.update(name="Oblivion exterior Continue", timeout_seconds=720)
+
+    def changed(name, previous, box, minimum=12):
+        return {**snap(name), "wait_for_image_seconds": 60, "abort_on_failure": True,
+                "wait_for_change": {"from": previous + ".png", "box": box, "minimum": minimum}}
+
+    # Layout precedes presentation. Under load the first frame can take
+    # seconds after the HUD audit, leaving keys queued on the loading page.
+    # Require the health bars to replace the loading art, then the book to
+    # open and close, without replaying any of the toggle inputs.
+    bars = [36, 641, 130, 674]
+    book = [38, 133, 420, 485]
     data["actions"] = [
-        *opening, wait("TES4 UI text check: menu=hudmainmenu labels=", 325), sleep(4), snap("reloaded"),
-        key("F1"), sleep(4), snap("identity"), key("F4"), sleep(3), snap("map"), key("Tab"), sleep(.75),
-        key("j"), sleep(2), snap("journal"), key("Tab"), sleep(.75),
+        *opening, sleep(.5), snap("loading"), wait("TES4 UI text check: menu=hudmainmenu labels=", 325),
+        sleep(4), changed("reloaded", "loading", bars, 28),
+        key("F1"), wait("TES4 UI text check: menu=statsmenu labels=[1-9]"),
+        sleep(2), changed("identity", "reloaded", book, 24),
+        key("F4"), wait("TES4 UI text check: menu=mapmenu labels=[1-9]"),
+        sleep(2), changed("map", "identity", book), key("Tab"), sleep(.75), changed("world", "map", bars, 24),
+        key("j"), sleep(2), changed("journal", "world", book, 24),
+        key("Tab"), sleep(.75), changed("closed", "journal", bars, 24),
         key("F5"), wait("'Quicksave' is saved", 110), *quit_game("continue"),
     ]
     data["expected_log"] = [

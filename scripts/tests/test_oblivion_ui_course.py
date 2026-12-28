@@ -612,6 +612,19 @@ assert(ui.upperTunnel(4, exitBend) == exitBend)
         self.assertIn("F5", [a.get("value") for a in run["actions"]])
         self.assertFalse(run.get("terminate_after_actions", False))
 
+    def test_continue_waits_for_presented_pages_before_more_input(self):
+        actions = course.build_continue("Bendu Olo")["actions"]
+        captures = {a["name"]: (i, a) for i, a in enumerate(actions) if a["type"] == "screenshot"}
+        for current, previous, following in (
+                ("reloaded", "loading", "F1"), ("identity", "reloaded", "F4"), ("map", "identity", "Tab"),
+                ("world", "map", "j"), ("journal", "world", "Tab"), ("closed", "journal", "F5")):
+            i, shot = captures[current + ".png"]
+            self.assertLess(captures[previous + ".png"][0], i)
+            self.assertEqual(shot["wait_for_change"]["from"], previous + ".png")
+            self.assertTrue(shot["abort_on_failure"])
+            self.assertGreater(shot["wait_for_image_seconds"], 0)
+            self.assertEqual(actions[i + 1]["value"], following)
+
     def test_exit_requires_a_living_player_with_all_story_stages_and_saved_appearance(self):
         state = {
             "quests": [{"quest": q, "stage": stage} for q, stage in course.MILESTONES.items()],
