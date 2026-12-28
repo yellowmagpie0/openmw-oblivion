@@ -95,7 +95,7 @@ def targets(parts):
     for n, form in ((16, "0x38171"), (16, "0x38176"), (24, "0x159832"), (25, "0x38174")):
         marker = f"local rat=nearby.getObjectByFormId(core.getFormId('Oblivion.esm',{form}))"
         parts[n] = change(parts[n], marker, marker + f"\n rat=ui.rat({n},rat,{form})")
-    for n in (14, 16, 19, 24, 25):
+    for n in (14, 16, 19, 21, 24, 25):
         text = parts[n]
         start = text.index("local function phase6()") if n == 16 else 0
         marker = "local x,y,f=aim(rat.position+util.vector3(0,0,35))"
@@ -113,6 +113,8 @@ def targets(parts):
     phase = parts[20].index("local function phase3()")
     leg = change(parts[20][:phase], "local step=1", "points=ui.returnPath(points)\nlocal step=1")
     parts[20] = leg + parts[20][phase:]
+    parts[22] = change(parts[22], "aim(util.vector3(p.x,p.y,self.position.z+100))",
+                       "aim(ui.leavePillar(step,p))")
     for n in (20, 39, 43):
         marker = "if hp>=79.99 then print('Joined zombie health restored') end"
         text = change(parts[n], "local previous=nil", f"local recovery=ui.recovery({n})\nlocal previous=nil")

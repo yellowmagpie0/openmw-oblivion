@@ -466,9 +466,9 @@ def stabilize(segment, actions):
                               ("health restored", 390), ("Joined northern rat dead", 180)):
             if text in pattern:
                 action["timeout_seconds"] = seconds
-    if segment == 25:
-        # An enemy can move as the last hit lands. Re-aim at the slope
-        # from the actual end of the fight instead of holding W blindly.
+    if segment in (22, 25):
+        # Follow the path back around the pillar or down the slope from
+        # the actual end of the fight. Both can require another turn.
         i = next(i for i, a in enumerate(actions) if "Joined corridor waypoint 1 reached" in a.get("pattern", ""))
         mouse, down, settled, up, _, walk, reached, stop = actions[i - 6:i + 2]
         if mouse["type"] != "mouse_move" or walk != press("w") or stop != release("w"):

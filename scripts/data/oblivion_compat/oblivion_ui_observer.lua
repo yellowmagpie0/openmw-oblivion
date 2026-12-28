@@ -186,6 +186,11 @@ function ui.ratGoal(segment, rat, distance)
             goal = vec(-3440, 3890, p.z + 95)
             distance = math.max(distance, 240)
         end
+    elseif segment == 21 and r.x > -3290 and distance > 175 then
+        -- The second rat can stay east of the column after we return
+        -- from the west room. Retrace the open northern passage.
+        if p.x < -3350 and p.y < 4390 then goal = vec(-3470,4470,p.z + 100)
+        elseif p.x < -3100 then goal = vec(-3030,4470,p.z + 100) end
     elseif segment == 24 then
         if r.x > -4310 and distance > 176 then
             if p.x < -3650 then goal = vec(math.min(-3575, p.x + 225), 1926, p.z + 94)
@@ -202,6 +207,15 @@ function ui.ratGoal(segment, rat, distance)
         end
     end
     return goal, distance
+end
+
+function ui.leavePillar(step, point)
+    local p = self.position
+    if step == 1 and p.x > -3350 then
+        if p.y < 4390 then return vec(-3030,4470,p.z + 100) end
+        return vec(-3410,4469,p.z + 100)
+    end
+    return vec(point.x,point.y,p.z + 100)
 end
 
 

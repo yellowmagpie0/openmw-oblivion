@@ -246,6 +246,22 @@ assert(ui.westThreat(nil, nil) == nil)
 assert(ui.ratGoal(15, distant, 230).x < -650)
 player.position = vec(-701, 4205, -252)
 assert(ui.ratGoal(15, distant, 270).y > 4320)
+local eastRat = {position=vec(-2983,4147,-246)}
+player.position = vec(-3518,4196,-257)
+local passage = ui.ratGoal(21, eastRat, 537)
+assert(passage.x < -3380 and passage.y > 4390)
+player.position = vec(-3460,4440,-257)
+assert(ui.ratGoal(21, eastRat, 560).x > -3100)
+assert(ui.ratGoal(21, {position=vec(-3360,4420,-257)}, 102).x == -3360)
+player.position = vec(-3070,4460,-258)
+assert(ui.ratGoal(21, eastRat, 325).y == eastRat.position.y)
+local returnPoint = vec(-3450,4230,-254)
+player.position = vec(-3021,4179,-250)
+assert(ui.leavePillar(1, returnPoint).y > 4390)
+player.position = vec(-3021,4430,-258)
+assert(ui.leavePillar(1, returnPoint).x < -3350)
+player.position = vec(-3390,4440,-257)
+assert(ui.leavePillar(1, returnPoint).y == returnPoint.y)
 local nearby = package.loaded['openmw.nearby']
 local goblin = {position = vec(5769, 3770, -445)}
 local result = {hit=true}
