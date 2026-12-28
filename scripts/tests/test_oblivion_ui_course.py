@@ -640,21 +640,43 @@ assert(ui.upperTunnel(4, exitBend) == exitBend)
         with self.assertRaisesRegex(ValueError, "waypoint coverage"):
             course.inspect_waypoint(image, False)
 
+    def test_map_selection_requires_visible_icon_and_adjacent_caption(self):
+        from PIL import Image
+
+        for local, x, y, text in ((True, 471, 375, 398), (False, 413, 369, 430)):
+            with self.subTest(local=local):
+                image = Image.new("RGB", (1280, 720), (226, 211, 177))
+                ink = (105, 31, 4)
+                image.paste(ink, (x - 10, y - 10, x + 10, y + 10))
+                with self.assertRaisesRegex(ValueError, "icon or label"):
+                    course.inspect_map_selection(image, local=local)
+                image.paste((249, 242, 231), (text, y - 10, text + 55, y + 10))
+                image.paste(ink, (text, y - 3, text + 55, y + 3))
+                self.assertEqual(course.inspect_map_selection(image, local=local)["ink"], 330)
+                image.paste((249, 242, 231), (x - 4, y - 10, x + 10, y + 10))
+                with self.assertRaisesRegex(ValueError, "icon or label"):
+                    course.inspect_map_selection(image, local=local)
+
     def test_continue_waits_for_presented_pages_before_more_input(self):
         actions = course.build_continue("Bendu Olo")["actions"]
         captures = {a["name"]: (i, a) for i, a in enumerate(actions) if a["type"] == "screenshot"}
         for current, previous, following in (
                 ("reloaded", "loading", "F1"), ("identity", "reloaded", "F4"),
                 ("map", "identity", None), ("set-marker", "map", "Return"), ("marked", "set-marker", "x"),
-                ("move-marker", "marked", "Down"), ("unmarked", "move-marker", "Tab"),
-                ("world", "unmarked", "j"), ("journal", "world", "Tab"), ("closed", "journal", "F5")):
+                ("move-marker", "marked", "Down"), ("unmarked", "move-marker", "Page_Down"),
+                ("door", "unmarked", "Right"), ("province", "door", "Page_Down"),
+                ("destination", "province", None), ("travel", "destination", "Escape"),
+                ("declined", "travel", "Return"), ("travel-key", "declined", "Escape"),
+                ("cancelled", "travel-key", "Tab"), ("world", "cancelled", "j"),
+                ("journal", "world", "Tab"), ("closed", "journal", "F5")):
             i, shot = captures[current + ".png"]
             self.assertLess(captures[previous + ".png"][0], i)
             self.assertEqual(shot["wait_for_change"]["from"], previous + ".png")
             self.assertTrue(shot["abort_on_failure"])
             self.assertGreater(shot["wait_for_image_seconds"], 0)
             if following is None:
-                self.assertEqual(actions[i + 1], {"type": "mouse_move_absolute", "x": 530, "y": 327})
+                x, y = (530, 327) if current == "map" else (414, 369)
+                self.assertEqual(actions[i + 1], {"type": "mouse_move_absolute", "x": x, "y": y})
             else:
                 self.assertEqual(actions[i + 1]["value"], following)
 

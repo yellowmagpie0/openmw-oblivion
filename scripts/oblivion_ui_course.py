@@ -109,7 +109,19 @@ def build_continue(name: str) -> dict:
         sleep(2), changed("identity", "reloaded", book, 24),
         key("F4"), wait("TES4 UI text check: menu=mapmenu labels=[1-9]"),
         sleep(2), changed("map", "identity", book), *marker,
-        key("Tab"), sleep(.75), changed("world", "unmarked", bars, 24),
+        # The local selection centers the Sewers door. The first world
+        # destination in the base game is Anvil Castle Gate. The viewport
+        # stops at the west edge before the icon reaches the center.
+        key("Page_Down"), sleep(.75), changed("door", "unmarked", [368, 352, 487, 396], 24),
+        key("Right"), sleep(.75), changed("province", "door", book, 24),
+        key("Page_Down"), sleep(.75), changed("destination", "province", book, 24),
+        {"type": "mouse_move_absolute", "x": 414, "y": 369}, sleep(.5),
+        press("Shift_L"), sleep(.4), {"type": "mouse_click"}, sleep(.4), release("Shift_L"),
+        changed("travel", "destination", prompt, 30),
+        key("Escape"), sleep(.75), changed("declined", "travel", prompt, 30),
+        key("Return"), sleep(.75), changed("travel-key", "declined", prompt, 30),
+        key("Escape"), sleep(.75), changed("cancelled", "travel-key", prompt, 30),
+        key("Tab"), sleep(.75), changed("world", "cancelled", bars, 24),
         key("j"), sleep(2), changed("journal", "world", book, 24),
         key("Tab"), sleep(.75), changed("closed", "journal", bars, 24),
         key("F5"), wait("'Quicksave' is saved", 110), *quit_game("continue"),
@@ -228,6 +240,27 @@ def inspect_waypoint(image, expected):
     return blue
 
 
+def inspect_map_selection(image, *, local):
+    """Require both the selected icon and the paper and ink of its adjacent name."""
+    if image.size != (1280, 720):
+        raise ValueError(f"Unexpected map selection size {image.size}")
+    x, y = (471, 375) if local else (413, 369)
+    text = x - 73 if local else x + 17
+    pixels = image.convert("RGB").load()
+    # Before the icon was drawn over the paper, the centered 20x20
+    # regions had just 61 and 105 dark pixels respectively.
+    icon = sum(pixels[i, j][1] < 121 for i in range(x - 10, x + 10) for j in range(y - 10, y + 10))
+    paper = ink = 0
+    for i in range(text, text + 55):
+        for j in range(y - 10, y + 10):
+            r, g, b = pixels[i, j]
+            paper += g > 222 and b > 200
+            ink += g < 115 and r > g
+    if icon < (175 if local else 135) or paper < 150 or ink < 120:
+        raise ValueError(f"Missing map icon or label at {(x, y)} ({icon=}, {paper=}, {ink=})")
+    return {"icon": icon, "paper": paper, "ink": ink}
+
+
 def run_continue(out: Path, source: Path, identity: dict, observer: Path, variables):
     from PIL import Image
 
@@ -260,8 +293,19 @@ def run_continue(out: Path, source: Path, identity: dict, observer: Path, variab
     for frame in ("map", "marked", "unmarked"):
         with Image.open(folder / f"{frame}.png") as image:
             local_map[f"{frame}_blue"] = inspect_waypoint(image, frame == "marked")
+    selections = {}
+    for frame in ("door", "destination"):
+        with Image.open(folder / f"{frame}.png") as image:
+            selections[frame] = inspect_map_selection(image, local=frame == "door")
+    # The pointer and keyboard must ask the same question. When dismissed,
+    # the pointer's label may disappear but the viewport must stay put.
+    for first, second in (("travel", "travel-key"), ("destination", "declined"), ("destination", "cancelled")):
+        delta = oblivion_compat._frame_difference(folder / f"{first}.png", folder / f"{second}.png",
+                                                 [90, 238, 819, 500])
+        if delta > 8:
+            raise ValueError(f"Unexpected difference between {first} and {second} ({delta:.1f})")
     return {"actions": len(result["actions"]), "sha256": receipt["save_sha256"], **after,
-            "load_adjustments": differences, "local_map": local_map}
+            "load_adjustments": differences, "local_map": local_map, "map_labels": selections}
 
 
 def main():
