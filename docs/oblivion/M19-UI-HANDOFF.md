@@ -20,6 +20,12 @@ move it, leave it where it is or remove it. Escape leaves it in place.
 Right-click is an additional shortcut. A destination on the province
 map takes priority over Shift-click and opens the travel prompt.
 
+Escape or controller Start opens Pause over the current player page,
+shop, character choice or tutorial. Escape cancels an active text edit
+first. Backspace or controller B backs out of a book, service or item
+selector. Delete removes an ingredient or effect. In a quantity selector
+Backspace erases a typed digit first. Tab closes inventory and containers.
+
 The console accepts a selected reference, a hexadecimal load-order ID
 or an explicit subject. Try `prid 1fc43` in the first cell, then
 `getav health`, `player.getav health` and `getstage MQ01`. Page Up and
@@ -96,7 +102,9 @@ to the installed Data directory for archive-backed component tests.
   `--character-editor` to exercise both sexes of the ten playable races,
   descriptions, sliders, previews and undo at each size. Add
   `--save-actions` to create, overwrite, delete and load numbered slots
-  in a disposable profile, checking the feedback and previews. Use
+  in a disposable profile, checking the feedback and previews. Add
+  `--item-actions` to read a carried book, open the repair and recharge
+  menus, and verify Pause and the return to inventory. Use
   `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
@@ -134,7 +142,7 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
 `pc56`, passed 3,570 component and 2,588 engine tests, plus the five
-Morrowind recordings. Both pc55 sanitizer inventories passed. On pc55 the
+Morrowind recordings. Both pc56 sanitizer inventories passed. On pc55 the
 24 base and 27 add-on scenarios passed, including a repeat at 1.25 scale
 after fixing the save receipt timing. The base sweep and separate
 service probes observed all 51 layouts on all three canvases.
@@ -146,9 +154,9 @@ sleep even for a member. Test both waiting and sleeping before joining.
 check in a fresh process. It includes both patrol adjustments, the
 City Isle map, destination labels, travel prompts and a waypoint.
 The pc56 controller and service runs passed at all three sizes.
-Check the ongoing pc56 sweeps and title course separately. In the
-first wide wait run the jump reached the wait slider instead of the
-airborne refusal. Keep that refusal in the acceptance checks.
+The pc56 Wait failure led to a ground-state fix. All six immediate
+add-on attempts refused Wait while airborne. The ongoing pc56 title
+course and pc57 integration gates are separate from those focused runs.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. Repeat

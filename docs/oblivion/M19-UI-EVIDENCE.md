@@ -4,6 +4,65 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Pause, modal input, carried items and Wait
+
+* The pc56 sanitizer inventories at `597535ab4b` matched all 2,588
+  engine and 3,570 component tests in `saneng916` and `sanct916`, with
+  zero skips and zero failures. The engine run enabled leak detection.
+  The component run used ASan and UBSan with leak detection off.
+  The pc57 source at `8831f5eca3` passed 1,102 Python tests and
+  the 13 game-boundary checks. The following private runs used
+  incrementally linked executables, before the pc57 integration gates.
+* `native940` kept the active player page and bottom tabs visible behind
+  Pause. `native942` showed the carried book over inventory, kept Wait's
+  selected hour and retained the dialogue and services in colour. Both
+  original runs ended unexpectedly during a map shortcut probe. The
+  remaining captures predate that exit. All four input hashes matched
+  again after each session. `native963` covered the face, birthsign and
+  class pages, class confirmation, alchemy, spell and enchantment
+  altars, the effect editor, item selector, soul gem and sigil stone.
+  The latter two kept the inventory tint. The altars stayed in colour.
+  The class question used sepia while the birthsign question stayed
+  in colour. This session exited normally and rechecked all four hashes.
+* In `r950b`, Escape and Return preserved the active player pages, the
+  tab strip and the selected Wait duration. `r943` checked Start and
+  the selected Blade row. The earlier pc56 sweeps `replay916`,
+  `replay946` and `dlc916` reached the Wait slider while jumping.
+  After synchronizing completed moves before the ground check, `r958`
+  refused to wait in the air and restored the HUD on landing. F9
+  recovered four completed hours after cancellation (4.09 including
+  elapsed play). All six immediate attempts in `r961b` at 960×720
+  with add-ons reported flags 10 and no solid ground. Every landing
+  restored the blue and green HUD bars. The final grounded wait opened.
+* `r964`, `r970` and `r971` used ordinary console commands in a private
+  process to give the prisoner The Old Ways (02458E), a filled petty
+  soul gem (0382D1) and two hammers (00000C). Inventory input opened
+  the book, changed pages, resumed after Pause, ignored Tab and
+  returned to the same row. Both maintenance menus covered the HUD
+  and restored their contents after Pause. The last page, resumed
+  dialogs and returned list had zero measured change in their regions
+  at all three sizes. The original save was never overwritten.
+* `r956` and `r957` exposed Return leaving a resumed tutorial open.
+  `r965` waited for a deferred autosave before dismissing the notice.
+  `r972` then captured the prison before the journal opened.
+  `r976` passed the corrected scaled keyboard route, including the
+  unchanged book under the blocked F9 warning. `r973` passed the
+  controller route. `r974` and `r975` added the character choice to
+  both routes. Pause left the choice and tutorial regions unchanged
+  after resuming. In `r984`, cancelling Quit restored the question.
+  Accepting Quit from the next Pause exited without advancing to
+  tutorial stage 10 or writing an autosave.
+* `r969` reached the level-up, training reset and underwater meter
+  after exercising Pause over the class editor, trading, books,
+  services, crafting and the lock tutorial. The second Pause held the
+  lock in place after Return acknowledged that tutorial. In `r987`,
+  the SDL controller resumed the modified Absorb Fatigue effect and
+  added it at magnitude 4 on Touch. The effect offered no range switch.
+  This first controller sequence left class selection underneath the
+  crafting pages. `r989` used B to open the class question and exercised
+  both answers. `mini968`, `utest968` and `utest977b` passed 15 session,
+  19 UI and eight design tests respectively.
+
 ## Shop access, equipment condition and visitor saves
 
 * The pc56 regular build at `597535ab4b` passed the exact 3,570 component
