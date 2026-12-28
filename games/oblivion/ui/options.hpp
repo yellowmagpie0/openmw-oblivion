@@ -47,6 +47,7 @@ namespace Oblivion::Ui
         using Get = std::function<int()>;
         using Set = std::function<void(int)>;
 
+        void sizeRowLabel(std::string_view name);
         void command(std::string tile, Command click);
         void button(std::string tile, std::function<std::string()> display, std::function<void(int)> change,
             Command reset);

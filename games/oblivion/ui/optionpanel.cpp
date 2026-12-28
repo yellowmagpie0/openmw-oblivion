@@ -1,10 +1,12 @@
 #include "options.hpp"
+#include "tileview.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/confirmationdialog.hpp>
 #include <apps/openmw/mwgui/settingswindow.hpp>
 
+#include <MyGUI_FontManager.h>
 #include <MyGUI_InputManager.h>
 #include <SDL_gamecontroller.h>
 
@@ -13,6 +15,19 @@
 
 namespace Oblivion::Ui
 {
+    void OptionPanel::sizeRowLabel(std::string_view name)
+    {
+        // The XML stacks these rows using the first label's height. The
+        // bitmap font's tallest glyph (38 for Kingthings) extends beyond
+        // its baseline (28). Reserve that cell without stretching the text.
+        const auto* face = MyGUI::FontManager::getInstance().getByName(sMenuFonts[0]);
+        float height = face->getDefaultHeight();
+        for (unsigned code = 32; code < 256; ++code)
+            if (const auto* glyph = face->getGlyphInfo(code))
+                height = std::max(height, glyph->height);
+        mView->set(name, "height", height);
+    }
+
     void OptionPanel::open()
     {
         Panel::open();

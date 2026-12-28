@@ -72,6 +72,7 @@ namespace Oblivion::Ui
             GameplayPage(MyGUI::Widget& parent, MenuFactory menus, Command back)
                 : OptionPanel(parent, menus, "menus/options/gameplay_menu.xml")
             {
+                sizeRowLabel("gameplay_difficulty_label");
                 auto& difficulty = Settings::game().mDifficulty;
                 slider("gameplay_difficulty_slider", 200,
                     [&difficulty] { return std::clamp(difficulty.get(), -100, 100) + 100; },
@@ -104,6 +105,7 @@ namespace Oblivion::Ui
             AudioPage(MyGUI::Widget& parent, MenuFactory menus, Command back)
                 : OptionPanel(parent, menus, "menus/options/audio_menu.xml")
             {
+                sizeRowLabel("audio_master_label");
                 auto& sound = Settings::sound();
                 range("audio_master_slider", sound.mMasterVolume, 0, 1);
                 range("audio_voice_slider", sound.mVoiceVolume, 0, 1);

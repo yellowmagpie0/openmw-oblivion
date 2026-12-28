@@ -435,8 +435,9 @@ namespace Oblivion::Ui
                 mView->set("controlsmenu", "user0", 1);
                 mView->set("controls_main_rect", "visible", 1);
                 mView->set("controls_device_activate_highlight", "visible", 1);
-                mView->set("controls_sensitivity_label", "y", 76);
-                mView->set("controls_sensitivity_slider", "y", 142);
+                sizeRowLabel("controls_sensitivity_label");
+                sizeRowLabel("controls_invert_y_label");
+                sizeRowLabel("controls_left_stick_label");
                 range("controls_sensitivity_slider", Settings::input().mCameraSensitivity, .1f, 5.f);
                 toggle("controls_invert_y_button", Settings::input().mInvertYAxis);
                 button("controls_swap_button", [this] {
