@@ -355,7 +355,7 @@ TEST(OblivionScriptGlobals, CalendarReadsLiveOwnerWithoutRequiringSaveReload)
 namespace
 {
     std::string packageDoorRecords(unsigned owner, bool exteriorBoundary = false,
-        const std::string& roomReferences = {})
+        const std::string& roomReferences = {}, const std::string& residentReferences = {})
     {
         const std::array<float, 6> position{};
         const auto cell = [&](unsigned id, const char* name, unsigned owningNpc, bool exterior = false) {
@@ -385,7 +385,8 @@ namespace
                 + door(0xb33, 0, 90) + roomReferences))
             + cell(0xb10, "OldResidentRoom", 0x800, exteriorBoundary)
             + group(6, 0xb10, group(9, 0xb10,
-                door(0xb12, 0xb02, exteriorBoundary ? 0 : 30) + door(0xb35, 0xb36, 60) + door(0xb36, 0xb35, 0)))
+                door(0xb12, 0xb02, exteriorBoundary ? 0 : 30) + door(0xb35, 0xb36, 60) + door(0xb36, 0xb35, 0)
+                + residentReferences))
             + cell(0xb21, "OldActorProjection", 0x800)
             + group(6, 0xb21, group(9, 0xb21, record(ESM4::REC_ACHR, 0xb20,
                     sub(ESM::fourCC("NAME"), bytes(0x800u))
@@ -717,6 +718,49 @@ TEST(OblivionOwnership, EvidenceKeepsLegalAndStolenStacksSeparateWhenFirstAccess
                 EXPECT_EQ(stack.mOwner, key(0x800));
         }
     }
+}
+
+TEST(OblivionOwnership, MerchantStockInANewlyVisitedCellDoesNotRequireChestActivation)
+{
+    const auto placement = record(ESM4::REC_REFR, 0xb53, sub(ESM::fourCC("NAME"), bytes(0xb50u))
+        + sub(ESM::fourCC("XOWN"), bytes(0x800u))
+        + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})));
+    const auto records = packageDoorRecords(0x800, false, {}, placement)
+        + record(ESM4::REC_MISC, 0xb52, sub(ESM::fourCC("EDID"), std::string("TestToken") + '\0')
+            + sub(ESM::fourCC("DATA"), bytes(1u) + bytes(1.f)))
+        + record(ESM4::REC_CONT, 0xb50, sub(ESM::fourCC("EDID"), std::string("Stock") + '\0')
+            + sub(ESM::fourCC("CNTO"), bytes(0xb52u) + bytes(2u))
+            + sub(ESM::fourCC("DATA"), std::string(1, '\0') + bytes(0.f)));
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 14);
+    auto& world = fixture.mWorld;
+    MWClass::ESM4Container::registerSelf();
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    ASSERT_TRUE(MWWorld::Game::setCellPublicFlag(world, key(0xb00), true));
+    auto& shop = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb10))));
+    const auto chest = shop.getPtr(ESM::RefId(*resolver.toFormId(key(0xb50))));
+    ASSERT_FALSE(chest.isEmpty());
+    ASSERT_EQ(MWWorld::Game::findSavedReference(world, key(0xb53)), nullptr);
+
+    const auto token = ESM::RefId(*resolver.toFormId(key(0xb52)));
+    auto& stock = chest.getClass().getContainerStore(chest);
+    EXPECT_EQ(stock.count(token), 2);
+    auto* saved = MWWorld::Game::findSavedReference(world, key(0xb53));
+    ASSERT_NE(saved, nullptr);
+    EXPECT_EQ(saved->mCell, key(0xb10));
+    ASSERT_EQ(saved->mInventory.size(), 1);
+    EXPECT_EQ(saved->mInventory.front().mOwner, key(0x800));
+    EXPECT_FALSE(saved->mCustomState.contains("opened"));
+    stock.clear();
+    const auto state = MWWorld::Game::captureRuntimeState(world);
+    const auto entry = std::ranges::find(state.mReferences, key(0xb53), &ESM4::RuntimeReferenceState::mKey);
+    ASSERT_NE(entry, state.mReferences.end());
+    EXPECT_TRUE(entry->mInventory.empty());
+
+    saved->mBase = key(0xb52);
+    EXPECT_THROW(MWWorld::Game::prepareContainerInventory(world, chest), std::invalid_argument);
 }
 
 TEST(OblivionOwnership, ScriptedInteriorResetRestocksOnlyRespawningContainersOnLoad)

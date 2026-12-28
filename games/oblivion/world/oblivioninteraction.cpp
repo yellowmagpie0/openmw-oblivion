@@ -1617,13 +1617,23 @@ namespace MWWorld
             throw std::invalid_argument("Invalid native container inventory owner");
         gameWorld.ensureActiveSnapshot();
         const auto key = container.getCellRef().getFormKey();
-        auto& references = activeSnapshot(gameWorld)->mReferences;
-        const auto saved = std::find_if(references.begin(), references.end(),
-            [&](const auto& reference) { return reference.mKey == key; });
-        if (saved == references.end() || gameWorld.mStore.search<ESM4::Container>(saved->mBase) != container.get<ESM4::Container>()->mBase)
+        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
+        auto* saved = MWWorld::Game::findSavedReference(gameWorld, key);
+        std::optional<ESM4::RuntimeReferenceState> firstUse;
+        if (!saved)
+        {
+            // Barter reads a merchant's stock without activating the chest.
+            // Its cell may have loaded after the last snapshot. Stage the
+            // placed stock until all leveled items have resolved successfully.
+            const auto id = resolver.toFormId(key);
+            if (!key.isContent() || !id || gameWorld.mWorldModel.getResidentPtr(*id) != container)
+                throw std::invalid_argument("Native container inventory requires a resident placement");
+            firstUse.emplace(MWWorld::Game::captureLiveReference(gameWorld, container, resolver));
+            saved = &*firstUse;
+        }
+        if (gameWorld.mStore.search<ESM4::Container>(saved->mBase) != container.get<ESM4::Container>()->mBase)
             throw std::invalid_argument("Native container inventory has an invalid reference/base binding");
 
-        const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const Ptr player = gameWorld.getPlayerPtr();
         const int level = player.getClass().getCreatureStats(player).getLevel();
         auto random = gameWorld.mPrng;
@@ -1648,13 +1658,15 @@ namespace MWWorld
 
         auto staged = OblivionProfileServices::stageActorInventory(
             OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, stock));
+        saved->mInventory = std::move(stock);
+        if (firstUse)
+            saved = &activeSnapshot(gameWorld)->mReferences.emplace_back(std::move(*firstUse));
         if (expanded)
         {
             gameWorld.mPrng = random;
             Log(Debug::Info) << "M13 container lists resolved: ref=" << key.serialize()
-                             << " entries=" << stock.size();
+                             << " entries=" << saved->mInventory.size();
         }
-        saved->mInventory = std::move(stock);
         return staged;
     }
 
