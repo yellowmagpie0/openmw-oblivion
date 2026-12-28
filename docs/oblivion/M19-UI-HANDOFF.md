@@ -100,11 +100,11 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The [evidence archive](M19-UI-EVIDENCE.md) records the regular inventories
-and five Morrowind recordings for the `pc49` build. Recheck both display
-sweeps including slot actions, the sanitizer inventories and the in-menu
-tutorials. Compare the quest and item notices against the installed game
-with the inventory still open.
+The [evidence archive](M19-UI-EVIDENCE.md) records the regular inventories,
+five Morrowind recordings for `pc50`, the earlier display sweeps and
+targeted in-menu tutorial checks. Compare the separate Amulet notes,
+quest tracking and the alchemy preview and bottle with the installed
+game. Recheck the display sweeps and sanitizer inventories.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial

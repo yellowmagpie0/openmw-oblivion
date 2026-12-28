@@ -4,6 +4,56 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Compass, notifications and menu scripts
+
+The `pc50` executable and resources report `315ddd421e`. Configuration
+started at `9d7885e7e3`, before two replay changes. In `broad558` all
+3,550 component and 2,566 engine cases matched the inventories with zero
+failures or skips. `py558` passed 1,080 Python tests. `mwtests558` passed
+the Morrowind boot, menu, magic, rest and wait recordings.
+
+* The previous `pc49` build passed eight scenarios per size with
+  Oblivion.esm. `replay506` covered wide and standard. Scaled Continue
+  timed out during that run, then `replay547` passed the scaled suite
+  with the same binary hash. `dlc506` passed nine per size with the
+  installed ten plugins, including the missing-files prompt.
+  The earlier sanitizer inventories in `saneng506` and `sanct506` passed
+  2,564 and 3,548 cases respectively with ASan and UBSan. Leak detection
+  ran for the engine only. The configuration and component start markers
+  were `623fdbcb00` and `ec37dad5f8`.
+* `hh518cmp.png` and `n516.jpg` compare the prison compass and local map
+  with the installed game. Its NorthMarker rotates the interior by −45°.
+  The old orientation failed two focused cases. `unit517b` passed three,
+  including fog from a save with different north. `north516` and
+  `north517` exercised the map at wide and scaled sizes. `r520` and
+  `r520old` checked the default spell on New and the older unselected
+  state after loading. `new521`, `new521a` and `new521s` used the PC
+  margins with the title and HUD. `r522` captured the autosave notice.
+* The isolated original sessions `native523` and `native536` quit and
+  each rechecked four source hashes. `rating523b` passed 18 cases.
+  `r527` compared the displayed equipment ratings at two skill sets.
+  `r530c` checked the bow, sword, hammer and arrow icons in sequence.
+  `r538` checked the stacked item and skill messages against the original.
+  `r541` and `r551` exercised filtering, disabled ingredients, unknown
+  effects and creating the selected recipe.
+* The following runs used isolated builds and private fixtures.
+  `r537` captured Tutorial 75 in the world and 78 over the player menu.
+  `r544` reached 70 by activating the lock. `r552` opened pause and
+  Options while picking the lock, checked the disabled Save action,
+  cancelled Quit, resumed, closed, reopened and loaded the earlier save.
+  `r557` exercised both SDL controller paths after an earlier attempt
+  sent input during loading. `r555` reached persuasion stages 110, 120
+  and 130, then reopened the minigame. `unit552` passed six focused
+  input, map and menu cases.
+* `escape532` stopped on a delayed input in the voiced opening.
+  `escape546` reached the west patrol from New. `escape560` replayed
+  its save with the nearer attacker handled first and reached segment 20.
+  After an earlier missed greeting in `escape554`, the private
+  `escape561` checkpoint reached Baurus and the class notice, selected
+  Warrior and resumed dialogue. `class561.omwsave` retained class
+  0x23787 and creation flags 15. The two Amulet dialogs in this build
+  included three journal entries. These were separate runs.
+
 ## Character sheet and sewer checkpoints
 
 * The `pc49` executable reports `39664f452d`. Its configuration marker
