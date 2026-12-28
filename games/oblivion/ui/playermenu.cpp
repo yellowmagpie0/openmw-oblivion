@@ -5,7 +5,7 @@
 #include "magicpage.hpp"
 #include "statspage.hpp"
 #include "mappage.hpp"
-#include "oblivionjournalwindow.hpp"
+#include "questjournal.hpp"
 #include "sticknavigation.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -38,7 +38,7 @@ namespace Oblivion::Ui
             MenuFactory mMenus;
             InventoryWindow& mInventory;
             SpellWindow& mSpells;
-            OblivionJournalWindow& mJournal;
+            QuestJournal mJournal;
             MapWindow& mMap;
             std::array<std::unique_ptr<Panel>, sPages.size()> mPages;
             std::unique_ptr<HotkeyWheel> mWheel;
@@ -174,13 +174,11 @@ namespace Oblivion::Ui
             }
 
         public:
-            PlayerMenu(MenuFactory menus, InventoryWindow& inventory, SpellWindow& spells, GameJournal& journal,
-                MapWindow& map)
+            PlayerMenu(MenuFactory menus, InventoryWindow& inventory, SpellWindow& spells, MapWindow& map)
                 : GamePlayerMenu("")
                 , mMenus(menus)
                 , mInventory(inventory)
                 , mSpells(spells)
-                , mJournal(dynamic_cast<OblivionJournalWindow&>(journal))
                 , mMap(map)
                 , mPreview(mMainWidget->createWidget<MyGUI::ImageBox>("ImageBox", {}, MyGUI::Align::Default))
             {
@@ -192,6 +190,8 @@ namespace Oblivion::Ui
                 MyGUI::LayerManager::getInstance().attachToLayerNode("PlayerMenu", mMainWidget);
                 mMainWidget->setInheritsPick(true);
             }
+
+            GameJournal& journal() override { return mJournal; }
 
             void connectShortcuts(QuickKeysMenu& keys) override
             {
@@ -404,14 +404,15 @@ namespace Oblivion::Ui
                 for (auto& page : mPages)
                     if (page)
                         page->clear();
+                mJournal.clear();
                 mIndex = 1;
             }
         };
     }
 
     std::unique_ptr<MWGui::GamePlayerMenu> createPlayerMenu(MWGui::MenuFactory menus, MWGui::InventoryWindow& inventory,
-        MWGui::SpellWindow& spells, MWGui::GameJournal& journal, MWGui::MapWindow& map)
+        MWGui::SpellWindow& spells, MWGui::MapWindow& map)
     {
-        return std::make_unique<PlayerMenu>(menus, inventory, spells, journal, map);
+        return std::make_unique<PlayerMenu>(menus, inventory, spells, map);
     }
 }

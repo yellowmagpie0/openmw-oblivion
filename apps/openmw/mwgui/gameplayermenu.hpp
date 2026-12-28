@@ -7,6 +7,7 @@
 
 namespace MWGui
 {
+    class GameJournal;
     class QuickKeysMenu;
 
     // A session can present a single tabbed player menu while retaining the
@@ -15,6 +16,7 @@ namespace MWGui
     {
     public:
         using WindowBase::WindowBase;
+        virtual GameJournal& journal() = 0;
         virtual void setAllowed(int mask) = 0;
         virtual GuiWindow currentPage() const = 0;
         virtual void select(GuiWindow page) = 0;

@@ -25,7 +25,7 @@
 #include "../audio/menusound.hpp"
 #include "../audio/music.hpp"
 #include "hotkeys.hpp"
-#include "oblivionjournalwindow.hpp"
+#include "questjournal.hpp"
 #include "oblivionlockpick.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -674,7 +674,7 @@ namespace Oblivion
         notice.mFinished = finished;
         // The journal and notification queue belong to the same retained GUI
         // runtime. The selected form key survives reordering and save/load.
-        auto* journal = dynamic_cast<MWGui::OblivionJournalWindow*>(windows->getGameJournal());
+        auto* journal = dynamic_cast<Ui::QuestJournal*>(windows->getGameJournal());
         if (journal && quest.mFormKey.isContent())
             for (const auto ordinal : update.mEntries)
                 journal->recordDate({ quest.mFormKey, update.mStage, ordinal }, { date.mDay, date.mMonth, date.mYear });
@@ -895,9 +895,6 @@ namespace Oblivion
         ui.mContainers = &containerRules();
         ui.mConsole = &consoleRules();
         ui.mDialogue = &dialogueRules();
-        ui.mCreateJournal = []() -> std::unique_ptr<MWGui::GameJournal> {
-            return std::make_unique<MWGui::OblivionJournalWindow>();
-        };
         ui.mBreath = [&world](const MWWorld::Ptr& ptr) { return MWWorld::Game::getBreath(world, ptr); };
         ui.mIndependentCharacterDialogs = true;
         ui.mRest.mRequireBed = true;

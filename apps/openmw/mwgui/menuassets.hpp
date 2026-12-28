@@ -30,7 +30,6 @@ namespace MWGui
     class InventoryWindow;
     class MapWindow;
     class SpellWindow;
-    class GameJournal;
 
     struct LoadingImage
     {
@@ -47,7 +46,7 @@ namespace MWGui
         std::span<const Gui::BitmapFont> mFonts{};
         CreateMenuView mCreateView = nullptr;
         std::unique_ptr<GamePlayerMenu> (*mCreatePlayerMenu)(
-            MenuFactory, InventoryWindow&, SpellWindow&, GameJournal&, MapWindow&) = nullptr;
+            MenuFactory, InventoryWindow&, SpellWindow&, MapWindow&) = nullptr;
         std::unique_ptr<GameDialog> (*mCreateDialog)(MenuFactory, DialogId) = nullptr;
         std::unique_ptr<GameWindow> (*mCreateWindow)(
             MenuFactory, GuiMode, std::span<WindowBase* const>, InventoryWindow&) = nullptr;

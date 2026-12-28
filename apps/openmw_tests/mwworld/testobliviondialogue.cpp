@@ -11,6 +11,7 @@
 #include <apps/openmw/session.hpp>
 #include <games/oblivion/mechanics/actors.hpp>
 #include <games/oblivion/ui/questguidance.hpp>
+#include <games/oblivion/ui/questjournal.hpp>
 #include "apps/openmw/mwlua/localscripts.hpp"
 #include "apps/openmw/mwgui/tooltips.hpp"
 #include <games/oblivion/world/oblivionactorstats.hpp>
@@ -3586,6 +3587,51 @@ namespace
             + group(6, group(9, placed(0xd01,0xd00,128,160,0xd02,reachableExit ? 1024.f : unreachableLanding)
                 + sourceExtra + (foreignCell ? std::string{} : destination) + pathgrid)) + foreign + package;
     }
+}
+
+TEST(OblivionQuestGuidance, PlayerMenuJournalRetainsSelectedQuestAndFirstNoteDatesWithoutOpeningTheMap)
+{
+    const auto quest = ESM::FormKey::content("Oblivion.esm", 0x28c05);
+    const ESM::TrackedQuest::Entry entry{ quest, 150, 0 };
+    const ESM::TrackedQuest::Date first{ 27, 7, 433 };
+    Oblivion::Ui::QuestJournal journal;
+    journal.recordDate(entry, { 0, 7, 433 });
+    EXPECT_EQ(journal.countSavedGameRecords(), 0u);
+    journal.recordDate(entry, first);
+    EXPECT_EQ(journal.countSavedGameRecords(), 1u);
+    journal.trackQuest(quest);
+    journal.recordDate(entry, { 28, 7, 433 });
+
+    const auto save = [](const MWGui::GameJournal& state) {
+        auto stream = std::make_unique<std::stringstream>();
+        ESM::ESMWriter writer;
+        writer.setFormatVersion(ESM::CurrentSaveGameFormatVersion);
+        writer.save(*stream);
+        state.write(writer);
+        writer.close();
+        return stream;
+    };
+    ESM::ESMReader reader;
+    reader.open(save(journal), "journal-before-load");
+    ASSERT_EQ(reader.getRecName(), ESM::TrackedQuest::sRecordId);
+    reader.getRecHeader();
+    Oblivion::Ui::QuestJournal restored;
+    restored.readRecord(reader, ESM::TrackedQuest::sRecordId);
+    journal.clear();
+    EXPECT_TRUE(journal.tracked().isNull());
+    EXPECT_EQ(journal.countSavedGameRecords(), 0u);
+    EXPECT_EQ(restored.tracked(), quest);
+    EXPECT_EQ(restored.countSavedGameRecords(), 1u);
+
+    ESM::ESMReader check;
+    check.open(save(restored), "journal-after-load");
+    ASSERT_EQ(check.getRecName(), ESM::TrackedQuest::sRecordId);
+    check.getRecHeader();
+    ESM::TrackedQuest record;
+    record.load(check);
+    EXPECT_EQ(record.mQuest, quest);
+    ASSERT_EQ(record.mDates.size(), 1u);
+    EXPECT_EQ(record.mDates.at(entry), first);
 }
 
 TEST(OblivionQuestGuidance, LocalMapLabelsEnabledDoorsWithTheDestinationCell)

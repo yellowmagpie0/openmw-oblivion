@@ -151,7 +151,6 @@ namespace MWGui
             const ConsoleRules* mConsole = nullptr;
             const DialogueRules* mDialogue = nullptr;
             const ContainerRules* mContainers = nullptr;
-            std::unique_ptr<GameJournal> (*mCreateJournal)() = nullptr;
             QuickKeyBindings mQuickKeys;
             LevelupRules mLevelup;
             RestRules mRest;
@@ -167,7 +166,7 @@ namespace MWGui
             int (*mItemCharge)(const MWWorld::ESMStore&, const MWWorld::Ptr&) = nullptr;
         };
         void queueGameNotification(GameNotification notice);
-        GameJournal* getGameJournal() const { return mRuntime ? mRuntime->mGameJournal : nullptr; }
+        GameJournal* getGameJournal() const;
         void showSubtitle(std::string_view text, float duration, bool fromMenu);
         void queueHudNotice(std::string text, std::string icon);
         void configure(GameWindows windows) { mGameWindows = std::move(windows); }
@@ -521,7 +520,6 @@ namespace MWGui
             CustomMarkerCollection mCustomMarkers;
             HUD* mHud = nullptr;
             MapWindow* mMap = nullptr;
-            GameJournal* mGameJournal = nullptr;
             float mQuestObjectiveRefresh = 0.f;
             std::unique_ptr<MWRender::LocalMap> mLocalMapRender;
             std::unique_ptr<ToolTips> mToolTips;

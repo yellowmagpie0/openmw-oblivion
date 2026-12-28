@@ -1,6 +1,6 @@
 #include "mappage.hpp"
 #include "calendartext.hpp"
-#include "oblivionjournalwindow.hpp"
+#include "questjournal.hpp"
 #include "recordlabels.hpp"
 #include "windows.hpp"
 
@@ -88,7 +88,7 @@ namespace Oblivion::Ui
         class MapPage final : public Panel
         {
             MapWindow& mMap;
-            OblivionJournalWindow& mJournal;
+            QuestJournal& mJournal;
             std::vector<Quest> mQuests;
             std::vector<JournalRow> mRows;
             std::size_t mCreated = 0;
@@ -370,7 +370,7 @@ namespace Oblivion::Ui
             }
 
         public:
-            MapPage(MyGUI::Widget& parent, MenuFactory menus, MapWindow& map, OblivionJournalWindow& journal)
+            MapPage(MyGUI::Widget& parent, MenuFactory menus, MapWindow& map, QuestJournal& journal)
                 : Panel(parent, menus, "menus/main/map_menu.xml")
                 , mMap(map)
                 , mJournal(journal)
@@ -575,7 +575,7 @@ namespace Oblivion::Ui
     }
 
     std::unique_ptr<Panel> createMapPage(MyGUI::Widget& parent, MWGui::MenuFactory menus, MWGui::MapWindow& map,
-        MWGui::OblivionJournalWindow& journal)
+        QuestJournal& journal)
     {
         return std::make_unique<MapPage>(parent, menus, map, journal);
     }

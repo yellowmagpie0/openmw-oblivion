@@ -521,12 +521,14 @@ namespace MWGui
         mRuntime->mWindows.push_back(std::move(console));
         trackWindow(mRuntime->mConsole, makeConsoleWindowSettingValues());
 
-        if (mGameWindows.mCreateJournal)
+        if (menus && mMenuAssets->mCreatePlayerMenu)
         {
-            auto journal = mGameWindows.mCreateJournal();
-            mRuntime->mGameJournal = journal.get();
-            mRuntime->mGuiModeStates[GM_Journal] = GuiModeState(journal.get());
-            mRuntime->mWindows.push_back(std::move(journal));
+            auto playerMenu = mMenuAssets->mCreatePlayerMenu(
+                menus, *mRuntime->mInventoryWindow, *mRuntime->mSpellWindow, *mRuntime->mMap);
+            mRuntime->mPlayerMenu = playerMenu.get();
+            mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState(playerMenu.get());
+            mRuntime->mGuiModeStates[GM_Journal] = GuiModeState(playerMenu.get());
+            mRuntime->mWindows.push_back(std::move(playerMenu));
         }
         else
         {
@@ -535,20 +537,9 @@ namespace MWGui
             auto journal = JournalWindow::create(JournalViewModel::create(), questList, mEncoding);
             mRuntime->mGuiModeStates[GM_Journal] = GuiModeState(journal.get());
             mRuntime->mWindows.push_back(std::move(journal));
-        }
-
-        if (menus && mMenuAssets->mCreatePlayerMenu && mRuntime->mGameJournal)
-        {
-            auto playerMenu = mMenuAssets->mCreatePlayerMenu(menus, *mRuntime->mInventoryWindow,
-                *mRuntime->mSpellWindow, *mRuntime->mGameJournal, *mRuntime->mMap);
-            mRuntime->mPlayerMenu = playerMenu.get();
-            mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState(playerMenu.get());
-            mRuntime->mGuiModeStates[GM_Journal] = GuiModeState(playerMenu.get());
-            mRuntime->mWindows.push_back(std::move(playerMenu));
-        }
-        else
             mRuntime->mGuiModeStates[GM_Inventory] = GuiModeState({ mRuntime->mMap,
                 mRuntime->mInventoryWindow, mRuntime->mSpellWindow, mRuntime->mStatsWindow });
+        }
 
         mRuntime->mMessageBoxManager = std::make_unique<MessageBoxManager>(
             mStore->get<ESM::GameSetting>().find("fMessageTimePerChar")->mValue.getFloat(), menus);
@@ -1502,7 +1493,7 @@ namespace MWGui
 
         mRuntime->mDragAndDrop->onFrame();
 
-        if (auto* journal = mRuntime->mGameJournal; journal && (mRuntime->mQuestObjectiveRefresh -= frameDuration) <= 0.f)
+        if (auto* journal = getGameJournal(); journal && (mRuntime->mQuestObjectiveRefresh -= frameDuration) <= 0.f)
         {
             mRuntime->mQuestObjectiveRefresh = 0.2f;
             const auto objective = journal->refreshObjective();
@@ -2496,7 +2487,7 @@ namespace MWGui
 
         mRuntime->mQuickKeysMenu->write(writer);
 
-        if (const auto* journal = mRuntime->mGameJournal)
+        if (const auto* journal = getGameJournal())
             journal->write(writer);
 
         if (!mRuntime->mSelectedSpell.empty())
@@ -2539,16 +2530,22 @@ namespace MWGui
             marker.load(reader);
             mRuntime->mCustomMarkers.addMarker(marker, false);
         }
-        else if (auto* journal = mRuntime->mGameJournal)
+        else if (auto* journal = getGameJournal())
             journal->readRecord(reader, type);
+    }
+
+    GameJournal* WindowManager::getGameJournal() const
+    {
+        return mRuntime && mRuntime->mPlayerMenu ? &mRuntime->mPlayerMenu->journal() : nullptr;
     }
 
     size_t WindowManager::countSavedGameRecords() const
     {
+        const auto* journal = getGameJournal();
         return 1 // Global map
             + 1 // QuickKeysMenu
             + mRuntime->mCustomMarkers.size() + (!mRuntime->mSelectedSpell.empty() ? 1 : 0)
-            + (mRuntime->mGameJournal ? mRuntime->mGameJournal->countSavedGameRecords() : 0);
+            + (journal ? journal->countSavedGameRecords() : 0);
     }
 
     bool WindowManager::isSavingAllowed() const

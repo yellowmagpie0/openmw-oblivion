@@ -351,7 +351,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         scripts/worldcommands.cpp
         scripts/visualabilities.cpp
         scripts/visualabilities.hpp
-        ui/oblivionjournalwindow.cpp
+        ui/questjournal.cpp
         ui/questguidance.cpp
         ui/dialogue.cpp
         ui/dialogue.hpp

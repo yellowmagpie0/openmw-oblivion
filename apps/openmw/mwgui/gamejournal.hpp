@@ -1,7 +1,9 @@
 #ifndef OPENMW_MWGUI_GAMEJOURNAL_H
 #define OPENMW_MWGUI_GAMEJOURNAL_H
 
-#include "windowbase.hpp"
+#include <cstddef>
+#include <cstdint>
+
 #include "../mwworld/questobjective.hpp"
 
 namespace ESM
@@ -12,12 +14,12 @@ namespace ESM
 
 namespace MWGui
 {
-    // Optional replacement for the book journal. Each retained GUI runtime
-    // owns its own window so tracked objectives follow save rollback.
-    class GameJournal : public WindowBase
+    // The player menu owns its journal state so tracked objectives and
+    // note dates follow the retained GUI runtime on save rollback.
+    class GameJournal
     {
     public:
-        using WindowBase::WindowBase;
+        virtual ~GameJournal() = default;
         virtual std::optional<MWWorld::QuestObjective> refreshObjective() = 0;
         virtual std::size_t countSavedGameRecords() const = 0;
         virtual void write(ESM::ESMWriter& writer) const = 0;
