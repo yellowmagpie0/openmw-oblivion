@@ -1474,7 +1474,19 @@ namespace MWWorld
             if (!matchesEvent(entry))
                 continue;
             bool matches = true;
-            if (!entry.mRuntimeArguments.empty())
+            if (requested == "menumode" && !entry.mRuntimeArguments.empty())
+            {
+                // Begin MenuMode takes a decimal menu number. It is not a
+                // reference filter like the arguments of OnHit or OnEquip.
+                const auto& token = entry.mRuntimeArguments.front();
+                int menu = 0;
+                const auto parsed = std::from_chars(token.data(), token.data() + token.size(), menu);
+                auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+                matches = parsed.ec == std::errc{} && parsed.ptr == token.data() + token.size() && windows
+                    && !windows->isInteractiveMessageBoxActive()
+                    && Oblivion::queryMenuMode(*windows, menu).value_or(false);
+            }
+            else if (!entry.mRuntimeArguments.empty())
             {
                 auto expected = ObScript::builtinReferenceKey(entry.mRuntimeArguments.front(), self, actionReference);
                 if (!expected)
@@ -3435,10 +3447,11 @@ namespace MWWorld
             return std::int64_t(0);
         }
 
-        if (name == "menumode" && arguments.empty())
+        if (name == "menumode" && arguments.size() <= 1)
         {
-            const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
-            return std::int64_t(windows && windows->isGuiMode());
+            auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            const int menu = arguments.empty() ? 0 : boundedCount(argument(0));
+            return std::int64_t(windows && Oblivion::queryMenuMode(*windows, menu).value_or(false));
         }
         if (name == "istimepassing" && arguments.empty())
         {

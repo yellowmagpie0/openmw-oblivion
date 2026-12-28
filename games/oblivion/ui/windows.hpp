@@ -3,12 +3,14 @@
 
 #include <components/vfs/pathutil.hpp>
 
+#include <optional>
 #include <string>
 #include <string_view>
 
 namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct TradeRules; struct DialogueRules; struct ConsoleRules; }
 namespace ESM { class RefId; struct FormKey; }
 namespace MWWorld { class ConstPtr; class ESMStore; class World; }
+namespace MWBase { class WindowManager; }
 namespace ESM4 { struct Quest; struct RuntimeQuestJournalStage; struct Skill; }
 
 namespace Oblivion
@@ -19,6 +21,7 @@ namespace Oblivion
     const MWGui::ContainerRules& containerRules();
     const MWGui::ConsoleRules& consoleRules();
     const MWGui::DialogueRules& dialogueRules();
+    std::optional<bool> queryMenuMode(MWBase::WindowManager& windows, int menu);
     std::string actionBindingName(int action, bool controller);
     void expandActionNames(std::string& body);
     void notifySkillChange(const ESM4::Skill& skill, int before, int after);

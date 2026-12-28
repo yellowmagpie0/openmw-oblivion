@@ -221,6 +221,8 @@ namespace Oblivion::Ui
                     showPage();
             }
 
+            GuiWindow currentPage() const override { return sPages[mIndex]; }
+
             void select(GuiWindow page) override
             {
                 if (!(mAllowed & page))

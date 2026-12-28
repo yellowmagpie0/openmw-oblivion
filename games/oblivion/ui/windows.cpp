@@ -31,7 +31,9 @@
 #include <components/vfs/manager.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwgui/gameplayermenu.hpp>
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
+#include <games/oblivion/rules/scriptqueries.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
@@ -44,6 +46,51 @@
 
 namespace Oblivion
 {
+    std::optional<bool> queryMenuMode(MWBase::WindowManager& windows, int menu)
+    {
+        using namespace ESM4::ScriptQuery;
+        using namespace MWGui;
+        switch (menu)
+        {
+            case 0: return windows.isGuiMode();
+            case DialogueMenu: return windows.containsMode(GM_Dialogue);
+            case PersuasionMenu: return windows.containsMode(GM_Persuasion);
+            case RaceMenu: return windows.containsMode(GM_Race);
+            case SleepWaitMenu: return windows.containsMode(GM_Rest);
+            case AlchemyMenu: return windows.containsMode(GM_Alchemy);
+            case ClassMenu:
+                return windows.containsMode(GM_Class) || windows.containsMode(GM_ClassGenerate)
+                    || windows.containsMode(GM_ClassPick);
+            case PlayerMenu:
+            case InventoryMenu:
+            case StatsMenu:
+            case MagicMenu:
+            case MapMenu:
+            {
+                // Both entry routes use the same window. Changing tabs does
+                // not change the GUI mode on the stack.
+                const auto mode = windows.getMode();
+                if (mode != GM_Inventory && mode != GM_Journal)
+                    return false;
+                if (menu == PlayerMenu)
+                    return true;
+                for (auto* window : windows.getGuiModeWindows(mode))
+                {
+                    if (const auto* player = dynamic_cast<const GamePlayerMenu*>(window))
+                    {
+                        const auto page = player->currentPage();
+                        return (menu == InventoryMenu && page == GW_Inventory)
+                            || (menu == StatsMenu && page == GW_Stats)
+                            || (menu == MagicMenu && page == GW_Magic)
+                            || (menu == MapMenu && page == GW_Map);
+                    }
+                }
+                return false;
+            }
+            default: return std::nullopt;
+        }
+    }
+
     bool confirmPrisonSentence(const MWWorld::ESMStore& store, int hours)
     {
         auto& env = MWBase::Environment::get();

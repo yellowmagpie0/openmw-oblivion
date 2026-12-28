@@ -872,7 +872,7 @@ namespace MWGui
         // still use the upper left corner until returning to the title.
         const bool hideMessages = mRuntime->mShowingBlockingModal || mainmenucover;
         const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu)
-            || (message && message->isNotification()));
+            || (message && message->isNotification() && getMode() == GM_None));
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideMessages);
@@ -1350,9 +1350,17 @@ namespace MWGui
                     window->onFrame(frameDuration);
         }
 
-        // Wait for dialogue, blocking scripts, loading and other modals to
-        // finish before showing journal entries and skill perks in their original order.
-        if (mRuntime->mMessageBoxManager && !isGuiMode() && mRuntime->mCurrentModals.empty()
+        // Tutorial stages raised by a MenuMode script need to appear while
+        // their target is still on screen. Do not interrupt an active drag,
+        // conversation, loading screen or nested prompt.
+        const auto mode = getMode();
+        const bool tutorialMenu = mMenuAssets && (mode == GM_Inventory || mode == GM_Journal
+            || mode == GM_Class || mode == GM_ClassGenerate || mode == GM_ClassPick
+            || mode == GM_Persuasion || mode == GM_Alchemy);
+        if (mRuntime->mMessageBoxManager && (!isGuiMode() || (tutorialMenu && !isConsoleMode()
+                && !isPostProcessorHudVisible() && !mRuntime->mShowingBlockingModal
+                && !(mRuntime->mDragAndDrop && mRuntime->mDragAndDrop->mIsOnDragAndDrop)))
+            && mRuntime->mCurrentModals.empty()
             && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running
             && mRuntime->mMessageBoxManager->showNextNotification())
             updateVisible();

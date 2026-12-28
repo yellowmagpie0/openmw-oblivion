@@ -1,4 +1,5 @@
 #include <games/oblivion/rules/scriptqueries.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/rules/ailimits.hpp>
 #include <games/oblivion/rules/actorclock.hpp>
@@ -2772,16 +2773,10 @@ namespace MWMechanics
                     case ESM4::OblivionCondition::GetIsPlayerBirthsign: return nativePlayerBirthsignCondition(mWorld, condition.mParameter1.mReferenceKey);
                     case ESM4::FUN_GetMenuMode:
                     {
-                        const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+                        auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
                         if (!windows) return ESM4::ConditionValue::missing();
-                        const auto menu = condition.mParameter1.mNumber;
-                        if (menu == 0) return value(windows->isGuiMode());
-                        if (menu == ESM4::ScriptQuery::RaceMenu)
-                            return value(windows->containsMode(MWGui::GM_Race));
-                        if (menu == ESM4::ScriptQuery::DialogueMenu)
-                            return value(windows->containsMode(MWGui::GM_Dialogue));
-                        if (menu == ESM4::ScriptQuery::PersuasionMenu)
-                            return value(windows->containsMode(MWGui::GM_Persuasion));
+                        if (const auto active = Oblivion::queryMenuMode(*windows, condition.mParameter1.mNumber))
+                            return value(*active);
                         return ESM4::ConditionValue::unsupported();
                     }
                     case ESM4::FUN_GetScriptVariable:

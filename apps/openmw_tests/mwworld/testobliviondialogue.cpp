@@ -5796,6 +5796,51 @@ TEST(OblivionTutorialAction, SetAvConstructsColdActorBeforeChangingAggression)
     EXPECT_EQ(combat.getNonPlayerIntegerValue(f.mActor, 33), 50);
 }
 
+TEST(OblivionTutorialAction, MenuModeUsesTheNumberAndPausesPageEventsBehindPrompts)
+{
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        MWGui::GuiMode mMode = MWGui::GM_Persuasion;
+        bool mPrompt = false;
+        bool isGuiMode() const override { return mMode != MWGui::GM_None; }
+        bool containsMode(MWGui::GuiMode mode) const override { return mode == mMode; }
+        MWGui::GuiMode getMode() const override { return mMode; }
+        bool isInteractiveMessageBoxActive() const override { return mPrompt; }
+    };
+    for (bool shifted : {false, true})
+    {
+        Windows windows;
+        SwitchFixture f(shifted, false, {}, 0, false,
+            "scn ActivationReceiver\nshort calls\n"
+            "begin MenuMode 1034\nset calls to calls + 1\nend\n"
+            "begin MenuMode 1040\nset calls to calls + 10\nend\n"
+            "begin MenuMode 1\nset calls to calls + 100\nend\n");
+        f.mFixture.mEnvironment.setWindowManager(windows);
+        auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
+        auto calls = [&] { return scripts.scriptVariable(f.mActor.getCellRef().getFormKey(), 1); };
+        ASSERT_TRUE(scripts.dispatchObjectEvent(f.mActor, "menumode"));
+        EXPECT_EQ(calls(), 1);
+        windows.mPrompt = true;
+        EXPECT_FALSE(scripts.dispatchObjectEvent(f.mActor, "menumode"));
+        EXPECT_EQ(calls(), 1);
+        windows.mPrompt = false;
+        windows.mMode = MWGui::GM_Alchemy;
+        ASSERT_TRUE(scripts.dispatchObjectEvent(f.mActor, "menumode"));
+        EXPECT_EQ(calls(), 11);
+        windows.mMode = MWGui::GM_Journal;
+        ASSERT_TRUE(scripts.dispatchObjectEvent(f.mActor, "menumode"));
+        EXPECT_EQ(calls(), 111);
+        ObScript::RuntimeContext context;
+        EXPECT_EQ(ObScript::asInteger(scripts.call("MenuMode", {}, {}, context, {})), 1);
+        EXPECT_EQ(ObScript::asInteger(scripts.call("MenuMode", {}, {std::int64_t{1}}, context, {})), 1);
+        EXPECT_EQ(ObScript::asInteger(scripts.call("MenuMode", {}, {std::int64_t{1040}}, context, {})), 0);
+        windows.mMode = MWGui::GM_Rest;
+        EXPECT_FALSE(scripts.dispatchObjectEvent(f.mActor, "menumode"));
+        EXPECT_EQ(ObScript::asInteger(scripts.call("MenuMode", {}, {std::int64_t{1012}}, context, {})), 1);
+        EXPECT_EQ(calls(), 111);
+    }
+}
+
 TEST(OblivionTutorialAction, PackageDoneActorValueNameDoesNotResolveDialogueTopic)
 {
     for (bool shifted : {false, true})

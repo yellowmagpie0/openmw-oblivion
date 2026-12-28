@@ -16,6 +16,7 @@ namespace MWGui
     public:
         using WindowBase::WindowBase;
         virtual void setAllowed(int mask) = 0;
+        virtual GuiWindow currentPage() const = 0;
         virtual void select(GuiWindow page) = 0;
         virtual void cycle(bool next) = 0;
         virtual bool keyPress(MyGUI::KeyCode key, bool repeat) = 0;
