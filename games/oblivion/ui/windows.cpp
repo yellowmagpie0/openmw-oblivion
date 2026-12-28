@@ -415,11 +415,17 @@ namespace Oblivion
             result.emplace("Interface:OK", menu.string("_ok"));
             result.emplace("Interface:Cancel", menu.string("_cancel"));
             result.emplace("Interface:None", menu.string("_none"));
+            const auto missing = Ui::recordWord(menu.string("_missing"), "Missing");
+            const auto content = Ui::recordWord(menu.string("_downloaded_content"), "Content");
+            result.emplace("Interface:MissingContent",
+                missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
+            const Ui::RecordLabels words{ store };
+            if (const auto copy = words.reply(0x22b50, "Copy"); !copy.empty())
+                result.emplace("Interface:Copy", copy);
             // The installed XML only supplies a heading for new quests. Keep
             // the quest name as the fallback when the other words are absent.
             if (const auto quest = Ui::recordWord(menu.string("_questadded"), "Quest"); !quest.empty())
             {
-                const Ui::RecordLabels words{ store };
                 if (const auto update = words.reply(0x35672, "Update"); !update.empty())
                     result.emplace("Interface:QuestUpdate", quest + " " + update);
                 if (const auto completed = words.reply(0x2acbf, "Completed"); !completed.empty())

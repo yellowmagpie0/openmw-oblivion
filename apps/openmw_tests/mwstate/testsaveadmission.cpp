@@ -87,10 +87,12 @@ namespace
     std::string saveBytes(ESM::GameProfile profile = ESM::GameProfile::Oblivion,
         std::uint32_t version = ESM4::CurrentRuntimeStateVersion,
         int profiles = 1, int nativeRecords = 1, bool trailingProfile = false, bool trailingNative = false,
-        const ESM4::RuntimeState* replacement = nullptr)
+        const ESM4::RuntimeState* replacement = nullptr, const std::vector<std::string>& masters = {})
     {
         ESM::ESMWriter writer;
         writer.setFormatVersion(ESM::CurrentSaveGameFormatVersion);
+        for (const auto& file : masters)
+            writer.addMaster(file, 0);
         std::stringstream stream;
         writer.save(stream);
         ESM::SavedGame saved{};
@@ -198,6 +200,40 @@ namespace
         openBytes(reader, stream.str());
         return stream.str().substr(reader.getFileOffset());
     }
+}
+
+TEST(SaveAdmissionTest, MissingDefinitionsAreListedBeforeCellRemappingAndOptionalMastersStayOptional)
+{
+    auto state = nativeState();
+    const std::vector<std::string> masters{ "headless.esm", "Optional.esp", "Region.esp", "Scripts.omwscripts" };
+    state.mContent.push_back({ masters[3], "sha256:" + std::string(64, 'c') });
+    state.mContent.push_back({ masters[2], "sha256:" + std::string(64, 'b') });
+    const auto bytes = saveBytes(ESM::GameProfile::Oblivion, state.mVersion, 1, 1, false, false, &state, masters);
+    ESM::ESMReader reader;
+    openBytes(reader, bytes);
+    const auto offset = reader.getFileOffset();
+    EXPECT_EQ(MWState::missingRequiredContent(reader, { "HEADLESS.ESM" }),
+        (std::vector<std::string>{ "Region.esp", "Scripts.omwscripts" }));
+    EXPECT_EQ(reader.getFileOffset(), offset);
+    EXPECT_TRUE(MWState::missingRequiredContent(reader, { "Scripts.omwscripts", "headless.esm", "REGION.ESP" }).empty());
+    EXPECT_EQ(reader.getFileOffset(), offset);
+    EXPECT_TRUE(MWState::missingRequiredContent(reader, masters).empty());
+    EXPECT_EQ(reader.getRecName(), ESM::REC_SAVE);
+}
+
+TEST(SaveAdmissionTest, MissingDefinitionProbeRestoresReaderOnInvalidRuntimeRecord)
+{
+    auto bytes = saveBytes(ESM::GameProfile::Oblivion, ESM4::CurrentRuntimeStateVersion,
+        1, 1, false, false, nullptr, { "headless.esm" });
+    const auto version = bytes.find("VERS", bytes.find("T4ST"));
+    ASSERT_NE(version, std::string::npos);
+    replaceUint(bytes, version + 8, 0);
+    ESM::ESMReader reader;
+    openBytes(reader, bytes);
+    const auto offset = reader.getFileOffset();
+    EXPECT_THROW(MWState::missingRequiredContent(reader, {}), std::runtime_error);
+    EXPECT_EQ(reader.getFileOffset(), offset);
+    EXPECT_EQ(reader.getRecName(), ESM::REC_SAVE);
 }
 
 TEST(SaveAdmissionTest, SharedPlayerBirthsignResolvesBeforeNativePreparationForEveryVersion)

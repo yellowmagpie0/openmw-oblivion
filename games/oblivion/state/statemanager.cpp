@@ -53,6 +53,12 @@ namespace Oblivion
         Loading::ScopedLoad loading(screen);
         if (screen)
             screen->setProgress(0);
+        auto missing = MWState::missingRequiredContent(reader, world.getContentFiles());
+        if (!missing.empty())
+        {
+            const auto reason = "TES4 runtime state requires missing content file " + ESM::normalizePluginName(missing.front());
+            throw RequiredContentError(reason, std::move(missing));
+        }
         return MWState::admitSave(reader, world.getGameProfile(),
             [](const ESM4::RuntimeState& state) { state.validate(); }, &world.getStore());
     }

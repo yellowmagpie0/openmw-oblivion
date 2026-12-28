@@ -4,7 +4,10 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <stdexcept>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "../mwbase/statemanager.hpp"
 
@@ -39,6 +42,18 @@ namespace MWState
         RetainedRuntime retainRuntime();
 
     protected:
+        // Some saves require all recorded definitions. Never offer to
+        // proceed when loading without one of them would fail unconditionally.
+        struct RequiredContentError : std::runtime_error
+        {
+            std::vector<std::string> mFiles;
+            RequiredContentError(const std::string& reason, std::vector<std::string> files)
+                : std::runtime_error(reason)
+                , mFiles(std::move(files))
+            {
+            }
+        };
+
         // A staged load owns the outgoing game until commit. On exceptions
         // release incoming plans before rolling back the retained services.
         struct LoadPlan
@@ -80,7 +95,7 @@ namespace MWState
         void printSavegameFormatError(
             const std::string& exceptionText, const std::string& messageBoxText, bool restorationStarted);
 
-        bool confirmLoading(const std::vector<std::string_view>& missingFiles) const;
+        bool confirmLoading(const std::vector<std::string_view>& missingFiles, bool required = false) const;
 
         void writeScreenshot(std::vector<char>& imageData) const;
 

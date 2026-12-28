@@ -565,6 +565,46 @@ namespace
 
 namespace MWState
 {
+    std::vector<std::string> missingRequiredContent(
+        ESM::ESMReader& reader, const std::vector<std::string>& selected)
+    {
+        // Only pay for a separate read of the runtime record if a master
+        // is absent. The header can also list optional files.
+        if (std::ranges::all_of(reader.getGameFiles(), [&](const auto& file) {
+                return std::ranges::any_of(selected,
+                    [&](const auto& name) { return Misc::StringUtils::ciEqual(name, file.name); });
+            }))
+            return {};
+
+        const auto header = inspectSave(reader, ESM::GameProfile::Oblivion);
+        if (!header.mExtension)
+            return {};
+
+        const auto start = reader.getContext();
+        ESM4::RuntimeState state;
+        try
+        {
+            reader.restoreContext(*header.mExtension);
+            state.load(reader);
+        }
+        catch (...)
+        {
+            reader.restoreContext(start);
+            throw;
+        }
+        reader.restoreContext(start);
+        // Runtime identities are normalized. Preserve the saved spelling
+        // and load order for players copying the list on a case-sensitive OS.
+        const auto missing = state.getMissingContentFiles(selected);
+        std::set<std::string> remaining(missing.begin(), missing.end());
+        std::vector<std::string> result;
+        for (const auto& file : reader.getGameFiles())
+            if (remaining.erase(ESM::normalizePluginName(file.name)))
+                result.push_back(file.name);
+        result.insert(result.end(), remaining.begin(), remaining.end());
+        return result;
+    }
+
     ESM::SavedGame admitSave(ESM::ESMReader& reader, ESM::GameProfile activeProfile,
         const std::function<void(const ESM4::RuntimeState&)>& validateNative,
         const MWWorld::ESMStore* content,

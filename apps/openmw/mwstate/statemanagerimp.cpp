@@ -827,6 +827,15 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
             Settings::saves().mCharacter.set(Files::pathToUnicodeString(character->getPath().filename()));
         saveEvent(*MWBase::Environment::get().getWorld(), "load-complete", filepath);
     }
+    catch (const RequiredContentError& e)
+    {
+        // Preflight has already restored the reader. The current game and
+        // save slots are untouched. Keep the file list available for copying.
+        Log(Debug::Error) << "Failed to load saved game: " << e.what();
+        if (mState == State_NoGame)
+            MWBase::Environment::get().getWindowManager()->pushGuiMode(MWGui::GM_MainMenu);
+        confirmLoading({ e.mFiles.begin(), e.mFiles.end() }, true);
+    }
     catch (const SaveVersionTooNewError& e)
     {
         std::string error = "#{OMWEngine:LoadingRequiresNewVersionError}";
@@ -1005,7 +1014,7 @@ void MWState::StateManager::update(float duration)
     }
 }
 
-bool MWState::StateManager::confirmLoading(const std::vector<std::string_view>& missingFiles) const
+bool MWState::StateManager::confirmLoading(const std::vector<std::string_view>& missingFiles, bool required) const
 {
     std::ostringstream stream;
     for (auto& contentFile : missingFiles)
@@ -1021,13 +1030,26 @@ bool MWState::StateManager::confirmLoading(const std::vector<std::string_view>& 
     constexpr size_t missingPluginsDisplayLimit = 12;
 
     std::vector<std::string> buttons;
-    buttons.emplace_back("#{Interface:Yes}");
-    buttons.emplace_back("#{Interface:Copy}");
-    buttons.emplace_back("#{Interface:No}");
-    std::string message = "#{OMWEngine:MissingContentFilesConfirmation}";
-
-    auto l10n = MWBase::Environment::get().getL10nManager()->getContext("OMWEngine");
-    message += l10n->formatMessage("MissingContentFilesList", { "files" }, { static_cast<int>(missingFiles.size()) });
+    std::string message, copyHint;
+    auto windowManager = MWBase::Environment::get().getWindowManager();
+    if (required)
+    {
+        message = windowManager->getGameSettingString("Interface:MissingContent", {});
+        message += '\n';
+        const auto copy = windowManager->getGameSettingString("Interface:Copy", {});
+        buttons.emplace_back(copy.empty() ? "#{sOK}" : "#{sCancel}");
+        if (!copy.empty())
+            buttons.emplace_back(copy);
+    }
+    else
+    {
+        buttons = { "#{Interface:Yes}", "#{Interface:Copy}", "#{Interface:No}" };
+        message = "#{OMWEngine:MissingContentFilesConfirmation}";
+        auto l10n = MWBase::Environment::get().getL10nManager()->getContext("OMWEngine");
+        const int count = static_cast<int>(missingFiles.size());
+        message += l10n->formatMessage("MissingContentFilesList", { "files" }, { count });
+        copyHint = l10n->formatMessage("MissingContentFilesListCopy", { "files" }, { count });
+    }
     auto cappedSize = std::min(missingFiles.size(), missingPluginsDisplayLimit);
     if (cappedSize == missingFiles.size())
     {
@@ -1044,17 +1066,15 @@ bool MWState::StateManager::confirmLoading(const std::vector<std::string_view>& 
         message += "...";
     }
 
-    message
-        += l10n->formatMessage("MissingContentFilesListCopy", { "files" }, { static_cast<int>(missingFiles.size()) });
+    message += copyHint;
 
     int selectedButton = -1;
     while (true)
     {
-        auto windowManager = MWBase::Environment::get().getWindowManager();
         windowManager->interactiveMessageBox(message, buttons, true, selectedButton);
         selectedButton = windowManager->readPressedButton();
         if (selectedButton == 0)
-            break;
+            return !required;
 
         if (selectedButton == 1)
         {
@@ -1064,8 +1084,6 @@ bool MWState::StateManager::confirmLoading(const std::vector<std::string_view>& 
 
         return false;
     }
-
-    return true;
 }
 
 void MWState::StateManager::writeScreenshot(std::vector<char>& imageData) const

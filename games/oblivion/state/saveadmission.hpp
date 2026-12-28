@@ -4,6 +4,7 @@
 #include <functional>
 #include <memory>
 #include <map>
+#include <string>
 #include <vector>
 
 #include <components/esm/gameprofile.hpp>
@@ -15,6 +16,11 @@ namespace MWWorld { class ESMStore; class PreparedSaveRecords; }
 
 namespace MWState
 {
+    // Check required definitions before decoding cells whose form indices
+    // depend on absent masters. Leave the reader positioned for admission.
+    std::vector<std::string> missingRequiredContent(
+        ESM::ESMReader& reader, const std::vector<std::string>& selected);
+
     // Read-only admission before tearing down the running game. Checks outer
     // framing and native/profile metadata, then restores the same open reader
     // to its starting position. Record-specific restoration still follows.
