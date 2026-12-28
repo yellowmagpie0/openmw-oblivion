@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import struct
 import sys
 import tempfile
@@ -267,9 +268,34 @@ class OblivionUiReplayTest(unittest.TestCase):
                 scenario = ui.build_scenario("wide", resume, addons=addons)
                 names = {action.get("name") for action in scenario["actions"]}
                 self.assertEqual("downloads.png" in names, resume and addons)
+                self.assertEqual("last-download.png" in names, resume and addons)
+                self.assertEqual("download-details.png" in names, resume and addons)
                 for menu in ("save", "load", "credits", "downloads"):
                     expected = resume and (menu != "downloads" or addons)
                     self.assertEqual(any(f"menu={menu}menu " in text for text in scenario["expected_log"]), expected)
+
+    def test_dlc_order_is_shared_by_new_game_and_all_loads(self):
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            index = data / "DLCList.txt"
+            for name in ("B.esp", "A.ESP", "other.esp"):
+                (data / name).touch()
+            index.write_bytes(b"# Installed\r\n\r\nB.esp\r\nA.ESP\r\n")
+            plugins = ui.installed_dlc(data)
+            self.assertEqual(plugins, ["B.esp", "A.ESP"])
+            for scenario in (ui.build_scenario("wide", False), ui.build_scenario("wide", True),
+                             ui.build_focus_scenario("wide"), ui.build_controller_scenario("wide"),
+                             ui.build_wait_scenario("wide")):
+                manifest = data / "scenario.json"
+                ui.write_scenario(manifest, scenario, plugins)
+                cfg, = [f["content"] for f in json.loads(manifest.read_text())["files"]
+                        if f["path"] == "config/openmw.cfg"]
+                self.assertEqual([s for s in cfg.splitlines() if s.startswith("content=")],
+                                 ["content=Oblivion.esm", "content=B.esp", "content=A.ESP"])
+            for bad in ("", "../B.esp", "missing.esp", "B.esp\nB.esp", "B.esp\nuser-data=outside"):
+                index.write_text(bad)
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    ui.installed_dlc(data)
 
     def test_journal_history_is_optional_and_indexed_by_authored_branch(self):
         def sub(key, data):
@@ -301,6 +327,12 @@ class OblivionUiReplayTest(unittest.TestCase):
                 mock.patch.object(Path, "read_bytes", return_value=b""), \
                 mock.patch.object(ui, "read_journal", return_value=(None, dates)):
             self.assertEqual(ui.check_save(Path())["tutorial_stage"], 10)
+            state["content"] = [{"plugin": "oblivion.esm", "fingerprint": "sha256:a"}]
+            content = {"oblivion.esm": "sha256:a"}
+            self.assertEqual(ui.check_save(Path(), content)["tutorial_stage"], 10)
+            for expected in ({"oblivion.esm": "sha256:b"}, {**content, "extra.esp": "sha256:c"}):
+                with self.assertRaisesRegex(ValueError, "saved content"):
+                    ui.check_save(Path(), expected)
             with mock.patch.dict(dates, {}, clear=True), self.assertRaisesRegex(ValueError, "journal dates"):
                 ui.check_save(Path())
             for field, value in (("cell", ""), ("name", ""), ("race", ""), ("female", False), ("appearance", {})):

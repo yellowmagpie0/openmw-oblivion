@@ -50,6 +50,35 @@ def has_addons(data: Path) -> bool:
                for p in data.iterdir())
 
 
+def installed_dlc(data: Path) -> list[str]:
+    """Read the installation's DLC list without enabling unlisted plugins."""
+    entries = (data / "DLCList.txt").read_text(encoding="utf-8-sig").splitlines()
+    plugins = []
+    seen = set()
+    for entry in entries:
+        name = entry.strip()
+        if not name or name.startswith("#"):
+            continue
+        if not re.fullmatch(r'[^/\\:"{}#\x00-\x1f]+\.esp', name, re.IGNORECASE) or not (data / name).is_file():
+            raise ValueError(f"Invalid or missing installed DLC file {name!r}")
+        if name.casefold() in seen:
+            raise ValueError(f"Duplicate DLC file {name!r}")
+        plugins.append(name)
+        seen.add(name.casefold())
+    if not plugins:
+        raise ValueError("No plugins in DLCList.txt")
+    return plugins
+
+
+def write_scenario(path: Path, scenario: dict, plugins: list[str]) -> None:
+    config, = [f for f in scenario["files"] if f["path"] == "config/openmw.cfg"]
+    master = "content=Oblivion.esm\n"
+    if config["content"].count(master) != 1:
+        raise ValueError("Unexpected base master configuration")
+    config["content"] = config["content"].replace(master, master + "".join(f"content={p}\n" for p in plugins))
+    path.write_text(json.dumps(scenario, indent=2) + "\n")
+
+
 def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     width, height, scaling = PROFILES[profile]
     actions = []
@@ -190,6 +219,12 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         if page == "downloads":
             wait("TES4 UI text check: menu=downloadsmenu labels=[1-9]")
         snap(page)
+        if page == "downloads":
+            key("End")
+            snap("last-download")
+            key("Return")
+            snap("download-details")
+            key("Return")
         if page == "video":
             key("Return")
             snap("resolutions")
@@ -735,6 +770,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
             parchment(name, (-400, 250, -70, 690), 0.56, centered=True)
         if addons:
             parchment("downloads", (-210, 315, 210, 635), 0.5, centered=True)
+            different("last-download", "download-details", (-260, 385, 260, 565), True)
     if not resume:
         parchment("race", panel, 0.6)
         parchment("name", center, 0.75, centered=True)
@@ -787,8 +823,12 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     return results
 
 
-def check_save(path: Path) -> dict:
+def check_save(path: Path, content: dict[str, str] | None = None) -> dict:
     state = load_save(path)
+    if content is not None:
+        loaded = {item["plugin"]: item["fingerprint"] for item in state["content"]}
+        if loaded != content:
+            raise ValueError(f"Unexpected saved content {loaded}, expected {content}")
     player = state["player"]
     stage = next((q["stage"] for q in state["quests"] if q["quest"] == TUTORIAL), -1)
     expected = {"name": PLAYER, "female": True, "race": KHAJIIT, "cell": PRISON}
@@ -825,15 +865,18 @@ def main() -> int:
     parser.add_argument("--openmw", type=Path, default=SOURCE / "build/openmw")
     parser.add_argument("--resources", type=Path, default=SOURCE / "build/resources")
     parser.add_argument("--profile", choices=PROFILES, action="append")
+    parser.add_argument("--dlc-list", action="store_true", help="Load plugins in Data/DLCList.txt order in every run")
     args = parser.parse_args()
     for path in (args.openmw, args.resources, args.data / "Oblivion.esm"):
         if not path.exists():
             parser.error(f"Missing {path}")
+    plugins = installed_dlc(args.data) if args.dlc_list else []
+    content = {name.casefold(): "sha256:" + digest(args.data / name) for name in ["Oblivion.esm", *plugins]}
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     addons = has_addons(args.data)
-    report = {"executable": digest(args.openmw), "master": digest(args.data / "Oblivion.esm"),
-              "addons": addons,
+    report = {"executable": digest(args.openmw), "master": content["oblivion.esm"].removeprefix("sha256:"),
+              "addons": addons, "plugins": plugins, "content": content,
               "runs": {}, "passed": False}
     try:
         for name in args.profile or PROFILES:
@@ -844,7 +887,7 @@ def main() -> int:
                          "openmw": str(args.openmw.resolve()), "profile_dir": str(root)}
             for step in ("new", "continue"):
                 manifest = root / (step + ".json")
-                manifest.write_text(json.dumps(build_scenario(name, step == "continue", addons=addons), indent=2) + "\n")
+                write_scenario(manifest, build_scenario(name, step == "continue", addons=addons), plugins)
                 print(f"Running {name} {step}", flush=True)
                 result = oblivion_compat.run_scenario(manifest, root / step, variables)
                 run[step] = result["passed"]
@@ -854,12 +897,12 @@ def main() -> int:
                 saves = list((root / "user/saves").glob("*/Quicksave.omwsave"))
                 if len(saves) != 1:
                     raise ValueError(f"Expected one quicksave, found {saves}")
-                verified = check_save(saves[0])
+                verified = check_save(saves[0], content)
                 if run.setdefault("save", verified) != verified:
                     raise ValueError("Continue changed the saved character")
             run["reload_difference"] = compare_reload(root, name)
             focus = root / "focus.json"
-            focus.write_text(json.dumps(build_focus_scenario(name), indent=2) + "\n")
+            write_scenario(focus, build_focus_scenario(name), plugins)
             print(f"Running {name} tab navigation and focused window close", flush=True)
             result = oblivion_compat.run_scenario(focus, root / "focus", {**variables, "save": str(saves[0])})
             run["focus"] = result["passed"]
@@ -867,7 +910,7 @@ def main() -> int:
                 raise ValueError(f"See {root / 'focus/scenario.json'}")
             run["navigation"] = inspect_focus(root / "focus", name)
             controller = root / "controller.json"
-            controller.write_text(json.dumps(build_controller_scenario(name), indent=2) + "\n")
+            write_scenario(controller, build_controller_scenario(name), plugins)
             print(f"Running {name} SDL controller navigation and remapping", flush=True)
             result = oblivion_compat.run_scenario(controller, root / "controller", {**variables, "save": str(saves[0])})
             run["controller"] = result["passed"]
@@ -875,7 +918,7 @@ def main() -> int:
                 raise ValueError(f"See {root / 'controller/scenario.json'}")
             run["bindings"] = inspect_controller(root / "controller", name)
             rest = root / "wait.json"
-            rest.write_text(json.dumps(build_wait_scenario(name), indent=2) + "\n")
+            write_scenario(rest, build_wait_scenario(name), plugins)
             print(f"Running {name} wait cancellation and quickload", flush=True)
             folder = root / "wait"
             result = oblivion_compat.run_scenario(rest, folder, {
@@ -885,7 +928,7 @@ def main() -> int:
             saved, = (folder / "user/saves").glob("*/Quicksave.omwsave")
             run["wait"] = verify_wait((folder / "process.log").read_text(errors="replace"),
                                       load_save(saves[0])["clock"], load_save(saved)["clock"])
-            if check_save(saves[0]) != run["save"]:
+            if check_save(saves[0], content) != run["save"]:
                 raise ValueError("Menu navigation changed the saved character")
         report["passed"] = True
     except Exception as error:
