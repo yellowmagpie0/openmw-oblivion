@@ -4,6 +4,24 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Character sheet and sewer checkpoints
+
+* The `pc49` executable reports `39664f452d`. Its configuration marker
+  `revision506` is `623fdbcb00`. An inventory test still expected the
+  earlier alias count after the unarmed icon was added. `9b88dcfe81`
+  checked both icon aliases against the supplied texture. The corrected
+  `broad526` inventories passed 3,548 component and 2,564 engine cases
+  with zero skips. `py506` ran 1,076 Python tests. `mwtests526` passed the
+  Morrowind boot, menu, magic, rest and wait recordings.
+* The sound-enabled `escape512` and `escape519` title courses stopped in
+  the northern room. From the corresponding saved games, `escape518`
+  and `escape524` passed the fight and reached the next wait. In
+  `escape525` the stairs deflected a straight walk past the chest.
+  `escape529b` started at the preceding checkpoint with `pc49`. It
+  reached the chest, transferred eight item types, equipped both pieces
+  of armor and the axe, drank the potion and saved. These were separate
+  checkpoint runs.
+
 ## Saves, controls, maps and character sheet
 
 The regular `broad472` inventories matched all 3,548 component and 2,564
@@ -11,7 +29,8 @@ engine cases with no failures or skips. The configuration marker
 `revision472` is `5d82724c58`. The `pc48` executable and resources report
 `d5f8334543`, including the intervening replay change. `saneng472` at
 `5d82724c58` passed 2,564 engine tests with ASan, UBSan and leak detection.
-`py472` passed 1,069 tests. `mwtests472` passed the Morrowind boot, menu,
+`sanct472` passed all 3,548 component cases with ASan and UBSan, with
+leak detection disabled. `py472` passed 1,069 tests. `mwtests472` passed the Morrowind boot, menu,
 magic, rest and wait recordings.
 
 * `dlc472/verification.json` passed eight scenarios at each of the three

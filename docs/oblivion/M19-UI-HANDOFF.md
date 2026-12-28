@@ -100,16 +100,17 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The [evidence archive](M19-UI-EVIDENCE.md) records 3,548 component tests,
-2,564 engine tests, five Morrowind recordings and the title, controller,
-save and character editor runs. Recheck the inventories and both UI
-sweeps after the control, map and character sheet changes.
+The [evidence archive](M19-UI-EVIDENCE.md) records the regular inventories
+and five Morrowind recordings for the `pc49` build. Recheck both display
+sweeps including slot actions, the sanitizer inventories and the in-menu
+tutorials. Compare the quest and item notices against the installed game
+with the inventory still open.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial
 100, Deliver the Amulet 20 and Charactergen 88. `verification379`
 checked Continue on schema 136. The [replay evidence](M19-UI-EVIDENCE.md)
-covers the pillar, lower patrol, obstructed cavern shot, escort passage
-and grate jump. Keep the continuous run open until one unassisted
-process reaches the exterior,
-quits and passes a separate Continue.
+covers the chest descent, northern room, pillar, lower patrol, obstructed
+cavern shot, escort passage and grate jump. Keep the continuous run open
+until one unassisted process reaches the exterior, quits and passes a
+separate Continue.
