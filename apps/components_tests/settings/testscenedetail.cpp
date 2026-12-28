@@ -24,6 +24,7 @@ namespace
         EXPECT_TRUE(SceneDetail::showBloodDecal(detail.mBloodDecals, 6000.f));
         detail.mBloodDecals = Quality::Off;
         EXPECT_FALSE(SceneDetail::showBloodDecal(detail.mBloodDecals, 0.f));
+        EXPECT_EQ(detail.mShadowFiltering.load(), Quality::High);
         detail.mBloodDecals = Quality::Low;
         EXPECT_TRUE(SceneDetail::showBloodDecal(detail.mBloodDecals, 2048.f));
         EXPECT_FALSE(SceneDetail::showBloodDecal(detail.mBloodDecals, 2049.f));

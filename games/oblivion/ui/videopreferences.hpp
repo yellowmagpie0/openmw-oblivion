@@ -24,6 +24,7 @@ namespace Oblivion::Ui
     };
 
     inline constexpr VideoQuality bloodDecals{ "blood decal quality", "blood decals" };
+    inline constexpr VideoQuality shadowFiltering{ "shadow filter quality", "shadow filtering" };
 
     inline void loadVideoPreferences(Settings::SceneDetail& detail)
     {
@@ -42,7 +43,7 @@ namespace Oblivion::Ui
         detail.mTrees = Manager::getOrDefault<bool>("distant trees", "Oblivion", true);
         detail.mGrassShadows = Manager::getOrDefault<bool>("grass shadows", "Oblivion", false);
         detail.mCanopyShadows = Manager::getOrDefault<bool>("canopy shadows", "Oblivion", true);
-        detail.mShadowFiltering = Manager::getOrDefault<bool>("shadow filtering", "Oblivion", true);
+        detail.mShadowFiltering = shadowFiltering.get();
         detail.mWindowReflections = Manager::getOrDefault<bool>("window reflections", "Oblivion", true);
         detail.mBloodDecals = bloodDecals.get();
     }

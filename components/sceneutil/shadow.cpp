@@ -164,8 +164,10 @@ namespace SceneUtil
         Shader::ShaderManager::DefineMap definesWithShadows;
 
         definesWithShadows["shadows_enabled"] = "1";
+        // Preserve exact texel centers even for large maps. Rounding the
+        // reciprocal to six decimal places can move a sample by several texels.
         definesWithShadows["shadowMapTexelSize"]
-            = std::to_string(1.f / std::max(1, settings.mShadowMapResolution.get()));
+            = "(1.0 / " + std::to_string(std::max(1, settings.mShadowMapResolution.get())) + ".0)";
 
         for (unsigned int i = 0; i < mShadowSettings->getNumShadowMapsPerLight(); ++i)
             definesWithShadows["shadow_texture_unit_list"] += std::to_string(i) + ",";

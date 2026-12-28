@@ -561,10 +561,8 @@ MWShadowTechnique::ShadowData::ShadowData(MWShadowTechnique::ViewDependentData* 
         _texture->setShadowTextureMode(osg::Texture2D::LUMINANCE);
     }
 
-    const auto* detail = Settings::SceneDetail::active();
-    const auto filter = detail && !detail->mShadowFiltering ? osg::Texture2D::NEAREST : osg::Texture2D::LINEAR;
-    _texture->setFilter(osg::Texture2D::MIN_FILTER, filter);
-    _texture->setFilter(osg::Texture2D::MAG_FILTER, filter);
+    _texture->setFilter(osg::Texture2D::MIN_FILTER, osg::Texture2D::LINEAR);
+    _texture->setFilter(osg::Texture2D::MAG_FILTER, osg::Texture2D::LINEAR);
 
     // the shader clips sampled coordinates, so no need for border
     _texture->setWrap(osg::Texture2D::WRAP_S,osg::Texture2D::CLAMP_TO_EDGE);
@@ -3196,6 +3194,19 @@ osg::StateSet* MWShadowTechnique::prepareStateSetForRenderingShadow(ViewDependen
     stateset->clear();
 
     stateset->setTextureAttribute(0, _fallbackBaseTexture.get(), osg::StateAttribute::ON);
+
+    // Select an immutable uniform for this traversal. A change in the video
+    // menu must not modify a texture or uniform still in use by the draw thread.
+    if (const auto* detail = Settings::SceneDetail::active())
+    {
+        static const std::array<osg::ref_ptr<osg::Uniform>, 3> filters{
+            new osg::Uniform("shadowFilterLevel", 0),
+            new osg::Uniform("shadowFilterLevel", 1),
+            new osg::Uniform("shadowFilterLevel", 2)
+        };
+        const auto level = detail->mShadowFiltering.load(std::memory_order_relaxed);
+        stateset->addUniform(filters[static_cast<unsigned>(level)].get());
+    }
 
     for(const auto& uniform : _uniforms[traversalNumber % 2])
     {

@@ -13,8 +13,20 @@
     @endforeach
 
 #if @oblivionLighting
+    uniform int shadowFilterLevel;
+
     float filteredSunVisibility(sampler2DShadow depthMap, vec3 coord)
     {
+        // Off samples the center of one texel, Low uses a single hardware
+        // filtered comparison and High widens the filter to four samples.
+        if (shadowFilterLevel == 0)
+        {
+            vec2 center = (floor(coord.xy / @shadowMapTexelSize) + 0.5) * @shadowMapTexelSize;
+            return shadow2D(depthMap, vec3(center, coord.z)).r;
+        }
+        if (shadowFilterLevel == 1)
+            return shadow2D(depthMap, coord).r;
+
         // Four bilinear depth comparisons soften small gaps between leaves at a fixed cost.
         const vec2 a = vec2(0.65, 1.35) * @shadowMapTexelSize;
         const vec2 b = vec2(-a.y, a.x);

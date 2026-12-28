@@ -422,7 +422,7 @@ namespace Oblivion::Ui
                 toggle("video_self_shadows_button", shadow.mPlayerShadows);
                 flag("grass_shadows", "grass shadows", false);
                 flag("canopy", "canopy shadows", true);
-                flag("shadow_filter", "shadow filtering", true);
+                quality("shadow_filter", shadowFiltering, words);
                 range("video_speclight_slider", Settings::shaders().mMaximumLightDistance, 0, 16384);
                 effect("hdr", "oblivionhdr", "bloomlinear");
                 effect("bloom", "bloomlinear", "oblivionhdr");

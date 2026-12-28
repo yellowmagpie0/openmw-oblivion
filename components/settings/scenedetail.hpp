@@ -26,7 +26,7 @@ namespace Settings
         std::atomic<bool> mTrees{ true };
         std::atomic<bool> mGrassShadows{ false };
         std::atomic<bool> mCanopyShadows{ true };
-        std::atomic<bool> mShadowFiltering{ true };
+        std::atomic<Quality> mShadowFiltering{ Quality::High };
         std::atomic<bool> mWindowReflections{ true };
         std::atomic<Quality> mBloodDecals{ Quality::High };
 
