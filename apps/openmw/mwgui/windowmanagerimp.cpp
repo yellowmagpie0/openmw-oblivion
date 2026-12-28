@@ -882,10 +882,16 @@ namespace MWGui
         const bool consoleOverlay = isConsoleMode() && mRuntime->mConsole->usesOverlay();
         const bool hideMessages = mRuntime->mShowingBlockingModal || consoleOverlay
             || (containsMode(GM_MainMenu) && state == MWBase::StateManager::State_Ended);
-        const bool hideHud
-            = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu) || consoleOverlay);
+        const bool pausedPlayerMenu = getMode() == GM_MainMenu && mRuntime->mPlayerMenu
+            && mRuntime->mPlayerMenu->isVisible() && (containsMode(GM_Inventory) || containsMode(GM_Journal));
+        const bool hideHud = mMenuAssets
+            && (mRuntime->mShowingBlockingModal || (containsMode(GM_MainMenu) && !pausedPlayerMenu) || consoleOverlay);
         if (mMenuAssets)
+        {
+            // The journal's bottom strip belongs to the page under Pause.
+            mRuntime->mHud->mMainWidget->setEnabledSilent(!pausedPlayerMenu);
             mRuntime->mHud->setWorldPrompt(getMode() == GM_None && isInteractiveMessageBoxActive());
+        }
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideMessages);

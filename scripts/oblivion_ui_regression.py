@@ -1390,12 +1390,15 @@ def _check_controller_waypoint(crop):
 
 def _check_pause_overlay(crop, page):
     left = _page_region((105, 245, 439, 670))
+    status = (48, 869, 398, 932)
     center = (-99, 310, 99, 647)
     result = {}
     for name in ("paused", "resumed"):
         frame = f"{name}-{page}"
         background = _difference(crop(page, left), crop(frame, left))
         overlay = _difference(crop(page, center, True), crop(frame, center, True))
+        if _difference(crop(page, status), crop(frame, status)) > 3:
+            raise ValueError(f"{frame} lost the player status strip")
         if background > 3:
             raise ValueError(f"{frame} lost the underlying page ({background:.2f})")
         if name == "paused" and (overlay < 12 or _parchment_fraction(crop(frame, center, True)) < .5):

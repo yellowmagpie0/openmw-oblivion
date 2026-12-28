@@ -350,8 +350,10 @@ namespace MWGui
             return;
 
         auto& view = *mStatusView;
-        const auto mode = MWBase::Environment::get().getWindowManager()->getMode();
-        const bool browsing = mode == GM_Inventory || mode == GM_Journal;
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        const auto mode = windows->getMode();
+        const bool browsing = mode == GM_Inventory || mode == GM_Journal
+            || (mode == GM_MainMenu && (windows->containsMode(GM_Inventory) || windows->containsMode(GM_Journal)));
         // The menu extends behind the HUD strip. Pass clicks outside the
         // strip through to its rows, and retain normal world drag/drop.
         mMainWidget->setInheritsPick(browsing);
