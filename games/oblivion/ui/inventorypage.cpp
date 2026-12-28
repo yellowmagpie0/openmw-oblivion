@@ -401,7 +401,15 @@ namespace Oblivion::Ui
                     if (key == MyGUI::KeyCode::Tab || key == MyGUI::KeyCode::Space)
                     {
                         if (!repeat)
-                            switchSide(!mOther);
+                            mExchange->exitMenu();
+                        return true;
+                    }
+                    // Keyboard equivalents for the two side selectors. Leave
+                    // the arrow keys available for navigating the item tabs.
+                    if (key == MyGUI::KeyCode::Q || key == MyGUI::KeyCode::E)
+                    {
+                        if (!repeat)
+                            switchSide(key == MyGUI::KeyCode::E);
                         return true;
                     }
                     if (key == MyGUI::KeyCode::H)
@@ -410,10 +418,10 @@ namespace Oblivion::Ui
                             mExchange->haggle();
                         return true;
                     }
-                    if (key == MyGUI::KeyCode::A && mOther)
+                    if (key == MyGUI::KeyCode::A && MyGUI::InputManager::getInstance().isShiftPressed())
                     {
-                        if (!repeat && mExchange->canTakeAll())
-                            mExchange->takeAll();
+                        if (!repeat)
+                            takeAll();
                         return true;
                     }
                     return ListPanel::key(key, repeat);
@@ -423,6 +431,12 @@ namespace Oblivion::Ui
                 if (!repeat)
                     act(mSelected, true);
                 return true;
+            }
+
+            void takeAll()
+            {
+                if (mOther && mExchange->canTakeAll())
+                    mExchange->takeAll();
             }
 
             bool controller(int button) override
@@ -437,7 +451,10 @@ namespace Oblivion::Ui
                     if (button == SDL_CONTROLLER_BUTTON_Y)
                         return key(MyGUI::KeyCode::H, false);
                     if (button == SDL_CONTROLLER_BUTTON_X)
-                        return key(MyGUI::KeyCode::A, false);
+                    {
+                        takeAll();
+                        return true;
+                    }
                     return ListPanel::controller(button);
                 }
                 if (button != SDL_CONTROLLER_BUTTON_X)
