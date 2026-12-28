@@ -2136,8 +2136,11 @@ namespace MWMechanics
             }
             if (!service->findBowState(actor) && (player ? pressed && !input.mRequireRelease : held))
             {
-                if (!bowKey || !ammoKey || ammo == inventory.end() || ammo->getCellRef().getCount() <= 0
-                    || right->getClass().getItemHealth(*right) <= 0)
+                // The HUD already removes the count when the quiver empties.
+                // An empty draw neither starts a shot nor reports a broken bow.
+                if (ammo == inventory.end() || ammo->getCellRef().getCount() <= 0)
+                    return true;
+                if (!bowKey || !ammoKey || right->getClass().getItemHealth(*right) <= 0)
                 {
                     if (player)
                         MWBase::Environment::get().getWindowManager()->messageBox(
