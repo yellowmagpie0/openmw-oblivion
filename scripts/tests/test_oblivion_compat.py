@@ -29,6 +29,32 @@ REFERENCE_SPEC.loader.exec_module(REFERENCE)
 
 
 class OblivionCompatTests(unittest.TestCase):
+    def test_screenshot_wait_rechecks_frames_without_repeating_input(self):
+        action = dict(type="screenshot", name="race.png", wait_for_image_seconds=10, minimum_mean=.24)
+        capture = mock.Mock()
+        capture.action.side_effect = lambda _: {"type": "screenshot", "passed": True}
+        frames = [{"passed": False, "mean": .03}, {"passed": True, "mean": .36}]
+        with mock.patch.object(MODULE, "inspect_image", side_effect=frames), mock.patch.object(MODULE.time, "sleep"):
+            result = MODULE._run_action(action, environment={}, output=Path(), offscreen_input=capture)
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["image_attempts"], frames)
+        self.assertEqual(capture.action.call_count, 2)
+        with mock.patch.object(MODULE, "inspect_image", return_value=frames[0]), \
+                mock.patch.object(MODULE.time, "monotonic", side_effect=range(100)):
+            result = MODULE._run_action({**action, "wait_for_image_seconds": .1},
+                                        environment={}, output=Path(), offscreen_input=capture)
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["image_attempts"], frames[:1])
+
+    def test_frame_wait_only_accepts_bounded_inspected_captures(self):
+        capture = dict(type="screenshot", name="race.png", wait_for_image_seconds=2)
+        manifest = dict(schema_version=MODULE.SCHEMA_VERSION, name="frame", command=["openmw"])
+        MODULE.validate_scenario_manifest(dict(manifest, actions=[capture]))
+        for change in (dict(inspect=False), dict(type="key"), dict(wait_for_image_seconds=True),
+                       dict(wait_for_image_seconds=0), dict(wait_for_image_seconds=float("inf"))):
+            with self.assertRaisesRegex(ValueError, "wait_for_image_seconds"):
+                MODULE.validate_scenario_manifest(dict(manifest, actions=[{**capture, **change}]))
+
     def test_log_wait_after_start_rejects_stale_ready_marker(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)

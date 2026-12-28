@@ -515,6 +515,11 @@ def validate_scenario_manifest(raw: dict[str, Any]) -> None:
             raise ValueError(f"Scenario action {index} abort_on_failure must be a boolean")
         if action_type not in SCENARIO_ACTION_TYPES:
             raise ValueError(f"Unsupported scenario action: {action_type!r}")
+        if "wait_for_image_seconds" in action:
+            wait = action["wait_for_image_seconds"]
+            if (action_type != "screenshot" or not action.get("inspect", True)
+                    or type(wait) not in (int, float) or not math.isfinite(wait) or wait <= 0):
+                raise ValueError("wait_for_image_seconds requires an inspected screenshot and a finite positive timeout")
         if action_type == "repeat_until_log":
             if not (raw.get("sdl_offscreen_input") or raw.get("sdl_xvfb_input")):
                 raise ValueError("repeat_until_log requires isolated SDL input")
@@ -1406,6 +1411,26 @@ def _run_action(action: dict[str, Any], *, environment: dict[str, str], output: 
         return m15_session.snapshot(action)
     action_type = action.get("type")
     started = time.monotonic()
+    if action_type == "screenshot" and "wait_for_image_seconds" in action:
+        # XML layout can precede the first visible frame by several
+        # seconds. Retry only a valid capture that failed its image checks.
+        capture = action.copy()
+        deadline = started + capture.pop("wait_for_image_seconds")
+        if _repeat_deadline is not None:
+            deadline = min(deadline, _repeat_deadline)
+        attempts = []
+        while True:
+            result = _run_action(capture, environment=environment, output=output,
+                                 offscreen_input=offscreen_input)
+            inspection = result.get("image_inspection")
+            if inspection is not None:
+                attempts.append(inspection)
+            remaining = deadline - time.monotonic()
+            if result["passed"] or inspection is None or remaining <= 0:
+                result["image_attempts"] = attempts
+                result["duration_seconds"] = round(time.monotonic() - started, 6)
+                return result
+            time.sleep(min(.2, remaining))
     if action_type == "branch_on_log":
         if offscreen_input is None:
             raise ValueError("branch_on_log requires isolated SDL input")
