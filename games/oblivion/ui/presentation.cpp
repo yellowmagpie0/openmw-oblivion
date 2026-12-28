@@ -290,7 +290,8 @@ namespace Oblivion
                     return Search;
                 if (horse(world, ptr))
                     return Ride;
-                if (fightingPlayer(world, ptr) || cls.getCreatureStats(ptr).getKnockedDown())
+                if (ptr.getType() == ESM::REC_CREA4 || fightingPlayer(world, ptr)
+                    || cls.getCreatureStats(ptr).getKnockedDown())
                     return NoAction;
                 // Pickpocket shares the theft hand. Talk would tint the
                 // speech icon instead, even when the action label changed.

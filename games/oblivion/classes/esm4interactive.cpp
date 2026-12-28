@@ -542,11 +542,14 @@ namespace MWClass
         const MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
         if (stats.isDead())
             return std::make_unique<MWWorld::ActionOpen>(ptr);
-        auto* world = dynamic_cast<MWWorld::World*>(
-            static_cast<MWBase::World*>(MWBase::Environment::get().getWorld()));
-        if (world != nullptr && MWMechanics::packageService(*world) != nullptr
-            && MWMechanics::packageService(*world)->isHorse(ptr))
+        if (nativeWorld && MWMechanics::packageService(*nativeWorld)
+            && MWMechanics::packageService(*nativeWorld)->isHorse(ptr))
             return std::make_unique<MWWorld::ActionHorse>(ptr);
+        // The activation script has already had its opportunity. A living
+        // animal has no default player greeting, even outside combat.
+        if (nativeWorld && nativeWorld->getGameProfile() == ESM::GameProfile::Oblivion
+            && actor == nativeWorld->getPlayerPtr())
+            return std::make_unique<MWWorld::FailedAction>();
         if (!stats.getKnockedDown())
             return std::make_unique<MWWorld::ActionTalk>(ptr);
         return std::make_unique<MWWorld::FailedAction>();
