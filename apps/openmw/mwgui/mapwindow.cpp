@@ -1647,7 +1647,9 @@ namespace MWGui
         const auto& world = *MWBase::Environment::get().getWorld();
         const auto* rules = presentationRules(world);
         const std::string name(sender->getUserString("Caption_TextOneLine"));
-        dialog->askForConfirmation(rules && rules->mTravelPrompt ? rules->mTravelPrompt(world, name) : name);
+        dialog->askForConfirmation(rules && rules->mTravelPrompt ? rules->mTravelPrompt(world, name) : name,
+            std::string(windows->getGameSettingString("sYes", {})),
+            std::string(windows->getGameSettingString("sNo", {})));
         dialog->eventCancelClicked.clear();
         dialog->eventOkClicked.clear();
         dialog->eventOkClicked += MyGUI::newDelegate(this, &MapWindow::onTravelConfirmed);
@@ -1894,12 +1896,13 @@ namespace MWGui
                 static_cast<int>(widgetPair.position.y()));
     }
 
-    void MapWindow::onDragStart(MyGUI::Widget* /*sender*/, int left, int top, MyGUI::MouseButton id)
+    void MapWindow::onDragStart(MyGUI::Widget* sender, int left, int top, MyGUI::MouseButton id)
     {
+        // A destination takes precedence over placing a waypoint with Shift.
         if (mEmbeddedMap && (id == MyGUI::MouseButton::Right
-                || (id == MyGUI::MouseButton::Left && MyGUI::InputManager::getInstance().isShiftPressed())))
+                || (id == MyGUI::MouseButton::Left && MyGUI::InputManager::getInstance().isShiftPressed()
+                    && !sender->isUserString("TravelEnabled"))))
         {
-            // A shift-click over a destination must not also open fast travel on release.
             mMapDragged = true;
             return chooseMapPoint(MyGUI::IntPoint(left, top));
         }
