@@ -160,9 +160,15 @@ function ui.ratGoal(segment, rat, distance)
     if segment == 14 then
         -- The patrol can be on our side of the opening. Only go north
         -- to clear the wall if the rat is actually past it.
-        if r.x > 70 and r.y < 3800 and p.y < 3665 and distance > 150 then
+        if r.x > 70 and r.y < 3800 and distance > 150 then
             -- Pass west of the timber post at the bottom of the slope.
-            goal = vec(-119, 3730, p.z + 100)
+            -- When the rat waits south of the post, cross to the east
+            -- side before turning back or the approach repeats forever.
+            if p.x < -65 and p.y < 3665 then
+                goal = vec(-119, 3730, p.z + 100)
+            elseif r.y < 3620 and p.x < 70 and p.y < 3800 then
+                goal = vec(132, 3720, p.z + 100)
+            end
         elseif r.y > 3910 and p.y < 3910 and distance > 230 then
             goal = vec(-150, 3960, p.z + 100)
         elseif r.y > 4130 and r.x > -90 and distance > 145 then

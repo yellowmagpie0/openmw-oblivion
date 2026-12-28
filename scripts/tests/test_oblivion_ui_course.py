@@ -266,6 +266,14 @@ player.position = vec(-160,3382,-258)
 assert(ui.ratGoal(14, northRat, 985).y > 3910)
 local post = ui.ratGoal(14, southRat, 377)
 assert(post.x < 0 and post.y > 3665 and post.y < 3910)
+local waiting = {position=vec(107,3507,-251)}
+for _, p in ipairs({vec(-81,3691,-260), vec(-42,3653,-261), vec(14,3710,-258)}) do
+    player.position = p
+    local crossing = ui.ratGoal(14, waiting, 218)
+    assert(crossing.x > 70 and crossing.y > 3665)
+end
+player.position = vec(92,3714,-259)
+assert(ui.ratGoal(14, waiting, 207).y == waiting.position.y)
 player.position = vec(-118,3900,-258)
 assert(ui.ratGoal(14, southRat, 358).y == southRat.position.y)
 local start = vec(-300, 3430, -258)
