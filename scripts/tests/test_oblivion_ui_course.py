@@ -219,6 +219,12 @@ end
 """
         program += """
 local start = vec(-300, 3430, -258)
+player.position = vec(-42, 4207, -256)
+local opening = ui.westApproach(1, start)
+assert(opening.x < -160 and opening.y > 4200)
+player.position = vec(-620, 4240, -257)
+local landing = ui.westApproach(1, start)
+assert(landing.x < -160 and landing.y < 4040)
 player.position = vec(-299, 3951, -258)
 local around = ui.westApproach(1, start)
 assert(around.x > -160 and around.y == player.position.y)

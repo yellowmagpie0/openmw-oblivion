@@ -222,6 +222,10 @@ end
 function ui.westApproach(step, point)
     local p = self.position
     if step == 1 and p.y > 3790 then
+        -- A long chase can end north of the partition. Walk back across
+        -- the open landing before taking the south passage at its east end.
+        if p.y > 4130 and p.x > -158 then return vec(-244,4220,p.z+100) end
+        if p.y > 4040 then return vec(-201,3990,p.z+100) end
         if p.x < -160 then return vec(-90,p.y,p.z+100) end
         return vec(-128,3690,p.z+100)
     end
