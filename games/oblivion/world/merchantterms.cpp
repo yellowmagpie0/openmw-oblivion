@@ -7,12 +7,18 @@
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <components/esm3/loadench.hpp>
+#include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/loadammo.hpp>
+#include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadclot.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadgmst.hpp>
+#include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadweap.hpp>
+#include <components/esm4/oblivionfields.hpp>
 #include <components/esm4/weapontype.hpp>
+#include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/itemvalue.hpp>
 
 #include <array>
@@ -22,6 +28,28 @@ namespace MWWorld
 {
     namespace
     {
+        double apparelBonus(const ESMStore& store, std::span<const ESM4::SpellEffect> effects)
+        {
+            double bonus = 0;
+            for (const auto& effect : effects)
+            {
+                const auto* definition = oblivionWeaponEffect(store, effect.mId);
+                if (!definition || !definition->mData)
+                    continue;
+                // The TES4 DATA tail stores the enchantment and barter
+                // factors after the four sound IDs. Short forms lack them.
+                for (const auto& field : definition->mSubRecords)
+                    if (field.mType == ESM::fourCC("DATA") && field.mData.size() >= 64)
+                    {
+                        const auto factor = ESM4::OblivionFields(std::span(field.mData).subspan(60)).read<float>();
+                        bonus += ESM4::apparelEffectValue(factor, effect.mMagnitude,
+                            definition->mData->mFlags & ESM4::EffectProfile::NoMagnitude);
+                        break;
+                    }
+            }
+            return bonus;
+        }
+
         std::vector<const ESM4::GameSetting*> costSettings(const ESMStore& store)
         {
             constexpr std::array names{ "fMagicAreaBaseCostMult", "fMagicDurMagBaseCostMult",
@@ -78,6 +106,18 @@ namespace MWWorld
         }
         if (const auto* ammo = store.get<ESM4::Ammunition>().search(native); ammo && !ammo->mEnchantment.isZeroOrUnset())
             return ESM4::chargedItemValue(base, ammo->mEnchantmentPoints, strikeCost(store, ammo->mEnchantment, false));
+        ESM::FormId enchantment{};
+        if (const auto* armor = store.get<ESM4::Armor>().search(native))
+            enchantment = armor->mEnchantment;
+        else if (const auto* clothing = store.get<ESM4::Clothing>().search(native))
+            enchantment = clothing->mEnchantment;
+        else
+            return base;
+        if (const auto* crafted = itemEnchantment(store, id))
+            return ESM4::magicItemValue(base, apparelBonus(store, ESM4::readCraftedEffects(crafted->mEffects)));
+        if (!enchantment.isZeroOrUnset())
+            if (const auto* record = store.get<ESM4::Enchantment>().search(enchantment))
+                return ESM4::magicItemValue(base, apparelBonus(store, record->mEffects));
         return base;
     }
 

@@ -33,6 +33,18 @@ namespace
         EXPECT_EQ(ESM4::chargedItemValue(std::numeric_limits<int>::max(), 1, 5), std::numeric_limits<int>::max());
     }
 
+    TEST(ESM4InventoryMechanics, ApparelUsesEachMagicEffectsBarterFactor)
+    {
+        using namespace ESM4;
+        EXPECT_EQ(magicItemValue(600, apparelEffectValue(100, 9, false)), 1500);
+        EXPECT_EQ(magicItemValue(50, apparelEffectValue(400, 0, true)), 2050);
+        EXPECT_EQ(magicItemValue(60, apparelEffectValue(20, 0, true)), 160);
+        EXPECT_EQ(magicItemValue(40, apparelEffectValue(12.5f, 50, false)), 665);
+        EXPECT_EQ(magicItemValue(2, apparelEffectValue(65, 20, false)), 1302);
+        EXPECT_EQ(magicItemValue(100, apparelEffectValue(-1, 7, false)), 100);
+        EXPECT_EQ(magicItemValue(100, apparelEffectValue(std::numeric_limits<float>::infinity(), 2, false)), 100);
+    }
+
     TEST(ESM4InventoryMechanics, AutoAttemptUsesEachRemainingTumbler)
     {
         EXPECT_NEAR(ESM4::lockpickAutoChance(36, 4, 45.f, 0.3f, -4.f), 5.695f, 0.01f);
