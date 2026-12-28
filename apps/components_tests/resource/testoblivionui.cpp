@@ -15,6 +15,14 @@
 
 namespace
 {
+    TEST(OblivionUi, HaggleRatesRetainPercentagesWithoutAnAvailableSuffix)
+    {
+        using Oblivion::Ui::tradeRate;
+        EXPECT_EQ(tradeRate("Buying Items at", 191, "of value"), "Buying Items at 191 % of value");
+        EXPECT_EQ(tradeRate("Selling Items at", 34, "of value"), "Selling Items at 34 % of value");
+        EXPECT_EQ(tradeRate("Selling Items at", 34, {}), "Selling Items at 34%");
+    }
+
     TEST(OblivionUi, MerchantQuestionsUseTheOrderedCountAndTotal)
     {
         using Oblivion::Ui::tradeQuestion;

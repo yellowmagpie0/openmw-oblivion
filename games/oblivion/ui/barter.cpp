@@ -31,6 +31,7 @@ namespace Oblivion::Ui
         class Negotiation final : public NumberPanel
         {
             ESM4::BarterTerms mTerms{};
+            std::string mOfValue;
 
         public:
             Negotiation(MyGUI::Widget& parent, MenuFactory menus, Command accept, Command cancel)
@@ -39,22 +40,27 @@ namespace Oblivion::Ui
             {
             }
 
-            void prepare(const ESM4::BarterTerms& terms, int position)
+            void prepare(std::string_view name, const ESM4::BarterTerms& terms, int position)
             {
                 mTerms = terms;
+                const RecordLabels labels{ Environment::get().getWorld()->getStore() };
+                mOfValue = Misc::StringUtils::lowerCase(labels.reply(0x7ac75, "of value"));
+                const int skill = static_cast<int>(std::clamp(terms.mMerchant.mMercantile, 0.f, 100.f));
+                const auto rank = labels.skillRanks()[skill / 25];
+                mView->set("negotiate_display_text", "string", name.empty() ? mView->string("_haggle") : std::string(name));
+                mView->set("negotiate_mercantile_text", "string",
+                    std::format("{} {}", mView->string("_mercantile"), rank.empty() ? std::to_string(skill) : rank));
+                mView->set("negotiate_disposition_text", "string",
+                    std::format("{} {:.0f}", mView->string("_disposition"), mTerms.mDisposition));
                 range(0, ESM4::BarterTerms::MaxHaggle, position);
             }
 
             void redraw() override
             {
-                mView->set("negotiate_mercantile_text", "string",
-                    std::format("{} {:.0f}", mView->string("_mercantile"), mTerms.mMerchant.mMercantile));
-                mView->set("negotiate_disposition_text", "string",
-                    std::format("{} {:.0f}", mView->string("_disposition"), mTerms.mDisposition));
                 mView->set("negotiate_buy_text", "string",
-                    std::format("{} {}%", mView->string("_buyingitemsat"), mTerms.unitPrice(100, true, value())));
+                    tradeRate(mView->string("_buyingitemsat"), mTerms.unitPrice(100, true, value()), mOfValue));
                 mView->set("negotiate_sell_text", "string",
-                    std::format("{} {}%", mView->string("_sellingitemsat"), mTerms.unitPrice(100, false, value())));
+                    tradeRate(mView->string("_sellingitemsat"), mTerms.unitPrice(100, false, value()), mOfValue));
                 NumberPanel::redraw();
             }
         };
@@ -247,7 +253,7 @@ namespace Oblivion::Ui
                         mPosition = position;
                         mRefresh = true;
                     });
-                mHaggle->show(*mTerms, mPosition);
+                mHaggle->show(mMerchant.getClass().getName(mMerchant), *mTerms, mPosition);
             }
         };
     }
@@ -261,9 +267,9 @@ namespace Oblivion::Ui
         }, [this] { setVisible(false); });
     }
 
-    void HaggleDialog::show(const ESM4::BarterTerms& terms, int position)
+    void HaggleDialog::show(std::string_view name, const ESM4::BarterTerms& terms, int position)
     {
-        static_cast<Negotiation&>(*mPanel).prepare(terms, position);
+        static_cast<Negotiation&>(*mPanel).prepare(name, terms, position);
         setVisible(true);
     }
 

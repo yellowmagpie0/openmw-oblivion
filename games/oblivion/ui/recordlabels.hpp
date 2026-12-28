@@ -7,6 +7,7 @@
 #include <components/esm4/loadlscr.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
+#include <array>
 #include <cctype>
 #include <string>
 #include <string_view>
@@ -76,6 +77,12 @@ namespace Oblivion::Ui
             if (const auto* source = record<ESM4::Book>(id))
                 return recordWord(source->mText, key);
             return {};
+        }
+
+        auto skillRanks() const
+        {
+            return std::array{ hint(0x6ab1c, "Novice"), reply(0x1badc, "Apprentice"),
+                reply(0x1bada, "Journeyman"), hint(0x6ab1a, "Expert"), hint(0x6ab1b, "Master") };
         }
 
         std::string bounty() const

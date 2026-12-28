@@ -105,7 +105,7 @@ namespace Oblivion::Ui
                         populate();
                         redraw();
                     });
-                mHaggle->show(*terms, mPosition);
+                mHaggle->show(mPtr.getClass().getName(mPtr), *terms, mPosition);
             }
 
             void buy()

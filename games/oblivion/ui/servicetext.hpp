@@ -6,6 +6,13 @@
 
 namespace Oblivion::Ui
 {
+    inline std::string tradeRate(std::string_view label, int percentage, std::string_view suffix)
+    {
+        if (suffix.empty())
+            return std::format("{} {}%", label, percentage);
+        return std::format("{} {} % {}", label, percentage, suffix);
+    }
+
     // The quote already covers the whole stack. Leave the record name
     // unchanged even when the player buys or sells more than one.
     inline std::string tradeQuestion(std::string_view action, std::string_view name, int count,

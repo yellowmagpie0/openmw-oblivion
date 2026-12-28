@@ -29,12 +29,6 @@ namespace Oblivion::Ui
             return first + ' ' + second;
         }
 
-        auto skillRanks(const RecordLabels& text)
-        {
-            return std::array{ text.hint(0x6ab1c, "Novice"), text.reply(0x1badc, "Apprentice"),
-                text.reply(0x1bada, "Journeyman"), text.hint(0x6ab1a, "Expert"), text.hint(0x6ab1b, "Master") };
-        }
-
         int skillRank(const CharacterSkill& skill)
         {
             return std::clamp(skill.mBase, 0, 100) / 25;
@@ -45,7 +39,7 @@ namespace Oblivion::Ui
     {
         const auto& store = world.getStore();
         const RecordLabels text{ store };
-        const auto ranks = skillRanks(text);
+        const auto ranks = text.skillRanks();
         auto attribute = textSetting(store, "sGoverningAttribute");
         if (attribute.empty())
         {
@@ -131,7 +125,7 @@ namespace Oblivion::Ui
             together(text.reply(0x18d88b, "Training"), plural(text.reply(0x18ae7b, "Session"))));
         constexpr std::array settings{ "sMiscNoviceSkills", "sMiscApprenticeSkills", "sMiscJourneymanSkills",
             "sMiscExpertSkills", "sMiscMasterSkills" };
-        const auto ranks = skillRanks(text);
+        const auto ranks = text.skillRanks();
         std::array<int, settings.size()> totals{};
         for (const auto& row : characterSkills(world))
             ++totals[skillRank(row)];
