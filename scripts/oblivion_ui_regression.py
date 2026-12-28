@@ -277,12 +277,25 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
             snap("resolutions-back")
             key("Escape")
             key("Home")
+            snap("resolution-focused", 1.2)
             key("Down")
+            snap("brightness", 1.2)
             key("Down")
             for size in ("large", "medium", "small"):
                 snap("texture-" + size)
                 key("Right")
             snap("texture-restored")
+            if resume:
+                key("End")
+                for option, steps, levels in (("blood", 1, ("high", "off", "low")),
+                                               ("water", 4, ("normal", "high")),
+                                               ("shadow", 4, ("high", "off", "low"))):
+                    for _ in range(steps):
+                        key("Up")
+                    for level in levels:
+                        snap(option + "-" + level, 1.4)
+                        key("Return")
+                    snap(option + "-restored", 1.4)
         if page == "controls":
             key("Down")
             key("Down")
@@ -1378,6 +1391,29 @@ def inspect_focus(folder: Path, profile: str) -> dict:
     return report
 
 
+def _check_video_rows(crop, profile, resume):
+    """Inspect the legend and the values inside the fixed selection frames."""
+    width, height, _ = PROFILES[profile]
+    legend = (-406, 746, -183, 779)
+    change = _difference(crop("resolution-focused", legend, True), crop("brightness", legend, True))
+    if (change < 8 if width * 3 > height * 4 else change > 1):
+        raise ValueError(f"Unexpected widescreen legend change on {profile}: {change}")
+    result = {"legend": round(change, 2)}
+    if resume:
+        for option, y, levels in (("blood", 593, ("high", "off", "low")),
+                                  ("water", 325, ("normal", "high")),
+                                  ("shadow", 257, ("high", "off", "low"))):
+            box = (66, y - 19, 193, y + 19)
+            values = [crop(option + "-" + level, box, True) for level in levels]
+            changes = [_difference(a, b) for a, b in itertools.combinations(values, 2)]
+            if min(changes) < 6:
+                raise ValueError(f"Indistinguishable {option} settings: {changes}")
+            if _difference(values[0], crop(option + "-restored", box, True)) > 1:
+                raise ValueError(f"Failed to restore {option} setting")
+            result[option] = [round(value, 2) for value in changes]
+    return result
+
+
 def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = False) -> dict:
     """Check the shipped parchment, page changes and prompts in XML coordinates.
 
@@ -1463,6 +1499,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     different("texture-medium", "texture-small", texture, True)
     if _difference(crop("texture-large", texture, True), crop("texture-restored", texture, True)) > 1:
         raise ValueError("Texture size did not wrap back to its initial setting")
+    results["video-rows"] = _check_video_rows(crop, profile, resume)
     # Sample a strip of the prison wall clear of the paper and avatar.
     for name in ("wait", "stats", "inventory", "magic", "pause", "wait-cancel", "reload" if resume else "quest"):
         tinted = name in ("wait", "stats", "inventory", "magic", "pause")

@@ -272,6 +272,35 @@ class OblivionUiReplayTest(unittest.TestCase):
                 with self.subTest(page=missing), self.assertRaisesRegex(ValueError, "change on " + missing):
                     ui._check_page_brackets(sample)
 
+    def test_video_checks_reject_wrong_legend_repeated_values_and_failed_wrap(self):
+        def sample(name, box, centered):
+            self.assertTrue(centered)
+            if name == "brightness" and not show_legend:
+                name = "resolution-focused"
+            return fault.get(name, restored.get(name, name))
+
+        restored = {"blood-restored": "blood-high", "water-restored": "water-normal",
+                    "shadow-restored": "shadow-high"}
+        with mock.patch.object(ui, "_difference", side_effect=lambda a, b: 0 if a == b else 40):
+            for profile in ui.PROFILES:
+                show_legend = profile != "standard"
+                fault = {}
+                self.assertEqual(set(ui._check_video_rows(sample, profile, False)), {"legend"})
+                self.assertEqual(set(ui._check_video_rows(sample, profile, True)),
+                                 {"legend", "blood", "water", "shadow"})
+                show_legend = not show_legend
+                with self.assertRaisesRegex(ValueError, "widescreen legend"):
+                    ui._check_video_rows(sample, profile, False)
+                show_legend = profile != "standard"
+                for option in ("blood", "water", "shadow"):
+                    with self.subTest(profile=profile, option=option):
+                        fault = {option + "-high": option + ("-normal" if option == "water" else "-low")}
+                        with self.assertRaisesRegex(ValueError, f"Indistinguishable {option}"):
+                            ui._check_video_rows(sample, profile, True)
+                        fault = {option + "-restored": "wrong"}
+                        with self.assertRaisesRegex(ValueError, f"restore {option}"):
+                            ui._check_video_rows(sample, profile, True)
+
     def test_page_checks_reject_lost_background_filter_and_tinted_avatar(self):
         # Keep the pixel checks independent of the optional image library.
         class Patch:
@@ -298,6 +327,8 @@ class OblivionUiReplayTest(unittest.TestCase):
             return 0.0 if region.name in ("reload", "wait-cancel") else 0.9
 
         def delta(left, right):
+            if right.name in ("blood-restored", "water-restored", "shadow-restored"):
+                return 0
             if (left.name, right.name) == ("texture-large", "texture-restored"):
                 return 30 if fault[0] == "texture" else 0
             if right.name in ("keys-preserved", "mouse-preserved", "keys-restored", "mouse-restored"):
@@ -504,7 +535,12 @@ class OblivionUiReplayTest(unittest.TestCase):
                         "wait", "wait-max", "wait-cancel", "stats", "inventory", "magic", "map", "journal",
                         "pause", *(("save", "save-confirm", "load", "load-confirm") if resume else ()),
                         "options", "gameplay", "video", "resolutions", "resolutions-back",
-                        "texture-large", "texture-medium", "texture-small", "texture-restored", "audio",
+                        "resolution-focused", "brightness", "texture-large", "texture-medium", "texture-small",
+                        "texture-restored",
+                        *(("blood-high", "blood-off", "blood-low", "blood-restored", "water-normal", "water-high",
+                           "water-restored", "shadow-high", "shadow-off", "shadow-low", "shadow-restored")
+                          if resume else ()),
+                        "audio",
                         "controls", "swapped", "bindings", "binding-change", "keys-swapped", "mouse", "attack",
                         "mouse-swapped", "keys-preserved", "keys-reset", "keys-cancel", "keys-restored",
                         "mouse-preserved", "mouse-restored", "gamepad", "quit")])
