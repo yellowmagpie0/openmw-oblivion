@@ -287,6 +287,23 @@ namespace Oblivion::Ui
                 return prefix + " " + Misc::StringUtils::lowerCase(be + " " + article) + " " + race + "?";
             }
 
+            std::string emptyNameMessage() const
+            {
+                const RecordLabels words{ world().getStore() };
+                if (auto message = textSetting(words.mStore, "sInvalidName"); !message.empty())
+                    return message;
+                const auto prefix = words.reply(0x1d243, "You must");
+                const std::array parts{ words.reply(0x1d243, "first"), words.reply(0x2c6d8, "enter"),
+                    recordWord(mView->string("_selectclass"), "a"), words.reply(0x89610, "valid"),
+                    recordWord(mView->string("_name"), "name") };
+                if (prefix.empty() || std::ranges::any_of(parts, [](const auto& word) { return word.empty(); }))
+                    return mNamePrompt;
+                std::string message = prefix;
+                for (const auto& word : parts)
+                    message += " " + Misc::StringUtils::lowerCase(word);
+                return message + ".";
+            }
+
             void accept()
             {
                 finishName(true);
@@ -304,7 +321,7 @@ namespace Oblivion::Ui
                 if (mData.mDraft.mName.empty())
                 {
                     Environment::get().getWindowManager()->interactiveMessageBox(
-                        mNamePrompt, { mView->string("_ok") }, false, 0);
+                        emptyNameMessage(), { mView->string("_ok") }, false, 0);
                     return;
                 }
                 if (!mReview && !confirm(raceQuestion()))
@@ -669,7 +686,13 @@ namespace Oblivion::Ui
                 mAngle = 0;
                 mDrag = -1;
                 mDirty = true;
-                show(Page::Main);
+                // Start with the first action available to the controller.
+                // Leave the highlight clear until actual input arrives.
+                mPage = Page::Main;
+                mSelected = 0;
+                mTop = 0;
+                populate();
+                redraw();
             }
 
             void open() override
