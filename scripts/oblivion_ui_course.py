@@ -18,7 +18,7 @@ import sys
 import oblivion_compat
 from oblivion_ui_observer import adapt_observer
 from oblivion_ui_regression import DEFAULT_DATA, PLAYER, SOURCE, build_scenario, digest
-from oblivion_ui_route import adapt_actions, key, quit_game, sleep, snap, wait
+from oblivion_ui_route import adapt_actions, key, press, quit_game, release, sleep, snap, wait
 import sewer_regression
 import verify_oblivion_sewer_escape as sewer_audit
 from tes4_runtime_state import load_save
@@ -91,13 +91,25 @@ def build_continue(name: str) -> dict:
     # open and close, without replaying any of the toggle inputs.
     bars = [36, 641, 130, 674]
     book = [38, 133, 420, 485]
+    prompt = [365, 258, 914, 450]
+    # Place the flag off the player arrow. Navigate the three-choice prompt
+    # in button order and remove the flag before saving the character again.
+    marker = [
+        {"type": "mouse_move_absolute", "x": 530, "y": 327}, sleep(.5),
+        press("Shift_L"), sleep(.4), {"type": "mouse_click"}, sleep(.4), release("Shift_L"),
+        changed("set-marker", "map", prompt), key("Return"), sleep(.75),
+        changed("marked", "set-marker", prompt), key("x"), sleep(.75),
+        changed("move-marker", "marked", prompt), key("Down"), sleep(.4), key("Down"), sleep(.4),
+        key("Return"), sleep(.75), changed("unmarked", "move-marker", prompt),
+    ]
     data["actions"] = [
         *opening, sleep(.5), snap("loading"), wait("TES4 UI text check: menu=hudmainmenu labels=", 325),
         sleep(4), changed("reloaded", "loading", bars, 28),
         key("F1"), wait("TES4 UI text check: menu=statsmenu labels=[1-9]"),
         sleep(2), changed("identity", "reloaded", book, 24),
         key("F4"), wait("TES4 UI text check: menu=mapmenu labels=[1-9]"),
-        sleep(2), changed("map", "identity", book), key("Tab"), sleep(.75), changed("world", "map", bars, 24),
+        sleep(2), changed("map", "identity", book), *marker,
+        key("Tab"), sleep(.75), changed("world", "unmarked", bars, 24),
         key("j"), sleep(2), changed("journal", "world", book, 24),
         key("Tab"), sleep(.75), changed("closed", "journal", bars, 24),
         key("F5"), wait("'Quicksave' is saved", 110), *quit_game("continue"),
@@ -200,6 +212,22 @@ def inspect_exterior_map(image):
     return {"outlines": outlines, "outside": outside}
 
 
+def inspect_waypoint(image, expected):
+    """Check the blue compass flag at the Shift-click position on the local map."""
+    if image.size != (1280, 720):
+        raise ValueError(f"Unexpected waypoint map size {image.size}")
+    pixels = image.convert("RGB").load()
+    blue = 0
+    for y in range(291, 342):
+        for x in range(511, 550):
+            r, g, b = pixels[x, y]
+            if b > max(r, g) + 35:
+                blue += 1
+    if (expected and blue < 50) or (not expected and blue > 10):
+        raise ValueError(f"Unexpected blue waypoint coverage ({blue} pixels, expected flag={expected})")
+    return blue
+
+
 def run_continue(out: Path, source: Path, identity: dict, observer: Path, variables):
     from PIL import Image
 
@@ -229,6 +257,9 @@ def run_continue(out: Path, source: Path, identity: dict, observer: Path, variab
         raise ValueError("Player identity, appearance, exterior cell or quest history changed on Continue")
     with Image.open(folder / "map.png") as image:
         local_map = inspect_exterior_map(image)
+    for frame in ("map", "marked", "unmarked"):
+        with Image.open(folder / f"{frame}.png") as image:
+            local_map[f"{frame}_blue"] = inspect_waypoint(image, frame == "marked")
     return {"actions": len(result["actions"]), "sha256": receipt["save_sha256"], **after,
             "load_adjustments": differences, "local_map": local_map}
 
