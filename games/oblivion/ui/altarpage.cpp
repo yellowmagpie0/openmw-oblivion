@@ -165,6 +165,8 @@ namespace Oblivion::Ui
             mEffects.push_back(*effect);
         else
             mEffects[index] = *effect;
+        if (mKind == Kind::Apparel)
+            mColumn = mEffects.empty() ? 0 : 1;
         mIndex[1] = std::clamp(index, 0, std::max(0, count(1) - 1));
         mTop[1] = std::max(mTop[1], mIndex[1] + 1 - mRows);
         refresh();
@@ -176,6 +178,10 @@ namespace Oblivion::Ui
             return;
         mColumn = column;
         mIndex[column] = index;
+        // Apparel has a single fixed effect. Selecting it in the right
+        // column removes it and restores the applicable effects on the left.
+        if (mKind == Kind::Apparel && column)
+            return revise(index, {});
         const auto code = column ? mEffects[index].mId : mChoices[index].mDesign.mCode;
         const auto it = std::ranges::find_if(mChoices, [code](const Choice& c) { return c.mDesign.mCode == code; });
         if (it == mChoices.end())
@@ -188,15 +194,8 @@ namespace Oblivion::Ui
         }
         const bool editing = target < count(1);
         auto effect = editing ? mEffects[target] : it->mDesign.initial(mKind, mSoul, mAltar.mSettings);
-        if (mKind == Kind::Apparel && !column)
-        {
-            target = 0;
-            if (!(it->mDesign.mFlags & (ESM4::MagicDesign::UseSkill | ESM4::MagicDesign::UseAttribute)))
-            {
-                revise(0, effect);
-                return;
-            }
-        }
+        if (!editing && mKind == Kind::Weapon && effect.mMagnitude)
+            effect.mMagnitude = 3;
         if (!mEditor)
             mEditor = std::make_unique<EffectEditor>(mMenus);
         mEditor->show(it->mDesign, effect, mKind, it->mLine.mName, it->mLine.mIcon, editing, mAltar.mGold,

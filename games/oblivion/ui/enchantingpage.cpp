@@ -40,7 +40,7 @@ namespace Oblivion::Ui
                     }
                     mEffects = mStone.forItem(mKind);
                 }
-                else if (mItem.isEmpty())
+                else if (!editable() || (mKind == Kind::Apparel && !mEffects.empty()))
                     mChoices.clear();
                 else
                     AltarPage::populate();
@@ -140,7 +140,7 @@ namespace Oblivion::Ui
                     setSlot("ench_soulgem_rect", "ench_soulgem_icon", mMaterial);
                     mView->set("ench_soulgem_rect", "user1", mSoul > 0 ? mSoul : -1);
                     const bool weapon = mKind == Kind::Weapon;
-                    mView->set("ench_soul_cost_icon", "visible", mQuote ? 2 : 1);
+                    mView->set("ench_soul_cost_icon", "visible", mQuote || (editable() && !weapon) ? 2 : 1);
                     mView->set("ench_soul_cost_icon", "user0", weapon
                         ? std::to_string(mQuote ? mQuote->mCost : 0) : mView->string("_constant_effect"));
                     mView->set("ench_soul_cost_icon", "user1", mQuote && !mQuote->mAffordableCharge ? 2 : 1);

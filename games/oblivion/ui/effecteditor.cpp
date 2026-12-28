@@ -222,7 +222,7 @@ namespace Oblivion::Ui
                             mView->set("effset_skill_layout", "user0", skill.mName);
                 mView->set("effset_range_layout", "user0", mRanges.at(mEffect.mRange));
                 mView->set("effset_magnitude_layout", "user2", mView->string("_magnitude"));
-                mView->set("effset_area_layout", "user0", std::to_string(mEffect.mArea));
+                mView->set("effset_area_layout", "user0", mEffect.mArea ? std::to_string(mEffect.mArea) : "-");
                 const auto quote = mQuote(mEffect);
                 const auto& menu = "effectsettingmenu";
                 if (mKind == Kind::Apparel)
