@@ -10,6 +10,7 @@
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/inventorywindow.hpp>
+#include <apps/openmw/mwrender/camera.hpp>
 #include <apps/openmw/mwrender/characterpreview.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadrace.hpp>
@@ -28,6 +29,8 @@
 #include <array>
 #include <cmath>
 #include <deque>
+#include <numbers>
+#include <optional>
 
 namespace Oblivion::Ui
 {
@@ -88,6 +91,17 @@ namespace Oblivion::Ui
             int mSelected = 0;
             int mDrag = -1;
             bool mEditing = false;
+            std::optional<float> mPreviousYaw;
+
+            void restoreView()
+            {
+                if (mPreviousYaw)
+                {
+                    if (auto* camera = world().getCamera())
+                        camera->setExtraYaw(*mPreviousYaw);
+                    mPreviousYaw.reset();
+                }
+            }
 
             static MWWorld::World& world() { return dynamic_cast<MWWorld::World&>(*Environment::get().getWorld()); }
 
@@ -699,11 +713,22 @@ namespace Oblivion::Ui
             {
                 if (mReview)
                     start();
+                // Face the player from the front while rendering the
+                // portrait. Leave player rotation and the saved view alone.
+                if (!mReview && !mPreviousYaw)
+                {
+                    if (auto* camera = world().getCamera())
+                    {
+                        mPreviousYaw = camera->getExtraYaw();
+                        camera->setExtraYaw(*mPreviousYaw + std::numbers::pi_v<float>);
+                    }
+                }
                 Panel::open();
             }
 
             void clear() override
             {
+                restoreView();
                 finishName(false);
                 releasePreview();
                 mEntries.clear();
@@ -715,6 +740,7 @@ namespace Oblivion::Ui
 
             void close() override
             {
+                restoreView();
                 finishName(false);
                 if (mName)
                     mName->setVisible(false);
@@ -725,6 +751,20 @@ namespace Oblivion::Ui
 
             void update(float) override
             {
+                // Camera scripts clear the transient look offsets each
+                // frame. Project the reversed view through the centre of
+                // the portrait area to allow for the left-hand panel.
+                if (mPreviousYaw && mHost->getInheritedVisible())
+                {
+                    auto* camera = world().getCamera();
+                    auto* viewer = world().getRuntimeViewer();
+                    if (camera && viewer && viewer->getCamera())
+                    {
+                        const auto focal = viewer->getCamera()->getProjectionMatrix()(0, 0) * mHost->getWidth();
+                        const float angle = std::atan2(mView->bounds("race_background").right(), focal);
+                        camera->setExtraYaw(*mPreviousYaw + std::numbers::pi_v<float> + angle);
+                    }
+                }
                 if (mEditing && MyGUI::InputManager::getInstance().getKeyFocusWidget() != mNameField)
                     finishName(true);
                 if (mDirty && mHost->getInheritedVisible())
