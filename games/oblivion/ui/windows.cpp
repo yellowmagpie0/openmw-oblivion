@@ -717,6 +717,26 @@ namespace Oblivion
                 }
             }
             result.emplace("Interface:Autosaving", autosave.empty() ? menu.string("_save") : autosave);
+            const auto quick = words.book(0x6a835, "quick");
+            auto quicksave = Ui::textSetting(store, "sQuickSaving");
+            if (quicksave.empty() && !quick.empty() && !saving.empty())
+                quicksave = quick + Misc::StringUtils::lowerCase(saving) + "...";
+            result.emplace("Interface:Quicksaving", quicksave.empty() ? menu.string("_save") : quicksave);
+            const auto denial = words.book(0xc56d9, "You can't");
+            const auto condition = words.book(0x8dcca, "while the");
+            const auto subject = words.book(0x552c9, "game is");
+            const auto paused = menu.string("_paused");
+            for (const auto& [id, action] : { std::pair{ "Interface:QuicksavePaused", "_save" },
+                     { "Interface:QuickloadPaused", "_load" } })
+            {
+                auto warning = paused;
+                const auto verb = menu.string(action);
+                if (!quick.empty() && !verb.empty() && !denial.empty() && !condition.empty()
+                    && !subject.empty() && !paused.empty())
+                    warning = denial + " " + quick + Misc::StringUtils::lowerCase(verb + " " + condition
+                        + " " + subject + " " + paused) + ".";
+                result.emplace(id, std::move(warning));
+            }
             if (const auto used = Ui::recordWord(Ui::textSetting(store, "sVarlaStoneMessage"), "used"); !used.empty())
                 result.emplace("Interface:ItemUsed", Misc::StringUtils::lowerCase(used));
             auto increased = Ui::textSetting(store, "sSkillIncreased");

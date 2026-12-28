@@ -20,6 +20,8 @@ namespace Oblivion
 
     public:
         using MWState::StateManager::StateManager;
+        void quickSave(std::string name = "Quicksave") override;
+        void quickLoad() override;
     };
 }
 

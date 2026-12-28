@@ -33,6 +33,37 @@
 
 namespace Oblivion
 {
+    void StateManager::quickSave(std::string name)
+    {
+        // Sleep, Wait and travel autosaves have their own timing. The
+        // pause restriction only applies to the player's shortcut.
+        if (name == "Quicksave")
+        {
+            if (getState() != State_Running)
+                return;
+            const auto windows = MWBase::Environment::get().getWindowManager();
+            const bool paused = windows->isGuiMode();
+            const auto key = paused ? "Interface:QuicksavePaused" : "Interface:Quicksaving";
+            if (const auto label = windows->getGameSettingString(key, {}); !label.empty())
+                windows->messageBox(label, MWGui::ShowInDialogueMode_Never);
+            if (paused)
+                return;
+        }
+        MWState::StateManager::quickSave(std::move(name));
+    }
+
+    void StateManager::quickLoad()
+    {
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        if (getState() == State_Running && windows->isGuiMode())
+        {
+            if (const auto label = windows->getGameSettingString("Interface:QuickloadPaused", {}); !label.empty())
+                windows->messageBox(label, MWGui::ShowInDialogueMode_Never);
+            return;
+        }
+        MWState::StateManager::quickLoad();
+    }
+
     void StateManager::openSave(ESM::ESMReader& reader, const std::filesystem::path& path)
     {
         reader.open(MWState::openSaveSnapshot(path), path);
