@@ -2,7 +2,6 @@
 #include "inventorypage.hpp"
 #include "itemselector.hpp"
 #include "modewindow.hpp"
-#include "recordlabels.hpp"
 #include "textentry.hpp"
 
 #include <games/oblivion/audio/menusound.hpp>
@@ -199,11 +198,8 @@ namespace Oblivion::Ui
 
             void open() override
             {
-                mNamePrompt = mView->string("_name");
-                const auto name = recordWord(mNamePrompt, "Name");
-                const auto potion = RecordLabels{ world().getStore() }.book(0x6a801, "Potion");
-                if (!name.empty() && !potion.empty())
-                    mNamePrompt = name + " " + potion;
+                mNamePrompt = Environment::get().getWindowManager()->getGameSettingString(
+                    "Interface:NamePotion", mView->string("_name"));
                 populate();
                 Panel::open();
                 focus(mFocus);

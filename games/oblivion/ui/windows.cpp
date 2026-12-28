@@ -792,6 +792,12 @@ namespace Oblivion
             const auto you = words.hint(0x6aae8, "You");
             const auto created = words.book(0x24590, "have created a");
             const auto potion = words.book(0x6a801, "Potion");
+            const auto namePrompt = menu.string("_name");
+            const auto nameWord = Ui::recordWord(namePrompt, "Name");
+            result.emplace("Interface:NamePotion",
+                nameWord.empty() || potion.empty() ? namePrompt : nameWord + " " + potion);
+            result.emplace("Interface:AddIngredient", menu.string("_addingredient"));
+            result.emplace("Interface:AlchemyEffects", menu.string("_effects"));
             const auto fresh = menu.string("_new");
             if (!you.empty() && !created.empty() && !fresh.empty())
             {

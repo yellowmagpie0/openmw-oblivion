@@ -646,7 +646,8 @@ std::string MWMechanics::Alchemy::suggestPotionName()
     if (effects.empty())
         return {};
 
-    if (const auto* match = recipe()) return match->mName;
+    if (const auto* match = recipe())
+        return match->mDescribe(match->mEffect, false);
 
     return effects.begin()->toString();
 }
@@ -654,7 +655,7 @@ std::string MWMechanics::Alchemy::suggestPotionName()
 std::string MWMechanics::Alchemy::recipeDescription() const
 {
     const auto* match = recipe();
-    return match ? match->mDescription : std::string{};
+    return match ? match->mDescribe(match->mEffect, true) : std::string{};
 }
 
 std::vector<std::string> MWMechanics::Alchemy::effectsDescription(

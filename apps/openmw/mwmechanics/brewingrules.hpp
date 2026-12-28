@@ -10,7 +10,7 @@ namespace MWMechanics
     {
         ESM::ENAMstruct mEffect;
         int mValue;
-        std::string mName, mDescription;
+        std::string (*mDescribe)(const ESM::ENAMstruct&, bool detailed);
         void (*mConfigure)(ESM::Potion&);
     };
 

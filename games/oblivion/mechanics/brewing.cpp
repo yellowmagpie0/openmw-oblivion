@@ -2,6 +2,8 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "brewing.hpp"
+#include "spellrules.hpp"
+#include <games/oblivion/ui/effecttext.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwmechanics/brewingrules.hpp>
@@ -11,8 +13,6 @@
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm4/alchemy.hpp>
 #include <components/esm4/loadingr.hpp>
-
-#include <format>
 
 namespace Oblivion
 {
@@ -54,8 +54,23 @@ namespace Oblivion
                 effect.mDuration = ESM4::NoviceAlchemyPoison::Duration;
                 effect.mMagnMin = effect.mMagnMax = ESM4::NoviceAlchemyPoison::Magnitude;
                 result.mValue = ESM4::NoviceAlchemyPoison::Value;
-                result.mName = "Damage Health";
-                result.mDescription = std::format("Damage Health {} pt for {}s", effect.mMagnMin, effect.mDuration);
+                result.mDescribe = [](const ESM::ENAMstruct& recipe, bool detailed) {
+                    // Recipes are static. Their text belongs to the currently loaded master and its overrides.
+                    auto& game = *MWBase::Environment::get().getWorld();
+                    const auto& store = game.getStore();
+                    constexpr auto code = ESM::fourCC("DGHE");
+                    const auto* definition = MWWorld::SpellRules::ingredientEffectDefinition(store, code);
+                    if (!definition)
+                        return std::string();
+                    if (!detailed)
+                        return definition->mFullName;
+                    ESM4::SpellEffect damage;
+                    damage.mId = code;
+                    damage.mActorValue = ESM4::AV::Health;
+                    damage.mMagnitude = recipe.mMagnMin;
+                    damage.mDuration = recipe.mDuration;
+                    return Ui::effectLabels(game)->describe(store, *definition, damage, false);
+                };
                 result.mConfigure = [](ESM::Potion& potion) {
                     potion.mData.mFlags = ESM::Potion::OblivionPoison;
                     potion.mModel = "Clutter/Potions/PotionPoison.nif";
@@ -71,16 +86,16 @@ namespace Oblivion
             switch (result)
             {
                 case MWMechanics::Alchemy::Result_Success:
-                    return "Poison created.";
+                    return "#{Interface:PotionCreated}";
                 case MWMechanics::Alchemy::Result_NoName:
-                    return "Enter a name for the poison.";
+                    return "#{Interface:NamePotion}";
                 case MWMechanics::Alchemy::Result_NoMortarAndPestle:
-                    return "You need a mortar and pestle.";
+                    return "#{sNoMortor}";
                 case MWMechanics::Alchemy::Result_LessThanTwoIngredients:
-                    return "Select two ingredients.";
+                    return "#{Interface:AddIngredient}";
                 case MWMechanics::Alchemy::Result_NoEffects:
                 case MWMechanics::Alchemy::Result_RandomFailure:
-                    return "Those ingredients cannot currently be brewed together.";
+                    return "#{Interface:AlchemyEffects}: #{Interface:None}";
             }
             return {};
         }
