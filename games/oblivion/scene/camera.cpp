@@ -59,7 +59,7 @@ namespace MWRender
         MWBase::World* world = MWBase::Environment::get().getWorld();
         const auto* physics = world->getRayCasting();
         const osg::Vec3f up(0.f, 0.f, 1.f);
-        const auto portrait = [&](osg::Vec3f direction, float distance) {
+        const auto portrait = [&](osg::Vec3f direction, float distance, float focusHeight) {
             direction.normalize();
             osg::Vec3f eye = head + direction * distance;
             const auto obstacle = physics->castSphere(head, eye, 5.f, mCollisionType);
@@ -68,8 +68,7 @@ namespace MWRender
             if ((eye - head) * direction < distance * 0.6f
                 || physics->castRay(head, eye, { speaker, mTrackingPtr }, {}, MWPhysics::CollisionType_Actor).mHit)
                 return false;
-            // Leave the lower half of the frame for the response pane.
-            const osg::Vec3f focus = head - up * ((eye - head).length() * 0.14f);
+            const osg::Vec3f focus = head + up * focusHeight;
             mDialogueView = osg::Matrixf::lookAt(eye, focus, up);
             return true;
         };
@@ -83,14 +82,16 @@ namespace MWRender
             face.z() = 0.f;
             if (face.normalize() > 0.15f)
                 for (const float height : { 0.4f, 0.85f, 1.5f })
-                    if (portrait(face + up * height, 42.f))
+                    if (portrait(face + up * height, 42.f, -6.f))
                         return;
         }
-        const float distance = std::clamp((head.z() - position.pos[2]) * 0.36f, 27.f, 44.f);
+        // The head bone is near the jaw. Aim just above it to leave
+        // room for hair and helmets while keeping subtitles off the face.
+        const float distance = Oblivion::dialoguePortraitDistance(head.z() - position.pos[2], mProjectionMatrix(1, 1));
         const osg::Vec3f side(front.y(), -front.x(), 0.f);
         const float nearSide = side * toPlayer >= 0.f ? 1.f : -1.f;
         for (const float angle : { 0.f, nearSide * 0.65f, -nearSide * 0.65f })
-            if (portrait(front * std::cos(angle) + side * std::sin(angle) + up * (2.f / distance), distance))
+            if (portrait(front * std::cos(angle) + side * std::sin(angle) + up * (2.f / distance), distance, 1.5f))
                 return;
     }
 }

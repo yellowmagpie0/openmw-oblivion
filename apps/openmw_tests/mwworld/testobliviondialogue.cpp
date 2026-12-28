@@ -332,6 +332,18 @@ TEST(OblivionDialogueMenu, CloseGreetingsNeedRoomEvenWhenFacingThePlayer)
     EXPECT_TRUE(needsDialoguePortrait(80.f, true, 1.f, 60.f));
 }
 
+TEST(OblivionDialogueMenu, PortraitKeepsFaceSizeAcrossFieldsOfViewAndSeatedGreetings)
+{
+    using Oblivion::dialoguePortraitDistance;
+    constexpr float height = 112.f;
+    const auto distance = dialoguePortraitDistance(height, 1.3f);
+    EXPECT_NEAR(distance, 27.7f, 0.1f);
+    EXPECT_NEAR(dialoguePortraitDistance(height, 2.f) / 2.f, distance / 1.3f, 0.01f);
+    EXPECT_NEAR(dialoguePortraitDistance(70.f, 1.3f), distance, 2.f);
+    EXPECT_EQ(dialoguePortraitDistance(70.f, 0.5f), 22.f);
+    EXPECT_EQ(dialoguePortraitDistance(124.f, 5.f), 62.f);
+}
+
 TEST(OblivionDialogueMenu, ScriptCrimeGoldCommandsRouteActorBountyAndPreserveFractionalDeltaAcrossSave)
 {
     for (bool shifted : {false, true})
