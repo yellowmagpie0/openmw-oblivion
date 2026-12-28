@@ -227,18 +227,7 @@ namespace MWWorld
         auto* world = env.getWorldOrNull();
         if (!world || world->getGameProfile() != ESM::GameProfile::Oblivion || store.getPtr() != world->getPlayerPtr())
             return;
-        if (auto* windows = env.getWindowManagerOrNull())
-        {
-            const std::string_view name = item.getClass().getName(item);
-            if (name.empty())
-                return;
-            const auto count = std::abs(static_cast<std::int64_t>(delta));
-            std::string text(name);
-            if (count > 1)
-                text += " (" + std::to_string(count) + ")";
-            text += delta > 0 ? " #{sAddItemtoInventory}" : " #{sAddItemtoInventoryText}";
-            windows->showHudEvent(delta > 0 ? MWGui::HudEventKind::Gain : MWGui::HudEventKind::Loss, std::move(text));
-        }
+        Oblivion::notifyItemChange(item, delta);
     }
 
     std::int32_t oblivionInventoryItemCount(const ContainerStore& inventory, const ESM::RefId& item)

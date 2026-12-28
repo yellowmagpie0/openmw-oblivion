@@ -868,10 +868,11 @@ namespace MWGui
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
         const auto* message
             = mRuntime->mMessageBoxManager ? mRuntime->mMessageBoxManager->getInteractiveMessageBox() : nullptr;
-        const bool hideMessages = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu));
-        // The quest parchment replaces the status bars. Short notices
-        // such as a scripted autosave can still use the upper left corner.
-        const bool hideHud = hideMessages || (mMenuAssets && message && message->isNotification());
+        // Quest and pause menus replace the status bars. Short notices
+        // still use the upper left corner until returning to the title.
+        const bool hideMessages = mRuntime->mShowingBlockingModal || mainmenucover;
+        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu)
+            || (message && message->isNotification()));
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
             mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideMessages);
@@ -1094,6 +1095,12 @@ namespace MWGui
             mRuntime->mMessageBoxManager->showSubtitle(text, duration, fromMenu);
     }
 
+    void WindowManager::queueHudNotice(std::string text, std::string icon)
+    {
+        if (mMenuAssets && mRuntime && mRuntime->mMessageBoxManager)
+            mRuntime->mMessageBoxManager->queueHudNotice(std::move(text), std::move(icon));
+    }
+
     void WindowManager::queueGameNotification(GameNotification notice)
     {
         if (mRuntime && mRuntime->mMessageBoxManager)
@@ -1102,8 +1109,8 @@ namespace MWGui
 
     void WindowManager::showHudEvent(HudEventKind kind, std::string text)
     {
-        if (mMenuAssets && mRuntime && mRuntime->mMessageBoxManager)
-            mRuntime->mMessageBoxManager->createMessageBox(text);
+        if (mMenuAssets)
+            queueHudNotice(std::move(text), {});
         else if (mRuntime && mRuntime->mHud)
             mRuntime->mHud->addEvent(kind, std::move(text));
     }

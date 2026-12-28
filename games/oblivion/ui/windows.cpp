@@ -28,6 +28,9 @@
 #include <components/debug/debuglog.hpp>
 #include <components/l10n/manager.hpp>
 #include <components/resource/resourcesystem.hpp>
+#include <components/vfs/manager.hpp>
+#include <components/misc/resourcehelpers.hpp>
+#include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
@@ -147,6 +150,32 @@ namespace Oblivion
         auto* manager = MWBase::Environment::get().getWindowManagerOrNull();
         if (auto* windows = dynamic_cast<MWGui::WindowManager*>(manager))
             windows->showSubtitle(text, static_cast<float>(duration), fromMenu);
+    }
+
+    void notifyItemChange(const MWWorld::ConstPtr& item, int delta)
+    {
+        auto& env = MWBase::Environment::get();
+        auto* windows = dynamic_cast<MWGui::WindowManager*>(env.getWindowManagerOrNull());
+        if (!windows)
+            return;
+        const auto& cls = item.getClass();
+        std::string text(cls.getName(item));
+        if (text.empty())
+            return;
+        const auto count = std::abs(static_cast<std::int64_t>(delta));
+        if (count > 1)
+            text += " (" + std::to_string(count) + ")";
+        text += delta > 0 ? " #{sAddItemtoInventory}" : " #{sAddItemtoInventoryText}";
+
+        std::string icon;
+        if (const auto original = cls.getInventoryIcon(item); !original.empty())
+        {
+            const auto& vfs = *env.getResourceSystem()->getVFS();
+            const auto path = Misc::ResourceHelpers::correctIconPath(original, vfs);
+            if (vfs.exists(path))
+                icon = path.value();
+        }
+        windows->queueHudNotice(std::move(text), std::move(icon));
     }
 
     void notifySkillChange(const ESM4::Skill& skill, int before, int after)

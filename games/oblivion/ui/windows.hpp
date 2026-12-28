@@ -8,7 +8,7 @@
 
 namespace MWGui { class WindowManager; struct ContainerRules; struct PresentationRules; struct TradeRules; struct DialogueRules; struct ConsoleRules; }
 namespace ESM { class RefId; struct FormKey; }
-namespace MWWorld { class ESMStore; class World; }
+namespace MWWorld { class ConstPtr; class ESMStore; class World; }
 namespace ESM4 { struct Quest; struct RuntimeQuestJournalStage; struct Skill; }
 
 namespace Oblivion
@@ -22,6 +22,7 @@ namespace Oblivion
     std::string actionBindingName(int action, bool controller);
     void expandActionNames(std::string& body);
     void notifySkillChange(const ESM4::Skill& skill, int before, int after);
+    void notifyItemChange(const MWWorld::ConstPtr& item, int delta);
     void notifyLevelReady(int nextLevel);
     void notifyUsedKey(const MWWorld::ESMStore& store, const ESM::RefId& key, bool door);
     void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest);

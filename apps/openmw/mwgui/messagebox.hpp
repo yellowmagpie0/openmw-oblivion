@@ -4,6 +4,7 @@
 #include <deque>
 #include <functional>
 #include <memory>
+#include <string>
 
 #include <MyGUI_KeyCode.h>
 
@@ -47,7 +48,8 @@ namespace MWGui
         ~MessageBoxManager();
         void onFrame(float frameDuration);
         void showSubtitle(std::string_view text, float duration, bool fromMenu);
-        void createMessageBox(std::string_view message, bool stat = false);
+        void queueHudNotice(std::string message, std::string icon);
+        void createMessageBox(std::string_view message, bool stat = false, std::string_view icon = {});
         void removeStaticMessageBox();
         bool createInteractiveMessageBox(std::string_view message, const std::vector<std::string>& buttons,
             bool immediate = false, int defaultFocus = -1);
@@ -86,6 +88,12 @@ namespace MWGui
 
     private:
         MenuFactory mMenus;
+        struct HudNotice
+        {
+            std::string mMessage;
+            std::string mIcon;
+        };
+        std::deque<HudNotice> mHudNotices;
         std::deque<GameNotification> mNotifications;
         std::unique_ptr<MessageBox> mSubtitle;
         bool mSubtitleFromMenu = false;
@@ -100,7 +108,8 @@ namespace MWGui
     class MessageBox : public Layout
     {
     public:
-        MessageBox(MessageBoxManager& parMessageBoxManager, std::string_view message, bool subtitle = false);
+        MessageBox(MessageBoxManager& parMessageBoxManager, std::string_view message, bool subtitle = false,
+            std::string_view icon = {});
         const std::string& getMessage() { return mMessage; }
         int getHeight();
         void update(int height, bool serviceReply = false);
