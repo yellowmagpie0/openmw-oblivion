@@ -4,6 +4,44 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Saves, controls, maps and character sheet
+
+The regular `broad472` inventories matched all 3,548 component and 2,564
+engine cases with no failures or skips. The configuration marker
+`revision472` is `5d82724c58`. The `pc48` executable and resources report
+`d5f8334543`, including the intervening replay change. `saneng472` at
+`5d82724c58` passed 2,564 engine tests with ASan, UBSan and leak detection.
+`py472` passed 1,069 tests. `mwtests472` passed the Morrowind boot, menu,
+magic, rest and wait recordings.
+
+* `dlc472/verification.json` passed eight scenarios at each of the three
+  display settings with the ten installed plugins. `replay472` passed
+  seven per size with the master alone at 1280×720 and 960×720. The
+  1280×800 run captured a stale frame while typing the name. After
+  `7cdfaa0961` waited for a visible change in that region, `replay498`
+  passed all seven scaled scenarios on the same executable.
+* `r485b/wide/slots` checked two new slots, overwrite, delete, load,
+  the pause receipt and untinted scene previews in a disposable profile.
+  `r495/wide` and `r500/scaled` ran Continue, controller and keyboard
+  navigation with the input and map changes. The prison atlas showed the
+  three expected district markers. `unit501` passed eleven focused engine
+  cases covering quest guidance and profile bindings. These runs used
+  incrementally linked candidates after `pc48`.
+* `native502` recorded the installed game's character sheet, hovered Blade
+  row and statistics pages in an isolated offline profile. The game quit
+  normally and the four source hashes in `rechecked` matched. The focused
+  tests in `r503`, `r504` and `r505` checked the square skill artwork, the
+  two details below the illustration, grouped statistics and scrolling.
+  `r509` supplied five faction ranks through a private probe and exercised
+  the first, last and intervening guild rows.
+* `escape479` reached the descent before a patrol displaced the player.
+  `escape497` started at the preceding save and reached Natural Caverns.
+  The sound-enabled run `escape499` stopped at the east tunnel because the
+  first waypoint was already reached when the observer became ready.
+  With `e1fd52260e`, `escape510` replayed the same starting position,
+  reached the second waypoint, confirmed both patrol deaths, entered
+  Natural Caverns and saved. It was stopped at the next encounter.
+
 ## Title and character editor checkpoint
 
 The `pc46` executable and resources identify `3025b2e688`. The

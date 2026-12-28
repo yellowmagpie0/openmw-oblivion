@@ -16,7 +16,8 @@ stats, inventory, magic and map. J opens the journal. Hold a number from
 1 to 8 in inventory or magic to assign a quick key. Right-click either
 map to place, move or remove the saved blue waypoint.
 
-Oblivion saves its bindings in `input_oblivion_v3.xml`. Existing
+Oblivion saves its bindings in `input_oblivion_v3.xml`. Keys, Mouse and
+Joystick mappings can be changed and reset separately. Existing
 `input_v3.xml` and legacy `input_v2.xml` files belong to Morrowind. On
 a controller, B opens the player menu. Use shoulders to cycle pages,
 the D-pad to move between tabs and rows, and Y for hotkey assignment.
@@ -62,7 +63,9 @@ to the installed Data directory for archive-backed component tests.
   and cancelling a running wait. It checks the saved clock, HUD and page
   regions at 1280×720, 960×720 and 1280×800 with 1.25 UI scaling. Add
   `--character-editor` to exercise both sexes of the ten playable races,
-  descriptions, sliders, previews and undo at each size. Use
+  descriptions, sliders, previews and undo at each size. Add
+  `--save-actions` to create, overwrite, delete and load numbered slots
+  in a disposable profile, checking the feedback and previews. Use
   `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
@@ -83,7 +86,7 @@ to the installed Data directory for archive-backed component tests.
   `--prepare-only` to validate the recording without launching the game.
 * [Earlier evidence](M19-UI-EVIDENCE.md) records the original comparisons,
   targeted service, character, combat and quest runs, Morrowind regression
-  results and verified inventories. `audit323.json` observed all 51 installed
+  results and verified inventories. `audit436.json` observed all 51 installed
   names at each size. This counts distinct visible layouts. Test the
   individual states and actions separately.
 
@@ -97,17 +100,16 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The paired build at `3025b2e688` passed all 3,545 component and 2,564
-engine tests, five Morrowind recordings and 18 Oblivion UI scenarios.
-The [evidence archive](M19-UI-EVIDENCE.md) distinguishes sanitizer
-revisions and the 51-layout audit at each size. Recheck these gates after
-the title, save menu and character editor changes.
+The [evidence archive](M19-UI-EVIDENCE.md) records 3,548 component tests,
+2,564 engine tests, five Morrowind recordings and the title, controller,
+save and character editor runs. Recheck the inventories and both UI
+sweeps after the control, map and character sheet changes.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial
 100, Deliver the Amulet 20 and Charactergen 88. `verification379`
 checked Continue on schema 136. The [replay evidence](M19-UI-EVIDENCE.md)
-covers the pillar, the obstructed cavern shot, the escort passage and
-the grate jump. Keep the
-continuous run open until one unassisted process reaches the exterior,
+covers the pillar, lower patrol, obstructed cavern shot, escort passage
+and grate jump. Keep the continuous run open until one unassisted
+process reaches the exterior,
 quits and passes a separate Continue.
