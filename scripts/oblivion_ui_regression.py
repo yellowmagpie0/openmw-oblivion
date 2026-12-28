@@ -785,6 +785,8 @@ def build_controller_scenario(profile: str) -> dict:
     run = build_scenario(profile, True)
     actions = _resume_actions()
     press = _controller_input(run, actions)
+    press("leftstick", "sneaking", 1.7)
+    press("leftstick", "standing", 1.7)
     press("b", "inventory", 5)
     press("y", "wheel")
     press("dpad_right", "slot")
@@ -839,6 +841,7 @@ def build_controller_scenario(profile: str) -> dict:
     run["name"] = f"oblivion-ui-{profile}-controller"
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
     run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, "Quitting peacefully",
+                           "TES4 UI text check: menu=hudreticle labels=0 images=2 ",
                            *text_checks("quickkeysmenu", "pausemenu", "optionsmenu", "xcontrolsmenu",
                                         "controlsmenu", "messagemenu")]
     return run
@@ -1190,6 +1193,30 @@ def inspect_naming(folder: Path, profile: str) -> dict:
     return results
 
 
+def _check_prison_reticle(crop):
+    # The prison wall is dark grey. Look for the gold outer edges of
+    # the eye, separately from the crosshair that stays in its center.
+    def gold(name, box):
+        region = crop(name, box, True)
+        count = 0
+        for y in range(region.height):
+            for x in range(region.width):
+                r, g, b = region.getpixel((x, y))
+                count += r > 30 and r > g and r - b > 12 and g - b > 4
+        return round(count / (region.width * region.height), 3)
+
+    result = {}
+    for name in ("sneaking", "standing"):
+        left = gold(name, (-28, 467, -18, 495))
+        right = gold(name, (18, 467, 31, 495))
+        center = gold(name, (-5, 476, 6, 485))
+        result[name] = (left, right, center)
+        eye_matches = min(left, right) >= .06 if name == "sneaking" else max(left, right) <= .03
+        if center < .15 or not eye_matches:
+            raise ValueError(f"Unexpected prison reticle {result}")
+    return result
+
+
 def inspect_controller(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
     width, height, _ = PROFILES[profile]
@@ -1203,6 +1230,7 @@ def inspect_controller(folder: Path, profile: str) -> dict:
         results[name] = round(value, 2)
 
     changed("wheel-selection", "wheel", "slot", (right - 337, 321, right - 227, 426), False)
+    results["reticle"] = _check_prison_reticle(crop)
     changed("stick-wheel", "slot", "diagonal", (right - 410, 506, right - 305, 607), False)
     # This character owns apparel only. Moving to Weapons must clear
     # the first rows on the page, even with an invisible cursor.

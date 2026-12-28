@@ -202,6 +202,24 @@ class OblivionUiReplayTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "starting spell"):
                     ui._check_starting_spell(crop, resume)
 
+    def test_stealth_eye_toggles_around_a_persistent_crosshair(self):
+        visible = {"sneaking": {-28, 18, -5}, "standing": {-5}}
+
+        def sample(name, box, centered):
+            self.assertTrue(centered)
+            tile = mock.Mock(width=1, height=1)
+            tile.getpixel.return_value = (75, 60, 20) if box[0] in visible[name] else (20, 20, 20)
+            return tile
+
+        self.assertEqual(ui._check_prison_reticle(sample), {"sneaking": (1, 1, 1), "standing": (0, 0, 1)})
+        for name in visible:
+            for x in (-28, 18, -5):
+                with self.subTest(frame=name, edge=x):
+                    visible[name] ^= {x}
+                    with self.assertRaisesRegex(ValueError, "prison reticle"):
+                        ui._check_prison_reticle(sample)
+                    visible[name] ^= {x}
+
     def test_prison_compass_requires_east_and_southeast_in_order(self):
         class Strip:
             width = 10
@@ -408,11 +426,13 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertTrue(all(a["capture"] == "xvfb" for a in events if a["type"] == "screenshot"))
             screens = [a["name"] for a in events if a["type"] == "screenshot"]
             self.assertEqual(screens, [name + ".png" for name in (
-                "inventory", "wheel", "slot", "diagonal", "stick-tab", "magic", "map", "atlas", "place", "province",
+                "sneaking", "standing", "inventory", "wheel", "slot", "diagonal", "stick-tab",
+                "magic", "map", "atlas", "place", "province",
                 "set-marker", "landmark", "change-marker", "removed-marker", "stats", "attribute", "athletics", "blade",
                 "pause", "options", "controller",
                 "changed", "buttons", "detect", "remapped", "confirm", "defaults", "scroll", "keyboard")])
             previous = {a["name"]: events[i - 1]["value"] for i, a in enumerate(events) if a["type"] == "screenshot"}
+            self.assertEqual([previous["sneaking.png"], previous["standing.png"]], ["leftstick", "leftstick"])
             self.assertEqual([previous[x + ".png"] for x in ("set-marker", "landmark", "change-marker", "removed-marker")],
                              ["x", "a", "x", "a"])
             self.assertEqual([previous[x + ".png"] for x in ("detect", "remapped", "confirm", "defaults", "keyboard")],
