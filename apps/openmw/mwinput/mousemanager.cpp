@@ -159,9 +159,12 @@ namespace MWInput
     {
         MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
         input->setJoystickLastUsed(false);
-        bool guiMode = false;
+        const bool detecting = mBindingsManager->isDetectingBindingState();
+        bool guiMode = detecting;
 
-        if (id == SDL_BUTTON_LEFT || id == SDL_BUTTON_RIGHT) // MyGUI only uses these mouse events
+        // Binding detection consumes the matching release. Sending just
+        // the press to MyGUI would leave its mouse capture on the blocker.
+        if ((id == SDL_BUTTON_LEFT || id == SDL_BUTTON_RIGHT) && !detecting)
         {
             guiMode = MWBase::Environment::get().getWindowManager()->isGuiMode();
             guiMode = MyGUI::InputManager::getInstance().injectMousePress(static_cast<int>(mGuiCursorX),
