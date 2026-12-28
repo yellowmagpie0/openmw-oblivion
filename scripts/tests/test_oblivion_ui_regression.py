@@ -138,10 +138,17 @@ class OblivionUiReplayTest(unittest.TestCase):
         def delta(left, right):
             if (left.name, right.name) == ("texture-large", "texture-restored"):
                 return 30 if fault[0] == "texture" else 0
+            if right.name in ("keys-preserved", "mouse-preserved", "keys-restored", "mouse-restored"):
+                return 30 if right.name == fault[0] else 0
+            if (left.name, right.name) == ("keys-swapped", "keys-cancel"):
+                return 30 if fault[0] == "keys-cancel" else 0
             return 30
 
         for fault, failure in ((("stats", 24), "stats background tint"),
                                (("texture", 354), "Texture size did not wrap"),
+                               (("keys-preserved", 276), "Binding did not match keys-swapped"),
+                               (("keys-cancel", 276), "Cancelling the reset changed"),
+                               (("mouse-restored", 537), "Binding did not match attack"),
                                (("wait-cancel", 24), "wait-cancel background tint"),
                                (("pause", 859), "HUD still visible under pause"),
                                (("inventory", 288), "character preview on inventory")):
@@ -330,7 +337,9 @@ class OblivionUiReplayTest(unittest.TestCase):
                         "pause", *(("save", "save-confirm", "load", "load-confirm") if resume else ()),
                         "options", "gameplay", "video", "resolutions", "resolutions-back",
                         "texture-large", "texture-medium", "texture-small", "texture-restored", "audio",
-                        "controls", "swapped", "bindings", "gamepad", "quit")])
+                        "controls", "swapped", "bindings", "binding-change", "keys-swapped", "mouse", "attack",
+                        "mouse-swapped", "keys-preserved", "keys-reset", "keys-cancel", "keys-restored",
+                        "mouse-preserved", "mouse-restored", "gamepad", "quit")])
                     self.assertIn("Quitting peacefully", run["expected_log"])
 
     def test_downloads_only_for_installed_plugins_and_checked_on_return(self):

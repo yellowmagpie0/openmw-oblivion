@@ -292,6 +292,36 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
             key("Down")
             key("Return")
             snap("bindings")
+            key("Return")
+            snap("binding-change")
+            key("s")
+            snap("keys-swapped")
+            key("Right")
+            snap("mouse")
+            for _ in range(4):
+                key("Down")
+            snap("attack")
+            key("Return")
+            actions.append({"type": "mouse_click", "button": 3})
+            snap("mouse-swapped", .85)
+            key("Left")
+            key("Home")
+            snap("keys-preserved")
+            click(width / zoom / 2 - 195, 721)
+            snap("keys-reset")
+            key("Return")
+            snap("keys-cancel")
+            click(width / zoom / 2 - 195, 721)
+            key("Down")
+            key("Return")
+            snap("keys-restored")
+            key("Right")
+            for _ in range(4):
+                key("Down")
+            snap("mouse-preserved")
+            key("Return")
+            actions.append({"type": "mouse_click", "button": 1})
+            snap("mouse-restored", .85)
             key("Right")
             snap("gamepad")
             key("Escape")
@@ -786,7 +816,7 @@ def build_controller_scenario(profile: str) -> dict:
     press("a", "detect")
     press("y", "remapped")
     press("y", "confirm")
-    press("a", "defaults")
+    press("dpad_down a", "defaults")
     press("dpad_down " * 8, "scroll")
     press("b b")
     # Switch devices on the same event that chooses Controls.
@@ -1176,11 +1206,26 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         parchment(name, (-279, 335, 279, 600), 0.70, centered=True)
     different("wait", "wait-max", (-187, 388, -127, 435), True)
     parchment("wait-cancel", center, 0, 0.15, centered=True)
-    for name in ("options", "gameplay", "video", "resolutions", "audio", "controls", "bindings", "gamepad"):
+    for name in ("options", "gameplay", "video", "resolutions", "audio", "controls", "bindings", "mouse", "gamepad"):
         parchment(name, (-200, 281, 200, 652), 0.5, centered=True)
     different("resolutions", "resolutions-back", (-90, 653, 74, 716), True)
     different("controls", "swapped", (76, 516, 164, 576), True)
-    different("bindings", "gamepad", (-108, 198, 108, 253), True)
+    for left, right in (("bindings", "mouse"), ("mouse", "gamepad")):
+        different(left, right, (-108, 198, 108, 253), True)
+    different("bindings", "binding-change", (-259, 680, 259, 768), True)
+    # Check Back, the displaced key. Forward also loses its focus
+    # highlight when the user clicks Defaults.
+    for before, after, box in (("bindings", "keys-swapped", (119, 332, 166, 395)),
+                               ("attack", "mouse-swapped", (82, 537, 117, 582))):
+        different(before, after, box, True)
+        device = after.split("-")[0]
+        for expected, frame in [(after, device + "-preserved"), (before, device + "-restored")]:
+            if _difference(crop(expected, box, True), crop(frame, box, True)) > 2:
+                raise ValueError(f"Binding did not match {expected} in {frame}")
+    different("keys-reset", "keys-cancel", (-259, 400, 259, 540), True)
+    if _difference(crop("keys-swapped", (119, 332, 166, 395), True),
+                   crop("keys-cancel", (119, 332, 166, 395), True)) > 2:
+        raise ValueError("Cancelling the reset changed keyboard bindings")
     texture = (34, 354, 221, 421)
     different("texture-large", "texture-medium", texture, True)
     different("texture-medium", "texture-small", texture, True)

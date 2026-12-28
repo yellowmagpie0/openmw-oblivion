@@ -9,7 +9,6 @@
 #include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
-#include <apps/openmw/mwgui/confirmationdialog.hpp>
 #include <apps/openmw/mwgui/gamedialog.hpp>
 #include <apps/openmw/mwinput/actions.hpp>
 #include <games/oblivion/input/gamepad.hpp>
@@ -30,6 +29,7 @@ namespace Oblivion::Ui
     {
         using namespace MWGui;
         using MWBase::Environment;
+        using MWInput::BindingDevice;
 
         constexpr std::string_view sControllerMenu = "menus/options/xcontrols_menu.xml";
         constexpr std::string_view sControlsMenu = "menus/options/controls_menu.xml";
@@ -42,13 +42,44 @@ namespace Oblivion::Ui
             view.set("xcontrols_text_1", "string", view.string(mapping ? "_defaults" : "_controls"));
         }
 
-        std::string deviceName(const MenuView& view, bool keyboard)
+        std::string deviceName(const MenuView& view, BindingDevice device)
         {
-            const auto source = view.string(keyboard ? "_mousesensitivity" : "_joysticksensitivity");
+            if (device == BindingDevice::Keyboard)
+            {
+                auto name = textSetting(*Environment::get().getESMStore(), "sKeyboard");
+                return name.empty() ? view.string("_keys") : name;
+            }
+            const auto source = view.string(device == BindingDevice::Mouse ? "_mousesensitivity" : "_joysticksensitivity");
             return source.substr(0, source.find(' '));
         }
 
-        std::string actionName(const MenuView& view, int action)
+        std::string bindingName(const MenuView& view, int action, BindingDevice device)
+        {
+            if (device == BindingDevice::Controller)
+                return actionBindingName(action, true);
+            auto name = Environment::get().getInputManager()->getActionKeyBindingName(action, device);
+            if (name.empty() || name == "#{Interface:None}")
+                return "--";
+            if (device == BindingDevice::Keyboard)
+            {
+                // Abbreviate the side of modifier keys to fit the single-line column.
+                if (name.starts_with("Left ") || name.starts_with("Right "))
+                    name.replace(1, name.find(' '), "-");
+                if (name == "CapsLock")
+                    name.resize(4);
+                return name;
+            }
+            constexpr std::string_view mouse = "#{sMouse} ";
+            if (!name.starts_with(mouse))
+                return name;
+            const auto button = view.string("_button");
+            const auto number = name.substr(mouse.size());
+            if (number == "1" || number == "3")
+                return view.string(number == "1" ? "_leftstick" : "_rightstick").substr(0, 1) + "-" + button;
+            return button + " " + number;
+        }
+
+        std::string actionName(const MenuView& view, int action, bool controller)
         {
             using namespace MWInput;
             if (action >= A_QuickKey1 && action <= A_QuickKey8)
@@ -77,11 +108,16 @@ namespace Oblivion::Ui
             };
             switch (action)
             {
-                case A_MoveForward: return lesson("Move forward", labels.hint(0x6ab02, "Forward"));
-                case A_MoveBackward: return lesson("Move back", view.string("_back"));
-                case A_MoveLeft: return lesson("Move left", recordWord(view.string("_leftstick"), "Left"));
-                case A_MoveRight: return lesson("Move right", recordWord(view.string("_rightstick"), "Right"));
-                case A_TogglePOV: return view.string("_view");
+                case A_MoveForward: return lesson("Forward", labels.hint(0x6ab02, "Forward"));
+                case A_MoveBackward: return view.string("_back");
+                case A_MoveLeft:
+                case A_MoveRight:
+                {
+                    const bool left = action == A_MoveLeft;
+                    return pair(labels.book(0x1fb51, "Slide"),
+                        recordWord(view.string(left ? "_leftstick" : "_rightstick"), left ? "Left" : "Right"));
+                }
+                case A_TogglePOV: return pair(view.string("_change"), view.string("_view"));
                 case A_ZoomIn:
                 case A_ZoomOut:
                 {
@@ -92,14 +128,14 @@ namespace Oblivion::Ui
                 }
                 case A_Run: return labels.hint(0x6aac4, "Run");
                 case A_AlwaysRun: return pair(labels.hint(0x6aafe, "Always"), labels.hint(0x6aac4, "Run"));
-                case A_AutoMove: return pair(labels.hint(0x6aafe, "Always"), view.string("_move"));
+                case A_AutoMove: return pair(labels.book(0x24532, "Automatically").substr(0, 4), view.string("_move"));
                 case A_Sneak: return skillLabel(labels.mStore, ESM4::AV::Sneak);
                 case A_Activate: return view.string("_activate");
                 case A_Grab: return view.string("_grab");
                 case A_Use: return labels.topic(0xdc);
                 case A_Block: return skillLabel(labels.mStore, ESM4::AV::Block);
                 case A_ToggleWeapon: return pair(lesson("Ready", {}), lesson("Weapon", view.string("_weapons")));
-                case A_ToggleSpell: return pair(lesson("Cast", {}), lesson("Spell", view.string("_magic")));
+                case A_ToggleSpell: return lesson("Cast", view.string("_magic"));
                 case A_CycleSpellLeft:
                 case A_CycleSpellRight:
                     return pair(view.string(action == A_CycleSpellLeft ? "_prev" : "_next"),
@@ -109,14 +145,14 @@ namespace Oblivion::Ui
                     return pair(view.string(action == A_CycleWeaponLeft ? "_prev" : "_next"),
                         lesson("Weapon", view.string("_weapons")));
                 case A_Jump: return labels.hint(0x6ab12, "Jump");
-                case A_Inventory: return labels.topic(0xb2b7);
-                case A_Journal: return lesson("Journal", view.string("_map"));
+                case A_Inventory: return controller ? labels.topic(0xb2b7) : lesson("Journal", view.string("_map"));
+                case A_Journal: return pair(view.string("_map"), lesson("Journal", {}));
                 case A_Rest:
                     return waitLabel(view.string("_rest"), view.string("_saveonrest"), view.string("_saveonwait"));
                 case A_Console: return labels.book(0x8239f, "Console");
                 case A_QuickSave:
                 case A_QuickLoad:
-                    return pair(labels.reply(0x90995, "Quick"), view.string(action == A_QuickSave ? "_save" : "_load"));
+                    return labels.reply(0x90995, "Quick") + view.string(action == A_QuickSave ? "_save" : "_load");
                 case A_ToggleHUD: return pair(labels.topic(0x3e700, "Display"), view.string("_onoff"));
                 case A_Screenshot: return pair(labels.book(0xb1581, "Screen"), labels.book(0x24530, "Shot"));
                 default: return {};
@@ -128,21 +164,28 @@ namespace Oblivion::Ui
             std::vector<int> mActions;
             std::array<std::string, MWInput::A_Last> mLabels;
             const bool mControllerPage;
-            bool mKeyboard;
+            BindingDevice mDevice;
             bool mDetecting = false;
 
             void populate() override
             {
                 using namespace MWInput;
                 auto input = Environment::get().getInputManager();
-                const auto& actions = mKeyboard ? input->getActionKeySorting() : input->getActionControllerSorting();
+                const bool controller = mDevice == BindingDevice::Controller;
+                const auto& actions = controller ? input->getActionControllerSorting() : input->getActionKeySorting();
                 mActions.clear();
-                if (mControllerPage)
+                if (controller)
                 {
                     // Present the stock bindable buttons first. Keep other
                     // engine actions reachable, including unassigned ones.
                     mActions = { A_Activate, A_Use, A_Block, A_ToggleWeapon, A_ToggleSpell, A_Jump,
                         A_Inventory, A_Grab, A_Sneak, A_TogglePOV, A_Rest };
+                }
+                else
+                {
+                    mActions = { A_MoveForward, A_MoveBackward, A_MoveLeft, A_MoveRight, A_Use, A_Activate,
+                        A_Block, A_ToggleSpell, A_ToggleWeapon, A_Sneak, A_Run, A_AlwaysRun, A_AutoMove, A_Jump,
+                        A_TogglePOV, A_Inventory, A_Rest, A_QuickSave, A_QuickLoad, A_Grab };
                 }
                 for (int action : actions)
                 {
@@ -151,15 +194,13 @@ namespace Oblivion::Ui
                         || std::ranges::find(mActions, action) != mActions.end())
                         continue;
                     mActions.push_back(action);
-                    if (action == A_Activate)
-                        mActions.push_back(A_Grab);
                 }
                 // Resolve text once per list. Missing translated records must
                 // never make the corresponding binding inaccessible.
                 for (int action : mActions)
                 {
                     auto& label = mLabels[action];
-                    label = actionName(*mView, action);
+                    label = actionName(*mView, action, controller);
                     if (label.empty())
                         label = std::format("{} {}", mView->string("_button"), action);
                 }
@@ -171,27 +212,32 @@ namespace Oblivion::Ui
                     return;
                 }
                 mView->set("controls_list_pane", "childcount", mCount);
-                mView->set("controlsmenu", "user5",
-                    (mKeyboard ? mView->string("_keys") + " / " : "") + deviceName(*mView, mKeyboard));
+                mView->set("controlsmenu", "user5", deviceName(*mView, mDevice));
                 mView->set("controlsmenu", "user4", mDetecting ? 1 : 2);
             }
 
-            void changeDevice()
+            void changeDevice(int step)
             {
                 if (mDetecting || mControllerPage)
                     return;
-                mKeyboard = !mKeyboard;
-                mSelected = mTop = 0;
+                static constexpr std::array devices{ BindingDevice::Keyboard, BindingDevice::Mouse,
+                    BindingDevice::Controller };
+                const auto index = std::ranges::find(devices, mDevice) - devices.begin();
+                const auto next = devices[(index + step + devices.size()) % devices.size()];
+                // Keep the same action in view between the two parallel PC lists.
+                if (mDevice == BindingDevice::Controller || next == BindingDevice::Controller)
+                    mSelected = mTop = 0;
+                mDevice = next;
                 populate();
-                selectRow(0);
+                selectRow(mSelected);
             }
 
             void display(int index, const std::string& tile, MyGUI::Button*) override
             {
                 const int action = mActions[index];
-                std::string binding = actionBindingName(action, !mKeyboard);
-                if (index == mSelected && mDetecting)
-                    binding = mControllerPage ? std::string() : mView->string("_change");
+                std::string binding = bindingName(*mView, action, mDevice);
+                if (mControllerPage && index == mSelected && mDetecting)
+                    binding.clear();
                 mView->set(tile, "user0", index);
                 auto label = mLabels[action];
                 if (mControllerPage)
@@ -217,7 +263,7 @@ namespace Oblivion::Ui
                 mView->set(tile, "user3", std::move(binding));
                 mView->set(tile, "height", 400.f / 6);
                 for (auto* channel : { "red", "green", "blue" })
-                    mView->set(tile, channel, mView->number("controlsmenu", channel));
+                    mView->set(tile, channel, mDetecting && index != mSelected ? 112 : mView->number("controlsmenu", channel));
                 mView->set(tile + "/controls_template_label", "wrapwidth", 290);
                 mView->set(tile + "/controls_template_button", "wrapwidth", 200);
             }
@@ -236,34 +282,30 @@ namespace Oblivion::Ui
                     mView->string("_change") + " " + mLabels[mActions[index]]);
                 redraw();
                 Environment::get().getWindowManager()->disallowMouse();
-                Environment::get().getInputManager()->enableDetectingBindingMode(mActions[index],
-                    mKeyboard ? MWInput::BindingDevice::KeyboardAndMouse : MWInput::BindingDevice::Controller);
-            }
-
-            void resetBindings()
-            {
-                auto input = Environment::get().getInputManager();
-                if (mKeyboard)
-                    input->resetToDefaultKeyBindings();
-                else
-                    input->resetToDefaultControllerBindings();
-                refresh();
+                Environment::get().getInputManager()->enableDetectingBindingMode(mActions[index], mDevice);
             }
 
             void confirmReset()
             {
-                auto* box = Environment::get().getWindowManager()->getConfirmationDialog();
-                box->askForConfirmation(mView->string("_defaults") + "?");
-                box->eventOkClicked.clear();
-                box->eventCancelClicked.clear();
-                box->eventOkClicked += MyGUI::newDelegate(this, &Bindings::resetBindings);
+                auto windows = Environment::get().getWindowManager();
+                const auto prompt = mView->string("_reset") + " " + deviceName(*mView, mDevice) + " "
+                    + mView->string("_controls") + "?";
+                windows->interactiveMessageBox(prompt, { "#{sNo}", "#{sYes}" }, true, 0);
+                if (windows->readPressedButton() != 1)
+                    return;
+                auto input = Environment::get().getInputManager();
+                if (mDevice == BindingDevice::Controller)
+                    input->resetToDefaultControllerBindings();
+                else
+                    input->resetToDefaultKeyBindings(mDevice);
+                refresh();
             }
 
         public:
             Bindings(MyGUI::Widget& parent, MenuFactory menus, bool controller, Command back)
                 : ListPanel(parent, menus, controller ? sControllerMenu : sControlsMenu)
                 , mControllerPage(controller)
-                , mKeyboard(!controller)
+                , mDevice(controller ? BindingDevice::Controller : BindingDevice::Keyboard)
             {
                 if (controller)
                 {
@@ -281,9 +323,9 @@ namespace Oblivion::Ui
                 mView->set("controlsmenu", "user0", 2);
                 mView->set("controls_page_1", "visible", 1);
                 mView->set("controls_main_rect", "clipwindow", 1);
-                for (auto* tile : { "controls_device_toggle_left", "controls_device_toggle_right",
-                         "controls_device_activate_highlight" })
-                    bind(tile, [this] { changeDevice(); });
+                bind("controls_device_toggle_left", [this] { changeDevice(-1); });
+                bind("controls_device_toggle_right", [this] { changeDevice(1); });
+                bind("controls_device_activate_highlight", [this] { changeDevice(1); });
                 bind("controls_defaults_button", [this] { confirmReset(); });
                 bind("controls_return_button", std::move(back));
                 makeList("controls_template", "controls_list_pane", 6, "controls_vertical_scroll");
@@ -310,7 +352,7 @@ namespace Oblivion::Ui
                 if (code == MyGUI::KeyCode::ArrowLeft || code == MyGUI::KeyCode::ArrowRight)
                 {
                     if (!repeat)
-                        changeDevice();
+                        changeDevice(code == MyGUI::KeyCode::ArrowLeft ? -1 : 1);
                     return true;
                 }
                 return ListPanel::key(code, repeat);
