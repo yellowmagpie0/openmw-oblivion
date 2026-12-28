@@ -5487,6 +5487,8 @@ namespace MWWorld
             }
         }
 
+        if (name == "getbartergold")
+            return std::int64_t(merchantBudget(mWorld, objectKey()));
         if (name == "getinvestmentgold")
             return std::int64_t(merchantInvestment(mWorld, objectKey()));
         if (name == "setinvestmentgold")

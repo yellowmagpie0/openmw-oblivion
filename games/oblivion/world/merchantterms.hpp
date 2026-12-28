@@ -23,6 +23,7 @@ namespace MWWorld
 
     inline constexpr char InvestmentGoldKey[] = "native.merchant.investment";
     int merchantInvestment(const World& world, const ESM::FormKey& merchant);
+    int merchantBudget(const World& world, const ESM::FormKey& merchant);
     int merchantBudget(const World& world, const Ptr& merchant);
 
     float oblivionChargePerUse(const ESMStore& store, const ESM::RefId& id, const ESM4::Weapon& weapon);

@@ -1,4 +1,5 @@
 #include "merchantterms.hpp"
+#include "combatservice.hpp"
 #include "game.hpp"
 #include "enchanting.hpp"
 #include "oblivioncombatdata.hpp"
@@ -7,6 +8,7 @@
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <components/esm3/loadench.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadammo.hpp>
@@ -20,6 +22,7 @@
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/itemvalue.hpp>
+#include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 #include <algorithm>
 #include <array>
@@ -146,13 +149,40 @@ namespace MWWorld
         return 0;
     }
 
+    namespace
+    {
+        int mercantileRank(const World& world)
+        {
+            const auto* combat = MWMechanics::combatService(world);
+            return combat && combat->findActorValues(ESM::FormKey::dynamic("player", 1))
+                ? combat->getPlayerBaseValue(ESM4::AV::Mercantile) : 0;
+        }
+    }
+
+    int merchantBudget(const World& world, const ESM::FormKey& merchant)
+    {
+        const auto base = Game::getReferenceBaseKey(world, merchant);
+        const auto& store = world.getStore();
+        const auto* npc = base ? store.search<ESM4::Npc>(*base) : nullptr;
+        if (!npc)
+            return 0;
+        std::int64_t budget = npc->mBaseConfig.tes4.barterGold;
+        budget += merchantInvestment(world, merchant);
+        // The master perk follows the buyer. It never becomes part of
+        // this shop's investment or the NPC's base barter gold.
+        if (mercantileRank(world) >= ESM4::AV::SkillCap)
+        {
+            const auto id = store.findEsm4FormKey("iPerkExtraBarterGoldMaster");
+            const auto* setting = id ? store.search<ESM4::GameSetting>(*id) : nullptr;
+            if (const auto* extra = setting ? std::get_if<std::int32_t>(&setting->mData) : nullptr)
+                budget += *extra;
+        }
+        return static_cast<int>(std::clamp<std::int64_t>(budget, 0, std::numeric_limits<int>::max()));
+    }
+
     int merchantBudget(const World& world, const Ptr& merchant)
     {
-        if (merchant.isEmpty() || merchant.getType() != ESM::REC_NPC_4)
-            return 0;
-        const auto base = merchant.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold;
-        const auto investment = merchantInvestment(world, merchant.getCellRef().getFormKey());
-        return base + std::min(investment, std::numeric_limits<int>::max() - base);
+        return merchant.isEmpty() ? 0 : merchantBudget(world, merchant.getCellRef().getFormKey());
     }
 
     std::optional<ESM4::BarterTerms> merchantTerms(World& world, const Ptr& merchant)

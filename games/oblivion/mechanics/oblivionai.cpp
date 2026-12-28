@@ -2392,6 +2392,8 @@ namespace MWMechanics
             }
             if (function == "GetIsGhost")
                 return value(MWWorld::scriptHost(mWorld) && MWWorld::scriptHost(mWorld)->isGhost(subjectKey));
+            if (function == "GetBarterGold")
+                return value(MWWorld::merchantBudget(mWorld, subjectKey));
             if (function == "GetInvestmentGold")
                 return value(MWWorld::merchantInvestment(mWorld, subjectKey));
             if (function == "GetOffersServicesNow")
@@ -3259,6 +3261,8 @@ namespace MWMechanics
                 return value(nativeStats().getLevel());
             if (function == "GetArmorRating")
                 return value(subjectPtr.getClass().getArmorRating(subjectPtr, false));
+            if (function == "GetBarterGold")
+                return value(MWWorld::merchantBudget(mWorld, actorKey(subjectPtr)));
             if (function == "GetInvestmentGold")
                 return value(MWWorld::merchantInvestment(mWorld, actorKey(subjectPtr)));
             if (function == "GetOffersServicesNow")

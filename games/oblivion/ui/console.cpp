@@ -257,7 +257,7 @@ namespace Oblivion
             { "GetInFaction", { Argument::Form } }, { "GetFactionRank", { Argument::Form } },
             { "GetCurrentAIPackage" }, { "GetCurrentAIProcedure" }, { "GetOffersServicesNow" },
             { "GetIsCurrentPackage", { Argument::Form } },
-            { "GetInvestmentGold" },
+            { "GetBarterGold" }, { "GetInvestmentGold" },
             { "SetInvestmentGold", { Argument::Number }, Scope::Object, Output::None },
             { "GetDisposition", { Argument::Reference } },
             { "GetPCMiscStat", { Argument::Number }, Scope::Global },

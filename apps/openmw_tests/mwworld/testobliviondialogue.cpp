@@ -234,12 +234,12 @@ namespace
         MWDialogue::DialogueManager& mMenu = *mMenuOwner;
         MWWorld::Ptr mActor;
         explicit MenuFixture(unsigned char flags = ESM4::INFO_SayOnce, bool shifted = false,
-            const std::string& hitScript = {}, bool rumors = false)
+            const std::string& hitScript = {}, bool rumors = false, const std::string& extraRecord = {})
             : mFixture(shifted, false, !hitScript.empty(), hitScript, {}, menuRecords(flags)
                 + (hitScript.empty() ? std::string{} : hitSourceRecords())
                 + (rumors ? topic(0x907, "INFOGENERAL", "News", ESM4::DTYP_Conversation)
-                    + group(0x907, response(0x908, ESM4::INFO_SayOnce, 0, 20)) : std::string{}),
-                (hitScript.empty() ? 8 : 11) + (rumors ? 2 : 0))
+                    + group(0x907, response(0x908, ESM4::INFO_SayOnce, 0, 20)) : std::string{}) + extraRecord,
+                (hitScript.empty() ? 8 : 11) + (rumors ? 2 : 0) + (extraRecord.empty() ? 0 : 1))
         {
             auto& world = mFixture.mWorld;
             MWClass::Npc::registerSelf();
@@ -931,6 +931,36 @@ TEST(OblivionDialogueMenu, InvestmentChangesTheShopLimitAndTheDialogueConditionA
     check(500);
     TestingOpenMW::readNativeSnapshot(f.mFixture, before);
     ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    check(0);
+}
+
+TEST(OblivionDialogueMenu, MasterBarterBonusUsesTheInstalledSettingWithoutChangingTheInvestment)
+{
+    const std::string setting = "iPerkExtraBarterGoldMaster";
+    MenuFixture f(0, true, {}, false, record(ESM4::REC_GMST, 0xe55,
+        sub(ESM::fourCC("EDID"), setting + '\0') + sub(ESM::fourCC("DATA"), bytes(std::int32_t{371}))));
+    auto& world = f.mFixture.mWorld;
+    const auto run = Oblivion::consoleRules().mExecute;
+    const int base = f.mActor.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold;
+    auto& ai = *MWMechanics::packageService(world);
+    const auto check = [&](int extra) {
+        const int limit = base + 500 + extra;
+        EXPECT_EQ(MWWorld::merchantBudget(world, f.mActor), limit);
+        EXPECT_EQ(run("getbartergold", f.mActor), "GetBarterGold >> " + std::to_string(limit) + ".00");
+        EXPECT_EQ(run("getinvestmentgold", f.mActor), "GetInvestmentGold >> 500.00");
+        ESM4::PackageCondition condition{};
+        condition.mFunction = ESM4::FUN_GetBarterGold;
+        condition.mOperator = ESM4::ConditionOperator::Equal;
+        condition.mComparisonValue = limit;
+        EXPECT_EQ(ai.evaluateDialogueConditions(f.mActor, world.getPlayerPtr(), std::span(&condition, 1)),
+            ESM4::ConditionResult::True);
+    };
+    ASSERT_EQ(run("setinvestmentgold 500", f.mActor), "");
+    ASSERT_EQ(run("player.setav mercantile 99", f.mActor), "");
+    check(0);
+    ASSERT_EQ(run("player.setav mercantile 100", f.mActor), "");
+    check(371);
+    ASSERT_EQ(run("player.setav mercantile 75", f.mActor), "");
     check(0);
 }
 
