@@ -156,6 +156,7 @@ namespace MWGui
         MyGUI::Button* mCancel = nullptr;
         std::unique_ptr<MenuView> mView;
         bool mNotification = false;
+        bool mMessageLayout = false;
 
         MessageBoxManager& mMessageBoxManager;
         MyGUI::EditBox* mMessageWidget = nullptr;

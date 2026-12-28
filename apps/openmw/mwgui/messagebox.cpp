@@ -379,9 +379,15 @@ namespace MWGui
         if (parMessageBoxManager.menus() && buttons.size() <= 10)
         {
             mNotification = notice != nullptr;
-            const bool perk = notice && notice->mKind == GameNotification::Kind::SkillPerk;
+            const bool quest = notice && notice->mKind == GameNotification::Kind::Quest;
+            // The PC mastery notice uses the plain one-button message layout.
+            // Both presentations stay in the notification queue, separate
+            // from scripts waiting for an interactive message box result.
+            const bool perk = notice && notice->mKind == GameNotification::Kind::SkillPerk
+                && MWBase::Environment::get().getInputManager()->joystickLastUsed();
+            mMessageLayout = !quest && !perk;
             mView = parMessageBoxManager.menus()(*mMainWidget,
-                perk ? "menus/generic/skill_perk.xml" : notice ? "menus/generic/quest_added.xml" : "menus/message_menu.xml");
+                perk ? "menus/generic/skill_perk.xml" : quest ? "menus/generic/quest_added.xml" : "menus/message_menu.xml");
             if (!mView)
                 throw std::runtime_error("Missing game message menu");
             const auto bind = [&](const std::string& name) {
@@ -398,7 +404,7 @@ namespace MWGui
                 mView->set("skillperkmenu", "user2", mView->string("_ok"));
                 bind("skillperk_ok_button");
             }
-            else if (notice)
+            else if (quest)
             {
                 const auto windows = MWBase::Environment::get().getWindowManager();
                 std::string heading;
@@ -628,7 +634,7 @@ namespace MWGui
         if (mView)
         {
             setCoord(0, 0, width, height);
-            if (mNotification)
+            if (!mMessageLayout)
                 return mView->render(width, height);
 
             // The message menu reserves one extra button gap per text
