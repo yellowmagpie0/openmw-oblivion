@@ -22,8 +22,10 @@
 #include "apps/openmw/mwworld/worldmodel.hpp"
 
 #include "apps/openmw/mwworld/esmstore.hpp"
+#include <games/oblivion/world/classprojection.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivionhealthability.hpp>
+#include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/loadlvsp.hpp>
 #include <games/oblivion/world/oblivionactorupdatesettings.hpp>
 #include "apps/openmw/mwlua/context.hpp"
@@ -7190,6 +7192,12 @@ namespace
         for (std::size_t i = 0; i < 5; ++i) custom.mData.mSkills[i][1] = ids[indices[i]];
         custom.mData.mSkills[0][0] = ids[indices[5]];
         custom.mData.mSkills[1][0] = ids[indices[6]];
+        const auto preview = MWWorld::projectOblivionClassData(custom);
+        EXPECT_EQ(preview.mFavoredAttributes[0], 6u);
+        EXPECT_EQ(preview.mFavoredAttributes[1], 0u);
+        EXPECT_EQ(preview.mSpecialization, 0u);
+        for (std::size_t i = 0; i < indices.size(); ++i)
+            EXPECT_EQ(preview.mMajorSkills[i], ESM4::AV::skillId(indices[i]));
         {
             auto prepared = mStore.preparePlayerRecord(player, &custom);
             const auto id = prepared.player().mClass;

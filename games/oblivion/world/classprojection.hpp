@@ -5,6 +5,10 @@
 
 namespace MWWorld
 {
+    // The class picker previews the same attributes and seven majors as
+    // character generation, before publishing a dynamic player class.
+    ESM4::Class::Data projectOblivionClassData(const ESM::Class& custom);
+
     // Fill the shared dialog's major column, then use only the required minor slots.
     // Use the same layout for character creation, actor values and skill training.
     template <class Skills, class Visitor>

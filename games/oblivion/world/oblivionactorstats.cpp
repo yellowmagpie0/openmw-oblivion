@@ -405,6 +405,30 @@ namespace MWWorld
         return result;
     }
 
+    ESM4::Class::Data projectOblivionClassData(const ESM::Class& custom)
+    {
+        ESM4::Class::Data data;
+        for (std::size_t i = 0; i < data.mFavoredAttributes.size(); ++i)
+        {
+            const auto index = ESM::Attribute::refIdToIndex(custom.mData.mAttribute[i]);
+            if (index < 0 || index >= ESM4::AV::AttributeCount)
+                throw std::invalid_argument("invalid native Player custom favored attribute");
+            data.mFavoredAttributes[i] = index;
+        }
+        data.mSpecialization = custom.mData.mSpecialization;
+        const auto nativeSkill = [&](const ESM::RefId& id) -> std::uint32_t {
+            const auto& ids = oblivionSkillIds();
+            const auto found = std::find(ids.begin(), ids.end(), id);
+            if (found == ids.end())
+                throw std::invalid_argument("invalid native Player custom major skill");
+            return ESM4::AV::skillId(std::distance(ids.begin(), found));
+        };
+        MWWorld::visitOblivionMajors(custom.mData.mSkills, [&](std::size_t i, const ESM::RefId& id) {
+            data.mMajorSkills[i] = nativeSkill(id);
+        });
+        return data;
+    }
+
     ESM4::ActorCharacterBaseStats resolveOblivionPlayerCharacterBaseStats(const ESMStore& store,
         const ESM::RefId& raceId, const ESM::RefId& classId, bool female, std::int16_t actorLevel)
     {
@@ -426,24 +450,7 @@ namespace MWWorld
             const auto* custom = preparedCustomClass ? preparedCustomClass : store.get<ESM::Class>().search(classId);
             if (!custom)
                 throw std::invalid_argument("missing native Player class calculation input");
-            for (std::size_t i = 0; i < translated.mData.mFavoredAttributes.size(); ++i)
-            {
-                const auto index = ESM::Attribute::refIdToIndex(custom->mData.mAttribute[i]);
-                if (index < 0 || index >= ESM4::AV::AttributeCount)
-                    throw std::invalid_argument("invalid native Player custom favored attribute");
-                translated.mData.mFavoredAttributes[i] = index;
-            }
-            translated.mData.mSpecialization = custom->mData.mSpecialization;
-            const auto nativeSkill = [&](const ESM::RefId& id) -> std::uint32_t {
-                const auto& ids = oblivionSkillIds();
-                const auto found = std::find(ids.begin(), ids.end(), id);
-                if (found == ids.end())
-                    throw std::invalid_argument("invalid native Player custom major skill");
-                return ESM4::AV::skillId(std::distance(ids.begin(), found));
-            };
-            MWWorld::visitOblivionMajors(custom->mData.mSkills, [&](std::size_t i, const ESM::RefId& id) {
-                translated.mData.mMajorSkills[i] = nativeSkill(id);
-            });
+            translated.mData = projectOblivionClassData(*custom);
             characterClass = &translated;
         }
         if (!race || !race->mTES4SkillBonuses || !characterClass)
