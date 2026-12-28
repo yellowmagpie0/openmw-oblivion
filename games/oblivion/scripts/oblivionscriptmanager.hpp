@@ -165,6 +165,7 @@ namespace MWWorld
         std::optional<ESM::FormKey> selectNativeDialogueInfo(
             const ESM::FormKey& topic, const Ptr& actor, const Ptr& target,
             std::optional<int> serviceMenu = std::nullopt) const;
+        bool hasNativeDialogueInfo(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) const;
         // Automatic dialogue plays only the first response.
         void dispatchAutomaticDialogueResponse(const ESM::FormKey& topic, const Ptr& actor, const Ptr& target);
         // Resolve a linked NPC conversation against the participants' current conditions.
@@ -246,6 +247,9 @@ namespace MWWorld
             const ObScript::SourceLocation& location) override;
 
     private:
+        std::optional<ESM::FormKey> findDialogueInfo(const ESM::FormKey& topic, const Ptr& actor,
+            const Ptr& target, std::optional<int> serviceMenu, bool firstEligible) const;
+
         std::optional<double> nativeScriptVariable(
             const ObScript::Program& program, const ESM::FormKey& context, std::int32_t index) const;
         struct InstanceKey

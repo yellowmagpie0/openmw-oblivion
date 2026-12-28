@@ -578,6 +578,18 @@ namespace MWWorld
     std::optional<ESM::FormKey> OblivionScriptManager::selectNativeDialogueInfo(
         const ESM::FormKey& topic, const Ptr& actor, const Ptr& target, std::optional<int> serviceMenu) const
     {
+        return findDialogueInfo(topic, actor, target, serviceMenu, false);
+    }
+
+    bool OblivionScriptManager::hasNativeDialogueInfo(
+        const ESM::FormKey& topic, const Ptr& actor, const Ptr& target) const
+    {
+        return findDialogueInfo(topic, actor, target, std::nullopt, true).has_value();
+    }
+
+    std::optional<ESM::FormKey> OblivionScriptManager::findDialogueInfo(const ESM::FormKey& topic, const Ptr& actor,
+        const Ptr& target, std::optional<int> serviceMenu, bool firstEligible) const
+    {
         requireMutableRuntime();
         // Skip deleted topics before evaluating responses.
         if (!mStore.search<ESM4::Dialogue>(topic))
@@ -607,7 +619,7 @@ namespace MWWorld
                 << " infos=" << infos.size();
         if (infos.empty())
             return std::nullopt;
-        const auto* definition = ESM4::selectDialogueInfo(infos, [&](const ESM4::DialogInfo& info, std::size_t index) {
+        const auto eligible = [&](const ESM4::DialogInfo& info, std::size_t index) {
             const auto* ai = MWMechanics::packageService(mWorld);
             if (ai == nullptr)
                 return false;
@@ -628,7 +640,17 @@ namespace MWWorld
                 return false;
             }
             return conditions == ESM4::ConditionResult::True;
-        }, [&]() {
+        };
+        // A topic list only needs to know that an answer exists. Leave
+        // the random response draw to the actual selection.
+        if (firstEligible)
+        {
+            for (std::size_t i = 0; i < infos.size(); ++i)
+                if (infos[i] && eligible(*infos[i], i))
+                    return infos[i]->mFormKey;
+            return std::nullopt;
+        }
+        const auto* definition = ESM4::selectDialogueInfo(infos, eligible, [&]() {
             auto* combat = MWMechanics::combatService(mWorld);
             if (!combat)
                 throw std::runtime_error("Native dialogue selection requires the native random authority");

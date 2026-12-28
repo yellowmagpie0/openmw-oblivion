@@ -28,6 +28,21 @@ namespace Oblivion
             return topic && !(topic->mFlags & ESM4::Rec_Deleted) ? topic : nullptr;
         }
 
+        // INFOGENERAL is a conversation record. Its menu entry is available
+        // per speaker, independently of topics learned through AddTopic.
+        const ESM4::Dialogue* rumorTopic(const MWWorld::ESMStore& store,
+            const MWWorld::OblivionScriptManager& scripts, const MWWorld::Ptr& actor)
+        {
+            const auto key = store.findEsm4FormKey("INFOGENERAL");
+            if (!key || actor.getType() != ESM::REC_NPC_4 || scripts.hasNoRumors(actor.getCellRef().getFormKey()))
+                return nullptr;
+            const auto* topic = store.search<ESM4::Dialogue>(*key);
+            if (!topic || topic->mFlags & ESM4::Rec_Deleted || topic->mTopicName.empty()
+                || topic->mDialType != ESM4::DTYP_Conversation)
+                return nullptr;
+            return topic;
+        }
+
     }
 
     bool playMenuResponse(const MWWorld::Ptr& speaker, std::string_view topic, bool showText)
@@ -241,8 +256,11 @@ namespace Oblivion
         for (const auto& id : mKnownTopics)
             if (const auto* topic = nativeKnownTopic(world->getStore(), id);
                 topic && topic->mDialType == ESM4::DTYP_Topic && !topic->mTopicName.empty()
-                && scripts->selectNativeDialogueInfo(resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
+                && scripts->hasNativeDialogueInfo(resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
                 topics.push_back(topic->mTopicName);
+        if (const auto* topic = rumorTopic(world->getStore(), *scripts, mActor);
+            topic && scripts->hasNativeDialogueInfo(resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
+            topics.push_back(topic->mTopicName);
         topics.sort(Misc::StringUtils::ciLess);
         return topics;
     }
@@ -269,7 +287,11 @@ namespace Oblivion
                     executeNativeDialogue(*info, callback);
                     return;
                 }
-        return;
+        if (const auto* topic = rumorTopic(world->getStore(), *scripts, mActor);
+            topic && Misc::StringUtils::ciEqual(topic->mTopicName, keyword))
+            if (const auto info = scripts->selectNativeDialogueInfo(
+                    resolver.toFormKey(topic->mId), mActor, world->getPlayerPtr()))
+                executeNativeDialogue(*info, callback);
     }
 
     void Dialogue::questionAnswered(int answer, ResponseCallback* callback)

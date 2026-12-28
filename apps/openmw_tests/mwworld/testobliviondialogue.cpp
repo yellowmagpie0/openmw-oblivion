@@ -60,6 +60,7 @@
 
 #include <components/compiler/extensions.hpp>
 #include <components/esm4/common.hpp>
+#include <components/esm4/dialogue.hpp>
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadcsty.hpp>
 #include <components/esm4/loadcell.hpp>
@@ -133,10 +134,11 @@ namespace
     {
         return bytes(tag) + bytes(static_cast<std::uint32_t>(data.size())) + bytes(0u) + bytes(id) + bytes(0u) + data;
     }
-    std::string topic(std::uint32_t id, const std::string& name, const std::string& label)
+    std::string topic(std::uint32_t id, const std::string& name, const std::string& label,
+        std::uint8_t type = ESM4::DTYP_Topic)
     {
         return record(ESM4::REC_DIAL, id, sub(ESM::fourCC("EDID"), name + '\0')
-            + sub(ESM::fourCC("FULL"), label + '\0') + sub(ESM::fourCC("DATA"), std::string(1, '\0')));
+            + sub(ESM::fourCC("FULL"), label + '\0') + sub(ESM::fourCC("DATA"), std::string(1, char(type))));
     }
     std::string response(std::uint32_t id, unsigned char flags, std::uint32_t next = 0, int stage = -1)
     {
@@ -230,9 +232,12 @@ namespace
         MWDialogue::DialogueManager& mMenu = *mMenuOwner;
         MWWorld::Ptr mActor;
         explicit MenuFixture(unsigned char flags = ESM4::INFO_SayOnce, bool shifted = false,
-            const std::string& hitScript = {})
+            const std::string& hitScript = {}, bool rumors = false)
             : mFixture(shifted, false, !hitScript.empty(), hitScript, {}, menuRecords(flags)
-                + (hitScript.empty() ? std::string{} : hitSourceRecords()), hitScript.empty() ? 8 : 11)
+                + (hitScript.empty() ? std::string{} : hitSourceRecords())
+                + (rumors ? topic(0x907, "INFOGENERAL", "News", ESM4::DTYP_Conversation)
+                    + group(0x907, response(0x908, ESM4::INFO_SayOnce, 0, 20)) : std::string{}),
+                (hitScript.empty() ? 8 : 11) + (rumors ? 2 : 0))
         {
             auto& world = mFixture.mWorld;
             MWClass::Npc::registerSelf();
@@ -1685,6 +1690,43 @@ TEST(OblivionDialogueMenu, ClassDefaultQueryTracksUsesAndRetainsRealClassIdentit
         EXPECT_EQ(Oblivion::playerState(world.getPlayer()).getCharacterGenerationState(), saved);
 
     }
+}
+
+TEST(OblivionDialogueMenu, GeneralConversationUsesItsLocalizedNameSpeakerFlagsAndResponseHistory)
+{
+    MenuFixture f(0, true, {}, true);
+    f.mFixture.mEnvironment.setDialogueManager(f.mMenu);
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    auto greeting = *store.search<ESM4::DialogInfo>(key(0x902));
+    greeting.mChoiceTopics.clear();
+    store.getWritable<ESM4::DialogInfo>().insertStatic(greeting, key(0x902));
+    Callback callback;
+    ASSERT_TRUE(f.mMenu.startDialogue(f.mActor, &callback));
+    ASSERT_EQ(f.stage(), 20);
+    ASSERT_FALSE(f.mMenu.isInChoice());
+    auto& scripts = *MWWorld::scriptHost(world);
+    EXPECT_EQ(f.mMenu.getAvailableTopics(), (std::list<std::string>{"News"}));
+    EXPECT_FALSE(scripts.hasSpokenDialogueInfo(key(0x908)));
+    const auto actor = f.mActor.getCellRef().getFormKey();
+    auto npc = *store.search<ESM4::Npc>(key(0x800));
+    npc.mBaseConfig.tes4.flags |= ESM4::Npc::TES4_NoRumors;
+    store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
+    ASSERT_TRUE(scripts.hasNoRumors(actor));
+    EXPECT_TRUE(f.mMenu.getAvailableTopics().empty());
+    callback.mResponses.clear();
+    f.mMenu.keywordSelected("News", &callback);
+    EXPECT_TRUE(callback.mResponses.empty());
+    EXPECT_EQ(f.stage(), 20);
+    npc.mBaseConfig.tes4.flags &= ~ESM4::Npc::TES4_NoRumors;
+    store.getWritable<ESM4::Npc>().insertStatic(npc, key(0x800));
+    EXPECT_EQ(f.mMenu.getAvailableTopics(), (std::list<std::string>{"News"}));
+    f.mMenu.keywordSelected("NEWS", &callback);
+    EXPECT_EQ(callback.mResponses, (std::vector<std::string>{"First response"}));
+    EXPECT_TRUE(scripts.hasSpokenDialogueInfo(key(0x908)));
+    EXPECT_EQ(f.stage(), 30);
+    scripts.setStage(key(0x900), 20);
+    EXPECT_TRUE(f.mMenu.getAvailableTopics().empty());
 }
 
 TEST(OblivionDialogueMenu, LearnedNativeTopicsUseConditionsAndPersistAcrossContentRemapping)
