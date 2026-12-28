@@ -288,6 +288,7 @@ namespace MWGui
         // A game-specific frame can borrow the existing scroll view, including
         // the rendered terrain, player arrow, marker handlers and fog of war.
         using WaypointHandler = std::function<void(const ESM::CustomMarker&)>;
+        void setAtlasScale(float scale, float zoom);
         void showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds,
             const std::string& pinTexture, const MyGUI::Colour& pinColour, WaypointHandler onPoint);
         void chooseMapPoint(std::optional<MyGUI::IntPoint> position = std::nullopt);
@@ -374,6 +375,7 @@ namespace MWGui
         MyGUI::IntCoord mOriginalBounds;
         MyGUI::ScrollView* mGlobalMap;
         const ESM4::World* mNativeAtlas = nullptr;
+        float mAtlasScale = 0.f;
         std::optional<osg::Vec3f> mInteriorMapPosition;
         int mNativeMapHeight = 0;
         MyGUI::Widget* mAtlasToolbar;

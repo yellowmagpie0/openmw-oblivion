@@ -1375,6 +1375,7 @@ namespace MWGui
             return;
 
         mNativeAtlas = atlas;
+        mAtlasScale = 0.f;
         mInteriorMapPosition.reset();
         mGlobalMapImage->setImageTexture(path);
         const auto image = env.getResourceSystem()->getImageManager()->getImage(path);
@@ -1435,8 +1436,11 @@ namespace MWGui
     MyGUI::IntCoord MapWindow::createNativeMarkerCoords(float worldX, float worldY) const
     {
         worldPosToGlobalMapImageSpace(worldX, worldY, worldX, worldY);
-        constexpr float baseSize = 12.f;
-        const float markerSize = std::clamp(baseSize * mGlobalMapZoom, 12.f, 24.f);
+        // The icon template has a fixed 32-unit box in the page's
+        // coordinate system. Let pins shrink on the province overview.
+        const float markerSize = mAtlasScale > 0
+            ? std::clamp(32.f * mGlobalMapZoom, 16.f * mAtlasScale, 32.f * mAtlasScale)
+            : std::clamp(12.f * mGlobalMapZoom, 12.f, 24.f);
         const float halfMarkerSize = markerSize / 2.f;
         return MyGUI::IntCoord(static_cast<int>(worldX - halfMarkerSize), static_cast<int>(worldY - halfMarkerSize),
             static_cast<int>(markerSize), static_cast<int>(markerSize));
@@ -1990,6 +1994,22 @@ namespace MWGui
         mWaypointPin->setVisible(true);
     }
 
+    void MapWindow::setAtlasScale(float scale, float zoom)
+    {
+        if (!mNativeAtlas || mAtlasScale == scale || scale <= 0 || zoom <= 0)
+            return;
+        // WRLD describes the map at 100% in menu coordinates. Retain a
+        // player's custom zoom across page changes and window resizes.
+        const float relative = mAtlasScale > 0 ? mGlobalMapZoom / mAtlasScale : zoom / 100.f;
+        mAtlasScale = scale;
+        mGlobalMapZoom = std::min(4.f, relative * scale);
+        const int size = std::max(1, static_cast<int>(std::round(64 * scale)));
+        mPlayerArrowGlobal->setSize(size, size);
+        setGlobalMapPlayerDir(mLastDirectionX, mLastDirectionY);
+        if (mActiveCell)
+            updateGlobalMap();
+    }
+
     void MapWindow::showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds,
         const std::string& pinTexture, const MyGUI::Colour& pinColour, WaypointHandler onPoint)
     {
@@ -2157,7 +2177,8 @@ namespace MWGui
         LocalMapBase::centerView();
         // set the view offset so that player is in the center
         MyGUI::IntSize viewsize = mGlobalMap->getSize();
-        MyGUI::IntPoint pos = mPlayerArrowGlobal->getPosition() + MyGUI::IntPoint{ 16, 16 };
+        MyGUI::IntPoint pos = mPlayerArrowGlobal->getPosition()
+            + MyGUI::IntPoint{ mPlayerArrowGlobal->getWidth() / 2, mPlayerArrowGlobal->getHeight() / 2 };
         MyGUI::IntPoint viewoffs(
             static_cast<int>(viewsize.width * 0.5f - pos.left), static_cast<int>(viewsize.height * 0.5f - pos.top));
         mGlobalMap->setViewOffset(viewoffs);
@@ -2167,14 +2188,15 @@ namespace MWGui
     {
         float x, y;
         worldPosToGlobalMapImageSpace(worldX, worldY, x, y);
-        mPlayerArrowGlobal->setPosition(MyGUI::IntPoint(static_cast<int>(x - 16), static_cast<int>(y - 16)));
+        mPlayerArrowGlobal->setPosition(MyGUI::IntPoint(static_cast<int>(x) - mPlayerArrowGlobal->getWidth() / 2,
+            static_cast<int>(y) - mPlayerArrowGlobal->getHeight() / 2));
     }
 
     void MapWindow::setGlobalMapPlayerDir(const float x, const float y)
     {
         MyGUI::ISubWidget* main = mPlayerArrowGlobal->getSubWidgetMain();
         MyGUI::RotatingSkin* rotatingSubskin = main->castType<MyGUI::RotatingSkin>();
-        rotatingSubskin->setCenter(MyGUI::IntPoint(16, 16));
+        rotatingSubskin->setCenter(MyGUI::IntPoint(mPlayerArrowGlobal->getWidth() / 2, mPlayerArrowGlobal->getHeight() / 2));
         float angle = std::atan2(x, y);
         rotatingSubskin->setAngle(angle);
     }
@@ -2202,6 +2224,8 @@ namespace MWGui
 
     void MapWindow::clear()
     {
+        mAtlasScale = 0.f;
+        mInteriorMapPosition.reset();
         setQuestObjective(std::nullopt);
         mMarkers.clear();
 

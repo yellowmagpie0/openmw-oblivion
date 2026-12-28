@@ -41,6 +41,29 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.verify_wait(valid, clock, after)
 
+    def test_interior_atlas_starts_with_three_district_markers_in_view(self):
+        class Icon:
+            width = 2
+            height = 1
+
+            def __init__(self, tones):
+                self.tones = tones
+
+            def load(self):
+                return {(i, 0): rgb for i, rgb in enumerate(self.tones)}
+
+        light, dark = (239, 212, 166), (85, 41, 20)
+
+        def sample(name, box):
+            self.assertEqual(name, "map-2")
+            return Icon(missing if box[0] == 490 else [light, dark])
+
+        missing = [light, dark]
+        self.assertEqual(set(ui._check_prison_atlas(sample)), {"gardens", "market", "prison"})
+        for missing in ([light, light], [dark, dark]):
+            with self.assertRaisesRegex(ValueError, "market"):
+                ui._check_prison_atlas(sample)
+
     def test_prison_map_requires_both_visible_ink_and_unexplored_paper(self):
         class Sample:
             width = height = 1

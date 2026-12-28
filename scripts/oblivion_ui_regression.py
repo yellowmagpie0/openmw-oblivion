@@ -871,6 +871,28 @@ def _parchment_fraction(region):
     return total / (region.width * region.height)
 
 
+def _check_prison_atlas(crop):
+    # Projecting the prison sewer exit onto the Tamriel map puts these
+    # three travel markers southwest of the arrow at the initial XML zoom.
+    # Each has bright arches inside a dark frame. Check both so a road
+    # or the blank parchment beneath the atlas cannot pass as a marker.
+    result = {}
+    for district, x, y in (("gardens", 422, 603), ("market", 505, 602), ("prison", 531, 559)):
+        marker = crop("map-2", (x - 15, y - 15, x + 15, y + 15))
+        pixels = marker.load()
+        light = dark = 0
+        for row in range(marker.height):
+            for col in range(marker.width):
+                r, g, b = pixels[col, row]
+                light += r > 224 and g > 200 and b > 150
+                dark += r < 100 and g < 58 and b < 42
+        area = marker.width * marker.height
+        if light < .08 * area or dark < .16 * area:
+            raise ValueError(f"Misplaced {district} marker on the prison world map")
+        result[district] = [round(light / area, 2), round(dark / area, 2)]
+    return result
+
+
 def _check_local_map(crop):
     # The prison is enclosed, and the test hasn't left the opening
     # room. Both unexplored sides should show the XML parchment.
@@ -1122,6 +1144,7 @@ def inspect_focus(folder: Path, profile: str) -> dict:
         report[page] = [round(x, 2) for x in changes]
 
     report["local-map"] = _check_local_map(crop)
+    report["prison-atlas"] = _check_prison_atlas(crop)
     # Both map pages show the cell. The journal replaces the cell name
     # with a separate heading for each of its three tabs.
     titles = [crop(f"map-{i}", (95, 198, 660, 240)) for i in range(1, 6)]
