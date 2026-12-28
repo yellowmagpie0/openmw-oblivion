@@ -23,7 +23,7 @@ namespace MWGui
 {
     struct GameNotification
     {
-        enum class Kind { Quest, SkillPerk };
+        enum class Kind { Quest, SkillPerk, Message };
 
         std::string mTitle;
         std::string mText;

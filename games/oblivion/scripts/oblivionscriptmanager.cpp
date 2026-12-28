@@ -1153,7 +1153,7 @@ namespace MWWorld
         mNativeSpeech.clear();
         mConversations.clear();
         mPendingPlayerGreeting = {};
-        mPendingPrisonDoor.reset();
+        mPendingPrisonTravel.reset();
         mPlayerModelVisuals.clear();
         mEffectVisualOwners.clear();
         mEffectVisualSceneReset = true;
@@ -6791,7 +6791,7 @@ namespace MWWorld
         target.mNativeSpeech.clear();
         target.mConversations.swap(mImpl->mConversations);
         target.mPendingPlayerGreeting = {};
-        target.mPendingPrisonDoor.reset();
+        target.mPendingPrisonTravel.reset();
         target.mMessageBoxOwner = {};
         target.mDiagnosedVoiceTopics.clear();
         mImpl->mTarget = nullptr;

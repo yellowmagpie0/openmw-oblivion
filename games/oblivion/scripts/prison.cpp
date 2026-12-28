@@ -164,7 +164,7 @@ namespace MWWorld
         const auto bounty = values ? combat->crimeBounty(key) : std::nullopt;
         if (!bounty || *bounty < 0 || double(*bounty) > std::numeric_limits<int>::max())
             return false;
-        if (mPendingPrisonDoor || mWorld.isPlayerInJail())
+        if (mPendingPrisonTravel || mWorld.isPlayerInJail())
             return false;
         if (!jail && *bounty == 0.f)
             return MWWorld::Game::setPlayerCrimeLevel(mWorld, 0);
@@ -227,7 +227,7 @@ namespace MWWorld
             if (const auto quest = mStore.findEsm4FormKey("Crime"))
                 storeScriptLocal(*quest, "PCEscaped", std::int64_t(0));
         }
-        mPendingPrisonDoor = jail ? prison->mOutside->mId : prison->mInside->mId;
+        mPendingPrisonTravel = PrisonTravel{ jail ? prison->mOutside->mId : prison->mInside->mId, {} };
         player.getClass().getInventoryStore(player).notifyPreparedEquipmentChange();
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->inventoryUpdated(player);
@@ -241,7 +241,7 @@ namespace MWWorld
     {
         const auto* combat = MWMechanics::combatService(mWorld);
         const auto playerKey = ESM::FormKey::dynamic("player", 1);
-        if (!combat || combat->crimeBounty(playerKey).value_or(0) < 1 || mPendingPrisonDoor
+        if (!combat || combat->crimeBounty(playerKey).value_or(0) < 1 || mPendingPrisonTravel
             || combat->isInCombat(playerKey) || mWorld.isPlayerInJail() || !mWorld.getScriptsEnabled())
             return;
         const auto& env = MWBase::Environment::get();
@@ -288,7 +288,7 @@ namespace MWWorld
         requireMutableRuntime();
         auto* combat = MWMechanics::combatService(mWorld);
         const auto* active = combat ? combat->crimeContracts().playerSentence() : nullptr;
-        if (!active || mPendingPrisonDoor || !bed.isInCell() || active->mRemainingHours <= 0
+        if (!active || mPendingPrisonTravel || !bed.isInCell() || active->mRemainingHours <= 0
             || double(active->mRemainingHours) > std::numeric_limits<int>::max())
             return;
         const auto sentence = *active;
@@ -342,7 +342,7 @@ namespace MWWorld
         combat->publishCrimeContracts(std::move(custody));
         if (const auto quest = mStore.findEsm4FormKey("Crime"))
             storeScriptLocal(*quest, "PCEscaped", std::int64_t(0));
-        mPendingPrisonDoor = inside->mId;
+        mPendingPrisonTravel = PrisonTravel{ inside->mId, std::move(losses) };
         combat->setPlayerBaseValues(mWorld.getPlayer(), changes, settings);
         const float scale = mWorld.getTimeManager()->getGameTimeScale();
         mWorld.advanceTime(hours);
@@ -352,9 +352,6 @@ namespace MWWorld
             static_cast<float>(hours * ESM4::SecondsPerGameHour / (scale > 0 ? scale : 1.f)), settings);
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->inventoryUpdated(player);
-        for (const auto& [skill, loss] : losses)
-            if (loss)
-                Oblivion::notifyPrisonPenalty(mStore, skill, loss);
         trace("served sentence hours=" + std::to_string(hours) + " penalties=" + std::to_string(changes.size()));
     }
 
@@ -363,7 +360,7 @@ namespace MWWorld
         requireMutableRuntime();
         auto* combat = MWMechanics::combatService(mWorld);
         const auto* sentence = combat ? combat->crimeContracts().playerSentence() : nullptr;
-        if (!sentence || mPendingPrisonDoor)
+        if (!sentence || mPendingPrisonTravel)
             return;
         const auto decision = ESM4::jailDoorDecision(
             { true, sentence->mRemainingHours > 0 ? 1 : 0, door.getCellRef().getTeleport(),
@@ -392,11 +389,18 @@ namespace MWWorld
     {
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull(); windows && windows->isGuiMode())
             return;
-        const auto doorId = std::exchange(mPendingPrisonDoor, std::nullopt);
+        const auto travel = std::exchange(mPendingPrisonTravel, std::nullopt);
+        if (!travel)
+            return;
         const auto& refs = mStore.get<ESM4::Reference>();
-        const auto* door = doorId ? refs.search(*doorId) : nullptr;
+        const auto* door = refs.search(travel->mDoor);
         const auto* marker = door ? refs.search(door->mDoor.destDoor) : nullptr;
         if (marker)
             teleportOblivionParty(mWorld, oblivionGateLandingCell(mWorld, *marker), door->mDoor.destPos);
+        // A penalty dialog pauses the world and would block the transfer
+        // above if opened while the player was still inside the cell.
+        for (const auto& [skill, loss] : travel->mSkillLosses)
+            if (loss)
+                Oblivion::notifyPrisonPenalty(mStore, skill, loss);
     }
 }

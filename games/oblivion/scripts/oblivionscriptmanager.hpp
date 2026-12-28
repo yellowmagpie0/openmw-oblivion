@@ -405,7 +405,12 @@ namespace MWWorld
 
         // A dialogue result can change the inventory immediately. Travel must
         // wait until the speaker and dialogue camera have both been released.
-        std::optional<ESM::FormId> mPendingPrisonDoor;
+        struct PrisonTravel
+        {
+            ESM::FormId mDoor;
+            std::map<std::uint8_t, int> mSkillLosses;
+        };
+        std::optional<PrisonTravel> mPendingPrisonTravel;
         bool resolveArrest(const ESM::FormKey& authority, bool jail);
         void finishPrisonTravel();
     };

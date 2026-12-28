@@ -243,8 +243,26 @@ namespace Oblivion
 
     void notifyPrisonPenalty(const MWWorld::ESMStore& store, unsigned skill, int amount)
     {
-        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
-            windows->messageBox(std::format("{} -{}", Ui::skillLabel(store, skill), amount));
+        auto* manager = MWBase::Environment::get().getWindowManagerOrNull();
+        auto* windows = dynamic_cast<MWGui::WindowManager*>(manager);
+        if (!windows)
+            return;
+        const auto name = Ui::skillLabel(store, skill);
+        MWGui::GameNotification notice;
+        notice.mKind = MWGui::GameNotification::Kind::Message;
+        // The stock master supplies the skill and verb in the Alchemy
+        // and Alteration hints. Inflect the verb like the skill gain.
+        const Ui::RecordLabels words{ store };
+        const auto your = words.hint(0xc853f, "Your");
+        const auto noun = words.hint(0xc853f, "Skill");
+        const auto decrease = words.hint(0xc7595, "Decrease");
+        const auto by = words.hint(0x552c8, "By");
+        if (!your.empty() && !noun.empty() && !decrease.empty() && !by.empty())
+            notice.mText = std::format("{} {} {} {}d {} {}.", your, name, Misc::StringUtils::lowerCase(noun),
+                Misc::StringUtils::lowerCase(decrease), Misc::StringUtils::lowerCase(by), amount);
+        else
+            notice.mText = std::format("{} -{}", name, amount);
+        windows->queueGameNotification(std::move(notice));
     }
 
     SleepingActorChoice chooseSleepingActorAction(const MWWorld::ESMStore& store, bool sneak)
