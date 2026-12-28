@@ -1,12 +1,96 @@
 #include "merchantterms.hpp"
 #include "game.hpp"
+#include "enchanting.hpp"
+#include "oblivioncombatdata.hpp"
+#include "oblivionprofileservices.hpp"
 
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <components/esm3/loadench.hpp>
+#include <components/esm4/loadammo.hpp>
+#include <components/esm4/loadench.hpp>
+#include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadnpc.hpp>
+#include <components/esm4/loadweap.hpp>
+#include <components/esm4/weapontype.hpp>
+#include <games/oblivion/rules/itemvalue.hpp>
+
+#include <array>
+#include <stdexcept>
 
 namespace MWWorld
 {
+    namespace
+    {
+        std::vector<const ESM4::GameSetting*> costSettings(const ESMStore& store)
+        {
+            constexpr std::array names{ "fMagicAreaBaseCostMult", "fMagicDurMagBaseCostMult",
+                "fMagicCostScale", "fMagicRangeTargetCostMult" };
+            std::vector<const ESM4::GameSetting*> settings;
+            for (const auto* name : names)
+                if (const auto key = store.findEsm4FormKey(name))
+                    if (const auto* setting = store.search<ESM4::GameSetting>(*key))
+                        settings.push_back(setting);
+            return settings;
+        }
+
+        float strikeCost(const ESMStore& store, const ESM::FormId& id, bool staff)
+        {
+            const auto* enchantment = store.get<ESM4::Enchantment>().search(id);
+            if (!enchantment || !enchantment->mData)
+                return 0;
+            // Staff projectiles and manual enchantments debit the stored cost.
+            // Auto-calculated effects on arrows and other weapons can differ.
+            const float cost = enchantment->mData->mCost;
+            if (staff || (enchantment->mData->mFlags & 1))
+                return cost;
+            try
+            {
+                return oblivionWeaponEnchantmentCost(store, *enchantment, costSettings(store)).value_or(cost);
+            }
+            catch (const std::invalid_argument&)
+            {
+                return cost;
+            }
+            catch (const std::overflow_error&)
+            {
+                return cost;
+            }
+        }
+    }
+
+    float oblivionChargePerUse(const ESMStore& store, const ESM::RefId& id, const ESM4::Weapon& weapon)
+    {
+        if (const auto* crafted = itemEnchantment(store, id))
+            return crafted->mData.mCost;
+        return strikeCost(store, weapon.mEnchantment, weapon.mData.type == ESM4::WeaponType::Staff);
+    }
+
+    int oblivionItemValue(const ESMStore& store, const ESM::RefId& id, int base)
+    {
+        const auto native = OblivionProfileServices::nativeItemId(store, id);
+        if (const auto* weapon = store.get<ESM4::Weapon>().search(native))
+        {
+            if (const auto* crafted = itemEnchantment(store, id))
+                return ESM4::chargedItemValue(base, crafted->mData.mCharge, crafted->mData.mCost);
+            if (!weapon->mEnchantment.isZeroOrUnset())
+                return ESM4::chargedItemValue(base, weapon->mEnchantmentPoints, oblivionChargePerUse(store, id, *weapon));
+        }
+        if (const auto* ammo = store.get<ESM4::Ammunition>().search(native); ammo && !ammo->mEnchantment.isZeroOrUnset())
+            return ESM4::chargedItemValue(base, ammo->mEnchantmentPoints, strikeCost(store, ammo->mEnchantment, false));
+        return base;
+    }
+
+    int oblivionTradeValue(const ESMStore& store, const Ptr& item)
+    {
+        const auto& cls = item.getClass();
+        const int price = oblivionItemValue(store, item.getCellRef().getRefId(), cls.getValue(item));
+        if (!cls.hasItemHealth(item))
+            return price;
+        const double condition = cls.getItemNormalizedHealth(item);
+        return ESM4::magicItemValue(0, price * condition);
+    }
+
     std::optional<ESM4::BarterTerms> merchantTerms(World& world, const Ptr& merchant)
     {
         if (merchant.isEmpty() || merchant.getType() != ESM::REC_NPC_4)

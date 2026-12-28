@@ -1,4 +1,5 @@
 #include <games/oblivion/world/magicaltar.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/world/oblivionownership.hpp>
 #include <components/esm3/loadalch.hpp>
@@ -99,7 +100,7 @@ namespace Oblivion
             return std::nullopt;
         ItemDetails result{};
         result.mType = definition->mType;
-        result.mValue = definition->mValue;
+        result.mValue = MWWorld::oblivionItemValue(store, ref.getRefId(), definition->mValue);
         result.mWeight = definition->mQuestItem ? 0 : definition->mWeight;
         float condition = 1.f;
         if (const float maximum = definition->mMaxCondition; maximum > 0)

@@ -10,7 +10,6 @@
 #include <apps/openmw/mwgui/tradewindow.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/containerstore.hpp>
-#include <apps/openmw/mwworld/tradevalue.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/merchantterms.hpp>
 
@@ -125,7 +124,7 @@ namespace Oblivion::Ui
                     return;
                 auto& view = mPanel->view();
                 const auto& item = mOrder.mItem;
-                mOrder.mPrice = mTerms->totalPrice(MWWorld::getEffectiveTradeValue(item, 1),
+                mOrder.mPrice = mTerms->totalPrice(MWWorld::oblivionTradeValue(world().getStore(), item),
                     mOrder.mCount, mOrder.mBuying, mPosition);
                 const auto player = world().getPlayerPtr();
                 const auto funds = player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId);
@@ -207,7 +206,8 @@ namespace Oblivion::Ui
                     || (!buying && (item.mStack.mFlags & ItemStack::Flag_Quest))
                     || !MWWorld::canOfferMerchantItem(world(), mMerchant, ptr, buying))
                     return false;
-                item.mDetails.mValue = mTerms->totalPrice(MWWorld::getEffectiveTradeValue(ptr, 1), 1, buying, mPosition);
+                item.mDetails.mValue = mTerms->totalPrice(
+                    MWWorld::oblivionTradeValue(world().getStore(), ptr), 1, buying, mPosition);
                 return item.mDetails.mValue > 0;
             }
 

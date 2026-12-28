@@ -9,6 +9,7 @@ add_library(oblivion-resources STATIC
     rules/magicsource.hpp
     rules/inventorymechanics.cpp
     rules/inventorymechanics.hpp
+    rules/itemvalue.hpp
     rules/maintenance.hpp
     rules/appearance.hpp
     rules/training.hpp

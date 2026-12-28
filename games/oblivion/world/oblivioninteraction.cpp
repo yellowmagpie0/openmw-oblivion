@@ -65,7 +65,6 @@
 
 #include <apps/openmw/mwworld/actionopen.hpp>
 #include <apps/openmw/mwworld/class.hpp>
-#include <apps/openmw/mwworld/tradevalue.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
@@ -1417,7 +1416,7 @@ namespace MWWorld
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
         const auto terms = merchantTerms(gameWorld, merchant);
         if (!terms || !terms->accepts(haggle)
-            || price != terms->totalPrice(getEffectiveTradeValue(item, 1), count, buying, haggle))
+            || price != terms->totalPrice(oblivionTradeValue(gameWorld.getStore(), item), count, buying, haggle))
             return false;
         auto debit = buying ? inventory.prepareItemRemoval(ContainerStore::sGoldId, price)
                             : inventory.prepareItemRemoval(item, count);

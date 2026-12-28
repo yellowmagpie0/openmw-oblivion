@@ -22,6 +22,7 @@
 
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/world/maintenance.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
@@ -72,39 +73,6 @@ namespace Oblivion::Ui
             if (skill.empty() || hand.empty() || count.empty())
                 return skill;
             return std::format("{} - {} {}", skill, count, hand);
-        }
-
-        float chargePerUse(const MWWorld::ESMStore& store, const ESM::RefId& id, const ESM4::Weapon& weapon)
-        {
-            if (const auto* crafted = MWWorld::itemEnchantment(store, id))
-                return crafted->mData.mCost;
-            const auto* enchantment = store.get<ESM4::Enchantment>().search(weapon.mEnchantment);
-            if (!enchantment || !enchantment->mData)
-                return 0;
-            // Staff projectiles and manual enchantments use the stored cost.
-            // Other weapons debit the amount calculated for each strike.
-            const float cost = enchantment->mData->mCost;
-            if (weapon.mData.type == ESM4::WeaponType::Staff || (enchantment->mData->mFlags & 1))
-                return cost;
-            constexpr std::array names{ "fMagicAreaBaseCostMult", "fMagicDurMagBaseCostMult",
-                "fMagicCostScale", "fMagicRangeTargetCostMult" };
-            std::vector<const ESM4::GameSetting*> settings;
-            for (const auto* name : names)
-                if (const auto key = store.findEsm4FormKey(name))
-                    if (const auto* setting = store.search<ESM4::GameSetting>(*key))
-                        settings.push_back(setting);
-            try
-            {
-                return MWWorld::oblivionWeaponEnchantmentCost(store, *enchantment, settings).value_or(cost);
-            }
-            catch (const std::invalid_argument&)
-            {
-                return cost;
-            }
-            catch (const std::overflow_error&)
-            {
-                return cost;
-            }
         }
 
         std::string soulLabel(const MWWorld::ESMStore& store, const MWGui::MenuView& source, unsigned level)
@@ -420,7 +388,7 @@ namespace Oblivion::Ui
             const float charge = current < 0 ? definition->mMaxCharge : current;
             footer = std::format("{} {}/{}", source.string("_charge"), std::lround(charge), maximum);
             const auto label = RecordLabels{ store }.book(0x69877, "uses");
-            if (const auto cost = chargePerUse(store, ref.getRefId(), *weapon); cost > 0 && !label.empty())
+            if (const auto cost = MWWorld::oblivionChargePerUse(store, ref.getRefId(), *weapon); cost > 0 && !label.empty())
                 footer += std::format(" {}: {:.0f}", label, std::floor(charge / cost));
         }
         else if (definition && definition->mType == ESM4::InventoryItemType::SoulGem)

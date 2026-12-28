@@ -3,6 +3,7 @@
 #include <games/oblivion/ui/lockpickrules.hpp>
 #include <games/oblivion/ui/persuasionrules.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
+#include <games/oblivion/rules/itemvalue.hpp>
 #include <games/oblivion/rules/maintenance.hpp>
 #include <games/oblivion/rules/prisonproperty.hpp>
 #include <games/oblivion/rules/training.hpp>
@@ -19,6 +20,19 @@
 
 namespace
 {
+    TEST(ESM4InventoryMechanics, EnchantedWeaponsUseCapacityAndStrikeCost)
+    {
+        // Inventory prices from the original game. The last two are
+        // arrows whose stored enchantment cost predates auto-calculation.
+        EXPECT_EQ(ESM4::chargedItemValue(20, 300, 6), 142);
+        EXPECT_EQ(ESM4::chargedItemValue(100, 300, 21), 228);
+        EXPECT_EQ(ESM4::chargedItemValue(100, 3600, 166), 1606);
+        EXPECT_EQ(ESM4::chargedItemValue(140, 1050, 14), 565);
+        EXPECT_EQ(ESM4::chargedItemValue(12, 8, 235), 109);
+        EXPECT_EQ(ESM4::chargedItemValue(8, 250, 209), 191);
+        EXPECT_EQ(ESM4::chargedItemValue(std::numeric_limits<int>::max(), 1, 5), std::numeric_limits<int>::max());
+    }
+
     TEST(ESM4InventoryMechanics, AutoAttemptUsesEachRemainingTumbler)
     {
         EXPECT_NEAR(ESM4::lockpickAutoChance(36, 4, 45.f, 0.3f, -4.f), 5.695f, 0.01f);
