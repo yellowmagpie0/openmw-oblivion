@@ -34,6 +34,7 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadweap.hpp>
+#include <components/esm4/weapontype.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/vfs/manager.hpp>
@@ -50,6 +51,24 @@ namespace Oblivion::Ui
         std::string effectRow(std::size_t index)
         {
             return "magicpop_effect_" + std::to_string(index + 1);
+        }
+
+        std::string weaponLabel(const MWWorld::ESMStore& store, std::uint32_t type)
+        {
+            const RecordLabels records{ store };
+            if (type == ESM4::WeaponType::Bow)
+                return records.book(0x8dcc8, "bow");
+            if (type == ESM4::WeaponType::Staff)
+                return records.book(0x44407, "staff");
+            if (!ESM4::WeaponType::melee(type))
+                return {};
+            const auto skill = skillLabel(store, ESM4::WeaponType::meleeSkill(type));
+            const auto count = ESM4::WeaponType::oneHanded(type)
+                ? records.book(0x26b1d, "one") : records.book(0x93f36, "two");
+            const auto hand = records.hint(0x6ab09, "hand");
+            if (skill.empty() || hand.empty() || count.empty())
+                return skill;
+            return std::format("{} - {} {}", skill, count, hand);
         }
 
         std::string soulLabel(const MWWorld::ESMStore& store, const MWGui::MenuView& source, unsigned level)
@@ -347,6 +366,19 @@ namespace Oblivion::Ui
                 footer = std::format("{} {}/{}", source.string("_soul"), MWWorld::soulPoints(store, item), capacity);
         }
         auto effects = describe(item);
+        const auto base = MWWorld::OblivionProfileServices::nativeItemId(store, ref.getRefId());
+        const auto addType = [&](std::string label, VFS::Path::Normalized icon) {
+            if (!label.empty())
+                effects.insert(effects.begin(), EffectLine{ std::move(label), mVfs.exists(icon) ? icon.value() : "", {}, 0 });
+        };
+        if (const auto* weapon = store.get<ESM4::Weapon>().search(base))
+            addType(weaponLabel(store, weapon->mData.type), VFS::Path::Normalized("textures/menus/icons/icon_small_damage.dds"));
+        else if (const auto* armor = store.get<ESM4::Armor>().search(base))
+        {
+            const auto skill = armor->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor
+                ? ESM4::AV::HeavyArmor : ESM4::AV::LightArmor;
+            addType(skillLabel(store, skill), VFS::Path::Normalized("textures/menus/icons/icon_small_armor.dds"));
+        }
         if (const auto& poison = ref.getNativeWeaponPoison(); !poison.isNull())
         {
             std::string name;
