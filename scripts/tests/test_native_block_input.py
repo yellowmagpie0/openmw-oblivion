@@ -18,3 +18,6 @@ class NativeBlockInputTest(unittest.TestCase):
 
     def test_mouse_and_trigger_threshold(self):
         self.check_lua('bindings', 'PASS bindings 24 combinations')
+
+    def test_rebinding_a_trigger_disables_its_raw_axis_for_combat(self):
+        self.check_lua('bound', 'PASS bound 24 combinations')

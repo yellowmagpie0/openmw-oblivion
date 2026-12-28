@@ -74,17 +74,21 @@ if mode == 'controls' then
     script.engineHandlers.onLoad({ sneaking = true }); assert(self.controls.block == false and self.controls.sneak == true)
     assert(script.engineHandlers.onSave().block == nil)
     print('PASS controls ' .. cases .. ' combinations; paralysis/god/override/load/save')
-elseif mode == 'bindings' then
+elseif mode == 'bindings' or mode == 'bound' then
+    local bound = mode == 'bound'
+    input._usesBoundTriggers = function() return bound end
     dofile(root .. '/files/data/scripts/omw/input/actionbindings.lua')
     local cases = 0
     for _, trigger in ipairs({ -1, 0, .59, .6, .61, 1 }) do
         for _, mouse in ipairs({ false, true }) do
             for _, preview in ipairs({ false, true }) do
-                held.Block, held.TogglePOV, axes.TriggerLeft = mouse, preview, trigger
-                assert(callbacks.Block() == (mouse or (not preview and trigger >= .6)))
+                held.Block, held.Use, held.TogglePOV = mouse, mouse, preview
+                axes.TriggerLeft, axes.TriggerRight = trigger, trigger
+                assert(callbacks.Block() == (mouse or (not bound and not preview and trigger >= .6)))
+                assert(callbacks.Use() == (mouse or (not bound and trigger >= .6)))
                 cases = cases + 1
             end
         end
     end
-    print('PASS bindings ' .. cases .. ' combinations')
+    print('PASS ' .. mode .. ' ' .. cases .. ' combinations')
 else error('unknown mode') end
