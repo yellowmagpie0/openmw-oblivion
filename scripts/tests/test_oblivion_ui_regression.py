@@ -168,6 +168,30 @@ class OblivionUiReplayTest(unittest.TestCase):
                 self.assertIn("menu=" + page + "menu labels=[1-9]", actions[index - 2]["pattern"])
                 self.assertEqual(actions[index - 1]["type"], "sleep")
 
+    def test_controller_name_is_edited_cancelled_and_saved_without_typing(self):
+        for profile in ui.PROFILES:
+            run = ui.build_naming_scenario(profile)
+            self.assertTrue(run["sdl_xvfb_input"])
+            self.assertEqual(run["virtual_gamepad"], "sdl")
+            self.assertIn('user-data="{output}/userdata"', run["files"][0]["content"])
+            start = next(i for i, a in enumerate(run["actions"]) if a.get("name") == "race.png")
+            actions = run["actions"][start:]
+            self.assertFalse({"type", "key", "command", "mouse_click"} & {a["type"] for a in actions})
+            screenshots = [a for a in actions if a["type"] == "screenshot"]
+            self.assertTrue(all(a["capture"] == "xvfb" for a in screenshots))
+            self.assertEqual([a["name"] for a in screenshots], [s + ".png" for s in (
+                "race", "initial", "draft", "cancelled", "restored", "edited", "capital", "accepted", "notice", "hud")])
+            self.assertIn("'Autosave' is saved", run["expected_log"])
+
+    def test_controller_name_checks_require_changes_and_cancel_restoration(self):
+        states = {"initial": 0, "draft": 20, "restored": 0, "edited": 30, "capital": 50}
+        with mock.patch.object(ui, "_screen_crop", return_value=lambda name, box, centered: states[name]), \
+                mock.patch.object(ui, "_difference", side_effect=lambda a, b: abs(a - b)):
+            self.assertEqual(ui.inspect_naming(Path(), "wide")["restored"], 0)
+            for key, value in (("draft", 0), ("restored", 20), ("edited", 0), ("capital", 30)):
+                with self.subTest(key=key), mock.patch.dict(states, {key: value}), self.assertRaises(ValueError):
+                    ui.inspect_naming(Path(), "wide")
+
     def test_controller_route_uses_isolated_sdl_input_and_exercises_remap_and_restore(self):
         for profile in ui.PROFILES:
             run = ui.build_controller_scenario(profile)
@@ -285,7 +309,7 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(plugins, ["B.esp", "A.ESP"])
             for scenario in (ui.build_scenario("wide", False), ui.build_scenario("wide", True),
                              ui.build_focus_scenario("wide"), ui.build_controller_scenario("wide"),
-                             ui.build_wait_scenario("wide")):
+                             ui.build_wait_scenario("wide"), ui.build_naming_scenario("wide")):
                 manifest = data / "scenario.json"
                 ui.write_scenario(manifest, scenario, plugins)
                 cfg, = [f["content"] for f in json.loads(manifest.read_text())["files"]
@@ -327,6 +351,10 @@ class OblivionUiReplayTest(unittest.TestCase):
                 mock.patch.object(Path, "read_bytes", return_value=b""), \
                 mock.patch.object(ui, "read_journal", return_value=(None, dates)):
             self.assertEqual(ui.check_save(Path())["tutorial_stage"], 10)
+            with self.assertRaises(ValueError):
+                ui.check_save(Path(), controller_name=True)
+            with mock.patch.dict(player, name="Aya", female=False, race="content:oblivion.esm:000907"):
+                self.assertEqual(ui.check_save(Path(), controller_name=True)["name"], "Aya")
             state["content"] = [{"plugin": "oblivion.esm", "fingerprint": "sha256:a"}]
             content = {"oblivion.esm": "sha256:a"}
             self.assertEqual(ui.check_save(Path(), content)["tutorial_stage"], 10)

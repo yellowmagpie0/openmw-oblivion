@@ -422,10 +422,11 @@ def build_focus_scenario(profile: str) -> dict:
     return run
 
 
-def build_controller_scenario(profile: str) -> dict:
-    """Send real SDL controller events without touching the host's input devices."""
-    run = build_scenario(profile, True)
-    actions = _resume_actions()
+def _controller_input(run, actions):
+    """Deliver real SDL events without touching the host's input devices."""
+    config = run["files"][0]
+    config["content"] = config["content"].replace("{profile_dir}/user", "{output}/userdata")
+    run.update(sdl_xvfb_input=True, virtual_gamepad="sdl", actions=actions)
 
     def press(buttons, name=None, settle=0.5):
         for button in buttons.split():
@@ -437,6 +438,46 @@ def build_controller_scenario(profile: str) -> dict:
                             {"type": "screenshot", "capture": "xvfb", "name": name + ".png",
                              "minimum_entropy": 0.02}])
 
+    return press
+
+
+def build_naming_scenario(profile: str) -> dict:
+    """Cancel an edit, reopen it and finish character creation using the controller."""
+    run = build_scenario(profile, False)
+    race = next(i for i, a in enumerate(run["actions"]) if a.get("name") == "race.png")
+    actions = run["actions"][:race + 1]
+    for action in actions:
+        if action["type"] == "screenshot":
+            action["capture"] = "xvfb"
+    press = _controller_input(run, actions)
+    press("y", "initial")
+    press("dpad_down y leftshoulder rightshoulder dpad_down", "draft")
+    press("b", "cancelled")
+    press("y", "restored")
+    # Enter Aya, toggle the middle letter twice and accept. Inspect the
+    # intermediate edits as well as the name in the actual autosave.
+    press("dpad_up dpad_right dpad_up dpad_down dpad_down dpad_right dpad_up", "edited")
+    press("dpad_left y", "capital")
+    press("y dpad_right a", "accepted")
+    press("b")
+    stage = "M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + r" stage=10\b"
+    actions.append(_require_log(stage))
+    press("", "notice", 1)
+    press("a")
+    actions.append(_require_log("'Autosave' is saved"))
+    press("", "hud", 2)
+    run.update(name=f"oblivion-ui-{profile}-naming", sdl_input_timeout_seconds=180, terminate_after_actions=True)
+    run["expected_log"] = ["Selected game profile: oblivion", stage, "'Autosave' is saved",
+                           r"TES4 UI text check: menu=hudmainmenu labels=\d+ images=[1-9]",
+                           *[f"TES4 UI text check: menu={menu} labels=[1-9]"
+                             for menu in ("mainmenu", "racesexmenu", "texteditmenu", "questaddedmenu")]]
+    return run
+
+
+def build_controller_scenario(profile: str) -> dict:
+    run = build_scenario(profile, True)
+    actions = _resume_actions()
+    press = _controller_input(run, actions)
     press("b", "inventory", 5)
     press("y", "wheel")
     press("dpad_right", "slot")
@@ -485,16 +526,11 @@ def build_controller_scenario(profile: str) -> dict:
     # a release event, so require a receipt for this final press alone.
     actions.append({"type": "key_down", "value": "Return"})
 
-    config = run["files"][0]
-    config["content"] = config["content"].replace("{profile_dir}/user", "{output}/userdata")
     run["name"] = f"oblivion-ui-{profile}-controller"
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
-    run["sdl_xvfb_input"] = True
-    run["virtual_gamepad"] = "sdl"
     run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, "Quitting peacefully",
                            *text_checks("quickkeysmenu", "pausemenu", "optionsmenu", "xcontrolsmenu",
                                         "controlsmenu", "messagemenu")]
-    run["actions"] = actions
     return run
 
 
@@ -607,6 +643,26 @@ def _check_page_brackets(crop):
             raise ValueError(f"No visible HUD bracket change on {page} compared with {opposite}")
         result[page] = round(change, 2)
     return result
+
+
+def inspect_naming(folder: Path, profile: str) -> dict:
+    crop = _screen_crop(folder, profile)
+    # Keep the blinking caret and the moving face outside the comparison
+    # as far as possible. The selected name is centered on the parchment.
+    def field(name):
+        return crop(name, (-65, 442, 65, 495), True)
+
+    results = {}
+    for before, after in (("initial", "draft"), ("initial", "restored"), ("restored", "edited"),
+                          ("edited", "capital")):
+        difference = _difference(field(before), field(after))
+        if after == "restored":
+            if difference > 3:
+                raise ValueError(f"Cancelled controller name was retained ({difference})")
+        elif difference < 4:
+            raise ValueError(f"No visible name change from {before} to {after} ({difference})")
+        results[after] = round(difference, 2)
+    return results
 
 
 def inspect_controller(folder: Path, profile: str) -> dict:
@@ -823,7 +879,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     return results
 
 
-def check_save(path: Path, content: dict[str, str] | None = None) -> dict:
+def check_save(path: Path, content: dict[str, str] | None = None, *, controller_name=False) -> dict:
     state = load_save(path)
     if content is not None:
         loaded = {item["plugin"]: item["fingerprint"] for item in state["content"]}
@@ -831,7 +887,8 @@ def check_save(path: Path, content: dict[str, str] | None = None) -> dict:
             raise ValueError(f"Unexpected saved content {loaded}, expected {content}")
     player = state["player"]
     stage = next((q["stage"] for q in state["quests"] if q["quest"] == TUTORIAL), -1)
-    expected = {"name": PLAYER, "female": True, "race": KHAJIIT, "cell": PRISON}
+    expected = ({"name": "Aya", "female": False, "race": "content:oblivion.esm:000907", "cell": PRISON}
+                if controller_name else {"name": PLAYER, "female": True, "race": KHAJIIT, "cell": PRISON})
     actual = {key: player.get(key) for key in expected}
     if actual != expected or not player["appearance"] or stage < 10:
         raise ValueError(f"Unexpected saved character or quest state {actual}, tutorial stage {stage}")
@@ -917,6 +974,16 @@ def main() -> int:
             if not result["passed"]:
                 raise ValueError(f"See {root / 'controller/scenario.json'}")
             run["bindings"] = inspect_controller(root / "controller", name)
+            naming = root / "naming.json"
+            write_scenario(naming, build_naming_scenario(name), plugins)
+            print(f"Running {name} controller character naming", flush=True)
+            folder = root / "naming"
+            result = oblivion_compat.run_scenario(naming, folder, variables)
+            if not result["passed"]:
+                raise ValueError(f"See {folder / 'scenario.json'}")
+            autosave, = (folder / "userdata/saves").glob("*/Autosave.omwsave")
+            run["naming"] = check_save(autosave, content, controller_name=True)
+            run["name_edits"] = inspect_naming(folder, name)
             rest = root / "wait.json"
             write_scenario(rest, build_wait_scenario(name), plugins)
             print(f"Running {name} wait cancellation and quickload", flush=True)
