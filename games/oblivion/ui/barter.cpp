@@ -70,7 +70,6 @@ namespace Oblivion::Ui
             TradeWindow& mTrade;
             Ptr mMerchant;
             Ptr mStock;
-            int mPosition = 0;
             std::optional<ESM4::BarterTerms> mTerms;
             std::unique_ptr<HaggleDialog> mHaggle;
             bool mRefresh = false;
@@ -125,7 +124,7 @@ namespace Oblivion::Ui
                     }
                 }
                 const bool completed = Game::tradeMerchantItem(world(), mMerchant, order.mItem, order.mCount,
-                    order.mPrice, order.mBuying, mPosition);
+                    order.mPrice, order.mBuying, mTrade.getHagglePosition());
                 if (!isVisible() || mMerchant.isEmpty())
                     return;
                 if (completed)
@@ -144,7 +143,7 @@ namespace Oblivion::Ui
                 auto& view = mPanel->view();
                 const auto& item = mOrder.mItem;
                 mOrder.mPrice = mTerms->totalPrice(MWWorld::oblivionTradeValue(world(), item, mOrder.mBuying),
-                    mOrder.mCount, mOrder.mBuying, mPosition);
+                    mOrder.mCount, mOrder.mBuying, mTrade.getHagglePosition());
                 if (mOrder.mPrice <= 0)
                 {
                     playMenuResponse(mMerchant, "BarterFail", true);
@@ -168,7 +167,6 @@ namespace Oblivion::Ui
             {
                 mMerchant = merchant;
                 mStock = Game::getMerchantContainer(world(), merchant);
-                mPosition = 0;
                 ExchangeWindow::setPtr(merchant);
             }
 
@@ -220,7 +218,7 @@ namespace Oblivion::Ui
                     || !MWWorld::canOfferMerchantItem(world(), mMerchant, ptr, buying))
                     return false;
                 item.mDetails.mValue = mTerms->totalPrice(
-                    MWWorld::oblivionTradeValue(world(), ptr, buying), 1, buying, mPosition);
+                    MWWorld::oblivionTradeValue(world(), ptr, buying), 1, buying, mTrade.getHagglePosition());
                 return item.mDetails.mValue > 0;
             }
 
@@ -250,10 +248,10 @@ namespace Oblivion::Ui
                     return;
                 if (!mHaggle)
                     mHaggle = std::make_unique<HaggleDialog>(mMenus, [this](int position) {
-                        mPosition = position;
+                        mTrade.setHagglePosition(position);
                         mRefresh = true;
                     });
-                mHaggle->show(mMerchant.getClass().getName(mMerchant), *mTerms, mPosition);
+                mHaggle->show(mMerchant.getClass().getName(mMerchant), *mTerms, mTrade.getHagglePosition());
             }
         };
     }

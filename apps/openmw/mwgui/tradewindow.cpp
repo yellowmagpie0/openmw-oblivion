@@ -110,13 +110,14 @@ namespace
 
 namespace MWGui
 {
-    TradeWindow::TradeWindow()
+    TradeWindow::TradeWindow(int& hagglePosition)
         : WindowBase("openmw_trade_window.layout")
         , mSortModel(nullptr)
         , mTradeModel(nullptr)
         , mItemToSell(-1)
         , mCurrentBalance(0)
         , mCurrentMerchantOffer(0)
+        , mHagglePosition(hagglePosition)
         , mUpdateNextFrame(false)
     {
         getWidget(mFilterAll, "AllButton");

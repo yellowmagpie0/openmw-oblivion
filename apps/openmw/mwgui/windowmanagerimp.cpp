@@ -511,7 +511,7 @@ namespace MWGui
         const MenuFactory menus{ mMenuAssets ? mMenuAssets->mCreateView : nullptr, mResourceSystem->getVFS() };
         mRuntime->mGuiModeStates[GM_None] = GuiModeState({ mRuntime->mMap, mRuntime->mInventoryWindow, mRuntime->mSpellWindow, mRuntime->mStatsWindow });
 
-        auto tradeWindow = std::make_unique<TradeWindow>();
+        auto tradeWindow = std::make_unique<TradeWindow>(mHagglePosition);
         mRuntime->mTradeWindow = tradeWindow.get();
         mRuntime->mWindows.push_back(std::move(tradeWindow));
         trackWindow(mRuntime->mTradeWindow, makeBarterWindowSettingValues());

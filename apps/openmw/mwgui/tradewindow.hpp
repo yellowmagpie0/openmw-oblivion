@@ -23,7 +23,7 @@ namespace MWGui
     class TradeWindow : public WindowBase, public ReferenceInterface
     {
     public:
-        TradeWindow();
+        explicit TradeWindow(int& hagglePosition);
 
         void setPtr(const MWWorld::Ptr& actor) override;
 
@@ -40,6 +40,9 @@ namespace MWGui
         void updateItemView();
         TradeItemModel* getTradeModel() const { return mTradeModel; }
         bool hasPendingUpdate() const { return mUpdateNextFrame; }
+
+        int getHagglePosition() const { return mHagglePosition; }
+        void setHagglePosition(int position) { mHagglePosition = position; }
 
         void onInventoryUpdate(const MWWorld::Ptr& ptr) override;
 
@@ -86,6 +89,7 @@ namespace MWGui
 
         int mCurrentBalance;
         int mCurrentMerchantOffer;
+        int& mHagglePosition;
 
         bool mUpdateNextFrame;
 

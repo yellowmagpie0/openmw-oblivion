@@ -584,6 +584,9 @@ namespace MWGui
         };
         GameWindows mGameWindows;
         MenuLabels mMenuLabels;
+        // The last accepted haggle slider belongs to this UI session.
+        // Item and spell vendors share it across runtime replacements on load.
+        int mHagglePosition = 0;
         std::unique_ptr<Runtime> mRuntime;
         RetainedRuntime::Data* mRetainedRuntime = nullptr;
         bool mPlayingVideo = false;

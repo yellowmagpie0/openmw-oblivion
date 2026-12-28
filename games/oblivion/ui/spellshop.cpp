@@ -6,6 +6,7 @@
 #include "windows.hpp"
 
 #include <apps/openmw/mwgui/referenceinterface.hpp>
+#include <apps/openmw/mwgui/tradewindow.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -39,7 +40,7 @@ namespace Oblivion::Ui
             std::optional<MWWorld::SpellOffer> mPending;
             EffectPopup mPopup;
             std::unique_ptr<HaggleDialog> mHaggle;
-            int mPosition = 0;
+            TradeWindow& mTrade;
             int mGold = 0;
 
             static MWWorld::World& world()
@@ -55,7 +56,7 @@ namespace Oblivion::Ui
                 const auto player = world().getPlayerPtr();
                 mGold = player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId);
                 mView->set("player_money_text", "string", std::to_string(mGold));
-                for (const auto& offer : MWWorld::spellOffers(world(), mPtr, mPosition))
+                for (const auto& offer : MWWorld::spellOffers(world(), mPtr, mTrade.getHagglePosition()))
                 {
                     const auto& spell = *store.search<ESM4::Spell>(offer.mSpell);
                     const auto info = MWWorld::describeOblivionPlayerSpell(world(), spell);
@@ -101,11 +102,11 @@ namespace Oblivion::Ui
                 leave();
                 if (!mHaggle)
                     mHaggle = std::make_unique<HaggleDialog>(mMenus, [this](int position) {
-                        mPosition = position;
+                        mTrade.setHagglePosition(position);
                         populate();
                         redraw();
                     });
-                mHaggle->show(mPtr.getClass().getName(mPtr), *terms, mPosition);
+                mHaggle->show(mPtr.getClass().getName(mPtr), *terms, mTrade.getHagglePosition());
             }
 
             void buy()
@@ -152,6 +153,7 @@ namespace Oblivion::Ui
             SpellShop(MyGUI::Widget& parent, MenuFactory menus)
                 : ListPanel(parent, menus, "menus/dialog/spell_purchase.xml")
                 , mPopup(*mHost, menus)
+                , mTrade(*Environment::get().getWindowManager()->getTradeWindow())
             {
                 makeList("spell_item_template", "spell_buy_list", 8, "spell_buy_list_scroll_bar");
                 bind("spell_button_haggle", [this] { haggle(); });
@@ -172,7 +174,6 @@ namespace Oblivion::Ui
                 mPtr = {};
                 mEntries.clear();
                 mPending.reset();
-                mPosition = 0;
                 mPopup.hide();
                 if (mHaggle && mHaggle->isVisible())
                     mHaggle->setVisible(false);
