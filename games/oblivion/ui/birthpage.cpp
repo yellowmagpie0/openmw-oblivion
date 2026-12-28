@@ -24,6 +24,10 @@ namespace Oblivion::Ui
                 return std::make_unique<Choices>(*mMainWidget, mMenus, [this] {
                     auto& env = MWBase::Environment::get();
                     const auto index = static_cast<Choices&>(*mPanel).checked().front();
+                    const auto& store = env.getWorld()->getStore();
+                    const auto* sign = store.get<ESM4::BirthSign>().search(mIds.at(index));
+                    if (!sign || !confirmChoice(store, mPanel->view(), CharacterChoice::BirthSign, sign->mFullName))
+                        return;
                     env.getMechanicsManager()->setPlayerBirthsign(mIds.at(index));
                     env.getWindowManager()->popGuiMode();
                 });

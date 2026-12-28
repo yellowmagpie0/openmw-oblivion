@@ -1,5 +1,6 @@
 #include "characterdata.hpp"
 #include "locktext.hpp"
+#include "recordlabels.hpp"
 
 #include <games/oblivion/rules/locklevels.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -8,6 +9,9 @@
 #include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <games/oblivion/rules/characterdefaults.hpp>
 
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
+#include <apps/openmw/mwgui/menuview.hpp>
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/player.hpp>
@@ -41,6 +45,40 @@ namespace Oblivion::Ui
             const auto id = store.resolveEsm4RuntimeFormId(temporary);
             return id && classId == ESM::RefId(*id);
         }
+    }
+
+    bool confirmCharacter(const std::string& question, bool yesFirst)
+    {
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        const bool named = !windows->getGameSettingString("sNo", {}).empty()
+            && !windows->getGameSettingString("sYes", {}).empty();
+        const auto no = named ? "#{sNo}" : "#{sCancel}";
+        const auto yes = named ? "#{sYes}" : "#{sOK}";
+        windows->interactiveMessageBox(question, { yesFirst ? yes : no, yesFirst ? no : yes }, true, 0);
+        return windows->readPressedButton() == (yesFirst ? 0 : 1);
+    }
+
+    bool confirmChoice(const MWWorld::ESMStore& store, const MWGui::MenuView& view, CharacterChoice choice,
+        const std::string& name)
+    {
+        const auto prefix = recordWord(textSetting(store, "sLoadWhilePlaying"), "Are you sure you want to");
+        const RecordLabels words{ store };
+        const auto be = words.reply(0x1fb31, "be");
+        std::string phrase;
+        if (choice == CharacterChoice::BirthSign)
+            phrase = words.hint(0x6ab2d, "born under the sign of");
+        else
+        {
+            const bool vowel = !name.empty() && std::string_view("AEIOUaeiou").find(name.front()) != std::string_view::npos;
+            phrase = vowel ? words.reply(0x81dce, "an") : recordWord(view.string("_selectclass"), "a");
+        }
+        if (prefix.empty() || be.empty() || phrase.empty())
+        {
+            const auto label = choice == CharacterChoice::BirthSign ? "_birthsign"
+                : choice == CharacterChoice::Race ? "_race" : "_class";
+            return confirmCharacter(view.string(label) + " " + name + "?");
+        }
+        return confirmCharacter(prefix + " " + Misc::StringUtils::lowerCase(be + " " + phrase) + " " + name + "?");
     }
 
     std::string textSetting(const MWWorld::ESMStore& store, std::string_view key)

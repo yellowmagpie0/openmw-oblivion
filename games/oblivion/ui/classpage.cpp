@@ -84,8 +84,11 @@ namespace Oblivion::Ui
             {
                 if (!mCount)
                     return;
+                const auto& cls = *mClasses.at(mChoice);
+                if (!confirmChoice(world().getStore(), *mView, CharacterChoice::Class, cls.mFullName))
+                    return;
                 auto& env = Environment::get();
-                env.getMechanicsManager()->setPlayerClass(ESM::RefId(mClasses.at(mChoice)->mId));
+                env.getMechanicsManager()->setPlayerClass(ESM::RefId(cls.mId));
                 env.getWindowManager()->popGuiMode();
             }
 

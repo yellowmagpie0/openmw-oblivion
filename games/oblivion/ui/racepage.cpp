@@ -268,30 +268,6 @@ namespace Oblivion::Ui
                 });
             }
 
-            bool confirm(const std::string& question)
-            {
-                const auto windows = Environment::get().getWindowManager();
-                const bool named = !windows->getGameSettingString("sNo", {}).empty()
-                    && !windows->getGameSettingString("sYes", {}).empty();
-                windows->interactiveMessageBox(question,
-                    { named ? "#{sNo}" : "#{sCancel}", named ? "#{sYes}" : "#{sOK}" }, true, 0);
-                return windows->readPressedButton() == 1;
-            }
-
-            std::string raceQuestion() const
-            {
-                const auto& store = world().getStore();
-                const auto& race = mData.mDraft.mRace->mFullName;
-                const auto prefix = recordWord(textSetting(store, "sLoadWhilePlaying"), "Are you sure you want to");
-                const RecordLabels words{ store };
-                const auto be = words.reply(0x1fb31, "be");
-                const bool vowel = !race.empty() && std::string_view("AEIOUaeiou").find(race.front()) != std::string_view::npos;
-                const auto article = vowel ? words.reply(0x81dce, "an") : recordWord(mView->string("_selectclass"), "a");
-                if (prefix.empty() || be.empty() || article.empty())
-                    return mView->string("_race") + " " + race + "?";
-                return prefix + " " + Misc::StringUtils::lowerCase(be + " " + article) + " " + race + "?";
-            }
-
             std::string emptyNameMessage() const
             {
                 const RecordLabels words{ world().getStore() };
@@ -329,7 +305,8 @@ namespace Oblivion::Ui
                         emptyNameMessage(), { mView->string("_ok") }, false, 0);
                     return;
                 }
-                if (!mReview && !confirm(raceQuestion()))
+                if (!mReview && !confirmChoice(world().getStore(), *mView, CharacterChoice::Race,
+                                    mData.mDraft.mRace->mFullName))
                     return;
                 releasePreview();
                 const auto windows = Environment::get().getWindowManager();
@@ -401,11 +378,11 @@ namespace Oblivion::Ui
                     button(label.empty() ? mView->string("_complexion") : std::move(label), [this] { show(Page::Tone); });
                 }
                 button(mView->string("_random"), [this] {
-                    if (confirm(mView->string("_random") + " " + Misc::StringUtils::lowerCase(mFace) + "?"))
+                    if (confirmCharacter(mView->string("_random") + " " + Misc::StringUtils::lowerCase(mFace) + "?"))
                         edit([this] { mData.randomize(world()); });
                 });
                 button(mView->string("_reset"), [this] {
-                    if (!confirm(mView->string("_reset") + " " + Misc::StringUtils::lowerCase(mFace) + "?"))
+                    if (!confirmCharacter(mView->string("_reset") + " " + Misc::StringUtils::lowerCase(mFace) + "?"))
                         return;
                     edit([this] {
                         auto& face = mData.mDraft.mFace;

@@ -92,6 +92,15 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertEqual([a["value"] for a in actions[prompt:menu] if a["type"] == "key"], ["Return"])
         self.assertEqual([a["value"] for a in actions[menu:selected] if a["type"] == "key"], ["End", "Up"])
 
+    def test_birthsign_and_class_choices_are_confirmed(self):
+        actions = self.course_data["actions"]
+        shots = {a.get("name"): i for i, a in enumerate(actions) if a["type"] == "screenshot"}
+        for page, selection in (("birthsign", "warrior"), ("class", "segment62-warrior-selected")):
+            start = shots[selection + ".png"]
+            prompt = shots[f"confirm-{page}.png"]
+            self.assertEqual([a["value"] for a in actions[start:prompt] if a["type"] == "key"], ["Return"])
+            self.assertEqual([a["value"] for a in actions[prompt:prompt + 4] if a["type"] == "key"], ["Down", "Return"])
+
     def test_all_segments_and_alternate_patrol_are_checked(self):
         gates = [a.get("pattern", "") for a in self.course_data["actions"]]
         segments = [int(m[1]) for p in gates if (m := re.fullmatch(r"Escape outer segment (\d+) ready", p))]

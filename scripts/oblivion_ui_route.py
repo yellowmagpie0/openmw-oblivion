@@ -353,11 +353,15 @@ def caverns(segment, a):
     return a
 
 
+def confirm_choice(kind):
+    return [key("Return"), sleep(.6), snap(f"confirm-{kind}"), key("Down"), sleep(.45), key("Return")]
+
+
 def birthsign():
     result = [
         sleep(.35), snap("room49"), wait(DIALOGUE + "3 ", 130), sleep(.5), snap("gods"), key("Return"),
         wait("character_menu command=showbirthsignmenu"), sleep(1.2), snap("birth"), key("End"), sleep(.7),
-        snap("warrior"), key("Return"),
+        snap("warrior"), *confirm_choice("birthsign"),
     ]
     for n in range(4):
         result.extend([wait(DIALOGUE, 65, fresh=True), sleep(.6), snap(f"emperor{n}"), key("Return")])
@@ -389,7 +393,7 @@ def baurus(a):
     # before moving the selection. Baurus resumes after the class is chosen.
     result.extend([a[35], wait(TUTORIAL + "84", 20), a[36], snap("class-tutorial"), *DISMISS,
                    a[37], key("End"), sleep(.6), key("Up"), sleep(.7), a[130],
-                   key("Return"), *a[132:136], a[155]])
+                   *confirm_choice("class"), *a[132:136], a[155]])
     for i in range(156, 173, 6):
         result.extend(reply(i))
         if i < 168:

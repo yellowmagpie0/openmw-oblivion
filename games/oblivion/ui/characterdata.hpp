@@ -19,8 +19,19 @@ namespace MWWorld
     class World;
 }
 
+namespace MWGui
+{
+    class MenuView;
+}
+
 namespace Oblivion::Ui
 {
+    enum class CharacterChoice { Race, BirthSign, Class };
+
+    bool confirmCharacter(const std::string& question, bool yesFirst = false);
+    bool confirmChoice(const MWWorld::ESMStore& store, const MWGui::MenuView& view, CharacterChoice choice,
+        const std::string& name);
+
     std::string textSetting(const MWWorld::ESMStore& store, std::string_view key);
     std::string skillLabel(const MWWorld::ESMStore& store, const ESM4::Skill& definition);
     std::string skillLabel(const MWWorld::ESMStore& store, unsigned actorValue);
