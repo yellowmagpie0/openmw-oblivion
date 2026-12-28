@@ -1,6 +1,8 @@
 #ifndef GAME_MWBASE_INPUTMANAGER_H
 #define GAME_MWBASE_INPUTMANAGER_H
 
+#include "../mwinput/bindingdevice.hpp"
+
 #include <set>
 #include <string>
 #include <vector>
@@ -57,7 +59,8 @@ namespace MWBase
         virtual bool getControlSwitch(std::string_view sw) = 0;
 
         virtual std::string_view getActionDescription(int action) const = 0;
-        virtual std::string getActionKeyBindingName(int action) const = 0;
+        virtual std::string getActionKeyBindingName(int action,
+            MWInput::BindingDevice device = MWInput::BindingDevice::KeyboardAndMouse) const = 0;
         virtual std::string getActionControllerBindingName(int action) const = 0;
         virtual bool actionIsActive(int action) const = 0;
 
@@ -75,8 +78,9 @@ namespace MWBase
         virtual int getNumActions() = 0;
         /// If keyboard is true, only pay attention to keyboard events. If false, only pay attention to controller
         /// events (excluding esc)
-        virtual void enableDetectingBindingMode(int action, bool keyboard) = 0;
-        virtual void resetToDefaultKeyBindings() = 0;
+        virtual void enableDetectingBindingMode(int action, MWInput::BindingDevice device) = 0;
+        virtual void resetToDefaultKeyBindings(
+            MWInput::BindingDevice device = MWInput::BindingDevice::KeyboardAndMouse) = 0;
         virtual void resetToDefaultControllerBindings() = 0;
 
         /// Returns if the last used input device was a joystick or a keyboard

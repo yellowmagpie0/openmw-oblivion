@@ -54,6 +54,7 @@ namespace Oblivion
         rules.mView = SDL_SCANCODE_R;
         rules.mInventory = SDL_SCANCODE_TAB;
         rules.mRightButton = MWInput::A_Block;
+        rules.mBlock = SDL_SCANCODE_LALT;
         rules.mLeftTrigger = MWInput::A_Block;
         rules.mJumpButton = SDL_CONTROLLER_BUTTON_Y;
         rules.mSpellButton = SDL_CONTROLLER_BUTTON_RIGHTSHOULDER;

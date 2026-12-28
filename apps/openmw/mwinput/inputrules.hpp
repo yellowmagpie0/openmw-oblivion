@@ -18,6 +18,7 @@ namespace MWInput
         SDL_Scancode mSpell = SDL_SCANCODE_R;
         SDL_Scancode mView = SDL_SCANCODE_TAB;
         SDL_Scancode mInventory = SDL_SCANCODE_UNKNOWN;
+        SDL_Scancode mBlock = SDL_SCANCODE_UNKNOWN;
         Actions mRightButton = A_Inventory;
         Actions mLeftTrigger = A_Jump;
         SDL_GameControllerButton mJumpButton = SDL_CONTROLLER_BUTTON_INVALID;

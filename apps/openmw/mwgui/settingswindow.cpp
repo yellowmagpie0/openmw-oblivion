@@ -1035,7 +1035,8 @@ namespace MWGui
         MWBase::Environment::get().getWindowManager()->staticMessageBox("#{OMWEngine:RebindAction}");
         MWBase::Environment::get().getWindowManager()->disallowMouse();
 
-        MWBase::Environment::get().getInputManager()->enableDetectingBindingMode(actionId, mKeyboardMode);
+        MWBase::Environment::get().getInputManager()->enableDetectingBindingMode(actionId,
+            mKeyboardMode ? MWInput::BindingDevice::KeyboardAndMouse : MWInput::BindingDevice::Controller);
     }
 
     void SettingsWindow::onInputTabMouseWheel(MyGUI::Widget* /*sender*/, int rel)

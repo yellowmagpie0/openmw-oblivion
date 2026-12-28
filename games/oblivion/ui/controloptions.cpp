@@ -236,7 +236,8 @@ namespace Oblivion::Ui
                     mView->string("_change") + " " + mLabels[mActions[index]]);
                 redraw();
                 Environment::get().getWindowManager()->disallowMouse();
-                Environment::get().getInputManager()->enableDetectingBindingMode(mActions[index], mKeyboard);
+                Environment::get().getInputManager()->enableDetectingBindingMode(mActions[index],
+                    mKeyboard ? MWInput::BindingDevice::KeyboardAndMouse : MWInput::BindingDevice::Controller);
             }
 
             void resetBindings()

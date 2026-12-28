@@ -148,6 +148,18 @@ TEST(GameSession, KeepsProfileBindingsSeparateAcrossResetAndReload)
         EXPECT_EQ(oblivion.getKeyBinding(A_ToggleSpell), SDL_SCANCODE_C);
         EXPECT_EQ(oblivion.getKeyBinding(A_Grab), SDL_SCANCODE_Z);
         EXPECT_EQ(morrowind.getKeyBinding(A_Grab), SDL_SCANCODE_UNKNOWN);
+        EXPECT_EQ(morrowind.getKeyBinding(A_Block), SDL_SCANCODE_UNKNOWN);
+        EXPECT_EQ(oblivion.getKeyBinding(A_Block), SDL_SCANCODE_LALT);
+        EXPECT_EQ(oblivion.getActionKeyBindingName(A_Block, BindingDevice::Mouse), "#{sMouse} 3");
+        EXPECT_EQ(oblivion.getActionKeyBindingName(A_Use, BindingDevice::Mouse), "#{sMouse} 1");
+        EXPECT_EQ(oblivion.getActionKeyBindingName(A_Use, BindingDevice::Keyboard), "#{Interface:None}");
+        EXPECT_EQ(oblivion.getActionKeyBindingName(A_MoveForward, BindingDevice::Mouse), "#{Interface:None}");
+        EXPECT_EQ(oblivion.getActionKeyBindingName(A_ZoomOut, BindingDevice::Mouse), "Mouse Wheel Down");
+        EXPECT_EQ(oblivion.getActionKeyBindingName(A_ZoomOut, BindingDevice::Keyboard), "#{Interface:None}");
+        oblivion.loadKeyDefaults(true, BindingDevice::Mouse);
+        EXPECT_EQ(oblivion.getKeyBinding(A_Block), SDL_SCANCODE_LALT);
+        oblivion.loadKeyDefaults(true, BindingDevice::Keyboard);
+        EXPECT_EQ(oblivion.getActionKeyBindingName(A_Block, BindingDevice::Mouse), "#{sMouse} 3");
         EXPECT_EQ(oblivion.getActionControllerBindingName(A_Grab), "Left Shoulder");
         EXPECT_EQ(morrowind.getActionControllerBindingName(A_Journal), "Left Shoulder");
         EXPECT_EQ(morrowind.getActionControllerBindingName(A_Jump), "Left Trigger");

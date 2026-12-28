@@ -99,7 +99,7 @@ namespace MWInput
         bool getControlSwitch(std::string_view sw) override;
 
         std::string_view getActionDescription(int action) const override;
-        std::string getActionKeyBindingName(int action) const override;
+        std::string getActionKeyBindingName(int action, BindingDevice device) const override;
         std::string getActionControllerBindingName(int action) const override;
         bool actionIsActive(int action) const override;
 
@@ -113,8 +113,8 @@ namespace MWInput
         int getNumActions() override { return A_Last; }
         const std::initializer_list<int>& getActionKeySorting() override;
         const std::initializer_list<int>& getActionControllerSorting() override;
-        void enableDetectingBindingMode(int action, bool keyboard) override;
-        void resetToDefaultKeyBindings() override;
+        void enableDetectingBindingMode(int action, BindingDevice device) override;
+        void resetToDefaultKeyBindings(BindingDevice device) override;
         void resetToDefaultControllerBindings() override;
 
         void setJoystickLastUsed(bool enabled) override;

@@ -194,9 +194,9 @@ namespace MWInput
         return mBindingsManager->getActionDescription(action);
     }
 
-    std::string InputManager::getActionKeyBindingName(int action) const
+    std::string InputManager::getActionKeyBindingName(int action, BindingDevice device) const
     {
-        return mBindingsManager->getActionKeyBindingName(action);
+        return mBindingsManager->getActionKeyBindingName(action, device);
     }
 
     std::string InputManager::getActionControllerBindingName(int action) const
@@ -271,11 +271,11 @@ namespace MWInput
         return mBindingsManager->getActionControllerSorting();
     }
 
-    void InputManager::enableDetectingBindingMode(int action, bool keyboard)
+    void InputManager::enableDetectingBindingMode(int action, BindingDevice device)
     {
         requireMutableRuntime();
         RuntimeCall call(mActiveCalls);
-        mBindingsManager->enableDetectingBindingMode(action, keyboard);
+        mBindingsManager->enableDetectingBindingMode(action, device);
     }
 
     size_t InputManager::countSavedGameRecords() const
@@ -298,11 +298,11 @@ namespace MWInput
         }
     }
 
-    void InputManager::resetToDefaultKeyBindings()
+    void InputManager::resetToDefaultKeyBindings(BindingDevice device)
     {
         requireMutableRuntime();
         RuntimeCall call(mActiveCalls);
-        mBindingsManager->loadKeyDefaults(true);
+        mBindingsManager->loadKeyDefaults(true, device);
     }
 
     void InputManager::resetToDefaultControllerBindings()

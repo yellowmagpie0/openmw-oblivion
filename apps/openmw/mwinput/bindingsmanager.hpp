@@ -7,6 +7,7 @@
 #include <vector>
 
 #include <components/sdlutil/events.hpp>
+#include "bindingdevice.hpp"
 #include "inputrules.hpp"
 
 namespace MWInput
@@ -30,15 +31,15 @@ namespace MWInput
         const InputRules& rules() const { return mRules; }
 
         std::string_view getActionDescription(int action);
-        std::string getActionKeyBindingName(int action);
+        std::string getActionKeyBindingName(int action, BindingDevice device = BindingDevice::KeyboardAndMouse);
         std::string getActionControllerBindingName(int action);
         const std::initializer_list<int>& getActionKeySorting();
         const std::initializer_list<int>& getActionControllerSorting();
 
-        void enableDetectingBindingMode(int action, bool keyboard);
+        void enableDetectingBindingMode(int action, BindingDevice device);
         bool isDetectingBindingState() const;
 
-        void loadKeyDefaults(bool force = false);
+        void loadKeyDefaults(bool force = false, BindingDevice device = BindingDevice::KeyboardAndMouse);
         void loadControllerDefaults(bool force = false);
 
         void setDragDrop(bool dragDrop);
