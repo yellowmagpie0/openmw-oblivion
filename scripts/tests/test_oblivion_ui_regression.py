@@ -164,6 +164,23 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "apparel marked stolen"):
             ui._check_prison_apparel(lambda name, box: Icons())
 
+    def test_save_notice_is_visible_while_the_quest_is_open(self):
+        class Notice:
+            width = 10
+            height = 1
+
+            def load(self):
+                return {(x, 0): self.ink if x == 1 else (23, 29, 36) for x in range(10)}
+
+        notice = Notice()
+        crop = mock.Mock(return_value=notice)
+        notice.ink = (254, 244, 183)
+        self.assertEqual(ui._check_save_notice(crop), .1)
+        self.assertEqual(crop.call_args.args[0], "quest")
+        for notice.ink in ((33, 42, 56), (244, 244, 244)):
+            with self.assertRaisesRegex(ValueError, "autosave notice"):
+                ui._check_save_notice(crop)
+
     def test_prison_requires_a_ready_healing_icon_before_and_after_continue(self):
         class Icon:
             width = 10

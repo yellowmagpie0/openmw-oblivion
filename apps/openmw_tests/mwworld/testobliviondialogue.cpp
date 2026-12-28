@@ -1997,7 +1997,17 @@ TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGa
     {
         bool mAllowed = false;
         bool isSavingAllowed() const override { return mAllowed; }
+        std::string_view getGameSettingString(std::string_view id, std::string_view fallback) override
+        {
+            return id == "Interface:Autosaving" ? "pending" : fallback;
+        }
     } windows;
+    int notices = 0;
+    windows.mMessageCallback = [&](std::string_view label, MWGui::ShowInDialogueMode mode) {
+        EXPECT_EQ(label, "pending");
+        EXPECT_EQ(mode, MWGui::ShowInDialogueMode_Never);
+        ++notices;
+    };
     MenuFixture f;
     f.mFixture.mEnvironment.setWindowManager(windows);
     struct Saver : MWState::StateManager
@@ -2012,6 +2022,7 @@ TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGa
     saver.resumeGame();
     scripts.call("Autosave", {}, {}, context, {});
     scripts.call("Autosave", {}, {}, context, {});
+    EXPECT_EQ(notices, 1);
     saver.update(0);
     EXPECT_TRUE(saver.mSaves.empty());
     auto retained = saver.retainRuntime();
@@ -2042,6 +2053,7 @@ TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGa
     Settings::saves().mAutosave.set(false);
     saver.requestAutosave();
     saver.update(0);
+    EXPECT_EQ(notices, 1);
     EXPECT_EQ(saver.mSaves.size(), 1u);
 }
 

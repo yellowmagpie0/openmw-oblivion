@@ -489,8 +489,16 @@ void MWState::StateManager::saveGame(std::string_view description, const Slot* s
 
 void MWState::StateManager::requestAutosave()
 {
-    if (mState == State_Running && !mQuitRequest && Settings::saves().mAutosave)
-        mAutosaveRequested = true;
+    if (mState != State_Running || mQuitRequest || !Settings::saves().mAutosave || mAutosaveRequested)
+        return;
+
+    mAutosaveRequested = true;
+    // A quest result may immediately open a journal notice. Announce the
+    // request alongside it, but leave the write to the normal saving gate.
+    auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+    if (windows && !mRetainedRuntime)
+        if (const auto label = windows->getGameSettingString("Interface:Autosaving", {}); !label.empty())
+            windows->messageBox(label, MWGui::ShowInDialogueMode_Never);
 }
 
 bool MWState::StateManager::canQuickSave(const MWBase::World& world) const

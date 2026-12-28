@@ -868,11 +868,13 @@ namespace MWGui
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
         const auto* message
             = mRuntime->mMessageBoxManager ? mRuntime->mMessageBoxManager->getInteractiveMessageBox() : nullptr;
-        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu)
-            || (message && message->isNotification()));
+        const bool hideMessages = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu));
+        // The quest parchment replaces the status bars. Short notices
+        // such as a scripted autosave can still use the upper left corner.
+        const bool hideHud = hideMessages || (mMenuAssets && message && message->isNotification());
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);
         if (mMenuAssets)
-            mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideHud);
+            mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled && !hideMessages);
         mRuntime->mToolTips->setVisible(mRuntime->mHudEnabled && !loading);
 
         bool gameMode = !isGuiMode();
@@ -1118,6 +1120,12 @@ namespace MWGui
         }
         else if (showInDialogueMode != MWGui::ShowInDialogueMode_Only)
         {
+            // A fast save can finish while the original request is still
+            // visible. Do not put a second copy of the same label below it.
+            if (auto it = mMenuLabels.find("Interface:Autosaving"); it != mMenuLabels.end() && it->second == message)
+                for (const auto& box : mRuntime->mMessageBoxManager->getActiveMessageBoxes())
+                    if (box->getMessage() == message)
+                        return;
             mRuntime->mMessageBoxManager->createMessageBox(message);
         }
     }

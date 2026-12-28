@@ -86,7 +86,7 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     width, height, scaling = PROFILES[profile]
     actions = []
     expected = ["Selected game profile: oblivion", "Quitting peacefully"]
-    creation = () if resume else ("racesexmenu", "texteditmenu", "questaddedmenu")
+    creation = () if resume else ("racesexmenu", "texteditmenu", "questaddedmenu", "hudsubtitlemenu")
     expected.extend(text_checks("mainmenu", "loadingmenu", "messagemenu", "pausemenu", "sleepwaitmenu",
                                 "optionsmenu", "gameplaymenu", "videomenu", "videodisplaymenu",
                                 "audiomenu", "controlsmenu", *creation))
@@ -1019,6 +1019,22 @@ def _check_prison_apparel(crop):
     return round(fraction, 4)
 
 
+def _check_save_notice(crop):
+    # The first autosave request and the journal update arrive together.
+    # The notice uses the pale gold subtitle ink over the dark cell wall.
+    region = crop("quest", (42, 40, 124, 76))
+    pixels = region.load()
+    ink = 0
+    for y in range(region.height):
+        for x in range(region.width):
+            r, g, b = pixels[x, y]
+            ink += g > 174 and r > 205 and r > b + 25
+    fraction = ink / (region.width * region.height)
+    if fraction < .04:
+        raise ValueError(f"Missing autosave notice beside quest update ({fraction:.2%})")
+    return round(fraction, 3)
+
+
 def _check_starting_spell(crop, resume):
     # DefaultPlayerSpell's restore-health icon has a bright red center.
     # A missing selection and a dimmed, uncastable spell both lack it.
@@ -1376,6 +1392,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         different("race", "khajiit", (705, 250, 1220, 905))
         parchment("quest", center, 0.65, centered=True)
         results["quest-hud"] = _check_prison_hud(crop)
+        results["autosave-notice"] = _check_save_notice(crop)
         results["compass"] = _check_prison_compass(crop)
     results["readied"] = _check_starting_spell(crop, resume)
     parchment("reload" if resume else "hud", center, 0, 0.15, centered=True)

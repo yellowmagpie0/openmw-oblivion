@@ -428,6 +428,8 @@ namespace Oblivion
             result.emplace("Interface:OK", menu.string("_ok"));
             result.emplace("Interface:Cancel", menu.string("_cancel"));
             result.emplace("Interface:None", menu.string("_none"));
+            const auto autosave = Ui::textSetting(store, "sAutoSaving");
+            result.emplace("Interface:Autosaving", autosave.empty() ? menu.string("_save") : autosave);
             const auto missing = Ui::recordWord(menu.string("_missing"), "Missing");
             const auto content = Ui::recordWord(menu.string("_downloaded_content"), "Content");
             result.emplace("Interface:MissingContent",
