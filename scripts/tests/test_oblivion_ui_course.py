@@ -160,6 +160,17 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertTrue(recovery["abort_on_failure"])
         self.assertTrue(any("M16 native cast release" in a.get("pattern", "") for a in recovery["actions"]))
 
+    def test_stair_descent_corrects_for_sliding_before_looting_the_chest(self):
+        approach, = [a for a in walk(self.course_data["actions"])
+                     if a["type"] == "repeat_until_log" and "Substructure chest in range" in a["pattern"]]
+        sample, aim, down, settle, up, step = approach["actions"]
+        self.assertTrue(approach["after_start"] and sample["after_start"] and settle["after_start"])
+        self.assertIn("chest route aim", aim["from_log"]["pattern"])
+        self.assertIn("camera settled", settle["pattern"])
+        self.assertEqual(down["value"], up["value"])
+        self.assertEqual((step["type"], step["value"]), ("key_hold", "w"))
+        self.assertLessEqual(step["seconds"], .5)
+
     def test_substructure_rat_is_reacquired_after_short_steps(self):
         loop, = [a for a in walk(self.course_data["actions"])
                  if a["type"] == "repeat_until_log" and "Substructure first rat dead" in a["pattern"]]

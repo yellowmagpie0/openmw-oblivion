@@ -176,7 +176,12 @@ def opening(segment, a):
         fight.update(maximum_iterations=90, timeout_seconds=480, actions=[RESPONSE, align, choose])
         return [*a[:3], FIRST_PERSON, a[4], WEAPON, *a[5:]]
     if segment == 9:
-        return [*a[:70], sleep(1.4), snap("s9-chest"), button("x"), *a[70:]]
+        # Sliding off the stairs can displace a straight approach by more
+        # than the chest's activation radius. Aim again between short steps.
+        if "Substructure chest in range" not in a[35]["pattern"]:
+            raise ValueError("Unexpected Substructure chest recording")
+        approach = repeat(a[35]["pattern"], [*a[28:33], hold("w", .48)], 90, 200, fresh=True)
+        return [*a[:34], approach, *a[37:70], sleep(1.4), snap("s9-chest"), button("x"), *a[70:]]
     if segment == 10:
         # Equip armor and the axe, then use the potion on the next tab.
         return [*a[:2], RESPONSE, RESPONSE, a[2], key("F2"), sleep(1.1), *tap("right"), *tap("right"),
