@@ -32,6 +32,7 @@ namespace MWWorld
         std::vector<ServiceItem> mItems;
     };
 
+    int soulValue(const ESMStore& store, unsigned level);
     int soulPoints(const ESMStore& store, const Ptr& gem);
     int soulCapacity(const ESMStore& store, const Ptr& gem);
     bool reusableSoulGem(const ESMStore& store, const Ptr& gem);

@@ -43,6 +43,8 @@ namespace ESM4
         float mSpellGold = 3.f;
         float mEnchantGold = 10.f;
         std::array<int, 4> mRankCosts{ 26, 63, 150, 400 };
+        std::array<unsigned, 5> mSoulValues{ 150, 300, 800, 1200, 1600 };
+        int enchantmentLimit(unsigned soul) const;
     };
 
     struct DesignQuote
@@ -53,6 +55,7 @@ namespace ESM4
         unsigned mSchool = 0;
         unsigned mRank = 0;
         bool mAffordableCharge = true;
+        int mMaximumCost = 0;
 
         friend bool operator==(const DesignQuote&, const DesignQuote&) = default;
     };

@@ -84,10 +84,23 @@ namespace
         EXPECT_EQ(lesser.mCost, 18);
         EXPECT_EQ(lesser.mGold, 180);
         EXPECT_EQ(lesser.mUses, 16);
+        EXPECT_TRUE(lesser.mAffordableCharge);
+        EXPECT_EQ(lesser.mMaximumCost, 25);
+        const auto petty = designQuote(weapon, 150, sKnown, effects, settings).value();
+        EXPECT_EQ(petty.mUses, 8);
+        EXPECT_FALSE(petty.mAffordableCharge);
+        EXPECT_EQ(petty.mMaximumCost, 15);
         settings.mEnchantGold = 4.f;
         const auto grand = designQuote(weapon, 1600, sKnown, effects, settings).value();
         EXPECT_EQ(grand.mGold, 72);
         EXPECT_EQ(grand.mUses, 88);
+        EXPECT_EQ(grand.mMaximumCost, 85);
+        EXPECT_EQ(settings.enchantmentLimit(800), 40);
+        EXPECT_EQ(settings.enchantmentLimit(1200), 60);
+        settings.mSoulValues[0] = 190;
+        EXPECT_EQ(settings.enchantmentLimit(190), 15);
+        EXPECT_EQ(settings.enchantmentLimit(150), 0);
+        EXPECT_EQ(settings.enchantmentLimit(0), 0);
     }
 
     TEST(MagicDesign, ApparelAndWeaponsHaveSeparateChargeAndDurationRules)
@@ -99,6 +112,7 @@ namespace
         effects.front().mMagnitude = 15;
         const auto quote = designQuote(kind, 150, sKnown, effects, {}).value();
         EXPECT_GT(quote.mUses, 0);
+        EXPECT_FALSE(quote.mAffordableCharge);
         EXPECT_EQ(quote.mUses, 150 / quote.mCost);
         EXPECT_FALSE(designQuote(kind, 1, sKnown, effects, {})->mAffordableCharge);
         const auto apparel = AltarKind::Apparel;

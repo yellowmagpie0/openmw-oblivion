@@ -59,12 +59,13 @@ namespace MWWorld
             return mode == Maintenance::Repair || mode == Maintenance::Recharge;
         }
 
-        int soulValue(const ESMStore& store, unsigned level)
-        {
-            constexpr std::string_view levels[]{ "iSoulLevelValuePetty", "iSoulLevelValueLesser",
-                "iSoulLevelValueCommon", "iSoulLevelValueGreater", "iSoulLevelValueGrand" };
-            return level > 0 && level <= std::size(levels) ? setting(store, levels[level - 1], 0) : 0;
-        }
+    }
+
+    int soulValue(const ESMStore& store, unsigned level)
+    {
+        constexpr std::string_view levels[]{ "iSoulLevelValuePetty", "iSoulLevelValueLesser",
+            "iSoulLevelValueCommon", "iSoulLevelValueGreater", "iSoulLevelValueGrand" };
+        return level > 0 && level <= std::size(levels) ? setting(store, levels[level - 1], 0) : 0;
     }
 
     int soulPoints(const ESMStore& store, const Ptr& gem)

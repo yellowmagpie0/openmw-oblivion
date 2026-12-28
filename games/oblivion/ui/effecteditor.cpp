@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 
 namespace Oblivion::Ui
 {
@@ -224,7 +225,12 @@ namespace Oblivion::Ui
                 mView->set("effset_area_layout", "user0", std::to_string(mEffect.mArea));
                 const auto quote = mQuote(mEffect);
                 const auto& menu = "effectsettingmenu";
-                mView->set(menu, "user1", quote ? quote->mCost : 0);
+                if (mKind == Kind::Apparel)
+                    mView->set(menu, "user1", mView->string("_constant_effect"));
+                else if (quote && mKind == Kind::Weapon)
+                    mView->set(menu, "user1", std::format("{} ({})", quote->mCost, quote->mMaximumCost));
+                else
+                    mView->set(menu, "user1", quote ? quote->mCost : 0);
                 mView->set(menu, "user2", quote ? quote->mGold : 0);
                 mView->set(menu, "user3", quote && mKind == Kind::Weapon ? quote->mUses : -1);
                 mView->set(menu, "user4", !quote || !quote->mAffordableCharge ? 2 : 1);

@@ -2,6 +2,7 @@
 
 #include "combatservice.hpp"
 #include "game.hpp"
+#include "maintenance.hpp"
 #include "oblivioninventoryidentity.hpp"
 
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
@@ -41,6 +42,8 @@ namespace MWWorld
     ESM4::AltarSettings altarSettings(World& world)
     {
         ESM4::AltarSettings result;
+        for (unsigned i = 0; i < result.mSoulValues.size(); ++i)
+            result.mSoulValues[i] = std::max(0, soulValue(world.getStore(), i + 1));
         std::vector<const ESM4::GameSetting*> settings;
         const auto& records = world.getStore().get<ESM4::GameSetting>();
         for (const auto& record : records)

@@ -120,6 +120,15 @@ namespace ESM4
         return quote;
     }
 
+    int AltarSettings::enchantmentLimit(unsigned soul) const
+    {
+        // The altar limits the cost of a single strike by the captured
+        // soul's tier. The whole charge is still available when counting uses.
+        constexpr std::array limits{ 15, 25, 40, 60, 85 };
+        const auto tier = std::ranges::find(mSoulValues, soul);
+        return soul && tier != mSoulValues.end() ? limits[tier - mSoulValues.begin()] : 0;
+    }
+
     std::optional<DesignQuote> designQuote(AltarKind kind, unsigned soul, std::span<const MagicDesign> known,
         std::span<const SpellEffect> effects, const AltarSettings& settings)
     {
@@ -164,7 +173,8 @@ namespace ESM4
         {
             quote.mCost = std::max(1, static_cast<int>(base));
             quote.mUses = static_cast<int>(soul / static_cast<unsigned>(quote.mCost));
-            quote.mAffordableCharge = quote.mUses > 0;
+            quote.mMaximumCost = settings.enchantmentLimit(soul);
+            quote.mAffordableCharge = quote.mUses > 0 && quote.mCost <= quote.mMaximumCost;
         }
         else
             quote.mAffordableCharge = soul > 0;
