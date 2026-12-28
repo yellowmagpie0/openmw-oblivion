@@ -28,6 +28,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <games/oblivion/rules/physicalcombat.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
+#include <games/oblivion/rules/water.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 
 namespace MWWorld
@@ -49,7 +50,8 @@ namespace MWWorld
         }
         const float height = 2.f * gameWorld.mPhysics->getRenderingHalfExtents(actor).z();
         const bool deep = cell->getCell()->hasWater()
-            && ESM4::actorWaterProbe(actor.getRefData().getPosition().pos[2], height, .875f, cell->getWaterLevel());
+            && ESM4::actorWaterProbe(actor.getRefData().getPosition().pos[2], height, Oblivion::BreathHeightRatio,
+                cell->getWaterLevel());
         // The shared character controller uses this same swimming predicate.
         const bool needsAir = ESM4::actorNeedsAir(actor.getClass().isPureWaterCreature(actor), deep, gameWorld.isSwimming(actor));
         const bool player = actor == gameWorld.getPlayerPtr();

@@ -97,17 +97,16 @@ namespace MWGui
         // Resting in air is allowed if you're using a bed
         const bool inAir = ptr.isEmpty() && (restFlags & MWBase::World::Rest_PlayerIsInAir) != 0;
         const bool enemiesNearby = (restFlags & MWBase::World::Rest_EnemiesAreNearby) != 0;
-        const bool solidGround = !underwater && !inAir;
-
-        if (!solidGround || enemiesNearby)
+        bool locationBlocked = underwater || inAir;
+        if (locationBlocked)
         {
-            if (!solidGround)
-            {
-                const auto message = mRules.mLocationError ? mRules.mLocationError(underwater) : "#{sNotifyMessage1}";
-                if (!message.empty())
-                    windowManager->messageBox(message);
-            }
-
+            if (mRules.mRejectLocation)
+                locationBlocked = mRules.mRejectLocation(underwater, inAir);
+            else
+                windowManager->messageBox("#{sNotifyMessage1}");
+        }
+        if (locationBlocked || enemiesNearby)
+        {
             if (enemiesNearby)
                 windowManager->messageBox(mRules.mCombatError ? mRules.mCombatError(!ptr.isEmpty()) : "#{sNotifyMessage2}");
 

@@ -54,6 +54,7 @@ add_library(oblivion-resources STATIC
     rules/creaturecollision.hpp
     rules/physicalcombat.cpp
     rules/physicalcombat.hpp
+    rules/water.hpp
     rules/nativeclampsequence.cpp
     rules/nativeclampsequence.hpp
     rules/nativeclampframe.hpp

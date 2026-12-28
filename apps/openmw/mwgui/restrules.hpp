@@ -11,7 +11,9 @@ namespace MWGui
         bool mRequireBed = false;
         bool mAllowInterruption = true;
         bool mUntilHealed = true;
-        std::string_view (*mLocationError)(bool underwater) = nullptr;
+        // A game can permit resting at the water surface and handle
+        // location-specific refusals with a modal prompt.
+        bool (*mRejectLocation)(bool inWater, bool inAir) = nullptr;
         std::string_view (*mCombatError)(bool bed) = nullptr;
         std::string (*mHours)(int hours) = nullptr;
         std::string mSleepButton;

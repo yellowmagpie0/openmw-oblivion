@@ -37,6 +37,7 @@
 #include <apps/openmw/mwgui/gameplayermenu.hpp>
 #include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include <games/oblivion/rules/scriptqueries.hpp>
+#include <games/oblivion/rules/water.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
@@ -902,18 +903,21 @@ namespace Oblivion
         ui.mRest.mRequireBed = true;
         ui.mRest.mAllowInterruption = false;
         ui.mRest.mUntilHealed = false;
-        ui.mRest.mLocationError = [](bool underwater) -> std::string_view {
+        ui.mRest.mRejectLocation = [](bool inWater, bool inAir) {
             const auto& env = MWBase::Environment::get();
+            const auto game = env.getWorld();
+            const auto player = game->getPlayerPtr();
+            const auto setting = waitLocationError(inAir, inWater && game->isSwimming(player),
+                inWater && game->isUnderwater(player, BreathHeightRatio));
+            if (setting.empty())
+                return false;
             const auto manager = env.getWindowManager();
-            const auto text = manager->getGameSettingString(
-                underwater ? "sNoWaitUnderWater" : "sNoWaitWhileFalling", {});
+            const auto text = manager->getGameSettingString(setting, {});
             if (text.empty())
                 playMenuSound(*env.getESMStore(), "UIMenuCancel");
-            else if (underwater)
-                return text;
             else
                 manager->interactiveMessageBox(text, { "#{sOK}" });
-            return {};
+            return true;
         };
         ui.mRest.mCombatError = [](bool bed) -> std::string_view {
             return bed ? "#{sNoSleepCombat}" : "#{sNoWaitInCombat}";

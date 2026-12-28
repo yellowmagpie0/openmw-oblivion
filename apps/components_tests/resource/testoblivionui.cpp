@@ -1,5 +1,6 @@
 #include <games/oblivion/rules/books.hpp>
 #include <games/oblivion/rules/locklevels.hpp>
+#include <games/oblivion/rules/water.hpp>
 #include <games/oblivion/ui/calendartext.hpp>
 #include <games/oblivion/ui/effecttext.hpp>
 #include <games/oblivion/ui/locktext.hpp>
@@ -101,6 +102,17 @@ namespace
         EXPECT_EQ(labels.describe("Lock", effect, ESM4::EffectProfile::NoMagnitude, false, "Easy"), "Lock");
         names[3] = "Different";
         EXPECT_TRUE(scrollDifficulty(names, 1, false).empty());
+    }
+
+    TEST(OblivionUi, WaitAtTheSurfaceAndDistinguishDivingFromFalling)
+    {
+        using Oblivion::waitLocationError;
+        EXPECT_TRUE(waitLocationError(false, false, false).empty()); // wading
+        EXPECT_TRUE(waitLocationError(false, true, false).empty());
+        EXPECT_TRUE(waitLocationError(true, true, false).empty()); // floating
+        EXPECT_EQ(waitLocationError(true, false, false), "sNoWaitWhileFalling");
+        EXPECT_EQ(waitLocationError(true, true, true), "sNoWaitUnderWater");
+        EXPECT_EQ(waitLocationError(false, true, true), "sNoWaitUnderWater");
     }
 
     TEST(OblivionUi, WaitLabelReusesTheTranslatedSaveActions)
