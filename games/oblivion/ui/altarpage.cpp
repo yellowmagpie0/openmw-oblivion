@@ -124,6 +124,11 @@ namespace Oblivion::Ui
         {
             if (!design.allows(mKind))
                 continue;
+            // Effects already in the right column can be edited there.
+            // A skill or attribute effect may still have other subjects.
+            if (!(design.mFlags & (ESM4::MagicDesign::UseSkill | ESM4::MagicDesign::UseAttribute))
+                && std::ranges::find(mEffects, design.mCode, &Effect::mId) != mEffects.end())
+                continue;
             auto effect = design.initial(mKind, mSoul, mAltar.mSettings);
             // Show the generic record name before the attribute/skill is chosen.
             if (design.mFlags & (ESM4::MagicDesign::UseSkill | ESM4::MagicDesign::UseAttribute))
@@ -183,22 +188,25 @@ namespace Oblivion::Ui
         if (mKind == Kind::Apparel && column)
             return revise(index, {});
         const auto code = column ? mEffects[index].mId : mChoices[index].mDesign.mCode;
-        const auto it = std::ranges::find_if(mChoices, [code](const Choice& c) { return c.mDesign.mCode == code; });
-        if (it == mChoices.end())
+        const auto it = std::ranges::find(mAltar.mKnown, code, &ESM4::MagicDesign::mCode);
+        if (it == mAltar.mKnown.end())
             return;
-        int target = column ? index : count(1);
-        if (!column && !(it->mDesign.mFlags & (ESM4::MagicDesign::UseSkill | ESM4::MagicDesign::UseAttribute)))
+        const int target = column ? index : count(1);
+        auto effect = column ? mEffects[target] : it->initial(mKind, mSoul, mAltar.mSettings);
+        if (!column && mKind != Kind::Apparel)
         {
-            const auto previous = std::ranges::find(mEffects, code, &Effect::mId);
-            target = static_cast<int>(previous - mEffects.begin());
+            if (effect.mMagnitude)
+                effect.mMagnitude = 3;
+            if (it->allowsRange(mKind, Effect::Touch))
+                effect.mRange = Effect::Touch;
         }
-        const bool editing = target < count(1);
-        auto effect = editing ? mEffects[target] : it->mDesign.initial(mKind, mSoul, mAltar.mSettings);
-        if (!editing && mKind == Kind::Weapon && effect.mMagnitude)
-            effect.mMagnitude = 3;
+        const auto lines = mPopup.describe(std::span(&effect, 1), EffectPopup::Details::Name);
+        if (lines.empty())
+            return;
+        const auto& label = column ? lines.front() : mChoices[index].mLine;
         if (!mEditor)
             mEditor = std::make_unique<EffectEditor>(mMenus);
-        mEditor->show(it->mDesign, effect, mKind, it->mLine.mName, it->mLine.mIcon, editing, mAltar.mGold,
+        mEditor->show(*it, effect, mKind, label.mName, label.mIcon, column != 0, mAltar.mGold,
             [this, target](const Effect& updated) {
                 auto proposed = mEffects;
                 if (target == count(1))
