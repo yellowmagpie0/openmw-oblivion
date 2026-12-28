@@ -130,6 +130,31 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "parchment"):
             ui._check_local_map(crop)
 
+    def test_empty_load_requires_one_status_line_before_and_after_trying_to_delete(self):
+        class Line:
+            width, height = 32, 5
+
+            def __init__(self, text):
+                self.text = text
+
+            def load(self):
+                return self
+
+            def __getitem__(self, point):
+                return (112, 59, 30) if self.text and point[1] == 2 else (242, 220, 179)
+
+        def sample(name, box, centered):
+            self.assertTrue(centered)
+            return Line((box[1] == 244) != ((name, box[1]) == fault))
+
+        fault = None
+        self.assertEqual(ui._check_empty_load(sample), [.2, .2])
+        for name in ("empty-load", "empty-load-again"):
+            for top in (244, 280):
+                fault = name, top
+                with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, "empty load row"):
+                    ui._check_empty_load(sample)
+
     def test_title_starts_clear_then_highlights_only_the_navigated_action(self):
         class Strip:
             width = 10
@@ -152,6 +177,14 @@ class OblivionUiReplayTest(unittest.TestCase):
         for fault in (("title", "continue"), ("title-new", "new"), ("title-continue", "new")):
             with self.subTest(fault=fault), self.assertRaisesRegex(ValueError, "title focus"):
                 ui._check_title_focus(sample)
+
+        def fresh(name, box, centered):
+            self.assertTrue(centered)
+            return Strip(name == "empty-load-focus" and box[0] > -290)
+
+        self.assertEqual(ui._check_title_focus(fresh, False), {"title": [], "empty-load-focus": ["load"]})
+        with self.assertRaisesRegex(ValueError, "title focus"):
+            ui._check_title_focus(lambda *args, **kwargs: Strip(False), False)
 
     def test_starting_clothes_do_not_have_stolen_hands(self):
         class Icons:
@@ -516,11 +549,12 @@ class OblivionUiReplayTest(unittest.TestCase):
                         self.assertTrue(0 <= move["y"] < height)
                     screens = [a["name"] for a in run["actions"] if a["type"] == "screenshot"]
                     self.assertEqual(len(screens), len(set(screens)))
-                    self.assertEqual(screens[1:12] if resume else screens[1:3],
+                    self.assertEqual(screens[1:12] if resume else screens[1:6],
                                      ["title.png", "title-new.png", "title-continue.png", "title-load.png",
                                       "title-load-confirm.png", "title-load-cancel.png", "delete-confirm.png", "credits.png",
                                       "credits-page.png", "return-title.png", "continue.png"]
-                                     if resume else ["title.png", "new.png"])
+                                     if resume else ["title.png", "empty-load-focus.png", "empty-load.png",
+                                                     "empty-load-again.png", "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)
                     if not resume:
                         start = screens.index("race.png")
@@ -563,7 +597,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                 self.assertEqual("last-download.png" in names, resume and addons)
                 self.assertEqual("download-details.png" in names, resume and addons)
                 for menu in ("save", "load", "credits", "downloads"):
-                    expected = resume and (menu != "downloads" or addons)
+                    expected = menu == "load" or (resume and (menu != "downloads" or addons))
                     self.assertEqual(any(f"menu={menu}menu " in text for text in scenario["expected_log"]), expected)
 
     def test_dlc_order_is_shared_by_new_game_and_all_loads(self):

@@ -156,6 +156,20 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
         key("Escape")
         snap("return-title", 1.5)
+    else:
+        # With no saves the stock PC title begins on New, then Load.
+        # The empty row must survive both activation and deletion.
+        wait(r"TES4 UI text check: menu=mainmenu labels=5\b")
+        key("Right")
+        snap("empty-load-focus")
+        key("Return")
+        wait(r"TES4 UI text check: menu=loadmenu labels=3\b")
+        snap("empty-load")
+        key("Return")
+        key("Delete")
+        snap("empty-load-again")
+        key("Escape")
+        delay(.45)
     key("Return")
     snap("continue" if resume else "new")
     key("Return")
@@ -1006,12 +1020,35 @@ def _check_local_map(crop):
     return [round(x, 3) for x in (*sides, ink)]
 
 
-def _check_title_focus(crop):
+def _check_empty_load(crop):
+    # Inspect the lettering in the top row, between the frame edges.
+    # A blank list and a real save's second line must both fail.
+    def ink(name, top):
+        area = crop(name, (-476, top, -142, top + 36), centered=True)
+        pixels = area.load()
+        return sum(pixels[x, y][1] < 137 for x in range(area.width) for y in range(area.height)) / (
+            area.width * area.height)
+
+    result = []
+    for name in ("empty-load", "empty-load-again"):
+        first, second = ink(name, 244), ink(name, 280)
+        if first < .035 or second > .03:
+            raise ValueError(f"Unexpected empty load row in {name}: {first:.3f} / {second:.3f}")
+        result.append(round(first, 3))
+    return result
+
+
+def _check_title_focus(crop, resume=True):
     # The map scrolls behind the choices. Sample the bottom edge of the
     # focus box below the letters and above the map's permanent border.
-    regions = {"continue": (-491, 780, -336, 789), "new": (-277, 780, -187, 789)}
+    if resume:
+        regions = {"continue": (-491, 780, -336, 789), "new": (-277, 780, -187, 789)}
+        steps = (("title-new", ["new"]), ("title-continue", ["continue"]))
+    else:
+        regions = {"new": (-369, 780, -297, 789), "load": (-228, 780, -156, 789)}
+        steps = (("empty-load-focus", ["load"]),)
     seen = {}
-    for name, expected in (("title", []), ("title-new", ["new"]), ("title-continue", ["continue"])):
+    for name, expected in (("title", []), *steps):
         selected = []
         for action, box in regions.items():
             strip = crop(name, box, centered=True)
@@ -1439,8 +1476,11 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     center = (-306, 400, 306, 537)
     parchment("title", center, 0.45, centered=True)
     different("title", "continue" if resume else "new", (-300, 382, 300, 565), True)
-    if resume:
-        results["title-focus"] = _check_title_focus(crop)
+    results["title-focus"] = _check_title_focus(crop, resume)
+    if not resume:
+        results["empty-load-row"] = _check_empty_load(crop)
+        parchment("empty-load", (80, 265, 410, 453), .85, centered=True)
+    else:
         for name in ("credits", "credits-page"):
             parchment(name, (-510, 235, -300, 712), 0.4, centered=True)
         different("title", "credits", (-450, 216, 450, 742), True)
