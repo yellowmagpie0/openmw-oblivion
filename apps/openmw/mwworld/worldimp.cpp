@@ -1364,9 +1364,57 @@ namespace MWWorld
         return newPtr;
     }
 
+    namespace
+    {
+        // A placed actor lost through a seam can keep a fight running indefinitely, even
+        // after a save and reload. Only use the placement to identify the original floor.
+        // Prefer a clear surface directly above the fall, then try the placement itself.
+        std::optional<osg::Vec3f> recoverInteriorActor(
+            MWPhysics::PhysicsSystem& physics, const Ptr& ptr, const osg::Vec3f& position)
+        {
+            auto* actor = physics.getActor(ptr);
+            if (!actor || !actor->getCollisionMode() || actor->isCollisionSuspended() || actor->isMovementSuspended()
+                || !ptr.getRefData().getBaseNode() || !ptr.getCellRef().hasContentFile()
+                || ptr.getCell()->getOriginCell(ptr) != ptr.getCell())
+                return std::nullopt;
+
+            auto& stats = ptr.getClass().getCreatureStats(ptr);
+            if (stats.isDead())
+                return std::nullopt;
+
+            const auto origin = ptr.getCellRef().getPosition().asVec3();
+            for (const auto& point : { osg::Vec3f(position.x(), position.y(), origin.z()), origin })
+            {
+                const auto floor = physics.castRay(point + osg::Vec3f(0, 0, 64), point - osg::Vec3f(0, 0, 128),
+                    MWPhysics::CollisionType_World);
+                if (!floor.mHit || !MWPhysics::isWalkableSlope(floor.mHitNormal))
+                    continue;
+
+                const auto feet = floor.mHitPos + osg::Vec3f(0, 0, 2);
+                if (!physics.isActorPlacementClear(ptr, feet, feet, actor->getHalfExtents()))
+                    continue;
+
+                actor->setVelocity({});
+                actor->setInertialForce({});
+                actor->setStuckFrames(0);
+                stats.land();
+                Log(Debug::Warning) << "Recovered fallen interior actor " << ptr.getCellRef().getRefNum()
+                                    << " at height " << feet.z();
+                return feet;
+            }
+            return std::nullopt;
+        }
+    }
+
     MWWorld::Ptr World::moveObject(const Ptr& ptr, const osg::Vec3f& position, bool movePhysics, bool moveToActive)
     {
         CellStore* cell = ptr.getCell();
+        if (mRuntime && !movePhysics && !moveToActive && mWorldScene->belowInteriorBounds(*cell, position.z())
+            && ptr != getPlayerPtr())
+        {
+            if (const auto recovered = recoverInteriorActor(*mPhysics, ptr, position))
+                return moveObject(ptr, cell, *recovered, true);
+        }
         ESM::RefId worldspaceId
             = cell->isExterior() ? cell->getCell()->getWorldSpace() : ESM::Cell::sDefaultWorldspaceId;
         const ESM::ExteriorCellLocation index

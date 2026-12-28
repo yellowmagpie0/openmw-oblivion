@@ -650,20 +650,24 @@ namespace MWWorld
         MWBase::Environment::get().getWindowManager()->changeCell(mCurrentCell);
     }
 
+    bool Scene::belowInteriorBounds(const CellStore& cell, float height) const
+    {
+        return &cell == mCurrentCell && !cell.isExterior() && mLowestPoint != std::numeric_limits<float>::max()
+            && height < mLowestPoint - sInteriorFallMargin;
+    }
+
     void Scene::playerMoved(const osg::Vec3f& pos)
     {
         if (!mCurrentCell)
             return;
 
-        // The player is reset when z is 90 units below the lowest reference bound z.
-        constexpr float lowestPointAdjustment = -90.0f;
         if (mCurrentCell->isExterior())
         {
             osg::Vec2i newCell = getNewGridCenter(pos, &mCurrentGridCenter);
             if (newCell != mCurrentGridCenter)
                 requestChangeCellGrid(pos, newCell);
         }
-        else if (pos.z() < mLowestPoint + lowestPointAdjustment)
+        else if (pos.z() < mLowestPoint - sInteriorFallMargin)
         {
             // Player has fallen into the void, reset to interior marker/coc (#1415)
             const std::string_view cellNameId = mCurrentCell->getCell()->getNameId();
@@ -678,7 +682,7 @@ namespace MWWorld
                 const ESM::RefId refId = world->findInteriorPosition(cellNameId, newPos);
 
                 // Only teleport if that teleport point is > the lowest point, rare edge case
-                if (!refId.empty() && newPos.pos[2] >= mLowestPoint - lowestPointAdjustment)
+                if (!refId.empty() && newPos.pos[2] >= mLowestPoint + sInteriorFallMargin)
                 {
                     MWWorld::ActionTeleport(refId, newPos, false).execute(playerPtr);
                     Log(Debug::Warning) << "Player position has been reset due to falling into the void";

@@ -107,6 +107,7 @@ namespace MWWorld
         bool mPreloadDoors;
         bool mPreloadFastTravel;
         float mPredictionTime;
+        static constexpr float sInteriorFallMargin = 90.f;
         float mLowestPoint;
 
         int mHalfGridSize = Constants::CellGridRadius;
@@ -158,6 +159,8 @@ namespace MWWorld
         void reloadTerrain();
 
         void playerMoved(const osg::Vec3f& pos);
+
+        bool belowInteriorBounds(const CellStore& cell, float height) const;
 
         void changePlayerCell(CellStore& newCell, const ESM::Position& position, bool adjustPlayerPos);
 
