@@ -131,6 +131,11 @@ namespace ESM4
         return soul && tier != mSoulValues.end() ? static_cast<unsigned>(tier - mSoulValues.begin()) + 1 : 0;
     }
 
+    bool AltarSettings::meetsSpellRank(unsigned school, unsigned rank) const
+    {
+        return school < mSkills.size() && rank <= mRankCosts.size() && mSkills[school] >= static_cast<int>(rank) * 25;
+    }
+
     int AltarSettings::enchantmentLimit(unsigned soul) const
     {
         // The altar limits the cost of a single strike by the captured

@@ -26,6 +26,7 @@ namespace ESM4
         std::array<unsigned, 5> mSoulValues{ 150, 300, 800, 1200, 1600 };
         unsigned soulLevel(unsigned soul) const;
         int enchantmentLimit(unsigned soul) const;
+        bool meetsSpellRank(unsigned school, unsigned rank) const;
     };
 
     struct EnchantmentFactors

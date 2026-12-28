@@ -38,6 +38,24 @@ namespace
         EXPECT_FALSE(invisibility.accepts(hidden, kind, 0));
     }
 
+    TEST(MagicDesign, KnownSpellsUnlockAltarEffectsAtTheirSchoolRank)
+    {
+        AltarSettings settings;
+        settings.mSkills[Alteration] = 100;
+        EXPECT_TRUE(settings.meetsSpellRank(Destruction, 0));
+        EXPECT_FALSE(settings.meetsSpellRank(Destruction, 1));
+        EXPECT_TRUE(settings.meetsSpellRank(Alteration, 4));
+        EXPECT_FALSE(settings.meetsSpellRank(Alteration, 5));
+        EXPECT_FALSE(settings.meetsSpellRank(settings.mSkills.size(), 0));
+        for (unsigned rank = 1; rank <= 4; ++rank)
+        {
+            settings.mSkills[Illusion] = rank * 25 - 1;
+            EXPECT_FALSE(settings.meetsSpellRank(Illusion, rank));
+            ++settings.mSkills[Illusion];
+            EXPECT_TRUE(settings.meetsSpellRank(Illusion, rank));
+        }
+    }
+
     TEST(MagicDesign, SpellPriceTracksSkillAreaRangeAndLargestSchool)
     {
         AltarSettings settings;

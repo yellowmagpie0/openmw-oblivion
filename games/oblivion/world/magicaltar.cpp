@@ -112,24 +112,41 @@ namespace MWWorld
         altar.mGold = player.getClass().getInventoryStore(player).count(ContainerStore::sGoldId);
         std::set<unsigned> learned;
         const auto& store = world.getStore();
+        altar.mDefinitions = magicDefinitions(store);
         for (const auto& key : Game::getPlayerKnownSpells(world))
         {
             if (const auto* custom = customSpell(store, key))
             {
-                for (const auto& effect : ESM4::readCraftedEffects(custom->mEffects))
-                    learned.insert(effect.mId);
+                const auto effects = ESM4::readCraftedEffects(custom->mEffects);
+                const auto quote
+                    = ESM4::designQuote(ESM4::AltarKind::Spell, 0, altar.mDefinitions, effects, altar.mSettings);
+                if (quote && altar.mSettings.meetsSpellRank(quote->mSchool, quote->mRank))
+                    for (const auto& effect : effects)
+                        learned.insert(effect.mId);
                 continue;
             }
             const auto* spell = store.search<ESM4::Spell>(key);
             if (!spell || !spell->mData || (spell->mFlags & ESM4::Rec_Deleted))
                 continue;
             const auto type = spell->mData->mType;
-            if (type == ESM4::SpellData::Spell || type == ESM4::SpellData::Power || type == ESM4::SpellData::LesserPower)
-                for (const auto& effect : spell->mEffects)
-                    if (!effect.mScriptEffect)
-                        learned.insert(effect.mId);
+            if (type == ESM4::SpellData::Spell)
+            {
+                if (spell->mEffects.empty())
+                    continue;
+                // Match the school used for a native cast. A purchased spell
+                // above the player's rank does not unlock its effects yet.
+                const auto primary
+                    = std::ranges::find(altar.mDefinitions, spell->mEffects.front().mId, &ESM4::MagicDesign::mCode);
+                if (primary == altar.mDefinitions.end()
+                    || !altar.mSettings.meetsSpellRank(primary->mSchool, spell->mData->mLevel))
+                    continue;
+            }
+            else if (type != ESM4::SpellData::Power && type != ESM4::SpellData::LesserPower)
+                continue;
+            for (const auto& effect : spell->mEffects)
+                if (!effect.mScriptEffect)
+                    learned.insert(effect.mId);
         }
-        altar.mDefinitions = magicDefinitions(store);
         for (const auto& effect : altar.mDefinitions)
             if (learned.contains(effect.mCode) && ESM4::supportsTimedMagic(effect.initial(ESM4::AltarKind::Spell, 0)))
                 altar.mKnown.push_back(effect);
