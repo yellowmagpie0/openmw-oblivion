@@ -227,6 +227,10 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("appearance")
         click(506, 805)
         snap("race-confirm")
+        key("Escape")
+        snap("paused-race-confirm", 1.25)
+        key("Escape")
+        snap("resumed-race-confirm", 1.25)
         key("Down")
         key("Return")
         wait("M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + " stage=10")
@@ -947,6 +951,8 @@ def build_naming_scenario(profile: str) -> dict:
     press("dpad_left y", "capital")
     press("y dpad_right a", "accepted")
     press("b", "race-question")
+    press("start", "paused-race-question", 1.25)
+    press("start", "resumed-race-question", 1.25)
     press("b", "race-declined")
     press("b dpad_down a")
     stage = "M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + r" stage=10\b"
@@ -1454,15 +1460,17 @@ def inspect_items(folder: Path, profile: str) -> dict:
 def _check_paused_notice(crop, name):
     # The first tutorial is wide enough that its icon, date and the
     # first words of each line should remain visible on the left.
-    edge = (-399, 356, -181, 568)
+    choice = name.startswith("race-")
+    edge = (-290, 410, -181, 546) if choice else (-399, 356, -181, 568)
     center = (-94, 321, 94, 640)
-    notice = (-402, 312, 401, 641)
+    notice = (-294, 384, 294, 573) if choice else (-402, 312, 401, 641)
     paused, restored = f"paused-{name}", f"resumed-{name}"
     background = _difference(crop(name, edge, True), crop(paused, edge, True))
     overlay = _difference(crop(name, center, True), crop(paused, center, True))
     resumed = _difference(crop(name, notice, True), crop(restored, notice, True))
     if background > 3 or resumed > 3 or overlay < 10:
-        raise ValueError(f"Unexpected tutorial across Pause ({background:.2f}, {overlay:.2f}, {resumed:.2f})")
+        kind = "character choice" if choice else "tutorial"
+        raise ValueError(f"Unexpected {kind} across Pause ({background:.2f}, {overlay:.2f}, {resumed:.2f})")
     return [round(x, 2) for x in (background, overlay, resumed)]
 
 
@@ -1483,6 +1491,7 @@ def inspect_naming(folder: Path, profile: str) -> dict:
         elif difference < 4:
             raise ValueError(f"No visible name change from {before} to {after} ({difference})")
         results[after] = round(difference, 2)
+    results["pause-choice"] = _check_paused_notice(crop, "race-question")
     results["pause-notice"] = _check_paused_notice(crop, "notice")
     results["notice-hud"] = _check_prison_hud(crop, "resumed-notice")
     return results
@@ -1790,6 +1799,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         different("race", "khajiit", (705, 250, 1220, 905))
         parchment("quest", center, 0.65, centered=True)
         results["quest-hud"] = _check_prison_hud(crop)
+        results["pause-choice"] = _check_paused_notice(crop, "race-confirm")
         results["pause-quest"] = _check_paused_notice(crop, "quest")
         results["resumed-quest-hud"] = _check_prison_hud(crop, "resumed-quest")
         results["autosave-notice"] = _check_save_notice(crop)

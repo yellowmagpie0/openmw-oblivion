@@ -533,7 +533,8 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertTrue(all(a["capture"] == "xvfb" for a in screenshots))
             self.assertEqual([a["name"] for a in screenshots], [s + ".png" for s in (
                 "race", "empty-name", "initial", "draft", "cancelled", "restored", "edited", "capital", "accepted",
-                "race-question", "race-declined", "notice", "paused-notice", "resumed-notice", "hud")])
+                "race-question", "paused-race-question", "resumed-race-question", "race-declined", "notice",
+                "paused-notice", "resumed-notice", "hud")])
             self.assertIn("TES4 UI text check: menu=pausemenu labels=[1-9]", run["expected_log"])
             self.assertIn("'Autosave' is saved", run["expected_log"])
 
