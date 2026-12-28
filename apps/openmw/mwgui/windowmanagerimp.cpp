@@ -858,7 +858,9 @@ namespace MWGui
             auto* world = MWBase::Environment::get().getWorldOrNull();
             if (world && world->getRenderingManager())
             {
-                const auto tint = mMenuAssets->mMenuTint(getMode(), mRuntime->mShowingBlockingModal);
+                // The first lock tutorial precedes the lock's sepia effect.
+                const auto tint = mMenuAssets->mMenuTint(
+                    getMode(), mRuntime->mShowingBlockingModal && !isInteractiveMessageBoxActive());
                 world->getPostProcessor()->setMenuTint(mainmenucover ? osg::Vec3f() : tint);
             }
         }

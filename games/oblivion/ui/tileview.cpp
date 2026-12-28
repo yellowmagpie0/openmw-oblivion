@@ -525,15 +525,15 @@ namespace Oblivion::Ui
                     render(mWidth, mHeight);
             }
 
-            void titleFocus(MyGUI::Widget* sender, MyGUI::Widget*)
+            void defaultKeyFocus(MyGUI::Widget* sender, MyGUI::Widget*)
             {
-                // The PC title has a default action for Enter, but the map
-                // opens with no highlight until the player moves to a button.
+                // The PC title and quest notice accept Enter immediately.
+                // Only highlight after pointer or directional navigation.
                 if (MWBase::Environment::get().getInputManager()->joystickLastUsed())
                     focus(sender, nullptr);
             }
 
-            void titleBlur(MyGUI::Widget* sender, MyGUI::Widget* next)
+            void defaultKeyBlur(MyGUI::Widget* sender, MyGUI::Widget* next)
             {
                 // MyGUI supplies the destination on the losing button.
                 if (next && next->getParent() == mCanvas)
@@ -702,9 +702,12 @@ namespace Oblivion::Ui
                     result->setNeedKeyFocus(true);
                     result->eventMouseSetFocus += MyGUI::newDelegate(this, &View::focus);
                     result->eventMouseLostFocus += MyGUI::newDelegate(this, &View::blur);
-                    const bool title = TileMenu::name(mMenu.root()) == "mainmenu";
-                    result->eventKeySetFocus += MyGUI::newDelegate(this, title ? &View::titleFocus : &View::focus);
-                    result->eventKeyLostFocus += MyGUI::newDelegate(this, title ? &View::titleBlur : &View::blur);
+                    const auto root = TileMenu::name(mMenu.root());
+                    const bool quietDefault = root == "mainmenu" || root == "questaddedmenu";
+                    result->eventKeySetFocus
+                        += MyGUI::newDelegate(this, quietDefault ? &View::defaultKeyFocus : &View::focus);
+                    result->eventKeyLostFocus
+                        += MyGUI::newDelegate(this, quietDefault ? &View::defaultKeyBlur : &View::blur);
                 }
                 return result;
             }
