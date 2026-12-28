@@ -226,6 +226,14 @@ namespace MWWorld
                 return {};
             },
             &placePlayer,
+            [](const MWBase::World& base, const ESM::RefId& cell, const ESM::RefId& atlas) -> std::optional<osg::Vec3f> {
+                const auto& world = static_cast<const World&>(base);
+                const auto* ai = MWMechanics::packageService(world);
+                const auto* room = world.getStore().get<ESM4::Cell>().search(cell);
+                if (ai && room && !room->isExterior())
+                    return ai->interiorMapPosition(room->mFormKey, atlas);
+                return {};
+            },
         };
         return rules;
     }

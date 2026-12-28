@@ -138,6 +138,7 @@ namespace MWMechanics
         const ESM4::RuntimeActorAiState* state(const MWWorld::ConstPtr& actor) const;
         const ESM4::RuntimeActorAiState* state(const ESM::FormKey& actor) const;
         MWWorld::QuestDestination questDestination(const ESM::FormKey& reference, const MWWorld::Ptr& player) const;
+        std::optional<osg::Vec3f> interiorMapPosition(const ESM::FormKey& cell, const ESM::RefId& atlas) const;
         bool referenceInCell(const ESM::FormKey& reference, const ESM::FormKey& cell) const;
         float referenceDistance(const MWWorld::Ptr& left, const MWWorld::Ptr& right) const;
         std::vector<ESM::FormKey> nearbyMapMarkers(const MWWorld::Ptr& player, float radius) const;

@@ -374,6 +374,7 @@ namespace MWGui
         MyGUI::IntCoord mOriginalBounds;
         MyGUI::ScrollView* mGlobalMap;
         const ESM4::World* mNativeAtlas = nullptr;
+        std::optional<osg::Vec3f> mInteriorMapPosition;
         int mNativeMapHeight = 0;
         MyGUI::Widget* mAtlasToolbar;
         MyGUI::Widget* mAtlasFooter;

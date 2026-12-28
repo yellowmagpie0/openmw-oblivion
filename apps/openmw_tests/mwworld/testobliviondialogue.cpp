@@ -3831,10 +3831,10 @@ TEST(OblivionQuestGuidance, TracesThroughACityWorldspaceToTheApproachGate)
         return bytes(ESM::fourCC("GRUP")) + bytes(static_cast<std::uint32_t>(20 + data.size()))
             + bytes(label) + bytes(kind) + bytes(0u) + data;
     };
-    const auto door = [](unsigned id, float x, unsigned destination) {
+    const auto door = [](unsigned id, float x, unsigned destination, float landing = 0.f) {
         return record(ESM4::REC_REFR, id, sub(ESM::fourCC("NAME"), bytes(0xd00u))
             + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{ x, 0, 0, 0, 0, 0 }))
-            + sub(ESM::fourCC("XTEL"), bytes(destination) + bytes(std::array<float, 6>{})));
+            + sub(ESM::fourCC("XTEL"), bytes(destination) + bytes(std::array<float, 6>{ landing })));
     };
     const auto exterior = [&](unsigned world, unsigned cell, unsigned parent, const std::string& doors) {
         const auto cellRecord = record(ESM4::REC_CELL, cell,
@@ -3851,14 +3851,16 @@ TEST(OblivionQuestGuidance, TracesThroughACityWorldspaceToTheApproachGate)
         + exterior(0xe30, 0xe31, 0xe20, door(0xe32, 170.f, 0xe22) + door(0xe33, 250.f, 0xd02)));
     const auto room = group(0, ESM4::REC_CELL, record(ESM4::REC_CELL, 0xe50,
         sub(ESM::fourCC("DATA"), bytes(std::uint16_t{ESM4::CELL_Interior})))
-        + group(6, 0xe50, group(9, 0xe50, door(0xe51, 40.f, 0xe22))));
+        + group(6, 0xe50, group(9, 0xe50, door(0xe51, 40.f, 0xe22, 98.f)))
+        + record(ESM4::REC_CELL, 0xe60, sub(ESM::fourCC("DATA"), bytes(std::uint16_t{ESM4::CELL_Interior})))
+        + group(6, 0xe60, group(9, 0xe60, door(0xe61, 10.f, 0xe61) + door(0xe62, 20.f, 0xe51))));
     const auto quest = record(ESM4::REC_QUST, 0xe40,
         sub(ESM::fourCC("FULL"), std::string("Find the recipient\0", 19))
         + sub(ESM::fourCC("DATA"), std::string{0, 50})
         + sub(ESM::fourCC("QSTA"), bytes(0xd03u) + bytes(0u)));
 
     MWClass::ESM4Door::registerSelf();
-    SwitchFixture fixture(false, false, sameCellTeleportRecords(true, true) + worlds + room + quest, 18, false);
+    SwitchFixture fixture(false, false, sameCellTeleportRecords(true, true) + worlds + room + quest, 21, false);
     auto& world = fixture.mFixture.mWorld;
     MWWorld::scriptHost(world)->setStage(key(0xe40), 10);
     const ESM::FormKeyResolver ids(world.getContentFiles());
@@ -3886,6 +3888,14 @@ TEST(OblivionQuestGuidance, TracesThroughACityWorldspaceToTheApproachGate)
     checkMarker(0xe50, 0xe50, 40.f, 0xe20, 90.f);
     checkMarker(0xe21, 0xe20, 90.f, 0xe20, 90.f);
     checkMarker(0xe31, 0xe30, 250.f, 0xe30, 250.f);
+
+    const auto* ai = MWMechanics::packageService(world);
+    const ESM::RefId atlas(*ids.toFormId(key(0xe20)));
+    const auto landing = ai->interiorMapPosition(key(0xe60), atlas);
+    ASSERT_TRUE(landing);
+    EXPECT_FLOAT_EQ(landing->x(), 98.f);
+    EXPECT_FALSE(ai->interiorMapPosition(key(0xe60), ESM::RefId(*ids.toFormId(key(0xe30)))));
+    EXPECT_FALSE(ai->interiorMapPosition(key(0xd06), atlas));
 }
 
 TEST(OblivionQuestGuidance, JournalKeepsEarnedBranchAndOrderAcrossSaveAndRestore)

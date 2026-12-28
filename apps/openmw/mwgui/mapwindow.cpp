@@ -1287,7 +1287,7 @@ namespace MWGui
 
         const auto world = MWBase::Environment::get().getWorld();
         const auto pos = mActiveCell->isExterior() ? world->getPlayerPtr().getRefData().getPosition().asVec3()
-                                                   : world->getPlayer().getLastKnownExteriorPosition();
+            : mInteriorMapPosition.value_or(world->getPlayer().getLastKnownExteriorPosition());
         setGlobalMapPlayerPosition(pos.x(), pos.y());
 
         for (auto& [marker, col] : mGlobalMapMarkers)
@@ -1375,6 +1375,7 @@ namespace MWGui
             return;
 
         mNativeAtlas = atlas;
+        mInteriorMapPosition.reset();
         mGlobalMapImage->setImageTexture(path);
         const auto image = env.getResourceSystem()->getImageManager()->getImage(path);
         const auto extent = worldMapExtent(atlas->mMap, *image);
@@ -2037,6 +2038,7 @@ namespace MWGui
             return;
         auto* map = mEmbeddedMap;
         mEmbeddedMap = nullptr;
+        mInteriorMapPosition.reset();
         mSelectedDoor.reset();
         mWaypointHandler = {};
         MyGUI::Gui::getInstance().destroyWidget(mWaypointPin);
@@ -2118,6 +2120,15 @@ namespace MWGui
                         selectNativeAtlas(*id);
         }
         ensureGlobalMapLoaded();
+        if (mNativeAtlas && mEmbeddedMap == mGlobalMap && mActiveCell && !mActiveCell->isExterior())
+        {
+            // Keep the displayed anchor local to this page. The player's
+            // last actual exterior is also used by travel and jail scripts.
+            const auto& world = *MWBase::Environment::get().getWorld();
+            if (const auto* rules = MWWorld::travelRules(world))
+                mInteriorMapPosition = rules->mInteriorMapPosition(world, mActiveCell->getId(), globalMapWorldspace());
+            updateGlobalMap();
+        }
         if (ESM::isEsm4Ext(globalMapWorldspace()))
             createNativeMapMarkers();
         globalMapUpdatePlayer();

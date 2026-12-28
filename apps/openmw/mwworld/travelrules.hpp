@@ -24,6 +24,8 @@ namespace MWWorld
         void (*mParty)(MWBase::World&, const ESM::RefId&, const ESM::Position&, ESM::FormId);
         std::optional<ESM::RefId> (*mInteriorAtlas)(const MWBase::World&);
         Ptr (*mPlayer)(MWBase::World&, const Ptr&, const ESM::RefId&, const ESM::Position&, ESM::FormId);
+        std::optional<osg::Vec3f> (*mInteriorMapPosition)(
+            const MWBase::World&, const ESM::RefId& cell, const ESM::RefId& atlas);
     };
 
     inline const TravelRules* travelRules(const MWBase::World& world)

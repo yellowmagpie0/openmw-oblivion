@@ -46,6 +46,44 @@ namespace
 
 namespace MWMechanics
 {
+    std::optional<osg::Vec3f> OblivionAiService::interiorMapPosition(
+        const ESM::FormKey& cell, const ESM::RefId& atlas) const
+    {
+        // A new game or an interior save may have no previous exterior.
+        // Follow the shortest chain of placed teleport doors without
+        // instantiating the rooms. A lock does not move the building.
+        const auto& store = mWorld.getStore();
+        std::set<ESM::FormKey> visited{ cell };
+        std::vector<ESM::FormKey> pending{ cell };
+        DoorStateCache states;
+        for (std::size_t i = 0; i < pending.size(); ++i)
+        {
+            const auto doors = mUnloadedDoorsByCell.find(pending[i]);
+            if (doors == mUnloadedDoorsByCell.end())
+                continue;
+            for (const auto index : doors->second)
+            {
+                const auto& door = mUnloadedLocations[index];
+                const auto target = mUnloadedLocationByReference.find(door.mTeleportDoor);
+                if (target == mUnloadedLocationByReference.end())
+                    continue;
+                const auto& next = mUnloadedLocations[target->second].mCell;
+                if (visited.contains(next) || !currentDoorState(door, &states).mAvailable)
+                    continue;
+                visited.insert(next);
+                const auto* destination = store.search<ESM4::Cell>(next);
+                if (!destination)
+                    continue;
+                if (!destination->isExterior())
+                    pending.push_back(next);
+                else if (MWWorld::resolveWorldspaceInheritance(store.get<ESM4::World>(), destination->mParent,
+                             ESM4::World::UseFlag_Map) == atlas)
+                    return door.mTeleportPosition;
+            }
+        }
+        return {};
+    }
+
     MWWorld::QuestDestination OblivionAiService::questDestination(
         const ESM::FormKey& reference, const MWWorld::Ptr& player) const
     {
