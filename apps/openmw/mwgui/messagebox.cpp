@@ -388,7 +388,7 @@ namespace MWGui
                 const auto windows = MWBase::Environment::get().getWindowManager();
                 std::string heading;
                 if (notice->mFirst && !notice->mFinished)
-                    heading = mView->string("_questadded");
+                    heading = windows->getGameSettingString("Interface:QuestAdded", mView->string("_questadded"));
                 if (heading.empty())
                     heading = windows->getGameSettingString(
                         notice->mFinished ? "Interface:QuestCompleted" : "Interface:QuestUpdate", notice->mTitle);

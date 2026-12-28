@@ -9,6 +9,7 @@
 #include <components/esm4/loaddial.hpp>
 #include <components/esm4/loadinfo.hpp>
 #include <components/esm4/loadmgef.hpp>
+#include <components/esm4/loadscpt.hpp>
 #include <components/esm4/loadskil.hpp>
 
 #include <format>
@@ -574,15 +575,32 @@ namespace Oblivion
             // the quest name as the fallback when the other words are absent.
             if (const auto quest = Ui::recordWord(menu.string("_questadded"), "Quest"); !quest.empty())
             {
-                if (const auto update = words.reply(0x35672, "Update"); !update.empty())
-                    result.emplace("Interface:QuestUpdate", quest + " " + update);
+                using Misc::StringUtils::lowerCase;
+                if (const auto added = Ui::recordWord(menu.string("_questadded"), "Added"); !added.empty())
+                    result.emplace("Interface:QuestAdded", quest + " " + lowerCase(added));
+                // The past tense occurs in MG07's quest stage notes (SCTX).
+                // Masters stripped of script source can still use the dialogue.
+                std::string update;
+                if (const auto* script = words.record<ESM4::Script>(0x2db96))
+                    update = Ui::recordWord(script->mScript.scriptSource, "updated");
+                if (update.empty())
+                    update = words.reply(0x35672, "Update");
+                if (!update.empty())
+                    result.emplace("Interface:QuestUpdate", quest + " " + lowerCase(update));
                 if (const auto completed = words.reply(0x2acbf, "Completed"); !completed.empty())
-                    result.emplace("Interface:QuestCompleted", quest + " " + completed);
+                    result.emplace("Interface:QuestCompleted", quest + " " + lowerCase(completed));
             }
             if (const auto key = store.findEsm4FormKey("MQ01"))
                 if (const auto* tutorial = store.search<ESM4::Quest>(*key))
-                    if (auto label = Ui::questTrackingLabel(tutorial->mJournalEntries); !label.empty())
+                {
+                    const auto make = words.book(0x82597, "Make this");
+                    const auto my = words.book(0x8f7bb, "my");
+                    std::string action;
+                    if (!make.empty() && !my.empty())
+                        action = make + " " + Misc::StringUtils::lowerCase(my);
+                    if (auto label = Ui::questTrackingLabel(tutorial->mJournalEntries, action); !label.empty())
                         result.emplace("Interface:TrackQuest", std::move(label));
+                }
             if (Ui::textSetting(store, "sMouse").empty())
             {
                 const auto sensitivity = menu.string("_mousesensitivity");

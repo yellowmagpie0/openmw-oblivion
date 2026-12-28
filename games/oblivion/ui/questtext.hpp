@@ -28,7 +28,8 @@ namespace Oblivion::Ui
 
     // MQ01's map tutorial names the action. The menu XML only supplies
     // the fallback for placing a marker, which is a different operation.
-    inline std::string questTrackingLabel(std::span<const ESM4::Quest::JournalEntry> entries)
+    inline std::string questTrackingLabel(
+        std::span<const ESM4::Quest::JournalEntry> entries, std::string_view action = {})
     {
         for (const auto& entry : entries)
         {
@@ -41,8 +42,12 @@ namespace Oblivion::Ui
             if (end == std::string::npos)
                 continue;
             const auto label = entry.mText.substr(start + 2, end - start - 2);
-            if (label.ends_with(" quest") && label.find_first_of("<>\n\r.") == std::string::npos)
-                return label;
+            if (!label.ends_with(" quest") || label.find_first_of("<>\n\r.") != std::string::npos)
+                continue;
+            constexpr std::string_view article = "Select an ";
+            if (!action.empty() && label.starts_with(article))
+                return std::string(action) + " " + label.substr(article.size());
+            return label;
         }
         return {};
     }
