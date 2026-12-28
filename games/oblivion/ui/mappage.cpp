@@ -47,6 +47,7 @@ namespace Oblivion::Ui
             int mSelected = 0;
             int mOffset = 0;
             int mHeight = 0;
+            int mWindowHeight = 0;
             bool mLayout = false;
             float mPanX = 0;
             float mPanY = 0;
@@ -102,8 +103,6 @@ namespace Oblivion::Ui
                 mView->set("map_log_window_pane", "user0", mRows.size());
                 mView->set("map_log_back", "visible", mDetail && mTab > 3 ? 2 : 1);
                 mView->set("map_log_mapit", "visible", mDetail && mTab == 3 ? 2 : 1);
-                // The embedded list keeps focus on the selected row instead
-                // of using the XML's independent focus box.
                 mView->set("map_hint_a", "visible", mTab >= 4 && !mDetail && !mRows.empty() ? 2 : 1);
                 mView->set("mapmenu", "user3", mDetail ? mDetail->mTitle : "");
                 const auto& store = MWBase::Environment::get().getWorld()->getStore();
@@ -129,6 +128,7 @@ namespace Oblivion::Ui
 
             void changePage(int tab, const Quest* detail = nullptr)
             {
+                const auto* previous = mTab == tab && mTab > 3 && !detail ? mDetail : nullptr;
                 mPanX = mPanY = mZoomDelay = 0;
                 if (mTab <= 2)
                     mMap.closeMapPage();
@@ -138,6 +138,12 @@ namespace Oblivion::Ui
                 mView->set("map_world_icon_paper", "visible", 1);
                 fillJournal();
                 redraw();
+                if (previous)
+                {
+                    const auto it = std::ranges::find(mRows, previous, &JournalRow::mQuest);
+                    if (it != mRows.end())
+                        focusRow(static_cast<int>(it - mRows.begin()));
+                }
             }
 
             void showObjective()
@@ -204,14 +210,31 @@ namespace Oblivion::Ui
                 mView->render(mHost->getWidth(), mHost->getHeight());
             }
 
-            void scroll(int delta) override
+            int maximumOffset() const { return std::max(0, mHeight - mWindowHeight); }
+
+            int rowBottom(int index) const
             {
-                if (mTab >= 3)
-                {
-                    mOffset += delta * 40;
-                    redraw();
-                }
+                return index + 1 < static_cast<int>(mRows.size()) ? mRows[index + 1].mTop : mHeight;
             }
+
+            void scrollTo(int offset, bool keyboard)
+            {
+                if (mTab < 3 || mRows.empty())
+                    return;
+                mOffset = std::clamp(offset, 0, maximumOffset());
+                // Never let Enter act on a quest scrolled out of the book.
+                if (keyboard || rowBottom(mSelected) <= mOffset || mRows[mSelected].mTop >= mOffset + mWindowHeight)
+                {
+                    const int middle = mOffset + mWindowHeight / 2;
+                    const auto it = std::ranges::upper_bound(mRows, middle, {}, &JournalRow::mTop);
+                    mSelected = std::max(0, static_cast<int>(it - mRows.begin()) - 1);
+                }
+                redraw();
+                if (keyboard)
+                    setFocus(entry(mSelected));
+            }
+
+            void scroll(int delta) override { scrollTo(mOffset + delta * 40, false); }
 
             void drag(MyGUI::Widget* sender, int, int y) override
             {
@@ -220,21 +243,40 @@ namespace Oblivion::Ui
                 {
                     const auto bar = mView->bounds("map_log_scroll_bar");
                     if (bar.height > 0)
-                    {
-                        mOffset = (mHeight - 460) * (y - bar.top) / bar.height;
-                        redraw();
-                    }
+                        scrollTo(maximumOffset() * (y - bar.top) / bar.height, false);
                 }
+            }
+
+            void focusRow(int index)
+            {
+                if (mRows.empty())
+                    return;
+                mSelected = std::clamp(index, 0, static_cast<int>(mRows.size()) - 1);
+                // The installed row template centers short entries.
+                mOffset = static_cast<int>(mView->number(entry(mSelected), "xscroll"));
+                if (index >= static_cast<int>(mRows.size()))
+                    mOffset = maximumOffset();
+                redraw();
+                setFocus(entry(mSelected));
             }
 
             void moveSelection(int delta)
             {
                 if (mRows.empty())
                     return;
-                mSelected = std::clamp(mSelected + delta, 0, static_cast<int>(mRows.size()) - 1);
-                mOffset = mRows[mSelected].mTop;
-                redraw();
-                setFocus(entry(mSelected));
+                // The D-pad must be able to read the end of a long entry,
+                // even when this quest has only one journal step.
+                const int top = mRows[mSelected].mTop;
+                const int end = rowBottom(mSelected) - mWindowHeight;
+                if (top < end && mOffset >= top && mOffset <= end
+                    && (delta < 0 ? mOffset > top : mOffset < end))
+                {
+                    mOffset = std::clamp(mOffset + delta * 40, top, end);
+                    redraw();
+                    setFocus(entry(mSelected));
+                }
+                else
+                    focusRow(mSelected + delta);
             }
 
         public:
@@ -357,11 +399,12 @@ namespace Oblivion::Ui
                         mHeight += static_cast<int>(std::ceil(mView->number(entry(i), "height")));
                     }
                     mView->set("map_log_window_pane", "height", mHeight);
-                    mView->set("map_log_scroll_bar", "visible", mHeight > 460 ? 2 : 1);
-                    mView->set("map_log_scroll_bar", "user2", std::max(0, mHeight - 460));
+                    mWindowHeight = static_cast<int>(mView->number("map_log_window", "height"));
+                    mView->set("map_log_scroll_bar", "visible", maximumOffset() > 0 ? 2 : 1);
+                    mView->set("map_log_scroll_bar", "user2", maximumOffset());
                     mLayout = false;
                 }
-                mOffset = std::clamp(mOffset, 0, std::max(0, mHeight - 460));
+                mOffset = std::clamp(mOffset, 0, maximumOffset());
                 mView->set("map_log_scroll_bar", "user7", mOffset);
                 Panel::redraw();
             }
@@ -393,8 +436,13 @@ namespace Oblivion::Ui
                 else if (mTab >= 3 && (code == Key::ArrowUp || code == Key::ArrowDown))
                     moveSelection(code == Key::ArrowUp ? -1 : 1);
                 else if (mTab >= 3 && (code == Key::PageUp || code == Key::PageDown))
-                    scroll(code == Key::PageUp ? -10 : 10);
-                else if (mTab >= 3 && code == Key::Return)
+                {
+                    const int step = std::max(1, mWindowHeight - 40);
+                    scrollTo(mOffset + (code == Key::PageUp ? -step : step), true);
+                }
+                else if (mTab >= 3 && (code == Key::Home || code == Key::End))
+                    focusRow(code == Key::Home ? 0 : static_cast<int>(mRows.size()));
+                else if (mTab >= 3 && (code == Key::Return || code == Key::NumpadEnter))
                 {
                     if (!repeat)
                         selectQuest(mSelected);
