@@ -105,7 +105,7 @@ namespace MWGui
         if (mVisible && mMessageBoxes.empty() && !mHudNotices.empty())
         {
             const auto& notice = mHudNotices.front();
-            createMessageBox(notice.mMessage, false, notice.mIcon);
+            displayMessageBox(notice.mMessage, false, notice.mIcon);
             mHudNotices.pop_front();
         }
 
@@ -152,7 +152,22 @@ namespace MWGui
         mHudNotices.push_back({ std::move(message), std::move(icon) });
     }
 
-    void MessageBoxManager::createMessageBox(std::string_view message, bool stat, std::string_view icon)
+    void MessageBoxManager::createMessageBox(std::string_view message, bool stat)
+    {
+        // Oblivion has one HUD notice slot. Plain feedback, such as a
+        // refused use, shares it with item icons. Holding a movement key
+        // while encumbered can request the same feedback every frame.
+        if (mMenus && !stat && (!mMessageBoxes.empty() || !mHudNotices.empty()))
+        {
+            if (mHudNotices.empty() ? mMessageBoxes.back()->getMessage() != message
+                                    : mHudNotices.back().mMessage != message)
+                queueHudNotice(std::string(message), {});
+            return;
+        }
+        displayMessageBox(message, stat, {});
+    }
+
+    void MessageBoxManager::displayMessageBox(std::string_view message, bool stat, std::string_view icon)
     {
         auto box = std::make_unique<MessageBox>(*this, message, false, icon);
         box->mCurrentTime = 0;
