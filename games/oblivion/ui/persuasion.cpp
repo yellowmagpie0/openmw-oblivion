@@ -106,7 +106,9 @@ namespace Oblivion::Ui
 
             void bribe()
             {
-                if (mRound.mPlaying || mPtr.isEmpty())
+                // A bribe can interrupt the speechcraft game without
+                // using a sector, restarting the round or rotating it.
+                if (mPtr.isEmpty())
                     return;
                 const int cost = mRound.bribeCost(mLevel);
                 const int gain = mRound.bribeGain(mDisposition);
@@ -259,9 +261,9 @@ namespace Oblivion::Ui
                     dark.create(layer, mDimmer.texture("dimer"), true);
                 mFrame.create(layer, mCursor.texture("Frame"));
                 mSelector.create(layer, mCursor.texture("Selector"), true);
-                mView->set("gradient_image", "x", -31);
-                mView->set("gradient_image", "y", 25);
-                mView->set("persuasion_bribe_words", "y", 544);
+                // The PC menu leaves potential gain hidden. Its bribe
+                // caption moves down only for the disposition cap notice.
+                mView->set("persuasion_maxaward_text", "alpha", 0);
                 for (int i = 0; i < int(sButtons.size()); ++i)
                     bind(sButtons[i], [this, i] { run(i); }, [this, i] { mButton = i; });
                 // The hover target follows the original wheel's centre in
@@ -356,13 +358,13 @@ namespace Oblivion::Ui
                 mView->set("persuasion_reaction_text", "wrapwidth", 1160);
                 mView->set("persuasion_disposition_text", "string", std::to_string(mDisposition));
                 mView->set("persuasion_no_play_text", "alpha", capped && !playing ? 255 : 0);
-                mView->set("persuasion_maxaward_text", "alpha", capped && !playing ? 0 : 255);
-                mView->set("persuasion_maxaward_text", "string",
-                    std::to_string(std::max(0, mRound.mLimit - mDisposition)));
                 mView->set("persuasion_bribe_words", "user0", price);
                 mView->set("persuasion_bribe_words", "user1", gain);
+                mView->set("persuasion_bribe_words", "alpha", gain > 0 ? 255 : 0);
+                mView->set(sButtons[0], "visible", !playing && !capped ? 2 : 1);
+                mView->set(sButtons[1], "visible", mRound.mSpeech >= 25 ? 2 : 1);
                 const std::array available{ !playing && !capped, playing && mRound.mCanRotate,
-                    !playing && gain > 0 && inventory().count(MWWorld::ContainerStore::sGoldId) >= price, !playing };
+                    gain > 0 && inventory().count(MWWorld::ContainerStore::sGoldId) >= price, !playing };
                 for (std::size_t i = 0; i < sButtons.size(); ++i)
                     mView->set(sButtons[i], "user1", available[i] ? 2 : 1);
                 Panel::redraw();
