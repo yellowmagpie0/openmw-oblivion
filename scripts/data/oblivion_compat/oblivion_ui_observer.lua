@@ -297,8 +297,10 @@ function ui.returnPath(points)
         return {vec(math.min(-3720, p.x),3978,-254), vec(-3780,3978,-254), vec(-3630,3910,-254),
                 vec(-3450,3930,-254), vec(-3450,4130,-254)}
     elseif p.x < -3340 then
-        return {vec(-3450,p.y,-254), vec(-3450,4200,-254), vec(-3450,4350,-254),
-                vec(-3360,4450,-254), vec(-3376,4478,-260)}
+        -- Stop on the west side before the final turn. Overlapping arrival
+        -- radii can consume the next target while W is still being released.
+        return {vec(-3450,p.y,-254), vec(-3450,4080,-254), vec(-3450,4215,-254),
+                vec(-3450,4350,-254), vec(-3376,4478,-260)}
     end
     return points
 end

@@ -480,6 +480,14 @@ assert(ui.ratGoal(21, {position=vec(-3360,4420,-257)}, 102).x == -3360)
 player.position = vec(-3070,4460,-258)
 assert(ui.ratGoal(21, eastRat, 325).y == eastRat.position.y)
 local returnPoint = vec(-3450,4230,-254)
+for _, start in ipairs({vec(-3633,3542,-248), vec(-3510,3935,-259)}) do
+    player.position = start
+    local points = ui.returnPath({})
+    assert(#points == 5 and points[5].y > 4390)
+    for i = 2, #points do
+        assert((points[i] - points[i-1]):length() > 2*55+20)
+    end
+end
 player.position = vec(-2335,4066,-380)
 local ramp = ui.leavePillar(1, returnPoint)
 assert(ramp.x > -2550 and ramp.y > 4550)
