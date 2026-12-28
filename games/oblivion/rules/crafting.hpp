@@ -41,6 +41,14 @@ namespace ESM4
         float mCostScale = 1.28f;
         float mDurationMultiplier = 0.1f;
         float mGoldMultiplier = 0.45f;
+        // The three potion families have magnitude and duration (T1),
+        // duration only (T2) or magnitude only (T3).
+        float mAlembicMagnitude = -0.02f;
+        float mAlembicDuration = -0.02f;
+        float mAlembicDurationOnly = -0.02f;
+        float mAlembicMagnitudeOnly = -0.02f;
+        float mCalcinatorDuration = 0.01f;
+        float mRetortDuration = 0.01f;
 
         std::size_t knownEffects() const;
         bool singleIngredient() const;

@@ -121,6 +121,45 @@ namespace
         EXPECT_EQ(mixIngredients(mBench, mIngredients).mEffects[0].mMagnitude, 0);
     }
 
+    TEST_F(AlchemyMix, MixedPotionAndPurePoisonUseDifferentApparatusBonuses)
+    {
+        // Observed with Apple and Pear in the original game. Allow one
+        // unit for rounding the interpolated apparatus bonus.
+        mBench.mSkill = 100;
+        for (auto& item : mIngredients)
+            item.mEffects = { { ESM::fourCC("REFA"), AV::Fatigue, EffectProfile::StaticActorValue, 2.f }, sDamage };
+        const auto check = [&](std::array<float, 4> quality, int points, int seconds, int damage, int time) {
+            mBench.mQuality = quality;
+            const auto result = mixIngredients(mBench, mIngredients);
+            ASSERT_EQ(result.mEffects.size(), 2);
+            EXPECT_FALSE(result.mPoison);
+            EXPECT_NEAR(result.mEffects[0].mMagnitude, points, 1);
+            EXPECT_NEAR(result.mEffects[0].mDuration, seconds, 1);
+            EXPECT_NEAR(result.mEffects[1].mMagnitude, damage, 1);
+            EXPECT_NEAR(result.mEffects[1].mDuration, time, 1);
+        };
+        check({ 100, 0, 0, 100 }, 14, 73, 4, 17);
+        check({ 100, 0, 100, 0 }, 12, 49, 6, 23);
+        check({ 100, 100, 0, 0 }, 9, 37, 1, 1);
+        check({ 100, 100, 100, 100 }, 27, 86, 1, 1);
+        for (auto& item : mIngredients)
+            item.mEffects = { sDamage,
+                { ESM::fourCC("PARA"), 0, EffectProfile::NoMagnitude | EffectProfile::Hostile, 475.f } };
+        const auto poison = mixIngredients(mBench, mIngredients);
+        ASSERT_EQ(poison.mEffects.size(), 2);
+        EXPECT_TRUE(poison.mPoison);
+        EXPECT_NEAR(poison.mEffects[0].mMagnitude, 8, 1);
+        EXPECT_NEAR(poison.mEffects[0].mDuration, 30, 1);
+        EXPECT_EQ(poison.mEffects[1].mMagnitude, 0);
+        EXPECT_EQ(poison.mEffects[1].mDuration, 3);
+        for (auto& item : mIngredients)
+            item.mEffects = { { ESM::fourCC("INVI"), 0, EffectProfile::NoMagnitude, 40.f } };
+        const auto potion = mixIngredients(mBench, mIngredients);
+        ASSERT_EQ(potion.mEffects.size(), 1);
+        EXPECT_EQ(potion.mEffects[0].mMagnitude, 0);
+        EXPECT_NEAR(potion.mEffects[0].mDuration, 50, 1);
+    }
+
     TEST_F(AlchemyMix, FourSlotsPreserveFirstOccurrenceOrderAndMergeDuplicates)
     {
         const std::array<AlchemyIngredient, 4> ingredients{ { mIngredients[0],

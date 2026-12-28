@@ -51,6 +51,12 @@ namespace MWWorld
         readSetting("fMagicCostScale", bench.mCostScale);
         readSetting("fMagicDurMagBaseCostMult", bench.mDurationMultiplier);
         readSetting("fPotionGoldValueMult", bench.mGoldMultiplier);
+        readSetting("fPotionT1AleMagMult", bench.mAlembicMagnitude);
+        readSetting("fPotionT1AleDurMult", bench.mAlembicDuration);
+        readSetting("fPotionT2AleDurMult", bench.mAlembicDurationOnly);
+        readSetting("fPotionT3AleMagMult", bench.mAlembicMagnitudeOnly);
+        readSetting("fPotionT1CalDurMult", bench.mCalcinatorDuration);
+        readSetting("fPotionT1RetDurMult", bench.mRetortDuration);
         std::map<unsigned, const ESM4::EffectSettingData*> definitions;
         const auto& settings = store.get<ESM4::EffectSetting>();
         for (const auto& setting : settings)

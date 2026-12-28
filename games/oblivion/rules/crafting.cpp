@@ -99,11 +99,6 @@ namespace ESM4
 
         SpellEffect brewEffect(const IngredientEffect& effect, const AlchemyBench& bench, double power, bool poison)
         {
-            const auto& q = bench.mQuality;
-            const bool hostile = effect.mFlags & EffectProfile::Hostile;
-            const float retort = hostile ? 1.f : 1.f + q[3] / 250.f;
-            const float alembic = !hostile || poison ? 1.f : 1.f / (1.f + q[1] / 60.f);
-            const double tools = (1.0 + q[2] / 260.0) * retort * alembic;
             // Invert the magic effect cost. A normal potion has four
             // seconds per point before rounding. Each displayed value is
             // rounded independently and stored with that same precision.
@@ -112,16 +107,48 @@ namespace ESM4
             const double budget = power / (std::max(0.01f, effect.mBaseCost) * double(bench.mDurationMultiplier));
             const double magnitude = hasDuration ? std::pow(budget / 4, 1 / (1.0 + bench.mCostScale))
                                                  : std::pow(budget, 1.0 / bench.mCostScale);
-            const auto amount = [](double value) {
-                return static_cast<unsigned>(std::round(std::clamp(value, 1.0, 65535.0)));
+            // Approximate intermediate tool qualities by interpolating the
+            // individual and combined master apparatus bonuses. A pure
+            // poison benefits from the calcinator and ignores the alembic.
+            const auto& q = bench.mQuality;
+            const double alembic = q[1];
+            const double calcinator = q[2] / 100.0;
+            const double retort = q[3] / 100.0;
+            const bool both = hasDuration && hasMagnitude;
+            double strength = 1 + calcinator * (both ? 1.0 / 3 : 0.3);
+            double duration = both ? 1 + q[2] * double(bench.mCalcinatorDuration) / 3 : strength;
+            if (poison)
+            {
+                strength = 1 + calcinator * (both ? 0.8 : 0.3);
+                duration = strength;
+            }
+            else if (effect.mFlags & EffectProfile::Hostile)
+            {
+                strength += alembic * (both ? bench.mAlembicMagnitude : bench.mAlembicMagnitudeOnly);
+                duration += alembic * (both ? bench.mAlembicDuration : bench.mAlembicDurationOnly);
+            }
+            else if (both)
+            {
+                strength += retort * (0.5 + calcinator * 7 / 6);
+                duration += q[3] * double(bench.mRetortDuration);
+            }
+            else
+            {
+                strength += retort * 0.3;
+                duration = strength;
+            }
+            const auto amount = [](double value, double factor) {
+                if (factor <= 0)
+                    return 1u;
+                return static_cast<unsigned>(std::round(std::clamp(value * factor, 1.0, 65535.0)));
             };
             SpellEffect result;
             result.mId = effect.mCode;
             result.mActorValue = effect.mActorValue;
             if (hasMagnitude)
-                result.mMagnitude = amount(magnitude * tools);
+                result.mMagnitude = amount(magnitude, strength);
             if (hasDuration)
-                result.mDuration = amount((hasMagnitude ? 4 * magnitude : budget) * tools);
+                result.mDuration = amount(hasMagnitude ? 4 * magnitude : budget, duration);
             return result;
         }
     }
@@ -133,6 +160,9 @@ namespace ESM4
             || !std::isfinite(bench.mCostScale) || bench.mCostScale <= 0
             || !std::isfinite(bench.mDurationMultiplier) || bench.mDurationMultiplier <= 0
             || !std::isfinite(bench.mGoldMultiplier) || bench.mGoldMultiplier < 0
+            || !std::isfinite(bench.mAlembicMagnitude) || !std::isfinite(bench.mAlembicDuration)
+            || !std::isfinite(bench.mAlembicDurationOnly) || !std::isfinite(bench.mAlembicMagnitudeOnly)
+            || !std::isfinite(bench.mCalcinatorDuration) || !std::isfinite(bench.mRetortDuration)
             || !std::ranges::all_of(bench.mQuality, validQuality))
             return {};
         struct Match
