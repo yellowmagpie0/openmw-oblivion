@@ -4,6 +4,47 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Offers, training and the sewer bank
+
+* At `8831f5eca3`, pc57 passed the full regular inventories in
+  `broad982` (3,570 component and 2,596 engine cases). The five
+  Morrowind recordings in `mwtests982` passed. The service changes
+  below used separate incremental binaries and private profiles.
+* `escape916` reached the first return waypoint of segment 66 on
+  pc56 below the ledge. After the rat pursuit the player stood at
+  height 6433 against a bank at 6543. I stopped the stalled game.
+  `escape997` replayed a copy of the last quicksave with the added
+  jump, reached the upper path and finished all 126 remaining actions
+  through stage 100, exterior save and Quit. The scenario still lacks
+  the expected earlier events. This is a checkpoint replay only.
+* `native983` covered item stacks, a single weapon, a player sale,
+  spell purchase, Pause over a pending offer and both low-gold paths.
+  The merchant asks for confirmation before reporting insufficient
+  funds on the HUD. The spell vendor shows a single-button message.
+  The original exited normally and all four input hashes matched.
+  In `r996`, two gold remained after both refusals. The message
+  survived Pause and closed on Return. In `r994` (keyboard) and
+  `r1001` (controller), declining the stack kept 5,000 gold, buying
+  two alembics left 4,832 and learning Bound Bow left 3,783. The
+  quantity and both selected answers for both transactions resumed
+  with zero measured difference in the center. `r995` activated
+  another row before the controller route added explicit D-pad input.
+* `r999` checked both shops and the two slider extremes. Cancelling
+  restored the quote. Both high settings survived Pause. The original
+  in `native1002` carried a confirmed position between Angalmo and
+  Athragar. After taking a quicksave and changing the position the
+  game exited during F9. All four original input hashes still matched.
+* `native1002` returned to dialogue after each lesson and replaced
+  Training with an explanation on the sixth visit. `r1003` checked
+  the labels but returned to gameplay when reusing a direct service
+  after a refusal. `r1005` used Angalmo's dialogue and bought five
+  Mysticism lessons for a total of 600 gold. The last visit showed
+  the five-lesson message and Exit. In `r1006` the scaled controller
+  route checked two gold, Mysticism 40 with Angalmo, then a paid
+  Alteration lesson with Athragar. Both disabled states, the first
+  lesson and the lesson limit resumed with no change in the center.
+  `mini992` passed 15 session tests and `utest1000` passed 22 UI tests.
+
 ## Pause, modal input, carried items and Wait
 
 * The pc56 sanitizer inventories at `597535ab4b` matched all 2,588

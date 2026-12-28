@@ -141,7 +141,7 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
-`pc56`, passed 3,570 component and 2,588 engine tests, plus the five
+`pc57`, passed 3,570 component and 2,596 engine tests, plus the five
 Morrowind recordings. Both pc56 sanitizer inventories passed. On pc55 the
 24 base and 27 add-on scenarios passed, including a repeat at 1.25 scale
 after fixing the save receipt timing. The base sweep and separate
@@ -155,11 +155,13 @@ check in a fresh process. It includes both patrol adjustments, the
 City Isle map, destination labels, travel prompts and a waypoint.
 The pc56 controller and service runs passed at all three sizes.
 The pc56 Wait failure led to a ground-state fix. All six immediate
-add-on attempts refused Wait while airborne. The ongoing pc56 title
-course and pc57 integration gates are separate from those focused runs.
+add-on attempts refused Wait while airborne. The pc56 course stopped
+at the sewer bank after a pursuit. A replay of that save climbed out
+and reached the exterior. Check the pc57 title course from New, both
+menu sweeps and sanitizer inventories separately.
 
 The merchant probes in the archive cover package transitions, visitor
-access on older saves and Mercantile ranks 25, 50, 75 and 100. Repeat
-the service interactions on the integrated build after changing Pause.
-Check that Escape and controller Start leave the current selection,
-transaction, notification and clock intact until the player returns.
+access on older saves and Mercantile ranks 25, 50, 75 and 100. Follow
+the original's haggle position between item and spell shops, including
+reload. Recheck focus after returning to a previously disabled service.
+The latest offer and training changes still need integrated checks.
