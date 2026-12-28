@@ -41,6 +41,27 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.verify_wait(valid, clock, after)
 
+    def test_statistics_includes_the_last_vampire_counter_and_trailing_space(self):
+        class Label:
+            width = height = 1
+
+            def load(self):
+                return {(0, 0): (245, 212, 183) if self.empty else (117, 59, 33)}
+
+        def sample(name, box):
+            row = (box[1] - 241) // 32
+            label = Label()
+            label.empty = row in {"stats-5": (3, 11), "statistics-step": (2, 10),
+                                  "statistics-middle": (0, 9, 12, 14),
+                                  "statistics-last": last}[name]
+            return label
+
+        last = (3, 6, 9, 12, 14)
+        self.assertEqual(len(ui._check_statistics(sample)), 4)
+        for last in ((3, 6, 8, 9, 12, 14), (3, 6, 9, 12)):
+            with self.assertRaisesRegex(ValueError, "statistics-last"):
+                ui._check_statistics(sample)
+
     def test_skill_list_needs_seven_full_icons(self):
         class Icon:
             width = 4

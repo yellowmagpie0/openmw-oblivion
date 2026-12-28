@@ -128,7 +128,7 @@ namespace Oblivion::Ui
                         break;
                     case 5:
                         mMisc = playerStatistics(world, *mView);
-                        useList(14, "stat_p5_scroll_bar", "misc");
+                        useList(15, "stat_p5_scroll_bar", "misc");
                         mCount = static_cast<int>(mMisc.size());
                         break;
                 }
@@ -166,7 +166,11 @@ namespace Oblivion::Ui
                 {
                     mView->set(tile, "user1", mMisc[index].first);
                     mView->set(tile, "user2", mMisc[index].second);
-                    mView->set(tile, "y", index * 35);
+                    // The misc template places 32-unit rows by listindex.
+                    // Keep the recycled rows relative to the visible page.
+                    mView->set(tile, "listindex", index - mTop);
+                    if (index == mTop)
+                        mView->set("stat_p5_window_pane", "y", 0);
                 }
             }
 
@@ -239,7 +243,7 @@ namespace Oblivion::Ui
                 }
                 makeList("stat_skill_template", "stat_p3_window_pane", 7, "stat_p3_scroll_bar", "skill");
                 makeList("stat_faction_template", "stat_p4_window_pane", 3, "stat_p4_scroll_bar", "faction");
-                makeList("stat_misc_template", "stat_p5_window_pane", 14, "stat_p5_scroll_bar", "misc");
+                makeList("stat_misc_template", "stat_p5_window_pane", 15, "stat_p5_scroll_bar", "misc");
                 mHeaderStep = 70;
                 mTab = 1;
             }

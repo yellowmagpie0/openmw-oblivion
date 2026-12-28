@@ -913,6 +913,27 @@ def _check_skill_info(crop):
     return gaps
 
 
+def _check_statistics(crop):
+    # The rank counts follow Training. The last page includes the vampire
+    # counters and ends with a separate Nirnroot row. Blank lines are part
+    # of the scroll range, even when all the counters are zero.
+    result = {}
+    for name, gaps in (("stats-5", [3, 11]), ("statistics-step", [2, 10]),
+                       ("statistics-middle", [0, 9, 12, 14]), ("statistics-last", [3, 6, 9, 12, 14])):
+        blank = []
+        for row in range(15):
+            center = 253 + row * 32
+            label = crop(name, (118, center - 12, 290, center + 11))
+            pixels = label.load()
+            ink = sum(pixels[x, y][1] < 125 for x in range(label.width) for y in range(label.height))
+            if ink < .05 * label.width * label.height:
+                blank.append(row)
+        if blank != gaps:
+            raise ValueError(f"Unexpected gaps on {name} (zero-based rows {blank}, expected {gaps})")
+        result[name] = blank
+    return result
+
+
 def _check_prison_atlas(crop):
     # Projecting the prison sewer exit onto the Tamriel map puts these
     # three travel markers southwest of the arrow at the initial XML zoom.
@@ -1188,6 +1209,7 @@ def inspect_focus(folder: Path, profile: str) -> dict:
     report["local-map"] = _check_local_map(crop)
     report["skill-icons"] = _check_skill_icons(crop)
     report["skill-info"] = _check_skill_info(crop)
+    report["statistic-groups"] = _check_statistics(crop)
     report["prison-atlas"] = _check_prison_atlas(crop)
     # Both map pages show the cell. The journal replaces the cell name
     # with a separate heading for each of its three tabs.
