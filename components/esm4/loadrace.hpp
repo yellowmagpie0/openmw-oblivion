@@ -132,6 +132,7 @@ namespace ESM4
         // map above cannot represent repeated skills or signed adjustments.
         std::optional<std::array<SkillBonus, 7>> mTES4SkillBonuses;
         std::uint16_t mTES4SkillBonusPadding = 0;
+        std::optional<std::uint8_t> mDefaultHairColour; // TES4 CNAM, index into sHairColorN
 
         // DATA
         float mHeightMale = 1.0f;

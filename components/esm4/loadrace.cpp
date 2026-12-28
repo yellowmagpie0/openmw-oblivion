@@ -51,6 +51,7 @@ void ESM4::Race::load(ESM4::Reader& reader)
     mFlags = reader.hdr().record.flags;
     mTES4SkillBonuses.reset();
     mTES4SkillBonusPadding = 0;
+    mDefaultHairColour.reset();
     mSkillBonus.clear();
 
     std::uint32_t esmVer = reader.esmVersion();
@@ -253,26 +254,11 @@ void ESM4::Race::load(ESM4::Reader& reader)
                 break;
             }
             case ESM::fourCC("CNAM"):
-                //              CNAM       SNAM                     VNAM
-                // Sheogorath   0x0  0000  98 2b  10011000 00101011
-                // Golden Saint 0x3  0011  26 46  00100110 01000110
-                // Dark Seducer 0xC  1100  df 55  11011111 01010101
-                // Vampire Race 0x0  0000  77 44  01110111 10001000
-                // Dremora      0x7  0111  bf 32  10111111 00110010
-                // Argonian     0x0  0000  dc 3c  11011100 00111100
-                // Nord         0x5  0101  b6 03  10110110 00000011
-                // Breton       0x5  0101  48 1d  01001000 00011101 00000000 00000907 (Imperial)
-                // Wood Elf     0xD  1101  2e 4a  00101110 01001010 00019204 00019204 (HighElf)
-                // khajiit      0x5  0101  54 5b  01010100 01011011 00023FE9 00023FE9 (Argonian)
-                // Dark Elf     0x0  0000  72 54  01110010 01010100 00019204 00019204 (HighElf)
-                // Orc          0xC  1100  74 09  01110100 00001001 000224FD 000224FD (Nord)
-                // High Elf     0xF  1111  e6 21  11100110 00100001
-                // Redguard     0xD  1101  a9 61  10101001 01100001
-                // Imperial     0xD  1101  8e 35  10001110 00110101
-                {
+                if (isTES4 && subHdr.dataSize == 1)
+                    reader.get(mDefaultHairColour.emplace());
+                else
                     reader.skipSubRecordData();
-                    break;
-                }
+                break;
             case ESM::fourCC("PNAM"):
                 reader.get(mFaceGenMainClamp);
                 break; // 0x40A00000 = 5.f

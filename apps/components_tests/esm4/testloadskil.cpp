@@ -257,6 +257,20 @@ TEST(ESM4Race, PreservesSevenOrderedSignedBonusesAndSeparatesPadding)
     EXPECT_THROW(load<ESM4::Race>(payload, false, 0, 1.f, "RACE"), std::runtime_error);
 }
 
+TEST(ESM4Race, ReadsTheOptionalTES4DefaultHairColourWithoutInterpretingLaterLayouts)
+{
+    std::vector<std::uint8_t> payload;
+    sub(payload, "DATA", std::vector<std::uint8_t>(36));
+    EXPECT_FALSE(load<ESM4::Race>(payload, false, 0, 1.f, "RACE").mDefaultHairColour);
+    sub(payload, "CNAM", { 0 });
+    EXPECT_EQ(load<ESM4::Race>(payload, true, 0, 1.f, "RACE").mDefaultHairColour, 0);
+    payload.back() = 13;
+    EXPECT_EQ(load<ESM4::Race>(payload, false, 0, 1.f, "RACE").mDefaultHairColour, 13);
+    payload.clear();
+    sub(payload, "CNAM", { 13, 0, 0, 0 });
+    EXPECT_FALSE(load<ESM4::Race>(payload, false, 0, 1.7f, "RACE").mDefaultHairColour);
+}
+
 TEST(ESM4Race, RejectsMalformedNativeDataWithoutAffectingLaterGameLayouts)
 {
     for (unsigned length : {0, 14, 16, 35, 37, 128, 164})
