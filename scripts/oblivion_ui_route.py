@@ -405,9 +405,11 @@ def baurus(a):
             result.append(a[i + 5])
     # MQ01 opens a quest update on top of the class list. Acknowledge it
     # before moving the selection. Baurus resumes after the class is chosen.
+    # His preceding goodbye can finish while the class menu is open.
+    # Sending Back here can pause the game between the two greetings.
     result.extend([a[35], wait(TUTORIAL + "84", 20), a[36], snap("class-tutorial"), *DISMISS,
                    a[37], key("End"), sleep(.6), key("Up"), sleep(.7), a[130],
-                   *confirm_choice("class"), *a[132:136], a[155]])
+                   *confirm_choice("class"), *a[132:134], a[155]])
     for i in range(156, 173, 6):
         result.extend(reply(i))
         if i < 168:

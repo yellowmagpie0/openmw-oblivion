@@ -114,6 +114,9 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertIn("01e723 stage=84", actions[prompt - 2]["pattern"])
         self.assertEqual([a["value"] for a in actions[prompt:menu] if a["type"] == "key"], ["Return"])
         self.assertEqual([a["value"] for a in actions[menu:selected] if a["type"] == "key"], ["End", "Up"])
+        followup = actions[shots["segment62-after-class-choice.png"] + 1]
+        self.assertEqual(followup["type"], "wait_log")
+        self.assertIn("032a17 info=content:oblivion.esm:006924", followup["pattern"])
 
     def test_birthsign_and_class_choices_are_confirmed(self):
         actions = self.course_data["actions"]
