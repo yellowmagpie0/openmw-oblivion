@@ -52,12 +52,16 @@ namespace Oblivion::Ui
             std::vector<BookLayout::Run> mLine;
             float mWidth = 0;
             int mHeight = 0;
+            int mHeadingHeight = 0;
+            int mLeadingBreaks = 0;
 
             void page()
             {
                 if (!mScroll && mBook.mHeight)
                 {
                     mBook.mHeight = 0;
+                    mHeadingHeight = 0;
+                    mLeadingBreaks = 0;
                     mBook.mPages.emplace_back();
                 }
             }
@@ -83,6 +87,8 @@ namespace Oblivion::Ui
                     page();
                 const int extra = std::max(0, mPaper.width - static_cast<int>(std::ceil(mWidth)));
                 const int offset = mAlign == "center" ? extra / 2 : mAlign == "right" ? extra : 0;
+                if (!mLine.empty())
+                    mHeadingHeight = mAlign == "center" ? mLine.back().mBounds.height : 0;
                 for (auto& run : mLine)
                 {
                     run.mBounds.left += offset;
@@ -163,8 +169,15 @@ namespace Oblivion::Ui
                 const bool initial = src.view().starts_with("book/fancy_font/");
                 if (!initial)
                     flush();
-                else if (mLine.empty() && mBook.mHeight)
-                    flush(true);
+                else if (mLine.empty() && mHeadingHeight)
+                {
+                    // Leave a body line beneath a centered heading, allowing
+                    // for the larger ascenders and descenders of script. A
+                    // second initial within the body needs no extra blank line.
+                    const auto* font = MyGUI::FontManager::getInstance().getByName(sMenuFonts[mFace - 1]);
+                    const int body = font->getDefaultHeight();
+                    mBook.mHeight += std::max(0, body - std::max(0, mHeadingHeight - body) / 2);
+                }
                 const float factor = std::min({ 1.f, float(mPaper.width) / width, float(mPaper.height) / height });
                 auto& run = mLine.emplace_back();
                 run.mImage = path.value();
@@ -173,6 +186,16 @@ namespace Oblivion::Ui
                     int(std::lround(height * factor)) };
                 mWidth += run.mBounds.width;
                 mHeight = std::max(mHeight, run.mBounds.height);
+                // Leading breaks on an illustration page position the plate.
+                // Stop at the center of the printable area and keep a large
+                // illustration on the intended side of its explicit break.
+                if (!initial && !mScroll && mLeadingBreaks && mBook.mPages.back().empty())
+                {
+                    const int room = std::max(0, mPaper.height - mHeight);
+                    // A centered DIV starts its own row before the image.
+                    const int rows = mLeadingBreaks + (mAlign == "center" ? 2 : 1);
+                    mBook.mHeight = std::min({ room, (room + mLineHeight) / 2, rows * mLineHeight });
+                }
                 if (!initial)
                     flush();
             }
@@ -196,6 +219,8 @@ namespace Oblivion::Ui
                 {
                     const auto event = parser.next();
                     const auto& attr = parser.getAttributes();
+                    if (event == Parser::Event_BrTag && mBook.mPages.back().empty())
+                        ++mLeadingBreaks;
                     if (event == Parser::Event_BrTag || (event == Parser::Event_PTag && attr.empty()))
                         continue;
                     text(parser.getReadyText());
