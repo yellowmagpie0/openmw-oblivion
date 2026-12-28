@@ -387,14 +387,19 @@ namespace Oblivion
         auto* windows = dynamic_cast<MWGui::WindowManager*>(env.getWindowManagerOrNull());
         if (!windows)
             return;
+        // Barter updates the rows and both purses in place. Separate
+        // transfer notices would cover the shop and linger into dialogue.
+        const auto mode = windows->getMode();
+        if (mode == MWGui::GM_Barter)
+            return;
         // The altar owns the success message. A sigil stone instead
         // returns directly to inventory.
-        if (windows->getMode() == MWGui::GM_Enchanting && delta == 1
+        if (mode == MWGui::GM_Enchanting && delta == 1
             && MWWorld::itemEnchantment(*env.getESMStore(), item.getCellRef().getRefId()))
             return;
         // The alchemy menu reports the finished mixture once. The
         // transaction still notifies inventory and script listeners.
-        if (windows->getMode() == MWGui::GM_Alchemy)
+        if (mode == MWGui::GM_Alchemy)
         {
             const auto created = windows->getGameSettingString("Interface:PotionCreated", {});
             if (!created.empty())
@@ -409,9 +414,10 @@ namespace Oblivion
             }
         }
         const auto& cls = item.getClass();
-        // The speaker responds to a bribe in the wheel. A separate
-        // payment banner would cover this response and the next one.
-        if (delta < 0 && windows->getMode() == MWGui::GM_Persuasion && cls.isGold(item))
+        // These services show the new spell list, the speaker's response
+        // or the skill increase in place of a payment banner.
+        const bool service = mode == MWGui::GM_SpellBuying || mode == MWGui::GM_Persuasion || mode == MWGui::GM_Training;
+        if (delta < 0 && service && cls.isGold(item))
             return;
         std::string text(cls.getName(item));
         if (text.empty())
