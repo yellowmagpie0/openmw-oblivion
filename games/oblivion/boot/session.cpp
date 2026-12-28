@@ -114,6 +114,7 @@ namespace Oblivion
                         case MWGui::GM_QuickKeysMenu:
                         case MWGui::GM_Barter:
                         case MWGui::GM_Container:
+                        case MWGui::GM_Rest:
                             return true;
                         default:
                             return false;

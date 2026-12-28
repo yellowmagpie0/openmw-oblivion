@@ -239,6 +239,10 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     key("End")
     snap("wait-max")
     key("Escape")
+    snap("paused-wait")
+    key("Escape")
+    snap("resumed-wait")
+    key("t")
     snap("wait-cancel")
     for shortcut, screen in (("F1", "stats"), ("F2", "inventory"), ("F3", "magic"), ("F4", "map")):
         key(shortcut)
@@ -1663,6 +1667,11 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     for name in ("wait", "wait-max"):
         parchment(name, (-279, 335, 279, 600), 0.70, centered=True)
     different("wait", "wait-max", (-187, 388, -127, 435), True)
+    parchment("paused-wait", (-102, 305, 102, 650), 0.50, centered=True)
+    different("wait-max", "paused-wait", (-85, 309, 85, 645), True)
+    for box in ((-220, 388, 215, 435), (-115, 443, 115, 498)):
+        if _difference(crop("wait-max", box, True), crop("resumed-wait", box, True)) > 2:
+            raise ValueError("Pause did not preserve the wait duration")
     parchment("wait-cancel", center, 0, 0.15, centered=True)
     for name in ("options", "gameplay", "video", "resolutions", "audio", "controls", "bindings", "mouse", "gamepad"):
         parchment(name, (-200, 281, 200, 652), 0.5, centered=True)

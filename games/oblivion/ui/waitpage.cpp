@@ -15,6 +15,8 @@
 #include <games/oblivion/world/oblivionownership.hpp>
 #include <games/oblivion/world/obliviontrespass.hpp>
 
+#include <SDL_gamecontroller.h>
+
 #include <algorithm>
 #include <array>
 #include <format>
@@ -196,6 +198,23 @@ namespace Oblivion::Ui
                 // One full hour of package simulation can take longer than a frame.
                 // Render its new clock and handle Cancel before advancing again.
                 mWait.onFrame(mWait.isResting() ? std::min(dt, TimeAdvancer::sProgressStepDelay) : dt);
+            }
+
+            bool keyPress(MyGUI::KeyCode key, bool repeat) override
+            {
+                if (key != MyGUI::KeyCode::T)
+                    return ModeWindow::keyPress(key, repeat);
+                if (!repeat)
+                    back();
+                return true;
+            }
+
+            bool onControllerButtonEvent(const SDL_ControllerButtonEvent& event) override
+            {
+                if (event.button != SDL_CONTROLLER_BUTTON_START)
+                    return ModeWindow::onControllerButtonEvent(event);
+                Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+                return true;
             }
 
             bool exit() override

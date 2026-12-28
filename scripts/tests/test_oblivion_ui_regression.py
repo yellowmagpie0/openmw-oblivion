@@ -393,6 +393,8 @@ class OblivionUiReplayTest(unittest.TestCase):
             return 0.0 if region.name in ("reload", "wait-cancel") else 0.9
 
         def delta(left, right):
+            if right.name == "resumed-wait":
+                return 30 if fault[0] == right.name else 0
             if right.name in ("blood-restored", "water-restored", "shadow-restored"):
                 return 0
             if (left.name, right.name) == ("texture-large", "texture-restored"):
@@ -404,6 +406,7 @@ class OblivionUiReplayTest(unittest.TestCase):
             return 30
 
         for fault, failure in ((("stats", 24), "stats background tint"),
+                               (("resumed-wait", 388), "Pause did not preserve the wait duration"),
                                (("texture", 354), "Texture size did not wrap"),
                                (("keys-preserved", 276), "Binding did not match keys-swapped"),
                                (("keys-cancel", 276), "Cancelling the reset changed"),
@@ -636,7 +639,8 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertIn("TES4 UI text check: menu=sleepwaitmenu labels=[1-9]", run["expected_log"])
                     self.assertIn("TES4 UI text check: menu=videodisplaymenu labels=[1-9]", run["expected_log"])
                     self.assertEqual(screens[start:], [f"{page}.png" for page in (
-                        "wait", "wait-max", "wait-cancel", "stats", "inventory", "paused-inventory",
+                        "wait", "wait-max", "paused-wait", "resumed-wait", "wait-cancel",
+                        "stats", "inventory", "paused-inventory",
                         "resumed-inventory", "magic", "map", "journal",
                         *(("pause", "save", "save-confirm", "load", "load-confirm") if resume
                           else ("blocked-load", "quick", "pause", "blocked-save")),
