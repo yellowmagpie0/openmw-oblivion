@@ -221,9 +221,11 @@ class OblivionUiReplayTest(unittest.TestCase):
         crop = mock.Mock(return_value=notice)
         notice.ink = (254, 244, 183)
         self.assertEqual(ui._check_save_notice(crop), .1)
-        self.assertEqual(crop.call_args.args[0], "quest")
+        self.assertEqual(crop.call_args.args, ("quest", (167, 40, 265, 76)))
+        self.assertEqual(ui._check_save_notice(crop, "quick"), .1)
+        self.assertEqual(crop.call_args.args[0], "quick")
         for notice.ink in ((33, 42, 56), (244, 244, 244)):
-            with self.assertRaisesRegex(ValueError, "autosave notice"):
+            with self.assertRaisesRegex(ValueError, "save notice"):
                 ui._check_save_notice(crop)
 
     def test_prison_requires_a_ready_healing_icon_before_and_after_continue(self):
@@ -580,7 +582,8 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertIn("TES4 UI text check: menu=videodisplaymenu labels=[1-9]", run["expected_log"])
                     self.assertEqual(screens[start:], [f"{page}.png" for page in (
                         "wait", "wait-max", "wait-cancel", "stats", "inventory", "magic", "map", "journal",
-                        "pause", *(("save", "save-confirm", "load", "load-confirm") if resume else ()),
+                        *(("pause", "save", "save-confirm", "load", "load-confirm") if resume
+                          else ("blocked-load", "quick", "pause", "blocked-save")),
                         "options", "gameplay", "video", "resolutions", "resolutions-back",
                         "resolution-focused", "brightness", "texture-large", "texture-medium", "texture-small",
                         "texture-restored",

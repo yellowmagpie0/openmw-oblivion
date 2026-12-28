@@ -241,12 +241,21 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     key("Tab")
     key("j")
     snap("journal")
+    if not resume:
+        key("F9")
+        snap("blocked-load")
     key("Tab")
     if not resume:
+        delay(3)
         key("F5")
         wait("'Quicksave' is saved")
+        snap("quick", .3)
+        delay(3)
     key("Escape")
     snap("pause")
+    if not resume:
+        key("F5")
+        snap("blocked-save")
     # Keep the pointer off the index. Otherwise the option directly
     # underneath the pause button can take focus as the panel opens.
     actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
@@ -1101,10 +1110,10 @@ def _check_prison_apparel(crop):
     return round(fraction, 4)
 
 
-def _check_save_notice(crop):
+def _check_save_notice(crop, name="quest"):
     # The first autosave request and the journal update arrive together.
-    # The notice uses the pale gold subtitle ink over the dark cell wall.
-    region = crop("quest", (42, 40, 124, 76))
+    # Check the far end of the label so "Save" alone cannot pass.
+    region = crop(name, (167, 40, 265, 76))
     pixels = region.load()
     ink = 0
     for y in range(region.height):
@@ -1113,7 +1122,7 @@ def _check_save_notice(crop):
             ink += g > 174 and r > 205 and r > b + 25
     fraction = ink / (region.width * region.height)
     if fraction < .04:
-        raise ValueError(f"Missing autosave notice beside quest update ({fraction:.2%})")
+        raise ValueError(f"Missing save notice in {name} ({fraction:.2%})")
     return round(fraction, 3)
 
 
@@ -1537,6 +1546,18 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         parchment("quest", center, 0.65, centered=True)
         results["quest-hud"] = _check_prison_hud(crop)
         results["autosave-notice"] = _check_save_notice(crop)
+        results["quicksave-notice"] = _check_save_notice(crop, "quick")
+        for menu, blocked in (("journal", "blocked-load"), ("pause", "blocked-save")):
+            # The panel stays in place. The full warning extends across
+            # the top edge, beyond the end of a normal saving notice.
+            different(menu, blocked, (320, 34, 715, 80))
+            unchanged = (-216, 308, 216, 644) if menu == "pause" else (98, 250, 558, 380)
+            if _difference(crop(menu, unchanged, menu == "pause"),
+                           crop(blocked, unchanged, menu == "pause")) > 2:
+                raise ValueError(f"Shortcut changed the open {menu}")
+        log = (folder / "process.log").read_text(errors="replace")
+        if log.count("'Quicksave' is saved") != 1 or "Loading saved game '" in log:
+            raise ValueError("A blocked save shortcut wrote or loaded a character")
         results["compass"] = _check_prison_compass(crop)
     results["readied"] = _check_starting_spell(crop, resume)
     parchment("reload" if resume else "hud", center, 0, 0.15, centered=True)
