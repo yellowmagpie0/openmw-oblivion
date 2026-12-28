@@ -13,6 +13,7 @@
 #include <osgAnimation/BasicAnimationManager>
 #include <osgParticle/ParticleProcessor>
 #include <osgParticle/ParticleSystemUpdater>
+#include <osgUtil/CullVisitor>
 #include <osgUtil/IncrementalCompileOperation>
 
 #include <components/esm/path.hpp>
@@ -59,6 +60,18 @@ namespace MWRender
 
     namespace
     {
+        // Paged trees share their LOD templates and bypass the per-object
+        // detail callback. Hide crowns once per chunk for the overhead map.
+        struct CullMapCanopy : osg::NodeCallback
+        {
+            void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+            {
+                auto* cull = dynamic_cast<osgUtil::CullVisitor*>(visitor);
+                if (!cull || !cull->getCurrentCamera() || cull->getCurrentCamera()->getName() != "LocalMapCamera")
+                    traverse(node, visitor);
+            }
+        };
+
         bool typeFilter(int type, bool far)
         {
             switch (type)
@@ -826,6 +839,7 @@ namespace MWRender
             = osg::Vec3f(center.x(), center.y(), 0) * static_cast<float>(getCellSize(mWorldspace));
         osg::ref_ptr<osg::Group> group = new osg::Group;
         osg::ref_ptr<osg::Group> mergeGroup = new osg::Group;
+        osg::ref_ptr<osg::Group> trees;
         osg::ref_ptr<Resource::TemplateMultiRef> templateRefs = new Resource::TemplateMultiRef;
         osgUtil::StateToCompile stateToCompile(0, nullptr);
         CopyOp copyop(activeGrid, copyMask);
@@ -908,8 +922,18 @@ namespace MWRender
                     }
                 }
 
-                osg::Group* const attachTo = merge ? mergeGroup : group;
-                attachTo->addChild(trans);
+                if (pair.second.mLiveTreeLOD)
+                {
+                    if (!trees)
+                    {
+                        trees = new osg::Group;
+                        trees->setCullCallback(new CullMapCanopy);
+                        group->addChild(trees);
+                    }
+                    trees->addChild(trans);
+                }
+                else
+                    (merge ? mergeGroup : group)->addChild(trans);
                 ++numinstances;
             }
             if (numinstances > 0)
