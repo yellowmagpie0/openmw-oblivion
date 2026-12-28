@@ -54,6 +54,10 @@ check this case, load the master alone and open A Door in Niben Bay.
 
 The selected game session installs the menu factory, fonts and input
 rules. Keep game-specific code in [the UI directory](../../games/oblivion/ui/).
+The player menu owns the quest history for its GUI runtime. Its map page
+renders the journal using the installed book. Test F9 after changing the
+selected quest to verify that the restored runtime supplies both selection
+and note dates. Morrowind uses its own journal window.
 The game supplies the XML, prefab programs, strings, fonts, images, models,
 movies and records through its VFS. Where a label exists only in the
 original executable, use wording available in the data. The second quest
@@ -81,8 +85,9 @@ to the installed Data directory for archive-backed component tests.
 
 * [Menu regression](../../scripts/oblivion_ui_regression.py) exercises New,
   Continue, all 20 tabs, resize, pointer focus, remapping, controller input
-  and cancelling a running wait. It checks the saved clock, HUD and page
-  regions at 1280×720, 960×720 and 1280×800 with 1.25 UI scaling. Add
+  and airborne refusal followed by cancelling a running wait. It checks
+  the saved clock, HUD and page regions at 1280×720, 960×720 and
+  1280×800 with 1.25 UI scaling. Add
   `--character-editor` to exercise both sexes of the ten playable races,
   descriptions, sliders, previews and undo at each size. Add
   `--save-actions` to create, overwrite, delete and load numbered slots
@@ -123,7 +128,7 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
-`pc54`, passed 3,564 component and 2,570 engine tests, plus the five
+`pc55`, passed 3,566 component and 2,575 engine tests, plus the five
 Morrowind recordings. The pc54 sanitizer checks and the 27 add-on runs
 passed. The base sweep and separate service probes observed all 51 layouts
 on all three canvases. For the staged level-up check, use the Mages Guild
@@ -132,6 +137,8 @@ sleep even for a member. Test both waiting and sleeping before joining.
 
 `escape760` passed all 67 segments from New and restored the same
 exterior save through Continue in a new process. It predates the region
-and map changes. Repeat with the integrated build, checking the City
-Isle heading, explored outlines, place names, travel and the saved
-waypoint. Keep the visual checks separate from the save comparison.
+and map changes. The replacement run needs the west patrol fix at
+`1aa161171e`. Repeat the three-canvas sweeps and title course with the
+integrated journal and effect labels. Check the City Isle heading,
+explored outlines, place names, travel and the saved waypoint. Keep
+visual checks separate from the save comparison.

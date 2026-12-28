@@ -4,6 +4,51 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Quest history, movement and prompt checks
+
+* At `eafbe2266b`, `broad780` on pc55 matched both unfiltered inventories
+  with 3,566 component and 2,575 engine passes and no skips.
+  `mwtests780` passed the five Morrowind recordings. `py780` passed
+  1,096 Python tests and `boundary780` passed 13 boundary checks.
+  The [identity audit](M2-FORM-IDENTITY.md) documents the separate
+  check of the worldspace arguments used by quest conditions.
+* `native849` confirmed the guild basement sleep tint with normal
+  activation. In `native854` the original single-button script message
+  used Done. A nearby enemy blocked waiting. Under attack from a placed
+  rat the player could open Guide to Bravil but could not use a repair
+  hammer or mortar. At the surface of the water in Tamriel (19, −8)
+  the original allowed waiting. Below the surface, it displayed the
+  refusal with Ok and the breath meter. Both isolated sessions closed
+  with the four original input hashes unchanged.
+* Private runs `r859`, `r864` and `r867` checked submersion,
+  dismissal and surface waiting on wide, standard and scaled canvases.
+  The positions were staged. In `r862` and `r868`, a jump followed by
+  Wait hid the lower HUD behind the refusal. The meter fractions before,
+  during and after were 0.192, 0, 0.192 on scaled and 0.185, 0, 0.185 on
+  wide with add-ons. Both cancelled a 24-hour wait at four hours and
+  quickloaded. The saved clock deltas including gameplay were 4.086 and
+  4.073 hours, respectively.
+* `r863` resumed outside from the pc54 title course. Six axe hits
+  defeated mud crab 06C927. The combat observer then found a second
+  living mud crab (06E407) approaching from another cell. The previous
+  travel refusal after killing the first crab was consistent with this
+  combat state. `r866` timed out waiting for the second crab to arrive.
+* For the changes in `47d200ba3f`, `mini873` passed 54 dialogue and
+  quest tests. `r874` ran a private build with the retired layout removed.
+  With a diagnostic command file, the test staged
+  MG05A, MS39 and MG08MagesStaff in Anvil, changed inventory and inspected
+  the notice, journal and map after each update. F5 saved A Mage's Staff.
+  The probe switched to Fingers of the Mountain, Part II before F9.
+  The restored quest body and icon matched the first page pixel for pixel
+  in (51, 196)–(829, 471) at 1280×720. The second F5 retained 034E14 and
+  19 dated entries in TQST, including the three new stage notes.
+* The earlier controller checks in `replay780` and `dlc780` chose Leave
+  and expected removal. The marker remained visible. The revised replay
+  verifies Leave and Cancel before selecting Remove. `escape825` stopped
+  at segment 25 because the observer directed the player east with the
+  remaining rat still west of the tunnel. `1aa161171e` covers both paths
+  and still requires both deaths. Its 71 Python UI checks passed.
+
 ## Quest contacts, expansion assets and rest
 
 * At `14d6052177`, `saneng752` passed all 2,570 engine tests with
