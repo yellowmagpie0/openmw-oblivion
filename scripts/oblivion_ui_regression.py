@@ -810,6 +810,9 @@ def build_controller_scenario(profile: str) -> dict:
     press("x", "change-marker")
     press("dpad_right a", "removed-marker")
     press("rightshoulder", "stats", 1.5)
+    press("dpad_right dpad_down", "attribute")
+    press("dpad_right dpad_down", "athletics")
+    press("dpad_down", "blade")
     press("b start", "pause")
     # The save is loaded from the sibling profile. This private user
     # directory is empty, so the pause menu skips its disabled Load row.
@@ -1148,6 +1151,11 @@ def inspect_controller(folder: Path, profile: str) -> dict:
     # This character owns apparel only. Moving to Weapons must clear
     # the first rows on the page, even with an invisible cursor.
     changed("stick-tab", "inventory", "stick-tab", (100, 233, 440, 365), False)
+    changed("attribute", "stats", "attribute", (124, 233, 622, 612), False)
+    # With the pointer hidden, only the narrow lower edge of the XML
+    # focus frame changes here. The skill name and meter stay fixed.
+    changed("skill-frame", "athletics", "blade", (100, 430, 660, 446), False)
+    changed("skill-picture", "athletics", "blade", (876, 211, 1045, 348), False)
     # Both maps are anchored to the left page. Modal confirmations are
     # centered on the display, including on widescreen layouts.
     changed("world-map", "map", "atlas", (265, 321, 950, 645), False)
@@ -1218,6 +1226,11 @@ def inspect_focus(folder: Path, profile: str) -> dict:
         raise ValueError(f"Missing Hand to Hand damage or illustration: {damage}")
     report["hand-damage"] = [round(value, 2) for value in damage]
     report["skill-info"] = _check_skill_info(crop)
+    edge = (100, 430, 660, 446)
+    focus = _difference(crop("stats-3", edge), crop("skill-info", edge))
+    if focus < 8:
+        raise ValueError("No focus frame on hover in the skill list")
+    report["skill-frame"] = round(focus, 2)
     report["statistic-groups"] = _check_statistics(crop)
     report["prison-atlas"] = _check_prison_atlas(crop)
     # Both map pages show the cell. The journal replaces the cell name

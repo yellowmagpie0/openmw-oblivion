@@ -350,7 +350,8 @@ class OblivionUiReplayTest(unittest.TestCase):
             screens = [a["name"] for a in events if a["type"] == "screenshot"]
             self.assertEqual(screens, [name + ".png" for name in (
                 "inventory", "wheel", "slot", "diagonal", "stick-tab", "magic", "map", "atlas", "place", "province",
-                "set-marker", "landmark", "change-marker", "removed-marker", "stats", "pause", "options", "controller",
+                "set-marker", "landmark", "change-marker", "removed-marker", "stats", "attribute", "athletics", "blade",
+                "pause", "options", "controller",
                 "changed", "buttons", "detect", "remapped", "confirm", "defaults", "scroll", "keyboard")])
             previous = {a["name"]: events[i - 1]["value"] for i, a in enumerate(events) if a["type"] == "screenshot"}
             self.assertEqual([previous[x + ".png"] for x in ("set-marker", "landmark", "change-marker", "removed-marker")],

@@ -145,6 +145,8 @@ namespace Oblivion::Ui
 
             void display(int index, const std::string& tile, MyGUI::Button*) override
             {
+                if (mTab == 3 || mTab == 4)
+                    mView->set(tile, "focusinset", 0);
                 if (mTab == 3)
                 {
                     const auto& skill = mSkills[index];
@@ -239,6 +241,7 @@ namespace Oblivion::Ui
                     const int count = mTab == 1 ? sSummary.size() : sAttributeNames.size();
                     for (int i = 0; i < count; ++i)
                     {
+                        mView->set(fixedTile(i), "focusinset", 0);
                         auto* button = bind(fixedTile(i), [this, i] { hover(i); }, [this, i] {
                             mSelected = i;
                             hover(i);
