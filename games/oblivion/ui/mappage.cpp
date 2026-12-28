@@ -96,6 +96,7 @@ namespace Oblivion::Ui
             float mPanY = 0;
             float mZoomDelay = 0;
             const Quest* mDetail = nullptr;
+            bool mFromCurrent = false;
             ESM::FormKey mCurrent;
 
             static std::string entry(int i) { return "quest" + std::to_string(i); }
@@ -155,7 +156,12 @@ namespace Oblivion::Ui
                     const auto tile = entry(i);
                     if (!mView->instantiate("map_item_template", "map_log_window_pane", tile))
                         throw std::runtime_error("Missing map quest entry template");
-                    bind(tile, [this, i] { selectQuest(i); }, [this, i] { mSelected = i; });
+                    // History entries are read-only. Map and Back have
+                    // their own targets outside the scrolling pane.
+                    bind(tile, [this, i] {
+                        if (!mDetail)
+                            selectQuest(i);
+                    }, [this, i] { mSelected = i; });
                     ++mCreated;
                 }
                 mView->set("map_log_window_pane", "user0", mRows.size());
@@ -186,11 +192,13 @@ namespace Oblivion::Ui
 
             void changePage(int tab, const Quest* detail = nullptr)
             {
-                const auto* previous = mTab == tab && mTab > 3 && !detail ? mDetail : nullptr;
+                const bool returning = (mTab == 5 && tab == 5) || (mFromCurrent && tab == 4);
+                const auto* previous = returning && !detail ? mDetail : nullptr;
                 mPanX = mPanY = mZoomDelay = 0;
                 if (mTab <= 2)
                     mMap.closeMapPage();
                 mTab = (tab + 4) % 5 + 1;
+                mFromCurrent = mTab == 3 && detail;
                 mDetail = detail;
                 mView->set("mapmenu", "user1", heading());
                 mView->set("map_background", "user0", mTab);
@@ -242,11 +250,10 @@ namespace Oblivion::Ui
                     mJournal.trackQuest(quest->mQuest);
                     mCurrent = quest->mQuest;
                     mMap.setQuestObjective(mJournal.refreshObjective());
+                    changePage(3, quest);
                 }
-                if (!mDetail)
+                else if (!mDetail)
                     changePage(mTab, quest);
-                else if (mTab == 4)
-                    showObjective();
                 else
                     changePage(mTab);
             }
@@ -477,8 +484,8 @@ namespace Oblivion::Ui
                 using Key = MyGUI::KeyCode;
                 if (code == Key::ArrowLeft || code == Key::ArrowRight)
                     changePage(mTab + (code == Key::ArrowRight ? 1 : -1));
-                else if (code == Key::Backspace && mDetail && mTab > 3)
-                    changePage(mTab);
+                else if (code == Key::Backspace && mDetail && (mTab == 5 || mFromCurrent))
+                    changePage(mFromCurrent ? 4 : 5);
                 else if (mTab <= 2 && (code == Key::PageUp || code == Key::PageDown))
                     return mMap.browseMapPlace(code == Key::PageDown ? 1 : -1);
                 else if (mTab == 2 && (code == Key::T || code == Key::Return))
@@ -525,7 +532,7 @@ namespace Oblivion::Ui
                     case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(mTab <= 2 ? Key::PageUp : Key::ArrowUp, false);
                     case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return key(mTab <= 2 ? Key::PageDown : Key::ArrowDown, false);
                     case SDL_CONTROLLER_BUTTON_A: return key(Key::Return, false);
-                    case SDL_CONTROLLER_BUTTON_B: return mDetail && mTab > 3 && key(Key::Backspace, false);
+                    case SDL_CONTROLLER_BUTTON_B: return key(Key::Backspace, false);
                     case SDL_CONTROLLER_BUTTON_X: return key(mTab <= 2 ? Key::X : Key::Backspace, false);
                     case SDL_CONTROLLER_BUTTON_Y: return key(Key::Home, false);
                     case SDL_CONTROLLER_BUTTON_RIGHTSTICK: return mTab <= 2;
