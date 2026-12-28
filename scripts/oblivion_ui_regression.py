@@ -131,8 +131,7 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("title-new")
         key("Left")
         snap("title-continue")
-        # The Continue title includes all six choices. The credits reel has
-        # its own moving background and text layer outside the static XML.
+        # The title map keeps playing under the scrolling logo and names.
         click(width / zoom / 2 + 262, 760)
         wait("TES4 UI text check: menu=creditsmenu labels=0 images=[1-9]")
         snap("credits", 1.2)
@@ -977,6 +976,8 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     different("title", "continue" if resume else "new", (-300, 382, 300, 565), True)
     if resume:
         results["title-focus"] = _check_title_focus(crop)
+        for name in ("credits", "credits-page"):
+            parchment(name, (-510, 235, -300, 712), 0.4, centered=True)
         different("title", "credits", (-450, 216, 450, 742), True)
         different("credits", "credits-page", (-360, 215, 360, 730), True)
         parchment("return-title", center, 0.45, centered=True)

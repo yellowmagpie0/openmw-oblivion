@@ -30,7 +30,6 @@ namespace Oblivion::Ui
             float mVisible = 0;
             float mHeight = 0;
             bool mPaused = false;
-            bool mMovie;
 
             void position()
             {
@@ -50,17 +49,12 @@ namespace Oblivion::Ui
                 : Panel(parent, menus, "menus/options/credits_menu.xml")
                 , mLines(std::move(lines))
                 , mBack(std::move(back))
-                , mMovie(menus.mVfs->exists(VFS::Path::NormalizedView("video/creditsmenu.bik")))
             {
                 // The XML declares the origin of the roll. Its contents come from Credits.txt.
                 bind("background", mBack);
                 mView->set("credits_rect", "visible", 1);
                 mFrame = mHost->createWidget<MyGUI::Widget>({}, {}, MyGUI::Align::Default);
                 mFrame->setNeedMouseFocus(false);
-                // The stock movie already includes this fixed heading.
-                if (mMovie && mLines.front().mImage == "textures/menus/credits/tes_oblivion_logo.dds"
-                    && mLines.size() > 1)
-                    mLines.erase(mLines.begin());
             }
 
             void redraw() override
@@ -68,14 +62,12 @@ namespace Oblivion::Ui
                 Panel::redraw();
                 const float scale = mView->scale();
                 const auto px = [scale](float n) { return static_cast<int>(std::round(n * scale)); };
-                // Keep scrolling names between the logo and the lower frame
-                // in the movie. Without the movie use the whole screen.
+                // The logo belongs to the roll. It crosses the borders
+                // with the names while the title map keeps playing.
                 const auto screen = mHost->getSize();
-                const int top = mMovie ? screen.height * 36 / 100 : 0;
-                const int bottom = mMovie ? screen.height * 82 / 100 : screen.height;
-                mFrame->setCoord(0, top, screen.width, bottom - top);
+                mFrame->setCoord(0, 0, screen.width, screen.height);
                 mVisible = mFrame->getHeight() / scale;
-                mStart = mLines.front().mY - mVisible * .62f;
+                mStart = mLines.front().mY - mVisible * .85f;
                 if (mRoll)
                     MyGUI::Gui::getInstance().destroyWidget(mRoll);
                 else
@@ -132,7 +124,7 @@ namespace Oblivion::Ui
             {
                 if (mPaused)
                     return;
-                mOffset += std::min(dt, .1f) * 60;
+                mOffset += std::min(dt, .1f) * 40;
                 if (mOffset > mHeight + 32)
                     mBack();
                 else
