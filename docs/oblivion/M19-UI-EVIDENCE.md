@@ -4,6 +4,57 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Saving and returning to the exterior
+
+Both regular builds below matched their full test inventories with zero
+skips. Each also passed the 13 game-boundary checks and the five Morrowind
+recordings for boot, menus, magic, rest and wait. The component sanitizer
+run `sanct694` at `ed6d48293c` passed 3,563 tests with ASan and UBSan.
+Leak detection was disabled for that component run.
+
+| Build | Revision | Components | Engine | Python | Evidence |
+| --- | --- | ---: | ---: | ---: | --- |
+| pc53 | `062118978d` | 3,564 | 2,568 | 1,093 | `broad752`, `py752`, `mwtests752` |
+| pc54 | `14d6052177` | 3,564 | 2,570 | 1,094 | `broad760`, `py760`, `mwtests760` |
+
+* `escape731` on pc52 used 7,199 inputs in a single voiced run from
+  New through all 67 segments. It saved outside, quit in-game and loaded
+  the same file from a fresh title. Strict comparison after Continue
+  failed. Loading cells just to restore pending package locks expanded
+  the reference count from 64,890 to 88,967. Four actors also saved
+  stale last-valid positions. Keep this failure with its original build.
+* `again757` restored the original count. `again759` on the private
+  build with both fixes loaded the earlier save, exercised the exterior
+  pages, saved and quit. Its input still had the old actor positions.
+  `again760` started again from the newly written save and passed strict
+  comparison with zero adjustments. The player was Aya, with Tutorial
+  100, Deliver the Amulet 20 and Charactergen 88. This isolates the
+  repair. It does not verify a full run created by the repaired build.
+* In the original game, `native750` checked a fresh character, the first
+  note, quicksave, quickload and attempts to use the shortcuts in menus.
+  Private runs `r751` and `r755` exercised deletion feedback, the
+  journal and Pause, then a real HUD save and reload. `r756`, `r756b`
+  and `r756c` checked paused shortcuts at all three sizes. In `r761`
+  the quicksave notice left the center of the screen unobstructed.
+* `replay752` captured a focused spell before its effects appeared.
+  `match769` repeated the keyboard, pointer and resize checks on the
+  same save, waiting for each tooltip to appear before advancing.
+  `replay760` captured a still-open reset dialog over the keyboard
+  bindings. `replay771` passed the wide New check on that build with
+  a bounded wait for the dialog to close. The placement and binding
+  comparisons are unchanged.
+* In the original executable, `native764` selected Tutorial while
+  Deliver the Amulet was open. Completing Tutorial at stage 100 cleared
+  Active Quest across a quickload. The current list retained Deliver
+  the Amulet. Both stage 20 notices offered only Continue and the active
+  page then contained all three notes. Private runs `r749e` and `r749f`
+  exercised the controller and keyboard quest switch, Map and return
+  to the list. After the completion fix, `r770b` repeated the selection,
+  completion, F5, F9 and two notices. The objective count stayed at zero
+  across the load and became one after stage 20. The initial `r770`
+  inherited an unrelated wait-menu expectation. All 11 focused quest
+  guidance engine tests passed in `short770`.
+
 ## Title, journal and message boxes
 
 `dlc694` passed 27 scenarios on `pc52` with the ten installed add-ons.

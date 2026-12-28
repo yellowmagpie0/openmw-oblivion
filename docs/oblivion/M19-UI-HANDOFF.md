@@ -40,6 +40,8 @@ field accepts keyboard input. The controller alphabet is Latin A–Z.
 Selecting a current quest opens Active Quest. Choose Map to show its
 destination. Backspace or controller B returns to the selected row.
 Select a completed quest to browse its history and use Back to return.
+When the selected quest ends, Active Quest stays empty across a reload
+until a new note arrives for an open quest or you select one yourself.
 
 The selected game session installs the menu factory, fonts and input
 rules. Keep game-specific code in [the UI directory](../../games/oblivion/ui/).
@@ -110,22 +112,17 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The [evidence archive](M19-UI-EVIDENCE.md) records the matched test
-inventories, 24 base scenarios, 27 add-on scenarios and five Morrowind
-recordings for `pc52`. The combined
-base and service logs reached each visible layout in each profile.
-Repeat those checks on the current build. For the service replay,
-acknowledge the quest notice after class confirmation before reading a
-book, and supply a stack for the quantity test.
+The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
+menu sweeps and the exact test inventories. The latest regular build,
+`pc54`, passed 3,564 component and 2,570 engine tests, plus the five
+Morrowind recordings. Repeat the layout, service and add-on sweeps on
+the integrated build. Acknowledge the quest after class confirmation
+before reading a book and supply a stack for the quantity test.
 
-The title course reached the exterior in segments. The earlier
-`restart236/compare.json` matched appearance, cell, identity, Tutorial
-100, Deliver the Amulet 20 and Charactergen 88. `out614` checked Continue
-after reviewing the character at the exit on `pc50`. Checkpoint replays
-on `pc51/play659` covered the elevated rat, rolling logs, low-health
-notice, shaman fight and Emperor's audience. `escape730` and `escape734`
-on `pc52` checked the conversation after class selection, both bridge
-patrols, the low-health lesson and the exterior save. Follow the voiced
-run `escape731` from New. Keep the continuous run open
-until one unassisted process reaches the exterior, quits and passes a
-separate Continue.
+`escape731` played all 67 segments from New and reloaded from the title.
+The comparison caught extra remote references and stale actor positions.
+`again760` verified the repairs on a newly written exterior save. Check
+the voiced run `escape760` for an uninterrupted playthrough with the
+repairs in place. Require an in-game quit and a new process restoring
+the same save with Tutorial 100, Deliver the Amulet 20 and Charactergen
+88. Also compare exterior region labels and the local map at the exit.
