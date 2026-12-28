@@ -293,9 +293,18 @@ namespace MWGui
         return mFogOfWarToggled;
     }
 
+    void LocalMapBase::setTileRenderer(TileRenderer renderer)
+    {
+        mTileRenderer = std::move(renderer);
+        rebuildMapEntries();
+        mNeedDoorMarkersUpdate = true;
+    }
+
     void LocalMapBase::applyFogOfWar()
     {
-        if (!mFogOfWarToggled || !mFogOfWarEnabled)
+        if (mTileRenderer)
+            rebuildMapEntries();
+        else if (!mFogOfWarToggled || !mFogOfWarEnabled)
         {
             for (auto& entry : mMaps)
             {
@@ -550,9 +559,9 @@ namespace MWGui
 
     void LocalMapBase::rebuildMapEntries()
     {
-        constexpr auto resetEntry = [](MapEntry& entry, bool visible, const MyGUI::IntPoint* position) {
+        const auto resetEntry = [this](MapEntry& entry, bool visible, const MyGUI::IntPoint* position) {
             entry.mMapWidget->setVisible(visible);
-            entry.mFogWidget->setVisible(visible);
+            entry.mFogWidget->setVisible(visible && !mTileRenderer);
             if (position)
             {
                 entry.mMapWidget->setPosition(*position);
@@ -787,6 +796,7 @@ namespace MWGui
 
     void LocalMapBase::updateRequiredMaps()
     {
+        const bool fog = mFogOfWarToggled && mFogOfWarEnabled;
         bool needRedraw = false;
         for (MapEntry& entry : mMaps)
         {
@@ -802,7 +812,19 @@ namespace MWGui
                 osg::ref_ptr<osg::Texture2D> texture = mLocalMapRender->getMapTexture(entry.mCellX, entry.mCellY);
                 if (texture)
                 {
-                    entry.mMapTexture = std::make_unique<MyGUIPlatform::OSGTexture>(texture);
+                    if (mTileRenderer)
+                    {
+                        osg::ref_ptr<osg::Texture2D> mask;
+                        if (fog)
+                        {
+                            mask = mLocalMapRender->getFogOfWarTexture(entry.mCellX, entry.mCellY);
+                            if (!mask)
+                                continue;
+                        }
+                        entry.mMapTexture = mTileRenderer(*texture, mask.get());
+                    }
+                    else
+                        entry.mMapTexture = std::make_unique<MyGUIPlatform::OSGTexture>(texture);
                     entry.mMapWidget->setRenderItemTexture(entry.mMapTexture.get());
                     // The widget is Y-down, the RTT image is Y-up, so this UV is inverted
                     entry.mMapWidget->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0.f, 1.f, 1.f, 0.f));
@@ -811,7 +833,7 @@ namespace MWGui
                 else
                     entry.mMapTexture = std::make_unique<MyGUIPlatform::OSGTexture>(std::string(), nullptr);
             }
-            if (!entry.mFogTexture && mFogOfWarToggled && mFogOfWarEnabled)
+            if (!mTileRenderer && !entry.mFogTexture && fog)
             {
                 osg::ref_ptr<osg::Texture2D> tex = mLocalMapRender->getFogOfWarTexture(entry.mCellX, entry.mCellY);
                 if (tex)
@@ -832,6 +854,11 @@ namespace MWGui
                 mNeedDoorMarkersUpdate = true;
             }
         }
+        // With a combined map and fog surface there is no opaque layer
+        // above the door widgets. Hide unexplored doors, including hit areas.
+        if (mTileRenderer)
+            for (auto* marker : currentDoorMarkersWidgets())
+                marker->setVisible(!fog || marker->getUserData<MarkerUserData>()->isPositionExplored());
         if (needRedraw)
             redraw();
     }

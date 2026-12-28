@@ -11,6 +11,13 @@
 #include <apps/openmw/mwworld/datetimemanager.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/esm4/loadqust.hpp>
+#include <components/myguiplatform/myguitexture.hpp>
+#include <components/resource/resourcesystem.hpp>
+#include <components/resource/scenemanager.hpp>
+#include <components/shader/shadermanager.hpp>
+
+#include <osg/StateSet>
+#include <osg/Texture2D>
 
 #include <MyGUI_InputManager.h>
 #include <MyGUI_RenderManager.h>
@@ -27,6 +34,31 @@ namespace Oblivion::Ui
     {
         using namespace MWGui;
         using Quest = MWWorld::OblivionJournalQuest;
+
+        void setupLocalMap(MapWindow& map, const MenuView& view)
+        {
+            auto& shaders = MWBase::Environment::get().getResourceSystem()->getSceneManager()->getShaderManager();
+            auto vertex = shaders.getShader("gui.vert");
+            auto fragment = shaders.getShader("oblivionlocalmap.frag");
+            if (!vertex || !fragment)
+                return;
+            auto program = shaders.getProgram(vertex, fragment);
+            const auto channel = [&](const char* name) { return view.number("map_world_icon_text", name) / 255.f; };
+            const osg::Vec3f ink(channel("red"), channel("green"), channel("blue"));
+            map.setTileRenderer([program, ink](osg::Texture2D& texture, osg::Texture2D* fog) {
+                osg::ref_ptr<osg::StateSet> state = new osg::StateSet;
+                state->setAttributeAndModes(program, osg::StateAttribute::ON);
+                state->addUniform(new osg::Uniform("diffuseMap", 0));
+                state->addUniform(new osg::Uniform("useExploration", fog != nullptr));
+                state->addUniform(new osg::Uniform("exploration", 1));
+                if (fog)
+                    state->setTextureAttribute(1, fog);
+                state->addUniform(new osg::Uniform("ink", ink));
+                state->addUniform(new osg::Uniform("texel",
+                    osg::Vec2f(1.f / texture.getTextureWidth(), 1.f / texture.getTextureHeight())));
+                return std::make_unique<MyGUIPlatform::OSGTexture>(&texture, state);
+            });
+        }
 
         struct JournalRow
         {
@@ -285,6 +317,7 @@ namespace Oblivion::Ui
                 , mMap(map)
                 , mJournal(journal)
             {
+                setupLocalMap(map, *mView);
                 for (int i = 1; i <= 5; ++i)
                     bind("map_tabs_p" + std::to_string(i), [this, i] { changePage(i); });
                 bind("map_log_back", [this] { changePage(mTab); });

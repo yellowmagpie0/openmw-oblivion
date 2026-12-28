@@ -871,6 +871,28 @@ def _parchment_fraction(region):
     return total / (region.width * region.height)
 
 
+def _check_local_map(crop):
+    # The prison is enclosed, and the test hasn't left the opening
+    # room. Both unexplored sides should show the XML parchment.
+    sides = [_parchment_fraction(crop("map-1", box))
+             for box in ((104, 317, 370, 656), (853, 350, 1070, 666))]
+    if min(sides) < .8:
+        raise ValueError(f"Covered local map parchment {sides}")
+    # A blank map also passes a paper-only check. Check the room outline
+    # inside the explored area when zoomed in on the starting cell.
+    room = crop("local-near", (448, 383, 751, 612))
+    pixels = room.load()
+    count = 0
+    for y in range(room.height):
+        for x in range(room.width):
+            r, g, b = pixels[x, y]
+            count += 94 <= r <= 194 and 55 <= g < 149 and r - g > 22 and g - b > 7
+    ink = count / (room.width * room.height)
+    if ink < .03:
+        raise ValueError(f"Missing local map outline ({ink:.2%})")
+    return [round(x, 3) for x in (*sides, ink)]
+
+
 def _check_title_focus(crop):
     # The map scrolls behind the choices. Sample the bottom edge of the
     # focus box below the letters and above the map's permanent border.
@@ -1099,6 +1121,7 @@ def inspect_focus(folder: Path, profile: str) -> dict:
             raise ValueError(f"Missing or repeated {page} tab, differences {changes}")
         report[page] = [round(x, 2) for x in changes]
 
+    report["local-map"] = _check_local_map(crop)
     local = (452, 406, 778, 626)
     atlas = (296, 332, 935, 646)
     for name, reference, box in (("local-near", "local-far", local), ("local-again", "local-far", local),
@@ -1260,7 +1283,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
     different("inventory", "magic", panel)
     different("stats", "magic", panel)
     results["inventory-stolen"] = _check_prison_apparel(crop)
-    parchment("map", panel, 0, 0.35)
+    parchment("map", panel, 0.7)
     parchment("journal", (794, 390, 1140, 702), 0.6)
     parchment("pause", (-102, 305, 102, 650), 0.50, centered=True)
     different("pause", "quit", center, True)

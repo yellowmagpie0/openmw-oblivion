@@ -20,6 +20,7 @@
 #include <components/misc/constants.hpp>
 
 namespace ESM4 { struct World; }
+namespace osg { class Texture2D; }
 
 namespace MWRender
 {
@@ -92,6 +93,11 @@ namespace MWGui
     public:
         LocalMapBase(CustomMarkerCollection& markers, MWRender::LocalMap* localMapRender, bool fogOfWarEnabled);
         virtual ~LocalMapBase();
+
+        // A menu can composite exploration into the map itself, allowing
+        // unexplored areas to show the paper behind the scroll view.
+        using TileRenderer = std::function<std::unique_ptr<MyGUI::ITexture>(osg::Texture2D&, osg::Texture2D*)>;
+        void setTileRenderer(TileRenderer renderer);
         void init(MyGUI::ScrollView* widget, MyGUI::ImageBox* compass, int cellDistance = Constants::CellGridRadius);
 
         void setActiveCell(const MWWorld::Cell& cell);
@@ -172,6 +178,7 @@ namespace MWGui
             int mCellY;
         };
         std::vector<MapEntry> mMaps;
+        TileRenderer mTileRenderer;
 
         // Keep track of created marker widgets, just to easily remove them later.
         std::vector<MarkerWidget*> mExteriorDoorMarkerWidgets;

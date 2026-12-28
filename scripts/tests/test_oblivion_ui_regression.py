@@ -41,6 +41,28 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.verify_wait(valid, clock, after)
 
+    def test_prison_map_requires_both_visible_ink_and_unexplored_paper(self):
+        class Sample:
+            width = height = 1
+
+            def __init__(self, rgb):
+                self.rgb = rgb
+
+            def load(self):
+                return {(0, 0): self.rgb}
+
+        def crop(name, box):
+            return Sample(ink if name == "local-near" else paper)
+
+        paper, ink = (225, 196, 155), (162, 108, 90)
+        self.assertEqual(ui._check_local_map(crop), [1, 1, 1])
+        ink = paper
+        with self.assertRaisesRegex(ValueError, "outline"):
+            ui._check_local_map(crop)
+        paper = (0, 0, 0)
+        with self.assertRaisesRegex(ValueError, "parchment"):
+            ui._check_local_map(crop)
+
     def test_title_starts_clear_then_highlights_only_the_navigated_action(self):
         class Strip:
             width = 10
