@@ -354,10 +354,19 @@ namespace Oblivion::Ui
                     ? MyGUI::Align::HCenter : MyGUI::Align::Left;
                 text->setTextAlign(alignment | MyGUI::Align::Top);
                 text->setSize(wrap > 0 ? wrap : 16384, 16384);
-                text->getSubWidgetText()->setWordWrap(wrap > 0);
+                // The birthsign, attribute and major skill rows have a
+                // fixed XML height. The selection mark measures one line.
+                const bool choice = wrap > 0 && TileMenu::name(tile) == "skills_template_name";
+                text->getSubWidgetText()->setWordWrap(wrap > 0 && !choice);
                 const MyGUI::UString caption(mMenu.value(tile, "string"));
                 text->setCaption(MyGUI::TextIterator::toTagsString(caption));
                 auto size = text->getTextSize();
+                if (choice && size.width > wrap)
+                {
+                    const int scaled = std::max(1, text->getFontHeight() * wrap / size.width);
+                    text->setFontHeight(scaled);
+                    size = text->getTextSize();
+                }
                 // MyGUI wraps at whitespace only. One long filename or
                 // character name must not shift the entire paragraph outside
                 // the paper, especially in the missing-save-content prompt.
