@@ -73,6 +73,9 @@ namespace Oblivion
                 labels.emplace(key, std::move(result));
             };
             const auto question = words.book(0x243fb, "Do you want to");
+            add("Interface:LevelReady", { words.book(0x8d2fe, "You should"), words.book(0x7178a, "rest and"),
+                words.book(0xa2b3, "meditate on"), words.hint(0x6aac9, "what"),
+                words.book(0x6a7fe, "you've learned") }, true);
             add("Interface:NoItemsToRecharge", { words.book(0x552c9, "You have no"), words.hint(0xcad14, "items"),
                 words.hint(0x552c5, "that"), words.book(0x8209a, "need to be"), words.book(0x78563, "recharged") }, true);
             if (const auto* stone = words.record<ESM4::MiscItem>(0x191); stone && !stone->mFullName.empty())
@@ -357,7 +360,7 @@ namespace Oblivion
         windows->queueHudNotice(std::move(text), std::move(icon));
     }
 
-    void notifySkillChange(const ESM4::Skill& skill, int before, int after)
+    void notifySkillChange(const ESM4::Skill& skill, int before, int after, int nextLevel)
     {
         if (after <= before || !skill.mIndex || !ESM4::AV::isSkill(*skill.mIndex))
             return;
@@ -371,6 +374,22 @@ namespace Oblivion
             gain = std::format("{} {}", name, after);
         else
             Misc::StringUtils::replaceAll(gain, "%s", name);
+        if (nextLevel > 0)
+        {
+            // The rest reminder is part of the gain that crosses the
+            // threshold, even if a mastery message also opens.
+            auto prompt = windows->getGameSettingString("sMeditate", {});
+            if (prompt.empty())
+                prompt = windows->getGameSettingString("Interface:LevelReady", {});
+            if (!prompt.empty())
+                gain.append(" ").append(prompt);
+            else
+            {
+                const auto& vfs = *MWBase::Environment::get().getResourceSystem()->getVFS();
+                const Ui::TileMenu menu(vfs, "menus/sleep_wait_menu.xml");
+                gain += std::format(" {} ({} {})", menu.string("_rest"), menu.string("_level"), nextLevel);
+            }
+        }
         manager->showHudEvent(MWGui::HudEventKind::Gain, std::move(gain));
 
         // The winning SKIL owns both the illustration and four mastery messages.
@@ -553,24 +572,6 @@ namespace Oblivion
             message = std::format("{} {:.0f} / {:.0f}", windows->getGameSettingString("sDerivedAttributeNameMagicka", {}),
                 current, maximum);
         windows->messageBox(message);
-    }
-
-    void notifyLevelReady(int nextLevel)
-    {
-        auto& env = MWBase::Environment::get();
-        auto* windows = dynamic_cast<MWGui::WindowManager*>(env.getWindowManagerOrNull());
-        if (!windows)
-            return;
-        if (const auto prompt = windows->getGameSettingString("sMeditate", {}); !prompt.empty())
-        {
-            windows->messageBox(prompt);
-            return;
-        }
-        // The base plugin doesn't include the executable's rest reminder.
-        // Use the matching labels from the same menu resources as the HUD.
-        const auto& vfs = *env.getResourceSystem()->getVFS();
-        const Ui::TileMenu menu(vfs, "menus/sleep_wait_menu.xml");
-        windows->messageBox(std::format("{} ({} {})", menu.string("_rest"), menu.string("_level"), nextLevel));
     }
 
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,

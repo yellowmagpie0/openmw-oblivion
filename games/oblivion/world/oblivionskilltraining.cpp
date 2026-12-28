@@ -322,15 +322,16 @@ namespace MWWorld
                 throw std::logic_error("Prepared TES4 training payment changed during publication");
             payment->notify();
         }
-        if (count > 0)
-            Oblivion::notifySkillChange(*context.mDefinition, base, training.mBase);
+        int nextLevel = 0;
         if (majorCount > previousProgress)
         {
             const auto* threshold = gameWorld.getStore().get<ESM::GameSetting>().search("iLevelUpTotal");
             if (threshold && previousProgress < threshold->mValue.getInteger()
                 && majorCount >= threshold->mValue.getInteger())
-                Oblivion::notifyLevelReady(stats.getLevel() + 1);
+                nextLevel = stats.getLevel() + 1;
         }
+        if (count > 0)
+            Oblivion::notifySkillChange(*context.mDefinition, base, training.mBase, nextLevel);
     }
 
     void World::Game::updatePlayerSkill(World& gameWorld, unsigned skill, std::int32_t count, float experience,

@@ -24,9 +24,8 @@ namespace Oblivion
     std::optional<bool> queryMenuMode(MWBase::WindowManager& windows, int menu);
     std::string actionBindingName(int action, bool controller);
     void expandActionNames(std::string& body);
-    void notifySkillChange(const ESM4::Skill& skill, int before, int after);
+    void notifySkillChange(const ESM4::Skill& skill, int before, int after, int nextLevel = 0);
     void notifyItemChange(const MWWorld::ConstPtr& item, int delta);
-    void notifyLevelReady(int nextLevel);
     void notifyUsedKey(const MWWorld::ESMStore& store, const ESM::RefId& key, bool door);
     void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest);
     std::string unavailableItem(std::string_view name);
