@@ -3985,9 +3985,24 @@ TEST(OblivionQuestGuidance, TracesThroughACityWorldspaceToTheApproachGate)
         + sub(ESM::fourCC("QSTA"), bytes(0xd03u) + bytes(0u)));
 
     MWClass::ESM4Door::registerSelf();
-    SwitchFixture fixture(false, false, sameCellTeleportRecords(true, true) + worlds + room + quest, 21, false);
+    const auto gated = [](unsigned id, unsigned function, unsigned parameter) {
+        ESM4::AIPackage::CTDA condition{};
+        condition.fnIndex = function;
+        condition.param1 = parameter;
+        condition.compValue = 1.f;
+        return record(ESM4::REC_QUST, id,
+            sub(ESM::fourCC("FULL"), std::string("Gate\0", 5))
+                + sub(ESM::fourCC("DATA"), std::string{ 0, 50 })
+                + sub(ESM::fourCC("QSTA"), bytes(0xd03u) + bytes(0u))
+                + sub(ESM::fourCC("CTDA"), bytes(condition)));
+    };
+    SwitchFixture fixture(true, false, sameCellTeleportRecords(true, true) + worlds + room + quest
+            + gated(0xe41, ESM4::FUN_GetInWorldspace, 0xe30) + gated(0xe42, ESM4::FUN_IsInInterior, 0),
+        23, false);
     auto& world = fixture.mFixture.mWorld;
     MWWorld::scriptHost(world)->setStage(key(0xe40), 10);
+    MWWorld::scriptHost(world)->setStage(key(0xe41), 10);
+    MWWorld::scriptHost(world)->setStage(key(0xe42), 10);
     const ESM::FormKeyResolver ids(world.getContentFiles());
     const auto checkMarker = [&](unsigned cell, unsigned space, float x, unsigned mapSpace, float mapX) {
         world.getPlayer().setCell(&world.getWorldModel().getCell(ESM::RefId(*ids.toFormId(key(cell)))));
@@ -3999,6 +4014,12 @@ TEST(OblivionQuestGuidance, TracesThroughACityWorldspaceToTheApproachGate)
             EXPECT_EQ(ObScript::asInteger(MWWorld::scriptHost(world)->call(
                           "GetInWorldspace", {}, {argument}, context, {})), candidate == space);
         }
+        const auto city = MWWorld::getOblivionQuestObjective(world, key(0xe41));
+        const auto interior = MWWorld::getOblivionQuestObjective(world, key(0xe42));
+        ASSERT_TRUE(city);
+        ASSERT_TRUE(interior);
+        EXPECT_EQ(city->mDestinations.size(), space == 0xe30 ? 1u : 0u);
+        EXPECT_EQ(interior->mDestinations.size(), space == 0xe50 ? 1u : 0u);
         const auto objective = MWWorld::getOblivionQuestObjective(world, key(0xe40));
         ASSERT_TRUE(objective);
         ASSERT_EQ(objective->mDestinations.size(), 1u);

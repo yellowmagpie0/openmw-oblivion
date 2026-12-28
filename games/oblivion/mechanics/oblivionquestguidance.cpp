@@ -105,6 +105,20 @@ namespace MWWorld
                                 : scripts.questVariable(key, condition.mParameter2.mNumber))
                             return Value::value(*value);
                         return Value::missing();
+                    case ESM4::FUN_IsInInterior:
+                    case ESM4::FUN_GetInWorldspace:
+                    {
+                        if (subject != ESM4::ConditionSubject::Self || player.isEmpty() || !player.isInCell())
+                            return Value::missing();
+                        const auto& cell = *player.getCell();
+                        if (condition.mFunction == ESM4::FUN_IsInInterior)
+                            return Value::value(!cell.isExterior());
+                        // A city's streets and its parent may share an atlas,
+                        // but the palace gate checks the actual worldspace.
+                        const auto* space = world.getStore().search<ESM4::World>(key);
+                        return Value::value(space && cell.isExterior()
+                            && cell.getCell()->getWorldSpace() == ESM::RefId(space->mId));
+                    }
                     case ESM4::FUN_GetInCell:
                     case ESM4::FUN_GetInCellParam:
                     {
