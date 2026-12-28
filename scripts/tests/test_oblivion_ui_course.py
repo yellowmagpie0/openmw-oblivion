@@ -36,6 +36,21 @@ class OblivionUiCourseTest(unittest.TestCase):
         cls.files = {f["path"]: f["content"] for f in cls.course_data["files"]}
         cls.lua = cls.files["test-data/scripts/tutorial_passage_observer.lua"].format()
 
+    def test_voiced_course_keeps_the_same_player_inputs_and_checks_music_speech_and_lips(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            args = SimpleNamespace(openmw=output / "openmw", resources=output / "resources", library_path=None,
+                                   with_sound=True)
+            voiced = json.loads(course.build_course(args, output).read_text())
+        self.assertIn("--no-sound=1", self.course_data["command"])
+        self.assertFalse(any("--no-sound" in arg for arg in voiced["command"]))
+        self.assertEqual(voiced["environment"]["ALSOFT_DRIVERS"], "null")
+        self.assertEqual(voiced["actions"], self.course_data["actions"])
+        self.assertTrue(any("tes4title" in pattern for pattern in voiced["expected_log"]))
+        self.assertIn("M10 voice playback:", voiced["expected_log"])
+        self.assertIn("M11 lip companion:", voiced["expected_log"])
+        self.assertIn("Failed to create audio decoder", voiced["forbidden_log"])
+
     def test_new_game_uses_title_input_and_quits_normally(self):
         config = self.files["config/openmw.cfg"].splitlines()
         self.assertIn("new-game=0", config)

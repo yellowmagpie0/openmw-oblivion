@@ -37,6 +37,15 @@ def build_course(args, out):
                 virtual_gamepad="sdl", sdl_input_timeout_seconds=300, actions=adapt_actions(data["actions"]))
     data["environment"].update(OPENMW_OBLIVION_UI_AUDIT="1", LP_NUM_THREADS="3",
                                __GLX_VENDOR_LIBRARY_NAME="mesa", SDL_VIDEO_DRIVER="x11")
+    if getattr(args, "with_sound", False):
+        # Process installed music and speech at normal speed on the private
+        # display. Keep the user's output device free during a long replay.
+        data["command"].remove("--no-sound=1")
+        data["environment"]["ALSOFT_DRIVERS"] = "null"
+        data["expected_log"].extend([
+            r'Playing "music/special/tes4title\.mp3"', "M10 voice playback:", "M11 lip companion:",
+        ])
+        data["forbidden_log"].append("Failed to create audio decoder")
     data["expected_log"].extend("TES4 UI text check: menu=" + menu + " labels=" for menu in (
         "mainmenu", "racesexmenu", "classmenu", "skillsmenu", "questaddedmenu", "statsmenu"))
     data["expected_log"].extend([
@@ -186,6 +195,8 @@ def main():
     parser.add_argument("--openmw", type=Path, default=SOURCE / "build/openmw")
     parser.add_argument("--resources", type=Path, default=SOURCE / "build/resources")
     parser.add_argument("--library-path")
+    parser.add_argument("--with-sound", action="store_true",
+                        help="Exercise the title soundtrack, voiced dialogue and lip animation with null audio output")
     parser.add_argument("--prepare-only", action="store_true", help="Assemble and validate inputs without launching")
     args = parser.parse_args()
     out = args.output.resolve()
@@ -207,7 +218,7 @@ def main():
     if args.library_path:
         variables["library_path"] = args.library_path
     report = {"passed": False, "executable": digest(args.openmw), "master": digest(master),
-              "manifest": digest(manifest)}
+              "manifest": digest(manifest), "with_sound": args.with_sound}
     try:
         folder = out / "course"
         print(f"Playing from New. See {manifest.parent / 'course-actions.txt'}", flush=True)
