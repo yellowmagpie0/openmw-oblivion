@@ -1019,6 +1019,23 @@ def _check_prison_apparel(crop):
     return round(fraction, 4)
 
 
+def _check_starting_spell(crop, resume):
+    # DefaultPlayerSpell's restore-health icon has a bright red center.
+    # A missing selection and a dimmed, uncastable spell both lack it.
+    frame = "reload" if resume else "hud"
+    region = crop(frame, (410, 883, 461, 912))
+    pixels = region.load()
+    red = 0
+    for y in range(region.height):
+        for x in range(region.width):
+            r, g, b = pixels[x, y]
+            red += r > 170 and r > max(g, b) + 75
+    fraction = red / (region.width * region.height)
+    if fraction < .09:
+        raise ValueError(f"Missing readied starting spell on {frame} ({fraction:.2%})")
+    return round(fraction, 3)
+
+
 def _check_prison_compass(crop):
     # The prison's NorthMarker rotates the labels one eighth of a turn.
     # The initial view has E on the left and SE (two letters) on the
@@ -1360,6 +1377,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         parchment("quest", center, 0.65, centered=True)
         results["quest-hud"] = _check_prison_hud(crop)
         results["compass"] = _check_prison_compass(crop)
+    results["readied"] = _check_starting_spell(crop, resume)
     parchment("reload" if resume else "hud", center, 0, 0.15, centered=True)
     for name in ("wait", "wait-max"):
         parchment(name, (-279, 335, 279, 600), 0.70, centered=True)

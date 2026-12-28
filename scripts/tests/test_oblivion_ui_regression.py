@@ -164,6 +164,24 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "apparel marked stolen"):
             ui._check_prison_apparel(lambda name, box: Icons())
 
+    def test_prison_requires_a_ready_healing_icon_before_and_after_continue(self):
+        class Icon:
+            width = 10
+            height = 1
+
+            def load(self):
+                return {(x, 0): self.color if x < 2 else (20, 28, 35) for x in range(10)}
+
+        icon = Icon()
+        for resume in (False, True):
+            crop = mock.Mock(return_value=icon)
+            icon.color = (230, 95, 78)
+            self.assertEqual(ui._check_starting_spell(crop, resume), .2)
+            self.assertEqual(crop.call_args.args[0], "reload" if resume else "hud")
+            for icon.color in ((113, 45, 34), (205, 173, 141)):
+                with self.assertRaisesRegex(ValueError, "starting spell"):
+                    ui._check_starting_spell(crop, resume)
+
     def test_prison_compass_requires_east_and_southeast_in_order(self):
         class Strip:
             width = 10
@@ -260,6 +278,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                                (("inventory", 288), "character preview on inventory")):
             with self.subTest(fault=fault), mock.patch.object(ui, "_screen_crop", return_value=sample), \
                     mock.patch.object(ui, "_check_title_focus", return_value={}), \
+                    mock.patch.object(ui, "_check_starting_spell", return_value=.2), \
                     mock.patch.object(ui, "_difference", side_effect=delta), \
                     mock.patch.object(ui, "_parchment_fraction", side_effect=coverage), \
                     self.assertRaisesRegex(ValueError, failure):

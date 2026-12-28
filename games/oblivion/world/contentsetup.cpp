@@ -4,6 +4,8 @@
 #include <games/oblivion/scene/climate.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -31,6 +33,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 
 #include <components/debug/debuglog.hpp>
+#include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadtree.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/resource/resourcesystem.hpp>
@@ -277,6 +280,22 @@ namespace MWWorld
                         MWWorld::Game::updateBoundEquipment(world, actor);
                     return true;
                 });
+
+            // DefaultPlayerSpell is a role in the master. Resolve the winning
+            // spell only at new game creation. A loaded game owns its ASPL
+            // selection, including the absence of one.
+            if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+            {
+                const auto key = ESM::FormKey::content("Oblivion.esm", 0x136);
+                const auto* spell = world.getStore().get<ESM4::Spell>().search(key);
+                if (spell && spell->mData && spell->mData->mType == ESM4::SpellData::Spell
+                    && !(spell->mFlags & ESM4::Rec_Deleted))
+                {
+                    const auto known = World::Game::getPlayerKnownSpells(world);
+                    if (std::ranges::find(known, key) != known.end())
+                        windows->setSelectedSpell(ESM::RefId(spell->mId), 100);
+                }
+            }
         };
         setup.mNewGame.mIntro = "OblivionIntro.bik";
         return setup;
