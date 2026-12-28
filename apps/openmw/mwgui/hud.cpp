@@ -299,8 +299,8 @@ namespace MWGui
             const bool inGame = env.getWindowManager()->getMode() == GM_None
                 && env.getStateManager()->getState() == MWBase::StateManager::State_Running;
             const bool enemy = inGame && mEnemyActor.isSet() && mEnemyHealthTimer > 0;
-            // Actors::updateSneaking sets mShowSneak when the player has
-            // escaped notice. Oblivion keeps the eye visible when spotted.
+            // mShowSneak means undetected. The reticle also needs the
+            // player's stance so it can show the eye while spotted.
             const bool sneaking = inGame && env.getMechanicsManager()->isSneaking(env.getWorld()->getPlayerPtr());
             mReticleView->setVisible(mShowReticle || sneaking || enemy);
             if (mShowReticle || sneaking || enemy)
