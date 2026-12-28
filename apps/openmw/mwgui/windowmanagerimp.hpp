@@ -539,6 +539,7 @@ namespace MWGui
             TradeWindow* mTradeWindow = nullptr;
             SettingsWindow* mSettingsWindow = nullptr;
             ConfirmationDialog* mConfirmationDialog = nullptr;
+            ConfirmationDialog* mServiceConfirmation = nullptr;
             SpellWindow* mSpellWindow = nullptr;
             QuickKeysMenu* mQuickKeysMenu = nullptr;
             LoadingScreen* mLoadingScreen = nullptr;

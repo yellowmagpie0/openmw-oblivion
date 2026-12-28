@@ -36,7 +36,8 @@ namespace MWGui
                 mClosed();
         }
 
-        virtual bool keyPress(MyGUI::KeyCode code, bool repeat) = 0;
+        virtual bool keyPress(MyGUI::KeyCode code, bool repeat);
+        bool pauseOnStart(const SDL_ControllerButtonEvent& event);
         // A tutorial above a blocking dialog can open Pause before the
         // dialog has received an input event of its own.
         virtual void suspendForPause() {}

@@ -1,8 +1,10 @@
 #include "windowbase.hpp"
+#include "gamedialog.hpp"
 
 #include <MyGUI_Button.h>
 #include <MyGUI_InputManager.h>
 #include <MyGUI_RenderManager.h>
+#include <SDL_gamecontroller.h>
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/windowmanager.hpp"
@@ -152,6 +154,33 @@ void WindowModal::onClose()
     MWBase::Environment::get().getWindowManager()->updateControllerButtonsOverlay();
 
     MyGUI::InputManager::getInstance().removeWidgetModal(mMainWidget);
+}
+
+bool GameDialog::keyPress(MyGUI::KeyCode code, bool repeat)
+{
+    if (!mPauseOverDialog)
+        return false;
+    if (code == MyGUI::KeyCode::Escape)
+    {
+        if (!repeat)
+            MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+        return true;
+    }
+    if (code == MyGUI::KeyCode::Backspace)
+    {
+        if (!repeat && exit())
+            setVisible(false);
+        return true;
+    }
+    return false;
+}
+
+bool GameDialog::pauseOnStart(const SDL_ControllerButtonEvent& event)
+{
+    if (!mPauseOverDialog || event.button != SDL_CONTROLLER_BUTTON_START)
+        return false;
+    MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
+    return true;
 }
 
 NoDrop::NoDrop(DragAndDrop* drag, MyGUI::Widget* widget)

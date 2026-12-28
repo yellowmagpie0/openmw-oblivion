@@ -14,7 +14,7 @@
 namespace MWGui
 {
     ConfirmationDialog::ConfirmationDialog(MenuFactory menus)
-        : WindowModal(menus ? "" : "openmw_confirmation_dialog.layout")
+        : GameDialog(menus ? "" : "openmw_confirmation_dialog.layout")
         , mView(menus(*mMainWidget, "menus/message_menu.xml"))
     {
         if (mView)
@@ -63,7 +63,7 @@ namespace MWGui
 
         if (mView)
         {
-            // The same modal is reused by the title, services and settings.
+            // Reset both captions on every use, including default labels.
             mView->set("button_1", "string", accept.empty() ? mView->string("_ok") : std::move(accept));
             mView->set("button_2", "string", cancel.empty() ? mView->string("_cancel") : std::move(cancel));
             mView->set("message_text", "string", MyGUI::TextIterator::getOnlyText(
@@ -116,8 +116,43 @@ namespace MWGui
         eventOkClicked();
     }
 
+    MyGUI::Widget* ConfirmationDialog::getDefaultKeyFocus()
+    {
+        if (!mPauseOverDialog)
+            return nullptr;
+        return mOkButtonFocus ? mOkButton : mCancelButton;
+    }
+
+    bool ConfirmationDialog::keyPress(MyGUI::KeyCode code, bool repeat)
+    {
+        if (!mPauseOverDialog)
+            return false;
+        using Key = MyGUI::KeyCode;
+        if (code == Key::ArrowUp || code == Key::ArrowLeft || code == Key::Home)
+            mOkButtonFocus = true;
+        else if (code == Key::ArrowDown || code == Key::ArrowRight || code == Key::End)
+            mOkButtonFocus = false;
+        else if (code == Key::Return || code == Key::NumpadEnter || code == Key::Space)
+        {
+            if (!repeat)
+            {
+                if (mOkButtonFocus)
+                    onOkButtonClicked(mOkButton);
+                else
+                    onCancelButtonClicked(mCancelButton);
+            }
+            return true;
+        }
+        else
+            return GameDialog::keyPress(code, repeat);
+        MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(getDefaultKeyFocus());
+        return true;
+    }
+
     bool ConfirmationDialog::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
     {
+        if (pauseOnStart(arg))
+            return true;
         if (arg.button == SDL_CONTROLLER_BUTTON_A)
         {
             if (mOkButtonFocus)

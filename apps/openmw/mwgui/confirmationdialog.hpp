@@ -1,12 +1,11 @@
 #ifndef MWGUI_CONFIRMATIONDIALOG_H
 #define MWGUI_CONFIRMATIONDIALOG_H
 
-#include "menuview.hpp"
-#include "windowbase.hpp"
+#include "gamedialog.hpp"
 
 namespace MWGui
 {
-    class ConfirmationDialog : public WindowModal
+    class ConfirmationDialog : public GameDialog
     {
     public:
         explicit ConfirmationDialog(MenuFactory menus = {});
@@ -14,6 +13,8 @@ namespace MWGui
         void askForConfirmation(const std::string& message);
         void askForConfirmation(const std::string& message, std::string accept, std::string cancel);
         bool exit() override;
+        bool keyPress(MyGUI::KeyCode code, bool repeat) override;
+        MyGUI::Widget* getDefaultKeyFocus() override;
 
         typedef MyGUI::delegates::MultiDelegate<> EventHandle_Void;
 

@@ -601,6 +601,15 @@ namespace MWGui
         auto confirmationDialog = std::make_unique<ConfirmationDialog>(menus);
         mRuntime->mConfirmationDialog = confirmationDialog.get();
         mRuntime->mWindows.push_back(std::move(confirmationDialog));
+        if (mMenuAssets && mMenuAssets->mPauseOverMenu)
+        {
+            // Settings opened from Pause can ask their own question. Do
+            // not replace the outstanding offer or its purchase callback.
+            auto service = std::make_unique<ConfirmationDialog>(menus);
+            service->mPauseOverDialog = true;
+            mRuntime->mServiceConfirmation = service.get();
+            mRuntime->mWindows.push_back(std::move(service));
+        }
 
         auto alchemyWindow = std::make_unique<AlchemyWindow>();
         trackWindow(alchemyWindow.get(), makeAlchemyWindowSettingValues());
@@ -2193,6 +2202,8 @@ namespace MWGui
     }
     MWGui::ConfirmationDialog* WindowManager::getConfirmationDialog()
     {
+        if (mRuntime->mServiceConfirmation && mMenuAssets->mPauseOverMenu(getMode()))
+            return mRuntime->mServiceConfirmation;
         return mRuntime->mConfirmationDialog;
     }
     MWGui::HUD* WindowManager::getHud()
