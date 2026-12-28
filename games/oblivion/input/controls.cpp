@@ -62,6 +62,7 @@ namespace Oblivion
         rules.mBoundTriggers = true;
         rules.mPlayerMenuShortcuts = true;
         rules.mControllerMenus = true;
+        rules.mToggleSneak = true;
         rules.mSwapSticks = [] {
             const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
             return windows && !windows->isGuiMode() && MWBase::Environment::get().getInputManager()->joystickLastUsed()

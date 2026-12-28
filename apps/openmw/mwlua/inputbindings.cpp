@@ -244,6 +244,7 @@ namespace MWLua
         api["_isGamepadCursorActive"] = [input]() -> bool { return input->isGamepadGuiCursorEnabled(); };
         api["_isControllerMenusEnabled"] = [input]() { return input->controllerMenusEnabled(); };
         api["_usesBoundTriggers"] = [input]() { return input->usesBoundTriggers(); };
+        api["_usesToggleSneak"] = [input]() { return input->usesToggleSneak(); };
         api["_setGamepadCursorActive"] = [input](bool v) {
             input->setGamepadGuiCursorEnabled(v);
             MWBase::Environment::get().getWindowManager()->setCursorActive(v);

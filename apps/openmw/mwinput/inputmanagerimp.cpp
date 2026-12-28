@@ -141,6 +141,11 @@ namespace MWInput
         return mBindingsManager->rules().mBoundTriggers;
     }
 
+    bool InputManager::usesToggleSneak() const
+    {
+        return mBindingsManager->rules().mToggleSneak;
+    }
+
     void InputManager::changeInputMode(bool guiMode)
     {
         requireMutableRuntime();

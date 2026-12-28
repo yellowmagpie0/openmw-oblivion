@@ -84,6 +84,10 @@ end
 
 local movementControlsOverridden = false
 
+local function toggleSneak()
+    return input._usesToggleSneak() or settings:get('toggleSneak')
+end
+
 local autoMove = false
 local attemptToJump = false
 local function processMovement()
@@ -102,7 +106,7 @@ local function processMovement()
     self.controls.run = run
     self.controls.jump = attemptToJump
 
-    if not settings:get('toggleSneak') then
+    if not toggleSneak() then
         self.controls.sneak = input.getBooleanActionValue('Sneak')
     end
 end
@@ -126,7 +130,7 @@ end))
 
 input.registerTriggerHandler('ToggleSneak', async:callback(function()
     if not movementAllowed() then return end
-    if settings:get('toggleSneak') then
+    if toggleSneak() then
         self.controls.sneak = not self.controls.sneak
     end
 end))

@@ -27,6 +27,7 @@ namespace MWInput
         bool mBoundTriggers = false;
         bool mPlayerMenuShortcuts = false;
         bool mControllerMenus = false;
+        bool mToggleSneak = false;
         std::string_view mBlockLabel;
         std::array<void (*)(), A_Last> mImmediate{};
         std::array<void (*)(float, float), A_Last> mTrace{};

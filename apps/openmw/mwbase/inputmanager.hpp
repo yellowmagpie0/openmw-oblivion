@@ -105,6 +105,7 @@ namespace MWBase
 
         virtual bool controllerMenusEnabled() const = 0;
         virtual bool usesBoundTriggers() const = 0;
+        virtual bool usesToggleSneak() const = 0;
     };
 }
 

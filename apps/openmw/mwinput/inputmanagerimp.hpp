@@ -94,6 +94,7 @@ namespace MWInput
         bool isGamepadGuiCursorEnabled() override;
         bool controllerMenusEnabled() const override;
         bool usesBoundTriggers() const override;
+        bool usesToggleSneak() const override;
 
         void toggleControlSwitch(std::string_view sw, bool value) override;
         bool getControlSwitch(std::string_view sw) override;

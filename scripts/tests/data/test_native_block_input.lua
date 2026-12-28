@@ -9,7 +9,7 @@ local input = {
     CONTROLLER_AXIS = setmetatable({}, { __index = function(_, key) return key end }),
     registerAction = function(a) registrations[a.key] = a end,
     registerTrigger = function() end,
-    registerTriggerHandler = function() end,
+    registerTriggerHandler = function(key, fn) callbacks[key] = fn end,
     registerActionHandler = function() end,
     getRangeActionValue = function() return 0 end,
     getBooleanActionValue = function(key) return held[key] or false end,
@@ -45,6 +45,9 @@ package.preload['openmw.types'] = function() return {
 } end
 package.preload['openmw.util'] = function() return {} end
 if mode == 'controls' then
+    local profileToggle, settingToggle = false, false
+    input._usesToggleSneak = function() return profileToggle end
+    settings.get = function(_, key) return key == 'toggleSneak' and settingToggle end
     local script = dofile(root .. '/files/data/scripts/omw/input/playercontrols.lua')
     assert(registrations.Block.type == input.ACTION_TYPE.Boolean and registrations.Block.defaultValue == false)
     local cases = 0
@@ -61,6 +64,24 @@ if mode == 'controls' then
         cases = cases + 1
     end
     paused, menu, stance, switches.controls, switches.fighting, held.Block = false, nil, 1, true, true, true
+    for _, profile in ipairs({ false, true }) do
+        for _, setting in ipairs({ false, true }) do
+            profileToggle, settingToggle = profile, setting
+            self.controls.sneak, held.Sneak = false, true
+            callbacks.ToggleSneak()
+            script.engineHandlers.onFrame(0.1)
+            assert(self.controls.sneak)
+            held.Sneak = false
+            script.engineHandlers.onFrame(0.1)
+            assert(self.controls.sneak == (profile or setting))
+            menu = 'inventory'
+            callbacks.ToggleSneak()
+            assert(self.controls.sneak == (profile or setting))
+            menu = nil
+            callbacks.ToggleSneak()
+            assert(not self.controls.sneak)
+        end
+    end
     paralysis = 1
     script.engineHandlers.onFrame(0.1); assert(self.controls.block == false)
     god = true
