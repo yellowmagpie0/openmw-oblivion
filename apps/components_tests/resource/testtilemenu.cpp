@@ -778,6 +778,43 @@ namespace
         EXPECT_EQ(menu.value(menu.root(), "filename"), "desktop");
     }
 
+    TEST(OblivionTiles, JournalFocusTracksOnlyTheVisiblePartOfAScrolledRow)
+    {
+        TileMenu menu([](std::string_view path) {
+            if (path == "menus/strings.xml")
+                return "<rect/>";
+            return R"xml(<menu name="page"><rect name="book"><x>50</x><locus>2</locus>
+                <rect name="window"><locus>2</locus><clipwindow>2</clipwindow>
+                  <x>25</x><y>165</y><width>1060</width><height>460</height>
+                  <rect name="pane"><locus>2</locus><y>-400</y>
+                    <rect name="row"><y>350</y><focusinset>5</focusinset>
+                      <width>1068</width><height>180</height></rect>
+                  </rect>
+                </rect></rect></menu>)xml";
+        }, "test");
+        const auto* row = menu.find("row");
+        ASSERT_NE(row, nullptr);
+        const auto focus = [&](int offset) {
+            menu.set("pane", "y", -offset);
+            menu.layout(1280, 960);
+            return menu.focusBox(*row);
+        };
+        const auto top = focus(400);
+        ASSERT_TRUE(top);
+        EXPECT_EQ(top->mLeft, 80);
+        EXPECT_EQ(top->mTop, 170);
+        EXPECT_EQ(top->mWidth, 1050);
+        EXPECT_EQ(top->mHeight, 120);
+        const auto bottom = focus(0);
+        ASSERT_TRUE(bottom);
+        EXPECT_EQ(bottom->mTop, 520);
+        EXPECT_EQ(bottom->mHeight, 100);
+        EXPECT_FALSE(focus(525));
+        EXPECT_FALSE(focus(600));
+        menu.set("book", "visible", 1);
+        EXPECT_FALSE(focus(350));
+    }
+
     TEST(OblivionTiles, TemplateInstancesKeepIndependentBindings)
     {
         TileMenu menu([](std::string_view path) -> std::string {

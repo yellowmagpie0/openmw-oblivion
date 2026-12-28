@@ -462,5 +462,44 @@ namespace Oblivion::Ui
         return numeric(value(tile, key), fallback);
     }
     bool TileMenu::visible(const Tile& tile) const { return truth(number(tile, "visible", 2)); }
+
+    std::optional<TileMenu::FocusBox> TileMenu::focusBox(const Tile& tile) const
+    {
+        if (!visible(tile) || value(tile, "focusinset").empty())
+            return std::nullopt;
+
+        // A list's focus box is outside its scrolling pane. Follow the
+        // same origins and clip windows as the row itself, from inside out.
+        float left = number(tile, "x");
+        float top = number(tile, "y");
+        float right = left + number(tile, "width");
+        float bottom = top + number(tile, "height");
+        for (const auto* p = parent(tile); p && p != &root(); p = parent(*p))
+        {
+            if (!visible(*p))
+                return std::nullopt;
+            const float x = number(*p, "x");
+            const float y = number(*p, "y");
+            if (number(*p, "locus") > 1)
+            {
+                left += x;
+                right += x;
+                top += y;
+                bottom += y;
+            }
+            if (number(*p, "clipwindow") > 1)
+            {
+                left = std::max(left, x);
+                top = std::max(top, y);
+                right = std::min(right, x + number(*p, "width"));
+                bottom = std::min(bottom, y + number(*p, "height"));
+            }
+        }
+        const float inset = number(tile, "focusinset");
+        if (right - left <= 2 * inset || bottom - top <= 2 * inset)
+            return std::nullopt;
+        return FocusBox{ left + inset, top + inset, right - left - 2 * inset, bottom - top - 2 * inset };
+    }
+
     std::string TileMenu::string(std::string_view key) const { return value(mData->mStrings, key); }
 }

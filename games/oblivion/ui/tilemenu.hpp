@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -20,6 +21,10 @@ namespace Oblivion::Ui
     {
     public:
         struct Tile;
+        struct FocusBox
+        {
+            float mLeft, mTop, mWidth, mHeight;
+        };
         using Measure = std::function<std::pair<float, float>(const Tile&)>;
         using Loader = std::function<std::string(std::string_view)>;
 
@@ -46,6 +51,7 @@ namespace Oblivion::Ui
         std::string value(const Tile& tile, std::string_view key) const;
         float number(const Tile& tile, std::string_view key, float fallback = 0) const;
         bool visible(const Tile& tile) const;
+        std::optional<FocusBox> focusBox(const Tile& tile) const;
         std::string string(std::string_view key) const;
 
     private:

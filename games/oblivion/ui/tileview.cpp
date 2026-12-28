@@ -803,27 +803,15 @@ namespace Oblivion::Ui
                     mMenu.set(mListFocus, "visible", 1);
                     for (const auto& [tile, button] : mButtons)
                     {
-                        if (button != mFocus || !mMenu.visible(*tile) || mMenu.value(*tile, "focusinset").empty())
+                        if (button != mFocus)
                             continue;
-                        // The focus box is a sibling of the list. A selected
-                        // topic can still have focus while dialogue hides its
-                        // parent pane for the next spoken line.
-                        bool shown = true;
-                        for (auto* p = TileMenu::parent(*tile); p && shown; p = TileMenu::parent(*p))
-                            shown = mMenu.visible(*p);
-                        if (!shown)
+                        const auto box = mMenu.focusBox(*tile);
+                        if (!box)
                             break;
-                        const auto inset = mMenu.number(*tile, "focusinset");
-                        for (auto key : { "x", "y" })
-                        {
-                            float origin = mMenu.number(*tile, key);
-                            for (auto* p = TileMenu::parent(*tile); p && p != &mMenu.root(); p = TileMenu::parent(*p))
-                                if (mMenu.number(*p, "locus") > 1)
-                                    origin += mMenu.number(*p, key);
-                            mMenu.set(mListFocus, key, origin + inset);
-                        }
-                        for (auto key : { "width", "height" })
-                            mMenu.set(mListFocus, key, mMenu.number(*tile, key) - 2 * inset);
+                        mMenu.set(mListFocus, "x", box->mLeft);
+                        mMenu.set(mListFocus, "y", box->mTop);
+                        mMenu.set(mListFocus, "width", box->mWidth);
+                        mMenu.set(mListFocus, "height", box->mHeight);
                         mMenu.set(mListFocus, "visible", 2);
                         break;
                     }
