@@ -247,10 +247,10 @@ namespace Oblivion
                 case Activate:
                     return view.string("_activate");
                 case Talk:
-                    if (useIsCrime(world, ptr))
-                        return labels.topic(0xe3);
                     return labels.topic(0x2c57a, "Talk");
                 case Take:
+                    if (ptr.getClass().isActor())
+                        return labels.topic(0xe3);
                     if (useIsCrime(world, ptr))
                         return labels.topic(0xdf);
                     return view.string("_take");
@@ -279,7 +279,11 @@ namespace Oblivion
             {
                 if (cls.getCreatureStats(ptr).isDead())
                     return Search;
-                return horse(world, ptr) ? Ride : Talk;
+                if (horse(world, ptr))
+                    return Ride;
+                // Pickpocket shares the theft hand. Talk would tint the
+                // speech icon instead, even when the action label changed.
+                return useIsCrime(world, ptr) ? Take : Talk;
             }
             if (cls.isDoor())
                 return Open;
