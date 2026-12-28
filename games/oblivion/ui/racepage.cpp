@@ -1,5 +1,6 @@
 #include "modewindow.hpp"
 #include "characterdata.hpp"
+#include "faceoptions.hpp"
 #include "racedata.hpp"
 #include "recordlabels.hpp"
 #include "textentry.hpp"
@@ -36,8 +37,8 @@ namespace Oblivion::Ui
 
         class RacePage final : public Panel
         {
-            enum class Page { Main, Hair, Face, Feature, Complexion };
-            enum class Kind { Button, Toggle, Slider };
+            enum class Page { Main, Race, Hair, Face, Shape, Tone, ShapeControls, ToneControls };
+            enum class Kind { Button, Toggle, Slider, Description };
             static constexpr int Rows = 6;
             struct Entry
             {
@@ -63,7 +64,9 @@ namespace Oblivion::Ui
             int mLastX = 0;
             bool mDirty = false;
             Page mPage = Page::Main;
-            std::string mFeature;
+            std::vector<FaceSection> mShape;
+            std::vector<FaceSection> mTone;
+            std::size_t mSection = 0;
             std::string mFace;
             std::string mColour;
             int mTop = 0;
@@ -119,9 +122,9 @@ namespace Oblivion::Ui
                 mLastX = x;
             }
 
-            void button(std::string text, Command action)
+            void button(std::string text, Command action, std::string label = {})
             {
-                mEntries.push_back({ Kind::Button, {}, std::move(text), 0,
+                mEntries.push_back({ Kind::Button, std::move(label), std::move(text), 0,
                     [action = std::move(action)](int) { action(); }, {} });
             }
 
@@ -138,13 +141,6 @@ namespace Oblivion::Ui
                     action = {};
                 mEntries.push_back({ Kind::Slider, std::move(label), {}, std::clamp(value, 0.f, 1.f), {},
                     std::move(action) });
-            }
-
-            static std::string feature(std::string_view name)
-            {
-                auto result = std::string(name.substr(0, name.find('-')));
-                Misc::StringUtils::trim(result);
-                return result;
             }
 
             void save()
@@ -193,10 +189,16 @@ namespace Oblivion::Ui
 
             void accept()
             {
-                if (mPage != Page::Main)
+                switch (mPage)
                 {
-                    show(mPage == Page::Feature || mPage == Page::Complexion ? Page::Face : Page::Main);
-                    return;
+                    case Page::ShapeControls: return show(Page::Shape);
+                    case Page::ToneControls: return show(Page::Tone);
+                    case Page::Shape:
+                    case Page::Tone: return show(Page::Face);
+                    case Page::Race:
+                    case Page::Hair:
+                    case Page::Face: return show(Page::Main);
+                    case Page::Main: break;
                 }
                 if (mData.mDraft.mName.empty())
                     return rename();
@@ -258,13 +260,18 @@ namespace Oblivion::Ui
 
             void faceOptions()
             {
-                if (!mControls.mAge.mShapeWeights.empty())
-                    slider(mView->string("_age"), (mData.age(mControls.mAge) - 18.f) / 62.f,
-                        [this](float v) { mData.setAge(mControls, 18.f + v * 62.f); });
-                if (!mControls.mGroups[2].empty())
-                    button(mView->string("_complexion"), [this] { show(Page::Complexion); });
+                const RecordLabels words{ world().getStore() };
+                if (!mShape.empty())
+                {
+                    auto label = words.reply(0x14ac4, "Shape");
+                    button(label.empty() ? mFace : std::move(label), [this] { show(Page::Shape); });
+                }
+                if (!mTone.empty())
+                {
+                    auto label = words.reply(0x1356d, "Tone");
+                    button(label.empty() ? mView->string("_complexion") : std::move(label), [this] { show(Page::Tone); });
+                }
                 button(mView->string("_random"), [this] { edit([this] { mData.randomize(world()); }); });
-                button(mView->string("_undo"), [this] { undo(); });
                 button(mView->string("_reset"), [this] {
                     edit([this] {
                         auto& face = mData.mDraft.mFace;
@@ -275,34 +282,23 @@ namespace Oblivion::Ui
                             mData.flipGender(mControls);
                     });
                 });
-                std::vector<std::string> names;
-                for (int group : { 0, 1 })
-                    for (const auto& axis : mControls.mGroups[group])
-                    {
-                        const auto name = feature(axis.mName);
-                        if (name.empty() || std::ranges::find(names, name) != names.end())
-                            continue;
-                        names.push_back(name);
-                        button(name, [this, name] {
-                            mFeature = name;
-                            show(Page::Feature);
-                        });
-                    }
             }
 
-            void controls()
+            void sections(bool tone)
             {
-                const bool texture = mPage == Page::Complexion;
-                for (int group = texture ? 2 : 0; group < (texture ? 3 : 2); ++group)
-                    for (const auto& axis : mControls.mGroups[group])
-                    {
-                        if (!texture && feature(axis.mName) != mFeature)
-                            continue;
-                        slider(axis.mName, 0.5f + mData.value(group, axis) / 6.f, [this, group, &axis](float v) {
-                            mData.setValue(group, axis, (v - 0.5f) * 6.f);
-                        });
-                    }
-                button(mView->string("_undo"), [this] { undo(); });
+                const auto& groups = tone ? mTone : mShape;
+                for (std::size_t i = 0; i < groups.size(); ++i)
+                    button(std::string(groups[i].mName), [this, tone, i] {
+                        mSection = i;
+                        show(tone ? Page::ToneControls : Page::ShapeControls);
+                    });
+            }
+
+            void axisSlider(std::string label, FaceAxis axis)
+            {
+                slider(std::move(label), 0.5f + mData.value(axis.mGroup, *axis.mControl) / 6.f, [this, axis](float v) {
+                    mData.setValue(axis.mGroup, *axis.mControl, (v - 0.5f) * 6.f);
+                });
             }
 
             void populate()
@@ -312,8 +308,17 @@ namespace Oblivion::Ui
                     return hairOptions();
                 if (mPage == Page::Face)
                     return faceOptions();
-                if (mPage != Page::Main)
-                    return controls();
+                if (mPage == Page::Shape || mPage == Page::Tone)
+                    return sections(mPage == Page::Tone);
+                if (mPage == Page::ShapeControls || mPage == Page::ToneControls)
+                {
+                    const auto& section = (mPage == Page::ShapeControls ? mShape : mTone).at(mSection);
+                    for (const auto axis : section.mAxes)
+                        axisSlider(axis.mControl->mName, axis);
+                    return;
+                }
+                if (mPage == Page::Race)
+                    return raceOptions();
                 if (mReview)
                 {
                     button(mView->string("_name") + " " + mData.mDraft.mName, [this] { rename(); });
@@ -339,6 +344,25 @@ namespace Oblivion::Ui
                     });
                     return;
                 }
+                button(mData.mDraft.mRace->mFullName, [this] { show(Page::Race); }, mView->string("_race"));
+                button(mFace, [this] { show(Page::Face); });
+                const auto hair = std::ranges::find(mData.mHair, mData.mDraft.mFace.mHair, &RaceChoice::mId);
+                button(hair == mData.mHair.end() ? mView->string("_bald") : hair->mName,
+                    [this] { show(Page::Hair); }, mView->string("_hair"));
+                const auto eye = std::ranges::find(mData.mEyes, mData.mDraft.mFace.mEyes, &RaceChoice::mId);
+                toggle(mView->string("_eyes"), eye == mData.mEyes.end() ? mView->string("_none") : eye->mName,
+                    [this](int step) { choose(false, step); }, mData.mEyes.size() > 1);
+                if (!mControls.mAge.mShapeWeights.empty())
+                    slider(mView->string("_age"), (mData.age(mControls.mAge) - 18.f) / 62.f,
+                        [this](float v) { mData.setAge(mControls, 18.f + v * 62.f); });
+                const auto& tones = mControls.mGroups[2];
+                const auto shade = std::ranges::find(tones, "Skin Shade Dark / Light", &ESM4::FaceGenControl::mName);
+                if (shade != tones.end())
+                    axisSlider(mView->string("_complexion"), { 2, &*shade });
+            }
+
+            void raceOptions()
+            {
                 toggle(mView->string("_gender"), mData.genderName(), [this](int step) {
                     edit([&] {
                         mData.select(world(), step, true);
@@ -348,15 +372,11 @@ namespace Oblivion::Ui
                 toggle(mView->string("_race"), mData.mDraft.mRace->mFullName, [this](int step) {
                     edit([&] { mData.select(world(), step, false); });
                 });
-                button(mFace, [this] { show(Page::Face); });
-                button(mView->string("_hair"), [this] { show(Page::Hair); });
-                const auto eye = std::ranges::find(mData.mEyes, mData.mDraft.mFace.mEyes, &RaceChoice::mId);
-                toggle(mView->string("_eyes"), eye == mData.mEyes.end() ? mView->string("_none") : eye->mName,
-                    [this](int step) { choose(false, step); }, mData.mEyes.size() > 1);
-                button(mView->string("_skills"), [this] {
-                    Environment::get().getWindowManager()->interactiveMessageBox(mData.description(world()),
-                        { mView->string("_ok") }, false, 0);
-                });
+                mEntries.push_back({ Kind::Description, {}, mData.mDraft.mRace->mDesc, 0,
+                    [this](int) {
+                        Environment::get().getWindowManager()->interactiveMessageBox(mData.description(world()),
+                            { mView->string("_ok") }, false, 0);
+                    }, {} });
             }
 
             int count() const { return static_cast<int>(mEntries.size()); }
@@ -364,6 +384,8 @@ namespace Oblivion::Ui
 
             static std::string tile(Kind kind, int slot)
             {
+                if (kind == Kind::Description)
+                    return "race_description";
                 constexpr std::array names{ "action", "option", "bar" };
                 return names[static_cast<int>(kind)] + std::to_string(slot);
             }
@@ -488,6 +510,8 @@ namespace Oblivion::Ui
                 mImage->eventMouseButtonPressed += MyGUI::newDelegate(this, &RacePage::startRotate);
                 mImage->eventMouseDrag += MyGUI::newDelegate(this, &RacePage::turn);
                 mView->instantiate("race_template_pane", "race_window", "pane");
+                mView->instantiate("race_template_text", "pane", "race_description");
+                bind("race_description", [this] { activate(2); }, [this] { highlight(2); });
                 bind("race_background", {});
                 bind("race_name", [this] { rename(); }, [this] { mSelected = -1; });
                 bind("race_button_done", [this] { accept(); }, [this] { mSelected = count(); });
@@ -504,12 +528,10 @@ namespace Oblivion::Ui
                 const RecordLabels words{ *Environment::get().getESMStore() };
                 if (const auto label = words.reply(0x48969, "Color"); !label.empty() && mColour.ends_with(':'))
                     mColour.insert(mColour.size() - 1, " " + label);
-                for (const auto& axis : mControls.mGroups[0])
-                    if (const auto name = feature(axis.mName); Misc::StringUtils::ciEqual(name, "Face"))
-                    {
-                        mFace = name;
-                        break;
-                    }
+                mShape = faceSections(mControls, false);
+                mTone = faceSections(mControls, true);
+                if (!mShape.empty() && mShape.front().mName == "Face")
+                    mFace = mShape.front().mName;
             }
 
             ~RacePage() override { releasePreview(); }
@@ -570,6 +592,7 @@ namespace Oblivion::Ui
                 mView->set("race_scroll_bar", "user7", mTop);
                 mView->set("race_scroll_bar", "visible", last() > 0 ? 2 : 1);
                 mView->set("pane", "width", last() ? 460 : 500);
+                mView->set("race_description", "visible", mPage == Page::Race ? 2 : 1);
                 for (int i = 0; i < Rows; ++i)
                 {
                     const int index = mTop + i;
@@ -581,7 +604,7 @@ namespace Oblivion::Ui
                     const auto name = tile(entry.mKind, i);
                     mView->set(name, "listindex", index);
                     mView->set(name, "user2", entry.mLabel);
-                    if (entry.mKind != Kind::Button)
+                    if (entry.mKind == Kind::Toggle || entry.mKind == Kind::Slider)
                         mView->set(name, "user13", entry.mClick || entry.mSlide ? 2 : 1);
                     if (entry.mKind != Kind::Slider)
                         mView->set(name, "user6", entry.mValue);
@@ -613,7 +636,8 @@ namespace Oblivion::Ui
                     focus(key == Key::Home ? 0 : count() - 1);
                 else if (key == Key::ArrowLeft || key == Key::ArrowRight)
                 {
-                    if (mSelected >= 0 && mSelected < count() && mEntries[mSelected].mKind != Kind::Button)
+                    if (mSelected >= 0 && mSelected < count()
+                        && (mEntries[mSelected].mKind == Kind::Toggle || mEntries[mSelected].mKind == Kind::Slider))
                         activate(mSelected, key == Key::ArrowLeft ? -1 : 1);
                 }
                 else if (key == Key::Return || key == Key::Space || key == Key::NumpadEnter)

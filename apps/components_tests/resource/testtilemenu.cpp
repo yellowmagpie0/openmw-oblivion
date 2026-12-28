@@ -1,6 +1,7 @@
 #include <games/oblivion/ui/controllericon.hpp>
 #include <games/oblivion/ui/controllertext.hpp>
 #include <games/oblivion/ui/effectterms.hpp>
+#include <games/oblivion/ui/faceoptions.hpp>
 #include <games/oblivion/ui/hudbrackets.hpp>
 #include <games/oblivion/ui/hudmeter.hpp>
 #include <games/oblivion/ui/magiccolumns.hpp>
@@ -39,6 +40,37 @@ namespace
 
     GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(InstalledOblivionMenus);
     INSTANTIATE_TEST_SUITE_P(Stock, InstalledOblivionMenus, testing::ValuesIn(installedArchives()));
+
+    TEST_P(InstalledOblivionMenus, CharacterEditorExposesAllInstalledFaceControlsExactlyOnce)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(
+            GetParam().parent_path() / "Oblivion - Meshes.bsa", nullptr));
+        manager.buildIndex();
+        const auto controls = ESM4::loadFaceGenControls(*manager.get(VFS::Path::NormalizedView("facegen/si.ctl")));
+        const auto names = [&](bool tone) {
+            std::vector<std::string_view> labels;
+            std::vector<const ESM4::FaceGenControl*> axes;
+            for (const auto& section : Oblivion::Ui::faceSections(controls, tone))
+            {
+                labels.push_back(section.mName);
+                EXPECT_FALSE(section.mAxes.empty());
+                for (const auto axis : section.mAxes)
+                {
+                    EXPECT_TRUE(tone ? axis.mGroup == 2 : axis.mGroup == 0 || axis.mGroup == 1);
+                    axes.push_back(axis.mControl);
+                }
+            }
+            for (int i = tone ? 2 : 0; i < (tone ? 3 : 2); ++i)
+                for (const auto& control : controls.mGroups[i])
+                    EXPECT_EQ(std::ranges::count(axes, &control), 1) << control.mName;
+            return labels;
+        };
+        EXPECT_EQ(names(false), (std::vector<std::string_view>{
+            "Face", "Brow", "Cheeks", "Chin", "Eyes", "Forehead", "Jaw", "Mouth", "Nose" }));
+        EXPECT_EQ(names(true), (std::vector<std::string_view>{ "Skin", "Beard", "Eyes", "Eyebrows", "Lips", "Nose" }));
+    }
 
     TEST_P(InstalledOblivionMenus, EvaluateEveryMenuAndIncludedPrefab)
     {

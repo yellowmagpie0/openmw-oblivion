@@ -164,10 +164,14 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("name")
         actions.append({"type": "type", "value": PLAYER, "delay_ms": 80})
         key("Return")
+        click(350, 248)
+        snap("race-options")
         click(558, 248)
         click(558, 339)
         wait("M11 player assembled: sex=female view=third")
         snap("khajiit")
+        click(506, 805)
+        snap("appearance")
         click(506, 805)
         wait("M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + " stage=10")
         snap("quest", 1.2)
@@ -516,6 +520,7 @@ def build_editor_scenario(profile: str) -> dict:
     def key(value):
         actions.extend([{"type": "key", "value": value}, {"type": "sleep", "seconds": 0.45}])
 
+    press("a", "race-options")
     for sex in ("male", "female"):
         key("Home")
         if sex == "female":
@@ -532,19 +537,31 @@ def build_editor_scenario(profile: str) -> dict:
             press("dpad_right")
         press("", sex + "-wrap", 0.9)
 
-    press("dpad_up dpad_right dpad_down dpad_down a", "face")
+    press("dpad_up dpad_right b", "face")
+    press("dpad_down " * 4)
     press("dpad_right " * 4, "aged")
     press("x " * 4, "restored-age")
-    press("dpad_down a", "complexion")
+    press("dpad_down", "complexion")
     press("dpad_right", "tone")
-    press("x b dpad_down dpad_down a", "random")
-    press("x", "restored-face")
-    key("Page_Down")
+    press("x")
+    key("Home")
+    press("dpad_down a", "face-options")
+    press("a", "shape")
     press("a", "features")
     press("dpad_right", "feature")
-    press("x b b dpad_down dpad_down dpad_down a", "hair")
+    press("x b b dpad_down a", "tone-options")
+    press("a", "skin")
+    press("dpad_right", "flushed")
+    press("x b b dpad_down dpad_down a", "random")
+    press("x", "restored-face")
+    press("b dpad_down dpad_down a", "hair")
     press("dpad_right", "style")
     press("x", "restored-hair")
+    press("dpad_down")
+    for i in range(16):
+        press("dpad_right", f"colour-{i}")
+    press("dpad_down dpad_right", "custom-colour")
+    press("x", "restored-colour")
     press("b rightshoulder rightshoulder", "rotated")
     press("leftshoulder leftshoulder", "front")
     run.update(name=f"oblivion-ui-{profile}-editor", sdl_input_timeout_seconds=180,
@@ -793,8 +810,12 @@ def inspect_editor(folder: Path, profile: str) -> dict:
     if min(map(_parchment_fraction, bonuses)) < 0.4:
         raise ValueError("Missing racial bonuses panel")
     report["bonuses"] = require_distinct(bonuses, "racial bonuses")
+    report["colours"] = require_distinct([label(f"colour-{i}") for i in range(16)], "hair colours")
+    match("hair", "colour-15")
+    match("hair", "restored-colour")
     for a, b in (("face", "aged"), ("face", "random"), ("hair", "style"), ("complexion", "tone"),
-                 ("features", "feature"), ("front", "rotated")):
+                 ("features", "feature"), ("skin", "flushed"), ("hair", "colour-0"),
+                 ("hair", "custom-colour"), ("front", "rotated")):
         delta = _difference(portrait(a), portrait(b))
         if delta < 0.02:
             raise ValueError(f"{b} left the preview unchanged")

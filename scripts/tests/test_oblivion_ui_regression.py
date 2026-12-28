@@ -179,6 +179,7 @@ class OblivionUiReplayTest(unittest.TestCase):
             for group in ("male", "female", "bonuses"):
                 self.assertEqual([s for s in shots if s.startswith(group + "-") and "wrap" not in s],
                                  [f"{group}-{i}.png" for i in range(10)])
+            self.assertEqual([s for s in shots if s.startswith("colour-")], [f"colour-{i}.png" for i in range(16)])
             self.assertIn("TES4 UI text overlap", run["forbidden_log"])
             self.assertIn("TES4 UI text check: menu=messagemenu labels=[1-9]", run["expected_log"])
 
@@ -187,7 +188,10 @@ class OblivionUiReplayTest(unittest.TestCase):
                   for g, offset in (("male", 0), ("female", 50), ("bonuses", 100)) for i in range(10)}
         values.update({"face": 0, "hair": 0, "male-wrap": 0, "female-wrap": 50, "restored-hair": 0,
                        "restored-age": 0, "restored-face": 0, "front": 0, "aged": 4, "style": 8, "rotated": 12,
-                       "random": 6, "features": 0, "feature": 1, "complexion": 0, "tone": 2})
+                       "random": 6, "features": 0, "feature": 1, "complexion": 0, "tone": 2,
+                       "skin": 0, "flushed": 4, "custom-colour": 2, "restored-colour": 0})
+        values.update({f"colour-{i}": (i + 1) * 3 for i in range(15)})
+        values["colour-15"] = 0
 
         def region(name, box, centered=False):
             v = values[name]
@@ -198,7 +202,8 @@ class OblivionUiReplayTest(unittest.TestCase):
                 mock.patch.object(ui, "_parchment_fraction", side_effect=lambda value: float(value >= 100)):
             ui.inspect_editor(Path(), "wide")
             for name, value in (("female-4", 65), ("male-wrap", 40), ("female-2", 10),
-                                ("bonuses-2", 20), ("bonuses-1", 100), ("feature", 0), ("restored-age", 4)):
+                                ("bonuses-2", 20), ("bonuses-1", 100), ("feature", 0), ("restored-age", 4),
+                                ("colour-0", 6), ("flushed", 0), ("custom-colour", 0), ("restored-colour", 4)):
                 with self.subTest(name=name), mock.patch.dict(values, {name: value}), self.assertRaises(ValueError):
                     ui.inspect_editor(Path(), "wide")
 
