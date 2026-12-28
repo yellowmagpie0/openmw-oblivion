@@ -214,11 +214,24 @@ namespace Oblivion
         auto* windows = env.getWindowManagerOrNull();
         if (!windows)
             return false;
-        // The default executable prompt isn't in the master. Use the actual
-        // ServeSentence response and the same time labels as the rest menu.
-        const auto* info = store.search<ESM4::DialogInfo>(ESM::FormKey::content("Oblivion.esm", 0x281b7));
+        // The prison bed question has no base GMST. Use the phrases in
+        // dialogue, the book and the guard's ServeSentence response.
+        const Ui::RecordLabels words{ store };
+        const auto question = words.reply(0x27981, "Do you");
+        const auto choice = words.book(0x2455a, "just want to");
+        const auto serve = words.reply(0x281b7, "Serve your time");
+        if (!question.empty() && !choice.empty() && !serve.empty()
+            && !windows->getGameSettingString("sYes", {}).empty() && !windows->getGameSettingString("sNo", {}).empty())
+        {
+            const auto prompt = std::format("{} {} {}?", question, Misc::StringUtils::lowerCase(choice),
+                Misc::StringUtils::lowerCase(serve));
+            windows->interactiveMessageBox(prompt, { "#{sYes}", "#{sNo}" }, true, 0);
+            return windows->readPressedButton() == 0;
+        }
+        // A translated master may only supply the full guard response.
+        const auto* info = words.record<ESM4::DialogInfo>(0x281b7);
         std::string prompt;
-        if (info && !(info->mFlags & ESM4::Rec_Deleted) && !info->mResponses.empty())
+        if (info && !info->mResponses.empty())
             prompt = info->mResponses.front().mText;
         const Ui::TileMenu menu(*env.getResourceSystem()->getVFS(), "menus/sleep_wait_menu.xml");
         if (prompt.empty())
