@@ -5,6 +5,7 @@
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/merchantterms.hpp>
+#include <games/oblivion/rules/dialoguevoices.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/rules/playermiscstats.hpp>
@@ -931,6 +932,40 @@ TEST(OblivionDialogueMenu, InvestmentChangesTheShopLimitAndTheDialogueConditionA
     TestingOpenMW::readNativeSnapshot(f.mFixture, before);
     ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
     check(0);
+}
+
+TEST(OblivionDialogueMenu, SavingWithoutALiveSpeakerKeepsTheShopAndHeardReplies)
+{
+    MenuFixture f(0, true);
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    ASSERT_EQ(Oblivion::consoleRules().mExecute("setinvestmentgold 10", f.mActor), "");
+    auto* active = MWWorld::activeSnapshot(world);
+    ASSERT_NE(active, nullptr);
+    const auto heard = std::string(ESM4::HeardDialoguePrefix) + key(0x904).serialize();
+    const auto stage = [&](unsigned id, const std::string& tag, ESM4::RuntimeValue value) {
+        auto cold = *store.search<ESM4::ActorCharacter>(key(0xa00));
+        cold.mId = { id, cold.mId.mContentFile };
+        cold.mFormKey = key(id);
+        store.getWritable<ESM4::ActorCharacter>().insertStatic(cold, cold.mFormKey);
+        ASSERT_TRUE(world.getWorldModel().getPtr(cold.mId).isEmpty());
+        auto& ref = active->mReferences.emplace_back();
+        ref.mKey = cold.mFormKey;
+        ref.mBase = cold.mBaseKey;
+        ref.mCell = cold.mParentKey;
+        ref.mCustomState.emplace(tag, value);
+    };
+    stage(0xe51, MWWorld::InvestmentGoldKey, std::int64_t{500});
+    stage(0xe52, "native.dialogue.talked_to_player", true);
+    stage(0xe53, heard, true);
+    const auto state = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+    for (const auto& ref : active->mReferences)
+        if (ref.mKey == key(0xe51) || ref.mKey == key(0xe52) || ref.mKey == key(0xe53))
+        {
+            const auto found = std::ranges::find(state.mReferences, ref.mKey, &ESM4::RuntimeReferenceState::mKey);
+            ASSERT_NE(found, state.mReferences.end()) << ref.mKey.serialize();
+            EXPECT_EQ(found->mCustomState, ref.mCustomState);
+        }
 }
 
 TEST(OblivionDialogueMenu, ActivePackageControlsTheServiceConditionAndConsoleQuery)

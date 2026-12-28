@@ -1,4 +1,6 @@
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
+#include <games/oblivion/rules/dialoguevoices.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "../world/oblivionmaptravel.hpp"
 #include <games/oblivion/world/playerstate.hpp>
@@ -356,8 +358,8 @@ namespace MWWorld
         {
             throw std::runtime_error("TES4 runtime-state reference capture failed: " + std::string(error.what()));
         }
-        // Runtime-created forms may not have a projected MWClass yet. Keep their native state alive so later profile
-        // slices can instantiate them without losing identity or allocation order in intervening saves.
+        // Retain state for references with no live projection, including
+        // conversations and investments from a previous cell.
         if (activeSnapshot(*this))
         {
             std::set<ESM::FormKey> captured;
@@ -367,6 +369,11 @@ namespace MWWorld
                 if ((reference.mKey.isDynamic() || reference.mCustomState.contains(mapMarkerRevealKey)
                         || reference.mCustomState.contains(ESM4::PlayerProvokedKey)
                         || reference.mCustomState.contains(CaughtPickpocketKey)
+                        || reference.mCustomState.contains(InvestmentGoldKey)
+                        || reference.mCustomState.contains("native.dialogue.talked_to_player")
+                        || std::ranges::any_of(reference.mCustomState, [](const auto& item) {
+                            return item.first.starts_with(ESM4::HeardDialoguePrefix);
+                        })
                         || reference.mCustomState.contains("native.fire.spell")
                         || !readOblivionCharms(reference).empty()
                         || reference.mCustomState.contains("native.package.lock_projection_pending")
