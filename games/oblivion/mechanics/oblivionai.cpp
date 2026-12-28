@@ -11,6 +11,7 @@
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/scene/climate.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/oblivionenablestate.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/magicitems.hpp>
@@ -2391,6 +2392,8 @@ namespace MWMechanics
             }
             if (function == "GetIsGhost")
                 return value(MWWorld::scriptHost(mWorld) && MWWorld::scriptHost(mWorld)->isGhost(subjectKey));
+            if (function == "GetInvestmentGold")
+                return value(MWWorld::merchantInvestment(mWorld, subjectKey));
             if (function == "GetOffersServicesNow")
                 return value(offersServicesNow(subjectKey));
             if (function == "GetCurrentAIPackage" || function == "GetCurrentAIProcedure"
@@ -3256,6 +3259,8 @@ namespace MWMechanics
                 return value(nativeStats().getLevel());
             if (function == "GetArmorRating")
                 return value(subjectPtr.getClass().getArmorRating(subjectPtr, false));
+            if (function == "GetInvestmentGold")
+                return value(MWWorld::merchantInvestment(mWorld, actorKey(subjectPtr)));
             if (function == "GetOffersServicesNow")
                 return value(offersServicesNow(actorKey(subjectPtr)));
             if (function == "GetCurrentAIPackage")

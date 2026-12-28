@@ -21,7 +21,9 @@
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/itemvalue.hpp>
 
+#include <algorithm>
 #include <array>
+#include <limits>
 #include <stdexcept>
 
 namespace MWWorld
@@ -133,6 +135,26 @@ namespace MWWorld
         return ESM4::magicItemValue(0, price * condition);
     }
 
+    int merchantInvestment(const World& world, const ESM::FormKey& merchant)
+    {
+        if (const auto* state = Game::findSavedReference(world, merchant))
+        {
+            const auto it = state->mCustomState.find(InvestmentGoldKey);
+            if (it != state->mCustomState.end())
+                return static_cast<int>(std::get<std::int64_t>(it->second));
+        }
+        return 0;
+    }
+
+    int merchantBudget(const World& world, const Ptr& merchant)
+    {
+        if (merchant.isEmpty() || merchant.getType() != ESM::REC_NPC_4)
+            return 0;
+        const auto base = merchant.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold;
+        const auto investment = merchantInvestment(world, merchant.getCellRef().getFormKey());
+        return base + std::min(investment, std::numeric_limits<int>::max() - base);
+    }
+
     std::optional<ESM4::BarterTerms> merchantTerms(World& world, const Ptr& merchant)
     {
         if (merchant.isEmpty() || merchant.getType() != ESM::REC_NPC_4)
@@ -147,6 +169,6 @@ namespace MWWorld
                 cls.getNpcStats(ptr).getAttribute(ESM::Attribute::Luck).getModified() };
         };
         return ESM4::BarterTerms{ stats(world.getPlayerPtr()), stats(merchant), float(*disposition),
-            merchant.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold };
+            merchantBudget(world, merchant) };
     }
 }

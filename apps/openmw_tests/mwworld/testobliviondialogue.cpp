@@ -4,6 +4,7 @@
 #include <apps/openmw/mwgui/consolerules.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/rules/playermiscstats.hpp>
@@ -892,6 +893,44 @@ TEST(OblivionDialogueMenu, SameRaceUsesCanonicalIdentityAndCurrentPlayerRace)
                 }
             }
         }
+}
+
+TEST(OblivionDialogueMenu, InvestmentChangesTheShopLimitAndTheDialogueConditionAcrossRestore)
+{
+    MenuFixture f(0, true);
+    auto& world = f.mFixture.mWorld;
+    auto& ai = *MWMechanics::packageService(world);
+    const auto actor = f.mActor.getCellRef().getFormKey();
+    const auto base = f.mActor.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold;
+    const auto run = Oblivion::consoleRules().mExecute;
+    ESM4::PackageCondition condition{};
+    condition.mFunction = 305; // GetInvestmentGold == 0 on Invest
+    condition.mOperator = ESM4::ConditionOperator::Equal;
+    const auto check = [&](int amount) {
+        EXPECT_EQ(MWWorld::merchantInvestment(world, actor), amount);
+        EXPECT_EQ(MWWorld::merchantBudget(world, f.mActor), base + amount);
+        EXPECT_EQ(ai.evaluateDialogueConditions(f.mActor, world.getPlayerPtr(), std::span(&condition, 1)),
+            amount == 0 ? ESM4::ConditionResult::True : ESM4::ConditionResult::False);
+        EXPECT_EQ(run("getinvestmentgold", f.mActor), "GetInvestmentGold >> " + std::to_string(amount) + ".00");
+        // The Invest reply owns these changes, not the SetInvestmentGold command.
+        EXPECT_EQ(run("getpcmiscstat 16", f.mActor), "GetPCMiscStat >> 0.00");
+        EXPECT_EQ(run("player.getitemcount f", f.mActor), "GetItemCount >> 0.00");
+    };
+    check(0);
+    const auto before = MWWorld::Game::captureRuntimeState(world);
+    ASSERT_EQ(run("setinvestmentgold 500", f.mActor), "");
+    check(500);
+    const auto after = MWWorld::Game::captureRuntimeState(world);
+    ASSERT_EQ(run("setinvestmentgold 230", f.mActor), "");
+    check(230);
+    ASSERT_EQ(run("setinvestmentgold 0", f.mActor), "");
+    check(0);
+    TestingOpenMW::readNativeSnapshot(f.mFixture, after);
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    check(500);
+    TestingOpenMW::readNativeSnapshot(f.mFixture, before);
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    check(0);
 }
 
 TEST(OblivionDialogueMenu, ActivePackageControlsTheServiceConditionAndConsoleQuery)

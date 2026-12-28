@@ -18,6 +18,7 @@ namespace ESM4::OblivionCondition
     inline constexpr std::uint16_t GetIsPlayerBirthsign = 224;
     inline constexpr std::uint16_t GetPCFame = 249;
     inline constexpr std::uint16_t GetPCInfamy = 251;
+    inline constexpr std::uint16_t GetInvestmentGold = 305;
     inline constexpr std::uint16_t IsTurnArrest = 329;
 
     enum FormParameters : std::uint8_t { Numeric = 0, First = 1, Second = 2, Both = First | Second };
@@ -189,6 +190,7 @@ namespace ESM4::OblivionCondition
         { FUN_IsInCombat, "IsInCombat", Numeric },
         { FUN_IsInInterior, "IsInInterior", Numeric },
         { FUN_IsWaterObject, "IsWaterObject", Numeric },
+        { GetInvestmentGold, "GetInvestmentGold", Numeric },
         { FUN_IsActorUsingATorch, "IsActorUsingATorch", Numeric },
         // SE04Shell and SE06 pass the Palace Grounds WRLD in the first
         // parameter. Resolve that reference even with a shifted master.

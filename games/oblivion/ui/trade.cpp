@@ -1,4 +1,5 @@
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
 #include "dialogue.hpp"
 #include "windows.hpp"
 
@@ -6,7 +7,6 @@
 #include <apps/openmw/mwgui/tradeitemmodel.hpp>
 #include <apps/openmw/mwgui/traderules.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
-#include <components/esm4/loadnpc.hpp>
 
 namespace Oblivion
 {
@@ -41,7 +41,10 @@ namespace Oblivion
     {
         static constexpr MWGui::TradeRules rules{
             [](const MWWorld::Ptr& merchant) { return merchant.getType() == ESM::REC_NPC_4; },
-            [](const MWWorld::Ptr& merchant) -> int { return merchant.get<ESM4::Npc>()->mBase->mBaseConfig.tes4.barterGold; },
+            [](const MWWorld::Ptr& merchant) {
+                auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                return world ? MWWorld::merchantBudget(*world, merchant) : 0;
+            },
             submit,
             true,
             [](const MWWorld::Ptr& merchant) { playMenuResponse(merchant, "BarterFail", true); },

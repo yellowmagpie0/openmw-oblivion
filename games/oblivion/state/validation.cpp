@@ -9,6 +9,7 @@
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "../world/oblivionmaptravel.hpp"
@@ -366,6 +367,14 @@ namespace MWWorld
                 const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : gameWorld.mStore;
                 if (!definitions.search<ESM4::Npc>(reference.mBase))
                     throw std::invalid_argument("Native pickpocket history requires an NPC reference");
+            }
+            if (const auto it = reference.mCustomState.find(InvestmentGoldKey); it != reference.mCustomState.end())
+            {
+                const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : gameWorld.mStore;
+                const auto* amount = std::get_if<std::int64_t>(&it->second);
+                if (!amount || *amount <= 0 || *amount > std::numeric_limits<std::int32_t>::max()
+                    || !definitions.search<ESM4::Npc>(reference.mBase))
+                    throw std::invalid_argument("Invalid native merchant investment");
             }
             bool dialogueHistory = reference.mCustomState.contains("native.dialogue.talked_to_player");
             for (const auto& [name, value] : reference.mCustomState)

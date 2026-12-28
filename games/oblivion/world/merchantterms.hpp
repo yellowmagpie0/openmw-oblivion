@@ -7,6 +7,7 @@
 namespace ESM
 {
     class RefId;
+    struct FormKey;
 }
 
 namespace ESM4
@@ -19,6 +20,10 @@ namespace MWWorld
     class Ptr;
     class World;
     class ESMStore;
+
+    inline constexpr char InvestmentGoldKey[] = "native.merchant.investment";
+    int merchantInvestment(const World& world, const ESM::FormKey& merchant);
+    int merchantBudget(const World& world, const Ptr& merchant);
 
     float oblivionChargePerUse(const ESMStore& store, const ESM::RefId& id, const ESM4::Weapon& weapon);
     int oblivionItemValue(const ESMStore& store, const ESM::RefId& id, int base);

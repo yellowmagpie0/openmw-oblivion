@@ -8,6 +8,7 @@
 #include <games/oblivion/state/saveversion.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
@@ -5486,6 +5487,28 @@ namespace MWWorld
             }
         }
 
+        if (name == "getinvestmentgold")
+            return std::int64_t(merchantInvestment(mWorld, objectKey()));
+        if (name == "setinvestmentgold")
+        {
+            // The winning INFO removes the fee, gives disposition and
+            // counts the investment. This command only changes the shop.
+            const auto merchant = objectKey();
+            const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, merchant);
+            if (!base || !mStore.search<ESM4::Npc>(*base) || merchant == keyFor(mWorld.getPlayerPtr()))
+                return std::int64_t(0);
+            const auto amount = ObScript::asInteger(argument(0));
+            if (amount < 0 || amount > std::numeric_limits<std::int32_t>::max())
+                throw ObScript::RuntimeError("OBSV117", "Invalid merchant investment", name);
+            if (auto* state = referenceState(merchant))
+            {
+                if (amount)
+                    state->mCustomState[InvestmentGoldKey] = amount;
+                else
+                    state->mCustomState.erase(InvestmentGoldKey);
+            }
+            return std::int64_t(0);
+        }
         if (name == "getoffersservicesnow")
         {
             const auto* ai = oblivionAi();
