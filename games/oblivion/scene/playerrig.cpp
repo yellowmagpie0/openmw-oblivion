@@ -240,13 +240,19 @@ namespace MWRender
             }
         };
 
-        if (mView.mViewMode != VM_HeadOnly)
+        const bool portrait = mView.mViewMode == VM_HeadOnly;
         {
             const auto visibleInView = [&](std::uint32_t slots) {
+                if (portrait)
+                    return (slots & ESM4::Armor::TES4_UpperBody) != 0
+                        && !(slots & (ESM4::Armor::TES4_Head | ESM4::Armor::TES4_Hair));
                 return mView.mViewMode != VM_FirstPerson
                     || (slots & (ESM4::Armor::TES4_UpperBody | ESM4::Armor::TES4_Hands | ESM4::Armor::TES4_Shield)) != 0;
             };
-            MWWorld::InventoryStore& inventory = mView.mPtr.getClass().getInventoryStore(mView.mPtr);
+            // The portrait prototype has no inventory. Show the current
+            // shirt or cuirass fitted to the draft, leaving the face clear.
+            const auto actor = portrait ? MWBase::Environment::get().getWorld()->getPlayerPtr() : mView.mPtr;
+            MWWorld::InventoryStore& inventory = actor.getClass().getInventoryStore(actor);
             for (auto iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
             {
                 const MWWorld::Ptr item = *iterator;
@@ -298,6 +304,8 @@ namespace MWRender
             const auto& body = female ? race->mBodyPartsFemale : race->mBodyPartsMale;
             for (std::size_t i = 0; i < body.size() && i < bodySlots.size(); ++i)
             {
+                if (portrait && i != ESM4::Race::UpperBody)
+                    continue;
                 if ((covered & bodySlots[i]) == 0 && (mView.mViewMode != VM_FirstPerson
                                                         || (bodySlots[i]
                                                             & (ESM4::Armor::TES4_UpperBody
@@ -341,7 +349,7 @@ namespace MWRender
         }
 
         Log(Debug::Info) << "M11 player assembled: sex=" << (female ? "female" : "male")
-                         << " view=" << (mView.mViewMode == VM_FirstPerson ? "first" : "third")
+                         << " view=" << (portrait ? "portrait" : mView.mViewMode == VM_FirstPerson ? "first" : "third")
                          << " parts=" << mParts.size()
                          << " face_morph_meshes=" << mFaceMorphs.size() << " covered_slots=0x" << std::hex
                          << covered << std::dec << " animation_groups=" << mView.mSupportedAnimations.size();

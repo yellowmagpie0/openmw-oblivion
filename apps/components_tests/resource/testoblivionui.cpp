@@ -157,7 +157,8 @@ namespace
     {
         using namespace MWGui;
         using Oblivion::Ui::menuTint;
-        for (const auto mode : { GM_None, GM_Dialogue, GM_Persuasion, GM_Barter, GM_Loading, GM_LoadingWallpaper })
+        for (const auto mode : { GM_None, GM_Dialogue, GM_Persuasion, GM_Barter, GM_Race, GM_Review, GM_Loading,
+                 GM_LoadingWallpaper })
             EXPECT_EQ(menuTint(mode, false), osg::Vec3f());
         EXPECT_EQ(menuTint(GM_Barter, true), osg::Vec3f());
         const auto tint = menuTint(GM_None, true);

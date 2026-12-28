@@ -35,6 +35,18 @@ namespace Oblivion::Ui
         using MWBase::Environment;
         using namespace MWGui;
 
+        class Portrait final : public MWRender::RaceSelectionPreview
+        {
+        public:
+            Portrait(osg::Group* parent, Resource::ResourceSystem* resources)
+                : RaceSelectionPreview(parent, resources)
+            {
+                // Frame the face above centre with room for the shoulders.
+                mPosition.set(0, 132, 4.5f);
+                mLookAt.set(0, 0, 4.5f);
+            }
+        };
+
         class RacePage final : public Panel
         {
             enum class Page { Main, Race, Hair, Face, Shape, Tone, ShapeControls, ToneControls };
@@ -83,6 +95,18 @@ namespace Oblivion::Ui
                 mPreview.reset();
             }
 
+            void placePreview()
+            {
+                // Crop the square render target on narrow displays. Scaling
+                // it down would leave the bottom of the torso floating.
+                const auto size = mHost->getSize();
+                const int edge = mView->bounds("race_background").right();
+                const int width = std::clamp(size.width - edge, 0, size.height);
+                mImage->setCoord((edge + size.width - width) / 2, 0, width, size.height);
+                const float inset = .5f * (1.f - static_cast<float>(width) / std::max(1, size.height));
+                mImage->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(inset, 1, 1 - inset, 0));
+            }
+
             void rebuildPreview()
             {
                 mDirty = false;
@@ -92,7 +116,7 @@ namespace Oblivion::Ui
                     auto* viewer = game.getRuntimeViewer();
                     if (!viewer || !viewer->getSceneData())
                         return;
-                    mPreview = std::make_unique<MWRender::RaceSelectionPreview>(
+                    mPreview = std::make_unique<Portrait>(
                         viewer->getSceneData()->asGroup(), MWWorld::Game::resources(game));
                 }
                 const PlayerState::Preview draft(playerState(game.getPlayer()), mData.mDraft.mFace);
@@ -103,7 +127,7 @@ namespace Oblivion::Ui
                     mTexture = std::make_unique<MyGUIPlatform::OSGTexture>(
                         mPreview->getTexture(), mPreview->getTextureStateSet());
                     mImage->setRenderItemTexture(mTexture.get());
-                    mImage->getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0, 1, 1, 0));
+                    placePreview();
                 }
             }
 
@@ -662,9 +686,7 @@ namespace Oblivion::Ui
                 }
                 Panel::redraw();
                 const auto size = mHost->getSize();
-                const int edge = mView->bounds("race_background").right();
-                const int side = std::min(size.height, size.width - edge);
-                mImage->setCoord((edge + size.width - side) / 2, (size.height - side) / 2, side, side);
+                placePreview();
                 if (mName)
                     mName->onResChange(size.width, size.height);
             }

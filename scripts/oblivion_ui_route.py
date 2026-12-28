@@ -108,7 +108,7 @@ def title_start():
     for direction in ("up", "right", "up", "down", "down", "right", "up"):
         name.extend([button("dpad_" + direction), sleep(.35)])
     return [
-        *opening, wait("M11 player assembled: sex=male view=third parts=9"), sleep(2),
+        *opening, wait(r"M11 player assembled: sex=male view=portrait parts=[1-9]\d+"), sleep(2),
         {**snap("create"), "minimum_mean": .24, "wait_for_image_seconds": 45, "abort_on_failure": True},
         *name, snap("character-name"), button("a"), sleep(.8), button("b"), sleep(.8), snap("confirm-race"),
         button("dpad_down"), sleep(.5), button("a"), wait(TUTORIAL + "10"), sleep(.7), snap("tutorial"), key("Return"),

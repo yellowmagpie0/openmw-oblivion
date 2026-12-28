@@ -168,7 +168,7 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("race-options")
         click(558, 248)
         click(558, 339)
-        wait("M11 player assembled: sex=female view=third")
+        wait("M11 player assembled: sex=female view=portrait")
         snap("khajiit")
         click(506, 805)
         snap("appearance")
@@ -574,7 +574,7 @@ def build_editor_scenario(profile: str) -> dict:
     run.update(name=f"oblivion-ui-{profile}-editor", sdl_input_timeout_seconds=180,
                terminate_after_actions=True, timeout_seconds=600)
     run["expected_log"] = ["Selected game profile: oblivion", DUNGEON,
-                           *[f"M11 player assembled: sex={sex} view=third" for sex in ("male", "female")],
+                           *[f"M11 player assembled: sex={sex} view=portrait" for sex in ("male", "female")],
                            *[f"TES4 UI text check: menu={menu} labels=[1-9]"
                              for menu in ("mainmenu", "racesexmenu", "messagemenu")]]
     return run

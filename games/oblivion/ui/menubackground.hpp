@@ -19,6 +19,8 @@ namespace Oblivion::Ui
             case MWGui::GM_Dialogue:
             case MWGui::GM_Persuasion:
             case MWGui::GM_Barter:
+            case MWGui::GM_Race:
+            case MWGui::GM_Review:
             case MWGui::GM_Loading:
             case MWGui::GM_LoadingWallpaper:
                 return {};
