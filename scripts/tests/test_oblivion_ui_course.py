@@ -183,6 +183,15 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertRegex("UI bridge stop", branch["pattern"])
         self.assertEqual(branch["cases"]["stop"], [{"type": "key_up", "value": "w"}])
 
+    def test_western_rat_rechecks_for_a_low_health_notice_after_the_bridge(self):
+        loops = [a for a in self.course_data["actions"] if a["type"] == "repeat_until_log"
+                 and "segment 65:" in a["pattern"] and "Joined western rat" in a["pattern"]]
+        self.assertEqual(len(loops), 2)
+        for loop in loops:
+            response = loop["actions"][0]
+            self.assertRegex("UI response continue", response["pattern"])
+            self.assertIn("Return", [step.get("value") for step in response["cases"]["continue"]])
+
     def test_passage_stops_for_the_turn_and_takes_short_steps_at_the_corner(self):
         loop, = [a for a in self.course_data["actions"] if "segment 55:" in a.get("pattern", "")
                  and "Adaptive route complete" in a["pattern"]]
@@ -308,8 +317,9 @@ local util = {vector3=vec}
 package.loaded['openmw.util'] = util
 package.loaded['openmw.self'] = player
 package.loaded['openmw.core'] = {getFormId=function(_, id) return id end}
-local rat, interceptor
+local rat, interceptor, bridge = nil, nil, {}
 package.loaded['openmw.nearby'] = {getObjectByFormId=function(id)
+    if bridge[id] then return bridge[id] end
     if id == 0x38172 then return interceptor end
     if id == 0x38173 or id == 0x38174 or id == 0x38818 then return rat end
 end}
@@ -540,6 +550,21 @@ assert(action == 'UI cavern shot clear')
 result = {hit=false}
 ui.cavernShot(goblin)
 assert(action == 'UI cavern shot clear')
+player.position = vec(-707,350,6614)
+local function look(p) return p.x, p.z end
+for _, id in ipairs({0x66a02, 0x66a03}) do
+    bridge[id] = {position=vec(-624,350,6614), isValid=function() return true end}
+    local x, y = ui.bridge(15, 0, 4, look)
+    assert(x == -624 and y == 6672 and action == 'UI bridge strike')
+    bridge[id].dead = true
+end
+local follower = {position=vec(-863,350,6614), isValid=function() return true end}
+bridge[0x666a7] = follower
+assert(ui.bridge(15, 0, 4, look) == 0 and action == 'UI bridge step')
+follower.position = vec(-787,350,6614)
+local x, y = ui.bridge(15, 0, 4, look)
+assert(x == -787 and y == 6639 and action == 'UI bridge strike')
+bridge = {}
 print = oldPrint
 local finish = vec(-455, 226, 6524)
 player.position = vec(-525, 1695, 6543)

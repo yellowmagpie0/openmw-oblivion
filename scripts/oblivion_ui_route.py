@@ -472,6 +472,9 @@ def escort(segment, a):
         steps.insert(0, RESPONSE)
         bridge["cleanup_actions"].append(MOUSE_UP)
         for attack in a[8:10]:
+            # The first low-health notice can arrive after the final
+            # bridge step, during either the approach or a swing.
+            attack["actions"].insert(0, RESPONSE)
             attack.update(timeout_seconds=510, maximum_iterations=205)
     if segment == 66:
         steps = a[3]["actions"]
