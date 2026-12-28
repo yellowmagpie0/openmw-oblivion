@@ -631,7 +631,7 @@ namespace MWWorld
 
     std::optional<QuestObjective> getOblivionQuestObjective(MWBase::World& world, const ESM::FormKey& tracked)
     {
-        const auto* native = getNativeWorld(world);
+        auto* native = world.getGameProfile() == ESM::GameProfile::Oblivion ? dynamic_cast<World*>(&world) : nullptr;
         const auto* scripts = native ? MWWorld::scriptHost(*native) : nullptr;
         const auto* ai = native ? MWMechanics::packageService(*native) : nullptr;
         if (!scripts || !ai)
@@ -641,7 +641,18 @@ namespace MWWorld
             return std::nullopt;
 
         const auto& store = world.getStore();
-        const auto context = questConditionContext(world, *scripts);
+        auto context = questConditionContext(world, *scripts);
+        // A target can switch as soon as the player acquires or hands in
+        // an item, without any change to the last earned journal entry.
+        context.mResolve = [native, resolve = context.mResolve](const auto& condition, auto subject, bool opposite) {
+            if (condition.mFunction == ESM4::FUN_GetItemCount && subject == ESM4::ConditionSubject::Self)
+            {
+                const auto& item = condition.mParameter1.mReferenceKey;
+                return item.isNull() ? ESM4::ConditionValue::missing()
+                                     : ESM4::ConditionValue::value(Game::playerItemCount(*native, item));
+            }
+            return resolve(condition, subject, opposite);
+        };
         const auto* interior = player.getCell()->isExterior() ? nullptr
             : store.get<ESM4::Cell>().search(player.getCell()->getCell()->getId());
         const auto inPlayerCell = [&](const ESM4::PackageCondition& condition) {

@@ -3855,6 +3855,41 @@ TEST(OblivionQuestGuidance, RoutesThroughALockedDoorWhenThePlayerHasItsKey)
     EXPECT_FALSE(ai.questDestination(target, world.getPlayerPtr()).mNearby);
 }
 
+TEST(OblivionQuestGuidance, ItemCountChangesMarkersWithoutRewritingTheJournal)
+{
+    MWClass::Miscellaneous::registerSelf();
+    const auto item = record(ESM::fourCC("KEYM"), 0xd08,
+        sub(ESM::fourCC("EDID"), std::string("TestDoorKey\0", 12))
+            + sub(ESM::fourCC("FULL"), std::string("Door Key\0", 9)));
+    ESM4::AIPackage::CTDA holding{};
+    holding.fnIndex = ESM4::FUN_GetItemCount;
+    holding.param1 = 0xd08;
+    holding.compValue = 1.f;
+    const auto condition = sub(ESM::fourCC("CTDA"), bytes(holding));
+    const auto quest = record(ESM4::REC_QUST, 0xe00,
+        sub(ESM::fourCC("FULL"), std::string("Key\0", 4)) + sub(ESM::fourCC("DATA"), std::string{ 0, 50 })
+            + sub(ESM::fourCC("INDX"), bytes(std::uint16_t{ 20 })) + sub(ESM::fourCC("QSDT"), std::string(1, '\0'))
+            + sub(ESM::fourCC("CNAM"), std::string("Found\0", 6)) + condition
+            + sub(ESM::fourCC("QSTA"), bytes(0xb02u) + bytes(0u)) + condition);
+    SwitchFixture fixture(true, false, item + quest, 2, false);
+    auto& world = fixture.mFixture.mWorld;
+    auto& scripts = *MWWorld::scriptHost(world);
+    const auto check = [&](bool visible, const char* text) {
+        const auto objective = MWWorld::getOblivionQuestObjective(world, key(0xe00));
+        ASSERT_TRUE(objective);
+        EXPECT_EQ(objective->mDestinations.size(), visible ? 1u : 0u);
+        EXPECT_EQ(objective->mText, text);
+    };
+    scripts.setStage(key(0xe00), 10);
+    check(false, "");
+    ASSERT_EQ(MWWorld::Game::changePlayerInventory(world, key(0xd08), 1, {}, false), 1);
+    check(true, "");
+    scripts.setStage(key(0xe00), 20);
+    check(true, "Found");
+    ASSERT_EQ(MWWorld::Game::changePlayerInventory(world, key(0xd08), -1, {}, false), 1);
+    check(false, "Found");
+}
+
 TEST(OblivionQuestGuidance, IslesDoorUsesThePlayersRealmEvenWhenTheCurrentCellDoesNotChange)
 {
     ESM4::AIPackage::CTDA outside{};
