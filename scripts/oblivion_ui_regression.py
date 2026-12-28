@@ -647,6 +647,9 @@ def build_focus_scenario(profile: str) -> dict:
             if page == "map" and tab == 2:
                 map_zoom("equal", 47, "atlas-near")
                 map_zoom("minus", 50, "atlas-far")
+            if page == "map" and tab == 4:
+                capture({"type": "key", "value": "Return"}, "quest-selected")
+                capture({"type": "key", "value": "BackSpace"}, "quest-list")
         if page == "stats":
             for key, name in (("Down", "step"), ("Page_Down", "middle"), ("End", "last"), ("Home", "first")):
                 capture({"type": "key", "value": key}, "statistics-" + name)
@@ -1397,6 +1400,14 @@ def inspect_focus(folder: Path, profile: str) -> dict:
     if shared > 2 or min(headings) < 4:
         raise ValueError(f"Unexpected map and journal headings {shared}, {headings}")
     report["map-headings"] = [round(x, 2) for x in (shared, *headings)]
+    # Selecting a current quest goes to Active Quest with the Map
+    # action. Backspace must return to the list before the next tab.
+    for name, ref in (("quest-selected", "map-3"), ("quest-list", "map-4")):
+        header = (95, 198, 1045, 240)
+        difference = _difference(crop(name, header), crop(ref, header))
+        if difference > 2:
+            raise ValueError(f"Journal transition {name} did not match {ref}: {difference}")
+        report[name] = round(difference, 2)
     local = (452, 406, 778, 626)
     atlas = (296, 332, 935, 646)
     for name, reference, box in (("local-near", "local-far", local), ("local-again", "local-far", local),

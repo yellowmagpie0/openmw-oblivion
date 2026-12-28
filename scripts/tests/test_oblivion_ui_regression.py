@@ -527,6 +527,10 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(captures[14:18], ["zoom-out.png", "rotate.png", "preview-stats.png", "reset.png"])
             self.assertEqual(captures[19:22], ["local-near.png", "local-far.png", "local-again.png"])
             self.assertEqual(captures[23:25], ["atlas-near.png", "atlas-far.png"])
+            self.assertEqual(captures[27:29], ["quest-selected.png", "quest-list.png"])
+            self.assertEqual([actions[i - 2]["value"] for i, a in enumerate(actions)
+                              if a.get("name") in captures[27:29]], ["Return", "BackSpace"])
+            del captures[27:29]
             self.assertEqual(captures[:5] + captures[9:14] + captures[18:19] + captures[22:23] + captures[25:-6], [
                 f"{page}-{tab}.png" for page in ("stats", "inventory", "map", "magic")
                 for tab in range(1, 6)])
