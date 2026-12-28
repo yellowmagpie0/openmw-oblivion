@@ -475,16 +475,14 @@ namespace Oblivion
 
         // Completion without a note still belongs to the saved journal.
         // For example, MQ01:100 follows the actual instructions at 90.
-        auto body = Ui::questNotificationText(quest.mJournalEntries, update.mStage, update.mEntries);
-        if (body.empty())
+        auto notes = Ui::questNotifications(quest.mJournalEntries, update.mStage, update.mEntries);
+        if (notes.empty())
             return;
 
-        expandActionNames(body);
         const auto date = world.getTimeManager()->getEpochTimeStamp();
         const auto icon = quest.mFileName.empty() ? "quest/icon_miscellaneous.dds" : quest.mFileName;
         MWGui::GameNotification notice;
         notice.mTitle = quest.mQuestName;
-        notice.mText = std::move(body);
         notice.mIcon = "menus/icons/" + icon;
         notice.mDate = Ui::journalDate(world.getStore(), date);
         notice.mFirst = first;
@@ -495,7 +493,7 @@ namespace Oblivion
         if (journal && quest.mFormKey.isContent())
             for (const auto ordinal : update.mEntries)
                 journal->recordDate({ quest.mFormKey, update.mStage, ordinal }, { date.mDay, date.mMonth, date.mYear });
-        if (!finished && journal && !quest.mFormKey.isNull() && journal->tracked() != quest.mFormKey)
+        if (!finished && journal && !quest.mFormKey.isNull())
         {
             // Automatic tracking already follows a lone quest. Offer a
             // switch only once there is another active journal entry.
@@ -503,9 +501,20 @@ namespace Oblivion
                 || std::ranges::any_of(MWWorld::getOblivionJournal(world), [&](const auto& other) {
                     return other.mQuest != quest.mFormKey && !other.mFinished && !other.mSteps.empty();
                 }))
+            {
+                notice.mCanTrackQuest = [journal, key = quest.mFormKey] { return journal->tracked() != key; };
                 notice.mTrackQuest = [journal, key = quest.mFormKey] { journal->trackQuest(key); };
+            }
         }
-        windows->queueGameNotification(std::move(notice));
+        // A single stage may have several separate notes, e.g. MQ02:20.
+        // Preserve the saved stage and date while acknowledging each in order.
+        for (auto& body : notes)
+        {
+            expandActionNames(body);
+            notice.mText = std::move(body);
+            windows->queueGameNotification(notice);
+            notice.mFirst = false;
+        }
     }
 
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows)

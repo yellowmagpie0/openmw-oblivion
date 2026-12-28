@@ -7,6 +7,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Oblivion::Ui
 {
@@ -54,10 +55,10 @@ namespace Oblivion::Ui
 
     // Indices are local to the stage and count script-only entries too.
     // Keep the selection made before result scripts changed the world.
-    inline std::string questNotificationText(std::span<const ESM4::Quest::JournalEntry> entries, int stage,
+    inline std::vector<std::string> questNotifications(std::span<const ESM4::Quest::JournalEntry> entries, int stage,
         std::span<const std::uint32_t> selected)
     {
-        std::string body;
+        std::vector<std::string> notes;
         std::uint32_t ordinal = 0;
         for (const auto& entry : entries)
         {
@@ -66,10 +67,8 @@ namespace Oblivion::Ui
             if (!std::ranges::binary_search(selected, ordinal++)
                 || entry.mText.find_first_not_of(" \t\r\n") == std::string::npos)
                 continue;
-            if (!body.empty())
-                body += '\n';
-            body += entry.mText;
+            notes.push_back(entry.mText);
         }
-        return body;
+        return notes;
     }
 }

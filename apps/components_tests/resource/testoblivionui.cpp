@@ -61,10 +61,11 @@ namespace
         const std::array entries{ Entry{ 90, 0, "a", {} }, Entry{ 100, Entry::CompleteQuest, {}, {} },
             Entry{ 100, 0, " \r\n", {} }, Entry{ 90, 0, "b", {} }, Entry{ 90, 0, {}, {} },
             Entry{ 90, Entry::CompleteQuest, "c", {} } };
-        EXPECT_TRUE(Oblivion::Ui::questNotificationText(entries, 100, std::array{ 0u, 1u }).empty());
-        EXPECT_TRUE(Oblivion::Ui::questNotificationText(entries, 90, {}).empty());
-        EXPECT_EQ(Oblivion::Ui::questNotificationText(entries, 90, std::array{ 0u, 2u, 3u }), "a\nc");
-        EXPECT_EQ(Oblivion::Ui::questNotificationText(entries, 90, std::array{ 3u }), "c");
+        using Oblivion::Ui::questNotifications;
+        EXPECT_TRUE(questNotifications(entries, 100, std::array{ 0u, 1u }).empty());
+        EXPECT_TRUE(questNotifications(entries, 90, {}).empty());
+        EXPECT_EQ(questNotifications(entries, 90, std::array{ 0u, 2u, 3u }), (std::vector<std::string>{ "a", "c" }));
+        EXPECT_EQ(questNotifications(entries, 90, std::array{ 3u }), std::vector<std::string>{ "c" });
     }
 
     TEST(OblivionUi, LockDifficultyIncludesEachThresholdAndUsesOverrides)

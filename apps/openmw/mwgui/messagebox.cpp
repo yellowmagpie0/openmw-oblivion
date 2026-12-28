@@ -400,9 +400,10 @@ namespace MWGui
                 mView->set("questaddedmenu", "user3", notice->mText);
                 mView->set("questaddedmenu", "user4", notice->mIcon);
                 mView->set("questaddedmenu", "user5", mView->string("_continue"));
-                mView->set("questaddedmenu", "user6", notice->mTrackQuest ? 2 : 1);
+                const bool canTrack = notice->mTrackQuest && (!notice->mCanTrackQuest || notice->mCanTrackQuest());
+                mView->set("questaddedmenu", "user6", canTrack ? 2 : 1);
                 bind("qadd_button");
-                if (notice->mTrackQuest)
+                if (canTrack)
                 {
                     const auto fallback = mView->string("_setmarker");
                     const auto label = windows->getGameSettingString("Interface:TrackQuest", fallback);

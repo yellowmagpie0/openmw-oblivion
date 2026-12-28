@@ -32,6 +32,8 @@ namespace MWGui
         bool mFirst = false;
         bool mFinished = false;
         Kind mKind = Kind::Quest;
+        // An earlier notification may have changed the current selection.
+        std::function<bool()> mCanTrackQuest;
         std::function<void()> mTrackQuest;
     };
 
