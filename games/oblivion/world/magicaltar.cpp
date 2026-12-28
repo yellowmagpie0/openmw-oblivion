@@ -168,7 +168,7 @@ namespace MWWorld
         state->mPlayerSpellOverrides.swap(spells);
         Log(Debug::Info) << "Oblivion spell created: id=" << key.serialize() << " cost=" << quote->mCost
                          << " gold=" << quote->mGold << " effects=" << effects.size();
-        payment->notify();
+        payment->notifyConsumed();
         MWBase::Environment::get().getWindowManager()->updateSpellWindow();
         return true;
     }

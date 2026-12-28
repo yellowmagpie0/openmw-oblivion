@@ -339,7 +339,7 @@ namespace MWWorld
                          << " charge=" << enchantment.mData.mCharge << " cost=" << quote->mCost
                          << " gold=" << quote->mGold << " effects=" << effects.size() << " sigil=" << !soul;
         for (const auto& debit : debits)
-            debit->notify();
+            debit->notifyConsumed();
         addition->notify();
         Oblivion::playMenuSound(store, "UIItemEnchant");
         return true;

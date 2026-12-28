@@ -1,6 +1,7 @@
 #include <components/esm3/loadspel.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/enchanting.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwinput/actions.hpp>
@@ -272,6 +273,11 @@ namespace Oblivion
         auto& env = MWBase::Environment::get();
         auto* windows = dynamic_cast<MWGui::WindowManager*>(env.getWindowManagerOrNull());
         if (!windows)
+            return;
+        // The altar owns the success message. A sigil stone instead
+        // returns directly to inventory.
+        if (windows->getMode() == MWGui::GM_Enchanting && delta == 1
+            && MWWorld::itemEnchantment(*env.getESMStore(), item.getCellRef().getRefId()))
             return;
         // The alchemy menu reports the finished mixture once. The
         // transaction still notifies inventory and script listeners.
@@ -635,9 +641,19 @@ namespace Oblivion
             const auto created = words.book(0x24590, "have created a");
             const auto potion = words.book(0x6a801, "Potion");
             const auto fresh = menu.string("_new");
-            if (!you.empty() && !created.empty() && !fresh.empty() && !potion.empty())
-                result.emplace("Interface:PotionCreated",
-                    you + " " + Misc::StringUtils::lowerCase(created + " " + fresh + " " + potion));
+            if (!you.empty() && !created.empty() && !fresh.empty())
+            {
+                const auto prefix = you + " " + Misc::StringUtils::lowerCase(created + " " + fresh) + " ";
+                if (!potion.empty())
+                    result.emplace("Interface:PotionCreated", prefix + Misc::StringUtils::lowerCase(potion));
+                const auto congratulations = words.book(0x243ec, "Congratulations");
+                const auto success = [&](const char* key, const std::string& noun) {
+                    if (!congratulations.empty() && !noun.empty())
+                        result.emplace(key, congratulations + "! " + prefix + Misc::StringUtils::lowerCase(noun) + ".");
+                };
+                success("Interface:SpellCreated", words.hint(0xc75b4, "spell"));
+                success("Interface:ItemEnchanted", words.book(0x78563, "enchanted item"));
+            }
             if (const auto success = words.book(0x73a69, "Successful"); !success.empty())
                 result.emplace("Interface:SaveSuccessful",
                     menu.string("_save") + " " + Misc::StringUtils::lowerCase(success) + ".");

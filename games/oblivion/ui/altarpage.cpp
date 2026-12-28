@@ -309,12 +309,16 @@ namespace Oblivion::Ui
         }
         if (publish())
         {
-            clear();
-            if (mType == Type::Sigil)
+            if (mType != Type::Sigil)
             {
-                leave();
-                return;
+                const auto windows = MWBase::Environment::get().getWindowManager();
+                const auto key = mType == Type::Spell ? "Interface:SpellCreated" : "Interface:ItemEnchanted";
+                if (const auto message = windows->getGameSettingString(key, {}); !message.empty())
+                    windows->messageBox(message);
             }
+            clear();
+            leave();
+            return;
         }
         mAltar = MWWorld::magicAltar(world());
         refresh();
