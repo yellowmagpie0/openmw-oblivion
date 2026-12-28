@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 
 import oblivion_compat
@@ -406,6 +407,83 @@ def check_missing(root: Path, profile: str, plugins: list[str], save: Path, vari
     if change < 6:
         raise ValueError("Missing content dialog did not close")
     return {"copy": copied, "save": before, "difference": round(change, 2)}
+
+
+def build_slot_scenario(profile: str) -> dict:
+    """Exercise both Load confirmations and accepted edits to disposable saves."""
+    run = build_scenario(profile, True)
+    run["name"] = f"oblivion-ui-{profile}-slots"
+    actions = run["actions"]
+    title = next(i for i, a in enumerate(actions) if a.get("name") == "title-load-confirm.png")
+    del actions[title + 1:]
+    run["expected_log"] = ["Selected game profile: oblivion", "Quitting peacefully", HUD,
+                           *[f"TES4 UI text check: menu={name} labels=[1-9]" for name in
+                             ("loadmenu", "savemenu", "pausemenu", "messagemenu")]]
+
+    def keys(sequence):
+        for key in sequence.split():
+            actions.extend([{"type": "key", "value": key}, {"type": "sleep", "seconds": .55}])
+
+    def snap(name, delay=.5):
+        actions.extend([{"type": "sleep", "seconds": delay},
+                        {"type": "screenshot", "name": name + ".png", "minimum_entropy": .02}])
+
+    keys("Return")
+    actions.append(_require_log(f"Loading saved game 'Quicksave' for character '{PLAYER}'"))
+    actions.extend(_resume_actions())
+    keys("Escape")
+    snap("pause")
+    for number in (1, 2):
+        keys("Down Return")
+        snap("new-" + str(number))
+        keys("Return")
+        actions.append(_require_log(f"'Save {number}' is saved in"))
+        snap("saved-" + str(number))
+    keys("Down Return Down Down Return")
+    snap("overwrite")
+    keys("Down")
+    actions.append({"type": "key", "value": "Return"})
+    actions.append(_require_log("'Save 1' is saved in", fresh=True))
+    snap("overwritten")
+    keys("Down Down Return")
+    snap("reordered")
+    keys("Down Delete")
+    snap("delete")
+    keys("Down Return")
+    snap("deleted")
+    keys("Home Return")
+    snap("reload-confirm")
+    keys("Down Return")
+    actions.append(_require_log(f"Loading saved game 'Save 1' for character '{PLAYER}'"))
+    actions.append(_require_log(HUD, fresh=True))
+    snap("reloaded", 4)
+    keys("Escape Down Down Down Down Return End")
+    actions.append({"type": "key", "value": "Return"})
+    return run
+
+
+def check_slots(root: Path, profile: str, plugins: list[str], save: Path, content: dict, variables: dict) -> dict:
+    private = root / "slot-profile"
+    slots = private / "user/saves" / PLAYER
+    slots.mkdir(parents=True, exist_ok=False)
+    before = digest(save)
+    copy = slots / save.name
+    shutil.copyfile(save, copy)
+    manifest = root / "slots.json"
+    write_scenario(manifest, build_slot_scenario(profile), plugins)
+    folder = root / "slots"
+    result = oblivion_compat.run_scenario(manifest, folder, {**variables, "profile_dir": str(private)})
+    if digest(save) != before or not copy.exists() or digest(copy) != before:
+        raise ValueError("Manual save operations changed the quicksave")
+    if not result["passed"]:
+        raise ValueError(f"See {folder / 'scenario.json'}")
+    remaining = [p for p in slots.glob("*.omwsave") if p != copy]
+    if len(remaining) != 1:
+        raise ValueError(f"Expected one manual save after deletion, found {remaining}")
+    log = (folder / "process.log").read_text(errors="replace")
+    if log.count("'Save 1' is saved in") != 2 or log.count("'Save 2' is saved in") != 1:
+        raise ValueError("Expected two new manual saves and one overwrite")
+    return check_save(remaining[0], content)
 
 
 def build_wait_scenario(profile: str) -> dict:
@@ -1167,6 +1245,8 @@ def main() -> int:
     parser.add_argument("--resources", type=Path, default=SOURCE / "build/resources")
     parser.add_argument("--profile", choices=PROFILES, action="append")
     parser.add_argument("--dlc-list", action="store_true", help="Load plugins in Data/DLCList.txt order in every run")
+    parser.add_argument("--save-actions", action="store_true",
+                        help="Create, overwrite, delete and reload saves in a separate disposable profile")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args()
@@ -1204,6 +1284,9 @@ def main() -> int:
                 if run.setdefault("save", verified) != verified:
                     raise ValueError("Continue changed the saved character")
             run["reload_difference"] = compare_reload(root, name)
+            if args.save_actions:
+                print(f"Running {name} manual saves and deletion", flush=True)
+                run["slots"] = check_slots(root, name, plugins, saves[0], content, variables)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)

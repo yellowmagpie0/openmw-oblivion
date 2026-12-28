@@ -90,6 +90,18 @@ namespace Oblivion
                 Log(Debug::Error) << "M15 state observation failed: " << error.what();
             }
         }
+        if (event == "save-complete")
+        {
+            // Manual saves leave the player in Pause. Only publish the
+            // receipt once the archive was closed without an error.
+            auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            if (windows && windows->containsMode(MWGui::GM_MainMenu))
+            {
+                const auto message = windows->getGameSettingString("Interface:SaveSuccessful", {});
+                if (!message.empty())
+                    windows->scheduleMessageBox(std::string(message));
+            }
+        }
     }
 
     struct StateManager::Plan final : LoadPlan

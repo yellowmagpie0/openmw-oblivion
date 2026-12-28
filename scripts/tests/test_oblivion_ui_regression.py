@@ -406,6 +406,38 @@ class OblivionUiReplayTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "changed its input"):
                     check()
 
+    def test_manual_slots_load_by_title_and_never_reuse_the_original_profile(self):
+        for profile in ui.PROFILES:
+            run = ui.build_slot_scenario(profile)
+            self.assertFalse(any("--load-savegame" in a for a in run["command"]))
+            actions = run["actions"]
+            saves = [a for a in actions if "is saved in" in a.get("pattern", "")]
+            self.assertEqual([a["pattern"] for a in saves], [
+                "'Save 1' is saved in", "'Save 2' is saved in", "'Save 1' is saved in"])
+            self.assertTrue(saves[-1]["after_start"])
+            self.assertEqual(sum(a.get("value") == "Delete" for a in actions), 1)
+            self.assertIn("Loading saved game 'Save 1' for character 'Miriel'",
+                          [a.get("pattern") for a in actions])
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            quick = root / "Quicksave.omwsave"
+            quick.write_bytes(b"original")
+
+            def changed_copy(manifest, output, variables):
+                copy = Path(variables["profile_dir"]) / "user/saves" / ui.PLAYER / quick.name
+                self.assertNotEqual(quick, copy)
+                self.assertEqual(copy.read_bytes(), quick.read_bytes())
+                copy.write_bytes(b"changed")
+                return {"passed": True}
+
+            with mock.patch.object(ui.oblivion_compat, "run_scenario", side_effect=changed_copy), \
+                    self.assertRaisesRegex(ValueError, "changed the quicksave"):
+                ui.check_slots(root, "wide", [], quick, {}, {})
+            self.assertEqual(quick.read_bytes(), b"original")
+            with self.assertRaises(FileExistsError):
+                ui.check_slots(root, "wide", [], quick, {}, {})
+
     def test_journal_history_is_optional_and_indexed_by_authored_branch(self):
         def sub(key, data):
             return key + struct.pack("<I", len(data)) + data

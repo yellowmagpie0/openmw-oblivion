@@ -433,6 +433,9 @@ namespace Oblivion
             result.emplace("Interface:MissingContent",
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
+            if (const auto success = words.book(0x73a69, "Successful"); !success.empty())
+                result.emplace("Interface:SaveSuccessful",
+                    menu.string("_save") + " " + Misc::StringUtils::lowerCase(success) + ".");
             result.emplace("Interface:Push", Misc::StringUtils::lowerCase(words.reply(0x2508c, "push")));
             // The title XML supplies individual commands. sContinueText is
             // the separate post-defeat prompt, not the title question.

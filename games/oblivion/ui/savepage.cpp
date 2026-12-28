@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <format>
+#include <set>
 #include <vector>
 
 namespace Oblivion::Ui
@@ -55,6 +56,24 @@ namespace Oblivion::Ui
             std::string newSave() const
             {
                 return mView->string("_new") + " " + mView->string("_save");
+            }
+
+            std::string slotName(const Row& row) const
+            {
+                if (row.mSlot && !row.mSlot->mProfile.mDescription.empty())
+                    return row.mSlot->mProfile.mDescription;
+
+                std::set<std::string_view> used;
+                for (const auto& current : mSlots)
+                    if (current.mSlot)
+                        used.insert(current.mSlot->mProfile.mDescription);
+                const auto prefix = mView->string("_save");
+                for (std::size_t i = 1;; ++i)
+                {
+                    auto name = std::format("{} {}", prefix, i);
+                    if (!used.contains(name))
+                        return name;
+                }
             }
 
             void populate() override
@@ -129,11 +148,6 @@ namespace Oblivion::Ui
                         p.mCurrentDay > 0 ? std::format("{} {}", mDay, p.mCurrentDay) : dateTime(p.mInGameTime),
                         Misc::fileTimeToString(slot->mTimeStamp, "%m/%d/%Y %H:%M"));
                 }
-                else if (!mLoad)
-                {
-                    auto& world = *Environment::get().getWorld();
-                    info = std::format("{}\n{}", world.getCellName(), dateTime(world.getTimeManager()->getEpochTimeStamp()));
-                }
                 mView->set(mPrefixName + "_text", "string", std::move(info));
             }
 
@@ -151,14 +165,16 @@ namespace Oblivion::Ui
                 if (mLoad && !row.mSlot)
                     return;
                 mDialog.setVisible(false);
-                env.getWindowManager()->removeGuiMode(GM_MainMenu);
                 if (mLoad)
+                {
+                    env.getWindowManager()->removeGuiMode(GM_MainMenu);
                     state->requestLoad(row.mOwner, row.mSlot->mPath);
+                }
                 else
                 {
-                    auto& world = *env.getWorld();
-                    const auto description = std::format("{}  {}", world.getCellName(),
-                        dateTime(world.getTimeManager()->getEpochTimeStamp()));
+                    // Keep Pause open after saving. Copy the name before
+                    // the state manager updates or reallocates the slots.
+                    const auto description = slotName(row);
                     state->saveGame(description, row.mSlot);
                 }
             }
