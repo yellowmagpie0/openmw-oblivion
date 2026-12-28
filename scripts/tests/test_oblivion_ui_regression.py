@@ -669,9 +669,10 @@ class OblivionUiReplayTest(unittest.TestCase):
     def test_save_receipts_include_overwrites_and_previews_use_scene_lighting(self):
         with mock.patch.object(ui, "_screen_crop"), mock.patch.object(ui, "_difference") as delta, \
                 mock.patch.object(ui, "_tint_fraction") as tint:
-            delta.side_effect = [22, 26, 0]
-            with self.assertRaisesRegex(ValueError, "receipt"):
-                ui.inspect_slots(Path(), "wide")
+            for missed in range(4):
+                delta.side_effect = [0 if i == missed else 22 for i in range(4)]
+                with self.subTest(missed=missed), self.assertRaisesRegex(ValueError, "receipt"):
+                    ui.inspect_slots(Path(), "wide")
             delta.side_effect = None
             delta.return_value = 22
             tint.return_value = .68

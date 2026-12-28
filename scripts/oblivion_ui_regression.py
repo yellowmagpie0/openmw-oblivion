@@ -525,13 +525,13 @@ def build_slot_scenario(profile: str) -> dict:
 
 def inspect_slots(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
-    # The camera stays still in Pause. Each successful save adds a
-    # notification in the top left, outside the pause menu.
+    # The camera stays still in Pause. Save and delete confirmations
+    # use the same notice tile, outside the centered menu.
     notice = (16, 23, 348, 73)
     change = min(_difference(crop("pause", notice), crop(frame, notice))
-                 for frame in ("saved-1", "saved-2", "overwritten"))
+                 for frame in ("saved-1", "saved-2", "overwritten", "deleted"))
     if change < 8:
-        raise ValueError("Missing save receipt in Pause")
+        raise ValueError("Missing save or deletion receipt in Pause")
     # The revised slot is now selected. Its picture should show the
     # original dungeon lighting even though the menu itself is sepia.
     tinted = _tint_fraction(crop("reordered", (52, 264, 420, 481), True))
