@@ -574,6 +574,13 @@ class OblivionUiReplayTest(unittest.TestCase):
                         self.assertTrue(0 <= move["y"] < height)
                     screens = [a["name"] for a in run["actions"] if a["type"] == "screenshot"]
                     self.assertEqual(len(screens), len(set(screens)))
+                    for name, previous in (("keys-reset", "keys-preserved"), ("keys-cancel", "keys-reset"),
+                                           ("keys-restored", "keys-reset")):
+                        shot = next(a for a in run["actions"] if a.get("name") == name + ".png")
+                        self.assertEqual(shot["wait_for_change"]["from"], previous + ".png")
+                        left, top, right, bottom = shot["wait_for_change"]["box"]
+                        self.assertEqual(left + right, width)
+                        self.assertTrue(0 < top < bottom < height)
                     self.assertEqual(screens[1:12] if resume else screens[1:6],
                                      ["title.png", "title-new.png", "title-continue.png", "title-load.png",
                                       "title-load-confirm.png", "title-load-cancel.png", "delete-confirm.png", "credits.png",

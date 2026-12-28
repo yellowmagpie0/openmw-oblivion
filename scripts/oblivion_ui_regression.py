@@ -108,6 +108,16 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         delay(settle)
         actions.append({"type": "screenshot", "name": name + ".png", "minimum_entropy": 0.02})
 
+    def reset_frame(name, previous):
+        # Moving focus from No to Yes changes the border within the prompt.
+        # Wait for the full dialog to appear or disappear before inspecting
+        # the keys beneath it.
+        snap(name)
+        box = [round(value * zoom) + (width // 2 if i % 2 == 0 else 0)
+               for i, value in enumerate((-150, 384, 150, 580))]
+        actions[-1].update(wait_for_image_seconds=10, abort_on_failure=True, wait_for_change={
+            "from": previous + ".png", "box": box, "minimum": 20})
+
     def click(x, y):
         # Position within the left-anchored 1280 x 960 XML coordinate system.
         actions.append({"type": "mouse_move_absolute", "x": round(x * zoom), "y": round(y * zoom)})
@@ -344,13 +354,13 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
             key("Home")
             snap("keys-preserved")
             click(width / zoom / 2 - 195, 721)
-            snap("keys-reset")
+            reset_frame("keys-reset", "keys-preserved")
             key("Return")
-            snap("keys-cancel")
+            reset_frame("keys-cancel", "keys-reset")
             click(width / zoom / 2 - 195, 721)
             key("Down")
             key("Return")
-            snap("keys-restored")
+            reset_frame("keys-restored", "keys-reset")
             key("Right")
             for _ in range(4):
                 key("Down")
