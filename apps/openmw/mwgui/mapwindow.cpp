@@ -1896,8 +1896,13 @@ namespace MWGui
 
     void MapWindow::onDragStart(MyGUI::Widget* /*sender*/, int left, int top, MyGUI::MouseButton id)
     {
-        if (mEmbeddedMap && id == MyGUI::MouseButton::Right)
+        if (mEmbeddedMap && (id == MyGUI::MouseButton::Right
+                || (id == MyGUI::MouseButton::Left && MyGUI::InputManager::getInstance().isShiftPressed())))
+        {
+            // A shift-click over a destination must not also open fast travel on release.
+            mMapDragged = true;
             return chooseMapPoint(MyGUI::IntPoint(left, top));
+        }
         if (id != MyGUI::MouseButton::Left)
             return;
         mDragStartPos = mLastDragPos = MyGUI::IntPoint(left, top);

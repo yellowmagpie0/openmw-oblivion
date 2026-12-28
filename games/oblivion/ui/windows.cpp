@@ -73,6 +73,32 @@ namespace Oblivion
                 labels.emplace(key, std::move(result));
             };
             const auto question = words.book(0x243fb, "Do you want to");
+            // The map supplies the command but the two marker questions
+            // are absent from the master. Keep the XML command as fallback.
+            const auto marker = menu.string("_setmarker");
+            const auto markerNoun = Ui::recordWord(marker, "Marker");
+            const auto your = words.hint(0xc853f, "Your");
+            const auto move = words.book(0x24404, "move it");
+            const auto leave = words.book(0x73a69, "leave it");
+            const auto remove = words.book(0x24585, "remove it");
+            if (!move.empty() && !leave.empty() && !remove.empty())
+            {
+                const auto button = [&](const char* key, const std::string& action) {
+                    const auto space = action.find(' ');
+                    labels.emplace(key, action.substr(0, space + 1) + Ui::recordWord(action, "it"));
+                };
+                button("Interface:MoveMarker", move);
+                button("Interface:LeaveMarker", leave);
+                button("Interface:RemoveMarker", remove);
+            }
+            if (!markerNoun.empty())
+            {
+                add("Interface:SetMarkerQuestion",
+                    { question, Ui::recordWord(marker, "Set"), your, markerNoun + "?" }, false);
+                if (!remove.empty())
+                    add("Interface:MoveMarkerQuestion",
+                        { question, menu.string("_move"), your, markerNoun, words.book(0x24408, "or"), remove + "?" }, false);
+            }
             add("Interface:LevelUpTitle", { words.book(0x552c9, "You have"),
                 words.book(0x2dd1, "ascended to"), menu.string("_level") }, false);
             const auto selection = words.book(0x6a7fe, "selection");

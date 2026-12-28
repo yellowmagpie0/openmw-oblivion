@@ -450,7 +450,8 @@ namespace MWGui
                         : buttons[i] == "#{sCancel}" ? mView->string("_cancel") : expand(buttons[i]);
                     mView->set(name, "string", label);
                     bind(name);
-                    if (i < buttons.size() && (buttons[i] == "#{sCancel}" || buttons[i] == "#{sNo}"))
+                    if (i < buttons.size() && (buttons[i] == "#{sCancel}" || buttons[i] == "#{sNo}"
+                            || buttons[i] == "#{Interface:LeaveMarker}"))
                         mCancel = mButtons.back();
                 }
             }

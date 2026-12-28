@@ -230,14 +230,27 @@ namespace Oblivion::Ui
             {
                 const auto windows = MWBase::Environment::get().getWindowManager();
                 const bool exists = mMap.waypoint() != nullptr;
-                std::vector<std::string> choices{ "#{sOK}", "#{sCancel}" };
+                const auto command = mView->string("_setmarker");
+                const auto question = windows->getGameSettingString(
+                    exists ? "Interface:MoveMarkerQuestion" : "Interface:SetMarkerQuestion", command);
+                std::vector<std::string> choices;
                 if (exists)
-                    choices = { mView->string("_move"), mView->string("_remove"), "#{sCancel}" };
-                windows->interactiveMessageBox(mView->string("_setmarker"), choices, true, 0);
+                {
+                    if (!windows->getGameSettingString("Interface:LeaveMarker", {}).empty())
+                        choices = { "#{Interface:MoveMarker}", "#{Interface:LeaveMarker}", "#{Interface:RemoveMarker}" };
+                    else
+                        choices = { mView->string("_move"), "#{sCancel}", mView->string("_remove") };
+                }
+                else if (!windows->getGameSettingString("sYes", {}).empty()
+                    && !windows->getGameSettingString("sNo", {}).empty())
+                    choices = { "#{sYes}", "#{sNo}" };
+                else
+                    choices = { "#{sOK}", "#{sCancel}" };
+                windows->interactiveMessageBox(std::string(question), choices, true, 0);
                 const int choice = windows->readPressedButton();
                 if (choice == 0)
                     mMap.setWaypoint(point);
-                else if (exists && choice == 1)
+                else if (exists && choice == 2)
                     mMap.setWaypoint(std::nullopt);
             }
 
