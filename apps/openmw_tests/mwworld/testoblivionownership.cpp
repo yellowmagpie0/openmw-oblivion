@@ -1123,6 +1123,47 @@ TEST(OblivionOwnership, SaveUsesSettledPlacementOnlyForActorsThatCannotMoveOffsc
     }
 }
 
+TEST(OblivionOwnership, PreAccessSaveRestoresAnOpenShopWithoutReplayingDoorActions)
+{
+    for (const bool service : {false, true})
+    {
+        SCOPED_TRACE(service);
+        TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800, true), 11);
+        auto& world = fixture.mWorld;
+        setupPlayer(world);
+        installDoorPackage(world, service ? 0x311 : 0x310);
+        auto& ai = *MWMechanics::packageService(world);
+        ai.restore(packageArrivalState(world));
+        ai.updateUnloaded(.25f);
+        auto saved = MWWorld::Game::captureRuntimeState(world);
+        const auto inside = std::ranges::find(saved.mReferences, key(0xb02), &ESM4::RuntimeReferenceState::mKey);
+        ASSERT_NE(inside, saved.mReferences.end());
+        ASSERT_LT(inside->mLockLevel, 0);
+        ASSERT_EQ(inside->mCustomState.erase(MWMechanics::OblivionAiService::DoorAccessKey), 1u);
+        ASSERT_NO_FATAL_FAILURE(reloadPackageState(world, saved));
+        const auto* restored = MWMechanics::packageService(world);
+        ASSERT_NE(restored, nullptr);
+        EXPECT_EQ(restored->admitsVisitors(key(0xb00)), service);
+        const auto* unchanged = MWWorld::Game::findSavedReference(world, key(0xb02));
+        ASSERT_NE(unchanged, nullptr);
+        EXPECT_FALSE(unchanged->mCustomState.contains(MWMechanics::OblivionAiService::DoorAccessKey));
+        EXPECT_FALSE(restored->admitsVisitors(key(0xb21)));
+        auto& room = world.getWorldModel().getCell(ESM::RefId(
+            *ESM::FormKeyResolver(world.getContentFiles()).toFormId(key(0xb00))));
+        MWWorld::Ptr door;
+        room.forEach([&](const MWWorld::Ptr& ptr) {
+            if (ptr.getCellRef().getFormKey() == key(0xb02))
+                door = ptr;
+            return true;
+        });
+        ASSERT_FALSE(door.isEmpty());
+        world.getWorldModel().registerPtr(door);
+        door.getCellRef().lock(35);
+        EXPECT_FALSE(restored->admitsVisitors(key(0xb00)));
+        EXPECT_EQ(door.getCellRef().getLockLevel(), 35);
+    }
+}
+
 TEST(OblivionOwnership, RestoringOnlyADoorLockLeavesRemoteCellUnloadedUntilFirstVisit)
 {
     for (bool moved : { false, true })

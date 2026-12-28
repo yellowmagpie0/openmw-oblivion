@@ -6661,6 +6661,32 @@ namespace MWMechanics
 
     bool OblivionAiService::admitsVisitors(const ESM::FormKey& cell) const
     {
+        // Older snapshots record the unlocked entrance and the proprietor's
+        // running shift but have no access bit. Do not replay the arrival or
+        // unlock a door that has since been locked by another action.
+        const auto servingOwner = [&] {
+            const auto* room = mWorld.getStore().search<ESM4::Cell>(cell);
+            if (!room)
+                return false;
+            const auto owner = ESM::FormKeyResolver(mWorld.getContentFiles()).toFormKey(
+                MWWorld::Game::getCellOwner(mWorld, *room));
+            const auto actors = mUnloadedLocationsByBase.find(owner);
+            if (actors == mUnloadedLocationsByBase.end())
+                return false;
+            return std::ranges::any_of(actors->second, [&](std::size_t index) {
+                const auto& reference = mUnloadedLocations[index].mReference;
+                const auto* actor = state(reference);
+                using Phase = ESM4::PackagePhase;
+                if (!actor || actor->mCell != cell || (actor->mPhase != Phase::Act && actor->mPhase != Phase::Wait
+                        && actor->mPhase != Phase::ReadyForDialogue))
+                    return false;
+                const auto* shift = package(actor->mPackage);
+                using Flag = ESM4::PackageFlag;
+                return shift && shift->mPackageFlags.has(Flag::OffersServices)
+                    && shift->mPackageFlags.has(Flag::UnlockDoorsAtLocation)
+                    && !shift->mPackageFlags.has(Flag::LockDoorsAtLocation);
+            });
+        };
         // A boundary may carry its lock on either side. Use the same indices
         // as the package action, including while the other cell is unloaded.
         const auto open = [&](const auto& doors) {
@@ -6671,8 +6697,16 @@ namespace MWMechanics
                 if (!saved)
                     return false;
                 const auto access = saved->mCustomState.find(DoorAccessKey);
-                if (access == saved->mCustomState.end() || !std::holds_alternative<bool>(access->second)
-                    || !std::get<bool>(access->second))
+                if (access == saved->mCustomState.end())
+                {
+                    if (door.mCell != cell || !door.mLocked || saved->mLockLevel >= 0 || !servingOwner())
+                        return false;
+                    const auto other = mUnloadedLocationByReference.find(door.mTeleportDoor);
+                    if (other == mUnloadedLocationByReference.end()
+                        || currentDoorState(mUnloadedLocations[other->second]).mLocked)
+                        return false;
+                }
+                else if (!std::holds_alternative<bool>(access->second) || !std::get<bool>(access->second))
                     return false;
                 const auto state = currentDoorState(door);
                 return state.mAvailable && !state.mLocked;
