@@ -515,14 +515,14 @@ def stabilize(segment, actions):
                               ("health restored", 390), ("Joined northern rat dead", 180)):
             if text in pattern:
                 action["timeout_seconds"] = seconds
-    if segment == 22:
-        # Follow the path back around the pillar from the actual end of
-        # the fight. This can require another turn.
+    if segment in (22, 39):
+        # The fight can end on either side of the pillar or the rolling
+        # logs. Re-aim after each short walk to correct for sliding on them.
         i = next(i for i, a in enumerate(actions) if "Joined corridor waypoint 1 reached" in a.get("pattern", ""))
         mouse, down, settled, up, _, walk, reached, stop = actions[i - 6:i + 2]
         if mouse["type"] != "mouse_move" or walk != press("w") or stop != release("w"):
-            raise ValueError("Unexpected lower corridor movement")
-        steps = [mouse, down, settled, up, walk, sleep(.55), stop]
+            raise ValueError(f"Unexpected corridor movement in segment {segment}")
+        steps = [mouse, down, settled, up, walk, sleep(.42 if segment == 39 else .55), stop]
         actions[i - 1:i + 2] = [repeat(reached["pattern"], steps, 185, 360, [stop, up])]
     if segment == 20:
         # The recovery fight can carry the player past one or more points.

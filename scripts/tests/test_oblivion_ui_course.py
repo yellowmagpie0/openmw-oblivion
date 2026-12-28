@@ -51,6 +51,18 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertIn("M11 lip companion:", voiced["expected_log"])
         self.assertIn("Failed to create audio decoder", voiced["forbidden_log"])
 
+    def test_realign_after_fighting_by_the_logs(self):
+        actions = [a for a in self.course_data["actions"] if "Escape segment 39:" in a.get("pattern", "")
+                   and "Joined corridor waypoint 1 reached" in a["pattern"]]
+        self.assertEqual(len(actions), 1)
+        leg, = actions
+        self.assertEqual(leg["type"], "repeat_until_log")
+        self.assertEqual(leg["actions"][0]["type"], "mouse_move")
+        self.assertEqual(leg["actions"][-3], {"type": "key_down", "value": "w"})
+        self.assertEqual(leg["actions"][-2]["type"], "sleep")
+        self.assertLess(leg["actions"][-2]["seconds"], .6)
+        self.assertIn({"type": "key_up", "value": "w"}, leg["cleanup_actions"])
+
     def test_new_game_uses_title_input_and_quits_normally(self):
         config = self.files["config/openmw.cfg"].splitlines()
         self.assertIn("new-game=0", config)
