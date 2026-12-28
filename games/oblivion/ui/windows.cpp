@@ -46,6 +46,7 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/world/oblivionskilltraining.hpp>
 #include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadspel.hpp>
 
 namespace Oblivion
@@ -72,6 +73,37 @@ namespace Oblivion
                 labels.emplace(key, std::move(result));
             };
             const auto question = words.book(0x243fb, "Do you want to");
+            if (const auto* stone = words.record<ESM4::MiscItem>(0x191); stone && !stone->mFullName.empty())
+            {
+                // The master supplies the parallel Varla message but omits
+                // both Welkynd strings. Preserve the original punctuation.
+                auto message = Ui::textSetting(words.mStore, "sVarlaStoneMessage");
+                const auto name = Ui::recordWord(message, "Varla Stone");
+                const auto charge = Ui::recordWord(message, "enchanted items' charge");
+                const auto magicka = words.hint(0xc75ac, "Magicka");
+                if (!name.empty() && !charge.empty() && !magicka.empty())
+                {
+                    message.replace(Misc::StringUtils::ciFind(message, charge), charge.size(),
+                        Misc::StringUtils::lowerCase(magicka));
+                    message.replace(Misc::StringUtils::ciFind(message, name), name.size(), stone->mFullName);
+                    labels.emplace("Interface:WelkyndUsed", std::move(message));
+                }
+                const auto because = words.hint(0xca087, "Because");
+                auto attribute = words.hint(0x6aae4, "your Magicka");
+                const auto at = words.book(0x1fb51, "is at");
+                const auto max = words.book(0x820aa, "maximum");
+                const auto article = words.hint(0x552c8, "the");
+                const auto remains = words.book(0x8dcb8, "remains");
+                const auto charged = words.book(0x73a60, "charged");
+                if (!because.empty() && !attribute.empty() && !at.empty() && !max.empty() && !article.empty()
+                    && !remains.empty() && !charged.empty())
+                {
+                    attribute.front() = Misc::StringUtils::toLower(attribute.front());
+                    labels.emplace("Interface:WelkyndFull", std::format("{} {} {}, {} {} {}.", because, attribute,
+                        Misc::StringUtils::lowerCase(at + " " + max), Misc::StringUtils::lowerCase(article),
+                        stone->mFullName, Misc::StringUtils::lowerCase(remains + " " + charged)));
+                }
+            }
             add("Interface:RepairMagicItems", { words.book(0x6987f, "Only a"), words.reply(0x1bada, "journeyman"),
                 words.hint(0x6aaf7, "armorer"), words.book(0x24559, "or higher"), words.hint(0xcad05, "may"),
                 words.hint(0x6aaf7, "repair"), words.hint(0xc8973, "magic items") }, true);
@@ -513,6 +545,8 @@ namespace Oblivion
     {
         const auto windows = MWBase::Environment::get().getWindowManager();
         auto message = Ui::textSetting(store, restored ? "sWelkyndStoneMessage" : "sMagicAlreadyFull");
+        if (message.empty())
+            message = windows->getGameSettingString(restored ? "Interface:WelkyndUsed" : "Interface:WelkyndFull", {});
         if (message.empty())
             message = std::format("{} {:.0f} / {:.0f}", windows->getGameSettingString("sDerivedAttributeNameMagicka", {}),
                 current, maximum);
