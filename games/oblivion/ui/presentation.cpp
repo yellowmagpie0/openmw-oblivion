@@ -13,6 +13,8 @@
 #include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadingr.hpp>
 #include "itemdetails.hpp"
+#include "itemratings.hpp"
+#include <games/oblivion/rules/combatsettings.hpp>
 #include "characterdata.hpp"
 #include "controllericon.hpp"
 #include "playerstatistics.hpp"
@@ -60,12 +62,33 @@
 #include "hudmeter.hpp"
 
 #include <cmath>
+#include <limits>
 #include <map>
+#include <set>
 #include <sstream>
 
 namespace Oblivion
 {
-    std::optional<Ui::ItemDetails> Ui::itemDetails(const MWBase::World& world, const MWWorld::Ptr& ptr)
+    std::optional<Ui::ItemRatings> Ui::playerItemRatings(const MWBase::World& world)
+    {
+        const auto* game = dynamic_cast<const MWWorld::World*>(&world);
+        const auto* combat = game ? MWMechanics::combatService(*game) : nullptr;
+        if (!combat)
+            return std::nullopt;
+        const auto& records = world.getStore().get<ESM4::GameSetting>();
+        std::vector<const ESM4::GameSetting*> settings;
+        std::set<ESM::FormId> seen;
+        for (const auto& record : records)
+            if (seen.insert(record.mId).second)
+                settings.push_back(records.search(record.mId));
+        const auto av = [combat](ESM4::AV::Id id) { return combat->getPlayerIntegerValue(id); };
+        return ItemRatings{ ESM4::buildPhysicalCombatSettings(settings), ESM4::buildArmorRatingSettings(settings),
+            av(ESM4::AV::Strength), av(ESM4::AV::Agility), av(ESM4::AV::Luck), av(ESM4::AV::Blade),
+            av(ESM4::AV::Blunt), av(ESM4::AV::Marksman), av(ESM4::AV::HeavyArmor), av(ESM4::AV::LightArmor) };
+    }
+
+    std::optional<Ui::ItemDetails> Ui::itemDetails(
+        const MWBase::World& world, const MWWorld::Ptr& ptr, const ItemRatings* ratings)
     {
         using Services = MWWorld::OblivionProfileServices;
         const auto& store = world.getStore();
@@ -78,14 +101,28 @@ namespace Oblivion
         result.mType = definition->mType;
         result.mValue = definition->mValue;
         result.mWeight = definition->mQuestItem ? 0 : definition->mWeight;
+        float condition = 1.f;
         if (const float maximum = definition->mMaxCondition; maximum > 0)
-            result.mCondition = std::lround(100 * ref.getItemCondition(maximum) / maximum);
-        if (const auto* weapon = store.get<ESM4::Weapon>().search(id))
-            result.mDamage = weapon->mData.damage;
-        if (const auto* ammo = store.get<ESM4::Ammunition>().search(id))
-            result.mDamage = std::lround(ammo->mData.mDamage);
-        if (const auto* armor = store.get<ESM4::Armor>().search(id))
-            result.mArmor = armor->mData.armor / 100;
+        {
+            condition = ref.getItemCondition(maximum) / maximum;
+            result.mCondition = std::lround(100 * condition);
+        }
+        const auto* weapon = store.get<ESM4::Weapon>().search(id);
+        const auto* ammo = store.get<ESM4::Ammunition>().search(id);
+        const auto* armor = store.get<ESM4::Armor>().search(id);
+        const auto local = !ratings && (weapon || ammo || armor) ? playerItemRatings(world) : std::nullopt;
+        if (local)
+            ratings = &*local;
+        if (ratings)
+        {
+            if (weapon)
+                result.mDamage = ratings->damage(weapon->mData.type, weapon->mData.damage, condition);
+            else if (ammo && ammo->mData.mDamage >= 0 && ammo->mData.mDamage <= std::numeric_limits<std::uint16_t>::max())
+                result.mDamage = ratings->damage(ESM4::WeaponType::Bow, static_cast<std::uint16_t>(ammo->mData.mDamage), 1.f);
+            else if (armor)
+                result.mArmor = ratings->armor((armor->mGeneralFlags & ESM4::Armor::TES4_HeavyArmor) != 0,
+                    armor->mData.armor, condition);
+        }
         if (const auto* apparatus = store.get<ESM4::Apparatus>().search(id))
             result.mQuality = apparatus->mData.quality;
         return result;
@@ -283,7 +320,7 @@ namespace Oblivion
 
             const auto item = cls.isItem(ptr) ? Ui::itemDetails(world, ptr) : std::nullopt;
             field("hudinfo_value_text", item ? std::to_string(item->mValue) : "");
-            field("hudinfo_weight_text", item ? std::format("{:.3g}", item->mWeight) : "");
+            field("hudinfo_weight_text", item ? Ui::itemWeight(item->mWeight) : "");
             field("hudinfo_health_text", item && item->mCondition ? std::to_string(*item->mCondition) : "");
             field("hudinfo_damage_text", item && item->mDamage ? std::to_string(*item->mDamage) : "");
             field("hudinfo_armor_text", item && item->mArmor ? std::to_string(*item->mArmor) : "");

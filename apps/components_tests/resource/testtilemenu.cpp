@@ -4,6 +4,7 @@
 #include <games/oblivion/ui/faceoptions.hpp>
 #include <games/oblivion/ui/hudbrackets.hpp>
 #include <games/oblivion/ui/hudmeter.hpp>
+#include <games/oblivion/ui/itemratings.hpp>
 #include <games/oblivion/ui/magiccolumns.hpp>
 #include <games/oblivion/ui/menumodel.hpp>
 #include <games/oblivion/ui/sticknavigation.hpp>
@@ -24,6 +25,47 @@
 namespace
 {
     using Oblivion::Ui::TileMenu;
+
+    TEST(OblivionItemRatings, WeightUsesATenthWithoutTrailingZeroes)
+    {
+        EXPECT_EQ(Oblivion::Ui::itemWeight(.25f), "0.3");
+        EXPECT_EQ(Oblivion::Ui::itemWeight(.1f), "0.1");
+        EXPECT_EQ(Oblivion::Ui::itemWeight(22.f), "22");
+        EXPECT_EQ(Oblivion::Ui::itemWeight(0.f), "0");
+    }
+
+    TEST(OblivionItemRatings, SkillConditionAndWeaponTypeDetermineTheDisplayedColumns)
+    {
+        // Imperial in the starting cell. Compare the separate entries in
+        // the inventory with the same items after raising the relevant skills.
+        using namespace ESM4::WeaponType;
+        Oblivion::Ui::ItemRatings ratings{
+            { -20, .4f, 1.f, .5f, .5f, .2f, 1.5f, .5f, .5f, .75f, .5f },
+            { .35f, 1.f, 0.f, 1.f }, 40, 30, 50, 10, 10, 5, 15, 5 };
+        EXPECT_EQ(ratings.damage(BladeOneHand, 24, 1), 4);
+        EXPECT_EQ(ratings.damage(BluntTwoHand, 28, 1), 5);
+        EXPECT_EQ(ratings.damage(Bow, 20, 1), 2);
+        EXPECT_EQ(ratings.damage(Bow, 15, 1), 2);
+        EXPECT_EQ(ratings.damage(BladeOneHand, 5, 1), 1);
+        EXPECT_FALSE(ratings.damage(Staff, 0, 1));
+        EXPECT_EQ(ratings.armor(true, 1875, 1), 8);
+        EXPECT_EQ(ratings.armor(true, 750, 1), 3);
+        EXPECT_EQ(ratings.armor(false, 500, 1), 1);
+
+        ratings.mStrength = ratings.mAgility = ratings.mBlade = ratings.mMarksman = ratings.mHeavy = 100;
+        EXPECT_EQ(ratings.damage(BladeOneHand, 24, 1), 26);
+        EXPECT_EQ(ratings.damage(BladeOneHand, 24, .5f), 19);
+        EXPECT_EQ(ratings.damage(BluntTwoHand, 28, 1), 6);
+        EXPECT_EQ(ratings.damage(Bow, 20, 1), 21);
+        EXPECT_EQ(ratings.damage(Bow, 15, 1), 16);
+        EXPECT_EQ(ratings.armor(true, 1875, 1), 18);
+        EXPECT_EQ(ratings.armor(true, 1875, .75f), 14);
+        EXPECT_EQ(ratings.armor(false, 500, 1), 1);
+
+        ratings.mStrength = ratings.mLuck = 10;
+        ratings.mBlade = 1;
+        EXPECT_EQ(ratings.damage(BladeOneHand, 5, 1), 0);
+    }
 
     // Keep the default suite independent of proprietary content. Opt in by
     // pointing OBLIVION_UI_DATA at a local installation's Data directory.

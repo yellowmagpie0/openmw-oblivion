@@ -2,6 +2,7 @@
 #include "effectpopup.hpp"
 #include "exchange.hpp"
 #include "hotkeywheel.hpp"
+#include "itemratings.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
@@ -24,7 +25,7 @@ namespace Oblivion::Ui
 {
     using namespace MWGui;
 
-    ItemRow describeItem(const ItemStack& item, int sourceIndex, const VFS::Manager& vfs)
+    ItemRow describeItem(const ItemStack& item, int sourceIndex, const VFS::Manager& vfs, const ItemRatings* ratings)
     {
         const auto& ptr = item.mBase;
         const auto& cls = ptr.getClass();
@@ -37,7 +38,7 @@ namespace Oblivion::Ui
             row.mIcon = QuickKeyResources::inventoryIcon(icon, vfs).value();
 
         using Type = ESM4::InventoryItemType;
-        if (auto details = itemDetails(world, ptr))
+        if (auto details = itemDetails(world, ptr, ratings))
             row.mDetails = *details;
         else
         {
@@ -131,13 +132,14 @@ namespace Oblivion::Ui
                 if (mExchange)
                     mExchange->configure(*mView);
                 model->update();
+                const auto ratings = playerItemRatings(*MWBase::Environment::get().getWorld());
                 for (std::size_t i = 0; i < model->getItemCount(); ++i)
                 {
                     const auto stack = model->getItem(static_cast<int>(i));
                     if (!stack.mCount || stack.mBase.isEmpty()
                         || (!mOther && stack.mBase.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId))
                         continue;
-                    auto item = describeItem(stack, static_cast<int>(i), *mMenus.mVfs);
+                    auto item = describeItem(stack, static_cast<int>(i), *mMenus.mVfs, ratings ? &*ratings : nullptr);
                     if ((mTab == 1 || item.mTab == mTab) && (!mExchange || mExchange->offer(item, mOther)))
                         mItems.push_back(std::move(item));
                 }
@@ -208,8 +210,7 @@ namespace Oblivion::Ui
                 mView->set(tile, "user1", item.mName);
                 mView->set(tile, "user2", data.mValue);
                 // The original columns fit two fractional digits in the desktop fonts.
-                mView->set(tile, "user3", data.mWeight >= 100.f ? std::format("{:.0f}", data.mWeight)
-                    : std::format("{:.3g}", std::round(data.mWeight * 100.f) / 100.f));
+                mView->set(tile, "user3", itemWeight(data.mWeight));
                 mView->set(tile, "user4", data.mDamage ? std::to_string(*data.mDamage)
                     : data.mArmor ? std::to_string(*data.mArmor) : data.mQuality ? std::format("{:.3g}", *data.mQuality) : "");
                 mView->set(tile, "user5", data.mCondition ? std::to_string(*data.mCondition) : "");

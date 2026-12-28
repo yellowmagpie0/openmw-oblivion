@@ -31,7 +31,9 @@ namespace Oblivion::Ui
         std::optional<float> mQuality;
     };
 
-    std::optional<ItemDetails> itemDetails(const MWBase::World& world, const MWWorld::Ptr& ptr);
+    struct ItemRatings;
+    std::optional<ItemDetails> itemDetails(
+        const MWBase::World& world, const MWWorld::Ptr& ptr, const ItemRatings* ratings = nullptr);
 
     struct ItemStatus
     {

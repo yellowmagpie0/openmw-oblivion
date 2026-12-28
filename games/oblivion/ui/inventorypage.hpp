@@ -25,7 +25,8 @@ namespace Oblivion::Ui
         std::string mIcon;
     };
 
-    ItemRow describeItem(const MWGui::ItemStack& item, int sourceIndex, const VFS::Manager& vfs);
+    ItemRow describeItem(const MWGui::ItemStack& item, int sourceIndex, const VFS::Manager& vfs,
+        const ItemRatings* ratings = nullptr);
     std::string itemAmount(std::size_t count);
     std::unique_ptr<Panel> createInventoryPage(MyGUI::Widget& parent, MWGui::MenuFactory menus,
         MWGui::InventoryWindow& inventory, ExchangeWindow* exchange = nullptr);
