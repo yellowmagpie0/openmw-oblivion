@@ -42,12 +42,12 @@ namespace Oblivion::Ui
             BookLayout mBook;
             const VFS::Manager& mVfs;
             MyGUI::IntSize mPaper;
-            float mScale;
             int mLineHeight;
             bool mScroll;
             std::string mAlign;
             int mFace = 1;
-            MyGUI::Colour mColour = MyGUI::Colour::Black;
+            MyGUI::Colour mInk;
+            MyGUI::Colour mColour;
             std::vector<BookLayout::Run> mLine;
             float mWidth = 0;
             int mHeight = 0;
@@ -76,8 +76,10 @@ namespace Oblivion::Ui
                     run.mBounds.top = mBook.mHeight + height - run.mBounds.height;
                     mBook.mPages.back().push_back(std::move(run));
                 }
+                // Desktop books leave three logical pixels of leading after
+                // each row, including lines set in the larger script face.
                 if (!mLine.empty() || mBook.mHeight)
-                    mBook.mHeight += height;
+                    mBook.mHeight += height + 3;
                 mLine.clear();
                 mHeight = 0;
                 mWidth = 0;
@@ -86,14 +88,15 @@ namespace Oblivion::Ui
             void text(const std::string& source)
             {
                 auto* font = MyGUI::FontManager::getInstance().getByName(sMenuFonts[mFace - 1]);
-                const auto size = std::max(1, font->getDefaultHeight());
-                const int height = std::max(1, static_cast<int>(std::lround(mScale * size)));
+                const int height = std::max(1, font->getDefaultHeight());
                 const auto advance = [&](MyGUI::Char c) {
                     const auto* glyph = font->getGlyphInfo(c);
-                    return glyph ? glyph->advance * height / size : 0.f;
+                    // MyGUI's TextView adds the left bearing to the advance.
+                    // In particular the handwritten script has negative bearings.
+                    return glyph ? glyph->bearingX + glyph->advance : 0.f;
                 };
                 const auto content = MyGUI::UString(source).asUTF32();
-                const auto limit = std::max(1, mPaper.width - 2);
+                const auto limit = mPaper.width;
                 for (std::size_t i = 0; i < content.size(); ++i)
                 {
                     const auto c = content[i];
@@ -130,7 +133,7 @@ namespace Oblivion::Ui
                     run.mText.push_back(c);
                     mWidth += width;
                     run.mBounds.width = std::ceil(mWidth) - run.mBounds.left;
-                    mHeight = std::max(mHeight, height + height / 8);
+                    mHeight = std::max(mHeight, height);
                 }
             }
 
@@ -147,7 +150,9 @@ namespace Oblivion::Ui
                 const bool initial = src.view().starts_with("book/fancy_font/");
                 if (!initial)
                     flush();
-                const float factor = std::min({ mScale, float(mPaper.width) / width, float(mPaper.height) / height });
+                else if (mLine.empty() && mBook.mHeight)
+                    flush(true);
+                const float factor = std::min({ 1.f, float(mPaper.width) / width, float(mPaper.height) / height });
                 auto& run = mLine.emplace_back();
                 run.mImage = path.value();
                 run.mSource = { width, height };
@@ -160,12 +165,13 @@ namespace Oblivion::Ui
             }
 
         public:
-            Typesetter(const VFS::Manager& vfs, MyGUI::IntSize paper, float scale, int lineHeight, bool scroll)
+            Typesetter(const VFS::Manager& vfs, MyGUI::IntSize paper, int lineHeight, bool scroll, MyGUI::Colour ink)
                 : mVfs(vfs)
                 , mPaper(paper)
-                , mScale(scale)
                 , mLineHeight(lineHeight)
                 , mScroll(scroll)
+                , mInk(ink)
+                , mColour(ink)
             {
                 mBook.mPages.emplace_back();
             }
@@ -189,7 +195,7 @@ namespace Oblivion::Ui
                         if (parser.isClosingTag())
                         {
                             mFace = 1;
-                            mColour = MyGUI::Colour::Black;
+                            mColour = mInk;
                         }
                         mFace = std::clamp(number(attribute(attr, "face"), mFace), 1, int(std::size(sMenuFonts)));
                         if (const auto colour = attribute(attr, "color"); !colour.empty())
@@ -218,9 +224,21 @@ namespace Oblivion::Ui
     }
 
     BookLayout typesetBook(const VFS::Manager& vfs, const std::string& text, MyGUI::IntSize paper, float scale,
-        int lineHeight, bool scroll)
+        int lineHeight, bool scroll, MyGUI::Colour ink)
     {
-        return Typesetter(vfs, paper, scale, lineHeight, scroll).layout(text);
+        // Keep page breaks independent of resolution. Rounding the line height
+        // and advancing in screen pixels accumulates the rounding on every row.
+        const auto pixels = [scale](int size) { return static_cast<int>(std::lround(size * scale)); };
+        auto book = Typesetter(vfs, paper, lineHeight, scroll, ink).layout(text);
+        book.mHeight = pixels(book.mHeight);
+        for (auto& page : book.mPages)
+            for (auto& run : page)
+            {
+                auto& bounds = run.mBounds;
+                bounds = { pixels(bounds.left), pixels(bounds.top), std::max(1, pixels(bounds.width)),
+                    std::max(1, pixels(bounds.height)) };
+            }
+        return book;
     }
 
     void BookLayout::draw(MyGUI::Widget& sheet, std::size_t page) const

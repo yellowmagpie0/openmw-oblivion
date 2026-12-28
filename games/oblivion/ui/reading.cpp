@@ -61,20 +61,38 @@ namespace Oblivion::Ui
             MyGUI::IntCoord paper(int i)
             {
                 const auto tile = mScroll ? "book_scroll_window" : i == 0 ? "book_page_1_window" : "book_page_2";
+                const auto text = mScroll ? "book_scroll_text" : i == 0 ? "book_page_1_text" : "book_page_2_text";
                 auto bounds = mView->bounds(tile);
-                const int indent = std::lround(mView->scale() * (mScroll ? 10 : 0));
-                const int top = std::lround(mView->scale() * (mScroll ? 0 : 16));
-                bounds.left += indent;
-                bounds.top += top;
-                bounds.width = std::max(1, bounds.width - indent * 2);
-                bounds.height = std::max(1, bounds.height - top);
+                const auto pixels = [&](const char* trait) {
+                    return static_cast<int>(std::lround(mView->number(text, trait) * mView->scale()));
+                };
+                bounds.left += pixels("x");
+                if (!mScroll)
+                    bounds.top += pixels("y");
+                if (const int width = pixels("wrapwidth"); width > 0)
+                    bounds.width = width;
+                // The page window is shorter than the printed page. Its text
+                // tile supplies the actual pagination limit below the header.
+                if (const int limit = pixels("wraplimit"); limit > 0)
+                    bounds.height = limit;
                 return bounds;
             }
 
             void typeset(const ESM4::Book& book)
             {
-                mLine = std::max(1, static_cast<int>(std::lround(mView->number("bookmenu", "user7") * mView->scale())));
-                mLayout = typesetBook(*mMenus.mVfs, book.mText, mPaperSize, mView->scale(), mLine, mScroll);
+                const auto ink = mScroll ? "book_scroll_text" : "book_page_1_num";
+                const auto channel = [&](const char* trait) { return mView->number(ink, trait) / 255.f; };
+                const MyGUI::Colour colour(channel("red"), channel("green"), channel("blue"));
+                const int line = std::max(1, static_cast<int>(std::lround(mView->number("bookmenu", "user7"))));
+                mLine = std::max(1, static_cast<int>(std::lround(line * mView->scale())));
+                const auto text = mScroll ? "book_scroll_text" : "book_page_1_text";
+                const auto logical = [&](const char* trait, int fallback) {
+                    const auto size = mView->number(text, trait);
+                    return std::max(1, static_cast<int>(std::lround(size > 0 ? size : fallback / mView->scale())));
+                };
+                const MyGUI::IntSize page(
+                    logical("wrapwidth", mPaperSize.width), logical("wraplimit", mPaperSize.height));
+                mLayout = typesetBook(*mMenus.mVfs, book.mText, page, mView->scale(), line, mScroll, colour);
                 if (mScroll)
                 {
                     mLayout.draw(*mSheets[0], 0);

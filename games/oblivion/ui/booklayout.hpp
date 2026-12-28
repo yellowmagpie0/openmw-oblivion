@@ -39,6 +39,8 @@ namespace Oblivion::Ui
         void draw(MyGUI::Widget& sheet, std::size_t page) const;
     };
 
+    // Use the text tile's dimensions in menu units for pagination. The
+    // returned coordinates, including the scroll height, are in screen pixels.
     BookLayout typesetBook(const VFS::Manager& vfs, const std::string& text, MyGUI::IntSize paper, float scale,
-        int lineHeight, bool scroll);
+        int lineHeight, bool scroll, MyGUI::Colour ink);
 }
