@@ -1,6 +1,7 @@
 #include "mappage.hpp"
 #include "calendartext.hpp"
 #include "oblivionjournalwindow.hpp"
+#include "recordlabels.hpp"
 #include "windows.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -89,6 +90,21 @@ namespace Oblivion::Ui
 
             static std::string entry(int i) { return "quest" + std::to_string(i); }
 
+            std::string heading() const
+            {
+                auto& world = *MWBase::Environment::get().getWorld();
+                if (mTab <= 2)
+                    return std::string(world.getCellName());
+                const RecordLabels words{ world.getStore() };
+                const auto title = mTab == 3 ? recordWord(mView->string("_activeeffects"), "Active")
+                    : mTab == 4 ? words.book(0x831b0, "Current") : words.reply(0x2acbf, "Completed");
+                const auto noun = mTab == 3 ? recordWord(mView->string("_questadded"), "Quest")
+                                            : words.book(0x2456f, "Quests");
+                if (title.empty() || noun.empty())
+                    return mView->string("_questtitlename");
+                return title + " " + noun;
+            }
+
             void add(const Quest& quest, const MWWorld::OblivionJournalStep* step)
             {
                 std::string text = step ? step->mText : std::string{};
@@ -166,6 +182,7 @@ namespace Oblivion::Ui
                     mMap.closeMapPage();
                 mTab = (tab + 4) % 5 + 1;
                 mDetail = detail;
+                mView->set("mapmenu", "user1", heading());
                 mView->set("map_background", "user0", mTab);
                 mView->set("map_world_icon_paper", "visible", 1);
                 fillJournal();
@@ -339,8 +356,8 @@ namespace Oblivion::Ui
                 auto& world = *MWBase::Environment::get().getWorld();
                 const bool shortcut = MWBase::Environment::get().getWindowManager()->getMode() == GM_Journal;
                 const auto date = world.getTimeManager()->getEpochTimeStamp();
-                mView->set("mapmenu", "user1", std::string(world.getCellName()));
-                mView->set("mapmenu", "user2", journalDate(world.getStore(), date));
+                const auto& store = world.getStore();
+                mView->set("mapmenu", "user2", calendarDate(store, date) + " " + gameTime(store, date));
                 mQuests = MWWorld::getOblivionJournal(world);
                 const auto objective = mJournal.refreshObjective();
                 mCurrent = objective ? objective->mQuest : mJournal.tracked();

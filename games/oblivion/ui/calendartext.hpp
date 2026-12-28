@@ -19,6 +19,8 @@ namespace MWWorld
 namespace Oblivion::Ui
 {
     std::string journalDate(const MWWorld::ESMStore& store, const ESM::EpochTimeStamp& date);
+    std::string calendarDate(const MWWorld::ESMStore& store, const ESM::EpochTimeStamp& date);
+    std::string gameTime(const MWWorld::ESMStore& store, const ESM::EpochTimeStamp& date);
 
     // A day in the journal has the same ordinal as the last digit,
     // except for days 11 to 13. The dated books supply the four forms.

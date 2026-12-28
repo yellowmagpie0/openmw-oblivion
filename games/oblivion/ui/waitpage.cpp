@@ -119,12 +119,6 @@ namespace Oblivion::Ui
                 const auto date = world->getTimeManager()->getEpochTimeStamp();
                 // Use the same day counter as the game's GetDayOfWeek command.
                 const auto day = static_cast<unsigned>(world->getTimeStamp().getDay()) % 7;
-                const auto month = monthName(store, date.mMonth);
-                const int minutes = static_cast<int>(date.mGameHour * 60);
-                const auto* orders = findBook(store, 0x301ad);
-                const auto* journal = findBook(store, 0x7f3e7);
-                const auto era = journal ? eraPrefix(journal->mText) : std::string_view();
-                const auto time = clockTime(minutes, orders ? std::string_view(orders->mText) : std::string_view());
                 mView->set("sleepwaitmenu", "user0", mWait.usesBed() ? 2 : 1);
                 // This panel survives closing. Release the Wait override so
                 // the bed action uses the installed Rest button again.
@@ -134,10 +128,8 @@ namespace Oblivion::Ui
                     mView->set("sleep_button_sleep_wait", "user0",
                         waitLabel(mView->string("_rest"), mView->string("_saveonrest"), mView->string("_saveonwait")));
                 mView->set("sleep_scroll_disable", "target", mBusy ? 2 : 1);
-                mView->set("game_info_1", "string", std::format("{} {}", weekday(store, day), time));
-                mView->set("game_info_2", "string", month.empty()
-                    ? std::format("{}/{}/{}", date.mDay, date.mMonth + 1, date.mYear)
-                    : std::format("{} {}, {}{}", month, date.mDay, era, date.mYear));
+                mView->set("game_info_1", "string", std::format("{} {}", weekday(store, day), gameTime(store, date)));
+                mView->set("game_info_2", "string", calendarDate(store, date));
                 NumberPanel::redraw();
             }
         };
@@ -186,6 +178,23 @@ namespace Oblivion::Ui
 
             std::string_view getWindowIdForLua() const override { return mWait.getWindowIdForLua(); }
         };
+    }
+
+    std::string gameTime(const MWWorld::ESMStore& store, const ESM::EpochTimeStamp& date)
+    {
+        const auto* orders = findBook(store, 0x301ad);
+        return clockTime(static_cast<int>(date.mGameHour * 60),
+            orders ? std::string_view(orders->mText) : std::string_view());
+    }
+
+    std::string calendarDate(const MWWorld::ESMStore& store, const ESM::EpochTimeStamp& date)
+    {
+        const auto month = monthName(store, date.mMonth);
+        if (month.empty())
+            return std::format("{}/{}/{}", date.mDay, date.mMonth + 1, date.mYear);
+        const auto* journal = findBook(store, 0x7f3e7);
+        const auto era = journal ? eraPrefix(journal->mText) : std::string_view{};
+        return std::format("{} {}, {}{}", month, date.mDay, era, date.mYear);
     }
 
     std::string journalDate(const MWWorld::ESMStore& store, const ESM::EpochTimeStamp& date)

@@ -57,7 +57,8 @@ namespace Oblivion::Ui
             {
                 if (!mPage || !mPreview->getVisible())
                     return;
-                constexpr std::array<std::string_view, 3> names{ "stat_background", "inv_background", "magic_background" };
+                constexpr std::array<std::string_view, 4> names{ "stat_background", "inv_background",
+                    "magic_background", "map_background" };
                 const auto size = mMainWidget->getSize();
                 const auto edge = mPage->view().bounds(names.at(mIndex)).right();
                 // The pose is rendered into a square, centred in the space
@@ -161,14 +162,14 @@ namespace Oblivion::Ui
                 {
                     mPage->setWheel(canAssign() ? mWheel.get() : nullptr);
                     mPage->open();
-                    if (sPages[mIndex] != GW_Map)
-                    {
-                        mPreview->setVisible(true);
-                        positionPreview();
-                        mInventory.showPreview(mPreview);
-                        framePreview();
-                        mInventory.rotatePreview(mAngle);
-                    }
+                    // The map's second sheet overlaps the character. Keep
+                    // the preview behind it and give the map all pan input.
+                    mPreview->setNeedMouseFocus(sPages[mIndex] != GW_Map);
+                    mPreview->setVisible(true);
+                    positionPreview();
+                    mInventory.showPreview(mPreview);
+                    framePreview();
+                    mInventory.rotatePreview(mAngle);
                 }
             }
 
@@ -342,7 +343,7 @@ namespace Oblivion::Ui
                 }
                 if (const auto move = mStick.move(x, y, dt); move != SDL_CONTROLLER_BUTTON_INVALID)
                     mPage->controller(move);
-                if (!mPreview->getVisible())
+                if (!mPreview->getVisible() || sPages[mIndex] == GW_Map)
                     return;
                 const auto axis = [&](SDL_GameControllerAxis id) {
                     const float value = input->getControllerAxisValue(id);

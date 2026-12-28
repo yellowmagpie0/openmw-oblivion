@@ -1122,6 +1122,14 @@ def inspect_focus(folder: Path, profile: str) -> dict:
         report[page] = [round(x, 2) for x in changes]
 
     report["local-map"] = _check_local_map(crop)
+    # Both map pages show the cell. The journal replaces the cell name
+    # with a separate heading for each of its three tabs.
+    titles = [crop(f"map-{i}", (95, 198, 660, 240)) for i in range(1, 6)]
+    shared = _difference(titles[0], titles[1])
+    headings = [_difference(a, b) for i, a in enumerate(titles[1:]) for b in titles[i + 2:]]
+    if shared > 2 or min(headings) < 4:
+        raise ValueError(f"Unexpected map and journal headings {shared}, {headings}")
+    report["map-headings"] = [round(x, 2) for x in (shared, *headings)]
     local = (452, 406, 778, 626)
     atlas = (296, 332, 935, 646)
     for name, reference, box in (("local-near", "local-far", local), ("local-again", "local-far", local),
