@@ -65,7 +65,8 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertEqual(actions[-1]["value"], "Return")
         self.assertEqual(actions[-1]["type"], "key_down")
         self.assertNotIn("command", {a["type"] for a in walk(actions)})
-        for saved in ("title", "new", "create", "tutorial", "birth", "warrior", "outdoors", "outside-stats"):
+        for saved in ("title", "new", "create", "character-name", "confirm-race", "tutorial", "birth", "warrior",
+                      "outdoors", "outside-stats"):
             self.assertIn(saved + ".png", {a.get("name") for a in actions})
         for diagnostic in ("text overlap", "text overflow", "missing image"):
             self.assertIn("TES4 UI " + diagnostic, self.course_data["forbidden_log"])

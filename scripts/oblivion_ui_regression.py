@@ -173,6 +173,9 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         click(506, 805)
         snap("appearance")
         click(506, 805)
+        snap("race-confirm")
+        key("Down")
+        key("Return")
         wait("M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + " stage=10")
         snap("quest", 1.2)
         key("Escape" if profile == "scaled" else "Return")
@@ -552,7 +555,11 @@ def build_editor_scenario(profile: str) -> dict:
     press("x b b dpad_down a", "tone-options")
     press("a", "skin")
     press("dpad_right", "flushed")
-    press("x b b dpad_down dpad_down a", "random")
+    press("x b b dpad_down dpad_down a", "random-question")
+    press("b", "random-declined")
+    press("a dpad_down a", "random")
+    press("dpad_down a", "reset-question")
+    press("b", "reset-declined")
     press("x", "restored-face")
     press("b dpad_down dpad_down a", "hair")
     press("dpad_right", "style")
@@ -576,7 +583,8 @@ def build_editor_scenario(profile: str) -> dict:
 def build_naming_scenario(profile: str) -> dict:
     """Cancel an edit, reopen it and finish character creation using the controller."""
     run, actions, press = _editor_start(profile)
-    press("y", "initial")
+    press("b", "empty-name")
+    press("a y", "initial")
     press("dpad_down y leftshoulder rightshoulder dpad_down", "draft")
     press("b", "cancelled")
     press("y", "restored")
@@ -585,7 +593,9 @@ def build_naming_scenario(profile: str) -> dict:
     press("dpad_up dpad_right dpad_up dpad_down dpad_down dpad_right dpad_up", "edited")
     press("dpad_left y", "capital")
     press("y dpad_right a", "accepted")
-    press("b")
+    press("b", "race-question")
+    press("b", "race-declined")
+    press("b dpad_down a")
     stage = "M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + r" stage=10\b"
     actions.append(_require_log(stage))
     press("", "notice", 1)
@@ -821,6 +831,7 @@ def inspect_editor(folder: Path, profile: str) -> dict:
             raise ValueError(f"{b} left the preview unchanged")
         report[b] = round(delta, 3)
     for original, restored in (("face", "restored-age"), ("face", "restored-face"),
+                               ("face", "random-declined"), ("random", "reset-declined"),
                                ("hair", "restored-hair"), ("male-0", "front")):
         match(original, restored)
     return report

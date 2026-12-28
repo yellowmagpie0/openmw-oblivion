@@ -102,9 +102,16 @@ def title_start():
             opening.append(action)
     else:
         raise ValueError("Missing intro handoff")
+    # Name the new Imperial through the controller editor. Confirm the
+    # character separately, after closing the name field.
+    name = [button("y"), sleep(1)]
+    for direction in ("up", "right", "up", "down", "down", "right", "up"):
+        name.extend([button("dpad_" + direction), sleep(.35)])
     return [
-        *opening, wait("M11 player assembled: sex=male view=third parts=9"), sleep(2), snap("create"),
-        button("b"), wait(TUTORIAL + "10"), sleep(.7), snap("tutorial"), key("Return"),
+        *opening, wait("M11 player assembled: sex=male view=third parts=9"), sleep(2),
+        {**snap("create"), "minimum_mean": .24, "wait_for_image_seconds": 45, "abort_on_failure": True},
+        *name, snap("character-name"), button("a"), sleep(.8), button("b"), sleep(.8), snap("confirm-race"),
+        button("dpad_down"), sleep(.5), button("a"), wait(TUTORIAL + "10"), sleep(.7), snap("tutorial"), key("Return"),
         wait("'Autosave' is saved"),
         # Adjust the difficulty through Gameplay. Combat and quest scripts run
         # normally while leaving time for the software renderer to deliver input.

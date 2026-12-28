@@ -189,7 +189,8 @@ class OblivionUiReplayTest(unittest.TestCase):
         values.update({"face": 0, "hair": 0, "male-wrap": 0, "female-wrap": 50, "restored-hair": 0,
                        "restored-age": 0, "restored-face": 0, "front": 0, "aged": 4, "style": 8, "rotated": 12,
                        "random": 6, "features": 0, "feature": 1, "complexion": 0, "tone": 2,
-                       "skin": 0, "flushed": 4, "custom-colour": 2, "restored-colour": 0})
+                       "skin": 0, "flushed": 4, "custom-colour": 2, "restored-colour": 0,
+                       "random-declined": 0, "reset-declined": 6})
         values.update({f"colour-{i}": (i + 1) * 3 for i in range(15)})
         values["colour-15"] = 0
 
@@ -203,7 +204,8 @@ class OblivionUiReplayTest(unittest.TestCase):
             ui.inspect_editor(Path(), "wide")
             for name, value in (("female-4", 65), ("male-wrap", 40), ("female-2", 10),
                                 ("bonuses-2", 20), ("bonuses-1", 100), ("feature", 0), ("restored-age", 4),
-                                ("colour-0", 6), ("flushed", 0), ("custom-colour", 0), ("restored-colour", 4)):
+                                ("colour-0", 6), ("flushed", 0), ("custom-colour", 0), ("restored-colour", 4),
+                                ("random-declined", 3), ("reset-declined", 0)):
                 with self.subTest(name=name), mock.patch.dict(values, {name: value}), self.assertRaises(ValueError):
                     ui.inspect_editor(Path(), "wide")
 
@@ -219,7 +221,8 @@ class OblivionUiReplayTest(unittest.TestCase):
             screenshots = [a for a in actions if a["type"] == "screenshot"]
             self.assertTrue(all(a["capture"] == "xvfb" for a in screenshots))
             self.assertEqual([a["name"] for a in screenshots], [s + ".png" for s in (
-                "race", "initial", "draft", "cancelled", "restored", "edited", "capital", "accepted", "notice", "hud")])
+                "race", "empty-name", "initial", "draft", "cancelled", "restored", "edited", "capital", "accepted",
+                "race-question", "race-declined", "notice", "hud")])
             self.assertIn("'Autosave' is saved", run["expected_log"])
 
     def test_controller_name_checks_require_changes_and_cancel_restoration(self):
