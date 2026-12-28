@@ -75,6 +75,12 @@ namespace Oblivion::Ui
                 // tile supplies the actual pagination limit below the header.
                 if (const int limit = pixels("wraplimit"); limit > 0)
                     bounds.height = limit;
+                if (mScroll)
+                {
+                    const int bottom = mView->bounds("book_scroll_roller").top;
+                    if (bottom > bounds.top)
+                        bounds.height = std::min(bounds.height, bottom - bounds.top);
+                }
                 return bounds;
             }
 
@@ -84,7 +90,8 @@ namespace Oblivion::Ui
                 const auto channel = [&](const char* trait) { return mView->number(ink, trait) / 255.f; };
                 const MyGUI::Colour colour(channel("red"), channel("green"), channel("blue"));
                 const int line = std::max(1, static_cast<int>(std::lround(mView->number("bookmenu", "user7"))));
-                mLine = std::max(1, static_cast<int>(std::lround(line * mView->scale())));
+                const auto step = mView->number("book_scroll_bar", "user3");
+                mLine = std::max(1, static_cast<int>(std::lround((step > 0 ? step : line) * mView->scale())));
                 const auto text = mScroll ? "book_scroll_text" : "book_page_1_text";
                 const auto logical = [&](const char* trait, int fallback) {
                     const auto size = mView->number(text, trait);
@@ -96,7 +103,9 @@ namespace Oblivion::Ui
                 if (mScroll)
                 {
                     mLayout.draw(*mSheets[0], 0);
-                    mLast = std::max(0, mLayout.mHeight - mPaperSize.height);
+                    // Keep a final scroll step clear above the roller. The
+                    // script font's descenders extend below its baseline.
+                    mLast = std::max(0, mLayout.mHeight + mLine - mPaperSize.height);
                 }
                 else
                 {
