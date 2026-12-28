@@ -80,7 +80,7 @@ namespace Oblivion::Ui
                 if (it != mChoices.end())
                     mChoices.erase(it);
                 else if (ready())
-                    mChoices.back() = row.mId;
+                    return;
                 else
                     mChoices.push_back(row.mId);
                 redraw();
@@ -166,7 +166,7 @@ namespace Oblivion::Ui
                     mView->set(tile(i), "user1", row.mGain > 1 && !chosen ? 2 : 1);
                     mView->set(tile(i), "user2", mRules.mMultiplier + std::to_string(row.mGain));
                     mView->set(tile(i), "user3", row.mBase + (chosen ? row.mGain : 0));
-                    mView->set(tile(i), "user6", row.mGain > 0 ? 2 : 1);
+                    mView->set(tile(i), "user6", row.mGain > 0 && (chosen || !ready()) ? 2 : 1);
                 }
                 mView->set("levelupmenu", "user1", ready() ? 2 : 1);
                 Panel::redraw();
