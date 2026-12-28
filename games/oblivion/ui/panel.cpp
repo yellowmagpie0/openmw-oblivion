@@ -201,7 +201,13 @@ namespace Oblivion::Ui
             mView->set(mScrollbar, "user5", mTop);
             mView->set(mScrollbar, "user7", mTop);
             mView->set(mScrollbar, "user8", mRows);
-            mView->set(mScrollbar, "visible", last > 0 ? 2 : 1);
+            // The floating scrollbar prefab lets a menu keep the arrows on
+            // a short list. Dialogue sets user10 to &false; (1). An unset
+            // trait on the regular scrollbar reads as zero.
+            const bool keep = mView->number(mScrollbar, "user10") == 1;
+            mView->set(mScrollbar, "visible", last > 0 || keep ? 2 : 1);
+            if (keep)
+                mView->set(mScrollbar + "/vertical_scroll_marker", "visible", last > 0 ? 2 : 1);
         }
         int headings = 0;
         int end = mTop;

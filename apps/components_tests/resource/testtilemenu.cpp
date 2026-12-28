@@ -685,6 +685,28 @@ namespace
         }
     }
 
+    TEST_P(InstalledOblivionMenus, DialogueKeepsItsFloatingArrowsForShortTopicLists)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu menu(manager, "menus/dialog/dialog_menu.xml");
+        const auto* bar = menu.find("dialog_scroll_bar");
+        ASSERT_NE(bar, nullptr);
+        menu.set("dialog_scroll_bar", "user2", 0);
+        menu.set("dialog_scroll_bar", "visible", 2);
+        menu.layout(1280, 960);
+        EXPECT_EQ(menu.number(*bar, "user10"), 1);
+        EXPECT_GT(menu.number(*bar, "height"), 0);
+        for (const auto* arrow : { "vertical_scroll_top", "vertical_scroll_bottom", "vertical_scroll_marker" })
+        {
+            const auto* part = menu.find(std::string("dialog_scroll_bar/") + arrow);
+            ASSERT_NE(part, nullptr) << arrow;
+            EXPECT_FALSE(menu.value(*part, "filename").empty()) << arrow;
+            EXPECT_TRUE(std::isfinite(menu.number(*part, "y"))) << arrow;
+        }
+    }
+
     TEST_P(InstalledOblivionMenus, DialogueShortcutNamesTheFocusedServiceAndClearsForTopics)
     {
         VFS::Manager manager;
