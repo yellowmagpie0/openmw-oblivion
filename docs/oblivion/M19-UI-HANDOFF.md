@@ -37,6 +37,10 @@ cycles through digits, punctuation and letters. X deletes the selection
 or the previous character. A accepts, B cancels where allowed. The same
 field accepts keyboard input. The controller alphabet is Latin A–Z.
 
+Selecting a current quest opens Active Quest. Choose Map to show its
+destination. Backspace or controller B returns to the selected row.
+Select a completed quest to browse its history and use Back to return.
+
 The selected game session installs the menu factory, fonts and input
 rules. Keep game-specific code in [the UI directory](../../games/oblivion/ui/).
 The game supplies the XML, prefab programs, strings, fonts, images, models,
@@ -107,8 +111,8 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 ## Current checkpoint
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the matched test
-inventories, 24 base scenarios and five Morrowind recordings for `pc52`.
-The earlier `pc51` passed the add-on sweep and sanitizer checks. The combined
+inventories, 24 base scenarios, 27 add-on scenarios and five Morrowind
+recordings for `pc52`. The combined
 base and service logs reached each visible layout in each profile.
 Repeat those checks on the current build. For the service replay,
 acknowledge the quest notice after class confirmation before reading a

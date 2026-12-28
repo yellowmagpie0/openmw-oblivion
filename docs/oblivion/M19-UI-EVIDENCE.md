@@ -4,6 +4,43 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Title, journal and message boxes
+
+`dlc694` passed 27 scenarios on `pc52` with the ten installed add-ons.
+`saneng694` passed the exact 2,567-test engine inventory at `963dab47bd`
+with ASan, leak detection and UBSan. The following UI checks used
+private development executables and isolated profiles.
+
+* `native736` launched without saves. `native743` continued from a copy
+  of its first autosave, later deleted that copy and returned to the
+  five-button title. Both runs preserved the original inputs. `r740`,
+  `r741b` and `r741s` checked the empty list at the three display sizes.
+  `r748b` deleted the only slot, displayed the deletion receipt and
+  empty row, returned to the title and opened New. The source quicksave
+  digest was unchanged.
+* The gold arrow measured 31 pixels across in `native480/local480`.
+  `r738`, `r738b` and `r738c` measured 31, 31 and 34. Unexplored paper
+  matched the local map texture. Checks rejected the earlier journal
+  background and the earlier 20-pixel arrow. In `native743`, selecting
+  a current quest opened Active Quest. Completed quests used Back.
+  Its initial autosave reported Tutorial stage 10 with no journal row.
+  After setting stage 15 it listed that note. Keep that specific
+  autosave separate from testing the first live journal or a quicksave.
+  In `r747`, `r747b` and `r747c`, Enter opened Active Quest from Current
+  Quests and Backspace returned to the list. Both header crops matched
+  the directly opened tabs at all three sizes.
+* `r745` read 1,241 MessageBox calls (725 distinct prompt and choice
+  combinations) from installed script sources including the add-ons.
+  It created an interactive box for each, rendered it at the six sizes
+  below, navigated the choices and checked the last button's return
+  index. All 7,446 layouts fit the display with no text or image
+  diagnostics. The tallest used 55% of the screen. Live prompts
+  included the longest vampire dream and the nine-way Knights relic
+  exchange. This uses literal script strings before variable expansion.
+* `r732e` targeted a living rat in the prison. Its name was visible and
+  neither normal nor direct activation opened dialogue. Activating the
+  dead rat opened the loot window.
+
 ## Notifications, theft, equipment and options
 
 `pc52` passed all 24 base scenarios in `replay694`. With service and
