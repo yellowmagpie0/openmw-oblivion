@@ -83,6 +83,7 @@ namespace MWWorld
         void startNewGame();
         // Full script phase including bound equipment and queued death callbacks.
         void runPhase(double secondsPassed);
+        void dispatchBlockingMenu(int menu);
         void update(double secondsPassed);
         void dispatchDeathEvents();
         void usePrisonBed(const Ptr& bed);
@@ -375,9 +376,10 @@ namespace MWWorld
         void executeScheduledEvent(const ScheduledEvent& event);
         bool consumeInstantScriptEffect(const Ptr& item, const Ptr& actor, const ESM4::SpellEffect& effect,
             std::uint32_t visual);
+        void dispatchQuestScripts(std::string_view event, int menuOnly = 0);
         bool execute(const std::shared_ptr<const ObScript::Program>& program, const ESM::FormKey& instance,
             const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference = {},
-            const ESM::FormKey& filter = {}, std::vector<ObScript::Value>* transientLocals = nullptr);
+            const ESM::FormKey& filter = {}, std::vector<ObScript::Value>* transientLocals = nullptr, int menuOnly = 0);
         Instance& instanceFor(const ObScript::Program& program, const ESM::FormKey& context);
         std::shared_ptr<const ObScript::Program> scriptFor(const Ptr& ptr) const;
         std::shared_ptr<const ObScript::Program> levelledPlacementScript(const ESM::FormKey& key) const;

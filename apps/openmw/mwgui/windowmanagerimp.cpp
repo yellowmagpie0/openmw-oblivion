@@ -1075,7 +1075,23 @@ namespace MWGui
         {
             dialog.setVisible(true);
             updateVisible();
-            runBlockingModal(pending, [&](float dt) { dialog.onFrame(dt); });
+            runBlockingModal(pending, [&](float dt) {
+                auto& boxes = *mRuntime->mMessageBoxManager;
+                if (boxes.showNextNotification())
+                    updateVisible();
+                if (boxes.isInteractiveMessageBox())
+                {
+                    // Freeze the underlying interaction until the tutorial
+                    // releases focus, including on the dismissal frame.
+                    if (!mRuntime->mCurrentModals.empty())
+                        mRuntime->mCurrentModals.back()->onFrame(dt);
+                    boxes.onFrame(dt);
+                    if (!boxes.isInteractiveMessageBox())
+                        updateVisible();
+                }
+                else
+                    dialog.onFrame(dt);
+            });
         }
         catch (...)
         {

@@ -1442,7 +1442,7 @@ namespace MWWorld
     bool OblivionScriptManager::execute(const std::shared_ptr<const ObScript::Program>& program,
         const ESM::FormKey& instanceKey, const ESM::FormKey& self, std::string_view event,
         const ESM::FormKey& actionReference, const ESM::FormKey& filter,
-        std::vector<ObScript::Value>* transientLocals)
+        std::vector<ObScript::Value>* transientLocals, int menuOnly)
     {
         requireMutableRuntime();
         if (!program)
@@ -1460,6 +1460,8 @@ namespace MWWorld
             return false;
         }
         const auto matchesEvent = [&](const ObScript::EntryPoint& entry) {
+            if (menuOnly && entry.mRuntimeArguments.empty())
+                return false;
             return Misc::StringUtils::ciEqual(oblivionEventName(entry.mEvent), requested)
                 || (entry.mEvent == "__stray" && requested == "__result");
         };
@@ -1483,6 +1485,7 @@ namespace MWWorld
                 const auto parsed = std::from_chars(token.data(), token.data() + token.size(), menu);
                 auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
                 matches = parsed.ec == std::errc{} && parsed.ptr == token.data() + token.size() && windows
+                    && (!menuOnly || menu == menuOnly)
                     && !windows->isInteractiveMessageBoxActive()
                     && Oblivion::queryMenuMode(*windows, menu).value_or(false);
             }

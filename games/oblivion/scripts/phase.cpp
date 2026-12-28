@@ -43,6 +43,25 @@ namespace MWWorld
         dispatchDeathEvents();
     }
 
+    void OblivionScriptManager::dispatchBlockingMenu(int menu)
+    {
+        // A blocking window opens inside another action. Only run quest
+        // entries subscribed to that number, never a second full update.
+        if (menu > 0)
+            dispatchQuestScripts("menumode", menu);
+    }
+
+    void OblivionScriptManager::dispatchQuestScripts(std::string_view event, int menuOnly)
+    {
+        for (const auto& [questKey, scriptKey] : mQuestScripts)
+        {
+            const auto quest = mQuests.find(questKey);
+            const auto program = mScripts.find(scriptKey);
+            if (quest != mQuests.end() && quest->second.mRunning && program != mScripts.end())
+                execute(program->second, questKey, questKey, event, {}, {}, nullptr, menuOnly);
+        }
+    }
+
     void OblivionScriptManager::dispatchDeathEvents()
     {
         if (mWorld.runtimeStorage()->mDispatchingOblivionDeathEvents)
@@ -304,13 +323,7 @@ namespace MWWorld
             }
         }
         // Object scripts publish their targets before quest scripts inspect them.
-        for (const auto& [questKey, scriptKey] : mQuestScripts)
-        {
-            const auto quest = mQuests.find(questKey);
-            const auto program = mScripts.find(scriptKey);
-            if (quest != mQuests.end() && quest->second.mRunning && program != mScripts.end())
-                execute(program->second, questKey, questKey, frameEvent);
-        }
+        dispatchQuestScripts(frameEvent);
 
         const Ptr player = mWorld.getPlayerPtr();
         if (!player.isEmpty())

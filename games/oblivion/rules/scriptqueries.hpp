@@ -9,6 +9,7 @@ namespace ESM4::ScriptQuery
     inline constexpr int StatsMenu = 1003;
     inline constexpr int DialogueMenu = 1009;
     inline constexpr int SleepWaitMenu = 1012;
+    inline constexpr int LockpickMenu = 1014;
     inline constexpr int MagicMenu = 1022;
     inline constexpr int MapMenu = 1023;
     inline constexpr int ClassMenu = 1030;

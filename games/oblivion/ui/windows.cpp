@@ -57,6 +57,8 @@ namespace Oblivion
             case PersuasionMenu: return windows.containsMode(GM_Persuasion);
             case RaceMenu: return windows.containsMode(GM_Race);
             case SleepWaitMenu: return windows.containsMode(GM_Rest);
+            case LockpickMenu:
+                return dynamic_cast<OblivionLockpickDialog*>(windows.getActiveControllerWindow()) != nullptr;
             case AlchemyMenu: return windows.containsMode(GM_Alchemy);
             case ClassMenu:
                 return windows.containsMode(GM_Class) || windows.containsMode(GM_ClassGenerate)
@@ -478,8 +480,8 @@ namespace Oblivion
 
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows)
     {
-        MWWorld::Game::setLockpickPrompt(world, [&windows](const MWWorld::LockpickRequest& request) {
-            MWGui::OblivionLockpickDialog dialog(request);
+        MWWorld::Game::setLockpickPrompt(world, [&world, &windows](const MWWorld::LockpickRequest& request) {
+            MWGui::OblivionLockpickDialog dialog(world, request);
             windows.showBlockingModal(dialog, [&] { return !dialog.result(); });
             return dialog.result().value_or(MWWorld::LockpickResult{});
         });

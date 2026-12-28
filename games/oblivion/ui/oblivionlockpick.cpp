@@ -7,7 +7,10 @@
 #include "tileview.hpp"
 
 #include <games/oblivion/audio/menusound.hpp>
+#include <games/oblivion/rules/scriptqueries.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/resource/resourcesystem.hpp>
 
 #include <bit>
@@ -326,11 +329,22 @@ namespace Oblivion::Ui
 
 namespace MWGui
 {
-    OblivionLockpickDialog::OblivionLockpickDialog(const MWWorld::LockpickRequest& request)
+    OblivionLockpickDialog::OblivionLockpickDialog(MWWorld::World& world, const MWWorld::LockpickRequest& request)
+        : mWorld(world)
     {
         const auto* vfs = MWBase::Environment::get().getResourceSystem()->getVFS();
         mPanel = std::make_unique<Oblivion::Ui::LockPanel>(
             *mMainWidget, MenuFactory{ Oblivion::Ui::createView, vfs }, request, mResult);
+    }
+
+    void OblivionLockpickDialog::onOpen()
+    {
+        Oblivion::Ui::PanelDialog::onOpen();
+        // The lock owns a nested input loop during Activate. There is no
+        // regular script phase between this point and resolving the lock.
+        if (mWorld.getScriptsEnabled())
+            if (auto* scripts = MWWorld::scriptHost(mWorld))
+                scripts->dispatchBlockingMenu(ESM4::ScriptQuery::LockpickMenu);
     }
 
     bool OblivionLockpickDialog::exit()
