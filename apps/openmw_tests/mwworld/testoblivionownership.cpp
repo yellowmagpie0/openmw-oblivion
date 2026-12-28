@@ -2,6 +2,13 @@
 #include <apps/openmw/mwgui/consolerules.hpp>
 #include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/merchantterms.hpp>
+#include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/rules/crafting.hpp>
+#include <apps/openmw/mwclass/potion.hpp>
+#include <apps/openmw/mwclass/weapon.hpp>
+#include <apps/openmw/mwworld/manualref.hpp>
+#include <components/esm3/loadench.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/esmreader.hpp>
 #include <sstream>
@@ -718,6 +725,81 @@ TEST(OblivionOwnership, EvidenceKeepsLegalAndStolenStacksSeparateWhenFirstAccess
                 EXPECT_EQ(stack.mOwner, key(0x800));
         }
     }
+}
+
+TEST(OblivionOwnership, MerchantsTradeCraftedGoodsByCategoryAndRetainTheirGeneratedIdentity)
+{
+    MWClass::OblivionNpc::registerSelf();
+    MWClass::Potion::registerSelf();
+    MWClass::Weapon::registerSelf();
+    TestingOpenMW::NativeWorldFixture fixture(false);
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    ESM4::ActorCharacter placed{};
+    placed.mId = *resolver.toFormId(key(0xa00));
+    placed.mFormKey = key(0xa00);
+    auto base = *store.search<ESM4::Npc>(key(0x800));
+    placed.mBaseObj = base.mId;
+    placed.mBaseKey = key(0x800);
+    MWWorld::LiveCellRef<ESM4::Npc> npc(placed, &base);
+    const MWWorld::Ptr merchant(&npc, nullptr);
+
+    const auto check = [&](const ESM::RefId& id, int category) {
+        MWWorld::ManualRef item(store, id);
+        if (category == ESM::NPC::MagicItems)
+        {
+            item.getPtr().getCellRef().setNativeItemCondition(12.5f);
+            item.getPtr().getCellRef().setEnchantmentCharge(37.f);
+        }
+        base.mAIData.aiFlags = ESM::NPC::Books;
+        EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, item.getPtr(), false));
+        base.mAIData.aiFlags = category;
+        EXPECT_TRUE(MWWorld::canOfferMerchantItem(world, merchant, item.getPtr(), false));
+        auto captured = MWWorld::OblivionInventory::captureStack(store, resolver, item.getPtr());
+        ASSERT_TRUE(captured);
+        captured->mOwner = base.mFormKey;
+        auto stock = MWWorld::OblivionProfileServices::prepareActorInventory(store, resolver, {*captured});
+        const auto offer = stock.front().mReference.getPtr();
+        EXPECT_EQ(offer.getCellRef().getRefId(), id);
+        if (category == ESM::NPC::MagicItems)
+        {
+            EXPECT_FLOAT_EQ(offer.getCellRef().getItemCondition(50), 12.5f);
+            EXPECT_FLOAT_EQ(offer.getCellRef().getEnchantmentCharge(), 37.f);
+        }
+        EXPECT_TRUE(MWWorld::canOfferMerchantItem(world, merchant, offer, true));
+    };
+    ESM::Potion potion{};
+    potion.blank();
+    for (auto flags : { ESM::Potion::OblivionMixture, ESM::Potion::OblivionPoison })
+    {
+        potion.mData.mFlags = flags;
+        check(store.insert(potion)->mId, ESM::NPC::Potions);
+    }
+    potion.mData.mFlags = 0;
+    MWWorld::ManualRef unrelated(store, store.insert(potion)->mId);
+    EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, unrelated.getPtr(), false));
+
+    ESM4::Weapon source{};
+    source.mId = *resolver.toFormId(key(0xb52));
+    source.mData.health = 50;
+    store.getWritable<ESM4::Weapon>().insertStatic(source, key(0xb52));
+    ESM::Enchantment enchantment{};
+    enchantment.mSourceItem = ESM::RefId(source.mId);
+    enchantment.mData = { ESM::Enchantment::WhenStrikes, 4, 150, 0 };
+    const ESM4::SpellEffect fire{ ESM::fourCC("FIDG"), 3, 0, 1, ESM4::SpellEffect::Touch, 8, {} };
+    enchantment.mEffects = ESM4::storeCraftedEffects(std::span(&fire, 1));
+    ESM::Weapon weapon{};
+    weapon.blank();
+    weapon.mData.mType = ESM::Weapon::ShortBladeOneHand;
+    weapon.mData.mHealth = 50;
+    weapon.mEnchant = store.insert(enchantment)->mId;
+    const auto enchanted = store.insert(weapon)->mId;
+    check(enchanted, ESM::NPC::MagicItems);
+    source.mScriptId = *resolver.toFormId(key(0xb60));
+    store.getWritable<ESM4::Weapon>().insertStatic(source, key(0xb52));
+    MWWorld::ManualRef scripted(store, enchanted);
+    EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, scripted.getPtr(), false));
 }
 
 TEST(OblivionOwnership, MerchantStockInANewlyVisitedCellDoesNotRequireChestActivation)

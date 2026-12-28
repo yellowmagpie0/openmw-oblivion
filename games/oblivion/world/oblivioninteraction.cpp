@@ -1349,9 +1349,16 @@ namespace MWWorld
             if (!fences || MWWorld::Game::getFactionRank(gameWorld, merchant.getCellRef().getFormKey(), *fences) < 0)
                 return std::nullopt;
         }
-        const auto nativeId = OblivionProfileServices::inventoryItemId(store, item.getCellRef().getRefId());
-        const auto* form = nativeId.getIf<ESM::FormId>();
-        if (!form) return std::nullopt;
+        // Enchanted equipment inherits the template's script restrictions,
+        // but stock, price and charge must keep the player's generated item.
+        // A brewed potion has no template. itemDefinition only recognizes
+        // generated potions carrying the mixture or poison flag.
+        const auto& id = item.getCellRef().getRefId();
+        const auto definition = OblivionProfileServices::itemDefinition(store, id, &gameWorld);
+        if (!definition)
+            return std::nullopt;
+        const auto nativeId = OblivionProfileServices::nativeItemId(store, id);
+        const bool brewed = id.is<ESM::GeneratedRefId>() && definition->mType == ESM4::InventoryItemType::Potion;
         const auto* potion = store.get<ESM4::Potion>().search(nativeId);
         const auto* misc = store.get<ESM4::MiscItem>().search(nativeId);
         const auto* ingredient = store.get<ESM4::Ingredient>().search(nativeId);
@@ -1363,7 +1370,8 @@ namespace MWWorld
         const auto* ammo = store.get<ESM4::Ammunition>().search(nativeId);
         const auto* apparatus = store.get<ESM4::Apparatus>().search(nativeId);
         const auto* light = store.get<ESM4::Light>().search(nativeId);
-        if ((!ammo && !apparatus && !light && !potion && !misc && !ingredient && !weapon && !armor && !clothing && !book && !soulGem)
+        if ((!brewed && !ammo && !apparatus && !light && !potion && !misc && !ingredient && !weapon && !armor
+                && !clothing && !book && !soulGem)
             || (ammo && !ammo->mScript.isZeroOrUnset()) || (apparatus && !apparatus->mScriptId.isZeroOrUnset())
             || (light && !light->mScriptId.isZeroOrUnset())
             || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
@@ -1374,8 +1382,7 @@ namespace MWWorld
             return std::nullopt;
         const ESM::FormKeyResolver resolver(gameWorld.getContentFiles());
         auto stack = OblivionInventory::captureStack(store, resolver, item);
-        const auto definition = OblivionProfileServices::itemDefinition(store, nativeId, &gameWorld);
-        if (!stack || stack->mCount <= 0 || !definition || stack->mNegativeCount || (!buying && stack->mExtraScale)
+        if (!stack || stack->mCount <= 0 || stack->mNegativeCount || (!buying && stack->mExtraScale)
             || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
             || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return std::nullopt;
         if (ownedSale && (stack->mOwner.isNull() || stack->mOwner == ESM::FormKey::dynamic("player", 1)
