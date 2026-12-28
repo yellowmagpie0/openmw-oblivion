@@ -388,18 +388,30 @@ namespace MWWorld
                 || !item.getCellRef().getNativeScriptOwner().isNull()) return false;
             const auto& poison = potionKey;
             if (!poison || !ESM4::weaponPoisonIdentity(*poison)) return false;
+            auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            const auto reject = [&](std::string_view label) {
+                if (windows)
+                    if (const auto prompt = windows->getGameSettingString(label, {}); !prompt.empty())
+                        windows->interactiveMessageBox(prompt, { "#{sOK}" });
+                return false;
+            };
             auto& inventory = actor.getClass().getInventoryStore(actor);
             const auto equipped = inventory.getSlot(InventoryStore::Slot_CarriedRight);
-            if (equipped == inventory.end()) return false;
+            if (equipped == inventory.end())
+                return reject("Interface:PoisonNoWeapon");
             const Ptr weapon = *equipped;
             const auto nativeId = OblivionProfileServices::nativeItemId(gameWorld.mStore, weapon.getCellRef().getRefId());
             const auto* form = nativeId.getIf<ESM::FormId>();
             const auto* definition = form ? gameWorld.mStore.get<ESM4::Weapon>().search(*form) : nullptr;
-            if (!definition
-                || (!ESM4::WeaponType::melee(definition->mData.type)
-                    && !((scriptedPoison || timed) && definition->mData.type == ESM4::WeaponType::Bow))
-                || weapon.getCellRef().getCount() != 1 || weapon.getCellRef().getNativeBoundSource()
-                || !weapon.getCellRef().getNativeWeaponPoison().isNull())
+            if (!definition || !windows)
+                return false;
+            const bool bow = definition->mData.type == ESM4::WeaponType::Bow;
+            if (definition->mData.type == ESM4::WeaponType::Staff)
+                return reject("Interface:CannotPoisonStaff");
+            if (!weapon.getCellRef().getNativeWeaponPoison().isNull())
+                return reject("Interface:AlreadyPoisoned");
+            if ((!ESM4::WeaponType::melee(definition->mData.type) && !((scriptedPoison || timed) && bow))
+                || weapon.getCellRef().getCount() != 1 || weapon.getCellRef().getNativeBoundSource())
                 return false;
             auto debit = inventory.prepareItemRemoval(item, 1);
             auto weaponLease = inventory.prepareItemRemoval(weapon, 1);
@@ -412,10 +424,15 @@ namespace MWWorld
                 gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
             const std::weak_ptr<const char> identity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
             const auto* stateOwner = activeSnapshot(gameWorld);
-            auto windows = MWBase::Environment::get().getWindowManager();
-            const auto prompt = std::string(item.getClass().getName(item)) + "\n"
-                + std::string(weapon.getClass().getName(weapon)) + "?";
-            windows->interactiveMessageBox(prompt, {"#{sOK}", "#{sCancel}"}, true, 1);
+            const auto prefix = windows->getGameSettingString(bow ? "Interface:PoisonBow" : "Interface:PoisonWeapon", {});
+            std::string prompt = prefix.empty() ? std::string(item.getClass().getName(item)) + "\n"
+                                                : std::string(prefix) + " ";
+            prompt += weapon.getClass().getName(weapon);
+            prompt += '?';
+            const bool named = !windows->getGameSettingString("sYes", {}).empty()
+                && !windows->getGameSettingString("sNo", {}).empty();
+            windows->interactiveMessageBox(prompt, { named ? "#{sYes}" : "#{sOK}", named ? "#{sNo}" : "#{sCancel}" },
+                true, 1);
             const int choice = windows->readPressedButton();
             if (identity.expired() || gameWorld.getPlayerPtr() != actor || activeSnapshot(gameWorld) != stateOwner)
                 return true;

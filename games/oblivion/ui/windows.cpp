@@ -14,6 +14,7 @@
 #include <components/esm4/loadskil.hpp>
 
 #include <format>
+#include <initializer_list>
 #include "windows.hpp"
 #include "calendartext.hpp"
 #include "questtext.hpp"
@@ -48,6 +49,46 @@
 
 namespace Oblivion
 {
+    namespace
+    {
+        // These prompts are absent from the stock string table. Assemble
+        // them only when every phrase is available in the installed records.
+        void poisonLabels(MWGui::WindowManager::MenuLabels& labels, const Ui::RecordLabels& words)
+        {
+            const auto add = [&](const char* key, std::initializer_list<std::string> parts, bool sentence) {
+                std::string result;
+                for (const auto& part : parts)
+                {
+                    if (part.empty())
+                        return;
+                    if (result.empty())
+                        result = part;
+                    else
+                        result += " " + Misc::StringUtils::lowerCase(part);
+                }
+                if (sentence)
+                    result += '.';
+                labels.emplace(key, std::move(result));
+            };
+            const auto question = words.book(0x243fb, "Do you want to");
+            add("Interface:PoisonWeapon", { question, words.book(0x2454d, "poison the") }, false);
+            add("Interface:PoisonBow", { question, words.hint(0xc75b6, "poison"), words.book(0x396b, "your next"),
+                words.book(0x2453c, "shot"), words.book(0x8dccb, "with the") }, false);
+            const auto poisoned = words.book(0x81f8d, "poisoned");
+            add("Interface:AlreadyPoisoned", { words.book(0x8dcb9, "The current"), words.hint(0x6ab35, "weapon"),
+                words.book(0x781cb, "is already"), poisoned }, true);
+            add("Interface:CannotPoisonStaff", { words.book(0x71779, "Staffs"),
+                Ui::recordWord(Ui::textSetting(words.mStore, "sKeyLocked"), "cannot be"), poisoned }, true);
+            if (const auto* arena = words.record<ESM4::Script>(0x38b2d))
+            {
+                const auto gem = Ui::textSetting(words.mStore, "sNoSoulInGem");
+                add("Interface:PoisonNoWeapon", { Ui::recordWord(arena->mScript.scriptSource, "You must first"),
+                    Ui::recordWord(gem, "equip"), words.hint(0x6aac0, "a weapon"),
+                    words.hint(0x6aade, "to poison"), Ui::recordWord(gem, "it") }, true);
+            }
+        }
+    }
+
     std::optional<bool> queryMenuMode(MWBase::WindowManager& windows, int menu)
     {
         using namespace ESM4::ScriptQuery;
@@ -553,6 +594,7 @@ namespace Oblivion
             result.emplace("Interface:MissingContent",
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
+            poisonLabels(result, words);
             auto increased = Ui::textSetting(store, "sSkillIncreased");
             if (increased.empty())
             {
