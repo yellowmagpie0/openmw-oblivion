@@ -18,6 +18,7 @@ namespace Oblivion::Ui
                 break;
             case MWGui::GM_Dialogue:
             case MWGui::GM_Persuasion:
+            case MWGui::GM_Barter:
             case MWGui::GM_Loading:
             case MWGui::GM_LoadingWallpaper:
                 return {};
