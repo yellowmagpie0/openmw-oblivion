@@ -416,8 +416,12 @@ namespace Oblivion::Ui
                 effect("bloom", "bloomlinear", "oblivionhdr");
 
                 auto& water = Settings::water();
-                toggle("video_water_detail_button", [&water] { return water.mRttSize.get() >= 1024; },
-                    [&water](bool value) { water.mRttSize.set(value ? 1024 : 512); }, [&water] { water.mRttSize.reset(); });
+                const std::array waterLevels{ words.hint(0xc75b6, "Normal"), words.hint(0xca089, "High") };
+                button("video_water_detail_button", [this, &water, waterLevels] {
+                    const bool high = water.mRttSize.get() >= 1024;
+                    return waterLevels[high].empty() ? onOff(high) : waterLevels[high];
+                }, [&water](int) { water.mRttSize.set(water.mRttSize.get() >= 1024 ? 512 : 1024); },
+                    [&water] { water.mRttSize.reset(); });
                 toggle("video_water_reflections_button", water.mShader);
                 toggle("video_water_displacement_button", [&water] { return water.mRainRippleDetail.get() > 0; },
                     [&water](bool value) { water.mRainRippleDetail.set(value ? 2 : 0); },
