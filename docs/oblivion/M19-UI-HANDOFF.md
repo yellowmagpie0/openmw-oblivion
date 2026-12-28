@@ -100,17 +100,18 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The [evidence archive](M19-UI-EVIDENCE.md) records the inventories,
-five Morrowind recordings and three base-game display sweeps for `pc50`.
-The quest, alchemy, poison, inventory and altar changes through
-`5437a70f0a` need the next paired build's full inventories and replays.
-Check the spell and sigil editors, insufficient charge, item creation
-and save/load together. Review longer birthsign labels at each scale.
+The [evidence archive](M19-UI-EVIDENCE.md) records the matched test
+inventories and five Morrowind recordings for `pc51`, and the earlier
+three-size sweeps for `pc50`. Finish the base and add-on recordings on
+`pc51` and review the sanitizer logs separately. Recheck the service
+menus across display sizes. Merchant stock may start with a single item
+instead of a stack, which changes the number of confirmations.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial
-100, Deliver the Amulet 20 and Charactergen 88. `out577` checked Continue
-after reviewing the character at the exit on `pc50`.
+100, Deliver the Amulet 20 and Charactergen 88. `out614` checked Continue
+after reviewing the character at the exit on `pc50`. The voiced title
+run `escape629` on `pc51` includes the new eastern passage approach.
 The [replay evidence](M19-UI-EVIDENCE.md)
 covers the chest descent, northern room, pillar, lower patrol, obstructed
 cavern shot, escort passage and grate jump. Keep the continuous run open

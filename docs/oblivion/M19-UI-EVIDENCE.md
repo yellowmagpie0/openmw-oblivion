@@ -4,6 +4,45 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Equipment, services and voiced checkpoints
+
+`pc51` pairs the executable and resources marked `469b81bc8b`. The
+regular build began at `5437a70f0a`. The intervening changes concern
+the test route. `broad607` matched 3,558 component and 2,566 engine
+tests to their respective inventories with no failures or skips.
+`py607` passed 1,084 Python tests. `mwtests607` passed the five
+Morrowind runs for boot, menus, magic, rest and waiting.
+
+* The voiced `pc50` replay `escape611` crossed the eastern pillar
+  from the failed segment 19 checkpoint. `escape614` resumed at
+  segment 67, cleared the bend, reviewed the character, reached the
+  exterior, saved and quit. The checkpoint lacks log events from the
+  beginning of the course. `out614` ran 119 actions in a fresh process.
+  Continue restored Aya, the Warrior class, the same birthsign and
+  stages 100, 20 and 88 for MQ01, MQ02 and Charactergen.
+* `escape612` started from New and followed the second patrol rat
+  south of the level floor. `escape623` traced the obstruction near
+  (-4401, 1869). `escape625` replayed that save, passed both waypoints
+  and both rats and entered the Natural Caverns. The focused observer
+  suite failed the new case before the correction and passed all
+  20 tests afterwards. These runs do not establish a continuous exit.
+* `r631/standard` used a private driver linked against the regular
+  build. The recording acknowledged the first-use notices, selected
+  custom skills, opened the book and equipment tools, negotiated,
+  bought one alembic for 84 gold and trained five times. It paused and
+  resumed the lock, closed it with the mouse, visited both altars,
+  chose three attributes and reached the underwater meter.
+  `r630/wide` encountered a single item first and missed level-up
+  after the input sequence diverged. `r622/wide` used extra input
+  at the lock on an incremental build.
+* In the isolated original game, `native617` showed the disabled
+  enchanted repair row, Journeyman notice and successful repair at
+  skill 50. A 150-point gem raised a staff from 2,066 to 2,216
+  and returned to inventory. While a rat was attacking, waiting,
+  hammer repair and alchemy were blocked. Recharging from a filled
+  gem, using a Varla Stone and creating a sigil weapon succeeded.
+  The game exited normally and all four source hashes matched.
+
 ## Crafting, equipment and journal prompts
 
 `pc50` passed eight recordings at each of the three sizes in
