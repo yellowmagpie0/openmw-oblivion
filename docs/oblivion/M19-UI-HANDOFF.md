@@ -104,7 +104,11 @@ to the installed Data directory for archive-backed component tests.
   `--save-actions` to create, overwrite, delete and load numbered slots
   in a disposable profile, checking the feedback and previews. Add
   `--item-actions` to read a carried book, open the repair and recharge
-  menus, and verify Pause and the return to inventory. Use
+  menus, and verify Pause and the return to inventory. Add
+  `--service-actions` to visit Rasheda, trade a full stack, open repairs,
+  train and check the shop after quickload. This uses the console for
+  time, gold and travel in a separate copy of the prison save. Movement,
+  dialogue and purchases use normal input. Use
   `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
@@ -141,11 +145,10 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
-`pc57`, passed 3,570 component and 2,596 engine tests, plus the five
-Morrowind recordings. Both pc56 sanitizer inventories passed. On pc55 the
-24 base and 27 add-on scenarios passed, including a repeat at 1.25 scale
-after fixing the save receipt timing. The base sweep and separate
-service probes observed all 51 layouts on all three canvases.
+`pc57`, passed 3,570 component and 2,596 engine tests in both regular
+and sanitizer builds, plus the five Morrowind recordings. Its 27 base
+and 30 add-on scenarios passed. Earlier sweeps and separate service
+probes observed all 51 layouts on all three canvases.
 For the staged level-up check, use the Mages Guild
 basement bed (03FE23) as a member. Angalmo's bed (01C76A) should refuse
 sleep even for a member. Test both waiting and sleeping before joining.
@@ -160,14 +163,13 @@ at the sewer bank after a pursuit. A replay of that save climbed out
 and reached the exterior. On pc57 a far patrol led the player into
 the rock wall in segment 33. The checkpoint retry followed it through
 the opening, returned and passed all 16 waypoints in segment 34.
-Check the new voiced run from New, both menu sweeps and the sanitizer
-inventories separately.
+Check the new voiced run from New separately.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The
 confirmed haggle position carries between item and spell shops across
-reload within one session. Test Rasheda at noon on a save that has
-never visited Fire and Steel. Decline an entire arrow stack, buy it
-in one transaction, then check training and stock after reload.
-Check that a service reply clears the icons after returning to dialogue.
-Rebuild and run the integrated gates for these changes.
+reload within one session. The Fire and Steel replay now checks stock,
+payment, five lessons and the notice area. Angalmo bought and resold a
+player brew across saves. Check the integrated pc58 gates with the
+new merchant route, then repeat the crafted trade with a damaged and
+charged player enchantment.

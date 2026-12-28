@@ -4,6 +4,52 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Payment notices and crafted sales
+
+* The pc57 executable at `8831f5eca3` passed `replay982` and `dlc982`,
+  nine and ten scenarios per size. These include the carried book,
+  repair and recharge checks. The sweeps alone observed 31 layouts.
+  The ASan and UBSan inventories at the same revision in `saneng982`
+  and `sanct982` matched all 2,596 engine and 3,570 component cases
+  without skips. Leak detection ran on the engine suite.
+* The isolated original executable in `native1040` used an autosave
+  copy, the console to visit the two merchants during the day, and mouse
+  input in their menus. Rasheda's lesson showed the Armorer gain briefly
+  in frames 2 and 3. Buying six daggers for 72 gold and selling them
+  back for 18 changed the rows and balance with no transfer banners.
+  Buying Bound Bow from Athragar for 924 also left the top clear. The
+  spell purchase followed an accidental Wait refusal in the guild.
+  The original save and executable checksums matched after exit.
+* The following checks used private development builds. Rasheda's
+  arrow row held 320 in wide `r1034`, 220 in standard `r1036` and 170
+  in scaled `r1038` with ten add-ons. All three saved an empty stock of
+  arrows, the purchased quantity, five Armorer lessons and the expected
+  balances of 4,010, 4,210 and 4,310 gold. The first comparison in
+  `r1036` included the selection frame. Checking the name and value
+  inside it passed on the same captures. The two-line reply in
+  `trained-2` cleared the command icons that it covered in `r1027`.
+  Six Pause comparisons in each run matched on resume.
+* The added notice check rejected the old `r1038` return to dialogue
+  with an arrow banner. In `r1046` the same region matched the clean
+  view and the five lesson banners matched each other. The training
+  limit panel was clear. That 4:3 run also passed the stock, balance
+  and reload checks. `test1051` passed 77 focused Python cases.
+* The new test in `mini1043a` reproduced six rejected offers across
+  brewed potions, poisons and player-enchanted weapons. In `mini1043c`
+  all 27 ownership cases passed, including eligibility, generated IDs,
+  12.5 condition, 37 charge and rejection of a scripted source. These
+  targeted runs relinked the changed test and interaction files with
+  the regular pc57 objects.
+* `r1042` and `r1044` used a guild save and staged supplies. The UI
+  mixed an apple and a carrot. Before the fix the sell list went
+  straight from apparatus to ingredients. Afterwards it showed both
+  Restore Fatigue brews. One restored 2 points for 10 seconds, the
+  new one 3 for 13. Selling the second to Angalmo left the first in
+  inventory, the second in chest 024A26 and 5,001 gold. In a fresh
+  process `r1047` loaded that save, displayed the stronger effect and
+  bought it for seven. The next save had both distinct items, 4,994
+  gold and neither brew in the chest.
+
 ## Merchant visits and haggling
 
 * In `native1007`, a fresh launch and load of the unchanged quicksave
