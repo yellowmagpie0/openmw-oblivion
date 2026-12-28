@@ -63,6 +63,18 @@ namespace Oblivion::Ui
 
             void flush(bool newline = false)
             {
+                // A full-page illustration is often surrounded by a line
+                // containing just a space. Do not paginate those spaces as
+                // text between an image and the following explicit break.
+                if (!mLine.empty() && std::all_of(mLine.begin(), mLine.end(), [](const auto& run) {
+                        return run.mImage.empty()
+                            && std::all_of(run.mText.begin(), run.mText.end(), [](auto c) { return c <= ' '; });
+                    }))
+                {
+                    mLine.clear();
+                    mWidth = 0;
+                    mHeight = 0;
+                }
                 if (mLine.empty() && !newline)
                     return;
                 const int height = std::max(mHeight, mLineHeight);
