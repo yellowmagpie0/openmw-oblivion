@@ -615,6 +615,20 @@ namespace MWWorld
         return out.str();
     }
 
+    bool shouldTrackOblivionQuestUpdate(
+        const MWBase::World& world, const ESM::FormKey& tracked, const ESM::FormKey& updated)
+    {
+        if (updated == tracked)
+            return true;
+        // A visible update fills an empty Active Quest. Older saves without
+        // a selected form can already have an open journal.
+        return std::ranges::none_of(getOblivionJournal(world), [&](const auto& other) {
+            if (other.mFinished)
+                return false;
+            return tracked.isNull() ? other.mQuest != updated && !other.mSteps.empty() : other.mQuest == tracked;
+        });
+    }
+
     std::optional<QuestObjective> getOblivionQuestObjective(MWBase::World& world, const ESM::FormKey& tracked)
     {
         const auto* native = getNativeWorld(world);
@@ -677,7 +691,13 @@ namespace MWWorld
             const auto& quest = *record;
             auto journal = projectQuest(quest, *state, context);
             if (journal.mFinished)
+            {
+                // Completion clears guidance until the next note or an
+                // explicit selection, even if another quest has a target.
+                if (quest.mFormKey == tracked)
+                    return std::nullopt;
                 continue;
+            }
             QuestObjective candidate{ quest.mFormKey, std::move(journal.mTitle), {}, {} };
             if (!journal.mSteps.empty())
                 candidate.mText = std::move(journal.mSteps.back().mText);

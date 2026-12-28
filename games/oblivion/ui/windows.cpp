@@ -646,12 +646,9 @@ namespace Oblivion
                 journal->recordDate({ quest.mFormKey, update.mStage, ordinal }, { date.mDay, date.mMonth, date.mYear });
         if (!finished && journal && !quest.mFormKey.isNull())
         {
-            // Automatic tracking already follows a lone quest. Offer a
-            // switch only once there is another active journal entry.
-            if (!journal->tracked().isNull()
-                || std::ranges::any_of(MWWorld::getOblivionJournal(world), [&](const auto& other) {
-                    return other.mQuest != quest.mFormKey && !other.mFinished && !other.mSteps.empty();
-                }))
+            if (MWWorld::shouldTrackOblivionQuestUpdate(world, journal->tracked(), quest.mFormKey))
+                journal->trackQuest(quest.mFormKey);
+            else
             {
                 notice.mCanTrackQuest = [journal, key = quest.mFormKey] { return journal->tracked() != key; };
                 notice.mTrackQuest = [journal, key = quest.mFormKey] { journal->trackQuest(key); };

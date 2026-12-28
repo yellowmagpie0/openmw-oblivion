@@ -130,11 +130,8 @@ namespace Oblivion::Ui
                 if (mTab == 3 && !mDetail)
                 {
                     const auto it = std::ranges::find(mQuests, mCurrent, &Quest::mQuest);
-                    if (it != mQuests.end())
+                    if (it != mQuests.end() && !it->mFinished)
                         mDetail = &*it;
-                    else if (const auto first = std::ranges::find(mQuests, false, &Quest::mFinished);
-                             first != mQuests.end())
-                        mDetail = &*first;
                 }
                 if (mDetail)
                 {
@@ -166,7 +163,7 @@ namespace Oblivion::Ui
                 }
                 mView->set("map_log_window_pane", "user0", mRows.size());
                 mView->set("map_log_back", "visible", mDetail && mTab > 3 ? 2 : 1);
-                mView->set("map_log_mapit", "visible", mDetail && mTab == 3 ? 2 : 1);
+                mView->set("map_log_mapit", "visible", mTab == 3 ? 2 : 1);
                 mView->set("map_hint_a", "visible", mTab >= 4 && !mDetail && !mRows.empty() ? 2 : 1);
                 mView->set("mapmenu", "user3", mDetail ? mDetail->mTitle : "");
                 const auto& store = MWBase::Environment::get().getWorld()->getStore();
@@ -240,11 +237,11 @@ namespace Oblivion::Ui
 
             void selectQuest(int index)
             {
+                if (mTab == 3)
+                    return showObjective();
                 if (index < 0 || index >= static_cast<int>(mRows.size()))
                     return;
                 const auto* quest = mRows[index].mQuest;
-                if (mTab == 3)
-                    return showObjective();
                 if (mTab == 4)
                 {
                     mJournal.trackQuest(quest->mQuest);
@@ -377,7 +374,7 @@ namespace Oblivion::Ui
                 mView->set("mapmenu", "user2", calendarDate(store, date) + " " + gameTime(store, date));
                 mQuests = MWWorld::getOblivionJournal(world);
                 const auto objective = mJournal.refreshObjective();
-                mCurrent = objective ? objective->mQuest : mJournal.tracked();
+                mCurrent = objective ? objective->mQuest : ESM::FormKey{};
                 mMap.setQuestObjective(objective);
                 mHost->setVisible(true);
                 changePage(shortcut ? 3 : mTab);

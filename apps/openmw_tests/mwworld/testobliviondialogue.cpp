@@ -3742,6 +3742,47 @@ TEST(OblivionQuestGuidance, PrefersTrackedThenDestinationsThenTextAndBreaksPrior
     expectQuest(0xe14);
 }
 
+TEST(OblivionQuestGuidance, CompletingTheSelectionLeavesGuidanceEmptyUntilTheNextNoteOrSelection)
+{
+    const auto quest = [](unsigned id) {
+        return record(ESM4::REC_QUST, id, sub(ESM::fourCC("FULL"), std::string("Delivery\0", 9))
+            + sub(ESM::fourCC("DATA"), std::string{0, 50})
+            + sub(ESM::fourCC("INDX"), bytes(std::uint16_t{10}))
+            + sub(ESM::fourCC("QSDT"), std::string(1, '\0'))
+            + sub(ESM::fourCC("CNAM"), std::string("Find the guide.\0", 16))
+            + sub(ESM::fourCC("INDX"), bytes(std::uint16_t{20}))
+            + sub(ESM::fourCC("QSDT"), std::string(1, '\0'))
+            + sub(ESM::fourCC("CNAM"), std::string("Look inside.\0", 13))
+            + sub(ESM::fourCC("INDX"), bytes(std::uint16_t{30}))
+            + sub(ESM::fourCC("QSDT"), std::string(1, '\1'))
+            + sub(ESM::fourCC("QSTA"), bytes(0xd03u) + bytes(0u)));
+    };
+    MWClass::ESM4Door::registerSelf();
+    SwitchFixture fixture(false, false, sameCellTeleportRecords(true, true)
+        + quest(0xe10) + quest(0xe11) + quest(0xe12), 10, false);
+    auto& world = fixture.mFixture.mWorld;
+    auto& scripts = *MWWorld::scriptHost(world);
+    const auto selected = key(0xe11);
+    const auto next = key(0xe12);
+    scripts.setStage(selected, 10);
+    EXPECT_TRUE(MWWorld::shouldTrackOblivionQuestUpdate(world, {}, selected));
+    scripts.setStage(key(0xe10), 10);
+    scripts.setStage(next, 10);
+    EXPECT_FALSE(MWWorld::shouldTrackOblivionQuestUpdate(world, {}, next));
+    EXPECT_FALSE(MWWorld::shouldTrackOblivionQuestUpdate(world, selected, next));
+    EXPECT_TRUE(MWWorld::shouldTrackOblivionQuestUpdate(world, selected, selected));
+    scripts.setStage(selected, 30);
+    EXPECT_FALSE(MWWorld::getOblivionQuestObjective(world, selected));
+    ASSERT_TRUE(MWWorld::getOblivionQuestObjective(world));
+    EXPECT_EQ(MWWorld::getOblivionQuestObjective(world)->mQuest, key(0xe10));
+    scripts.setStage(next, 20);
+    EXPECT_TRUE(MWWorld::shouldTrackOblivionQuestUpdate(world, selected, next));
+    auto objective = MWWorld::getOblivionQuestObjective(world, next);
+    ASSERT_TRUE(objective);
+    EXPECT_EQ(objective->mQuest, next);
+    EXPECT_EQ(objective->mText, "Look inside.");
+}
+
 TEST(OblivionQuestGuidance, EnteringQuestDoorKeepsNewExplorationStageAheadOfAnUnrelatedMarker)
 {
     ESM4::AIPackage::CTDA stageTen{};

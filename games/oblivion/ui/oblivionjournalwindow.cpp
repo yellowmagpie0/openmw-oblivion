@@ -234,7 +234,9 @@ namespace MWGui
 
     void OblivionJournalWindow::checkTrackedQuest(const std::optional<MWWorld::QuestObjective>& objective)
     {
-        if (mState.mQuest.isNull() || (objective && objective->mQuest == mState.mQuest))
+        // Retain a completed selection in TQST so loading the save does
+        // not silently activate a different quest.
+        if (!objective || mState.mQuest.isNull() || objective->mQuest == mState.mQuest)
             return;
         mState.mQuest = {};
         if (isVisible())
