@@ -373,6 +373,7 @@ if ((BUILD_OPENMW AND OPENMW_WITH_OBLIVION) OR BUILD_OPENMW_TESTS)
         ui/spellshop.cpp
         ui/equipmentservice.cpp
         ui/service.hpp
+        ui/servicetext.hpp
         ui/exchange.cpp
         ui/exchange.hpp
         ui/inventorypage.hpp

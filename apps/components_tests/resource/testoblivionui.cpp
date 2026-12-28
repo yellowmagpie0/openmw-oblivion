@@ -7,6 +7,7 @@
 #include <games/oblivion/ui/menubackground.hpp>
 #include <games/oblivion/ui/oblivionui.hpp>
 #include <games/oblivion/ui/questtext.hpp>
+#include <games/oblivion/ui/servicetext.hpp>
 #include <components/testing/util.hpp>
 #include <components/vfs/recursivedirectoryiterator.hpp>
 
@@ -14,6 +15,14 @@
 
 namespace
 {
+    TEST(OblivionUi, MerchantQuestionsUseTheOrderedCountAndTotal)
+    {
+        using Oblivion::Ui::tradeQuestion;
+        EXPECT_EQ(tradeQuestion("Buy", "Iron Mace", 1, "for", "33 gold"), "Buy Iron Mace for 33 gold?");
+        EXPECT_EQ(tradeQuestion("Buy", "Iron Arrow", 229, "for", "458 gold"), "Buy 229 Iron Arrow for 458 gold?");
+        EXPECT_EQ(tradeQuestion("Sell", "Iron Dagger", 5, "for", "15 gold"), "Sell 5 Iron Dagger for 15 gold?");
+    }
+
     TEST(OblivionUi, TakeBlankSpellScrollsDirectlyAndReadNotes)
     {
         ESM4::Book book{};

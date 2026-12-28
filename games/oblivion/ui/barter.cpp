@@ -136,12 +136,8 @@ namespace Oblivion::Ui
                         currency(world().getStore(), mOrder.mPrice)), ShowInDialogueMode_Never);
                     return;
                 }
-                std::string name(item.getClass().getName(item));
-                if (count > 1)
-                    name += std::format(" ({})", count);
-                confirmService(std::format("{}\n{} {}?", name,
-                    view.string(mOrder.mBuying ? "_buyingitemsat" : "_sellingitemsat"),
-                    currency(world().getStore(), mOrder.mPrice)), this, &BarterWindow::purchase);
+                confirmService(offerQuestion(world().getStore(), view, mOrder.mBuying ? Offer::Buy : Offer::Sell,
+                    item.getClass().getName(item), mOrder.mCount, mOrder.mPrice), this, &BarterWindow::purchase);
             }
 
         public:

@@ -141,8 +141,8 @@ namespace Oblivion::Ui
                     return;
                 }
                 mPending = entry.mOffer;
-                confirmService(std::format("{}\n{}  {}?", entry.mName, mView->string("_buy_spell"),
-                    currency(store, entry.mOffer.mPrice)), this, &SpellShop::buy);
+                confirmService(offerQuestion(store, *mView, Offer::Spell, entry.mName, 1, entry.mOffer.mPrice),
+                    this, &SpellShop::buy);
             }
 
             void onReferenceUnavailable() override
