@@ -1,5 +1,6 @@
 #include "archives.hpp"
 
+#include <algorithm>
 #include <array>
 #include <filesystem>
 #include <set>
@@ -38,6 +39,22 @@ namespace Oblivion
             if (seen.emplace(name).second)
                 archives.emplace_back(name);
         };
+        // The expanded Oblivion.esm owns the Isles quests, inventory and
+        // dialogue. The official DLCShiveringIsles.esp is just an archive
+        // loader. Supply its stock files at lowest priority when playing
+        // the master alone. An enabled plugin keeps its normal load order.
+        const auto enabled = [&](std::string_view name) {
+            return std::ranges::any_of(contentFiles, [&](const auto& file) {
+                return Misc::StringUtils::ciEqual(file, name);
+            });
+        };
+        if (profile == ESM::GameProfile::Oblivion && enabled("Oblivion.esm") && !enabled("DLCShiveringIsles.esp"))
+        {
+            for (const auto name : { "DLCShiveringIsles - Meshes.bsa", "DLCShiveringIsles - Textures.bsa",
+                     "DLCShiveringIsles - Sounds.bsa", "DLCShiveringIsles - Voices.bsa" })
+                if (installed.doesExist(name))
+                    append(name);
+        }
         for (const auto name : defaults)
         {
             if (installed.doesExist(name))
