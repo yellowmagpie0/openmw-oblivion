@@ -7,7 +7,6 @@
 #include <apps/openmw/mwbase/statemanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
-#include <apps/openmw/mwgui/confirmationdialog.hpp>
 #include <apps/openmw/mwgui/savegamedialog.hpp>
 #include <apps/openmw/mwstate/character.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
@@ -52,7 +51,6 @@ namespace Oblivion::Ui
             const MWState::Slot* mShown = nullptr;
             MyGUI::ImageBox* mImage;
             std::unique_ptr<MyGUI::ITexture> mTexture;
-            int mPending = -1;
 
             std::string newSave() const
             {
@@ -64,7 +62,6 @@ namespace Oblivion::Ui
                 auto state = Environment::get().getStateManager();
                 mSlots.clear();
                 mShown = nullptr;
-                mPending = -1;
                 // Save into the active character only. Loading lists all
                 // characters and retains the owner of each individual slot.
                 auto* current = mLoad ? nullptr : state->getCurrentCharacter();
@@ -146,11 +143,9 @@ namespace Oblivion::Ui
                 Panel::redraw();
             }
 
-            void saveOrLoad()
+            void saveOrLoad(int index)
             {
-                if (mPending < 0 || mPending >= mCount)
-                    return;
-                const auto row = mSlots[mPending];
+                const auto row = mSlots[index];
                 auto& env = Environment::get();
                 auto state = env.getStateManager();
                 if (mLoad && !row.mSlot)
@@ -168,13 +163,52 @@ namespace Oblivion::Ui
                 }
             }
 
-            void erase()
+            std::string question(int index, bool deleting, bool running) const
             {
-                if (mPending < 0 || mPending >= mCount)
+                auto text = textSetting(*Environment::get().getESMStore(), "sLoadWhilePlaying");
+                if (mLoad && !deleting && running && !text.empty())
+                    return text;
+                // The title asks the same question without the in-game
+                // warning. The instructions supply the other two verbs.
+                if (const auto end = text.find('?'); end != std::string::npos)
+                {
+                    text.resize(end + 1);
+                    if (mLoad && !deleting)
+                        return text;
+                    const auto action = recordWord(mView->string("_savemenuinstructions"),
+                        deleting ? "Delete" : "Overwrite");
+                    const auto object = recordWord(mView->string("_loadmenuinstructions"), "Save game");
+                    constexpr std::string_view phrase = "load this game";
+                    const auto at = text.find(phrase);
+                    if (!action.empty() && !object.empty() && at != std::string::npos)
+                    {
+                        const auto start = at + phrase.find(' ');
+                        const auto middle = text.substr(start, at + phrase.rfind(' ') + 1 - start);
+                        text.replace(at, phrase.size(), Misc::StringUtils::lowerCase(action) + middle
+                            + Misc::StringUtils::lowerCase(object));
+                        return text;
+                    }
+                }
+                const auto verb = mView->string(deleting ? "_delete" : mLoad ? "_load" : "_save");
+                return std::format("{} {}?", verb, mSlots[index].mSlot->mProfile.mDescription);
+            }
+
+            bool confirm(int index, bool deleting)
+            {
+                const auto& env = Environment::get();
+                const bool running = env.getStateManager()->getState() == MWBase::StateManager::State_Running;
+                const bool yesFirst = !deleting && mLoad && !running;
+                auto windows = env.getWindowManager();
+                windows->interactiveMessageBox(question(index, deleting, running),
+                    { yesFirst ? "#{sYes}" : "#{sNo}", yesFirst ? "#{sNo}" : "#{sYes}" }, true, 0);
+                return windows->readPressedButton() == (yesFirst ? 0 : 1);
+            }
+
+            void requestDelete(int index)
+            {
+                if (index < 0 || index >= mCount || !mSlots[index].mSlot || !confirm(index, true))
                     return;
-                const auto row = mSlots[mPending];
-                if (!row.mSlot)
-                    return;
+                const auto row = mSlots[index];
                 // Erasing a slot invalidates iterators and may remove its
                 // character. Do not reuse any cached slot or character.
                 mSlots.clear();
@@ -188,37 +222,14 @@ namespace Oblivion::Ui
                     mDialog.setVisible(false);
             }
 
-            void confirm(std::string text, void (SaveList::*action)())
-            {
-                auto* box = Environment::get().getWindowManager()->getConfirmationDialog();
-                box->askForConfirmation(text);
-                box->eventOkClicked.clear();
-                box->eventCancelClicked.clear();
-                box->eventOkClicked += MyGUI::newDelegate(this, action);
-            }
-
-            void requestDelete(int index)
-            {
-                if (index < 0 || index >= mCount || !mSlots[index].mSlot)
-                    return;
-                mPending = index;
-                confirm(std::format("{} {}?", mView->string("_delete"), mSlots[index].mSlot->mProfile.mDescription),
-                    &SaveList::erase);
-            }
-
             void activate(int index) override
             {
+                if (index < 0 || index >= mCount)
+                    return;
                 if (MyGUI::InputManager::getInstance().isShiftPressed())
                     return requestDelete(index);
-                auto& env = Environment::get();
-                mPending = index;
-                if (mLoad && env.getStateManager()->getState() == MWBase::StateManager::State_Running)
-                    confirm(textSetting(env.getWorld()->getStore(), "sLoadWhilePlaying"), &SaveList::saveOrLoad);
-                else if (!mLoad && mSlots[index].mSlot)
-                    confirm(std::format("{} {}?", mView->string("_save"), mSlots[index].mSlot->mProfile.mDescription),
-                        &SaveList::saveOrLoad);
-                else
-                    saveOrLoad();
+                if (!mSlots[index].mSlot || confirm(index, false))
+                    saveOrLoad(index);
             }
 
         public:

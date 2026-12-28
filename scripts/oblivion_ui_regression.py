@@ -131,6 +131,20 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("title-new")
         key("Left")
         snap("title-continue")
+        key("Right")
+        key("Right")
+        key("Return")
+        wait("TES4 UI text check: menu=loadmenu labels=[1-9]")
+        snap("title-load")
+        key("Return")
+        snap("title-load-confirm")
+        key("Down")
+        key("Return")
+        snap("title-load-cancel")
+        key("Delete")
+        snap("delete-confirm")
+        key("Return")
+        key("Escape")
         # The title map keeps playing under the scrolling logo and names.
         click(width / zoom / 2 + 262, 760)
         wait("TES4 UI text check: menu=creditsmenu labels=0 images=[1-9]")
@@ -225,6 +239,11 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
             key("Return")
             wait(f"TES4 UI text check: menu={page}menu labels=[1-9]")
             snap(page)
+            if page == "save":
+                key("Down")
+            key("Return")
+            snap(page + "-confirm")
+            key("Return")
             key("Escape")
     for _ in range(3):
         key("Down")
@@ -1033,8 +1052,10 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         different("title", "credits", (-450, 216, 450, 742), True)
         different("credits", "credits-page", (-360, 215, 360, 730), True)
         parchment("return-title", center, 0.45, centered=True)
-        for name in ("save", "load"):
+        for name in ("save", "load", "title-load", "title-load-cancel"):
             parchment(name, (-400, 250, -70, 690), 0.56, centered=True)
+            prompt = "delete-confirm" if name == "title-load-cancel" else name + "-confirm"
+            different(name, prompt, (-276, 368, 276, 588), True)
         if addons:
             parchment("downloads", (-210, 315, 210, 635), 0.5, centered=True)
             different("last-download", "download-details", (-260, 385, 260, 565), True)

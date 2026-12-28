@@ -310,8 +310,9 @@ class OblivionUiReplayTest(unittest.TestCase):
                         self.assertTrue(0 <= move["y"] < height)
                     screens = [a["name"] for a in run["actions"] if a["type"] == "screenshot"]
                     self.assertEqual(len(screens), len(set(screens)))
-                    self.assertEqual(screens[1:8] if resume else screens[1:3],
-                                     ["title.png", "title-new.png", "title-continue.png", "credits.png",
+                    self.assertEqual(screens[1:12] if resume else screens[1:3],
+                                     ["title.png", "title-new.png", "title-continue.png", "title-load.png",
+                                      "title-load-confirm.png", "title-load-cancel.png", "delete-confirm.png", "credits.png",
                                       "credits-page.png", "return-title.png", "continue.png"]
                                      if resume else ["title.png", "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)
@@ -326,7 +327,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                     self.assertIn("TES4 UI text check: menu=videodisplaymenu labels=[1-9]", run["expected_log"])
                     self.assertEqual(screens[start:], [f"{page}.png" for page in (
                         "wait", "wait-max", "wait-cancel", "stats", "inventory", "magic", "map", "journal",
-                        "pause", *(("save", "load") if resume else ()),
+                        "pause", *(("save", "save-confirm", "load", "load-confirm") if resume else ()),
                         "options", "gameplay", "video", "resolutions", "resolutions-back",
                         "texture-large", "texture-medium", "texture-small", "texture-restored", "audio",
                         "controls", "swapped", "bindings", "gamepad", "quit")])
