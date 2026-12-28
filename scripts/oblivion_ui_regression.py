@@ -613,6 +613,75 @@ def check_slots(root: Path, profile: str, plugins: list[str], save: Path, conten
     return {**check_save(remaining[0], content), **inspect_slots(folder, profile)}
 
 
+def build_item_scenario(profile: str) -> dict:
+    """Read a carried book and use maintenance tools from a fresh prison inventory."""
+    run = build_scenario(profile, True)
+    run["name"] = f"oblivion-ui-{profile}-items"
+    run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
+    run["terminate_after_actions"] = True
+    actions = run["actions"] = _resume_actions()
+    expected = run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, HUD, "Quitting peacefully"]
+    run["forbidden_log"].append("Console diagnostic:")
+
+    def key(value, delay=.65):
+        actions.extend([{"type": "key", "value": value}, {"type": "sleep", "seconds": delay}])
+
+    def capture(name, menu=None):
+        if menu:
+            check = f"TES4 UI text check: menu={menu} labels=[1-9]"
+            expected.append(check)
+            actions.append(_require_log(check))
+        actions.extend([{"type": "sleep", "seconds": 1.2},
+                        {"type": "screenshot", "capture": "xvfb", "name": name + ".png", "minimum_entropy": .02}])
+
+    def pause(name):
+        key("Escape")
+        capture("paused-" + name, "pausemenu")
+        key("Escape")
+        capture("resumed-" + name)
+
+    # The Old Ways, a filled petty soul gem and repair hammers from the
+    # base master. The copies live only in this process. No quicksave.
+    key("grave", 1.25)
+    for command in ("player.additem 2458e 1", "player.additem 382d1 1", "player.additem c 2"):
+        actions.extend([{"type": "type", "value": command}, {"type": "sleep", "seconds": .7}])
+        key("Return")
+        receipt = "Console command succeeded: " + re.escape(command)
+        expected.append(receipt)
+        actions.append(_require_log(receipt))
+    key("grave", 3)
+    key("F2")
+    capture("inventory", "inventorymenu")
+    key("Left")
+    key("Home")
+    capture("misc")
+    key("Return")
+    capture("book", "bookmenu")
+    key("End")
+    capture("last")
+    pause("last")
+    key("Tab")
+    capture("still-reading")
+    key("BackSpace")
+    capture("returned")
+    key("End")
+    capture("hammer")
+    key("Return")
+    capture("repair", "repairmenu")
+    pause("repair")
+    key("BackSpace")
+    key("Home")
+    key("Down")
+    capture("gem")
+    key("Return")
+    capture("recharge", "rechargemenu")
+    pause("recharge")
+    key("BackSpace")
+    key("Tab")
+    capture("world")
+    return run
+
+
 def build_wait_scenario(profile: str) -> dict:
     """Try to wait in the air, cancel a running 24-hour wait and reopen the saved clock."""
     run = build_scenario(profile, True)
@@ -1337,6 +1406,46 @@ def inspect_editor(folder: Path, profile: str) -> dict:
     return report
 
 
+def inspect_items(folder: Path, profile: str) -> dict:
+    crop = _screen_crop(folder, profile)
+
+    def change(before, after, region, centered=True):
+        return round(_difference(crop(before, region, centered), crop(after, region, centered)), 2)
+
+    book = (-391, 119, 391, 782)
+    results = {
+        "page": change("book", "last", book),
+        "resume": change("last", "resumed-last", book),
+        "tab": change("last", "still-reading", book),
+        "inventory": change("misc", "returned", (58, 176, 557, 851), False),
+        "selection": change("hammer", "gem", (57, 221, 571, 667), False),
+        "service": change("repair", "recharge", (-209, 205, 225, 331)),
+    }
+    if (results["page"] < 10 or results["selection"] < 2 or results["service"] < 7
+            or max(results[name] for name in ("resume", "tab", "inventory")) > 3):
+        raise ValueError(f"Unexpected inventory or book page after item action {results}")
+
+    # The book overlaps the left edge of the inventory on 4:3 displays.
+    width, height, _ = PROFILES[profile]
+    if width / height > 1.56:
+        results["behind"] = change("misc", "book", (73, 215, 187, 738), False)
+        if results["behind"] > 8:
+            raise ValueError(f"Missing inventory behind book {results}")
+    center = (-90, 324, 90, 611)
+    for name in ("last", "repair", "recharge"):
+        paused = "paused-" + name
+        overlay = change(name, paused, center)
+        paper = round(_parchment_fraction(crop(paused, center, True)), 3)
+        restored = change(name, "resumed-" + name, center)
+        if overlay < 12 or paper < .5 or restored > 3:
+            raise ValueError(f"Unexpected {name} across Pause ({overlay}, {paper}, {restored})")
+        results[name] = [overlay, paper, restored]
+
+    results["bars"] = _check_prison_hud(crop, "repair", ("world", "hammer", "gem"))
+    results["bars"].update(_check_prison_hud(crop, "recharge", ()))
+    return results
+
+
 def _check_paused_notice(crop, name):
     # The first tutorial is wide enough that its icon, date and the
     # first words of each line should remain visible on the left.
@@ -1812,6 +1921,8 @@ def main() -> int:
     parser.add_argument("--dlc-list", action="store_true", help="Load plugins in Data/DLCList.txt order in every run")
     parser.add_argument("--save-actions", action="store_true",
                         help="Create, overwrite, delete and reload saves in a separate disposable profile")
+    parser.add_argument("--item-actions", action="store_true",
+                        help="Read a book and use maintenance tools from the prison inventory in a separate profile")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args()
@@ -1852,6 +1963,16 @@ def main() -> int:
             if args.save_actions:
                 print(f"Running {name} manual saves and deletion", flush=True)
                 run["slots"] = check_slots(root, name, plugins, saves[0], content, variables)
+            if args.item_actions:
+                print(f"Running {name} inventory reading and maintenance", flush=True)
+                manifest = root / "items.json"
+                folder = root / "items"
+                write_scenario(manifest, build_item_scenario(name), plugins)
+                result = oblivion_compat.run_scenario(manifest, folder, {
+                    **variables, "profile_dir": str(folder), "save": str(saves[0])})
+                if not result["passed"]:
+                    raise ValueError(f"See {folder / 'scenario.json'}")
+                run["items"] = inspect_items(folder, name)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)

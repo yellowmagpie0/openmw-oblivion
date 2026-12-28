@@ -12,6 +12,41 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_inventory_actions_use_only_console_setup_and_normal_keys(self):
+        for profile in ui.PROFILES:
+            run = ui.build_item_scenario(profile)
+            self.assertIn("--load-savegame={save}", run["command"])
+            actions = run["actions"]
+            self.assertFalse({"command", "gamepad_button"} & {action["type"] for action in actions})
+            commands = [a["value"] for a in actions if a["type"] == "type"]
+            self.assertEqual(commands, ["player.additem 2458e 1", "player.additem 382d1 1", "player.additem c 2"])
+            self.assertNotIn("F5", [a["value"] for a in actions if a["type"] == "key"])
+            self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"], [name + ".png" for name in (
+                "inventory", "misc", "book", "last", "paused-last", "resumed-last", "still-reading", "returned",
+                "hammer", "repair", "paused-repair", "resumed-repair", "gem", "recharge", "paused-recharge",
+                "resumed-recharge", "world")])
+            for menu in ("inventory", "book", "pause", "repair", "recharge"):
+                self.assertIn(f"TES4 UI text check: menu={menu}menu labels=[1-9]", run["expected_log"])
+
+    def test_item_checks_reject_missing_pages_dialogs_and_inventory_restoration(self):
+        values = {"misc": 0, "book": 1, "last": 30, "resumed-last": 30, "still-reading": 30, "returned": 0,
+                  "hammer": 0, "gem": 10, "repair": 10, "resumed-repair": 10, "recharge": 25,
+                  "resumed-recharge": 25, "paused-last": 70, "paused-repair": 70, "paused-recharge": 70}
+
+        def crop(name, *_):
+            return values[name]
+
+        with mock.patch.object(ui, "_screen_crop", return_value=crop), \
+                mock.patch.object(ui, "_difference", side_effect=lambda a, b: abs(a - b)), \
+                mock.patch.object(ui, "_parchment_fraction", return_value=.8), \
+                mock.patch.object(ui, "_check_prison_hud", return_value={}):
+            self.assertEqual(ui.inspect_items(Path(), "wide")["page"], 29)
+            for name, wrong in (("last", 1), ("returned", 10), ("still-reading", 0), ("book", 12),
+                                ("gem", 0), ("recharge", 10), ("paused-repair", 10), ("resumed-recharge", 14)):
+                with self.subTest(name=name), mock.patch.dict(values, {name: wrong}):
+                    with self.assertRaises(ValueError):
+                        ui.inspect_items(Path(), "wide")
+
     def test_page_safe_zone_moves_the_blade_focus_frame_before_scaling(self):
         self.assertEqual(ui._page_region((100, 430, 660, 446)), (108, 414, 668, 430))
 
