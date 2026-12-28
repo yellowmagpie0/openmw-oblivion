@@ -35,6 +35,7 @@
 #include <components/esm4/loadnpc.hpp>
 
 #include <cmath>
+#include <stdexcept>
 
 namespace Oblivion
 {
@@ -466,6 +467,9 @@ namespace MWWorld
         const bool player = actor == gameWorld.getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         if (!MWMechanics::combatService(gameWorld)->findActorValues(key)) return false;
+        auto debit = actor.getClass().getInventoryStore(actor).prepareItemRemoval(item, 1);
+        if (debit->getCount() != 1 || !debit->isValid())
+            return false;
         auto adoption = MWMechanics::combatService(gameWorld)->guardLifeAdoption(actor, player ? gameWorld.mPlayer.get() : nullptr);
         MWWorld::Game::adoptActorLife(gameWorld, actor);
         if (!MWMechanics::combatService(gameWorld)->restorePotionResources(actor, player ? gameWorld.mPlayer.get() : nullptr, *amounts,
@@ -473,8 +477,10 @@ namespace MWWorld
             return false;
         adoption.commit();
         gameWorld.mWorldModel.registerPtr(item);
+        if (!debit->commit())
+            throw std::logic_error("Restoration potion changed during resource publication");
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-        actor.getClass().getContainerStore(actor).remove(item, 1);
+        debit->notifyConsumed();
         return true;
     }
 }

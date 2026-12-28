@@ -172,7 +172,7 @@ namespace MWWorld
         if (!debit->commit())
             throw std::logic_error("Prepared potion debit changed during magic publication");
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-        debit->notify();
+        debit->notifyConsumed();
         return true;
     }
 

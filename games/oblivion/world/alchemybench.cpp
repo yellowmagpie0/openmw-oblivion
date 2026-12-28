@@ -188,7 +188,7 @@ namespace MWWorld
                          << " effects=" << mixture.mEffects.size() << " poison=" << mixture.mPoison;
         Game::usePlayerSkill(world, ESM4::AV::Alchemy, 0);
         for (const auto& debit : debits)
-            debit->notify();
+            debit->notifyConsumed();
         addition->notify();
         Oblivion::playMenuSound(store, "UIPotionCreate");
         return true;

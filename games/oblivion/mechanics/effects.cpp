@@ -314,7 +314,7 @@ namespace MWWorld
             << " magnitude=" << (profile ? profile->mMagnitude : 0.f)
             << " duration=" << (profile ? profile->mDuration : 0.f);
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-        debit->notify();
+        debit->notifyConsumed();
         return true;
     }
 
@@ -532,7 +532,7 @@ namespace MWWorld
             << " duration=" << effect->mDuration << " modifiers=" << effect->mModifiers.size()
             << " fatigue_amount=" << fatigueAmount << " fatigue_restored=" << restored << " count=1";
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-        debit->notify();
+        debit->notifyConsumed();
         return true;
     }
 
@@ -561,7 +561,7 @@ namespace MWWorld
                          << " light=" << effect->mLight.serialize() << " magnitude=" << effect->mMagnitude
                          << " duration=" << effect->mDuration << " count=1";
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-        debit->notify();
+        debit->notifyConsumed();
         return true;
     }
 
@@ -613,7 +613,7 @@ namespace MWWorld
                          << item.getCellRef().getRefId().toDebugString() << " duration=" << profile->mDuration
                          << " count=1";
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-        debit->notify();
+        debit->notifyConsumed();
         return true;
     }
 
@@ -1193,7 +1193,7 @@ namespace MWWorld
             windows->unsetSelectedSpell();
         }
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-        debit->notify();
+        debit->notifyConsumed();
         return true;
     }
 

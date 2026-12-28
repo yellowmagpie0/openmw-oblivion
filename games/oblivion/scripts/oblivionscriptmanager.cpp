@@ -2638,7 +2638,7 @@ namespace MWWorld
         execute(program, player, player, sScriptEffectStart, player, {}, &locals);
         trace("consumed instant scripted effect: script=" + effect.mScriptEffect->mScript.serialize());
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-        debit->notify();
+        debit->notifyConsumed();
         return true;
     }
 

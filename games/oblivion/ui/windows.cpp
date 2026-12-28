@@ -257,8 +257,6 @@ namespace Oblivion
             const auto created = windows->getGameSettingString("Interface:PotionCreated", {});
             if (!created.empty())
             {
-                if (delta == -1 && item.getType() == ESM::REC_INGR)
-                    return;
                 if (delta == 1 && item.getType() == ESM::REC_ALCH
                     && (item.get<ESM::Potion>()->mBase->mData.mFlags
                         & (ESM::Potion::OblivionMixture | ESM::Potion::OblivionPoison)))
