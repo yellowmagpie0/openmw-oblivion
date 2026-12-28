@@ -299,6 +299,25 @@ namespace MWGui
         Compiler::Locals locals;
         if (selectReference(command))
             return;
+        if (mRules && mRules->mExecute)
+        {
+            try
+            {
+                if (const auto output = mRules->mExecute(command, mPtr))
+                {
+                    if (!output->empty())
+                        printOK(*output);
+                    reportReferenceState();
+                    Log(Debug::Info) << "Console command succeeded: " << command;
+                    return;
+                }
+            }
+            catch (const std::exception& error)
+            {
+                printError(std::string("Error: ") + error.what());
+                return;
+            }
+        }
         // The TES3 compiler cannot resolve locals from a game's native
         // script records. Keep its built-in console commands available.
         if (!mRules && !mPtr.isEmpty())

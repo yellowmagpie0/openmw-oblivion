@@ -10,10 +10,14 @@
 #include <apps/openmw/mwgui/consolerules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm/formkey.hpp>
+#include <components/esm4/loadqust.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <games/oblivion/rules/actorvalues.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
 #include <algorithm>
 #include <array>
@@ -24,6 +28,8 @@
 #include <iomanip>
 #include <istream>
 #include <optional>
+#include <sstream>
+#include <vector>
 
 namespace Oblivion
 {
@@ -214,6 +220,154 @@ namespace Oblivion
             return ptr;
         }
 
+        enum class Scope { Object, Quest, Global };
+        enum class Argument { None, ActorValue, Axis, Form, Reference, Number };
+
+        struct Command
+        {
+            std::string_view mName;
+            Argument mArgument = Argument::None;
+            Scope mScope = Scope::Object;
+        };
+
+        // Dispatch only commands with a known signature. In particular a
+        // numeric token can denote an item FormID in hex or a decimal stage.
+        constexpr Command sCommands[] = {
+            { "GetActorValue", Argument::ActorValue }, { "GetBaseActorValue", Argument::ActorValue },
+            { "GetPos", Argument::Axis }, { "GetAngle", Argument::Axis }, { "GetScale" },
+            { "GetLevel" }, { "GetDead" }, { "IsEssential" }, { "GetDisabled" },
+            { "GetLocked" }, { "GetLockLevel" }, { "GetCrimeGold" }, { "CanPayCrimeGold" },
+            { "GetItemCount", Argument::Form }, { "GetDistance", Argument::Reference },
+            { "GetInSameCell", Argument::Reference }, { "GetInCell", Argument::Form },
+            { "GetInFaction", Argument::Form }, { "GetFactionRank", Argument::Form },
+            { "GetStage", Argument::None, Scope::Quest }, { "GetStageDone", Argument::Number, Scope::Quest },
+            { "GetQuestRunning", Argument::None, Scope::Quest },
+            { "GetCurrentTime", Argument::None, Scope::Global },
+        };
+
+        ESM::FormKey contentKey(MWWorld::World& world, std::string_view text)
+        {
+            const auto id = formId(text);
+            if (!id || !id->hasContentFile() || !world.getStore().hasEsm4ContentRecord(ESM::RefId(*id)))
+                throw std::runtime_error("Unknown FormID: " + std::string(text));
+            return ESM::FormKeyResolver(world.getContentFiles()).toFormKey(*id);
+        }
+
+        ESM::FormKey referenceKey(MWWorld::World& world, const MWWorld::Ptr& selected, std::string_view prefix)
+        {
+            auto ptr = selected;
+            if (!prefix.empty())
+            {
+                std::istringstream input{ std::string(prefix) };
+                ptr = resolve(input);
+            }
+            if (ptr.isEmpty() || !ptr.isInCell() || ptr.mRef->isDeleted())
+                throw std::runtime_error("No selected reference");
+            if (ptr == world.getPlayerPtr())
+                return ESM::FormKey::dynamic("player", 1);
+            const auto key = ptr.getCellRef().getFormKey();
+            if (key.isNull())
+                throw std::runtime_error("Selected reference has no script identity");
+            return key;
+        }
+
+        std::string nextArgument(std::istream& input)
+        {
+            std::string token;
+            if (!(input >> std::quoted(token)) || token.empty())
+                throw std::runtime_error("Missing command argument");
+            return token;
+        }
+
+        std::int32_t number(std::string_view text)
+        {
+            std::int32_t value;
+            const auto end = text.data() + text.size();
+            const auto parsed = std::from_chars(text.data(), end, value);
+            if (parsed.ec != std::errc{} || parsed.ptr != end)
+                throw std::runtime_error("Expected a decimal integer");
+            return value;
+        }
+
+        std::optional<std::string> execute(std::string_view line, const MWWorld::Ptr& selected)
+        {
+            std::istringstream input{ std::string(line) };
+            std::string head;
+            input >> head;
+            std::string_view verb = head, prefix;
+            if (const auto dot = verb.rfind('.'); dot != std::string_view::npos)
+            {
+                prefix = verb.substr(0, dot);
+                verb.remove_prefix(dot + 1);
+            }
+            using Misc::StringUtils::ciEqual;
+            if (ciEqual(verb, "GetAV"))
+                verb = "GetActorValue";
+            else if (ciEqual(verb, "GetBaseAV"))
+                verb = "GetBaseActorValue";
+            const auto command = std::ranges::find_if(sCommands, [&](const auto& c) { return ciEqual(c.mName, verb); });
+            if (command == std::end(sCommands))
+                return std::nullopt;
+
+            auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+            auto* host = MWWorld::scriptHost(world);
+            if (!host)
+                throw std::runtime_error("No active script runtime");
+            ObScript::RuntimeContext context;
+            context.mEvent = "console";
+            std::optional<ObScript::Value> target;
+            if (command->mScope != Scope::Global)
+            {
+                if (command->mScope == Scope::Quest)
+                {
+                    context.mSelf = prefix.empty() ? contentKey(world, nextArgument(input)) : contentKey(world, prefix);
+                    if (!world.getStore().search<ESM4::Quest>(context.mSelf))
+                        throw std::runtime_error("Expected a quest");
+                }
+                else
+                    context.mSelf = referenceKey(world, selected, prefix);
+                target = ObScript::ReferenceValue{ context.mSelf, {} };
+                context.mUnit.mOwner = context.mInstance = context.mSelf;
+            }
+            std::vector<ObScript::Value> arguments;
+            std::string label(command->mName);
+            if (command->mArgument != Argument::None)
+            {
+                auto text = nextArgument(input);
+                switch (command->mArgument)
+                {
+                    case Argument::ActorValue:
+                        if (!ESM4::actorValueIndex(text))
+                            throw std::runtime_error("Unknown actor value: " + text);
+                        if (text.front() >= 'a' && text.front() <= 'z')
+                            text.front() -= 'a' - 'A';
+                        label += ": " + text;
+                        arguments.emplace_back(text);
+                        break;
+                    case Argument::Axis:
+                        if (!ciEqual(text, "x") && !ciEqual(text, "y") && !ciEqual(text, "z"))
+                            throw std::runtime_error("Expected X, Y or Z");
+                        arguments.emplace_back(text);
+                        break;
+                    case Argument::Form:
+                        arguments.emplace_back(ObScript::ReferenceValue{ contentKey(world, text), text });
+                        break;
+                    case Argument::Reference:
+                        arguments.emplace_back(ObScript::ReferenceValue{ referenceKey(world, {}, text), text });
+                        break;
+                    case Argument::Number:
+                        arguments.emplace_back(number(text));
+                        break;
+                    case Argument::None:
+                        break;
+                }
+            }
+            if (input >> head)
+                throw std::runtime_error("Unexpected command argument: " + head);
+            const auto result = host->call(command->mName, target, arguments, context, {});
+            return std::format("{} >> {:.2f}", label, ObScript::asNumber(result));
+        }
+
         void report(const MWWorld::Ptr& ptr)
         {
             auto& environment = MWBase::Environment::get();
@@ -233,7 +387,7 @@ namespace Oblivion
         static constexpr MWGui::ConsoleRules rules{ "prid", resolve, report,
             [](MyGUI::Widget& parent) -> std::unique_ptr<MWGui::ConsoleOverlay> {
                 return std::make_unique<ConsoleOverlay>(parent);
-            } };
+            }, execute };
         return rules;
     }
 }

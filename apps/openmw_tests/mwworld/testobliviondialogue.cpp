@@ -54,6 +54,7 @@
 #include <components/esm3/esmreader.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/loadinglistener/loadinglistener.hpp>
+#include <format>
 #include <sstream>
 #include "apps/openmw/mwworld/worldmodel.hpp"
 
@@ -3610,6 +3611,36 @@ TEST(OblivionConsole, SelectsPlacedReferencesByHexInPluginOrderEvenAfterScriptFi
         for (const auto* bad : { "", "0", "14 extra", "800", "100000a00", "01000a00", "A00z", "-1", "ff000000" })
             EXPECT_THROW(select(bad), std::exception) << bad;
     }
+}
+
+TEST(OblivionConsole, QueriesUseTheSelectedActorOrExplicitSubjectAndNativeQuestState)
+{
+    MenuFixture fixture(ESM4::INFO_SayOnce, true);
+    auto& world = fixture.mFixture.mWorld;
+    auto* host = MWWorld::scriptHost(world);
+    ASSERT_NE(host, nullptr);
+    const auto run = Oblivion::consoleRules().mExecute;
+    ASSERT_NE(run, nullptr);
+    auto position = fixture.mActor.getRefData().getPosition();
+    position.pos[2] = -102.75f;
+    fixture.mActor.getRefData().setPosition(position);
+    EXPECT_EQ(run("gEtPoS z", fixture.mActor), "GetPos >> -102.75");
+    EXPECT_EQ(run("a00.getpos Z", {}), "GetPos >> -102.75");
+    EXPECT_EQ(run("player.getitemcount f", fixture.mActor), "GetItemCount >> 0.00");
+    EXPECT_EQ(run("14.getitemcount Gold001", {}), "GetItemCount >> 0.00");
+    const auto expected = host->call("getav", ObScript::ReferenceValue{ESM::FormKey::dynamic("player", 1), {}},
+        {std::string("health")}, {}, {});
+    EXPECT_EQ(run("player.getav Health", fixture.mActor),
+        std::format("GetActorValue: Health >> {:.2f}", ObScript::asNumber(expected)));
+    host->setStage(key(0x900), 20);
+    EXPECT_EQ(run("GetStage MenuQuest", fixture.mActor), "GetStage >> 20.00");
+    EXPECT_EQ(run("900.GetStageDone 20", {}), "GetStageDone >> 1.00");
+    EXPECT_EQ(run("getstagedone 900 32", {}), "GetStageDone >> 0.00");
+    EXPECT_FALSE(run("togglenavmesh", {}));
+    for (const auto* invalid : { "GetPos", "getpos q", "GetAV health", "player.GetAV BadName",
+             "player.GetItemCount 12345678", "getstage 800", "getstagedone 900 20x", "getstage 900 extra" })
+        EXPECT_THROW(run(invalid, {}), std::exception) << invalid;
+    EXPECT_EQ(fixture.stage(), 20);
 }
 
 TEST(OblivionQuestGuidance, PlayerMenuJournalRetainsSelectedQuestAndFirstNoteDatesWithoutOpeningTheMap)

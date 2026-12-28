@@ -2,6 +2,8 @@
 
 #include <iosfwd>
 #include <memory>
+#include <optional>
+#include <string>
 #include <string_view>
 
 namespace MyGUI { class EditBox; class Widget; }
@@ -26,5 +28,7 @@ namespace MWGui
         MWWorld::Ptr (*mResolve)(std::istream&);
         void (*mReport)(const MWWorld::Ptr&);
         std::unique_ptr<ConsoleOverlay> (*mCreateOverlay)(MyGUI::Widget&) = nullptr;
+        // A disengaged result leaves the command to the engine console.
+        std::optional<std::string> (*mExecute)(std::string_view, const MWWorld::Ptr&) = nullptr;
     };
 }
