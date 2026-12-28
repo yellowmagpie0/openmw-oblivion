@@ -59,6 +59,11 @@ namespace
 
     constexpr float speed = 1.08f; // the zoom speed, it should be greater than 1
 
+    MyGUI::IntPoint arrowCenter(const MyGUI::ImageBox& arrow)
+    {
+        return { arrow.getWidth() / 2, arrow.getHeight() / 2 };
+    }
+
     enum LocalMapWidgetDepth
     {
         Local_MarkerAboveFogLayer = 0,
@@ -394,7 +399,7 @@ namespace MWGui
 
     void LocalMapBase::centerView()
     {
-        MyGUI::IntPoint pos = mCompass->getPosition() + MyGUI::IntPoint{ 16, 16 };
+        MyGUI::IntPoint pos = mCompass->getPosition() + arrowCenter(*mCompass);
         MyGUI::IntSize viewsize = mLocalMap->getSize();
         MyGUI::IntPoint viewOffset((viewsize.width / 2) - pos.left, (viewsize.height / 2) - pos.top);
         mLocalMap->setViewOffset(viewOffset);
@@ -642,7 +647,7 @@ namespace MWGui
         const osg::Vec2d logical(double(cellX) + nx, double(cellY) + 1 - ny);
         const bool moved = !mHavePlayerMapPosition || (logical - mPlayerMapPosition).length2() > 0.001 / double(cellSize * cellSize);
         if (moved) setInteriorViewCenter(logical.x(), logical.y());
-        const MyGUI::IntPoint pos = getPosition(cellX, cellY, nx, ny) - MyGUI::IntPoint{16, 16};
+        const MyGUI::IntPoint pos = getPosition(cellX, cellY, nx, ny) - arrowCenter(*mCompass);
         if (pos != mCompass->getPosition())
         {
             notifyPlayerUpdate();
@@ -666,7 +671,7 @@ namespace MWGui
 
         MyGUI::ISubWidget* main = mCompass->getSubWidgetMain();
         MyGUI::RotatingSkin* rotatingSubskin = main->castType<MyGUI::RotatingSkin>();
-        rotatingSubskin->setCenter(MyGUI::IntPoint(16, 16));
+        rotatingSubskin->setCenter(arrowCenter(*mCompass));
         float angle = std::atan2(x, y);
         rotatingSubskin->setAngle(angle);
 
@@ -975,8 +980,11 @@ namespace MWGui
     {
         auto mapWidgetSize = getWidgetSize();
         if (mHavePlayerMapPosition)
-            mCompass->setPosition({LocalMapView::pixel((mPlayerMapPosition.x() - mGrid.left) * mapWidgetSize) - 16,
-                LocalMapView::pixel((double(mGrid.bottom) + 1 - mPlayerMapPosition.y()) * mapWidgetSize) - 16});
+        {
+            const MyGUI::IntPoint player{ LocalMapView::pixel((mPlayerMapPosition.x() - mGrid.left) * mapWidgetSize),
+                LocalMapView::pixel((double(mGrid.bottom) + 1 - mPlayerMapPosition.y()) * mapWidgetSize) };
+            mCompass->setPosition(player - arrowCenter(*mCompass));
+        }
         setCanvasSize(mLocalMap, mGrid, getWidgetSize());
 
         const auto size
@@ -1998,16 +2006,25 @@ namespace MWGui
     {
         if (!mNativeAtlas || mAtlasScale == scale || scale <= 0 || zoom <= 0)
             return;
-        // WRLD describes the map at 100% in menu coordinates. Retain a
-        // player's custom zoom across page changes and window resizes.
+        // WRLD describes the map at 100% in menu coordinates.
+        // Both maps start at the XML zoom. Preserve their independent
+        // magnifications when the UI is resized.
         const float relative = mAtlasScale > 0 ? mGlobalMapZoom / mAtlasScale : zoom / 100.f;
+        const float local = mAtlasScale > 0 ? mLocalMapZoom / mAtlasScale : zoom / 100.f;
         mAtlasScale = scale;
         mGlobalMapZoom = std::min(4.f, relative * scale);
+        mLocalMapZoom = std::min(4.f, local * scale);
         const int size = std::max(1, static_cast<int>(std::round(64 * scale)));
+        mPlayerArrowLocal->setSize(size, size);
+        mPlayerArrowLocal->getSubWidgetMain()->castType<MyGUI::RotatingSkin>()->setCenter(arrowCenter(*mPlayerArrowLocal));
         mPlayerArrowGlobal->setSize(size, size);
         setGlobalMapPlayerDir(mLastDirectionX, mLastDirectionY);
         if (mActiveCell)
+        {
+            updateLocalMap();
             updateGlobalMap();
+            centerView();
+        }
     }
 
     void MapWindow::showMapPage(MyGUI::Widget& parent, bool global, const MyGUI::IntCoord& bounds,
@@ -2177,8 +2194,7 @@ namespace MWGui
         LocalMapBase::centerView();
         // set the view offset so that player is in the center
         MyGUI::IntSize viewsize = mGlobalMap->getSize();
-        MyGUI::IntPoint pos = mPlayerArrowGlobal->getPosition()
-            + MyGUI::IntPoint{ mPlayerArrowGlobal->getWidth() / 2, mPlayerArrowGlobal->getHeight() / 2 };
+        MyGUI::IntPoint pos = mPlayerArrowGlobal->getPosition() + arrowCenter(*mPlayerArrowGlobal);
         MyGUI::IntPoint viewoffs(
             static_cast<int>(viewsize.width * 0.5f - pos.left), static_cast<int>(viewsize.height * 0.5f - pos.top));
         mGlobalMap->setViewOffset(viewoffs);
@@ -2196,7 +2212,7 @@ namespace MWGui
     {
         MyGUI::ISubWidget* main = mPlayerArrowGlobal->getSubWidgetMain();
         MyGUI::RotatingSkin* rotatingSubskin = main->castType<MyGUI::RotatingSkin>();
-        rotatingSubskin->setCenter(MyGUI::IntPoint(mPlayerArrowGlobal->getWidth() / 2, mPlayerArrowGlobal->getHeight() / 2));
+        rotatingSubskin->setCenter(arrowCenter(*mPlayerArrowGlobal));
         float angle = std::atan2(x, y);
         rotatingSubskin->setAngle(angle);
     }

@@ -441,12 +441,13 @@ namespace Oblivion::Ui
                 {
                     Panel::redraw();
                     auto* slot = mView->button(mTab == 2 ? "map_world_map_window" : "map_local_map_window");
-                    if (mTab == 2)
-                        mMap.setAtlasScale(mView->scale(), mView->number("map_world_map", "zoom"));
                     if (slot && slot->getWidth() > 0 && slot->getHeight() > 0)
+                    {
                         mMap.showMapPage(*slot, mTab == 2, { 0, 0, slot->getWidth(), slot->getHeight() },
                             "textures/menus/hud/hud_compass_goal.dds", MyGUI::Colour::Blue,
                             [this](const ESM::CustomMarker& pin) { chooseWaypoint(pin); });
+                        mMap.setAtlasScale(mView->scale(), mView->number("map_world_map", "zoom"));
+                    }
                     return;
                 }
 
