@@ -1630,6 +1630,21 @@ def inspect_services(folder: Path, profile: str) -> dict:
     if (results["bought"] < 4 or results["warning"] < 3 or results["confirmation"] > 3
             or max(results["declined"], results["reloaded"]) > 4):
         raise ValueError(f"Unexpected purchase, training or reloaded stock {results}")
+
+    # The roof above Rasheda stays in view between services. Bartering
+    # should leave it clear. Every lesson should show the same Armorer
+    # notice, without interleaved currency icons or payment messages.
+    banner = (29, 26, 406, 91)
+    results["transfer"] = difference("speaker", "returned", banner)
+    notices = [difference("services", f"trained-{n}", banner) for n in range(1, 6)]
+    results["skill"] = max(notices)
+    if results["transfer"] > 4 or results["skill"] < 8:
+        raise ValueError(f"Unexpected transfer or skill notice {results}")
+    # A delayed capture can miss a short-lived notice. Compare the
+    # visible ones, leaving the five saved skill advances mandatory.
+    visible = [f"trained-{n}" for n, value in enumerate(notices, 1) if value > 8]
+    if visible and any(difference(visible[0], other, banner) > 4 for other in visible[1:]):
+        raise ValueError(f"Unexpected change in lesson notices {notices}")
     return results
 
 
