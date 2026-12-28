@@ -971,6 +971,41 @@ namespace
     }
 }
 
+TEST(OblivionOwnership, SaveUsesSettledPlacementOnlyForActorsThatCannotMoveOffscreen)
+{
+    for (bool noLowProcess : { false, true })
+    {
+        SCOPED_TRACE(noLowProcess);
+        TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, packageDoorRecords(0x800), 11);
+        auto& world = fixture.mWorld;
+        setupPlayer(world);
+        installDoorPackage(world);
+        auto& store = world.getStore();
+        auto npc = *store.search<ESM4::Npc>(key(0x800));
+        if (noLowProcess)
+            npc.mBaseConfig.tes4.flags |= ESM4::Npc::TES4_NoLowLevelProc;
+        else
+            npc.mBaseConfig.tes4.flags &= ~ESM4::Npc::TES4_NoLowLevelProc;
+        store.getWritable<ESM4::Npc>().insertStatic(npc, npc.mFormKey);
+        auto& ai = *MWMechanics::packageService(world);
+        auto saved = packageArrivalState(world);
+        const auto initial = saved.mActorAi.front().mLastValidPosition;
+        ai.restore(saved);
+        auto& placed = saved.mReferences.emplace_back();
+        placed.mKey = key(0xb20);
+        placed.mBase = key(0x800);
+        placed.mCell = key(0xb00);
+        placed.mPosition = initial;
+        placed.mPosition.pos[2] += 5.f;
+        ai.capture(saved);
+        ASSERT_EQ(saved.mActorAi.size(), 1u);
+        EXPECT_EQ(saved.mActorAi.front().mLastValidPosition, noLowProcess ? placed.mPosition : initial);
+        EXPECT_EQ(ai.state(placed.mKey)->mLastValidPosition, initial);
+        ai.restore(saved);
+        EXPECT_EQ(ai.state(placed.mKey)->mLastValidPosition, saved.mActorAi.front().mLastValidPosition);
+    }
+}
+
 TEST(OblivionOwnership, RestoringOnlyADoorLockLeavesRemoteCellUnloadedUntilFirstVisit)
 {
     for (bool moved : { false, true })

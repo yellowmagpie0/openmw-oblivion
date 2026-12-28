@@ -213,6 +213,19 @@ namespace MWMechanics
             return false;
         }
 
+        bool hasAbstractPlacement(const ESM4::RuntimeActorAiState& actor)
+        {
+            return actor.mTier == ESM4::ProcessTier::Low && !actor.mCell.isNull()
+                && actor.mLastValidCell == actor.mCell;
+        }
+
+        void useResidentPlacement(ESM4::RuntimeActorAiState& actor, const ESM4::RuntimeReferenceState& reference)
+        {
+            actor.mCell = reference.mCell;
+            actor.mLastValidCell = reference.mCell;
+            actor.mLastValidPosition = reference.mPosition;
+        }
+
         bool packageActivationTarget(const MWWorld::Ptr& target)
         {
             return !target.isEmpty() && target.isInCell() && (target.getType() == ESM::REC_ACTI4
@@ -10746,6 +10759,18 @@ namespace MWMechanics
         {
             const auto actor = mActors.find(ref.mKey);
             if (actor == mActors.end()) continue;
+            // Physics can settle a placement after the last AI update.
+            // Actors without low-level processing have no independent
+            // offscreen motion. Save the same position restore will use.
+            if (hasAbstractPlacement(actor->second.mState)
+                && skipsLowProcess(mWorld.getStore(), actor->second.mState.mBase))
+            {
+                // The capture above emits actors in mActors key order.
+                const auto saved = std::ranges::lower_bound(
+                    state.mActorAi, ref.mKey, std::less{}, &ESM4::RuntimeActorAiState::mActor);
+                if (saved != state.mActorAi.end() && saved->mActor == ref.mKey)
+                    useResidentPlacement(*saved, ref);
+            }
             auto& custom = ref.mCustomState;
             if (actor->second.mPendingArmorEquip) custom["native.package.pending_armor_equip"] = true;
             else custom.erase("native.package.pending_armor_equip");
@@ -11025,16 +11050,12 @@ namespace MWMechanics
             // A low-process save contains an abstract position that may be
             // ahead of the resident reference's static position. Keep it
             // authoritative until promotion validates and reconciles it.
-            live.mAbstractPositionDirty = saved.mTier == ESM4::ProcessTier::Low
-                && !saved.mLastValidCell.isNull() && !saved.mCell.isNull()
-                && saved.mLastValidCell == saved.mCell;
+            live.mAbstractPositionDirty = hasAbstractPlacement(saved);
             if (live.mAbstractPositionDirty && skipsLowProcess(mWorld.getStore(), saved.mBase))
             {
                 if (const auto ref = references.find(saved.mActor); ref != references.end())
                 {
-                    live.mState.mCell = ref->second->mCell;
-                    live.mState.mLastValidCell = ref->second->mCell;
-                    live.mState.mLastValidPosition = ref->second->mPosition;
+                    useResidentPlacement(live.mState, *ref->second);
                     live.mAbstractPositionDirty = false;
                 }
             }
