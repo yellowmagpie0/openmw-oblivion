@@ -37,6 +37,8 @@
 #include <games/oblivion/rules/scriptreferenceangle.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
 #include <games/oblivion/state/miscstats.hpp>
+#include <games/oblivion/state/trespass.hpp>
+#include <games/oblivion/world/obliviontrespass.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/rules/dropplacement.hpp>
 #include <games/oblivion/rules/skilltraining.hpp>
@@ -4629,6 +4631,23 @@ namespace MWWorld
                 && ESM4::cellConditionMatches(mStore.get<ESM4::Cell>().search(ESM::RefId(*cellId)),
                     mStore.get<ESM4::Cell>().search(*cellKey)));
         }
+        if (name == "istrespassing")
+        {
+            const Ptr actor = objectPtr();
+            const auto* ai = oblivionAi();
+            const auto* state = ai ? ai->state(objectKey()) : nullptr;
+            if (state)
+                return std::int64_t(oblivionActorTrespassing(mWorld, actor, state->mBase, state->mCell).value_or(false));
+            if (actor.isEmpty() || !actor.isInCell() || !actor.getCell()->getCell()->isEsm4())
+                return std::int64_t(0);
+            return std::int64_t(oblivionActorTrespassing(mWorld, actor, {},
+                actor.getCell()->getCell()->getEsm4().mFormKey).value_or(false));
+        }
+        if (name == "gettrespasswarninglevel")
+        {
+            auto* state = activeSnapshot(mWorld);
+            return std::int64_t(state ? ESM4::TrespassVisit(state->mPlayer).warningLevel(objectKey()) : -1);
+        }
         if (name == "setcellpublicflag")
         {
             const auto cell = keyFromValue(argument(0));
@@ -4752,11 +4771,14 @@ namespace MWWorld
             const Ptr ptr = objectPtr();
             if (!ptr.isEmpty())
             {
+                const auto* door = ptr.getType() == ESM::REC_DOOR4 ? mStore.search<ESM4::Reference>(objectKey()) : nullptr;
+                const bool boundary = door && !door->mDoor.destDoor.isZeroOrUnset();
+                const bool hasLock = boundary && (ptr.getCellRef().isLocked() || ptr.getCellRef().getLockLevel() != 0
+                    || door->mIsLocked || !door->mKey.isZeroOrUnset());
                 if (name == "unlock")
                 {
                     // Only mirror a shared lock on a reciprocal teleport pair.
-                    const auto* door = mStore.search<ESM4::Reference>(objectKey());
-                    if (ptr.getType() == ESM::REC_DOOR4 && door && !door->mDoor.destDoor.isZeroOrUnset())
+                    if (boundary)
                     {
                         const auto* partner = mStore.get<ESM4::Reference>().search(door->mDoor.destDoor);
                         if (partner && partner->mDoor.destDoor == door->mId)
@@ -4777,6 +4799,7 @@ namespace MWWorld
                                 {
                                     saved->mLockLevel = other.getCellRef().getLockLevel();
                                     saved->mCustomState["locked"] = false;
+                                    saved->mCustomState[MWMechanics::OblivionAiService::DoorAccessKey] = true;
                                 }
                             }
                         }
@@ -4793,11 +4816,22 @@ namespace MWWorld
                         : placed && placed->mLockLevel != 0 ? std::abs(int(placed->mLockLevel))
                                                           : std::abs(ptr.getCellRef().getLockLevel());
                     ptr.getCellRef().lock(level);
+                    if (boundary)
+                    {
+                        const auto* partner = mStore.get<ESM4::Reference>().search(door->mDoor.destDoor);
+                        if (partner && partner->mDoor.destDoor == door->mId)
+                            if (auto* saved = MWWorld::Game::findSavedReference(mWorld, partner->mFormKey))
+                                saved->mCustomState.erase(MWMechanics::OblivionAiService::DoorAccessKey);
+                    }
                 }
                 if (auto* saved = referenceState(objectKey()))
                 {
                     saved->mLockLevel = ptr.getCellRef().getLockLevel();
                     saved->mCustomState["locked"] = ptr.getCellRef().isLocked();
+                    if (boundary && name == "lock")
+                        saved->mCustomState.erase(MWMechanics::OblivionAiService::DoorAccessKey);
+                    else if (hasLock)
+                        saved->mCustomState[MWMechanics::OblivionAiService::DoorAccessKey] = true;
                 }
             }
             return std::int64_t(0);

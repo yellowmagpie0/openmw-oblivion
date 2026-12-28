@@ -1,4 +1,6 @@
 #include <games/oblivion/world/pathgrids.hpp>
+#include <apps/openmw/mwgui/consolerules.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/esmreader.hpp>
@@ -970,6 +972,38 @@ TEST(OblivionOwnership, PackageDoorEndRelocksOnceAndRestoredWaitDoesNotReplayArr
     ai.updateUnloaded(.25f); // No next package: ending must not be replayed.
     EXPECT_FALSE(door.getCellRef().isLocked());
     EXPECT_FALSE(ai.admitsVisitors(key(0xb00)));
+}
+
+TEST(OblivionOwnership, ScriptAndConsoleDoorActionsAffectTrespassWithoutChangingCellOwnership)
+{
+    for (bool shifted : { false, true })
+    {
+        SCOPED_TRACE(shifted);
+        TestingOpenMW::NativeWorldFixture fixture(shifted, false, false, {}, {}, packageDoorRecords(0xb03), 11);
+        auto& world = fixture.mWorld;
+        setupPlayer(world);
+        auto& host = *MWWorld::scriptHost(world);
+        const auto run = Oblivion::consoleRules().mExecute;
+        const auto door = boundaryDoor(world);
+        const auto player = world.getPlayerPtr();
+        const auto& shop = *world.getStore().search<ESM4::Cell>(key(0xb00));
+        ASSERT_TRUE(door.getCellRef().isLocked());
+        EXPECT_EQ(run("player.IsTrespassing", {}), "IsTrespassing >> 1.00");
+        EXPECT_EQ(run("GetTrespassWarningLevel", player), "GetTrespassWarningLevel >> -1.00");
+        EXPECT_EQ(run("Unlock", door), "");
+        EXPECT_EQ(run("GetLocked", door), "GetLocked >> 0.00");
+        EXPECT_EQ(run("IsTrespassing", player), "IsTrespassing >> 0.00");
+        EXPECT_EQ(run("Lock 45", door), "");
+        EXPECT_EQ(door.getCellRef().getLockLevel(), 45);
+        EXPECT_EQ(run("IsTrespassing", player), "IsTrespassing >> 1.00");
+        host.call("Unlock", ref(0xb12), {}, {}, {});
+        EXPECT_EQ(run("IsTrespassing", player), "IsTrespassing >> 0.00");
+        EXPECT_EQ(run("Lock", door), "");
+        EXPECT_EQ(door.getCellRef().getLockLevel(), 30);
+        EXPECT_EQ(run("IsTrespassing", player), "IsTrespassing >> 1.00");
+        EXPECT_EQ(MWWorld::Game::getCellOwner(world, shop), shop.mOwner);
+        EXPECT_FALSE(MWWorld::Game::getCellFlags(world, shop) & ESM4::CELL_Public);
+    }
 }
 
 TEST(OblivionOwnership, OpeningAnAlreadyUnlockedShopIsSeparateFromScriptedPublicAccess)

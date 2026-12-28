@@ -245,6 +245,9 @@ namespace Oblivion
             { "GetPos", { Argument::Axis } }, { "GetAngle", { Argument::Axis } }, { "GetScale" },
             { "GetLevel" }, { "GetDead" }, { "IsEssential" }, { "GetDisabled" },
             { "GetLocked" }, { "GetLockLevel" }, { "GetCrimeGold" }, { "CanPayCrimeGold" },
+            { "IsTrespassing" }, { "GetTrespassWarningLevel" },
+            { "Lock", { Argument::Number }, Scope::Object, Output::None },
+            { "Unlock", {}, Scope::Object, Output::None },
             { "GetItemCount", { Argument::Item } }, { "GetDistance", { Argument::Reference } },
             { "GetEquipped", { Argument::Item } },
             { "AddItem", { Argument::ItemOrList, Argument::Count }, Scope::Object, Output::None },
@@ -368,6 +371,8 @@ namespace Oblivion
             std::string label(command->mName);
             for (const auto argument : command->mArguments)
             {
+                if (command->mName == "Lock" && (input >> std::ws).eof())
+                    break; // Bare Lock reuses the placement's difficulty.
                 auto text = nextArgument(input);
                 switch (argument)
                 {
