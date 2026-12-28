@@ -519,7 +519,8 @@ namespace MWGui
         auto console = std::make_unique<Console>(w, h, mConsoleOnlyScripts, mCfgMgr, mGameWindows.mConsole);
         mRuntime->mConsole = console.get();
         mRuntime->mWindows.push_back(std::move(console));
-        trackWindow(mRuntime->mConsole, makeConsoleWindowSettingValues());
+        if (!mRuntime->mConsole->usesOverlay())
+            trackWindow(mRuntime->mConsole, makeConsoleWindowSettingValues());
 
         if (menus && mMenuAssets->mCreatePlayerMenu)
         {
@@ -861,9 +862,11 @@ namespace MWGui
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
         // Clear removes gameplay notices when returning to the title.
         // The title's Load page still needs short notices for deletion.
-        const bool hideMessages = mRuntime->mShowingBlockingModal
+        const bool consoleOverlay = isConsoleMode() && mRuntime->mConsole->usesOverlay();
+        const bool hideMessages = mRuntime->mShowingBlockingModal || consoleOverlay
             || (mainmenucover && state != MWBase::StateManager::State_NoGame);
-        const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu));
+        const bool hideHud
+            = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu) || consoleOverlay);
         if (mMenuAssets)
             mRuntime->mHud->setWorldPrompt(getMode() == GM_None && isInteractiveMessageBoxActive());
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);

@@ -2,6 +2,7 @@
 #define MWGUI_CONSOLE_H
 
 #include <list>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -20,6 +21,7 @@
 namespace MWGui
 {
     struct ConsoleRules;
+    class ConsoleOverlay;
     class Console : public WindowBase, private Compiler::ErrorHandler, public ReferenceInterface
     {
     public:
@@ -27,13 +29,13 @@ namespace MWGui
         void setSelectedObject(const MWWorld::Ptr& object);
         MWWorld::Ptr getSelectedObject() const { return mPtr; }
 
-        MyGUI::EditBox* mCommandLine;
-        MyGUI::EditBox* mHistory;
-        MyGUI::EditBox* mSearchTerm;
-        MyGUI::Button* mNextButton;
-        MyGUI::Button* mPreviousButton;
-        MyGUI::Button* mCaseSensitiveToggleButton;
-        MyGUI::Button* mRegExSearchToggleButton;
+        MyGUI::EditBox* mCommandLine = nullptr;
+        MyGUI::EditBox* mHistory = nullptr;
+        MyGUI::EditBox* mSearchTerm = nullptr;
+        MyGUI::Button* mNextButton = nullptr;
+        MyGUI::Button* mPreviousButton = nullptr;
+        MyGUI::Button* mCaseSensitiveToggleButton = nullptr;
+        MyGUI::Button* mRegExSearchToggleButton = nullptr;
 
         typedef std::list<std::string> StringList;
 
@@ -48,6 +50,8 @@ namespace MWGui
         ~Console();
 
         void onOpen() override;
+        void onResChange(int width, int height) override;
+        bool usesOverlay() const { return mOverlay != nullptr; }
 
         // Print a message to the console, in specified color.
         void print(const std::string& msg, std::string_view color = MWBase::WindowManager::sConsoleColor_Default);
@@ -116,6 +120,7 @@ namespace MWGui
         bool mConsoleOnlyScripts;
         Files::ConfigurationManager& mCfgMgr;
         const ConsoleRules* mRules;
+        std::unique_ptr<ConsoleOverlay> mOverlay;
         bool compile(const std::string& cmd, Compiler::Output& output);
 
         /// Report error to the user.

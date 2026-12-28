@@ -162,7 +162,7 @@ namespace MWGui
 
     Console::Console(int w, int h, bool consoleOnlyScripts, Files::ConfigurationManager& cfgMgr,
         const ConsoleRules* rules)
-        : WindowBase("openmw_console.layout")
+        : WindowBase(rules && rules->mCreateOverlay ? "" : "openmw_console.layout")
         , mCaseSensitiveSearch(false)
         , mRegExSearch(false)
         , mCompilerContext(MWScript::CompilerContext::Type_Console)
@@ -170,29 +170,38 @@ namespace MWGui
         , mCfgMgr(cfgMgr)
         , mRules(rules)
     {
-        setCoord(10, 10, w - 10, h / 2);
+        if (rules && rules->mCreateOverlay)
+        {
+            mOverlay = rules->mCreateOverlay(*mMainWidget);
+            mOverlay->resize(w, h);
+            mCommandLine = mOverlay->commandLine();
+        }
+        else
+        {
+            setCoord(10, 10, w - 10, h / 2);
 
-        getWidget(mCommandLine, "edit_Command");
-        getWidget(mHistory, "list_History");
-        getWidget(mSearchTerm, "edit_SearchTerm");
-        getWidget(mNextButton, "button_Next");
-        getWidget(mPreviousButton, "button_Previous");
-        getWidget(mCaseSensitiveToggleButton, "button_CaseSensitive");
-        getWidget(mRegExSearchToggleButton, "button_RegExSearch");
+            getWidget(mCommandLine, "edit_Command");
+            getWidget(mHistory, "list_History");
+            getWidget(mSearchTerm, "edit_SearchTerm");
+            getWidget(mNextButton, "button_Next");
+            getWidget(mPreviousButton, "button_Previous");
+            getWidget(mCaseSensitiveToggleButton, "button_CaseSensitive");
+            getWidget(mRegExSearchToggleButton, "button_RegExSearch");
+
+            // Set up the search term box
+            mSearchTerm->eventEditSelectAccept += newDelegate(this, &Console::acceptSearchTerm);
+            mNextButton->eventMouseButtonClick += newDelegate(this, &Console::findNextOccurrence);
+            mPreviousButton->eventMouseButtonClick += newDelegate(this, &Console::findPreviousOccurrence);
+            mCaseSensitiveToggleButton->eventMouseButtonClick += newDelegate(this, &Console::toggleCaseSensitiveSearch);
+            mRegExSearchToggleButton->eventMouseButtonClick += newDelegate(this, &Console::toggleRegExSearch);
+
+            // Set up the log window
+            mHistory->setOverflowToTheLeft(true);
+        }
 
         // Set up the command line box
         mCommandLine->eventEditSelectAccept += newDelegate(this, &Console::acceptCommand);
         mCommandLine->eventKeyButtonPressed += newDelegate(this, &Console::commandBoxKeyPress);
-
-        // Set up the search term box
-        mSearchTerm->eventEditSelectAccept += newDelegate(this, &Console::acceptSearchTerm);
-        mNextButton->eventMouseButtonClick += newDelegate(this, &Console::findNextOccurrence);
-        mPreviousButton->eventMouseButtonClick += newDelegate(this, &Console::findPreviousOccurrence);
-        mCaseSensitiveToggleButton->eventMouseButtonClick += newDelegate(this, &Console::toggleCaseSensitiveSearch);
-        mRegExSearchToggleButton->eventMouseButtonClick += newDelegate(this, &Console::toggleRegExSearch);
-
-        // Set up the log window
-        mHistory->setOverflowToTheLeft(true);
 
         // compiler
         Compiler::registerExtensions(mExtensions, mConsoleOnlyScripts);
@@ -216,8 +225,16 @@ namespace MWGui
         MyGUI::LayerManager::getInstance().upLayerItem(mMainWidget);
     }
 
+    void Console::onResChange(int width, int height)
+    {
+        if (mOverlay)
+            mOverlay->resize(width, height);
+    }
+
     void Console::print(const std::string& msg, std::string_view color)
     {
+        if (mOverlay)
+            return mOverlay->print(msg);
         mHistory->addText(std::string(color) + MyGUI::TextIterator::toTagsString(msg));
     }
 
@@ -269,7 +286,7 @@ namespace MWGui
     {
         // Log the command
         if (mConsoleMode.empty())
-            print("> " + command + "\n");
+            print(mOverlay ? command + "\n" : "> " + command + "\n");
         else
             print(mConsoleMode + " " + command + "\n");
 
@@ -282,7 +299,9 @@ namespace MWGui
         Compiler::Locals locals;
         if (selectReference(command))
             return;
-        if (!mPtr.isEmpty())
+        // The TES3 compiler cannot resolve locals from a game's native
+        // script records. Keep its built-in console commands available.
+        if (!mRules && !mPtr.isEmpty())
         {
             const ESM::RefId& script = mPtr.getClass().getScript(mPtr);
             if (!script.empty())
@@ -332,6 +351,9 @@ namespace MWGui
 
     void Console::commandBoxKeyPress(MyGUI::Widget* /*sender*/, MyGUI::KeyCode key, MyGUI::Char /*value*/)
     {
+        if (mOverlay && (key == MyGUI::KeyCode::PageUp || key == MyGUI::KeyCode::PageDown))
+            return mOverlay->scroll(key == MyGUI::KeyCode::PageUp ? -1 : 1);
+
         if (MyGUI::InputManager::getInstance().isControlPressed())
         {
             if (key == MyGUI::KeyCode::W)
@@ -435,7 +457,8 @@ namespace MWGui
         }
         mCurrent = mCommandHistory.end();
         mEditString.clear();
-        mHistory->setTextCursor(mHistory->getTextLength());
+        if (mHistory)
+            mHistory->setTextCursor(mHistory->getTextLength());
 
         // Reset the command line before the command execution.
         // It prevents the re-triggering of the acceptCommand() event for the same command
@@ -828,7 +851,11 @@ namespace MWGui
     void Console::updateSelectedObjectPtr(const MWWorld::Ptr& currentPtr, const MWWorld::Ptr& newPtr)
     {
         if (mPtr == currentPtr)
+        {
             mPtr = newPtr;
+            if (mOverlay)
+                updateConsoleTitle();
+        }
     }
 
     void Console::setSelectedObject(const MWWorld::Ptr& object)
@@ -849,6 +876,8 @@ namespace MWGui
 
     void Console::updateConsoleTitle()
     {
+        if (mOverlay)
+            return mOverlay->select(mPtr, mConsoleMode);
         std::string title = "#{OMWEngine:ConsoleWindow}";
         if (!mConsoleMode.empty())
             title = mConsoleMode + " " + title;

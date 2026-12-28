@@ -1,19 +1,168 @@
 #include "windows.hpp"
+#include "textentry.hpp"
+#include "tileview.hpp"
 
+#include <MyGUI_EditBox.h>
+#include <MyGUI_LayerManager.h>
+#include <MyGUI_TextIterator.h>
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
 #include <apps/openmw/mwgui/consolerules.hpp>
+#include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm/formkey.hpp>
+#include <components/misc/strings/algorithm.hpp>
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <deque>
+#include <format>
 #include <istream>
 
 namespace Oblivion
 {
     namespace
     {
+        bool isPlugin(std::string_view file)
+        {
+            return Misc::StringUtils::ciEndsWith(file, ".esm") || Misc::StringUtils::ciEndsWith(file, ".esp");
+        }
+
+        // The console numbers plugins in TES4 load order. The engine's
+        // content indices also count the built-in and Lua script files.
+        std::uint32_t consoleId(const MWWorld::Ptr& object)
+        {
+            const auto world = MWBase::Environment::get().getWorld();
+            if (object == world->getPlayerPtr())
+                return 0x14;
+            const auto id = object.getCellRef().getRefNum();
+            const auto& files = world->getContentFiles();
+            if (!id.hasContentFile() || static_cast<std::size_t>(id.mContentFile) >= files.size())
+                return 0xff000000 | (id.mIndex & 0xffffff);
+            const auto slot = std::count_if(files.begin(), files.begin() + id.mContentFile, isPlugin);
+            return (static_cast<std::uint32_t>(slot) << 24) | id.mIndex;
+        }
+
+        class ConsoleOverlay final : public MWGui::ConsoleOverlay
+        {
+            // PC defaults iConsoleVisibleLines and iConsoleHistorySize.
+            static constexpr int sRows = 15;
+            static constexpr std::size_t sHistory = 50;
+            MyGUI::Widget& mRoot;
+            MyGUI::EditBox* mInput;
+            MyGUI::EditBox* mOutput;
+            MyGUI::TextBox* mTarget;
+            std::deque<std::string> mLines;
+            std::string mPartial;
+
+            void positionHistory()
+            {
+                // A multi-line EditBox starts at the top of its scroll
+                // canvas. Keep the last row just above the command line.
+                const int height = std::clamp(mOutput->getTextSize().height, 1, mInput->getHeight() * sRows);
+                mOutput->setCoord(mInput->getLeft(), mInput->getTop() - height, mInput->getWidth(), height);
+                mOutput->setVScrollPosition(mOutput->getVScrollRange());
+            }
+
+        public:
+            explicit ConsoleOverlay(MyGUI::Widget& parent)
+                : mRoot(parent)
+                , mInput(Ui::createTextField(parent))
+                , mOutput(Ui::createTextField(parent))
+                , mTarget(parent.createWidget<MyGUI::TextBox>("NormalText", {}, MyGUI::Align::Default))
+            {
+                MyGUI::LayerManager::getInstance().attachToLayerNode("Console", &parent);
+                parent.setNeedMouseFocus(false);
+                for (MyGUI::TextBox* text : std::array<MyGUI::TextBox*, 3>{mInput, mOutput, mTarget})
+                {
+                    text->setNeedMouseFocus(false);
+                    text->setFontName(Ui::sMenuFonts[2]);
+                    text->setTextColour({ 1.f, 251.f / 255.f, 233.f / 255.f });
+                }
+                mTarget->setTextAlign(MyGUI::Align::Center);
+                mInput->setTextAlign(MyGUI::Align::Left | MyGUI::Align::VCenter);
+                mInput->setMaxTextLength(4096);
+                mOutput->setNeedKeyFocus(false);
+                mOutput->setMaxTextLength(65536);
+                mOutput->setEditMultiLine(true);
+                mOutput->setEditReadOnly(true);
+                mOutput->setEditWordWrap(true);
+                mOutput->setTextAlign(MyGUI::Align::Left | MyGUI::Align::Top);
+            }
+
+            MyGUI::EditBox* commandLine() override { return mInput; }
+
+            void resize(int width, int height) override
+            {
+                mRoot.setCoord(0, 0, width, height);
+                // iConsoleTextXPos/YPos are relative to the safe area in
+                // the same 960-high space as the other desktop menus.
+                const auto pixels = [height](int value) {
+                    return static_cast<int>(std::lround(value * (height / 960.0)));
+                };
+                const int left = pixels(30 + 40);
+                const int top = pixels(890 - 30);
+                const int line = std::max(1, pixels(25));
+                const int span = std::max(1, width - left * 2);
+                mTarget->setFontHeight(line);
+                mTarget->setCoord(left, pixels(12), span, line);
+                mInput->setFontHeight(line);
+                mInput->setCoord(left, top, span, line);
+                mOutput->setFontHeight(line);
+                mOutput->setSize(span, line * sRows);
+                positionHistory();
+            }
+
+            void select(const MWWorld::Ptr& object, std::string_view mode) override
+            {
+                std::string title(mode);
+                if (!object.isEmpty())
+                {
+                    if (!title.empty())
+                        title += ' ';
+                    title += std::format("\"{}\" ({:08x})", object.getClass().getName(object), consoleId(object));
+                }
+                mTarget->setCaption(MyGUI::TextIterator::toTagsString(title));
+            }
+
+            void print(std::string_view message) override
+            {
+                while (!message.empty())
+                {
+                    const auto end = message.find('\n');
+                    mPartial += message.substr(0, end);
+                    if (end == std::string_view::npos)
+                        break;
+                    mLines.push_back(std::move(mPartial));
+                    mPartial.clear();
+                    if (mLines.size() > sHistory)
+                        mLines.pop_front();
+                    message.remove_prefix(end + 1);
+                }
+                std::string text;
+                for (const auto& line : mLines)
+                {
+                    text += line;
+                    text += '\n';
+                }
+                if (mPartial.empty() && !text.empty())
+                    text.pop_back();
+                mOutput->setOnlyText(text + mPartial);
+                positionHistory();
+            }
+
+            void scroll(int direction) override
+            {
+                const auto pos = mOutput->getVScrollPosition();
+                const auto step = static_cast<std::size_t>(mOutput->getFontHeight()) * (sRows - 1);
+                mOutput->setVScrollPosition(direction < 0 ? pos - std::min(pos, step)
+                                                          : std::min(pos + step, mOutput->getVScrollRange()));
+            }
+        };
+
         MWWorld::Ptr resolve(std::istream& input)
         {
             auto& environment = MWBase::Environment::get();
@@ -50,7 +199,10 @@ namespace Oblivion
 
     const MWGui::ConsoleRules& consoleRules()
     {
-        static constexpr MWGui::ConsoleRules rules{ "prid", resolve, report };
+        static constexpr MWGui::ConsoleRules rules{ "prid", resolve, report,
+            [](MyGUI::Widget& parent) -> std::unique_ptr<MWGui::ConsoleOverlay> {
+                return std::make_unique<ConsoleOverlay>(parent);
+            } };
         return rules;
     }
 }
