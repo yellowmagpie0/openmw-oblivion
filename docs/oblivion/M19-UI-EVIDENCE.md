@@ -4,6 +4,59 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Crafting, equipment and journal prompts
+
+`pc50` passed eight recordings at each of the three sizes in
+`replay581`. The focus comparison now follows the centered page after
+the safe-zone adjustment. The original crop included changing scenery.
+The threshold is unchanged. `saneng558` passed all 2,566 tests with
+ASan, UBSan and leak detection. `sanct558` passed all 3,550 with ASan
+and UBSan. The sanitizer configuration and component build marked
+`315ddd421e` and `a5363736ca`. Both inventories matched without skips.
+
+The following local recordings used incremental development binaries
+and a private fixture driver. Original-game observations used isolated
+profiles and installed data. These checks cover specific transactions.
+The integrated build has separate acceptance gates.
+
+* `native556` covered the tutorial, Amulet and Whodunit? prompts.
+  `r568` showed separate entries, switched to Whodunit? and retained
+  the selected quest after a quicksave and reload. The later note
+  offered Continue once the quest was already active.
+* The mortar checks compared both novice and master equipment across
+  five skill values. At skill 5, Apple and Pear yielded Restore Fatigue
+  5 points for 20 seconds with the master mortar in `r563`. At skill
+  100, `r564b` with all four tools showed 27 points for 86 seconds and
+  a 1-point, 1-second negative effect. Both mixtures survived reload.
+  Intermediate apparatus bonuses are approximations. `r569` showed
+  3 seconds of paralysis and 8 points of damage for 30 seconds.
+  `r570` covered a missing mortar and reopening with one.
+* `native570` and `r572` covered the unarmed, dagger, bow, staff and
+  already-poisoned cases, including cancellation. `r575` covered empty,
+  partially filled and full soul gems. `r585b`, `r588` and `r591b` checked
+  enchanted weapons, arrows, armor, clothing, jewelry, automatic potion
+  values and poison effects against `native570` and `native584`.
+  The two-button poison prompts in `r591` were within two pixels of the
+  original heights at 1280×720.
+* `native592` covered all five captured soul tiers. The original Fire
+  Damage strike at 3 points for 6 seconds cost 18 charge and 180 gold.
+  A petty soul rejected it. A lesser soul allowed 16 uses. Chameleon,
+  Feather and Fire Shield matched the observed apparel magnitudes
+  across all five tiers in the focused calculation tests. `r604` checked
+  missing item, soul, effect, funds and name, removal of a constant
+  effect and creation of a 20% Chameleon cuirass for 1,300 gold.
+  The altar closed with one success message. `py607` passed 1,084 tests.
+
+`escape566` and `escape573` exposed tutorial timing and greeting errors.
+The player menu and bow stage checks now account for the numbered
+menu events, and the observer reacquires Baurus for his final greeting.
+`escape598` resumed before that conversation and passed the class and
+Amulet choices. Separately, `escape577` from segment 65 executed all
+151 actions through the exit review and outdoor save. Its full-course
+expectations for earlier stages were unsatisfied. `out577` used 119
+actions in a fresh process to verify Continue, the save fingerprint,
+Warrior class, birthsign and stages 100, 20 and 88.
+
 ## Compass, notifications and menu scripts
 
 The `pc50` executable and resources report `315ddd421e`. Configuration

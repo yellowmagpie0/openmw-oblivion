@@ -42,9 +42,9 @@ rules. Keep game-specific code in [the UI directory](../../games/oblivion/ui/).
 The game supplies the XML, prefab programs, strings, fonts, images, models,
 movies and records through its VFS. Where a label exists only in the
 original executable, use wording available in the data. The second quest
-action takes "Select an active quest" from the tutorial. The title omits
-the executable's version. Keep extracted assets, captures and private
-saves out of version control.
+action combines book text and the tutorial's "active quest" phrase.
+The title omits the executable's version. Keep extracted assets,
+captures and private saves out of version control.
 
 Hold Z or the left shoulder to grab a loose item. With Telekinesis active,
 press Grab to acquire or release an object. Block pulls and Attack pushes.
@@ -100,16 +100,18 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The [evidence archive](M19-UI-EVIDENCE.md) records the regular inventories,
-five Morrowind recordings for `pc50`, the earlier display sweeps and
-targeted in-menu tutorial checks. Compare the separate Amulet notes,
-quest tracking and the alchemy preview and bottle with the installed
-game. Recheck the display sweeps and sanitizer inventories.
+The [evidence archive](M19-UI-EVIDENCE.md) records the inventories,
+five Morrowind recordings and three base-game display sweeps for `pc50`.
+The quest, alchemy, poison, inventory and altar changes through
+`5437a70f0a` need the next paired build's full inventories and replays.
+Check the spell and sigil editors, insufficient charge, item creation
+and save/load together. Review longer birthsign labels at each scale.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial
-100, Deliver the Amulet 20 and Charactergen 88. `verification379`
-checked Continue on schema 136. The [replay evidence](M19-UI-EVIDENCE.md)
+100, Deliver the Amulet 20 and Charactergen 88. `out577` checked Continue
+after reviewing the character at the exit on `pc50`.
+The [replay evidence](M19-UI-EVIDENCE.md)
 covers the chest descent, northern room, pillar, lower patrol, obstructed
 cavern shot, escort passage and grate jump. Keep the continuous run open
 until one unassisted process reaches the exterior, quits and passes a
