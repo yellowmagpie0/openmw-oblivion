@@ -175,7 +175,12 @@ function ui.ratGoal(segment, rat, distance)
                 and p.y > 3550 and distance > 155 then
             goal = vec(-3455, 3432, p.z + 95)
         end
-        if r.x < -4230 and r.y < 3660 and p.x < -3900 and p.y > 3570 and distance > 160 then
+        -- The western root divides the room. Follow the open northern
+        -- passage used by the next descent when the rat is on its far side.
+        if r.x < -4660 and r.y < 3780 and p.x < -3900 and distance > 150 then
+            if p.x > -4540 then goal = vec(-4600,3984,p.z + 100)
+            elseif p.x > -4690 then goal = vec(-4730,3866,p.z + 100) end
+        elseif r.x < -4230 and r.y < 3660 and p.x < -3900 and p.y > 3570 and distance > 160 then
             if p.x > -4360 then goal = vec(-4440, 3978, p.z + 100)
             else goal = vec(-4450, 3450, p.z + 100) end
         end
