@@ -595,6 +595,8 @@ namespace Oblivion
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
             poisonLabels(result, words);
+            if (const auto used = Ui::recordWord(Ui::textSetting(store, "sVarlaStoneMessage"), "used"); !used.empty())
+                result.emplace("Interface:ItemUsed", Misc::StringUtils::lowerCase(used));
             auto increased = Ui::textSetting(store, "sSkillIncreased");
             if (increased.empty())
             {

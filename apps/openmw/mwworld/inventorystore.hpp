@@ -97,6 +97,7 @@ namespace MWWorld
             struct Impl;
             std::unique_ptr<Impl> mImpl;
             explicit PreparedItemRemoval(std::unique_ptr<Impl> impl);
+            bool notifyImpl(bool announce);
             friend class InventoryStore;
         public:
             ~PreparedItemRemoval();
@@ -108,6 +109,9 @@ namespace MWWorld
             bool isValid() const;
             bool commit();
             bool notify();
+            // A use action owns its feedback. Still deliver all script,
+            // equipment and item removal events after committing.
+            bool notifyConsumed();
         };
         std::unique_ptr<PreparedItemRemoval> prepareItemRemoval(const ESM::RefId& item, int count);
         // Debit precisely the selected instance, retaining other stacks' metadata.

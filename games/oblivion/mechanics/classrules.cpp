@@ -440,6 +440,9 @@ namespace MWWorld
             const auto current = inventory.getSlot(InventoryStore::Slot_CarriedRight);
             if (current == inventory.end() || *current != weapon
                 || !weaponLease->isValid() || !debit->isValid()) return true;
+            std::string notice;
+            if (const auto used = windows->getGameSettingString("Interface:ItemUsed", {}); !used.empty())
+                notice = std::string(item.getClass().getName(item)) + " " + std::string(used) + ".";
             gameWorld.mWorldModel.registerPtr(item);
             // Both changes precede observers, without allocation or callbacks.
             weapon.getCellRef().swapNativeWeaponPoison(coating);
@@ -447,7 +450,9 @@ namespace MWWorld
             Log(Debug::Info) << "TES4 weapon poison applied: poison=" << poison->serialize()
                 << " weapon=" << weapon.getCellRef().getRefId().toDebugString() << " count=1";
             MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
-            debit->notify();
+            debit->notifyConsumed();
+            if (!notice.empty() && debit->ownerIsCurrent())
+                windows->messageBox(notice);
             return true;
         }
         if (consumeOblivionPotionAttributes(gameWorld, item, actor)) return true;

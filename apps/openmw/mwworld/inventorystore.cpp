@@ -996,6 +996,16 @@ bool MWWorld::InventoryStore::PreparedItemRemoval::commit()
 
 bool MWWorld::InventoryStore::PreparedItemRemoval::notify()
 {
+    return notifyImpl(true);
+}
+
+bool MWWorld::InventoryStore::PreparedItemRemoval::notifyConsumed()
+{
+    return notifyImpl(false);
+}
+
+bool MWWorld::InventoryStore::PreparedItemRemoval::notifyImpl(bool announce)
+{
     if (!ownerIsCurrent() || !mImpl->mCommitted || mImpl->mNotified) return false;
     mImpl->mNotified = true; // A callback cannot replay this batch.
     std::exception_ptr failure;
@@ -1003,7 +1013,7 @@ bool MWWorld::InventoryStore::PreparedItemRemoval::notify()
         try { callback(); }
         catch (...) { if (!failure) failure = std::current_exception(); }
     };
-    if (mImpl->mCount > 0)
+    if (announce && mImpl->mCount > 0)
         observe([&] { notifyInventoryChange(*mImpl->mOwner, mImpl->mStacks.front().mItem, -mImpl->mCount); });
     for (const auto& stack : mImpl->mStacks)
     {
