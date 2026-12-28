@@ -508,7 +508,12 @@ namespace Oblivion::Ui
                 using Key = MyGUI::KeyCode;
                 switch (button)
                 {
-                    case SDL_CONTROLLER_BUTTON_A: return key(Key::Return, false);
+                    case SDL_CONTROLLER_BUTTON_A:
+                        if (mRound.mPlaying)
+                            choose(mSelected);
+                        else
+                            start();
+                        return true;
                     case SDL_CONTROLLER_BUTTON_X: rotate(); return true;
                     case SDL_CONTROLLER_BUTTON_Y: bribe(); return true;
                     case SDL_CONTROLLER_BUTTON_DPAD_UP: return key(Key::ArrowUp, false);
@@ -534,7 +539,13 @@ namespace Oblivion::Ui
             }
 
         public:
-            using ModeWindow::ModeWindow;
+            explicit PersuasionWindow(MenuFactory menus)
+                : ModeWindow(menus)
+            {
+                // The installed layout assigns A to Start, even on the
+                // first controller press after a mouse or keyboard input.
+                mDisableGamepadCursor = true;
+            }
             void setPtr(const Ptr& actor) override { static_cast<PersuasionPage&>(*mPanel).prepare(actor); }
             bool exit() override { return !mPanel || static_cast<PersuasionPage&>(*mPanel).exit(); }
             std::string_view getWindowIdForLua() const override { return "Persuasion"; }
