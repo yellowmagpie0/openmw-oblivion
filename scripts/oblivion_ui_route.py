@@ -183,8 +183,11 @@ def opening(segment, a):
         approach = repeat(a[35]["pattern"], [*a[28:33], hold("w", .48)], 90, 200, fresh=True)
         return [*a[:34], approach, *a[37:70], sleep(1.4), snap("s9-chest"), button("x"), *a[70:]]
     if segment == 10:
+        # MQ01:34 queues the spell tab lesson for the next player menu.
+        # It opens over inventory on this route and consumes the first A.
         # Equip armor and the axe, then use the potion on the next tab.
-        return [*a[:2], RESPONSE, RESPONSE, a[2], key("F2"), sleep(1.1), *tap("right"), *tap("right"),
+        return [*a[:2], RESPONSE, RESPONSE, a[2], key("F2"), wait(TUTORIAL + "36", 30), sleep(.8),
+                snap("s10-spell-tab-lesson"), *DISMISS, *tap("right"), *tap("right"),
                 snap("s10-apparel"), *a[28:33], *tap("down"), *a[33:37], *tap("left"),
                 a[38], key("End"), sleep(.35), *a[39:43], *(tap("right") * 2), *a[57:60],
                 *(tap("right") * 2), *a[62:]]

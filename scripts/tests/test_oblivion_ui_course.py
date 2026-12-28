@@ -185,6 +185,16 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertEqual((step["type"], step["value"]), ("key_hold", "w"))
         self.assertLessEqual(step["seconds"], .5)
 
+    def test_spell_tab_lesson_is_dismissed_before_equipping_the_chest_armor(self):
+        actions = self.course_data["actions"]
+        lesson = next(i for i, a in enumerate(actions) if a.get("name") == "s10-spell-tab-lesson.png")
+        self.assertEqual(actions[lesson - 3]["value"], "F2")
+        self.assertIn("01e723 stage=36", actions[lesson - 2]["pattern"])
+        apparel = next(i for i, a in enumerate(actions) if a.get("name") == "s10-apparel.png")
+        self.assertEqual([a["value"] for a in actions[lesson:apparel] if "value" in a],
+                         ["Return", "dpad_right", "dpad_right"])
+        self.assertEqual(actions[apparel + 1]["value"], "a")
+
     def test_substructure_rat_is_reacquired_after_short_steps(self):
         loop, = [a for a in walk(self.course_data["actions"])
                  if a["type"] == "repeat_until_log" and "Substructure first rat dead" in a["pattern"]]
