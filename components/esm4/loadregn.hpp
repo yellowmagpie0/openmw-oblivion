@@ -86,8 +86,20 @@ namespace ESM4
         std::string mShader; //?? ICON
         std::string mMapName;
 
-        std::uint32_t mEdgeFalloff = 0;
-        std::vector<std::uint32_t> mRPLD; // unknown, point data?
+        struct Point
+        {
+            float mX;
+            float mY;
+        };
+
+        struct Area
+        {
+            std::uint32_t mEdgeFalloff = 0;
+            std::vector<Point> mPoints;
+        };
+
+        std::vector<Area> mAreas;
+        std::uint8_t mMapPriority = 0;
 
         RegionData mData{};
         std::uint32_t mMusicType = 0; // 0 default, 1 public, 2 dungeon
@@ -95,6 +107,7 @@ namespace ESM4
         std::vector<RegionSound> mSounds;
 
         void load(ESM4::Reader& reader);
+        bool contains(double x, double y) const;
         // void save(ESM4::Writer& writer) const;
 
         void blank();

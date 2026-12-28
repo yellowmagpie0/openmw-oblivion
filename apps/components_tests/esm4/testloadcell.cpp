@@ -1,4 +1,5 @@
 #include <components/esm4/loadcell.hpp>
+#include <components/esm4/loadregn.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/toutf8/toutf8.hpp>
@@ -85,6 +86,66 @@ namespace
         result.load(reader);
         return result;
     }
+
+    ESM4::Region loadRegion(const std::vector<std::uint8_t>& payload)
+    {
+        std::vector<std::uint8_t> header, hedr, data;
+        append(hedr, 1.f);
+        append(hedr, std::uint32_t{ 1 });
+        append(hedr, std::uint32_t{ 0x800 });
+        sub(header, "HEDR", hedr);
+        record(data, "TES4", ESM4::Rec_ESM, 0, header);
+        record(data, "REGN", 0, 0x800, payload);
+        auto stream = std::make_unique<std::stringstream>(
+            std::string(data.begin(), data.end()), std::ios::in | std::ios::binary);
+        const ToUTF8::StatelessUtf8Encoder encoder(ToUTF8::WINDOWS_1252);
+        ESM4::Reader reader(std::move(stream), "fixture.esm", nullptr, &encoder, true);
+        if (!reader.getRecordHeader() || reader.hdr().record.typeId != ESM4::REC_REGN)
+            throw std::runtime_error("test REGN record missing");
+        reader.getRecordData();
+        ESM4::Region result{};
+        result.load(reader);
+        return result;
+    }
+}
+
+TEST(ESM4MapRegion, DisjointAreasAndMapPrioritySurviveLaterSoundData)
+{
+    std::vector<std::uint8_t> payload, points;
+    for (float x : { -40.f, 20.f })
+    {
+        points.clear();
+        for (float value : { x, 0.f, x + 10.f, 0.f, x + 10.f, 10.f, x, 10.f })
+            append(points, value);
+        sub(payload, "RPLI", { 0, 4, 0, 0 });
+        sub(payload, "RPLD", points);
+    }
+    sub(payload, "RDAT", { ESM4::Region::RDAT_Map, 0, 0, 0, 1, 80, 0, 0 });
+    sub(payload, "RDMP", { 'A', 0 });
+    sub(payload, "RDAT", { ESM4::Region::RDAT_Sound, 0, 0, 0, 0, 50, 0, 0 });
+    const auto region = loadRegion(payload);
+    ASSERT_EQ(region.mAreas.size(), 2u);
+    EXPECT_EQ(region.mAreas.front().mEdgeFalloff, 1024u);
+    EXPECT_EQ(region.mMapName, "A");
+    EXPECT_EQ(region.mMapPriority, 80);
+    EXPECT_TRUE(region.contains(-35, 5));
+    EXPECT_TRUE(region.contains(25, 5));
+    EXPECT_FALSE(region.contains(0, 5));
+    EXPECT_FALSE(region.contains(25, 15));
+    EXPECT_TRUE(region.contains(20, 0));
+    EXPECT_FALSE(region.contains(30, 0));
+}
+
+TEST(ESM4MapRegion, RejectsIncompleteAndNonFiniteBoundaryPoints)
+{
+    std::vector<std::uint8_t> payload, points;
+    append(points, 0.f);
+    sub(payload, "RPLD", points);
+    EXPECT_THROW(loadRegion(payload), std::runtime_error);
+    payload.clear();
+    append(points, std::numeric_limits<float>::infinity());
+    sub(payload, "RPLD", points);
+    EXPECT_THROW(loadRegion(payload), std::runtime_error);
 }
 
 TEST(ESM4CellOwnership, LoadsOptionalSignedRankWithoutInventingZero)

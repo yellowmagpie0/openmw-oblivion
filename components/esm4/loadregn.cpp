@@ -27,6 +27,7 @@
 */
 #include "loadregn.hpp"
 
+#include <cmath>
 #include <stdexcept>
 
 #include "reader.hpp"
@@ -34,6 +35,7 @@
 
 void ESM4::Region::load(ESM4::Reader& reader)
 {
+    *this = {};
     mId = reader.getFormIdFromHeader();
     mFlags = reader.hdr().record.flags;
 
@@ -55,21 +57,26 @@ void ESM4::Region::load(ESM4::Reader& reader)
                 reader.getZString(mShader);
                 break;
             case ESM::fourCC("RPLI"):
-                reader.get(mEdgeFalloff);
+                if (subHdr.dataSize != sizeof(std::uint32_t))
+                    throw std::runtime_error("ESM4::REGN RPLI has an invalid size");
+                reader.get(mAreas.emplace_back().mEdgeFalloff);
                 break;
             case ESM::fourCC("RPLD"):
             {
-                mRPLD.resize(subHdr.dataSize / sizeof(std::uint32_t));
-                for (std::vector<std::uint32_t>::iterator it = mRPLD.begin(); it != mRPLD.end(); ++it)
+                constexpr auto pointSize = 2 * sizeof(float);
+                if (subHdr.dataSize % pointSize != 0)
+                    throw std::runtime_error("ESM4::REGN RPLD has an incomplete point");
+                if (mAreas.empty() || !mAreas.back().mPoints.empty())
+                    mAreas.emplace_back();
+                auto& points = mAreas.back().mPoints;
+                points.resize(subHdr.dataSize / pointSize);
+                for (Point& point : points)
                 {
-                    reader.get(*it);
-#if 0
-                    std::string padding;
-                    padding.insert(0, reader.stackSize()*2, ' ');
-                    std::cout << padding  << "RPLD: 0x" << std::hex << *it << std::endl;
-#endif
+                    reader.get(point.mX);
+                    reader.get(point.mY);
+                    if (!std::isfinite(point.mX) || !std::isfinite(point.mY))
+                        throw std::runtime_error("ESM4::REGN RPLD has a non-finite point");
                 }
-
                 break;
             }
             case ESM::fourCC("RDAT"):
@@ -80,6 +87,8 @@ void ESM4::Region::load(ESM4::Reader& reader)
                 if (mData.type != RDAT_Map)
                     throw std::runtime_error("REGN unexpected data type");
                 reader.getLocalizedString(mMapName);
+                // Later RDAT blocks (for instance, sound) have their own priority.
+                mMapPriority = mData.priority;
                 break;
             }
             // FO3 only 2: DemoMegatonSound and DC01 (both 0 RDMD)
@@ -166,4 +175,30 @@ void ESM4::Region::load(ESM4::Reader& reader)
 //{
 // }
 
-void ESM4::Region::blank() {}
+bool ESM4::Region::contains(double x, double y) const
+{
+    // RPLD polygons are independent areas. A half-open Y interval
+    // counts the ray crossing at a shared vertex just once.
+    for (const Area& area : mAreas)
+    {
+        if (area.mPoints.size() < 3)
+            continue;
+        bool inside = false;
+        Point a = area.mPoints.back();
+        for (const Point b : area.mPoints)
+        {
+            if ((a.mY > y) != (b.mY > y)
+                && x < a.mX + (y - a.mY) * (double(b.mX) - a.mX) / (double(b.mY) - a.mY))
+                inside = !inside;
+            a = b;
+        }
+        if (inside)
+            return true;
+    }
+    return false;
+}
+
+void ESM4::Region::blank()
+{
+    *this = {};
+}
