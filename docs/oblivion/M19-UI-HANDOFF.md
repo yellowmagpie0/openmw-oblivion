@@ -61,6 +61,8 @@ to the installed Data directory for archive-backed component tests.
   Continue, all 20 tabs, resize, pointer focus, remapping, controller input
   and cancelling a running wait. It checks the saved clock, HUD and page
   regions at 1280×720, 960×720 and 1280×800 with 1.25 UI scaling. Add
+  `--character-editor` to exercise both sexes of the ten playable races,
+  descriptions, sliders, previews and undo at each size. Use
   `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
@@ -95,16 +97,17 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The paired build at `2bb613d6b4` passed all 3,545 component and 2,561
-engine tests in regular and sanitizer builds, five Morrowind recordings
-and 18 UI scenarios. At `39a955e341`, the regular inventories passed
-with one more engine test, along with the Morrowind recordings. Repeat
-the gates after the missing-content correction in `084ecfaef5`.
+The paired build at `3025b2e688` passed all 3,545 component and 2,564
+engine tests, five Morrowind recordings and 18 Oblivion UI scenarios.
+The [evidence archive](M19-UI-EVIDENCE.md) distinguishes sanitizer
+revisions and the 51-layout audit at each size. Recheck these gates after
+the title, save menu and character editor changes.
 
 The title course reached the exterior in segments. The earlier
 `restart236/compare.json` matched appearance, cell, identity, Tutorial
 100, Deliver the Amulet 20 and Charactergen 88. `verification379`
 checked Continue on schema 136. The [replay evidence](M19-UI-EVIDENCE.md)
-covers both the pillar and the obstructed cavern shot. Keep the
+covers the pillar, the obstructed cavern shot, the escort passage and
+the grate jump. Keep the
 continuous run open until one unassisted process reaches the exterior,
 quits and passes a separate Continue.

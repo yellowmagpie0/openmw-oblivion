@@ -4,6 +4,41 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Title and character editor checkpoint
+
+The `pc46` executable and resources identify `3025b2e688`. The
+configuration marker `revision435` is its parent, which differs only in
+these two handoff files. All four XML inventories below matched exactly
+with no failures or skips. The sanitizer rows have different revisions.
+
+| Local evidence under `build/uiwork` | Build | Passed |
+| --- | --- | ---: |
+| `broad435/components-tests.xml` | Regular | 3,545 |
+| `broad435/openmw-tests.xml` | Regular | 2,564 |
+| `saneng435` | ASan and UBSan, leaks on, `3025b2e688` | 2,564 |
+| `sanct435` | ASan and UBSan, leaks off, `ee25ce414b` | 3,547 |
+
+`py435` passed 1,064 Python tests. `mwtests435` passed boot, menus, magic,
+rest and wait with Morrowind. `replay435/verification.json` passed six
+scenarios at each size with Oblivion.esm. The earlier `audit436.json`
+combines the `39a955e341` replays and service probes across 38 logs.
+It counted 51 of 51 installed layouts at each size without a reported
+text or image fault. This measures visible layout names only.
+
+The original executable ran in a private offline copy under `native441`.
+Its menu captures include the title and pause prompts, credits, options,
+load, character creation and the first tutorial notice. The private
+process quit normally. The input game profile and its saves stayed
+outside the copy. The comparison media are local only.
+
+The continuous runs `escape416`, `escape432` (voice enabled) and
+`escape452` stopped at the raised grate, the escort corner and the
+southern patrol, respectively. From preceding saves, `escape450`
+climbed the grate and quit outside, `escape455` passed the corner and
+stage 54, and `escape462` passed the timber post, killed the patrol
+and entered the west room. The last two checks were stopped after
+the affected sections. None certifies the continuous course.
+
 ## Quest, controller, dialogue and service checks
 
 The local evidence below is under `build/uiwork`. Screens from private
