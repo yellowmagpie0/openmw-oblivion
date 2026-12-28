@@ -52,6 +52,12 @@ Press both to let go. Saved position and spell duration survive a reload.
 The held state is transient. Placement uses a floor ray and model bounds,
 so settling and collisions can differ from the original rigid-body simulation.
 
+Tap the sneak binding or click the left stick to enter and leave sneak.
+The eye surrounds the crosshair. Approach an unaware person from behind
+to pick a pocket. After detection the same person remembers the attempt
+across saves. In a container, Tab or Space closes without taking the
+contents. Shift+A or controller X takes everything.
+
 ## Checking a build
 
 Use the [build workflow](../../.codex/skills/openmw-build-test/SKILL.md).
@@ -101,8 +107,8 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 ## Current checkpoint
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the matched test
-inventories and five Morrowind recordings for `pc52`. The earlier `pc51`
-passed the base and add-on sweeps and sanitizer checks. The combined
+inventories, 24 base scenarios and five Morrowind recordings for `pc52`.
+The earlier `pc51` passed the add-on sweep and sanitizer checks. The combined
 base and service logs reached each visible layout in each profile.
 Repeat those checks on the current build. For the service replay,
 acknowledge the quest notice after class confirmation before reading a
@@ -113,7 +119,9 @@ The title course reached the exterior in segments. The earlier
 100, Deliver the Amulet 20 and Charactergen 88. `out614` checked Continue
 after reviewing the character at the exit on `pc50`. Checkpoint replays
 on `pc51/play659` covered the elevated rat, rolling logs, low-health
-notice, shaman fight and Emperor's audience. Follow the voiced run
-`escape714` on `pc52` from New. Keep the continuous run open
+notice, shaman fight and Emperor's audience. `escape730` and `escape734`
+on `pc52` checked the conversation after class selection, both bridge
+patrols, the low-health lesson and the exterior save. Follow the voiced
+run `escape731` from New. Keep the continuous run open
 until one unassisted process reaches the exterior, quits and passes a
 separate Continue.

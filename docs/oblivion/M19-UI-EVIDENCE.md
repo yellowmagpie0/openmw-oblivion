@@ -4,6 +4,62 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Notifications, theft, equipment and options
+
+`pc52` passed all 24 base scenarios in `replay694`. With service and
+mastery screens from the corresponding instrumented build, `check726.json`
+covered all 51 visible layouts at each of the three sizes, with no text
+or image diagnostics in 30 logs. The following checks used private
+development builds. Their numbers identify local runs in `build/uiwork`.
+
+* `r735b` exercised the two-button quest notice for 2,338 nonempty notes
+  in the master. `r735bd` exercised 2,475 with the ten add-ons. Each
+  used 640×360, 960×720, 1024×640, 1280×720, 1280×960 and 1920×1080.
+  All 28,878 layouts kept the page on screen and the title, date, body
+  and actions separated. The tallest page occupied under 72% of the
+  screen. This checks geometry independently of quest eligibility.
+* `native693` and `r699` compared the first three spreads of The Firmament.
+  `r727base` and `r727dlc` repeated the six-factor pagination check
+  on all three canvases. Each passed 5,322 and 7,494 layouts respectively.
+  The Shivering Isles archive supplied the missing Madness and Amber
+  illustrations. The developer book 088935 requests
+  `Book/Vehk_201x325.dds`, absent from the installed files.
+* `r702` and `r706` covered tapping sneak, firing down to zero arrows,
+  drawing again empty and separate item transfer notices. `ctrl709`,
+  `ctrl709b` and `ctrl709c` checked the eye and crosshair with both
+  controller clicks. `native718` and `r729c` checked Angalmo at full
+  health, hostile after a hit, out of focus and targeted again.
+  In `r729c` his health changed from 76 to 69.34 and bounty rose to 40.
+* `r708c` and `r708` covered the theft hand and reloading while sneaking.
+  `r711` declined and then served a two-day sentence, acknowledged two
+  skill losses and reloaded. `escape720` closed and reopened the chest at
+  segment 9 before taking its contents. `native718` retained a detected
+  pickpocket attempt across four days and reload. A second reference of
+  the same base could still be searched. `r721` and three focused engine
+  tests in `world728e` checked the refusal and saved history.
+* The options comparison against `native718` in `r722b` placed the seven
+  gameplay rows within four pixels of their original vertical positions.
+  `r723` checked the resolution legend. `r726` checked the three detail
+  cycles and the resulting settings, including migration from the two
+  previous shadow and blood choices. `r727v` and `r727s` exercised the
+  revised replay, allowing for the video page to finish repainting.
+
+`escape714` reached Baurus at segment 62. Sending an extra controller
+cancel during the change of speaker opened Pause. On `pc52`, `escape730`
+resumed before the conversation and reached the sewer bridge. The second
+goblin blocked the crossing. After fighting both, `escape733` was stopped
+by the low-health notice. `escape734` handled that notice, defeated the rat,
+saved outdoors and quit normally after all 147 remaining inputs. Its full
+course result was false because the earlier title, voice and character
+creation expectations precede its starting save. `test734` passed all
+26 course tests.
+
+In a fresh process `continued734` passed 119 actions including Continue,
+the save digest and live-state comparison, journal and player pages,
+another quicksave and Quit. Only 164 deferred door-lock markers were
+consumed at registration. The locks, appearance, cell, identity and stages
+100, 20 and 88 matched. These runs cover the end of the route from saves.
+
 ## Books, character choices and the return through the sewers
 
 The `pc52` build started at `6b539a1e29`. Its resources report
