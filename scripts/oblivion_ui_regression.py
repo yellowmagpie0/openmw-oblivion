@@ -93,7 +93,7 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
     zoom = min(width / 1280, height / 960)
 
     def wait(pattern):
-        actions.append({"type": "wait_log", "pattern": pattern, "timeout_seconds": 150})
+        actions.append({"type": "wait_log", "pattern": pattern, "timeout_seconds": 150, "abort_on_failure": True})
         if pattern not in expected:
             expected.append(pattern)
 
@@ -236,6 +236,8 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         key("Escape")
         snap("resumed-quest", 1.25)
         key("Return")
+        # The pending autosave must stay deferred through Pause until
+        # the player acknowledges the tutorial.
         wait("'Autosave' is saved")
         snap("hud")
     key("t")

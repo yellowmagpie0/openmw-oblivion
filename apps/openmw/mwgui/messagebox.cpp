@@ -780,6 +780,16 @@ namespace MWGui
         auto next = mControllerFocus;
         switch (key.getValue())
         {
+            case MyGUI::KeyCode::Return:
+            case MyGUI::KeyCode::NumpadEnter:
+            case MyGUI::KeyCode::Space:
+                if (!mNotification)
+                    return false;
+                // On return from Pause the menu can still be restoring its
+                // keyboard focus. The notice already owns a valid selection.
+                if (!repeat && mControllerFocus < mButtons.size())
+                    buttonActivated(mButtons[mControllerFocus]);
+                return true;
             case MyGUI::KeyCode::Escape:
                 if (mNotification)
                 {
