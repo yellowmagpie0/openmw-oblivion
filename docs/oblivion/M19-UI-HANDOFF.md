@@ -13,8 +13,10 @@ Leave the title enabled. The title's New action opens the race editor after
 the intro. The command-line skip-menu path still supports the existing
 scripted test starts. Tab opens the player menus. F1 through F4 select
 stats, inventory, magic and map. J opens the journal. Hold a number from
-1 to 8 in inventory or magic to assign a quick key. Right-click either
-map to place, move or remove the saved blue waypoint.
+1 to 8 in inventory or magic to assign a quick key. Shift-click either
+map to place the saved blue waypoint. Shift-click again to move it,
+leave it where it is or remove it. Escape leaves it in place. Right-click
+is an additional shortcut.
 
 Oblivion saves its bindings in `input_oblivion_v3.xml`. Keys, Mouse and
 Joystick mappings can be changed and reset separately. Existing
@@ -115,9 +117,9 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
 `pc54`, passed 3,564 component and 2,570 engine tests, plus the five
-Morrowind recordings. Repeat the layout, service and add-on sweeps on
-the integrated build. Acknowledge the quest after class confirmation
-before reading a book and supply a stack for the quantity test.
+Morrowind recordings. The base sweep and separate service probes
+observed all 51 layouts on all three canvases. Repeat the map, quest
+and character checks after integrating the exterior and tint changes.
 
 `escape731` played all 67 segments from New and reloaded from the title.
 The comparison caught extra remote references and stale actor positions.

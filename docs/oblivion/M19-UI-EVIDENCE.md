@@ -4,6 +4,48 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Local maps and waypoint controls
+
+* `dlc752` passed all 27 scenarios with ten add-ons on pc53. The
+  pc54 replay `replay771` passed all 24 base scenarios. `check800.json`
+  combines those 24 logs with the six service and perk probes `r765`
+  and `r766`. The probe executable replaces the session object for
+  setup and observation. All 51 installed names appeared on each of
+  the 1280×720, 960×720 and 1024×640 canvases, with zero diagnostics.
+  This measures visible layouts. It does not cover every possible
+  action, item, state or add-on.
+* In the original, `native763` and `native764` compared the local map
+  at (47073, 82958) and (49000, 85000) near the sewer exit. Moving
+  1,927 by 2,042 world units shifted the artwork by about 181 by 191
+  pixels at 720p. The title changed from City Isle to Waterfront
+  without crossing a cell boundary. The private builds below predate
+  integration of the region reader, so still show Wilderness.
+* `r778` exposed structures below ground. Keeping the depth texture
+  from the colour camera restored occlusion. `r791` and `r792` showed
+  matching outlines with reverse Z on and off. Discard the early
+  `r789` captures, which still showed loading art. `short788` passed
+  nine focused map tests. `r794` then removed the crowns of paged trees
+  from the map, leaving the rocks, path and shoreline visible.
+* With the original game paused on a map, `native786` checked the
+  Sewers label, Shift-click on the province map, confirmation and
+  Shift-click on the local map to move and remove the marker. The
+  isolated session quit cleanly and all four source hashes matched.
+  `r791` exercised creation, Escape, quicksave, quickload, movement
+  and removal. The same flag occupied 139 blue pixels before and after
+  quickload. `again795` used the save from `again759` with the private
+  map build and the expanded Continue replay. It found 3,994 outline
+  pixels near the exit, none outside the explored area and 0, 139,
+  then 0 blue pixels at the click. The new save passed comparison with
+  zero load adjustments. The 68 UI script tests passed in `test795`.
+* `native633` showed the prison in full colour behind the birthsign,
+  class and level-up screens. The earlier voiced run showed sepia behind
+  the sign and class. `comp797` passed 18 focused UI component tests.
+  The first private driver `gear797` failed before launching the game.
+  Its corrected run `r799` checked the class tutorial, specialization,
+  class creation, sign confirmation and level-up against the full-colour
+  world. The installed master supplies nine level-specific descriptions.
+  Level two uses its `sLevelDefault` text because `sLevelUp2` is absent.
+
 ## Saving and returning to the exterior
 
 Both regular builds below matched their full test inventories with zero
