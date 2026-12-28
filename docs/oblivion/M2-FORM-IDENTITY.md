@@ -54,7 +54,7 @@ The English Steam GOTY Deluxe content was scanned in this order:
 Fingerprints for every plugin are recorded in
 `build/oblivion-compat/m2-morrowind-regression/baseline.json`.
 
-The accepted graph contains:
+The original M2 acceptance run recorded:
 
 - 1,188,447 stable keys;
 - 1,190,841 override revisions;
@@ -67,11 +67,32 @@ The accepted graph contains:
 - 4,364 unresolved edges, all matched by ten exact reviewed rules;
 - zero unreviewed edges and zero stale exception rules.
 
-The reviewed set consists of six engine-created/reserved targets and four
-dangling released-content targets, each represented by one count-locked rule.
-Any new edge, removed edge, count change, deleted winner, or cycle fails the
-gate. The rules and their rationale are tracked in
-`scripts/data/oblivion_compat/tes4_form_graph_exceptions.json`.
+## Rechecking the graph for quest markers
+
+The typed AI package reader checks PTDT's own target kind. Comparing the
+original M2 report with the pre-marker build (`graph846old`) identified
+all 51 changes to the unresolved list. In the installed files each of the
+24 removed PTDT entries has type 2, an object type. Three have the numeric
+value 20. The other 21 account for all five formerly allowed low IDs.
+Each of the 27 additions has type 0 and names PlayerRef. There are 22 in
+Oblivion.esm, three in Knights and two in Battlehorn Castle.
+
+The first rule in `scripts/data/oblivion_compat/tes4_form_graph_exceptions.json`
+now counts the 306 PACK/PTDT PlayerRef edges separately. The general rule
+requires exactly 4,033 other PlayerRef edges. The four dangling targets
+retain their original rules. A low object-type ID emitted as an unresolved
+reference would now fail review.
+
+Treating the first GetInWorldspace argument as a FormID for quest
+guidance adds 33 resolved references. Five conditions occur in quests,
+eight in dialogue, nineteen in AI packages and one in an idle animation.
+All twelve distinct arguments resolve to worldspaces. The
+unresolved list stayed identical. The check with the revised field
+reader (`graph853`) recorded 2,952,906 edges and 4,367 unresolved
+references. The key and revision counts stayed the same. The serialized
+graph is 182,855,825 bytes with fingerprint `fnv1a64:5eb2500d20622298`.
+Both stability checks passed with no cycles, stale rules or unreviewed
+edges. The earlier HTML inspection below refers to the original M2 run.
 
 ## Verification
 
