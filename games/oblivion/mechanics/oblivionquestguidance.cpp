@@ -69,6 +69,15 @@ namespace MWWorld
                     // Match the PC script host, including when a controller is connected.
                     case ESM4::FUN_IsXBox:
                         return Value::value(0);
+                    case ESM4::FUN_GetPlayerInSEWorld:
+                    {
+                        // The realm is a saved actor value. An interior or a
+                        // city sharing its parent's map cannot identify it.
+                        const auto* native = getNativeWorld(world);
+                        const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
+                        const auto realm = combat ? combat->playerInShiveringIsles() : std::nullopt;
+                        return realm ? Value::value(*realm) : Value::missing();
+                    }
                     case ESM4::FUN_GetQuestRunning:
                     case ESM4::FUN_GetStage:
                     case ESM4::FUN_GetStageDone:

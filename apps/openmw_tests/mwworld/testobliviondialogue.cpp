@@ -3855,6 +3855,41 @@ TEST(OblivionQuestGuidance, RoutesThroughALockedDoorWhenThePlayerHasItsKey)
     EXPECT_FALSE(ai.questDestination(target, world.getPlayerPtr()).mNearby);
 }
 
+TEST(OblivionQuestGuidance, IslesDoorUsesThePlayersRealmEvenWhenTheCurrentCellDoesNotChange)
+{
+    ESM4::AIPackage::CTDA outside{};
+    outside.fnIndex = ESM4::FUN_GetPlayerInSEWorld;
+    const auto quest = record(ESM4::REC_QUST, 0xe00,
+        sub(ESM::fourCC("FULL"), std::string("Door\0", 5))
+            + sub(ESM::fourCC("DATA"), std::string{ 0, 50 })
+            + sub(ESM::fourCC("QSTA"), bytes(0xb02u) + bytes(0u))
+            + sub(ESM::fourCC("CTDA"), bytes(outside)));
+    SwitchFixture fixture(false, false, quest, 1, false);
+    auto& world = fixture.mFixture.mWorld;
+    MWWorld::scriptHost(world)->setStage(key(0xe00), 10);
+    const auto check = [&](bool visible) {
+        const auto objective = MWWorld::getOblivionQuestObjective(world, key(0xe00));
+        ASSERT_TRUE(objective);
+        ASSERT_EQ(objective->mDestinations.size(), visible ? 1u : 0u);
+        if (visible)
+        {
+            EXPECT_TRUE(objective->mDestinations.front().mNearby);
+        }
+    };
+    check(false); // No native player state yet.
+    auto player = *fixture.mActor.get<ESM4::Npc>()->mBase;
+    player.mId = { 7, 1 };
+    player.mFormKey = ESM::FormKey::content("Oblivion.esm", 7);
+    world.getStore().getWritable<ESM4::Npc>().insertStatic(player, player.mFormKey);
+    ASSERT_TRUE(MWWorld::Game::initializePlayerActor(world));
+    const auto settings = MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore());
+    for (const bool inside : { false, true, false })
+    {
+        MWMechanics::combatService(world)->setPlayerInShiveringIsles(world.getPlayer(), inside, settings);
+        check(!inside);
+    }
+}
+
 TEST(OblivionQuestGuidance, SwitchesTargetsUsingAnAuthoredCellCondition)
 {
     const auto target = [](unsigned reference, float inCell) {
