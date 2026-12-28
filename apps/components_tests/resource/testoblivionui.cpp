@@ -163,6 +163,12 @@ namespace
                  GM_LoadingWallpaper })
             EXPECT_EQ(menuTint(mode, false), osg::Vec3f());
         EXPECT_EQ(menuTint(GM_Barter, true), osg::Vec3f());
+        for (const auto mode : { GM_Name, GM_Birth, GM_Class, GM_ClassGenerate, GM_ClassPick, GM_ClassCreate,
+                 GM_Levelup })
+        {
+            EXPECT_EQ(menuTint(mode, false), osg::Vec3f());
+            EXPECT_EQ(menuTint(mode, true), osg::Vec3f());
+        }
         const auto tint = menuTint(GM_None, true);
         for (const auto mode : { GM_Inventory, GM_Journal, GM_Rest, GM_MainMenu, GM_Alchemy, GM_Container })
             EXPECT_EQ(menuTint(mode, false), tint);
