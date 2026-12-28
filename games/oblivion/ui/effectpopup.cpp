@@ -7,6 +7,7 @@
 #include "locktext.hpp"
 
 #include "characterdata.hpp"
+#include "recordlabels.hpp"
 #include <games/oblivion/rules/crafting.hpp>
 #include <components/esm3/loadalch.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -259,8 +260,27 @@ namespace Oblivion::Ui
         const auto& id = item.getCellRef().getRefId();
         if (world.getStore().get<ESM4::Ingredient>().search(id))
         {
-            const auto known = MWWorld::knownOblivionIngredientEffects(world);
-            return describe(std::span(effects).first(std::min(known, effects.size())), Details::Name);
+            const auto known = std::min(MWWorld::knownOblivionIngredientEffects(world), effects.size());
+            auto lines = describe(std::span(effects).first(known), Details::Name);
+            if (known == effects.size())
+                return lines;
+
+            // Only resolve revealed effects. Even an icon or a tooltip
+            // for an unrevealed effect would give away its identity.
+            auto label = textSetting(world.getStore(), "sUnknownEffect");
+            if (label.empty() && mView)
+            {
+                const auto unknown = RecordLabels{ world.getStore() }.hint(0x552bb, "Unknown");
+                const auto effect = recordWord(mView->string("_effectname"), "Effect");
+                if (!unknown.empty() && !effect.empty())
+                    label = "(" + unknown + " " + effect + ")";
+            }
+            const VFS::Path::Normalized path("textures/menus/icons/small/magic/unknown_icon00.dds");
+            const std::string icon = mVfs.exists(path) ? path.value() : std::string{};
+            if (!label.empty() || !icon.empty())
+                for (std::size_t i = known; i < effects.size(); ++i)
+                    lines.push_back({ label, icon, {}, i });
+            return lines;
         }
         if (world.getStore().get<ESM4::Book>().search(id))
             return describe(effects, Details::Spell);

@@ -150,7 +150,7 @@ namespace Oblivion::Ui
                         == mKit.mIngredients.end())
                         item = {};
                 mRecipe = mKit.mixture(mIngredients);
-                mEffects = mPopup.describe(mRecipe.mEffects);
+                mEffects = mPopup.describe(mRecipe.mEffects, EffectPopup::Details::Spell);
                 mTop = 0;
                 mCount = static_cast<int>(mEffects.size());
                 if (std::ranges::all_of(mIngredients, [](const Ptr& item) { return item.isEmpty(); }))
