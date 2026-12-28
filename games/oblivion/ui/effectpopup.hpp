@@ -40,7 +40,7 @@ namespace Oblivion::Ui
 
     public:
         EffectPopup(MyGUI::Widget& parent, MWGui::MenuFactory menus);
-        enum class Details { Effect, Name, Spell };
+        enum class Details { Effect, Name, Spell, Strike, Sigil };
         std::vector<EffectLine> describe(
             std::span<const ESM4::SpellEffect> effects, Details details = Details::Effect) const;
         std::vector<EffectLine> describe(const MWWorld::Ptr& item) const;

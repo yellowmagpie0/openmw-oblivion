@@ -33,7 +33,7 @@ namespace Oblivion::Ui
                 if (sigil())
                 {
                     mChoices.clear();
-                    for (auto& line : mPopup.describe(mStone.mEffects))
+                    for (auto& line : mPopup.describe(mStone.mEffects, EffectPopup::Details::Sigil))
                     {
                         line.mName = line.mText;
                         mChoices.push_back({ {}, std::move(line) });

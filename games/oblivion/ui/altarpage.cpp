@@ -233,7 +233,8 @@ namespace Oblivion::Ui
                 continue;
             if (column)
             {
-                auto lines = mPopup.describe(std::span(&mEffects[index], 1));
+                const auto details = mKind == Kind::Weapon ? EffectPopup::Details::Strike : EffectPopup::Details::Spell;
+                auto lines = mPopup.describe(std::span(&mEffects[index], 1), details);
                 mView->set(tile, "user1", lines.empty() ? "" : lines.front().mIcon);
                 mView->set(tile, "user2", lines.empty() ? "" : lines.front().mText);
             }

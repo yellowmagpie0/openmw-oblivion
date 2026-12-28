@@ -292,8 +292,14 @@ namespace Oblivion::Ui
                 }
                 const auto lock = code == ESM::fourCC("OPEN") || code == ESM::fourCC("LOCK")
                     ? lockLabel(records, effect.mMagnitude, true) : std::string();
+                const bool strike = details == Details::Strike
+                    || (details == Details::Sigil && effect.mRange == ESM4::SpellEffect::Touch);
+                const bool range = details == Details::Spell || (details == Details::Sigil && !strike);
                 line.mText = details == Details::Name || effect.mScriptEffect ? line.mName
-                    : mLabels.describe(line.mName, effect, effectDisplayFlags(candidate), details == Details::Spell, lock);
+                    : mLabels.describe(line.mName, effect, effectDisplayFlags(candidate), range, lock);
+                if (strike && !effect.mScriptEffect && !mLabels.mOn.empty())
+                    if (auto label = RecordLabels{ records }.book(0x8dcca, "strike"); !label.empty())
+                        line.mText += " " + mLabels.mOn + " " + label;
                 if (const auto icon = effectIcon(records, effect.mId); !icon.empty())
                     line.mIcon = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(icon), mVfs).value();
                 break;
@@ -342,14 +348,10 @@ namespace Oblivion::Ui
         {
             if (weapon && weapon->mData.type == ESM4::WeaponType::Staff)
                 return describe(effects, Details::Spell);
-            auto lines = describe(effects);
-            const auto strike = RecordLabels{ store }.book(0x8dcca, "strike");
-            if (!strike.empty() && !mLabels.mOn.empty())
-                for (auto& line : lines)
-                    if (!effects[line.mIndex].mScriptEffect)
-                        line.mText += " " + mLabels.mOn + " " + strike;
-            return lines;
+            return describe(effects, Details::Strike);
         }
+        if (store.get<ESM4::SigilStone>().search(native))
+            return describe(effects, Details::Sigil);
         if (store.get<ESM4::Book>().search(native) || store.get<ESM4::Armor>().search(native)
             || store.get<ESM4::Clothing>().search(native))
             return describe(effects, Details::Spell);
