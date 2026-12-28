@@ -124,7 +124,7 @@ namespace Oblivion::Ui
                     return;
                 auto& view = mPanel->view();
                 const auto& item = mOrder.mItem;
-                mOrder.mPrice = mTerms->totalPrice(MWWorld::oblivionTradeValue(world().getStore(), item),
+                mOrder.mPrice = mTerms->totalPrice(MWWorld::oblivionTradeValue(world(), item, mOrder.mBuying),
                     mOrder.mCount, mOrder.mBuying, mPosition);
                 const auto player = world().getPlayerPtr();
                 const auto funds = player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId);
@@ -207,7 +207,7 @@ namespace Oblivion::Ui
                     || !MWWorld::canOfferMerchantItem(world(), mMerchant, ptr, buying))
                     return false;
                 item.mDetails.mValue = mTerms->totalPrice(
-                    MWWorld::oblivionTradeValue(world().getStore(), ptr), 1, buying, mPosition);
+                    MWWorld::oblivionTradeValue(world(), ptr, buying), 1, buying, mPosition);
                 return item.mDetails.mValue > 0;
             }
 

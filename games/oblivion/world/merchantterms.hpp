@@ -29,7 +29,7 @@ namespace MWWorld
 
     float oblivionChargePerUse(const ESMStore& store, const ESM::RefId& id, const ESM4::Weapon& weapon);
     int oblivionItemValue(const ESMStore& store, const ESM::RefId& id, int base);
-    int oblivionTradeValue(const ESMStore& store, const Ptr& item);
+    int oblivionTradeValue(const World& world, const Ptr& item, bool playerBuys);
 
     // Both the menu and the atomic stock transaction resolve a fresh quote.
     // Never take the displayed price, available funds or disposition on trust.

@@ -128,16 +128,6 @@ namespace MWWorld
         return base;
     }
 
-    int oblivionTradeValue(const ESMStore& store, const Ptr& item)
-    {
-        const auto& cls = item.getClass();
-        const int price = oblivionItemValue(store, item.getCellRef().getRefId(), cls.getValue(item));
-        if (!cls.hasItemHealth(item))
-            return price;
-        const double condition = cls.getItemNormalizedHealth(item);
-        return ESM4::magicItemValue(0, price * condition);
-    }
-
     int merchantInvestment(const World& world, const ESM::FormKey& merchant)
     {
         if (const auto* state = Game::findSavedReference(world, merchant))
@@ -157,6 +147,16 @@ namespace MWWorld
             return combat && combat->findActorValues(ESM::FormKey::dynamic("player", 1))
                 ? combat->getPlayerBaseValue(ESM4::AV::Mercantile) : 0;
         }
+    }
+
+    int oblivionTradeValue(const World& world, const Ptr& item, bool playerBuys)
+    {
+        const auto& cls = item.getClass();
+        const int price = oblivionItemValue(world.getStore(), item.getCellRef().getRefId(), cls.getValue(item));
+        // The Apprentice benefit applies only to items the player sells.
+        if (!cls.hasItemHealth(item) || (!playerBuys && mercantileRank(world) >= 25))
+            return price;
+        return ESM4::magicItemValue(0, price * double(cls.getItemNormalizedHealth(item)));
     }
 
     bool playerTradesAllGoods(const World& world)

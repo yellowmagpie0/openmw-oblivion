@@ -934,6 +934,36 @@ TEST(OblivionDialogueMenu, InvestmentChangesTheShopLimitAndTheDialogueConditionA
     check(0);
 }
 
+TEST(OblivionDialogueMenu, ApprenticeMercantileWaivesDamageOnSaleButNotOnPurchase)
+{
+    MenuFixture f(0, true);
+    MWClass::Weapon::registerSelf();
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    ESM4::Weapon native{};
+    native.mId = {0xe76, f.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile};
+    native.mData.health = 200;
+    store.getWritable<ESM4::Weapon>().insertStatic(native, key(0xe76));
+    ESM::Weapon weapon;
+    weapon.blank();
+    weapon.mId = ESM::RefId(native.mId);
+    weapon.mData.mType = ESM::Weapon::BluntOneHand;
+    weapon.mData.mHealth = 200;
+    weapon.mData.mValue = 120;
+    store.insertStatic(weapon);
+    MWWorld::ManualRef ref(store, weapon.mId);
+    auto item = ref.getPtr();
+    item.getCellRef().setNativeItemCondition(50);
+    const auto run = Oblivion::consoleRules().mExecute;
+    ASSERT_EQ(run("player.setav mercantile 24", f.mActor), "");
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, true), 30);
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, false), 30);
+    ASSERT_EQ(run("player.setav mercantile 25", f.mActor), "");
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, true), 30);
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, false), 120);
+    EXPECT_EQ(item.getCellRef().getNativeItemCondition(), 50);
+}
+
 TEST(OblivionDialogueMenu, JourneymanMercantileExpandsOnlyExistingMerchants)
 {
     MenuFixture f(0, true);
