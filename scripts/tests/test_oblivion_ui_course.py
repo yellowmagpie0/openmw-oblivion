@@ -350,6 +350,17 @@ player.position = vec(-299, 3951, -258)
 local around = ui.westApproach(1, start)
 assert(around.x > -160 and around.y == player.position.y)
 assert(ui.westApproach(2, start).x == start.x)
+-- A retreating rat can draw the player onto the raised southern lip.
+local tunnel = vec(-3818,1923,-456)
+for _,p in ipairs({vec(-4688,1778,-446), vec(-4401,1869,-412)}) do
+    player.position = p
+    local back = ui.eastApproach(1, tunnel)
+    assert(back.x < -4490 and back.y >= 1910)
+end
+player.position = vec(-4520,1930,-447)
+local onward = ui.eastApproach(1, tunnel)
+assert(onward.x > -4320 and onward.y >= 1900 and onward.y <= 1940)
+assert(ui.eastApproach(2, tunnel).x == tunnel.x)
 player.position = vec(-60, 3885, -258)
 local south = ui.westApproach(1, start)
 assert(south.x > -160 and south.y < 3790)

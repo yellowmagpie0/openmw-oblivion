@@ -318,8 +318,12 @@ end
 function ui.eastApproach(step, point)
     local p = self.position
     if step == 1 and p.x < -4320 then
-        if p.y > 1980 then return vec(-4525,1860,p.z+100) end
-        return vec(-4130,1855,p.z+100)
+        -- A chase can end south of the passage. The raised lip at
+        -- (-4400,1870) blocks an oblique approach from this side.
+        -- Rejoin the level part of the floor before turning east.
+        if p.y < 1900 then return vec(-4550,1945,p.z+100) end
+        if p.y > 1980 then return vec(-4525,1915,p.z+100) end
+        return vec(-4130,1920,p.z+100)
     end
     return vec(point.x,point.y,p.z+100)
 end
