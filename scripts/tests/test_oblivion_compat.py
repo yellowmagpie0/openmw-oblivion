@@ -46,6 +46,27 @@ class OblivionCompatTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertEqual(result["image_attempts"], frames[:1])
 
+    def test_wait_for_change_compares_only_successful_frames_without_replaying_input(self):
+        change = {"from": "before.png", "box": [3, 5, 9, 11], "minimum": 8}
+        action = dict(type="screenshot", name="typed.png", wait_for_image_seconds=10, wait_for_change=change)
+        manifest = dict(schema_version=MODULE.SCHEMA_VERSION, name="frame", command=["openmw"])
+        MODULE.validate_scenario_manifest(dict(manifest, actions=[action]))
+        capture = mock.Mock()
+        capture.action.side_effect = lambda _: {"type": "screenshot", "passed": True}
+        with mock.patch.object(MODULE, "inspect_image", side_effect=[{"passed": x} for x in (False, True, True)]), \
+                mock.patch.object(MODULE, "_frame_difference", side_effect=[1.5, 12]) as delta, \
+                mock.patch.object(MODULE.time, "sleep"):
+            result = MODULE._run_action(action, environment={}, output=Path(), offscreen_input=capture)
+        self.assertTrue(result["passed"])
+        self.assertEqual([x["passed"] for x in result["image_attempts"]], [False, False, True])
+        self.assertEqual(capture.action.call_count, 3)
+        self.assertEqual(delta.call_count, 2)
+        delta.assert_called_with(Path("before.png"), Path("typed.png"), change["box"])
+        for edit in ({"from": "../before.png"}, {"from": "typed.png"}, {"box": [3, 0, 1, 1]},
+                     {"minimum": float("nan")}, {"minimum": True}):
+            with self.assertRaisesRegex(ValueError, "wait_for_change"):
+                MODULE.validate_scenario_manifest(dict(manifest, actions=[{**action, "wait_for_change": {**change, **edit}}]))
+
     def test_frame_wait_only_accepts_bounded_inspected_captures(self):
         capture = dict(type="screenshot", name="race.png", wait_for_image_seconds=2)
         manifest = dict(schema_version=MODULE.SCHEMA_VERSION, name="frame", command=["openmw"])

@@ -459,6 +459,16 @@ def _validate_m14_console_commands(commands: Any) -> None:
         raise ValueError("m14_console permits only 'coc <cell-editor-id>' player placement")
 
 
+def _frame_difference(before: Path, after: Path, box: list[int]) -> float:
+    from PIL import Image, ImageChops, ImageStat
+
+    with Image.open(before) as previous, Image.open(after) as current:
+        if previous.size != current.size or box[2] > current.width or box[3] > current.height:
+            raise ValueError(f"Invalid comparison region {box} for {previous.size} and {current.size}")
+        a, b = (frame.crop(box).convert("RGB") for frame in (previous, current))
+        return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
+
+
 def validate_scenario_manifest(raw: dict[str, Any]) -> None:
     if not isinstance(raw, dict):
         raise ValueError("Scenario manifest must be a JSON object")
@@ -520,6 +530,18 @@ def validate_scenario_manifest(raw: dict[str, Any]) -> None:
             if (action_type != "screenshot" or not action.get("inspect", True)
                     or type(wait) not in (int, float) or not math.isfinite(wait) or wait <= 0):
                 raise ValueError("wait_for_image_seconds requires an inspected screenshot and a finite positive timeout")
+        if "wait_for_change" in action:
+            change = action["wait_for_change"]
+            if not isinstance(change, dict) or "wait_for_image_seconds" not in action:
+                raise ValueError("wait_for_change requires a bounded screenshot wait")
+            before = change.get("from")
+            box = change.get("box")
+            minimum = change.get("minimum")
+            if (not isinstance(before, str) or Path(before).name != before or not before.endswith(".png")
+                    or before == action.get("name") or not isinstance(box, list) or len(box) != 4
+                    or not all(type(n) is int and n >= 0 for n in box) or box[0] >= box[2] or box[1] >= box[3]
+                    or type(minimum) not in (float, int) or not 0 < minimum <= 255):
+                raise ValueError("wait_for_change requires a different PNG, a nonempty box and a positive RGB threshold")
         if action_type == "repeat_until_log":
             if not (raw.get("sdl_offscreen_input") or raw.get("sdl_xvfb_input")):
                 raise ValueError("repeat_until_log requires isolated SDL input")
@@ -1416,6 +1438,7 @@ def _run_action(action: dict[str, Any], *, environment: dict[str, str], output: 
         # seconds. Retry only a valid capture that failed its image checks.
         capture = action.copy()
         deadline = started + capture.pop("wait_for_image_seconds")
+        change = capture.pop("wait_for_change", None)
         if _repeat_deadline is not None:
             deadline = min(deadline, _repeat_deadline)
         attempts = []
@@ -1424,6 +1447,10 @@ def _run_action(action: dict[str, Any], *, environment: dict[str, str], output: 
                                  offscreen_input=offscreen_input)
             inspection = result.get("image_inspection")
             if inspection is not None:
+                if result["passed"] and change:
+                    difference = _frame_difference(output / change["from"], output / capture["name"], change["box"])
+                    inspection["difference"] = difference
+                    inspection["passed"] = result["passed"] = difference >= change["minimum"]
                 attempts.append(inspection)
             remaining = deadline - time.monotonic()
             if result["passed"] or inspection is None or remaining <= 0:

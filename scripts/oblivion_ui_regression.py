@@ -182,6 +182,10 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("inline-name")
         actions.append({"type": "type", "value": PLAYER, "delay_ms": 80})
         snap("inline-typed")
+        # Input can queue while the face preview is still rendering. Wait
+        # for the edit itself without retyping or accepting the name.
+        actions[-1].update(wait_for_image_seconds=10, abort_on_failure=True, wait_for_change={
+            "from": "inline-name.png", "box": [round(x * zoom) for x in (262, 128, 438, 180)], "minimum": 8})
         key("Return")
         snap("name-accepted")
         click(350, 153)
