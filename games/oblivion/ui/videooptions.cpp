@@ -300,6 +300,18 @@ namespace Oblivion::Ui
                     [set, initial] { set(initial); });
             }
 
+            void quality(const std::string& name, VideoQuality setting, const RecordLabels& words)
+            {
+                const std::array labels{ onOff(false), words.hint(0x6aaec, "Low"), words.hint(0xca089, "High") };
+                button("video_" + name + "_button",
+                    [setting, labels] {
+                        const int level = static_cast<int>(setting.get());
+                        return labels[level].empty() ? std::to_string(level) : labels[level];
+                    },
+                    [setting](int step) { setting.set((static_cast<int>(setting.get()) + 3 + step % 3) % 3); },
+                    [setting] { setting.set(2); });
+            }
+
             void effect(const std::string& name, const std::string& shader, const std::string& alternative)
             {
                 auto& post = Settings::postProcessing();
@@ -427,7 +439,7 @@ namespace Oblivion::Ui
                     [&water](bool value) { water.mRainRippleDetail.set(value ? 2 : 0); },
                     [&water] { water.mRainRippleDetail.reset(); });
                 flag("window_reflections", "window reflections", true);
-                flag("blood", "blood decals", true);
+                quality("blood", bloodDecals, words);
                 auto& samples = Settings::video().mAntialiasing;
                 arrows("video_antialias", [this, &samples] {
                     mView->set("videomenu", "user5", samples.get() ? std::to_string(samples.get()) + "x" : onOff(false));

@@ -6,6 +6,25 @@
 
 namespace Oblivion::Ui
 {
+    struct VideoQuality
+    {
+        std::string_view mSetting;
+        std::string_view mOldToggle;
+
+        Settings::SceneDetail::Quality get() const
+        {
+            using Settings::Manager;
+            using Quality = Settings::SceneDetail::Quality;
+            // Profiles written with a checkbox used the full effect when enabled.
+            const int fallback = Manager::getOrDefault<bool>(mOldToggle, "Oblivion", true) ? 2 : 0;
+            return static_cast<Quality>(std::clamp(Manager::getOrDefault<int>(mSetting, "Oblivion", fallback), 0, 2));
+        }
+
+        void set(int level) const { Settings::Manager::setInt(mSetting, "Oblivion", level); }
+    };
+
+    inline constexpr VideoQuality bloodDecals{ "blood decal quality", "blood decals" };
+
     inline void loadVideoPreferences(Settings::SceneDetail& detail)
     {
         using Settings::Manager;
@@ -25,6 +44,6 @@ namespace Oblivion::Ui
         detail.mCanopyShadows = Manager::getOrDefault<bool>("canopy shadows", "Oblivion", true);
         detail.mShadowFiltering = Manager::getOrDefault<bool>("shadow filtering", "Oblivion", true);
         detail.mWindowReflections = Manager::getOrDefault<bool>("window reflections", "Oblivion", true);
-        detail.mBloodDecals = Manager::getOrDefault<bool>("blood decals", "Oblivion", true);
+        detail.mBloodDecals = bloodDecals.get();
     }
 }

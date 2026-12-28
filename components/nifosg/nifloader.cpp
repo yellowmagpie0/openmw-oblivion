@@ -285,6 +285,29 @@ namespace NifOsg
     namespace
     {
         constexpr char EmbeddedSequences[] = "nifEmbeddedControllerSequences";
+
+        bool isBloodDecal(std::string_view path)
+        {
+            return path.ends_with("blooddecal.dds") || path.ends_with("dungeons/misc/bloodstain01.dds")
+                || path.ends_with("dungeons/misc/bloodstain02.dds") || path.ends_with("dungeons/misc/bloodsplatter01.dds");
+        }
+
+        // A model can stay in the cache across changes made in the video menu.
+        // Don't bake an initial setting into its node mask.
+        class BloodDecalCull final : public osg::NodeCallback
+        {
+        public:
+            void operator()(osg::Node* node, osg::NodeVisitor* visitor) override
+            {
+                if (const auto* detail = Settings::SceneDetail::active())
+                {
+                    const auto level = detail->mBloodDecals.load(std::memory_order_relaxed);
+                    if (!Settings::SceneDetail::showBloodDecal(level, visitor->getDistanceToViewPoint({}, true)))
+                        return;
+                }
+                traverse(node, visitor);
+            }
+        };
     }
 
     bool hasEmbeddedControllerSequences(const osg::Node* model)
@@ -3348,13 +3371,12 @@ namespace NifOsg
                 {
                     const Nif::NiTexturingProperty* texprop = static_cast<const Nif::NiTexturingProperty*>(property);
                     osg::StateSet* stateset = node->getOrCreateStateSet();
-                    if (const auto* detail = Settings::SceneDetail::active();
-                        detail && !detail->mBloodDecals && !texprop->mTextures.empty())
+                    if (Settings::SceneDetail::active() && !texprop->mTextures.empty())
                     {
                         const auto& texture = texprop->mTextures[Nif::NiTexturingProperty::BaseTexture];
                         if (texture.mEnabled && !texture.mSourceTexture.empty()
-                            && VFS::Path::toNormalized(texture.mSourceTexture->mFile).value().ends_with("blooddecal.dds"))
-                            node->setNodeMask(0);
+                            && isBloodDecal(VFS::Path::toNormalized(texture.mSourceTexture->mFile).value()))
+                            node->addCullCallback(new BloodDecalCull);
                     }
                     handleTextureProperty(texprop, node->getName(), stateset, composite, boundTextures, animflags);
                     node->setUserValue("applyMode", static_cast<int>(texprop->mApplyMode));

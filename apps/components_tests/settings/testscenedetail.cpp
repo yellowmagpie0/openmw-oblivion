@@ -15,6 +15,20 @@ namespace
         EXPECT_EQ(SceneDetail::distance(150, 8192), 0);
     }
 
+    TEST(SceneDetail, BloodDecalQualityCanChangeWhileTheModelIsLoaded)
+    {
+        using Settings::SceneDetail;
+        using Quality = SceneDetail::Quality;
+        SceneDetail detail;
+        EXPECT_EQ(detail.mBloodDecals.load(), Quality::High);
+        EXPECT_TRUE(SceneDetail::showBloodDecal(detail.mBloodDecals, 6000.f));
+        detail.mBloodDecals = Quality::Off;
+        EXPECT_FALSE(SceneDetail::showBloodDecal(detail.mBloodDecals, 0.f));
+        detail.mBloodDecals = Quality::Low;
+        EXPECT_TRUE(SceneDetail::showBloodDecal(detail.mBloodDecals, 2048.f));
+        EXPECT_FALSE(SceneDetail::showBloodDecal(detail.mBloodDecals, 2049.f));
+    }
+
     TEST(SceneDetail, ProfileLifetimeDoesNotLeakIntoNextSession)
     {
         using Settings::SceneDetail;
