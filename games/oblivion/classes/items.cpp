@@ -124,6 +124,26 @@ namespace Oblivion
                     return;
                 }
                 const bool repair = getTarget().getType() == ESM::REC_REPA;
+                if (!repair && MWWorld::ayleidStone(world, getTarget()) == MWWorld::AyleidStone::Varla)
+                {
+                    constexpr auto mode = MWWorld::Maintenance::Varla;
+                    const auto list = MWWorld::serviceItems(world, mode, getTarget());
+                    if (!list)
+                        return;
+                    if (list->mItems.empty())
+                    {
+                        const auto text = windows.getGameSettingString("Interface:NoItemsToRecharge", {});
+                        if (!text.empty())
+                            windows.messageBox(std::string(text));
+                    }
+                    else if (MWWorld::serviceInventory(world, mode, getTarget(), list->mItems))
+                    {
+                        const auto text = Ui::textSetting(world.getStore(), "sVarlaStoneMessage");
+                        if (!text.empty())
+                            windows.messageBox(text);
+                    }
+                    return;
+                }
                 // Enemies prevent repairs, but stones and filled gems can
                 // still be used from the inventory while fighting.
                 if (repair && MWWorld::Game::isInCombat(world, actor).value_or(false))
@@ -153,7 +173,8 @@ namespace Oblivion
             auto& world = currentWorld();
             if (ptr.getType() == ESM::REC_APPA || ptr.getType() == ESM::REC_REPA || (ptr.getType() == ESM::REC_MISC
                     && (world.getStore().get<ESM4::SoulGem>().search(ptr.getCellRef().getRefId())
-                        || world.getStore().get<ESM4::SigilStone>().search(ptr.getCellRef().getRefId()))))
+                        || world.getStore().get<ESM4::SigilStone>().search(ptr.getCellRef().getRefId())
+                        || MWWorld::ayleidStone(world, ptr) == MWWorld::AyleidStone::Varla)))
                 return std::make_unique<UseMaintenanceTool>(ptr);
             if (ptr.getType() == ESM::REC_MISC)
                 return MWWorld::createOblivionMiscConsumableUse(world, ptr);

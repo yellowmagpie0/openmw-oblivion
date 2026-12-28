@@ -73,6 +73,8 @@ namespace Oblivion
                 labels.emplace(key, std::move(result));
             };
             const auto question = words.book(0x243fb, "Do you want to");
+            add("Interface:NoItemsToRecharge", { words.book(0x552c9, "You have no"), words.hint(0xcad14, "items"),
+                words.hint(0x552c5, "that"), words.book(0x8209a, "need to be"), words.book(0x78563, "recharged") }, true);
             if (const auto* stone = words.record<ESM4::MiscItem>(0x191); stone && !stone->mFullName.empty())
             {
                 // The master supplies the parallel Varla message but omits

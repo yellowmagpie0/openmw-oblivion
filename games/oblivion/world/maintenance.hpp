@@ -12,7 +12,7 @@ namespace MWWorld
     class ESMStore;
     class World;
 
-    enum class Maintenance { Hammer, Repair, Soul, Recharge };
+    enum class Maintenance { Hammer, Repair, Soul, Recharge, Varla };
 
     struct ServiceItem
     {

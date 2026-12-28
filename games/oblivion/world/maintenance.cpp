@@ -8,15 +8,18 @@
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionroles.hpp"
 #include <games/oblivion/audio/menusound.hpp>
+#include <games/oblivion/classes/oblivionmiscconsumables.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/services.hpp>
 #include <games/oblivion/rules/maintenance.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/luamanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwmechanics/servicerules.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/worldmodel.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/actorvalueids.hpp>
@@ -182,6 +185,11 @@ namespace MWWorld
                     return {};
                 armorer = combat->getPlayerIntegerValue(ESM4::AV::Armorer);
             }
+            else if (mode == Maintenance::Varla)
+            {
+                if (ayleidStone(world, provider) != AyleidStone::Varla || player.getClass().getCreatureStats(player).isDead())
+                    return {};
+            }
             else if ((list.mSoul = soulPoints(store, provider)) <= 0)
                 return {};
         }
@@ -225,10 +233,11 @@ namespace MWWorld
     {
         // The modal confirmation can outlive the quote. Validate each
         // physical stack again and reject duplicate rows before any payment.
-        if (orders.empty() || (orders.size() > 1 && mode != Maintenance::Repair))
+        const bool varla = mode == Maintenance::Varla;
+        if (orders.empty() || (orders.size() > 1 && mode != Maintenance::Repair && !varla))
             return false;
         const auto list = serviceItems(world, mode, provider);
-        if (!list)
+        if (!list || (varla && list->mItems.size() != orders.size()))
             return false;
         std::set<const CellRef*> seen;
         int total = 0;
@@ -242,7 +251,9 @@ namespace MWWorld
         const auto player = world.getPlayerPtr();
         auto& inventory = player.getClass().getInventoryStore(player);
         const auto item = orders.front().mItem;
-        if (!paid(mode) && orders.front().mCount > 1)
+        // A hammer or gem targets one physical item. A Varla Stone
+        // restores every eligible stack, including repeated weapons.
+        if (!paid(mode) && !varla && orders.front().mCount > 1)
             inventory.unstack(item);
         if (mode == Maintenance::Hammer)
         {
@@ -279,6 +290,8 @@ namespace MWWorld
         {
             payment = paid(mode) ? inventory.prepareItemRemoval(ContainerStore::sGoldId, total)
                                  : inventory.prepareItemRemoval(provider, 1);
+            if (varla)
+                MWBase::Environment::get().getWorldModel()->registerPtr(provider);
             if (payment->getCount() != (paid(mode) ? total : 1) || !payment->isValid() || !payment->commit())
                 return false;
         }
@@ -290,6 +303,8 @@ namespace MWWorld
         }
         Log(Debug::Info) << "TES4 equipment service: repair=" << repair << " stacks=" << orders.size()
                          << " price=" << total << " soul=" << list->mSoul;
+        if (varla)
+            MWBase::Environment::get().getLuaManager()->itemConsumed(provider, player);
         if (payment)
             payment->notify();
         if (repair)
