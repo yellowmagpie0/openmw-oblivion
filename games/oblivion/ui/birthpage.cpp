@@ -41,7 +41,9 @@ namespace Oblivion::Ui
                 for (const auto& sign : signs)
                     if (!sign.mFullName.empty() && signs.search(sign.mId) == &sign)
                         options.push_back(&sign);
-                std::ranges::sort(options, {}, &ESM4::BirthSign::mFullName);
+                // The sign list follows the resolved records, including
+                // the original ordering of Lady, Mage, Thief and Atronach.
+                std::ranges::sort(options, [](const auto* a, const auto* b) { return a->mId < b->mId; });
                 std::vector<CharacterField> entries;
                 std::vector<int> checked;
                 mIds.clear();
@@ -53,8 +55,7 @@ namespace Oblivion::Ui
                     entries.push_back({ sign->mFullName, sign->mDescription, sign->mIcon });
                 }
                 auto& list = static_cast<Choices&>(*mPanel);
-                list.configure(ChoiceType::BirthSign, std::move(entries), list.view().string("_birthsign"),
-                    std::move(checked));
+                list.configure(ChoiceType::BirthSign, std::move(entries), {}, std::move(checked));
             }
         };
     }
