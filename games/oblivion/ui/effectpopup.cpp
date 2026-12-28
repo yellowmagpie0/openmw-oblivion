@@ -14,6 +14,8 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwgui/quickkeyresources.hpp>
+#include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/ptr.hpp>
 
@@ -30,6 +32,7 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/loadmgef.hpp>
+#include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -47,6 +50,30 @@ namespace Oblivion::Ui
         std::string effectRow(std::size_t index)
         {
             return "magicpop_effect_" + std::to_string(index + 1);
+        }
+
+        std::string soulLabel(const MWWorld::ESMStore& store, const MWGui::MenuView& source, unsigned level)
+        {
+            const RecordLabels records{ store };
+            std::string name;
+            if (level == 0)
+                name = source.string("_none");
+            else
+            {
+                // The rating is the captured soul, independent of the vessel. Use
+                // the corresponding ordinary gem to name it even in Azura's Star.
+                constexpr std::array gems{ 0x23d67u, 0x23d69u, 0x15b8bu, 0x15b8cu, 0x15b8eu };
+                constexpr std::array ratings{ "petty", "lesser", "common", "greater", "grand" };
+                if (level <= gems.size())
+                    if (const auto* gem = records.record<ESM4::SoulGem>(gems[level - 1]))
+                        name = recordWord(gem->mFullName, ratings[level - 1]);
+            }
+            const auto current = records.book(0x8dcb9, "current");
+            const auto soul = recordWord(source.string("_soul"), "soul");
+            const auto rank = source.string("_level");
+            if (current.empty() || soul.empty() || rank.empty() || name.empty())
+                return {};
+            return std::format("{} {} {}: {}", current, soul, rank, name);
         }
     }
 
@@ -305,6 +332,17 @@ namespace Oblivion::Ui
         }
         else if (definition && definition->mType == ESM4::InventoryItemType::SoulGem)
         {
+            if (const auto* gem = store.get<ESM4::SoulGem>().search(ref.getRefId()))
+            {
+                const auto level = gem->mSoul ? gem->mSoul : ref.getNativeSoulLevel();
+                if (auto label = soulLabel(store, source, level); !label.empty())
+                {
+                    EffectLine line{ std::move(label), {}, {}, 0 };
+                    if (const auto icon = item.getClass().getInventoryIcon(item); !icon.empty())
+                        line.mIcon = MWGui::QuickKeyResources::inventoryIcon(icon, mVfs).value();
+                    return show(source, background, row, std::span(&line, 1));
+                }
+            }
             if (const int capacity = MWWorld::soulCapacity(store, item); capacity > 0)
                 footer = std::format("{} {}/{}", source.string("_soul"), MWWorld::soulPoints(store, item), capacity);
         }
