@@ -374,13 +374,13 @@ namespace MWGui
             const auto degrees = [](float x, float y) {
                 return std::fmod(osg::RadiansToDegrees(std::atan2(x, y)) + 360.f, 360.f);
             };
-            view.set("hudmain_compass_window", "user0", degrees(forward.x(), forward.y()));
+            view.set("hudmain_compass_window", "_bearing", degrees(forward.x(), forward.y()));
             const auto* waypoint = mCustomMarkers.waypointIn(player.getCell()->getCell()->getWorldSpace());
             view.set("player_marker", "visible", waypoint ? 2 : 1);
             if (waypoint)
             {
                 const auto pos = player.getRefData().getPosition().asVec3();
-                view.set("player_marker", "user0", degrees(waypoint->mWorldX - pos.x(), waypoint->mWorldY - pos.y()));
+                view.set("player_marker", "_bearing", degrees(waypoint->mWorldX - pos.x(), waypoint->mWorldY - pos.y()));
             }
             if (const auto* rules = presentationRules(world); rules && rules->mStatus)
                 rules->mStatus(world, view);

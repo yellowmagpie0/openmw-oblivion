@@ -133,6 +133,7 @@
 #include "../mwsound/constants.hpp"
 
 #include "actionteleport.hpp"
+#include "cellmarkers.hpp"
 #include "cellstore.hpp"
 #include "containerstore.hpp"
 #include "datetimemanager.hpp"
@@ -2899,16 +2900,6 @@ namespace MWWorld
         MWPhysics::Actor* physicActor = mPhysics->getActor(actor);
         if (physicActor)
             physicActor->enableCollisionBody(enable);
-    }
-
-    static std::optional<ESM::Position> searchMarkerPosition(const CellStore& cellStore, std::string_view editorId)
-    {
-        for (const MWWorld::LiveCellRef<ESM4::Static>& stat4 : cellStore.getReadOnlyEsm4Statics().mList)
-        {
-            if (Misc::StringUtils::lowerCase(stat4.mBase->mEditorId) == editorId)
-                return stat4.mRef.getPosition();
-        }
-        return std::nullopt;
     }
 
     static std::optional<ESM::Position> searchPlacedReferencePosition(

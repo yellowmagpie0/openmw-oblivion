@@ -28,6 +28,7 @@
 #include "../mwbase/environment.hpp"
 #include "../mwbase/windowmanager.hpp"
 
+#include "../mwworld/cellmarkers.hpp"
 #include "../mwworld/cellstore.hpp"
 
 #include "util.hpp"
@@ -303,6 +304,11 @@ namespace MWRender
 
     static osg::Vec2f getNorthVector(const MWWorld::CellStore* cell)
     {
+        if (cell->getCell()->isEsm4())
+        {
+            const float angle = MWWorld::esm4NorthAngle(*cell);
+            return osg::Vec2f(std::sin(angle), std::cos(angle));
+        }
         MWWorld::ConstPtr northmarker = cell->searchConst(ESM::RefId::stringRefId("northmarker"));
 
         if (northmarker.isEmpty())

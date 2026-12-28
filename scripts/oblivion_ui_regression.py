@@ -1019,6 +1019,22 @@ def _check_prison_apparel(crop):
     return round(fraction, 4)
 
 
+def _check_prison_compass(crop):
+    # The prison's NorthMarker rotates the labels one eighth of a turn.
+    # The initial view has E on the left and SE (two letters) on the
+    # right. Without the rotation they would read NE and E.
+    letters = []
+    for x in (521, 617):
+        region = crop("hud", (x - 21, 893, x + 21, 914))
+        pixels = region.load()
+        dark = sum(pixels[x, y][1] < 64 for x in range(region.width) for y in range(region.height))
+        letters.append(round(dark / (region.width * region.height), 3))
+    east, southeast = letters
+    if east < .04 or southeast < east * 1.4:
+        raise ValueError(f"Unexpected compass heading in Imperial Prison: {letters}")
+    return letters
+
+
 def _check_prison_hud(crop):
     # In this prison cell the bright blue and green bars stand out
     # against the stone even when the scene has no menu tint.
@@ -1343,6 +1359,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         different("race", "khajiit", (705, 250, 1220, 905))
         parchment("quest", center, 0.65, centered=True)
         results["quest-hud"] = _check_prison_hud(crop)
+        results["compass"] = _check_prison_compass(crop)
     parchment("reload" if resume else "hud", center, 0, 0.15, centered=True)
     for name in ("wait", "wait-max"):
         parchment(name, (-279, 335, 279, 600), 0.70, centered=True)

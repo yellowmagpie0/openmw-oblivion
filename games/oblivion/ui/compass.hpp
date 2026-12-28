@@ -33,6 +33,7 @@ namespace Oblivion::Ui
         osg::Vec3f mOrigin;
         float mReveal = 0;
         float mRange = 0;
+        float mNorth = 0;
         std::chrono::steady_clock::time_point mRefresh{};
 
     public:

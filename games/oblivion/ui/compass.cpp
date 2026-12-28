@@ -4,6 +4,7 @@
 #include <apps/openmw/mwbase/statemanager.hpp>
 #include <apps/openmw/mwgui/menuview.hpp>
 #include <apps/openmw/mwgui/questbearing.hpp>
+#include <apps/openmw/mwworld/cellmarkers.hpp>
 #include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <apps/openmw/mwworld/refdata.hpp>
@@ -56,6 +57,7 @@ namespace Oblivion::Ui
         if (now >= mRefresh || space != mSpace || (pos - mOrigin).length2() > 256 * 256)
         {
             mSpace = space;
+            mNorth = osg::RadiansToDegrees(MWWorld::esm4NorthAngle(*player.getCell()));
             mOrigin = pos;
             mRefresh = now + std::chrono::milliseconds(350);
             mNearby.clear();
@@ -87,9 +89,15 @@ namespace Oblivion::Ui
             }
         }
         constexpr std::string_view heading = "hudmain_compass_heading";
-        const auto bearing = [](const osg::Vec3f& offset) {
-            const auto angle = osg::RadiansToDegrees(std::atan2(offset.x(), offset.y()));
-            return std::fmod(angle + 360.f, 360.f);
+        // Apply the same cell rotation to the compass strip and every
+        // marker. Keep the raw HUD angles separate across redraws.
+        const auto headingFromNorth = [this](float degrees) {
+            return std::fmod(degrees - mNorth + 720.f, 360.f);
+        };
+        for (const auto tile : { "hudmain_compass_window", "player_marker" })
+            view.set(tile, "user0", headingFromNorth(view.number(tile, "_bearing")));
+        const auto bearing = [&](const osg::Vec3f& offset) {
+            return headingFromNorth(osg::RadiansToDegrees(std::atan2(offset.x(), offset.y())));
         };
         while (mGoalTiles.size() < mGoals.size())
         {

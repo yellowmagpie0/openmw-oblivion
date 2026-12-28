@@ -164,6 +164,26 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "apparel marked stolen"):
             ui._check_prison_apparel(lambda name, box: Icons())
 
+    def test_prison_compass_requires_east_and_southeast_in_order(self):
+        class Strip:
+            width = 10
+            height = 1
+
+            def load(self):
+                return {(x, 0): (34, 31, 17) if x < self.ink else (165, 142, 106) for x in range(10)}
+
+        def sample(name, box):
+            self.assertEqual(name, "hud")
+            strip = Strip()
+            strip.ink = next(letters)
+            return strip
+
+        letters = iter([1, 2])
+        self.assertEqual(ui._check_prison_compass(sample), [.1, .2])
+        for letters in (iter([2, 1]), iter([0, 0]), iter([1, 1])):
+            with self.assertRaisesRegex(ValueError, "compass heading"):
+                ui._check_prison_compass(sample)
+
     def test_quest_must_hide_and_restore_player_bars(self):
         class Sample:
             width = height = 1
