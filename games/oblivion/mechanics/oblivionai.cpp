@@ -2391,6 +2391,8 @@ namespace MWMechanics
             }
             if (function == "GetIsGhost")
                 return value(MWWorld::scriptHost(mWorld) && MWWorld::scriptHost(mWorld)->isGhost(subjectKey));
+            if (function == "GetOffersServicesNow")
+                return value(offersServicesNow(subjectKey));
             if (function == "GetCurrentAIPackage" || function == "GetCurrentAIProcedure"
                 || function == "GetIsCurrentPackage" || function == "GetRestrained" || function == "GetUnconscious" || function == "IsRidingHorse"
                 || function == "GetSleeping" || function == "GetSitting")
@@ -3254,6 +3256,8 @@ namespace MWMechanics
                 return value(nativeStats().getLevel());
             if (function == "GetArmorRating")
                 return value(subjectPtr.getClass().getArmorRating(subjectPtr, false));
+            if (function == "GetOffersServicesNow")
+                return value(offersServicesNow(actorKey(subjectPtr)));
             if (function == "GetCurrentAIPackage")
                 return value(ESM4::nativeRuntimeCurrentAiPackage(currentAi.mPackageType,
                     MWWorld::Game::hasBaseCombatPackage(mWorld, actorKey(subjectPtr)).value_or(false)));
@@ -10295,6 +10299,17 @@ namespace MWMechanics
         if (current == nullptr || current->mPackage.isNull())
             return std::nullopt;
         return current->mPackage;
+    }
+
+    bool OblivionAiService::offersServicesNow(const ESM::FormKey& actor) const
+    {
+        // A meal or sleep can take precedence even inside another
+        // package's service window. Use the selected package, including
+        // script overrides, without reevaluating its schedule from a menu.
+        const auto* current = state(actor);
+        const auto* selected = current ? package(current->mPackage) : nullptr;
+        return selected && selected->mPackageFlags.has(ESM4::PackageFlag::OffersServices)
+            && !MWWorld::Game::hasBaseCombatPackage(mWorld, actor).value_or(false);
     }
 
     ESM4::PackageProcedure OblivionAiService::currentProcedure(const MWWorld::ConstPtr& actor) const

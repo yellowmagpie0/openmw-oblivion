@@ -894,6 +894,46 @@ TEST(OblivionDialogueMenu, SameRaceUsesCanonicalIdentityAndCurrentPlayerRace)
         }
 }
 
+TEST(OblivionDialogueMenu, ActivePackageControlsTheServiceConditionAndConsoleQuery)
+{
+    MenuFixture f(0, true);
+    auto& world = f.mFixture.mWorld;
+    auto& ai = *MWMechanics::packageService(world);
+    auto& store = world.getStore();
+    const auto actor = f.mActor.getCellRef().getFormKey();
+    ESM4::PackageCondition condition{};
+    condition.mFunction = 255; // GetOffersServicesNow
+    condition.mOperator = ESM4::ConditionOperator::Equal;
+    condition.mComparisonValue = 1;
+    const auto check = [&](bool open) {
+        EXPECT_EQ(ai.offersServicesNow(actor), open);
+        EXPECT_EQ(ai.evaluateDialogueConditions(f.mActor, world.getPlayerPtr(), std::span(&condition, 1)),
+            open ? ESM4::ConditionResult::True : ESM4::ConditionResult::False);
+        EXPECT_EQ(Oblivion::consoleRules().mExecute("getoffersservicesnow", f.mActor),
+            open ? "GetOffersServicesNow >> 1.00" : "GetOffersServicesNow >> 0.00");
+    };
+    ESM4::AIPackage shift{};
+    shift.mId = { 0xe51, f.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile };
+    shift.mFormKey = key(0xe51);
+    shift.mPackageType = ESM4::AIPackageType::Wander;
+    shift.mLocationData.mKind = ESM4::PackageLocationKind::EditorLocation;
+    shift.mLocationData.mRadius = 128;
+    shift.mPackageFlags = ESM4::decodePackageFlags(1);
+    store.getWritable<ESM4::AIPackage>().insertStatic(shift, shift.mFormKey);
+    auto meal = shift;
+    meal.mId = { 0xe52, shift.mId.mContentFile };
+    meal.mFormKey = key(0xe52);
+    meal.mPackageFlags = ESM4::decodePackageFlags(0);
+    store.getWritable<ESM4::AIPackage>().insertStatic(meal, meal.mFormKey);
+    check(false);
+    ASSERT_TRUE(ai.addScriptPackage(f.mActor, shift.mFormKey));
+    check(true);
+    ASSERT_TRUE(ai.addScriptPackage(f.mActor, meal.mFormKey));
+    check(false);
+    ASSERT_TRUE(ai.addScriptPackage(f.mActor, shift.mFormKey));
+    check(true);
+}
+
 TEST(OblivionDialogueMenu, UnloadedNpcPairConditionsReadCurrentPlayerWithoutMaterializingSpeaker)
 {
     MenuFixture f;

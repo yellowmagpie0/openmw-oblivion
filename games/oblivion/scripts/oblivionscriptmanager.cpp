@@ -5486,6 +5486,11 @@ namespace MWWorld
             }
         }
 
+        if (name == "getoffersservicesnow")
+        {
+            const auto* ai = oblivionAi();
+            return std::int64_t(ai && ai->offersServicesNow(objectKey()));
+        }
         if (name == "getcurrentaipackage")
         {
             const auto actor = objectKey();

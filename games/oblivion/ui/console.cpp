@@ -245,6 +245,8 @@ namespace Oblivion
             { "GetItemCount", { Argument::Form } }, { "GetDistance", { Argument::Reference } },
             { "GetInSameCell", { Argument::Reference } }, { "GetInCell", { Argument::Form } },
             { "GetInFaction", { Argument::Form } }, { "GetFactionRank", { Argument::Form } },
+            { "GetCurrentAIPackage" }, { "GetCurrentAIProcedure" }, { "GetOffersServicesNow" },
+            { "GetIsCurrentPackage", { Argument::Form } },
             { "GetStage", {}, Scope::Quest }, { "GetStageDone", { Argument::Number }, Scope::Quest },
             { "GetQuestRunning", {}, Scope::Quest },
             { "GetCurrentTime", {}, Scope::Global },

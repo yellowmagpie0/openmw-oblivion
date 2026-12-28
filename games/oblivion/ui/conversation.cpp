@@ -9,6 +9,8 @@
 #include <apps/openmw/mwgui/dialoguerules.hpp>
 #include <apps/openmw/mwgui/referenceinterface.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/worldimp.hpp>
+#include <games/oblivion/mechanics/oblivionai.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/loadnpc.hpp>
@@ -172,15 +174,20 @@ namespace Oblivion::Ui
                     if (available && !forced)
                         mServices.push_back({ tile, mode, check });
                 };
-                const int flags = actor.getClass().getServices(actor);
                 const auto* npc = actor.getType() == ESM::REC_NPC_4 ? actor.get<ESM4::Npc>()->mBase : nullptr;
+                const auto& world = dynamic_cast<const MWWorld::World&>(*Environment::get().getWorld());
+                const auto* ai = MWMechanics::packageService(world);
+                const bool open = !forced && npc && npc->mAIData.aiFlags && ai
+                    && ai->offersServicesNow(actor.getCellRef().getFormKey());
+                const auto flags = open ? npc->mAIData.aiFlags : 0;
                 service("dialog_persuade", GM_Persuasion, Manager::Any,
                     npc && !(npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_NoPersuasion));
-                service("dialog_barter", GM_Barter, Manager::Barter, flags & ESM::NPC::AllItems);
-                service("dialog_spell_buy", GM_SpellBuying, Manager::Spells, npc && (npc->mAIData.aiFlags & ESM::NPC::Spells));
-                service("dialog_repair", GM_MerchantRepair, Manager::Repair, npc && (npc->mAIData.aiFlags & ESM::NPC::Repair));
-                service("dialog_training", GM_Training, Manager::Training, npc && (npc->mAIData.aiFlags & ESM::NPC::Training));
-                service("dialog_recharge", GM_Recharge, Manager::Enchanting, npc && (npc->mAIData.aiFlags & ESM::NPC::Enchanting));
+                service("dialog_barter", GM_Barter, Manager::Barter,
+                    open && (actor.getClass().getServices(actor) & ESM::NPC::AllItems));
+                service("dialog_spell_buy", GM_SpellBuying, Manager::Spells, flags & ESM::NPC::Spells);
+                service("dialog_repair", GM_MerchantRepair, Manager::Repair, flags & ESM::NPC::Repair);
+                service("dialog_training", GM_Training, Manager::Training, flags & ESM::NPC::Training);
+                service("dialog_recharge", GM_Recharge, Manager::Enchanting, flags & ESM::NPC::Enchanting);
                 service("dialog_goodbye", GM_None, Manager::Any, true);
                 mService = -1;
             }
