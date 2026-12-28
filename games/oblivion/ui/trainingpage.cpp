@@ -63,20 +63,17 @@ namespace Oblivion::Ui
                 mView->set("trainingmenu", "user0", your.empty() || gold.empty() ? currency(store, offer.mGold)
                     : std::format("{} {}: {}", your, gold, offer.mGold));
                 mView->set("train_button_train", "user1", offer.available() ? 2 : 1);
-                // Use the warning colour on the specific limiting value.
-                // Some editions supply only a generic warning label here.
-                const auto warning = [&](std::string_view tile, bool active) {
-                    for (auto channel : { "red", "green", "blue" })
-                    {
-                        if (active)
-                            mView->set(tile, channel, mView->number("skill_warning_text", channel));
-                        else
-                            mView->reset(tile, channel);
-                    }
-                };
-                warning("cost_text", offer.price() > offer.mGold);
-                warning("trainer_level_text", offer.mBase >= offer.mMaximum);
-                warning("times_trained_text", offer.mLessons >= ESM4::LessonsPerLevel);
+                // Insufficient gold leaves a disabled button. A lesson or
+                // skill limit replaces it with the master's explanation.
+                const bool full = offer.mLessons >= ESM4::LessonsPerLevel;
+                const bool limited = full || offer.mBase >= offer.mMaximum;
+                mView->set("train_button_train", "visible", limited ? 1 : 2);
+                mView->set("skill_warning_text", "visible", limited ? 2 : 1);
+                if (limited)
+                {
+                    const auto message = textSetting(store, full ? "sCanNotTrainAnymore" : "sCanNotTrainHigher");
+                    mView->set("skill_warning_text", "string", message.empty() ? mView->string("_warning") : message);
+                }
                 redraw();
                 focus(false);
             }
@@ -85,10 +82,13 @@ namespace Oblivion::Ui
             {
                 if (!mOffer || !mOffer->available())
                     return;
-                if (MWWorld::buyTraining(world(), mPtr, *mOffer))
-                    playMenuResponse(mPtr, "Training");
-                if (!mPtr.isEmpty())
+                if (!MWWorld::buyTraining(world(), mPtr, *mOffer))
+                {
                     refresh();
+                    return;
+                }
+                playMenuResponse(mPtr, "Training");
+                onReferenceUnavailable();
             }
 
             void onReferenceUnavailable() override
