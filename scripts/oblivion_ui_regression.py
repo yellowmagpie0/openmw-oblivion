@@ -231,7 +231,11 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         key("Return")
         wait("M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + " stage=10")
         snap("quest", 1.2)
-        key("Escape" if profile == "scaled" else "Return")
+        key("Escape")
+        snap("paused-quest", 1.25)
+        key("Escape")
+        snap("resumed-quest", 1.25)
+        key("Return")
         wait("'Autosave' is saved")
         snap("hud")
     key("t")
@@ -872,6 +876,8 @@ def build_naming_scenario(profile: str) -> dict:
     stage = "M7 ObScript: setstage quest=" + re.escape(TUTORIAL) + r" stage=10\b"
     actions.append(_require_log(stage))
     press("", "notice", 1)
+    press("start", "paused-notice", 1.25)
+    press("start", "resumed-notice", 1.25)
     press("a")
     actions.append(_require_log("'Autosave' is saved"))
     press("", "hud", 2)
@@ -879,7 +885,7 @@ def build_naming_scenario(profile: str) -> dict:
     run["expected_log"] = ["Selected game profile: oblivion", stage, "'Autosave' is saved",
                            r"TES4 UI text check: menu=hudmainmenu labels=\d+ images=[1-9]",
                            *[f"TES4 UI text check: menu={menu} labels=[1-9]"
-                             for menu in ("mainmenu", "racesexmenu", "texteditmenu", "questaddedmenu")]]
+                             for menu in ("mainmenu", "racesexmenu", "texteditmenu", "questaddedmenu", "pausemenu")]]
     return run
 
 
@@ -1329,6 +1335,21 @@ def inspect_editor(folder: Path, profile: str) -> dict:
     return report
 
 
+def _check_paused_notice(crop, name):
+    # The first tutorial is wide enough that its icon, date and the
+    # first words of each line should remain visible on the left.
+    edge = (-399, 356, -181, 568)
+    center = (-94, 321, 94, 640)
+    notice = (-402, 312, 401, 641)
+    paused, restored = f"paused-{name}", f"resumed-{name}"
+    background = _difference(crop(name, edge, True), crop(paused, edge, True))
+    overlay = _difference(crop(name, center, True), crop(paused, center, True))
+    resumed = _difference(crop(name, notice, True), crop(restored, notice, True))
+    if background > 3 or resumed > 3 or overlay < 10:
+        raise ValueError(f"Unexpected tutorial across Pause ({background:.2f}, {overlay:.2f}, {resumed:.2f})")
+    return [round(x, 2) for x in (background, overlay, resumed)]
+
+
 def inspect_naming(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
     # Keep the blinking caret and the moving face outside the comparison
@@ -1346,6 +1367,8 @@ def inspect_naming(folder: Path, profile: str) -> dict:
         elif difference < 4:
             raise ValueError(f"No visible name change from {before} to {after} ({difference})")
         results[after] = round(difference, 2)
+    results["pause-notice"] = _check_paused_notice(crop, "notice")
+    results["notice-hud"] = _check_prison_hud(crop, "resumed-notice")
     return results
 
 
@@ -1651,6 +1674,8 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         different("race", "khajiit", (705, 250, 1220, 905))
         parchment("quest", center, 0.65, centered=True)
         results["quest-hud"] = _check_prison_hud(crop)
+        results["pause-quest"] = _check_paused_notice(crop, "quest")
+        results["resumed-quest-hud"] = _check_prison_hud(crop, "resumed-quest")
         results["autosave-notice"] = _check_save_notice(crop)
         results["quicksave-notice"] = _check_save_notice(crop, "quick")
         for menu, blocked in (("journal", "blocked-load"), ("pause", "blocked-save")):

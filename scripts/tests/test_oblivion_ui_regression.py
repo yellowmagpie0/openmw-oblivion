@@ -498,12 +498,31 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertTrue(all(a["capture"] == "xvfb" for a in screenshots))
             self.assertEqual([a["name"] for a in screenshots], [s + ".png" for s in (
                 "race", "empty-name", "initial", "draft", "cancelled", "restored", "edited", "capital", "accepted",
-                "race-question", "race-declined", "notice", "hud")])
+                "race-question", "race-declined", "notice", "paused-notice", "resumed-notice", "hud")])
+            self.assertIn("TES4 UI text check: menu=pausemenu labels=[1-9]", run["expected_log"])
             self.assertIn("'Autosave' is saved", run["expected_log"])
+
+    def test_quest_pause_preserves_the_tutorial_and_requires_a_visible_overlay(self):
+        with mock.patch.object(ui, "_difference", side_effect=lambda a, b: abs(a - b)):
+            for deltas in ((0, 38, 0), (20, 38, 0), (0, 0, 0), (0, 38, 22)):
+                with self.subTest(deltas=deltas):
+                    regions = {("paused-quest", -399): deltas[0], ("paused-quest", -94): deltas[1],
+                               ("resumed-quest", -402): deltas[2]}
+
+                    def crop(name, box, centered):
+                        self.assertTrue(centered)
+                        return regions.get((name, box[0]), 0)
+
+                    if deltas == (0, 38, 0):
+                        self.assertEqual(ui._check_paused_notice(crop, "quest"), list(deltas))
+                    else:
+                        with self.assertRaisesRegex(ValueError, "tutorial across Pause"):
+                            ui._check_paused_notice(crop, "quest")
 
     def test_controller_name_checks_require_changes_and_cancel_restoration(self):
         states = {"initial": 0, "draft": 20, "restored": 0, "edited": 30, "capital": 50}
         with mock.patch.object(ui, "_screen_crop", return_value=lambda name, box, centered: states[name]), \
+                mock.patch.object(ui, "_check_paused_notice"), mock.patch.object(ui, "_check_prison_hud"), \
                 mock.patch.object(ui, "_difference", side_effect=lambda a, b: abs(a - b)):
             self.assertEqual(ui.inspect_naming(Path(), "wide")["restored"], 0)
             for key, value in (("draft", 0), ("restored", 20), ("edited", 0), ("capital", 30)):
@@ -629,6 +648,10 @@ class OblivionUiReplayTest(unittest.TestCase):
                                      if resume else ["title.png", "empty-load-focus.png", "empty-load.png",
                                                      "empty-load-again.png", "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)
+                    if not resume:
+                        start = screens.index("quest.png")
+                        self.assertEqual(screens[start:start+4],
+                                         ["quest.png", "paused-quest.png", "resumed-quest.png", "hud.png"])
                     if not resume:
                         start = screens.index("race.png")
                         self.assertEqual(screens[start:start + 8], [
