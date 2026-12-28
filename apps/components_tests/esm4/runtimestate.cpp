@@ -4,6 +4,7 @@
 
 #include <components/esm4/loadrefr.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
+#include <games/oblivion/state/placementchanges.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 
 #include <components/esm3/esmreader.hpp>
@@ -47,6 +48,83 @@ namespace
         ESM4::Reference reference;
         EXPECT_FALSE(reference.mIsLocked);
         EXPECT_EQ(reference.mLockLevel, 0);
+    }
+
+    TEST(ESM4RuntimeState, NewDeletionRetiresOnlyMatchingDistantActorsAndTheirCallbacks)
+    {
+        ESM4::RuntimeState state;
+        state.mContent = { { "Oblivion.esm", "sha256:base" } };
+        ESM::FormKeyIndex index;
+        const auto actor = ESM::FormKey::content("Oblivion.esm", 0x5d36e);
+        const auto creature = ESM::FormKey::content("Oblivion.esm", 0x5d371);
+        const auto other = ESM::FormKey::content("Oblivion.esm", 0x5d391);
+        const auto base = ESM::FormKey::content("Oblivion.esm", 0x5d369);
+        for (const auto& key : { actor, creature, other })
+        {
+            ESM::FormRecordMetadata placement;
+            placement.mKey = key;
+            placement.mRecordType = key == creature ? ESM4::REC_ACRE : ESM4::REC_ACHR;
+            placement.mWinningPlugin = "Oblivion.esm";
+            placement.mReferences.push_back({ base, ESM::fourCC("NAME") });
+            index.apply(placement);
+            if (key != other)
+            {
+                placement.mDeleted = true;
+                placement.mWinningPlugin = "DLCThievesDen.esp";
+                placement.mReferences.clear();
+                index.apply(placement);
+            }
+            auto& ai = state.mActorAi.emplace_back();
+            ai.mActor = key;
+            ai.mBase = base;
+            state.mPendingPackageDone.emplace_back().mActor = key;
+        }
+        state.mDetectionVectors = { { actor, other }, { other, creature }, { other, base } };
+        const auto before = state;
+        ESM4::PlacementChanges(index, state).discardDeletedActorAi(state);
+        ASSERT_EQ(state.mActorAi.size(), 1u);
+        EXPECT_EQ(state.mActorAi.front().mActor, other);
+        ASSERT_EQ(state.mPendingPackageDone.size(), 1u);
+        EXPECT_EQ(state.mPendingPackageDone.front().mActor, other);
+        ASSERT_EQ(state.mDetectionVectors.size(), 1u);
+        EXPECT_EQ(state.mDetectionVectors.front().mTarget, base);
+
+        // No migration when the deletion was already in the saved order.
+        state = before;
+        state.mContent.push_back({ "dlcthievesden.esp", "sha256:addon" });
+        ESM4::PlacementChanges(index, state).discardDeletedActorAi(state);
+        EXPECT_EQ(state.mActorAi, before.mActorAi);
+    }
+
+    TEST(ESM4RuntimeState, NewDeletionDoesNotConcealUnprovenActorBindings)
+    {
+        ESM4::RuntimeState state;
+        state.mContent = { { "Oblivion.esm", "sha256:base" } };
+        auto& ai = state.mActorAi.emplace_back();
+        ai.mActor = ESM::FormKey::content("Oblivion.esm", 0x5d36e);
+        ai.mBase = ESM::FormKey::content("Oblivion.esm", 0x5d369);
+        ESM::FormRecordMetadata placement;
+        placement.mKey = ai.mActor;
+        placement.mRecordType = ESM4::REC_ACHR;
+        placement.mWinningPlugin = "Oblivion.esm";
+        placement.mReferences.push_back({ ai.mBase, ESM::fourCC("NAME") });
+        ESM::FormKeyIndex index;
+        index.apply(placement);
+        placement.mWinningPlugin = "DLCThievesDen.esp";
+        index.apply(placement);
+        ESM4::PlacementChanges(index, state).discardDeletedActorAi(state);
+        ASSERT_EQ(state.mActorAi.size(), 1u);
+
+        placement.mDeleted = true;
+        index.apply(placement);
+        const auto original = ai.mBase;
+        ai.mBase = ESM::FormKey::content("Oblivion.esm", 0x5d370);
+        ESM4::PlacementChanges(index, state).discardDeletedActorAi(state);
+        ASSERT_EQ(state.mActorAi.size(), 1u);
+        ai.mBase = original;
+        state.mContent.clear();
+        ESM4::PlacementChanges(index, state).discardDeletedActorAi(state);
+        EXPECT_EQ(state.mActorAi.size(), 1u);
     }
 
     ESM4::RuntimeState makeState()

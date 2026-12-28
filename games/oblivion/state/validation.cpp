@@ -37,6 +37,7 @@
 #include <games/oblivion/rules/vampirism.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
+#include <games/oblivion/state/placementchanges.hpp>
 
 namespace MWWorld
 {
@@ -58,34 +59,19 @@ namespace MWWorld
         if (state.mContent.empty())
             return; // An unversioned content set cannot establish what the save saw.
 
-        std::set<std::string, std::less<>> savedPlugins;
-        for (const auto& content : state.mContent)
-            savedPlugins.insert(ESM::normalizePluginName(content.mPlugin));
-
-        const auto& index = gameWorld.mStore.getFormKeyIndex();
+        const ESM4::PlacementChanges changes(gameWorld.mStore.getFormKeyIndex(), state);
+        changes.discardDeletedActorAi(state);
         std::erase_if(state.mReferences, [&](const auto& reference) {
-            if (!reference.mKey.isContent())
+            const auto* winner = changes.replacement(reference.mKey);
+            if (!winner)
                 return false;
-            const auto* winner = index.winner(reference.mKey);
-            if (!winner || winner->mRecordType != ESM4::REC_REFR
-                || savedPlugins.contains(winner->mWinningPlugin))
-                return false;
+            if (winner->mRecordType != ESM4::REC_REFR)
+                return changes.deletedActor(*winner, reference.mBase);
             const auto* placed = gameWorld.mStore.get<ESM4::Reference>().searchStatic(reference.mKey);
             if (!winner->mDeleted && (!placed || placed->mBaseKey == reference.mBase))
                 return false;
 
-            const auto& history = *index.history(reference.mKey);
-            const auto previous = std::find_if(history.rbegin(), history.rend(), [&](const auto& entry) {
-                return savedPlugins.contains(entry.mWinningPlugin);
-            });
-            if (previous == history.rend() || previous->mDeleted || previous->mRecordType != ESM4::REC_REFR)
-                return false;
-
-            // A newly installed plugin may replace a placed object or delete it.
-            // Discard the old envelope only if NAME agrees with the saved load order.
-            return std::ranges::any_of(previous->mReferences, [&](const auto& link) {
-                return link.mSubRecordType == ESM::fourCC("NAME") && link.mTarget == reference.mBase;
-            });
+            return changes.matchesSavedPlacement(*winner, reference.mBase);
         });
     }
 
