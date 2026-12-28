@@ -2664,6 +2664,13 @@ namespace MWWorld
     {
         int result = 0;
 
+        // A wait request can arrive after the jump has been accepted but
+        // before the previous physics step has published ground contact.
+        // Collect that step without advancing the simulation or relying on
+        // the jump flag to decide whether a low ceiling stopped the ascent.
+        if (playerActions() && mPlayer->getJumping())
+            mPhysics->synchronizeCompletedMovements();
+
         CellStore* currentCell = mWorldScene->getCurrentCell();
 
         Ptr player = mPlayer->getPlayer();
