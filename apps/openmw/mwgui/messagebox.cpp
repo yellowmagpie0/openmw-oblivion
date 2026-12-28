@@ -154,9 +154,9 @@ namespace MWGui
 
     void MessageBoxManager::createMessageBox(std::string_view message, bool stat)
     {
-        // Oblivion has one HUD notice slot. Plain feedback, such as a
-        // refused use, shares it with item icons. Holding a movement key
-        // while encumbered can request the same feedback every frame.
+        // Menu profiles share one HUD slot between item icons and text.
+        // Holding a movement key while encumbered can request the same
+        // feedback every frame.
         if (mMenus && !stat && (!mMessageBoxes.empty() || !mHudNotices.empty()))
         {
             if (mHudNotices.empty() ? mMessageBoxes.back()->getMessage() != message
