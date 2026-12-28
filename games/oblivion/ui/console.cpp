@@ -222,12 +222,14 @@ namespace Oblivion
 
         enum class Scope { Object, Quest, Global };
         enum class Argument { None, ActorValue, Axis, Form, Reference, Number };
+        enum class Output { Value, None };
 
         struct Command
         {
             std::string_view mName;
             Argument mArgument = Argument::None;
             Scope mScope = Scope::Object;
+            Output mOutput = Output::Value;
         };
 
         // Dispatch only commands with a known signature. In particular a
@@ -243,6 +245,11 @@ namespace Oblivion
             { "GetStage", Argument::None, Scope::Quest }, { "GetStageDone", Argument::Number, Scope::Quest },
             { "GetQuestRunning", Argument::None, Scope::Quest },
             { "GetCurrentTime", Argument::None, Scope::Global },
+            { "ShowRaceMenu", Argument::None, Scope::Global, Output::None },
+            { "ShowClassMenu", Argument::None, Scope::Global, Output::None },
+            { "ShowBirthsignMenu", Argument::None, Scope::Global, Output::None },
+            { "ShowSpellMaking", Argument::None, Scope::Global, Output::None },
+            { "ShowEnchantment", Argument::None, Scope::Global, Output::None },
         };
 
         ESM::FormKey contentKey(MWWorld::World& world, std::string_view text)
@@ -308,6 +315,8 @@ namespace Oblivion
             const auto command = std::ranges::find_if(sCommands, [&](const auto& c) { return ciEqual(c.mName, verb); });
             if (command == std::end(sCommands))
                 return std::nullopt;
+            if (command->mScope == Scope::Global && !prefix.empty())
+                throw std::runtime_error("Unexpected command target: " + std::string(prefix));
 
             auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
             auto* host = MWWorld::scriptHost(world);
@@ -365,6 +374,8 @@ namespace Oblivion
             if (input >> head)
                 throw std::runtime_error("Unexpected command argument: " + head);
             const auto result = host->call(command->mName, target, arguments, context, {});
+            if (command->mOutput == Output::None)
+                return std::string{};
             return std::format("{} >> {:.2f}", label, ObScript::asNumber(result));
         }
 

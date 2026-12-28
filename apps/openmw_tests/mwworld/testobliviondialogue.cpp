@@ -3685,6 +3685,36 @@ TEST(OblivionConsole, QueriesUseTheSelectedActorOrExplicitSubjectAndNativeQuestS
     EXPECT_EQ(fixture.stage(), 20);
 }
 
+TEST(OblivionConsole, OpensCharacterAndAltarMenusThroughTheGameScriptCommands)
+{
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        std::vector<MWGui::GuiMode> mStack;
+        MWGui::GuiMode getMode() const override { return mStack.empty() ? MWGui::GM_None : mStack.back(); }
+        void removeGuiMode(MWGui::GuiMode mode) override { std::erase(mStack, mode); }
+        void pushGuiMode(MWGui::GuiMode mode) override { mStack.push_back(mode); }
+    } windows;
+    MenuFixture fixture;
+    fixture.mFixture.mEnvironment.setWindowManager(windows);
+    const auto run = Oblivion::consoleRules().mExecute;
+    EXPECT_THROW(run("ShowRaceMenu 1", {}), std::exception);
+    EXPECT_THROW(run("a00.ShowEnchantment", {}), std::exception);
+    EXPECT_TRUE(windows.mStack.empty());
+    EXPECT_EQ(run("ShowRaceMenu", fixture.mActor), "");
+    EXPECT_EQ(windows.getMode(), MWGui::GM_Race);
+    EXPECT_EQ(run("showbirthsignmenu", {}), "");
+    EXPECT_EQ(windows.getMode(), MWGui::GM_Birth);
+    EXPECT_EQ(run("showClassMenu", {}), "");
+    EXPECT_EQ(windows.mStack, (std::vector<MWGui::GuiMode>{ MWGui::GM_ClassPick }));
+    windows.mStack.clear();
+    EXPECT_EQ(run("showspellmaking", {}), "");
+    EXPECT_EQ(run("ShowSpellMaking", {}), "");
+    EXPECT_EQ(windows.mStack, (std::vector<MWGui::GuiMode>{ MWGui::GM_SpellCreation }));
+    windows.mStack.clear();
+    EXPECT_EQ(run("showenchantment", {}), "");
+    EXPECT_EQ(windows.getMode(), MWGui::GM_Enchanting);
+}
+
 TEST(OblivionQuestGuidance, PlayerMenuJournalRetainsSelectedQuestAndFirstNoteDatesWithoutOpeningTheMap)
 {
     const auto quest = ESM::FormKey::content("Oblivion.esm", 0x28c05);
