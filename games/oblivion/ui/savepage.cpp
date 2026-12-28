@@ -1,6 +1,7 @@
 #include "dialogs.hpp"
 #include "paneldialog.hpp"
 #include "characterdata.hpp"
+#include "recordlabels.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/statemanager.hpp>
@@ -45,6 +46,8 @@ namespace Oblivion::Ui
             GameDialog& mDialog;
             bool mLoad;
             std::string mPrefixName;
+            std::string mPlayTime;
+            std::string mDay;
             std::vector<Row> mSlots;
             const MWState::Slot* mShown = nullptr;
             MyGUI::ImageBox* mImage;
@@ -84,17 +87,24 @@ namespace Oblivion::Ui
             {
                 const auto* slot = mSlots[index].mSlot;
                 std::string label;
+                int zoom = 100;
                 if (slot)
                 {
                     const auto& profile = slot->mProfile;
                     const auto& description = profile.mDescription.empty() ? profile.mPlayerCellName : profile.mDescription;
-                    label = std::format("{}\n{}", description,
-                        mLoad ? profile.mPlayerName : Misc::fileTimeToString(slot->mTimeStamp, "%Y.%m.%d %H:%M"));
+                    // Keep the list's two lines separate from the selected
+                    // character and save date in the screenshot pane.
+                    const int seconds = static_cast<int>(std::clamp(profile.mTimePlayed, 0., 1.e9));
+                    label = std::format("{} - {} {}", description, mView->string("_level"), profile.mPlayerLevel);
+                    if (label.size() > 24)
+                        zoom = 76;
+                    label += std::format("\n{}{:02}:{:02}:{:02}", mPlayTime,
+                        seconds / 3600, (seconds / 60) % 60, seconds % 60);
                 }
                 else
                     label = newSave();
                 mView->set(tile, "user0", index);
-                mView->set(tile + "/save_game_name", "zoom", label.size() > 34 ? 76 : 100);
+                mView->set(tile + "/save_game_name", "zoom", zoom);
                 mView->set(tile, "user3", std::move(label));
                 mView->set(tile, "user10", !slot ? 2 : 1);
                 mView->set(tile, "focusinset", 2);
@@ -117,11 +127,10 @@ namespace Oblivion::Ui
                 if (slot)
                 {
                     const auto& p = slot->mProfile;
-                    const int seconds = static_cast<int>(std::clamp(p.mTimePlayed, 0., 1.e9));
-                    info = std::format("{}   {} {}\n{}\n{}\n{}   {:02}:{:02}:{:02}",
+                    info = std::format("{}\n{} {}\n{}\n{}\n{}",
                         p.mPlayerName, mView->string("_level"), p.mPlayerLevel, p.mPlayerCellName,
-                        dateTime(p.mInGameTime), Misc::fileTimeToString(slot->mTimeStamp, "%Y.%m.%d"),
-                        seconds / 3600, (seconds / 60) % 60, seconds % 60);
+                        p.mCurrentDay > 0 ? std::format("{} {}", mDay, p.mCurrentDay) : dateTime(p.mInGameTime),
+                        Misc::fileTimeToString(slot->mTimeStamp, "%m/%d/%Y %H:%M"));
                 }
                 else if (!mLoad)
                 {
@@ -221,6 +230,20 @@ namespace Oblivion::Ui
                 , mImage(mHost->createWidget<MyGUI::ImageBox>(MyGUI::WidgetStyle::Overlapped, "ImageBox", {},
                       MyGUI::Align::Default))
             {
+                const RecordLabels labels{ *Environment::get().getESMStore() };
+                mPlayTime = textSetting(labels.mStore, "sPlayTime");
+                if (mPlayTime.empty())
+                {
+                    const auto play = labels.reply(0x7302f, "Play");
+                    const auto time = labels.reply(0x335d9, "Time");
+                    if (!play.empty() && !time.empty())
+                        mPlayTime = play + " " + time;
+                }
+                if (!mPlayTime.empty())
+                    mPlayTime += mPlayTime.back() == ':' ? " " : ": ";
+                mDay = textSetting(labels.mStore, "sDay");
+                if (mDay.empty())
+                    mDay = labels.reply(0x1ca78, "Day");
                 mImage->setNeedMouseFocus(false);
                 // The scrollbar is outside the list's clip rectangle in
                 // the PC files. Clip each of the six recycled rows instead.
