@@ -100,23 +100,14 @@ namespace MWGui
 
     void LoadingScreen::setLabel(const std::string& label, bool important)
     {
-        mImportantLabel = important;
+        // The installed menus announce saves in the HUD. Leave the
+        // transition ribbon and the short-load fallback to actual loads.
+        mSavingWithHud = mProgressView && label == "#{OMWEngine:SavingInProgress}";
+        mImportantLabel = important && !mSavingWithHud;
         mLoadingSave = mWallpaperView && label == "#{OMWEngine:LoadingInProgress}";
-
-        if (mProgressView && label == "#{OMWEngine:SavingInProgress}")
-        {
-            // The in-game ribbon defaults to Loading. Use the supplied save
-            // label both on the ribbon and for short saves that only toast.
-            const auto save = mProgressView->string("_save");
-            mProgressView->set("load_loading", "string", save);
-            mLoadingText->setCaption(save);
-        }
-        else
-        {
-            if (mProgressView)
-                mProgressView->reset("load_loading", "string");
-            mLoadingText->setCaptionWithReplacing(label);
-        }
+        if (mSavingWithHud)
+            return;
+        mLoadingText->setCaptionWithReplacing(label);
         int padding = mLoadingBox->getWidth() - mLoadingText->getWidth();
         MyGUI::IntSize size(mLoadingText->getTextSize().width + padding, mLoadingBox->getHeight());
         size.width = std::max(300, size.width);
@@ -205,7 +196,7 @@ namespace MWGui
         mLoadingOnTime = mTimer.time_m();
         // Navigation may start a separate loading scope before the first
         // world frame. Keep the destination and its picture across that gap.
-        mHaveDestination = mSceneFrames && !mImportantLabel;
+        mHaveDestination = mSceneFrames && !mImportantLabel && !mSavingWithHud;
 
         // Assign dummy bounding sphere callback to avoid the bounding sphere of the entire scene being recomputed after
         // each frame of loading We are already using node masks to avoid the scene from being updated/rendered, but
@@ -237,6 +228,7 @@ namespace MWGui
     {
         if (--mNestedLoadingCount > 0)
             return;
+        mSavingWithHud = false;
 
         if (mLastRenderTime < mLoadingOnTime)
         {
@@ -447,10 +439,10 @@ namespace MWGui
         if (mWallpaperView)
             mWallpaperView->setVisible(mShowWallpaper);
         if (mProgressView)
-            mProgressView->setVisible(!mShowWallpaper && !showCell);
+            mProgressView->setVisible(!mShowWallpaper && !showCell && !mSavingWithHud);
         auto& view = mShowWallpaper ? mWallpaperView : (showCell ? mCellView : mProgressView);
         mLoadingBox->setVisible(!view);
-        if (view)
+        if (view && !mSavingWithHud)
         {
             const auto& size = MyGUI::RenderManager::getInstance().getViewSize();
             const auto range = mProgressBar->getScrollRange();

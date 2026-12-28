@@ -37,13 +37,14 @@ namespace Oblivion
     {
         // Sleep, Wait and travel autosaves have their own timing. The
         // pause restriction only applies to the player's shortcut.
-        if (name == "Quicksave")
+        if (name == "Quicksave" || name == "Autosave")
         {
             if (getState() != State_Running)
                 return;
             const auto windows = MWBase::Environment::get().getWindowManager();
-            const bool paused = windows->isGuiMode();
-            const auto key = paused ? "Interface:QuicksavePaused" : "Interface:Quicksaving";
+            const bool paused = name == "Quicksave" && windows->isGuiMode();
+            const auto key = name == "Autosave" ? "Interface:Autosaving"
+                : paused ? "Interface:QuicksavePaused" : "Interface:Quicksaving";
             if (const auto label = windows->getGameSettingString(key, {}); !label.empty())
                 windows->messageBox(label, MWGui::ShowInDialogueMode_Never);
             if (paused)

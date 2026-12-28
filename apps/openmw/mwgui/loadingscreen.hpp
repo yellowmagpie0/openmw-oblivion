@@ -63,6 +63,7 @@ namespace MWGui
         bool mHaveDestination = false;
         bool mContentReady = false;
         bool mLoadingSave = false;
+        bool mSavingWithHud = false;
         unsigned int mSceneFrames = 0;
         void findSplashScreens(const MenuAssets* assets);
         bool needToDrawLoadingScreen();
