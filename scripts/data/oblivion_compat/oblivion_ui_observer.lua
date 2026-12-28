@@ -41,6 +41,19 @@ local function pitch(v)
     return math.atan2(v.z, math.sqrt(v.x * v.x + v.y * v.y))
 end
 
+function ui.greetBaurus(baurus, x, y)
+    local distance = (baurus.position - self.position):length()
+    local action = 'wait'
+    if not core.isWorldPaused() then
+        if math.abs(x) > 360 or math.abs(y) > 460 then action = 'turn'
+        elseif distance > 145 then action = 'approach'
+        elseif distance > 105 then action = 'step'
+        else action = 'talk' end
+    end
+    print('UI Baurus ' .. action .. ' distance=' .. distance .. ' player=' .. tostring(self.position)
+        .. ' target=' .. tostring(baurus.position))
+end
+
 function ui.north()
     local _, v = view()
     local gain = camera.getMode() == camera.MODE.FirstPerson and 1 or 2

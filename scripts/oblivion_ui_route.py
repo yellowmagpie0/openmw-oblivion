@@ -367,10 +367,15 @@ def baurus(a):
     def reply(n):
         return [wait(DIALOGUE, 95, fresh=True), sleep(.72), snap(f"baurus-{n}"), key("Return")]
 
-    # After the fight Baurus sometimes stops on the far side of the
-    # fallen assassin. Face him and step into greeting range.
-    result = [*a[:5], aim("Baurus activation"), sleep(.35), hold("w", .86), sleep(2),
-              snap("baurus-approach"), a[5]]
+    # Baurus can be behind the player when the fight ends. A full turn
+    # takes several relative mouse movements. The earlier conversation
+    # with him before the ambush must not satisfy this wait.
+    greeting = a[5]["pattern"] + " info=content:oblivion.esm:01e8dd"
+    follow = branch("UI Baurus", 15, turn=[aim("Baurus activation"), sleep(.48)],
+                    approach=[hold("w", .54), sleep(.3)], step=[hold("w", .21), sleep(.35)],
+                    talk=[key("space"), sleep(.85)], wait=[sleep(.35)])
+    result = [*a[:5], wait(CHARGEN + "86"), repeat(greeting, [follow], 115, 160),
+              snap("baurus-approach"), wait(greeting)]
     for i in range(6, 35, 6):
         result.extend(reply(i))
         if i < 30:

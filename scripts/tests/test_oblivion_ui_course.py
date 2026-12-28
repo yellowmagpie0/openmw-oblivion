@@ -75,9 +75,16 @@ class OblivionUiCourseTest(unittest.TestCase):
         actions = self.course_data["actions"]
         shots = {a.get("name"): i for i, a in enumerate(actions) if a["type"] == "screenshot"}
         approach = shots["baurus-approach.png"]
-        self.assertIn("Joined final assassin defeated", actions[approach - 5]["pattern"])
-        self.assertIn("Baurus activation aim", actions[approach - 4]["from_log"]["pattern"])
-        self.assertIn("Native dialogue menu:", actions[approach + 1]["pattern"])
+        self.assertIn("Joined final assassin defeated", actions[approach - 3]["pattern"])
+        self.assertIn("02466e stage=86", actions[approach - 2]["pattern"])
+        follow = actions[approach - 1]
+        self.assertEqual(follow["type"], "repeat_until_log")
+        cases = follow["actions"][0]["cases"]
+        self.assertIn("Baurus activation aim", cases["turn"][0]["from_log"]["pattern"])
+        self.assertEqual(cases["approach"][0]["value"], "w")
+        self.assertEqual(cases["talk"][0]["value"], "space")
+        self.assertEqual(actions[approach + 1]["pattern"], follow["pattern"])
+        self.assertIn("032a17 info=content:oblivion.esm:01e8dd", follow["pattern"])
         prompt = shots["class-tutorial.png"]
         menu = shots["segment62-native-class-menu.png"]
         selected = shots["segment62-warrior-selected.png"]
