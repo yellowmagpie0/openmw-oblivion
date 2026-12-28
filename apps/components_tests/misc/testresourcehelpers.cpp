@@ -113,6 +113,24 @@ namespace Misc::ResourceHelpers
             EXPECT_EQ(correctIconPath(source, *vfs), oblivion);
         }
 
+        TEST(MiscResourceHelpersCorrectIconPath, shouldUseLargestAvailableOblivionMenuIcon)
+        {
+            constexpr VFS::Path::NormalizedView source("icons/weapons/darkmace.dds");
+            constexpr VFS::Path::NormalizedView full("textures/menus/icons/weapons/darkmace.dds");
+            constexpr VFS::Path::NormalizedView medium("textures/menus80/icons/weapons/darkmace.dds");
+            constexpr VFS::Path::NormalizedView small("textures/menus50/icons/weapons/darkmace.dds");
+            const auto installed = TestingOpenMW::createTestVFS({ { medium, nullptr }, { small, nullptr } });
+            EXPECT_EQ(correctIconPath(source, *installed), source);
+            installed->setResourceFallbacks(Oblivion::resourceFallbacks());
+            EXPECT_EQ(correctIconPath(source, *installed), medium);
+            const auto reduced = TestingOpenMW::createTestVFS({ { small, nullptr } });
+            reduced->setResourceFallbacks(Oblivion::resourceFallbacks());
+            EXPECT_EQ(correctIconPath(source, *reduced), small);
+            const auto replacement = TestingOpenMW::createTestVFS({ { medium, nullptr }, { full, nullptr } });
+            replacement->setResourceFallbacks(Oblivion::resourceFallbacks());
+            EXPECT_EQ(correctIconPath(source, *replacement), full);
+        }
+
         TEST(MiscResourceHelpersCorrectIconPath, shouldTranslateOblivionTgaAndRetainMorrowindFallback)
         {
             constexpr VFS::Path::NormalizedView source("icons/clutter/repairhammer.tga");

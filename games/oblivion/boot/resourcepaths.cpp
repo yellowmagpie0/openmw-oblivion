@@ -63,11 +63,16 @@ namespace
         constexpr std::string_view iconPrefix = "icons/";
         if (relative.starts_with(iconPrefix))
             relative.remove_prefix(iconPrefix.size());
-        VFS::Path::Normalized oblivion("textures/menus/icons");
-        oblivion /= relative;
-        oblivion.changeExtension(dds);
-        if (vfs.exists(oblivion))
-            return oblivion;
+        // Some released items (including the Dark Seducer mace) only
+        // ship with reduced menu images. Prefer a full-size replacement.
+        for (const auto directory : { "textures/menus/icons", "textures/menus80/icons", "textures/menus50/icons" })
+        {
+            VFS::Path::Normalized icon(directory);
+            icon /= relative;
+            icon.changeExtension(dds);
+            if (vfs.exists(icon))
+                return icon;
+        }
         return std::nullopt;
     }
 }
