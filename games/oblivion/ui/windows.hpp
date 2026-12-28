@@ -28,6 +28,7 @@ namespace Oblivion
     void notifyItemChange(const MWWorld::ConstPtr& item, int delta);
     void notifyUsedKey(const MWWorld::ESMStore& store, const ESM::RefId& key, bool door);
     void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest);
+    std::string pickpocketRefusal(const MWWorld::ESMStore& store, std::string_view name);
     std::string unavailableItem(std::string_view name);
     std::string spellRequirement(MWWorld::World& world, const ESM::FormKey& key, std::string_view name);
     void notifyMagicCost(const MWWorld::ESMStore& store, float available, float cost);

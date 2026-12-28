@@ -2,6 +2,8 @@
 #include <games/oblivion/rules/movementdefaults.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
+#include <games/oblivion/ui/windows.hpp>
 #include "oblivionnpc.hpp"
 
 #include <apps/openmw/mwclass/actorrules.hpp>
@@ -465,7 +467,12 @@ namespace MWClass
                 return std::make_unique<MWWorld::FailedAction>();
             if (actor.getClass().getCreatureStats(actor).getStance(MWMechanics::CreatureStats::Stance_Sneak)
                 && !nativeWorld->isSwimming(actor))
+            {
+                if (MWWorld::caughtOblivionPickpocket(*nativeWorld, ptr))
+                    return std::make_unique<MWWorld::FailedAction>(
+                        Oblivion::pickpocketRefusal(nativeWorld->getStore(), getName(ptr)));
                 return std::make_unique<MWWorld::ActionOpen>(ptr);
+            }
         }
         if (!stats.getKnockedDown())
             return std::make_unique<MWWorld::ActionTalk>(ptr);

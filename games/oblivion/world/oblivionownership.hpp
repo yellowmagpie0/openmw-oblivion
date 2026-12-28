@@ -18,6 +18,9 @@ namespace MWWorld
     bool oblivionItemIsStolen(const World& world, const ConstPtr& item);
     Ptr receiveOblivionItem(const Ptr& receiver, const Ptr& source, const Ptr& transferred, int count, bool autoEquip);
     bool isOblivionPeacefulNpc(World& world, const Ptr& actor);
+    inline constexpr char CaughtPickpocketKey[] = "native.crime.caught_pickpocket";
+    void recordOblivionPickpocketDetection(World& world, const Ptr& victim);
+    bool caughtOblivionPickpocket(const World& world, const Ptr& victim);
     void recordOblivionProvocation(World& world, const Ptr& victim);
     void reportOblivionMurder(World& world);
     float oblivionCrimeAlarmRadius(const World& world);

@@ -25,6 +25,7 @@
 #include <components/esm/util.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadglob.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
@@ -365,6 +366,7 @@ namespace MWWorld
             for (const ESM4::RuntimeReferenceState& reference : activeSnapshot(*this)->mReferences)
                 if ((reference.mKey.isDynamic() || reference.mCustomState.contains(mapMarkerRevealKey)
                         || reference.mCustomState.contains(ESM4::PlayerProvokedKey)
+                        || reference.mCustomState.contains(CaughtPickpocketKey)
                         || reference.mCustomState.contains("native.fire.spell")
                         || !readOblivionCharms(reference).empty()
                         || reference.mCustomState.contains("native.package.lock_projection_pending")

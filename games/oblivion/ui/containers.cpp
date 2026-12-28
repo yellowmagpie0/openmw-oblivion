@@ -1,10 +1,13 @@
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include "windows.hpp"
 #include "dialogue.hpp"
+#include "recordlabels.hpp"
 #include <apps/openmw/mwgui/container.hpp>
 #include <games/oblivion/rules/stealthrules.hpp>
 
+#include <format>
 #include <set>
 
 #include <games/oblivion/rules/combatsettings.hpp>
@@ -164,6 +167,7 @@ namespace Oblivion
                     return true;
 
                 mPickpocketDetected = true;
+                MWWorld::recordOblivionPickpocketDetection(world, mActor);
                 MWWorld::Game::recordPlayerFactionOffense(world, target, ESM4::FactionFlag::PlayerTheft);
                 const auto* npcClass = store.get<ESM4::Class>().search(mActor.get<ESM4::Npc>()->mBase->mClass);
                 if (ESM4::crimeReportEligible({ true, true, false, value(target, ESM4::AV::Responsibility),
@@ -200,6 +204,18 @@ namespace Oblivion
             for (const auto& item : hiddenArmor)
                 inventory.remove(item, item.getCellRef().getCount());
         }
+    }
+
+    std::string pickpocketRefusal(const MWWorld::ESMStore& store, std::string_view name)
+    {
+        const Ui::RecordLabels words{ store };
+        const auto already = words.book(0x2b458, "has already");
+        const auto caught = words.reply(0x3c2a7, "caught");
+        const auto you = words.reply(0x3c2a7, "you");
+        if (already.empty() || caught.empty() || you.empty())
+            return unavailableItem(name);
+        return std::format("{} {} {} {}.", name, Misc::StringUtils::lowerCase(already),
+            Misc::StringUtils::lowerCase(caught), Misc::StringUtils::lowerCase(you));
     }
 
     const ContainerRules& containerRules()

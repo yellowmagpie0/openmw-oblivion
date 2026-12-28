@@ -222,24 +222,50 @@ namespace MWWorld
         return score && *score <= 0;
     }
 
+    namespace
+    {
+        ESM4::RuntimeReferenceState* crimeVictim(World& world, const Ptr& victim)
+        {
+            auto* state = activeSnapshot(world);
+            if (!state || victim.isEmpty() || victim.getType() != ESM::REC_NPC_4 || victim == world.getPlayerPtr())
+                return nullptr;
+            if (auto* saved = World::Game::findSavedReference(world, victim.getCellRef().getFormKey()))
+                return saved;
+            if (world.getContentFiles().empty())
+                return nullptr;
+            return &state->mReferences.emplace_back(
+                World::Game::captureLiveReference(world, victim, ESM::FormKeyResolver(world.getContentFiles())));
+        }
+    }
+
+    void recordOblivionPickpocketDetection(World& world, const Ptr& victim)
+    {
+        // The victim remembers the attempt independently of crime reporting,
+        // the player's bounty and the lifetime of the container window.
+        if (auto* saved = crimeVictim(world, victim))
+            saved->mCustomState[CaughtPickpocketKey] = true;
+    }
+
+    bool caughtOblivionPickpocket(const World& world, const Ptr& victim)
+    {
+        const auto* saved = World::Game::findSavedReference(world, victim.getCellRef().getFormKey());
+        if (!saved)
+            return false;
+        const auto found = saved->mCustomState.find(CaughtPickpocketKey);
+        return found != saved->mCustomState.end() && found->second == ESM4::RuntimeValue(true);
+    }
+
     void recordOblivionProvocation(World& world, const Ptr& victim)
     {
-        auto* state = activeSnapshot(world);
-        if (!state || victim.isEmpty() || victim.getType() != ESM::REC_NPC_4 || victim == world.getPlayerPtr())
-            return;
         // Retaliation must not turn the victim into the aggressor. Save the
         // cause on the same reference StopCombat will clear.
-        const auto key = victim.getCellRef().getFormKey();
-        auto* saved = World::Game::findSavedReference(world, key);
-        if (!saved && !world.getContentFiles().empty())
-            saved = &state->mReferences.emplace_back(
-                World::Game::captureLiveReference(world, victim, ESM::FormKeyResolver(world.getContentFiles())));
+        auto* saved = crimeVictim(world, victim);
         if (!saved || saved->mCustomState.contains(ESM4::PlayerProvokedKey))
             return;
         saved->mCustomState[ESM4::PlayerProvokedKey] = true;
         if (!isOblivionPeacefulNpc(world, victim))
             return;
-        ESM4::incrementPlayerStat(state, ESM4::MiscStat::Assaults);
+        ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::Assaults);
         reportObservedCrime(world, ESM4::CrimeOffense::Assault, 0, {}, victim);
     }
 

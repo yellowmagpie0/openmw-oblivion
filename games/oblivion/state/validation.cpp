@@ -34,6 +34,7 @@
 #include <games/oblivion/rules/playermiscstats.hpp>
 #include <games/oblivion/rules/training.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <games/oblivion/rules/vampirism.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
@@ -354,10 +355,16 @@ namespace MWWorld
                         + reference.mOwner->serialize());
             }
             for (const auto name : {"obscript.dead", "locked", "obscript.animation_scripted", "obscript.door_default_open",
-                     "native.dialogue.talked_to_player", ESM4::PlayerProvokedKey})
+                     "native.dialogue.talked_to_player", ESM4::PlayerProvokedKey, CaughtPickpocketKey})
                 if (const auto value = reference.mCustomState.find(name); value != reference.mCustomState.end()
                     && !std::holds_alternative<bool>(value->second))
                     throw std::invalid_argument("TES4 runtime-state " + std::string(name) + " is not boolean");
+            if (reference.mCustomState.contains(CaughtPickpocketKey))
+            {
+                const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : gameWorld.mStore;
+                if (!definitions.search<ESM4::Npc>(reference.mBase))
+                    throw std::invalid_argument("Native pickpocket history requires an NPC reference");
+            }
             if (reference.mCustomState.contains("native.dialogue.talked_to_player"))
             {
                 const auto& definitions = incoming && reference.mBase.isDynamic() ? *incoming : gameWorld.mStore;
