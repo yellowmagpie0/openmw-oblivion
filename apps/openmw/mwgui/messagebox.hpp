@@ -46,9 +46,10 @@ namespace MWGui
         MessageBoxManager(float timePerChar, MenuFactory menus = {});
         void queueNotification(GameNotification notice);
         bool showNextNotification();
-        void suspendNotification();
-        bool resumeNotification();
-        bool notificationPaused() const { return mPausedNotification != nullptr; }
+        void suspendPrompt();
+        bool resumePrompt();
+        bool promptPaused() const { return mPausedPrompt != nullptr; }
+        bool confirmingChoice() const;
         MenuFactory menus() const { return mMenus; }
         ~MessageBoxManager();
         void onFrame(float frameDuration);
@@ -57,7 +58,7 @@ namespace MWGui
         void createMessageBox(std::string_view message, bool stat = false);
         void removeStaticMessageBox();
         bool createInteractiveMessageBox(std::string_view message, const std::vector<std::string>& buttons,
-            bool immediate = false, int defaultFocus = -1);
+            bool immediate = false, int defaultFocus = -1, bool choice = false);
         bool isInteractiveMessageBox();
 
         std::size_t getMessagesCount();
@@ -105,7 +106,7 @@ namespace MWGui
         bool mSubtitleFromMenu = false;
         std::vector<std::unique_ptr<MessageBox>> mMessageBoxes;
         std::unique_ptr<InteractiveMessageBox> mInterMessageBoxe;
-        std::unique_ptr<InteractiveMessageBox> mPausedNotification;
+        std::unique_ptr<InteractiveMessageBox> mPausedPrompt;
         MessageBox* mStaticMessageBox;
         float mMessageBoxSpeed;
         int mLastButtonPressed;
@@ -141,6 +142,7 @@ namespace MWGui
             const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus,
             const GameNotification* notice = nullptr);
         bool isNotification() const { return mNotification; }
+        bool canPause() const { return mNotification || mCharacterChoice; }
         bool keyPress(MyGUI::KeyCode key, bool repeat);
         void suspend();
         void resume();
@@ -153,6 +155,7 @@ namespace MWGui
         bool exit() override;
 
         bool mMarkedToDelete;
+        bool mCharacterChoice = false;
 
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
 

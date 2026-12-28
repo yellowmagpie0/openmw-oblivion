@@ -43,7 +43,7 @@ namespace MWGui
 
     void MessageBoxManager::clear()
     {
-        mPausedNotification.reset();
+        mPausedPrompt.reset();
         if (mInterMessageBoxe)
         {
             mInterMessageBoxe->setVisible(false);
@@ -211,7 +211,7 @@ namespace MWGui
 
     bool MessageBoxManager::showNextNotification()
     {
-        if (mInterMessageBoxe || mPausedNotification || mNotifications.empty())
+        if (mInterMessageBoxe || mPausedPrompt || mNotifications.empty())
             return false;
         const auto& notice = mNotifications.front();
         mInterMessageBoxe = std::make_unique<InteractiveMessageBox>(
@@ -219,26 +219,32 @@ namespace MWGui
         return true;
     }
 
-    void MessageBoxManager::suspendNotification()
+    bool MessageBoxManager::confirmingChoice() const
     {
-        if (!mInterMessageBoxe || !mInterMessageBoxe->isNotification() || mInterMessageBoxe->mMarkedToDelete)
-            return;
-        // Leave a separate slot for a confirmation opened from Pause.
-        mPausedNotification = std::move(mInterMessageBoxe);
-        mPausedNotification->suspend();
+        return (mPausedPrompt && mPausedPrompt->mCharacterChoice)
+            || (mInterMessageBoxe && mInterMessageBoxe->mCharacterChoice);
     }
 
-    bool MessageBoxManager::resumeNotification()
+    void MessageBoxManager::suspendPrompt()
     {
-        if (!mPausedNotification || mInterMessageBoxe)
+        if (!mInterMessageBoxe || !mInterMessageBoxe->canPause() || mInterMessageBoxe->mMarkedToDelete)
+            return;
+        // Leave a separate slot for a confirmation opened from Pause.
+        mPausedPrompt = std::move(mInterMessageBoxe);
+        mPausedPrompt->suspend();
+    }
+
+    bool MessageBoxManager::resumePrompt()
+    {
+        if (!mPausedPrompt || mInterMessageBoxe)
             return false;
-        mInterMessageBoxe = std::move(mPausedNotification);
+        mInterMessageBoxe = std::move(mPausedPrompt);
         mInterMessageBoxe->resume();
         return true;
     }
 
     bool MessageBoxManager::createInteractiveMessageBox(
-        std::string_view message, const std::vector<std::string>& buttons, bool immediate, int defaultFocus)
+        std::string_view message, const std::vector<std::string>& buttons, bool immediate, int defaultFocus, bool choice)
     {
         if (mInterMessageBoxe != nullptr)
         {
@@ -251,6 +257,7 @@ namespace MWGui
 
         mInterMessageBoxe
             = std::make_unique<InteractiveMessageBox>(*this, std::string{ message }, buttons, immediate, defaultFocus);
+        mInterMessageBoxe->mCharacterChoice = choice;
         mLastButtonPressed = -1;
 
         return true;
@@ -783,7 +790,7 @@ namespace MWGui
             case MyGUI::KeyCode::Return:
             case MyGUI::KeyCode::NumpadEnter:
             case MyGUI::KeyCode::Space:
-                if (!mNotification)
+                if (!canPause())
                     return false;
                 // On return from Pause the menu can still be restoring its
                 // keyboard focus. The notice already owns a valid selection.
@@ -791,7 +798,7 @@ namespace MWGui
                     buttonActivated(mButtons[mControllerFocus]);
                 return true;
             case MyGUI::KeyCode::Escape:
-                if (mNotification)
+                if (canPause())
                 {
                     if (!repeat)
                         MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
@@ -802,6 +809,12 @@ namespace MWGui
                 if (mButtons.size() == 1)
                     buttonActivated(mButtons.front());
                 else
+                    exit();
+                return true;
+            case MyGUI::KeyCode::Backspace:
+                if (!mCharacterChoice)
+                    return false;
+                if (!repeat)
                     exit();
                 return true;
             case MyGUI::KeyCode::Home: next = 0; break;
@@ -827,7 +840,7 @@ namespace MWGui
     bool InteractiveMessageBox::onControllerButtonEvent(const SDL_ControllerButtonEvent& arg)
     {
         syncFocus();
-        if (arg.button == SDL_CONTROLLER_BUTTON_START && mNotification && !mMarkedToDelete)
+        if (arg.button == SDL_CONTROLLER_BUTTON_START && canPause() && !mMarkedToDelete)
             MWBase::Environment::get().getWindowManager()->pushGuiMode(GM_MainMenu);
         else if (arg.button == SDL_CONTROLLER_BUTTON_X && mNotification && mButtons.size() == 2)
             buttonActivated(mButtons[1]);

@@ -107,6 +107,7 @@ namespace Oblivion
                 Ui::menuTint,
                 Ui::sPlayerCamera,
                 Ui::pauseOverMenu,
+                Ui::pauseOverChoice,
             };
             return &assets;
         }

@@ -183,6 +183,8 @@ namespace
             EXPECT_EQ(menuTint(mode, true), osg::Vec3f());
         }
         const auto tint = menuTint(GM_None, true);
+        EXPECT_EQ(menuTint(GM_Class, false, false, true), tint);
+        EXPECT_EQ(menuTint(GM_Birth, false, false, true), osg::Vec3f());
         for (const auto mode :
             { GM_Inventory, GM_Journal, GM_Rest, GM_MainMenu, GM_Alchemy, GM_Repair, GM_Recharge, GM_Enchanting })
             EXPECT_EQ(menuTint(mode, false), tint);

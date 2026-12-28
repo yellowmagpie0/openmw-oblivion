@@ -620,6 +620,7 @@ namespace MWGui
 
         void updateVisible(); // Update visibility of all windows based on mode, shown and allowed settings
         void runBlockingModal(const std::function<bool()>& pending, const std::function<void(float)>& update);
+        void updateBlockingPause(float dt);
 
         void updateMap();
 

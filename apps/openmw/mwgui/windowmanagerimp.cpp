@@ -854,10 +854,10 @@ namespace MWGui
         if (!mRuntime->mMap)
             return; // UI not created yet
 
-        if (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused()
+        if (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->promptPaused()
             && !containsMode(GM_MainMenu) && !loading && !mRuntime->mShowingBlockingModal
             && mRuntime->mCurrentModals.empty() && state == MWBase::StateManager::State_Running)
-            mRuntime->mMessageBoxManager->resumeNotification();
+            mRuntime->mMessageBoxManager->resumePrompt();
 
         if (mMenuAssets && mMenuAssets->mMenuTint)
         {
@@ -872,11 +872,12 @@ namespace MWGui
                         background = previous;
                 }
                 // The first lock tutorial precedes the lock's sepia effect.
-                const bool notice = mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused();
+                const bool notice = mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->promptPaused();
                 if (notice && mRuntime->mGuiModes.size() == 1 && background == GM_MainMenu)
                     background = GM_None;
                 const auto tint = mMenuAssets->mMenuTint(background,
-                    mRuntime->mShowingBlockingModal && !notice && !isInteractiveMessageBoxActive(), containsMode(GM_Dialogue));
+                    mRuntime->mShowingBlockingModal && !notice && !isInteractiveMessageBoxActive(), containsMode(GM_Dialogue),
+                    mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->confirmingChoice());
                 const auto modeState = mRuntime->mGuiModeStates.find(background);
                 const auto* page = modeState != mRuntime->mGuiModeStates.end() && modeState->second.mWindows.size() == 1
                     ? dynamic_cast<const GameWindow*>(modeState->second.mWindows.front())
@@ -1062,17 +1063,37 @@ namespace MWGui
     void WindowManager::interactiveMessageBox(
         std::string_view message, const std::vector<std::string>& buttons, bool block, int defaultFocus)
     {
-        mRuntime->mMessageBoxManager->createInteractiveMessageBox(message, buttons, block, defaultFocus);
+        auto& boxes = *mRuntime->mMessageBoxManager;
+        const bool choice = block && buttons.size() == 2 && mMenuAssets && mMenuAssets->mPauseOverChoice
+            && mMenuAssets->mPauseOverChoice(getMode()) && !boxes.promptPaused();
+        boxes.createInteractiveMessageBox(message, buttons, block, defaultFocus, choice);
         updateVisible();
 
         if (block)
         {
-            runBlockingModal([&] { return mRuntime->mMessageBoxManager->readPressedButton(false) == -1; },
-                [&](float dt) { mRuntime->mMessageBoxManager->onFrame(dt); });
-            mRuntime->mMessageBoxManager->resetInteractiveMessageBox();
-            if (mMenuAssets && getMode() == GM_None)
+            const auto pending = [&] {
+                if (choice && boxes.promptPaused())
+                    return !MWBase::Environment::get().getStateManager()->shouldEndBlockingMenu(
+                        boxes.readPressedButton(false));
+                return boxes.readPressedButton(false) == -1;
+            };
+            runBlockingModal(pending, [&](float dt) {
+                if (choice && boxes.promptPaused())
+                    updateBlockingPause(dt);
+                boxes.onFrame(dt);
+            });
+            boxes.resetInteractiveMessageBox();
+            if (choice || (mMenuAssets && getMode() == GM_None))
                 updateVisible();
         }
+    }
+
+    void WindowManager::updateBlockingPause(float dt)
+    {
+        for (auto* window : mRuntime->mGuiModeStates[GM_MainMenu].mWindows)
+            window->onFrame(dt);
+        if (!mRuntime->mCurrentModals.empty())
+            mRuntime->mCurrentModals.back()->onFrame(dt);
     }
 
     void WindowManager::runBlockingModal(
@@ -1118,19 +1139,16 @@ namespace MWGui
             runBlockingModal(active, [&](float dt) {
                 if (getMode() == GM_MainMenu)
                 {
-                    for (auto* window : mRuntime->mGuiModeStates[GM_MainMenu].mWindows)
-                        window->onFrame(dt);
-                    if (!mRuntime->mCurrentModals.empty())
-                        mRuntime->mCurrentModals.back()->onFrame(dt);
+                    updateBlockingPause(dt);
                     boxes.onFrame(dt);
                     return;
                 }
-                if (boxes.notificationPaused())
+                if (boxes.promptPaused())
                 {
                     // Reinstall the lock's modal input first, then place its
                     // tutorial above it. Do not advance either on this frame.
                     dialog.onFrame(0.f);
-                    if (boxes.resumeNotification())
+                    if (boxes.resumePrompt())
                         updateVisible();
                     return;
                 }
@@ -1876,7 +1894,7 @@ namespace MWGui
             {
                 auto& boxes = *mRuntime->mMessageBoxManager;
                 const auto* notice = boxes.getInteractiveMessageBox();
-                if (notice && notice->isNotification() && !notice->mMarkedToDelete && mRuntime->mCurrentModals.back() == notice)
+                if (notice && notice->canPause() && !notice->mMarkedToDelete && mRuntime->mCurrentModals.back() == notice)
                 {
                     if (mRuntime->mShowingBlockingModal && mRuntime->mCurrentModals.size() > 1)
                     {
@@ -1884,7 +1902,7 @@ namespace MWGui
                         if (auto* dialog = dynamic_cast<GameDialog*>(parent))
                             dialog->suspendForPause();
                     }
-                    boxes.suspendNotification();
+                    boxes.suspendPrompt();
                 }
             }
             // If this mode already exists somewhere in the stack, just bring it to the front.
@@ -1903,7 +1921,7 @@ namespace MWGui
                 // normally backs out (for example, picking a class).
                 const bool paused = mode == GM_MainMenu && mMenuAssets
                     && ((mMenuAssets->mPauseOverMenu && mMenuAssets->mPauseOverMenu(previous))
-                        || (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused()));
+                        || (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->promptPaused()));
                 if (reading || paused)
                 {
                     auto* dialog = paused && !mRuntime->mCurrentModals.empty()
@@ -2640,7 +2658,7 @@ namespace MWGui
     bool WindowManager::isSavingAllowed() const
     {
         return !mRuntime->mShowingBlockingModal && !MyGUI::InputManager::getInstance().isModalAny()
-            && !(mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused())
+            && !(mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->promptPaused())
             && !isConsoleMode()
             // TODO: remove this, once we have properly serialized the state of open windows
             && (!isGuiMode() || (mRuntime->mGuiModes.size() == 1 && (getMode() == GM_MainMenu || getMode() == GM_Rest)));
@@ -3173,7 +3191,9 @@ namespace MWGui
         // Blocking input suppresses gameplay actions, including the usual
         // menu toggle. Give text fields and message boxes first refusal,
         // then dismiss only the topmost level of the pause menu.
-        if (mRuntime->mShowingBlockingModal && getMode() == GM_MainMenu && key == MyGUI::KeyCode::Escape)
+        if (getMode() == GM_MainMenu && key == MyGUI::KeyCode::Escape
+            && (mRuntime->mShowingBlockingModal
+                || (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->confirmingChoice())))
         {
             if (!repeat)
             {

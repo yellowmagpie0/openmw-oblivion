@@ -55,6 +55,10 @@ namespace Oblivion::Ui
         const auto no = named ? "#{sNo}" : "#{sCancel}";
         const auto yes = named ? "#{sYes}" : "#{sOK}";
         windows->interactiveMessageBox(question, { yesFirst ? yes : no, yesFirst ? no : yes }, true, 0);
+        // Loading or leaving the game can interrupt the choice. The state
+        // manager owns the answer to the separate Leave Game prompt.
+        if (windows->containsMode(MWGui::GM_MainMenu))
+            return false;
         return windows->readPressedButton() == (yesFirst ? 0 : 1);
     }
 

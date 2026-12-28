@@ -42,7 +42,24 @@ namespace Oblivion::Ui
         }
     }
 
-    inline osg::Vec3f menuTint(MWGui::GuiMode mode, bool blocking, bool inDialogue = false)
+    constexpr bool pauseOverChoice(MWGui::GuiMode mode)
+    {
+        switch (mode)
+        {
+            case MWGui::GM_Race:
+            case MWGui::GM_Birth:
+            case MWGui::GM_Class:
+            case MWGui::GM_ClassGenerate:
+            case MWGui::GM_ClassPick:
+            case MWGui::GM_ClassCreate:
+            case MWGui::GM_Review:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    inline osg::Vec3f menuTint(MWGui::GuiMode mode, bool blocking, bool inDialogue = false, bool confirming = false)
     {
         // The lockpick dialog runs as a blocking modal without a new
         // GuiMode. Quest messages alone leave the world in full colour.
@@ -57,6 +74,13 @@ namespace Oblivion::Ui
                 if (!inDialogue)
                     break;
                 return {};
+            case MWGui::GM_Class:
+            case MWGui::GM_ClassGenerate:
+            case MWGui::GM_ClassPick:
+            case MWGui::GM_ClassCreate:
+                if (confirming)
+                    break;
+                return {};
             case MWGui::GM_Dialogue:
             case MWGui::GM_Persuasion:
             case MWGui::GM_Barter:
@@ -68,10 +92,6 @@ namespace Oblivion::Ui
             case MWGui::GM_Name:
             case MWGui::GM_Race:
             case MWGui::GM_Birth:
-            case MWGui::GM_Class:
-            case MWGui::GM_ClassGenerate:
-            case MWGui::GM_ClassPick:
-            case MWGui::GM_ClassCreate:
             case MWGui::GM_Review:
             case MWGui::GM_Levelup:
             case MWGui::GM_Loading:
