@@ -4,6 +4,36 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Voiced playthrough and province map
+
+* `escape760/verification.json` passed on pc54 at `14d6052177` with
+  the paired resources, Oblivion.esm and the read-only course observer.
+  The first process ran from New through all 67 segments without reloading,
+  saved outside and quit through the menu. The second launched at the title,
+  used Continue, checked the menus, saved again and quit. The driver recorded
+  7,235 and 125 actions respectively, including waits and captures. The
+  original quicksave SHA-256 was
+  `a924f4772bc64c8abe4b5501ca3a4c0a71d75f7af3597578dd281648cfdb1d3c`.
+  Both saves matched Aya's identity, appearance, exterior cell and stages
+  100 (Tutorial), 20 (Deliver the Amulet) and 88 (Charactergen). All 264
+  load adjustments consumed deferred door lock flags. The lock states and
+  levels matched. Neither run emitted a UI overflow or missing image.
+* `native803` compared the original province map at Bravil, Cheydinhal
+  and Kvatch with the exit view in `native786`. Matching the installed
+  Cyrodiil texture at 720p gave displacements of (121, 727), (437, −88)
+  and (−1228, 696) pixels. Including the two corner cells of the WRLD
+  rectangle fits all three within two pixels. `mini804` passed seven
+  travel tests. The private `r804` exit view differed from the original
+  by 3–4 horizontal and 5–6 vertical pixels in twelve sampled patches.
+  The earlier local map check counted 4,298 outline pixels at the exit
+  and zero beyond the explored area in that run.
+* In `native803` Shift-click on Castle Anvil and a normal click both
+  opened the travel question. No stayed on the map and Yes arrived at
+  Anvil Castle Courtyard. The isolated game and launcher exited with
+  status zero and the four source hashes matched. In `r805` Shift-click
+  on Anvil Castle Gate and Return both offered Yes and No. Escape returned
+  to the map. These probes used different destinations.
+
 ## Local maps and waypoint controls
 
 * `dlc752` passed all 27 scenarios with ten add-ons on pc53. The
@@ -786,7 +816,6 @@ unchanged full health separately from healing an injured player.
 
 The through-door target used the red arrow outside the sewers. The nine
 guidance tests in `guidance116.xml` also covered direct targets.
-A continuous title-to-exterior run still needs a matched
-binary and resources and a fresh Continue. Recheck the complete inventories
-and Morrowind at integration. No individual page check certifies every
-class, race, plugin, locale or input device.
+See `escape760` above for the subsequent continuous playthrough and
+fresh Continue. No individual page check certifies every class, race,
+plugin, locale or input device.

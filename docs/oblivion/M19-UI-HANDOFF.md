@@ -4,7 +4,8 @@ The [M19 course](../OBLIVION-COMPATIBILITY-ROADMAP.md#m19---complete-oblivion-ui
 starts at a fresh launch. Use the movie and title menus, create a character,
 play through the prison and sewers, save outside, quit, restart and reload.
 The [sewer regression](SEWER-REGRESSION.md) has separate checkpoint evidence
-and [known gaps](SEWER-ESCAPE-HANDOFF.md). The continuous course remains open.
+and [known gaps](SEWER-ESCAPE-HANDOFF.md). The voiced New to Continue
+course passed on pc54. Visual and interaction checks continue separately.
 
 ## Running and changing the menus
 
@@ -14,9 +15,10 @@ the intro. The command-line skip-menu path still supports the existing
 scripted test starts. Tab opens the player menus. F1 through F4 select
 stats, inventory, magic and map. J opens the journal. Hold a number from
 1 to 8 in inventory or magic to assign a quick key. Shift-click either
-map to place the saved blue waypoint. Shift-click again to move it,
-leave it where it is or remove it. Escape leaves it in place. Right-click
-is an additional shortcut.
+map on open ground to place the saved blue waypoint. Shift-click again to
+move it, leave it where it is or remove it. Escape leaves it in place.
+Right-click is an additional shortcut. A destination on the province
+map takes priority over Shift-click and opens the travel prompt.
 
 Oblivion saves its bindings in `input_oblivion_v3.xml`. Keys, Mouse and
 Joystick mappings can be changed and reset separately. Existing
@@ -121,10 +123,8 @@ Morrowind recordings. The base sweep and separate service probes
 observed all 51 layouts on all three canvases. Repeat the map, quest
 and character checks after integrating the exterior and tint changes.
 
-`escape731` played all 67 segments from New and reloaded from the title.
-The comparison caught extra remote references and stale actor positions.
-`again760` verified the repairs on a newly written exterior save. Check
-the voiced run `escape760` for an uninterrupted playthrough with the
-repairs in place. Require an in-game quit and a new process restoring
-the same save with Tutorial 100, Deliver the Amulet 20 and Charactergen
-88. Also compare exterior region labels and the local map at the exit.
+`escape760` passed all 67 segments from New and restored the same
+exterior save through Continue in a new process. It predates the region
+and map changes. Repeat with the integrated build, checking the City
+Isle heading, explored outlines, place names, travel and the saved
+waypoint. Keep the visual checks separate from the save comparison.
