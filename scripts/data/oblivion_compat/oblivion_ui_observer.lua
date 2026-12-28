@@ -224,6 +224,14 @@ end
 function ui.leavePillar(step, point)
     local p = self.position
     if step == 1 and p.x > -3350 then
+        -- The east rat can retreat all the way down to the lower floor.
+        -- Take the same ramp as on the outward approach before turning
+        -- west. A diagonal shortcut runs into the side of the landing.
+        if p.x > -2680 and p.z < -275 then
+            if p.x > -2550 and p.y < 4550 then return vec(-2450,4650,p.z + 100) end
+            if p.y < 4500 then return vec(-2630,4585,p.z + 100) end
+            return vec(-2690,4530,p.z + 100)
+        end
         if p.y < 4390 then return vec(-3030,4470,p.z + 100) end
         return vec(-3410,4469,p.z + 100)
     end
