@@ -613,7 +613,28 @@ namespace MWGui
         if (mView)
         {
             setCoord(0, 0, width, height);
+            if (mNotification)
+                return mView->render(width, height);
+
+            // The message menu reserves one extra button gap per text
+            // block. Wrapped paragraphs still use the regular font pitch.
+            // Measure the XML gap afresh so resizing cannot accumulate it.
+            mView->reset("message_text", "height");
+            for (std::size_t i = 0; i < mButtons.size(); ++i)
+                mView->reset("button_" + std::to_string(i + 1), "height");
             mView->render(width, height);
+            const float gap = mView->number("button_2", "y") - mView->number("button_1", "y")
+                - mView->number("button_1", "height");
+            if (gap > 0)
+            {
+                mView->set("message_text", "height", mView->number("message_text", "height") + gap);
+                for (std::size_t i = 0; i < mButtons.size(); ++i)
+                {
+                    const auto name = "button_" + std::to_string(i + 1);
+                    mView->set(name, "height", mView->number(name, "height") + gap);
+                }
+                mView->render(width, height);
+            }
         }
     }
 
