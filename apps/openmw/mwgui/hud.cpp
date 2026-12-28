@@ -135,8 +135,6 @@ namespace MWGui
         {
             mTargetView->setVisible(false);
             mTargetView->set("hudinfomenu", "visible", 2);
-            mTargetView->set("screen()", "cropx", 12);
-            mTargetView->set("screen()", "cropy", 12);
         }
         mBreathView = create(*mMainWidget, vfs, "menus/breath_meter_menu.xml");
         if (mStatusView)
@@ -152,9 +150,6 @@ namespace MWGui
             bind("hudmain_weapon_cover", &HUD::onWeaponClicked);
             bind("hudmain_magic_cover", &HUD::onMagicClicked);
             bind("hudmain_compass_cover", &HUD::onMapClicked);
-            // Keep the lower edge of the compass and frame inside the safe area.
-            mStatusView->set("screen()", "cropy", 12);
-            mStatusView->set("screen()", "cropx", 12);
             mStatusView->instantiate("hudmain_compass_icon", "hudmain_compass_heading", "player_marker");
             // The compass template uses type 99 for both goals. Its subtype
             // selects the quest or player marker image and user12 the tint.

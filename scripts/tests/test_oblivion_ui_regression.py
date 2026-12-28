@@ -251,7 +251,7 @@ class OblivionUiReplayTest(unittest.TestCase):
 
         def sample(name, box, centered=False):
             tinted = ((name in ("wait", "stats", "inventory", "magic", "pause") and box[1] == 24)
-                      or (name in ("wait", "pause", "options") and box[1] == 859))
+                      or (name in ("wait", "pause", "options") and box[1] == 843))
             if (name, box[1]) == fault:
                 tinted = not tinted
             return Patch(name, (142, 121, 82) if tinted else (100, 100, 109))
@@ -274,7 +274,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                                (("keys-cancel", 276), "Cancelling the reset changed"),
                                (("mouse-restored", 537), "Binding did not match attack"),
                                (("wait-cancel", 24), "wait-cancel background tint"),
-                               (("pause", 859), "HUD still visible under pause"),
+                               (("pause", 843), "HUD still visible under pause"),
                                (("inventory", 288), "character preview on inventory")):
             with self.subTest(fault=fault), mock.patch.object(ui, "_screen_crop", return_value=sample), \
                     mock.patch.object(ui, "_check_title_focus", return_value={}), \

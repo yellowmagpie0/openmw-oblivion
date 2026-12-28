@@ -125,8 +125,6 @@ namespace
         EXPECT_FALSE(guide.visible(guide.root()));
         EXPECT_FALSE(breath.visible(breath.root()));
         guide.set("hudsafezone", "visible", 2);
-        guide.set("screen()", "cropx", 12);
-        guide.set("screen()", "cropy", 8);
         breath.set("breathmenu", "visible", 2);
         const auto* right = guide.find("safe_right_2");
         const auto* bottom = guide.find("safe_bottom");
@@ -134,6 +132,10 @@ namespace
         ASSERT_NE(right, nullptr);
         ASSERT_NE(bottom, nullptr);
         ASSERT_NE(fill, nullptr);
+        EXPECT_FLOAT_EQ(guide.number(*right, "x"), 1280 - 40);
+        EXPECT_FLOAT_EQ(guide.number(*bottom, "y"), 960 - 20);
+        guide.set("screen()", "cropx", 12);
+        guide.set("screen()", "cropy", 8);
         for (float width : { 1280.f, 1536.f, 960.f * 16 / 9 })
         {
             guide.layout(width, 960);

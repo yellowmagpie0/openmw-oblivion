@@ -272,8 +272,6 @@ namespace MWGui
             mView->set(label, "visible", 2);
             if (subtitle)
                 mView->set(label, "user1", 100000); // Use the XML's bottom margin.
-            mView->set("screen()", "cropx", 12);
-            mView->set("screen()", "cropy", 12);
             mView->set(label, "string", MyGUI::TextIterator::getOnlyText(
                 MyGUI::LanguageManager::getInstance().replaceTags(mMessage)).asUTF8());
             return;

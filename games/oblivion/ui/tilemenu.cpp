@@ -348,6 +348,11 @@ namespace Oblivion::Ui
         : mData(std::make_unique<Data>())
     {
         mData->mLoad = load;
+        // The PC defaults for iSafeZoneX/Y and their Wide variants are
+        // expressed in the menu's 960-high space. The XML applies each
+        // margin once or twice depending on the tile.
+        set(mData->mScreen, "cropx", "20");
+        set(mData->mScreen, "cropy", "20");
         const auto* strings = mData->document(load, "menus/strings.xml").first_node();
         const auto* menu = mData->document(load, std::string(path)).first_node();
         if (!strings || !menu)

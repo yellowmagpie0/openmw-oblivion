@@ -23,8 +23,6 @@ namespace Oblivion::Ui
             throw std::runtime_error("Missing menu " + std::string(path));
         mHost->setInheritsPick(true);
         mHost->setVisible(false);
-        mView->set("screen()", "cropx", 12);
-        mView->set("screen()", "cropy", 12);
     }
 
     Panel::~Panel()

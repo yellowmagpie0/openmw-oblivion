@@ -1023,7 +1023,7 @@ def _check_starting_spell(crop, resume):
     # DefaultPlayerSpell's restore-health icon has a bright red center.
     # A missing selection and a dimmed, uncastable spell both lack it.
     frame = "reload" if resume else "hud"
-    region = crop(frame, (410, 883, 461, 912))
+    region = crop(frame, (418, 867, 469, 896))
     pixels = region.load()
     red = 0
     for y in range(region.height):
@@ -1041,8 +1041,8 @@ def _check_prison_compass(crop):
     # The initial view has E on the left and SE (two letters) on the
     # right. Without the rotation they would read NE and E.
     letters = []
-    for x in (521, 617):
-        region = crop("hud", (x - 21, 893, x + 21, 914))
+    for x in (529, 625):
+        region = crop("hud", (x - 21, 877, x + 21, 898))
         pixels = region.load()
         dark = sum(pixels[x, y][1] < 64 for x in range(region.width) for y in range(region.height))
         letters.append(round(dark / (region.width * region.height), 3))
@@ -1057,7 +1057,7 @@ def _check_prison_hud(crop):
     # against the stone even when the scene has no menu tint.
     result = {}
     for name in ("quest", "hud"):
-        region = crop(name, (34, 865, 164, 925))
+        region = crop(name, (42, 849, 172, 909))
         pixels = region.load()
         total = 0
         for y in range(region.height):
@@ -1074,10 +1074,10 @@ def _check_page_brackets(crop):
     # Use one side of each resting HUD selection in XML coordinates. The
     # prison equipment and health stay fixed while the indicator moves.
     regions = {
-        "stats": (64, 859, 108, 940),
-        "inventory": (268, 859, 314, 940),
-        "magic": (446, 859, 489, 940),
-        "map": (686, 859, 735, 940),
+        "stats": (72, 843, 116, 924),
+        "inventory": (276, 843, 322, 924),
+        "magic": (454, 843, 497, 924),
+        "map": (694, 843, 743, 924),
     }
     result = {}
     for page, box in regions.items():
@@ -1416,7 +1416,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
             raise ValueError(f"Unexpected {name} background tint coverage {fraction:.2%}")
         results[name + "-tint"] = round(fraction, 3)
     for name in ("wait", "pause", "options"):
-        fraction = _tint_fraction(crop(name, (70, 859, 510, 941)))
+        fraction = _tint_fraction(crop(name, (78, 843, 518, 925)))
         if fraction < 0.9:
             raise ValueError(f"HUD still visible under {name}")
         results[name + "-hud-hidden"] = round(fraction, 3)
@@ -1429,7 +1429,7 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
             raise ValueError(f"Missing or tinted character preview on {name} ({fraction:.2%} background)")
         results[name + "-preview"] = round(1 - fraction, 3)
     for page in ("stats", "inventory", "magic", "map", "journal"):
-        parchment(page, (130, 865, 595, 932), 0.18)
+        parchment(page, (138, 849, 603, 916), 0.18)
     results["brackets"] = _check_page_brackets(crop)
     for page in ("stats", "inventory", "magic"):
         parchment(page, panel, 0.40)
