@@ -394,6 +394,16 @@ namespace Oblivion::Ui
             using ModeWindow::ModeWindow;
             void setPtr(const Ptr& actor) override { static_cast<Conversation&>(*mPanel).start(actor); }
             bool exit() override { return !mPanel || static_cast<Conversation&>(*mPanel).exit(); }
+            std::optional<float> getSubtitleBottom() const override
+            {
+                if (!mPanel)
+                    return {};
+                const auto& view = mPanel->view();
+                const auto topics = view.bounds("dialog_topics");
+                if (topics.height <= 0 || view.number("dialog_topics", "visible") != 2)
+                    return {};
+                return topics.top / view.scale();
+            }
             std::string_view getWindowIdForLua() const override { return "Dialogue"; }
         };
     }

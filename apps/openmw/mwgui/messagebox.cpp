@@ -1,4 +1,5 @@
 #include "messagebox.hpp"
+#include "gamewindow.hpp"
 #include "hud.hpp"
 
 #include <MyGUI_Button.h>
@@ -77,7 +78,8 @@ namespace MWGui
     {
         if (mSubtitle)
         {
-            const bool paused = !mSubtitleFromMenu && MWBase::Environment::get().getWindowManager()->isGuiMode();
+            const auto windows = MWBase::Environment::get().getWindowManager();
+            const bool paused = mSubtitleFromMenu ? windows->containsMode(GM_MainMenu) : windows->isGuiMode();
             if (!paused)
                 mSubtitle->mCurrentTime += frameDuration;
             if (mSubtitle->mCurrentTime >= mSubtitle->mMaxTime || (!mSubtitleFromMenu && !Settings::gui().mSubtitles))
@@ -357,9 +359,19 @@ namespace MWGui
             mView->render(gameWindowSize.width, gameWindowSize.height);
             if (serviceReply)
             {
-                // Service menus already hide the status bars. Use that space
-                // below the paper so a reply doesn't cover the Exit button.
-                const float bottom = gameWindowSize.height / mView->scale() - 20;
+                // A merchant can still be speaking after a service returns
+                // to dialogue or the player leaves. Use the space below the
+                // paper only while that area is free of topics and HUD text.
+                const auto windows = MWBase::Environment::get().getWindowManager();
+                float bottom = gameWindowSize.height / mView->scale() - 20;
+                if (windows->isGuiMode())
+                {
+                    if (const auto* page = dynamic_cast<GameWindow*>(windows->getActiveControllerWindow()))
+                        if (const auto limit = page->getSubtitleBottom())
+                            bottom = std::min(bottom, *limit - 12);
+                }
+                else if (const auto* hud = windows->getHud())
+                    bottom = std::min(bottom, hud->getSubtitleBottom() - 12);
                 mView->set("hudsubtitle_text", "y", bottom - mView->number("hudsubtitle_text", "height"));
                 mView->render(gameWindowSize.width, gameWindowSize.height);
             }
