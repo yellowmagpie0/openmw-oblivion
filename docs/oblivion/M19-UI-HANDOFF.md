@@ -20,6 +20,11 @@ move it, leave it where it is or remove it. Escape leaves it in place.
 Right-click is an additional shortcut. A destination on the province
 map takes priority over Shift-click and opens the travel prompt.
 
+The console accepts a selected reference, a hexadecimal load-order ID
+or an explicit subject. Try `prid 1fc43` in the first cell, then
+`getav health`, `player.getav health` and `getstage MQ01`. Page Up and
+Page Down scroll the output. A failed selection clears the target.
+
 Oblivion saves its bindings in `input_oblivion_v3.xml`. Keys, Mouse and
 Joystick mappings can be changed and reset separately. Existing
 `input_v3.xml` and legacy `input_v2.xml` files belong to Morrowind. On
@@ -129,16 +134,20 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The latest regular build,
 `pc55`, passed 3,566 component and 2,575 engine tests, plus the five
-Morrowind recordings. The pc54 sanitizer checks and the 27 add-on runs
-passed. The base sweep and separate service probes observed all 51 layouts
+Morrowind recordings. The pc54 sanitizer checks passed. On pc55 the
+24 base and 27 add-on scenarios passed, including a repeat at 1.25 scale
+after fixing the save receipt timing. The base sweep and separate
+service probes observed all 51 layouts
 on all three canvases. For the staged level-up check, use the Mages Guild
 basement bed (03FE23) as a member. Angalmo's bed (01C76A) should refuse
 sleep even for a member. Test both waiting and sleeping before joining.
 
 `escape760` passed all 67 segments from New and restored the same
 exterior save through Continue in a new process. It predates the region
-and map changes. The replacement run needs the west patrol fix at
-`1aa161171e`. Repeat the three-canvas sweeps and title course with the
-integrated journal and effect labels. Check the City Isle heading,
+and map changes. `escape888` uses pc55 with the patrol adjustments in
+`1aa161171e` and `bd7fd1b170` and passed the two previous stops in
+segments 19 and 25. Verify the rest through Continue. Repeat the
+three-canvas sweeps and title course with the integrated journal,
+effect labels, console and death flow. Check the City Isle heading,
 explored outlines, place names, travel and the saved waypoint. Keep
 visual checks separate from the save comparison.

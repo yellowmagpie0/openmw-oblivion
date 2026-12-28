@@ -4,6 +4,41 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Alchemy, reference selection and death
+
+* On pc55, `replay855` passed all 24 base scenarios. With the installed
+  add-ons, `dlc855` passed nine each at 1280×720 and 960×720. The scaled
+  Save 2 capture preceded its notice. After `792b6f2c0b` waited for the
+  notice, `dlc896` passed all nine scaled scenarios. `check896.json`
+  combines the 24 base logs with six separate service and perk logs
+  from `r811` and `r812`. All 51 installed layouts appeared on each of
+  the three principal canvases without text or image diagnostics.
+* The following probes used private development builds and disposable
+  profiles. `mini876` and `mini877` passed 366 and 367 focused tests.
+  `r886` opened the service and crafting menus. In `r894`, mixing
+  Apple and Pear previewed Restore Fatigue for 5 points over 20 seconds.
+  The created potion appeared in inventory after F5 and F9. Its second
+  save held REFA, magnitude 5, duration 20, weight 0.2 and value 13.
+* The isolated original in `native883` reported Valen Dreth at 16 health
+  and the player at 80 with no gold, Tutorial stage 10. All four original
+  inputs passed the final digest check. `r890` exercised console history,
+  scrolling, deselection and inventory. In `r900` the live queries
+  matched both health values, gold and stage. Selecting base 025200
+  cleared the previous target. The next position query reported no
+  selection. Selecting 14, querying Blunt and saving then succeeded.
+  `mini885` and `mini899` passed one and two console tests respectively.
+* In the original, automatic Load after death kept the world in color.
+  Cancelling opened tinted Pause. In `r893` the female Khajiit hit a
+  skeleton mismatch on death. After `e90f19d741`, `r895` reloaded and
+  saved alive. With the automatic Load presentation in `4e005772f4`,
+  `r898` repeated the death, cancellation, second Load and save. The
+  world sample at (28,188)–(145,758) measured 0 tint on automatic Load
+  and 1 on Pause, manual Load and confirmation.
+* From the pc54 exterior checkpoint, `r892` defeated the second mud crab
+  and saved. A slaughterfish (06C64F) remained in combat. Travel was
+  still blocked. `r897` loaded that save and reproduced the refusal to
+  wait. It exhausted the approach time before reaching the fish.
+
 ## Quest history, movement and prompt checks
 
 * At `eafbe2266b`, `broad780` on pc55 matched both unfiltered inventories
