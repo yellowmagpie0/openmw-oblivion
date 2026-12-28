@@ -740,6 +740,15 @@ namespace Oblivion
             if (const auto success = words.book(0x73a69, "Successful"); !success.empty())
                 result.emplace("Interface:SaveSuccessful",
                     menu.string("_save") + " " + Misc::StringUtils::lowerCase(success) + ".");
+            // The load instructions name the object, and the script
+            // source supplies the past tense absent from the menus.
+            if (const auto* script = words.record<ESM4::Script>(0x3da56))
+            {
+                const auto object = Ui::recordWord(menu.string("_loadmenuinstructions"), "Save game");
+                const auto deleted = Ui::recordWord(script->mScript.scriptSource, "deleted");
+                if (!object.empty() && !deleted.empty())
+                    result.emplace("Interface:SaveDeleted", object + " " + Misc::StringUtils::lowerCase(deleted) + ".");
+            }
             result.emplace("Interface:Push", Misc::StringUtils::lowerCase(words.reply(0x2508c, "push")));
             // The title XML supplies individual commands. sContinueText is
             // the separate post-defeat prompt, not the title question.

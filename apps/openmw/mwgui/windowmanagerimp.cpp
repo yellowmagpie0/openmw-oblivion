@@ -870,9 +870,10 @@ namespace MWGui
             && current->second.mWindows.size() == 1 && dynamic_cast<GameWindow*>(current->second.mWindows.front());
         const auto* message
             = mRuntime->mMessageBoxManager ? mRuntime->mMessageBoxManager->getInteractiveMessageBox() : nullptr;
-        // Quest and pause menus replace the status bars. Short notices
-        // still use the upper left corner until returning to the title.
-        const bool hideMessages = mRuntime->mShowingBlockingModal || mainmenucover;
+        // Clear removes gameplay notices when returning to the title.
+        // The title's Load page still needs short notices for deletion.
+        const bool hideMessages = mRuntime->mShowingBlockingModal
+            || (mainmenucover && state != MWBase::StateManager::State_NoGame);
         const bool hideHud = mMenuAssets && (mRuntime->mShowingBlockingModal || containsMode(GM_MainMenu)
             || (message && message->isNotification() && getMode() == GM_None));
         mRuntime->mHud->setVisible(mRuntime->mHudEnabled && !loading && !standaloneWindow && !hideHud);

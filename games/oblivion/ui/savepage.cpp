@@ -238,6 +238,9 @@ namespace Oblivion::Ui
                 populate();
                 redraw();
                 selectRow(mSelected);
+                const auto windows = Environment::get().getWindowManager();
+                if (const auto message = windows->getGameSettingString("Interface:SaveDeleted", {}); !message.empty())
+                    windows->messageBox(message);
             }
 
             void activate(int index) override
