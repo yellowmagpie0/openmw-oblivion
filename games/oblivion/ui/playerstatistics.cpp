@@ -28,6 +28,43 @@ namespace Oblivion::Ui
                 return {};
             return first + ' ' + second;
         }
+
+        auto skillRanks(const RecordLabels& text)
+        {
+            return std::array{ text.hint(0x6ab1c, "Novice"), text.reply(0x1badc, "Apprentice"),
+                text.reply(0x1bada, "Journeyman"), text.hint(0x6ab1a, "Expert"), text.hint(0x6ab1b, "Master") };
+        }
+
+        int skillRank(const CharacterSkill& skill)
+        {
+            return std::clamp(skill.mBase, 0, 100) / 25;
+        }
+    }
+
+    std::vector<CharacterSkill> statsSkills(MWWorld::World& world, const MWGui::MenuView& menu)
+    {
+        const auto& store = world.getStore();
+        const RecordLabels text{ store };
+        const auto ranks = skillRanks(text);
+        auto attribute = textSetting(store, "sGoverningAttribute");
+        if (attribute.empty())
+        {
+            attribute = menu.string("_attribute");
+            if (const auto word = text.reply(0x37833, "Governing"); !word.empty())
+                attribute = together(word, attribute);
+        }
+        const auto level = menu.string("_level");
+        auto skills = characterSkills(world);
+        for (auto& skill : skills)
+        {
+            const auto name = menu.string("_" + std::string(sAttributeNames.at(skill.mGoverningAttribute)));
+            if (!attribute.empty() && !name.empty())
+                skill.mDescription += "\n\n" + together(attribute, name);
+            const auto& rank = ranks[skillRank(skill)];
+            if (!level.empty() && !rank.empty())
+                skill.mDescription += "\n\n" + level + ": " + rank;
+        }
+        return skills;
     }
 
     std::string crimeMessage(const MWWorld::ESMStore& store, int bounty)
@@ -137,11 +174,10 @@ namespace Oblivion::Ui
 
         constexpr std::array settings{ "sMiscNoviceSkills", "sMiscApprenticeSkills", "sMiscJourneymanSkills",
             "sMiscExpertSkills", "sMiscMasterSkills" };
-        const std::array ranks{ text.hint(0x6ab1c, "Novice"), text.reply(0x1badc, "Apprentice"),
-            text.reply(0x1bada, "Journeyman"), text.hint(0x6ab1a, "Expert"), text.hint(0x6ab1b, "Master") };
+        const auto ranks = skillRanks(text);
         std::array<int, settings.size()> totals{};
         for (const auto& row : characterSkills(world))
-            ++totals[std::clamp(row.mBase, 0, 100) / 25];
+            ++totals[skillRank(row)];
         for (std::size_t i = 0; i < totals.size(); ++i)
             add(settings[i], totals[i], together(ranks[i], menu.string("_skills")));
         return rows;

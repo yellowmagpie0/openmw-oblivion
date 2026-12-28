@@ -611,6 +611,10 @@ def build_focus_scenario(profile: str) -> dict:
             map_zoom("equal", 25, "local-again")
         for tab in range(2, 6):
             capture({"type": "key", "value": "Right"}, f"{page}-{tab}")
+            if page == "stats" and tab == 3:
+                capture({"type": "mouse_move_absolute", "x": round(224 * zoom), "y": round(403 * zoom)},
+                        "skill-info")
+                actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
             if page == "map" and tab == 2:
                 map_zoom("equal", 47, "atlas-near")
                 map_zoom("minus", 50, "atlas-far")
@@ -887,6 +891,28 @@ def _check_skill_icons(crop):
     return coverage
 
 
+def _check_skill_info(crop):
+    # Blade in the starting class has a wrapped description followed by
+    # two separately spaced lines for governing attribute and mastery.
+    text = crop("skill-info", (775, 395, 940, 650))
+    pixels = text.load()
+    strokes = []
+    for y in range(text.height):
+        ink = 0
+        for x in range(text.width):
+            r, g, _ = pixels[x, y]
+            ink += 105 <= r < 152 and 43 <= g < 105 and r > g + 42
+        if ink > .10 * text.width:
+            strokes.append(y)
+    # Ignore isolated border pixels. The gap between paragraphs is at
+    # least one line, unlike the gap between wrapped lines.
+    lines = [a for a, b in zip(strokes, strokes[1:]) if b == a + 1]
+    gaps = [b - a for a, b in zip(lines, lines[1:]) if b - a > .075 * text.height]
+    if len(gaps) < 2:
+        raise ValueError("Missing attribute or mastery in skill popup")
+    return gaps
+
+
 def _check_prison_atlas(crop):
     # Projecting the prison sewer exit onto the Tamriel map puts these
     # three travel markers southwest of the arrow at the initial XML zoom.
@@ -1161,6 +1187,7 @@ def inspect_focus(folder: Path, profile: str) -> dict:
 
     report["local-map"] = _check_local_map(crop)
     report["skill-icons"] = _check_skill_icons(crop)
+    report["skill-info"] = _check_skill_info(crop)
     report["prison-atlas"] = _check_prison_atlas(crop)
     # Both map pages show the cell. The journal replaces the cell name
     # with a separate heading for each of its three tabs.

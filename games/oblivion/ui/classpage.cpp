@@ -26,9 +26,6 @@ namespace Oblivion::Ui
         using namespace MWGui;
 
         constexpr std::array<std::string_view, 3> sSpecialization{ "_combat", "_magic", "_stealth" };
-        constexpr std::array<std::string_view, 8> sAttribute{
-            "strength", "intelligence", "willpower", "agility", "speed", "endurance", "personality", "luck"
-        };
 
         MWWorld::World& world()
         {
@@ -65,7 +62,7 @@ namespace Oblivion::Ui
                 for (std::size_t i = 0; i < data.mFavoredAttributes.size(); ++i)
                 {
                     const auto id = data.mFavoredAttributes[i];
-                    field(i + 9, id, mView->string("_" + std::string(sAttribute.at(id))));
+                    field(i + 9, id, mView->string("_" + std::string(sAttributeNames.at(id))));
                 }
                 mView->set("ClassMenu", "user21", cls.mIcon);
                 redraw();
@@ -231,7 +228,7 @@ namespace Oblivion::Ui
                 }
                 else if (mStep == 1)
                 {
-                    for (const auto name : sAttribute)
+                    for (const auto name : sAttributeNames)
                     {
                         const auto id = std::string(name);
                         options.push_back({ view.string("_" + id), textSetting(store, "sAttributeDesc" + id),

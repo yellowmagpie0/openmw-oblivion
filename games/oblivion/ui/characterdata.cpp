@@ -185,6 +185,7 @@ namespace Oblivion::Ui
             auto& row = result.emplace_back();
             row.mId = *definition.mIndex;
             row.mSpecialization = definition.mData->mSpecialization;
+            row.mGoverningAttribute = definition.mData->mGoverningAttribute;
             const auto index = ESM4::AV::skillIndex(row.mId);
             row.mName = skillLabel(store, definition);
             for (const auto& sub : definition.mSubRecords)

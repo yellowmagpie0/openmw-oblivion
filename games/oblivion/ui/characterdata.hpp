@@ -27,6 +27,10 @@ namespace Oblivion::Ui
     std::string recordText(const ESM4::RawSubRecord& sub);
     std::string specializationIcon(unsigned specialization);
 
+    inline constexpr std::array<std::string_view, ESM4::AV::AttributeCount> sAttributeNames{
+        "strength", "intelligence", "willpower", "agility", "speed", "endurance", "personality", "luck"
+    };
+
     struct CharacterField
     {
         std::string mName;
@@ -41,6 +45,7 @@ namespace Oblivion::Ui
     {
         unsigned mId = 0;
         unsigned mSpecialization = 0;
+        unsigned mGoverningAttribute = 0;
         int mValue = 0;
         int mBase = 0;
         float mExperience = 0;

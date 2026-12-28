@@ -22,9 +22,6 @@ namespace Oblivion::Ui
 {
     namespace
     {
-        constexpr std::array<std::string_view, 8> sAttributes{
-            "strength", "intelligence", "willpower", "agility", "speed", "endurance", "personality", "luck"
-        };
         constexpr std::array<std::string_view, 7> sSummary{
             "race", "birthsign", "class", "level", "health", "magica", "fatigue"
         };
@@ -46,7 +43,7 @@ namespace Oblivion::Ui
         class StatsPage final : public ListPanel
         {
             std::array<CharacterField, sSummary.size()> mSummary;
-            std::array<CharacterField, sAttributes.size()> mAttributes;
+            std::array<CharacterField, sAttributeNames.size()> mAttributes;
             std::vector<CharacterSkill> mSkills;
             std::vector<FactionRank> mFactions;
             PlayerStatistics mMisc;
@@ -88,9 +85,9 @@ namespace Oblivion::Ui
             void attributes(MWWorld::World& world)
             {
                 const auto* combat = MWMechanics::combatService(world);
-                for (std::size_t i = 0; i < sAttributes.size(); ++i)
+                for (std::size_t i = 0; i < sAttributeNames.size(); ++i)
                 {
-                    const auto name = std::string(sAttributes[i]);
+                    const auto name = std::string(sAttributeNames[i]);
                     mAttributes[i] = { mView->string("_" + name), textSetting(world.getStore(), "sAttributeDesc" + name),
                         "menus/stats/stat_pop_icon_" + name + ".dds" };
                     mView->set("stat_p2", "user" + std::to_string(i + 1), combat ? combat->getPlayerIntegerValue(i) : 0);
@@ -113,11 +110,11 @@ namespace Oblivion::Ui
                     case 2:
                         attributes(world);
                         useList(0, {}, {});
-                        mCount = sAttributes.size();
+                        mCount = sAttributeNames.size();
                         break;
                     case 3:
                         summary(world);
-                        mSkills = characterSkills(world);
+                        mSkills = statsSkills(world, *mView);
                         mMajors = std::ranges::count_if(mSkills, &CharacterSkill::mMajor);
                         mView->set("stat_p3", "user3", mMajors);
                         mView->set("stat_p3", "user4", mMajors ? 1 : 2);
@@ -177,7 +174,7 @@ namespace Oblivion::Ui
             {
                 if (mTab == 1)
                     return "stat_p1_" + std::string(sSummary[i]) + "_layout";
-                return "stat_p2_" + std::string(sAttributes[i]) + "_layout";
+                return "stat_p2_" + std::string(sAttributeNames[i]) + "_layout";
             }
 
             void hover(int index) override
@@ -229,7 +226,7 @@ namespace Oblivion::Ui
                 makeTabs("stat_tabs_p", 5);
                 for (mTab = 1; mTab <= 2; ++mTab)
                 {
-                    const int count = mTab == 1 ? sSummary.size() : sAttributes.size();
+                    const int count = mTab == 1 ? sSummary.size() : sAttributeNames.size();
                     for (int i = 0; i < count; ++i)
                     {
                         auto* button = bind(fixedTile(i), [this, i] { hover(i); }, [this, i] {
