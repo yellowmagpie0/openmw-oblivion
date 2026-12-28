@@ -3,6 +3,7 @@
 #include <apps/openmw/mwgui/mode.hpp>
 
 #include <osg/Vec3f>
+#include <cstddef>
 
 namespace Oblivion::Ui
 {
@@ -42,8 +43,12 @@ namespace Oblivion::Ui
         }
     }
 
-    constexpr bool pauseOverChoice(MWGui::GuiMode mode)
+    constexpr bool pauseOverChoice(MWGui::GuiMode mode, std::size_t buttons)
     {
+        if (mode == MWGui::GM_SpellBuying)
+            return buttons == 1;
+        if (buttons != 2)
+            return false;
         switch (mode)
         {
             case MWGui::GM_Race:

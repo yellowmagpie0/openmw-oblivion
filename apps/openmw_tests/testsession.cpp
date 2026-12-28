@@ -66,9 +66,12 @@ TEST(GameSession, MenuAssetsFollowLoadedContent)
     ASSERT_NE(assets->mPauseOverChoice, nullptr);
     for (const auto mode : { MWGui::GM_Race, MWGui::GM_Birth, MWGui::GM_Class, MWGui::GM_ClassPick,
              MWGui::GM_ClassCreate, MWGui::GM_ClassGenerate, MWGui::GM_Review })
-        EXPECT_TRUE(assets->mPauseOverChoice(mode));
+        EXPECT_TRUE(assets->mPauseOverChoice(mode, 2));
+    EXPECT_TRUE(assets->mPauseOverChoice(MWGui::GM_SpellBuying, 1));
+    EXPECT_FALSE(assets->mPauseOverChoice(MWGui::GM_SpellBuying, 2));
+    EXPECT_FALSE(assets->mPauseOverChoice(MWGui::GM_Class, 1));
     for (const auto mode : { MWGui::GM_None, MWGui::GM_MainMenu, MWGui::GM_Inventory, MWGui::GM_Barter })
-        EXPECT_FALSE(assets->mPauseOverChoice(mode));
+        EXPECT_FALSE(assets->mPauseOverChoice(mode, 2));
 }
 
 TEST(GameSession, SharedMusicFilesDoNotSelectGameRules)

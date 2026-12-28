@@ -135,9 +135,7 @@ namespace Oblivion::Ui
                 if (entry.mOffer.mPrice > mGold)
                 {
                     playMenuResponse(mPtr, "BarterFail", true);
-                    Environment::get().getWindowManager()->messageBox(
-                        std::format("{} / {}", currency(store, mGold), currency(store, entry.mOffer.mPrice)),
-                        ShowInDialogueMode_Never);
+                    insufficientGold(store, mGold, entry.mOffer.mPrice, mView->string("_ok"));
                     return;
                 }
                 mPending = entry.mOffer;

@@ -183,9 +183,7 @@ namespace Oblivion::Ui
                 {
                     mPending.clear();
                     if (price > mFunds)
-                        Environment::get().getWindowManager()->messageBox(
-                            std::format("{} / {}", currency(store, mFunds), currency(store, price)),
-                            ShowInDialogueMode_Never);
+                        insufficientGold(store, mFunds, price);
                     return;
                 }
                 confirmService(std::format("{}\n{}?", name, currency(store, price)), this, &EquipmentService::apply);

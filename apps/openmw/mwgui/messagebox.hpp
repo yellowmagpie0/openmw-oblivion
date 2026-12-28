@@ -49,7 +49,7 @@ namespace MWGui
         void suspendPrompt();
         bool resumePrompt();
         bool promptPaused() const { return mPausedPrompt != nullptr; }
-        bool confirmingChoice() const;
+        bool hasPausablePrompt() const;
         MenuFactory menus() const { return mMenus; }
         ~MessageBoxManager();
         void onFrame(float frameDuration);
@@ -142,7 +142,7 @@ namespace MWGui
             const std::vector<std::string>& buttons, bool immediate, size_t defaultFocus,
             const GameNotification* notice = nullptr);
         bool isNotification() const { return mNotification; }
-        bool canPause() const { return mNotification || mCharacterChoice; }
+        bool canPause() const { return mNotification || mAllowPause; }
         bool keyPress(MyGUI::KeyCode key, bool repeat);
         void suspend();
         void resume();
@@ -155,7 +155,7 @@ namespace MWGui
         bool exit() override;
 
         bool mMarkedToDelete;
-        bool mCharacterChoice = false;
+        bool mAllowPause = false;
 
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& arg) override;
 

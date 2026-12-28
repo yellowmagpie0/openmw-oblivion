@@ -886,7 +886,7 @@ namespace MWGui
                     background = GM_None;
                 const auto tint = mMenuAssets->mMenuTint(background,
                     mRuntime->mShowingBlockingModal && !notice && !isInteractiveMessageBoxActive(), containsMode(GM_Dialogue),
-                    mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->confirmingChoice());
+                    mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->hasPausablePrompt());
                 const auto modeState = mRuntime->mGuiModeStates.find(background);
                 const auto* page = modeState != mRuntime->mGuiModeStates.end() && modeState->second.mWindows.size() == 1
                     ? dynamic_cast<const GameWindow*>(modeState->second.mWindows.front())
@@ -1073,8 +1073,8 @@ namespace MWGui
         std::string_view message, const std::vector<std::string>& buttons, bool block, int defaultFocus)
     {
         auto& boxes = *mRuntime->mMessageBoxManager;
-        const bool choice = block && buttons.size() == 2 && mMenuAssets && mMenuAssets->mPauseOverChoice
-            && mMenuAssets->mPauseOverChoice(getMode()) && !boxes.promptPaused();
+        const bool choice = block && mMenuAssets && mMenuAssets->mPauseOverChoice
+            && mMenuAssets->mPauseOverChoice(getMode(), buttons.size()) && !boxes.promptPaused();
         boxes.createInteractiveMessageBox(message, buttons, block, defaultFocus, choice);
         updateVisible();
 
@@ -3204,7 +3204,7 @@ namespace MWGui
         // then dismiss only the topmost level of the pause menu.
         if (getMode() == GM_MainMenu && key == MyGUI::KeyCode::Escape
             && (mRuntime->mShowingBlockingModal
-                || (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->confirmingChoice())))
+                || (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->hasPausablePrompt())))
         {
             if (!repeat)
             {

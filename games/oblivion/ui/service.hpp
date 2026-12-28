@@ -48,6 +48,18 @@ namespace Oblivion::Ui
             menu.string(label), price);
     }
 
+    inline void insufficientGold(const MWWorld::ESMStore& store, int funds, int price, std::string_view ok = {})
+    {
+        const auto windows = MWBase::Environment::get().getWindowManager();
+        std::string message(windows->getGameSettingString("Interface:NotEnoughGold", {}));
+        if (message.empty())
+            message = std::format("{} / {}", currency(store, funds), currency(store, price));
+        if (ok.empty())
+            windows->messageBox(message, MWGui::ShowInDialogueMode_Never);
+        else
+            windows->interactiveMessageBox(message, { std::string(ok) }, true, 0);
+    }
+
     template <class Service>
     void confirmService(std::string message, Service* service, void (Service::*accept)())
     {

@@ -58,6 +58,6 @@ namespace MWGui
         // Escape suspends these pages behind Pause. Their exit buttons and
         // normal inventory bindings still close the underlying menu.
         bool (*mPauseOverMenu)(GuiMode) = nullptr;
-        bool (*mPauseOverChoice)(GuiMode) = nullptr;
+        bool (*mPauseOverChoice)(GuiMode, std::size_t buttons) = nullptr;
     };
 }

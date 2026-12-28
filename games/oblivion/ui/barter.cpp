@@ -105,6 +105,19 @@ namespace Oblivion::Ui
                     return;
                 const auto order = std::exchange(mOrder, {});
                 mRefresh = true;
+                // Item merchants ask for confirmation even if the player
+                // cannot afford the stack. Recheck gold on acceptance.
+                if (order.mBuying)
+                {
+                    const auto player = world().getPlayerPtr();
+                    const auto funds = player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId);
+                    if (funds < order.mPrice)
+                    {
+                        playMenuResponse(mMerchant, "BarterFail", true);
+                        insufficientGold(world().getStore(), funds, order.mPrice);
+                        return;
+                    }
+                }
                 const bool completed = Game::tradeMerchantItem(world(), mMerchant, order.mItem, order.mCount,
                     order.mPrice, order.mBuying, mPosition);
                 if (!isVisible() || mMerchant.isEmpty())
@@ -126,13 +139,11 @@ namespace Oblivion::Ui
                 const auto& item = mOrder.mItem;
                 mOrder.mPrice = mTerms->totalPrice(MWWorld::oblivionTradeValue(world(), item, mOrder.mBuying),
                     mOrder.mCount, mOrder.mBuying, mPosition);
-                const auto player = world().getPlayerPtr();
-                const auto funds = player.getClass().getContainerStore(player).count(MWWorld::ContainerStore::sGoldId);
-                if (mOrder.mPrice <= 0 || (mOrder.mBuying && funds < mOrder.mPrice))
+                if (mOrder.mPrice <= 0)
                 {
                     playMenuResponse(mMerchant, "BarterFail", true);
                     Environment::get().getWindowManager()->messageBox(std::format("{} / {}",
-                        currency(world().getStore(), mOrder.mBuying ? funds : mTerms->mBudget),
+                        currency(world().getStore(), mTerms->mBudget),
                         currency(world().getStore(), mOrder.mPrice)), ShowInDialogueMode_Never);
                     return;
                 }

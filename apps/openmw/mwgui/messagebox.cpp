@@ -219,10 +219,10 @@ namespace MWGui
         return true;
     }
 
-    bool MessageBoxManager::confirmingChoice() const
+    bool MessageBoxManager::hasPausablePrompt() const
     {
-        return (mPausedPrompt && mPausedPrompt->mCharacterChoice)
-            || (mInterMessageBoxe && mInterMessageBoxe->mCharacterChoice);
+        return (mPausedPrompt && mPausedPrompt->mAllowPause)
+            || (mInterMessageBoxe && mInterMessageBoxe->mAllowPause);
     }
 
     void MessageBoxManager::suspendPrompt()
@@ -257,7 +257,7 @@ namespace MWGui
 
         mInterMessageBoxe
             = std::make_unique<InteractiveMessageBox>(*this, std::string{ message }, buttons, immediate, defaultFocus);
-        mInterMessageBoxe->mCharacterChoice = choice;
+        mInterMessageBoxe->mAllowPause = choice;
         mLastButtonPressed = -1;
 
         return true;
@@ -812,9 +812,11 @@ namespace MWGui
                     exit();
                 return true;
             case MyGUI::KeyCode::Backspace:
-                if (!mCharacterChoice)
+                if (!mAllowPause)
                     return false;
-                if (!repeat)
+                if (!repeat && mButtons.size() == 1)
+                    buttonActivated(mButtons.front());
+                else if (!repeat)
                     exit();
                 return true;
             case MyGUI::KeyCode::Home: next = 0; break;
