@@ -2,6 +2,8 @@
 
 #include "panel.hpp"
 
+#include <apps/openmw/mwbase/environment.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/gamedialog.hpp>
 #include <MyGUI_RenderManager.h>
 #include <SDL_gamecontroller.h>
@@ -36,11 +38,32 @@ namespace Oblivion::Ui
 
         bool keyPress(MyGUI::KeyCode code, bool repeat) override
         {
-            return mPanel->key(code, repeat);
+            if (mPanel->key(code, repeat))
+                return true;
+            if (!this->mPauseOverDialog)
+                return false;
+            if (code == MyGUI::KeyCode::Escape)
+            {
+                if (!repeat)
+                    MWBase::Environment::get().getWindowManager()->pushGuiMode(MWGui::GM_MainMenu);
+                return true;
+            }
+            if (code == MyGUI::KeyCode::Backspace)
+            {
+                if (!repeat && this->exit())
+                    this->setVisible(false);
+                return true;
+            }
+            return false;
         }
 
         bool onControllerButtonEvent(const SDL_ControllerButtonEvent& event) override
         {
+            if (this->mPauseOverDialog && event.button == SDL_CONTROLLER_BUTTON_START)
+            {
+                MWBase::Environment::get().getWindowManager()->pushGuiMode(MWGui::GM_MainMenu);
+                return true;
+            }
             if (event.button == SDL_CONTROLLER_BUTTON_B)
             {
                 if (this->exit())

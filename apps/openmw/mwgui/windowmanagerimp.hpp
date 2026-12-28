@@ -485,9 +485,10 @@ namespace MWGui
             GuiModeState() {}
 
             void update(bool visible);
-            void suspend();
+            void suspend(WindowModal* dialog);
 
             std::vector<WindowBase*> mWindows;
+            WindowModal* mSuspendedDialog = nullptr;
             bool mSuspended = false;
         };
         struct ScheduledMessageBox

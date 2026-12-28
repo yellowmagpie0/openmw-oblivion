@@ -5,6 +5,7 @@
 #include <chrono>
 #include <filesystem>
 #include <thread>
+#include <utility>
 
 #include <osgViewer/Viewer>
 
@@ -1895,7 +1896,6 @@ namespace MWGui
             if (!mRuntime->mGuiModes.empty())
             {
                 const auto previous = mRuntime->mGuiModes.back();
-                mRuntime->mKeyboardNavigation->saveFocus(previous);
                 auto& state = mRuntime->mGuiModeStates[previous];
                 const bool reading = mRuntime->mPlayerMenu && (mode == GM_Book || mode == GM_Scroll)
                     && (previous == GM_Inventory || previous == GM_Journal);
@@ -1905,9 +1905,18 @@ namespace MWGui
                     && ((mMenuAssets->mPauseOverMenu && mMenuAssets->mPauseOverMenu(previous))
                         || (mRuntime->mMessageBoxManager && mRuntime->mMessageBoxManager->notificationPaused()));
                 if (reading || paused)
-                    state.suspend();
+                {
+                    auto* dialog = paused && !mRuntime->mCurrentModals.empty()
+                        ? dynamic_cast<GameDialog*>(mRuntime->mCurrentModals.back())
+                        : nullptr;
+                    state.suspend(dialog && dialog->mPauseOverDialog ? dialog : nullptr);
+                    mRuntime->mKeyboardNavigation->saveFocus(previous);
+                }
                 else
+                {
+                    mRuntime->mKeyboardNavigation->saveFocus(previous);
                     state.update(false);
+                }
             }
             mRuntime->mGuiModes.push_back(mode);
 
@@ -1995,7 +2004,8 @@ namespace MWGui
         {
             const GuiMode mode = mRuntime->mGuiModes.back();
             mRuntime->mGuiModeStates[mode].update(true);
-            mRuntime->mKeyboardNavigation->restoreFocus(mode);
+            if (mRuntime->mCurrentModals.empty() || !mMenuAssets)
+                mRuntime->mKeyboardNavigation->restoreFocus(mode);
         }
 
         updateVisible();
@@ -2766,6 +2776,22 @@ namespace MWGui
         if (!mRuntime)
             return;
 
+        // A script can close an editor while its owner is under Pause.
+        // It already gave up modal input when suspended.
+        if (mMenuAssets)
+        {
+            for (auto& [mode, state] : mRuntime->mGuiModeStates)
+            {
+                if (state.mSuspendedDialog == input)
+                {
+                    state.mSuspendedDialog = nullptr;
+                    MyGUI::LayerManager::getInstance().attachToLayerNode("Modal", input->mMainWidget);
+                    input->mMainWidget->setEnabledSilent(true);
+                    return;
+                }
+            }
+        }
+
         if (!mRuntime->mCurrentModals.empty())
         {
             if (input == mRuntime->mCurrentModals.back())
@@ -3241,8 +3267,17 @@ namespace MWGui
         return MyGUI::InputManager::getInstance().injectKeyRelease(key);
     }
 
-    void WindowManager::GuiModeState::suspend()
+    void WindowManager::GuiModeState::suspend(WindowModal* dialog)
     {
+        if (dialog)
+        {
+            // Running the editor's onClose would discard the draft and its
+            // completion callback. Only detach it from the modal input stack.
+            dialog->WindowModal::onClose();
+            dialog->mMainWidget->setEnabledSilent(false);
+            MyGUI::LayerManager::getInstance().attachToLayerNode("Windows", dialog->mMainWidget);
+            mSuspendedDialog = dialog;
+        }
         // Keep the current list, focus and model alive without sending input
         // through the pause screen or running the trade/loot close actions.
         for (const auto& window : mWindows)
@@ -3257,6 +3292,14 @@ namespace MWGui
             mSuspended = false;
             for (const auto& window : mWindows)
                 window->mMainWidget->setEnabledSilent(true);
+            if (auto* dialog = std::exchange(mSuspendedDialog, nullptr))
+            {
+                MyGUI::LayerManager::getInstance().attachToLayerNode("Modal", dialog->mMainWidget);
+                dialog->mMainWidget->setEnabledSilent(true);
+                dialog->WindowModal::onOpen();
+                if (!visible)
+                    dialog->setVisible(false);
+            }
             if (visible)
                 return;
         }

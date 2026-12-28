@@ -28,6 +28,7 @@ namespace Oblivion::Ui
         public:
             explicit QuantityDialog(MWGui::MenuFactory menus)
             {
+                mPauseOverDialog = true;
                 mPanel = std::make_unique<NumberPanel>(*mMainWidget, menus, "menus/quantity_menu.xml", "quantity",
                     "okay", [this] { accept(); }, [this] { setVisible(false); });
             }
@@ -60,15 +61,16 @@ namespace Oblivion::Ui
                     mEnteringDigits = next > 0;
                     return true;
                 }
-                if (key == Key::Backspace)
+                if (key == Key::Backspace && mEnteringDigits)
                 {
                     const int next = selector().value() / 10;
                     setCount(next);
                     mEnteringDigits = next > 0;
                     return true;
                 }
-                mEnteringDigits = false;
-                return mPanel->key(key, repeat);
+                if (key != Key::Escape)
+                    mEnteringDigits = false;
+                return BasicPanelDialog::keyPress(key, repeat);
             }
         };
     }

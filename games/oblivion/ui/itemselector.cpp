@@ -171,7 +171,7 @@ namespace Oblivion::Ui
 
             bool key(MyGUI::KeyCode key, bool repeat) override
             {
-                if (key == MyGUI::KeyCode::Delete || key == MyGUI::KeyCode::Backspace)
+                if (key == MyGUI::KeyCode::Delete)
                 {
                     if (!repeat)
                         remove();
@@ -201,6 +201,7 @@ namespace Oblivion::Ui
 
     ItemSelector::ItemSelector(MWGui::MenuFactory menus)
     {
+        mPauseOverDialog = true;
         mPanel = std::make_unique<SelectorPage>(*mMainWidget, menus, [this](MWWorld::Ptr item) {
             auto selected = std::exchange(mSelect, {});
             setVisible(false);

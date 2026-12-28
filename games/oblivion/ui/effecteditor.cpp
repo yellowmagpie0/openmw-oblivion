@@ -283,6 +283,7 @@ namespace Oblivion::Ui
 
     EffectEditor::EffectEditor(MWGui::MenuFactory menus)
     {
+        mPauseOverDialog = true;
         mPanel = std::make_unique<EditorPage>(*mMainWidget, menus, [this](std::optional<Effect> effect) {
             auto apply = std::exchange(mApply, {});
             setVisible(false);

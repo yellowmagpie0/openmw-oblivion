@@ -247,6 +247,7 @@ namespace Oblivion::Ui
 
     HaggleDialog::HaggleDialog(MWGui::MenuFactory menus, std::function<void(int)> changed)
     {
+        mPauseOverDialog = true;
         mPanel = std::make_unique<Negotiation>(*mMainWidget, menus, [this, changed = std::move(changed)] {
             setVisible(false);
             changed(static_cast<Negotiation&>(*mPanel).value());
