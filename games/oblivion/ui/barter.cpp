@@ -46,10 +46,10 @@ namespace Oblivion::Ui
                 const RecordLabels labels{ Environment::get().getWorld()->getStore() };
                 mOfValue = Misc::StringUtils::lowerCase(labels.reply(0x7ac75, "of value"));
                 const int skill = static_cast<int>(std::clamp(terms.mMerchant.mMercantile, 0.f, 100.f));
-                const auto rank = labels.skillRanks()[skill / 25];
-                mView->set("negotiate_display_text", "string", name.empty() ? mView->string("_haggle") : std::string(name));
+                mView->set("negotiate_display_text", "string",
+                    name.empty() ? mView->string("_haggle") : std::string(name));
                 mView->set("negotiate_mercantile_text", "string",
-                    std::format("{} {}", mView->string("_mercantile"), rank.empty() ? std::to_string(skill) : rank));
+                    std::format("{} {}", mView->string("_mercantile"), serviceRank(labels.skillRanks(), skill)));
                 mView->set("negotiate_disposition_text", "string",
                     std::format("{} {:.0f}", mView->string("_disposition"), mTerms.mDisposition));
                 range(0, ESM4::BarterTerms::MaxHaggle, position);

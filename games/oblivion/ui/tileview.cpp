@@ -409,6 +409,12 @@ namespace Oblivion::Ui
                     text->setCaption(MyGUI::TextIterator::toTagsString(split));
                     size = text->getTextSize();
                 }
+                // The training summary stacks five captions by their measured
+                // height. Include the leading between rows in that advance.
+                const auto name = TileMenu::name(tile);
+                if (TileMenu::name(mMenu.root()) == "trainingmenu" && (name == "trainer_level_text"
+                        || name == "player_level_text" || name == "times_trained_text" || name == "cost_text"))
+                    return { size.width / mScale, size.height / mScale + 10 };
                 return { size.width / mScale, size.height / mScale };
             }
 

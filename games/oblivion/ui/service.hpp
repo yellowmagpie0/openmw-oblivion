@@ -14,11 +14,17 @@
 
 namespace Oblivion::Ui
 {
-    inline std::string currency(const MWWorld::ESMStore& store, int amount)
+    inline std::string_view currencyName(const MWWorld::ESMStore& store)
     {
         const auto key = store.findEsm4FormKey("Gold001");
         const auto* gold = key ? store.search<ESM4::MiscItem>(*key) : nullptr;
-        return gold ? std::format("{} {}", amount, gold->mFullName) : std::to_string(amount);
+        return gold ? std::string_view(gold->mFullName) : std::string_view{};
+    }
+
+    inline std::string currency(const MWWorld::ESMStore& store, int amount)
+    {
+        const auto name = currencyName(store);
+        return name.empty() ? std::to_string(amount) : std::format("{} {}", amount, name);
     }
 
     enum class Offer { Buy, Sell, Spell };

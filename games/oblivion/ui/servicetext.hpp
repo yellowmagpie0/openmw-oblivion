@@ -1,11 +1,19 @@
 #pragma once
 
+#include <algorithm>
+#include <array>
 #include <format>
 #include <string>
 #include <string_view>
 
 namespace Oblivion::Ui
 {
+    inline std::string serviceRank(const std::array<std::string, 5>& names, int skill)
+    {
+        const auto& name = names[std::clamp(skill, 0, 100) / 25];
+        return name.empty() ? std::to_string(skill) : name;
+    }
+
     inline std::string tradeRate(std::string_view label, int percentage, std::string_view suffix)
     {
         if (suffix.empty())

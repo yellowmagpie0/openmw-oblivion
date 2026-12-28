@@ -15,6 +15,19 @@
 
 namespace
 {
+    TEST(OblivionUi, ServiceRanksUseTrainingCeilingsAndPlayerSkillThresholds)
+    {
+        using Oblivion::Ui::serviceRank;
+        const std::array<std::string, 5> ranks{ "Novice", "Apprentice", "Journeyman", "Expert", "Master" };
+        EXPECT_EQ(serviceRank(ranks, 24), "Novice");
+        EXPECT_EQ(serviceRank(ranks, 25), "Apprentice");
+        EXPECT_EQ(serviceRank(ranks, 40), "Apprentice");
+        EXPECT_EQ(serviceRank(ranks, 70), "Journeyman");
+        EXPECT_EQ(serviceRank(ranks, 75), "Expert");
+        EXPECT_EQ(serviceRank(ranks, 100), "Master");
+        EXPECT_EQ(serviceRank({}, 70), "70");
+    }
+
     TEST(OblivionUi, HaggleRatesRetainPercentagesWithoutAnAvailableSuffix)
     {
         using Oblivion::Ui::tradeRate;

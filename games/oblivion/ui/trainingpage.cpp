@@ -48,15 +48,20 @@ namespace Oblivion::Ui
                 mView->set("skill_name_text", "string", skill->mName);
                 mView->set("skill_picture", "filename", skill->mIcon);
                 mView->set("skill_text", "string", skill->mDescription);
-                const auto value = [&](std::string_view tile, std::string_view label, int number) {
-                    mView->set(tile, "string", std::format("{} {}", mView->string(label), number));
+                const auto& store = world().getStore();
+                const auto ranks = RecordLabels{ store }.skillRanks();
+                const auto rank = [&](std::string_view tile, std::string_view label, int number) {
+                    mView->set(tile, "string", std::format("{} {}", mView->string(label), serviceRank(ranks, number)));
                 };
-                value("trainer_level_text", "_trainerskill", offer.mMaximum);
-                value("player_level_text", "_playerskill", offer.mBase);
-                value("cost_text", "_cost", offer.price());
+                rank("trainer_level_text", "_trainerskill", offer.mMaximum);
+                rank("player_level_text", "_playerskill", offer.mBase);
+                mView->set("cost_text", "string", std::format("{} {}", mView->string("_cost"), offer.price()));
                 mView->set("times_trained_text", "string", std::format("{} {}/{}",
                     mView->string("_timestrained"), offer.mLessons, ESM4::LessonsPerLevel));
-                mView->set("trainingmenu", "user0", currency(world().getStore(), offer.mGold));
+                const auto your = recordWord(textSetting(store, "sMajorSkills"), "Your");
+                const auto gold = currencyName(store);
+                mView->set("trainingmenu", "user0", your.empty() || gold.empty() ? currency(store, offer.mGold)
+                    : std::format("{} {}: {}", your, gold, offer.mGold));
                 mView->set("train_button_train", "user1", offer.available() ? 2 : 1);
                 // Use the warning colour on the specific limiting value.
                 // Some editions supply only a generic warning label here.
