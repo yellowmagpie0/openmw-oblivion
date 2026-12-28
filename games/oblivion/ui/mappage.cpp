@@ -56,7 +56,7 @@ namespace Oblivion::Ui
             auto program = shaders.getProgram(vertex, fragment);
             const auto channel = [&](const char* name) { return view.number("map_world_icon_text", name) / 255.f; };
             const osg::Vec3f ink(channel("red"), channel("green"), channel("blue"));
-            map.setTileRenderer([program, ink](osg::Texture2D& texture, osg::Texture2D* fog) {
+            map.setTileRenderer([program, ink](osg::Texture2D& texture, osg::Texture2D* fog, osg::Texture2D* objects) {
                 osg::ref_ptr<osg::StateSet> state = new osg::StateSet;
                 state->setAttributeAndModes(program, osg::StateAttribute::ON);
                 state->addUniform(new osg::Uniform("diffuseMap", 0));
@@ -64,6 +64,10 @@ namespace Oblivion::Ui
                 state->addUniform(new osg::Uniform("exploration", 1));
                 if (fog)
                     state->setTextureAttribute(1, fog);
+                state->addUniform(new osg::Uniform("useObjects", objects != nullptr));
+                state->addUniform(new osg::Uniform("objectsMap", 2));
+                if (objects)
+                    state->setTextureAttribute(2, objects);
                 state->addUniform(new osg::Uniform("ink", ink));
                 state->addUniform(new osg::Uniform("texel",
                     osg::Vec2f(1.f / texture.getTextureWidth(), 1.f / texture.getTextureHeight())));

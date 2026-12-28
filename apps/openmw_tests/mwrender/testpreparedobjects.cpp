@@ -4,6 +4,7 @@
 #include <components/esm3/readerscache.hpp>
 #include <components/esm3/loadcell.hpp>
 #include <components/esm4/loadcell.hpp>
+#include <components/esm4/loadwrld.hpp>
 #include <apps/openmw/mwrender/objects.hpp>
 #include <apps/openmw/mwrender/localmap.hpp>
 #include <apps/openmw/mwgui/localmapview.hpp>
@@ -124,6 +125,68 @@ namespace
         EXPECT_FLOAT_EQ(v, 1 - std::ldexp(1.f, -23));
     }
 
+    void initLocalMapGraphics(osg::Group* scene, osg::Group* root)
+    {
+        // Local-map cameras use the engine's process-wide shadow service.
+        static LocalMapGraphicsContext context;
+        static Shader::ShaderManager shaders;
+        shaders.setShaderPath(OPENMW_PROJECT_SOURCE_DIR "/files/shaders");
+        static SceneUtil::ShadowManager shadows(scene, root, MWRender::Mask_Static,
+            MWRender::Mask_Static, MWRender::Mask_Scene, Settings::shadows(), shaders);
+    }
+
+    TEST(LocalMapCoordinatesTest, ExteriorMapCachesObjectOutlinesSeparatelyAndExploresInWorldUnits)
+    {
+        osg::ref_ptr<osg::Group> root = new osg::Group;
+        osg::ref_ptr<osg::Group> scene = new osg::Group;
+        scene->setName("Scene Root");
+        scene->setInitialBound(osg::BoundingSphere(osg::Vec3(), 4096.f));
+        root->addChild(scene);
+        initLocalMapGraphics(scene, root);
+        MWWorld::ESMStore store;
+        ESM::ReadersCache readers;
+        MWBase::Environment environment;
+        environment.setESMStore(store);
+        ESM4::World space{};
+        space.mId = { 0x3c, 0 };
+        const auto parent = ESM::FormKey::content("Oblivion.esm", 0x3c);
+        store.getWritable<ESM4::World>().insertStatic(space, parent);
+        ESM4::Cell record{};
+        record.mId = ESM::RefId(ESM::FormId{ 0x5e3d, 0 });
+        record.mParent = ESM::RefId(space.mId);
+        record.mParentKey = parent;
+        record.mX = 11;
+        record.mY = 20;
+        MWWorld::CellStore cell{ MWWorld::Cell(record), store, readers };
+        cell.load();
+        MWRender::LocalMap map(root, 32);
+        map.addCell(&cell);
+        map.requestMap(&cell);
+        const auto terrain = map.getMapTexture(11, 20);
+        ASSERT_TRUE(terrain);
+        const auto children = root->getNumChildren();
+        EXPECT_FALSE(map.getExteriorObjects(12, 20));
+        const auto layer = map.getExteriorObjects(11, 20);
+        ASSERT_TRUE(layer);
+        EXPECT_NE(layer, terrain);
+        EXPECT_EQ(map.getExteriorObjects(11, 20), layer);
+        EXPECT_EQ(map.getMapTexture(11, 20), terrain);
+        EXPECT_EQ(root->getNumChildren(), children + 1);
+
+        float u, v;
+        int x, y;
+        osg::Vec3f direction;
+        map.updatePlayer({ 47073, 82958, 298 }, osg::Quat(), u, v, x, y, direction);
+        EXPECT_EQ(x, 11);
+        EXPECT_EQ(y, 20);
+        EXPECT_TRUE(map.isPositionExplored(u, v, x, y));
+        EXPECT_TRUE(map.isPositionExplored(u + .25f, v, x, y));
+        EXPECT_FALSE(map.isPositionExplored(u + .4f, v, x, y));
+        map.removeExteriorCell(x, y);
+        EXPECT_FALSE(map.getExteriorObjects(x, y));
+        EXPECT_FALSE(map.getMapTexture(x, y));
+    }
+
     TEST(LocalMapCoordinatesTest, ActualInteriorMapRetainsCoordinateRoundTripAndFogExploration)
     {
         osg::ref_ptr<osg::Group> root = new osg::Group;
@@ -139,16 +202,12 @@ namespace
         ESM::Cell record; record.blank(); record.mId = ESM::RefId::stringRefId("map arithmetic interior");
         record.mData.mFlags = ESM::Cell::Interior;
         MWWorld::CellStore cell{MWWorld::Cell(record), store, readers}; cell.load();
-        // Local-map cameras use the engine's process-wide shadow service.
-        static LocalMapGraphicsContext context;
-        static Shader::ShaderManager shaders;
-        shaders.setShaderPath(OPENMW_PROJECT_SOURCE_DIR "/files/shaders");
-        static SceneUtil::ShadowManager shadows(scene, root, MWRender::Mask_Static,
-            MWRender::Mask_Static, MWRender::Mask_Scene, Settings::shadows(), shaders);
+        initLocalMapGraphics(scene, root);
         MWRender::LocalMap map(root, 32);
         const auto baseChildren = root->getNumChildren();
         map.requestMap(&cell);
         ASSERT_TRUE(map.getMapTexture(0, 0));
+        EXPECT_FALSE(map.getExteriorObjects(0, 0));
         ASSERT_TRUE(map.getFogOfWarTexture(0, 0));
         float u, v; int x, y;
         map.worldToInteriorMapPosition({4294967296.f, 4294967296.f}, u, v, x, y);

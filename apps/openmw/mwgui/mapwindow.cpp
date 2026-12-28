@@ -835,7 +835,8 @@ namespace MWGui
                             if (!mask)
                                 continue;
                         }
-                        entry.mMapTexture = mTileRenderer(*texture, mask.get());
+                        auto objects = mLocalMapRender->getExteriorObjects(entry.mCellX, entry.mCellY);
+                        entry.mMapTexture = mTileRenderer(*texture, mask.get(), objects.get());
                     }
                     else
                         entry.mMapTexture = std::make_unique<MyGUIPlatform::OSGTexture>(texture);

@@ -62,6 +62,9 @@ namespace MWRender
 
         osg::ref_ptr<osg::Texture2D> getMapTexture(int x, int y);
 
+        // Optional layer for maps that draw object outlines over terrain.
+        osg::ref_ptr<osg::Texture2D> getExteriorObjects(int x, int y);
+
         osg::ref_ptr<osg::Texture2D> getFogOfWarTexture(int x, int y);
 
         /**
@@ -132,6 +135,7 @@ namespace MWRender
             std::uint8_t mLastRenderNeighbourFlags = 0;
             bool mHasFogState = false;
             osg::ref_ptr<osg::Texture2D> mMapTexture;
+            osg::ref_ptr<osg::Texture2D> mExteriorObjects;
             osg::ref_ptr<osg::Texture2D> mFogOfWarTexture;
             osg::ref_ptr<osg::Image> mFogOfWarImage;
         };

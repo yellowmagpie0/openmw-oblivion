@@ -129,13 +129,14 @@ namespace MWRender
     {
     public:
         LocalMapRenderToTexture(osg::Node* sceneRoot, int res, int mapWorldSize, float x, float y,
-            const osg::Vec3d& upVector, float zmin, float zmax);
+            const osg::Vec3d& upVector, float zmin, float zmax, bool objectsOnly = false);
 
         void setDefaults(osg::Camera* camera) override;
 
         osg::Node* mSceneRoot;
         osg::Matrix mProjectionMatrix;
         osg::Matrix mViewMatrix;
+        bool mObjectsOnly;
         bool mActive;
     };
 
@@ -313,6 +314,27 @@ namespace MWRender
             return found->second.mMapTexture;
     }
 
+    osg::ref_ptr<osg::Texture2D> LocalMap::getExteriorObjects(int x, int y)
+    {
+        if (mInterior)
+            return nullptr;
+        const auto found = mExteriorSegments.find({ x, y });
+        if (found == mExteriorSegments.end())
+            return nullptr;
+        auto& texture = found->second.mExteriorObjects;
+        if (!texture)
+        {
+            const auto& bound = mSceneRoot->getBound();
+            const float z = bound.center().z();
+            mLocalMapRTTs.emplace_back(new LocalMapRenderToTexture(mSceneRoot, mMapResolution, mMapWorldSize,
+                (x + .5f) * mMapWorldSize, (y + .5f) * mMapWorldSize, osg::Vec3d(0, 1, 0),
+                z - bound.radius(), z + bound.radius(), true));
+            mRoot->addChild(mLocalMapRTTs.back());
+            texture = static_cast<osg::Texture2D*>(mLocalMapRTTs.back()->getColorTexture(nullptr));
+        }
+        return texture;
+    }
+
     osg::ref_ptr<osg::Texture2D> LocalMap::getFogOfWarTexture(int x, int y)
     {
         if (mInterior)
@@ -346,6 +368,7 @@ namespace MWRender
     void LocalMap::requestExteriorMap(const MWWorld::CellStore* cell, MapSegment& segment)
     {
         mInterior = false;
+        segment.mExteriorObjects = nullptr;
 
         const int x = cell->getCell()->getGridX();
         const int y = cell->getCell()->getGridY();
@@ -622,7 +645,8 @@ namespace MWRender
         }
 
         // explore radius (squared)
-        const float exploreRadius = 0.17f * (sFogOfWarResolution - 1); // explore radius from 0 to sFogOfWarResolution-1
+        // Keep the explored distance constant across different cell sizes.
+        const float exploreRadius = 0.17f * (sFogOfWarResolution - 1) * (float(Constants::CellSizeInUnits) / mMapWorldSize);
         const float sqrExploreRadius = square(exploreRadius);
         const float exploreRadiusUV = exploreRadius / sFogOfWarResolution; // explore radius from 0 to 1 (UV space)
 
@@ -834,9 +858,10 @@ namespace MWRender
     }
 
     LocalMapRenderToTexture::LocalMapRenderToTexture(osg::Node* sceneRoot, int res, int mapWorldSize, float x, float y,
-        const osg::Vec3d& upVector, float zmin, float zmax)
+        const osg::Vec3d& upVector, float zmin, float zmax, bool objectsOnly)
         : RTTNode(res, res, 0, false, 0, StereoAwareness::Unaware_MultiViewShaders, shouldAddMSAAIntermediateTarget())
         , mSceneRoot(sceneRoot)
+        , mObjectsOnly(objectsOnly)
         , mActive(true)
     {
         setNodeMask(Mask_RenderToTexture);
@@ -869,9 +894,12 @@ namespace MWRender
         camera->setClearMask(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
         camera->setRenderOrder(osg::Camera::PRE_RENDER);
 
-        camera->setCullMask(Mask_Scene | Mask_SimpleWater | Mask_Terrain | Mask_Object | Mask_Static);
-        camera->setCullMaskLeft(Mask_Scene | Mask_SimpleWater | Mask_Terrain | Mask_Object | Mask_Static);
-        camera->setCullMaskRight(Mask_Scene | Mask_SimpleWater | Mask_Terrain | Mask_Object | Mask_Static);
+        unsigned int mask = Mask_Scene | Mask_Object | Mask_Static;
+        if (!mObjectsOnly)
+            mask |= Mask_SimpleWater | Mask_Terrain;
+        camera->setCullMask(mask);
+        camera->setCullMaskLeft(mask);
+        camera->setCullMaskRight(mask);
         camera->setNodeMask(Mask_RenderToTexture);
         camera->setProjectionMatrix(mProjectionMatrix);
         camera->setViewMatrix(mViewMatrix);
