@@ -40,6 +40,20 @@ def opening(parts):
     parts[8] = change(parts[8], "aim(rat.position+util.vector3(0,0,100))", "aim(ui.ratGoal(8,rat,distance))")
     parts[8] = change(parts[8], marker, marker + """
  print('UI stair rat '..(distance<=130 and 'strike' or distance<=220 and 'close' or 'advance'))""")
+    # Observe the menu itself and the original stack counts. A missing
+    # response to the key or a premature Take All must fail the replay.
+    parts[9] = change(parts[9], "local expected=nil", """local expected=nil
+local menus=require('openmw.interfaces').UI
+local original={}""")
+    parts[9] = change(parts[9], "expected[id]=inv:countOf(id)+entry[2]",
+                      "original[id]=inv:countOf(id) expected[id]=original[id]+entry[2]")
+    parts[9] = change(parts[9], "if not looted then", """if not looted then
+  local unchanged=true
+  for id,count in pairs(original) do if inv:countOf(id)~=count then unchanged=false end end
+  if unchanged and distance<90 then
+   if menus.getMode()==menus.MODE.Container then print('UI chest open')
+   elseif not menus.getMode() then print('UI chest closed') end
+  end""")
     # A character arriving at full health consumes the potion but cannot
     # gain health. Do not accept unchanged health for an injured character.
     potion = "if inv:countOf(core.getFormId('Oblivion.esm',0x9310))==0"

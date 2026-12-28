@@ -181,7 +181,13 @@ def opening(segment, a):
         if "Substructure chest in range" not in a[35]["pattern"]:
             raise ValueError("Unexpected Substructure chest recording")
         approach = repeat(a[35]["pattern"], [*a[28:33], hold("w", .48)], 90, 200, fresh=True)
-        return [*a[:34], approach, *a[37:70], sleep(1.4), snap("s9-chest"), button("x"), *a[70:]]
+        # Reopen the same chest in place. Do not advance to the next key
+        # unless the expected mode and all eight stack counts agree.
+        exercise = []
+        for value, state in (("space", "open"), ("a", "open"), ("Tab", "closed"),
+                             ("space", "open"), ("space", "closed"), ("space", "open")):
+            exercise.extend((key(value), sleep(.4), wait("UI chest " + state, 30, fresh=True)))
+        return [*a[:34], approach, *a[37:69], *exercise, sleep(1.), snap("s9-chest"), button("x"), *a[70:]]
     if segment == 10:
         # MQ01:34 queues the spell tab lesson for the next player menu.
         # It opens over inventory on this route and consumes the first A.

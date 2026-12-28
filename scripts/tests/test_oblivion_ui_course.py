@@ -228,6 +228,19 @@ class OblivionUiCourseTest(unittest.TestCase):
         self.assertEqual((step["type"], step["value"]), ("key_hold", "w"))
         self.assertLessEqual(step["seconds"], .5)
 
+    def test_chest_can_close_both_ways_before_controller_take_all(self):
+        actions = self.course_data["actions"]
+        start = next(i for i, a in enumerate(actions) if a.get("name") == "segment09-joined-first-chest-focused.png")
+        end = next(i for i, a in enumerate(actions) if "Substructure chest loot transferred" in a.get("pattern", ""))
+        steps = actions[start:end]
+        self.assertEqual([a["value"] for a in steps if a["type"] == "key"],
+                         ["space", "a", "Tab", "space", "space", "space"])
+        self.assertEqual([a["value"] for a in steps if a["type"] == "gamepad_button"], ["x"])
+        states = [a for a in steps if a["type"] == "wait_log"]
+        self.assertEqual([a["pattern"] for a in states], ["UI chest open", "UI chest open",
+                         "UI chest closed", "UI chest open", "UI chest closed", "UI chest open"])
+        self.assertTrue(all(a["after_start"] and a["abort_on_failure"] for a in states))
+
     def test_spell_tab_lesson_is_dismissed_before_equipping_the_chest_armor(self):
         actions = self.course_data["actions"]
         lesson = next(i for i, a in enumerate(actions) if a.get("name") == "s10-spell-tab-lesson.png")
