@@ -81,7 +81,7 @@ namespace Oblivion::Ui
                 if (index < 0 || index >= mCount)
                     return;
                 const auto& item = mOptions[mIndices[index]].mOption.mItem;
-                mPopup.show(*mView, "rep_background_general", rowName(index - mTop), mPopup.describe(item));
+                mPopup.showItem(*mView, "rep_background_general", rowName(index - mTop), item);
             }
 
             void leave() override { mPopup.hide(); }
