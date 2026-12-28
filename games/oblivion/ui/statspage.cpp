@@ -12,6 +12,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/player.hpp>
 #include <components/esm3/loadgmst.hpp>
+#include <components/vfs/manager.hpp>
 
 #include <MyGUI_RenderManager.h>
 #include <algorithm>
@@ -27,6 +28,20 @@ namespace Oblivion::Ui
         constexpr std::array<std::string_view, 7> sSummary{
             "race", "birthsign", "class", "level", "health", "magica", "fatigue"
         };
+
+        // SKIL points to the large, padded illustration used by the popup.
+        // The list has a separate square image alongside it in the archive.
+        std::string skillIcon(const VFS::Manager& vfs, const std::string& illustration)
+        {
+            auto icon = VFS::Path::Normalized(illustration).value();
+            if (icon.ends_with(".dds"))
+            {
+                icon.replace(icon.size() - 4, 4, "_small.dds");
+                if (vfs.exists(VFS::Path::Normalized("textures/" + icon)))
+                    return icon;
+            }
+            return illustration;
+        }
 
         class StatsPage final : public ListPanel
         {
@@ -136,7 +151,7 @@ namespace Oblivion::Ui
                     mView->set(tile, "user2", skill.mExperience);
                     mView->set(tile, "user3", skill.mValue);
                     mView->set(tile, "user4", skill.mName);
-                    mView->set(tile, "user5", skill.mIcon);
+                    mView->set(tile, "user5", skillIcon(*mMenus.mVfs, skill.mIcon));
                     mView->set(tile + "/stat_item_icon", "zoom", -1);
                     mView->set(tile, "user6", skill.mId);
                     mView->set(tile, "user7", skill.mBase);

@@ -41,6 +41,26 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.verify_wait(valid, clock, after)
 
+    def test_skill_list_needs_seven_full_icons(self):
+        class Icon:
+            width = 4
+            height = 1
+
+            def load(self):
+                return {(x, 0): (128, 125 if x < self.ink else 220, 88) for x in range(self.width)}
+
+        def sample(name, box):
+            self.assertEqual(name, "stats-3")
+            icon = Icon()
+            icon.ink = last if box[1] == 655 else 2
+            return icon
+
+        last = 3
+        self.assertEqual(ui._check_skill_icons(sample), [.5] * 6 + [.75])
+        for last in (0, 1, 4):
+            with self.assertRaisesRegex(ValueError, "row 7"):
+                ui._check_skill_icons(sample)
+
     def test_interior_atlas_starts_with_three_district_markers_in_view(self):
         class Icon:
             width = 2

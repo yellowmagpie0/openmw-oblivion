@@ -871,6 +871,22 @@ def _parchment_fraction(region):
     return total / (region.width * region.height)
 
 
+def _check_skill_icons(crop):
+    # Each list icon fills the square. Fitting the whole SKIL illustration
+    # here instead leaves most of it showing the parchment underneath.
+    coverage = []
+    for row in range(7):
+        top = 235 + row * 70
+        icon = crop("stats-3", (93, top, 148, top + 55))
+        pixels = icon.load()
+        ink = sum(pixels[x, y][1] < 155 for x in range(icon.width) for y in range(icon.height))
+        fraction = ink / (icon.width * icon.height)
+        if not .25 < fraction < .95:
+            raise ValueError(f"Missing or mis-sized skill icon in row {row + 1}")
+        coverage.append(round(fraction, 2))
+    return coverage
+
+
 def _check_prison_atlas(crop):
     # Projecting the prison sewer exit onto the Tamriel map puts these
     # three travel markers southwest of the arrow at the initial XML zoom.
@@ -1144,6 +1160,7 @@ def inspect_focus(folder: Path, profile: str) -> dict:
         report[page] = [round(x, 2) for x in changes]
 
     report["local-map"] = _check_local_map(crop)
+    report["skill-icons"] = _check_skill_icons(crop)
     report["prison-atlas"] = _check_prison_atlas(crop)
     # Both map pages show the cell. The journal replaces the cell name
     # with a separate heading for each of its three tabs.
