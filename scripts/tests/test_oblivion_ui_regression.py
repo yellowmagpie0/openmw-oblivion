@@ -168,6 +168,40 @@ class OblivionUiReplayTest(unittest.TestCase):
                 self.assertIn("menu=" + page + "menu labels=[1-9]", actions[index - 2]["pattern"])
                 self.assertEqual(actions[index - 1]["type"], "sleep")
 
+    def test_editor_captures_the_entire_race_cycle_without_a_starting_save(self):
+        for profile in ui.PROFILES:
+            run = ui.build_editor_scenario(profile)
+            ui.oblivion_compat.validate_scenario_manifest(run)
+            self.assertTrue(run["sdl_xvfb_input"])
+            self.assertNotIn("--load-savegame={save}", run["command"])
+            self.assertIn('user-data="{output}/userdata"', run["files"][0]["content"])
+            shots = [a["name"] for a in run["actions"] if a["type"] == "screenshot" and a["capture"] == "xvfb"]
+            for group in ("male", "female", "bonuses"):
+                self.assertEqual([s for s in shots if s.startswith(group + "-") and "wrap" not in s],
+                                 [f"{group}-{i}.png" for i in range(10)])
+            self.assertIn("TES4 UI text overlap", run["forbidden_log"])
+            self.assertIn("TES4 UI text check: menu=messagemenu labels=[1-9]", run["expected_log"])
+
+    def test_editor_rejects_stale_previews_missing_bonus_panels_and_failed_undo(self):
+        values = {f"{g}-{i}": (offset + 5 * i)
+                  for g, offset in (("male", 0), ("female", 50), ("bonuses", 100)) for i in range(10)}
+        values.update({"face": 0, "hair": 0, "male-wrap": 0, "female-wrap": 50, "restored-hair": 0,
+                       "restored-age": 0, "restored-face": 0, "front": 0, "aged": 4, "style": 8, "rotated": 12,
+                       "random": 6, "features": 0, "feature": 1, "complexion": 0, "tone": 2})
+
+        def region(name, box, centered=False):
+            v = values[name]
+            return v if centered else v % 50
+
+        with mock.patch.object(ui, "_screen_crop", return_value=region), \
+                mock.patch.object(ui, "_difference", side_effect=lambda a, b: abs(a - b)), \
+                mock.patch.object(ui, "_parchment_fraction", side_effect=lambda value: float(value >= 100)):
+            ui.inspect_editor(Path(), "wide")
+            for name, value in (("female-4", 65), ("male-wrap", 40), ("female-2", 10),
+                                ("bonuses-2", 20), ("bonuses-1", 100), ("feature", 0), ("restored-age", 4)):
+                with self.subTest(name=name), mock.patch.dict(values, {name: value}), self.assertRaises(ValueError):
+                    ui.inspect_editor(Path(), "wide")
+
     def test_controller_name_is_edited_cancelled_and_saved_without_typing(self):
         for profile in ui.PROFILES:
             run = ui.build_naming_scenario(profile)

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 from functools import lru_cache
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
@@ -496,15 +497,66 @@ def _controller_input(run, actions):
     return press
 
 
-def build_naming_scenario(profile: str) -> dict:
-    """Cancel an edit, reopen it and finish character creation using the controller."""
+def _editor_start(profile: str):
     run = build_scenario(profile, False)
     race = next(i for i, a in enumerate(run["actions"]) if a.get("name") == "race.png")
     actions = run["actions"][:race + 1]
     for action in actions:
         if action["type"] == "screenshot":
             action["capture"] = "xvfb"
-    press = _controller_input(run, actions)
+    return run, actions, _controller_input(run, actions)
+
+
+def build_editor_scenario(profile: str) -> dict:
+    """Cycle both genders of each playable stock race, inspect bonuses and edit the preview."""
+    run, actions, press = _editor_start(profile)
+
+    def key(value):
+        actions.extend([{"type": "key", "value": value}, {"type": "sleep", "seconds": 0.45}])
+
+    for sex in ("male", "female"):
+        key("Home")
+        if sex == "female":
+            press("dpad_right")
+        press("dpad_down")
+        for i in range(10):
+            press("", f"{sex}-{i}", 0.9)
+            if sex == "male":
+                key("End")
+                press("a", f"bonuses-{i}", 0.8)
+                press("a")
+                key("Home")
+                press("dpad_down")
+            press("dpad_right")
+        press("", sex + "-wrap", 0.9)
+
+    press("dpad_up dpad_right dpad_down dpad_down a", "face")
+    press("dpad_right " * 4, "aged")
+    press("x " * 4, "restored-age")
+    press("dpad_down a", "complexion")
+    press("dpad_right", "tone")
+    press("x b dpad_down dpad_down a", "random")
+    press("x", "restored-face")
+    key("Page_Down")
+    press("a", "features")
+    press("dpad_right", "feature")
+    press("x b b dpad_down dpad_down dpad_down a", "hair")
+    press("dpad_right", "style")
+    press("x", "restored-hair")
+    press("b rightshoulder rightshoulder", "rotated")
+    press("leftshoulder leftshoulder", "front")
+    run.update(name=f"oblivion-ui-{profile}-editor", sdl_input_timeout_seconds=180,
+               terminate_after_actions=True, timeout_seconds=600)
+    run["expected_log"] = ["Selected game profile: oblivion", DUNGEON,
+                           *[f"M11 player assembled: sex={sex} view=third" for sex in ("male", "female")],
+                           *[f"TES4 UI text check: menu={menu} labels=[1-9]"
+                             for menu in ("mainmenu", "racesexmenu", "messagemenu")]]
+    return run
+
+
+def build_naming_scenario(profile: str) -> dict:
+    """Cancel an edit, reopen it and finish character creation using the controller."""
+    run, actions, press = _editor_start(profile)
     press("y", "initial")
     press("dpad_down y leftshoulder rightshoulder dpad_down", "draft")
     press("b", "cancelled")
@@ -698,6 +750,57 @@ def _check_page_brackets(crop):
             raise ValueError(f"No visible HUD bracket change on {page} compared with {opposite}")
         result[page] = round(change, 2)
     return result
+
+
+def inspect_editor(folder: Path, profile: str) -> dict:
+    """Check the rendered race list, portraits, bonuses and undo targets independently."""
+    crop = _screen_crop(folder, profile)
+
+    def portrait(name):
+        # The portrait occupies the remaining width to the right of the
+        # left-anchored editor. Exclude the moving dungeon behind the head.
+        return crop(name, (193, 408, 472, 714), centered=True)
+
+    def label(name):
+        return crop(name, (216, 301, 478, 370))
+
+    def require_distinct(rows, what):
+        distance, a, b = min((_difference(rows[i], rows[j]), i, j)
+                             for i, j in itertools.combinations(range(len(rows)), 2))
+        if distance < 2:
+            raise ValueError(f"{what} repeated at positions {a} and {b} ({distance:.3f})")
+        return round(distance, 3)
+
+    def match(a, b, region=portrait):
+        delta = _difference(region(a), region(b))
+        if delta > 0.5:
+            raise ValueError(f"{b} did not restore {a} ({delta:.3f})")
+
+    report = {}
+    for sex in ("male", "female"):
+        names = [f"{sex}-{i}" for i in range(10)]
+        report[sex + "_races"] = require_distinct(list(map(label, names)), sex + " race label")
+        report[sex + "_heads"] = require_distinct(list(map(portrait, names)), sex + " portrait")
+        match(names[0], sex + "-wrap", label)
+        match(names[0], sex + "-wrap")
+    for i in range(10):
+        match(f"male-{i}", f"female-{i}", label)
+        if _difference(portrait(f"male-{i}"), portrait(f"female-{i}")) < 2:
+            raise ValueError(f"Gender toggle did not change portrait {i}")
+    bonuses = [crop(f"bonuses-{i}", (-225, 344, 225, 616), centered=True) for i in range(10)]
+    if min(map(_parchment_fraction, bonuses)) < 0.4:
+        raise ValueError("Missing racial bonuses panel")
+    report["bonuses"] = require_distinct(bonuses, "racial bonuses")
+    for a, b in (("face", "aged"), ("face", "random"), ("hair", "style"), ("complexion", "tone"),
+                 ("features", "feature"), ("front", "rotated")):
+        delta = _difference(portrait(a), portrait(b))
+        if delta < 0.02:
+            raise ValueError(f"{b} left the preview unchanged")
+        report[b] = round(delta, 3)
+    for original, restored in (("face", "restored-age"), ("face", "restored-face"),
+                               ("hair", "restored-hair"), ("male-0", "front")):
+        match(original, restored)
+    return report
 
 
 def inspect_naming(folder: Path, profile: str) -> dict:
@@ -978,6 +1081,8 @@ def main() -> int:
     parser.add_argument("--resources", type=Path, default=SOURCE / "build/resources")
     parser.add_argument("--profile", choices=PROFILES, action="append")
     parser.add_argument("--dlc-list", action="store_true", help="Load plugins in Data/DLCList.txt order in every run")
+    parser.add_argument("--character-editor", action="store_true",
+                        help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args()
     for path in (args.openmw, args.resources, args.data / "Oblivion.esm"):
         if not path.exists():
@@ -1042,6 +1147,15 @@ def main() -> int:
             autosave, = (folder / "userdata/saves").glob("*/Autosave.omwsave")
             run["naming"] = check_save(autosave, content, controller_name=True)
             run["name_edits"] = inspect_naming(folder, name)
+            if args.character_editor:
+                editor = root / "editor.json"
+                write_scenario(editor, build_editor_scenario(name), plugins)
+                print(f"Running {name} character editor", flush=True)
+                folder = root / "editor"
+                result = oblivion_compat.run_scenario(editor, folder, variables)
+                if not result["passed"]:
+                    raise ValueError(f"See {folder / 'scenario.json'}")
+                run["character_editor"] = inspect_editor(folder, name)
             rest = root / "wait.json"
             write_scenario(rest, build_wait_scenario(name), plugins)
             print(f"Running {name} wait cancellation and quickload", flush=True)
