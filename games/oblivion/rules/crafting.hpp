@@ -38,6 +38,9 @@ namespace ESM4
         std::array<int, 4> mThresholds{ 25, 50, 75, 100 };
         // Mortar, alembic, calcinator, retort, in APPA order.
         std::array<float, 4> mQuality{};
+        float mCostScale = 1.28f;
+        float mDurationMultiplier = 0.1f;
+        float mGoldMultiplier = 0.45f;
 
         std::size_t knownEffects() const;
         bool singleIngredient() const;

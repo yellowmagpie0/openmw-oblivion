@@ -19,6 +19,7 @@
 #include <components/esm3/loadappa.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/effectprofiles.hpp>
+#include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
@@ -40,6 +41,16 @@ namespace MWWorld
         bench.mSkill = combat->getPlayerValue(ESM4::AV::Alchemy);
         bench.mLuck = combat->getPlayerValue(ESM4::AV::Luck);
         bench.mThresholds = resolveOblivionFatigueSettings(store).mMastery.mMinimumSkill;
+        const auto readSetting = [&](std::string_view name, float& field) {
+            const auto id = store.findEsm4FormKey(name);
+            const auto* record = id ? store.search<ESM4::GameSetting>(*id) : nullptr;
+            if (record && !(record->mFlags & ESM4::Rec_Deleted))
+                if (const auto* value = std::get_if<float>(&record->mData))
+                    field = *value;
+        };
+        readSetting("fMagicCostScale", bench.mCostScale);
+        readSetting("fMagicDurMagBaseCostMult", bench.mDurationMultiplier);
+        readSetting("fPotionGoldValueMult", bench.mGoldMultiplier);
         std::map<unsigned, const ESM4::EffectSettingData*> definitions;
         const auto& settings = store.get<ESM4::EffectSetting>();
         for (const auto& setting : settings)

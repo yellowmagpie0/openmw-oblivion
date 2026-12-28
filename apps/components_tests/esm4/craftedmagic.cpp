@@ -68,6 +68,44 @@ namespace
         EXPECT_TRUE(mixIngredients(mBench, single).mEffects.empty());
     }
 
+    TEST_F(AlchemyMix, RestoresFatigueWithTheSameStrengthInThePreviewAndBottle)
+    {
+        // Restore Fatigue from fruit in the installed game at Luck 50,
+        // with a novice or master mortar and no other tools.
+        for (auto& item : mIngredients)
+            item.mEffects = { { ESM::fourCC("REFA"), AV::Fatigue, EffectProfile::StaticActorValue, 2.f } };
+        struct Sample
+        {
+            int mSkill;
+            int mQuality;
+            unsigned mPoints;
+            unsigned mSeconds;
+        };
+        for (const auto& sample : {
+                 Sample{ 5, 10, 3, 11 }, Sample{ 25, 10, 5, 19 }, Sample{ 50, 10, 6, 25 },
+                 Sample{ 75, 10, 7, 30 }, Sample{ 100, 10, 8, 34 },
+                 Sample{ 5, 100, 5, 20 }, Sample{ 25, 100, 6, 25 }, Sample{ 50, 100, 7, 29 },
+                 Sample{ 75, 100, 8, 33 }, Sample{ 100, 100, 9, 37 },
+             })
+        {
+            SCOPED_TRACE(testing::Message() << sample.mSkill << " with mortar " << sample.mQuality);
+            mBench.mSkill = sample.mSkill;
+            mBench.mQuality[0] = sample.mQuality;
+            const auto result = mixIngredients(mBench, mIngredients);
+            ASSERT_EQ(result.mEffects.size(), 1);
+            EXPECT_EQ(result.mEffects.front().mMagnitude, sample.mPoints);
+            EXPECT_EQ(result.mEffects.front().mDuration, sample.mSeconds);
+            const auto effects = readCraftedEffects(storeCraftedEffects(result.mEffects));
+            ASSERT_EQ(effects.size(), 1);
+            EXPECT_EQ(effects.front().mMagnitude, sample.mPoints);
+            EXPECT_EQ(effects.front().mDuration, sample.mSeconds);
+            if (sample.mSkill == 100 && sample.mQuality == 10)
+            {
+                EXPECT_EQ(result.mValue, 46);
+            }
+        }
+    }
+
     TEST_F(AlchemyMix, ExtraToolsAffectTheRightEffects)
     {
         mBench.mSkill = 60;

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace ESM4
@@ -96,27 +97,31 @@ namespace ESM4
     {
         bool validQuality(float quality) { return std::isfinite(quality) && quality >= 0.f && quality <= 10000.f; }
 
-        // Approximate scaling anchored at the tutorial's 1 point for 5s
-        // Damage Health mixture. Better tools and skill improve potency.
-        SpellEffect brewEffect(const IngredientEffect& effect, const AlchemyBench& bench, float skill, bool poison)
+        SpellEffect brewEffect(const IngredientEffect& effect, const AlchemyBench& bench, double power, bool poison)
         {
             const auto& q = bench.mQuality;
             const bool hostile = effect.mFlags & EffectProfile::Hostile;
             const float retort = hostile ? 1.f : 1.f + q[3] / 250.f;
             const float alembic = !hostile || poison ? 1.f : 1.f / (1.f + q[1] / 60.f);
-            const float power = (1.f + (skill - 5.f) / 26.f + (q[0] - 10.f) / 95.f)
-                * (1.f + q[2] / 260.f) * retort * alembic;
-            const float cost = std::clamp(effect.mBaseCost, 0.01f, 10000.f);
-            const auto amount = [](float value) {
-                return static_cast<unsigned>(std::round(std::clamp(value, 1.f, 65535.f)));
+            const double tools = (1.0 + q[2] / 260.0) * retort * alembic;
+            // Invert the magic effect cost. A normal potion has four
+            // seconds per point before rounding. Each displayed value is
+            // rounded independently and stored with that same precision.
+            const bool hasMagnitude = !(effect.mFlags & EffectProfile::NoMagnitude);
+            const bool hasDuration = !(effect.mFlags & EffectProfile::NoDuration);
+            const double budget = power / (std::max(0.01f, effect.mBaseCost) * double(bench.mDurationMultiplier));
+            const double magnitude = hasDuration ? std::pow(budget / 4, 1 / (1.0 + bench.mCostScale))
+                                                 : std::pow(budget, 1.0 / bench.mCostScale);
+            const auto amount = [](double value) {
+                return static_cast<unsigned>(std::round(std::clamp(value, 1.0, 65535.0)));
             };
             SpellEffect result;
             result.mId = effect.mCode;
             result.mActorValue = effect.mActorValue;
-            if (!(effect.mFlags & EffectProfile::NoMagnitude))
-                result.mMagnitude = amount(power * std::pow(12.f / cost, 0.4f));
-            if (!(effect.mFlags & EffectProfile::NoDuration))
-                result.mDuration = amount(power * 5.f * std::pow(12.f / cost, 0.32f));
+            if (hasMagnitude)
+                result.mMagnitude = amount(magnitude * tools);
+            if (hasDuration)
+                result.mDuration = amount((hasMagnitude ? 4 * magnitude : budget) * tools);
             return result;
         }
     }
@@ -125,6 +130,9 @@ namespace ESM4
     {
         if (ingredients.empty() || ingredients.size() > 4 || (ingredients.size() == 1 && !bench.singleIngredient())
             || !std::isfinite(bench.mSkill) || !std::isfinite(bench.mLuck) || bench.mQuality[0] <= 0.f
+            || !std::isfinite(bench.mCostScale) || bench.mCostScale <= 0
+            || !std::isfinite(bench.mDurationMultiplier) || bench.mDurationMultiplier <= 0
+            || !std::isfinite(bench.mGoldMultiplier) || bench.mGoldMultiplier < 0
             || !std::ranges::all_of(bench.mQuality, validQuality))
             return {};
         struct Match
@@ -166,9 +174,11 @@ namespace ESM4
         if (!result.mPoison)
             result.mPrimary = beneficial - matches.begin();
         const float skill = std::clamp(bench.mSkill + 0.4f * (bench.mLuck - 50.f), 0.f, 100.f);
-        result.mValue = std::max(1, static_cast<int>(std::lround(skill * 0.5f + 0.05f * bench.mQuality[0])));
+        const double power = skill + 0.25 * bench.mQuality[0];
+        result.mValue = static_cast<int>(std::round(
+            std::clamp(power * bench.mGoldMultiplier, 1.0, double(std::numeric_limits<int>::max()))));
         for (const auto& match : matches)
-            result.mEffects.push_back(brewEffect(match.mEffect, bench, skill, result.mPoison));
+            result.mEffects.push_back(brewEffect(match.mEffect, bench, power, result.mPoison));
         return result;
     }
 }
