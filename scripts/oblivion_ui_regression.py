@@ -2,7 +2,8 @@
 """Exercise the title, character creation, journal and save UI with normal input.
 
 Requires the user's game data, a built engine, Xvfb, xdotool, ImageMagick and
-Pillow. Captures and saves stay under a fresh output directory. No account,
+Pillow. The optional DLC run uses Tk to read the isolated Xvfb clipboard.
+Captures and saves stay under a fresh output directory. No account,
 desktop session, game installation, or existing user profile is changed.
 """
 
@@ -305,6 +306,60 @@ def _resume_actions():
         {"type": "focus_window", "name": "OpenMW"},
         {"type": "sleep", "seconds": 6},
     ]
+
+
+def build_missing_scenario(profile: str, plugins: list[str]) -> dict:
+    """Open a DLC save with only the master and copy its required files."""
+    if not plugins:
+        raise ValueError("Expected installed DLC")
+    run = build_scenario(profile, True)
+    run["name"] = f"oblivion-ui-{profile}-missing"
+    run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
+    failure = ("Failed to load saved game: TES4 runtime state requires missing content file "
+               + re.escape(plugins[0].lower()) + "$")
+    notice = "TES4 UI text check: menu=messagemenu labels=3 "
+    run["reviewed_error_log"] = [failure]
+    run["expected_log"] = ["Selected game profile: oblivion", "Quitting peacefully", failure, notice,
+                           *[rf"Saved game dependency {re.escape(file)} is missing\." for file in plugins]]
+    run["forbidden_log"].remove("Failed to load saved game")
+    run["forbidden_log"].extend(["Applied TES4 runtime state:", "Writing saved game", HUD])
+    # Tk reads the game's X selection without taking ownership of it.
+    read_clipboard = ("import tkinter as tk; root = tk.Tk(); root.withdraw(); "
+                      "print(root.clipboard_get()); root.destroy()")
+    run["actions"] = [
+        _require_log(notice), {"type": "focus_window", "name": "OpenMW"},
+        {"type": "sleep", "seconds": 1.5},
+        {"type": "screenshot", "name": "missing.png", "minimum_entropy": .02},
+        {"type": "key", "value": "Down"}, {"type": "sleep", "seconds": .5},
+        {"type": "key", "value": "Return"}, {"type": "sleep", "seconds": 1.5},
+        {"type": "command", "command": [sys.executable, "-c", read_clipboard]},
+        {"type": "key", "value": "Escape"}, {"type": "sleep", "seconds": 2},
+        {"type": "screenshot", "name": "back.png", "minimum_entropy": .02},
+    ]
+    run["terminate_after_actions"] = True
+    return run
+
+
+def check_missing(root: Path, profile: str, plugins: list[str], save: Path, variables: dict) -> dict:
+    folder = root / "missing"
+    manifest = root / "missing.json"
+    before = digest(save)
+    write_scenario(manifest, build_missing_scenario(profile, plugins), [])
+    result = oblivion_compat.run_scenario(
+        manifest, folder, {**variables, "save": str(save), "profile_dir": str(folder)})
+    if digest(save) != before:
+        raise ValueError("Rejected load changed its input save")
+    if not result["passed"]:
+        raise ValueError(f"See {folder / 'scenario.json'}")
+    (copied,) = [a["output"].splitlines() for a in result["actions"] if a["type"] == "command"]
+    if copied != plugins:
+        raise ValueError(f"Unexpected clipboard contents for missing plugins {copied!r}")
+    crop = _screen_crop(folder, profile)
+    center = (-240, 285, 240, 610)
+    change = _difference(crop("missing", center, True), crop("back", center, True))
+    if change < 6:
+        raise ValueError("Missing content dialog did not close")
+    return {"copy": copied, "save": before, "difference": round(change, 2)}
 
 
 def build_wait_scenario(profile: str) -> dict:
@@ -958,6 +1013,9 @@ def main() -> int:
                 if run.setdefault("save", verified) != verified:
                     raise ValueError("Continue changed the saved character")
             run["reload_difference"] = compare_reload(root, name)
+            if plugins:
+                print(f"Running {name} missing DLC rejection and copy", flush=True)
+                run["missing"] = check_missing(root, name, plugins, saves[0], variables)
             focus = root / "focus.json"
             write_scenario(focus, build_focus_scenario(name), plugins)
             print(f"Running {name} tab navigation and focused window close", flush=True)

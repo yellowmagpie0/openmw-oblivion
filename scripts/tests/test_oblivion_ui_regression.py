@@ -321,6 +321,36 @@ class OblivionUiReplayTest(unittest.TestCase):
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
                     ui.installed_dlc(data)
 
+    def test_missing_dlc_check_rejects_an_incomplete_or_reordered_copy_and_changes_to_the_save(self):
+        plugins = ["B.esp", "A.ESP"]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            save = root / "Quicksave.omwsave"
+            save.write_bytes(b"input")
+            action = {"type": "command", "output": "B.esp\nA.ESP\n"}
+            success = {"passed": True, "actions": [action]}
+            with mock.patch.object(ui.oblivion_compat, "run_scenario", return_value=success) as launch, \
+                    mock.patch.object(ui, "_screen_crop"), mock.patch.object(ui, "_difference", return_value=20):
+                def check():
+                    return ui.check_missing(root, "standard", plugins, save, {})
+
+                self.assertEqual(check()["copy"], plugins)
+                scenario = json.loads((root / "missing.json").read_text())
+                config, = [f["content"] for f in scenario["files"] if f["path"] == "config/openmw.cfg"]
+                self.assertEqual([s for s in config.splitlines() if s.startswith("content=")], ["content=Oblivion.esm"])
+                self.assertIn("Writing saved game", scenario["forbidden_log"])
+                for bad in ("B.esp\n", "A.ESP\nB.esp\n", "b.esp\na.esp\n"):
+                    action["output"] = bad
+                    with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "clipboard"):
+                        check()
+                def mutate_save(*args):
+                    save.write_bytes(b"changed")
+                    return success
+
+                launch.side_effect = mutate_save
+                with self.assertRaisesRegex(ValueError, "changed its input"):
+                    check()
+
     def test_journal_history_is_optional_and_indexed_by_authored_branch(self):
         def sub(key, data):
             return key + struct.pack("<I", len(data)) + data
