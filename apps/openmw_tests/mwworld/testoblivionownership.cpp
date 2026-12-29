@@ -821,9 +821,31 @@ TEST(OblivionOwnership, MerchantStockInANewlyVisitedCellDoesNotRequireChestActiv
     setupPlayer(world);
     const ESM::FormKeyResolver resolver(world.getContentFiles());
     ASSERT_TRUE(MWWorld::Game::setCellPublicFlag(world, key(0xb00), true));
-    auto& shop = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb10))));
-    const auto chest = shop.getPtr(ESM::RefId(*resolver.toFormId(key(0xb50))));
+    // A fence can offer services indoors while the linked chest belongs
+    // to a cell the player has never entered.
+    MWClass::OblivionNpc::registerSelf();
+    const auto* base = world.getStore().search<ESM4::Npc>(key(0x800));
+    ASSERT_NE(base, nullptr);
+    ESM4::ActorCharacter placed{};
+    placed.mId = *resolver.toFormId(key(0xa00));
+    placed.mFormKey = key(0xa00);
+    placed.mBaseObj = base->mId;
+    placed.mBaseKey = key(0x800);
+    placed.mMerchantContainerKey = key(0xb53);
+    world.getStore().getWritable<ESM4::ActorCharacter>().insertStatic(placed, placed.mFormKey);
+    MWWorld::LiveCellRef<ESM4::Npc> npc(placed, base);
+    const MWWorld::Ptr merchant(&npc, nullptr);
+    const auto id = *resolver.toFormId(placed.mMerchantContainerKey);
+    ASSERT_TRUE(world.getWorldModel().getResidentPtr(id).isEmpty());
+    const auto chest = MWWorld::Game::getMerchantContainer(world, merchant);
     ASSERT_FALSE(chest.isEmpty());
+    EXPECT_EQ(chest, world.getWorldModel().getResidentPtr(id));
+    auto& shop = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb10))));
+    EXPECT_EQ(chest, shop.getPtr(ESM::RefId(*resolver.toFormId(key(0xb50)))));
+    EXPECT_EQ(MWWorld::Game::getMerchantContainer(world, merchant), chest);
+    chest.getCellRef().setOwner(ESM::RefId(*resolver.toFormId(key(0xb03))));
+    EXPECT_TRUE(MWWorld::Game::getMerchantContainer(world, merchant).isEmpty());
+    chest.getCellRef().setOwner(ESM::RefId(base->mId));
     ASSERT_EQ(MWWorld::Game::findSavedReference(world, key(0xb53)), nullptr);
 
     const auto token = ESM::RefId(*resolver.toFormId(key(0xb52)));

@@ -861,8 +861,20 @@ namespace MWWorld
             return {};
         const auto id = ESM::FormKeyResolver(gameWorld.mContentFiles).toFormId(placement->mMerchantContainerKey);
         if (!id) return {};
-        const Ptr chest = gameWorld.mWorldModel.getResidentPtr(*id);
-        if (chest.isEmpty() || chest.getType() != ESM::REC_CONT4
+        Ptr chest = gameWorld.mWorldModel.getResidentPtr(*id);
+        if (chest.isEmpty())
+        {
+            // A merchant can work in another cell. Load the linked chest's
+            // cell store without activating the scene. For persistent
+            // exteriors the reference store has resolved the physical cell
+            // in mParent, which can differ from the original group.
+            const auto* stock = gameWorld.mStore.search<ESM4::Reference>(placement->mMerchantContainerKey);
+            if (!stock || (stock->mFlags & ESM4::Rec_Deleted) || !gameWorld.mStore.search<ESM4::Container>(stock->mBaseKey)
+                || !gameWorld.mWorldModel.findCell(stock->mParent))
+                return {};
+            chest = gameWorld.mWorldModel.getResidentPtr(*id);
+        }
+        if (chest.isEmpty() || chest.getType() != ESM::REC_CONT4 || chest.mRef->isDeleted()
             || chest.getCellRef().getFormKey() != placement->mMerchantContainerKey
             || chest.getCellRef().getOwner() != merchant.getCellRef().getRefId())
             return {};
