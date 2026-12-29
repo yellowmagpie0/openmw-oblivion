@@ -92,6 +92,8 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadweap.hpp>
+#include <components/esm4/loadammo.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <components/esm4/magiceffectid.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <games/oblivion/rules/referenceflags.hpp>
@@ -4090,6 +4092,48 @@ TEST(OblivionConsole, QuestObjectCommandUsesTheBaseFormAndPersistsBothFlagStates
         EXPECT_FALSE(state.mQuestBookFlags.at(key(0xf)));
         EXPECT_TRUE(state.mQuestBookFlags.at(key(0x800)));
     }
+}
+
+TEST(OblivionConsole, QuestArrowsCheckTheLiveFlagWithoutDisplacingSelectedAmmunition)
+{
+    MenuFixture fixture(0, true);
+    MWClass::Weapon::registerSelf();
+    auto& world = fixture.mFixture.mWorld;
+    auto& store = world.getStore();
+    const auto install = [&](unsigned id, bool quest) {
+        ESM4::Ammunition ammo{};
+        ammo.mId = { id, fixture.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile };
+        if (quest)
+            ammo.mFlags |= ESM4::Rec_Persistent;
+        store.getWritable<ESM4::Ammunition>().insertStatic(ammo, key(id));
+        ESM::Weapon weapon;
+        weapon.blank();
+        weapon.mId = ESM::RefId(ammo.mId);
+        weapon.mData.mType = ESM::Weapon::Arrow;
+        store.insertStatic(weapon);
+        return weapon.mId;
+    };
+    const auto ordinary = install(0x941, false);
+    const auto guarded = install(0x942, true);
+    const auto run = Oblivion::consoleRules().mExecute;
+    ASSERT_EQ(run("player.additem 941 2", {}), "");
+    ASSERT_EQ(run("player.additem 942 1", {}), "");
+    ASSERT_EQ(run("player.equipitem 941", {}), "");
+    EXPECT_TRUE(MWWorld::oblivionAmmoEquipWarning(world, ordinary).empty());
+    EXPECT_EQ(MWWorld::oblivionAmmoEquipWarning(world, guarded), "#{sCanNotEquipQuestArrows}");
+    EXPECT_EQ(run("player.equipitem 942", {}), "");
+    EXPECT_EQ(run("player.getequipped 941", {}), "GetEquipped >> 1.00");
+    EXPECT_EQ(run("player.getequipped 942", {}), "GetEquipped >> 0.00");
+    ASSERT_EQ(run("setquestobject 942 0", {}), "");
+    EXPECT_TRUE(MWWorld::oblivionAmmoEquipWarning(world, guarded).empty());
+    ASSERT_EQ(run("player.equipitem 942", {}), "");
+    EXPECT_EQ(run("player.getequipped 941", {}), "GetEquipped >> 0.00");
+    EXPECT_EQ(run("player.getequipped 942", {}), "GetEquipped >> 1.00");
+    ASSERT_EQ(run("setquestobject 942 1", {}), "");
+    EXPECT_EQ(run("player.getequipped 942", {}), "GetEquipped >> 1.00");
+    EXPECT_EQ(run("player.unequipitem 942", {}), "");
+    EXPECT_EQ(run("player.getequipped 942", {}), "GetEquipped >> 0.00");
+    EXPECT_EQ(run("player.getitemcount 942", {}), "GetItemCount >> 1.00");
 }
 
 TEST(OblivionConsole, InventoryAndSpellCommandsCheckTheRecordAndCountBeforeDispatch)
