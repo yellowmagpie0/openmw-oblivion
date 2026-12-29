@@ -2436,6 +2436,35 @@ TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGa
     saver.update(0);
     EXPECT_EQ(notices, 1);
     EXPECT_EQ(saver.mSaves.size(), 1u);
+
+    // Save on Travel can be enabled independently of the general
+    // preference. The map has checked that option, but the write
+    // must still wait for a saveable scene.
+    using Source = MWBase::StateManager::AutosaveSource;
+    windows.mAllowed = false;
+    saver.requestAutosave(Source::Travel);
+    saver.requestAutosave(Source::Travel);
+    saver.update(0);
+    EXPECT_EQ(notices, 2);
+    EXPECT_EQ(saver.mSaves.size(), 1u);
+    auto travelling = saver.retainRuntime();
+    ASSERT_TRUE(travelling.detach());
+    windows.mAllowed = true;
+    ASSERT_TRUE(travelling.restore());
+    saver.update(0);
+    EXPECT_EQ(saver.mSaves.size(), 2u);
+
+    // A script and a trip in the same frame still announce and
+    // perform one save, even if only the trip remains enabled.
+    Settings::saves().mAutosave.set(true);
+    saver.requestAutosave();
+    saver.requestAutosave(Source::Travel);
+    saver.requestAutosave();
+    Settings::saves().mAutosave.set(false);
+    saver.update(0);
+    saver.update(0);
+    EXPECT_EQ(notices, 3);
+    EXPECT_EQ(saver.mSaves, (std::vector<std::string>{ "Autosave", "Autosave", "Autosave" }));
 }
 
 TEST(OblivionDialogueMenu, CharacterGenerationHistoryClearsWithPlayer)
