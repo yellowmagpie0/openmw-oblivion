@@ -674,6 +674,11 @@ def build_tome_scenario(profile: str, index: int) -> dict:
     actions = run["actions"]
     _supply_items(run, key, [f"player.additem {index:02x}{book} 1" for book in ("0012ae", "00127c")])
 
+    # A repeated layout can have identical label counts. Wait for the
+    # corresponding opening of this exact book before sampling its pixels.
+    decaying = r"M13 native book page: base=FormId:0x[0-9a-f]+0012ae first=1 pages=1\b"
+    aura = r"M13 native book page: base=FormId:0x[0-9a-f]+00127c first=1 pages=2\b"
+
     def open_tomes(name):
         key("F2")
         key("Left")
@@ -682,19 +687,23 @@ def build_tome_scenario(profile: str, index: int) -> dict:
         key("Return")
 
     open_tomes("tomes")
+    actions.append(_require_log(decaying))
     capture("offer", "messagemenu")
     key("Down")
     key("Return")
     capture("declined", "bookmenu")
     key("BackSpace")
     key("Return")
+    actions.append(_require_log(decaying + "(?s:.*?)" + decaying))
     capture("again", "messagemenu")
-    key("Return", .4)
-    capture("added", settle=.25)
+    actions.extend([{"type": "key", "value": "Return"},
+                    _require_log(r"ObScript: addspell actor=dynamic:player:\w+ spell=content:dlcspelltomes\.esp:00120b")])
+    capture("added", settle=.9)
     capture("learned", settle=4)
     key("BackSpace")
     key("Down")
     key("Return")
+    actions.append(_require_log(aura))
     capture("effects-question", "messagemenu")
     key("Down")
     key("Return")
@@ -709,6 +718,7 @@ def build_tome_scenario(profile: str, index: int) -> dict:
                     {"type": "key", "value": "F9"}, _require_log(HUD, fresh=True),
                     {"type": "sleep", "seconds": 5}])
     open_tomes("restored")
+    actions.append(_require_log("'Quicksave' is saved(?s:.*?)" + decaying))
     capture("reread", "bookmenu")
     return run
 

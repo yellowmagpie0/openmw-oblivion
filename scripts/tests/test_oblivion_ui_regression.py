@@ -68,6 +68,10 @@ class OblivionUiReplayTest(unittest.TestCase):
                                                         "effects-question", "effects", "magic", "restored", "reread")])
             keys = [a["value"] for a in actions if a["type"] == "key"]
             self.assertEqual(keys[keys.index("F5"):], ["F5", "F9", "F2", "Left", "Home", "Return"])
+            waits = [a["pattern"] for a in actions if a["type"] == "wait_log"]
+            self.assertTrue(any(p.count("0012ae") == 2 for p in waits))
+            self.assertTrue(any("addspell" in p and "00120b" in p for p in waits))
+            self.assertTrue(any("Quicksave" in p and "0012ae" in p for p in waits))
             self.assertTrue(any(a["type"] == "wait_log" and a["pattern"] == ui.HUD and a["after_start"]
                                 for a in actions))
 
