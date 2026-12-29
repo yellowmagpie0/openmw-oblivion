@@ -38,7 +38,8 @@ class OblivionUiReplayTest(unittest.TestCase):
             images = [a["name"] for a in data["actions"] if a["type"] == "screenshot"]
             self.assertEqual(images, [name + ".png" for name in (
                 "infected", "dream", "awaken", "dreamtwo", "hunger", "sleeper", "alternate",
-                "paused-alternate", "resumed-alternate", "pocket", "choice", "fed", "done", "loaded", "condition")])
+                "paused-alternate", "resumed-alternate", "pocket", "choice", "feeding", "fed", "done",
+                "loaded", "condition")])
 
     def test_vampire_requires_one_feed_and_both_power_changes(self):
         base = "content:oblivion.esm:"
