@@ -4,6 +4,7 @@
 #include <components/nif/node.hpp>
 #include <components/nif/extra.hpp>
 #include <components/sceneutil/keyframe.hpp>
+#include <components/sceneutil/morphgeometry.hpp>
 #include <components/nif/property.hpp>
 #include <components/nif/texture.hpp>
 #include <components/testing/util.hpp>
@@ -83,6 +84,101 @@ namespace
         EXPECT_EQ(legacy.channels(material, false, false).mAmbient, osg::Vec3f());
         material.mAmbient.set(0.1f, 0.2f, 0.3f);
         EXPECT_EQ(attached.channels(material, false, false).mAmbient, material.mAmbient);
+    }
+
+    TEST_F(NifOsgLoaderTest, ExternalMorphUsesNamedFrameSourceTimeAndInstanceWeights)
+    {
+        osg::ref_ptr<SceneUtil::KeyframeHolder> holder = new SceneUtil::KeyframeHolder;
+        {
+            Nif::NIFFile file(VFS::Path::Normalized("test.kf"));
+            file.mVersion = Nif::NIFFile::VER_OB;
+            Nif::NiFloatData samples{};
+            samples.mKeyList = std::make_shared<Nif::FloatKeyMap>();
+            samples.mKeyList->mInterpolationType = Nif::InterpolationType_Linear;
+            samples.mKeyList->mKeys = { { 2.f, { 1.f, 0.f, 0.f } }, { 3.f, { -.25f, 0.f, 0.f } } };
+            Nif::NiFloatInterpolator value{};
+            value.mRecordType = Nif::RC_NiFloatInterpolator;
+            value.mData = &samples;
+            Nif::ControlledBlock block{};
+            block.mNodeName = "Target";
+            block.mControllerType = "NiGeomMorpherController";
+            block.mInterpolatorId = "Offset";
+            block.mInterpolator = &value;
+            block.mController = nullptr;
+            auto sequence = std::make_unique<Nif::NiControllerSequence>();
+            sequence->mRecordType = Nif::RC_NiControllerSequence;
+            sequence->mStartTime = 2;
+            sequence->mStopTime = 3;
+            sequence->mFrequency = 1;
+            sequence->mTextKeys = nullptr;
+            sequence->mControlledBlocks.push_back(block);
+            block.mControllerType = "NiAlphaController";
+            sequence->mControlledBlocks.push_back(block);
+            file.mRecords.push_back(std::move(sequence));
+            Loader::loadKf(file, *holder);
+        }
+        ASSERT_EQ(holder->mControllerSequences.size(), 1u);
+        const auto& track = holder->mControllerSequences.front();
+        ASSERT_EQ(track.mMorphs.size(), 1u);
+
+        Nif::NiTriShapeData data{};
+        data.mRecordType = Nif::RC_NiTriShapeData;
+        data.mNumVertices = 3;
+        data.mNumTriangles = 1;
+        data.mVertices = { { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 } };
+        data.mTriangles = { 0, 1, 2 };
+        Nif::NiMorphData morph{};
+        morph.mRelativeTargets = 1;
+        for (const char* name : { "Base", "Other", "Offset" })
+        {
+            auto& layer = morph.mMorphs.emplace_back();
+            layer.mKeyFrames = std::make_shared<Nif::FloatKeyMap>();
+            layer.mKeyFrames->mFrameName = name;
+            layer.mVertices = data.mVertices;
+        }
+        Nif::NiGeomMorpherController controller{};
+        init(controller);
+        controller.mRecordType = Nif::RC_NiGeomMorpherController;
+        controller.mData = &morph;
+        ASSERT_FALSE(controller.isActive());
+        Nif::NiTriShape shape{};
+        init(shape);
+        shape.mShaderProperty = nullptr;
+        shape.mAlphaProperty = nullptr;
+        shape.mName = "target";
+        shape.mData = &data;
+        shape.mController = &controller;
+        Nif::NIFFile file(testNif);
+        file.mVersion = Nif::NIFFile::VER_OB;
+        file.mRoots.push_back(&shape);
+        auto loaded = Loader::load(file, &mImageManager, &mMaterialManager);
+        struct FindMorph : osg::NodeVisitor
+        {
+            SceneUtil::MorphGeometry* mShape = nullptr;
+            FindMorph() : NodeVisitor(TRAVERSE_ALL_CHILDREN) {}
+            void apply(osg::Drawable& drawable) override
+            {
+                mShape = dynamic_cast<SceneUtil::MorphGeometry*>(&drawable);
+            }
+        } visitor;
+        loaded->accept(visitor);
+        ASSERT_NE(visitor.mShape, nullptr);
+        ASSERT_EQ(visitor.mShape->getMorphTargetList().size(), 3u);
+        osg::ref_ptr<SceneUtil::MorphGeometry> clone
+            = new SceneUtil::MorphGeometry(*visitor.mShape, osg::CopyOp::SHALLOW_COPY);
+        SceneUtil::applySequenceMorphs(*loaded, track, 2.5f);
+        EXPECT_FLOAT_EQ(visitor.mShape->getMorphTarget(1).getWeight(), 0.f);
+        EXPECT_FLOAT_EQ(visitor.mShape->getMorphTarget(2).getWeight(), .375f);
+        EXPECT_FLOAT_EQ(clone->getMorphTarget(2).getWeight(), 0.f);
+        SceneUtil::applySequenceMorphs(*clone, track, 3.f);
+        EXPECT_FLOAT_EQ(clone->getMorphTarget(2).getWeight(), -.25f);
+        SceneUtil::applySequenceMorphs(*loaded, track, std::nullopt);
+        EXPECT_FLOAT_EQ(visitor.mShape->getMorphTarget(2).getWeight(), 0.f);
+        EXPECT_FLOAT_EQ(clone->getMorphTarget(2).getWeight(), -.25f);
+        file.mVersion = Nif::NIFFile::VER_MW;
+        visitor.mShape = nullptr;
+        Loader::load(file, &mImageManager, &mMaterialManager)->accept(visitor);
+        EXPECT_EQ(visitor.mShape, nullptr);
     }
 
     TEST_F(NifOsgLoaderTest, OblivionZeroGlossMaterialPreservesDiffuseShading)
