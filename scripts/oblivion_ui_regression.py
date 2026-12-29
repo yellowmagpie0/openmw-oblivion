@@ -1921,6 +1921,47 @@ def build_arrest_scenario(profile: str, *, orrery=False) -> dict:
     return run
 
 
+def build_jail_lock_scenario(profile: str) -> dict:
+    """Use the retained pick on the cell door in an independent copy of the admission save."""
+    run, key, capture, pause = _inventory_session(
+        profile, "jail-lock", location="M10 native interior environment: cell=ChorrolCastleDungeon")
+    run.update(timeout_seconds=1100, sdl_input_timeout_seconds=180)
+    actions = run["actions"]
+    _controller_input(run, actions)
+    _supply_items(run, key, ("player.setpos x -540", "player.setpos y -1449",
+                             "player.setangle z -90", "player.setangle x 16"))
+    capture("gate", settle=2)
+    key("space")
+    actions.append(_require_log(r"setstage quest=content:oblivion\.esm:01e723 stage=70\b"))
+    capture("lesson", "questaddedmenu")
+    pause("lesson")
+    key("Return")
+    capture("ready", "lockpickmenu", changed_from="lesson")
+    for i in range(1, 4):
+        if i > 1:
+            key("Right")
+        # Follow the click cue. Playing from a wall clock would make
+        # setting the pin depend on frame time and input delivery.
+        actions.append({"type": "key_down", "value": "Up"})
+        actions.append(dict(_require_log(f"M5 lockpick: click tumbler {i}"),
+                            poll_interval_seconds=.01, timeout_seconds=8))
+        actions.extend([{"type": "key_down", "value": "Return"},
+                        {"type": "key_up", "value": "Up"},
+                        {"type": "key_up", "value": "Return"}])
+        actions.append(dict(_require_log(f"M5 lockpick: set tumbler {i}"), timeout_seconds=8))
+        if i < 3:
+            capture(f"pin{i}")
+    actions.append(_require_log(r"result=lockpick_manual_opened ref=content:oblivion\.esm:09502f"))
+    capture("unlocked")
+    for button in ("F1", "Left", "Home", "Page_Down"):
+        key(button)
+    capture("record", "statsmenu")
+    key("Tab")
+    _save_and_reload(actions)
+    capture("restored")
+    return run
+
+
 def build_release_scenario(profile: str, *, orrery=False) -> dict:
     """Restart in jail, cancel the sentence prompt, then serve the time and recover the property."""
     run, key, capture, pause = _inventory_session(
@@ -3772,6 +3813,32 @@ def inspect_arrest(folder: Path, profile: str, *, orrery=False) -> dict:
     return results
 
 
+def check_jail_lock_save(state, *, orrery=False):
+    check_arrest_save(state, orrery=orrery)
+    gate, = (r for r in state["references"] if r["key"] == "content:oblivion.esm:09502f")
+    values, = (a for a in state["native_actor_values"] if a["actor"] == "dynamic:player:0000000000000001")
+    if (gate["lock_level"] != 0 or not gate["custom_state"].get("unlocked_with_lockpick")
+            or values["bounty"]["normal"] != 50 or state["player"]["actor_values"].get("pc_misc_stat.8") != 1):
+        raise ValueError("Expected one picked prison gate and a new bounty of 50")
+
+
+def inspect_jail_lock(folder: Path, profile: str, *, orrery=False) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_jail_lock_save(load_save(save), orrery=orrery)
+    log = (folder / "process.log").read_text(errors="replace")
+    if "lockpick_auto" in log or "lockpick_broken" in log:
+        raise ValueError("The retained pick must open the lock manually on the first attempt")
+    crop = _screen_crop(folder, profile)
+    results = _check_modal_pause(crop, "lesson")
+    for name, previous, x in (("pin1", "ready", -116), ("pin2", "pin1", 0)):
+        box = (x - 24, 320, x + 24, 526)
+        change = _difference(crop(name, box, True), crop(previous, box, True))
+        if change < 5:
+            raise ValueError(f"Expected a raised tumbler at {name} ({change:.2f})")
+        results[name] = round(change, 2)
+    return results
+
+
 def check_release_save(before, after, log):
     base = "content:oblivion.esm:"
     original, = before["native_crime"]["jails"]
@@ -4434,7 +4501,7 @@ def parse_options(argv=None):
     parser.add_argument("--craft-actions", action="store_true",
                         help="Use a Sigil Stone, edit a spell, mix potions and enchant a weapon")
     parser.add_argument("--crime-actions", action="store_true",
-                        help="Pay and resist arrest, then check the timed bounty, confiscation, bed and penalties")
+                        help="Pay and resist arrest, then check confiscation, the sentence, penalties and manual escape")
     parser.add_argument("--stealth-actions", action="store_true",
                         help="Check vampire dreams, sleeper choices, feeding, restored powers and reverse pickpocketing")
     parser.add_argument("--exploration-actions", action="store_true",
@@ -4556,6 +4623,9 @@ def main() -> int:
                 admission, = (root / "arrest/userdata/saves").glob("*/Quicksave.omwsave")
                 visit("release", build_release_scenario(name, orrery=orrery),
                       lambda path, profile: inspect_release(path, profile, admission, orrery=orrery), source=admission)
+                print(f"Running {name} manual prison lock", flush=True)
+                visit("jail-lock", build_jail_lock_scenario(name),
+                      lambda path, profile: inspect_jail_lock(path, profile, orrery=orrery), source=admission)
             if args.exploration_actions:
                 print(f"Running {name} lockpicking and breath meter", flush=True)
                 visit("exploration", build_exploration_scenario(name), inspect_exploration)

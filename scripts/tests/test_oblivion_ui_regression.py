@@ -73,6 +73,18 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(images[-6:], ["weightless.png", "planted.png", "target.png", "loaded.png",
                                            "again.png", "restored.png"])
 
+    def test_jail_lock_uses_all_three_click_cues_between_tutorial_and_reload(self):
+        for profile in ui.PROFILES:
+            run = ui.build_jail_lock_scenario(profile)
+            ui.oblivion_compat.validate_scenario_manifest(run)
+            actions = run["actions"]
+            keys = [a["value"] for a in actions if a["type"] == "key_down"]
+            self.assertEqual(keys, ["Up", "Return"] * 3)
+            cues = [a["pattern"] for a in actions if a.get("pattern", "").startswith("M5 lockpick:")]
+            self.assertEqual(cues, [f"M5 lockpick: {verb} tumbler {i}" for i in (1, 2, 3) for verb in ("click", "set")])
+            self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"][-6:],
+                             ["ready.png", "pin1.png", "pin2.png", "unlocked.png", "record.png", "restored.png"])
+
     def test_fine_uses_the_last_response_with_and_without_enough_gold(self):
         for profile in ui.PROFILES:
             run = ui.build_fine_scenario(profile)
