@@ -2017,9 +2017,18 @@ def _check_night_eye(crop, frames):
         # A patch below notifications, away from clocks and the reticle.
         region = crop(name, (125, 242, 628, 612))
         area = region.width * region.height
-        blue = sum(n for n, rgb in region.getcolors(area) if _night_eye_pixel(*rgb)) / area
+        colors = region.getcolors(area)
+        blue = sum(n for n, rgb in colors if _night_eye_pixel(*rgb)) / area
         if (enabled and blue < .85) or (not enabled and blue > .1):
             raise ValueError(f"Unexpected Night-Eye tint in {name} ({blue:.3f})")
+        if enabled:
+            # This part of the prison wall is mid-blue on the original.
+            # Both an unlit tint and the full additive ambient boost can
+            # have the right hue while losing most of the stone detail.
+            green = sum(n * rgb[1] for n, rgb in colors) / area
+            if not 45 <= green <= 140:
+                raise ValueError(f"Unexpected Night-Eye brightness in {name} ({green:.1f})")
+            results[name + "-brightness"] = round(green, 1)
         results[name + "-vision"] = round(blue, 3)
     return results
 

@@ -312,11 +312,16 @@ class OblivionUiReplayTest(unittest.TestCase):
         region = mock.Mock(width=20, height=5)
         crop = mock.Mock(return_value=region)
         # Stock Night-Eye tint at unit intensity and at a clipped highlight.
-        region.getcolors.return_value = [(60, (54, 128, 199)), (40, (107, 255, 255))]
-        ui._check_night_eye(crop, [("sight", True)])
+        region.getcolors.return_value = [(90, (42, 100, 156)), (10, (107, 255, 255))]
+        result = ui._check_night_eye(crop, [("sight", True)])
+        self.assertAlmostEqual(result["sight-brightness"], 115.5)
         ui._check_effect_icons(crop, "wide", [("sight", 0)])
         with self.assertRaisesRegex(ValueError, "Night-Eye"):
             ui._check_night_eye(crop, [("expired", False)])
+        for color in [(12, 28, 44), (69, 164, 255)]:
+            region.getcolors.return_value = [(100, color)]
+            with self.assertRaisesRegex(ValueError, "brightness"):
+                ui._check_night_eye(crop, [("sight", True)])
         region.getcolors.return_value = [(100, (44, 44, 41))]
         ui._check_night_eye(crop, [("expired", False)])
         with self.assertRaisesRegex(ValueError, "Night-Eye"):
