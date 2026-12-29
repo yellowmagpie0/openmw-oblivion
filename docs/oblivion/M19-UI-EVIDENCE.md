@@ -4,6 +4,26 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Quest headings, reading and enchanted apparel
+
+* The isolated original executable in `native1057` advanced Tutorial
+  with console commands. The notices for stages 84, 110 and 120 all
+  headed the page with the completed state, including the two later
+  entries. A completed quest can still receive new journal text.
+  The same run showed the parenthesized plural on transfers of 27 gold
+  and 12 iron arrows. Transfers during a book and a scroll appeared
+  over the open page. The patch that deferred these until closing the
+  page was reverted. Game and original save checksums matched on exit.
+* The development runs loaded a guild save and used staged items and
+  Mercantile. In `r1059` Angalmo bought the player's enchanted Detect
+  Life apparel for the full 800 gold available. In a new process
+  `r1063` at 1.25 scale showed its constant 120-foot effect and bought
+  it for 2,745 gold, leaving 18,376. A tutorial intercepted the first
+  attempt to equip it. After acknowledging it, saving and reloading,
+  `r1068` equipped it from the apparel page. The HUD capture shows
+  Angalmo highlighted. The two saves contain the same generated item
+  3, first unequipped and then with equipment mask 8.
+
 ## Payment notices and crafted sales
 
 * The pc57 executable at `8831f5eca3` passed `replay982` and `dlc982`,
