@@ -304,7 +304,9 @@ namespace Oblivion::Ui
                     if (!repeat)
                         pick(code != Key::ArrowUp);
                 }
-                else if (code == Key::Escape)
+                // This blocking panel bypasses ModeWindow's Backspace
+                // handling. Escape opens Pause in the enclosing dialog.
+                else if (code == Key::Backspace || code == Key::Escape)
                     finish();
                 else if (code == Key::A && !repeat)
                     automatic();
