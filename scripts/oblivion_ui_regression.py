@@ -1171,6 +1171,111 @@ ARROW_PURCHASE = (r"TES4 merchant trade committed: merchant=content:oblivion\.es
                   r"count=(\d+) gold=(\d+) buying=true")
 
 
+def _save_and_reload(actions, number=1):
+    # SDL can acknowledge key release after the save has finished.
+    # Anchor on the corresponding save rather than a later log offset.
+    saved = "(?s:.*?)".join(["'Quicksave' is saved"] * number)
+    loaded = saved + "(?s:.*?)Loading saved game 'Quicksave'(?s:.*?)" + HUD
+    actions.extend([{"type": "key", "value": "F5"}, _require_log(saved),
+                    {"type": "sleep", "seconds": 2}, {"type": "key", "value": "F9"},
+                    _require_log(loaded), {"type": "sleep", "seconds": 5}])
+
+
+def build_progression_scenario(profile: str) -> dict:
+    """Create and reload a class, earn a perk from a book and level up by sleeping."""
+    run, key, capture, pause = _inventory_session(profile, "progression")
+    actions = run["actions"]
+    run.update(timeout_seconds=1250, sdl_input_timeout_seconds=180)
+    run["environment"]["OPENMW_OBLIVION_UI_SAFE_ZONE"] = "1"
+    press = _controller_input(run, actions)
+
+    def keys(sequence):
+        for value in sequence.split():
+            key(value, .85)
+
+    actions.append(_require_log("menu=hudsafezone labels=0 images=8 "))
+    capture("safe")
+    _supply_items(run, key, ("showclassmenu",))
+    capture("tutorial", "questaddedmenu")
+    key("Return")
+    capture("class", "classmenu")
+    pause("class")
+    key("c")
+    capture("skills", "skillsmenu")
+    keys("Down Return")  # Magic
+    capture("attributes")
+    keys("space Down Return")  # Agility and Intelligence
+    capture("majors")
+    pause("majors")
+    # Pick the seven magic skills in the alphabetical list.
+    key("Home")
+    for steps in (1, 1, 6, 1, 3, 4, 1):
+        for _ in range(steps):
+            key("Down")
+        key("space")
+    capture("chosen")
+    keys("Down space")
+    capture("eighth", "messagemenu")
+    keys("Return Return")
+    capture("name", "texteditmenu")
+    key("Escape")
+    capture("cancel")
+    keys("Right Return")
+    capture("create")
+    keys("Down Return")
+    capture("declined")
+    keys("c Right Right Right Return Return")
+    capture("preview")
+    keys("Return Down Return")
+    key("F1", 2)
+    capture("page", "statsmenu")
+    key("Tab")
+    _save_and_reload(actions)
+    key("F1")
+    capture("restored")
+    key("Tab")
+
+    # One reading of Biography of the Wolf Queen reaches Apprentice.
+    # Dismissing the book with B selects the controller perk layout.
+    _supply_items(run, key, ("player.setav speechcraft 24", "player.additem 2454b 1",
+                             "player.setfactionrank 22296 0", "modpcskill alchemy 10"))
+    capture("ready")
+    keys("F2 Right Right Right Right Home")
+    capture("book", "inventorymenu")
+    press("a")
+    capture("read", "bookmenu")
+    press("b")
+    capture("perk", "skillperkmenu")
+    press("start")
+    capture("paused-perk", "pausemenu")
+    press("start")
+    capture("resumed-perk")
+    press("a")
+    capture("back")
+    key("Tab")
+
+    # Aim at a guild bed in Chorrol. Activate and sleep for one hour.
+    _supply_items(run, key, ("player.moveto 3fe23 -25 106 5",))
+    _supply_items(run, key, ("player.setangle z 166", "player.setangle x 33"))
+    capture("bed")
+    key("space")
+    capture("duration", "sleepwaitmenu")
+    key("Return")
+    actions.append(_require_log("M13 native rest hour: sleeping=true completed=1 total=1"))
+    capture("level", "levelupmenu")
+    pause("level")
+    keys("2 3 6")
+    capture("increases")
+    key("Return", 3)
+    key("F1")
+    capture("stats")
+    key("Tab")
+    _save_and_reload(actions, 2)
+    key("F1")
+    capture("loaded")
+    return run
+
+
 def build_service_scenario(profile: str) -> dict:
     """Visit Fire and Steel during business hours using the prison save."""
     from oblivion_ui_observer import HELPER
@@ -2495,6 +2600,47 @@ def check_merchant_save(log: str, state: dict) -> dict:
     return results
 
 
+def check_progression_save(state: dict) -> None:
+    player = state["player"]
+    if not player["class"].startswith("dynamic:player-class:"):
+        raise ValueError("Missing custom class")
+    if "content:oblivion.esm:02454b" not in player.get("awarded_skill_books", []):
+        raise ValueError("Missing Speechcraft book award")
+    expected = {"level": 2, "speechcraft.base": 25, "intelligence.base": 50, "willpower.base": 31,
+                "endurance.base": 41, "agility.base": 50, "alchemy.base": 40}
+    for skill in ("alteration", "conjuration", "destruction", "illusion", "mysticism", "restoration"):
+        expected[skill + ".base"] = 30
+    for key, value in expected.items():
+        actual = player["actor_values"].get(key)
+        if actual != value:
+            raise ValueError(f"Expected {key} {value} after advancement, got {actual}")
+
+
+def inspect_progression(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_progression_save(load_save(save))
+    crop = _screen_crop(folder, profile)
+    results = {}
+    safe = crop("safe", (-10, 0, 10, 60), True)
+    colors = [safe.getpixel((safe.width // 2, y)) for y in range(safe.height)]
+    if not (any(r > g + 80 for r, g, _ in colors) and any(g > r + 80 for r, g, _ in colors)):
+        raise ValueError("Missing safe zone guides")
+    for name in ("class", "majors", "perk", "level"):
+        region = (-99, 310, 99, 647)
+        original = crop(name, region, True)
+        delta = _difference(original, crop("paused-" + name, region, True))
+        if delta < 12 or _difference(original, crop("resumed-" + name, region, True)) > 3:
+            raise ValueError(f"Expected Pause to cover and restore {name}")
+        results[name] = round(delta, 2)
+    for page, loaded in (("page", "restored"), ("stats", "loaded")):
+        region = (60, 190, 545, 650)
+        delta = _difference(crop(page, region), crop(loaded, region))
+        if delta > 3:
+            raise ValueError(f"Changed stats after reload at {page}")
+        results[loaded] = round(delta, 2)
+    return results
+
+
 def inspect_services(folder: Path, profile: str) -> dict:
     log = (folder / "process.log").read_text(errors="replace")
     before, saved, after = log.partition("'Quicksave' is saved")
@@ -3037,6 +3183,8 @@ def main() -> int:
                         help="Check powers, apparel, potions, food, scrolls, ingredients and timed effects across quickload")
     parser.add_argument("--service-actions", action="store_true",
                         help="Visit Fire and Steel to barter, inspect repair services and train through dialogue")
+    parser.add_argument("--progression-actions", action="store_true",
+                        help="Make a class, read a skill book, sleep, level up and reload")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args()
@@ -3116,6 +3264,9 @@ def main() -> int:
             if args.service_actions:
                 print(f"Running {name} merchant and training dialogue", flush=True)
                 visit("services", build_service_scenario(name), inspect_services)
+            if args.progression_actions:
+                print(f"Running {name} custom class, skill perk and level up", flush=True)
+                visit("progression", build_progression_scenario(name), inspect_progression)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)
