@@ -1,4 +1,5 @@
 #include "compass.hpp"
+#include "fontmetrics.hpp"
 #include "hudbrackets.hpp"
 #include "hudmeter.hpp"
 #include "magicpage.hpp"
@@ -418,12 +419,17 @@ namespace Oblivion::Ui
                             size = layout(low);
                     }
                 }
-                // The training summary stacks five captions by their measured
-                // height. Include the leading between rows in that advance.
+                // The XML positions the quest actions and successive training
+                // rows relative to the bottom of the last line's glyph cell.
                 const auto name = TileMenu::name(tile);
-                if (TileMenu::name(mMenu.root()) == "trainingmenu" && (name == "trainer_level_text"
-                        || name == "player_level_text" || name == "times_trained_text" || name == "cost_text"))
-                    return { size.width / mScale, size.height / mScale + 10 };
+                const auto root = TileMenu::name(mMenu.root());
+                if ((root == "questaddedmenu" && name == "map_item_body")
+                    || (root == "trainingmenu" && (name == "trainer_level_text" || name == "player_level_text"
+                        || name == "times_trained_text" || name == "cost_text")))
+                {
+                    const float tail = (fontCellHeight(*face) - height) * mMenu.number(tile, "zoom", 100) / 100;
+                    return { size.width / mScale, size.height / mScale + tail };
+                }
                 return { size.width / mScale, size.height / mScale };
             }
 

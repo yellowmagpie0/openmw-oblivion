@@ -1,4 +1,5 @@
 #include "options.hpp"
+#include "fontmetrics.hpp"
 #include "tileview.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
@@ -17,15 +18,9 @@ namespace Oblivion::Ui
 {
     void OptionPanel::sizeRowLabel(std::string_view name)
     {
-        // The XML stacks these rows using the first label's height. The
-        // bitmap font's tallest glyph (38 for Kingthings) extends beyond
-        // its baseline (28). Reserve that cell without stretching the text.
+        // The XML stacks these rows using the first label's height.
         const auto* face = MyGUI::FontManager::getInstance().getByName(sMenuFonts[0]);
-        float height = face->getDefaultHeight();
-        for (unsigned code = 32; code < 256; ++code)
-            if (const auto* glyph = face->getGlyphInfo(code))
-                height = std::max(height, glyph->height);
-        mView->set(name, "height", height);
+        mView->set(name, "height", fontCellHeight(*face));
     }
 
     void OptionPanel::open()
