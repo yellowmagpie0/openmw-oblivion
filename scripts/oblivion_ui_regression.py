@@ -656,10 +656,12 @@ def build_item_scenario(profile: str) -> dict:
     run, key, capture, pause = _inventory_session(profile, "items")
     actions, expected = run["actions"], run["expected_log"]
 
-    # The Old Ways, a filled petty soul gem and repair hammers from the
-    # base master. The copies live only in this process. No quicksave.
+    # The Old Ways, a filled petty soul gem, repair hammers and two pieces
+    # of apparel from the base master. The gauntlets and doublet both need
+    # to fit in two lines. The copies live only in this process. No quicksave.
     key("grave", 1.25)
-    for command in ("player.additem 2458e 1", "player.additem 382d1 1", "player.additem c 2"):
+    for command in ("player.additem 2458e 1", "player.additem 382d1 1", "player.additem c 2",
+                    "player.additem 45df7 1", "player.additem 4898b 1"):
         actions.extend([{"type": "type", "value": command}, {"type": "sleep", "seconds": .7}])
         key("Return")
         receipt = "Console command succeeded: " + re.escape(command)
@@ -668,7 +670,12 @@ def build_item_scenario(profile: str) -> dict:
     key("grave", 3)
     key("F2")
     capture("inventory", "inventorymenu")
-    key("Left")
+    key("Right")
+    key("Right")
+    key("Home")
+    capture("apparel")
+    key("Right")
+    key("Right")
     key("Home")
     capture("misc")
     key("Return")
@@ -1537,10 +1544,11 @@ def inspect_items(folder: Path, profile: str) -> dict:
         "resume": change("last", "resumed-last", book),
         "tab": change("last", "still-reading", book),
         "inventory": change("misc", "returned", (58, 176, 557, 851), False),
+        "apparel": change("apparel", "misc", (79, 220, 531, 430), False),
         "selection": change("hammer", "gem", (57, 221, 571, 667), False),
         "service": change("repair", "recharge", (-209, 205, 225, 331)),
     }
-    if (results["page"] < 10 or results["selection"] < 2 or results["service"] < 7
+    if (results["page"] < 10 or results["apparel"] < 4 or results["selection"] < 2 or results["service"] < 7
             or max(results[name] for name in ("resume", "tab", "inventory")) > 3):
         raise ValueError(f"Unexpected inventory or book page after item action {results}")
 
