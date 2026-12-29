@@ -1494,6 +1494,49 @@ def build_spell_shop_scenario(profile: str) -> dict:
     return run
 
 
+def build_exploration_scenario(profile: str) -> dict:
+    """Pick the Chorrol guild chest and dive and resurface off Weye."""
+    from oblivion_ui_route import repeat, sleep
+
+    run, key, capture, pause = _inventory_session(profile, "exploration")
+    actions = run["actions"]
+    run.update(timeout_seconds=1100, sdl_input_timeout_seconds=180)
+    _controller_input(run, actions)
+    # Join the guild before activating its chest. Only the camera and
+    # location are set here. Resolve the actual lock through the menu.
+    _supply_items(run, key, ("player.additem a 50", "player.setfactionrank 22296 0", "player.moveto 94023 -108 5 6"))
+    _supply_items(run, key, ("player.setangle z 92", "player.setangle x 37"))
+    capture("target", "hudinfomenu")
+    key("space")
+    capture("lesson", "questaddedmenu")
+    key("Return")
+    capture("lock", "lockpickmenu")
+    pause("lock")
+    key("Right")
+    key("Up")
+    capture("moved")
+    key("BackSpace")
+    actions.append(_require_log(r"result=lockpick_cancelled ref=content:oblivion\.esm:094023"))
+    capture("leave")
+    _supply_items(run, key, ("player.setav security 100", "player.additem b 1"))
+    key("space")
+    capture("skeleton")
+    # X can fail even at Security 100. Retry through the UI with an
+    # unbreakable pick and stop as soon as the engine accepts the attempt.
+    actions.append(repeat(r"result=lockpick_auto_opened ref=content:oblivion\.esm:094023",
+                          [{"type": "gamepad_button", "value": "x"}, sleep(1)], 15, 60, fresh=True))
+    capture("opened", "containermenu")
+    key("Tab")
+    _supply_items(run, key, ("set GameHour to 12", "player.moveto ac544 0 -1040 -1041"))
+    actions.append(_require_log("menu=breathmenu labels=0 images=2 "))
+    capture("swim")
+    capture("dive", settle=3)
+    _supply_items(run, key, ("player.setpos z 130",))
+    capture("air")
+    actions.extend([{"type": "key", "value": "F5"}, _require_log("'Quicksave' is saved"), sleep(2)])
+    return run
+
+
 def build_wait_scenario(profile: str) -> dict:
     """Try to wait in the air, cancel a running 24-hour wait and reopen the saved clock."""
     run = build_scenario(profile, True)
@@ -2861,6 +2904,43 @@ def inspect_spell_shop(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_exploration_save(state):
+    player = state["player"]
+    chest, = (r for r in state["references"] if r["key"] == "content:oblivion.esm:094023")
+    if chest["lock_level"] != 0 or not chest["custom_state"].get("unlocked_with_lockpick"):
+        raise ValueError("Guild chest remained locked")
+    values = player["actor_values"]
+    if values.get("pc_misc_stat.8") != 1 or values.get("pc_misc_stat.9", 0) != 0:
+        raise ValueError("Expected a successful attempt without breaking picks")
+    for base, count in (("00000a", 50), ("00000b", 1)):
+        if sum(i["count"] for i in player["inventory"] if i["base"] == "content:oblivion.esm:" + base) != count:
+            raise ValueError("Missing picks after using the Skeleton Key")
+
+
+def inspect_exploration(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_exploration_save(load_save(save))
+    crop = _screen_crop(folder, profile)
+    results = _check_modal_pause(crop, "lock")
+    for name, region in (("moved", (-100, 540, 69, 605)), ("skeleton", (-552, 525, -358, 603))):
+        delta = _difference(crop("lock", region, True), crop(name, region, True))
+        if delta < 2:
+            raise ValueError(f"Missing pick change at {name}")
+        results[name] = round(delta, 2)
+
+    def fill(frame):
+        image = crop(frame, (-135, 55, 135, 155), True)
+        pixels = image.load()
+        return sum(any(b > 130 and g > r + 35 and b > r + 65
+                       for r, g, b in (pixels[x, y] for y in range(image.height))) for x in range(image.width))
+
+    swim, dive, air = map(fill, ("swim", "dive", "air"))
+    if not swim > dive > 40 or air > 12:
+        raise ValueError(f"Expected falling breath followed by a clear HUD ({swim}, {dive}, {air})")
+    results["breath"] = [swim, dive, air]
+    return results
+
+
 def inspect_services(folder: Path, profile: str) -> dict:
     log = (folder / "process.log").read_text(errors="replace")
     before, saved, after = log.partition("'Quicksave' is saved")
@@ -3407,6 +3487,8 @@ def main() -> int:
                         help="Make a class, read a skill book, sleep, level up and reload")
     parser.add_argument("--craft-actions", action="store_true",
                         help="Enchant worn apparel and edit a spell at the altar")
+    parser.add_argument("--exploration-actions", action="store_true",
+                        help="Pick a lock with the Skeleton Key, then dive and resurface")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args()
@@ -3494,6 +3576,9 @@ def main() -> int:
             if args.craft_actions:
                 print(f"Running {name} Sigil Stone and spellmaking", flush=True)
                 visit("altar", build_altar_scenario(name), inspect_altar)
+            if args.exploration_actions:
+                print(f"Running {name} lockpicking and breath meter", flush=True)
+                visit("exploration", build_exploration_scenario(name), inspect_exploration)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)
