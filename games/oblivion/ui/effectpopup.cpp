@@ -540,6 +540,43 @@ namespace Oblivion::Ui
             mView->setVisible(false);
     }
 
+    void EffectPopup::showSources(const MWGui::MenuView& source, std::string_view background, std::string_view row,
+        std::span<const EffectLine> lines, SourcePage& page)
+    {
+        if (!mView || lines.empty())
+            return hide();
+        if (page.mFirst >= lines.size())
+            page.mFirst = 0;
+
+        // Every application has its own source line. Limit the number of
+        // XML rows allocated even when a large stack was eaten at once.
+        const auto size = MyGUI::RenderManager::getInstance().getViewSize();
+        const float available = size.height / source.scale() - 2 * sMargin;
+        auto count = lines.size() - page.mFirst;
+        if (count > sFixedRows)
+        {
+            const float pitch = mView->number("magicpopupmenu", "_item_height")
+                + mView->number("magicpopupmenu", "_buffer");
+            const auto capacity = pitch > 0 ? static_cast<std::size_t>(std::max(1.f, available / pitch)) : sFixedRows;
+            count = std::min(count, capacity);
+        }
+
+        // Wrapped labels and the page counter can occupy additional
+        // lines. Fit complete rows and continue at the first omitted one.
+        for (; count > 0; --count)
+        {
+            const auto end = page.mFirst + count;
+            const auto counter = count == lines.size() ? std::string()
+                : std::to_string(end) + " / " + std::to_string(lines.size());
+            show(source, background, row, lines.subspan(page.mFirst, count), counter);
+            if (count == 1 || mView->number("magicpop_background", "height") <= available)
+            {
+                page.mNext = end == lines.size() ? 0 : end;
+                break;
+            }
+        }
+    }
+
     void EffectPopup::show(const MWGui::MenuView& source, std::string_view background, std::string_view row,
         std::span<const EffectLine> lines, std::string_view footer)
     {
@@ -574,7 +611,7 @@ namespace Oblivion::Ui
         const float start = source.bounds(background).right() / scale - 20;
         mView->set("magicpop_background", "x", start);
         mView->set("magicpopupmenu", "user0", std::max(1.f, anchor.top / scale));
-        mView->set("magicpopupmenu", "user1", 24);
+        mView->set("magicpopupmenu", "user1", sMargin);
         mView->setVisible(true);
         mView->render(size.width, size.height);
         // Preserve the original row pitch wherever the text fits. Account
