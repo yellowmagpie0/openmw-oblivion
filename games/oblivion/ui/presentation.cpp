@@ -583,21 +583,8 @@ namespace Oblivion
         }
 
         if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
-        {
             for (const auto& key : scripts->playerScriptedAbilities())
                 source(key);
-            for (const auto& timer : scripts->playerTimedEffects())
-            {
-                const auto* ingredient = store.search<ESM4::Ingredient>(timer.mSource);
-                if (!ingredient || ingredient->mEffects.empty())
-                    continue;
-                const auto& line = ingredient->mEffects.front();
-                if (auto* entry = source(timer.mSource); entry && line.mScriptEffect)
-                    entry->mEffects.push_back({ line.mId, line.mActorValue, 0,
-                        static_cast<float>(timer.mRemainingSeconds), MWWorld::OblivionScriptManager::sIngredientSeconds,
-                        &*line.mScriptEffect });
-            }
-        }
 
         // Bound items and summons own their remaining time separately.
         if (const auto* state = world ? MWWorld::activeSnapshot(*world) : nullptr)
@@ -653,6 +640,25 @@ namespace Oblivion
                 entry->mPoison = poison;
                 entry->mEffects.push_back(effect);
             });
+        if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
+            for (const auto& timer : scripts->playerTimedEffects())
+            {
+                const auto append = [&](const auto& effects, float duration = 0) {
+                    for (const auto& line : effects)
+                        if (line.mScriptEffect)
+                            if (auto* entry = source(timer.mSource))
+                                entry->mEffects.push_back({ line.mId, line.mActorValue, 0,
+                                    static_cast<float>(timer.mRemainingSeconds),
+                                    duration > 0 ? duration : static_cast<float>(line.mDuration),
+                                    &*line.mScriptEffect });
+                };
+                if (const auto* ingredient = store.search<ESM4::Ingredient>(timer.mSource))
+                    append(ingredient->mEffects, MWWorld::OblivionScriptManager::sIngredientSeconds);
+                else if (const auto* spell = store.search<ESM4::Spell>(timer.mSource))
+                    append(spell->mEffects);
+                else if (const auto* enchantment = store.search<ESM4::Enchantment>(timer.mSource))
+                    append(enchantment->mEffects);
+            }
         return result;
     }
 

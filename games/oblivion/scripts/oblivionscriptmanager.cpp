@@ -1792,14 +1792,34 @@ namespace MWWorld
         });
     }
 
-    static bool isPlayerTimedAbility(const ESM4::Spell& spell)
+    struct TimedAbility
     {
-        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData
-            && spell.mData->mType == ESM4::SpellData::Ability && !spell.mEffects.empty()
-            && std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
-                return effect.mRange == ESM4::SpellEffect::Self && !effect.mArea && effect.mDuration
-                    && ESM4::supportsTimedMagic(effect);
-            });
+        std::span<const ESM4::SpellEffect> mValues;
+        const ESM4::SpellEffect* mController = nullptr;
+    };
+
+    static TimedAbility timedAbility(const OblivionScriptManager& scripts, const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.empty())
+            return {};
+        TimedAbility result{ spell.mEffects };
+        // Some abilities end in an effect script that grants and removes
+        // another ability. Keep its locals separate from the stat changes.
+        const auto& last = spell.mEffects.back();
+        if (last.mScriptEffect)
+        {
+            if (spell.mEffects.size() == 1 || last.mId != ESM::fourCC("SEFF") || last.mRange || last.mArea
+                || !last.mDuration || last.mMagnitude || !scripts.supportsUpdatingEffect(last.mScriptEffect->mScript))
+                return {};
+            result.mController = &last;
+            result.mValues = result.mValues.first(result.mValues.size() - 1);
+        }
+        for (const auto& effect : result.mValues)
+            if (effect.mRange != ESM4::SpellEffect::Self || effect.mArea || !effect.mDuration
+                || !ESM4::supportsTimedMagic(effect))
+                return {};
+        return result;
     }
 
     static bool hasTimedSpell(const ESM4::RuntimeActorValues& values, const ESM::FormKey& spell)
@@ -3764,7 +3784,9 @@ namespace MWWorld
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }
-            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && current && spell && isPlayerTimedAbility(*spell))
+            const auto ability = current && spell && !actor.isEmpty() && actor == mWorld.getPlayerPtr()
+                ? timedAbility(*this, *spell) : TimedAbility{};
+            if (!ability.mValues.empty())
             {
                 // A timed ability is owned by the recipient. Use the same
                 // values, expiration and death processing as a spell on self.
@@ -3773,8 +3795,12 @@ namespace MWWorld
                     return std::int64_t(0);
                 if (adding)
                 {
-                    if (applyPlayerMagic(mWorld, actor, *key, ESM4::MagicOrigin::Spell, spell->mEffects))
+                    if (applyPlayerMagic(mWorld, actor, *key, ESM4::MagicOrigin::Spell, ability.mValues))
+                    {
                         Oblivion::notifySpellAdded(mStore, *spell);
+                        if (ability.mController)
+                            dispatchSelfEffect(*key, *ability.mController);
+                    }
                 }
                 else
                 {
@@ -3782,6 +3808,27 @@ namespace MWWorld
                     ESM4::removeTimedMagic(values, *key, ESM4::MagicOrigin::Spell);
                     combat->publishPlayerValues(mWorld.getPlayer(), std::move(values),
                         resolveOblivionPlayerDynamicBaseSettings(mStore));
+                    if (ability.mController)
+                    {
+                        const auto& program = mScripts.at(ability.mController->mScriptEffect->mScript);
+                        const auto player = keyFor(actor);
+                        const InstanceKey instance{ program->mUnit.serialize(), player };
+                        const auto it = mInstances.find(instance);
+                        if (it != mInstances.end() && it->second.mTimedEffect
+                            && it->second.mTimedEffect->mSource == *key)
+                        {
+                            // A script removing itself must finish its update
+                            // before updateTimedEffects retires the locals.
+                            if (context.mUnit.serialize() == instance.mUnit)
+                                it->second.mTimedEffect->mRemainingSeconds = 0;
+                            else
+                            {
+                                auto retired = mInstances.extract(it);
+                                execute(program, player, player, sScriptEffectFinish, player, {},
+                                    &retired.mapped().mLocals);
+                            }
+                        }
+                    }
                 }
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
@@ -7178,7 +7225,11 @@ namespace MWWorld
                     &ESM4::RuntimeActorValues::mActor) != state.mNativeActorValues.end();
                 if (spell && saved.mContext == state.mPlayer.mReference && timed->mCaster.isNull()
                     && supportsUpdatingEffect(script))
+                {
                     effect = resolveOblivionSummonHaskill(*spell);
+                    if (!effect)
+                        effect = timedAbility(*this, *spell).mController;
+                }
                 if (spell && saved.mContext == state.mPlayer.mReference && timed->mCaster.isNull()
                     && supportsStartEffect(script) && supportsOblivionBlessingOfTalos(mStore, *spell))
                     effect = &spell->mEffects.front();
