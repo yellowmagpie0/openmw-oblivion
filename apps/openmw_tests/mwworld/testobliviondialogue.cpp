@@ -102,6 +102,7 @@
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadinfo.hpp>
+#include <components/esm4/loadlscr.hpp>
 #include <components/esm4/loaddial.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadpack.hpp>
@@ -2363,6 +2364,39 @@ TEST(OblivionDialogueMenu, PausingABlockingInteractionDefersWorldReplacement)
     EXPECT_FALSE(state.shouldEndBlockingMenu(-1));
     state.requestLoad(nullptr, "next.omwsave");
     EXPECT_TRUE(state.shouldEndBlockingMenu(-1));
+}
+
+TEST(OblivionDialogueMenu, ResistedAttackUsesWinningSettingThenInstalledWordsThenEffect)
+{
+    MenuFixture f;
+    auto& store = f.mFixture.mWorld.getStore();
+    const auto file = store.search<ESM4::Npc>(key(0x800))->mId.mContentFile;
+    EXPECT_TRUE(Oblivion::resistedWeaponMessage(store).empty());
+    ESM4::EffectSetting effect{};
+    effect.mId = {0x1893, file};
+    effect.mEffectCode = ESM::fourCC("RSNW");
+    effect.mFullName = "Resist Normal Weapons";
+    store.getWritable<ESM4::EffectSetting>().insertStatic(effect, key(0x1893));
+    const auto hint = [&](unsigned id, std::string text) {
+        ESM4::LoadScreen screen{};
+        screen.mId = {id, file};
+        screen.mDescription = std::move(text);
+        store.getWritable<ESM4::LoadScreen>().insertStatic(screen, ESM::FormKey::content("Oblivion.esm", id));
+    };
+    hint(0xc853f, "Your");
+    hint(0xc75ab, "attack");
+    EXPECT_EQ(Oblivion::resistedWeaponMessage(store), effect.mFullName);
+    ESM4::DialogInfo line{};
+    line.mId = {0x83f49, file};
+    line.mResponses.emplace_back().mText = "has no effect,";
+    store.getWritable<ESM4::DialogInfo>().insertStatic(line, ESM::FormKey::content("Oblivion.esm", 0x83f49));
+    EXPECT_EQ(Oblivion::resistedWeaponMessage(store), "Your attack has no effect.");
+    ESM4::GameSetting message{};
+    message.mId = {0xf61, file};
+    message.mEditorId = "sNormalWeaponsResisted";
+    message.mData = effect.mFullName;
+    store.getWritable<ESM4::GameSetting>().insertStatic(message, key(0xf61));
+    EXPECT_EQ(Oblivion::resistedWeaponMessage(store), effect.mFullName);
 }
 
 TEST(OblivionDialogueMenu, SneakHudUsesBothInstalledPhrasesAndOnlyReportsBonuses)
