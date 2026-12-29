@@ -99,6 +99,11 @@ to pick a pocket. After detection the same person remembers the attempt
 across saves. In a container, Tab or Space closes without taking the
 contents. Shift+A or controller X takes everything.
 
+An arrest greeting shows the bounty when the guard finishes speaking.
+If you choose jail, activate the bed and choose Yes to serve the time.
+Escape opens Pause without answering. After release the game lists
+the lost points by skill in a single message.
+
 ## Checking a build
 
 Use the [build workflow](../../.codex/skills/openmw-build-test/SKILL.md).
@@ -118,6 +123,8 @@ to the installed Data directory for archive-backed component tests.
   `--item-actions` to check long apparel names, read a carried book,
   open repair and recharge, check protected quest items and the scripted
   Amulet of Kings prompt, and verify Pause and return to inventory.
+  It also equips a bow and dagger with hotkeys, selects a power, checks
+  the poison badge and opens the assignment wheel after quickload.
   With `--dlc-list` and Spell Tomes installed, it also declines a spell,
   learns it on the second attempt and checks the book after reload.
   Use `--magic-actions` to grant two powers and the Warrior ability to
@@ -144,7 +151,13 @@ to the installed Data directory for archive-backed component tests.
   perk panel and sleeps to level up. `--craft-actions` uses a Sigil
   Stone on worn clothing, edits a spell, mixes potions and enchants
   a weapon. `--exploration-actions` cancels a lock attempt, uses
-  the Skeleton Key and checks the underwater meter off Weye.
+  the Skeleton Key and checks the underwater meter off Weye. It also
+  harvests Nirnroot, follows the quest notice to the journal and checks
+  the active entry after quickload.
+* `--crime-actions` follows a Chorrol arrest through the timed bounty,
+  confiscation tutorial, bed choice and penalties. It reads the
+  evidence chest and actor values in the admission and release saves
+  and checks the equipment list again after F9.
 * Use `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
@@ -183,8 +196,9 @@ On pc63 `escape1358` passed all 67 voiced segments from New to an
 exterior save and the 182-action Continue check on a fresh launch.
 The [evidence archive](M19-UI-EVIDENCE.md) records both menu sweeps,
 the additional runs needed to cover the 51 layouts and the original
-game comparisons. On pc64 the regular and sanitizer C++ suites and
-all five Morrowind recordings passed. Follow its two menu runs.
+game comparisons. On pc65 the regular C++ suites and five Morrowind
+recordings passed. Follow its sanitizer build, voiced course and two
+menu runs.
 
 The new progression, shop, crafting and lock runs need a combined
 layout audit at all three sizes on one revision. Check that the

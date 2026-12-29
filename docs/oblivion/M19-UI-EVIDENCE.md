@@ -4,6 +4,55 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Quest offers, assignment wheel and crime prompts
+
+* On pc65 (`f85a9c79ab`), `broad1480` verified the full list of
+  3,581 component and 2,624 engine tests with no failures or skips.
+  `mwtests1480` passed five Morrowind recordings. `py1480` passed
+  1,138 script tests and `boundary1480` passed 13 boundary checks.
+  The following development runs used separate binaries.
+* `r1485` on the 1471 build matched the dated Seeking Your Roots entry
+  across F9. The saved Nirnroot, harvested plant, active selection
+  and statistic all agreed. On that build `r1486` and `r1487` checked
+  the poison question and tutorial, both weapons, a power and the saved
+  assignments. With scaling and all ten add-ons the bow's HUD badge
+  had 132 matching pixels before and after reload and the dagger had zero.
+* In isolated original-game runs `native1488` and `native1498`, a
+  guard in Castle Chorrol offered jail, resistance and payment. Without
+  enough gold the third option disappeared. In `native1498` paying
+  250 left 650 gold and zero bounty. On the jail route, Escape showed
+  Pause above the bed question and above the penalty notice. A single
+  OK dismissed losses to one, two or four skills. The originals
+  exited normally and all four baseline hashes matched after each run.
+* In `r1491` the bounty expired during speech. In `r1495` on the
+  1492 build it reached the choices but remained visible too long.
+  `native1498/bounty7` and `bounty8` show the text after speech.
+  Skipping the reply gave a shorter wait to reach the choices. Samples
+  from `short2` to `short7` retained it from 0.49 to 2.98 seconds
+  after skipping and `short8` at 3.47 seconds had none. Tests with
+  the installed Message commands for the lever, bounty, door and
+  Arrow of Extrication showed similar times despite the different
+  trailing numbers in the scripts.
+* In `r1497` on the 1490 build, No left the sentence pending. Yes
+  advanced the clock by two days. One message listed Blunt and Hand to
+  Hand. Each base value fell by one. The evidence chest emptied, five
+  picks and 900 gold returned and the save was outside Castle Chorrol.
+  The first capture caught loading. The resumed frame showed both
+  lines. Escape over the bed question still cancelled at this point.
+* `r1502` on the 1501 build resumed both dialogs, cancelled and
+  reactivated the bed, then showed both losses on the first capture.
+  Block and Hand to Hand each fell by one. The stats page showed
+  two days jailed and a largest bounty of 250. Admission and release
+  saves were 48.094 game hours apart. The inventory matched after
+  F9. In `r1504` on the 1503 build, the guard's choices kept the
+  message for both early captures and cleared it by the deadline.
+  The bounty region differed by 28.32 in both comparisons against
+  the later frame.
+* The pc64 add-on sweep `dlc1370` passed all 57 launches and 9,948
+  actions. `check1510.json` counted 37 of 51 layouts at each size
+  with zero layout diagnostics. This run predates the additional
+  character progression, crafting, persuasion and exploration tests.
+
 ## Title Options, confirmation size and menu transactions
 
 * On pc64 (`4edb75d9a6`), `sanct1370` and `saneng1370` matched all
