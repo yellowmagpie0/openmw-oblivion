@@ -41,18 +41,33 @@ namespace MWWorld
 {
     namespace
     {
-        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> ForwardClips{
-            "chair_forwardenter.kf", "dynamicidle_sit.kf", "chair_forwardexit.kf"};
-        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> LeftClips{
-            "chair_leftenter.kf", "dynamicidle_sit.kf", "chair_leftexit.kf"};
-        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> RightClips{
-            "chair_rightenter.kf", "dynamicidle_sit.kf", "chair_rightexit.kf"};
-        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> BackClips{
-            "chair_backenter.kf", "dynamicidle_sit.kf", "chair_backexit.kf"};
-        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> BedLeftClips{
-            "bedleft_enter.kf", "dynamicidle_sleep.kf", "bedleft_exit.kf"};
-        constexpr std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> BedRightClips{
-            "bedright_enter.kf", "dynamicidle_sleep.kf", "bedright_exit.kf"};
+        struct FurnitureMotion
+        {
+            std::uint8_t mPosition;
+            float mHeading;
+            std::array<std::string_view, ESM4::FurnitureMarker::PhaseCount> mPhases;
+            std::string_view mFeedGroup;
+        };
+
+        // The NIF position selects both actors' clips. The bedroll can be
+        // approached from its side or crawled onto from the foot.
+        const FurnitureMotion BedMotions[] = {
+            { 1, osg::PI_2f, { "bedleft_enter.kf", "dynamicidle_sleep.kf", "bedleft_exit.kf" },
+                "vampirefeedbedleft" },
+            { 2, -osg::PI_2f, { "bedright_enter.kf", "dynamicidle_sleep.kf", "bedright_exit.kf" },
+                "vampirefeedbedright" },
+            { 3, osg::PI_2f, { "bedrollentry_side.kf", "dynamicidle_sleepbedroll.kf", "bedrollexit_side.kf" },
+                "vampirefeedbedroll_side" },
+            { 4, 0.f, { "bedrollentry_crawl.kf", "dynamicidle_sleepbedroll.kf", "bedrollexit_crawl.kf" },
+                "vampirefeedbedroll_crawl" },
+        };
+        const FurnitureMotion ChairMotions[] = {
+            { 11, osg::PI_2f, { "chair_leftenter.kf", "dynamicidle_sit.kf", "chair_leftexit.kf" }, {} },
+            { 12, -osg::PI_2f, { "chair_rightenter.kf", "dynamicidle_sit.kf", "chair_rightexit.kf" }, {} },
+            { 13, 0.f, { "chair_forwardenter.kf", "dynamicidle_sit.kf", "chair_forwardexit.kf" }, {} },
+            { 14, osg::PIf, { "chair_backenter.kf", "dynamicidle_sit.kf", "chair_backexit.kf" }, {} },
+        };
+
         std::string hexHash(std::string_view bytes)
         {
             constexpr char digits[] = "0123456789abcdef";
@@ -92,7 +107,7 @@ namespace MWWorld
     {
         ESM4::RuntimePlayerFurniture mIdentity;
         osg::Vec3f mMarkerOffset;
-        std::uint8_t mPositionRef = 0;
+        std::string_view mFeedGroup;
         float mEntryYaw = 0;
         float mIdleYaw = 0;
         std::array<std::shared_ptr<const MWRender::Animation::NativeIdleResource>, ESM4::FurnitureMarker::PhaseCount>
@@ -173,27 +188,23 @@ namespace MWWorld
         // PositionRef selects the entrance clip. The NIF stores its orientation
         // separately in thousandths of a radian. A rotated stool uses the same
         // forward entry as a chair with a different local heading.
-        const bool forward = !bed && marker.mPositionRef == 13;
-        const bool left = marker.mPositionRef == (bed ? 1 : 11);
-        const bool right = marker.mPositionRef == (bed ? 2 : 12);
-        const bool back = !bed && marker.mPositionRef == 14;
-        if ((!forward && !left && !right && !back) || marker.mOrientation > 6284
+        const auto& motions = bed ? BedMotions : ChairMotions;
+        const auto motion = std::ranges::find(motions, marker.mPositionRef, &FurnitureMotion::mPosition);
+        if (motion == std::end(motions) || marker.mOrientation > 6284
             || seat.mPlacement.rot[0] != 0 || seat.mPlacement.rot[1] != 0)
-            throw std::invalid_argument("Unsupported chair entry marker");
+            throw std::invalid_argument("Unsupported furniture entry marker");
         auto result = std::make_shared<OblivionFurnitureResources>();
         result->mIdentity = seat;
         result->mIdentity.mModelHash = hexHash(view.getHash());
         result->mMarkerOffset = marker.mOffset;
-        result->mPositionRef = marker.mPositionRef;
-        const float clipHeading = left ? osg::PI_2f : right ? -osg::PI_2f : back ? osg::PIf : 0.f;
+        result->mFeedGroup = motion->mFeedGroup;
         const float entry = marker.mOrientation * 0.001f;
         // Preserve authored cardinal headings exactly across save/reload.
         const float quarterTurns = std::round(entry / osg::PI_2f);
         result->mEntryYaw = std::remainder(std::abs(entry - quarterTurns * osg::PI_2f) < 0.001f
             ? quarterTurns * osg::PI_2f : entry, 2.f * osg::PIf);
-        result->mIdleYaw = std::remainder(result->mEntryYaw - clipHeading, 2.f * osg::PIf);
-        const auto& clips = bed ? (left ? BedLeftClips : BedRightClips)
-            : forward ? ForwardClips : left ? LeftClips : right ? RightClips : BackClips;
+        result->mIdleYaw = std::remainder(result->mEntryYaw - motion->mHeading, 2.f * osg::PIf);
+        const auto& clips = motion->mPhases;
         const auto actorModel = VFS::Path::normalizeFilename(seat.mActorModel);
         const auto slash = actorModel.rfind('/');
         if (slash == std::string::npos || actorModel.find("..") != std::string::npos)
@@ -577,14 +588,7 @@ namespace MWRender
     {
         if (!mPackageSeat || mPackageSeat->mPhase != ESM4::FurnitureMarker::Occupied)
             return {};
-        switch (mPackageSeat->mResources->mPositionRef)
-        {
-            case 1: return "vampirefeedbedleft";
-            case 2: return "vampirefeedbedright";
-            case 3: return "vampirefeedbedroll_side";
-            case 4: return "vampirefeedbedroll_crawl";
-            default: return {};
-        }
+        return mPackageSeat->mResources->mFeedGroup;
     }
 
     std::optional<float> OblivionNpcAnimation::vampireFeedProgress(const MWWorld::World& world)
