@@ -2072,6 +2072,47 @@ def build_riding_scenario(profile: str) -> dict:
     return run
 
 
+def build_castle_scenario(profile: str) -> dict:
+    """Start on the horse, select Castle Skingrad and reload outside the castle."""
+    run, key, capture, pause = _inventory_session(profile, "castle", location="M10 native music state music/explore")
+    run.update(timeout_seconds=1200)
+    actions = run["actions"]
+    width, height, _ = PROFILES[profile]
+    scale = min(width / 1280, height / 960)
+    left = -width / 2 / scale
+    panel = (left + 130, 240, left + 512, 675)
+    capture("mounted")
+    key("F4", 1.5)
+    capture("local", "mapmenu", changed_from="mounted", region=panel, minimum=28)
+    key("Right")
+    key("Home")
+    capture("center", changed_from="local", region=panel, minimum=16)
+    # The installed Skingrad paddock and castle marker are on the
+    # same atlas. The book is anchored to the left edge of the screen.
+    actions.append({"type": "mouse_move_absolute", "x": round(717 * scale), "y": round(525 * scale)})
+    capture("target")
+    actions.append({"type": "mouse_click"})
+    capture("question", "messagemenu", changed_from="target")
+    pause("question")
+    key("Return")
+    actions.append(_require_log(r"Fast travelled to Castle Skingrad \((?s:.*?)menu=hudmainmenu"))
+    capture("arrival", changed_from="resumed-question", region=panel, minimum=25)
+    actions.append(_require_log(r"Fast travelled to Castle Skingrad \((?s:.*?)'Autosave' is saved"))
+    capture("street", settle=4)
+    key("F5")
+    saved = "'Quicksave' is saved"
+    actions.append(_require_log(saved))
+    key("F9", 2)
+    loaded = saved + "(?s:.*?)Loading saved game 'Quicksave'(?s:.*?)"
+    actions.append(_require_log(loaded + "menu=loadingmenu"))
+    capture("loading", changed_from="street", region=panel, minimum=20)
+    actions.append(_require_log(loaded + HUD))
+    capture("restored", settle=5)
+    actions[-1].update(wait_for_image_seconds=45, abort_on_failure=True, wait_for_match={
+        "from": "street.png", "box": [round(v * scale) for v in (158, 281, 1090, 682)], "maximum": 18})
+    return run
+
+
 def build_harvest_scenario(profile: str) -> dict:
     """Harvest a placed Nirnroot and track Seeking Your Roots from its first notice."""
     run, key, capture, pause = _inventory_session(profile, "harvest")
@@ -3964,15 +4005,20 @@ def inspect_release(folder: Path, profile: str, admission: Path, *, orrery=False
     return results
 
 
-def check_riding_save(state):
+def _player_horse(state):
     player = state["player"]
     horse, = (r for r in state["references"] if r["key"] == "content:oblivion.esm:03f6fd")
     link, = (r for r in state["mounts"] if r["rider"] == "dynamic:player:0000000000000001")
-    if (not link["mounted"] or link["last_ridden"] != horse["key"] or link["horse"] != horse["key"]
+    if (link["last_ridden"] != horse["key"] or link["horse"] != horse["key"]
             or horse["owner"] != "content:oblivion.esm:000007" or player["actor_values"].get("pc_misc_stat.33", 0)):
-        raise ValueError("Expected a single active ride on the player's own horse")
+        raise ValueError("Expected the player's own horse to remain the last ridden")
+    return player, horse, link["mounted"]
+
+
+def check_riding_save(state):
+    player, horse, mounted = _player_horse(state)
     p, h = player["position"], horse["position"]
-    if (player["cell"] != horse["cell"] or math.dist(p[:2], h[:2]) > 1 or p[2] <= h[2]
+    if (not mounted or player["cell"] != horse["cell"] or math.dist(p[:2], h[:2]) > 1 or p[2] <= h[2]
             or abs(math.remainder(p[5] - h[5], math.tau)) > .01 or abs(p[3]) > .01):
         raise ValueError("The player should sit above the saddle facing along the horse's heading")
 
@@ -3991,6 +4037,25 @@ def inspect_riding(folder: Path, profile: str) -> dict:
     if restored > 20 or changed < 10:
         raise ValueError(f"Expected the mounted view until dismount ({restored:.2f}, {changed:.2f})")
     return {"reload": round(restored, 2), "dismount": round(changed, 2), "pause": _check_modal_pause(crop, "province")}
+
+
+def check_castle_save(state):
+    player, horse, mounted = _player_horse(state)
+    references = {r["key"]: r for r in state["references"]}
+    for subject, marker in ((player, "098352"), (horse, "0545d4")):
+        destination = references["content:oblivion.esm:" + marker]
+        if math.dist(subject["position"][:2], destination["position"][:2]) > 1:
+            raise ValueError("Expected the castle entrance and the Skingrad horse marker")
+    if mounted or player["cell"] == horse["cell"]:
+        raise ValueError("Travel to the castle must leave the horse outside")
+
+
+def inspect_castle(folder: Path, profile: str) -> dict:
+    for slot in ("Autosave", "Quicksave"):
+        save, = (folder / "user/saves").glob(f"*/{slot}.omwsave")
+        check_castle_save(load_save(save))
+    crop = _screen_crop(folder, profile)
+    return {"pause": _check_modal_pause(crop, "question")}
 
 
 def check_harvest_save(state, journal):
@@ -4717,6 +4782,9 @@ def main() -> int:
                 visit("harvest", build_harvest_scenario(name), inspect_harvest)
                 print(f"Running {name} mounted inventory, maps and reload", flush=True)
                 visit("riding", build_riding_scenario(name), inspect_riding)
+                print(f"Running {name} mounted travel to Castle Skingrad", flush=True)
+                ride, = (root / "riding/userdata/saves").glob("*/Quicksave.omwsave")
+                visit("castle", build_castle_scenario(name), inspect_castle, source=ride)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)

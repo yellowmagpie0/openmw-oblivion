@@ -396,6 +396,34 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.check_riding_save(dict(state, player=dict(player, position=position)))
 
+    def test_castle_travel_distinguishes_the_horse_marker_from_the_castle(self):
+        base = "content:oblivion.esm:"
+        player = {"position": [20, 9, 10], "cell": "castle", "actor_values": {}}
+        horse = {"key": base + "03f6fd", "owner": base + "000007", "position": [11, 12, 8], "cell": "road"}
+        link = {"rider": "dynamic:player:0000000000000001", "horse": horse["key"], "mounted": False,
+                "last_ridden": horse["key"]}
+        state = {"references": [horse, {"key": base + "098352", "position": [20, 9, 9]},
+                                {"key": base + "0545d4", "position": [11, 12, 8]}],
+                 "mounts": [link], "player": player}
+        ui.check_castle_save(state)
+        with self.assertRaises(ValueError):
+            ui.check_castle_save(dict(state, mounts=[dict(link, mounted=True)]))
+        with self.assertRaises(ValueError):
+            ui.check_castle_save(dict(state, player=dict(player, cell="road")))
+        horse["position"] = [20, 9, 10]
+        with self.assertRaises(ValueError):
+            ui.check_castle_save(state)
+
+    def test_castle_click_follows_the_left_hand_map_and_preserves_the_travel_prompt(self):
+        for profile, (w, h, _) in ui.PROFILES.items():
+            actions = ui.build_castle_scenario(profile)["actions"]
+            click, = (a for a in actions if a["type"] == "mouse_move_absolute")
+            self.assertLess(click["x"], w)
+            self.assertLess(click["y"], h)
+            keys = [a["value"] for a in actions if a["type"] == "key"]
+            self.assertEqual(keys, ["F4", "Right", "Home", "Escape", "Escape", "Return", "F5", "F9"])
+            self.assertEqual(actions[-1]["wait_for_match"]["from"], "street.png")
+
     def test_exploration_checks_real_lock_attempts_and_waits_for_breath(self):
         for profile in ui.PROFILES:
             actions = ui.build_exploration_scenario(profile)["actions"]
