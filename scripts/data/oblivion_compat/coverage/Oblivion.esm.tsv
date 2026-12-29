@@ -19,6 +19,26 @@ content:oblivion.esm:0120e9	SE06	playable	Cylarne battle and torch	outcome	SHIVE
 content:oblivion.esm:0120ea	SE07	playable	Accession choice	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#current-checkpoint	Both successions to Retaking the Fringe	Check later faction reactions for each ruler	D4
 content:oblivion.esm:012100	SEConversations	helper	Isles ambient dialogue pool, 585 INFO and no journal	unknown			Post-succession greetings	F1
 content:oblivion.esm:012105	SE04	playable	Chalice and Felldew	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Both advisors, recovery and Chalice return to 200	Alternate stage 100 entry and withdrawal timing	D4
+content:oblivion.esm:0133bf	SE01Door	playable	Niben Bay introduction	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#haskills-departure	Haskill departure retained 201 and next stage 5	Direct discovery through final entry, portal visuals G4	D4
+content:oblivion.esm:01351b	SE05	playable	Syl conspiracy investigation	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Two court orders, confession and switch, 200	Remaining testimony and immunity combinations	D4
+content:oblivion.esm:01354b	SE10	playable	Court stronghold rescue	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#current-checkpoint	Both strongholds rescued	Survivors and later summoned troops	D4
+content:oblivion.esm:013564	SE09	playable	Build replacement Gatekeeper	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#current-checkpoint	Rebuilt variants retained selected bonuses after reload	Untried component powers and cooldowns	D4
+content:oblivion.esm:0135b2	SE11	playable	Construct staff	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#the-fountainhead-entrance	Staff awarded then blocked, 205	Recover branch before eye, alternate outcomes	D4
+content:oblivion.esm:0135b4	SE08	playable	Passwall counterattack	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#current-checkpoint	Both commands and defense routes recorded	Shelden survival, refusal and lasting settlement state	D4
+content:oblivion.esm:0135eb	SE03	playable	Reactivate Xedilian	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Resonator 200 and countdown resumed cold	Uninterrupted timer through exit	D4
+content:oblivion.esm:0135ec	SE07A	playable	Depose Syl	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#current-checkpoint	Kithlan, Anya and joint routes through accession	Remaining co-conspirator survival and reward states	D4
+content:oblivion.esm:0135ed	SE07B	playable	Depose Thadon	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#current-checkpoint	Mania ruler route through succession	Discovery during food preparation and consequences	D4
+content:oblivion.esm:013642	SE11a	playable	Howling Halls eye subquest	progress	SHIVERING-ISLES-PLAYTHROUGH.md#ciirtas-eye	Eye taken on ally and direct routes in parent	Confirm subjournal end separately and surviving disciples	D4
+content:oblivion.esm:013643	SE11b	helper	No journal, tracks reflection within Symbols	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#the-grove-of-reflection	Reflection killed and branch taken at 91	Check reflection with changed player build and branch first	D4
+content:oblivion.esm:01383c	SE12	playable	Cleanse pools and imbue staff	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#imbuing-the-staff-of-sheogorath	Imbuement ended quest at 200	Reverse cleansing order and traitor outcomes	D4
+content:oblivion.esm:013a5d	SE05Conversations	helper	Conspiracy dialogue pool, 70 INFO, no stages	unknown			Check witness dialogue across outcomes	D4
+content:oblivion.esm:0146a2	DAAzura	playable	Shrine and vampire cave	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#the-star	Star awarded, memorial and reward cold loaded, later surrendered	Keep and reuse Star instead of surrender to Martin	B5
+content:oblivion.esm:0146a3	DABoethia	playable	Shrine tournament	unknown			Offering, champions, portal return and Goldbrand	B5
+content:oblivion.esm:0146a4	DAClavicusVile	playable	Umbra shrine bargain	unknown			Keep sword versus trade for Masque, 100 and 105	B5
+content:oblivion.esm:0146a5	DAHircine	playable	Unicorn hunt	unknown			Horn turn-in and hide, prior unicorn death	B5
+content:oblivion.esm:0146a6	DAMalacath	playable	Release enslaved ogres	unknown			Rescue versus losses, 100 and 200 and Volendrung	B5
+content:oblivion.esm:0146a7	DAMephala	playable	Bleaker's Way feud	unknown			Framing, discovery and failures, 100/105/110/115 and Ebony Blade	B5
+content:oblivion.esm:0146a8	DAMeridia	playable	Shrine necromancer hunt	unknown			Offering alternatives, all targets and ring	B5
 content:oblivion.esm:024298	FGD00JoinFG	playable	Fighters enrollment	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#enrollment-in-anvil	Azzan accepted, Associate rank 0 and stage 100	Other recruiters and eligibility	D3
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
