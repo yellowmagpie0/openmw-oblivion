@@ -65,6 +65,41 @@ namespace Oblivion
             return std::string(path.value());
         }
 
+        // Projected items can still request the shared tooltip tags, for
+        // example under the console cursor. Resolve both spellings from
+        // the same winning setting or installed text.
+        void itemLabels(MWGui::WindowManager::MenuLabels& labels, const Ui::RecordLabels& words)
+        {
+            const auto add = [&](std::string_view name, std::string fallback, std::string_view setting = {}) {
+                const auto key = setting.empty() ? "s" + std::string(name) : std::string(setting);
+                auto label = Ui::textSetting(words.mStore, key);
+                if (label.empty())
+                    label = std::move(fallback);
+                labels.emplace(key, label);
+                labels.emplace("Interface:" + std::string(name), std::move(label));
+            };
+            add("Weight", words.hint(0xc7595, "weight"));
+            add("Value", words.book(0x78563, "value"));
+            add("Condition", words.hint(0x6ab18, "condition"));
+            add("ArmorRating", words.hint(0xc759d, "armor"));
+            add("Light", words.hint(0x6ab20, "light"));
+            add("Medium", words.book(0x2440b, "medium"));
+            add("Heavy", words.hint(0x6aafc, "heavy"));
+            add("Type", words.book(0x24580, "type"));
+            add("Attack", words.hint(0xc75ab, "attack"));
+            add("Chop", words.book(0x24559, "chop"));
+            add("Slash", words.book(0x243e8, "slash"));
+            add("Thrust", words.book(0x24573, "thrust"));
+            add("Range", words.book(0x73a63, "range"));
+            add("Feet", words.book(0xbf1cf, "feet"));
+            add("Speed", words.hint(0x6ab28, "speed"), "sAttributeSpeed");
+            const auto one = words.hint(0x7b475, "one");
+            const auto twoHanded = words.book(0x2456a, "two-handed");
+            const auto dash = twoHanded.find('-');
+            add("OneHanded", !one.empty() && dash != std::string::npos ? one + twoHanded.substr(dash) : std::string{});
+            add("TwoHanded", twoHanded);
+        }
+
         // These prompts are absent from the stock string table. Assemble
         // them only when every phrase is available in the installed records.
         void promptLabels(MWGui::WindowManager::MenuLabels& labels, const Ui::RecordLabels& words, const Ui::TileMenu& menu)
@@ -748,9 +783,6 @@ namespace Oblivion
             windows.showBlockingModal(dialog, [&] { return !dialog.result(); });
             return dialog.result().value_or(MWWorld::LockpickResult{});
         });
-        static constexpr std::string_view labels[] = {
-            "sArmorRating", "sCondition", "sLight", "sMedium", "sHeavy", "sWeight", "sValue"
-        };
         MWGui::WindowManager::GameWindows ui;
         // Prefer the supplied menu strings over the compatibility settings
         // generated for shared code. Explicit plugin settings still win.
@@ -781,6 +813,7 @@ namespace Oblivion
             result.emplace("Interface:MissingContent",
                 missing.empty() || content.empty() ? menu.string("_warning") : missing + " " + content);
             const Ui::RecordLabels words{ store };
+            itemLabels(result, words);
             promptLabels(result, words, menu);
             // The master has the Autosave command and the participle
             // in separate records. An explicit GMST takes precedence.
@@ -1002,7 +1035,6 @@ namespace Oblivion
         ui.mScriptedMenuUnlock = false;
         ui.mRestRequiresChargen = false;
         ui.mEncumbranceMessage = "#{sOverEncumbered}";
-        ui.mInterfaceLabels = labels;
         ui.mSpellName = [](const MWWorld::ESMStore& store, const ESM::RefId& id) -> const std::string& {
             if (id.is<ESM::GeneratedRefId>())
                 return store.get<ESM::Spell>().find(id)->mName;
