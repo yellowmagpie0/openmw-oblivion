@@ -392,6 +392,35 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.check_tome_save(log, {**state, **change})
 
+    def test_quest_items_acknowledge_the_script_and_reload_the_changed_flag(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_quest_item_scenario(profile)["actions"]
+            self.assertEqual([a["value"] for a in actions if a["type"] == "type"],
+                             ["player.additem 250a0 1", "player.additem 22db5 1", "setquestobject 22db5 0"])
+            steps = [a.get("value", a.get("name")) for a in actions if a["type"] in ("key", "screenshot")]
+            self.assertEqual(steps[steps.index("amulet.png"):steps.index("back.png") + 1],
+                             ["amulet.png", "Delete", "protected.png", "Return", "slipped.png", "Tab",
+                              "still-open.png", "Return", "back.png"])
+            self.assertEqual(steps[steps.index("F5"):],
+                             ["F5", "F9", "loaded.png", "F2", "Right", "Home", "unprotected.png",
+                              "Delete", "dropped.png", "Tab", "F5"])
+
+    def test_quest_item_save_rejects_lost_flag_equipped_amulet_or_missing_arrow(self):
+        amulet, arrow = ("content:oblivion.esm:" + suffix for suffix in ("0250a0", "022db5"))
+        kept = {"base": amulet, "count": 1, "script_owner": "dynamic:inventory-script:1", "equipped_slots": 0}
+        key = "dynamic:native-reference:2"
+        dropped = {"key": key, "enabled": True, "deleted": False, "custom_state": {"count": 1},
+                   "dropper": "dynamic:player:1"}
+        state = {"player": {"inventory": [kept]}, "quest_book_flags": {arrow: False},
+                 "native_loose_weapons": [{"base": arrow, "reference": key}], "references": [dropped]}
+        ui.check_quest_item_save(state)
+        for change in [{"quest_book_flags": {}}, {"quest_book_flags": {arrow: True}},
+                       {"player": {"inventory": [dict(kept, equipped_slots=1)]}},
+                       {"player": {"inventory": [kept, {"base": arrow}]}},
+                       {"native_loose_weapons": []}, {"references": [dict(dropped, deleted=True)]}]:
+            with self.assertRaises(ValueError):
+                ui.check_quest_item_save({**state, **change})
+
     def test_inventory_actions_use_only_console_setup_and_normal_keys(self):
         for profile in ui.PROFILES:
             run = ui.build_item_scenario(profile)

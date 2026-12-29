@@ -1069,6 +1069,58 @@ def build_tome_scenario(profile: str, index: int) -> dict:
     return run
 
 
+def build_quest_item_scenario(profile: str) -> dict:
+    """Exercise two protected slots, an OnEquip modal and a saved quest flag change."""
+    run, key, capture, _ = _inventory_session(profile, "quest-items")
+    actions = run["actions"]
+    _supply_items(run, key, ("player.additem 250a0 1", "player.additem 22db5 1"))
+    key("F2", 1.5)
+    key("Right")
+    key("Right")
+    key("Home")
+    capture("amulet", "inventorymenu")
+    # Pickup banners have an item picture. A refusal is the next
+    # text-only notice and can be queued behind both pickups.
+    refusal = "TES4 UI text check: menu=hudsubtitlemenu labels=1 images=0 "
+    key("Delete")
+    actions.append(_require_log(refusal))
+    capture("protected", settle=.55)
+    key("Return")
+    actions.append(_require_log(r"event=onequip unit=content:oblivion\.esm:027589@"))
+    capture("slipped", "messagemenu")
+    key("Tab")
+    capture("still-open")
+    key("Return", 1.5)
+    capture("back")
+    key("Left")
+    key("Home")
+    capture("arrow")
+    key("Delete")
+    actions.append(_require_log(refusal + "(?s:.*?)" + refusal))
+    capture("denied", settle=.55)
+    key("Tab", 2)
+    # The Ultimate Heist changes this flag when the player stands on
+    # the pressure plate. Reproduce that state in this disposable save.
+    _supply_items(run, key, ("setquestobject 22db5 0",))
+    key("F5")
+    saved = "'Quicksave' is saved"
+    actions.append(_require_log(saved))
+    key("F9")
+    loaded = saved + "(?s:.*?)Loading saved game 'Quicksave'(?s:.*?)" + HUD
+    actions.append(_require_log(loaded))
+    capture("loaded", settle=2.5)
+    key("F2", 1.5)
+    key("Right")
+    key("Home")
+    capture("unprotected")
+    key("Delete", 1.4)
+    capture("dropped")
+    key("Tab", 2.5)
+    key("F5")
+    actions.append(_require_log(loaded + "(?s:.*?)" + saved))
+    return run
+
+
 def build_item_scenario(profile: str) -> dict:
     """Read a carried book and use maintenance tools from a fresh prison inventory."""
     run, key, capture, pause = _inventory_session(profile, "items")
@@ -1943,6 +1995,41 @@ def inspect_editor(folder: Path, profile: str) -> dict:
                                ("hair", "restored-hair"), ("male-0", "front")):
         match(original, restored)
     return report
+
+
+def check_quest_item_save(state: dict) -> None:
+    amulet, arrow = ("content:oblivion.esm:" + suffix for suffix in ("0250a0", "022db5"))
+    items = state["player"]["inventory"]
+    kept = [i for i in items if i["base"] == amulet]
+    if len(kept) != 1 or kept[0]["count"] != 1 or kept[0]["equipped_slots"] or not kept[0]["script_owner"]:
+        raise ValueError("Expected the amulet to remain unequipped with its script")
+    if state["quest_book_flags"].get(arrow) is not False or any(i["base"] == arrow for i in items):
+        raise ValueError("Expected the quest flag cleared and the arrow out of inventory")
+    loose = [r["reference"] for r in state["native_loose_weapons"] if r["base"] == arrow]
+    if len(loose) != 1 or not any(r["key"] == loose[0] and not r["deleted"] and r["enabled"]
+                                 and r["custom_state"]["count"] == 1 and (r["dropper"] or "").startswith("dynamic:player:")
+                                 for r in state["references"]):
+        raise ValueError("Expected exactly one dropped quest arrow")
+
+
+def inspect_quest_items(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_quest_item_save(load_save(path))
+    crop = _screen_crop(folder, profile)
+    results = {}
+    for item, notice in (("amulet", "protected"), ("arrow", "denied")):
+        banner = (30, 28, 693, 96)
+        row = (70, 222, 552, 293)
+        delta = _difference(crop(item, banner), crop(notice, banner))
+        if delta < 5 or _difference(crop(item, row), crop(notice, row)) > 2:
+            raise ValueError(f"Expected the removal notice to leave the {item} row in place")
+        results[notice] = round(delta, 2)
+    modal = (-329, 375, 329, 590)
+    opened = crop("slipped", modal, True)
+    if (_difference(opened, crop("still-open", modal, True)) > 2
+            or _difference(opened, crop("back", modal, True)) < 12):
+        raise ValueError("Tab must leave the scripted amulet message open until acknowledged")
+    return results
 
 
 def inspect_items(folder: Path, profile: str) -> dict:
@@ -2945,7 +3032,7 @@ def main() -> int:
     parser.add_argument("--save-actions", action="store_true",
                         help="Create, overwrite, delete and reload saves in a separate disposable profile")
     parser.add_argument("--item-actions", action="store_true",
-                        help="Read a book, use maintenance tools and check Spell Tomes when loaded")
+                        help="Read a book, use maintenance tools, check quest items and try Spell Tomes when loaded")
     parser.add_argument("--magic-actions", action="store_true",
                         help="Check powers, apparel, potions, food, scrolls, ingredients and timed effects across quickload")
     parser.add_argument("--service-actions", action="store_true",
@@ -3006,6 +3093,8 @@ def main() -> int:
             if args.item_actions:
                 print(f"Running {name} inventory reading and maintenance", flush=True)
                 visit("items", build_item_scenario(name), inspect_items)
+                print(f"Running {name} protected quest items and a scripted equip message", flush=True)
+                visit("quest-items", build_quest_item_scenario(name), inspect_quest_items)
                 if (index := tome_index(plugins)) is not None:
                     print(f"Running {name} spell tome dialogue and reload", flush=True)
                     visit("tomes", build_tome_scenario(name, index), inspect_tomes)
