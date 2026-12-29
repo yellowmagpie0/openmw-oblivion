@@ -41,25 +41,25 @@ local function pitch(v)
     return math.atan2(v.z, math.sqrt(v.x * v.x + v.y * v.y))
 end
 
--- Rasheda moves while her shop is open. Guide the normal movement and
--- activation inputs from the door to the merchant in Fire and Steel.
-function ui.approachSmith()
+-- Shopkeepers can move while serving. Observe the direction for the
+-- replay's normal camera, movement and activation inputs.
+function ui.approachMerchant(id)
     if core.isWorldPaused() then return end
-    local smith = object(0x234fc)
-    if not smith or not smith:isValid() or smith.cell ~= self.cell then return end
+    local merchant = object(id)
+    if not merchant or not merchant:isValid() or merchant.cell ~= self.cell then return end
     local eye, f = view()
-    local d = smith.position + vec(0, 0, 67) - eye
+    local d = merchant.position + vec(0, 0, 67) - eye
     local x = units(math.atan2(f.y * d.x - f.x * d.y, f.x * d.x + f.y * d.y))
     local y = units(pitch(f) - pitch(d))
-    local distance = (smith.position - self.position):length()
+    local distance = (merchant.position - self.position):length()
     local action = 'align'
     if math.abs(x) < 390 and math.abs(y) < 530 then
         if distance < 110 then action = 'ready'
         elseif distance < 190 then action = 'step'
         else action = 'walk' end
     end
-    print(string.format('Smith aim x=%d y=%d range=%.1f', x, y, distance))
-    print('Smith approach ' .. action)
+    print(string.format('Merchant aim x=%d y=%d range=%.1f', x, y, distance))
+    print('Merchant approach ' .. action)
 end
 
 function ui.greetBaurus(baurus, x, y)

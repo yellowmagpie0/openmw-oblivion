@@ -57,8 +57,8 @@ class OblivionUiReplayTest(unittest.TestCase):
                              ["set GameHour to 12", "player.additem f 5000", "coc ChorrolFireAndSteel"])
             self.assertNotIn("command", [a["type"] for a in actions])
             observer, = [f["content"].format() for f in run["files"] if f["path"].endswith("observe_service.lua")]
-            self.assertIn("onFrame = ui.approachSmith", observer)
-            self.assertIn("function ui.approachSmith()", observer)
+            self.assertIn("ui.approachMerchant(0x234fc)", observer)
+            self.assertIn("function ui.approachMerchant(id)", observer)
             self.assertEqual(sum("training purchased" in a.get("pattern", "") for a in actions), 5)
             shots = [a["name"] for a in actions if a["type"] == "screenshot"]
             for name in ("haggle", "quantity", "decline", "repair", "lesson", "limit"):

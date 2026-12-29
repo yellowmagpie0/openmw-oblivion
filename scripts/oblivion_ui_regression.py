@@ -1347,12 +1347,11 @@ def build_progression_scenario(profile: str) -> dict:
     return run
 
 
-def build_service_scenario(profile: str) -> dict:
-    """Visit Fire and Steel during business hours using the prison save."""
+def _shop_visit(profile: str, label: str, ref: int, destination: str, services: int):
     from oblivion_ui_observer import HELPER
     from oblivion_ui_route import aim, branch, hold, key, repeat, sleep, wait
 
-    run, press, capture, pause = _inventory_session(profile, "services")
+    run, press, capture, pause = _inventory_session(profile, label)
     actions = run["actions"]
     run.update(timeout_seconds=850, sdl_input_timeout_seconds=180)
     _controller_input(run, actions)
@@ -1360,7 +1359,8 @@ def build_service_scenario(profile: str) -> dict:
     # The same read-only camera observer as the full course. The SDL
     # driver sends relative mouse motion and keyboard movement.
     observer = ("local ui=(function()\n" + HELPER.read_text() + "\nend)()\n"
-                "return { engineHandlers = { onFrame = ui.approachSmith } }\n")
+                f"local function approach() ui.approachMerchant({ref:#x}) end\n"
+                "return { engineHandlers = { onFrame = approach } }\n")
     run["files"][0]["content"] += 'data="{output}/test-data"\ncontent=service-observer.omwscripts\n'
     run["files"][1]["content"] += "\n[Input]\ncamera sensitivity = 0.05\n"
     run["files"].extend([
@@ -1373,7 +1373,7 @@ def build_service_scenario(profile: str) -> dict:
             press(value, .9)
 
     press("grave", 1.5)
-    for command in ("set GameHour to 12", "player.additem f 5000", "coc ChorrolFireAndSteel"):
+    for command in ("set GameHour to 12", "player.additem f 5000", destination):
         receipt = "Console command succeeded: " + re.escape(command)
         run["expected_log"].append(receipt)
         actions.extend([{"type": "type", "value": command}, sleep(.7), key("Return"), wait(receipt), sleep(1.2)])
@@ -1381,15 +1381,26 @@ def build_service_scenario(profile: str) -> dict:
 
     def greet():
         actions.extend([
-            repeat("Smith approach ready", [
-                wait("Smith aim", 40, fresh=True), aim("Smith"), sleep(.3),
-                wait("Smith aim", 20, fresh=True),
-                branch("Smith approach", 20, align=[sleep(.12)], walk=[hold("w", .6)],
+            repeat("Merchant approach ready", [
+                wait("Merchant aim", 40, fresh=True), aim("Merchant"), sleep(.3),
+                wait("Merchant aim", 20, fresh=True),
+                branch("Merchant approach", 20, align=[sleep(.12)], walk=[hold("w", .6)],
                        step=[hold("w", .2)], ready=[sleep(.1)]),
             ], 42, 230, fresh=True),
-            sleep(.5), key("space"), wait(r"Native dialogue options ready: topics=\d+ services=5", 60, fresh=True),
+            sleep(.5), key("space"),
+            wait(rf"Native dialogue options ready: topics=\d+ services={services}\b", 60, fresh=True),
         ])
 
+    return run, press, capture, pause, keys, greet
+
+
+def build_service_scenario(profile: str) -> dict:
+    """Visit Fire and Steel during business hours using the prison save."""
+    from oblivion_ui_route import key, sleep, wait
+
+    run, press, capture, pause, keys, greet = _shop_visit(
+        profile, "services", 0x234fc, "coc ChorrolFireAndSteel", 5)
+    actions = run["actions"]
     greet()
     capture("speaker", "dialogmenu")
     keys("Right Right Return")
