@@ -1,0 +1,7 @@
+features	implementation	priority	next	evidence	reference	note
+idle	catalog	P2	G1	observed	M11-ACTORS-ANIMATION.md#automated-and-end-to-end-verification	Player, Clesa and Goblin controller binding. Other families unverified.
+forward backward	catalog	P2	G1	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Horse forward and reverse tracks. Verify precise groups per actor and perspective.
+casttarget_a	catalog	P2	G1	campaign	MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret	Ghost cast animation and damage. No bare casttarget in that directory.
+handtohandattackleft handtohandattackright handtohandattackpower	catalog	P2	G1	focused	M15-NATIVE-RULE-PROVENANCE.md#shipped-first-person-melee-text-keys-checkpoint47-investigation	First-person text keys only. Verify creature variants and transitions.
+entry battle	outside-actor	P2	G8	unknown	-	Endgame KF files outside the actor skeleton directories. Check animated scene object separately.
+special_idle special_reach	catalog	P2	G1	unknown	-	Gatekeeper root and SpecialAnims share stems. Check which file is intended.

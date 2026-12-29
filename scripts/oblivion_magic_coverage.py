@@ -18,7 +18,7 @@ ITEMS = {'ALCH': 'mixture', 'INGR': 'ingredient', 'SGST': 'sigil'}
 PROBE = ROOT / 'apps/openmw_tests/mwworld/testoblivioninstalledmagic.cpp'
 
 
-def read_probe(path):
+def read_probe(path, property_name='magic_inputs'):
     verification = json.loads((path / 'verification.json').read_text())
     run = verification['results']['engine']
     xml = path / 'engine.xml'
@@ -28,7 +28,7 @@ def read_probe(path):
     if props['plugins'].split() != list(compat.OFFICIAL_PLUGIN_ORDER):
         raise ValueError('probe plugin order differs')
     result = {}
-    for pair in props['magic_inputs'].split():
+    for pair in props[property_name].split():
         key, value = pair.split('=')
         if key in result:
             raise ValueError(f'duplicate probe key {key}')

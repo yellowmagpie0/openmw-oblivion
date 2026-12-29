@@ -217,3 +217,55 @@ preserve the two additional active records. None are actor or package records.
   plus nine PACK and 97 IDLE conditions use GetCurrentAIProcedure. The IDLE
   evaluator can return unsupported where the generic one yields a number.
   Do not infer native procedure execution from a passing package route.
+
+## Creatures and animation groups
+
+Use the same 11-file resolver run as magic, with creature properties enabled.
+
+```sh
+python3 scripts/oblivion_creature_coverage.py --data "$DATA" --evidence "$OUT/magic-probe" --output "$OUT/creatures-check"
+```
+
+`creatures.tsv` groups 992 CREA by skeleton. All 987 with models have a
+skeleton and an idle. They use 42 of [M11's 43 directories](M11-ACTORS-ANIMATION.md#official-content-audit).
+BoxTest has no winning CREA. The other five records are model-less LVLC
+templates used six times, never as a direct ACRE or LVLO. 1,582 ACREs name
+488 bases. `definitions.tsv` also counts list entries and placement examples.
+A partial family has at least one rejection on contact or an unselected
+direct touch/target spell, including test actors. Assembly alone covers
+resource paths. It does not verify attacks, swimming, flight or poses.
+
+* **E1 · physical contact.** The store probe with normal visual rules rejects
+  60 passive and 76 contact inputs (60 overlap). These 76 definitions account
+  for 39 placements and 301 leveled entries, including dead/test content.
+  `melee.cpp` can return no transaction for either participant. All 992
+  match the default weapon sound precondition. Prioritize ICArenaTroll
+  03d792, reference 03c131 (B2/B4 as appropriate), Painted Troll 01c5a0,
+  reference 01c5a1, and Nocturnal's leveled trolls (B5). Successful
+  [Savage Troll contact](FIGHTERS-GUILD-PLAYTHROUGH.md#the-masters-son)
+  covers a different setup. This audit did not trigger a swing.
+* **E1 · caster selection.** `actor-spells.tsv` lists all NPC_ and CREA.
+  275 creatures have direct spells or powers, 258 have touch or target
+  effects. Only 11 ghosts resolve in `resolveOblivionCreatureCombatSpell`,
+  using two lesser powers (014662 and 0cd3f9, frost plus fatigue). Reuse
+  [Vahtacen](MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret). Wraith 098301
+  has a cast animation but no selection. Of 2,644 NPCs, 433 have direct
+  spells or powers, 208 have touch or target effects (578 links).
+  `combatselection.cpp` and `playback.cpp` have no general NPC spell
+  choice and release in that path. [Mannimarco](MAGES-GUILD-PLAYTHROUGH.md#confront-the-king)
+  used melee while the original comparison showed a ghost summon. Staff
+  and scripted effects are separate. Direct spells include noncombat uses.
+  Keep 212 creature and 1,478 NPC leveled links separate from direct links.
+* **G1/G2 · presentation.** All 2,327 KF paths match the installed M11
+  inventory. `animation/groups.tsv` counts by stem. `animation/paths.tsv`
+  retains actor and creature locations. Three nested paths lose to shorter
+  names. Two Endgame files are outside skeleton directories. The catalog's
+  death1 alias uses death for four active families, stagger for 18 and
+  neither for 20. Ragdoll and saved poses are separate. Of 677 IDLEs,
+  93 specify no KF, 579 have files, five KF paths are absent, including
+  Gnarl Dementia GetUp 03ed76. Of 888 KFFZ names, 846 match by stem,
+  42 do not. No per-actor mKf consumer found. Check Sheogorath's cane
+  variants. `absent-parts.tsv` has 127/4,376 NIFZ references (13 paths,
+  28 definitions). Only two direct placements use them, both Knights test
+  actors. Registration and file presence do not establish track binding
+  or visible motion. See `animation/idles.tsv` and `animation/kffz.tsv`.

@@ -155,3 +155,16 @@ Reconciled the two-record M14 header difference. 45 query codes and 119 array
 positions agree with M15. Preserve the F1 procedure and action risks. 23 tests
 passed. Six families measured, four left. Stop here. Next A4-07, creatures
 and animation groups.
+
+### A4-07 · creatures and animation groups
+
+Offline from `eb71bd0bf4`. Four filtered engine checks passed twice.
+`creature-all-01` without visual rules rejected 98 contact inputs. With
+the actual profile's scripted visual abilities `creature-all-02` rejected
+76. All A4-05 TSVs reproduced byte-for-byte. `a4-07b` replaces the initial
+family grouping in `a4-07` to surface partials (31 of 42 modeled families,
+plus a template bucket). 992 CREA, 1,582 ACRE, 11 of 258 direct touch/target
+casters selected. 10 family observations, 33 unknown. M11 fingerprint agrees.
+777 KF stems, 775 in actor catalogs, seven linked observations or focused
+checks, 770 unknown. 25 Python tests passed. Seven families measured, three
+left. Stop here. Next A4-08, placements and activation.

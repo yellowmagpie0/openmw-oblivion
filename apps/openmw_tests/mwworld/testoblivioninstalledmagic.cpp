@@ -5,6 +5,7 @@
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadbsgn.hpp>
+#include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/loadnpc.hpp>
@@ -18,8 +19,10 @@
 
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
+#include <games/oblivion/scripts/visualabilities.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
 
 #include <gtest/gtest.h>
@@ -29,6 +32,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <set>
@@ -310,5 +314,30 @@ namespace
         for (const auto& [key, result] : results)
             inventory += key + '=' + result + ' ';
         RecordProperty("magic_inputs", inventory);
+
+        // The AI chooses a spell from the creature's own list. Player delivery
+        // support for the same SPEL does not imply that a creature can use it.
+        store.setVisualAbilityRules(&MWWorld::scriptedVisualAbilities());
+        std::map<std::string, std::string> creatureResults;
+        const auto& creatures = store.get<ESM4::Creature>();
+        for (const auto& record : creatures)
+        {
+            if (record.mFlags & ESM4::Rec_Deleted)
+                continue;
+            const auto key = creatures.findFormKey(ESM::RefId(record.mId));
+            ASSERT_TRUE(key);
+            const auto cast = MWWorld::resolveOblivionCreatureCombatSpell(store, *key);
+            const auto passive = MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, *key);
+            const auto contact = MWWorld::resolveOblivionCreatureContactSpellSources(store, *key);
+            const auto result = (cast ? cast->mSpell.serialize() : "-") + "/"
+                + (passive ? std::to_string(passive->size()) : "-") + "/"
+                + (contact ? std::to_string(contact->size()) : "-");
+            ASSERT_TRUE(creatureResults.emplace(key->serialize(), result).second);
+        }
+        EXPECT_EQ(creatureResults.size(), 992u);
+        std::string creatureInventory;
+        for (const auto& [key, result] : creatureResults)
+            creatureInventory += key + '=' + result + ' ';
+        RecordProperty("creature_inputs", creatureInventory);
     }
 }

@@ -1,0 +1,14 @@
+features	implementation	priority	next	evidence	reference	note
+no-model	template	P3	H9	unknown	-	Five model-less CREA used as LVLC TNAM templates. No direct ACRE or LVLO links. Check inherited behavior.
+ghost	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret	Two Ghosts cast and hit Bendu. The selector requires the frost and fatigue pair. Verify Ghostly Touch separately.
+wraith flameatronach frostatronach daedroth	partial	P1	E1	unknown	-	Target cast animation available but no combat spell selected. Check a hostile caster with Magicka before closing distance.
+stormatronach	partial	P1	E1	unknown	-	No spell selected. Contact inputs also rejected on 8 of 9. Check 01FF23.
+troll	partial	P1	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#the-masters-son	Savage Trolls registered contact. Check ICArenaTroll and Painted Troll separately, both reject passive and contact inputs.
+zombie	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#skingrad-recommendation	Seven kills with Weak Fireball. Test physical contact and special strike selection separately.
+skeleton	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#liberation-or-apprehension	Archer killed the player and died on replay. Check the distinct rejected Battlehorn or pirate skeleton inputs.
+mountainlion	assembly	P2	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#a-rat-problem	Pinarus hunt and basement combat. Verify knockdown and recovery.
+horse	assembly	P2	F6	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Riding, dismount and reload. Check water and transitions with armor.
+goblin	partial	P2	G1	observed	M11-ACTORS-ANIMATION.md#automated-and-end-to-end-verification	Seven Goblins and 51 bound idle controllers. Check attack choice and the missing Seep idle.
+gnarl	partial	P1	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#opening-the-dementia-gate-with-a-hatchling	Follow and Root Door. Check power fallback and absent Dementia GetUp assets separately.
+jyggylag	partial	P1	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#jyggalags-regeneration-and-the-staff	Observed paralysis resistance and restoration. Check boss spell selection.
+gatekeeper	partial	P2	G1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#assembling-the-gatekeeper-and-recovering-the-ceremony	Ceremony recovery. Verify special_idle and special_reach variants.

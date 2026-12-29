@@ -140,3 +140,21 @@ class PackageCoverage(unittest.TestCase):
         self.assertEqual(rows[4]['candidate_packs'], 2)
         with self.assertRaisesRegex(ValueError, 'invalid native'):
             list(procedure_rows(source.replace('{{0, 44}', '{{0, 45}'), Counter()))
+
+
+class CreatureCoverage(unittest.TestCase):
+    def test_nested_variant_and_death_fallback(self):
+        from oblivion_creature_coverage import catalog, death_clip
+        groups = catalog(['root/specialanims/attack.kf', 'root/attack.kf', 'root/stagger.kf'])
+        self.assertEqual(groups['attack'], 'root/attack.kf')
+        self.assertEqual(death_clip(groups), 'stagger')
+        self.assertEqual(death_clip(dict(groups, deathidle='idle', death='native')), 'death')
+        self.assertEqual(death_clip({}), '-')
+
+    def test_sound_inheritance_and_cycle(self):
+        from oblivion_creature_coverage import weapon_sound
+        data = dict(parent=dict(flags=256, sounds=[dict(type=9)], sound_base='null'),
+                    child=dict(flags=0, sounds=[], sound_base='parent'))
+        self.assertEqual(weapon_sound('child', data), 'weapon')
+        data['child']['sound_base'] = 'child'
+        self.assertEqual(weapon_sound('child', data), 'unresolved')
