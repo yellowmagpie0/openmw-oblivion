@@ -147,19 +147,18 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 ## Current checkpoint
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
-menu sweeps and the exact test inventories. The pc58 build passed
-3,573 component and 2,598 engine tests in both regular and sanitizer
-builds, plus the five Morrowind recordings. The pc57 sweeps and
+menu sweeps and the exact test inventories. The pc59 build passed
+3,573 component and 2,600 engine tests in both regular and sanitizer
+builds, plus the five Morrowind recordings. The pc58 sweeps and
 separate service probes cover all 51 layouts at the three sizes.
-Check the pc58 sweeps with the new Fire and Steel route separately.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
 City Isle map, destination labels, travel prompts and a waypoint.
-The latest full run is `escape1084` on pc58. Follow it through the
-fresh-process reload. The preceding attempt cleared the cavern patrol
-but opened Pause over Baurus's dialogue. The fixed input passed the
-separate replay from segment 47 through the start of 53.
+The latest full run is `escape1116` on pc59 with the observer from
+`10d29bd877`. Follow it through the fresh-process reload. The pc58
+replay from segment 25 through the start of 27 cleared the surviving
+rat at the east door that had stopped the preceding attempt.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The
@@ -169,5 +168,6 @@ damaged enchanted weapon and constant-effect apparel across saves.
 For fencing, meet Ongar in Olav's Tap and Tack at 19:00. His chest
 is in a separate exterior cell. The development probes verified sale,
 buyback on a fresh launch and the saved stack and gold totals. Long
-apparel names fit the XML line limits at all three sizes. Repeat the
-integrated sweeps and check Spell Tomes and the Shivering Isles map.
+apparel names fit the XML line limits at all three sizes. A staged
+Shivering Isles visit verified the parent atlas, a saved waypoint and
+travel to Bliss. Repeat the integrated sweeps and check Spell Tomes.

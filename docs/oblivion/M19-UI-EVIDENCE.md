@@ -4,6 +4,34 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Shivering Isles maps and the prison patrol
+
+* `replay1041` and `dlc1041` passed 30 base and 33 expansion scenarios
+  on pc58, totaling 14,280 actions. In `check1120.json`, the 30 base
+  logs and six additional development logs from `r1049` and `r1050`
+  covered all 51 layouts on each canvas without layout diagnostics.
+* At `6e74fb1633` (pc59), `broad1085`, `saneng1085` and `sanct1085`
+  matched 2,600 engine and 3,573 component tests with no failures or
+  skips. The engine sanitizer checks included leak detection. All
+  1,106 Python and 13 boundary tests passed. `mwtests1085` passed the
+  Morrowind boot, menu, magic, rest and wait runs.
+* In `r1113`, a staged visit with a development executable at
+  1280×720 showed the city and its parent realm map in Bliss, the
+  local exit and the New Sheoth Graveyard marker. The first attempt
+  (`r1104`) still had a tutorial open. In the second, dismissing it
+  before relocating let the tester place the blue marker with X and
+  confirm with Enter. `r1119` loaded that save at 960×720 in a new
+  process. The world and local captures retained the marker. The
+  travel confirmation led to Bliss in cell 0122F7, within one unit of
+  reference 019AB2. This exercises the maps and travel from a staged
+  save. It skips the expansion's introductory quest.
+* `escape1084` stopped at the east door in segment 25 with a rat
+  attacking the player. The regression failed in `corr1114before`
+  and passed all 32 cases in `corr1114final`. With the observer
+  change in `10d29bd877`, `escape1114` replayed 96 actions from
+  the preceding pc58 quicksave, requiring both rats dead, both east
+  waypoints and the onward route to segment 27.
+
 ## Buying from a fence and fitting long names
 
 * `r1105` used a new process to load the `r1088` quicksave, verified
