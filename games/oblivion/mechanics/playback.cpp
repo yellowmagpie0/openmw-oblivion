@@ -200,6 +200,7 @@ namespace MWMechanics
         std::uint64_t mOblivionRenderedBow = 0;
         bool mOblivionBowOwnsFrameClock = false;
         std::string mOblivionCastGroup; // Renderer binding only; service owns pending cast.
+        bool mStaffChargeWarning = false;
         void persistOblivionMeleeProgress() const;
         void dispatchOblivionMeleeContact();
         bool tryOblivionBlockingDodge(unsigned movementFlags);
@@ -1985,6 +1986,8 @@ namespace MWMechanics
         const auto inputs = weapon
             ? MWWorld::resolveOblivionStaffCastInputs(world->getStore(), *weapon, MWWorld::scriptHost(*world))
             : std::nullopt;
+        if (!inputs || stats.getDrawState() != DrawState::Weapon || !stats.getAttackingOrSpell())
+            mStaffChargeWarning = false;
         if (!inputs || stats.getDrawState() != DrawState::Weapon)
         { if (pending) stop(); return false; }
         getActiveWeapon(mController.mPtr, &mController.mWeaponType);
@@ -1997,7 +2000,19 @@ namespace MWMechanics
                 mController.mUpperBodyState = UpperBodyState::WeaponEquipped;
                 if (duration <= 0 || !stats.getAttackingOrSpell()) return true;
                 const float charge = item->getCellRef().getEnchantmentCharge();
-                if ((charge < 0 ? inputs->mMaximumCharge : charge) < inputs->mAuthoredChargeCost) return true;
+                if ((charge < 0 ? inputs->mMaximumCharge : charge) < inputs->mAuthoredChargeCost)
+                {
+                    // Holding attack can retry every frame. Only announce
+                    // the refusal once, and only for the player's staff.
+                    if (player && !std::exchange(mStaffChargeWarning, true))
+                    {
+                        const auto windows = MWBase::Environment::get().getWindowManager();
+                        const auto label = windows->getGameSettingString("Interface:NoCharge", {});
+                        if (!label.empty())
+                            windows->messageBox(std::string(label), MWGui::ShowInDialogueMode_Never);
+                    }
+                    return true;
+                }
                 const std::string group = "staffattackright";
                 const auto* metadata = mController.mAnimation->getControllerSequenceMetadata(group);
                 if (!metadata || metadata->mCycleType != 2 || metadata->mFrequency <= 0)

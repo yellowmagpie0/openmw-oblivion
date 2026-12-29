@@ -131,6 +131,12 @@ namespace Oblivion
             else
                 labels.emplace("Interface:SneakAttack", sneak);
             labels.emplace("Interface:SneakDamage", Ui::textSetting(words.mStore, "sSuccessfulSneakAttackEnd"));
+            if (auto empty = Ui::textSetting(words.mStore, "sNoCharge"); !empty.empty())
+                labels.emplace("Interface:NoCharge", std::move(empty));
+            else
+                add("Interface:NoCharge", { words.hint(0x552c8, "the"), words.book(0x78563, "enchanted item"),
+                    words.hint(0x6aaf0, "does not have"), words.book(0x831b1, "enough"),
+                    Ui::recordWord(Ui::textSetting(words.mStore, "sVarlaStoneMessage"), "charge") }, true);
             add("Interface:HorseStabled", { words.book(0x6b5d5, "your horse"), words.reply(0x45d2c, "is"),
                 words.book(0x7f3e7, "outside the"), words.reply(0x1e8a7, "city gate") }, true);
             add("Interface:PickpocketPlacement", { words.book(0x24535, "You cannot"),
