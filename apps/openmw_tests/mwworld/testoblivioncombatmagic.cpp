@@ -414,6 +414,41 @@ TEST(OblivionCombatMagicStore, ActivePopupUsesNativeQuantityOrderAndAllowsAnUnna
     EXPECT_EQ(rows[0].mTotal, 160);
 }
 
+TEST(OblivionCombatMagicStore, HudSlotsStayStillAcrossFramesWithDifferentEffectDurations)
+{
+    using namespace Oblivion::Ui;
+    namespace AV = ESM4::AV;
+    const auto mead = ESM::FormKey::content("oblivion.esm", 0x7fc0f);
+    const auto wine = ESM::FormKey::content("oblivion.esm", 0x185dcd);
+    constexpr auto drain = ESM::fourCC("DRAT");
+    constexpr auto eye = ESM::fourCC("NEYE");
+    for (const float elapsed : { .02f, .033f, .167f, .4f, 1.124f, 3.678f, 45.001f, 59.997f })
+    {
+        SCOPED_TRACE(elapsed);
+        ESM4::RuntimeActorValues actor;
+        actor.mPotionAttributeEffects.push_back(
+            { mead, 60, elapsed, { { AV::Intelligence, -1 }, { AV::Willpower, -1 } } });
+        actor.mTimedMagic = {
+            { wine, ESM4::MagicOrigin::Potion, 1, eye, AV::NightEyeBonus, 1, 240, elapsed },
+            { wine, ESM4::MagicOrigin::Potion, 1, drain, AV::Agility, 10, 120, elapsed },
+            { wine, ESM4::MagicOrigin::Potion, 1, drain, AV::Intelligence, 10, 120, elapsed },
+        };
+        std::array<LiveSource, 2> sources;
+        visitActorEffects(actor, [&](const auto& key, const LiveEffect& line, bool = false) {
+            sources[key == mead ? 0 : 1].mEffects.push_back(line);
+        });
+        const auto clocks = effectClocks(sources);
+        ASSERT_EQ(clocks.size(), 4);
+        for (const auto& clock : clocks)
+            EXPECT_EQ(clock.mAge, elapsed);
+        EXPECT_EQ(clocks[0].mActorValue, AV::Intelligence);
+        EXPECT_EQ(clocks[0].mTimer.mDuration, 120);
+        EXPECT_EQ(clocks[1].mActorValue, AV::Willpower);
+        EXPECT_EQ(clocks[2].mActorValue, AV::NightEyeBonus);
+        EXPECT_EQ(clocks[3].mActorValue, AV::Agility);
+    }
+}
+
 TEST(OblivionCombatMagicStore, HudKeepsOneClockPerEffectAndAttributeUntilTheLastSourceExpires)
 {
     using namespace Oblivion::Ui;
