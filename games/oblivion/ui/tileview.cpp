@@ -804,7 +804,7 @@ namespace Oblivion::Ui
                 mWidth = width;
                 mHeight = height;
                 mCanvas->setSize(width, height);
-                mScale = std::min(width / 1280.f, height / 960.f);
+                mScale = menuScale(width, height);
                 for (const auto& [tile, button] : mButtons)
                     mMenu.set(*tile, "mouseover", mFocus == button ? "1" : "0");
                 const auto layout = [&] {
@@ -1044,6 +1044,11 @@ namespace Oblivion::Ui
                 }
             }
         };
+    }
+
+    float menuScale(int width, int height)
+    {
+        return std::min(width / 1280.f, height / 960.f);
     }
 
     const TileMenu& tiles(const MWGui::MenuView& view)

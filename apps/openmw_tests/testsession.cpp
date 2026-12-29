@@ -53,6 +53,12 @@ TEST(GameSession, MenuAssetsFollowLoadedContent)
     ASSERT_NE(assets, nullptr);
     EXPECT_EQ(assets->mAlternateVideo.value(), "video/map loop.bik");
     EXPECT_EQ(assets->mFallbackScreens.value(), "textures/menus/loading/");
+    ASSERT_NE(assets->mCursor.mScale, nullptr);
+    EXPECT_EQ(assets->mCursor.mTexture.value(), "textures/menus/misc/cursor.dds");
+    EXPECT_FLOAT_EQ(assets->mCursor.mScale(1280, 720), .75f);
+    EXPECT_FLOAT_EQ(assets->mCursor.mScale(960, 720), .75f);
+    EXPECT_FLOAT_EQ(assets->mCursor.mScale(1024, 960), .8f);
+    EXPECT_FLOAT_EQ(assets->mCursor.mScale(1920, 1080), 1.125f);
     ASSERT_NE(assets->mPauseOverMenu, nullptr);
     for (const auto mode : { MWGui::GM_Inventory, MWGui::GM_Journal, MWGui::GM_QuickKeysMenu,
              MWGui::GM_Barter, MWGui::GM_Container, MWGui::GM_Rest, MWGui::GM_Dialogue, MWGui::GM_Book,

@@ -108,6 +108,7 @@ namespace Oblivion
                 Ui::sPlayerCamera,
                 Ui::pauseOverMenu,
                 Ui::pauseOverChoice,
+                { VFS::Path::NormalizedView("textures/menus/misc/cursor.dds"), Ui::menuScale },
             };
             return &assets;
         }

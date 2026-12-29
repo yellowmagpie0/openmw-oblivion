@@ -37,6 +37,12 @@ namespace MWGui
         std::string mCaption;
     };
 
+    struct MenuCursor
+    {
+        VFS::Path::NormalizedView mTexture;
+        float (*mScale)(int width, int height) = nullptr;
+    };
+
     // Selected before WindowManager creates its first loading screen.
     struct MenuAssets
     {
@@ -59,5 +65,6 @@ namespace MWGui
         // normal inventory bindings still close the underlying menu.
         bool (*mPauseOverMenu)(GuiMode) = nullptr;
         bool (*mPauseOverChoice)(GuiMode, std::size_t buttons) = nullptr;
+        MenuCursor mCursor{};
     };
 }

@@ -8,6 +8,8 @@ namespace Oblivion::Ui
 
     const TileMenu& tiles(const MWGui::MenuView& view);
 
+    float menuScale(int width, int height);
+
     inline const std::string sMenuFonts[]{
         "DefaultFont", "ShadowFont", "MonoFont", "ScrollFont", "HandwrittenFont"
     };

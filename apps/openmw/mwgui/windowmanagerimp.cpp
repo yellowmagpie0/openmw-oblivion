@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cassert>
 #include <chrono>
+#include <cmath>
 #include <filesystem>
 #include <thread>
 #include <utility>
@@ -139,6 +140,24 @@ namespace MWGui
 {
     namespace
     {
+        void setMenuCursor(SDLUtil::SDLCursorManager& manager, Resource::ImageManager& images,
+            const MenuCursor& cursor, int width, int height)
+        {
+            if (width <= 0 || height <= 0)
+                return;
+            auto image = images.getImage(cursor.mTexture);
+            if (!image)
+                return;
+            const float scale = cursor.mScale(width, height);
+            const int w = std::clamp(std::lround(image->s() * scale), 1l, 256l);
+            const int h = std::clamp(std::lround(image->t() * scale), 1l, 256l);
+            // Keep previously selected cursors alive across a resize. A retained
+            // runtime can still hold a reference to the previous SDL cursor.
+            const auto name = "menu-" + std::to_string(w) + "x" + std::to_string(h);
+            manager.createCursor(name, 0, image, 0, 0, w, h);
+            manager.cursorChanged(name);
+        }
+
         Settings::SettingValue<bool>* findHiddenSetting(GuiWindow window)
         {
             switch (window)
@@ -409,9 +428,13 @@ namespace MWGui
         MyGUI::InputManager::getInstance().eventChangeKeyFocus
             += MyGUI::newDelegate(this, &WindowManager::onKeyFocusChanged);
 
-        // Create all cursors in advance
-        createCursors();
-        onCursorChange(MyGUI::PointerManager::getInstance().getDefaultPointer());
+        if (mMenuAssets && mMenuAssets->mCursor.mScale)
+            setMenuCursor(*mCursorManager, *resourceSystem->getImageManager(), mMenuAssets->mCursor, w, h);
+        else
+        {
+            createCursors();
+            onCursorChange(MyGUI::PointerManager::getInstance().getDefaultPointer());
+        }
         mCursorManager->setEnabled(true);
 
         // hide mygui's pointer
@@ -1819,6 +1842,8 @@ namespace MWGui
         Settings::Manager::resetPendingChanges(filter);
 
         mGuiPlatform->getRenderManagerPtr()->setViewSize(x, y);
+        if (mMenuAssets && mMenuAssets->mCursor.mScale)
+            setMenuCursor(*mCursorManager, *mResourceSystem->getImageManager(), mMenuAssets->mCursor, x, y);
 
         // scaled size
         const MyGUI::IntSize& viewSize = MyGUI::RenderManager::getInstance().getViewSize();
@@ -1874,7 +1899,8 @@ namespace MWGui
 
     void WindowManager::onCursorChange(std::string_view name)
     {
-        mCursorManager->cursorChanged(name);
+        if (!mMenuAssets || !mMenuAssets->mCursor.mScale)
+            mCursorManager->cursorChanged(name);
     }
 
     void WindowManager::pushGuiMode(GuiMode mode)
