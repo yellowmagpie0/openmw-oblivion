@@ -15,7 +15,8 @@ class OblivionUiReplayTest(unittest.TestCase):
     def test_all_actions_includes_optional_courses_and_keeps_plugin_choice_separate(self):
         basic = ["--output", "ui-check", "--profile", "scaled"]
         flags = ["--save-actions", "--item-actions", "--magic-actions", "--service-actions", "--craft-actions",
-                 "--progression-actions", "--exploration-actions", "--crime-actions", "--character-editor"]
+                 "--progression-actions", "--exploration-actions", "--crime-actions", "--stealth-actions",
+                 "--character-editor"]
         for content in ([], ["--dlc-list"]):
             _, defaults = ui.parse_options(basic + content)
             _, complete = ui.parse_options(basic + content + ["--all-actions"])
@@ -27,6 +28,29 @@ class OblivionUiReplayTest(unittest.TestCase):
                 self.assertFalse(getattr(defaults, name))
                 self.assertTrue(getattr(complete, name))
                 self.assertEqual(getattr(complete, name), getattr(explicit, name))
+
+    def test_vampire_activates_the_sleeper_between_dreams_and_reload(self):
+        for profile in ui.PROFILES:
+            data = ui.build_vampire_scenario(profile)
+            keys = [a["value"] for a in data["actions"] if a["type"] == "key"]
+            self.assertEqual(keys.count("space"), 2)
+            self.assertEqual(keys.count("Control_L"), 2)
+            images = [a["name"] for a in data["actions"] if a["type"] == "screenshot"]
+            self.assertEqual(images, [name + ".png" for name in (
+                "infected", "dream", "awaken", "dreamtwo", "hunger", "sleeper", "alternate",
+                "paused-alternate", "resumed-alternate", "pocket", "choice", "fed", "done", "loaded", "condition")])
+
+    def test_vampire_requires_one_feed_and_both_power_changes(self):
+        base = "content:oblivion.esm:"
+        values = {"pc_misc_stat.24": 1, "pc_misc_stat.26": 1}
+        powers = {base + "03beda": True, base + "03bed9": False}
+        state = {"player": {"actor_values": values}, "globals": {base + "024161": 1},
+                 "player_spell_overrides": powers}
+        ui.check_vampire_save(state)
+        for table, field, wrong in ((powers, base + "03beda", False), (powers, base + "03bed9", True),
+                                    (state["globals"], base + "024161", 2), (values, "pc_misc_stat.24", 2)):
+            with mock.patch.dict(table, {field: wrong}), self.assertRaises(ValueError):
+                ui.check_vampire_save(state)
 
     def test_fine_uses_the_last_response_with_and_without_enough_gold(self):
         for profile in ui.PROFILES:

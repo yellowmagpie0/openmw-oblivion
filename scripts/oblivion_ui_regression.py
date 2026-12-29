@@ -1753,6 +1753,57 @@ def _guard_session(profile, name):
     return run, key, capture, pause
 
 
+def _approach_sleeper(run, key, capture):
+    # Angalmo sleeps near the Chorrol guild entrance at three in the morning.
+    _supply_items(run, key, ("player.setpos x -526", "player.setpos y 431",
+                             "player.setangle z -1.55", "player.setangle x 34"))
+    capture("sleeper")
+
+
+def build_vampire_scenario(profile: str) -> dict:
+    """Let the installed quest handle both dreams, hunger and a single feeding."""
+    run, key, capture, pause = _inventory_session(profile, "vampire")
+    run.update(timeout_seconds=1100, sdl_input_timeout_seconds=180)
+    actions = run["actions"]
+    _controller_input(run, actions)
+    _supply_items(run, key, ("set GameHour to 3", "player.addspell 3db3d", "coc ChorrolMagesGuild"))
+    actions.append(_require_log("Loading cell ChorrolMagesGuild"))
+    capture("infected", settle=4)
+    for level, frame in enumerate(("dream", "dreamtwo"), 1):
+        command = f"set PCVampire to {level}"
+        _supply_items(run, key, (command,))
+        actions.append(_require_log(command + r"(?s:.*?)ObScript: messagebox (?s:.*?)menu=messagemenu labels=2 "))
+        capture(frame, changed_from="infected" if level == 1 else "awaken")
+        key("Return")
+        capture("awaken" if level == 1 else "hunger", changed_from=frame)
+
+    _approach_sleeper(run, key, capture)
+    key("Control_L", 1.5)
+    key("space")
+    capture("alternate", changed_from="sleeper")
+    pause("alternate")
+    key("End")
+    key("Return", 1)
+    capture("pocket", "containermenu")
+    key("Tab")
+    key("Control_L", 1.5)
+    key("space")
+    capture("choice", changed_from="sleeper")
+    key("Home")
+    key("Return")
+    actions.append(_require_log(r"removespell .*spell=content:oblivion\.esm:03bed9(?s:.*?)ObScript: messagebox "))
+    capture("fed", changed_from="choice")
+    key("Return")
+    capture("done", changed_from="fed")
+    _save_and_reload(actions)
+    capture("loaded")
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("condition", "magicpopupmenu")
+    return run
+
+
 def build_fine_scenario(profile: str) -> dict:
     """Pay what the guard asks, then resist an unaffordable second demand."""
     run, key, capture, _ = _guard_session(profile, "fine")
@@ -3483,6 +3534,40 @@ def inspect_exploration(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_vampire_save(state):
+    base = "content:oblivion.esm:"
+    values = state["player"]["actor_values"]
+    powers = state["player_spell_overrides"]
+    if (values.get("pc_misc_stat.24") != 1 or values.get("pc_misc_stat.26") != 1
+            or state["globals"].get(base + "024161") != 1
+            or not powers.get(base + "03beda") or powers.get(base + "03bed9") is not False):
+        raise ValueError("Expected one infection and feeding, first-stage hunger and the corresponding powers")
+
+
+def inspect_vampire(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_vampire_save(load_save(save))
+    log = (folder / "process.log").read_text(errors="replace")
+    focus = r"M5 activation focus: result=object ref=content:oblivion\.esm:023508 "
+    visits = re.split(focus, log)
+    if len(visits) != 3 or any("menu=messagemenu labels=3 " not in part for part in visits[1:]):
+        raise ValueError("Expected two choices on each approach to the sleeping guild member")
+    if "menu=containermenu " not in visits[1] or "menu=containermenu " in visits[2]:
+        raise ValueError("Only the sneaking approach should open the actor's inventory")
+    if ("removespell actor=dynamic:player:0000000000000001 spell=content:oblivion.esm:03bed9"
+            not in visits[-1] or visits[-1].count("ObScript: messagebox ") != 1):
+        raise ValueError("The second activation should end the hungry state with a single notice")
+    crop = _screen_crop(folder, profile)
+    # The first row stays Feed. Compare the second button, excluding
+    # both the focus border above it and the frame beneath it.
+    box = (-112, 529, 112, 565)
+    standing = crop("choice", box, True)
+    change = _difference(standing, crop("alternate", box, True))
+    if change < 8:
+        raise ValueError("Sneaking should replace Talk with Pickpocket until standing again")
+    return {"sneak": round(change, 2), "pause": _check_modal_pause(crop, "alternate")}
+
+
 def check_fine_save(state):
     base = "content:oblivion.esm:"
     player = state["player"]
@@ -4269,6 +4354,8 @@ def parse_options(argv=None):
                         help="Use a Sigil Stone, edit a spell, mix potions and enchant a weapon")
     parser.add_argument("--crime-actions", action="store_true",
                         help="Pay and resist arrest, then check the timed bounty, confiscation, bed and penalties")
+    parser.add_argument("--stealth-actions", action="store_true",
+                        help="Check vampire dreams, sleeper choices while sneaking, feeding and restored powers")
     parser.add_argument("--exploration-actions", action="store_true",
                         help="Pick a lock, dive, resurface and track a newly harvested Nirnroot quest")
     parser.add_argument("--character-editor", action="store_true",
@@ -4373,6 +4460,9 @@ def main() -> int:
                 visit("altar", build_altar_scenario(name), inspect_altar)
                 print(f"Running {name} alchemy and weapon enchanting", flush=True)
                 visit("workshop", build_workshop_scenario(name, orrery=orrery), inspect_workshop)
+            if args.stealth_actions:
+                print(f"Running {name} vampire dreams and feeding", flush=True)
+                visit("vampire", build_vampire_scenario(name), inspect_vampire)
             if args.crime_actions:
                 print(f"Running {name} payment and resistance", flush=True)
                 visit("fine", build_fine_scenario(name), inspect_fine)
