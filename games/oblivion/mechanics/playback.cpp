@@ -64,6 +64,7 @@
 
 #include <components/sceneutil/positionattitudetransform.hpp>
 #include <components/sceneutil/keyframe.hpp>
+#include <components/sceneutil/morphgeometry.hpp>
 
 #include <apps/openmw/mwrender/animation.hpp>
 #include <games/oblivion/scene/oblivionmeleeprojection.hpp>
@@ -2085,7 +2086,18 @@ namespace MWMechanics
                 service->cancelBowDraw(state->mActionId, actor);
                 if (player) service->updatePlayerBowTimer(0, -1, ESM4::BowAnimationPhase::End);
             }
-            if (!mOblivionBowGroup.empty()) mController.mAnimation->disable(std::exchange(mOblivionBowGroup, {}));
+            if (!mOblivionBowGroup.empty())
+            {
+                const auto reset = [&](MWRender::Animation& view) {
+                    const auto* metadata = view.getControllerSequenceMetadata(mOblivionBowGroup);
+                    if (metadata && view.getObjectRoot())
+                        SceneUtil::applySequenceMorphs(*view.getObjectRoot(), *metadata, std::nullopt);
+                };
+                reset(*mController.mAnimation);
+                if (auto* peer = mController.mAnimation->getPlaybackPeer())
+                    reset(*peer);
+                mController.mAnimation->disable(std::exchange(mOblivionBowGroup, {}));
+            }
             mController.mAnimation->detachArrow();
             mController.mAnimation->setPitchFactor(0);
             mOblivionRenderedBow = 0;
@@ -2260,6 +2272,11 @@ namespace MWMechanics
                 if (!view.setAnimationFrameTime(state.mAnimationGroup, metadata->mTimelineStart
                         + normalized * (metadata->mTimelineStop - metadata->mTimelineStart), MWRender::Animation::PlaybackScope::ThisView))
                     throw std::invalid_argument("native bow renderer refused frame");
+                // The KF drives both the bones and the bow's shape. Use
+                // this view's source time so the string follows the nock
+                // during a held draw, recoil and a restored attack.
+                if (auto* model = view.getObjectRoot())
+                    SceneUtil::applySequenceMorphs(*model, *metadata, time);
                 view.setPitchFactor(1);
             };
             bind(*mController.mAnimation);
