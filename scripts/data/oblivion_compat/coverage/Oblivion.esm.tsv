@@ -1,4 +1,24 @@
 key	editor	category	reason	evidence	reference	result	gap	next
+content:oblivion.esm:000925	NQDSkingrad	helper	Skingrad ambient dialogue controller, 236 INFO, no journal	unknown			Schedule and rumor changes	F1
+content:oblivion.esm:002e60	FGC03Flagon	playable	Optional stolen flagon return	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#den-of-thieves-and-newheims-flagon	Three bottles, stopped at 95 and reloaded	Skip recovery during the parent contract	D6
+content:oblivion.esm:00395f	MG12Gate	playable	Mucianus investigation	outcome	MAGES-GUILD-PLAYTHROUGH.md#liberation-or-apprehension	Reported with Mucianus alive, 100 and cold load	Mucianus death route	D6
+content:oblivion.esm:003960	MG13Information	playable	Skingrad hunter bargain	outcome	MAGES-GUILD-PLAYTHROUGH.md#information-at-a-price	Peaceful resolution with four hunters alive, completed	Hunter deaths and disposition	D6
+content:oblivion.esm:003961	MG14Plot	playable	Bruma guild attack	outcome	MAGES-GUILD-PLAYTHROUGH.md#a-plot-revealed	Reported with J'skar alive, both relic assignments opened	Quest spell effects and survivor follow-up	D6
+content:oblivion.esm:007b2e	MS46	playable	Cropsford settlement rescue	unknown			Resolve tribal conflict via totem or shaman, check settlement	D1
+content:oblivion.esm:007bf2	Dark10SpecialWizard	playable	Celedaen contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#affairs-of-a-wizard	Direct kill and sack, hourglass alternative to 30 with resave	Finish theft route through reward	D6
+content:oblivion.esm:00c039	MG15Helm	playable	Helm recovery	outcome	MAGES-GUILD-PLAYTHROUGH.md#the-bloodworm-helm	Wizard rank and cleared flags survived reload	Reverse relic order and leveled variants	D6
+content:oblivion.esm:00c03a	MG16Amulet	playable	Caranya and amulet	outcome	MAGES-GUILD-PLAYTHROUGH.md#the-necromancers-amulet	Amulet removed, Caranya dead, 100 cold	Reverse relic order and leveled variants	D6
+content:oblivion.esm:00c03b	MG17Ambush	playable	Silorn ambush	outcome	MAGES-GUILD-PLAYTHROUGH.md#ambush	Falcar dead, surviving battlemages and gem retained	Immediate attack and battlemage losses	D6
+content:oblivion.esm:00c03c	MG18KingofWorms	playable	Mannimarco confrontation	outcome	MAGES-GUILD-PLAYTHROUGH.md#confront-the-king	King defeated, Arch-Mage and stage 100	Combat at normal difficulty and reward access	D6
+content:oblivion.esm:00c1b8	MS31	playable	Bloated Float hijacking	unknown			Surrender or kill leader, return voyage and payout	D1
+content:oblivion.esm:00c20b	MQ15	playable	Paradise and Amulet return	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#paradise-completed	Defeated Mankar at −50, returned Amulet and received finale	Kathutet choice, Eldamil and corpse loot	D6
+content:oblivion.esm:010602	Generic	helper	Cross-location dialogue pool, 950 INFO and no stages	unknown			Ambient greetings and refresh	F1
+content:oblivion.esm:011f9d	SE02	playable	Fringe and Gatekeeper	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Both gates entered, Dementia audience 200, bone arrow branch 150	Carry alternate weakness routes through audience	D4
+content:oblivion.esm:0120da	SE32	playable	Vitharn siege	unknown			Resolve each ghost's role and curse, check reward	D4
+content:oblivion.esm:0120e9	SE06	playable	Cylarne battle and torch	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Both command paths and both torch lightings recorded	Cross faction and torch choices, alternate blessings	D4
+content:oblivion.esm:0120ea	SE07	playable	Accession choice	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#current-checkpoint	Both successions to Retaking the Fringe	Check later faction reactions for each ruler	D4
+content:oblivion.esm:012100	SEConversations	helper	Isles ambient dialogue pool, 585 INFO and no journal	unknown			Post-succession greetings	F1
+content:oblivion.esm:012105	SE04	playable	Chalice and Felldew	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Both advisors, recovery and Chalice return to 200	Alternate stage 100 entry and withdrawal timing	D4
 content:oblivion.esm:024298	FGD00JoinFG	playable	Fighters enrollment	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#enrollment-in-anvil	Azzan accepted, Associate rank 0 and stage 100	Other recruiters and eligibility	D3
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6

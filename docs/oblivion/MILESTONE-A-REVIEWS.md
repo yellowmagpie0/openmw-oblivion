@@ -20,3 +20,18 @@ Oblivion.esm SHA-256 `a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f6
 orphan reviews, zero helpers or internals classified yet. Three focused tests passed
 (`a1-tests.log`). First denominator established. Defer alternate rewards and guild
 eligibility to D6/D3. Next A2, first 20 unreviewed from 000925.
+
+## A2 • base reviews
+
+Each row is a passed, separately committed review. The unreviewed queue shrinks
+by the batch size. Counts include the four A1 seeds. Categories are playable /
+helper / internal / unknown (including unreviewed), zero deleted. Evidence is
+outcome / progress / observed / unknown. Each join checked keys, editor IDs,
+deletions, required fields, source files and totals against the same 390 records.
+Local paths are `<instance>/{quests.tsv,summary.json}`. See the manifest's reason,
+result, gap and next columns for each disposition and deferred branch. Reviewed
+unknowns still need investigation. Next stops at the row's specified boundary.
+
+| Instance | Start | Local IDs | Reviewed | Left | Categories | Evidence | Next |
+| --- | --- | --- | ---: | ---: | --- | --- | --- |
+| a2-01 | 5a7c58a4d3 | 000925–012105 | 20 | 366 | 21/3/0/366 | 18/0/0/372 | A2 from 0133bf through 0146a8 |
