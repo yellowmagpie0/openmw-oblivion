@@ -459,11 +459,12 @@ namespace MWMechanics
                 ai->retreatFromCombatTarget(actor, caster, duration);
             return true;
         }
-        // The current base combat package supersedes the authored coordinator's
-        // queued action. Its frozen package intent is not the process override.
+        // The controller can acquire a target while a scripted attack or a
+        // counter is playing. Let its owner finish the strike before the AI
+        // picks another action. Only an AI-owned strike can be retargeted.
         if (const auto* melee = combat->findMeleeState(key); melee && melee->mStrike
-            && melee->mStrike->mKind == ESM4::MeleeStrikeKind::Counter)
-            return true; // The defensive controller owns its untargeted Attack-key acquisition.
+            && (!melee->mAiIntent || melee->mStrike->mKind == ESM4::MeleeStrikeKind::Counter))
+            return true;
         if (currentTarget->isNull())
         {
             combat->clearMeleeAiIntent(key);

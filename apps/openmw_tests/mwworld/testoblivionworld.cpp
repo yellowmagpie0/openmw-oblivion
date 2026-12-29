@@ -27170,6 +27170,16 @@ TEST(OblivionWorldTest, DefaultMeleeAiUsesPhysicalReachAndReleasesControlsOnDisa
     auto& service = *MWMechanics::combatService(world);
     const auto health = service.getNonPlayerValue(target, 8);
     auto& stats = attacker.getClass().getCreatureStats(attacker);
+    // During the prison ambush a new target may be available while a
+    // non-AI attack is still playing. AI selection must leave it intact.
+    const auto strike = service.beginMeleeStrike(key, ESM4::MeleeStrikeKind::Left, "handtohandattackleft");
+    ASSERT_TRUE(MWMechanics::updateOblivionMeleeAi(world, attacker, true, 1.f / 60.f));
+    ASSERT_TRUE(service.findMeleeState(key));
+    EXPECT_FALSE(service.findMeleeState(key)->mAiIntent);
+    EXPECT_FALSE(stats.getAttackingOrSpell());
+    EXPECT_TRUE(service.isActionPending(strike, key));
+    EXPECT_EQ(service.getNonPlayerValue(target, 8), health);
+    ASSERT_EQ(service.cancelActorActions(key), 1u);
     ASSERT_TRUE(MWMechanics::updateOblivionMeleeAi(world, attacker, true, 1.f / 60.f));
     ASSERT_TRUE(service.findMeleeState(key));
     ASSERT_TRUE(service.findMeleeState(key)->mAiIntent);
