@@ -4235,7 +4235,7 @@ def compare_reload(root: Path, profile: str) -> dict:
     return difference
 
 
-def main() -> int:
+def parse_options(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--data", type=Path, default=os.environ.get("OBLIVION_DATA", DEFAULT_DATA))
@@ -4243,6 +4243,8 @@ def main() -> int:
     parser.add_argument("--resources", type=Path, default=SOURCE / "build/resources")
     parser.add_argument("--profile", choices=PROFILES, action="append")
     parser.add_argument("--dlc-list", action="store_true", help="Load plugins in Data/DLCList.txt order in every run")
+    parser.add_argument("--all-actions", action="store_true",
+                        help="Include every optional interaction and the character editor. Add --dlc-list for plugins.")
     parser.add_argument("--save-actions", action="store_true",
                         help="Create, overwrite, delete and reload saves in a separate disposable profile")
     parser.add_argument("--item-actions", action="store_true",
@@ -4261,7 +4263,16 @@ def main() -> int:
                         help="Pick a lock, dive, resurface and track a newly harvested Nirnroot quest")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if args.all_actions:
+        for option in vars(args):
+            if option.endswith("_actions") or option == "character_editor":
+                setattr(args, option, True)
+    return parser, args
+
+
+def main() -> int:
+    parser, args = parse_options()
     for path in (args.openmw, args.resources, args.data / "Oblivion.esm"):
         if not path.exists():
             parser.error(f"Missing {path}")

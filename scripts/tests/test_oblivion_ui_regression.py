@@ -12,6 +12,22 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_all_actions_includes_optional_courses_and_keeps_plugin_choice_separate(self):
+        basic = ["--output", "ui-check", "--profile", "scaled"]
+        flags = ["--save-actions", "--item-actions", "--magic-actions", "--service-actions", "--craft-actions",
+                 "--progression-actions", "--exploration-actions", "--crime-actions", "--character-editor"]
+        for content in ([], ["--dlc-list"]):
+            _, defaults = ui.parse_options(basic + content)
+            _, complete = ui.parse_options(basic + content + ["--all-actions"])
+            _, explicit = ui.parse_options(basic + content + flags)
+            self.assertEqual(complete.profile, ["scaled"])
+            self.assertEqual(complete.dlc_list, bool(content))
+            for flag in flags:
+                name = flag[2:].replace("-", "_")
+                self.assertFalse(getattr(defaults, name))
+                self.assertTrue(getattr(complete, name))
+                self.assertEqual(getattr(complete, name), getattr(explicit, name))
+
     def test_fine_uses_the_last_response_with_and_without_enough_gold(self):
         for profile in ui.PROFILES:
             run = ui.build_fine_scenario(profile)
