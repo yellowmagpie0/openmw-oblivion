@@ -4,6 +4,33 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Drinks after resuming play and shared item labels
+
+* The pc63 sanitizer runs in `sanct1290` and `saneng1290` matched
+  the regular inventories. All 3,578 and 2,612 tests ran without
+  failures or skips.
+* Private runs `r1338`, `r1341` and `r1343` covered both choices in
+  A Venerable Vintage across the three sizes. In `r1365` the clock
+  positions held for eight consecutive frames. The order from the
+  right was three drains interrupted by Night-Eye in slot three.
+  It was fourth in `native1299` after the same two drinks.
+* On the prison view, the mean green channel in the center of a
+  320×180 reduction was 80.5 in `native1299/hudwine`, 142.7 in
+  `r1365` and 82.3 in `r1372` after adjusting ambient light.
+  `r1377` repeated the Fort Irony check after reload. `r1379`
+  passed the prison light and hue checks across reload and expiry.
+* `r1361`, `r1375` and `r1376` passed the scaled, standard and
+  wide potion limits. The scaled run included ten plugins. The
+  second warning needs a visible dialog edge. Paper alone also
+  matched the inventory behind it in an earlier run. Save checks
+  distinguish four single-effect potions from four Meads followed
+  by a health potion after resuming play.
+* In `r1382` neither Tab, F2 nor Delete dismissed the equip prompt.
+  After acknowledging it, Delete left both the Amulet of Kings
+  and Arrow of Extrication in the save. `r1385` resolved all 17
+  shared tooltip labels and the refusal from installed data. The
+  eight focused console tests passed in `mini1388a`.
+
 ## Stolen drinks and Everything In Its Place
 
 * The private `r1344` run set SE39 to stage 50 and moved to Cindanwe's

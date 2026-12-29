@@ -128,7 +128,10 @@ to the installed Data directory for archive-backed component tests.
   and checks the source popup and six saved timers after reloading.
   The two scripted food runs compare a blank effect, an immediate
   effect and a delayed ability, then follow Heart of Order through
-  expiry and open Pause above a fatal Greenmote overdose. Add
+  expiry and open Pause above a fatal Greenmote overdose. The drink
+  scenarios also exercise both choices in A Venerable Vintage, check
+  the Night-Eye tint through a reload and expiry, and compare potion
+  limits in one visit with those after resuming play. Add
   `--service-actions` to visit Rasheda, trade a full stack, open repairs,
   train and check the shop after quickload. This uses the console for
   time, gold and travel in a separate copy of the prison save. Movement,
@@ -170,14 +173,12 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The pc61 base and DLC
 sweeps with separate service probes cover all 51 layouts at the three
-sizes. The pc61 sanitizer build passed 3,574 component and 2,603
-engine tests. On pc63 the regular suites passed all 3,578 component
+sizes. On pc63 the regular and sanitizer suites passed all 3,578 component
 and 2,612 engine tests including the repaired player fixture. All five
-Morrowind recordings passed. Follow the pc63 sanitizer and UI runs.
-Recheck scripted drinks after integration. The installed shader packages
-supply the Night-Eye tint. Verify the HUD positions across consecutive
-frames and the pending dose count after reopening inventory. The
-original counts the remaining effects of four Meads as three slots.
+Morrowind recordings passed. Follow the pc63 UI runs. Recheck scripted
+drinks on pc64. Consecutive HUD frames now hold the same slots. Compare
+the order of different durations from the same bottle with the original.
+Check use and removal of quest ammunition before and after a flag change.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
