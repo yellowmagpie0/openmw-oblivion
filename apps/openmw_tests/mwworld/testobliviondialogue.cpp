@@ -3965,6 +3965,12 @@ TEST(OblivionConsole, AssignmentsReachTheQuestRuntimeAndTheNextConsoleExpression
     ASSERT_TRUE(assign("PCVAMPIRE", world.getGlobalInt(std::string_view("pcvampire")) + 1));
     EXPECT_EQ(ObScript::asInteger(host->resolveName("pcvampire", {})), 2);
     EXPECT_EQ(world.getGlobalInt(std::string_view("PCVampire")), 2);
+    const auto run = Oblivion::consoleRules().mExecute;
+    ASSERT_NE(run, nullptr);
+    EXPECT_EQ(run("sHoW pcvampire", fixture.mActor), "Value = 2.0000");
+    EXPECT_FALSE(run("show Gold001", {}));
+    EXPECT_FALSE(run("show PCVampire + 1", {}));
+    EXPECT_FALSE(run("show", {}));
 }
 
 TEST(OblivionConsole, FractionalGlobalsRejectNonfiniteWritesWithoutChangingTheScriptValue)
@@ -3982,6 +3988,9 @@ TEST(OblivionConsole, FractionalGlobalsRejectNonfiniteWritesWithoutChangingTheSc
     EXPECT_THROW(assign("FloatCounter", std::numeric_limits<float>::infinity()), std::runtime_error);
     EXPECT_EQ(ObScript::asNumber(host->resolveName("FloatCounter", {})), 3.25);
     EXPECT_EQ(world.getGlobalFloat(std::string_view("FloatCounter")), 3.25f);
+    const auto run = Oblivion::consoleRules().mExecute;
+    ASSERT_NE(run, nullptr);
+    EXPECT_EQ(run("Show FloatCounter", {}), "Value = 3.2500");
 }
 
 TEST(OblivionConsole, QueriesUseTheSelectedActorOrExplicitSubjectAndNativeQuestState)
