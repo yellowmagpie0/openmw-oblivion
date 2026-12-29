@@ -322,4 +322,24 @@ content:oblivion.esm:085482	HouseChorrol	playable	Chorrol purchase and furnishin
 content:oblivion.esm:085483	HouseCheydinhal	playable	Cheydinhal purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
 content:oblivion.esm:085484	HouseSkingrad	playable	Rosethorn purchase and furnishing script	unknown			Broker survival, upgrades, servant, cache and storage	D2
 content:oblivion.esm:085485	HouseImperialCity	playable	Waterfront shack purchase and furnishing script	unknown			Deed, upgrades and storage across resets	D2
+content:oblivion.esm:08596c	MS91	playable	Mazoga revenge expedition	unknown			Weebam-Na, party order, Mazoga survival and 100/200/210	D1
+content:oblivion.esm:08596d	MS92	playable	White Stallion knighthood	unknown			Black Brugo, Mazoga death, lodge access and black bows 100/105/110	D1
+content:oblivion.esm:0860be	MS91FIN	helper	Mazoga follow-up pool with four INFO no stages	unknown			Death versus knighthood	D1
+content:oblivion.esm:086750	GenericFodderCombat	helper	Six combat responses without stages	unknown			Combat voice triggers	E1
+content:oblivion.esm:089888	SESacellum	helper	Sacellum speeches script with 17 INFO no stages	unknown			Court and ceremony changes	D4
+content:oblivion.esm:08c0e4	SE01Fin	helper	Door aftermath pool with two INFO no stages	unknown			Dialogue on return	D4
+content:oblivion.esm:08e55f	SEHillSuicides	playable	Hidden Hill controller with related ghost activations and spell grant	unknown			All remains returned, spirits and lasting power	D4
+content:oblivion.esm:0908c8	MS92FIN	helper	Stallion aftermath pool with 32 INFO no stages	unknown			Lodge dialogue and bounties	D1
+content:oblivion.esm:091918	GenericImperial	helper	Imperial pool with 27 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:091a8e	GenericArgonian	helper	Argonian pool with 14 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:091d1a	SEHaskillSummonQuest	helper	Haskill summon script without stages	observed	SHIVERING-ISLES-PLAYTHROUGH.md#summon-haskill-and-the-court-assignments	Active cast resumed cold once and second greeting played	Post-succession response and reuse	D4
+content:oblivion.esm:095a68	MS93	playable	Serpent's Wake crystal ball	progress	FIGHTERS-GUILD-PLAYTHROUGH.md#drunk-and-disorderly	Ship cleared and ball returned during ectoplasm contract	Verify terminal journal and sword after reload independently	D1
+content:oblivion.esm:097ca8	MS94	playable	Hidden Sutch battle, captain and gate scripts write stages	unknown			Aid soldiers or ignore, gate closure and survivors	D1
+content:oblivion.esm:0a78ce	MG19Alchemy	playable	Arch-Mage chest service	outcome	MAGES-GUILD-PLAYTHROUGH.md#alchemy-acquisitions	Stage 100, eleven Vampire Dust and timer retained cold	Repeat after week and other ingredients	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
+content:oblivion.esm:0b6c0c	HouseSkingradQuest	playable	Hidden Rosethorn cache	unknown			Note discovery, jewelry and storage	D2
+content:oblivion.esm:0b97dd	HouseServant	playable	Rosethorn servant hire	unknown			Eligibility, salary and services after reload	D2
+content:oblivion.esm:0bf01c	TG04BloodPrice	playable	Ahdarji penalty journal	unknown			Kill, pay or defer, clear hold and resume	D3
+content:oblivion.esm:0bf01d	TG05BloodPrice	playable	Misdirection penalty journal	unknown			Kill, pay or defer, clear hold and resume	D3
+content:oblivion.esm:0bf01e	TG06BloodPrice	playable	Lost Histories penalty journal	unknown			Kill, pay or defer, clear hold and resume	D3
+content:oblivion.esm:0bf01f	TG02BloodPrice	playable	Tax ledger penalty journal	unknown			Kill, pay or defer, clear hold and resume	D3

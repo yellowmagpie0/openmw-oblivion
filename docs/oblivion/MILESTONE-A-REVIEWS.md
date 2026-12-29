@@ -50,3 +50,4 @@ unknowns still need investigation. Next stops at the row's specified boundary.
 | a2-14 | 70b7c5880a | 042b9c–060952 | 20 | 106 | 187/85/8/110 | 125/4/4/257 | A2 from 061c51 through 06e2e0 |
 | a2-15 | 149c2b3fed | 061c51–06e2e0 | 20 | 86 | 190/102/8/90 | 126/4/5/255 | A2 from 071002 through 085485 |
 | a2-16 | 20098c8920 | 071002–085485 | 20 | 66 | 203/109/8/70 | 126/4/5/255 | A2 from 08596c through 0bf01f |
+| a2-17 | aa37058afb | 08596c–0bf01f | 20 | 46 | 215/117/8/50 | 127/5/6/252 | A2 from 0bf020 through 185fec |
