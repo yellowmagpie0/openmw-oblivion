@@ -262,6 +262,12 @@ namespace Oblivion
             .mTrade = &tradeRules(),
             .mRequireIngredientEffect = false,
             .mFallbackLabels = true,
+            .mAmmoEquipWarning = [](const MWWorld::ConstPtr& item, const MWWorld::Ptr& actor) -> std::string_view {
+                auto& world = currentWorld();
+                if (actor != world.getPlayerPtr())
+                    return {};
+                return MWWorld::oblivionAmmoEquipWarning(world, item.getCellRef().getRefId());
+            },
         };
         return rules;
     }

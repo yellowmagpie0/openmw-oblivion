@@ -447,6 +447,17 @@ namespace MWWorld
         MWWorld::scriptHost(gameWorld)->notifyPlayerEquip(item);
     }
 
+    std::string_view oblivionAmmoEquipWarning(const World& world, const ESM::RefId& id)
+    {
+        // The pressure plate in The Ultimate Heist switches the flag at
+        // runtime. Only a new selection is blocked. Keep the current quiver
+        // intact, even when the flag is restored while the arrow is worn.
+        const auto* ammo = world.getStore().get<ESM4::Ammunition>().search(id);
+        if (ammo && isOblivionQuestInventoryItem(world, *ammo))
+            return "#{sCanNotEquipQuestArrows}";
+        return {};
+    }
+
     bool World::Game::equipPlayerItem(World& gameWorld, const ESM::FormKey& key, bool equip)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || key.isNull())
@@ -478,6 +489,12 @@ namespace MWWorld
             inventory.unequipItem(*found);
             MWWorld::Game::playerEquipmentChanged(gameWorld);
             return true;
+        }
+        if (const auto warning = oblivionAmmoEquipWarning(gameWorld, ESM::RefId(*id)); !warning.empty())
+        {
+            if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+                windows->messageBox(warning);
+            return false;
         }
         const auto slots = (*found).getClass().getEquipmentSlots(*found).first;
         if (slots.empty())

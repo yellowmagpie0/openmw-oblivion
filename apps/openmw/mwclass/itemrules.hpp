@@ -7,6 +7,7 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace MWGui { struct BookRules; struct TradeRules; }
 namespace MWMechanics { struct BrewingRules; struct ServiceRules; }
@@ -34,6 +35,7 @@ namespace MWClass
         const MWGui::TradeRules* mTrade = nullptr;
         bool mRequireIngredientEffect = true;
         bool mFallbackLabels = false;
+        std::string_view (*mAmmoEquipWarning)(const MWWorld::ConstPtr&, const MWWorld::Ptr&) = nullptr;
     };
 
     inline const ItemRules& itemRules()

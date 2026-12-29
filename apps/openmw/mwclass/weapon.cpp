@@ -283,6 +283,12 @@ namespace MWClass
     std::pair<int, std::string_view> Weapon::canBeEquipped(const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& npc) const
     {
         int type = ptr.get<ESM::Weapon>()->mBase->mData.mType;
+        if (const auto warning = itemRules().mAmmoEquipWarning;
+            warning && MWMechanics::getWeaponType(type)->mWeaponClass == ESM::WeaponType::Ammo)
+        {
+            if (const auto message = warning(ptr, npc); !message.empty())
+                return { 0, message };
+        }
 
         // Do not allow equip weapons from inventory during attack
         if (npc.isInCell() && MWBase::Environment::get().getWindowManager()->isGuiMode()

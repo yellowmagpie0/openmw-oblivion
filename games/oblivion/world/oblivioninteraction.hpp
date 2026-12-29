@@ -21,6 +21,7 @@ namespace MWWorld
     template <class Record>
     bool isOblivionQuestInventoryItem(const World& world, const Record& record);
     float oblivionQuestItemWeight(const World& world, const ESM::RefId& id, float projectedWeight);
+    std::string_view oblivionAmmoEquipWarning(const World& world, const ESM::RefId& id);
     void equipUnclothedOblivionNpc(World& world, const Ptr& actor);
     bool oblivionActorInDangerousWater(const World& world, const Ptr& actor);
     ESM::RefId oblivionDoorLockKey(const ESMStore& store, const ESM4::Reference& door);
