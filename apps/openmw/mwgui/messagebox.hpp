@@ -54,7 +54,7 @@ namespace MWGui
         ~MessageBoxManager();
         void onFrame(float frameDuration);
         void showSubtitle(std::string_view text, float duration, bool fromMenu);
-        void queueHudNotice(std::string message, std::string icon);
+        void queueHudNotice(std::string message, std::string icon, float duration = 0);
         void createMessageBox(std::string_view message, bool stat = false);
         void removeStaticMessageBox();
         bool createInteractiveMessageBox(std::string_view message, const std::vector<std::string>& buttons,
@@ -93,12 +93,13 @@ namespace MWGui
         const std::vector<std::unique_ptr<MessageBox>>& getActiveMessageBoxes() const;
 
     private:
-        void displayMessageBox(std::string_view message, bool stat, std::string_view icon);
+        void displayMessageBox(std::string_view message, bool stat, std::string_view icon, float duration = 0);
         MenuFactory mMenus;
         struct HudNotice
         {
             std::string mMessage;
             std::string mIcon;
+            float mDuration;
         };
         std::deque<HudNotice> mHudNotices;
         std::deque<GameNotification> mNotifications;

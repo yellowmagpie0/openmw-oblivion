@@ -108,7 +108,7 @@ namespace MWGui
         if (mVisible && mMessageBoxes.empty() && !mHudNotices.empty())
         {
             const auto& notice = mHudNotices.front();
-            displayMessageBox(notice.mMessage, false, notice.mIcon);
+            displayMessageBox(notice.mMessage, false, notice.mIcon, notice.mDuration);
             mHudNotices.pop_front();
         }
 
@@ -150,9 +150,9 @@ namespace MWGui
         mSubtitle->update(0, fromMenu);
     }
 
-    void MessageBoxManager::queueHudNotice(std::string message, std::string icon)
+    void MessageBoxManager::queueHudNotice(std::string message, std::string icon, float duration)
     {
-        mHudNotices.push_back({ std::move(message), std::move(icon) });
+        mHudNotices.push_back({ std::move(message), std::move(icon), duration });
     }
 
     void MessageBoxManager::createMessageBox(std::string_view message, bool stat)
@@ -170,14 +170,14 @@ namespace MWGui
         displayMessageBox(message, stat, {});
     }
 
-    void MessageBoxManager::displayMessageBox(std::string_view message, bool stat, std::string_view icon)
+    void MessageBoxManager::displayMessageBox(std::string_view message, bool stat, std::string_view icon, float duration)
     {
         auto box = std::make_unique<MessageBox>(*this, message, false, icon);
         box->mCurrentTime = 0;
         auto realMessage = MyGUI::LanguageManager::getInstance().replaceTags({ message.data(), message.size() });
         box->mMaxTime = realMessage.length() * mMessageBoxSpeed;
         if (mMenus)
-            box->mMaxTime = std::max(2.5f, box->mMaxTime);
+            box->mMaxTime = duration > 0 ? duration : std::max(2.5f, box->mMaxTime);
 
         if (stat)
             mStaticMessageBox = box.get();

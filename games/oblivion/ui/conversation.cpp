@@ -1,3 +1,4 @@
+#include "dialogue.hpp"
 #include "modewindow.hpp"
 #include "preferences.hpp"
 #include "windows.hpp"
@@ -8,6 +9,7 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwgui/dialoguerules.hpp>
 #include <apps/openmw/mwgui/referenceinterface.hpp>
+#include <apps/openmw/mwgui/windowmanagerimp.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
@@ -47,6 +49,12 @@ namespace Oblivion::Ui
             std::vector<Topic> mTopics;
             std::vector<std::string> mLines;
             std::vector<std::string> mFiles;
+            struct Notice
+            {
+                std::string mText;
+                float mDuration;
+            };
+            std::vector<Notice> mNotices;
             std::size_t mLine = 0;
             int mService = -1;
             float mRemaining = 0;
@@ -85,6 +93,7 @@ namespace Oblivion::Ui
                 stopVoice();
                 mLines.clear();
                 mFiles.clear();
+                mNotices.clear();
                 mLine = 0;
                 mSpeaking = false;
             }
@@ -95,6 +104,11 @@ namespace Oblivion::Ui
                     return;
                 if (mLine >= mLines.size() && mLine >= mFiles.size())
                 {
+                    // Result scripts run as the response is assembled. Start
+                    // their notices when the player can read the choices,
+                    // even if the voiced line was skipped.
+                    for (const auto& notice : mNotices)
+                        showTimedMessage(notice.mText, notice.mDuration, false);
                     resetLines();
                     if (manager().isGoodbye())
                         return goodbye();
@@ -289,6 +303,14 @@ namespace Oblivion::Ui
                 speak();
             }
 
+            bool deferNotice(const std::string& text, float duration)
+            {
+                if (mPtr.isEmpty() || mLines.empty())
+                    return false;
+                mNotices.push_back({ text, duration });
+                return true;
+            }
+
             bool exit()
             {
                 if (manager().isInChoice())
@@ -393,6 +415,10 @@ namespace Oblivion::Ui
         public:
             using ModeWindow::ModeWindow;
             void setPtr(const Ptr& actor) override { static_cast<Conversation&>(*mPanel).start(actor); }
+            bool deferNotice(const std::string& text, float duration)
+            {
+                return mPanel && static_cast<Conversation&>(*mPanel).deferNotice(text, duration);
+            }
             bool exit() override { return !mPanel || static_cast<Conversation&>(*mPanel).exit(); }
             std::optional<float> getSubtitleBottom() const override
             {
@@ -406,6 +432,21 @@ namespace Oblivion::Ui
             }
             std::string_view getWindowIdForLua() const override { return "Dialogue"; }
         };
+    }
+
+    void showTimedMessage(const std::string& text, float duration, bool afterResponse)
+    {
+        MWBase::WindowManager* manager = MWBase::Environment::get().getWindowManager();
+        if (auto* windows = dynamic_cast<MWGui::WindowManager*>(manager))
+        {
+            if (afterResponse && windows->getMode() == MWGui::GM_Dialogue)
+                if (auto* page = dynamic_cast<DialogueWindow*>(windows->getActiveControllerWindow());
+                    page && page->deferNotice(text, duration))
+                    return;
+            windows->queueHudNotice(text, {}, duration);
+        }
+        else
+            manager->messageBox(text);
     }
 
     std::unique_ptr<MWGui::GameWindow> createDialogueWindow(MWGui::MenuFactory menus)

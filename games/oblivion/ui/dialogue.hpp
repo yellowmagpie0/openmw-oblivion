@@ -12,6 +12,11 @@ namespace MWDialogue { class DialogueManager; }
 
 namespace Oblivion
 {
+    namespace Ui
+    {
+        void showTimedMessage(const std::string& text, float duration, bool afterResponse);
+    }
+
     // Short responses played during menus do not replace a linked
     // conversation or change the player's available dialogue choices.
     bool playMenuResponse(const MWWorld::Ptr& speaker, std::string_view topic, bool showText = false);

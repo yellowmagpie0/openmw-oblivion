@@ -1223,10 +1223,10 @@ namespace MWGui
             mRuntime->mMessageBoxManager->showSubtitle(text, duration, fromMenu);
     }
 
-    void WindowManager::queueHudNotice(std::string text, std::string icon)
+    void WindowManager::queueHudNotice(std::string text, std::string icon, float duration)
     {
         if (mMenuAssets && mRuntime && mRuntime->mMessageBoxManager)
-            mRuntime->mMessageBoxManager->queueHudNotice(std::move(text), std::move(icon));
+            mRuntime->mMessageBoxManager->queueHudNotice(std::move(text), std::move(icon), duration);
     }
 
     void WindowManager::queueGameNotification(GameNotification notice)

@@ -166,7 +166,7 @@ namespace MWGui
         void queueGameNotification(GameNotification notice);
         GameJournal* getGameJournal() const;
         void showSubtitle(std::string_view text, float duration, bool fromMenu);
-        void queueHudNotice(std::string text, std::string icon);
+        void queueHudNotice(std::string text, std::string icon, float duration = 0);
         void configure(GameWindows windows) { mGameWindows = std::move(windows); }
 
         class RetainedRuntime

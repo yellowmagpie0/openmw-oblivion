@@ -16,6 +16,7 @@
 #include <games/oblivion/mechanics/oblivionmelee.hpp>
 #include <games/oblivion/mechanics/combatselection.hpp>
 #include <games/oblivion/mechanics/oblivionquestguidance.hpp>
+#include <games/oblivion/ui/dialogue.hpp>
 #include <games/oblivion/ui/windows.hpp>
 
 #include <components/settings/values.hpp>
@@ -232,6 +233,16 @@ namespace MWWorld
             }
 
             const std::string& text() const { return mText; }
+
+            float duration() const
+            {
+                // Message has an optional time in seconds after the last
+                // substitution. MessageBox uses the same position for buttons.
+                if (mNext == mArguments.size())
+                    return 0;
+                const auto seconds = ObScript::asNumber(mArguments[mNext]);
+                return seconds > 0 && seconds <= std::numeric_limits<float>::max() ? static_cast<float>(seconds) : 0;
+            }
 
             std::vector<std::string> buttons() const
             {
@@ -4464,7 +4475,14 @@ namespace MWWorld
                 buttons.emplace_back(label);
             }
             if (buttons.empty())
-                windows->messageBox(formatter.text());
+            {
+                const auto duration = formatter.duration();
+                if (duration > 0)
+                    Oblivion::Ui::showTimedMessage(formatter.text(), duration,
+                        context.mUnit.mContext == ObScript::ExecutionContext::DialogueResult);
+                else
+                    windows->messageBox(formatter.text());
+            }
             else
             {
                 windows->interactiveMessageBox(formatter.text(), buttons);
