@@ -10413,19 +10413,24 @@ namespace MWMechanics
 
     bool OblivionAiService::isPlayersLastRiddenHorse(const ESM::FormKey& horse) const
     {
+        return !horse.isNull() && playersLastRiddenHorse() == horse;
+    }
+
+    ESM::FormKey OblivionAiService::playersLastRiddenHorse() const
+    {
         const auto player = mWorld.getPlayerConstPtr();
-        if (horse.isNull() || player.isEmpty())
-            return false;
+        if (player.isEmpty())
+            return {};
         if (const auto found = mActors.find(actorKey(player));
             found != mActors.end() && !found->second.mLastRiddenHorse.isNull())
-            return found->second.mLastRiddenHorse == horse;
+            return found->second.mLastRiddenHorse;
         const auto playerRef = player.getCellRef().getRefNum();
         if (const auto* reference = mWorld.getStore().get<ESM4::ActorCharacter>().search(playerRef);
             reference && !reference->mHorseKey.isNull())
-            return reference->mHorseKey == horse;
+            return reference->mHorseKey;
         if (const auto* reference = mWorld.getStore().get<ESM4::ActorCreature>().search(playerRef))
-            return reference->mHorseKey == horse;
-        return false;
+            return reference->mHorseKey;
+        return {};
     }
 
     bool OblivionAiService::getLOS(const MWWorld::ConstPtr& observer, const MWWorld::ConstPtr& target) const
