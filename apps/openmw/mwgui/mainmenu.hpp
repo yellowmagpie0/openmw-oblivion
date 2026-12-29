@@ -100,6 +100,7 @@ namespace MWGui
         CreateGameDialog mCreateDialog = nullptr;
         MenuFactory mMenus;
         std::unique_ptr<GameDialog> mGameDialog;
+        std::optional<DialogId> mOpenDialog;
         std::unique_ptr<SaveGameDialog> mSaveGameDialog;
     };
 

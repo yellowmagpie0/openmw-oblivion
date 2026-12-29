@@ -182,11 +182,7 @@ namespace MWGui
         if (mVideo)
             mVideo->resize(w, h, mTitle != nullptr);
         if (mGameDialog && mGameDialog->isVisible())
-        {
-            mTitle->setVisible(false);
-            mPause->setVisible(false);
             mGameDialog->onResChange(w, h);
-        }
     }
 
     void MainMenu::setVisible(bool visible)
@@ -370,9 +366,10 @@ namespace MWGui
         if (!mGameDialog)
             return false;
         mGameDialog->mKeepSceneColour = keepSceneColour;
-        mTitle->setVisible(false);
-        mPause->setVisible(false);
+        mOpenDialog = id;
+        updateMenu();
         mGameDialog->mClosed = [this, id] {
+            mOpenDialog.reset();
             if (id == DialogId::Options && mSaveSettings)
                 mSaveSettings();
             if (isVisible())
@@ -490,8 +487,10 @@ namespace MWGui
     void MainMenu::updateGameMenu(bool title, bool canReturn, bool canSave, bool canLoad)
     {
         mVersionText->setVisible(false);
-        mTitle->setVisible(title);
-        mPause->setVisible(!title);
+        // The title's Options panels cover only part of the logo and
+        // button row. The modal owns input even where the title shows.
+        mTitle->setVisible(title && (!mOpenDialog || mOpenDialog == DialogId::Options));
+        mPause->setVisible(!title && !mOpenDialog);
         auto& view = title ? *mTitle : *mPause;
         mButtons.clear();
         const auto bind = [&](std::string_view tile, const std::string& action) {
