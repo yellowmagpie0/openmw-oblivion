@@ -167,8 +167,14 @@ namespace Oblivion::Ui
                     // Scrollable paragraphs intentionally pass through the
                     // top and bottom of a smaller clipping window.
                     const bool scroll = clip.height < mHeight;
+                    // A label can grow its own bounds and still run into
+                    // artwork below the row. Check the XML line budget too.
+                    const auto* text = label->getSubWidgetText()->castType<MyGUI::EditText>(false);
+                    const auto lines = text ? text->getLineInfo().size() : 0;
+                    const auto limit = mMenu.number(*tile, "wraplines");
                     constexpr int tolerance = 2;
-                    if (size.width > bounds.width + tolerance || size.height > bounds.height + tolerance
+                    if ((limit > 0 && static_cast<float>(lines) > limit)
+                        || size.width > bounds.width + tolerance || size.height > bounds.height + tolerance
                         || x < clip.left - tolerance || x + size.width > clip.right() + tolerance
                         || (!scroll && (bounds.top < clip.top - tolerance
                             || bounds.top + size.height > clip.bottom() + tolerance)))
@@ -176,7 +182,7 @@ namespace Oblivion::Ui
                             << " tile=" << TileMenu::name(*tile) << " at=" << std::dec << x << "," << bounds.top
                             << " text=" << size.width << "x" << size.height << " box=" << bounds.width << "x"
                             << bounds.height << " clip=" << clip.left << "," << clip.top << "," << clip.width
-                            << "," << clip.height;
+                            << "," << clip.height << " lines=" << lines << " limit=" << limit;
                     // A wrapped caption can have a shorter final line beside
                     // another value (for example, unarmed damage). Test the
                     // actual line extents instead of the enclosing rectangle.
@@ -203,8 +209,7 @@ namespace Oblivion::Ui
                         }
                         row.emplace_back(tile, MyGUI::IntCoord(left, top, right - left, bottom - top));
                     };
-                    const auto* text = label->getSubWidgetText()->castType<MyGUI::EditText>(false);
-                    if (!text || text->getLineInfo().size() < 2)
+                    if (!text || lines < 2)
                         check(bounds.top, size.width, size.height);
                     else
                     {
@@ -357,14 +362,14 @@ namespace Oblivion::Ui
                 const auto* face = MyGUI::FontManager::getInstance().getByName(font);
                 const int height = face->getDefaultHeight();
                 const float logicalHeight = height * mMenu.number(tile, "zoom", 100) / 100;
-                text->setFontHeight(std::max(1, pixels(logicalHeight)));
+                const int normalHeight = std::max(1, pixels(logicalHeight));
                 const float width = mMenu.number(tile, "wrapwidth");
                 int wrap = pixels(width);
                 // The magic popup sizes its paper around the measured lines. MyGUI
                 // rounds the font height before advancing the glyphs (e.g. 16.5 to
                 // 17 at 720p). Keep the XML line length in the same font units.
                 if (wrap > 0 && logicalHeight > 0 && TileMenu::name(mMenu.root()) == "magicpopupmenu")
-                    wrap = static_cast<int>(std::clamp(std::round(width * text->getFontHeight() / logicalHeight), 1.f, 65536.f));
+                    wrap = static_cast<int>(std::clamp(std::round(width * normalHeight / logicalHeight), 1.f, 65536.f));
                 const auto alignment = wrap > 0 && mMenu.value(tile, "justify") == "center"
                     ? MyGUI::Align::HCenter : MyGUI::Align::Left;
                 text->setTextAlign(alignment | MyGUI::Align::Top);
@@ -372,44 +377,46 @@ namespace Oblivion::Ui
                 // One-line fields such as the merchant's name sit just above
                 // other controls. The birthsign, attribute and major skill
                 // rows also have a selection mark sized for one line.
-                const bool singleLine = wrap > 0 && (mMenu.number(tile, "wraplines") == 1
-                    || TileMenu::name(tile) == "skills_template_name");
+                const auto limit = mMenu.number(tile, "wraplines");
+                const bool singleLine = wrap > 0 && (limit == 1 || TileMenu::name(tile) == "skills_template_name");
                 text->getSubWidgetText()->setWordWrap(wrap > 0 && !singleLine);
                 const MyGUI::UString caption(mMenu.value(tile, "string"));
-                text->setCaption(MyGUI::TextIterator::toTagsString(caption));
-                auto size = text->getTextSize();
-                if (singleLine && size.width > wrap)
+                const auto tagged = MyGUI::TextIterator::toTagsString(caption);
+                const auto layout = [&](int fontHeight) {
+                    text->setFontHeight(fontHeight);
+                    text->setCaption(tagged);
+                    const auto size = text->getTextSize();
+                    if (wrap > 0 && !singleLine && size.width > wrap && height > 0)
+                        return splitWords(*text, caption, *face, height, wrap);
+                    return size;
+                };
+                auto size = layout(normalHeight);
+                if (wrap > 0 && (singleLine || limit > 0))
                 {
-                    const int scaled = std::max(1, text->getFontHeight() * wrap / size.width);
-                    text->setFontHeight(scaled);
-                    size = text->getTextSize();
-                }
-                // MyGUI wraps at whitespace only. One long filename or
-                // character name must not shift the entire paragraph outside
-                // the paper, especially in the missing-save-content prompt.
-                if (wrap > 0 && !singleLine && size.width > wrap && height > 0)
-                {
-                    MyGUI::UString split;
-                    float word = 0;
-                    for (const auto c : caption.asUTF32())
+                    // Fixed-height rows reserve space for at most wraplines.
+                    // Test the actual wrapped lines, including glyph rounding,
+                    // and keep the largest size that shows the complete name.
+                    const auto* edit = text->getSubWidgetText()->castType<MyGUI::EditText>(false);
+                    const auto fits = [&] {
+                        return size.width <= wrap
+                            && (singleLine || !edit || static_cast<float>(edit->getLineInfo().size()) <= limit);
+                    };
+                    if (!fits())
                     {
-                        const auto* glyph = face->getGlyphInfo(c);
-                        const float advance = glyph ? glyph->advance * text->getFontHeight() / height : 0;
-                        if (c <= ' ')
-                            word = 0;
-                        else
+                        int low = 1;
+                        int high = normalHeight;
+                        while (low + 1 < high)
                         {
-                            if (word > 0 && word + advance > wrap - 2)
-                            {
-                                split.push_back('\n');
-                                word = 0;
-                            }
-                            word += advance;
+                            const int mid = (low + high) / 2;
+                            size = layout(mid);
+                            if (fits())
+                                low = mid;
+                            else
+                                high = mid;
                         }
-                        split.push_back(c);
+                        if (text->getFontHeight() != low)
+                            size = layout(low);
                     }
-                    text->setCaption(MyGUI::TextIterator::toTagsString(split));
-                    size = text->getTextSize();
                 }
                 // The training summary stacks five captions by their measured
                 // height. Include the leading between rows in that advance.
@@ -418,6 +425,35 @@ namespace Oblivion::Ui
                         || name == "player_level_text" || name == "times_trained_text" || name == "cost_text"))
                     return { size.width / mScale, size.height / mScale + 10 };
                 return { size.width / mScale, size.height / mScale };
+            }
+
+            static MyGUI::IntSize splitWords(MyGUI::TextBox& text, const MyGUI::UString& caption,
+                const MyGUI::IFont& face, int height, int wrap)
+            {
+                // MyGUI wraps at whitespace only. One long filename or
+                // character name must not shift the entire paragraph outside
+                // the paper, especially in the missing-save-content prompt.
+                MyGUI::UString split;
+                float word = 0;
+                for (const auto c : caption.asUTF32())
+                {
+                    const auto* glyph = face.getGlyphInfo(c);
+                    const float advance = glyph ? glyph->advance * text.getFontHeight() / height : 0;
+                    if (c <= ' ')
+                        word = 0;
+                    else
+                    {
+                        if (word > 0 && word + advance > wrap - 2)
+                        {
+                            split.push_back('\n');
+                            word = 0;
+                        }
+                        word += advance;
+                    }
+                    split.push_back(c);
+                }
+                text.setCaption(MyGUI::TextIterator::toTagsString(split));
+                return text.getTextSize();
             }
 
             bool image(const Tile& tile, MyGUI::ImageBox& widget, float w, float h, float dx, float dy)
