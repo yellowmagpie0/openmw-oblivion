@@ -37,6 +37,14 @@ class OblivionUiReplayTest(unittest.TestCase):
             frames = [a["name"] for a in actions[dive:] if a["type"] == "screenshot"]
             self.assertEqual(frames, ["swim.png", "dive.png", "air.png"])
 
+    def test_breath_meter_ignores_sky_and_counts_fill_under_the_rim(self):
+        sky, rim, fill = (137, 183, 232), (233, 233, 147), (0, 182, 198)
+        frame = mock.Mock(width=4, height=2)
+        frame.load.return_value = {(x, y): sky for x in range(4) for y in range(2)}
+        self.assertEqual(ui._breath_fill(frame), 0)
+        frame.load.return_value.update({(1, 0): rim, (1, 1): fill, (2, 0): rim, (2, 1): (32, 46, 53)})
+        self.assertEqual(ui._breath_fill(frame), 1)
+
     def test_skeleton_key_must_unlock_the_chest_without_consuming_a_pick(self):
         lock = {"key": "content:oblivion.esm:094023", "lock_level": 0,
                 "custom_state": {"unlocked_with_lockpick": True}}

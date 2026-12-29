@@ -1557,10 +1557,12 @@ def build_exploration_scenario(profile: str) -> dict:
                           [{"type": "gamepad_button", "value": "x"}, sleep(1)], 15, 60, fresh=True))
     capture("opened", "containermenu")
     key("Tab")
-    _supply_items(run, key, ("set GameHour to 12", "player.moveto ac544 0 -1040 -1041"))
+    # The Weye marker is well above the lake. Go east and north of
+    # it into open water with the lake bed safely below the player.
+    _supply_items(run, key, ("set GameHour to 12", "player.moveto ac544 2688 1536 -1041"))
     actions.append(_require_log("menu=breathmenu labels=0 images=2 "))
     capture("swim")
-    capture("dive", settle=3)
+    capture("dive", settle=6)
     _supply_items(run, key, ("player.setpos z 130",))
     capture("air")
     actions.extend([{"type": "key", "value": "F5"}, _require_log("'Quicksave' is saved"), sleep(2)])
@@ -2971,6 +2973,21 @@ def check_exploration_save(state):
             raise ValueError("Missing picks after using the Skeleton Key")
 
 
+def _breath_fill(image):
+    # The blue sky and water can be the same colour as the gauge.
+    # Count only cyan columns immediately below its gold upper rim.
+    pixels = image.load()
+    middle = image.height // 2
+
+    def bar(x):
+        rim = (pixels[x, y] for y in range(middle))
+        fill = (pixels[x, y] for y in range(middle, image.height))
+        return (any(r > 125 and g > 100 and r > b + 45 and g > b + 35 for r, g, b in rim)
+                and any(b > 130 and g > r + 35 and b > r + 65 for r, g, b in fill))
+
+    return sum(bar(x) for x in range(image.width))
+
+
 def inspect_exploration(folder: Path, profile: str) -> dict:
     save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
     check_exploration_save(load_save(save))
@@ -2982,13 +2999,7 @@ def inspect_exploration(folder: Path, profile: str) -> dict:
             raise ValueError(f"Missing pick change at {name}")
         results[name] = round(delta, 2)
 
-    def fill(frame):
-        image = crop(frame, (-135, 55, 135, 155), True)
-        pixels = image.load()
-        return sum(any(b > 130 and g > r + 35 and b > r + 65
-                       for r, g, b in (pixels[x, y] for y in range(image.height))) for x in range(image.width))
-
-    swim, dive, air = map(fill, ("swim", "dive", "air"))
+    swim, dive, air = (_breath_fill(crop(frame, (-135, 84, 135, 108), True)) for frame in ("swim", "dive", "air"))
     if not swim > dive > 40 or air > 12:
         raise ValueError(f"Expected falling breath followed by a clear HUD ({swim}, {dive}, {air})")
     results["breath"] = [swim, dive, air]
