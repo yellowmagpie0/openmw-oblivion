@@ -202,7 +202,7 @@ namespace
         using namespace MWGui;
         using Oblivion::Ui::menuTint;
         for (const auto mode : { GM_None, GM_Dialogue, GM_Persuasion, GM_Barter, GM_Race, GM_Review, GM_Loading,
-                 GM_LoadingWallpaper, GM_Container, GM_MerchantRepair, GM_Training, GM_SpellBuying, GM_SpellCreation })
+                 GM_LoadingWallpaper, GM_MerchantRepair, GM_Training, GM_SpellBuying, GM_SpellCreation })
             EXPECT_EQ(menuTint(mode, false), osg::Vec3f());
         EXPECT_EQ(menuTint(GM_Recharge, false, true), osg::Vec3f());
         EXPECT_EQ(menuTint(GM_Barter, true), osg::Vec3f());
@@ -215,9 +215,10 @@ namespace
         const auto tint = menuTint(GM_None, true);
         EXPECT_EQ(menuTint(GM_Class, false, false, true), tint);
         EXPECT_EQ(menuTint(GM_Birth, false, false, true), osg::Vec3f());
-        for (const auto mode :
-            { GM_Inventory, GM_Journal, GM_Rest, GM_MainMenu, GM_Alchemy, GM_Repair, GM_Recharge, GM_Enchanting })
+        for (const auto mode : { GM_Inventory, GM_Journal, GM_Rest, GM_MainMenu, GM_Container, GM_Alchemy, GM_Repair,
+                 GM_Recharge, GM_Enchanting })
             EXPECT_EQ(menuTint(mode, false), tint);
+        EXPECT_EQ(menuTint(GM_Container, true, false, true), tint);
         // Within one 8-bit step of the original colour transform.
         EXPECT_NEAR(tint.x(), 56.f / 255.f, 1.f / 255.f);
         EXPECT_NEAR(tint.y(), 35.f / 255.f, 1.f / 255.f);

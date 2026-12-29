@@ -98,7 +98,6 @@ namespace Oblivion::Ui
             case MWGui::GM_Dialogue:
             case MWGui::GM_Persuasion:
             case MWGui::GM_Barter:
-            case MWGui::GM_Container:
             case MWGui::GM_Training:
             case MWGui::GM_MerchantRepair:
             case MWGui::GM_SpellBuying:
