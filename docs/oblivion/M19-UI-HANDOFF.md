@@ -28,6 +28,11 @@ first. Backspace or controller B backs out of a book, service or item
 selector. Delete removes an ingredient or effect. In a quantity selector
 Backspace erases a typed digit first. Tab closes inventory and containers.
 
+On the Active Effects tab, focus a row to inspect the contributions
+to its total. If the popup shows a count at the bottom, click the
+row or press Enter or controller A to read the next page. Activating
+the last page returns to the beginning.
+
 The console accepts a selected reference, a hexadecimal load-order ID
 or an explicit subject. Try `prid 1fc43` in the first cell, then
 `getav health`, `player.getav health` and `getstage MQ01`. Page Up and
@@ -118,7 +123,9 @@ to the installed Data directory for archive-backed component tests.
   and waits for each set of HUD icons to disappear. A second run
   equips a ring, drinks two potions, eats an ingredient and casts a
   scroll. It checks stack counts, the shared HUD timer, the popup
-  after each change and the separate saved applications. Add
+  after each change and the separate saved applications. A third run
+  eats five raw ingredients, uses the same stack twice, lowers Alchemy
+  and checks the source popup and six saved timers after reloading. Add
   `--service-actions` to visit Rasheda, trade a full stack, open repairs,
   train and check the shop after quickload. This uses the console for
   time, gold and travel in a separate copy of the prison save. Movement,
@@ -160,10 +167,11 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
 menu sweeps and the exact test inventories. The pc61 build passed
 3,574 component and 2,603 engine tests in both regular and sanitizer
-builds, plus the five Morrowind recordings. The pc59 base sweep and
-separate service probes cover all 51 layouts at the three sizes.
-The pc60 base sweep passed 30 scenarios. Repeat the sweeps with the
-waypoint overlay and raw ingredient changes.
+builds, plus the five Morrowind recordings. The pc60 base and DLC
+sweeps with separate service probes cover all 51 layouts at the three
+sizes. Repeat the sweeps with the waypoint overlay and ingredient
+changes. On pc62 the potion fixture lacked player values. The fixed
+fixture passed in isolation. Repeat the full suites after integration.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
@@ -173,7 +181,9 @@ the log check. `outside1225` passed the updated 182-action Continue
 check using a copy of that exterior save. Follow `escape1221` through
 the second grate. Its pinned driver predates the travel fix. Run from
 New again with both the ambush fix and the current Continue driver.
-Verify novice and master ingredient timers against `native1215`.
+The novice and master ingredient checks and scripted dose comparisons
+are in the archive. Follow up on controller and pointer focus after
+consumption, ability expiry and the Greenmote overdose message.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The
@@ -185,4 +195,4 @@ is in a separate exterior cell. The development probes verified sale,
 buyback on a fresh launch and the saved stack and gold totals. Long
 apparel names fit the XML line limits at all three sizes. A staged
 Shivering Isles visit verified the parent atlas, a saved waypoint and
-travel to Bliss. Repeat the integrated sweeps with Spell Tomes.
+travel to Bliss.

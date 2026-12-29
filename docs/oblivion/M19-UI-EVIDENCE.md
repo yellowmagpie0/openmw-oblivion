@@ -4,6 +4,50 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Raw ingredients and scripted food
+
+* `dlc1140` on pc60 passed 36 scenarios and 7,530 actions, including
+  Spell Tomes and the missing-plugin check. With the six supplemental
+  service runs from `srv1111` and `srv1112`, both the base and DLC
+  inventories recorded 51 distinct layouts at each full size and
+  zero layout diagnostics (`check1236.json` and `check1245.json`).
+* `broad1230` on pc62 at `862e5805cc` passed 3,578 component tests
+  and 2,609 of 2,610 engine tests. The scripted potion fixture failed
+  the new active-potion limit check without player values. `ref1252`
+  reproduced the failure independently. `fix1256.log` passed both
+  affected cases with `fa86e2ac34`. `py1230` passed 1,112 tests,
+  including the 13 repeated in `boundary1230`.
+* The development clients used private copies of the prison save.
+  `r1234` and `r1239` exercised low-skill doses against `native1215`.
+  Wisp Core showed Restore Intelligence 0 with a source row. The
+  ten-plugin data probe `r1238` checked food and raw doses at six
+  skill settings. It validated 548 live applications. Scripted,
+  quest and special-purpose records need separate checks.
+  `r1235` and the fresh process `r1243` retained eight applications
+  behind seven icons after a skill change. The regular input scenario
+  in `f8b2001bf7` passed on base data at 960×720 and 1024×640
+  (`r1242`, `r1248`) and with ten plugins at 1280×720 (`r1247`).
+  It checked five icons, two contributions from Bergamot Seeds,
+  the reduced stacks and six timers after quickload.
+* In `r1240`, 24 applications put a popup above the 960×720 canvas.
+  After pagination, `r1244` and `r1249` kept the Resist Disease total
+  at 192 and cycled 13 and 11 complete rows twice with Enter and
+  SDL controller A. `mini1244b` passed all 79 focused magic tests.
+* `native1241` ran the original executable offline from the copied
+  prison save. The game and save hashes matched after exit. Crab
+  Meat showed Restore Endurance 5. Rat Poison used one without a
+  timer. Felldew showed its named script effect until play resumed.
+  Heart of Order gave Strength 25, Health 50 and Force of Order,
+  followed by a short healing effect. A third Greenmote opened the
+  overdose message over inventory. Escape opened Pause over both.
+  With Alchemy 5 and 100, the Poisoned Apple first showed Deadly
+  Poison, then an ability notice and Damage Health 10.
+* `r1254` used Rat Poison and Felldew through inventory and saved
+  0.671 seconds of the latter. `r1258` saved with 0.551 seconds left
+  on the apple and recorded its finish callback and change of source.
+  `mini1253x` passed the five selected fixture cases and `mini1255x`
+  passed six, including the delayed health ability after reload.
+
 ## Player book prompts, item effects and quest notices
 
 * The pc61 build at `3701332627` passed the regular `broad1180` and
