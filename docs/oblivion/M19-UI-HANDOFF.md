@@ -115,7 +115,8 @@ to the installed Data directory for archive-backed component tests.
   pointer focus, remapping, controller input
   and airborne refusal followed by cancelling a running wait. It checks
   the saved clock, HUD and page regions at 1280×720, 960×720 and
-  1280×800 with 1.25 UI scaling. Add
+  1280×800 with 1.25 UI scaling. Use `--all-actions` for every optional
+  interaction below. Choose the installed content separately. Add
   `--character-editor` to exercise both sexes of the ten playable races,
   descriptions, sliders, previews and undo at each size. Add
   `--save-actions` to create, overwrite, delete and load numbered slots
@@ -154,10 +155,13 @@ to the installed Data directory for archive-backed component tests.
   the Skeleton Key and checks the underwater meter off Weye. It also
   harvests Nirnroot, follows the quest notice to the journal and checks
   the active entry after quickload.
-* `--crime-actions` follows a Chorrol arrest through the timed bounty,
-  confiscation tutorial, bed choice and penalties. It reads the
-  evidence chest and actor values in the admission and release saves
-  and checks the equipment list again after F9.
+* `--crime-actions` checks payment and resistance before following
+  a separate arrest in Chorrol through the timed bounty, confiscation
+  tutorial, bed choice and penalties. It reads the evidence chest and
+  actor values in the admission and release saves and checks the
+  equipment list after F9. With the Orrery installed, read Bothiel's
+  letter, choose the second reply, press J and use Map. The saved
+  locations of the five quest actors must survive release and reload.
 * Use `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
@@ -186,8 +190,9 @@ Run from the repository root with a fresh output path for each invocation.
 Both commands accept `--data`, `--openmw` and `--resources`.
 
 ```sh
-python3 scripts/oblivion_ui_regression.py --output build/ui-sweep
-python3 scripts/oblivion_ui_course.py --output build/ui-course
+python3 scripts/oblivion_ui_regression.py --all-actions --output build/ui-sweep
+python3 scripts/oblivion_ui_regression.py --all-actions --dlc-list --output build/ui-addon-sweep
+python3 scripts/oblivion_ui_course.py --with-sound --output build/ui-course
 ```
 
 ## Current checkpoint
@@ -196,9 +201,10 @@ On pc63 `escape1358` passed all 67 voiced segments from New to an
 exterior save and the 182-action Continue check on a fresh launch.
 The [evidence archive](M19-UI-EVIDENCE.md) records both menu sweeps,
 the additional runs needed to cover the 51 layouts and the original
-game comparisons. On pc65 the regular C++ suites and five Morrowind
-recordings passed. Follow its sanitizer build, voiced course and two
-menu runs.
+game comparisons. On pc65 the regular and sanitizer C++ suites and
+five Morrowind recordings passed. The add-on run exposed an unread
+Orrery quest offer at the spell shop. Check both content lists on
+the next integration build, including the offer after alchemy.
 
 The new progression, shop, crafting and lock runs need a combined
 layout audit at all three sizes on one revision. Check that the

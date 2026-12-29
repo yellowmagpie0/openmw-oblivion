@@ -4,6 +4,64 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Guard dialogue, quest markers and saves
+
+* On pc65 (`f85a9c79ab`) the ASan and UBSan suites `sanct1480` and
+  `saneng1480` matched all 3,581 component and 2,624 engine tests.
+  There were no failures or skips. On pc64 the base run `replay1370`
+  passed 51 launches and 9,600 actions. Its layout audit
+  `check1517.json` found the same 37 of 51 layouts as the add-on
+  run on all three canvases, with zero layout diagnostics. Both
+  runs predate the specialist courses in the expanded suite.
+* In the isolated original game `native736/fresh` and in
+  `dlc1480/wide/new/title`, New is the first of five commands
+  when the profile has no saves. The second page of the local
+  map covers part of the character in both `native480/local480`
+  and `dlc1480/wide/continue/map`.
+* In the scaled development run `r1507` on the 1506 build with all
+  ten add-ons, the prison tutorial was followed by Repairing the
+  Orrery. Selecting the second reply opened the way to the dated
+  journal entry and Map showed the green pointer above Camp Ales.
+  The admission save included Bothiel's letter, both journal dates,
+  the active quest and five enabled bandits in five Tamriel cells.
+  On the same build `r1518` restored the five locations and the
+  active quest on release after 48.08 hours, returned all property
+  and displayed the losses of Armorer and Alteration together.
+  The earlier cell loader warned about dropping 24 movement tags
+  across both loads before the native state restored the positions.
+* On the 1506 build `r1511` paid 250 of 900 gold and retained
+  five lockpicks. The next demand for 1,200 offered two responses.
+  Resist Arrest began combat and Escape opened Pause. The guard
+  had turned sideways for the first demand. In `r1515` on the 1513
+  build both guards faced the player. The second guard on patrol
+  reached the player first and attacked after resistance. The original
+  replay timed out waiting for the first guard's ID.
+* On the same 1513 build, `r1525` returned to the Great Hall before
+  incurring the second fine. Three responses became two. Guard
+  028c83 issued the demand and began combat. The replay now checks
+  that the attacker made the demand, allowing a change of patrol.
+* On the 1521 build the scaled `r1523` run restored the add-on
+  admission save from `r1507`. Hand to Hand and Heavy Armor lost
+  one point each in the 48.08 hours between saves. After F9, Map
+  showed the pointer above Camp Ales (85 qualifying pixels and
+  none on the journal page). Neither load dropped a movement tag.
+  The focused engine suite `focused1522` passed 462 tests including
+  an unvisited original cell and shifted content indices.
+* The pc65 `dlc1480` sweep stopped in the wide spell shop replay.
+  The persuasion lesson triggered an additional quest. Its letter
+  occupied the screen when the replay tried to save. On the 1521
+  build with the same ten add-ons, `r1532` read the letter, saved,
+  reloaded and checked the spell list after a 311-gold purchase.
+  `r1533` received the letter after brewing three potions and
+  continued through enchanting. The weapon row was unchanged after
+  reload. In both runs all five PositionWorld commands ran.
+* The six-command title and Continue confirmation in the original
+  game (`native1529/title`, `confirm`) and pc65 (`dlc1480/wide/continue`)
+  have the same command order, logo placement and map borders.
+  The video is at different times and keyboard focus outlines the
+  selected button in the replay. The executable's version in the
+  lower left is absent in the data-driven menu.
+
 ## Quest offers, assignment wheel and crime prompts
 
 * On pc65 (`f85a9c79ab`), `broad1480` verified the full list of
