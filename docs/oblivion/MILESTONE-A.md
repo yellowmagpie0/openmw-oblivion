@@ -4,8 +4,8 @@ Target English 1.2.0416 ordinary play with native saves and preserved Morrowind 
 Follow [the plan](POST-CAMPAIGN-PLAN.md) and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
 All counts here concern coverage. M20 and release acceptance remain open.
 
-**A3-06 complete.** 7/11 files reconciled, 395 quest keys, 255 without linked observations.
-Next A3 DLCSpellTomes.esp. Stop after usage, gaps and evidence review.
+**A3-07 complete.** 8/11 files reconciled, 395 quest keys, 255 without linked observations.
+Next A3 DLCThievesDen.esp. Stop after usage, gaps and evidence review.
 
 ## Reproduction
 
@@ -37,3 +37,10 @@ an earlier master only when its local ID **and record type** match, mirroring
 classifies that revision. History and the winning plugin are explicit. The base
 master also contains Isles content. A base record is not evidence of a playable
 base-only configuration.
+
+**Outside QUST** — Spell Tomes has 286 BOOK and 47 LVLI revisions. Track the
+conjurer as `content:dlcspelltomes.esp:0045d6` (ACHR), separately from the
+[console-supplied book and spell checks](M19-UI-EVIDENCE.md#spell-tomes-spell-icons-and-the-northern-patrol)
+including books 0012ae and 00127c. Those exercises cover the prompt, decline,
+learning, duplicate handling and retained answer. C1/C2/C3 still need ordinary
+distribution, encounter, ownership and combined-load persistence.

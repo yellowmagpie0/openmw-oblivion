@@ -77,3 +77,4 @@ that plugin and its masters, or the specified A4 family.
 | a3-04 | f65b64e080 | DLCHorseArmor.esp | 111/27/0 | 1/0 | 393 | 254 | C1 stable offer and horse eligibility | A3 DLCMehrunesRazor.esp |
 | a3-05 | bffe1391f3 | DLCMehrunesRazor.esp | 5268/234/15 | 1/0 | 394 | 255 | C1 Sundercliff. M7 effect script fixture gives no quest result | A3 DLCOrrery.esp |
 | a3-06 | 5176f6f1ac | DLCOrrery.esp | 120/23/2 | 1/0 | 395 | 255 | C1 isolated entry, combined opening only | A3 DLCSpellTomes.esp |
+| a3-07 | f86ab83bcf | DLCSpellTomes.esp | 702/58/0 | 0/0 | 395 | 255 | C1 conjurer 0045d6 and distribution, see handoff for M19 probes | A3 DLCThievesDen.esp |
