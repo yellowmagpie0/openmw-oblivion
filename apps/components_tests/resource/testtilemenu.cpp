@@ -8,6 +8,7 @@
 #include <games/oblivion/ui/itemratings.hpp>
 #include <games/oblivion/ui/magiccolumns.hpp>
 #include <games/oblivion/ui/menumodel.hpp>
+#include <games/oblivion/ui/messagelayout.hpp>
 #include <games/oblivion/ui/sticknavigation.hpp>
 #include <games/oblivion/ui/tilemenu.hpp>
 
@@ -542,6 +543,50 @@ namespace
         {
             EXPECT_EQ(StickNavigation::slot(x * .68f, y * .68f), slot);
             ++slot;
+        }
+    }
+
+    TEST_P(InstalledOblivionMenus, MessageSpacingFollowsTheInstalledButtonGapAcrossReflows)
+    {
+        VFS::Manager manager;
+        manager.addArchive(std::make_unique<VFS::BsaArchive<Bsa::CompressedBSAFile>>(GetParam(), nullptr));
+        manager.buildIndex();
+        TileMenu menu(manager, "menus/message_menu.xml");
+        const auto* paper = menu.find("background");
+        const auto* body = menu.find("message_text");
+        const auto* first = menu.find("button_1");
+        const auto* second = menu.find("button_2");
+        ASSERT_NE(paper, nullptr);
+        ASSERT_NE(body, nullptr);
+        ASSERT_NE(first, nullptr);
+        ASSERT_NE(second, nullptr);
+        menu.set("message_text", "string", menu.string("_continue"));
+        menu.set("button_1", "string", menu.string("_yes"));
+        menu.set("button_2", "string", menu.string("_no"));
+        for (const int replies : { 1, 2, 3, 10, 2, 1 })
+        {
+            for (int n = 2; n <= 10; ++n)
+                menu.set("button_" + std::to_string(n), "visible", n <= replies ? 2 : 1);
+            for (const float lines : { 1.f, 3.f, 1.f })
+            {
+                SCOPED_TRACE(replies);
+                SCOPED_TRACE(lines);
+                const auto metrics = [&](const auto& tile) {
+                    return std::pair{ 120.f, 25.f * (&tile == body ? lines : 1.f) };
+                };
+                Oblivion::Ui::layoutMessage(menu, 1280, 960, metrics);
+                const auto gap = menu.number(*second, "y") - menu.number(*first, "y") - menu.number(*first, "height");
+                ASSERT_GT(gap, 0);
+                EXPECT_FLOAT_EQ(menu.number(*body, "height"), 25 * lines + gap);
+                EXPECT_FLOAT_EQ(menu.number(*first, "height"), 25 + gap);
+                const auto height = menu.number(*paper, "height");
+                Oblivion::Ui::layoutMessage(menu, 1706, 960, metrics);
+                EXPECT_FLOAT_EQ(menu.number(*paper, "height"), height);
+                const auto* last = menu.find("button_" + std::to_string(replies));
+                ASSERT_NE(last, nullptr);
+                EXPECT_FLOAT_EQ(menu.number(*last, "height"), 25 + gap);
+                EXPECT_GE(height, menu.number(*last, "y") + menu.number(*last, "height"));
+            }
         }
     }
 
