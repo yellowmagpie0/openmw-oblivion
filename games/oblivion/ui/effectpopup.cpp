@@ -326,7 +326,7 @@ namespace Oblivion::Ui
         const ESM4::SpellEffect& effect, bool range) const
     {
         auto title = name(store, definition, effect);
-        if (title.empty() || effect.mScriptEffect)
+        if (title.empty())
             return title;
         const auto lock = effect.mId == ESM::fourCC("OPEN") || effect.mId == ESM::fourCC("LOCK")
             ? lockLabel(store, effect.mMagnitude, true) : std::string();

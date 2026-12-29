@@ -41,7 +41,9 @@ namespace MWWorld
         for (const auto& effect : effects)
         {
             const auto* setting = oblivionWeaponEffect(store, effect.mId);
-            if (!setting || !setting->mData || effect.mScriptEffect)
+            // SEFF has its own MGEF. Even a zero base cost contributes
+            // the per-effect minimum to an automatically priced potion.
+            if (!setting || !setting->mData || (effect.mScriptEffect && effect.mId != ESM::fourCC("SEFF")))
                 return {};
             const auto flags = setting->mData->mFlags;
             costs.push_back({ setting->mData->mBaseCost, effect.mMagnitude, effect.mArea, effect.mDuration,
