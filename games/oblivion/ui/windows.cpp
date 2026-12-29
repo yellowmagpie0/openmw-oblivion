@@ -14,6 +14,7 @@
 #include <components/esm4/loadscpt.hpp>
 #include <components/esm4/loadskil.hpp>
 
+#include <cmath>
 #include <format>
 #include <initializer_list>
 #include "windows.hpp"
@@ -121,6 +122,14 @@ namespace Oblivion
             };
             const auto question = words.book(0x243fb, "Do you want to");
             const auto wait = Ui::textSetting(words.mStore, "sNoWaitUnderWater");
+            // The PC master ships the damage suffix but lacks the opening phrase.
+            const auto sneak = Ui::textSetting(words.mStore, "sSuccessfulSneakAttackStart");
+            if (sneak.empty())
+                add("Interface:SneakAttack", { words.book(0x24546, "sneak attack"),
+                    Ui::recordWord(menu.string("_septimsfor"), "for") }, false);
+            else
+                labels.emplace("Interface:SneakAttack", sneak);
+            labels.emplace("Interface:SneakDamage", Ui::textSetting(words.mStore, "sSuccessfulSneakAttackEnd"));
             add("Interface:HorseStabled", { words.book(0x6b5d5, "your horse"), words.reply(0x45d2c, "is"),
                 words.book(0x7f3e7, "outside the"), words.reply(0x1e8a7, "city gate") }, true);
             add("Interface:PickpocketPlacement", { words.book(0x24535, "You cannot"),
@@ -632,6 +641,20 @@ namespace Oblivion
             prefix += ' ';
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->messageBox(prefix + record->mFullName);
+    }
+
+    void notifySneakAttack(float multiplier)
+    {
+        if (!std::isfinite(multiplier) || multiplier <= 1.f)
+            return;
+        auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+        if (!windows)
+            return;
+        const auto start = windows->getGameSettingString("Interface:SneakAttack", {});
+        const auto end = windows->getGameSettingString("Interface:SneakDamage", {});
+        if (!start.empty() && !end.empty())
+            windows->messageBox(std::format("{}{}{}{}", start, start.ends_with(' ') ? "" : " ", multiplier, end),
+                MWGui::ShowInDialogueMode_Never);
     }
 
     void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest)
