@@ -33,6 +33,7 @@ namespace Oblivion::Ui
         std::optional<float> mRemaining;
         float mDuration = 0;
         const ESM4::SpellScriptEffect* mScript = nullptr; // Borrowed from the winning record.
+        std::optional<float> mElapsed = {};
 
         ESM4::SpellEffect display() const
         {
@@ -96,25 +97,26 @@ namespace Oblivion::Ui
             visit(effect->mSpell, LiveEffect{ fourCC("FRSH"), AV::ResistFrost, effect->mMagnitude, effect->mRemaining });
         for (const auto& effect : actor.mScrollChameleon)
             visit(effect.mScroll, LiveEffect{ fourCC("CHML"), AV::Chameleon, effect.mMagnitude,
-                effect.mDuration - effect.mElapsed, effect.mDuration });
+                effect.mDuration - effect.mElapsed, effect.mDuration, nullptr, effect.mElapsed });
         for (const auto& effect : actor.mPotionAttributeEffects)
             for (const auto& modifier : effect.mModifiers)
                 visit(effect.mPotion, LiveEffect{ modifier.mDelta < 0 ? fourCC("DRAT") : fourCC("FOAT"),
-                    modifier.mAttribute, modifier.mDelta, effect.mDuration - effect.mElapsed, effect.mDuration });
+                    modifier.mAttribute, modifier.mDelta, effect.mDuration - effect.mElapsed, effect.mDuration,
+                    nullptr, effect.mElapsed });
         for (const auto& effect : actor.mPotionLightEffects)
             visit(effect.mPotion, LiveEffect{ fourCC("LGHT"), 0, effect.mMagnitude,
-                effect.mDuration - effect.mElapsed, effect.mDuration });
+                effect.mDuration - effect.mElapsed, effect.mDuration, nullptr, effect.mElapsed });
         for (const auto& effect : actor.mIngredientRestoration)
         {
             const auto code = effect.mActorValue == AV::Endurance ? fourCC("REAT")
                 : effect.mActorValue == AV::Health ? (effect.mMagnitude < 0 ? fourCC("DRHE") : fourCC("REHE"))
                                                    : (effect.mMagnitude < 0 ? fourCC("DGFA") : fourCC("REFA"));
             visit(effect.mIngredient, LiveEffect{ code, effect.mActorValue, effect.mMagnitude,
-                effect.mDuration - effect.mElapsed, effect.mDuration });
+                effect.mDuration - effect.mElapsed, effect.mDuration, nullptr, effect.mElapsed });
         }
         for (const auto& effect : actor.mWeaponPoisonEffects)
             visit(effect.mPoison, LiveEffect{ fourCC("DGHE"), AV::Health, effect.mMagnitude,
-                effect.mDuration - effect.mElapsed, effect.mDuration }, true);
+                effect.mDuration - effect.mElapsed, effect.mDuration, nullptr, effect.mElapsed }, true);
         for (const auto& effect : actor.mMeleeEnchantmentModifiers)
         {
             // Damage over time can be elemental. Resolve that code from
@@ -138,6 +140,7 @@ namespace Oblivion::Ui
             {
                 live.mDuration = effect.mDuration;
                 live.mRemaining = effect.mDuration - effect.mElapsed;
+                live.mElapsed = effect.mElapsed;
             }
             visit(effect.mSource, live, effect.mOrigin == ESM4::MagicOrigin::Poison);
         }
@@ -169,7 +172,11 @@ namespace Oblivion::Ui
                 if (it == clocks.end())
                     it = clocks.insert(it, { i, effect.mCode, effect.mActorValue, {} });
                 it->mTimer.include(*effect.mRemaining, effect.mDuration);
-                it->mAge = std::max(it->mAge, effect.mDuration - *effect.mRemaining);
+                // Equal-age clocks must stay tied even with different
+                // durations. Reconstructing age from rounded remaining time
+                // can swap their HUD positions on consecutive frames.
+                const float age = effect.mElapsed.value_or(effect.mDuration - *effect.mRemaining);
+                it->mAge = std::max(it->mAge, age);
             }
         // Different mechanics keep separate lists. Recover their relative
         // order from elapsed time, leaving simultaneous casts in EFIT order.
