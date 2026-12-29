@@ -13,6 +13,7 @@
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <MyGUI_LayerManager.h>
+#include <components/debug/debuglog.hpp>
 #include <components/resource/resourcesystem.hpp>
 
 #include <bit>
@@ -175,6 +176,7 @@ namespace Oblivion::Ui
                 {
                     playMenuSound(mStore, "UILockTumblerLock");
                     mSet |= 1u << mSelected;
+                    Log(Debug::Verbose) << "M5 lockpick: set tumbler " << mSelected + 1;
                     mLifting = -1;
                     if (std::popcount(mSet) == mLock.mTumblers)
                         mFinishing = Action::Picked;
@@ -280,7 +282,10 @@ namespace Oblivion::Ui
                     const float previous = mElapsed;
                     mElapsed += dt;
                     if (previous < mRise && mElapsed >= mRise)
+                    {
                         playMenuSound(mStore, "UILockClickNow");
+                        Log(Debug::Verbose) << "M5 lockpick: click tumbler " << mSelected + 1;
+                    }
                     if (mElapsed >= mRise + mHold + Pin::FallSeconds)
                     {
                         playMenuSound(mStore, "UILockTumblerFall");
