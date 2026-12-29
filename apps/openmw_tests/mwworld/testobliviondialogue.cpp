@@ -6369,7 +6369,7 @@ TEST(OblivionTutorialAction, PotionUseRestoresNativeDamageAndConsumesExactlyOne)
     }
 }
 
-TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffectLocals)
+static void checkScriptedPotion(bool restoration)
 {
     ESM4::ScriptHeader header{};
     header.type = 0x100;
@@ -6387,7 +6387,11 @@ TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffect
         + record(ESM4::REC_QUST, 0xd10,
             sub(ESM::fourCC("EDID"), std::string("PotionQuest\0", 12))
             + sub(ESM::fourCC("DATA"), std::string{char(1), char(50)}));
-    TestingOpenMW::InventoryWindowManager windows;
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        bool mPaused = true;
+        bool isGuiMode() const override { return mPaused; }
+    } windows;
     SwitchFixture f(false, false, records, 2);
     f.mFixture.mEnvironment.setWindowManager(windows);
     ASSERT_TRUE(f.initializePlayer());
@@ -6407,9 +6411,30 @@ TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffect
     store.insertStatic(shared);
     MWClass::Potion::registerSelf();
     const auto item = *inventory.add(shared.mId, 2, false);
-    const auto* scripts = MWWorld::scriptHost(world);
+    auto* scripts = MWWorld::scriptHost(world);
     const auto* quest = scripts->findQuestState(key(0xd10));
     ASSERT_NE(quest, nullptr);
+
+    auto& service = *MWMechanics::combatService(world);
+    const auto health = service.getPlayerValue(8);
+    if (restoration)
+    {
+        ESM4::EffectSetting setting{};
+        setting.mId = {0xc01, file};
+        setting.mEffectCode = ESM::fourCC("REHE");
+        setting.mData = ESM4::EffectSettingData{0x01000870, 10.f, 8, 5, -1, 0, 0, {}, {}};
+        store.getWritable<ESM4::EffectSetting>().insertStatic(setting, key(0xc01));
+        ASSERT_TRUE(service.changePlayerHealth(world.getPlayer(), -10.f, {}, false, {},
+            MWWorld::resolveOblivionPlayerDynamicBaseSettings(store)));
+        potion.mEffects.front().mDuration = 1;
+        potion.mEffects.insert(potion.mEffects.begin(), {ESM::fourCC("REHE"), 20, 0, 0, 0, 8, {}});
+        potion.mEffects.back().mScriptEffect->mScript = key(0xd13);
+        store.getWritable<ESM4::Potion>().insertStatic(potion, key(0xc00));
+        EXPECT_FALSE(player.getClass().consume(item, player));
+        EXPECT_FLOAT_EQ(service.getPlayerValue(8), health - 10.f);
+        EXPECT_EQ(inventory.count(shared.mId), 2);
+        potion.mEffects.back().mScriptEffect->mScript = effect.mScript;
+    }
 
     potion.mEffects.push_back({ESM::fourCC("RESP"), 50, 0, 10, 0, 9, {}});
     store.getWritable<ESM4::Potion>().insertStatic(potion, key(0xc00));
@@ -6422,10 +6447,49 @@ TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffect
     ASSERT_TRUE(player.getClass().consume(item, player));
     EXPECT_EQ(inventory.count(shared.mId), 1);
     EXPECT_EQ(quest->mStage, 10);
+    EXPECT_FLOAT_EQ(service.getPlayerValue(8), health);
     ASSERT_TRUE(player.getClass().consume(item, player));
     EXPECT_EQ(inventory.count(shared.mId), 0);
     EXPECT_EQ(quest->mCompletedStages, (std::vector<std::int32_t>{10, 20}));
     EXPECT_FALSE(player.getClass().consume(item, player));
+    if (!restoration)
+    {
+        EXPECT_TRUE(scripts->playerTimedEffects().empty());
+        return;
+    }
+
+    scripts->update(2);
+    const auto paused = scripts->playerTimedEffects();
+    ASSERT_EQ(paused.size(), 1);
+    EXPECT_EQ(paused.front().mSource, key(0xc00));
+    EXPECT_EQ(paused.front().mScript, effect.mScript);
+    EXPECT_DOUBLE_EQ(paused.front().mRemainingSeconds, 1);
+    windows.mPaused = false;
+    scripts->update(.25);
+    auto state = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+    scripts->update(1);
+    EXPECT_TRUE(scripts->playerTimedEffects().empty());
+    scripts->restore(state);
+    ASSERT_EQ(scripts->playerTimedEffects().size(), 1);
+    EXPECT_DOUBLE_EQ(scripts->playerTimedEffects().front().mRemainingSeconds, .75);
+    scripts->update(.75);
+    EXPECT_TRUE(scripts->playerTimedEffects().empty());
+    const auto timer = std::ranges::find_if(state.mScriptInstances, [](const auto& entry) {
+        return entry.mTimedEffect && entry.mTimedEffect->mSource == key(0xc00);
+    });
+    ASSERT_NE(timer, state.mScriptInstances.end());
+    timer->mTimedEffect->mRemainingSeconds = 2;
+    EXPECT_THROW(scripts->restore(state), std::invalid_argument);
+}
+
+TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffectLocals)
+{
+    checkScriptedPotion(false);
+}
+
+TEST(OblivionTutorialAction, ScriptedRestorationPotionValidatesBothPartsAndRestoresOnlyTheTimer)
+{
+    checkScriptedPotion(true);
 }
 
 TEST(OblivionTutorialAction, ScriptedIngredientRequiresAResolvedDoseAndRestoresTheActiveSource)
