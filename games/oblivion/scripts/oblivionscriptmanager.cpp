@@ -50,6 +50,7 @@
 #include <components/esm4/loadskil.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/world/oblivionspelloverrides.hpp>
 
 #include <algorithm>
@@ -1791,6 +1792,23 @@ namespace MWWorld
         });
     }
 
+    static bool isPlayerTimedAbility(const ESM4::Spell& spell)
+    {
+        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData
+            && spell.mData->mType == ESM4::SpellData::Ability && !spell.mEffects.empty()
+            && std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
+                return effect.mRange == ESM4::SpellEffect::Self && !effect.mArea && effect.mDuration
+                    && ESM4::supportsTimedMagic(effect);
+            });
+    }
+
+    static bool hasTimedSpell(const ESM4::RuntimeActorValues& values, const ESM::FormKey& spell)
+    {
+        return std::ranges::any_of(values.mTimedMagic, [&](const ESM4::TimedMagic& effect) {
+            return effect.mOrigin == ESM4::MagicOrigin::Spell && effect.mSource == spell;
+        });
+    }
+
     static bool isElementalShield(std::uint32_t code)
     {
         return code == ESM::fourCC("FISH") || code == ESM::fourCC("FRSH") || code == ESM::fourCC("LISH");
@@ -2645,10 +2663,17 @@ namespace MWWorld
             return nullptr;
         const auto& effect = ingredient->mEffects.front();
         if (effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect || effect.mActorValue != ESM4::AV::Health
-            || effect.mRange != ESM4::SpellEffect::Self || effect.mArea || effect.mMagnitude || effect.mDuration
+            || effect.mRange != ESM4::SpellEffect::Self || effect.mArea || effect.mMagnitude
             || effect.mScriptEffect->mFlags.value_or(0))
             return nullptr;
         const auto& script = effect.mScriptEffect->mScript;
+        // The consumed dose lasts one game second even when the ingredient
+        // lists a longer duration. Its finish callback can add a separate
+        // damaging ability with a lifetime of its own.
+        if (script.isContent() && supportsFinishEffect(script))
+            return &effect;
+        if (effect.mDuration)
+            return nullptr;
         // Rat Poison has a named SCIT with an explicit zero script ID.
         // A nonzero ID must resolve before removing the ingredient.
         if (script.isNull())
@@ -2684,7 +2709,8 @@ namespace MWWorld
         auto& instance = instanceFor(*program, player);
         instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
         instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ source, sIngredientSeconds, player };
-        execute(program, player, player, sScriptEffectStart, player);
+        if (supportsStartEffect(script))
+            execute(program, player, player, sScriptEffectStart, player);
     }
 
     bool OblivionScriptManager::consumeInstantScriptedPotion(
@@ -3718,6 +3744,28 @@ namespace MWWorld
                     windows->updateSpellWindow();
                     if (learned)
                         Oblivion::notifySpellAdded(mStore, *spell);
+                }
+                trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
+                return std::int64_t(0);
+            }
+            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && current && spell && isPlayerTimedAbility(*spell))
+            {
+                // A timed ability is owned by the recipient. Use the same
+                // values, expiration and death processing as a spell on self.
+                const bool adding = name == "addspell";
+                if (adding == hasTimedSpell(*current, *key))
+                    return std::int64_t(0);
+                if (adding)
+                {
+                    if (applyPlayerMagic(mWorld, actor, *key, ESM4::MagicOrigin::Spell, spell->mEffects))
+                        Oblivion::notifySpellAdded(mStore, *spell);
+                }
+                else
+                {
+                    auto values = *current;
+                    ESM4::removeTimedMagic(values, *key, ESM4::MagicOrigin::Spell);
+                    combat->publishPlayerValues(mWorld.getPlayer(), std::move(values),
+                        resolveOblivionPlayerDynamicBaseSettings(mStore));
                 }
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
@@ -5767,6 +5815,8 @@ namespace MWWorld
                     return std::int64_t(1);
             const auto* combat = MWMechanics::combatService(mWorld);
             const auto* values = combat ? combat->findActorValues(ESM4::runtimeReferenceKey(objectKey())) : nullptr;
+            if (spell && values && hasTimedSpell(*values, *spell))
+                return std::int64_t(1);
             if (spell && values && std::ranges::find(values->mFortifyEffects, *spell,
                     &ESM4::RuntimeFortifyEffect::mSpell) != values->mFortifyEffects.end())
                 return std::int64_t(1);

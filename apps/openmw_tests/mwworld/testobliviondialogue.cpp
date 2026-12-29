@@ -34,6 +34,7 @@
 #include <components/esm3/loadingr.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <games/oblivion/ui/liveeffects.hpp>
+#include <games/oblivion/rules/magicapplication.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm3/loadalch.hpp>
 #include "apps/openmw/mwclass/armor.hpp"
@@ -6508,6 +6509,68 @@ TEST(OblivionTutorialAction, ScriptedIngredientRequiresAResolvedDoseAndRestoresT
     ASSERT_NE(timer, saved.mScriptInstances.end());
     timer->mTimedEffect->mRemainingSeconds = 1.5;
     EXPECT_THROW(scripts->restore(saved), std::invalid_argument);
+}
+
+TEST(OblivionTutorialAction, ScriptedIngredientFinishAddsOneTimedHealthAbilityAfterReload)
+{
+    ESM4::ScriptHeader header{};
+    header.type = 0x100;
+    const auto damage = bytes(ESM::fourCC("DGHE"));
+    const auto records = record(ESM4::REC_SPEL, 0xd11,
+        sub(ESM::fourCC("EDID"), std::string("TestAbility\0", 12))
+        + sub(ESM::fourCC("SPIT"), bytes(4u) + bytes(0u) + bytes(0u) + bytes(0u))
+        + sub(ESM::fourCC("EFID"), damage)
+        + sub(ESM::fourCC("EFIT"), damage + bytes(10u) + bytes(0u) + bytes(1000u) + bytes(0u) + bytes(8u)))
+        + record(ESM4::REC_SCPT, 0xd12,
+            sub(ESM::fourCC("EDID"), std::string("DelayedDose\0", 12))
+            + sub(ESM::fourCC("SCHR"), bytes(header))
+            + sub(ESM::fourCC("SCTX"),
+                "scn DelayedDose\nbegin ScriptEffectFinish\nif IsEssential == 0\nAddSpell TestAbility\nendif\nend\n"));
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        bool isGuiMode() const override { return false; }
+    } windows;
+    SwitchFixture f(false, false, records, 2);
+    f.mFixture.mEnvironment.setWindowManager(windows);
+    ASSERT_TRUE(f.initializePlayer());
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    auto* scripts = MWWorld::scriptHost(world);
+    const auto player = world.getPlayerPtr();
+    auto& inventory = player.getClass().getContainerStore(player);
+    ESM4::Ingredient ingredient{};
+    ingredient.mId = {0xc00, store.search<ESM4::Npc>(key(0x800))->mId.mContentFile};
+    ingredient.mEnchantment.flags = 3;
+    ESM4::SpellScriptEffect effect{};
+    effect.mScript = key(0xd12);
+    effect.mVisualEffect = ESM::fourCC("POSN");
+    ingredient.mEffects = {{ESM::fourCC("SEFF"), 0, 0, 15, 0, 8, effect}};
+    ESM::Ingredient shared{};
+    shared.blank();
+    shared.mId = ESM::RefId(ingredient.mId);
+    store.insertStatic(shared);
+    store.getWritable<ESM4::Ingredient>().insertStatic(ingredient, key(0xc00));
+    MWClass::Ingredient::registerSelf();
+    const auto item = *inventory.add(shared.mId, 2, false);
+    const auto live = [&]() -> const ESM4::RuntimeActorValues& {
+        return *MWMechanics::combatService(world)->findActorValues(ESM::FormKey::dynamic("player", 1));
+    };
+    ASSERT_TRUE(player.getClass().consume(item, player));
+    scripts->update(.5);
+    EXPECT_TRUE(live().mTimedMagic.empty());
+    auto state = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+    scripts->restore(state);
+    scripts->update(.5);
+    EXPECT_TRUE(scripts->playerTimedEffects().empty());
+    ASSERT_EQ(live().mTimedMagic.size(), 1);
+    EXPECT_EQ(live().mTimedMagic.front().mSource, key(0xd11));
+    EXPECT_EQ(live().mTimedMagic.front().mDuration, 1000);
+    auto values = live();
+    EXPECT_FLOAT_EQ(ESM4::advanceTimedMagic(values, .5f, false), 5);
+    ASSERT_TRUE(player.getClass().consume(item, player));
+    scripts->update(1);
+    ASSERT_EQ(live().mTimedMagic.size(), 1);
+    EXPECT_EQ(inventory.count(shared.mId), 0);
 }
 
 TEST(OblivionTutorialAction, ArmorFacadeUsesNativeClassAndConditionWithoutMorrowindSettings)
