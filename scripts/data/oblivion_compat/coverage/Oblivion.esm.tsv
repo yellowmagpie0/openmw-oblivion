@@ -39,6 +39,26 @@ content:oblivion.esm:0146a5	DAHircine	playable	Unicorn hunt	unknown			Horn turn-
 content:oblivion.esm:0146a6	DAMalacath	playable	Release enslaved ogres	unknown			Rescue versus losses, 100 and 200 and Volendrung	B5
 content:oblivion.esm:0146a7	DAMephala	playable	Bleaker's Way feud	unknown			Framing, discovery and failures, 100/105/110/115 and Ebony Blade	B5
 content:oblivion.esm:0146a8	DAMeridia	playable	Shrine necromancer hunt	unknown			Offering alternatives, all targets and ring	B5
+content:oblivion.esm:0146a9	DANamira	playable	Shrine and Forgotten	unknown			Personality gate, priests and kills by player versus allies, 100/105/110	B5
+content:oblivion.esm:0146aa	DANocturnal	playable	Eye recovery	unknown			Eavesdrop or find directly, Skeleton Key ownership	B5
+content:oblivion.esm:0146ab	DAPeryite	playable	Recover lost souls	unknown			Portal return with all souls and Spell Breaker	B5
+content:oblivion.esm:0146ac	DASanguine	playable	Dinner disruption	unknown			Spell audience, arrest or escape, returned items and 100/105	B5
+content:oblivion.esm:0146ad	DASheogorath	playable	Border Watch prophecy	unknown			Shaman survival, 100/105, Wabbajack and post-Isles variant	B5
+content:oblivion.esm:0146ae	DAVaermina	playable	Dreamworld orb recovery	unknown			Soul gem offering, orb turn-in and staff	B5
+content:oblivion.esm:0146af	DAHermaeusMora	playable	Final shrine eligibility and collection	unknown			Prior shrine failures, ten souls and Oghma path choices	B6
+content:oblivion.esm:0146b0	DAMolagBal	playable	Corrupt Melus	unknown			Mace death and restoration versus failures, 100/105/110	B5
+content:oblivion.esm:015639	SE30	playable	Dual smith commissioning journals	unknown			Amber versus madness ore, matrices and repeated crafting	D4
+content:oblivion.esm:015641	SE13	playable	Defend palace and succession	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#final-cold-loads	Both branches cold loaded at 255 with powers	Repeatable ruler services and defeated forces	D4
+content:oblivion.esm:015dbb	NQDBeggars	helper	Beggar dialogue pool, 32 INFO no stages	unknown			Disposition and information purchases	F1
+content:oblivion.esm:0165e6	TGInfo	helper	Guild rules script and dialogue, no stages	unknown			Access to guild services after violations	D3
+content:oblivion.esm:016718	MS29	playable	Market investigation	unknown			Thoronir and Agarmir outcomes, evidence and rewards, 150/200	D1
+content:oblivion.esm:017606	MS14	playable	Rescue painter	unknown			Painted world exit with brush versus failure, 100/200	D1
+content:oblivion.esm:017835	MS12	playable	Pale Pass expedition	unknown			Fort commander resolution, Draconian Madstone and reward	D1
+content:oblivion.esm:017837	MS09	playable	Bruma stolen gold dispute	unknown			Choose Jorundr or Arnora, deaths and loot, 100/160/180/200	D1
+content:oblivion.esm:017838	MS10	playable	Cheydinhal guard corruption	unknown			Report, revenge and witness deaths, 100/180/200	D1
+content:oblivion.esm:017839	MS11	playable	Bruma murder investigation	unknown			Raynil escape or interception and amulet, 120/170/200	D1
+content:oblivion.esm:017d0f	SE03A	playable	Xedilian observation rooms	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Lethal and nonlethal routes to 200 with rewards	Mixed trap combinations, survivors and subsequent loot	D4
+content:oblivion.esm:018e8c	SE00	helper	General Isles controller and 82 INFO, no stages	unknown			Realm dialogue after succession	D4
 content:oblivion.esm:024298	FGD00JoinFG	playable	Fighters enrollment	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#enrollment-in-anvil	Azzan accepted, Associate rank 0 and stage 100	Other recruiters and eligibility	D3
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
