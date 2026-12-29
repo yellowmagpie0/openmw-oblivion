@@ -2,11 +2,13 @@
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/world/oblivionownership.hpp>
 #include <apps/openmw/mwworld/travelrules.hpp>
 #include <apps/openmw/mwworld/worldspaceutils.hpp>
 #include "oblivionmaptravel.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <set>
 
 #include <components/debug/debuglog.hpp>
@@ -33,6 +35,100 @@
 
 namespace MWWorld
 {
+    namespace
+    {
+        const ESM4::Reference* findStable(World& world, const ESM4::Reference& marker, const ESM::RefId& province)
+        {
+            if (marker.mMapMarker != ESM4::Map_City)
+                return nullptr;
+            const auto& store = world.getStore();
+            const auto base = store.findEsm4FormKey("HorseMarker");
+            if (!base)
+                return nullptr;
+
+            // City markers include locations on the main map (Anvil
+            // Lighthouse) and in child worlds (the gates). Bound the
+            // search to the surroundings, so a city without stables
+            // such as Kvatch cannot borrow those of the next city.
+            const float radius = 8.f * ESM::getCellSize(province);
+            float nearest = radius * radius;
+            const ESM4::Reference* result = nullptr;
+            for (const auto& ref : store.get<ESM4::Reference>())
+            {
+                if (ref.mBaseKey != *base || (ref.mFlags & ESM4::Rec_Deleted))
+                    continue;
+                const auto* cell = store.get<ESM4::Cell>().search(ref.mParent);
+                if (!cell || cell->mParent != province || !cell->isExterior()
+                    || !Game::getReferenceEnabled(world, ref.mFormKey).value_or(!(ref.mFlags & ESM4::Rec_Disabled)))
+                    continue;
+                const float dx = ref.mPos.pos[0] - marker.mPos.pos[0];
+                const float dy = ref.mPos.pos[1] - marker.mPos.pos[1];
+                const float distance = dx * dx + dy * dy;
+                if (distance < nearest)
+                {
+                    nearest = distance;
+                    result = &ref;
+                }
+            }
+            return result;
+        }
+
+        struct HorseArrival
+        {
+            ESM::FormKey mHorse;
+            bool mRiding = false;
+            bool mStabled = false;
+        };
+
+        HorseArrival moveTravelHorse(World& world, const ESM4::Reference& marker, const ESM::RefId& destination,
+            const ESM::RefId& province)
+        {
+            auto* ai = MWMechanics::packageService(world);
+            if (!ai)
+                return {};
+            const auto player = world.getPlayerPtr();
+            const auto* rider = ai->state(player);
+            const bool mounted = rider && !rider->mMount.isNull();
+            const auto key = mounted ? rider->mMount : ai->playersLastRiddenHorse();
+            if (key.isNull())
+                return {};
+            auto horse = ai->resolveReference(key);
+            if (horse.isEmpty() || !horse.isInCell() || !horse.getCell()->isExterior() || horse.mRef->isDeleted()
+                || !ai->isHorse(horse)
+                || !horse.getRefData().isEnabled() || horse.getClass().getCreatureStats(horse).isDead())
+                return {};
+            if (!mounted)
+            {
+                const auto* state = ai->state(horse);
+                if ((state && !state->mRider.isNull()) || oblivionTakingIsTheft(world, horse))
+                    return {};
+            }
+            if (resolveWorldspaceInheritance(world.getStore().get<ESM4::World>(),
+                    horse.getCell()->getCell()->getWorldSpace(), ESM4::World::UseFlag_Map) != province)
+                return {};
+
+            const auto* stable = findStable(world, marker, province);
+            if (mounted && (stable || destination != province))
+                ai->dismountHorse(player);
+            if (!stable && destination != province)
+                return {};
+
+            ESM::Position landing = stable ? stable->mPos : marker.mPos;
+            if (!mounted && !stable)
+            {
+                // Leave space behind a pedestrian on the same road.
+                landing.pos[0] -= 192.f * std::sin(landing.rot[2]);
+                landing.pos[1] -= 192.f * std::cos(landing.rot[2]);
+            }
+            const auto location = ESM::positionToExteriorCellLocation(landing.pos[0], landing.pos[1], province);
+            auto& cell = world.getWorldModel().getExterior(location);
+            horse = world.moveObject(horse, &cell, landing.asVec3());
+            world.rotateObject(horse, landing.asRotationVec3());
+            ai->evaluatePackage(horse);
+            return { key, mounted && !stable, stable != nullptr };
+        }
+    }
+
     std::uint8_t oblivionMapMarkerFlags(const ESM4::Reference& marker, const MapMarkerReveals& reveals)
     {
         const auto it = reveals.find(marker.mFormKey);
@@ -56,9 +152,10 @@ namespace MWWorld
         const auto* source = worlds.search(player.getCell()->getCell()->getWorldSpace());
         const auto* destination = cell ? worlds.search(cell->mParent) : nullptr;
         if (!world.isTeleportingEnabled() || !source || !destination
-            || ((source->mWorldFlags | destination->mWorldFlags) & ESM4::World::WLD_NoFastTravel)
-            || MWWorld::resolveWorldspaceInheritance(worlds, ESM::RefId(source->mId), ESM4::World::UseFlag_Map)
-                != MWWorld::resolveWorldspaceInheritance(worlds, cell->mParent, ESM4::World::UseFlag_Map))
+            || ((source->mWorldFlags | destination->mWorldFlags) & ESM4::World::WLD_NoFastTravel))
+            return "#{sNoFastTravelScriptBlock}";
+        const auto province = resolveWorldspaceInheritance(worlds, cell->mParent, ESM4::World::UseFlag_Map);
+        if (resolveWorldspaceInheritance(worlds, ESM::RefId(source->mId), ESM4::World::UseFlag_Map) != province)
             return "#{sNoFastTravelScriptBlock}";
         if (world.getPlayer().enemiesNearby())
             return "#{sNoFastTravelCombat}";
@@ -73,7 +170,20 @@ namespace MWWorld
         // Persistent map markers share their world's dummy cell, irrespective of their coordinates.
         const auto location = ESM::positionToExteriorCellLocation(marker.mPos.pos[0], marker.mPos.pos[1], cell->mParent);
         auto& arrival = world.getWorldModel().getExterior(location);
+        const auto horse = moveTravelHorse(world, marker, cell->mParent, province);
         teleportOblivionParty(world, arrival.getCell()->getId(), marker.mPos);
+        if (!horse.mHorse.isNull())
+        {
+            auto* ai = MWMechanics::packageService(world);
+            if (horse.mRiding)
+                ai->updatePlayerMountedAttachment();
+            else if (!horse.mStabled)
+            {
+                const auto companion = ai->resolveReference(horse.mHorse);
+                if (!companion.isEmpty() && companion.isInCell())
+                    world.adjustPosition(companion, true);
+            }
+        }
         world.advanceTime(hours);
         if (auto* combat = MWMechanics::combatService(world); combat && hours > 0.0)
             combat->advancePlayerFortifyEffects(world.getPlayer(), travelSeconds,
