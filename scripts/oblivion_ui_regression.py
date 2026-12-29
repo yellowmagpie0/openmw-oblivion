@@ -657,19 +657,27 @@ def _inventory_session(profile: str, name: str):
     def key(value, delay=.65):
         actions.extend([{"type": "key", "value": value}, {"type": "sleep", "seconds": delay}])
 
-    def capture(name, menu=None, *, settle=1.2):
+    def capture(name, menu=None, *, settle=1.2, changed_from=None, region=(-99, 310, 99, 647), minimum=8):
         if menu:
             check = f"TES4 UI text check: menu={menu} labels=[1-9]"
             expected.append(check)
             actions.append(_require_log(check))
         actions.extend([{"type": "sleep", "seconds": settle},
                         {"type": "screenshot", "capture": "xvfb", "name": name + ".png", "minimum_entropy": .02}])
+        if changed_from:
+            # Input receipts and XML layout may precede presentation,
+            # especially for overlays on a newly streamed exterior cell.
+            width, height, _ = PROFILES[profile]
+            scale = min(width / 1280, height / 960)
+            box = [round(v * scale) + (width // 2 if i % 2 == 0 else 0) for i, v in enumerate(region)]
+            actions[-1].update(wait_for_image_seconds=40, abort_on_failure=True, wait_for_change={
+                "from": changed_from + ".png", "box": box, "minimum": minimum})
 
     def pause(name):
         key("Escape")
-        capture("paused-" + name, "pausemenu")
+        capture("paused-" + name, "pausemenu", changed_from=name)
         key("Escape")
-        capture("resumed-" + name)
+        capture("resumed-" + name, changed_from="paused-" + name)
 
     return run, key, capture, pause
 

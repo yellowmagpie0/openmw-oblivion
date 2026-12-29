@@ -12,6 +12,20 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_pause_waits_for_presented_frames_above_and_below_the_overlay(self):
+        for profile, (width, height, _) in ui.PROFILES.items():
+            run, _, capture, pause = ui._inventory_session(profile, "pause")
+            capture("menu")
+            pause("menu")
+            base, paused, resumed = [a for a in run["actions"] if a["type"] == "screenshot"]
+            for old, new in ((base, paused), (paused, resumed)):
+                self.assertTrue(new["abort_on_failure"])
+                self.assertGreater(new["wait_for_image_seconds"], 0)
+                self.assertEqual(new["wait_for_change"]["from"], old["name"])
+                left, top, right, bottom = new["wait_for_change"]["box"]
+                self.assertEqual(left + right, width)
+                self.assertTrue(0 <= left < right <= width and 0 <= top < bottom <= height)
+
     def test_exploration_checks_real_lock_attempts_and_waits_for_breath(self):
         for profile in ui.PROFILES:
             actions = ui.build_exploration_scenario(profile)["actions"]
