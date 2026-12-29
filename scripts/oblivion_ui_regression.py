@@ -1298,8 +1298,12 @@ def build_controller_scenario(profile: str) -> dict:
     press("dpad_down", "place")
     press("dpad_up", "province")
     press("x", "set-marker")
+    press("start", "paused-set-marker", 1.25)
+    press("start", "resumed-set-marker", 1.25)
     press("a", "landmark")
     press("x", "change-marker")
+    press("start", "paused-change-marker", 1.25)
+    press("start", "resumed-change-marker", 1.25)
     # The installed choices run Move, Leave, Remove. Check both ways
     # of leaving the pin in place before selecting the last row.
     press("dpad_down a", "kept-marker")
@@ -1984,7 +1988,7 @@ def inspect_services(folder: Path, profile: str) -> dict:
 def _check_paused_notice(crop, name):
     # The first tutorial is wide enough that its icon, date and the
     # first words of each line should remain visible on the left.
-    choice = name.startswith("race-")
+    choice = name.startswith("race-") or name.endswith("-marker")
     edge = (-290, 410, -181, 546) if choice else (-399, 356, -181, 568)
     center = (-94, 321, 94, 640)
     notice = (-294, 384, 294, 573) if choice else (-402, 312, 401, 641)
@@ -1993,7 +1997,9 @@ def _check_paused_notice(crop, name):
     overlay = _difference(crop(name, center, True), crop(paused, center, True))
     resumed = _difference(crop(name, notice, True), crop(restored, notice, True))
     if background > 3 or resumed > 3 or overlay < 10:
-        kind = "character choice" if choice else "tutorial"
+        kind = "character choice" if name.startswith("race-") else "tutorial"
+        if name.endswith("-marker"):
+            kind = "waypoint question"
         raise ValueError(f"Unexpected {kind} across Pause ({background:.2f}, {overlay:.2f}, {resumed:.2f})")
     return [round(x, 2) for x in (background, overlay, resumed)]
 
@@ -2115,6 +2121,8 @@ def inspect_controller(folder: Path, profile: str) -> dict:
     changed("place-dialog", "province", "set-marker", (-230, 409, 230, 597))
     changed("edit-dialog", "set-marker", "change-marker", (-130, 428, 130, 570))
     results["marker"] = _check_controller_waypoint(crop)
+    for name in ("set-marker", "change-marker"):
+        results["pause-" + name] = _check_paused_notice(crop, name)
     changed("toggles", "controller", "changed", (108, 464, 205, 590))
     changed("list", "buttons", "scroll", (-256, 299, 222, 665))
     changed("device", "controller", "keyboard", (-190, 219, 185, 608))

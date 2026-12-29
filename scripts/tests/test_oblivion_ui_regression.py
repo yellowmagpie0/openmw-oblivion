@@ -743,7 +743,9 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(screens, [name + ".png" for name in (
                 "sneaking", "standing", "inventory", "wheel", "slot", "diagonal", "stick-tab",
                 "magic", "map", "atlas", "place", "province",
-                "set-marker", "landmark", "change-marker", "kept-marker", "cancelled-marker", "removed-marker",
+                "set-marker", "paused-set-marker", "resumed-set-marker", "landmark",
+                "change-marker", "paused-change-marker", "resumed-change-marker",
+                "kept-marker", "cancelled-marker", "removed-marker",
                 "stats", "attribute", "athletics", "blade", "paused-blade", "resumed-blade",
                 "pause", "options", "controller",
                 "changed", "buttons", "detect", "remapped", "confirm", "defaults", "scroll", "keyboard")])
@@ -753,7 +755,9 @@ class OblivionUiReplayTest(unittest.TestCase):
             start = next(i for i, e in enumerate(events) if e.get("name") == "province.png")
             end = next(i for i, e in enumerate(events) if e.get("name") == "removed-marker.png")
             self.assertEqual([e.get("value", e.get("name")) for e in events[start + 1:end]],
-                             ["x", "set-marker.png", "a", "landmark.png", "x", "change-marker.png",
+                             ["x", "set-marker.png", "start", "paused-set-marker.png", "start", "resumed-set-marker.png",
+                              "a", "landmark.png", "x", "change-marker.png",
+                              "start", "paused-change-marker.png", "start", "resumed-change-marker.png",
                               "dpad_down", "a", "kept-marker.png", "x", "b", "cancelled-marker.png",
                               "x", "dpad_down", "dpad_down", "a"])
             self.assertEqual([previous[x + ".png"] for x in ("detect", "remapped", "confirm", "defaults", "keyboard")],
