@@ -181,3 +181,13 @@ runtime. 28 Python checks passed including this layout. `a4-08` reconciles
 SGST, five partial, 16 registered and four scene types. 10 linked observations,
 11 related, four unknown. 1,244 rejected leveled placements, 258 with script
 risks. Eight families measured, two left. Stop here. Next A4-09, M19 states.
+
+### A4-09 · UI states
+
+Offline from `6d14cc6aa7`. `a4-09` verified pc68 receipts on 306/306
+layout profiles. 234 prior visits and 4,849 captures, no new gameplay.
+72 checklist examples and 66 reviewed views overlap by 64. Of 74 cases
+62 have PC pairs on 47 layouts. Five layout differences, four capture-only,
+two with additional observations and 40 swept. Matching inputs remain open.
+The portable run also returned 51 layouts and 74 cases. 29 tests passed.
+Nine families measured, one left. Stop here. Next A4-10, media.

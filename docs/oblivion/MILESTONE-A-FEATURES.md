@@ -333,3 +333,54 @@ without a skip callback. Keep it separate from the cycle and rejections.
   defaults. Default activation itself records a counter and may play
   a sound. Check 0545bd (Gatekeeper bones) for alternative triggers before
   treating any named default as a failed interaction.
+
+## UI states
+
+```sh
+python3 scripts/oblivion_menu_coverage.py --data "$DATA" --uiwork build/uiwork --output "$OUT/menus-check"
+```
+
+The installed master, [checklist](M19-UI-COMPLETION-PLAN.md#layout-and-interaction-checklist)
+and the [pc68 evidence](M19-UI-EVIDENCE.md#frozen-m19-integration) agree on
+51 layouts. `menus.tsv` links implementation files, review criteria and the
+remaining G7 checks. `states.tsv` has 72 named layout/view combinations
+plus pockets/denied and vampire/alternate from the visual index. This is
+a bounded sample of states. Each input count describes actions **since the
+previous screenshot**, which may include navigation or test setup. A pair
+with the same input, save, selection and values is unverified unless
+established separately. Omit `--uiwork` without the private pc68 evidence.
+The same 74 cases and historical links remain. Receipt and comparison
+counts then stay unknown.
+
+* Rechecked historical logs, verification files, action results, presence of
+  the inspected images and visual indexes. Runtime `d2a5d4bec9`, screenshot
+  correction `4e3b2ac950`, archive report `be0d15fb0a`. Prior interrupted
+  attempts and resumed inspections remain part of that history.
+  `visits.tsv` has 114 base and 120 installed-content visits, 36,441
+  recorded actions including waits, 4,849 screenshots. 234 visits included
+  keyboard or text input, 60 mouse, 30 controller. 38 scenarios on both,
+  two more (tomes and missing) on the add-on list in DLCList.txt order.
+  The same files have a different order in the M2 inventory.
+* `receipts.tsv` has 2,244 first layout observations per process on the
+  requested canvas. All 306 layout/list/size combinations present, zero
+  reported text or image diagnostics. The logical sizes were 1280×720,
+  960×720 and 1024×640. 73 sample states have captures on all six
+  combinations, loading has three separate base slides. No new frame or
+  button acceptance. Console, recovery, modal returns and unusual saved
+  states share paths beyond these examples. Preserve the two combat
+  failures preceding the 67-segment voiced New and fresh Continue pass.
+* `comparisons.tsv` retains 66 visual samples per size. Of 74 states,
+  17 use original frames, 45 use retained reduced references, four lack PC
+  references and eight lack indexed pairs. The 47 paired layouts reuse one
+  original resolution. The separate resolution list, controller mappings,
+  downloads and safe-zone guide remain open. Both wheel states followed
+  controller input at all six profiles. Compare holding keyboard 1 at
+  1280×720 before interpreting the apparent offset. Also verify focus,
+  labels, Options, the perk prompt and quest notice transitions.
+* `boot/session.cpp` installs the Oblivion factories. `modewindow.cpp`
+  covers 24 mode cases and can return null. `dialogs.cpp` supplies Load,
+  Save, Options and Credits. A failed `MainMenu::showDialog` can still fall
+  back to SaveGameDialog. No installed trigger proven. The shared
+  messagebox.cpp path above ten buttons cannot be reached by the 1,181
+  winning MessageBox calls through argument count alone (maximum ten
+  arguments including the message). Other engine prompts remain open.

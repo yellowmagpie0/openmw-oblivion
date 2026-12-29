@@ -1,0 +1,7 @@
+features	implementation	priority	next	evidence	reference	note
+quickkeysmenu	rendered	P2	G7	difference	M19-UI-COMPLETION-PLAN.md#1-match-the-assignment-wheel	Compare held keyboard 1 at 1280x720 first. Controller Y versus keyboard composition differs. No like-input match established.
+videodisplaymenu xcontrolsmenu downloadsmenu hudsafezone	rendered	P2	G7	capture	M19-UI-COMPLETION-PLAN.md#3-resolve-the-four-missing-original-references	OpenMW only. Check original PC reachability or platform disposition before accepting.
+mainmenu optionsmenu controlsmenu skillperkmenu	rendered	P2	G7	difference	M19-UI-EVIDENCE.md#visual-comparison	Review title version, additional Options entry, control labels and keyboard perk path in matching states.
+hudmainmenu hudinfomenu hudreticle hudsubtitlemenu questaddedmenu mapmenu	rendered	P2	G7	sweep	M19-UI-COMPLETION-PLAN.md#5-close-the-notification-hud-and-journal-transitions	State transitions, true values, remap, focus and restored selection need individual checks.
+messagemenu	rendered	P2	G7	sweep	M19-UI-COMPLETION-PLAN.md#4-check-the-shared-paths-most-likely-to-leak-the-wrong-ui	Ten-button limit. Check legacy error and engine prompt routes separately from authored message boxes.
+loadmenu savemenu	rendered	P2	G7	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Missing-plugin refusal on copied save and fresh Continue verified. Trace fallback when the profile dialog is unavailable.

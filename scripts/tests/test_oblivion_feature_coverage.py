@@ -187,3 +187,25 @@ class ActivationCoverage(unittest.TestCase):
         self.assertEqual(list_choices(fields), ([bytes(12)], 1))
         with self.assertRaisesRegex(ValueError, 'LVLC'):
             list_choices([dict(name='LVLO', payload=bytes(10))])
+
+
+class MenuCoverage(unittest.TestCase):
+    def test_devices_only_since_previous_capture(self):
+        from oblivion_menu_coverage import action_counts
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            actions = []
+            for device in ('gamepad_button', 'key', 'sleep'):
+                path = folder / (device + '.png')
+                path.touch()
+                actions.extend([dict(type=device, passed=True), dict(type='screenshot', passed=True,
+                                image_inspection=dict(passed=True, path=str(path)))])
+            visit = dict(actions=actions, passed=True, actions_complete=True)
+            counts, captures = action_counts(visit, folder)
+            self.assertEqual(counts['screenshot'], 3)
+            self.assertEqual(list(captures.values()), ['controller', 'keyboard', 'none'])
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, 'unverified screenshot'):
+                action_counts(visit, folder)
