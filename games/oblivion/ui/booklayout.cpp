@@ -66,7 +66,12 @@ namespace Oblivion::Ui
                 }
             }
 
-            void flush(bool newline = false)
+            static int fontHeight(int face)
+            {
+                return MyGUI::FontManager::getInstance().getByName(sMenuFonts[face - 1])->getDefaultHeight();
+            }
+
+            void flush(bool newline = false, int nextFace = 0)
             {
                 // A full-page illustration is often surrounded by a line
                 // containing just a space. Do not paginate those spaces as
@@ -82,7 +87,16 @@ namespace Oblivion::Ui
                 }
                 if (mLine.empty() && !newline)
                     return;
-                const int height = std::max(mHeight, mLineHeight);
+                int lineHeight = mLineHeight;
+                if (mFace == 3 || (mLine.empty() && mFace == 1 && nextFace == 3))
+                {
+                    // The XML line height is for the regular book font.
+                    // Use the smaller font's height below headings and in
+                    // tables. An empty row inside a table needs no leading.
+                    const int leading = std::max(0, mLineHeight - fontHeight(1));
+                    lineHeight = fontHeight(3) + (mLine.empty() && mFace == 3 ? 0 : leading);
+                }
+                const int height = std::max(mHeight, lineHeight);
                 if (mBook.mHeight + height > mPaper.height)
                     page();
                 const int extra = std::max(0, mPaper.width - static_cast<int>(std::ceil(mWidth)));
@@ -104,7 +118,7 @@ namespace Oblivion::Ui
                 mWidth = 0;
             }
 
-            void text(const std::string& source)
+            void text(const std::string& source, int nextFace)
             {
                 auto* font = MyGUI::FontManager::getInstance().getByName(sMenuFonts[mFace - 1]);
                 const int height = std::max(1, font->getDefaultHeight());
@@ -121,7 +135,7 @@ namespace Oblivion::Ui
                     const auto c = content[i];
                     if (c == '\n')
                     {
-                        flush(true);
+                        flush(true, i + 1 == content.size() ? nextFace : 0);
                         continue;
                     }
                     if (c > ' ' && (i == 0 || content[i - 1] <= ' '))
@@ -164,12 +178,15 @@ namespace Oblivion::Ui
                 const int height = number(attribute(attr, "height"));
                 if (width <= 0 || height <= 0 || !mVfs.exists(path))
                     return;
-                // Decorated initials share the first line with the remainder
-                // of the word. Illustrations occupy a block of their own.
+                // School and effect icons in spell tomes share the baseline
+                // of the first line of their caption, just like initials.
+                // Full-page illustrations still occupy a block of their own.
                 const bool initial = src.view().starts_with("book/fancy_font/");
-                if (!initial)
+                const bool inlineImage = initial || src.view().starts_with("class/attributes/")
+                    || src.view().starts_with("icons/magic/");
+                if (!inlineImage)
                     flush();
-                else if (mLine.empty() && mHeadingHeight)
+                else if (initial && mLine.empty() && mHeadingHeight)
                 {
                     // Leave a body line beneath a centered heading, allowing
                     // for the larger ascenders and descenders of script. A
@@ -189,14 +206,14 @@ namespace Oblivion::Ui
                 // Leading breaks on an illustration page position the plate.
                 // Stop at the center of the printable area and keep a large
                 // illustration on the intended side of its explicit break.
-                if (!initial && !mScroll && mLeadingBreaks && mBook.mPages.back().empty())
+                if (!inlineImage && !mScroll && mLeadingBreaks && mBook.mPages.back().empty())
                 {
                     const int room = std::max(0, mPaper.height - mHeight);
                     // A centered DIV starts its own row before the image.
                     const int rows = mLeadingBreaks + (mAlign == "center" ? 2 : 1);
                     mBook.mHeight = std::min({ room, (room + mLineHeight) / 2, rows * mLineHeight });
                 }
-                if (!initial)
+                if (!inlineImage)
                     flush();
             }
 
@@ -223,7 +240,8 @@ namespace Oblivion::Ui
                         ++mLeadingBreaks;
                     if (event == Parser::Event_BrTag || (event == Parser::Event_PTag && attr.empty()))
                         continue;
-                    text(parser.getReadyText());
+                    const int nextFace = event == Parser::Event_FontTag ? number(attribute(attr, "face")) : 0;
+                    text(parser.getReadyText(), nextFace);
                     if (event == Parser::Event_EOF)
                         break;
                     if (event == Parser::Event_ImgTag)
@@ -244,8 +262,15 @@ namespace Oblivion::Ui
                     }
                     else if (event == Parser::Event_DivTag || event == Parser::Event_PTag)
                     {
-                        flush();
-                        mAlign = Misc::StringUtils::lowerCase(attribute(attr, "align"));
+                        // Alignment stays in effect until the next opening
+                        // tag. A closing DIV alone does not start a new row.
+                        if (parser.isClosingTag())
+                            continue;
+                        const auto align = Misc::StringUtils::lowerCase(attribute(attr, "align"));
+                        // Spell tables leave a row between the centered
+                        // school details and the left-aligned effects.
+                        flush(mFace == 3 && mAlign == "center" && align == "left");
+                        mAlign = align;
                     }
                     else if (event == Parser::Event_PageBreak)
                     {

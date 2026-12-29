@@ -36,6 +36,9 @@ namespace
             "<font color=\"753B21\"\r\n><div align='center'>");
         const std::string original = "<div align=\"center\">“a” 'b'\r\n<BR><img src=\"a b.dds\"></div>";
         EXPECT_EQ(normalizeBookMarkup(original), original);
+        EXPECT_EQ(normalizeBookMarkup("</div>\r\n<P>"), "</div><P>");
+        EXPECT_EQ(normalizeBookMarkup("</DIV>\n<p>"), "</DIV><p>");
+        EXPECT_EQ(normalizeBookMarkup("</div>\n<br>"), "</div>\n<br>");
     }
 
     TEST(OblivionItemRatings, WeightUsesATenthWithoutTrailingZeroes)
