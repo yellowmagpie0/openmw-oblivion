@@ -4,6 +4,42 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Exterior reload, timed abilities and lethal prompts
+
+* `escape1221` on pc61 passed the first process from New through
+  7,237 actions, the second grate, exterior save and quit. Its pinned
+  Continue replay stopped after action 147 with Pause over the travel
+  question. The independent `outside1271` replay passed all 182 actions
+  on a private copy of the exterior save. Do not combine the two
+  processes into a passing same-driver result.
+* `mwtests1257` passed all five Morrowind recordings on pc62.
+  `saneng1230` passed 2,609 of 2,610 tests with the same potion
+  fixture failure as the regular run. The component sanitizer suite
+  did not run at this checkpoint.
+* The following checks used private development builds. `r1263`
+  loaded the pending Poisoned Apple from `r1258`, applied one damage
+  ability and saved three remaining apples. `r1261` kept the tooltip
+  on the selected partial stack. `r1273` (wide with ten add-ons),
+  `r1274` (scaled) and `r1275` (standard) passed the scripted food
+  replay. Reinspection found no change to the focused popup on
+  consumption. Two saved script timers became one Damage Health
+  ability after quickload. `r1269` had matched the grant before
+  quickload, so the check now starts at the save receipt.
+* `r1278` and `r1279` loaded the Greenmote and Heart of Order
+  saves from `r1266` and `r1268` in new processes. Both after-expiry
+  saves had no remaining controller, timed magic or bonus to Strength
+  or Health. In `r1281` a second heart replaced the first while the
+  menu was open. The heal began once on closing the menu. Compare
+  the original `native1241` captures. `mini1264b` passed 79 combat
+  magic checks. `mini1292a` passed 11 script and potion checks.
+* `r1266` dismissed the lethal message on Escape. `r1277` showed
+  Pause above the message with Return and Save disabled, then opened
+  Load, but lacked a final observer receipt. The corrected scaled
+  probe `r1287` passed. The wide ten-plugin scenario in `r1284`
+  passed in the engine. The first inspector expected death before the
+  consumption receipt. The corrected inspector passed the saved trace
+  with the message during the third dose and the death callback after it.
+
 ## Raw ingredients and scripted food
 
 * `dlc1140` on pc60 passed 36 scenarios and 7,530 actions, including

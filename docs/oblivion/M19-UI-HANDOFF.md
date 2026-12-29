@@ -125,7 +125,10 @@ to the installed Data directory for archive-backed component tests.
   scroll. It checks stack counts, the shared HUD timer, the popup
   after each change and the separate saved applications. A third run
   eats five raw ingredients, uses the same stack twice, lowers Alchemy
-  and checks the source popup and six saved timers after reloading. Add
+  and checks the source popup and six saved timers after reloading.
+  The two scripted food runs compare a blank effect, an immediate
+  effect and a delayed ability, then follow Heart of Order through
+  expiry and open Pause above a fatal Greenmote overdose. Add
   `--service-actions` to visit Rasheda, trade a full stack, open repairs,
   train and check the shop after quickload. This uses the console for
   time, gold and travel in a separate copy of the prison save. Movement,
@@ -170,20 +173,21 @@ menu sweeps and the exact test inventories. The pc61 build passed
 builds, plus the five Morrowind recordings. The pc60 base and DLC
 sweeps with separate service probes cover all 51 layouts at the three
 sizes. Repeat the sweeps with the waypoint overlay and ingredient
-changes. On pc62 the potion fixture lacked player values. The fixed
-fixture passed in isolation. Repeat the full suites after integration.
+changes. On pc62 the potion fixture lacked player values in both
+engine suites. The fixed fixture passed in isolation. Repeat the full
+suites after integration.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
 City Isle map, destination labels, travel prompts and a waypoint.
 `escape1175` reached the exterior with one assisted jump and failed
 the log check. `outside1225` passed the updated 182-action Continue
-check using a copy of that exterior save. Follow `escape1221` through
-the second grate. Its pinned driver predates the travel fix. Run from
-New again with both the ambush fix and the current Continue driver.
-The novice and master ingredient checks and scripted dose comparisons
-are in the archive. Follow up on controller and pointer focus after
-consumption, ability expiry and the Greenmote overdose message.
+check using a copy of that exterior save. On pc61 `escape1221`
+passed the whole first process. Its older Continue driver opened Pause
+at the travel question. `outside1271` passed the new 182-action route
+on a copy of that save. Follow `escape1257` with the ambush fix and
+the updated Continue driver. Repeat the stock and add-on sweeps with
+the new magic scenarios and verify the saved modifiers after expiry.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The
