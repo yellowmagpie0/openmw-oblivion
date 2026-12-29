@@ -422,6 +422,12 @@ TEST(OblivionCombatMagicStore, HudSlotsStayStillAcrossFramesWithDifferentEffectD
     const auto wine = ESM::FormKey::content("oblivion.esm", 0x185dcd);
     constexpr auto drain = ESM::fourCC("DRAT");
     constexpr auto eye = ESM::fourCC("NEYE");
+    ESM4::EffectSetting destruction{}, illusion{};
+    destruction.mData.emplace().mSchool = 2;
+    illusion.mData.emplace().mSchool = 3;
+    const auto order = [&](const LiveEffect& effect) {
+        return activeEffectKey(0, effect.mCode == eye ? &illusion : &destruction, effect.mMagnitude, effect.mDuration);
+    };
     for (const float elapsed : { .02f, .033f, .167f, .4f, 1.124f, 3.678f, 45.001f, 59.997f })
     {
         SCOPED_TRACE(elapsed);
@@ -437,16 +443,49 @@ TEST(OblivionCombatMagicStore, HudSlotsStayStillAcrossFramesWithDifferentEffectD
         visitActorEffects(actor, [&](const auto& key, const LiveEffect& line, bool = false) {
             sources[key == mead ? 0 : 1].mEffects.push_back(line);
         });
-        const auto clocks = effectClocks(sources);
+        const auto clocks = effectClocks(sources, order);
         ASSERT_EQ(clocks.size(), 4);
         for (const auto& clock : clocks)
             EXPECT_EQ(clock.mAge, elapsed);
         EXPECT_EQ(clocks[0].mActorValue, AV::Intelligence);
         EXPECT_EQ(clocks[0].mTimer.mDuration, 120);
         EXPECT_EQ(clocks[1].mActorValue, AV::Willpower);
-        EXPECT_EQ(clocks[2].mActorValue, AV::NightEyeBonus);
-        EXPECT_EQ(clocks[3].mActorValue, AV::Agility);
+        EXPECT_EQ(clocks[2].mActorValue, AV::Agility);
+        EXPECT_EQ(clocks[3].mActorValue, AV::NightEyeBonus);
     }
+}
+
+TEST(OblivionCombatMagicStore, HudOrdersEachDrinkSeparatelyBySchoolAndBaseEffectName)
+{
+    using namespace Oblivion::Ui;
+    namespace AV = ESM4::AV;
+    constexpr auto health = ESM::fourCC("FOHE");
+    constexpr auto drain = ESM::fourCC("DRAT");
+    constexpr auto breath = ESM::fourCC("WABR");
+    constexpr auto feather = ESM::fourCC("FTHR");
+    std::map<unsigned, ESM4::EffectSetting> definitions;
+    definitions[health].mData.emplace().mSchool = 5;
+    definitions[drain].mData.emplace().mSchool = 2;
+    definitions[breath].mData.emplace().mSchool = 0;
+    definitions[feather].mData.emplace().mSchool = 0;
+    definitions[breath].mFullName = "Water Breathing";
+    definitions[feather].mFullName = "Feather";
+    std::array<LiveSource, 3> sources;
+    // Bernice's Roofwater Wine. All three effects have the same duration.
+    sources[0].mEffects = { { health, AV::Health, 12, 120, 120 }, { drain, AV::Agility, 5, 120, 120 },
+        { drain, AV::Intelligence, 5, 120, 120 } };
+    sources[1].mEffects = { { drain, AV::Willpower, 1, 60, 60 } };
+    sources[2].mEffects = { { breath, AV::WaterBreathing, 1, 30, 30 }, { feather, AV::Encumbrance, 5, 30, 30 } };
+    const auto clocks = effectClocks(sources, [&](const LiveEffect& effect) {
+        return activeEffectKey(0, &definitions.at(effect.mCode), effect.mMagnitude, effect.mDuration);
+    });
+    ASSERT_EQ(clocks.size(), 6);
+    EXPECT_EQ(clocks[0].mCode, drain);
+    EXPECT_EQ(clocks[1].mCode, drain);
+    EXPECT_EQ(clocks[2].mCode, health);
+    EXPECT_EQ(clocks[3].mActorValue, AV::Willpower);
+    EXPECT_EQ(clocks[4].mCode, feather);
+    EXPECT_EQ(clocks[5].mCode, breath);
 }
 
 TEST(OblivionCombatMagicStore, HudKeepsOneClockPerEffectAndAttributeUntilTheLastSourceExpires)
@@ -485,6 +524,7 @@ TEST(OblivionCombatMagicStore, HudKeepsOneClockPerEffectAndAttributeUntilTheLast
     clocks = effectClocks(sources);
     ASSERT_EQ(clocks.size(), 3);
     EXPECT_EQ(clocks[0].mCode, health);
+    EXPECT_EQ(clocks[0].mSource, 3);
     EXPECT_EQ(clocks[1].mActorValue, AV::Strength);
     EXPECT_EQ(clocks[2].mActorValue, AV::Endurance);
 }
