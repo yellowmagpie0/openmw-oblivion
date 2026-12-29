@@ -540,6 +540,11 @@ ESM::SavedGame MWState::StateManager::preflight(ESM::ESMReader& reader, MWBase::
 
 void MWState::StateManager::quickSave(std::string name)
 {
+    writeQuickSave(std::move(name));
+}
+
+void MWState::StateManager::writeQuickSave(std::string name)
+{
     const MWBase::World* world = MWBase::Environment::get().getWorld();
     // No game's globals are available at the main menu. Keep this guard
     // ahead of profile/global queries, as well as the actual save operation.
@@ -1039,7 +1044,10 @@ void MWState::StateManager::update(float duration)
             // Consume before save callbacks, including a failed write. Repeated
             // requests while blocked coalesce; a later new request can retry.
             mAutosaveRequested = false;
-            quickSave("Autosave");
+            // The request already displayed its notice. The player can
+            // spend long enough reading a quest for that notice to expire.
+            // Write the slot without reissuing the menu command.
+            writeQuickSave("Autosave");
         }
     }
 }

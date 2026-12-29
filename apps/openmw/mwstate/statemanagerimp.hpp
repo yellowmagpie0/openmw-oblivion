@@ -91,6 +91,7 @@ namespace MWState
 
     private:
         void cleanup(bool force = false);
+        void writeQuickSave(std::string name);
 
         void printSavegameFormatError(
             const std::string& exceptionText, const std::string& messageBoxText, bool restorationStarted);
