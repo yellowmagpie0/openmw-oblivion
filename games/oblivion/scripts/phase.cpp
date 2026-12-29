@@ -227,6 +227,7 @@ namespace MWWorld
 
         const auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
         const bool gameMode = !windows || !windows->isGuiMode();
+        const auto* scene = MWWorld::Game::scene(mWorld);
         if (gameMode && secondsPassed > 0)
         {
             const auto abilities = playerScriptedAbilities();
@@ -243,7 +244,8 @@ namespace MWWorld
                 }
             }
             updateTimedEffects(secondsPassed);
-            updateInactiveQuestActors();
+            if (scene)
+                updateInactiveQuestActors();
         }
         const auto frameEvent = gameMode ? "gamemode" : "menumode";
         const auto persistentReference = [](const Ptr& ptr) {
@@ -254,15 +256,16 @@ namespace MWWorld
             return (flags & ESM4::Rec_Persistent) && !(flags & ESM4::Rec_Deleted);
         };
         std::vector<Ptr> objects;
-        for (CellStore* cell : MWWorld::Game::scene(mWorld)->getActiveCells())
-            cell->forEach([&](const Ptr& ptr) {
-                if (ptr.isEmpty() || ptr.mRef->isDeleted())
+        if (scene)
+            for (CellStore* cell : scene->getActiveCells())
+                cell->forEach([&](const Ptr& ptr) {
+                    if (ptr.isEmpty() || ptr.mRef->isDeleted())
+                        return true;
+                    if ((ptr.getRefData().isEnabled() || (gameMode && persistentReference(ptr)))
+                        && (scriptFor(ptr) || (ptr.getClass().isActor() && levelledPlacementScript(keyFor(ptr)))))
+                        objects.push_back(ptr);
                     return true;
-                if ((ptr.getRefData().isEnabled() || (gameMode && persistentReference(ptr)))
-                    && (scriptFor(ptr) || (ptr.getClass().isActor() && levelledPlacementScript(keyFor(ptr)))))
-                    objects.push_back(ptr);
-                return true;
-            });
+                });
         std::sort(objects.begin(), objects.end(), [&](const Ptr& left, const Ptr& right) {
             return keyFor(left) < keyFor(right);
         });
