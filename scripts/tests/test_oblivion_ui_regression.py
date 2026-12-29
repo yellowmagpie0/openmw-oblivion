@@ -29,6 +29,38 @@ class OblivionUiReplayTest(unittest.TestCase):
                 self.assertTrue(getattr(complete, name))
                 self.assertEqual(getattr(complete, name), getattr(explicit, name))
 
+    def test_sneak_notice_follows_the_hit_once_for_each_weapon(self):
+        for profile in ui.PROFILES:
+            for weapon in ("fists", "dagger", "bow"):
+                actions = ui.build_sneak_scenario(profile, weapon)["actions"]
+                down, up = (i for i, a in enumerate(actions) if a["type"] in ("mouse_down", "mouse_up"))
+                frames = {a["name"]: i for i, a in enumerate(actions) if a["type"] == "screenshot"}
+                self.assertLess(frames["ready.png"], down)
+                self.assertLess(down, up)
+                if weapon == "bow":
+                    self.assertLess(down, frames["draw.png"])
+                    self.assertLess(frames["draw.png"], up)
+                    self.assertLess(frames["lesson.png"], frames["ready.png"])
+                check = actions[up + 1]
+                self.assertEqual(check["type"], "wait_log")
+                self.assertIn("hudsubtitlemenu", check["pattern"])
+                self.assertIn("023508", check["pattern"])
+                self.assertLess(up + 1, frames["strike.png"])
+
+    def test_sneak_contact_requires_matching_projectile_and_multiplier(self):
+        pair = ("M15 Player arrow released: id=1 draw=1 bow=item damage=2.09 speed=1470\n"
+                "M15 Player arrow impact: id=1 target=content:oblivion.esm:023508 damage=4.18\n")
+        ui._check_sneak_contact("bow", pair)
+        for log in (pair.replace("impact: id=1", "impact: id=2"), pair.replace("4.18", "2.09"),
+                    pair.replace("023508", "023507"), pair * 2):
+            with self.assertRaises(ValueError):
+                ui._check_sneak_contact("bow", log)
+        hit = "M15 melee hit committed: actor=dynamic:player:1 id=1 victim=content:oblivion.esm:023508 \n"
+        ui._check_sneak_contact("dagger", hit)
+        for log in (hit * 2, hit.replace("hit", "miss")):
+            with self.assertRaises(ValueError):
+                ui._check_sneak_contact("fists", log)
+
     def test_vampire_activates_the_sleeper_between_dreams_and_reload(self):
         for profile in ui.PROFILES:
             data = ui.build_vampire_scenario(profile)

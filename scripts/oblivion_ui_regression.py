@@ -1776,6 +1776,50 @@ def _approach_sleeper(run, key, capture):
     capture("sleeper")
 
 
+SLEEPER_HIT = r"M15 melee hit committed: actor=dynamic:player:\w+ .* victim=content:oblivion\.esm:023508 "
+SLEEPER_ARROW = r"M15 Player arrow impact: id=(\d+) target=content:oblivion\.esm:023508 damage=([\d.]+)"
+
+
+def build_sneak_scenario(profile: str, weapon: str) -> dict:
+    """Strike the same sleeper from a fresh save with each physical attack type."""
+    run, key, capture, _ = _inventory_session(profile, "sneak-" + weapon)
+    run.update(timeout_seconds=840, sdl_input_timeout_seconds=180)
+    actions = run["actions"]
+    _controller_input(run, actions)
+    commands = ["set GameHour to 3"]
+    if weapon == "bow":
+        commands += ["player.additem 25231 1", "player.additem 17829 17",
+                     "player.equipitem 25231", "player.equipitem 17829"]
+    elif weapon == "dagger":
+        commands += ["player.additem 19171 1", "player.equipitem 19171"]
+    elif weapon != "fists":
+        raise ValueError(weapon)
+    _supply_items(run, key, commands)
+    if weapon == "bow":
+        actions.append(_require_log(r"setstage quest=content:oblivion\.esm:01e723 stage=52\b"))
+        capture("lesson", "questaddedmenu")
+        key("Return", 1.1)
+    _supply_items(run, key, ["coc ChorrolMagesGuild"])
+    actions.append(_require_log("Loading cell ChorrolMagesGuild"))
+    capture("guild", settle=4)
+    _approach_sleeper(run, key, capture)
+    key("Control_L", 1.6)
+    key("f", 2)
+    capture("ready")
+    actions.append({"type": "mouse_down"})
+    if weapon == "bow":
+        capture("draw", settle=2.5)
+    else:
+        actions.append({"type": "sleep", "seconds": .22})
+    actions.append({"type": "mouse_up"})
+    hit = SLEEPER_ARROW if weapon == "bow" else SLEEPER_HIT
+    actions.append(_require_log(hit + r"(?s:.*?)menu=hudsubtitlemenu labels=1 images=0 "))
+    capture("strike", settle=.32)
+    capture("alert", settle=.6)
+    capture("result", settle=3)
+    return run
+
+
 def build_vampire_scenario(profile: str) -> dict:
     """Let the installed quest handle both dreams, hunger and a single feeding."""
     run, key, capture, pause = _inventory_session(profile, "vampire")
@@ -3800,6 +3844,35 @@ def inspect_exploration(folder: Path, profile: str) -> dict:
     return results
 
 
+def _check_sneak_contact(weapon, log):
+    if weapon == "bow":
+        release, = re.findall(r"M15 Player arrow released: id=(\d+) draw=1 .* damage=([\d.]+)", log)
+        impact, = re.findall(SLEEPER_ARROW, log)
+        # The sleeping mage wears robes. A novice's unenchanted arrow
+        # should do twice its release damage, exactly once.
+        if (release[0] != impact[0] or float(release[1]) <= 0
+                or not math.isclose(float(impact[1]), 2 * float(release[1]), rel_tol=.001)):
+            raise ValueError(f"Unexpected sneak arrow damage {release}, {impact}")
+    elif len(re.findall(SLEEPER_HIT, log)) != 1:
+        raise ValueError(f"Expected a single {weapon} hit on the sleeping guild member")
+
+
+def inspect_sneak(folder: Path, profile: str, weapon: str) -> dict:
+    _check_sneak_contact(weapon, (folder / "process.log").read_text(errors="replace"))
+    crop = _screen_crop(folder, profile)
+
+    def ink(page):
+        # The candle lights the middle. The last word extends well
+        # beyond the following bounty notice.
+        return min(_hud_notice_ink(crop, page, 48, 185), _hud_notice_ink(crop, page, 425, 598))
+
+    before = ink("ready")
+    hit = max(ink("strike"), ink("alert"))
+    if before >= .045 or hit < .06:
+        raise ValueError(f"Expected a sneak bonus only after the {weapon} hit ({before:.3f}, {hit:.3f})")
+    return {"ready": round(before, 3), "bonus": round(hit, 3)}
+
+
 def check_vampire_save(state):
     base = "content:oblivion.esm:"
     values = state["player"]["actor_values"]
@@ -4782,7 +4855,7 @@ def parse_options(argv=None):
     parser.add_argument("--crime-actions", action="store_true",
                         help="Pay and resist arrest, then check confiscation, the sentence, penalties and manual escape")
     parser.add_argument("--stealth-actions", action="store_true",
-                        help="Check vampire dreams, sleeper choices, feeding, restored powers and reverse pickpocketing")
+                        help="Check vampire dreams, feeding, restored powers, pickpocketing and sneak attack notices")
     parser.add_argument("--exploration-actions", action="store_true",
                         help="Pick a lock, dive, resurface, follow the Nirnroot quest and use the map while riding")
     parser.add_argument("--character-editor", action="store_true",
@@ -4892,6 +4965,10 @@ def main() -> int:
                 visit("vampire", build_vampire_scenario(name), inspect_vampire)
                 print(f"Running {name} pickpocket placement and refusal", flush=True)
                 visit("pockets", build_pockets_scenario(name), inspect_pockets)
+                for weapon in ("fists", "dagger", "bow"):
+                    print(f"Running {name} {weapon} sneak attack and damage notice", flush=True)
+                    visit("sneak-" + weapon, build_sneak_scenario(name, weapon),
+                          lambda path, profile, item=weapon: inspect_sneak(path, profile, item))
             if args.crime_actions:
                 print(f"Running {name} payment and resistance", flush=True)
                 visit("fine", build_fine_scenario(name), inspect_fine)
