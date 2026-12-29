@@ -5,7 +5,7 @@ starts at a fresh launch. Use the movie and title menus, create a character,
 play through the prison and sewers, save outside, quit, restart and reload.
 The [sewer regression](SEWER-REGRESSION.md) has separate checkpoint evidence
 and [known gaps](SEWER-ESCAPE-HANDOFF.md). The voiced New to Continue
-course passed on pc63. Visual and interaction checks continue separately.
+course passed on pc66. Visual and interaction checks continue separately.
 
 ## Running and changing the menus
 
@@ -101,7 +101,14 @@ contents. Shift+A or controller X takes everything.
 You can put a weightless item such as a Poisoned Apple in a pocket.
 Trying the same with an ordinary apple leaves the item selected after
 the warning. As a vampire, activate a sleeping person to choose Feed
-or Talk. Sneaking replaces Talk with Pickpocket.
+or Talk. Sneaking replaces Talk with Pickpocket. When a sneak attack
+earns a bonus, look for the damage multiplier at the top left on impact.
+
+Activate a horse to mount it. Use the view switch to see the rider or
+the saddle. Normal dismount places the player to the horse's left when
+space permits. Fast travel to a city can leave the horse at the city's
+horse marker. Outdoor travel keeps both together. Save on Travel in
+Gameplay controls this autosave separately.
 
 An arrest greeting shows the bounty when the guard finishes speaking.
 If you choose jail, activate the bed and choose Yes to serve the time.
@@ -160,7 +167,9 @@ to the installed Data directory for archive-backed component tests.
   a weapon. `--exploration-actions` cancels a lock attempt, uses
   the Skeleton Key and checks the underwater meter off Weye. It also
   harvests Nirnroot, follows the quest notice to the journal and checks
-  the active entry after quickload.
+  the active entry after quickload. The mounted runs open inventory
+  and both maps, dismount after quickload, then reload the saddle save
+  for city travel and a separate outdoor trip with Save on Travel.
 * `--crime-actions` checks payment and resistance before following
   a separate arrest in Chorrol through the timed bounty, confiscation
   tutorial, bed choice and penalties. It reads the evidence chest and
@@ -174,7 +183,9 @@ to the installed Data directory for archive-backed component tests.
 * `--stealth-actions` uses the Chorrol guild at night. It follows two
   vampire dreams, pauses over the choice of action, opens a pocket,
   feeds and checks the restored powers. The second visit checks
-  refused and successful placements and the contents after F9.
+  refused and successful placements and the contents after F9. Three
+  fresh visits compare unarmed, dagger and bow attacks on the same
+  sleeper, including the hit receipt and the bonus notice.
 * Use `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
@@ -210,21 +221,22 @@ python3 scripts/oblivion_ui_course.py --with-sound --output build/ui-course
 
 ## Current checkpoint
 
-On pc63 `escape1358` passed all 67 voiced segments from New to an
-exterior save and the 182-action Continue check on a fresh launch.
+On pc66 `escape1530b` passed all 67 voiced segments from New to an
+exterior save and the 225-action Continue check on a fresh launch.
 The [evidence archive](M19-UI-EVIDENCE.md) records the earlier menu
 sweeps, original game comparisons, pc66 test inventories and the
 isolated crime and vampire courses. On pc66 the regular and sanitizer
 C++ suites and five Morrowind recordings passed. The first add-on
 run exposed a race with the prison archery lesson. The revised driver
-waits for the quest before opening inventory. Repeat the voiced
-escape and both content lists, including the Orrery offer after alchemy.
+waits for the quest before opening inventory. The next run found an
+empty journal row from Knights. A targeted replay passed after the
+fix. Verify both content lists after integrating the latest changes.
 
-The new progression, shop, crafting and lock runs need a combined
-layout audit at all three sizes on one revision. Check that the
-exterior frames show the quest offer, journal, underwater meter and
-surface without capturing the preceding frame. Recheck equipment
-banners, hotkeys and the new clock ordering after integration.
+The base pc65 sweep saw all 51 layouts on each canvas. Repeat that
+audit with both lists on one revision. Include the newer jail escape,
+mounted travel, vampire choices and sneak HUD. Compare the drawn bow
+and other weapon poses with the original game. The first crouching
+captures lost the hands at rest and obscured the target at full draw.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The

@@ -4,6 +4,50 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Quest selection, horse travel and lock controls
+
+* `replay1480` on pc65 passed 12,939 actions. In the 69 logs
+  `check1620.json` counted all 51 layouts at each of 1280×720,
+  960×720 and 1024×640 with zero layout diagnostics. This is the
+  base content list, before the additions to riding and stealth.
+* On pc66 `escape1530b` passed 7,237 actions with sound from New
+  through the 67th segment and the exterior save. Continue passed
+  225 actions on a fresh launch, including marker and travel prompts.
+  The initial run stopped during memory pressure on segment 13.
+  In the add-on menu run `dlc1530b`, Knights started Pilgrimage
+  without a journal note. Its future targets created a blank first
+  row. After excluding such stages, `r1631` used a private copy of
+  that run's wide prison save to harvest Nirnroot. Seeking Your Roots
+  was the first row, opened Active Quest, survived Back and remained
+  active after F9. `focused1632` passed 506 engine tests.
+* The first scaled mounted replay `r1595` captured a loading tip on
+  F9. The driver now waits for the mane. In `r1597` at 960×720
+  the mean difference from the saddle region was 6.49 after reload
+  and 46.52 on foot. `r1601` and `r1604` used the scaled mounted
+  save from `r1595` with all ten add-ons. Castle Skingrad placed the
+  player at 098352 and the horse at 0545d4. Grateful Pass Stables
+  kept the player mounted at 09de88. In `r1636` the Gameplay switch
+  enabled Save on Travel alone and the trip wrote both an autosave
+  and a reloadable quicksave. The notice covered both text regions
+  at the castle (0.106 and 0.104) and only the first at the stables
+  (0.110 and 0). The data supplies “Your horse is outside the city
+  gate.” The original sentence also contains “stabled”.
+* In `native1622`, dismount at a heading of 25.67° moved the player
+  69 units left of the horse. The earlier implementation left the
+  horse directly in the crosshair. In `r1633`, the saved difference
+  projected to 68.999 units left and 0.001 forward. Both subjects
+  remained separate after F9.
+* `r1612` checked that the request behind the first quest caused
+  only one autosave notice. The ink fractions on the quest, Pause,
+  resumed quest and HUD frames were 0.110, 0, 0 and 0. `r1607`
+  checked Pause over lethal Greenmote against `native1241`. Return
+  was unavailable and Load selected Yes without a second warning.
+* Compare `r1614/wide/gear/lock` with `native536/lock`. With the
+  keeper over the bolt and the pick inside the slot, moving the
+  ordinary pick and switching to the Skeleton Key changed the tip
+  region by 25.38 and 13.31. The same replay measured the air bar
+  at 170 and 164 pixels underwater and zero after surfacing.
+
 ## Crime, vampire choices and mounted views
 
 * The pc66 executable was built from `1e54ba3fe3`. After the test-only
