@@ -54,7 +54,9 @@ function ui.approachMerchant(id)
     local distance = (merchant.position - self.position):length()
     local action = 'align'
     if math.abs(x) < 390 and math.abs(y) < 530 then
-        if distance < 110 then action = 'ready'
+        -- Edgar can stand across the counter, about 128 units from
+        -- the player. Keep a margin within the game's 150-unit reach.
+        if distance < 140 then action = 'ready'
         elseif distance < 190 then action = 'step'
         else action = 'walk' end
     end
