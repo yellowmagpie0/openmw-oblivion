@@ -386,6 +386,12 @@ class OblivionUiReplayTest(unittest.TestCase):
                 "last_ridden": horse["key"]}
         state = {"references": [horse], "player": player, "mounts": [dict(link, rider="npc"), link]}
         ui.check_riding_save(state)
+        marker = {"key": "content:oblivion.esm:09de88", "position": [5, 3, 4]}
+        trip = dict(state, references=[horse, marker])
+        ui.check_stables_save(trip)
+        marker["position"] = [10, 3, 4]
+        with self.assertRaises(ValueError):
+            ui.check_stables_save(trip)
         with self.assertRaises(ValueError):
             ui.check_riding_save(dict(state, mounts=[dict(link, mounted=False)]))
         with self.assertRaises(ValueError):
@@ -423,6 +429,11 @@ class OblivionUiReplayTest(unittest.TestCase):
             keys = [a["value"] for a in actions if a["type"] == "key"]
             self.assertEqual(keys, ["F4", "Right", "Home", "Escape", "Escape", "Return", "F5", "F9"])
             self.assertEqual(actions[-1]["wait_for_match"]["from"], "street.png")
+            stable = ui.build_stables_scenario(profile)["actions"]
+            outdoor, = (a for a in stable if a["type"] == "mouse_move_absolute")
+            self.assertLess(outdoor["x"], click["x"])
+            self.assertLess(outdoor["y"], click["y"])
+            self.assertTrue(any("Grateful" in a.get("pattern", "") for a in stable))
 
     def test_exploration_checks_real_lock_attempts_and_waits_for_breath(self):
         for profile in ui.PROFILES:

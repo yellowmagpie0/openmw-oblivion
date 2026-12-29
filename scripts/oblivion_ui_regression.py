@@ -2074,7 +2074,16 @@ def build_riding_scenario(profile: str) -> dict:
 
 def build_castle_scenario(profile: str) -> dict:
     """Start on the horse, select Castle Skingrad and reload outside the castle."""
-    run, key, capture, pause = _inventory_session(profile, "castle", location="M10 native music state music/explore")
+    return _mounted_trip(profile, "castle", "Castle Skingrad", (717, 525))
+
+
+def build_stables_scenario(profile: str) -> dict:
+    """Travel to an outdoor marker and stay on the horse through F9."""
+    return _mounted_trip(profile, "stables", "Grateful Pass Stables", (616, 472))
+
+
+def _mounted_trip(profile, name, destination, target):
+    run, key, capture, pause = _inventory_session(profile, name, location="M10 native music state music/explore")
     run.update(timeout_seconds=1200)
     actions = run["actions"]
     width, height, _ = PROFILES[profile]
@@ -2087,17 +2096,19 @@ def build_castle_scenario(profile: str) -> dict:
     key("Right")
     key("Home")
     capture("center", changed_from="local", region=panel, minimum=16)
-    # The installed Skingrad paddock and castle marker are on the
-    # same atlas. The book is anchored to the left edge of the screen.
-    actions.append({"type": "mouse_move_absolute", "x": round(717 * scale), "y": round(525 * scale)})
+    # Both destinations are on the atlas centered on the paddock.
+    # The book is anchored to the left edge of the screen.
+    x, y = target
+    actions.append({"type": "mouse_move_absolute", "x": round(x * scale), "y": round(y * scale)})
     capture("target")
     actions.append({"type": "mouse_click"})
     capture("question", "messagemenu", changed_from="target")
     pause("question")
     key("Return")
-    actions.append(_require_log(r"Fast travelled to Castle Skingrad \((?s:.*?)menu=hudmainmenu"))
+    trip = rf"Fast travelled to {re.escape(destination)} \((?s:.*?)"
+    actions.append(_require_log(trip + "menu=hudmainmenu"))
     capture("arrival", changed_from="resumed-question", region=panel, minimum=25)
-    actions.append(_require_log(r"Fast travelled to Castle Skingrad \((?s:.*?)'Autosave' is saved"))
+    actions.append(_require_log(trip + "'Autosave' is saved"))
     capture("street", settle=4)
     key("F5")
     saved = "'Quicksave' is saved"
@@ -4058,6 +4069,25 @@ def inspect_castle(folder: Path, profile: str) -> dict:
     return {"pause": _check_modal_pause(crop, "question")}
 
 
+def check_stables_save(state):
+    check_riding_save(state)
+    stable, = (r for r in state["references"] if r["key"] == "content:oblivion.esm:09de88")
+    if math.dist(state["player"]["position"][:2], stable["position"][:2]) > 1:
+        raise ValueError("Expected mounted arrival at Grateful Pass Stables")
+
+
+def inspect_stables(folder: Path, profile: str) -> dict:
+    for slot in ("Autosave", "Quicksave"):
+        save, = (folder / "user/saves").glob(f"*/{slot}.omwsave")
+        check_stables_save(load_save(save))
+    crop = _screen_crop(folder, profile)
+    box = (-80, 607, 80, 851)
+    mane = _difference(crop("street", box, True), crop("restored", box, True))
+    if mane > 20:
+        raise ValueError(f"Lost mounted view at the stable after F9 ({mane:.2f})")
+    return {"pause": _check_modal_pause(crop, "question"), "reload": round(mane, 2)}
+
+
 def check_harvest_save(state, journal):
     base = "content:oblivion.esm:"
     plant, = (r for r in state["references"] if r["key"] == base + "06f1b8")
@@ -4785,6 +4815,8 @@ def main() -> int:
                 print(f"Running {name} mounted travel to Castle Skingrad", flush=True)
                 ride, = (root / "riding/userdata/saves").glob("*/Quicksave.omwsave")
                 visit("castle", build_castle_scenario(name), inspect_castle, source=ride)
+                print(f"Running {name} mounted travel to Grateful Pass Stables", flush=True)
+                visit("stables", build_stables_scenario(name), inspect_stables, source=ride)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)
