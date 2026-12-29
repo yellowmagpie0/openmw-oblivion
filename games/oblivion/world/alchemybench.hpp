@@ -6,6 +6,7 @@
 namespace MWWorld
 {
     class World;
+    class ESMStore;
 
     struct AlchemyKit
     {
@@ -21,6 +22,7 @@ namespace MWWorld
         ESM4::AlchemyResult mixture(std::span<const Ptr> selected) const;
     };
 
+    ESM4::AlchemyBench alchemySettings(const ESMStore& store);
     AlchemyKit availableAlchemy(World& world);
     bool createMixture(World& world, std::span<const Ptr> selected, std::string name, const ESM4::AlchemyResult& quote);
 }

@@ -1,5 +1,6 @@
 #include "magicitems.hpp"
 
+#include "alchemybench.hpp"
 #include "combatservice.hpp"
 #include "game.hpp"
 #include "oblivionactorstats.hpp"
@@ -42,11 +43,11 @@ namespace MWWorld
         bool harmful(const ESM4::SpellEffect& effect) { return ESM4::harmfulMagic(effect.mId); }
     }
 
-    std::optional<ESM4::SpellEffect> foodEffect(const ESMStore& store, const ESM4::Ingredient& ingredient)
+    static const ESM4::EffectSettingData* edibleEffect(
+        const ESMStore& store, const ESM4::Ingredient& ingredient)
     {
-        if ((ingredient.mFlags & ESM4::Rec_Deleted) || !ingredient.mScriptId.isZeroOrUnset()
-            || ingredient.mEffects.empty()
-            || ESM4::EffectProfile::itemFlags(ingredient.mEnchantment.flags) != ESM4::EffectProfile::ManualFood)
+        if ((ingredient.mFlags & (ESM4::Rec_Deleted | ESM4::Rec_Persistent)) || !ingredient.mScriptId.isZeroOrUnset()
+            || ingredient.mEffects.empty())
             return {};
         const auto key = store.get<ESM4::Ingredient>().findFormKey(ESM::RefId(ingredient.mId));
         if (!key)
@@ -55,40 +56,97 @@ namespace MWWorld
             winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR))
             return {};
 
-        auto effect = ingredient.mEffects.front();
+        const auto& effect = ingredient.mEffects.front();
         if (effect.mRange || effect.mArea || !ESM4::supportsTimedMagic(effect))
             return {};
         const auto* definition = oblivionWeaponEffect(store, effect.mId);
         if (!definition || !definition->mData || definition->mData->mAssociatedForm)
             return {};
-        // Other first effects (including Restore Fatigue and Drain
-        // Health) retain their existing saved ingredient ownership.
+        return &*definition->mData;
+    }
+
+    std::optional<ESM4::SpellEffect> foodEffect(const ESMStore& store, const ESM4::Ingredient& ingredient)
+    {
+        if (ESM4::EffectProfile::itemFlags(ingredient.mEnchantment.flags) != ESM4::EffectProfile::ManualFood)
+            return {};
+        const auto* data = edibleEffect(store, ingredient);
+        if (!data)
+            return {};
+        auto effect = ingredient.mEffects.front();
         switch (effect.mId)
         {
             case ESM::fourCC("CUDI"):
-                if (effect.mDuration || effect.mMagnitude || definition->mData->mFlags != ESM4::EffectProfile::Cure)
+                if (effect.mDuration || effect.mMagnitude || data->mFlags != ESM4::EffectProfile::Cure)
                     return {};
                 return effect;
+            case ESM::fourCC("REFA"):
+                // A zero EFIT duration on bread and several other foods
+                // rules out the older saved Restore Fatigue profile.
+                if (effect.mDuration || effect.mActorValue != ESM4::AV::Fatigue
+                    || !ESM4::EffectProfile::matchesRestoration(
+                        *data, ESM4::EffectProfile::RestoreResource, ESM4::AV::Fatigue))
+                    return {};
+                break;
             case ESM::fourCC("FOHE"):
             case ESM::fourCC("DTCT"):
             case ESM::fourCC("REHE"):
             case ESM::fourCC("RESP"):
-                if (effect.mActorValue != definition->mData->mAssociatedData)
+                if (effect.mActorValue != data->mAssociatedData)
                     return {};
                 break;
             case ESM::fourCC("REAT"):
-                if (!ESM4::AV::isAttribute(effect.mActorValue) || effect.mActorValue == ESM4::AV::Endurance)
+                if (!ESM4::AV::isAttribute(effect.mActorValue)
+                    || (effect.mActorValue == ESM4::AV::Endurance && effect.mDuration))
                     return {};
                 break;
             default: return {};
         }
-        if (!effect.mMagnitude)
+        if (!effect.mMagnitude && effect.mId != ESM::fourCC("REFA"))
             return {};
         // Eating uses the fixed food dose even at master Alchemy. The
         // authored magnitude and later effects belong to brewing.
         effect.mMagnitude = static_cast<unsigned>(ESM4::IngredientFatigueMagnitude);
         effect.mDuration = static_cast<unsigned>(ESM4::IngredientFatigueDuration);
         return effect;
+    }
+
+    static std::optional<ESM4::IngredientEffect> rawMaterial(
+        const ESMStore& store, const ESM4::Ingredient& ingredient)
+    {
+        namespace Profile = ESM4::EffectProfile;
+        const auto flags = Profile::itemFlags(ingredient.mEnchantment.flags);
+        if (flags != 0 && flags != Profile::ManualValue)
+            return {};
+        const auto* data = edibleEffect(store, ingredient);
+        if (!data || !(data->mFlags & Profile::AllowSelf))
+            return {};
+        const auto& first = ingredient.mEffects.front();
+        if (data->mFlags & Profile::StaticActorValue)
+        {
+            if (first.mActorValue != data->mAssociatedData)
+                return {};
+        }
+        else if (first.mId == ESM::fourCC("CUPO"))
+        {
+            if (data->mFlags != Profile::Cure || first.mMagnitude || first.mDuration || data->mAssociatedData)
+                return {};
+        }
+        else if (first.mId != ESM::fourCC("LGHT") && first.mId != ESM::fourCC("REAT")
+            && first.mId != ESM::fourCC("DGAT") && first.mId != ESM::fourCC("FOAT"))
+            return {};
+        return ESM4::IngredientEffect{ first.mId, first.mActorValue, data->mFlags, data->mBaseCost };
+    }
+
+    std::optional<ESM4::SpellEffect> rawIngredientEffect(
+        const ESMStore& store, const ESM4::Ingredient& ingredient, float alchemy, float luck)
+    {
+        const auto first = rawMaterial(store, ingredient);
+        if (!first)
+            return {};
+        auto bench = alchemySettings(store);
+        bench.mSkill = alchemy;
+        bench.mLuck = luck;
+        return ESM4::wortcraftEffect(bench, *first);
     }
 
     std::vector<ESM4::SpellEffect> mixtureEffects(
@@ -259,10 +317,23 @@ namespace MWWorld
         else if (effect.mOrigin == Origin::Ingredient)
         {
             if (const auto* ingredient = store.search<ESM4::Ingredient>(effect.mSource))
-                if (const auto dose = foodEffect(store, *ingredient); dose && dose->mId == effect.mCode
-                    && dose->mActorValue == effect.mActorValue && dose->mDuration == effect.mDuration
-                    && dose->mMagnitude == effect.mMagnitude)
+            {
+                if (const auto dose = foodEffect(store, *ingredient); dose && ESM4::matchesIngredientEffect(effect, *dose))
                     return;
+                // Alchemy and Luck can change after eating. Check the saved
+                // pair against every legal effective skill at consumption.
+                if (const auto first = rawMaterial(store, *ingredient); first && first->mCode == effect.mCode)
+                {
+                    auto bench = alchemySettings(store);
+                    for (int skill = 0; skill <= 100; ++skill)
+                    {
+                        bench.mSkill = static_cast<float>(skill);
+                        if (const auto dose = ESM4::wortcraftEffect(bench, *first);
+                            dose && ESM4::matchesIngredientEffect(effect, *dose))
+                            return;
+                    }
+                }
+            }
         }
         else if (const auto* enchantment = store.search<ESM4::Enchantment>(effect.mSource))
             effects = enchantment->mEffects;

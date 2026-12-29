@@ -28,19 +28,9 @@
 
 namespace MWWorld
 {
-    AlchemyKit availableAlchemy(World& world)
+    ESM4::AlchemyBench alchemySettings(const ESMStore& store)
     {
-        AlchemyKit kit;
-        auto* combat = MWMechanics::combatService(world);
-        if (!combat)
-            return kit;
-        const auto& store = world.getStore();
-        const auto player = world.getPlayerPtr();
-        auto& inventory = player.getClass().getInventoryStore(player);
-        auto& bench = kit.mBench;
-        bench.mSkill = combat->getPlayerValue(ESM4::AV::Alchemy);
-        bench.mLuck = combat->getPlayerValue(ESM4::AV::Luck);
-        bench.mThresholds = resolveOblivionFatigueSettings(store).mMastery.mMinimumSkill;
+        ESM4::AlchemyBench bench;
         const auto readSetting = [&](std::string_view name, float& field) {
             const auto id = store.findEsm4FormKey(name);
             const auto* record = id ? store.search<ESM4::GameSetting>(*id) : nullptr;
@@ -57,6 +47,23 @@ namespace MWWorld
         readSetting("fPotionT3AleMagMult", bench.mAlembicMagnitudeOnly);
         readSetting("fPotionT1CalDurMult", bench.mCalcinatorDuration);
         readSetting("fPotionT1RetDurMult", bench.mRetortDuration);
+        return bench;
+    }
+
+    AlchemyKit availableAlchemy(World& world)
+    {
+        AlchemyKit kit;
+        auto* combat = MWMechanics::combatService(world);
+        if (!combat)
+            return kit;
+        const auto& store = world.getStore();
+        const auto player = world.getPlayerPtr();
+        auto& inventory = player.getClass().getInventoryStore(player);
+        auto& bench = kit.mBench;
+        bench = alchemySettings(store);
+        bench.mSkill = combat->getPlayerValue(ESM4::AV::Alchemy);
+        bench.mLuck = combat->getPlayerValue(ESM4::AV::Luck);
+        bench.mThresholds = resolveOblivionFatigueSettings(store).mMastery.mMinimumSkill;
         std::map<unsigned, const ESM4::EffectSettingData*> definitions;
         const auto& settings = store.get<ESM4::EffectSetting>();
         for (const auto& setting : settings)

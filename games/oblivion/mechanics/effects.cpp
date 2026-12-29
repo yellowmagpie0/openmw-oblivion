@@ -260,8 +260,15 @@ namespace MWWorld
             : healthRestoration ? healthRestoration
             : ingredient ? resolveOblivionIngredientFatigue(store, *ingredient) : std::nullopt;
         const bool cureDisease = !profile && ingredient && ingredientCuresDisease(store, *ingredient);
-        const auto food = ingredient && !profile && !cureDisease ? foodEffect(store, *ingredient) : std::nullopt;
-        if (!profile && !cureDisease && !food) return false;
+        std::optional<ESM4::SpellEffect> dose;
+        if (ingredient && !profile && !cureDisease)
+        {
+            dose = foodEffect(store, *ingredient);
+            if (!dose)
+                dose = rawIngredientEffect(store, *ingredient, combat->getPlayerValue(ESM4::AV::Alchemy),
+                    combat->getPlayerValue(ESM4::AV::Luck));
+        }
+        if (!profile && !cureDisease && !dose) return false;
         const bool fatigueDamage = profile == ESM4::NoviceIngredientFatigueDamage;
         if ((healthDrain || fatigueDamage) && combat->getPlayerValue(ESM4::AV::ResistMagic) != 0.f)
             return false;
@@ -285,9 +292,9 @@ namespace MWWorld
         // All effect paths prepare the player before publication. Commit the
         // validated debit without callbacks before notifying observers.
         MWBase::Environment::get().getWorldModel()->registerPtr(item);
-        if (food)
+        if (dose)
         {
-            if (!applyPlayerMagic(*native, actor, *key, ESM4::MagicOrigin::Ingredient, { &*food, 1 }))
+            if (!applyPlayerMagic(*native, actor, *key, ESM4::MagicOrigin::Ingredient, { &*dose, 1 }))
                 return false;
         }
         else if (cureDisease)
@@ -318,8 +325,8 @@ namespace MWWorld
             Log(Debug::Info) << "M16 Alchemy ingredient use: ingredient=" << key->serialize();
         }
         Log(Debug::Info) << "TES4 ingredient consumed: ingredient=" << key->serialize()
-            << " magnitude=" << (food ? food->mMagnitude : profile ? profile->mMagnitude : 0.f)
-            << " duration=" << (food ? food->mDuration : profile ? profile->mDuration : 0.f);
+            << " magnitude=" << (dose ? dose->mMagnitude : profile ? profile->mMagnitude : 0.f)
+            << " duration=" << (dose ? dose->mDuration : profile ? profile->mDuration : 0.f);
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notifyConsumed();
         return true;

@@ -901,6 +901,111 @@ TEST(OblivionCombatMagicStore, EatingFoodAppliesOnlyTheFirstEffectAtTheSavedFood
     EXPECT_FALSE(MWWorld::foodEffect(fixture.mStore, changed));
 }
 
+TEST(OblivionCombatMagicStore, RawIngredientsResolveWinningFirstEffectAndValidateTheDoseAfterSkillChanges)
+{
+    using namespace ESM4;
+    const auto def = [](unsigned id, unsigned code, unsigned flags, float cost, unsigned field) {
+        return record(REC_MGEF, id, sub(ESM::fourCC("EDID"), bytes(code) + '\0')
+            + sub(ESM::fourCC("DATA"), bytes(flags) + bytes(cost) + bytes(field) + bytes(5u)
+                + bytes(-1) + std::string(44, '\0')));
+    };
+    const auto entry = [](unsigned code, unsigned field, unsigned amount = 15, unsigned duration = 0) {
+        return sub(ESM::fourCC("EFID"), bytes(code)) + sub(ESM::fourCC("EFIT"),
+            bytes(code) + bytes(amount) + bytes(0u) + bytes(duration) + bytes(0u) + bytes(field));
+    };
+    const auto item = [](unsigned id, std::string effects, unsigned flags = 1) {
+        return record(REC_INGR, id, sub(ESM::fourCC("ENIT"), bytes(1u) + bytes(flags)) + effects);
+    };
+    constexpr auto resist = ESM::fourCC("RSDI");
+    constexpr auto light = ESM::fourCC("LGHT");
+    constexpr auto eye = ESM::fourCC("NEYE");
+    constexpr auto restore = ESM::fourCC("REAT");
+    constexpr auto fortify = ESM::fourCC("FOAT");
+    constexpr auto fatigue = ESM::fourCC("REFA");
+    constexpr auto cure = ESM::fourCC("CUPO");
+    Fixture fixture;
+    fixture.load("oblivion.esm", {}, {
+        def(0x188f, resist, 0x100187a, .5f, AV::ResistDisease),
+        def(0x1882, light, 0x80001872, .051f, 0),
+        def(0x1885, eye, 0x1001912, 22.f, AV::NightEyeBonus),
+        def(0x1889, restore, 0x100870, 38.f, 0),
+        def(0x1875, fortify, 0x101c72, .6f, 0),
+        def(0x188b, fatigue, 0x1000870, 2.f, AV::Fatigue),
+        def(0x1862, cure, 0x9f0, 600.f, 0),
+        item(0xa7933, entry(resist, AV::ResistDisease) + entry(light, AV::Health), 0x401),
+        item(0xa792c, entry(light, AV::Health)),
+        item(0x33672, entry(eye, AV::NightEyeBonus, 0, 15)),
+        item(0x7d04e, entry(restore, AV::Intelligence)),
+        item(0x2ee72, entry(fortify, AV::Personality, 15, 1)),
+        item(0x23d89, entry(fatigue, AV::Fatigue), 3),
+        item(0x44e62, entry(cure, AV::Health, 0)) });
+    const auto key = [](unsigned id) { return ESM::FormKey::content("oblivion.esm", id); };
+    const auto check = [&](unsigned id, float skill, unsigned amount, unsigned field) {
+        SCOPED_TRACE(id);
+        const auto* source = fixture.mStore.search<Ingredient>(key(id));
+        ASSERT_NE(source, nullptr);
+        const auto dose = MWWorld::rawIngredientEffect(fixture.mStore, *source, skill, 50);
+        ASSERT_TRUE(dose);
+        EXPECT_FALSE(MWWorld::foodEffect(fixture.mStore, *source));
+        RuntimeActorValues actor;
+        actor.mActor = ESM::FormKey::dynamic("player", 1);
+        actor.mOwner = ActorValueOwner::Player;
+        ASSERT_TRUE(applyTimedMagic(actor, key(id), MagicOrigin::Ingredient, { &*dose, 1 }));
+        ASSERT_EQ(actor.mTimedMagic.size(), 1u);
+        auto saved = actor.mTimedMagic.front();
+        EXPECT_EQ(saved.mCode, source->mEffects.front().mId);
+        EXPECT_EQ(saved.mMagnitude, amount);
+        EXPECT_EQ(saved.mActorValue, field);
+        EXPECT_NO_THROW(MWWorld::validatePlayerMagic(fixture.mStore, saved, nullptr));
+        ++saved.mActorValue;
+        EXPECT_THROW(MWWorld::validatePlayerMagic(fixture.mStore, saved, nullptr), std::invalid_argument);
+        --saved.mActorValue;
+        saved.mDuration += 300;
+        EXPECT_THROW(MWWorld::validatePlayerMagic(fixture.mStore, saved, nullptr), std::invalid_argument);
+        saved.mDuration -= 300;
+        saved.mMagnitude += 1;
+        EXPECT_THROW(MWWorld::validatePlayerMagic(fixture.mStore, saved, nullptr), std::invalid_argument);
+    };
+    check(0xa7933, 5, 2, AV::ResistDisease);
+    check(0xa7933, 100, 8, AV::ResistDisease);
+    check(0xa792c, 100, 21, 0);
+    check(0x33672, 100, 1, AV::NightEyeBonus);
+    check(0x7d04e, 5, 0, AV::Intelligence);
+    check(0x2ee72, 25, 4, AV::Personality);
+    const auto* bread = fixture.mStore.search<Ingredient>(key(0x23d89));
+    ASSERT_TRUE(bread);
+    EXPECT_FALSE(MWWorld::rawIngredientEffect(fixture.mStore, *bread, 100, 50));
+    const auto food = MWWorld::foodEffect(fixture.mStore, *bread);
+    ASSERT_TRUE(food);
+    EXPECT_EQ(food->mMagnitude, 5);
+    EXPECT_EQ(food->mDuration, 1);
+    const auto* tooth = fixture.mStore.search<Ingredient>(key(0x44e62));
+    ASSERT_TRUE(tooth);
+    const auto instant = MWWorld::rawIngredientEffect(fixture.mStore, *tooth, 5, 50);
+    ASSERT_TRUE(instant);
+    EXPECT_EQ(instant->mId, cure);
+    EXPECT_EQ(instant->mDuration, 0);
+
+    const auto* seeds = fixture.mStore.search<Ingredient>(key(0xa7933));
+    ASSERT_TRUE(seeds);
+    auto wrong = *seeds;
+    const auto rejects = [&] { return !MWWorld::rawIngredientEffect(fixture.mStore, wrong, 100, 50); };
+    wrong.mFlags |= Rec_Persistent;
+    EXPECT_TRUE(rejects());
+    wrong = *seeds;
+    wrong.mScriptId = ESM::FormId{ 0x900, 1 };
+    EXPECT_TRUE(rejects());
+    wrong = *seeds;
+    wrong.mEffects.front().mActorValue = AV::Strength;
+    EXPECT_TRUE(rejects());
+    wrong = *seeds;
+    wrong.mEffects.front().mRange = SpellEffect::Touch;
+    EXPECT_TRUE(rejects());
+    wrong = *seeds;
+    fixture.load("patch.esp", { "oblivion.esm" }, { record(REC_MGEF, 0x188f, {}, true) });
+    EXPECT_TRUE(rejects());
+}
+
 TEST(OblivionMagicContent, IngredientUseAdmitsOnlyFirstRestoreFatigueAndRechecksWinningContent)
 {
     Fixture fixture;
