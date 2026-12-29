@@ -1246,11 +1246,12 @@ class OblivionUiReplayTest(unittest.TestCase):
                         left, top, right, bottom = shot["wait_for_change"]["box"]
                         self.assertEqual(left + right, width)
                         self.assertTrue(0 < top < bottom < height)
-                    self.assertEqual(screens[1:16] if resume else screens[1:6],
+                    self.assertEqual(screens[1:18] if resume else screens[1:6],
                                      ["title.png", "title-new.png", "title-continue.png", "title-load.png",
                                       "title-load-confirm.png", "title-load-cancel.png", "delete-confirm.png",
                                       "title-options.png", "title-outside.png", "title-gameplay.png", "title-back.png",
-                                      "credits.png", "credits-page.png", "return-title.png", "continue.png"]
+                                      "credits.png", "credits-page.png", "return-title.png", "title-exit.png",
+                                      "title-stay.png", "continue.png"]
                                      if resume else ["title.png", "empty-load-focus.png", "empty-load.png",
                                                      "empty-load-again.png", "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)

@@ -183,6 +183,12 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
         key("Escape")
         snap("return-title", 1.5)
+        click(width / zoom / 2 + 420, 760)
+        snap("title-exit")
+        key("Down")
+        key("Return")
+        snap("title-stay")
+        click(width / zoom / 2 - 407, 760)
     else:
         # With no saves the stock PC title begins on New, then Load.
         # The empty row must survive both activation and deletion.
@@ -197,7 +203,7 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("empty-load-again")
         key("Escape")
         delay(.45)
-    key("Return")
+        key("Return")
     snap("continue" if resume else "new")
     key("Return")
     if resume:
@@ -3363,6 +3369,8 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         different("title", "credits", (-450, 216, 450, 742), True)
         different("credits", "credits-page", (-360, 215, 360, 730), True)
         parchment("return-title", center, 0.45, centered=True)
+        different("return-title", "title-exit", (-300, 382, 300, 565), True)
+        different("title-exit", "title-stay", (-300, 382, 300, 565), True)
         for name in ("save", "load", "title-load", "title-load-cancel"):
             parchment(name, (-400, 250, -70, 690), 0.56, centered=True)
             prompt = "delete-confirm" if name == "title-load-cancel" else name + "-confirm"
