@@ -92,6 +92,7 @@ def build_continue(name: str) -> dict:
     bars = [36, 641, 130, 674]
     book = [38, 133, 420, 485]
     prompt = [365, 258, 914, 450]
+    pause_heading = [549, 210, 735, 296]
     # Place the flag off the player arrow. Navigate the three-choice prompt
     # in button order and remove the flag before saving the character again.
     marker = [
@@ -118,9 +119,13 @@ def build_continue(name: str) -> dict:
         {"type": "mouse_move_absolute", "x": 414, "y": 369}, sleep(.5),
         press("Shift_L"), sleep(.4), {"type": "mouse_click"}, sleep(.4), release("Shift_L"),
         changed("travel", "destination", prompt, 30),
-        key("Escape"), sleep(.75), changed("declined", "travel", prompt, 30),
+        # Escape puts Pause above the question. Returning keeps the
+        # request pending until the player chooses No.
+        key("Escape"), sleep(.75), changed("paused-travel", "travel", pause_heading, 43),
+        key("Return"), sleep(.75), changed("resumed-travel", "paused-travel", pause_heading, 43),
+        key("Down"), sleep(.4), key("Return"), sleep(.75), changed("declined", "resumed-travel", prompt, 30),
         key("Return"), sleep(.75), changed("travel-key", "declined", prompt, 30),
-        key("Escape"), sleep(.75), changed("cancelled", "travel-key", prompt, 30),
+        key("Down"), sleep(.4), key("Return"), sleep(.75), changed("cancelled", "travel-key", prompt, 30),
         key("Tab"), sleep(.75), changed("world", "cancelled", bars, 24),
         key("j"), sleep(2), changed("journal", "world", book, 24),
         key("Tab"), sleep(.75), changed("closed", "journal", bars, 24),
@@ -299,7 +304,8 @@ def run_continue(out: Path, source: Path, identity: dict, observer: Path, variab
             selections[frame] = inspect_map_selection(image, local=frame == "door")
     # The pointer and keyboard must ask the same question. When dismissed,
     # the pointer's label may disappear but the viewport must stay put.
-    for first, second in (("travel", "travel-key"), ("destination", "declined"), ("destination", "cancelled")):
+    for first, second in (("travel", "resumed-travel"), ("travel", "travel-key"),
+                          ("destination", "declined"), ("destination", "cancelled")):
         delta = oblivion_compat._frame_difference(folder / f"{first}.png", folder / f"{second}.png",
                                                  [90, 238, 819, 500])
         if delta > 8:

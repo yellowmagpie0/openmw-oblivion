@@ -808,7 +808,8 @@ print = oldPrint
                 ("move-marker", "marked", "Down"), ("unmarked", "move-marker", "Page_Down"),
                 ("door", "unmarked", "Right"), ("province", "door", "Page_Down"),
                 ("destination", "province", None), ("travel", "destination", "Escape"),
-                ("declined", "travel", "Return"), ("travel-key", "declined", "Escape"),
+                ("paused-travel", "travel", "Return"), ("resumed-travel", "paused-travel", "Down"),
+                ("declined", "resumed-travel", "Return"), ("travel-key", "declined", "Down"),
                 ("cancelled", "travel-key", "Tab"), ("world", "cancelled", "j"),
                 ("journal", "world", "Tab"), ("closed", "journal", "F5")):
             i, shot = captures[current + ".png"]
@@ -821,6 +822,9 @@ print = oldPrint
                 self.assertEqual(actions[i + 1], {"type": "mouse_move_absolute", "x": x, "y": y})
             else:
                 self.assertEqual(actions[i + 1]["value"], following)
+        for name in ("resumed-travel", "travel-key"):
+            i, _ = captures[name + ".png"]
+            self.assertEqual(actions[i + 3], course.key("Return"))
 
     def test_exit_requires_a_living_player_with_all_story_stages_and_saved_appearance(self):
         state = {
