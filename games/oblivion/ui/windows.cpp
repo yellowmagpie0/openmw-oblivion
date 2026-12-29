@@ -456,9 +456,7 @@ namespace Oblivion
         const auto added = Ui::textSetting(store, "sAddItemtoSpellList");
         if (added.empty())
             return;
-        std::string icon;
-        if (!spell.mEffects.empty())
-            icon = noticeIcon(VFS::Path::Normalized(Ui::effectIcon(store, spell.mEffects.front().mId)));
+        auto icon = noticeIcon(VFS::Path::Normalized(Ui::spellIcon(store, spell.mEffects)));
         windows->queueHudNotice(std::format("{} {}", spell.mFullName, added), std::move(icon));
     }
 

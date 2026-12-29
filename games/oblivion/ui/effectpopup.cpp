@@ -152,6 +152,26 @@ namespace Oblivion::Ui
         return {};
     }
 
+    std::string spellIcon(const MWWorld::ESMStore& store, std::span<const ESM4::SpellEffect> effects)
+    {
+        // The icon follows the most expensive effect before applying
+        // player skill. The popup keeps the record's original order.
+        std::string icon;
+        float highest = -1;
+        for (const auto& effect : effects)
+        {
+            const float cost = effects.size() == 1 ? 0 : MWWorld::oblivionMagicItemBaseCost(store, { &effect, 1 }, -1);
+            if (!icon.empty() && cost <= highest)
+                continue;
+            if (auto path = effectIcon(store, effect.mId); !path.empty())
+            {
+                highest = cost;
+                icon = std::move(path);
+            }
+        }
+        return icon;
+    }
+
     std::string effectIcon(const MWWorld::ESMStore& store, std::uint32_t code)
     {
         const auto& definitions = store.get<ESM4::EffectSetting>();
@@ -324,6 +344,13 @@ namespace Oblivion::Ui
         hide();
     }
 
+    std::string EffectPopup::icon(std::string_view path) const
+    {
+        if (path.empty())
+            return {};
+        return std::string(Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(path), mVfs).value());
+    }
+
     std::vector<EffectLine> EffectPopup::describe(
         std::span<const ESM4::SpellEffect> effects, Details details) const
     {
@@ -347,8 +374,7 @@ namespace Oblivion::Ui
                 if (strike && !effect.mScriptEffect && !mLabels.mOn.empty())
                     if (auto label = RecordLabels{ records }.book(0x8dcca, "strike"); !label.empty())
                         line.mText += " " + mLabels.mOn + " " + label;
-                if (const auto icon = effectIcon(records, effect.mId); !icon.empty())
-                    line.mIcon = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(icon), mVfs).value();
+                line.mIcon = icon(effectIcon(records, effect.mId));
                 break;
             }
             if (!line.mText.empty())

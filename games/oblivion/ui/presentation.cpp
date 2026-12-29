@@ -462,7 +462,7 @@ namespace Oblivion
                 if (const auto* spell = store.get<ESM::Spell>().search(id))
                     result.mName = spell->mName;
             if (const auto effects = Ui::effectsForRecord(store, id); !effects.empty())
-                result.mIcon = Ui::effectIcon(store, effects.front().mId);
+                result.mIcon = Ui::spellIcon(store, effects);
             return result;
         }
 

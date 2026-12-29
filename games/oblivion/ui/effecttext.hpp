@@ -18,6 +18,8 @@ namespace MWWorld { class ESMStore; }
 
 namespace Oblivion::Ui
 {
+    std::string spellIcon(const MWWorld::ESMStore& store, std::span<const ESM4::SpellEffect> effects);
+
     inline unsigned effectDisplayFlags(const ESM4::EffectSetting& setting)
     {
         // Some units are fixed by the effect type. For example, the master

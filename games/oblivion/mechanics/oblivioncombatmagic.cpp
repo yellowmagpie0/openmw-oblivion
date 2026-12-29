@@ -369,6 +369,7 @@ namespace MWWorld
     {
         OblivionSpellPresentation result;
         if (!spell.mData || (spell.mFlags & ESM4::Rec_Deleted)) return result;
+        result.mIcon = Oblivion::Ui::spellIcon(store, spell.mEffects);
         std::vector<const ESM4::GameSetting*> settings;
         std::set<ESM::FormId> seenSettings;
         for (const auto& record : store.get<ESM4::GameSetting>())
@@ -398,13 +399,6 @@ namespace MWWorld
                 knownCost = false;
                 continue;
             }
-            if (result.mIcon.empty())
-                for (const auto& sub : definition->mSubRecords)
-                    if (sub.mType == ESM::fourCC("ICON") && !sub.mData.empty())
-                    {
-                        result.mIcon.assign(reinterpret_cast<const char*>(sub.mData.data()), sub.mData.size());
-                        if (const auto end = result.mIcon.find('\0'); end != std::string::npos) result.mIcon.resize(end);
-                    }
             if (const auto line = labels.describe(store, *definition, effect, true); !line.empty())
             {
                 if (description.tellp() > 0)

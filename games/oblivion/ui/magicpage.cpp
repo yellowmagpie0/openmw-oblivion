@@ -164,6 +164,8 @@ namespace Oblivion::Ui
                         continue;
                     row.mTab = mTab == 1 && !effects.empty() ? 4 - static_cast<int>(effects.front().mRange) : mTab;
                     row.mEffects = mPopup.describe(effects, EffectPopup::Details::Spell);
+                    if (row.mItemIcon.empty() && effects.size() > 1)
+                        row.mItemIcon = mPopup.icon(spellIcon(world.getStore(), effects));
                     mEntries.push_back(std::move(row));
                 }
             }

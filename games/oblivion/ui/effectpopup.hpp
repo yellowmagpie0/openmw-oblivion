@@ -40,6 +40,7 @@ namespace Oblivion::Ui
 
     public:
         EffectPopup(MyGUI::Widget& parent, MWGui::MenuFactory menus);
+        std::string icon(std::string_view path) const;
         const std::string& pointsUnit(int amount) const { return mLabels.mPoints[amount != 1]; }
         enum class Details { Effect, Name, Spell, Strike, Sigil };
         std::vector<EffectLine> describe(

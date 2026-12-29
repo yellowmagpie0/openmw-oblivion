@@ -295,6 +295,36 @@ TEST(OblivionCombatMagicStore, DescribesLegacyPoisonAndMixedPotionsWithTheLoaded
         "Harm 1 point for 5 seconds on Drinker\nRestore Health 3 points on Drinker");
 }
 
+TEST(OblivionCombatMagicStore, HuntersSightUsesDetectLifeForItsIconAndNightEyeFirstInThePopup)
+{
+    Fixture fixture;
+    const std::string eye = "Magic\\illusion_icons\\night_eye_illusion.dds";
+    const std::string detect = "Magic\\mysticism_icons\\detect_life_mysticism.dds";
+    const auto definition = [](std::uint32_t id, const std::string& code, const std::string& name,
+                                const std::string& icon, std::uint32_t flags, float cost, unsigned value, unsigned school) {
+        return record(ESM4::REC_MGEF, id,
+            sub(ESM::fourCC("EDID"), code + '\0') + sub(ESM::fourCC("FULL"), name + '\0')
+            + sub(ESM::fourCC("ICON"), icon + '\0')
+            + sub(ESM::fourCC("DATA"), bytes(flags) + bytes(cost) + bytes(value) + bytes(school)
+                + bytes(-1) + std::string(44, '\0')));
+    };
+    fixture.load("oblivion.esm", {}, {
+        definition(0x1885, "NEYE", "Night-Eye", eye, 0x01001912, 22.f, 41, 3),
+        definition(0x1871, "DTCT", "Detect Life", detect, 0x81001812, .08f, 58, 4),
+        floatSetting(0xcd320, "fMagicCostScale", 1.28f) });
+    ESM4::Spell spell;
+    spell.mData = ESM4::SpellData{ESM4::SpellData::LesserPower, 5, 4};
+    spell.mEffects = { { ESM::fourCC("NEYE"), 0, 0, 30, ESM4::SpellEffect::Self, 41, {} },
+        { ESM::fourCC("DTCT"), 100, 0, 30, ESM4::SpellEffect::Self, 58, {} } };
+    const auto shown = MWWorld::describeOblivionSpell(fixture.mStore, spell, {5, 5, 5, 5, 100, 5}, 50);
+    EXPECT_EQ(shown.mIcon, detect);
+    EXPECT_LT(shown.mDescription.find("Night-Eye"), shown.mDescription.find("Detect Life"));
+    EXPECT_NE(shown.mDescription.find("Detect Life"), std::string::npos);
+    EXPECT_EQ(Oblivion::Ui::spellIcon(fixture.mStore, {}), "");
+    fixture.load("patch.esp", {"oblivion.esm"}, {floatSetting(0xcd320, "fMagicCostScale", 1.f)});
+    EXPECT_EQ(Oblivion::Ui::spellIcon(fixture.mStore, spell.mEffects), eye);
+}
+
 TEST(OblivionCombatMagicStore, DisplaysTutorialHealingWithWinningNativeCostSettings)
 {
     Fixture fixture;

@@ -1,5 +1,6 @@
 #include <components/esm4/weapontype.hpp>
 #include <components/esm4/effectprofiles.hpp>
+#include <components/esm4/loadgmst.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include "oblivioncombatdata.hpp"
 
@@ -9,6 +10,7 @@
 #include <games/oblivion/rules/weaponenchantment.hpp>
 #include <games/oblivion/rules/magicapplication.hpp>
 
+#include <array>
 #include <cmath>
 #include <limits>
 #include <set>
@@ -48,6 +50,38 @@ namespace MWWorld
                 bool(flags & ESM4::EffectProfile::SkipAutoCost) });
         }
         return ESM4::weaponEnchantmentCost({}, costs, ESM4::buildWeaponEnchantmentCostSettings(settings));
+    }
+
+    namespace
+    {
+        std::vector<const ESM4::GameSetting*> magicCostSettings(const ESMStore& store)
+        {
+            constexpr std::array names{ "fMagicAreaBaseCostMult", "fMagicDurMagBaseCostMult",
+                "fMagicCostScale", "fMagicRangeTargetCostMult" };
+            std::vector<const ESM4::GameSetting*> settings;
+            for (const auto* name : names)
+                if (const auto key = store.findEsm4FormKey(name))
+                    if (const auto* setting = store.search<ESM4::GameSetting>(*key))
+                        settings.push_back(setting);
+            return settings;
+        }
+    }
+
+    float oblivionMagicItemBaseCost(
+        const ESMStore& store, std::span<const ESM4::SpellEffect> effects, float fallback)
+    {
+        try
+        {
+            return oblivionMagicItemCost(store, effects, magicCostSettings(store)).value_or(fallback);
+        }
+        catch (const std::invalid_argument&)
+        {
+            return fallback;
+        }
+        catch (const std::overflow_error&)
+        {
+            return fallback;
+        }
     }
 
     std::optional<float> oblivionWeaponEnchantmentCost(const ESMStore& store, const ESM4::Enchantment& enchantment,

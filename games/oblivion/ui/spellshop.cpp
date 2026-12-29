@@ -33,6 +33,7 @@ namespace Oblivion::Ui
                 MWWorld::SpellOffer mOffer;
                 std::string mName;
                 std::string mCost;
+                std::string mIcon;
                 std::vector<EffectLine> mEffects;
             };
 
@@ -62,7 +63,7 @@ namespace Oblivion::Ui
                     const auto info = MWWorld::describeOblivionPlayerSpell(world(), spell);
                     mEntries.push_back({ offer, spell.mFullName,
                         info.mCost ? std::format("{:.0f}", std::floor(*info.mCost)) : std::to_string(spell.mData->mCost),
-                        mPopup.describe(spell.mEffects, EffectPopup::Details::Spell) });
+                        mPopup.icon(info.mIcon), mPopup.describe(spell.mEffects, EffectPopup::Details::Spell) });
                 }
                 std::ranges::stable_sort(mEntries, [](const Entry& a, const Entry& b) {
                     return Misc::StringUtils::ciLess(a.mName, b.mName);
@@ -74,7 +75,7 @@ namespace Oblivion::Ui
             void display(int index, const std::string& tile, MyGUI::Button*) override
             {
                 const auto& entry = mEntries[index];
-                mView->set(tile, "user1", entry.mEffects.empty() ? "" : entry.mEffects.front().mIcon);
+                mView->set(tile, "user1", entry.mIcon);
                 mView->set(tile, "user3", entry.mName);
                 mView->set(tile, "user5", entry.mCost);
                 mView->set(tile, "user9", entry.mOffer.mPrice);

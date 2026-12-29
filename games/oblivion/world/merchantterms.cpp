@@ -25,9 +25,7 @@
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 
 #include <algorithm>
-#include <array>
 #include <limits>
-#include <stdexcept>
 
 namespace MWWorld
 {
@@ -47,34 +45,6 @@ namespace MWWorld
             return bonus;
         }
 
-        std::vector<const ESM4::GameSetting*> costSettings(const ESMStore& store)
-        {
-            constexpr std::array names{ "fMagicAreaBaseCostMult", "fMagicDurMagBaseCostMult",
-                "fMagicCostScale", "fMagicRangeTargetCostMult" };
-            std::vector<const ESM4::GameSetting*> settings;
-            for (const auto* name : names)
-                if (const auto key = store.findEsm4FormKey(name))
-                    if (const auto* setting = store.search<ESM4::GameSetting>(*key))
-                        settings.push_back(setting);
-            return settings;
-        }
-
-        float autoCost(const ESMStore& store, std::span<const ESM4::SpellEffect> effects, float fallback)
-        {
-            try
-            {
-                return oblivionMagicItemCost(store, effects, costSettings(store)).value_or(fallback);
-            }
-            catch (const std::invalid_argument&)
-            {
-                return fallback;
-            }
-            catch (const std::overflow_error&)
-            {
-                return fallback;
-            }
-        }
-
         float strikeCost(const ESMStore& store, const ESM::FormId& id, bool staff)
         {
             const auto* enchantment = store.get<ESM4::Enchantment>().search(id);
@@ -83,7 +53,7 @@ namespace MWWorld
             const auto& data = *enchantment->mData;
             if (staff || data.mFlags || data.mType != static_cast<unsigned>(OblivionEnchantmentType::Weapon))
                 return data.mCost;
-            return autoCost(store, enchantment->mEffects, data.mCost);
+            return oblivionMagicItemBaseCost(store, enchantment->mEffects, data.mCost);
         }
     }
 
@@ -102,7 +72,7 @@ namespace MWWorld
             if (potion->mEffects.empty()
                 || (ESM4::EffectProfile::itemFlags(potion->mItem.flags) & ESM4::EffectProfile::ManualValue))
                 return base;
-            return ESM4::magicItemValue(0, autoCost(store, potion->mEffects, base));
+            return ESM4::magicItemValue(0, oblivionMagicItemBaseCost(store, potion->mEffects, base));
         }
         if (const auto* weapon = store.get<ESM4::Weapon>().search(native))
         {

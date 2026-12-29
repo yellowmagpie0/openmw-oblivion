@@ -37,6 +37,10 @@ namespace MWWorld
     const ESM4::EffectSetting* oblivionWeaponEffect(const ESMStore& store, std::uint32_t code);
     std::optional<float> oblivionMagicItemCost(const ESMStore& store, std::span<const ESM4::SpellEffect> effects,
         std::span<const ESM4::GameSetting* const> settings);
+    // Unadjusted cost using the winning content settings. Unpriced or
+    // invalid effects use the caller's display or valuation fallback.
+    float oblivionMagicItemBaseCost(
+        const ESMStore& store, std::span<const ESM4::SpellEffect> effects, float fallback);
     std::optional<float> oblivionWeaponEnchantmentCost(const ESMStore& store, const ESM4::Enchantment& enchantment,
         std::span<const ESM4::GameSetting* const> settings);
 
