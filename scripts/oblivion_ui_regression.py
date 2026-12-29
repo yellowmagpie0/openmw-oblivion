@@ -790,6 +790,43 @@ def build_consumption_scenario(profile: str) -> dict:
     return run
 
 
+def build_scripted_food_scenario(profile: str) -> dict:
+    """Compare a blank effect, a start event and a delayed ability from the installed master."""
+    run, key, capture, _ = _inventory_session(profile, "scripted-food")
+    run["timeout_seconds"] = 900
+    _supply_items(run, key, ["player.additem 13186 3", "player.additem 918f0 4", "player.additem 26b08 4"])
+    actions = run["actions"]
+    key("F2", 1.5)
+    for _ in range(3):
+        key("Right")
+    for move, form, frame in (("End", "026b08", "rat"), ("Home", "013186", "felldew"),
+                              ("Down", "0918f0", "apple")):
+        key(move)
+        capture(frame + "-before", "magicpopupmenu")
+        key("Return")
+        actions.append(_require_log(r"TES4 ingredient consumed: ingredient=content:oblivion\.esm:" + form))
+        capture(frame, "inventorymenu")
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("first", "magicmenu")
+    key("End")
+    capture("last", "magicpopupmenu")
+    # Save before the one-second dose expires. A loaded finish event
+    # should replace the script icon with Damage Health exactly once.
+    key("Tab", .2)
+    key("F5", .2)
+    actions.extend([_require_log("'Quicksave' is saved"), {"type": "sleep", "seconds": 1.5},
+                    {"type": "key", "value": "F9"}, _require_log(HUD, fresh=True),
+                    _require_log(r"'Quicksave' is saved(?s:.*?)Loading saved game 'Quicksave'(?s:.*?)ObScript: addspell "
+                                 r"actor=dynamic:player:\w+ spell=content:oblivion\.esm:009617")])
+    key("F3", 1.5)
+    key("Left")
+    key("Home")
+    capture("damage", "magicmenu")
+    return run
+
+
 def build_wortcraft_scenario(profile: str) -> dict:
     """Eat raw ingredients in the prison, lower Alchemy and reload the saved doses."""
     run, key, capture, _ = _inventory_session(profile, "wortcraft")
@@ -1937,6 +1974,57 @@ def inspect_wortcraft(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_scripted_food_save(log: str, state: dict) -> None:
+    base = "content:oblivion.esm:"
+    player, = (actor["actor"] for actor in state["native_actor_values"] if actor["actor"].startswith("dynamic:player:"))
+    inventory = state["player"]["inventory"]
+    for form, count in (("013186", 2), ("0918f0", 3), ("026b08", 3)):
+        if sum(item["count"] for item in inventory if item["base"] == base + form) != count:
+            raise ValueError(f"Wrong remaining scripted ingredient count for {form}")
+    timers = [script["timed_effect"] for script in state["script_instances"] if "timed_effect" in script
+              and script["timed_effect"]["source"] in {base + form for form in ("013186", "0918f0", "026b08")}]
+    if sorted(t["source"] for t in timers) != [base + "013186", base + "0918f0"] or any(
+            t.get("caster") != player or not 0 < t["remaining_seconds"] < 1 for t in timers):
+        raise ValueError(f"Expected two player-owned ingredient timers {timers}")
+    _, written, since_save = log.partition("'Quicksave' is saved")
+    _, loaded, after = since_save.partition("Loading saved game 'Quicksave'")
+    finish = "event=scripteffectfinish unit=" + base + "0c4319"
+    grant = "ObScript: addspell actor=" + player + " spell=" + base + "009617"
+    if (not written or not loaded or after.count(finish) != 1 or after.count(grant) != 1
+            or after.index(grant) < after.index(finish)):
+        raise ValueError("Expected one Poisoned Apple finish and one ability grant after loading")
+
+
+def inspect_scripted_food(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_scripted_food_save((folder / "process.log").read_text(errors="replace"), load_save(path))
+    crop = _screen_crop(folder, profile)
+    results = _check_effect_icons(crop, profile, (("rat", 0), ("damage", 1)))
+    # A partial stack stays under the same cursor. Compare the focused
+    # popup with itself before the dose and with that row out of focus.
+    for frame, y, other in (("rat", 427, "felldew"), ("felldew", 269, "rat"), ("apple", 348, "rat")):
+        box = (784, y - 21, 896, y + 21)
+        popup = crop(frame, box)
+        change = _difference(popup, crop(frame + "-before", box))
+        contrast = _difference(popup, crop(other, box))
+        if change > 10 or contrast < 30:
+            raise ValueError(f"Lost {frame} tooltip after eating ({change=}, {contrast=})")
+        results[f"{frame}-popup"] = [round(change, 2), round(contrast, 2)]
+    width, height, _ = PROFILES[profile]
+    right = width / min(width / 1280, height / 960)
+    # The purple script icon has a muted center. Measure the full icon
+    # against the same spot in the prison with no running effects.
+    for frame, count in (("felldew", 1), ("apple", 2)):
+        for i in range(3):
+            x = right - 95 - 75 * i
+            box = (x - 30, 60, x + 30, 120)
+            delta = round(_difference(crop("rat", box), crop(frame, box)), 2)
+            if (delta > 10) != (i < count):
+                raise ValueError(f"Unexpected script icon {i} in {frame} ({delta})")
+            results[f"{frame}-icon-{i}"] = delta
+    return results
+
+
 def check_tome_save(log: str, state: dict) -> None:
     plugin = "content:dlcspelltomes.esp:"
     spell = plugin + "00120b"
@@ -2621,6 +2709,8 @@ def main() -> int:
                 visit("consumption", build_consumption_scenario(name), inspect_consumption)
                 print(f"Running {name} raw ingredients and saved Alchemy effects", flush=True)
                 visit("wortcraft", build_wortcraft_scenario(name), inspect_wortcraft)
+                print(f"Running {name} scripted ingredients and delayed ability", flush=True)
+                visit("scripted-food", build_scripted_food_scenario(name), inspect_scripted_food)
             if args.service_actions:
                 print(f"Running {name} merchant and training dialogue", flush=True)
                 visit("services", build_service_scenario(name), inspect_services)

@@ -90,6 +90,45 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check([ring, meat], invalid)
 
+    def test_scripted_food_replay_loads_a_pending_finish_event(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_scripted_food_scenario(profile)["actions"]
+            self.assertEqual([a["value"] for a in actions if a.get("value") in ("F5", "F9")], ["F5", "F9"])
+            self.assertEqual(sum("ingredient consumed" in a.get("pattern", "") for a in actions), 3)
+            self.assertTrue(any("009617" in a.get("pattern", "") for a in actions))
+            self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"],
+                             [name + ".png" for name in ("rat-before", "rat", "felldew-before", "felldew",
+                                                          "apple-before", "apple", "first", "last", "damage")])
+
+    def test_scripted_food_save_requires_two_timers_and_one_delayed_grant(self):
+        base = "content:oblivion.esm:"
+        player = "dynamic:player:0000000000000001"
+        counts = {"013186": 2, "0918f0": 3, "026b08": 3}
+        items = [{"base": base + form, "count": n} for form, n in counts.items()]
+        effects = [{"timed_effect": {"source": base + form, "caster": player, "remaining_seconds": .75}}
+                   for form in ("013186", "0918f0")]
+        state = {"native_actor_values": [{"actor": player}], "player": {"inventory": items},
+                 "script_instances": effects}
+        loaded = "Loading saved game 'Quicksave'\n"
+        finish = f"event=scripteffectfinish unit={base}0c4319\n"
+        grant = f"ObScript: addspell actor={player} spell={base}009617\n"
+        before = loaded + "'Quicksave' is saved\n" + finish + grant
+        log = before + loaded + finish + grant
+        ui.check_scripted_food_save(log, state)
+        for wrong in (log + grant, log + finish, before + loaded + grant + finish, before + loaded,
+                      loaded + finish + grant):
+            with self.assertRaises(ValueError):
+                ui.check_scripted_food_save(wrong, state)
+        for field, value in (("remaining_seconds", 15), ("caster", ""), ("source", base + "026b08")):
+            dose = effects[1]["timed_effect"]
+            old, dose[field] = dose[field], value
+            with self.assertRaises(ValueError):
+                ui.check_scripted_food_save(log, state)
+            dose[field] = old
+        items[2]["count"] += 1
+        with self.assertRaises(ValueError):
+            ui.check_scripted_food_save(log, state)
+
     def test_wortcraft_replay_checks_each_dose_and_restores_the_sources(self):
         for profile in ui.PROFILES:
             run = ui.build_wortcraft_scenario(profile)
