@@ -11,6 +11,7 @@
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <apps/openmw/mwrender/camera.hpp>
 #include <apps/openmw/mwrender/renderingmanager.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -88,6 +89,10 @@ namespace Oblivion
     {
         bool canActivate(MWWorld::World& world, const MWWorld::Ptr& player, const MWWorld::Ptr& toActivate)
         {
+            // The action already owns the sleeper until the feeding track
+            // ends. Repeated activation must not bring back the choices.
+            if (MWRender::OblivionNpcAnimation::vampireFeedProgress(world))
+                return false;
             // The horse is below the mounted camera and usually outside the
             // activation ray. Consume Activate before dispatching a target.
             if (auto* ai = MWMechanics::packageService(world))

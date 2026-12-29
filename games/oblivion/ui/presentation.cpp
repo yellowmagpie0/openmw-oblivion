@@ -54,6 +54,7 @@
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
+#include <games/oblivion/scene/oblivionnpcanimation.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/weapontype.hpp>
 #include <components/esm4/loadench.hpp>
@@ -314,6 +315,9 @@ namespace Oblivion
 
         MWGui::HudTarget target(MWBase::World& world, MWGui::MenuView& view, const MWWorld::Ptr& ptr)
         {
+            if (const auto* game = dynamic_cast<const MWWorld::World*>(&world);
+                game && MWRender::OblivionNpcAnimation::vampireFeedProgress(*game))
+                return {};
             const auto& cls = ptr.getClass();
             if (!cls.hasToolTip(ptr))
                 return {};
