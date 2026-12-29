@@ -32,7 +32,7 @@
 
 namespace MWGui
 {
-    static bool canResumeGame(bool gameMenu)
+    bool MainMenu::canResumeGame(bool gameMenu)
     {
         auto& environment = MWBase::Environment::get();
         if (environment.getStateManager()->getState() != MWBase::StateManager::State_Running)

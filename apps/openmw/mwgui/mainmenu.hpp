@@ -65,6 +65,7 @@ namespace MWGui
         void setVisible(bool visible) override;
         void showSaveGameDialog(bool load, bool afterDeath = false);
         bool hasPauseMenu() const { return mPause && mCreateDialog; }
+        static bool canResumeGame(bool gameMenu);
         std::function<void()> mSaveSettings;
 
         void onFrame(float) override;

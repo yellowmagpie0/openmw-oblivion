@@ -7,6 +7,7 @@
 #include <apps/openmw/mwbase/statemanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
+#include <apps/openmw/mwgui/mainmenu.hpp>
 #include <apps/openmw/mwgui/savegamedialog.hpp>
 #include <apps/openmw/mwstate/character.hpp>
 #include <apps/openmw/mwworld/datetimemanager.hpp>
@@ -217,7 +218,10 @@ namespace Oblivion::Ui
             bool confirm(int index, bool deleting)
             {
                 const auto& env = Environment::get();
-                const bool running = env.getStateManager()->getState() == MWBase::StateManager::State_Running;
+                // A lethal script can still have its message open over
+                // inventory. Use Pause's live-player check so Load offers
+                // the same confirmation as after a death in the world.
+                const bool running = MainMenu::canResumeGame(true);
                 const bool yesFirst = !deleting && mLoad && !running;
                 auto windows = env.getWindowManager();
                 windows->interactiveMessageBox(question(index, deleting, running),
