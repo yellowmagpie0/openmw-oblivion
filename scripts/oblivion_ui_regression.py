@@ -18,10 +18,11 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import sys
 
 import oblivion_compat
-from tes4_runtime_state import load_save, read_journal
+from tes4_runtime_state import _save_records, load_save, read_journal
 
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -1188,6 +1189,67 @@ def _save_and_reload(actions, number=1):
     actions.extend([{"type": "key", "value": "F5"}, _require_log(saved),
                     {"type": "sleep", "seconds": 2}, {"type": "key", "value": "F9"},
                     _require_log(loaded), {"type": "sleep", "seconds": 5}])
+
+
+def build_altar_scenario(profile: str) -> dict:
+    """Use a Sigil Stone on worn apparel and create and edit a custom spell."""
+    run, key, capture, pause = _inventory_session(profile, "altar")
+    actions = run["actions"]
+    run.update(timeout_seconds=900, sdl_input_timeout_seconds=180)
+    _controller_input(run, actions)
+
+    def keys(sequence):
+        for value in sequence.split():
+            key(value, .85)
+
+    def name(text):
+        key("n")
+        actions.append(_require_log("menu=texteditmenu labels=[1-9]"))
+        actions.append({"type": "type", "value": text})
+        key("Return")
+
+    _supply_items(run, key, ("player.additem f 5000", "player.additem 42057 1"))
+    keys("F2 Right Right Right Right Home")
+    capture("misc", "inventorymenu")
+    key("Return")
+    capture("stone", "sigilstonemenu")
+    pause("stone")
+    key("Return")
+    capture("items", "repairmenu")
+    keys("Home Return")
+    capture("selected")
+    name("Fire Shield")
+    capture("named")
+    key("c")
+    actions.append(_require_log(r"Oblivion item enchanted: .* gold=0 effects=1 sigil=1"))
+    capture("created")
+    key("Tab")
+
+    _supply_items(run, key, ("showspellmaking",))
+    capture("spell", "spellmakingmenu")
+    keys("End Return")
+    capture("effect", "effectsettingmenu")
+    pause("effect")
+    keys("Down Right Down Right")
+    capture("modified")
+    key("Return")
+    capture("added")
+    keys("Right Return")
+    capture("edit")
+    key("BackSpace")
+    capture("review")
+    name("Restore Health")
+    capture("spellnamed")
+    key("c")
+    actions.append(_require_log(r"Oblivion spell created: id=dynamic:shared-item:\w+ cost=7 gold=21 effects=1"))
+    capture("made")
+    keys("F3 End")
+    capture("spellbook", "magicmenu")
+    key("Tab")
+    _save_and_reload(actions)
+    keys("F3 End")
+    capture("loaded", "magicpopupmenu")
+    return run
 
 
 def build_progression_scenario(profile: str) -> dict:
@@ -2612,6 +2674,66 @@ def check_merchant_save(log: str, state: dict) -> dict:
     return results
 
 
+def _check_modal_pause(crop, *pages):
+    results = {}
+    region = (-99, 310, 99, 647)
+    for name in pages:
+        original = crop(name, region, True)
+        delta = _difference(original, crop("paused-" + name, region, True))
+        if delta < 12 or _difference(original, crop("resumed-" + name, region, True)) > 3:
+            raise ValueError(f"Expected Pause to cover and restore {name}")
+        results[name] = round(delta, 2)
+    return results
+
+
+def _created_records(data, kinds):
+    # The native snapshot contains ownership. The separate dynamic
+    # records supply the actual magic effect, name and enchantment link.
+    for _, _, kind, subs in _save_records(data):
+        if kind in kinds:
+            yield kind, {tag: data[start + 8:end] for tag, start, end in subs}
+
+
+def _created_key(record):
+    value = record[b"NAME"]
+    if len(value) != 9 or value[0] != 4:
+        raise ValueError("Expected a generated item ID")
+    return f"dynamic:shared-item:{int.from_bytes(value[1:], 'little') + 1:016x}"
+
+
+def check_altar_save(state, records):
+    clothes, enchantment, spell = (records[k] for k in (b"CLOT", b"ENCH", b"SPEL"))
+    if (clothes.get(b"FNAM") != b"Fire Shield\0" or clothes.get(b"ENAM") != enchantment[b"NAME"]
+            or enchantment[b"ENID"][-4:] != b"FISH"):
+        raise ValueError("Expected Fire Shield linked to the enchanted pants")
+    if (spell.get(b"FNAM") != b"Restore Health\0" or spell[b"ENID"][-4:] != b"REHE"
+            or spell[b"ENAM"] != struct.pack("<5I", 1, 1, 1, 4, 4)
+            or state["player_spell_overrides"].get(_created_key(spell)) is not True):
+        raise ValueError("Expected the edited touch spell on the player")
+    items = state["player"]["inventory"]
+    pants, = (i for i in items if i["base"] == _created_key(clothes))
+    if pants["count"] != 1 or pants["equipped_slots"] != 8:
+        raise ValueError("Enchanting worn pants must retain the leg slot")
+    if any(i["base"] in ("content:oblivion.esm:027318", "content:oblivion.esm:042057") for i in items):
+        raise ValueError("Expected the original pants and Sigil Stone to be consumed")
+    if sum(i["count"] for i in items if i["base"] == "content:oblivion.esm:00000f") != 4979:
+        raise ValueError("Expected one spellmaking payment and no Sigil Stone fee")
+
+
+def inspect_altar(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    records = dict(_created_records(save.read_bytes(), (b"CLOT", b"ENCH", b"SPEL")))
+    check_altar_save(load_save(save), records)
+    crop = _screen_crop(folder, profile)
+    results = _check_modal_pause(crop, "stone", "effect")
+    region = (66, 209, 680, 722)
+    delta = _difference(crop("spellbook", region), crop("loaded", region))
+    if delta > 3:
+        raise ValueError(f"Created spell changed after reload ({delta:.2f})")
+    results["loaded"] = round(delta, 2)
+    return results
+
+
 def check_progression_save(state: dict) -> None:
     player = state["player"]
     if not player["class"].startswith("dynamic:player-class:"):
@@ -2632,18 +2754,11 @@ def inspect_progression(folder: Path, profile: str) -> dict:
     save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
     check_progression_save(load_save(save))
     crop = _screen_crop(folder, profile)
-    results = {}
+    results = _check_modal_pause(crop, "class", "majors", "perk", "level")
     safe = crop("safe", (-10, 0, 10, 60), True)
     colors = [safe.getpixel((safe.width // 2, y)) for y in range(safe.height)]
     if not (any(r > g + 80 for r, g, _ in colors) and any(g > r + 80 for r, g, _ in colors)):
         raise ValueError("Missing safe zone guides")
-    for name in ("class", "majors", "perk", "level"):
-        region = (-99, 310, 99, 647)
-        original = crop(name, region, True)
-        delta = _difference(original, crop("paused-" + name, region, True))
-        if delta < 12 or _difference(original, crop("resumed-" + name, region, True)) > 3:
-            raise ValueError(f"Expected Pause to cover and restore {name}")
-        results[name] = round(delta, 2)
     for page, loaded in (("page", "restored"), ("stats", "loaded")):
         region = (60, 190, 545, 650)
         delta = _difference(crop(page, region), crop(loaded, region))
@@ -3197,6 +3312,8 @@ def main() -> int:
                         help="Visit Fire and Steel to barter, inspect repair services and train through dialogue")
     parser.add_argument("--progression-actions", action="store_true",
                         help="Make a class, read a skill book, sleep, level up and reload")
+    parser.add_argument("--craft-actions", action="store_true",
+                        help="Enchant worn apparel and edit a spell at the altar")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args()
@@ -3279,6 +3396,9 @@ def main() -> int:
             if args.progression_actions:
                 print(f"Running {name} custom class, skill perk and level up", flush=True)
                 visit("progression", build_progression_scenario(name), inspect_progression)
+            if args.craft_actions:
+                print(f"Running {name} Sigil Stone and spellmaking", flush=True)
+                visit("altar", build_altar_scenario(name), inspect_altar)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)
