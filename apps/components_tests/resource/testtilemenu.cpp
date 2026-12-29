@@ -42,6 +42,19 @@ namespace
         EXPECT_EQ(normalizeBookMarkup("</div>\n<br>"), "</div>\n<br>");
     }
 
+    TEST(OblivionBooks, DistinguishSourceLineEndingsFromPrintedParagraphs)
+    {
+        using Oblivion::Ui::normalizeBookMarkup;
+        EXPECT_EQ(normalizeBookMarkup("word.\r\n<p>"), "word.<p>");
+        EXPECT_EQ(normalizeBookMarkup("word.\n\n<p>"), "word.\n\n<p>");
+        EXPECT_EQ(normalizeBookMarkup("word.\r\n</div>\r\n<p>"), "word.<p>");
+        EXPECT_EQ(normalizeBookMarkup("word.\r\n<DIV align=left>\r\n<p>"), "word.\r\n<DIV align=left><p>");
+        EXPECT_EQ(normalizeBookMarkup("</font></div>\r\n<p>"), "</font></div>\r\n<p>");
+        EXPECT_EQ(normalizeBookMarkup("]\r\n<BR>", true), "]<BR>");
+        EXPECT_EQ(normalizeBookMarkup("<BR>  \r\n   text"), "<BR>\r\n   text");
+        EXPECT_EQ(normalizeBookMarkup("<BR>  text"), "<BR>  text");
+    }
+
     TEST(OblivionItemRatings, WeightUsesATenthWithoutTrailingZeroes)
     {
         EXPECT_EQ(Oblivion::Ui::itemWeight(.25f), "0.3");

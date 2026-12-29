@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <span>
 
 namespace Oblivion::Ui
 {
@@ -47,6 +48,7 @@ namespace Oblivion::Ui
             bool mScroll;
             std::string mAlign;
             int mFace = 1;
+            int mPreviousFace = 1;
             MyGUI::Colour mInk;
             MyGUI::Colour mColour;
             std::vector<BookLayout::Run> mLine;
@@ -54,6 +56,9 @@ namespace Oblivion::Ui
             int mHeight = 0;
             int mHeadingHeight = 0;
             int mLeadingBreaks = 0;
+            int mBlankHeight = 0;
+            int mFlexibleSpace = 0;
+            std::size_t mParagraphStart = 0;
 
             void page()
             {
@@ -62,6 +67,8 @@ namespace Oblivion::Ui
                     mBook.mHeight = 0;
                     mHeadingHeight = 0;
                     mLeadingBreaks = 0;
+                    mBlankHeight = 0;
+                    mFlexibleSpace = 0;
                     mBook.mPages.emplace_back();
                 }
             }
@@ -88,21 +95,43 @@ namespace Oblivion::Ui
                 if (mLine.empty() && !newline)
                     return;
                 int lineHeight = mLineHeight;
-                if (mFace == 3 || (mLine.empty() && mFace == 1 && nextFace == 3))
+                const bool small = mLine.empty() ? mPreviousFace == 3 || (mFace == 1 && nextFace == 3) : mFace == 3;
+                if (small)
                 {
                     // The XML line height is for the regular book font.
                     // Use the smaller font's height below headings and in
                     // tables. An empty row inside a table needs no leading.
                     const int leading = std::max(0, mLineHeight - fontHeight(1));
-                    lineHeight = fontHeight(3) + (mLine.empty() && mFace == 3 ? 0 : leading);
+                    lineHeight = fontHeight(3) + (mLine.empty() && mFace == 3 && nextFace != 3 ? 0 : leading);
                 }
                 const int height = std::max(mHeight, lineHeight);
-                if (mBook.mHeight + height > mPaper.height)
+                const int overflow = mBook.mHeight + height - mPaper.height;
+                if (overflow > 0 && !mLine.empty() && overflow <= mFlexibleSpace
+                    && mBook.mPages.back().size() > mParagraphStart)
+                {
+                    // A decorated paragraph can use half-line spacing to
+                    // fit another complete row. Move the initial and the
+                    // preceding rows of this paragraph together.
+                    for (auto& run : std::span(mBook.mPages.back()).subspan(mParagraphStart))
+                        run.mBounds.top -= mFlexibleSpace;
+                    mBook.mHeight -= mFlexibleSpace;
+                    mFlexibleSpace = 0;
+                }
+                else if (overflow > 0)
                     page();
                 const int extra = std::max(0, mPaper.width - static_cast<int>(std::ceil(mWidth)));
                 const int offset = mAlign == "center" ? extra / 2 : mAlign == "right" ? extra : 0;
                 if (!mLine.empty())
+                {
+                    mBlankHeight = 0;
+                    mPreviousFace = mLine.back().mFace;
                     mHeadingHeight = mAlign == "center" ? mLine.back().mBounds.height : 0;
+                }
+                else if (mBook.mHeight)
+                {
+                    mBlankHeight += height + 3;
+                    mFlexibleSpace = 0;
+                }
                 for (auto& run : mLine)
                 {
                     run.mBounds.left += offset;
@@ -195,6 +224,22 @@ namespace Oblivion::Ui
                     const int body = font->getDefaultHeight();
                     mBook.mHeight += std::max(0, body - std::max(0, mHeadingHeight - body) / 2);
                 }
+                else if (initial && mLine.empty() && mBlankHeight && !mScroll)
+                {
+                    // Leading between illuminated paragraphs is measured
+                    // in body type, including breaks split across DIVs.
+                    const int gap = std::min(mBlankHeight, fontHeight(mFace));
+                    mBook.mHeight -= std::min(mBlankHeight, mLineHeight + 3) - gap;
+                    const auto& pageRuns = mBook.mPages.back();
+                    // Only a single paragraph break is flexible. Preserve
+                    // explicit blank rows and spacing between illustrations.
+                    if (mBlankHeight <= mLineHeight + 3
+                        && std::ranges::none_of(pageRuns, [](const auto& run) { return !run.mImage.empty(); }))
+                    {
+                        mParagraphStart = pageRuns.size();
+                        mFlexibleSpace = std::max(0, gap - mLineHeight / 2);
+                    }
+                }
                 const float factor = std::min({ 1.f, float(mPaper.width) / width, float(mPaper.height) / height });
                 auto& run = mLine.emplace_back();
                 run.mImage = path.value();
@@ -231,7 +276,7 @@ namespace Oblivion::Ui
 
             BookLayout layout(const std::string& markup)
             {
-                Parser parser(normalizeBookMarkup(markup), false, true);
+                Parser parser(normalizeBookMarkup(markup, mScroll), false, true);
                 for (;;)
                 {
                     const auto event = parser.next();
@@ -263,9 +308,10 @@ namespace Oblivion::Ui
                     else if (event == Parser::Event_DivTag || event == Parser::Event_PTag)
                     {
                         const auto align = Misc::StringUtils::lowerCase(attribute(attr, "align"));
-                        // Spell tables leave a row between the centered
-                        // school details and the left-aligned effects.
-                        flush(mFace == 3 && mAlign == "center" && align == "left");
+                        // The small centered headings in the Commentaries
+                        // and spell tables leave one row before the next DIV.
+                        const bool newBlock = mBlankHeight > 0 && mFace == 1 && mAlign == "left" && align == "left";
+                        flush(newBlock || (mFace == 3 && mAlign == "center" && !align.empty()), mFace);
                         mAlign = align;
                     }
                     else if (event == Parser::Event_PageBreak)
