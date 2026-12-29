@@ -1096,8 +1096,12 @@ namespace MWGui
         std::string_view message, const std::vector<std::string>& buttons, bool block, int defaultFocus)
     {
         auto& boxes = *mRuntime->mMessageBoxManager;
-        const bool choice = block && mMenuAssets && mMenuAssets->mPauseOverChoice
-            && mMenuAssets->mPauseOverChoice(getMode(), buttons.size()) && !boxes.promptPaused();
+        // An item script can leave a non-blocking prompt over the player
+        // book, even after killing the player. Keep its answer pending while
+        // the pause menu or its save/load confirmation has input focus.
+        const bool choice = mMenuAssets && !boxes.promptPaused()
+            && (block ? mMenuAssets->mPauseOverChoice && mMenuAssets->mPauseOverChoice(getMode(), buttons.size())
+                      : getMode() == GM_Inventory || getMode() == GM_Journal);
         boxes.createInteractiveMessageBox(message, buttons, block, defaultFocus, choice);
         updateVisible();
 

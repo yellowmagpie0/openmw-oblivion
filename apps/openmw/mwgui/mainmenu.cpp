@@ -18,6 +18,9 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
+#include "../mwmechanics/creaturestats.hpp"
+#include "../mwworld/class.hpp"
+
 #include "../mwstate/character.hpp"
 #include "../mwstate/statemanagerimp.hpp"
 
@@ -29,6 +32,19 @@
 
 namespace MWGui
 {
+    static bool canResumeGame(bool gameMenu)
+    {
+        auto& environment = MWBase::Environment::get();
+        if (environment.getStateManager()->getState() != MWBase::StateManager::State_Running)
+            return false;
+        if (!gameMenu)
+            return true;
+        // A lethal scripted item may leave its message and inventory open
+        // before gameplay can advance to State_Ended.
+        const auto player = environment.getWorld()->getPlayerPtr();
+        return !player.isEmpty() && !player.getClass().getCreatureStats(player).isDead();
+    }
+
     void MenuVideo::run()
     {
         Misc::FrameRateLimiter frameRateLimiter
@@ -195,7 +211,7 @@ namespace MWGui
                 else
                     MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons["newgame"]);
             }
-            else if (mPause && state == MWBase::StateManager::State_Ended)
+            else if (mPause && mButtons.contains("return") && !mButtons["return"]->getEnabled())
             {
                 const auto action = mButtons["loadgame"]->getEnabled() ? "loadgame" : "options";
                 MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mButtons[action]);
@@ -249,6 +265,8 @@ namespace MWGui
 
     void MainMenu::onButtonClicked(MyGUI::Widget* sender)
     {
+        if (mPause && !sender->getEnabled())
+            return;
         MWBase::WindowManager* winMgr = MWBase::Environment::get().getWindowManager();
 
         const std::string& name = *sender->getUserData<std::string>();
@@ -270,7 +288,7 @@ namespace MWGui
         }
         else if (name == "return")
         {
-            if (MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running)
+            if (canResumeGame(mPause != nullptr))
                 winMgr->removeGuiMode(GM_MainMenu);
         }
         else if (name == "credits")
@@ -466,7 +484,7 @@ namespace MWGui
             return false;
         }
 
-        return MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running;
+        return canResumeGame(mPause != nullptr);
     }
 
     void MainMenu::updateGameMenu(bool title, bool canReturn, bool canSave, bool canLoad)
@@ -553,8 +571,9 @@ namespace MWGui
 
         if (mTitle)
         {
-            updateGameMenu(state == MWBase::StateManager::State_NoGame, state == MWBase::StateManager::State_Running,
-                std::ranges::find(buttons, "savegame") != buttons.end(),
+            const bool resume = canResumeGame(true);
+            updateGameMenu(state == MWBase::StateManager::State_NoGame, resume,
+                resume && std::ranges::find(buttons, "savegame") != buttons.end(),
                 latestSave(*stateManager).second != nullptr);
             return;
         }
