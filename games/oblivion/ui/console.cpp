@@ -21,6 +21,7 @@
 #include <components/misc/strings/algorithm.hpp>
 #include <games/oblivion/rules/actorvalues.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 
 #include <algorithm>
@@ -226,7 +227,7 @@ namespace Oblivion
         }
 
         enum class Scope { Object, Quest, Global };
-        enum class Argument { ActorValue, Axis, Form, Faction, Item, ItemOrList, Spell, Reference, Number, Count };
+        enum class Argument { ActorValue, Axis, Form, Faction, Item, ItemOrList, QuestBase, Spell, Reference, Number, Count };
         enum class Output { Value, None };
 
         struct Command
@@ -277,6 +278,7 @@ namespace Oblivion
             { "SetInvestmentGold", { Argument::Number }, Scope::Object, Output::None },
             { "GetDisposition", { Argument::Reference } },
             { "GetPCMiscStat", { Argument::Number }, Scope::Global },
+            { "SetQuestObject", { Argument::QuestBase, Argument::Number }, Scope::Global, Output::None },
             { "GetStage", {}, Scope::Quest }, { "GetStageDone", { Argument::Number }, Scope::Quest },
             { "GetQuestRunning", {}, Scope::Quest },
             { "GetCurrentTime", {}, Scope::Global },
@@ -406,6 +408,7 @@ namespace Oblivion
                     case Argument::Faction:
                     case Argument::Item:
                     case Argument::ItemOrList:
+                    case Argument::QuestBase:
                     case Argument::Spell:
                     {
                         const auto key = contentKey(world, text);
@@ -414,6 +417,8 @@ namespace Oblivion
                             throw std::runtime_error("Expected a faction");
                         if (argument == Argument::Spell && !store.search<ESM4::Spell>(key))
                             throw std::runtime_error("Expected a spell");
+                        if (argument == Argument::QuestBase && !MWWorld::hasOblivionQuestItemBase(store, key))
+                            throw std::runtime_error("Expected a base form with a quest flag");
                         if (argument == Argument::Item || argument == Argument::ItemOrList)
                         {
                             const auto id = ESM::FormKeyResolver(world.getContentFiles()).toFormId(key);
