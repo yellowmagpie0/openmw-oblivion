@@ -363,3 +363,23 @@ content:oblivion.esm:185fe9	SQ04	playable	Recover enchanted stones	unknown			Ret
 content:oblivion.esm:185fea	SQ05	playable	Gravefinder contract	unknown			Kill necromancer and collect pay	D1
 content:oblivion.esm:185feb	SQ06	playable	Bear hunt	unknown			Kills, pelts, payment and giver death 200	D1
 content:oblivion.esm:185fec	SQ07	playable	Deserted farm mystery	unknown			Clue order, creature and hidden conclusion	D1
+content:oblivion.esm:185fed	SQ08	playable	Nerussa wine collection	unknown			Shadowbanish hand-in and repeat payments	D1
+content:oblivion.esm:185fee	SQ09	playable	Rumare fishing	unknown			Twelve specific scales, ring, savings and 100/110/200	D1
+content:oblivion.esm:185fef	SQ10	playable	Rockshatter recovery	unknown			Return mace or lose Maeva, 100/200	D1
+content:oblivion.esm:18b11c	ImperialLegionDialogue	helper	Legion pool with 78 INFO no stages	unknown			Guard enforcement and rank reactions	F3
+content:oblivion.esm:18b197	TrainingDestruction	playable	Bralsa master training	unknown			Twenty bear pelts, access or trainer death	D1
+content:oblivion.esm:18b2f9	TrainingHeavyArmor	playable	Pranal master training	unknown			Pitcher and four glasses, Malene delivery or death	D1
+content:oblivion.esm:18ba2a	TrainingAlchemy	playable	Sinderion master training	unknown			Both 399 vintages, access or death	D1
+content:oblivion.esm:18ba2b	TrainingAcrobatics	playable	Torbern master training	unknown			Find substitute trainer, verify paid sessions	D1
+content:oblivion.esm:18ba2c	TrainingAlteration	playable	Tooth-in-the-Sea master training	unknown			Daytime bay trial for three hours, interruption or death	D1
+content:oblivion.esm:18ba2d	TrainingArmorer	playable	Gin-Wulm master training	unknown			Hazadir book question, access or death	D1
+content:oblivion.esm:18ba2e	TrainingAthletics	playable	Rusia master training	unknown			Discovered locations threshold, access or death	D1
+content:oblivion.esm:18ba2f	TrainingBlade	playable	Alix master training	unknown			Fame versus Infamy eligibility or death	D1
+content:oblivion.esm:18ba30	TrainingBlock	playable	Andragil master training	unknown			Survive blocking trial, failure or death	D1
+content:oblivion.esm:18ba31	TrainingBlunt	playable	Irene master training	unknown			People killed threshold, access or death	D1
+content:oblivion.esm:18ba32	TrainingConjuration	playable	Olyn master training	unknown			Faded Wraith demonstration, shrine hostility or death	D1
+content:oblivion.esm:18ba33	TrainingHandtoHand	playable	Helvius master training	unknown			Unarmed demonstration, crime attribution or death	D1
+content:oblivion.esm:18ba34	TrainingIllusion	playable	Martina master training	unknown			Ten Welkynd stones, University access or death	D1
+content:oblivion.esm:18ba35	TrainingLightArmor	playable	J'bari master training	unknown			Elven cuirass, access or death	D1
+content:oblivion.esm:18ba36	TrainingMercantile	playable	Palonirya master training	unknown			Show 10000 gold, verify balance, access or death	D1
+content:oblivion.esm:18ba37	TrainingMysticism	playable	Dagail master training	unknown			Closed gate count before and after crisis or death	D1
