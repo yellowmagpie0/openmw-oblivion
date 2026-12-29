@@ -429,7 +429,7 @@ namespace Oblivion
         auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
         if (!windows || action.empty())
             return SleepingActorChoice::Activate;
-        windows->interactiveMessageBox(question, { sound->mEditorId.substr(prefix.size()), action, "#{sCancel}" }, true, 0);
+        windows->interactiveMessageBox(question, { sound->mEditorId.substr(prefix.size()), action }, true, 0);
         switch (windows->readPressedButton())
         {
             case 0: return SleepingActorChoice::Feed;
