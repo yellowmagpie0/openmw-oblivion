@@ -1420,6 +1420,19 @@ namespace MWWorld
 
             // Search for the reference. It might no longer exist if its content file was changed.
             Ptr movedRef = MWBase::Environment::get().getWorldModel()->getPtr(refnum);
+            if (movedRef.isEmpty() && mCellVariant.isEsm4() && refnum.hasContentFile())
+            {
+                // Placed TES4 references have no preceding OBJE. A quest
+                // can move an actor out of a holding cell the player never
+                // visited, so it may have no registered pointer yet. MVRF
+                // belongs to the original cell, which is already loaded.
+                forEach([&](const Ptr& ptr) {
+                    if (ptr.getCellRef().getRefNum() != refnum)
+                        return true;
+                    movedRef = ptr;
+                    return false;
+                }, true);
+            }
             if (movedRef.isEmpty())
             {
                 Log(Debug::Warning) << "Warning: Dropping moved ref tag for " << refnum.mIndex
