@@ -2795,7 +2795,7 @@ def _check_prison_apparel(crop):
     return round(fraction, 4)
 
 
-def _check_save_notice(crop, name="quest"):
+def _save_notice_ink(crop, name):
     # The first autosave request and the journal update arrive together.
     # Check the far end of the label so "Save" alone cannot pass.
     region = crop(name, (167, 40, 265, 76))
@@ -2805,7 +2805,11 @@ def _check_save_notice(crop, name="quest"):
         for x in range(region.width):
             r, g, b = pixels[x, y]
             ink += g > 174 and r > 205 and r > b + 25
-    fraction = ink / (region.width * region.height)
+    return ink / (region.width * region.height)
+
+
+def _check_save_notice(crop, name="quest"):
+    fraction = _save_notice_ink(crop, name)
     if fraction < .04:
         raise ValueError(f"Missing save notice in {name} ({fraction:.2%})")
     if name == "quick":
@@ -2815,6 +2819,15 @@ def _check_save_notice(crop, name="quest"):
         if _difference(crop("hud", ribbon, True), crop(name, ribbon, True)) > 15:
             raise ValueError("Unexpected transition bar during quicksave")
     return round(fraction, 3)
+
+
+def _check_initial_autosave(crop, log):
+    if log.count("'Autosave' is saved") != 1:
+        raise ValueError("Expected a single autosave for the first quest")
+    first = _check_save_notice(crop)
+    if _save_notice_ink(crop, "resumed-quest") < .04 and _save_notice_ink(crop, "hud") >= .04:
+        raise ValueError("Autosave notice reappeared on closing the journal update")
+    return first
 
 
 def _check_starting_spell(crop, resume):
@@ -4560,7 +4573,8 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         results["pause-choice"] = _check_paused_notice(crop, "race-confirm")
         results["pause-quest"] = _check_paused_notice(crop, "quest")
         results["resumed-quest-hud"] = _check_prison_hud(crop, "resumed-quest")
-        results["autosave-notice"] = _check_save_notice(crop)
+        log = (folder / "process.log").read_text(errors="replace")
+        results["autosave-notice"] = _check_initial_autosave(crop, log)
         results["quicksave-notice"] = _check_save_notice(crop, "quick")
         for menu, blocked in (("journal", "blocked-load"), ("pause", "blocked-save")):
             # The panel stays in place. The full warning extends across
@@ -4570,7 +4584,6 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
             if _difference(crop(menu, unchanged, menu == "pause"),
                            crop(blocked, unchanged, menu == "pause")) > 2:
                 raise ValueError(f"Shortcut changed the open {menu}")
-        log = (folder / "process.log").read_text(errors="replace")
         if log.count("'Quicksave' is saved") != 1 or "Loading saved game '" in log:
             raise ValueError("A blocked save shortcut wrote or loaded a character")
         results["compass"] = _check_prison_compass(crop)

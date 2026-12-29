@@ -1295,6 +1295,18 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "save notice"):
                 ui._check_save_notice(crop)
 
+    def test_initial_autosave_writes_once_and_does_not_repeat_an_expired_notice(self):
+        log = "'Autosave' is saved\n"
+        ink = {"quest": .1, "resumed-quest": 0, "hud": 0}
+        with mock.patch.object(ui, "_save_notice_ink", side_effect=lambda _, name: ink[name]):
+            self.assertEqual(ui._check_initial_autosave(None, log), .1)
+            for wrong in ("", log * 2):
+                with self.assertRaisesRegex(ValueError, "single autosave"):
+                    ui._check_initial_autosave(None, wrong)
+            ink["hud"] = .1
+            with self.assertRaisesRegex(ValueError, "reappeared"):
+                ui._check_initial_autosave(None, log)
+
     def test_prison_requires_a_ready_healing_icon_before_and_after_continue(self):
         class Icon:
             width = 10
