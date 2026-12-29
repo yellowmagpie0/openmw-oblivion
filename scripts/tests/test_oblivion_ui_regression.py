@@ -90,6 +90,48 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check([ring, meat], invalid)
 
+    def test_scripted_ability_replay_waits_for_expiry_and_pauses_over_death(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_ability_food_scenario(profile)["actions"]
+            self.assertEqual([a["value"] for a in actions if a["type"] == "type"],
+                             ["player.additem 4a863 3", "player.additem 5589a 4"])
+            self.assertTrue(any("04b085@" in a.get("pattern", "") for a in actions))
+            self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"],
+                             [x + ".png" for x in ("heart", "strength", "expired", "control", "rapture",
+                                                   "second", "overdose", "paused-overdose")])
+            self.assertEqual([a["value"] for a in actions if a["type"] == "key"][-3:],
+                             ["Return", "Return", "Escape"])
+
+    def test_scripted_ability_save_rejects_leaked_bonuses_lost_clocks_and_early_death(self):
+        base, player = "content:oblivion.esm:", "dynamic:player:0000000000000001"
+        food = "ingredient consumed: ingredient=" + base + "05589a\n"
+        add = "ObScript: addspell actor=" + player + " spell=" + base
+        before = "".join(add + key + "\n" for key in ("04b083", "04b084", "06a7ec", "055fea"))
+        saved = before + food + "'Quicksave' is saved\n"
+        death = "ObScript: messagebox text=\n" + food + "native death callback: id=1 actor=" + player + "\n"
+        log = saved + food + death
+        values = [[0, m] for m in (-10, -10, 0, -10, 10, 10, 10, 0, 0)]
+        effects = [{"source": base + "055fea", "duration": 60, "elapsed": .3} for _ in range(7)]
+        controllers = [{"unit": base + "055feb@oblivion.esm/effect/unit=0", "context": player}]
+        state = {"native_actor_values": [{"actor": player, "timed_magic": effects, "values": values}],
+                 "player": {"inventory": [{"base": base + "04a863", "count": 2}, {"base": base + "05589a", "count": 3}]},
+                 "player_scripted_abilities": [base + "06a7ec"], "script_instances": controllers}
+        ui.check_ability_food_save(log, state)
+        for wrong in (before + log, saved + death + food, saved + food + death.replace(player, "npc")):
+            with self.assertRaises(ValueError):
+                ui.check_ability_food_save(wrong, state)
+        controllers.append({"unit": base + "04b085@oblivion.esm/effect/unit=0", "context": player})
+        with self.assertRaises(ValueError):
+            ui.check_ability_food_save(log, state)
+        controllers.pop()
+        values[8][1] = 50
+        with self.assertRaises(ValueError):
+            ui.check_ability_food_save(log, state)
+        values[8][1] = 0
+        effects.pop()
+        with self.assertRaises(ValueError):
+            ui.check_ability_food_save(log, state)
+
     def test_scripted_food_replay_loads_a_pending_finish_event(self):
         for profile in ui.PROFILES:
             actions = ui.build_scripted_food_scenario(profile)["actions"]

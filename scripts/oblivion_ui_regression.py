@@ -827,6 +827,58 @@ def build_scripted_food_scenario(profile: str) -> dict:
     return run
 
 
+def build_ability_food_scenario(profile: str) -> dict:
+    """Exercise a mixed ability, a scripted ability and a lethal inventory message."""
+    run, key, capture, _ = _inventory_session(profile, "ability-food")
+    run["timeout_seconds"] = 1200
+    _supply_items(run, key, ["player.additem 4a863 3", "player.additem 5589a 4"])
+    actions = run["actions"]
+    player = r"actor=dynamic:player:\w+ spell=content:oblivion\.esm:"
+    key("F2", 1.5)
+    for _ in range(3):
+        key("Right")
+    key("End")
+    key("Return")
+    actions.append(_require_log("ObScript: addspell " + player + "04b083"))
+    key("F3")
+    key("Left")
+    key("End")
+    capture("heart", "magicpopupmenu")
+    key("Tab")
+    actions.append(_require_log("ObScript: addspell " + player + "04b084"))
+    actions.append(_require_log("ObScript: removespell " + player + "04b084"))
+    key("F3", 1.5)
+    key("Home")
+    capture("strength", "magicmenu")
+    key("Tab")
+    actions.append(_require_log(r"event=scripteffectfinish unit=content:oblivion\.esm:04b085@"))
+    capture("expired", "hudmainmenu")
+    key("F2", 1.5)
+    key("Home")
+    key("Return")
+    actions.append(_require_log("ObScript: addspell " + player + "06a7ec"))
+    key("F3")
+    key("Home")
+    capture("control", "magicmenu")
+    key("Tab")
+    actions.append(_require_log("ObScript: addspell " + player + "055fea"))
+    key("F5")
+    actions.append(_require_log("'Quicksave' is saved"))
+    key("F3", 1.5)
+    key("End")
+    capture("rapture", "magicpopupmenu")
+    key("F2")
+    key("Home")
+    key("Return")
+    capture("second", "inventorymenu")
+    key("Return")
+    actions.append(_require_log(r"native death callback: .*actor=dynamic:player:"))
+    capture("overdose", "messagemenu")
+    key("Escape")
+    capture("paused-overdose", "pausemenu")
+    return run
+
+
 def build_wortcraft_scenario(profile: str) -> dict:
     """Eat raw ingredients in the prison, lower Alchemy and reload the saved doses."""
     run, key, capture, _ = _inventory_session(profile, "wortcraft")
@@ -1995,6 +2047,23 @@ def check_scripted_food_save(log: str, state: dict) -> None:
         raise ValueError("Expected one Poisoned Apple finish and one ability grant after loading")
 
 
+def _check_script_icons(crop, profile, reference, frames):
+    # The purple script icon has a muted center. Measure the full icon
+    # against the same spot in the prison with no running effects.
+    width, height, _ = PROFILES[profile]
+    right = width / min(width / 1280, height / 960)
+    results = {}
+    for frame, count in frames:
+        for i in range(max(3, count + 1)):
+            x = right - 95 - 75 * i
+            box = (x - 30, 60, x + 30, 120)
+            delta = round(_difference(crop(reference, box), crop(frame, box)), 2)
+            if (delta > 10) != (i < count):
+                raise ValueError(f"Unexpected script icon {i} in {frame} ({delta})")
+            results[f"{frame}-icon-{i}"] = delta
+    return results
+
+
 def inspect_scripted_food(folder: Path, profile: str) -> dict:
     path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
     check_scripted_food_save((folder / "process.log").read_text(errors="replace"), load_save(path))
@@ -2010,18 +2079,61 @@ def inspect_scripted_food(folder: Path, profile: str) -> dict:
         if change > 10 or contrast < 30:
             raise ValueError(f"Lost {frame} tooltip after eating ({change=}, {contrast=})")
         results[f"{frame}-popup"] = [round(change, 2), round(contrast, 2)]
-    width, height, _ = PROFILES[profile]
-    right = width / min(width / 1280, height / 960)
-    # The purple script icon has a muted center. Measure the full icon
-    # against the same spot in the prison with no running effects.
-    for frame, count in (("felldew", 1), ("apple", 2)):
-        for i in range(3):
-            x = right - 95 - 75 * i
-            box = (x - 30, 60, x + 30, 120)
-            delta = round(_difference(crop("rat", box), crop(frame, box)), 2)
-            if (delta > 10) != (i < count):
-                raise ValueError(f"Unexpected script icon {i} in {frame} ({delta})")
-            results[f"{frame}-icon-{i}"] = delta
+    results.update(_check_script_icons(crop, profile, "rat", (("felldew", 1), ("apple", 2))))
+    return results
+
+
+def check_ability_food_save(log: str, state: dict) -> None:
+    base = "content:oblivion.esm:"
+    player, = (actor for actor in state["native_actor_values"] if actor["actor"].startswith("dynamic:player:"))
+    doses = state["player"]["inventory"]
+    for form, count in (("04a863", 2), ("05589a", 3)):
+        if sum(item["count"] for item in doses if item["base"] == base + form) != count:
+            raise ValueError(f"Wrong ability ingredient count for {form}")
+    effects = player.get("timed_magic", [])
+    if (any(e["source"] in (base + "04b083", base + "04b084") for e in effects)
+            or any(s["unit"].startswith(base + "04b085@") for s in state["script_instances"])):
+        raise ValueError("Heart of Order remained active after expiry")
+    active = [e for e in effects if e["source"] == base + "055fea"]
+    if len(active) != 7 or any(e["duration"] != 60 or not 0 <= e["elapsed"] < 60 for e in active):
+        raise ValueError(f"Expected all seven Greenmote effects, got {active}")
+    # The original Strength and Health bonuses must be gone. Greenmote
+    # drains three attributes and fortifies three others by ten.
+    if [player["values"][i][1] for i in (0, 1, 3, 4, 5, 6, 8)] != [-10, -10, -10, 10, 10, 10, 0]:
+        raise ValueError("Unexpected attribute or health modifiers after Greenmote")
+    if base + "06a7ec" not in state["player_scripted_abilities"]:
+        raise ValueError("Missing Greenmote control ability")
+    controllers = [s for s in state["script_instances"] if s["unit"].startswith(base + "055feb@")]
+    if len(controllers) != 1 or controllers[0]["context"] != player["actor"]:
+        raise ValueError("Wrong owner or number of Greenmote controllers")
+    before, saved, after = log.partition("'Quicksave' is saved")
+    grant = "ObScript: addspell actor=" + player["actor"] + " spell=" + base
+    if not saved or any(before.count(grant + key) != 1 for key in ("04b083", "04b084", "06a7ec", "055fea")):
+        raise ValueError("An ability was granted more than once or not at all")
+    food = "ingredient consumed: ingredient=" + base + "05589a"
+    # The third dose opens the message while executing its script. The
+    # combat service delivers death separately at the next phase boundary.
+    second, _, third = after.partition("ObScript: messagebox text=")
+    if (before.count(food) != 1 or second.count(food) != 1 or third.count(food) != 1
+            or "native death callback:" in before or "native death callback:" in second):
+        raise ValueError("Expected the overdose only on the third dose")
+    death = third.partition("native death callback:")[2].split("\n", 1)[0]
+    if "ObScript: messagebox text=" in third or "actor=" + player["actor"] not in death:
+        raise ValueError("Expected the Greenmote message and player death")
+
+
+def inspect_ability_food(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_ability_food_save((folder / "process.log").read_text(errors="replace"), load_save(path))
+    crop = _screen_crop(folder, profile)
+    results = _check_effect_icons(crop, profile, (("heart", 0), ("expired", 0), ("control", 0), ("rapture", 7)))
+    results.update(_check_script_icons(crop, profile, "heart", (("strength", 3),)))
+    edge, center = (-299, 420, -191, 540), (-94, 321, 94, 640)
+    background = _difference(crop("overdose", edge, True), crop("paused-overdose", edge, True))
+    overlay = _difference(crop("overdose", center, True), crop("paused-overdose", center, True))
+    if background > 3 or overlay < 10:
+        raise ValueError(f"Expected Pause above the overdose prompt ({background=}, {overlay=})")
+    results["paused-overdose"] = [round(background, 2), round(overlay, 2)]
     return results
 
 
@@ -2711,6 +2823,8 @@ def main() -> int:
                 visit("wortcraft", build_wortcraft_scenario(name), inspect_wortcraft)
                 print(f"Running {name} scripted ingredients and delayed ability", flush=True)
                 visit("scripted-food", build_scripted_food_scenario(name), inspect_scripted_food)
+                print(f"Running {name} Heart of Order and Greenmote overdose", flush=True)
+                visit("ability-food", build_ability_food_scenario(name), inspect_ability_food)
             if args.service_actions:
                 print(f"Running {name} merchant and training dialogue", flush=True)
                 visit("services", build_service_scenario(name), inspect_services)
