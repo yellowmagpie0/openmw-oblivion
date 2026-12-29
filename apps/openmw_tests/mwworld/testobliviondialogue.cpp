@@ -3993,6 +3993,56 @@ TEST(OblivionConsole, AcceptsFractionalAnglesAndChecksAllCoordinatesBeforeMoving
     EXPECT_EQ(fixture.mActor.getRefData().getPosition().asVec3(), before);
 }
 
+TEST(OblivionDialogueMenu, MovedQuestTargetReloadsFromAnUnregisteredHoldingCell)
+{
+    MenuFixture f(ESM4::INFO_SayOnce, true);
+    auto& world = f.mFixture.mWorld;
+    auto& model = world.getWorldModel();
+    const auto* base = f.mActor.get<ESM4::Npc>()->mBase;
+    auto placed = *world.getStore().search<ESM4::ActorCharacter>(key(0xa00));
+    placed.mId.mIndex = 0xa02;
+    placed.mFormKey = key(0xa02);
+    MWWorld::LiveCellRef<ESM4::Npc> live(placed, base);
+    auto& source = model.getCell(placed.mParent);
+    auto* target = source.insert(&live);
+    ASSERT_TRUE(model.getPtr(placed.mId).isEmpty());
+    auto* destination = f.mActor.getCell();
+    ASSERT_NE(destination, &source);
+
+    // The cell record contains a movement tag without a TES3 object
+    // record. Another actor with the same base is already registered.
+    auto stream = std::make_unique<std::stringstream>();
+    ESM::ESMWriter writer;
+    writer.setFormatVersion(ESM::CurrentSaveGameFormatVersion);
+    writer.save(*stream);
+    writer.startRecord(ESM::REC_CSTA);
+    writer.writeFormId(ESM::FormId{placed.mId.mIndex, 0}, true, "MVRF");
+    writer.writeCellId(destination->getCell()->getId());
+    writer.endRecord(ESM::REC_CSTA);
+    ESM::ESMReader reader;
+    reader.open(std::move(stream), "quest-target");
+    const std::map<int, int> mapping{{0, placed.mId.mContentFile}, {placed.mId.mContentFile, placed.mId.mContentFile}};
+    reader.setContentFileMapping(&mapping);
+    reader.getRecName();
+    reader.getRecHeader();
+    struct Callback final : MWWorld::CellStore::GetCellStoreCallback
+    {
+        MWWorld::CellStore* mDestination;
+        MWWorld::CellStore* getCellStore(const ESM::RefId& id) override
+        {
+            return id == mDestination->getCell()->getId() ? mDestination : nullptr;
+        }
+    } callback;
+    callback.mDestination = destination;
+    source.readReferences(reader, &callback);
+    const auto moved = model.getPtr(placed.mId);
+    ASSERT_FALSE(moved.isEmpty());
+    EXPECT_EQ(moved.getBase(), target);
+    EXPECT_EQ(moved.getCell(), destination);
+    EXPECT_EQ(destination->getOriginCell(moved), &source);
+    EXPECT_EQ(model.getPtr(f.mActor.getCellRef().getRefNum()), f.mActor);
+}
+
 TEST(OblivionDialogueMenu, RejectsBadPositionWorldDestinationsBeforeMovingTheObjective)
 {
     MenuFixture fixture(ESM4::INFO_SayOnce, true);
