@@ -10,6 +10,7 @@
 #include "tes4facegen.hpp"
 #include "tes4hair.hpp"
 #include <components/esm4/loadweap.hpp>
+#include <components/esm4/weapontype.hpp>
 #include <apps/openmw/mwrender/npcanimation.hpp>
 #include "oblivionattachment.hpp"
 
@@ -253,6 +254,17 @@ namespace MWRender
             // shirt or cuirass fitted to the draft, leaving the face clear.
             const auto actor = portrait ? MWBase::Environment::get().getWorld()->getPlayerPtr() : mView.mPtr;
             MWWorld::InventoryStore& inventory = actor.getClass().getInventoryStore(actor);
+            // A bow occupies the right inventory slot but the character
+            // grips it with the left hand. The right hand pulls the string.
+            mWeaponBone = "Weapon";
+            const auto right = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+            if (right != inventory.end())
+            {
+                const auto* weapon = store.get<ESM4::Weapon>().search(
+                    MWWorld::equipmentBase(store, right->getCellRef().getRefId()));
+                if (weapon && weapon->mData.type == ESM4::WeaponType::Bow && mView.getNode("Torch"))
+                    mWeaponBone = "Torch";
+            }
             for (auto iterator = inventory.begin(); iterator != inventory.end(); ++iterator)
             {
                 const MWWorld::Ptr item = *iterator;
