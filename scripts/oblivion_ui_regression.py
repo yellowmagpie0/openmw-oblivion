@@ -790,6 +790,51 @@ def build_consumption_scenario(profile: str) -> dict:
     return run
 
 
+def build_wortcraft_scenario(profile: str) -> dict:
+    """Eat raw ingredients in the prison, lower Alchemy and reload the saved doses."""
+    run, key, capture, _ = _inventory_session(profile, "wortcraft")
+    run["timeout_seconds"] = 900
+    _supply_items(run, key, ["player.setav alchemy 100", "player.setav luck 50",
+                              "player.additem a7933 3", "player.additem 33664 2",
+                              "player.additem 33672 2", "player.additem 2ee72 2", "player.additem a792c 2"])
+    key("F2", 1.5)
+    for _ in range(3):
+        key("Right")
+    key("Home")
+    capture("ingredients", "inventorymenu")
+
+    # Every stack stays in the list. Use the first one twice to check
+    # independent applications behind a single Resist Disease symbol.
+    actions = run["actions"]
+    for i, form in enumerate(("0a7933", "0a7933", "033664", "033672", "02ee72", "0a792c")):
+        if i > 1:
+            key("Down")
+        receipt = r"TES4 ingredient consumed: ingredient=content:oblivion\.esm:" + form + " "
+        actions.extend([{"type": "key", "value": "Return"},
+                        _require_log(receipt + "(?s:.*?)" + receipt if i == 1 else receipt),
+                        {"type": "sleep", "seconds": .7}])
+    capture("used", "inventorymenu")
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("effects", "magicmenu")
+    key("Down")
+    capture("seeds", "magicpopupmenu")
+    _supply_items(run, key, ["player.setav alchemy 25"])
+    capture("lowered", "magicmenu")
+    key("Tab")
+    key("F5")
+    actions.extend([_require_log("'Quicksave' is saved"), {"type": "sleep", "seconds": 1.5},
+                    {"type": "key", "value": "F9"}, _require_log(HUD, fresh=True),
+                    _require_log(r"Loading saved game 'Quicksave'(?s:.*?)TES4 UI text check: menu=hudmainmenu ")])
+    key("F3", 1.5)
+    key("Left")
+    key("Home")
+    key("Down")
+    capture("restored", "magicmenu")
+    return run
+
+
 def build_tome_scenario(profile: str, index: int) -> dict:
     """Decline and then learn Decaying Taint, read Quarra's Aura and reload."""
     run, key, capture, _ = _inventory_session(profile, "tomes")
@@ -1856,6 +1901,42 @@ def inspect_consumption(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_wortcraft_save(state: dict) -> None:
+    base = "content:oblivion.esm:"
+    actor, = (v for v in state["native_actor_values"] if v["actor"].startswith("dynamic:player:"))
+    items = state["player"]["inventory"]
+    # Code, resolved actor value, duration and magnitude. Light's EFIT
+    # field is unused. Night-Eye uses a switch with no displayed amount.
+    expected = [("0a7933", b"RSDI", 63, 30, 8)] * 2 + [
+        ("033664", b"CHML", 46, 27, 7), ("033672", b"NEYE", 41, 9, 1),
+        ("02ee72", b"FOAT", 6, 28, 7), ("0a792c", b"LGHT", 0, 82, 21)]
+    for form, *_ in expected:
+        if sum(i["count"] for i in items if i["base"] == base + form) != 1:
+            raise ValueError(f"Wrong remaining stack for {form}")
+    live = actor["timed_magic"]
+    actual = [(e["source"], e["code"], e["actor_value"], e["duration"], e["magnitude"]) for e in live]
+    if actual != [(base + form, int.from_bytes(code, "little"), av, duration, magnitude)
+                  for form, code, av, duration, magnitude in expected]:
+        raise ValueError(f"Changed Wortcraft effects after lowering Alchemy {actual}")
+    if len({e["application"] for e in live}) != len(live) or any(
+            e["origin"] != 6 or not 0 < e["elapsed"] < e["duration"] for e in live):
+        raise ValueError("Missing ingredient timer or invalid application identity")
+
+
+def inspect_wortcraft(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_wortcraft_save(load_save(path))
+    crop = _screen_crop(folder, profile)
+    results = _check_effect_icons(crop, profile, (("effects", 5), ("lowered", 5), ("restored", 5)))
+    for frame in ("effects", "lowered", "restored"):
+        box = (765, 230, 1080, 427)
+        delta = round(_difference(crop("seeds", box), crop(frame, box)), 2)
+        if (frame == "effects" and delta < 4) or (frame != "effects" and delta > 4):
+            raise ValueError(f"Unexpected Wortcraft source popup in {frame} ({delta})")
+        results[frame + "-popup"] = delta
+    return results
+
+
 def check_tome_save(log: str, state: dict) -> None:
     plugin = "content:dlcspelltomes.esp:"
     spell = plugin + "00120b"
@@ -2471,7 +2552,7 @@ def main() -> int:
     parser.add_argument("--item-actions", action="store_true",
                         help="Read a book, use maintenance tools and check Spell Tomes when loaded")
     parser.add_argument("--magic-actions", action="store_true",
-                        help="Check powers, apparel, potions, food, scrolls and timed HUD effects across quickload")
+                        help="Check powers, apparel, potions, food, scrolls, ingredients and timed effects across quickload")
     parser.add_argument("--service-actions", action="store_true",
                         help="Visit Fire and Steel to barter, inspect repair services and train through dialogue")
     parser.add_argument("--character-editor", action="store_true",
@@ -2538,6 +2619,8 @@ def main() -> int:
                 visit("powers", build_magic_scenario(name), inspect_magic)
                 print(f"Running {name} apparel, potions, food and scrolls", flush=True)
                 visit("consumption", build_consumption_scenario(name), inspect_consumption)
+                print(f"Running {name} raw ingredients and saved Alchemy effects", flush=True)
+                visit("wortcraft", build_wortcraft_scenario(name), inspect_wortcraft)
             if args.service_actions:
                 print(f"Running {name} merchant and training dialogue", flush=True)
                 visit("services", build_service_scenario(name), inspect_services)

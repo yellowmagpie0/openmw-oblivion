@@ -90,6 +90,46 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check([ring, meat], invalid)
 
+    def test_wortcraft_replay_checks_each_dose_and_restores_the_sources(self):
+        for profile in ui.PROFILES:
+            run = ui.build_wortcraft_scenario(profile)
+            actions = run["actions"]
+            commands = [a["value"] for a in actions if a["type"] == "type"]
+            self.assertEqual(commands[0], "player.setav alchemy 100")
+            self.assertEqual(commands[-1], "player.setav alchemy 25")
+            receipts = [a["pattern"] for a in actions
+                        if a["type"] == "wait_log" and "ingredient consumed" in a["pattern"]]
+            self.assertEqual(len(receipts), 6)
+            self.assertEqual(receipts[1].count("0a7933"), 2)
+            self.assertEqual([a["value"] for a in actions if a.get("value") in ("F5", "F9")], ["F5", "F9"])
+            self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"],
+                             [name + ".png" for name in ("ingredients", "used", "effects", "seeds",
+                                                          "lowered", "restored")])
+
+    def test_wortcraft_save_checks_resolved_targets_and_independent_doses(self):
+        base = "content:oblivion.esm:"
+        entries = [("0a7933", b"RSDI", 63, 30, 8)] * 2 + [
+            ("033664", b"CHML", 46, 27, 7), ("033672", b"NEYE", 41, 9, 1),
+            ("02ee72", b"FOAT", 6, 28, 7), ("0a792c", b"LGHT", 0, 82, 21)]
+        doses = [{"source": base + form, "application": i, "origin": 6, "code": int.from_bytes(code, "little"),
+                  "actor_value": av, "duration": duration, "elapsed": .1, "magnitude": amount}
+                 for i, (form, code, av, duration, amount) in enumerate(entries, 1)]
+        stacks = [{"base": base + form, "count": 1} for form, *_ in entries[1:]]
+        state = {"player": {"inventory": stacks},
+                 "native_actor_values": [{"actor": "dynamic:player:1", "timed_magic": doses}]}
+        ui.check_wortcraft_save(state)
+        for index, field, value in ((1, "application", 1), (0, "origin", 0), (1, "duration", 1), (1, "magnitude", 4),
+                                    (3, "magnitude", 0), (5, "actor_value", 8), (5, "elapsed", 82)):
+            with self.subTest(field=field, index=index):
+                previous = doses[index][field]
+                doses[index][field] = value
+                with self.assertRaises(ValueError):
+                    ui.check_wortcraft_save(state)
+                doses[index][field] = previous
+        stacks[0]["count"] = 2
+        with self.assertRaisesRegex(ValueError, "stack"):
+            ui.check_wortcraft_save(state)
+
     def test_power_replay_uses_two_casts_and_waits_for_their_separate_expiries(self):
         for profile in ui.PROFILES:
             actions = ui.build_magic_scenario(profile)["actions"]
