@@ -18,6 +18,7 @@
 #include <initializer_list>
 #include "windows.hpp"
 #include "calendartext.hpp"
+#include "effectpopup.hpp"
 #include "questtext.hpp"
 #include "recordlabels.hpp"
 #include "characterdata.hpp"
@@ -53,6 +54,17 @@ namespace Oblivion
 {
     namespace
     {
+        std::string noticeIcon(VFS::Path::NormalizedView original)
+        {
+            if (original.empty())
+                return {};
+            const auto& vfs = *MWBase::Environment::get().getResourceSystem()->getVFS();
+            const auto path = Misc::ResourceHelpers::correctIconPath(original, vfs);
+            if (!vfs.exists(path))
+                return {};
+            return std::string(path.value());
+        }
+
         // These prompts are absent from the stock string table. Assemble
         // them only when every phrase is available in the installed records.
         void promptLabels(MWGui::WindowManager::MenuLabels& labels, const Ui::RecordLabels& words, const Ui::TileMenu& menu)
@@ -432,15 +444,22 @@ namespace Oblivion
         }
         text += delta > 0 ? " #{sAddItemtoInventory}" : " #{sAddItemtoInventoryText}";
 
+        windows->queueHudNotice(std::move(text), noticeIcon(cls.getInventoryIcon(item)));
+    }
+
+    void notifySpellAdded(const MWWorld::ESMStore& store, const ESM4::Spell& spell)
+    {
+        auto& env = MWBase::Environment::get();
+        auto* windows = dynamic_cast<MWGui::WindowManager*>(env.getWindowManagerOrNull());
+        if (!windows || spell.mFullName.empty())
+            return;
+        const auto added = Ui::textSetting(store, "sAddItemtoSpellList");
+        if (added.empty())
+            return;
         std::string icon;
-        if (const auto original = cls.getInventoryIcon(item); !original.empty())
-        {
-            const auto& vfs = *env.getResourceSystem()->getVFS();
-            const auto path = Misc::ResourceHelpers::correctIconPath(original, vfs);
-            if (vfs.exists(path))
-                icon = path.value();
-        }
-        windows->queueHudNotice(std::move(text), std::move(icon));
+        if (!spell.mEffects.empty())
+            icon = noticeIcon(VFS::Path::Normalized(Ui::effectIcon(store, spell.mEffects.front().mId)));
+        windows->queueHudNotice(std::format("{} {}", spell.mFullName, added), std::move(icon));
     }
 
     void notifySkillChange(const ESM4::Skill& skill, int before, int after, int nextLevel)

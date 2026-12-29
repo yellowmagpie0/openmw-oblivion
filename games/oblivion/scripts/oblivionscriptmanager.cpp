@@ -3665,12 +3665,19 @@ namespace MWWorld
                     mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
                 mWorld.runtimeStorage()->mSnapshots.mActive->mVersion = ESM4::CurrentRuntimeStateVersion;
                 const bool known = name == "addspell";
+                // Race and birthsign powers may already be known without a
+                // saved override. Only a new grant produces a HUD notice.
+                auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+                const bool learned = known && windows
+                    && std::ranges::count(MWWorld::Game::getPlayerKnownSpells(mWorld), *key) == 0;
                 mWorld.runtimeStorage()->mSnapshots.mActive->mPlayerSpellOverrides[*key] = known;
-                if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+                if (windows)
                 {
                     if (!known && windows->getSelectedSpell() == ESM::RefId(spell->mId))
                         windows->unsetSelectedSpell();
                     windows->updateSpellWindow();
+                    if (learned)
+                        Oblivion::notifySpellAdded(mStore, *spell);
                 }
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
@@ -3683,6 +3690,8 @@ namespace MWWorld
                 auto& owned = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayerScriptedAbilities;
                 const bool adding = name == "addspell";
                 const bool changed = adding ? owned.insert(*key).second : owned.erase(*key) != 0;
+                if (changed && adding)
+                    Oblivion::notifySpellAdded(mStore, *spell);
                 if (changed && spell->mEffects.size() == 1 && spell->mEffects.front().mScriptEffect
                     && supportsUpdatingEffect(spell->mEffects.front().mScriptEffect->mScript))
                 {
@@ -3703,12 +3712,15 @@ namespace MWWorld
                 {
                     const std::array requested{*key};
                     const auto abilities = resolveOblivionPassiveAbilityInputs(mStore, requested);
-                    const bool newDisease = spell->mData && spell->mData->mType == ESM4::SpellData::Disease
-                        && (!current->mPassiveAbilities || std::ranges::find(*current->mPassiveAbilities, *key,
-                            &ESM4::RuntimePassiveAbility::mSpell) == current->mPassiveAbilities->end());
+                    const bool learned = !current->mPassiveAbilities || std::ranges::find(*current->mPassiveAbilities, *key,
+                        &ESM4::RuntimePassiveAbility::mSpell) == current->mPassiveAbilities->end();
                     combat->grantPlayerPassiveAbilities(mWorld.getPlayer(), abilities, settings);
-                    if (newDisease)
-                        ESM4::incrementPlayerStat(activeSnapshot(mWorld), ESM4::MiscStat::DiseasesContracted);
+                    if (learned)
+                    {
+                        if (spell->mData && spell->mData->mType == ESM4::SpellData::Disease)
+                            ESM4::incrementPlayerStat(activeSnapshot(mWorld), ESM4::MiscStat::DiseasesContracted);
+                        Oblivion::notifySpellAdded(mStore, *spell);
+                    }
                 }
                 else if (current->mPassiveAbilities)
                 {

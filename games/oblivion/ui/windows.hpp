@@ -11,7 +11,7 @@ namespace MWGui { class WindowManager; struct ContainerRules; struct Presentatio
 namespace ESM { class RefId; struct FormKey; }
 namespace MWWorld { class ConstPtr; class ESMStore; class World; }
 namespace MWBase { class WindowManager; }
-namespace ESM4 { struct Quest; struct RuntimeQuestJournalStage; struct Skill; }
+namespace ESM4 { struct Quest; struct RuntimeQuestJournalStage; struct Skill; struct Spell; }
 
 namespace Oblivion
 {
@@ -26,6 +26,7 @@ namespace Oblivion
     void expandActionNames(std::string& body);
     void notifySkillChange(const ESM4::Skill& skill, int before, int after, int nextLevel = 0);
     void notifyItemChange(const MWWorld::ConstPtr& item, int delta);
+    void notifySpellAdded(const MWWorld::ESMStore& store, const ESM4::Spell& spell);
     void notifyUsedKey(const MWWorld::ESMStore& store, const ESM::RefId& key, bool door);
     void notifyEmpty(const MWWorld::ESMStore& store, std::string_view name, bool harvest);
     std::string pickpocketRefusal(const MWWorld::ESMStore& store, std::string_view name);
