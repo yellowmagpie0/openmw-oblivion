@@ -4055,6 +4055,27 @@ TEST(OblivionConsole, FencedGoldUsesTheGlobalScriptCounterEvenWithASelectedRefer
     EXPECT_EQ(ObScript::asInteger(scripts.call("GetAmountSoldStolen", {}, {}, {}, {})), 25);
 }
 
+TEST(OblivionConsole, QuestObjectCommandUsesTheBaseFormAndPersistsBothFlagStates)
+{
+    for (const bool shifted : { false, true })
+    {
+        MenuFixture fixture(0, shifted);
+        auto& world = fixture.mFixture.mWorld;
+        const auto run = Oblivion::consoleRules().mExecute;
+        for (const auto* invalid : { "player.setquestobject f 1", "SetQuestObject 900 1", "setquestobject a00 1",
+                 "setquestobject f", "setquestobject f 1x", "setquestobject f 1 extra" })
+            EXPECT_THROW(run(invalid, fixture.mActor), std::exception) << invalid;
+        EXPECT_TRUE(MWWorld::Game::captureRuntimeState(world).mQuestBookFlags.empty());
+        EXPECT_EQ(run("SetQuestObject Gold001 1", fixture.mActor), "");
+        EXPECT_TRUE(MWWorld::Game::captureRuntimeState(world).mQuestBookFlags.at(key(0xf)));
+        EXPECT_EQ(run("setquestobject 0000000F 0", {}), "");
+        EXPECT_EQ(run("setquestobject 800 1", {}), "");
+        const auto state = MWWorld::Game::captureRuntimeState(world);
+        EXPECT_FALSE(state.mQuestBookFlags.at(key(0xf)));
+        EXPECT_TRUE(state.mQuestBookFlags.at(key(0x800)));
+    }
+}
+
 TEST(OblivionConsole, InventoryAndSpellCommandsCheckTheRecordAndCountBeforeDispatch)
 {
     for (const bool shifted : { false, true })
