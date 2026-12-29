@@ -100,7 +100,7 @@ namespace MWWorld
             Log(Debug::Info) << "M15 Player arrow release rejected: source/owner";
             return false;
         }
-        const auto position = Oblivion::heldArrowPosition(animation);
+        auto position = Oblivion::heldArrowPosition(animation);
         if (!position || !animation.heldProjectile())
         {
             Log(Debug::Info) << "M15 Player arrow release rejected: held position=" << bool(position)
@@ -116,18 +116,28 @@ namespace MWWorld
         const auto& rotation = actor.getRefData().getPosition().rot;
         osg::Vec3f direction = (osg::Quat(rotation[0], osg::Vec3f(-1, 0, 0))
             * osg::Quat(rotation[2], osg::Vec3f(0, 0, -1))) * osg::Vec3f(0, 1, 0);
-        // The held arrow is offset from the camera/actor center. Parallel
-        // launch rays miss a centered target by that entire shoulder offset.
-        // Converge on the actual crosshair point, retaining the muzzle origin
-        // and subsequent gravity/collision rather than relocating the arrow.
         if (player && gameWorld.mRendering && gameWorld.mRendering->getCamera()->getTrackingPtr() == actor)
         {
             const auto* camera = gameWorld.mRendering->getCamera();
-            constexpr float sightDistance = 12000.f;
-            const auto focus = gameWorld.mRendering->castCameraToViewportRay(.5f, .5f, sightDistance, true);
-            const osg::Vec3f aim = focus.mHit ? focus.mHitPointWorld
-                : osg::Vec3f(camera->getPosition()) + camera->getOrient() * osg::Vec3f(0, sightDistance, 0);
-            direction = aim - *position;
+            const osg::Vec3f forward = camera->getOrient() * osg::Vec3f(0, 1, 0);
+            if (camera->getMode() == MWRender::Camera::Mode::FirstPerson)
+            {
+                // The view model can reach beyond a close target or through cover,
+                // particularly at full draw while crouching. Sweep the whole sight
+                // line from the eye, including the space occupied by the arrow.
+                position = camera->getPosition();
+                direction = forward;
+            }
+            else
+            {
+                // The third-person camera can be behind cover. Converge from
+                // the held arrow on the point under the crosshair.
+                constexpr float sightDistance = 12000.f;
+                const auto focus = gameWorld.mRendering->castCameraToViewportRay(.5f, .5f, sightDistance, true);
+                const osg::Vec3f aim = focus.mHit ? focus.mHitPointWorld
+                    : osg::Vec3f(camera->getPosition()) + forward * sightDistance;
+                direction = aim - *position;
+            }
         }
         if (!player)
         {
