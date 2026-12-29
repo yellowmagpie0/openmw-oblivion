@@ -482,6 +482,21 @@ assert(ui.rat(16, beyond, 0x38176) == beyond)
 attacker.dead, beyond.dead = false, true
 assert(ui.rat(16, beyond, 0x38176) == beyond)
 actors[0x159838] = nil
+-- If the last fight took place south of the pillar, backtrack to
+-- the passage before turning toward the four original ramp points.
+player.position = vec(-2945,4045,-246)
+local ramp = vec(-2411,4671,-388)
+local returnPoint
+local backtrack = ui.corridor(18, {ramp}, function(p) returnPoint = p return 0, 0 end,
+    function(line) assert(not line:find("waypoint")) end)
+backtrack()
+assert(returnPoint.x < -2945 and returnPoint.y > 4200)
+player.position = vec(-2958,4210,-256)
+backtrack()
+assert(returnPoint.x < -2700 and returnPoint.y > 4450)
+player.position = vec(-2695,4485,-260)
+backtrack()
+assert(returnPoint.x == ramp.x and returnPoint.y == ramp.y)
 -- Keep a clear shot even when the guard moves away from the ledge.
 player.position = vec(-1508,3992,-352)
 for _, p in ipairs({vec(-1395,3992,-248), vec(-1372,3976,-230)}) do

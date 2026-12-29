@@ -456,9 +456,16 @@ function ui.corridor(segment, points, aim, report)
         elseif segment == 18 then
             -- A second rat may follow the first up the ramp. Step clear
             -- of the timber on the left before crossing the lower floor.
-            target, radius = nearest({0x38818, 0x38175}, 185)
+            target, radius = nearest({0x38818, 0x38175, 0x159838}, 185)
             reach = 111
-            if step == 1 and p.x > -1580 and p.y > 4715 then future = vec(-1626,4660,p.z) end
+            if step == 1 then
+                if p.x > -1580 and p.y > 4715 then future = vec(-1626,4660,p.z)
+                -- When the guard was already dead, the previous fight
+                -- can end south of the pillar. Retrace the west side
+                -- before turning east toward the foot of the ramp.
+                elseif p.x < -2860 and p.y < 4200 then future = vec(-2988,4260,p.z)
+                elseif p.x < -2730 and p.y < 4430 then future = vec(-2749,4500,p.z) end
+            end
         elseif segment == 23 then
             -- A rat coming up the steps can push the player past the
             -- bend. Deal with contact and then steer back to that point.
