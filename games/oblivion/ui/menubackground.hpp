@@ -55,6 +55,9 @@ namespace Oblivion::Ui
             return false;
         switch (mode)
         {
+            // The prison bed's Yes/No question runs directly over the
+            // world. Escape suspends it without deciding the sentence.
+            case MWGui::GM_None:
             case MWGui::GM_Race:
             case MWGui::GM_Birth:
             case MWGui::GM_Class:
