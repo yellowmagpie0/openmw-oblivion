@@ -14,6 +14,7 @@ namespace ESM4
     bool supportsTimedMagic(const SpellEffect& effect);
     bool isAbsorbMagic(std::uint32_t code);
     bool matchesScrollEffect(const TimedMagic& saved, const SpellEffect& effect);
+    bool matchesIngredientEffect(const TimedMagic& saved, const SpellEffect& dose);
     bool isInstantEquipmentDamage(const SpellEffect& effect);
     void addApparelModifiers(std::span<float> modifiers, std::span<const SpellEffect> effects);
     bool harmfulMagic(std::uint32_t code);

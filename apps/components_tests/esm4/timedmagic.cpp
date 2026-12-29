@@ -229,6 +229,40 @@ namespace
         EXPECT_FALSE(matchesScrollEffect(saved, effects[1]));
     }
 
+    TEST_F(TimedApplications, WortcraftIncludesOnlyEffectsWithTimeRemaining)
+    {
+        SpellEffect eyes{ ESM::fourCC("NEYE"), 0, 0, 0, SpellEffect::Self, AV::NightEyeBonus, {} };
+        const auto consume = [&](const SpellEffect& dose) {
+            return applyTimedMagic(mActor, mSource, MagicOrigin::Ingredient, { &dose, 1 });
+        };
+        ASSERT_TRUE(consume(eyes));
+        EXPECT_TRUE(mActor.mTimedMagic.empty());
+        EXPECT_EQ(maximum(AV::NightEyeBonus), 0.f);
+
+        SpellEffect restore{ ESM::fourCC("REAT"), 0, 0, 1, SpellEffect::Self, AV::Intelligence, {} };
+        ASSERT_TRUE(consume(restore));
+        ASSERT_EQ(mActor.mTimedMagic.size(), 1u);
+        const auto saved = mActor.mTimedMagic.front();
+        EXPECT_EQ(saved.mMagnitude, 0);
+        EXPECT_TRUE(matchesIngredientEffect(saved, restore));
+        EXPECT_FALSE(matchesScrollEffect(saved, restore));
+        restore.mActorValue = AV::Luck;
+        EXPECT_FALSE(matchesIngredientEffect(saved, restore));
+
+        eyes.mDuration = 3;
+        ASSERT_TRUE(consume(eyes));
+        ASSERT_EQ(mActor.mTimedMagic.size(), 2u);
+        EXPECT_EQ(maximum(AV::NightEyeBonus), 1.f);
+        EXPECT_TRUE(matchesIngredientEffect(mActor.mTimedMagic.back(), eyes));
+        advanceTimedMagic(mActor, 1, false);
+        ASSERT_EQ(mActor.mTimedMagic.size(), 1u);
+        eyes.mDuration = 0;
+        EXPECT_FALSE(matchesIngredientEffect(mActor.mTimedMagic.front(), eyes));
+        advanceTimedMagic(mActor, 2, false);
+        EXPECT_TRUE(mActor.mTimedMagic.empty());
+        EXPECT_EQ(maximum(AV::NightEyeBonus), 0.f);
+    }
+
     TEST_F(TimedApplications, PotionLimitCountsDrinksAcrossAllNativeTimers)
     {
         mActor.mPotionAttributeEffects.push_back(

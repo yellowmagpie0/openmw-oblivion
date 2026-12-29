@@ -170,9 +170,9 @@ namespace ESM4
             && effect.mMagnitude <= 65535 && effect.mDuration <= 65535;
     }
 
-    bool matchesScrollEffect(const TimedMagic& saved, const SpellEffect& effect)
+    static bool matchesAppliedEffect(const TimedMagic& saved, const SpellEffect& effect)
     {
-        if (saved.mOrigin != MagicOrigin::Scroll || saved.mCode != effect.mId || !supportsTimedMagic(effect))
+        if (saved.mCode != effect.mId || !supportsTimedMagic(effect))
             return false;
         const auto op = operation(effect.mId, effect.mActorValue);
         if (op.mAction == Action::CureDisease || op.mAction == Action::CureParalysis || op.mAction == Action::CurePoison
@@ -180,8 +180,7 @@ namespace ESM4
             return false;
         // EFIT may carry an unused actor value. The save stores the actual
         // recipient field (e.g. DefendBonus for Shield).
-        if (saved.mActorValue != op.mTarget || saved.mDuration != std::max(1u, effect.mDuration)
-            || !(saved.mMagnitude > 0))
+        if (saved.mActorValue != op.mTarget || saved.mDuration != std::max(1u, effect.mDuration))
             return false;
         // Resistance and weakness are resolved on contact. They can change
         // a harmful spell's magnitude in either direction before saving.
@@ -189,6 +188,17 @@ namespace ESM4
             return saved.mMagnitude == 1.f;
         return saved.mMagnitude == effect.mMagnitude
             || (effect.mRange != SpellEffect::Self && harmfulMagic(effect.mId));
+    }
+
+    bool matchesScrollEffect(const TimedMagic& saved, const SpellEffect& effect)
+    {
+        return saved.mOrigin == MagicOrigin::Scroll && saved.mMagnitude > 0 && matchesAppliedEffect(saved, effect);
+    }
+
+    bool matchesIngredientEffect(const TimedMagic& saved, const SpellEffect& dose)
+    {
+        return saved.mOrigin == MagicOrigin::Ingredient && dose.mRange == SpellEffect::Self && !dose.mArea
+            && dose.mDuration && matchesAppliedEffect(saved, dose);
     }
 
     bool isInstantEquipmentDamage(const SpellEffect& effect)
@@ -340,7 +350,10 @@ namespace ESM4
                     break;
                 default: break;
             }
-            if (strength == 0.f || delta == 0.f)
+            // With low Alchemy the duration of Night-Eye can round to
+            // zero, while Restore Attribute may last a second at zero
+            // points. Only the latter appears in Active Effects.
+            if (strength == 0.f || (origin == MagicOrigin::Ingredient ? !entry.mDuration : delta == 0.f))
                 continue;
             // Zero-duration damage goes through the same actor life and
             // attribution path as the final tick of a timed attack.
