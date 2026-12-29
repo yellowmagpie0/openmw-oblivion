@@ -18,6 +18,7 @@
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadlvli.hpp>
+#include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -233,7 +234,7 @@ namespace Oblivion
         enum class Argument
         {
             ActorValue, Axis, Form, Faction, Item, ItemOrList, QuestBase, Spell, Reference, Number, Count,
-            Marker, Coordinate, Offset
+            Marker, Coordinate, Offset, Owner
         };
         enum class Output { Value, None };
 
@@ -252,6 +253,10 @@ namespace Oblivion
             { "GetActorValue", { Argument::ActorValue }, Scope::Object, Output::Value, "GetAV" },
             { "GetBaseActorValue", { Argument::ActorValue }, Scope::Object, Output::Value, "GetBaseAV" },
             { "GetPos", { Argument::Axis } }, { "GetAngle", { Argument::Axis } }, { "GetScale" },
+            { "IsRidingHorse" }, { "IsPlayersLastRiddenHorse" },
+            { "IsOwner", { Argument::Owner } },
+            { "SetOwnership", { Argument::Owner }, Scope::Object, Output::None },
+            { "ClearOwnership", {}, Scope::Object, Output::None },
             { "SetPos", { Argument::Axis, Argument::Coordinate }, Scope::Object, Output::None },
             { "SetAngle", { Argument::Axis, Argument::Coordinate }, Scope::Object, Output::None },
             { "MoveTo", { Argument::Marker, Argument::Offset, Argument::Offset, Argument::Offset },
@@ -414,9 +419,10 @@ namespace Oblivion
             std::string label(command->mName);
             for (const auto argument : command->mArguments)
             {
-                // Bare Lock reuses the placement's difficulty. MoveTo
-                // accepts zero to three trailing world-space offsets.
-                if ((command->mName == "Lock" || argument == Argument::Offset) && (input >> std::ws).eof())
+                // Bare Lock reuses the placement's difficulty. Owner
+                // defaults to the player. MoveTo offsets are optional.
+                if ((command->mName == "Lock" || argument == Argument::Offset || argument == Argument::Owner)
+                    && (input >> std::ws).eof())
                     break;
                 auto text = nextArgument(input);
                 switch (argument)
@@ -438,11 +444,20 @@ namespace Oblivion
                     case Argument::Faction:
                     case Argument::Item:
                     case Argument::ItemOrList:
+                    case Argument::Owner:
                     case Argument::QuestBase:
                     case Argument::Spell:
                     {
+                        if (argument == Argument::Owner && formNumber(text) == 0)
+                        {
+                            arguments.emplace_back(std::int64_t{ 0 });
+                            break;
+                        }
                         const auto key = contentKey(world, text);
                         const auto& store = world.getStore();
+                        if (argument == Argument::Owner && !store.search<ESM4::Npc>(key)
+                            && !store.search<ESM4::Faction>(key))
+                            throw std::runtime_error("Expected an NPC or faction owner");
                         if (argument == Argument::Faction && !store.search<ESM4::Faction>(key))
                             throw std::runtime_error("Expected a faction");
                         if (argument == Argument::Spell && !store.search<ESM4::Spell>(key))
