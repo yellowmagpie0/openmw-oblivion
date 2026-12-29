@@ -99,7 +99,27 @@ content:oblivion.esm:022bdc	Mg09Test	internal	Start-enabled test script with no 
 content:oblivion.esm:022d43	ArenaDisqualification	helper	Match control quest started by Arena readiness, no journal	unknown			Raiment removal and disqualification	B1
 content:oblivion.esm:022e5a	MS37	playable	Garridan's tears recovery	unknown			Tears, S'drassa survival and reward, 100/200	D1
 content:oblivion.esm:022e92	MGExpulsion01	playable	First Mages suspension	unknown			Offense type, ingredient costs, restored rank and access	D3
+content:oblivion.esm:0232cf	Dark02Watery	playable	Captain assassination	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#a-watery-grave	Crate, death credit, ring and 100 after reload	Alternate boarding and witnesses	D6
+content:oblivion.esm:0232d0	Dark02WateryFIN	playable	Vicente transition journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#vicentes-contracts	Baenlin contract accepted, run_dark_brotherhood checks 100	Delay taking next contract	D6
+content:oblivion.esm:0232d1	Dark03Accidents	playable	Baenlin accident	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#accidents-happen	Gromm spared, Sufferthorn and Slayer rank	Direct kill or Gromm death, lost bonus	D6
+content:oblivion.esm:0232d4	Dark03AccidentsFIN	playable	Sewer key handoff journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#accidents-happen	100 and next contract with key cold loaded	Delay contract and retain access	D6
+content:oblivion.esm:0239e1	Dark04Execution	playable	Valen Dreth assassination	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#scheduled-for-execution	Bonus, Scales and 50 gold	Kill a guard, forfeit bonus	D6
+content:oblivion.esm:023dd6	Dark01KnifeFIN	playable	First Sanctuary contract journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#the-black-door-and-joining-the-sanctuary	100 and A Watery Grave started	Defer first contract	D6
+content:oblivion.esm:023dd7	Dark04ExecutionFIN	playable	Languorwine handoff journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#scheduled-for-execution	100 and next contract, items cold loaded	Delay contract, blade and antidote ownership	D6
+content:oblivion.esm:023dd9	Dark00General	helper	Brotherhood shared controller with 175 INFO and no stages	unknown			Sanctuary greetings after purge or discipline	D3
+content:oblivion.esm:023e85	MS16	playable	Reunite Jemane twins	unknown			Return to Chorrol and open farm quest	D1
+content:oblivion.esm:023fe8	NQDCheydinhal	helper	Cheydinhal dialogue pool, 165 INFO no stages	unknown			Ambient reactions to local quests	F1
+content:oblivion.esm:024297	FGD01Default	playable	Maglir default and journal retrieval	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#unfinished-business	Reported player's work at 100, gold and Fame	Cover for Maglir at 105, later cooperation	D6
 content:oblivion.esm:024298	FGD00JoinFG	playable	Fighters enrollment	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#enrollment-in-anvil	Azzan accepted, Associate rank 0 and stage 100	Other recruiters and eligibility	D3
+content:oblivion.esm:024299	Vampire	helper	Vampire-specific dialogue and script, 13 INFO	unknown			Feeding, refused services and cure	E7
+content:oblivion.esm:02429c	FGD02DandD	playable	Find guild work for troublemakers	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#drunk-and-disorderly	Five ectoplasm transferred, jobs accepted and 100	Alternate lead and earlier ectoplasm supply	D6
+content:oblivion.esm:0242bd	MS17FIN	unknown	Empty postscript to unresolved MS17, four topics and no INFO	unknown			Determine parent and remaining callers	D7
+content:oblivion.esm:0242bf	MG05FIN	helper	Chorrol post-quest dialogue pool with three INFO	unknown			Post-book ownership dialogue	D6
+content:oblivion.esm:024619	MarkTestCase	internal	Dialogue test with RewardTest and one INFO, no journal	unknown			Check reward script reachability	D7
+content:oblivion.esm:02466e	Charactergen	playable	Opening build decisions and prison sequence	outcome	M19-UI-EVIDENCE.md#saving-and-returning-to-the-exterior	Aya retained 88 at exterior cold comparison	Other races, birthsigns and review changes	E6
+content:oblivion.esm:025032	MGExpulsion02	playable	Second Mages suspension	unknown			Second reinstatement cost, next offense and access	D3
+content:oblivion.esm:0251e5	Dark01KnifePost	helper	Two post-recruitment responses, no stages	unknown			Dialogue after alternate recruitment	D6
+content:oblivion.esm:0251e6	Dark00GeneralNPC	helper	Shared Brotherhood NPC pool, 94 INFO no stages	unknown			Response to targets and purge	D6
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
