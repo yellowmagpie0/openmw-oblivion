@@ -43,7 +43,7 @@ end
 
 -- Shopkeepers can move while serving. Observe the direction for the
 -- replay's normal camera, movement and activation inputs.
-function ui.approachMerchant(id)
+local function approach(id, label, reach)
     if core.isWorldPaused() then return end
     local merchant = object(id)
     if not merchant or not merchant:isValid() or merchant.cell ~= self.cell then return end
@@ -54,14 +54,23 @@ function ui.approachMerchant(id)
     local distance = (merchant.position - self.position):length()
     local action = 'align'
     if math.abs(x) < 390 and math.abs(y) < 530 then
-        -- Edgar can stand across the counter, about 128 units from
-        -- the player. Keep a margin within the game's 150-unit reach.
-        if distance < 140 then action = 'ready'
+        if distance < reach then action = 'ready'
         elseif distance < 190 then action = 'step'
         else action = 'walk' end
     end
-    print(string.format('Merchant aim x=%d y=%d range=%.1f', x, y, distance))
-    print('Merchant approach ' .. action)
+    print(string.format('%s aim x=%d y=%d range=%.1f', label, x, y, distance))
+    print(label .. ' approach ' .. action)
+end
+
+function ui.approachMerchant(id)
+    -- Edgar can stand across the counter, about 128 units from
+    -- the player. Keep a margin within the game's 150-unit reach.
+    approach(id, 'Merchant', 140)
+end
+
+-- Older Fire and Steel recordings wait for these exact observations.
+function ui.approachSmith()
+    approach(0x234fc, 'Smith', 110)
 end
 
 function ui.greetBaurus(baurus, x, y)
