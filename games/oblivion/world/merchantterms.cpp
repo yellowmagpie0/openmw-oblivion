@@ -153,8 +153,9 @@ namespace MWWorld
     {
         const auto& cls = item.getClass();
         const int price = oblivionItemValue(world.getStore(), item.getCellRef().getRefId(), cls.getValue(item));
-        // The Apprentice benefit applies only to items the player sells.
-        if (!cls.hasItemHealth(item) || (!playerBuys && mercantileRank(world) >= 25))
+        // Merchants ask full value even for damaged stock. Only the price
+        // paid to a Novice for selling a damaged item uses its condition.
+        if (playerBuys || !cls.hasItemHealth(item) || mercantileRank(world) >= 25)
             return price;
         return ESM4::magicItemValue(0, price * double(cls.getItemNormalizedHealth(item)));
     }

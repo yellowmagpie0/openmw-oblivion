@@ -934,7 +934,7 @@ TEST(OblivionDialogueMenu, InvestmentChangesTheShopLimitAndTheDialogueConditionA
     check(0);
 }
 
-TEST(OblivionDialogueMenu, ApprenticeMercantileWaivesDamageOnSaleButNotOnPurchase)
+TEST(OblivionDialogueMenu, DamagedItemsDiscountOnlyTheNoviceSaleAndNeverTheBuyback)
 {
     MenuFixture f(0, true);
     MWClass::Weapon::registerSelf();
@@ -956,10 +956,13 @@ TEST(OblivionDialogueMenu, ApprenticeMercantileWaivesDamageOnSaleButNotOnPurchas
     item.getCellRef().setNativeItemCondition(50);
     const auto run = Oblivion::consoleRules().mExecute;
     ASSERT_EQ(run("player.setav mercantile 24", f.mActor), "");
-    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, true), 30);
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, true), 120);
     EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, false), 30);
     ASSERT_EQ(run("player.setav mercantile 25", f.mActor), "");
-    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, true), 30);
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, true), 120);
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, false), 120);
+    ASSERT_EQ(run("player.setav mercantile 100", f.mActor), "");
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, true), 120);
     EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, false), 120);
     EXPECT_EQ(item.getCellRef().getNativeItemCondition(), 50);
 }
