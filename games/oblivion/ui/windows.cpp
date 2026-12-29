@@ -2,6 +2,7 @@
 #include <components/esm3/loadalch.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/enchanting.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <apps/openmw/mwbase/inputmanager.hpp>
 #include <apps/openmw/mwinput/actions.hpp>
@@ -641,6 +642,23 @@ namespace Oblivion
             prefix += ' ';
         if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
             windows->messageBox(prefix + record->mFullName);
+    }
+
+    std::string resistedWeaponMessage(const MWWorld::ESMStore& store)
+    {
+        if (auto text = Ui::textSetting(store, "sNormalWeaponsResisted"); !text.empty())
+            return text;
+        // The PC master lacks the full setting. Resolve the words from
+        // loading tips and dialogue, or use the localized effect name.
+        const Ui::RecordLabels words{ store };
+        const auto your = words.hint(0xc853f, "Your");
+        const auto attack = words.hint(0xc75ab, "attack");
+        const auto result = words.reply(0x83f49, "has no effect");
+        if (!your.empty() && !attack.empty() && !result.empty())
+            return std::format("{} {}.", your, Misc::StringUtils::lowerCase(attack + " " + result));
+        if (const auto* resistance = MWWorld::oblivionWeaponEffect(store, ESM::fourCC("RSNW")))
+            return resistance->mFullName;
+        return {};
     }
 
     void notifySneakAttack(float multiplier)

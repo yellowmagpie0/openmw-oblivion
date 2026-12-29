@@ -819,22 +819,7 @@ namespace MWMechanics
             const bool notify = attacker == playerContact;
             auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
             if (notify && !windows) return std::nullopt;
-            std::string message;
-            if (notify)
-            {
-                for (const auto* setting : settings)
-                    if (Misc::StringUtils::ciEqual(setting->mEditorId, "sNormalWeaponsResisted"))
-                    {
-                        const auto* text = std::get_if<std::string>(&setting->mData);
-                        if (!text) throw std::invalid_argument("incorrect native immunity message type");
-                        message = *text;
-                        break;
-                    }
-                if (message.empty())
-                    if (const auto* resistance
-                        = MWWorld::oblivionWeaponEffect(nativeWorld->getStore(), ESM::fourCC("RSNW")))
-                        message = resistance->mFullName;
-            }
+            const auto message = notify ? Oblivion::resistedWeaponMessage(nativeWorld->getStore()) : std::string{};
             const OblivionPhysicalContactDeltas immune{-cost, 0};
             auto prepared = MWWorld::Game::preparePhysicalContact(*nativeWorld, actionId, attacker, *contact, immune);
             if (!prepared || !prepared->commit()) return std::nullopt;

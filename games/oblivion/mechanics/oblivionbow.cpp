@@ -258,6 +258,7 @@ namespace MWWorld
             bool mTrainMarksman;
             std::optional<ESM::RefId> mEnchantedBow;
             float mSneakMultiplier = 1.f;
+            bool mNotifyResistance = false;
         };
         std::vector<Notification> notifications;
         notifications.reserve(projectiles.size());
@@ -333,7 +334,7 @@ namespace MWWorld
                             notifications.push_back({target, caster, it->second.mAmmunition, it->second.mPoison,
                                 std::move(prepared),
                                 std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f, strike,
-                                resolved->mSneakMultiplier});
+                                resolved->mSneakMultiplier, caster == player && resolved->mImmune});
                         }
                         catch (...)
                         {
@@ -424,15 +425,22 @@ namespace MWWorld
                         std::max(0.f, 1.f - resist * .01f));
                 }
             }
-        // Train once for each accepted damaging Player hit, after consuming
-        // every impact owner and before observers can save or change the scene.
-        // Draws, releases, static hits and nonplayer shots do not train here.
+        // Give feedback only after consuming every impact owner. An
+        // immune target gives no sneak bonus or Marksman training.
         for (const auto& notification : notifications)
-            if (notification.mTrainMarksman)
+        {
+            if (notification.mNotifyResistance)
+            {
+                auto message = Oblivion::resistedWeaponMessage(gameWorld.mStore);
+                if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull(); windows && !message.empty())
+                    windows->messageBox(message);
+            }
+            else if (notification.mTrainMarksman)
             {
                 Oblivion::notifySneakAttack(notification.mSneakMultiplier);
                 MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Marksman, 0);
             }
+        }
         // Equipment, combat and script observers can save or change the scene.
         // All impact owners have been consumed before any such callback runs.
         for (auto& notification : notifications)
