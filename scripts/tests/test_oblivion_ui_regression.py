@@ -47,6 +47,23 @@ class OblivionUiReplayTest(unittest.TestCase):
                 self.assertIn("023508", check["pattern"])
                 self.assertLess(up + 1, frames["strike.png"])
 
+    def test_sneak_notice_needs_outlined_letters_even_on_a_bright_wall(self):
+        class Sample:
+            width = height = 9
+
+            def load(self):
+                return pixels
+
+        crop = mock.Mock(return_value=Sample())
+        pixels = {(x, y): (254, 244, 183) for y in range(9) for x in range(9)}
+        self.assertEqual(ui._hud_notice_ink(crop, "alert", 0, 12, outlined=True), 0)
+        for y in range(9):
+            pixels[3, y] = (13, 11, 9)
+        self.assertEqual(ui._hud_notice_ink(crop, "alert", 0, 12, outlined=True), 0)
+        for y in range(9):
+            pixels[5, y] = (13, 11, 9)
+        self.assertEqual(ui._hud_notice_ink(crop, "alert", 0, 12, outlined=True), 1 / 9)
+
     def test_sneak_contact_requires_matching_projectile_and_multiplier(self):
         pair = ("M15 Player arrow released: id=1 draw=1 bow=item damage=2.09 speed=1470\n"
                 "M15 Player arrow impact: id=1 target=content:oblivion.esm:023508 damage=4.18\n")

@@ -2865,14 +2865,24 @@ def _save_notice_ink(crop, name):
     return _hud_notice_ink(crop, name, 167, 265)
 
 
-def _hud_notice_ink(crop, name, start, end):
+def _hud_notice_ink(crop, name, start, end, *, outlined=False):
     region = crop(name, (start, 40, end, 76))
     pixels = region.load()
     ink = 0
+    # In 4:3 a candle lights the stone behind the sneak notice in the
+    # same gold as the glyphs. Look for the dark border on two sides.
+    radius = max(1, round(region.height / 9))
     for y in range(region.height):
         for x in range(region.width):
             r, g, b = pixels[x, y]
-            ink += g > 174 and r > 205 and r > b + 25
+            if g <= 174 or r <= 205 or r <= b + 25:
+                continue
+            if outlined:
+                samples = ((x - radius, y), (x + radius, y), (x, y - radius), (x, y + radius))
+                if sum(max(pixels[i, j]) <= 66 for i, j in samples
+                       if 0 <= i < region.width and 0 <= j < region.height) < 2:
+                    continue
+            ink += 1
     return ink / (region.width * region.height)
 
 
@@ -3862,13 +3872,15 @@ def inspect_sneak(folder: Path, profile: str, weapon: str) -> dict:
     crop = _screen_crop(folder, profile)
 
     def ink(page):
-        # The candle lights the middle. The last word extends well
-        # beyond the following bounty notice.
-        return min(_hud_notice_ink(crop, page, 48, 185), _hud_notice_ink(crop, page, 425, 598))
+        # The last word extends well beyond the following bounty notice.
+        return min(_hud_notice_ink(crop, page, left, right, outlined=True)
+                   for left, right in ((48, 185), (425, 598)))
 
     before = ink("ready")
+    if weapon == "bow":
+        before = max(before, ink("draw"))
     hit = max(ink("strike"), ink("alert"))
-    if before >= .045 or hit < .06:
+    if before >= .015 or hit < .032:
         raise ValueError(f"Expected a sneak bonus only after the {weapon} hit ({before:.3f}, {hit:.3f})")
     return {"ready": round(before, 3), "bonus": round(hit, 3)}
 
