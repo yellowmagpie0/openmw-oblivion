@@ -1962,20 +1962,38 @@ def check_magic_save(state: dict) -> None:
         raise ValueError(f"Unexpected saved effects for Hunter's Sight and Adrenaline Rush {actual}")
 
 
+def _night_eye_pixel(r, g, b):
+    # The shader package puts green midway between red and blue, up
+    # to rounding and clipping. Dark gray alone is not evidence of it.
+    return b - r > 8 and r < g <= b and (abs(2 * g - r - b) <= 11 or b >= 253)
+
+
+def _check_night_eye(crop, frames):
+    results = {}
+    for name, enabled in frames:
+        # A patch below notifications, away from clocks and the reticle.
+        region = crop(name, (125, 242, 628, 612))
+        area = region.width * region.height
+        blue = sum(n for n, rgb in region.getcolors(area) if _night_eye_pixel(*rgb)) / area
+        if (enabled and blue < .85) or (not enabled and blue > .1):
+            raise ValueError(f"Unexpected Night-Eye tint in {name} ({blue:.3f})")
+        results[name + "-vision"] = round(blue, 3)
+    return results
+
+
 def _check_effect_icons(crop, profile, captures):
     width, height, _ = PROFILES[profile]
     right = width / min(width / 1280, height / 960)
     results = {}
     for name, count in captures:
-        # The XML places the 63-unit icons 75 units apart. Their colored
-        # centers stand out against the gray prison, even in Night-Eye.
+        # The XML places the 63-unit icons 75 units apart. Count the
+        # colored centers, excluding the blue world behind them.
         coverage = []
         for i in range(8):
             x = right - 95 - 75 * i
             patch = crop(name, (x - 18, 72, x + 18, 108))
-            pixels = patch.load()
-            colored = sum(max(pixels[u, v]) - min(pixels[u, v]) > 80
-                          for u in range(patch.width) for v in range(patch.height))
+            colored = sum(n for n, rgb in patch.getcolors(patch.width * patch.height)
+                          if max(rgb) - min(rgb) > 80 and not _night_eye_pixel(*rgb))
             coverage.append(round(colored / (patch.width * patch.height), 3))
         if any((fraction > .08) != (i < count) for i, fraction in enumerate(coverage)):
             raise ValueError(f"Expected {count} HUD icons in {name}, measured {coverage}")
@@ -1989,6 +2007,8 @@ def inspect_magic(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
     results = _check_effect_icons(crop, profile, (
         ("sight", 2), ("seven", 7), ("restored", 7), ("five", 5), ("expired", 0)))
+    results.update(_check_night_eye(crop, (
+        ("sight", True), ("seven", True), ("restored", True), ("five", False), ("expired", False))))
     # Two contributions to Endurance, then one after the temporary
     # bonus expires. Also check the cleared rows and keyboard focus.
     for key, start, end, box in (("source", "remaining", "birthsign", (760, 320, 1070, 360)),
@@ -2161,6 +2181,7 @@ def inspect_quest_drinks(folder: Path, profile: str) -> dict:
     check_quest_drink_save(load_save(path), read_journal(path.read_bytes()), profile != "standard")
     crop = _screen_crop(folder, profile)
     results = _check_effect_icons(crop, profile, (("world", 0), ("reloaded", 4)))
+    results.update(_check_night_eye(crop, (("world", False), ("reloaded", True))))
     if _parchment_fraction(crop("vintage", (-270, 385, 270, 595), True)) < .5:
         raise ValueError("Expected the Vintage quest notification over the dungeon")
     return results

@@ -270,6 +270,20 @@ class OblivionUiReplayTest(unittest.TestCase):
                 wait, = (a for a in after if f"images={count} " in a.get("pattern", ""))
                 self.assertTrue(wait["after_start"])
 
+    def test_night_eye_requires_tinted_scenery_and_recovery_without_tinting_the_icons(self):
+        region = mock.Mock(width=20, height=5)
+        crop = mock.Mock(return_value=region)
+        # Stock Night-Eye tint at unit intensity and at a clipped highlight.
+        region.getcolors.return_value = [(60, (54, 128, 199)), (40, (107, 255, 255))]
+        ui._check_night_eye(crop, [("sight", True)])
+        ui._check_effect_icons(crop, "wide", [("sight", 0)])
+        with self.assertRaisesRegex(ValueError, "Night-Eye"):
+            ui._check_night_eye(crop, [("expired", False)])
+        region.getcolors.return_value = [(100, (44, 44, 41))]
+        ui._check_night_eye(crop, [("expired", False)])
+        with self.assertRaisesRegex(ValueError, "Night-Eye"):
+            ui._check_night_eye(crop, [("restored", True)])
+
     def test_power_save_requires_the_actual_applications_and_their_owners(self):
         base = "content:oblivion.esm:"
         sight, power = base + "03beda", base + "047ae7"
