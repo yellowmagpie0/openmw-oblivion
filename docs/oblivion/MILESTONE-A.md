@@ -4,9 +4,9 @@ Target English 1.2.0416 ordinary play with native saves and preserved Morrowind 
 Follow [the plan](POST-CAMPAIGN-PLAN.md) and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
 All counts here concern coverage. M20 and release acceptance remain open.
 
-**A4-05 complete.** 11 files, 414 winning quests, 63 content families.
-[Features](MILESTONE-A-FEATURES.md) cover commands through magic. Large weapon
-delivery gaps. Next A4-06, audit AI packages and procedures against M14.
+**A4-06 complete.** 11 files, 414 winning quests, 63 content families.
+[Features](MILESTONE-A-FEATURES.md) cover commands through AI procedures.
+Next A4-07, audit creatures and animation groups against installed resources.
 
 ## Reproduction
 

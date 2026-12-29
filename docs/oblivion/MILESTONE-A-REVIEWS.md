@@ -144,3 +144,14 @@ three unused. 32 linked observations or focused checks, 121 unknown beyond the
 probes. The [delivery gaps](MILESTONE-A-FEATURES.md#magic-effects-and-delivery)
 prioritize weapons and add-on spells. Five measured, five left. Stop here. Next
 A4-06, AI packages and procedures.
+
+### A4-06 · packages and procedures
+
+Offline from `19844419cc`. `a4-06` matched M14 on 7,668 PACKs, 12 types,
+6,830 conditions and 180 actors without assignments. 13,106 PKID links and
+285 script uses resolved. 10 types with branches, two partial. Seven campaign,
+two observed, three unknown. Six unmatched flag names, 995 unlinked packages.
+Reconciled the two-record M14 header difference. 45 query codes and 119 array
+positions agree with M15. Preserve the F1 procedure and action risks. 23 tests
+passed. Six families measured, four left. Stop here. Next A4-07, creatures
+and animation groups.

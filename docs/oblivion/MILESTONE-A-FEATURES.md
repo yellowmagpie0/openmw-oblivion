@@ -173,3 +173,47 @@ operation checks. These do not exercise their host-specific application. Likewis
 readiness and delivery never certify impact, visuals, stacked modifiers, ownership
 or reloading. Individual historical observations in the review table are additional
 to these probes. Retain [M19's installed spell and item evidence](M19-UI-EVIDENCE.md#input-spells-and-effects).
+
+## AI packages and procedures
+
+```sh
+python3 scripts/oblivion_ai_coverage.py --data "$DATA" --output "$OUT/packages-check"
+```
+
+`packages.tsv` counts 7,668 PACKs by type. `definitions.tsv` retains each
+schedule and the first direct and script users. All 13,106 PKID links resolve
+on 3,456 of 3,636 actors. 6,593 distinct packages have direct users. 285
+AddScriptPackage sites name 112 packages including 80 additional ones.
+995 have neither link. Unlinked and the 180 actors with no direct list stay
+in scope. The type and flag distributions and all 6,830 conditions match
+[M14](M14-NAVIGATION-DETECTION-AI.md). Its 1,187,866 active records differ
+from the A4-04 total by two. M14's raw master-slot key conflates local REFRs
+0547a2, 00c713, 00c714 and 00c716 in Battlehorn and Knights. Records
+00c713 and 00c716 are deleted in Battlehorn. A2/A3 identity rules
+preserve the two additional active records. None are actor or package records.
+
+* `aiphase.cpp` maps all 12 types to engine procedures. Pursue is dynamic.
+  `oblivionai.cpp` has resident and unloaded paths. On arrival CastMagic
+  defers at WaitingForM16Action without a corresponding cast found. F1,
+  observe Tar-Meena at 0693fc, the only linked one of five. UseItemAt,
+  Travel and Escort have successful campaign examples. Neither action
+  coverage nor behavior across every unloaded schedule is established.
+* `flags.tsv` compares the 24 used bits with named flag references in
+  games/oblivion. 15 matched, three reserved bits retained on 0292a7.
+  Six unmatched bits affect 2,266 definitions (1,967 linked). Check
+  SkipFalloutBehaviour (1,766), DefensiveCombat (454), ContinueIfPlayerNear
+  (203), AllowSwimming (160), UseHorse (81, Honmund 00c4db in F6) and
+  NoIdleAnimations (7). A numeric mask or behavior independent of a flag
+  can evade this check. Preserve M14's one reviewed Find object filter.
+* `procedures.tsv` compares the [native query tables](M15-NATIVE-RULE-PROVENANCE.md#native-package-queries-and-combat-getup-admission)
+  with potential authored callers. 45 raw codes, 43 in 40 arrays, 119 slots
+  including 40 terminals. There is no PACK procedure cursor. Travel, Wander,
+  Sleep, Follow with matching live target and Ambush have possible arrays
+  (5,095 definitions). Combat has its own. Unknown progress can reject a
+  query. Candidate counts overlap across codes. Execution per code is unknown.
+* The public package mapping fixed Caminalda. Procedure queries remain a
+  distinct F1 risk. The generic script host still uses a combat constant or
+  the engine ordinal. Check MG17Script 015202 L178 first. Nine script calls
+  plus nine PACK and 97 IDLE conditions use GetCurrentAIProcedure. The IDLE
+  evaluator can return unsupported where the generic one yields a number.
+  Do not infer native procedure execution from a passing package route.

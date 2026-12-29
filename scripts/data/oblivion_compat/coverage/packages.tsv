@@ -1,0 +1,12 @@
+features	implementation	priority	next	evidence	reference	note
+Escort	branch	P2	F6	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#pinaruss-escort	036632 arrival and OnPackageEnd survived reload. Test another route with separation.
+Follow	branch	P2	F6	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#the-nobles-daughter	00BE9F Rogbut followed through the gate. Check unloaded transitions.
+Travel Find	branch	P2	F1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#quill-weaves-nighttime-visit	00C147 expired and 036638 resumed. Verify offscreen path with locks and schedule change.
+Eat	branch	P2	F1	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#alval-uvanis-mead-allergy	Alval resumed the route to dinner after waiting and drank mead. Check food fallback.
+Wander	branch	P2	F1	campaign	MAGES-GUILD-PLAYTHROUGH.md#premature-battle-on-the-gold-road	0817BC public package query during the road encounter. Check procedure query separately.
+Sleep	branch	P2	F1	observed	SHIVERING-ISLES-PLAYTHROUGH.md#reporting-to-desha-and-resuming-movement-at-passwall	14C47A during recovery. Does not establish bed use or schedule completion.
+UseItemAt	branch	P2	F1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#syls-approach-with-herdir-in-the-chamber	081736 lever pull and saved approach recovery. Other object types unverified.
+Ambush	partial	P2	F1	observed	SHIVERING-ISLES-PLAYTHROUGH.md#udicos-recovery-and-the-passwall-movement-lock	08E8E8 waiting query during recovery. Arrival hands off to a separate combat or greeting path. Verify target selection.
+CastMagic	partial	P2	F1	unknown	-	Tar-Meena 0693FC action defers to WaitingForM16Action. No subsequent cast found. Test practice schedule.
+Accompany	branch	P2	F6	unknown	-	Check distance, doors and separation with Phillida's bodyguard.
+FleeNotCombat	branch	P2	F1	unknown	-	Check trigger, path and return to normal schedule.

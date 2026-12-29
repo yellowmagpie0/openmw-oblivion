@@ -118,3 +118,25 @@ class MagicCoverage(unittest.TestCase):
         self.assertTrue(melee_candidate(['STRP', 'DGHE'], True))
         self.assertFalse(melee_candidate(['PARA', 'DRHE'], False))
         self.assertFalse(melee_candidate(['SEFF', 'DIAR'], False))
+
+
+class PackageCoverage(unittest.TestCase):
+    def test_script_sites_keep_repeated_uses_and_reject_unresolved_arguments(self):
+        from oblivion_ai_coverage import script_packages
+        unit = dict(source='a.AddScriptPackage walk\r\nb.addscriptpackage WALK ; home', id='unit', editor_id='',
+                    static_calls=[dict(name='addscriptpackage', event='GameMode', line=i) for i in (1, 2)])
+        self.assertEqual(list(script_packages(unit)), [('walk', 'unit GameMode L1'), ('walk', 'unit GameMode L2')])
+        with self.assertRaisesRegex(ValueError, 'unresolved'):
+            list(script_packages(dict(unit, source='; addscriptpackage walk')))
+
+    def test_query_positions_include_terminal_and_unmapped(self):
+        from oblivion_ai_coverage import QUERIES, procedure_rows
+        from collections import Counter
+        source = QUERIES.read_text()
+        rows = list(procedure_rows(source, Counter({0: 3, 4: 2})))
+        self.assertEqual(rows[44]['positions'], 40)
+        self.assertEqual(rows[44]['candidate_packs'], 5)
+        self.assertEqual(rows[11]['positions'], 0)
+        self.assertEqual(rows[4]['candidate_packs'], 2)
+        with self.assertRaisesRegex(ValueError, 'invalid native'):
+            list(procedure_rows(source.replace('{{0, 44}', '{{0, 45}'), Counter()))
