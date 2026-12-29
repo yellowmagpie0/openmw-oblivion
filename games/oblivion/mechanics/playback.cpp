@@ -2169,9 +2169,16 @@ namespace MWMechanics
                             Oblivion::unavailableItem(ammunition ? ammunition->mFullName : definition->mFullName));
                     return true;
                 }
-                const std::string bowGroup = !mController.mAnimation->hasAnimation("bowattack")
-                        && mController.mPtr.getType() == ESM::REC_CREA4 && mController.mAnimation->hasAnimation("attackbow")
-                    ? "attackbow" : "bowattack";
+                // Keep the selected draw and its phase keys together for
+                // both views, including a held arrow restored from a save.
+                std::string bowGroup = "bowattack";
+                const auto* peer = mController.mAnimation->getPlaybackPeer();
+                if (mController.isSneaking() && mController.mAnimation->hasAnimation("sneakbowattack")
+                    && (!peer || peer->hasAnimation("sneakbowattack")))
+                    bowGroup = "sneakbowattack";
+                else if (!mController.mAnimation->hasAnimation(bowGroup)
+                    && mController.mPtr.getType() == ESM::REC_CREA4 && mController.mAnimation->hasAnimation("attackbow"))
+                    bowGroup = "attackbow";
                 const auto* metadata = mController.mAnimation->getControllerSequenceMetadata(bowGroup);
                 if (!metadata || metadata->mCycleType != 2 || metadata->mFrequency <= 0)
                     throw std::invalid_argument("native bowattack sequence is unavailable");
