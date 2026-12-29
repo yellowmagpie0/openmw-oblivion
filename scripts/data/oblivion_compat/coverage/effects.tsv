@@ -1,0 +1,37 @@
+features	implementation	priority	next	evidence	reference	note
+REAN	missing	P1	E3	unknown	-	Staff of Worms 04a24e points to 04a24f. No reanimation operation. Check on a recently slain enemy.
+LOCK	missing	P3	E3	unknown	-	Two ordinary spell records have DELETED editor names but live headers. No lock spell application found. Determine legitimate acquisition first.
+DIAR DIWE	partial	P2	E3	unknown	-	Only instant, non-area, touch or targeted equipment damage reaches the shared instant operation. Check other ranges and durations.
+BA01 BA02 BA03 BA04 BA05 BA06 BW01 BW02 BW03 BW04 BW05 BW06 BW08	unmatched	P2	D4	unknown	-	Numbered bound codes outside the admitted set. Check actual equipment sources before inferring an unequipped actor. No winning BA01 to BA06 definitions.
+DUMY RSWD	unmatched	P3	E3	unknown	-	No matching definition. Determine whether Dagon attack placeholders or water damage immunity need an effect.
+FOMM	unmatched	P3	E3	unknown	-	Welkynd item restored Magicka via a separate path. No evidence for this power operation.
+BABO BAGA BAGR BAHE BASH BWAX BWDA BWMA	special	P2	E3	unknown	-	Player bound grants check self, duration, associations and distinct slots. Verify scroll and ordinary use separately.
+MYTH MYHL	special	P2	D6	unknown	-	NPC-only bound grant path. Verify mixed equipment sets.
+BACU BWSW	special	P2	E3	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Sword and cuirass independently expired after reload in bound305. Other item combinations untested here.
+BWBO	special	P2	E3	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Bought, cast and reloaded with instrumented Conjuration.
+CHRM	special	P2	E3	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Touch and area scroll raised disposition with distinct saved timers. Staff delivery separate.
+OPEN	partial	P1	C2	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Scrolls, Tower Key and The Unwelcome Guest. Fenrik's Escape combined spell outside ordinary delivery.
+SEFF	partial	P1	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#summon-haskill-and-the-court-assignments	Summon Haskill used a dedicated updating path. Scripted food, powers and hit effects have separate entry restrictions.
+STMA	partial	P2	E6	unknown	-	Passive value and player ability paths. Check apparel and disease separately.
+VAMP	special	P2	E7	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Seeded disease, dreams and separate feeding exercise. Natural infection and cure unverified here.
+SUDG	partial	P1	C2	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Vampire sun damage paused in menus. Four Spell Tomes spells with this effect had no generic delivery.
+Z002	special	P2	E6	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Ancestor Guardian summoned a ghost with time remaining on reload.
+Z004	special	P2	D4	unknown	-	Accession summon checks a leveled list in a separate resolver. Test the earned power.
+Z009	special	P2	E3	observed	CONTENT-DEPENDENCY-RESULTS.md#coverage-by-case	Mazken summon persistence exercised. Verify expiry across cell transitions.
+Z010	special	P2	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#taking-the-screaming-branch-first	Summoned Golden Saint in replay 579. Verify expiry separately.
+Z005	partial	P1	C2	unknown	-	Single Spriggan power resolves. Three-effect Pride of Hirstaang cannot use the single-summon branch.
+Z011 Z016 Z017 Z018 Z019	unmatched	P2	D4	unknown	-	No ordinary delivery for these individual summon spells. Z016 through Z019 lack the required flags. Check actual acquisition.
+Z001 Z003 Z006 Z007 Z008 Z012 Z013 Z014 Z015 ZCLA ZDAE ZDRE ZDRL ZFIA ZFRA ZGHO ZHDZ ZLIC ZSCA ZSKA ZSKC ZSKE ZSKH ZSPD ZSTA ZWRA ZWRL ZXIV ZZOM	special	P2	E3	unknown	-	Single-effect self summons require an admitted creature or NPC, associated form and duration. Verify source type, placement, follower behavior and expiry.
+BW07 DARK POSN	unused	P3	H9	unknown	-	Definition with no EFIT use. Scripted and built-in references remain possible.
+SHDG WKSH	operation	P2	E3	observed	MAGIC-NUMBERS-FOLLOWUP.md#test-evidence	Staff hit, weakness, cost and cold reload. Overlapping magnitudes unresolved.
+FIDG SABS	operation	P2	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#third-judgment-nexus-and-the-resonator	Shaman absorbed three of five Flare hits in a focused fixture.
+RFLC	partial	P2	E3	observed	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#crusaders-shield	Ghost encounter with controlled reflection chance. Other spell families and stacking still need checks.
+ABSK	partial	P2	E3	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Speechcraft transfer survived a reload and expired. One authored payload outside the shared operation.
+CALM FRNZ RALY	operation	P2	E3	focused	M19-UI-EVIDENCE.md#input-spells-and-effects	Focused AI effect rules. Need in-world behavior through expiry.
+DTCT NEYE	operation	P2	E3	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Hunter's Sight expiry with independent worn source.
+TELE	operation	P2	F7	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Shield pulled, timer saved and shield pushed after reloading.
+STRP	operation	P2	E4	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Longsword captured a soul. Check other kill sources and timing.
+FRSH RESP CHML	operation	P2	E3	observed	CONTENT-DEPENDENCY-RESULTS.md#coverage-by-case	Frost Shell, restoration and Chameleon scroll probes. Verify other sources and stacking.
+DSPL	operation	P2	E3	observed	MAGES-GUILD-PLAYTHROUGH.md#completing-the-recommendation	Filtered Dispel hit on J'skar. Check weaker effects separately.
+FOAT FOSK	partial	P2	E3	unknown	-	Some actor-value payloads outside the generic operation. Check actual effect targets.
+REDG FOHE FOSP LISH	operation	P2	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#restoring-the-five-body-part-abilities	Cistern ability ownership and modifiers, without measuring reflected hits.

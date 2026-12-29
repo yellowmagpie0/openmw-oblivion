@@ -2,17 +2,25 @@
 
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/common.hpp>
+#include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadbsgn.hpp>
 #include <components/esm4/loadench.hpp>
+#include <components/esm4/loadingr.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
+#include <components/esm4/loadsgst.hpp>
 #include <components/esm4/loadspel.hpp>
+#include <components/esm4/loadweap.hpp>
 #include <components/esm4/reader.hpp>
+#include <components/esm4/weapontype.hpp>
+#include <components/misc/strings/lower.hpp>
 
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
+#include <games/oblivion/world/magicitems.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 
 #include <gtest/gtest.h>
 
@@ -21,8 +29,11 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <memory>
 #include <set>
+#include <string>
+#include <type_traits>
 #include <vector>
 
 namespace
@@ -173,5 +184,131 @@ namespace
         EXPECT_EQ(available[ESM4::SpellEffect::Self], 112);
         EXPECT_EQ(available[ESM4::SpellEffect::Touch], 91);
         EXPECT_EQ(available[ESM4::SpellEffect::Target], 104);
+    }
+
+    // Opt in separately from the base-only tests. Report actual resolver decisions
+    // to the offline audit without requiring unimplemented paths to succeed.
+    std::vector<std::filesystem::path> coverageData()
+    {
+        if (const char* data = std::getenv("OBLIVION_COVERAGE_DATA"); data && *data)
+            return { std::filesystem::path(data) };
+        return {};
+    }
+
+    class InstalledOblivionResolvers : public testing::TestWithParam<std::filesystem::path>
+    {
+    };
+    GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(InstalledOblivionResolvers);
+    INSTANTIATE_TEST_SUITE_P(Official, InstalledOblivionResolvers, testing::ValuesIn(coverageData()));
+
+    TEST_P(InstalledOblivionResolvers, WinningMagicInputs)
+    {
+        MWWorld::ESMStore store;
+        std::map<std::string, int> indices;
+        std::string order;
+        for (const char* plugin : { "Oblivion.esm", "DLCShiveringIsles.esp", "DLCBattlehornCastle.esp",
+                 "DLCFrostcrag.esp", "DLCHorseArmor.esp", "DLCMehrunesRazor.esp", "DLCOrrery.esp",
+                 "DLCSpellTomes.esp", "DLCThievesDen.esp", "DLCVileLair.esp", "Knights.esp" })
+        {
+            auto file = std::make_unique<std::ifstream>(GetParam() / plugin, std::ios::binary);
+            ASSERT_TRUE(*file) << plugin;
+            ESM4::Reader reader(std::move(file), plugin, nullptr, nullptr, true);
+            const int index = static_cast<int>(indices.size());
+            indices.emplace(Misc::StringUtils::lowerCase(plugin), index);
+            reader.setModIndex(index);
+            reader.updateModIndices(indices);
+            store.loadESM4(reader, nullptr);
+            order += std::string(plugin) + ' ';
+        }
+        RecordProperty("plugins", order);
+
+        std::map<std::string, std::string> results;
+        std::size_t effects = 0;
+        const auto inspect = [&]<class T>() {
+            const auto& records = store.get<T>();
+            for (const auto& record : records)
+            {
+                if (record.mFlags & ESM4::Rec_Deleted)
+                    continue;
+                const auto key = records.findFormKey(ESM::RefId(record.mId));
+                ASSERT_TRUE(key);
+                std::string result = "unprobed";
+                if constexpr (std::is_same_v<T, ESM4::Spell>)
+                {
+                    ASSERT_TRUE(record.mData);
+                    if (record.mData->mType != ESM4::SpellData::Ability
+                        && record.mData->mType != ESM4::SpellData::Disease)
+                        result = MWWorld::resolveAltarDelivery(store, *key, true) ? "delivery" : "no-delivery";
+                }
+                if constexpr (std::is_same_v<T, ESM4::Potion>)
+                {
+                    if (!MWWorld::mixtureEffects(store, *key, false).empty())
+                        result = "drink";
+                    else if (!MWWorld::mixtureEffects(store, *key, true).empty())
+                        result = "poison";
+                    else
+                        result = "no-mixture";
+                }
+                if constexpr (std::is_same_v<T, ESM4::Book>)
+                {
+                    if (!(record.mData.flags & ESM4::Book::Flag_Scroll) || record.mEnchantment.isZeroOrUnset())
+                        continue;
+                    result = MWMechanics::resolvePlayerScrollCast(store, record) ? "scroll" : "no-scroll";
+                }
+                if constexpr (std::is_same_v<T, ESM4::Weapon>)
+                {
+                    if (record.mData.type == ESM4::WeaponType::Staff)
+                    {
+                        // No script host here. A scripted staff can take a separate path.
+                        result = MWWorld::resolveOblivionStaffCastInputs(store, record) ? "staff" : "no-staff";
+                    }
+                    else if (record.mData.type == ESM4::WeaponType::Bow && !record.mEnchantment.isZeroOrUnset())
+                        result = MWWorld::oblivionInstantBowEffects(store, record) ? "bow" : "no-bow";
+                    else
+                        continue;
+                }
+                if constexpr (std::is_same_v<T, ESM4::Enchantment>)
+                {
+                    ASSERT_TRUE(record.mData);
+                    const auto type = static_cast<MWWorld::OblivionEnchantmentType>(record.mData->mType);
+                    if (type == MWWorld::OblivionEnchantmentType::Apparel)
+                    {
+                        // Check one contribution at a time, so opposite effects cannot cancel.
+                        const auto changed = std::ranges::count_if(record.mEffects, [](const auto& effect) {
+                            std::array<float, ESM4::AV::Count> values{};
+                            ESM4::addApparelModifiers(values, { &effect, 1 });
+                            return std::ranges::any_of(values, [](float v) { return v != 0; });
+                        });
+                        result = !changed ? "no-modifier"
+                            : changed == std::ssize(record.mEffects) ? "all-modifiers" : "some-modifiers";
+                    }
+                    else if (type == MWWorld::OblivionEnchantmentType::Weapon && ESM4::soulTrapStrike(record.mEffects))
+                        result = "soul-trap";
+                }
+                result += "/";
+                if constexpr (requires { record.mEffects; })
+                {
+                    for (const auto& effect : record.mEffects)
+                    {
+                        result += ESM4::supportsTimedMagic(effect) ? 'T'
+                            : ESM4::isInstantEquipmentDamage(effect) ? 'I' : '-';
+                        ++effects;
+                    }
+                }
+                ASSERT_TRUE(results.emplace(key->serialize(), result).second);
+            }
+        };
+        inspect.operator()<ESM4::Spell>();
+        inspect.operator()<ESM4::Enchantment>();
+        inspect.operator()<ESM4::Potion>();
+        inspect.operator()<ESM4::Ingredient>();
+        inspect.operator()<ESM4::SigilStone>();
+        inspect.operator()<ESM4::Book>();
+        inspect.operator()<ESM4::Weapon>();
+        EXPECT_EQ(effects, 6270u);
+        std::string inventory;
+        for (const auto& [key, result] : results)
+            inventory += key + '=' + result + ' ';
+        RecordProperty("magic_inputs", inventory);
     }
 }

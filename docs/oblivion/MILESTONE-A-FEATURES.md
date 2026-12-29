@@ -134,3 +134,42 @@ See `skip-payload-sizes.tsv` for active counts by length.
   other partial pair is RACE/DESC, five one-byte values out of 15. Other
   significant omissions include regional object data and tree metadata. The
   allowlist explains low-priority metadata deferrals. No skips were waived.
+
+## Magic effects and delivery
+
+```sh
+OBLIVION_UI_DATA="$DATA" OBLIVION_COVERAGE_DATA="$DATA" \
+  python3 .codex/skills/openmw-build-test/scripts/run_checks.py --repo "$PWD" \
+    --mode engine --filter 'Official/InstalledOblivionResolvers.*:Stock/InstalledOblivionMagic.*' \
+    --output "$OUT/magic-probe"
+python3 scripts/oblivion_magic_coverage.py --data "$DATA" --output "$OUT/effects-check" \
+  --evidence "$OUT/magic-probe"
+```
+
+The opt-in [resolver test](../../apps/openmw_tests/mwworld/testoblivioninstalledmagic.cpp)
+loads all 11 files in the engine store. The join checks the verified XML hash,
+order, keys and entry counts. Run it with the same Data directory as the report.
+`effects.tsv` covers the union of definition and used codes. `entries.tsv`
+counts EFID/EFIT pairs once, even when a script is attached. `delivery.tsv`
+splits by code, source class, range and checked operation. T means the shared
+timed-magic operation accepts the effect (also used for some instant effects),
+I means instant equipment damage and a dash means neither. Special paths such as
+summons, charms, opening locks and scripted powers are outside those operations.
+`sources.tsv` separates effect-bearing records from the equipment or books
+that use them. Check the method column and enchantment link. Only the effect
+record contributes to the 6,270. 161 entries have scripts and 325 have area.
+
+| Input | Actual checks on winning records | Remaining risk and first check |
+| --- | --- | --- |
+| Spells and powers | Generic player delivery with projectile check accepted 636/690 ordinary spells, 75/82 powers and 151/185 lesser powers. All 326 named merchant candidates resolved (311 in the master and 15 from Thieves Den). | Some are NPC, test or scripted spells. Haskill and Z004 have separate paths. Seven of 60 ordinary Spell Tomes spells rejected, including Night Form 0011e0, Pride of Hirstaang 0011ea and Fenrik's Escape 00122d. Verify learned use in C2. |
+| Scrolls and mixtures | All 308 enchanted scroll books resolved (307 master plus one Razor, 305 distinct enchantments). Of 269 ALCH, 178 matched drink and 79 poison. | 343 scroll enchantments exist. Check scripted alternatives for the 12 remaining ALCH. [Felldew](CONTENT-DEPENDENCY-RESULTS.md#coverage-by-case) illustrates a special path. |
+| Staves | 30/228 resolved without a script host. Of 198 rejected, seven had no enchantment, 48 enchanted records have an attached script or a scripted effect, and 143 have neither. | Staff of Worms 04a24e uses REAN with no reanimation handler. Check the artifact on a corpse. Reuse [Xedilian's scripted Crystal Staff](SHIVERING-ISLES-PLAYTHROUGH.md#third-judgment-nexus-and-the-resonator). A scriptless probe misses that admission. |
+| Archery | 34/71 enchanted bows matched `oblivionInstantBowEffects`. Playback rejects all 71 enchanted ammunition definitions (65 master, six Thieves Den). | E1, compare a normal shot with one using 008a4e. Try OBDaedricBowHatred1 014d65 separately. No combat replay here. |
+| Charged melee | Static comparison with `prepareWeaponEnchantment` places 378/713 enchanted weapons outside the permitted code combinations. 335 candidates still face charge, target, duration, script and other checks. | E1, check a charged Volendrung 09db4f against a live target. All eight Mehrunes' Razor variants, seven Blade of Woe upgrades and the Vile Lair Eviscerators have unsupported combinations. Rejection can prevent contact resolution. |
+| Worn items | All effects independently changed an actor value on 717/749 apparel enchantments, some on 16 and none on 16. Linked armor and clothing are tabulated separately. | No modifier can also mean a zero value, a script or a separate path like worn fire damage. Check actual equip, expiry and save state. |
+
+All 323 ability, 34 disease, 176 ingredient and 150 sigil records have effect
+operation checks. These do not exercise their host-specific application. Likewise,
+readiness and delivery never certify impact, visuals, stacked modifiers, ownership
+or reloading. Individual historical observations in the review table are additional
+to these probes. Retain [M19's installed spell and item evidence](M19-UI-EVIDENCE.md#input-spells-and-effects).

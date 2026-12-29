@@ -130,3 +130,17 @@ store, 48 full and two partial skips (13,395 calls, 903,107 bytes, no unlisted
 skips). Nine linked focused checks by pair, 567 without individual evidence.
 All binary condition totals agree with A4-02. 19 tests passed. Four families
 measured, six left. Stop here. Next A4-05, effect definitions and delivery.
+
+### A4-05 · magic
+
+Offline from `44822fc534`. Three base tests passed in `magic-filter-01`.
+`magic-all-01` added official effect and resolver coverage. Evidence of restrictive
+weapon paths warranted adding bow and apparel checks. All four filtered engine
+tests passed in `magic-all-02`, the input for `a4-05`. 21 Python checks passed.
+145 definitions, 150 used codes (eight without a definition), 153 in union.
+6,270 uses match A4-04. 5,807 shared operations, 54 instant equipment, 409 outside
+both. 68 codes with operations, 48 special, 11 partial, two missing, 21 unmatched,
+three unused. 32 linked observations or focused checks, 121 unknown beyond the
+probes. The [delivery gaps](MILESTONE-A-FEATURES.md#magic-effects-and-delivery)
+prioritize weapons and add-on spells. Five measured, five left. Stop here. Next
+A4-06, AI packages and procedures.

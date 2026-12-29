@@ -97,3 +97,24 @@ class FieldCoverage(unittest.TestCase):
         result = registration({'LSCR', 'ANIO'}, tool, 'Store<ESM4::LoadScreen>')
         self.assertEqual(result['LSCR'], ('RawRecord', 'LoadScreen'))
         self.assertEqual(result['ANIO'], ('AnimObject', '-'))
+
+
+class MagicCoverage(unittest.TestCase):
+    def test_script_attachment_is_not_an_extra_effect(self):
+        from oblivion_magic_coverage import parse_effects
+        effect = [dict(name='EFID', payload=b'SEFF'), dict(name='EFIT', payload=b'SEFF' + bytes(20)),
+                  dict(name='SCIT', payload=bytes(4))]
+        self.assertEqual(parse_effects(effect), [
+            dict(code='SEFF', delivery='self', area=False, timed=False, scripted=True)])
+        with self.assertRaisesRegex(ValueError, 'missing EFIT'):
+            parse_effects(effect[:1])
+        with self.assertRaisesRegex(ValueError, 'mismatch'):
+            parse_effects(effect[1:])
+
+    def test_charged_melee_is_narrower_than_effect_recognition(self):
+        from oblivion_magic_coverage import melee_candidate
+        self.assertTrue(melee_candidate(['SEFF', 'ABHE', 'FIDG'], False))
+        self.assertTrue(melee_candidate(['SLNC', 'ABSK'], False))
+        self.assertTrue(melee_candidate(['STRP', 'DGHE'], True))
+        self.assertFalse(melee_candidate(['PARA', 'DRHE'], False))
+        self.assertFalse(melee_candidate(['SEFF', 'DIAR'], False))
