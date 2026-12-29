@@ -4,6 +4,34 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Condition and merchant prices
+
+* At `b69d81b32f` (pc58), `broad1041`, `saneng1041` and `sanct1041`
+  matched the complete inventories of 2,598 engine and 3,573 component
+  tests with zero failures or skips. Leak checks ran on the engine
+  sanitizer suite. The 1,105 Python and 13 boundary tests passed.
+  `mwtests1041` passed Morrowind boot, menus, magic, rest and waiting.
+* In `native1061` a private copy of the original save used console
+  commands for travel, equipment, spell damage and skill changes.
+  At Mercantile 100, Angalmo paid 20 for an Iron Longsword at 14%
+  condition and listed it for 20. At 50 his list and purchase prompt
+  showed 31. At 24 Rasheda paid 4 for a 57% sword. The fresh and worn
+  rows both cost 39 in `down24`. The prompt and gold deduction agreed.
+  The shop continued to list the worn sword after purchase, so this
+  checks the price only. At 25 she offered 7 each for the 71% and
+  100% swords in `comparison`. Both processes exited normally. Original
+  saves and the game executable passed their checksum checks.
+* For the enchanted weapon check `r1053` used a guild save, extra
+  gold and Mercantile 50. Angalmo paid 723 for Turn Undead. `r1059`
+  loaded it in a fresh process and bought it back for 396. This could
+  yield gold each time through the shop. After the correction `r1067`
+  loaded the same sale, listed and charged 2,313 and then sold the
+  apparel for 800. `record1079.py` checked the saves before and after.
+  The merchant had generated weapon 5 before, only the player after.
+  Condition 12 and charge 3,720 survived. Balances were 20,717 and
+  19,204. These were private development runs. The 47 dialogue tests
+  in `mini1066a` passed against the updated pricing code.
+
 ## Quest headings, reading and enchanted apparel
 
 * The isolated original executable in `native1057` advanced Tutorial
@@ -250,7 +278,8 @@ only for the behavior, executable and input state it exercised.
 * In `r939` an Iron Longsword (000C0C) at 25% condition drew an offer
   of 1 gold at Mercantile 24. Cancel preserved the item and balance.
   At 25 the offer was 3. Accepting left 502 gold. The buy list showed
-  the worn sword for 9 alongside a new one for 37. `mini929` passed
+  the worn sword for 9 alongside a new one for 37. This purchase
+  discount was corrected after the comparison above. `mini929` passed
   67 tests. These amounts describe that character and shop.
 
 ## Voiced escape, dialogue history and the Invest topic
