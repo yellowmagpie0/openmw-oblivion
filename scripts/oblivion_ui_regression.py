@@ -827,6 +827,53 @@ def build_scripted_food_scenario(profile: str) -> dict:
     return run
 
 
+def build_quest_drink_scenario(profile: str) -> dict:
+    """Use the quest notice, two object-scripted drinks and a timed cure in the prison."""
+    run, key, capture, _ = _inventory_session(profile, "quest-drinks")
+    run["timeout_seconds"] = 900
+    _supply_items(run, key, ["player.additem 977e4 3", "player.additem 185dcd 3",
+                             "player.additem 7fc0f 3", "player.additem 92ef 3", "player.additem 3356a 2"])
+    actions = run["actions"]
+    capture("vintage", "questaddedmenu")
+    # Exercise both acknowledging and explicitly replacing the Tutorial.
+    if profile != "standard":
+        key("Down")
+    key("Return", 1.5)
+    capture("world")
+    key("F2", 1.5)
+    for _ in range(3):
+        key("Right")
+    for index, frame in enumerate(("cure", "sap", "mead", "wine", "health")):
+        key("Home" if index == 0 else "Down")
+        capture(frame, "magicpopupmenu")
+        if frame in ("cure", "mead", "wine"):
+            key("Return")
+            capture(frame + "-used", "inventorymenu")
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("active", "magicmenu")
+    key("End")
+    capture("last", "magicpopupmenu")
+    key("Tab", .2)
+    key("F5", .2)
+    actions.extend([_require_log("'Quicksave' is saved"), {"type": "sleep", "seconds": 1.5},
+                    {"type": "key", "value": "F9"}, _require_log(HUD, fresh=True)])
+    # The first HUD update runs underneath the loading screen, and the
+    # fading cure can occupy a slot for several more frames. Wait for
+    # the four remaining icon/clock pairs on the empty-handed HUD.
+    actions.append(_require_log(r"'Quicksave' is saved(?s:.*?)Loading saved game 'Quicksave'(?s:.*?)"
+                                r"TES4 UI text check: menu=hudmainmenu labels=\d+ images=22 "))
+    capture("reloaded")
+    key("F3", 1.5)
+    key("Left")
+    key("Home")
+    capture("drains", "magicmenu")
+    key("Down")
+    capture("sources", "magicpopupmenu")
+    return run
+
+
 def build_ability_food_scenario(profile: str) -> dict:
     """Exercise a mixed ability, a scripted ability and a lethal inventory message."""
     run, key, capture, _ = _inventory_session(profile, "ability-food")
@@ -2083,6 +2130,42 @@ def inspect_scripted_food(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_quest_drink_save(state: dict, journal, track: bool) -> None:
+    base = "content:oblivion.esm:"
+    vintage = base + "185fed"
+    selected, dates = journal
+    quest, = (q for q in state["quests"] if q["quest"] == vintage)
+    if (selected != (vintage if track else TUTORIAL) or quest["stage"] != 10
+            or quest["completed_stages"] != [10] or dates.get((vintage, 10, 0)) != (27, 7, 433)):
+        raise ValueError(f"Unexpected Vintage quest or selection {quest}, {selected}")
+    for form, count in (("0977e4", 2), ("185dcd", 2), ("07fc0f", 2), ("0092ef", 3), ("03356a", 2)):
+        if sum(item["count"] for item in state["player"]["inventory"] if item["base"] == base + form) != count:
+            raise ValueError(f"Unexpected bottle count for {form}")
+    player, = (a for a in state["native_actor_values"] if a["actor"].startswith("dynamic:player:"))
+    cure, = (s["timed_effect"] for s in state["script_instances"] if s.get("timed_effect", {}).get("source")
+             == base + "0977e4")
+    if not 0 < cure["remaining_seconds"] < 1:
+        raise ValueError(f"Expected a pending cure timer {cure}")
+    effects = [t for t in player.get("timed_magic", []) if t["source"] in {base + "185dcd", base + "07fc0f"}]
+    actual = sorted((t["source"], t["actor_value"], t["magnitude"], t["duration"]) for t in effects)
+    expected = [(base + "07fc0f", 1, 1, 60), (base + "07fc0f", 2, 1, 60),
+                (base + "185dcd", 1, 10, 120), (base + "185dcd", 3, 10, 120), (base + "185dcd", 41, 1, 240)]
+    if (actual != expected or len({t["application"] for t in effects}) != 2
+            or len({(t["source"], t["application"]) for t in effects}) != 2
+            or [player["values"][i][1] for i in (1, 2, 3)] != [-11, -1, -10]):
+        raise ValueError(f"Expected both drinks with five timed contributions {effects}")
+
+
+def inspect_quest_drinks(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_quest_drink_save(load_save(path), read_journal(path.read_bytes()), profile != "standard")
+    crop = _screen_crop(folder, profile)
+    results = _check_effect_icons(crop, profile, (("world", 0), ("reloaded", 4)))
+    if _parchment_fraction(crop("vintage", (-270, 385, 270, 595), True)) < .5:
+        raise ValueError("Expected the Vintage quest notification over the dungeon")
+    return results
+
+
 def check_ability_food_save(log: str, state: dict) -> None:
     base = "content:oblivion.esm:"
     player, = (actor for actor in state["native_actor_values"] if actor["actor"].startswith("dynamic:player:"))
@@ -2823,6 +2906,8 @@ def main() -> int:
                 visit("wortcraft", build_wortcraft_scenario(name), inspect_wortcraft)
                 print(f"Running {name} scripted ingredients and delayed ability", flush=True)
                 visit("scripted-food", build_scripted_food_scenario(name), inspect_scripted_food)
+                print(f"Running {name} quest drinks and active sources", flush=True)
+                visit("quest-drinks", build_quest_drink_scenario(name), inspect_quest_drinks)
                 print(f"Running {name} Heart of Order and Greenmote overdose", flush=True)
                 visit("ability-food", build_ability_food_scenario(name), inspect_ability_food)
             if args.service_actions:

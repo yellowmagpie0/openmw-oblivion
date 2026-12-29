@@ -90,6 +90,50 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check([ring, meat], invalid)
 
+    def test_quest_drinks_acknowledge_or_select_the_new_quest_before_using_items(self):
+        for profile in ui.PROFILES:
+            run = ui.build_quest_drink_scenario(profile)
+            inputs = [a.get("value", a.get("name")) for a in run["actions"] if a["type"] in ("key", "screenshot")]
+            start = inputs.index("vintage.png")
+            self.assertEqual(inputs[start + 1:inputs.index("world.png")],
+                             (["Down"] if profile != "standard" else []) + ["Return"])
+            for name in ("cure", "mead", "wine"):
+                index = inputs.index(name + ".png")
+                self.assertEqual(inputs[index + 1:index + 3], ["Return", name + "-used.png"])
+            saved = inputs.index("F5")
+            self.assertEqual(inputs[saved - 1:saved + 3], ["Tab", "F5", "F9", "reloaded.png"])
+            ready, = (a["pattern"] for a in run["actions"] if "images=22 " in a.get("pattern", ""))
+            load = "Loading saved game 'Quicksave'\n"
+            four = "TES4 UI text check: menu=hudmainmenu labels=1 images=22 canvas=960x720\n"
+            initial = load + "'Quicksave' is saved\n" + four
+            self.assertNotRegex(initial + load, ready)
+            self.assertRegex(initial + load + four, ready)
+
+    def test_quest_drinks_require_selection_doses_and_separate_saved_sources(self):
+        base = "content:oblivion.esm:"
+        quest, wine, mead = (base + form for form in ("185fed", "185dcd", "07fc0f"))
+        dates = {(quest, 10, 0): (27, 7, 433)}
+        inventory = [{"base": base + form, "count": count} for form, count in
+                     (("0977e4", 2), ("185dcd", 2), ("07fc0f", 2), ("0092ef", 3), ("03356a", 2))]
+        effects = [{"source": source, "application": 1 if source == mead else 2,
+                    "actor_value": av, "magnitude": value, "duration": seconds}
+                   for source, av, value, seconds in ((mead, 1, 1, 60), (mead, 2, 1, 60), (wine, 1, 10, 120),
+                                                       (wine, 3, 10, 120), (wine, 41, 1, 240))]
+        actor = {"actor": "dynamic:player:1", "timed_magic": effects,
+                 "values": [[0, v] for v in (0, -11, -1, -10)]}
+        state = {"player": {"inventory": inventory}, "native_actor_values": [actor],
+                 "quests": [{"quest": quest, "stage": 10, "completed_stages": [10]}],
+                 "script_instances": [{"timed_effect": {"source": base + "0977e4", "remaining_seconds": .7}}]}
+        ui.check_quest_drink_save(state, (quest, dates), True)
+        ui.check_quest_drink_save(state, (ui.TUTORIAL, dates), False)
+        for wrong in ((quest, {}), (ui.TUTORIAL, dates)):
+            with self.assertRaises(ValueError):
+                ui.check_quest_drink_save(state, wrong, True)
+        for item, field, wrong in ((inventory[0], "count", 3), (effects[1], "application", 2),
+                                   (effects[-1], "duration", 120), (actor, "timed_magic", effects[:-1])):
+            with mock.patch.dict(item, {field: wrong}), self.assertRaises(ValueError):
+                ui.check_quest_drink_save(state, (quest, dates), True)
+
     def test_scripted_ability_replay_waits_for_expiry_and_pauses_over_death(self):
         for profile in ui.PROFILES:
             actions = ui.build_ability_food_scenario(profile)["actions"]
