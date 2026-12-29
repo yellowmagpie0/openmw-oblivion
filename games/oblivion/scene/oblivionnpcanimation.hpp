@@ -129,6 +129,7 @@ namespace MWRender
         // The sleeper's occupied furniture marker chooses the feeder's
         // animation. Its track plays on the player, not on the sleeper.
         std::string_view vampireFeedGroup() const;
+        void alignFeedingPlayer(MWWorld::World& world) const;
         static std::optional<float> vampireFeedProgress(const MWWorld::World& world);
         void lightDialoguePortrait();
         void endDialoguePresentation();

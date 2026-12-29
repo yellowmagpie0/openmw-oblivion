@@ -591,6 +591,32 @@ namespace MWRender
         return mPackageSeat->mResources->mFeedGroup;
     }
 
+    void OblivionNpcAnimation::alignFeedingPlayer(MWWorld::World& world) const
+    {
+        if (vampireFeedGroup().empty())
+            return;
+        const auto& resources = *mPackageSeat->mResources;
+        const auto& placement = resources.mIdentity.mPlacement;
+        const auto entrance = placement.asVec3()
+            + Misc::Convert::makeOsgQuat(placement) * (resources.mMarkerOffset * resources.mIdentity.mScale);
+        const auto player = world.getPlayerPtr();
+        const auto start = player.getRefData().getPosition();
+        auto* physicsView = MWWorld::Game::physics(world);
+        if (!physicsView || (start.asVec3() - entrance).length() > world.getMaxActivationDistance())
+            return;
+        // A second bed or an intervening actor can obstruct the authored
+        // approach. In that case keep the current position.
+        const auto extent = world.getHalfExtents(player);
+        const auto feet = entrance + osg::Vec3f(0.f, 0.f, 2.f);
+        if (!physicsView->isActorPlacementClear(player, feet, feet, extent))
+            return;
+        const float yaw = std::remainder(placement.rot[2] + resources.mEntryYaw, 2 * osg::PIf);
+        world.moveObject(player, entrance);
+        world.rotateObject(player, { start.rot[0], 0.f, yaw });
+        Log(Debug::Verbose) << "Native vampire approach: marker=" << resources.mIdentity.mReference.serialize()
+                            << " yaw=" << yaw;
+    }
+
     std::optional<float> OblivionNpcAnimation::vampireFeedProgress(const MWWorld::World& world)
     {
         const auto* view = world.getAnimation(world.getPlayerConstPtr());

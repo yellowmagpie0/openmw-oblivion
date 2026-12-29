@@ -7075,6 +7075,7 @@ namespace MWWorld
             const auto& env = MWBase::Environment::get();
             if (!group.empty() && env.getMechanicsManager()->playAnimationGroup(mWorld.getPlayerPtr(), group, 1, 1, true))
             {
+                sleeper->alignFeedingPlayer(mWorld);
                 // Each installed clip carries the feed sound at its own timestamp.
                 Log(Debug::Info) << "Native vampire feeding: group=" << group;
                 return true;
