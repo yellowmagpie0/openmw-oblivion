@@ -19,6 +19,8 @@
 #include "oblivionai.hpp"
 #include <games/oblivion/world/oblivionroles.hpp>
 #include "oblivionmelee.hpp"
+
+#include <games/oblivion/ui/windows.hpp>
 #include "spellrules.hpp"
 
 #include "oblivioncombat.hpp"
@@ -719,6 +721,7 @@ namespace MWMechanics
         std::optional<ESM::FormKey> instantWeaponEffect;
         bool observeEnchantment = false;
         float physicalHealth = 0, enchantmentHealth = 0;
+        float sneakMultiplier = 1.f;
         OblivionPhysicalContactDeltas deltas{-cost, 0, 0, 0};
         if (!contact->isEmpty())
         {
@@ -732,6 +735,7 @@ namespace MWMechanics
                 if (!damage)
                     return std::nullopt;
                 result.mImmune = damage->mImmune;
+                sneakMultiplier = damage->mSneakMultiplier;
                 result.mDamage = {damage->mHealth, damage->mFatigue};
                 result.mBlockFatigueDebit = damage->mBlockFatigueDebit;
                 result.mBlockAbsorbedFraction = damage->mBlockAbsorbedFraction;
@@ -772,6 +776,7 @@ namespace MWMechanics
                 if (!damage)
                     return std::nullopt;
                 result.mImmune = damage->mImmune;
+                sneakMultiplier = damage->mSneakMultiplier;
                 result.mDamage = {damage->mHealth + damage->mEnchantmentHealth + damage->mPoisonHealth, 0};
                 deltas.mVictimMagicka = -damage->mEnchantmentMagicka;
                 deltas.mWeaponAbsorb = damage->mWeaponAbsorb;
@@ -927,6 +932,8 @@ namespace MWMechanics
             && (result.mBlockAbsorbedFraction > 0 || (deltas.mOrdinaryHitArguments
                 && deltas.mOrdinaryHitArguments->mBareHandBlock));
         const auto finishCommittedContact = [&] {
+            if (attacker == playerContact && result.mDamage.mHealth > 0)
+                Oblivion::notifySneakAttack(sneakMultiplier);
             // A rejected contact must neither spend the charge nor release the player-designed effects.
             if (attacker == playerContact && !contact->isEmpty())
                 for (const auto& change : deltas.mEnchantmentChargeChanges)
@@ -1544,7 +1551,8 @@ namespace MWMechanics
             // Creature attacks use their own damage calculation.
             {block->mRemaining, damage.mFatigue, incoming.mHealth, block->mFraction,
                 creature ? unavailableSkill : static_cast<std::uint8_t>(ESM4::AV::HandToHand),
-                block->mRemaining > 0 || incoming.mFatigue > 0, block->mActiveBlock, block->mBareHandBlock, false}};
+                block->mRemaining > 0 || incoming.mFatigue > 0, block->mActiveBlock, block->mBareHandBlock, false},
+            false, sneak.mMultiplier};
     }
 
     std::optional<OblivionUnarmedContactDamage> resolveOblivionOrdinaryUnarmedContact(
@@ -1975,6 +1983,7 @@ namespace MWMechanics
             {block->mRemaining, 0, incoming, block->mFraction,
                 static_cast<std::uint8_t>(ESM4::WeaponType::meleeSkill(weapon->mData.type)),
                 block->mRemaining > 0, block->mActiveBlock, block->mBareHandBlock, true}};
+        result.mSneakMultiplier = sneak.mMultiplier;
         const auto& coating = item.getCellRef().getNativeWeaponPoison();
         if (!coating.isNull())
         {
@@ -2023,11 +2032,16 @@ namespace MWMechanics
         for (const auto& record : world.getStore().get<ESM4::GameSetting>())
             if (seen.insert(record.mId).second)
                 settings.push_back(world.getStore().get<ESM4::GameSetting>().search(record.mId));
-        const float incoming = resisted.mHealthDamage;
+        const bool sneaking = !attacker.isEmpty()
+            && attacker.getClass().getCreatureStats(attacker).getStance(CreatureStats::Stance_Sneak);
+        const auto sneak = contactSneakAttack(
+            *native, *service, attacker, victim, sneaking, ESM4::WeaponType::Bow, settings);
+        result.mSneakMultiplier = sneak.mMultiplier;
+        const float incoming = resisted.mHealthDamage * sneak.mMultiplier;
         const auto armor = ESM4::mitigateArmor(incoming, oblivionArmorRating(world, victim),
-            ESM4::buildArmorRatingSettings(settings).mSkillMaximum, false);
-        const auto block = prepareOrdinaryBlock(
-            world, *service, attacker, victim, armor.mHealthDamage, ESM4::WeaponType::Bow, settings, false);
+            ESM4::buildArmorRatingSettings(settings).mSkillMaximum, sneak.mBypassArmor);
+        const auto block = prepareOrdinaryBlock(world, *service, attacker, victim, armor.mHealthDamage,
+            ESM4::WeaponType::Bow, settings, false, sneak.mBypassBlock);
         if (!block) return {};
         const auto role = victim == player ? ESM4::PlayerDamageRole::Victim
             : attacker == player ? ESM4::PlayerDamageRole::Attacker : ESM4::PlayerDamageRole::Unaffected;

@@ -36,6 +36,7 @@
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include "oblivionmelee.hpp"
+#include <games/oblivion/ui/windows.hpp>
 #include <apps/openmw/mwphysics/collisiontype.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
@@ -256,6 +257,7 @@ namespace MWWorld
             std::vector<MWMechanics::OblivionPhysicalConditionChange> mEquipment;
             bool mTrainMarksman;
             std::optional<ESM::RefId> mEnchantedBow;
+            float mSneakMultiplier = 1.f;
         };
         std::vector<Notification> notifications;
         notifications.reserve(projectiles.size());
@@ -330,7 +332,8 @@ namespace MWWorld
                             if (!prepared || !prepared->commit()) throw std::runtime_error("stale native arrow contact");
                             notifications.push_back({target, caster, it->second.mAmmunition, it->second.mPoison,
                                 std::move(prepared),
-                                std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f, strike});
+                                std::move(deltas.mConditionChanges), caster == player && resolved->mHealth > 0.f, strike,
+                                resolved->mSneakMultiplier});
                         }
                         catch (...)
                         {
@@ -426,7 +429,10 @@ namespace MWWorld
         // Draws, releases, static hits and nonplayer shots do not train here.
         for (const auto& notification : notifications)
             if (notification.mTrainMarksman)
+            {
+                Oblivion::notifySneakAttack(notification.mSneakMultiplier);
                 MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Marksman, 0);
+            }
         // Equipment, combat and script observers can save or change the scene.
         // All impact owners have been consumed before any such callback runs.
         for (auto& notification : notifications)

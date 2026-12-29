@@ -157,6 +157,7 @@ namespace MWMechanics
         bool mRequestsAttackerRecoil = false;
         OblivionOrdinaryHitArguments mHitArguments{};
         bool mImmune = false;
+        float mSneakMultiplier = 1.f;
     };
     std::optional<OblivionUnarmedContactDamage> resolveOblivionOrdinaryUnarmedContact(
         MWBase::World& world, const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim,
@@ -194,6 +195,7 @@ namespace MWMechanics
         bool mImmune = false;
         std::optional<ESM::FormKey> mInstantWeaponEffect{};
         std::optional<OblivionWeaponAbsorb> mWeaponAbsorb{};
+        float mSneakMultiplier = 1.f;
     };
     // A physical arrow has already sampled damage and paid shot costs. Reuse
     // native mitigation/defender wear without sampling the current bow again.
