@@ -17,6 +17,7 @@ namespace MWRender
         : mFallbackStateSet(new osg::StateSet)
         , mMultiviewResolveStateSet(new osg::StateSet)
         , mMenuTint(new osg::Uniform("menuTint", osg::Vec3f()))
+        , mVisionTint(new osg::Uniform("visionTint", osg::Vec3f()))
         , mLuminanceCalculator(luminanceCalculator)
     {
         setUseDisplayList(false);
@@ -42,17 +43,20 @@ namespace MWRender
         mFallbackStateSet->addUniform(new osg::Uniform("lastShader", 0));
         mFallbackStateSet->addUniform(new osg::Uniform("scaling", osg::Vec2f(1, 1)));
         mFallbackStateSet->addUniform(mMenuTint);
+        mFallbackStateSet->addUniform(mVisionTint);
 
         mMultiviewResolveProgram = shaderManager.getProgram("multiview_resolve");
         mMultiviewResolveStateSet->setAttributeAndModes(mMultiviewResolveProgram);
         mMultiviewResolveStateSet->addUniform(new osg::Uniform("lastShader", 0));
         mMultiviewResolveStateSet->addUniform(mMenuTint);
+        mMultiviewResolveStateSet->addUniform(mVisionTint);
     }
 
-    void PingPongCanvas::setMenuTint(const osg::Vec3f& tint)
+    void PingPongCanvas::setSceneTints(const osg::Vec3f& menu, const osg::Vec3f& vision)
     {
-        mTinted = tint != osg::Vec3f();
-        mMenuTint->set(tint);
+        mTinted = menu != osg::Vec3f() || vision != osg::Vec3f();
+        mMenuTint->set(menu);
+        mVisionTint->set(vision);
     }
 
     void PingPongCanvas::setPasses(Fx::DispatchArray&& passes)

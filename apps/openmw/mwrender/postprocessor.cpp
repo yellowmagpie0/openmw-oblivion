@@ -407,6 +407,18 @@ namespace MWRender
         resize();
     }
 
+    void PostProcessor::setNightEyeTint(bool active, osg::Vec3f (*loadColor)(const VFS::Manager&))
+    {
+        // A renderer can be replaced on load. Cache a missing asset too,
+        // so a partial installation can keep using ambient lighting.
+        if (active && loadColor && mVFS && !mNightEyeLoaded)
+        {
+            mNightEyeColor = loadColor(*mVFS);
+            mNightEyeLoaded = true;
+        }
+        mNightEyeActive = active && mNightEyeColor != osg::Vec3f();
+    }
+
     void PostProcessor::update(size_t frameId)
     {
         while (!mQueuedTemplates.empty())
@@ -421,7 +433,7 @@ namespace MWRender
         reloadIfRequired();
 
         mCanvases[frameId]->setNodeMask(~0u);
-        mCanvases[frameId]->setMenuTint(mMenuTint);
+        mCanvases[frameId]->setSceneTints(mMenuTint, mNightEyeActive ? mNightEyeColor : osg::Vec3f());
         mCanvases[!frameId]->setNodeMask(0);
 
         if (mDirty && mDirtyFrameId == frameId)

@@ -60,7 +60,7 @@ namespace MWRender
 
         void setPostProcessing(bool enabled) { mPostprocessing = enabled; }
 
-        void setMenuTint(const osg::Vec3f& tint);
+        void setSceneTints(const osg::Vec3f& menu, const osg::Vec3f& vision);
 
         const osg::ref_ptr<osg::Texture>& getSceneTexture(size_t frameId) const { return mTextureScene; }
 
@@ -77,6 +77,7 @@ namespace MWRender
         osg::ref_ptr<osg::StateSet> mFallbackStateSet;
         osg::ref_ptr<osg::StateSet> mMultiviewResolveStateSet;
         osg::ref_ptr<osg::Uniform> mMenuTint;
+        osg::ref_ptr<osg::Uniform> mVisionTint;
         bool mTinted = false;
 
         osg::ref_ptr<osg::Texture> mTextureScene;

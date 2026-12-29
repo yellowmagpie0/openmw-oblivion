@@ -3,6 +3,13 @@
 #include <cstddef>
 #include <optional>
 
+#include <osg/Vec3f>
+
+namespace VFS
+{
+    class Manager;
+}
+
 namespace MWWorld
 {
     class World;
@@ -22,5 +29,6 @@ namespace MWWorld
         void (*mPlayerJump)(World&, const Ptr&, bool groundedTakeoff, float impulse, float before, float after);
         // Optional per-frame view adjustment from the active game's actor values.
         float (*mNightEye)(const World&) = nullptr;
+        osg::Vec3f (*mNightEyeColor)(const VFS::Manager&) = nullptr;
     };
 }

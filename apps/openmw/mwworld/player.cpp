@@ -30,6 +30,7 @@
 #include "../mwmechanics/spellutil.hpp"
 
 #include "../mwrender/camera.hpp"
+#include "../mwrender/postprocessor.hpp"
 #include "../mwrender/renderingmanager.hpp"
 
 #include "worldimp.hpp"
@@ -522,7 +523,14 @@ namespace MWWorld
 
         if (const auto* game = dynamic_cast<const World*>(MWBase::Environment::get().getWorldOrNull());
             game && game->playerActions() && game->playerActions()->mNightEye)
-            rendering->setNightEyeFactor(game->playerActions()->mNightEye(*game));
+        {
+            const auto& actions = *game->playerActions();
+            const float factor = actions.mNightEye(*game);
+            // The tint operates on the lit scene. It cannot recover
+            // detail lost in the dark without the ambient boost.
+            rendering->setNightEyeFactor(factor);
+            rendering->getPostProcessor()->setNightEyeTint(factor > 0, actions.mNightEyeColor);
+        }
         else
         {
             const int nightEye = static_cast<int>(magicEffects.getOrDefault(ESM::MagicEffect::NightEye).getMagnitude());

@@ -180,6 +180,7 @@ namespace MWRender
         void setUnderwaterFlag(bool underwater) { mUnderwater = underwater; }
         void setMenuTint(const osg::Vec3f& tint) { mMenuTint = tint; }
         osg::Vec3f getMenuTint() const { return mMenuTint; }
+        void setNightEyeTint(bool active, osg::Vec3f (*loadColor)(const VFS::Manager&));
 
         void toggleMode();
 
@@ -280,6 +281,9 @@ namespace MWRender
 
         Fx::DispatchArray mTemplateData;
         osg::Vec3f mMenuTint;
+        osg::Vec3f mNightEyeColor;
+        bool mNightEyeActive = false;
+        bool mNightEyeLoaded = false;
     };
 }
 
