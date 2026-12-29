@@ -153,9 +153,9 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 ## Current checkpoint
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
-menu sweeps and the exact test inventories. The pc59 build passed
+menu sweeps and the exact test inventories. The pc60 build passed
 3,573 component and 2,600 engine tests in both regular and sanitizer
-builds, plus the five Morrowind recordings. The pc58 sweeps and
+builds, plus the five Morrowind recordings. The pc59 base sweep and
 separate service probes cover all 51 layouts at the three sizes.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
@@ -164,8 +164,9 @@ City Isle map, destination labels, travel prompts and a waypoint.
 The latest attempt is `escape1175` on pc60 with the observer from
 `6658bf6678`. Follow it through the fresh-process reload. The archive
 records the preceding pillar, chest and patrol failures and the
-successful checkpoint replays. Check the Active Effects page and
-timer expiry across reload, and compare the illustrated book spreads.
+successful checkpoint replays. The power and illustrated book checks
+are recorded there. Repeat the ring, drink, food and scroll sequence
+from `native1184`, including the saved timers and individual sources.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The

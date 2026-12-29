@@ -4,6 +4,52 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Illustrated books, stacked powers and expiring timers
+
+* `replay1085` (pc59, Oblivion.esm) passed the 30 scenarios and
+  7,182 actions across all three profiles. The 30 logs plus six
+  service probes from the development builds in `srv1111` and
+  `srv1112` gave 51 visible menu names at each size in
+  `check1185.json`, without layout diagnostics. The wide New and
+  Continue captures were compared with `native1145`. The executable
+  version is absent in OpenMW. The cursor also differs.
+* The pc60 sanitizer runs in `saneng1140` and `sanct1140` matched the
+  regular inventories below with zero failures and skips. Both ran
+  address and undefined behavior checks. Leak detection was enabled
+  for the engine tests only.
+* The original captures in `native1145` and the development replay
+  `r1169` cover Hunter's Sight, Adrenaline Rush and Warrior.
+  `short1166a` passed 48 focused tests and `short1173a` passed 49.
+  The stacked powers give seven timed HUD symbols. Warrior adds 10
+  each to Strength and Endurance, with separate source lines and
+  combined totals of 60. The scaled fresh-process load in `r1174`
+  showed seven, then five, then zero timers. The ability remained.
+  In `r1179` the actions completed but the image assertion caught
+  loading artwork. With a wait for the restored view, `r1181`
+  (960×720, base) and `r1182` (1280×720, ten plugins) passed the
+  console and keyboard replay. All 45 checks in `reg1186` passed.
+* The illustrated paragraph and scroll changes in `3701332627`
+  passed both focused book tests in `comp1177`. A storage failure
+  interrupted `r1178`. The clean run `r1183` laid out 1,249 records
+  at six sizes with 930 image placements, zero blank results and
+  zero layout failures. The test book `testqabook` still references
+  `Book/Vehk_201x325.dds`, absent from the archives. No substitute
+  was added. The three spreads of Commentaries volume 2 break on
+  the same words as in `native1145`. Some later illustrated lines
+  are up to five pixels higher. The Praise of Gyub scroll is within
+  two pixels. The centers of six Firmament spreads match `r699`.
+* `native1184` used the same private original save as `native1145`.
+  The source save and executable digests matched after clean exit.
+  Ring 080578 and two doses of 0092EF gave one timer and three
+  sources totaling 105. Eating 033686 added 5, including at Alchemy
+  100. After that expired, casting 0888DC raised the total to 165.
+  Its popup used the unnamed enchantment. Two 0B1201 gave two
+  attribute drains of 2 with two sources apiece. Adding 0092EE then
+  098474 to the ring and a strong dose ordered the sources 10, 30,
+  5, 50. `r1187` on the development build matched the first two
+  potion and scroll totals but showed duplicate clocks, the wrong
+  scroll label and no ingredient consumption.
+
 ## Spell Tomes, spell icons and the northern patrol
 
 * `native1117` used an isolated copy of the original executable,
