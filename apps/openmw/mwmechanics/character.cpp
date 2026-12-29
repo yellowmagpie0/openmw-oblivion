@@ -793,8 +793,18 @@ namespace MWMechanics
             return;
         }
 
-        const std::string idleOverride = mPlayback && idle == CharState_Idle && mPtr.getClass().isNpc()
-            ? mPlayback->idleGroup() : std::string{};
+        std::string idleOverride;
+        if (mPlayback && mPtr.getClass().isNpc())
+        {
+            using Stance = CharacterPlayback::IdleStance;
+            switch (idle)
+            {
+                case CharState_Idle: idleOverride = mPlayback->idleGroup(Stance::Standing); break;
+                case CharState_IdleSneak: idleOverride = mPlayback->idleGroup(Stance::Sneaking); break;
+                case CharState_IdleSwim: idleOverride = mPlayback->idleGroup(Stance::Swimming); break;
+                default: break;
+            }
+        }
         if (!force && idle == mIdleState && (mAnimation->isPlaying(mCurrentIdle) || !mAnimQueue.empty())
             && (idleOverride.empty() || idleOverride == mCurrentIdle))
             return;

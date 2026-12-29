@@ -12,8 +12,10 @@ namespace MWMechanics
     // playback compiles its own character frame with direct calls inside it.
     struct CharacterPlayback
     {
+        enum class IdleStance { Standing, Sneaking, Swimming };
+
         virtual ~CharacterPlayback() = default;
-        virtual std::string idleGroup() const = 0;
+        virtual std::string idleGroup(IdleStance stance) const = 0;
         virtual std::string_view selectedIdle() const = 0;
         virtual bool loops(std::string_view group) const = 0;
         virtual bool attackPreparing(bool fallback) const = 0;

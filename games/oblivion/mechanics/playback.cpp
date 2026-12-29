@@ -309,7 +309,7 @@ namespace MWMechanics
             finishOblivionMeleePlayback();
         }
 
-        std::string idleGroup() const override
+        std::string idleGroup(IdleStance stance) const override
         {
             std::string nativeIdle;
             switch (mController.mWeaponType)
@@ -317,12 +317,24 @@ namespace MWMechanics
                 case ESM::Weapon::HandToHand: nativeIdle = "handtohandidle"; break;
                 case ESM::Weapon::LongBladeOneHand: nativeIdle = "onehandidle"; break;
                 case ESM::Weapon::LongBladeTwoHand: nativeIdle = "twohandidle"; break;
+                case ESM::Weapon::MarksmanBow: nativeIdle = "bowidle"; break;
+                case ESM::Weapon::BluntTwoWide: nativeIdle = "staffidle"; break;
                 default: nativeIdle = "idle"; break;
             }
-            const auto* metadata = mController.mAnimation->getControllerSequenceMetadata(nativeIdle);
-            if (!metadata || metadata->mCycleType != 0 || !mController.mAnimation->hasAnimation(nativeIdle))
-                nativeIdle.clear();
-            return nativeIdle;
+            const auto available = [&](const std::string& group) {
+                const auto* metadata = mController.mAnimation->getControllerSequenceMetadata(group);
+                return metadata && metadata->mCycleType == 0 && mController.mAnimation->hasAnimation(group);
+            };
+            // TES4 prefixes the weapon family with the stance. Use the
+            // matching KF in both views so changing weapons while crouched
+            // also updates the visible hands.
+            if (stance != IdleStance::Standing)
+            {
+                std::string group = (stance == IdleStance::Sneaking ? "sneak" : "swim") + nativeIdle;
+                if (available(group))
+                    return group;
+            }
+            return available(nativeIdle) ? nativeIdle : std::string{};
         }
 
         std::string_view selectedIdle() const override
