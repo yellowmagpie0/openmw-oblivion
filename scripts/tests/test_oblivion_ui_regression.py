@@ -437,6 +437,9 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(steps[steps.index("amulet.png"):steps.index("back.png") + 1],
                              ["amulet.png", "Delete", "protected.png", "Return", "slipped.png", "Tab",
                               "still-open.png", "Return", "back.png"])
+            self.assertEqual(steps[steps.index("arrow.png"):steps.index("blocked.png") + 1],
+                             ["arrow.png", "Delete", "denied.png", "Return", "blocked.png"])
+            self.assertTrue(any("unequipitem owner=" in a.get("pattern", "") for a in actions))
             self.assertEqual(steps[steps.index("F5"):],
                              ["F5", "F9", "loaded.png", "F2", "Right", "Home", "unprotected.png",
                               "Delete", "dropped.png", "Tab", "F5"])

@@ -1081,13 +1081,18 @@ def build_quest_item_scenario(profile: str) -> dict:
     capture("amulet", "inventorymenu")
     # Pickup banners have an item picture. A refusal is the next
     # text-only notice and can be queued behind both pickups.
-    refusal = "TES4 UI text check: menu=hudsubtitlemenu labels=1 images=0 "
+    banner = "TES4 UI text check: menu=hudsubtitlemenu labels=1 images=0 "
     key("Delete")
-    actions.append(_require_log(refusal))
+    actions.append(_require_log(banner))
     capture("protected", settle=.55)
     key("Return")
     actions.append(_require_log(r"event=onequip unit=content:oblivion\.esm:027589@"))
-    capture("slipped", "messagemenu")
+    # Ignore a refusal still visible behind the amulet message. Wait
+    # for the notice from the script's separate UnequipItem command.
+    unequip = r"unequipitem owner=dynamic:player:\w+ item=content:oblivion\.esm:0250a0 changed=true"
+    notice = unequip + "(?s:.*?)" + banner
+    actions.append(_require_log(notice))
+    capture("slipped", "messagemenu", settle=.5)
     key("Tab")
     capture("still-open")
     key("Return", 1.5)
@@ -1096,8 +1101,12 @@ def build_quest_item_scenario(profile: str) -> dict:
     key("Home")
     capture("arrow")
     key("Delete")
-    actions.append(_require_log(refusal + "(?s:.*?)" + refusal))
+    notice += "(?s:.*?)" + banner
+    actions.append(_require_log(notice))
     capture("denied", settle=.55)
+    key("Return")
+    actions.append(_require_log(notice + "(?s:.*?)" + banner))
+    capture("blocked", settle=.5)
     key("Tab", 2)
     # The Ultimate Heist changes this flag when the player stands on
     # the pressure plate. Reproduce that state in this disposable save.
@@ -2122,13 +2131,16 @@ def inspect_quest_items(folder: Path, profile: str) -> dict:
     check_quest_item_save(load_save(path))
     crop = _screen_crop(folder, profile)
     results = {}
-    for item, notice in (("amulet", "protected"), ("arrow", "denied")):
-        banner = (30, 28, 693, 96)
+    banner = (30, 28, 693, 96)
+    for item, notice in (("amulet", "protected"), ("arrow", "denied"), ("arrow", "blocked")):
         row = (70, 222, 552, 293)
         delta = _difference(crop(item, banner), crop(notice, banner))
         if delta < 5 or _difference(crop(item, row), crop(notice, row)) > 2:
-            raise ValueError(f"Expected the removal notice to leave the {item} row in place")
+            raise ValueError(f"Expected {notice} to leave the {item} row in place")
         results[notice] = round(delta, 2)
+    for before, after in (("protected", "slipped"), ("denied", "blocked")):
+        if _difference(crop(before, banner), crop(after, banner)) < 5:
+            raise ValueError(f"Stale equipment banner at {after}")
     modal = (-329, 375, 329, 590)
     opened = crop("slipped", modal, True)
     if (_difference(opened, crop("still-open", modal, True)) > 2
