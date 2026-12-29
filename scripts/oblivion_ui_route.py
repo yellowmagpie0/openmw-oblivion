@@ -470,15 +470,17 @@ def escort(segment, a):
     if segment == 62:
         return baurus(a)
     if segment == 65:
-        bridge = a[7]
-        steps = bridge["actions"]
-        stride = steps.pop()
-        if stride["type"] != "key_hold":
-            raise ValueError("Missing bridge approach")
-        steps.append(branch("UI bridge", 25, step=[stride], strike=hit(1.55, 1),
-                            turn=[sleep(.22)], stop=[release("w")]))
-        steps.insert(0, RESPONSE)
-        bridge["cleanup_actions"].append(MOUSE_UP)
+        # The observer can see an attacker on the approach to waypoint
+        # 11, before the screenshot that separates these two loops.
+        for bridge in (a[3], a[7]):
+            steps = bridge["actions"]
+            stride = steps.pop()
+            if stride["type"] != "key_hold" or stride["value"] != "w":
+                raise ValueError("Missing bridge approach")
+            steps.append(branch("UI bridge", 25, step=[stride], strike=hit(1.55, 1),
+                                turn=[sleep(.22)], stop=[release("w")]))
+            steps.insert(0, RESPONSE)
+            bridge["cleanup_actions"].append(MOUSE_UP)
         for attack in a[8:10]:
             # The first low-health notice can arrive after the final
             # bridge step, during either the approach or a swing.

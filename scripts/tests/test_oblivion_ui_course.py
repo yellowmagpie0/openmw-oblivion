@@ -198,9 +198,19 @@ class OblivionUiCourseTest(unittest.TestCase):
 
     def test_last_bridge_waypoint_can_finish_during_camera_alignment(self):
         self.assertIn("print('Adaptive route complete')\n  print('UI bridge stop')", self.lua)
-        branch, = [a for a in walk(self.course_data["actions"]) if a.get("pattern", "").startswith("UI bridge ")]
-        self.assertRegex("UI bridge stop", branch["pattern"])
-        self.assertEqual(branch["cases"]["stop"], [{"type": "key_up", "value": "w"}])
+        loops = [a for a in self.course_data["actions"] if a["type"] == "repeat_until_log"
+                 and "segment 65:" in a["pattern"] and "Adaptive" in a["pattern"]]
+        self.assertEqual(len(loops), 2)
+        self.assertIn("waypoint 11 reached", loops[0]["pattern"])
+        self.assertIn("route complete", loops[1]["pattern"])
+        for loop in loops:
+            self.assertRegex("UI response continue", loop["actions"][0]["pattern"])
+            branch = loop["actions"][-1]
+            self.assertRegex("UI bridge stop", branch["pattern"])
+            self.assertEqual(branch["cases"]["stop"], [{"type": "key_up", "value": "w"}])
+            self.assertRegex("UI bridge strike", branch["pattern"])
+            self.assertEqual(branch["cases"]["strike"][0], {"type": "mouse_down", "button": 1})
+            self.assertIn({"type": "mouse_up", "button": 1}, loop["cleanup_actions"])
 
     def test_western_rat_rechecks_for_a_low_health_notice_after_the_bridge(self):
         loops = [a for a in self.course_data["actions"] if a["type"] == "repeat_until_log"
@@ -682,8 +692,10 @@ player.position = vec(-707,350,6614)
 local function look(p) return p.x, p.z end
 for _, id in ipairs({0x66a02, 0x66a03}) do
     actors[id] = {position=vec(-624,350,6614), isValid=function() return true end}
-    local x, y = ui.bridge(15, 0, 4, look)
-    assert(x == -624 and y == 6672 and action == 'UI bridge strike')
+    for _, step in ipairs({11, 15}) do
+        local x, y = ui.bridge(step, 0, 4, look)
+        assert(x == -624 and y == 6672 and action == 'UI bridge strike')
+    end
     actors[id].dead = true
 end
 local follower = {position=vec(-863,350,6614), isValid=function() return true end}
