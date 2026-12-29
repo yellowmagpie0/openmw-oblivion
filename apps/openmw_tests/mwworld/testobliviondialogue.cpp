@@ -2365,6 +2365,39 @@ TEST(OblivionDialogueMenu, PausingABlockingInteractionDefersWorldReplacement)
     EXPECT_TRUE(state.shouldEndBlockingMenu(-1));
 }
 
+TEST(OblivionDialogueMenu, SneakHudUsesBothInstalledPhrasesAndOnlyReportsBonuses)
+{
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        std::string_view mStart = "Sneak attack for";
+        std::string_view mEnd = "x damage!";
+        std::string_view getGameSettingString(std::string_view id, std::string_view fallback) override
+        {
+            if (id == "Interface:SneakAttack")
+                return mStart;
+            return id == "Interface:SneakDamage" ? mEnd : fallback;
+        }
+    } windows;
+    std::vector<std::string> messages;
+    windows.mMessageCallback = [&](std::string_view label, MWGui::ShowInDialogueMode mode) {
+        EXPECT_EQ(mode, MWGui::ShowInDialogueMode_Never);
+        messages.emplace_back(label);
+    };
+    MenuFixture f;
+    f.mFixture.mEnvironment.setWindowManager(windows);
+    Oblivion::notifySneakAttack(1);
+    Oblivion::notifySneakAttack(std::numeric_limits<float>::quiet_NaN());
+    Oblivion::notifySneakAttack(2);
+    windows.mStart = "Sneak attack for ";
+    Oblivion::notifySneakAttack(6);
+    windows.mStart = {};
+    Oblivion::notifySneakAttack(4);
+    windows.mStart = "Sneak attack for";
+    windows.mEnd = {};
+    Oblivion::notifySneakAttack(3);
+    EXPECT_EQ(messages, (std::vector<std::string>{ "Sneak attack for 2x damage!", "Sneak attack for 6x damage!" }));
+}
+
 TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGame)
 {
     struct Windows : TestingOpenMW::InventoryWindowManager
