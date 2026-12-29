@@ -79,6 +79,26 @@ content:oblivion.esm:01e72a	MQ08	playable	Artifact sacrifice	outcome	MAIN-QUEST-
 content:oblivion.esm:01e72b	MQ09	playable	Sancre Tor cuirass recovery	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#blood-of-the-divines-complete	Martin accepted cuirass and Miscarcand opened	Alternate ghost order and ownership cleanup	D6
 content:oblivion.esm:01e72c	MQ10	playable	Guard training gate	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#bruma-gate-complete	Six guards survived, report at 100 and reload	Guard casualties and follow-up	D6
 content:oblivion.esm:01e72d	MQ11	playable	City reinforcement campaign	outcome	ALLIES-FOR-BRUMA-HANDOFF.md	Separate course reports seven pledges and stage 100	Partial pledges and actual deployment, separate from main course	D6
+content:oblivion.esm:01e72e	MQ12	playable	Great Welkynd Stone retrieval	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#miscarcand-complete	Stone delivered, Fame 12, next quest started	King pursuit and escaped versus defeated	D6
+content:oblivion.esm:01e72f	MQ13	playable	Field defense and allies	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#the-battlefield-handoff	Defense completed, Paradise opened	Pledge impact and other survivor sets	D6
+content:oblivion.esm:01e730	MQ14	playable	Timed siege engine gate	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#the-battlefield-handoff	Great stone delivered, Fame 15, reloaded	Timeout defeat, countdown notices G7	D6
+content:oblivion.esm:01e868	TGExpelled	playable	Guild disciplinary route	outcome	THIEVES-GUILD-PLAYTHROUGH.md#guild-expulsion-and-readmission	Theft/assault/murder readmission 200/500/1000, theft cold replay	Repeat offenses and nonpayment across ranks	D3
+content:oblivion.esm:01e985	SENQDMania	helper	Mania ambient pool, 369 INFO no journals	unknown			Reaction to ruler choices	D4
+content:oblivion.esm:01e986	SENQDDementia	helper	Dementia ambient pool, 365 INFO no journals	unknown			Reaction to ruler choices	D4
+content:oblivion.esm:01ee46	TGStolenGoods	playable	Fence thresholds for commissions	outcome	THIEVES-GUILD-PLAYTHROUGH.md#the-ultimate-heist-commission	Reached 120 on heist assignment	Alternate fences, advance sales and expulsion timing	D6
+content:oblivion.esm:01f426	MS08	playable	Fort Grief escape	unknown			Prisoner fate, key and report, 100/150	D1
+content:oblivion.esm:01f87b	MQConversations	helper	Scripted conversation pool, 107 INFO no stages	unknown			Conversations after major deaths	D6
+content:oblivion.esm:020088	TestVoiceBudget	internal	Export-only race and sex voice sampling, no stages or startup	unknown			Confirm no gameplay topic selection	D7
+content:oblivion.esm:0223b4	NQDChorrol	helper	Chorrol dialogue pool, 264 INFO no stages	unknown			Ambient reactions to local quests	F1
+content:oblivion.esm:0224c7	MS18	playable	Farm defense	unknown			Both sons, one or neither survive, 100/120/200 and payment	D1
+content:oblivion.esm:0224cf	MS17	unknown	Ten journals but zero linked INFO, MS17JirolinScript exists	unknown			Establish reachable start and 100/200 or document cut content	D7
+content:oblivion.esm:0224d8	MS48	playable	Kvatch gate and plaza	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#martin-and-cloud-ruler-temple	Plaza cleared and siege finished, Martin followed	Save Ilend, alternate siege order and 200	D6
+content:oblivion.esm:0224e1	MG05Fingers	playable	Chorrol recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#chorrol-recommendation	Teekeeus received book, 100 and cold load	Give book to Earana first and check 200	D6
+content:oblivion.esm:0224eb	Dark01Knife	playable	Lucien recruitment and Rufio	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#the-black-door-and-joining-the-sanctuary	Sanctuary joined and both armor pieces received	Reject or kill Lucien, 115 and future access	D6
+content:oblivion.esm:022bdc	Mg09Test	internal	Start-enabled test script with no stages, dialogue or targets	unknown			Check live script side effects before exclusion	D7
+content:oblivion.esm:022d43	ArenaDisqualification	helper	Match control quest started by Arena readiness, no journal	unknown			Raiment removal and disqualification	B1
+content:oblivion.esm:022e5a	MS37	playable	Garridan's tears recovery	unknown			Tears, S'drassa survival and reward, 100/200	D1
+content:oblivion.esm:022e92	MGExpulsion01	playable	First Mages suspension	unknown			Offense type, ingredient costs, restored rank and access	D3
 content:oblivion.esm:024298	FGD00JoinFG	playable	Fighters enrollment	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#enrollment-in-anvil	Azzan accepted, Associate rank 0 and stage 100	Other recruiters and eligibility	D3
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
