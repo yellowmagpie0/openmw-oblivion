@@ -10235,10 +10235,34 @@ namespace MWMechanics
         {
             const float yaw = horse.getRefData().getPosition().rot[2];
             const osg::Vec3f horsePosition = horse.getRefData().getPosition().asVec3();
-            const osg::Vec3f dismountPosition
+            osg::Vec3f dismountPosition
                 = horsePosition + osg::Vec3f(-std::sin(yaw) * 96.f, -std::cos(yaw) * 96.f, 0.f);
             try
             {
+                // The mounted camera looks forward. Stepping off beside the
+                // saddle keeps the horse clear of the reticle. In the stock
+                // paddock the player's feet end up 69 units to the left.
+                auto* physics = MWWorld::Game::physics(mWorld);
+                if (rider == mWorld.getPlayerPtr() && physics)
+                {
+                    const auto bounds = mWorld.getHalfExtents(rider);
+                    const osg::Vec3f padding(0.f, 0.f, 48.f);
+                    const osg::Vec3f clearance(0.f, 0.f, 8.f);
+                    const osg::Vec3f left(-std::cos(yaw), std::sin(yaw), 0.f);
+                    for (const float offset : { 69.f, -69.f })
+                    {
+                        const auto side = horsePosition + left * offset;
+                        const auto floor = physics->castRay(side + padding, side - padding,
+                            MWPhysics::CollisionType_HeightMap | MWPhysics::CollisionType_World);
+                        if (!floor.mHit || !MWPhysics::isWalkableSlope(floor.mHitNormal))
+                            continue;
+                        const auto feet = floor.mHitPos + clearance;
+                        if (!physics->isActorPlacementClear(rider, horsePosition + clearance, feet, bounds))
+                            continue;
+                        dismountPosition = feet;
+                        break;
+                    }
+                }
                 mWorld.moveObject(rider, rider.getCell(), dismountPosition, true, false);
             }
             catch (const std::exception& error)
