@@ -101,3 +101,36 @@ They cannot prove payload, timing or delivery on every route.
   decision. Three are empty. The [Gate reuse replay](ALLIES-FOR-BRUMA-HANDOFF.md#when-a-second-gate-reuses-gore-steeple)
   covers OnReset for previously instantiated objects in a reused suite. F5
   still needs ordinary timed resets and stored-object persistence.
+
+## Record fields
+
+`python3 scripts/oblivion_field_coverage.py --data "$DATA" --output "$OUT/fields-check"`
+streams the M1 census for each plugin and compares every record type with
+the independent M14-based walk. `records.tsv` separates revisions, winners,
+deleted winners and live definitions. Active here includes disabled and
+unused content. `fields.tsv` counts logical subrecord pairs after decompression
+and XXXX size decoding. GRUP containers and size wrappers are structural.
+TES4 headers have no form keys. Their seven pairs and 52 uses are included in
+the field total, separate from the 63 content families. All revisions and bytes
+are used for the skip comparison because esmtool reads one file at a time.
+See `skip-payload-sizes.tsv` for active counts by length.
+
+* [M1](M1-TES4-PARSING.md) had 88 skipped pairs. The current allowlist has 73
+  and 50 were observed. All 23 allowances without skips are listed in the
+  summary. These include effect data, idle conditions and merchant containers.
+  A reader label means the tool reported no skip and the runtime type is
+  registered. It does not certify retention of every bit, interpretation by
+  gameplay code, or correctness of defaults. See the separate condition,
+  magic, encounter and media reports. The engine uses a typed LSCR loader
+  even though the tool still reports RawRecord. ANIO and SBSP have decoders
+  but no corresponding types in the runtime store tuple.
+* First substantial candidate — FallenRockCave (CELL 02a576), REFR 014f19
+  has XLCM −2 on LL2Tomb100 (LVLC 0340cf). All 272 live XLCM fields sit on
+  LVLC placements. The reference loader skips them. Check actual encounter
+  selection at two levels in E2 before chasing exact probabilities.
+* XLOC is a partial skip. The tool skips 25 four-byte tails across revisions,
+  leaving 23 affected live records (22 doors and a container) out of 2,892
+  locks. Check 0539ca in the northeast Watch Tower captain's quarters. The
+  other partial pair is RACE/DESC, five one-byte values out of 15. Other
+  significant omissions include regional object data and tree metadata. The
+  allowlist explains low-priority metadata deferrals. No skips were waived.

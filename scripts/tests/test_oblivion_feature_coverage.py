@@ -79,3 +79,21 @@ class EventCoverage(unittest.TestCase):
         self.assertEqual(by_key['quest-result/__result']['uses'], 1)
         self.assertEqual(empty['object'], 1)
         self.assertEqual([m['args'] for m in missing], [2])
+
+
+class FieldCoverage(unittest.TestCase):
+    def test_skip_of_tail_and_partial_population_are_not_whole_fields(self):
+        from oblivion_field_coverage import field_status
+        self.assertEqual(field_status('Reference', 1, 16, 1, 4), 'partial')
+        self.assertEqual(field_status('Race', 15, 100, 5, 5), 'partial')
+        self.assertEqual(field_status('Reference', 2, 8, 2, 8), 'skipped')
+        with self.assertRaisesRegex(ValueError, 'more skipped'):
+            field_status('Race', 2, 8, 3, 8)
+
+    def test_tool_and_runtime_registration_are_independent(self):
+        from oblivion_field_coverage import registration
+        tool = ('case ESM4::REC_LSCR: readTypedRecord<ESM4::RawRecord>(params, reader);'
+                'case ESM4::REC_ANIO: readTypedRecord<ESM4::AnimObject>(params, reader);')
+        result = registration({'LSCR', 'ANIO'}, tool, 'Store<ESM4::LoadScreen>')
+        self.assertEqual(result['LSCR'], ('RawRecord', 'LoadScreen'))
+        self.assertEqual(result['ANIO'], ('AnimObject', '-'))

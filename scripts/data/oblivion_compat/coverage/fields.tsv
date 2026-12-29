@@ -1,0 +1,16 @@
+features	implementation	priority	next	evidence	reference	note
+REFR/XLCM	skipped	P1	E2	unknown	-	FallenRockCave 014f19 uses LL2Tomb100. All 272 placements reference LVLC. Level modifiers never reach levelled selection through this loader.
+REFR/XLOC	partial	P2	F2	focused	M4-RUNTIME-STATE.md#live-capture-and-restoration	Level and key read. Four-byte tail skipped on 23 live locks. Check a 16-byte lock at 0539ca and any meaningful flag.
+REFR/XOWN	reader	P2	F2	focused	M4-RUNTIME-STATE.md#live-capture-and-restoration	Owner mutation and save state exercised. Verify other ownership and theft contexts.
+RACE/DESC	partial	P3	G7	unknown	-	Five length-one payloads skipped. Check empty description behavior for hidden races.
+RACE/SNAM	skipped	P2	G6	unknown	-	Verify race sound selection against resolved voice and effects paths.
+ANIO/EDID ANIO/MODL ANIO/MODB ANIO/DATA	no-store	P2	G1	unknown	-	Tool reads animation object. No runtime type registered. Check SE14JugglingBalls and the linked idle.
+SBSP/EDID SBSP/DNAM	no-store	P2	F1	unknown	-	Subspace definitions absent from typed runtime store. Verify effect of a placement on path selection in Crucible.
+REGN/RDOT REGN/RDGS TREE/CNAM TREE/SNAM	skipped	P2	G5	unknown	-	Check vegetation and objects against placed references and existing landscape rendering. RDGS is in a test region.
+INFO/TPIC	skipped	P2	C2	unknown	-	Verify topic grouping of Battlehorn 00b621 in conversation. Its M7 scheduled result alone cannot establish topic selection.
+INFO/SCHD	skipped	P2	D1	unknown	-	Legacy result script headers ignored. Verify whether other fields provide all needed input, starting at Disease 02415b.
+REFR/XPCI ACHR/XPCI	skipped	P2	F5	unknown	-	Verify cell association against the actual group and saved location.
+ACHR/XLOD	skipped	P3	G5	unknown	-	One distant reference. Check only if visible.
+TES4/DELE TES4/OFST WRLD/OFST	skipped	P3	H9	unknown	-	Reviewed header metadata and offset tables. Current readers walk groups. See M1 allowlist.
+IDLE/ANAM IDLE/DATA IDLE/CTDA IDLE/CTDT	reader	P2	G1	focused	M14-NAVIGATION-DETECTION-AI.md#native-idle-record-retention-2026-09-07	Base layout and focused reader checks. Dispatch and animation are separate.
+INFO/DATA INFO/TRDT RACE/VNAM	reader	P2	G6	focused	M14-NAVIGATION-DETECTION-AI.md#dialogue-voice-resources-and-legacy-info-layouts-2026-09-06	Legacy layout and voice helpers. Check selected responses during gameplay.

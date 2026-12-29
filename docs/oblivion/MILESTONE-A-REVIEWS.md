@@ -119,3 +119,14 @@ entries. Declaration counts agreed on all units. 27 normalized event names,
 evidence, 13 unknown. The two-filter fixture initially lacked a comma and parsed
 as one expression. Corrected fixture, retained failure, all 17 checks passed.
 Three families measured, seven left. Stop here. Next A4-04, all record fields.
+
+### A4-04 · record fields
+
+Offline from `6408a5a3e8`. `a4-04` matched the independent reader on every
+plugin and type. 63 families, 1,190,841 revisions, 1,188,447 keys, 579 winning
+tombstones. 4,681,886 fields across revisions, 4,664,933 active including
+headers. Of 576 pairs, 515 have reader/store paths, five header paths, six no
+store, 48 full and two partial skips (13,395 calls, 903,107 bytes, no unlisted
+skips). Nine linked focused checks by pair, 567 without individual evidence.
+All binary condition totals agree with A4-02. 19 tests passed. Four families
+measured, six left. Stop here. Next A4-05, effect definitions and delivery.
