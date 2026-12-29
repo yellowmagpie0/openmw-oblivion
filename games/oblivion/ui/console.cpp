@@ -14,6 +14,7 @@
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm/formkey.hpp>
+#include <components/esm4/common.hpp>
 #include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <components/esm4/loadqust.hpp>
@@ -33,6 +34,7 @@
 #include <iomanip>
 #include <initializer_list>
 #include <istream>
+#include <limits>
 #include <optional>
 #include <sstream>
 #include <vector>
@@ -227,7 +229,11 @@ namespace Oblivion
         }
 
         enum class Scope { Object, Quest, Global };
-        enum class Argument { ActorValue, Axis, Form, Faction, Item, ItemOrList, QuestBase, Spell, Reference, Number, Count };
+        enum class Argument
+        {
+            ActorValue, Axis, Form, Faction, Item, ItemOrList, QuestBase, Spell, Reference, Number, Count,
+            Marker, Coordinate, Offset
+        };
         enum class Output { Value, None };
 
         struct Command
@@ -245,6 +251,10 @@ namespace Oblivion
             { "GetActorValue", { Argument::ActorValue }, Scope::Object, Output::Value, "GetAV" },
             { "GetBaseActorValue", { Argument::ActorValue }, Scope::Object, Output::Value, "GetBaseAV" },
             { "GetPos", { Argument::Axis } }, { "GetAngle", { Argument::Axis } }, { "GetScale" },
+            { "SetPos", { Argument::Axis, Argument::Coordinate }, Scope::Object, Output::None },
+            { "SetAngle", { Argument::Axis, Argument::Coordinate }, Scope::Object, Output::None },
+            { "MoveTo", { Argument::Marker, Argument::Offset, Argument::Offset, Argument::Offset },
+                Scope::Object, Output::None, "MoveToMarker" },
             { "GetLevel" }, { "GetDead" }, { "IsEssential" }, { "GetDisabled" },
             { "GetLocked" }, { "GetLockLevel" }, { "GetCrimeGold" }, { "CanPayCrimeGold" },
             { "IsTrespassing" }, { "GetTrespassWarningLevel" },
@@ -325,6 +335,22 @@ namespace Oblivion
             return key;
         }
 
+        ESM::FormKey markerKey(MWWorld::World& world, std::string_view text)
+        {
+            // The script host can load a marker's parent cell. Selecting
+            // it with the console first would require it to be resident.
+            const auto id = formId(text);
+            if (id && id->hasContentFile() && formNumber(text) != 0x14)
+            {
+                const auto key = ESM::FormKeyResolver(world.getContentFiles()).toFormKey(*id);
+                const auto* record = world.getStore().getFormKeyIndex().resolve(key);
+                if (record && (record->mRecordType == ESM4::REC_REFR || record->mRecordType == ESM4::REC_ACHR
+                                  || record->mRecordType == ESM4::REC_ACRE))
+                    return key;
+            }
+            return referenceKey(world, {}, text);
+        }
+
         std::string nextArgument(std::istream& input)
         {
             std::string token;
@@ -387,8 +413,10 @@ namespace Oblivion
             std::string label(command->mName);
             for (const auto argument : command->mArguments)
             {
-                if (command->mName == "Lock" && (input >> std::ws).eof())
-                    break; // Bare Lock reuses the placement's difficulty.
+                // Bare Lock reuses the placement's difficulty. MoveTo
+                // accepts zero to three trailing world-space offsets.
+                if ((command->mName == "Lock" || argument == Argument::Offset) && (input >> std::ws).eof())
+                    break;
                 auto text = nextArgument(input);
                 switch (argument)
                 {
@@ -433,6 +461,23 @@ namespace Oblivion
                     case Argument::Reference:
                         arguments.emplace_back(ObScript::ReferenceValue{ referenceKey(world, {}, text), text });
                         break;
+                    case Argument::Marker:
+                        arguments.emplace_back(ObScript::ReferenceValue{ markerKey(world, text), text });
+                        break;
+                    case Argument::Offset:
+                    case Argument::Coordinate:
+                    {
+                        double value;
+                        const auto end = text.data() + text.size();
+                        const auto parsed = std::from_chars(text.data(), end, value);
+                        // Coordinates become floats and are also converted
+                        // to signed indices for exterior cell lookups.
+                        if (parsed.ec != std::errc{} || parsed.ptr != end || !std::isfinite(value)
+                            || std::abs(value) > std::numeric_limits<std::int32_t>::max())
+                            throw std::runtime_error("Expected a finite world coordinate");
+                        arguments.emplace_back(value);
+                        break;
+                    }
                     case Argument::Number:
                     case Argument::Count:
                     {
