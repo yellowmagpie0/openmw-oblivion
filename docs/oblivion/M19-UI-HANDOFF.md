@@ -155,7 +155,9 @@ to the installed Data directory for archive-backed component tests.
   expiry and open Pause above a fatal Greenmote overdose. The drink
   scenarios also exercise both choices in A Venerable Vintage, check
   the Night-Eye tint through a reload and expiry, and compare potion
-  limits in one visit with those after resuming play.
+  limits in one visit with those after resuming play. The staff test
+  depletes a Staff of Flame, holds Attack through the warning, uses a
+  filled gem, checks the updated tooltip and fires again after F9.
 * These optional runs start from private copies of the prison save.
   They use the console for setup and normal input for the transactions.
   `--service-actions` visits Rasheda for barter, repairs and training,
@@ -234,9 +236,9 @@ fix. Verify both content lists after integrating the latest changes.
 
 The base pc65 sweep saw all 51 layouts on each canvas. Repeat that
 audit with both lists on one revision. Include the newer jail escape,
-mounted travel, vampire choices and sneak HUD. Compare the drawn bow
-and other weapon poses with the original game. The first crouching
-captures lost the hands at rest and obscured the target at full draw.
+mounted travel, vampire choices, staff and sneak HUD. Both bow poses
+now clear the reticle. The string stays straight at full draw. Check
+the installed BowMorph channel on the equipped model in both views.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The

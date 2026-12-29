@@ -4,6 +4,47 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Weapon HUD and equipment
+
+* In `native1622` three loads of the same original game save at
+  Chorrol Mages Guild tested an attack on sleeping Angalmo (023508).
+  At Sneak 5 the dagger and bare hands showed 4× damage and the bow
+  showed 2×. The English master lacks the start setting for this
+  message. The fallback combines the installed sneak attack phrase,
+  the menu preposition and the damage suffix. In `r1644` the arrow
+  hit changed damage from 2.12087 to 4.24175 before the bounty of 40.
+  Outlined notice coverage went from zero to 0.077 (wide bow), 0.090
+  (`r1647`, 4:3 bow), 0.063 (`r1648`, scaled dagger) and 0.071
+  (`r1646`, wide fists with ten add-ons). The previous color-only
+  check included candlelight on the wall.
+* In `native1649` setting the victim's ResistNormalWeapons to 100
+  produced the no-effect notice, 76 remaining health and a 40 bounty.
+  `r1653` and `r1654` checked the notice on arrow and melee hits with
+  zero damage. `focused1652` passed 507 engine tests.
+* `r1639` lost the weapon on crouch. In `r1641` the hand and dagger
+  stayed visible. `r1656` checked the staff and hammer in both stances.
+  Compare `native1649` standing and crouched bow shots with `r1667`
+  wide and `r1669` at 4:3. The grip now stays in the left hand,
+  vertical at standing draw and horizontal at crouching draw. The
+  reticle stays clear even at high and low aim. Switching back to a
+  dagger removed the bow. These shots still show a straight string.
+* `native1658` used the Staff of Flame (01cecc). The eighth attempt
+  warned about insufficient charge. A Petty Soul Gem (0382d1) added
+  150, changing the tooltip from 59/500 and zero uses to 209/500
+  and three uses. No gem removal banner appeared. An empty bow in
+  the same comparison had no warning. In the development run `r1663`
+  the warning cleared while Attack stayed down and the saved staff
+  had 209 charge. The first shot after F9 left 146. The scaled run
+  `r1668` also passed the seven-shot sequence. Both showed a second
+  removal notice before the inventory fix.
+* `r1672` wide, `r1673` at 4:3 and `r1675` scaled each reached 146
+  after F9 with zero notice ink on return from recharge. The initial
+  4:3 run missed the fourth cast with a 320 ms press. Replays now
+  hold through the wind-up. Before moving the popup, selecting the
+  only row obscured 59/500 at 4:3. The column difference between
+  `soul` and `selected` dropped from 20.89 in `r1673` to 0 in
+  `r1678`. The popup itself still gave 74.58.
+
 ## Quest selection, horse travel and lock controls
 
 * `replay1480` on pc65 passed 12,939 actions. In the 69 logs
