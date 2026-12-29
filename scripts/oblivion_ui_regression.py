@@ -1804,6 +1804,50 @@ def build_vampire_scenario(profile: str) -> dict:
     return run
 
 
+def build_pockets_scenario(profile: str) -> dict:
+    """Compare the ordinary apple with the weightless Poisoned Apple in both inventories."""
+    run, key, capture, pause = _inventory_session(profile, "pockets")
+    run.update(timeout_seconds=1100, sdl_input_timeout_seconds=180)
+    actions = run["actions"]
+    _controller_input(run, actions)
+    _supply_items(run, key, ("set GameHour to 3", "player.additem 3365d 1",
+                             "player.additem 918f0 1", "coc ChorrolMagesGuild"))
+    actions.append(_require_log("Loading cell ChorrolMagesGuild"))
+    capture("arrive", settle=4)
+    _approach_sleeper(run, key, capture)
+    key("Control_L", 1.5)
+    key("space")
+    capture("pocket", "containermenu")
+    pause("pocket")
+    for button in ("q", "Right", "Right", "Right", "Home"):
+        key(button)
+    capture("place")
+    key("Return")
+    actions.append(_require_log("menu=messagemenu labels=2 "))
+    capture("denied", changed_from="place")
+    pause("denied")
+    key("Return")
+    capture("kept", changed_from="denied")
+    key("End")
+    capture("weightless")
+    key("Return")
+    capture("planted")
+    key("e")
+    key("Home")
+    capture("target")
+    key("Tab", 2)
+    _save_and_reload(actions)
+    capture("loaded")
+    key("space")
+    capture("again", "containermenu", settle=2)
+    for button in ("Right", "Right", "Right", "Home"):
+        key(button)
+    capture("restored")
+    key("Tab")
+    key("Control_L")
+    return run
+
+
 def build_fine_scenario(profile: str) -> dict:
     """Pay what the guard asks, then resist an unaffordable second demand."""
     run, key, capture, _ = _guard_session(profile, "fine")
@@ -3568,6 +3612,43 @@ def inspect_vampire(folder: Path, profile: str) -> dict:
     return {"sneak": round(change, 2), "pause": _check_modal_pause(crop, "alternate")}
 
 
+def check_pockets_save(state):
+    base = "content:oblivion.esm:"
+    sleeper, = (r for r in state["references"] if r["key"] == base + "023508")
+
+    def apples(owner):
+        return tuple(sum(row["count"] for row in owner["inventory"] if row["base"] == base + item)
+                     for item in ("03365d", "0918f0"))
+
+    if apples(state["player"]) != (1, 0) or apples(sleeper) != (0, 1):
+        raise ValueError("Expected only the weightless apple to change hands")
+
+
+def inspect_pockets(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_pockets_save(load_save(save))
+    log = (folder / "process.log").read_text(errors="replace")
+    focus = r"M5 activation focus: result=object ref=content:oblivion\.esm:023508 "
+    _, initial, restored = re.split(focus, log)
+    if ("menu=containermenu " not in restored or "menu=messagemenu labels=2 " not in initial
+            or "menu=hudsubtitlemenu labels=1 images=1 " in initial):
+        raise ValueError("Expected a single-button refusal, a quiet transfer and another visit after loading")
+    crop = _screen_crop(folder, profile)
+    prompt = (-226, 405, 226, 540)
+    original = crop("place", prompt, True)
+    if (_difference(original, crop("denied", prompt, True)) < 12
+            or _difference(original, crop("kept", prompt, True)) > 4):
+        raise ValueError("The placement warning must leave the selected item intact")
+    row = (94, 236, 448, 316)
+    moved = _difference(crop("weightless", row), crop("planted", row))
+    received = _difference(crop("pocket", row), crop("target", row))
+    restored = _difference(crop("target", row), crop("restored", row))
+    if min(moved, received) < 5 or restored > 4:
+        raise ValueError(f"Check the apple in both lists and after reload ({moved}, {received}, {restored})")
+    return {"transfer": round(moved, 2), "restored": round(restored, 2),
+            "pause": _check_modal_pause(crop, "pocket", "denied")}
+
+
 def check_fine_save(state):
     base = "content:oblivion.esm:"
     player = state["player"]
@@ -4355,7 +4436,7 @@ def parse_options(argv=None):
     parser.add_argument("--crime-actions", action="store_true",
                         help="Pay and resist arrest, then check the timed bounty, confiscation, bed and penalties")
     parser.add_argument("--stealth-actions", action="store_true",
-                        help="Check vampire dreams, sleeper choices while sneaking, feeding and restored powers")
+                        help="Check vampire dreams, sleeper choices, feeding, restored powers and reverse pickpocketing")
     parser.add_argument("--exploration-actions", action="store_true",
                         help="Pick a lock, dive, resurface and track a newly harvested Nirnroot quest")
     parser.add_argument("--character-editor", action="store_true",
@@ -4463,6 +4544,8 @@ def main() -> int:
             if args.stealth_actions:
                 print(f"Running {name} vampire dreams and feeding", flush=True)
                 visit("vampire", build_vampire_scenario(name), inspect_vampire)
+                print(f"Running {name} pickpocket placement and refusal", flush=True)
+                visit("pockets", build_pockets_scenario(name), inspect_pockets)
             if args.crime_actions:
                 print(f"Running {name} payment and resistance", flush=True)
                 visit("fine", build_fine_scenario(name), inspect_fine)

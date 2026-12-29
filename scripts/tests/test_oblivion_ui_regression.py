@@ -52,6 +52,27 @@ class OblivionUiReplayTest(unittest.TestCase):
             with mock.patch.dict(table, {field: wrong}), self.assertRaises(ValueError):
                 ui.check_vampire_save(state)
 
+    def test_pockets_preserve_the_weighted_item_and_transfer_only_one_apple(self):
+        base = "content:oblivion.esm:"
+        apple = {"base": base + "03365d", "count": 1}
+        poison = {"base": base + "0918f0", "count": 1}
+        player = {"inventory": [apple]}
+        target = {"key": base + "023508", "inventory": [poison]}
+        state = {"player": player, "references": [target]}
+        ui.check_pockets_save(state)
+        for owner, items in ((player, []), (player, [apple, poison]), (target, [apple]), (target, [poison, poison])):
+            with mock.patch.dict(owner, {"inventory": items}), self.assertRaises(ValueError):
+                ui.check_pockets_save(state)
+
+    def test_pockets_reopens_the_same_inventory_after_reload(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_pockets_scenario(profile)["actions"]
+            keys = [a["value"] for a in actions if a["type"] == "key"]
+            self.assertEqual([key for key in keys if key in ("space", "F5", "F9")], ["space", "F5", "F9", "space"])
+            images = [a["name"] for a in actions if a["type"] == "screenshot"]
+            self.assertEqual(images[-6:], ["weightless.png", "planted.png", "target.png", "loaded.png",
+                                           "again.png", "restored.png"])
+
     def test_fine_uses_the_last_response_with_and_without_enough_gold(self):
         for profile in ui.PROFILES:
             run = ui.build_fine_scenario(profile)
