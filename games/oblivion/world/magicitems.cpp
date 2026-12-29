@@ -211,10 +211,6 @@ namespace MWWorld
         const auto effects = mixtureEffects(world.getStore(), key, false);
         if (item.getContainerStore() != &inventory || effects.empty())
             return false;
-        auto* combat = MWMechanics::combatService(world);
-        const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
-        if (!values || ESM4::activePotionCount(*values) >= 4)
-            return false;
         auto debit = inventory.prepareItemRemoval(item, 1);
         if (debit->getCount() != 1 || !debit->isValid())
             return false;

@@ -25,15 +25,19 @@
 #include <apps/openmw/mwworld/player.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <components/esm4/loadalch.hpp>
+#include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <games/oblivion/rules/playermechanics.hpp>
 #include <games/oblivion/rules/weaponpoison.hpp>
 
 #include <games/oblivion/state/restorebindings.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
+#include <apps/openmw/mwmechanics/activespells.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <stdexcept>
 
@@ -364,6 +368,42 @@ namespace MWWorld
         return true;
     }
 
+    namespace
+    {
+        bool canDrinkPotion(World& world, const Ptr& actor)
+        {
+            if (actor != world.getPlayerPtr())
+                return true;
+            const auto& store = world.getStore();
+            const auto* combat = MWMechanics::combatService(world);
+            const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
+            if (!values)
+                return false;
+            unsigned count = ESM4::activePotionCount(*values);
+            // Invisibility and Water Breathing may use the shared timer.
+            for (const auto& spell : actor.getClass().getCreatureStats(actor).getActiveSpells())
+                if (store.get<ESM4::Potion>().search(spell.getSourceSpellId())
+                    && std::ranges::any_of(spell.getEffects(), [](const auto& effect) {
+                        return (effect.mFlags & ESM::ActiveEffect::Flag_Applied) && effect.mTimeLeft > 0;
+                    }))
+                    ++count;
+
+            constexpr std::array settings{ "iMagicMaxPotionsNovice", "iMagicMaxPotionsApprentice",
+                "iMagicMaxPotionsJourneyman", "iMagicMaxPotionsExpert", "iMagicMaxPotionsMaster" };
+            const auto rank = ESM4::combatMastery(combat->getPlayerIntegerValue(ESM4::AV::Alchemy),
+                resolveOblivionFatigueSettings(store).mMastery);
+            const auto key = store.findEsm4FormKey(settings[static_cast<std::size_t>(rank)]);
+            const auto* record = key ? store.search<ESM4::GameSetting>(*key) : nullptr;
+            const auto* limit = record ? std::get_if<std::int32_t>(&record->mData) : nullptr;
+            if (!limit || *limit < 0 || count < static_cast<unsigned>(*limit))
+                return true;
+            if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+                if (const auto prompt = windows->getGameSettingString("Interface:PotionLimit", {}); !prompt.empty())
+                    windows->interactiveMessageBox(prompt, { "#{sOK}" });
+            return false;
+        }
+    }
+
     bool World::Game::consumePotion(World& gameWorld, const Ptr& item, const Ptr& actor)
     {
         if (!MWMechanics::combatService(gameWorld) || actor.isEmpty() || item.isEmpty() || item.getCellRef().getCount() < 1
@@ -374,7 +414,7 @@ namespace MWWorld
         const auto generated = OblivionInventory::sharedKey(item.getCellRef().getRefId());
         const bool crafted = generated && OblivionProfileServices::isCraftedWeaponPoison(gameWorld.mStore, *generated);
         if (!potion && !crafted)
-            return generated && drinkMixture(gameWorld, item, actor, *generated);
+            return generated && canDrinkPotion(gameWorld, actor) && drinkMixture(gameWorld, item, actor, *generated);
         const auto potionKey = crafted ? generated : gameWorld.mStore.get<ESM4::Potion>().findFormKey(item.getCellRef().getRefId());
         if (potionKey && !crafted)
             if (const auto* winner = gameWorld.mStore.getFormKeyIndex().winner(*potionKey);
@@ -456,6 +496,8 @@ namespace MWWorld
                 windows->messageBox(notice);
             return true;
         }
+        if (!canDrinkPotion(gameWorld, actor))
+            return false;
         if (consumeOblivionPotionAttributes(gameWorld, item, actor)) return true;
         if (consumeOblivionPotionLight(gameWorld, item, actor, *potion)) return true;
         if (consumeOblivionSharedPotionEffect(gameWorld, item, actor, *potion)) return true;

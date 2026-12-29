@@ -86,6 +86,8 @@ namespace Oblivion
             };
             const auto question = words.book(0x243fb, "Do you want to");
             const auto wait = Ui::textSetting(words.mStore, "sNoWaitUnderWater");
+            add("Interface:PotionLimit", { Ui::recordWord(wait, "You cannot"), words.hint(0x5258b, "drink"),
+                words.book(0x823a1, "any more"), words.book(0x6a801, "potions"), words.book(0xc55df, "right now") }, true);
             const auto trespass = words.book(0x24531, "trespassing");
             add("Interface:WaitTrespass", { Ui::recordWord(wait, "You cannot wait while"), trespass }, true);
             if (Ui::textSetting(words.mStore, "sNoWaitWhileFalling").empty())

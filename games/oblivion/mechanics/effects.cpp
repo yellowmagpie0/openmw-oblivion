@@ -615,6 +615,9 @@ namespace MWWorld
         stats.getActiveSpells().addSpell(spell);
         if (!debit->commit())
             throw std::logic_error("native potion debit changed during shared effect publication");
+        // Publish the queued effect while the inventory is still open.
+        // The next drink, the HUD and the magic list must see this dose.
+        MWBase::Environment::get().getMechanicsManager()->updateMagicEffects(actor);
         Log(Debug::Info) << "M16 potion " << profile->mName << " applied: potion="
                          << item.getCellRef().getRefId().toDebugString() << " duration=" << profile->mDuration
                          << " count=1";

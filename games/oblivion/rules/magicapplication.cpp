@@ -273,7 +273,10 @@ namespace ESM4
     unsigned activePotionCount(const RuntimeActorValues& recipient)
     {
         std::uint32_t previous = 0;
-        unsigned count = 0;
+        // Each legacy entry owns one drink. Mead, for example, can
+        // modify several attributes while occupying a single slot.
+        unsigned count = static_cast<unsigned>(
+            recipient.mPotionAttributeEffects.size() + recipient.mPotionLightEffects.size());
         for (const auto& effect : recipient.mTimedMagic)
             if (effect.mOrigin == MagicOrigin::Potion && effect.mApplication != previous)
             {

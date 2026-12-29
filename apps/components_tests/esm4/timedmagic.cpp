@@ -229,6 +229,26 @@ namespace
         EXPECT_FALSE(matchesScrollEffect(saved, effects[1]));
     }
 
+    TEST_F(TimedApplications, PotionLimitCountsDrinksAcrossAllNativeTimers)
+    {
+        mActor.mPotionAttributeEffects.push_back(
+            { mSource, 60, 0, { { AV::Intelligence, -1 }, { AV::Willpower, -1 } } });
+        mActor.mPotionLightEffects.push_back({ mSource, {}, 20, 60, 0 });
+        EXPECT_EQ(activePotionCount(mActor), 2);
+        const std::array<SpellEffect, 2> effects{ {
+            { ESM::fourCC("FOHE"), 10, 0, 60, 0, AV::Health, {} },
+            { ESM::fourCC("FOAT"), 4, 0, 10, 0, AV::Strength, {} },
+        } };
+        for (int i = 0; i < 2; ++i)
+            ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Potion, effects));
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Ingredient, { effects.data(), 1 }));
+        EXPECT_EQ(activePotionCount(mActor), 4);
+        advanceTimedMagic(mActor, 10, false);
+        EXPECT_EQ(activePotionCount(mActor), 4);
+        advanceTimedMagic(mActor, 50, false);
+        EXPECT_EQ(activePotionCount(mActor), 2);
+    }
+
     TEST_F(TimedApplications, MixtureAppliesAndExpiresEveryContributionOnce)
     {
         const std::array<SpellEffect, 3> effects{ {
