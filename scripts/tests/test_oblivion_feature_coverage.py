@@ -40,3 +40,27 @@ class ScriptCoverage(unittest.TestCase):
         totals = summarize(rows)
         self.assertEqual(totals['evidence'], {'unknown': 2})
         self.assertEqual(totals['evidence_uses'], {'unknown': 3})
+
+
+class ConditionCoverage(unittest.TestCase):
+    def test_separate_quest_sections_and_legacy_conditions(self):
+        from oblivion_condition_coverage import conditions
+        data = bytes([6]) + bytes(7) + bytes([58, 0, 17, 42]) + bytes(12)
+        fields = [dict(name=name, payload=data[:20] if name == 'CTDT' else data)
+                  for name in ('CTDA', 'INDX', 'QSDT', 'CTDT', 'QSTA', 'CTDA')]
+        self.assertEqual(list(conditions('QUST', fields)), [
+            ('QUST-dialogue', 58, 6, 'CTDA'), ('QUST-entry', 58, 6, 'CTDT'), ('QUST-target', 58, 6, 'CTDA')])
+        with self.assertRaisesRegex(ValueError, 'unassigned'):
+            list(conditions('QUST', [fields[1], fields[0]]))
+        with self.assertRaisesRegex(ValueError, 'CTDA'):
+            list(conditions('PACK', [dict(name='CTDA', payload=data[:20])]))
+
+    def test_numeric_dispatch_alias_and_separate_idle_path(self):
+        from oblivion_condition_coverage import dispatch
+        native, labels, paths = dispatch()
+        self.assertEqual(native[224], ('GetIsPlayerBirthsign', True))
+        self.assertIn(224, paths['dialogue'])
+        self.assertEqual(labels[197], 'GetPCEnemyofFaction')
+        self.assertNotIn(197, paths['dialogue'])
+        self.assertIn(36, paths['native-idle'])
+        self.assertNotIn(36, paths['dialogue'])

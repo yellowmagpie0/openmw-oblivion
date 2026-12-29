@@ -49,3 +49,30 @@ limitation, not a count of all possible failure paths.
   `python3 scripts/obscript_reference.py REPORT --output DIFF`.
   REPORT includes proprietary source and must stay private. This comparison
   measures reference drift. It cannot decide which implementation is correct.
+
+## Conditions
+
+`python3 scripts/oblivion_condition_coverage.py --data "$DATA" --output "$OUT/conditions-check"`
+produces `conditions.tsv`, `contexts.tsv` and `unmatched.tsv`. Count one use per
+winning CTDA or legacy CTDT. The context table splits INFO, PACK, IDLE and QUST
+(dialogue, journal entries and targets). A PACK use can take two paths, loaded and
+offscreen. IDLE can run through the dialogue resolver (PickIdle) or the native
+idle resolver (recovery). Neither doubles the authored count. Journal updates can
+fall through to the latter. Projection, missing subjects, discarded targets,
+unavailable inputs and ambiguous procedures may still fail despite a branch.
+All 124 IDs have callbacks in the retained native table. Source matching follows
+numeric branches and the actual lookup labels, including faction handling.
+`unmatched.tsv` lists any use missing a branch on at least one path, with the
+zero-based condition ordinal and INFO parent quest. OR and earlier tests can
+prevent a missing predicate from being evaluated.
+
+* Try the Malacath followers' race dialogue (INFO 0579ca, condition 0) and
+  Boethia (09f9a4, condition 1). Ten and twenty replies respectively use
+  GetPCIsRace. Sanguine 01c106 checks clothing on the target. Unsupported
+  conditions can disqualify a response in `findDialogueInfo`. These are
+  candidates for B5, separate from the commands on the shrine itself.
+* Other responses may win. Do not infer that a
+  campaign failed. Even MQEndgame has a quest-level IsActorEvil condition.
+  Check a specific INFO after completion. For a first animation example see
+  BaurusCheckEmperor 067194 (GetIdleDoneOnce). Prior tutorial progress
+  survives this inventory.

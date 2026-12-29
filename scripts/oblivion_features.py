@@ -5,7 +5,34 @@ from collections import Counter
 from pathlib import Path
 import subprocess
 
-from oblivion_coverage import DOCS, MANIFEST, ROOT, compat, read_table, write_table
+from oblivion_coverage import (DOCS, MANIFEST, ROOT, compat, owner_for, reader, read_table, records,
+                               scan_plugin, write_table)
+
+
+class Official:
+    """Use the quest inventory's header resolution and official order for feature counts."""
+    def __init__(self, data):
+        self.data = data
+        self.definitions, self.overrides, self.plugins, self.masters = {}, {}, {}, {}
+        for name in compat.OFFICIAL_PLUGIN_ORDER:
+            _, source = scan_plugin(data / name, self.definitions, self.overrides)
+            self.plugins[name] = source['sha256']
+            self.masters[name] = source['masters']
+
+    def records(self, tags=None, *, history=False):
+        for name in self.plugins:
+            source = name.casefold()
+            for tag, raw, flags, cell, fields in records((self.data / name).read_bytes(), name, tags):
+                if tag == 'TES4':
+                    continue
+                local = raw & 0xffffff
+                owner = owner_for(tag, raw, source, self.masters[name], self.definitions)
+                key = f'content:{owner}:{local:06x}'
+                winning = self.overrides.get((owner, local), owner) == source
+                if history:
+                    yield tag, key, name, cell, fields, flags, winning
+                elif winning and not flags & reader.DELETED_FLAG:
+                    yield tag, key, name, cell, fields
 
 
 def reviews(family):

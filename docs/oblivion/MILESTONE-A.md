@@ -4,8 +4,9 @@ Target English 1.2.0416 ordinary play with native saves and preserved Morrowind 
 Follow [the plan](POST-CAMPAIGN-PLAN.md) and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
 All counts here concern coverage. M20 and release acceptance remain open.
 
-**A4-01 complete.** 11 files, 414 winning quests. [Features](MILESTONE-A-FEATURES.md) cover commands, with 26 missing names and reference drift.
-Next A4-02, record conditions. Stop after counting all contexts and gaps.
+**A4-02 complete.** 11 files, 414 winning quests. [Features](MILESTONE-A-FEATURES.md)
+cover commands and conditions, each with 26 missing names on its own dispatch path.
+Next A4-03, count event blocks against producers and prior runtime checks.
 
 ## Reproduction
 

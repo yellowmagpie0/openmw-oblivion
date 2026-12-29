@@ -97,3 +97,14 @@ individual evidence. `a4-01/tests.log` passed 14 including three new focused che
 `a4-01/reference.json` records the nonzero Python comparison, 8 AST and 342 IR
 differences over 342 units. H9 must reconcile the stale M6 checks. No gate weakened.
 One of ten family reviews done. Next A4-02, binary conditions through all contexts.
+
+### A4-02 · binary conditions
+
+Offline from `faf2dec3f4`. Full field walk found 64,432 winning conditions plus
+57 superseded. `a4-02` agrees on 64,339 CTDA and 93 CTDT. INFO 51,800, PACK
+6,830 (matches M14), IDLE 1,726, QUST 4,076. 124 functions across 226 context
+pairs. 92 dispatch branches, 5 reviewed partial, one PC constant, 26 missing
+(381 uses). 464 unmatched sites include two partially handled idle functions.
+Four linked focused checks by function, 120 without individual evidence. All
+16 focused tests passed. Two of ten families measured, eight left. No repair
+or campaign replay. Stop here. Next A4-03, dispatch of official event blocks.
