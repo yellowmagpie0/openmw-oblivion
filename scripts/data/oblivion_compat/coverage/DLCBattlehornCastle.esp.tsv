@@ -1,0 +1,2 @@
+key	editor	category	reason	evidence	reference	result	gap	next
+content:dlcbattlehorncastle.esp:00b089	DLCBattlehornCastle	playable	Siege, castle and upgrades	observed	QUEST-JOURNAL.md#verification	Injected nested stage 90 and journal survived restart, M7 reward fixture	Earn ownership, staff, each upgrade and hidden dungeon, then combined C3	C1

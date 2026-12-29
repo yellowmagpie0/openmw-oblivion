@@ -72,3 +72,4 @@ that plugin and its masters, or the specified A4 family.
 | Instance | Start | Plugin | New/override/deleted | QUST | Keys QUST | No evidence | Gap and owner | Next |
 | --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
 | a3-01 | e20437ba1d | DLCShiveringIsles.esp | 0/0/0 | 0/0 | 390 | 252 | Header only. Isles quests in master, D4 and G4 still open | A3 DLCBattlehornCastle.esp |
+| a3-02 | 3293bc37a7 | DLCBattlehornCastle.esp | 2700/373/74 | 1/0 | 391 | 252 | C1 siege and acquisition, M7 and journal probes only | A3 DLCFrostcrag.esp |
