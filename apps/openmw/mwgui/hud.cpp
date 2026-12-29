@@ -269,15 +269,16 @@ namespace MWGui
                     view.set(tile, "zoom", -1);
                     mEffectViewIds.emplace_back();
                 }
-                if (mEffectViewIds[index] != active.mId)
+                const auto& iconId = active.mIconId.empty() ? active.mId : active.mIconId;
+                if (mEffectViewIds[index] != iconId)
                 {
-                    const auto display = rules->mDisplay(world, active.mId);
+                    const auto display = rules->mDisplay(world, iconId);
                     std::string path;
                     if (!display.mIcon.empty())
                         path = Misc::ResourceHelpers::correctIconPath(VFS::Path::Normalized(display.mIcon),
                             *MWBase::Environment::get().getResourceSystem()->getVFS()).value();
                     view.set(tile, "filename", std::move(path));
-                    mEffectViewIds[index] = active.mId;
+                    mEffectViewIds[index] = iconId;
                 }
                 view.set(tile, "visible", 2);
                 view.set(tile, "user1", std::ceil(*active.mRemaining));

@@ -66,6 +66,7 @@
 #include <limits>
 #include <map>
 #include <set>
+#include <span>
 #include <sstream>
 
 namespace Oblivion
@@ -452,6 +453,8 @@ namespace Oblivion
         MWGui::SpellDisplay display(MWBase::World& world, const ESM::RefId& id)
         {
             const auto& store = world.getStore();
+            if (const auto* code = id.getIf<ESM::IndexRefId>(); code && code->getRecordType() == ESM::REC_MGEF4)
+                return { {}, {}, Ui::effectIcon(store, code->getValue()) };
             if (const auto* spell = store.get<ESM4::Spell>().search(id))
             {
                 auto result = MWWorld::describeOblivionPlayerSpell(world, *spell);
@@ -470,8 +473,9 @@ namespace Oblivion
         {
             std::vector<MWGui::ActiveIcon> result;
             auto* world = dynamic_cast<MWWorld::World*>(&base);
-            // Keep one icon per source. A source can apply more than one
-            // modifier and can outlive the inventory stack it came from.
+            // Resolve the record and name once per source. The live
+            // applications below have separate symbols and expiration times.
+            std::span<const ESM4::TimedMagic> applications;
             std::map<ESM::FormKey, Ui::EffectTimer> sources;
             const auto addTimed = [&](const ESM::FormKey& key, float remaining, float duration = 0) {
                 if (remaining > 0)
@@ -517,7 +521,8 @@ namespace Oblivion
                         addTimed(effect.mPotion, effect.mDuration - effect.mElapsed, effect.mDuration);
                     for (const auto& effect : values->mIngredientRestoration)
                         addTimed(effect.mIngredient, effect.mDuration - effect.mElapsed, effect.mDuration);
-                    for (const auto& effect : values->mTimedMagic)
+                    applications = values->mTimedMagic;
+                    for (const auto& effect : applications)
                     {
                         if (effect.mOrigin == ESM4::MagicOrigin::Apparel)
                             sources.try_emplace(effect.mSource);
@@ -543,9 +548,28 @@ namespace Oblivion
                         result.push_back({ id, it->getClass().getName(*it), {} });
                 }
             }
+            // The rightmost HUD icon belongs to the earliest application.
+            // Preserve this order across different sources and repeated
+            // effects such as the attribute bonuses of Adrenaline Rush.
+            std::vector<MWGui::ActiveIcon> timers(applications.size());
             for (const auto& [key, timer] : sources)
             {
                 const auto emit = [&](const ESM::RefId& id, std::string_view name) {
+                    bool separate = false;
+                    if (timer.mRemaining)
+                    {
+                        for (std::size_t i = 0; i < applications.size(); ++i)
+                        {
+                            const auto& effect = applications[i];
+                            if (effect.mOrigin == ESM4::MagicOrigin::Apparel || effect.mSource != key)
+                                continue;
+                            timers[i] = { id, name, effect.mDuration - effect.mElapsed, effect.mDuration,
+                                ESM::RefId::index(ESM::REC_MGEF4, effect.mCode) };
+                            separate = true;
+                        }
+                    }
+                    if (separate)
+                        return;
                     float duration = timer.mDuration;
                     // Older native effects and summons save only time left.
                     // Recover the starting duration from the source record.
@@ -577,6 +601,9 @@ namespace Oblivion
                 else if (const auto* enchantment = store.search<ESM4::Enchantment>(key))
                     add(enchantment);
             }
+            for (auto& timer : timers)
+                if (timer.mRemaining)
+                    result.push_back(std::move(timer));
             return result;
         }
 

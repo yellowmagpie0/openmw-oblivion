@@ -23,6 +23,9 @@ namespace MWGui
         std::string_view mName; // Record storage, valid for the current update.
         std::optional<float> mRemaining;
         float mDuration = 0;
+        // A spell or item can have several simultaneous effects. Keep
+        // the source for the journal and resolve its HUD symbol separately.
+        ESM::RefId mIconId{};
     };
 
     struct HudTarget
