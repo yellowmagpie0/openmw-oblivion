@@ -74,3 +74,4 @@ that plugin and its masters, or the specified A4 family.
 | a3-01 | e20437ba1d | DLCShiveringIsles.esp | 0/0/0 | 0/0 | 390 | 252 | Header only. Isles quests in master, D4 and G4 still open | A3 DLCBattlehornCastle.esp |
 | a3-02 | 3293bc37a7 | DLCBattlehornCastle.esp | 2700/373/74 | 1/0 | 391 | 252 | C1 siege and acquisition, M7 and journal probes only | A3 DLCFrostcrag.esp |
 | a3-03 | 19e17bd19e | DLCFrostcrag.esp | 1064/252/94 | 1/0 | 392 | 253 | C1 tower entry, C3 merchant conflicts | A3 DLCHorseArmor.esp |
+| a3-04 | f65b64e080 | DLCHorseArmor.esp | 111/27/0 | 1/0 | 393 | 254 | C1 stable offer and horse eligibility | A3 DLCMehrunesRazor.esp |
