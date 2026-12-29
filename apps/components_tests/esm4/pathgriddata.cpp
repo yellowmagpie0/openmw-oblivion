@@ -135,6 +135,38 @@ TEST(ESM4PathgridData, GoalDirectedSearchFindsAConnectedExitWithinTheExpansionBu
     EXPECT_EQ(approach.mRoute->mNodes, (std::vector<ESM4::PathgridNodeKey>{start, {key(12), 1}, end}));
 }
 
+TEST(ESM4PathgridData, LocalCandidatesKeepOrderAcrossDirectedDetoursAndOverlayChanges)
+{
+    auto local = makeGrid(3, { point(0), point(10), point(12), point(14) }, { { 1, 2 } });
+    auto other = makeGrid(4, { point(0) });
+    // The only route from local node 0 to 1 leaves the cell.
+    local.mForeign.push_back({ 0, 0, 30, 0, 0 });
+    other.mForeign.push_back({ 0, 0, -20, 0, 0 });
+    ESM4::PathgridService service;
+    service.registerPathgrid(local, key(102));
+    service.registerPathgrid(other, key(103), { { 30, 0, 0 }, 1.f, true });
+    ASSERT_TRUE(service.resolveForeignLinks(0.01f));
+    const auto from = [&](std::uint32_t start) {
+        std::vector<std::uint32_t> nodes{2, 3, 0, 99, 1, 2};
+        service.retainReachableNodes({key(3), start}, nodes);
+        return nodes;
+    };
+    EXPECT_EQ(from(0), (std::vector<std::uint32_t>{2, 0, 1, 2}));
+    EXPECT_EQ(from(1), (std::vector<std::uint32_t>{2, 1, 2}));
+    EXPECT_EQ(from(3), (std::vector<std::uint32_t>{3}));
+    EXPECT_TRUE(from(99).empty());
+    ASSERT_TRUE(service.setNodeEnabled({key(4), 0}, false));
+    EXPECT_EQ(from(0), (std::vector<std::uint32_t>{0}));
+    ASSERT_TRUE(service.setNodeEnabled({key(4), 0}, true));
+    EXPECT_EQ(from(0), (std::vector<std::uint32_t>{2, 0, 1, 2}));
+    ASSERT_TRUE(service.setNodeEnabled({key(3), 1}, false));
+    EXPECT_TRUE(from(1).empty());
+    EXPECT_EQ(from(0), (std::vector<std::uint32_t>{0}));
+    std::vector<std::uint32_t> missing{0, 1};
+    service.retainReachableNodes({key(9), 0}, missing);
+    EXPECT_TRUE(missing.empty());
+}
+
 TEST(ESM4PathgridData, ResolvesForeignCoordinatesAndReportsMissingEdges)
 {
     ESM4::Pathgrid first = makeGrid(3, { point(0), point(10) });
