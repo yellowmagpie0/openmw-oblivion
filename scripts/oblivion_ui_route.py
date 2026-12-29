@@ -391,7 +391,11 @@ def birthsign():
         result.extend([wait(DIALOGUE, 65, fresh=True), sleep(.6), snap(f"emperor{n}"), key("Return")])
     return [
         *result, wait(CHARGEN + "50", 120), sleep(1), snap("response50"),
-        wait(DIALOGUE + "2 services=1", 60), sleep(.5), snap("baurus"), key("Escape"),
+        # Escape opens Pause over the topic list. Use the dialogue's
+        # Back action, and require unpaused play before quicksaving.
+        wait(DIALOGUE + "2 services=1", 60), sleep(.5), snap("baurus"),
+        branch("UI torch", 12, dialogue=[key("BackSpace")], play=[sleep(.05)]),
+        wait("UI torch play", 20, fresh=True),
         sleep(.87), key("F5"), sleep(1), snap("early-birthsign"),
     ]
 

@@ -85,6 +85,12 @@ function ui.north()
 end
 
 function ui.status(segment)
+    if segment == 49 then
+        local menus = require('openmw.interfaces').UI
+        local mode = menus.getMode()
+        if mode == menus.MODE.Dialogue then print('UI torch dialogue')
+        elseif not mode and not core.isWorldPaused() then print('UI torch play') end
+    end
     local stats = Actor.stats.dynamic
     local heal = stats.health(self).current < (segment == 11 and 65 or 49) and stats.magicka(self).current >= 19
     print('UI weapon ' .. (Actor.getStance(self) == Actor.STANCE.Weapon and 'drawn' or 'sheathed'))

@@ -94,6 +94,21 @@ class OblivionUiCourseTest(unittest.TestCase):
         for diagnostic in ("text overlap", "text overflow", "missing image"):
             self.assertIn("TES4 UI " + diagnostic, self.course_data["forbidden_log"])
 
+    def test_torch_greeting_closes_only_while_in_dialogue(self):
+        actions = self.course_data["actions"]
+        i = next(i for i, step in enumerate(actions) if step.get("name") == "baurus.png")
+        branch = actions[i + 1]
+        self.assertEqual(branch["type"], "branch_on_log")
+        self.assertRegex("UI torch dialogue", branch["pattern"])
+        self.assertRegex("UI torch play", branch["pattern"])
+        self.assertEqual(branch["cases"]["dialogue"][0]["value"], "BackSpace")
+        self.assertEqual([a["type"] for a in branch["cases"]["play"]], ["sleep"])
+        self.assertIn("mode == menus.MODE.Dialogue then print('UI torch dialogue')", self.lua)
+        self.assertIn("not mode and not core.isWorldPaused() then print('UI torch play')", self.lua)
+        self.assertEqual(actions[i + 2]["pattern"], "UI torch play")
+        self.assertTrue(actions[i + 2]["after_start"])
+        self.assertEqual(actions[i + 4]["value"], "F5")
+
     def test_class_tutorial_is_acknowledged_before_selecting_warrior(self):
         actions = self.course_data["actions"]
         shots = {a.get("name"): i for i, a in enumerate(actions) if a["type"] == "screenshot"}
