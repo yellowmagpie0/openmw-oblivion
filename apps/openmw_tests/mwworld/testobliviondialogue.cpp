@@ -6369,6 +6369,64 @@ TEST(OblivionTutorialAction, PotionUseRestoresNativeDamageAndConsumesExactlyOne)
     }
 }
 
+TEST(OblivionTutorialAction, PotionPickupScriptRunsOncePerTransferAndRetiresAtConsumption)
+{
+    const auto records = record(ESM4::REC_SCPT, 0xd12,
+        sub(ESM::fourCC("EDID"), std::string("PickupScript\0", 13))
+        + sub(ESM::fourCC("SCHR"), bytes(ESM4::ScriptHeader{}))
+        + sub(ESM::fourCC("SCTX"), "scn PickupScript\nbegin OnAdd\n"
+            "if getstage PickupQuest == 0\nsetstage PickupQuest 10\n"
+            "else\nsetstage PickupQuest 20\nendif\nend\n"))
+        + record(ESM4::REC_ALCH, 0xc00, sub(ESM::fourCC("EDID"), std::string("Bottle\0", 7))
+            + sub(ESM::fourCC("SCRI"), bytes(0xd12u))
+            + sub(ESM::fourCC("EFID"), bytes(ESM::fourCC("NEYE")))
+            + sub(ESM::fourCC("EFIT"), bytes(ESM::fourCC("NEYE")) + bytes(0u)
+                + bytes(0u) + bytes(40u) + bytes(0u) + bytes(8u)))
+        + record(ESM4::REC_QUST, 0xd10,
+            sub(ESM::fourCC("EDID"), std::string("PickupQuest\0", 12))
+            + sub(ESM::fourCC("DATA"), std::string{char(1), char(50)}));
+    TestingOpenMW::InventoryWindowManager windows;
+    SwitchFixture f(false, false, records, 3);
+    f.mFixture.mEnvironment.setWindowManager(windows);
+    ASSERT_TRUE(f.initializePlayer());
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    const auto player = world.getPlayerPtr();
+    auto& inventory = player.getClass().getContainerStore(player);
+    const auto* potion = store.search<ESM4::Potion>(key(0xc00));
+    ASSERT_NE(potion, nullptr);
+    const ESM::RefId id(potion->mId);
+    MWClass::Potion::registerSelf();
+    auto* scripts = MWWorld::scriptHost(world);
+    ASSERT_TRUE(scripts->hasPotionPickupScript(key(0xc00)));
+    const auto* quest = scripts->findQuestState(key(0xd10));
+    ASSERT_NE(quest, nullptr);
+    const auto stack = *inventory.add(id, 2, false);
+    ASSERT_EQ(scripts->dispatchLootedItem(f.mSwitch, stack), stack);
+    EXPECT_EQ(quest->mStage, 10);
+    EXPECT_TRUE(stack.getCellRef().getNativeScriptOwner().isNull());
+    ASSERT_TRUE(player.getClass().consume(stack, player));
+    EXPECT_EQ(inventory.count(id), 1);
+    ASSERT_TRUE(player.getClass().consume(stack, player));
+    EXPECT_EQ(quest->mStage, 10);
+    const auto single = *inventory.add(id, 1, false);
+    ASSERT_EQ(scripts->dispatchLootedItem(f.mSwitch, single), single);
+    EXPECT_EQ(quest->mStage, 20);
+    const auto owner = single.getCellRef().getNativeScriptOwner();
+    ASSERT_FALSE(owner.isNull());
+    ASSERT_TRUE(player.getClass().consume(single, player));
+    EXPECT_EQ(inventory.count(id), 0);
+    ESM4::RuntimeState saved;
+    scripts->capture(saved);
+    EXPECT_EQ(std::ranges::find(saved.mScriptInstances, owner, &ESM4::RuntimeScriptInstance::mContext),
+        saved.mScriptInstances.end());
+    const auto* values = MWMechanics::combatService(world)->findActorValues(ESM::FormKey::dynamic("player", 1));
+    ASSERT_NE(values, nullptr);
+    ASSERT_EQ(values->mTimedMagic.size(), 3u);
+    for (const auto& timer : values->mTimedMagic)
+        EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, timer, nullptr));
+}
+
 static void checkScriptedPotion(bool restoration)
 {
     ESM4::ScriptHeader header{};
