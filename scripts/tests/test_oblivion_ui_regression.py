@@ -74,6 +74,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                 actions = ui.build_sneak_scenario(profile, weapon)["actions"]
                 down, up = (i for i, a in enumerate(actions) if a["type"] in ("mouse_down", "mouse_up"))
                 frames = {a["name"]: i for i, a in enumerate(actions) if a["type"] == "screenshot"}
+                self.assertLess(frames["aim.png"], frames["ready.png"])
                 self.assertLess(frames["ready.png"], down)
                 self.assertLess(down, up)
                 if weapon == "bow":

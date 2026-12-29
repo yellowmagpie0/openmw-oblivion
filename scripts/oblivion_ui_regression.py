@@ -1860,6 +1860,7 @@ def build_sneak_scenario(profile: str, weapon: str) -> dict:
     capture("guild", settle=4)
     _approach_sleeper(run, key, capture)
     key("Control_L", 1.6)
+    capture("aim")
     key("f", 2)
     capture("ready")
     actions.append({"type": "mouse_down"})
@@ -3972,6 +3973,24 @@ def inspect_sneak(folder: Path, profile: str, weapon: str) -> dict:
     _check_sneak_contact(weapon, (folder / "process.log").read_text(errors="replace"))
     crop = _screen_crop(folder, profile)
 
+    def motion(box, page="ready"):
+        return _difference(crop("aim", box, True), crop(page, box, True))
+
+    # Compare against the crouched view of the same bed. A successful hit
+    # alone doesn't catch missing fists, a hidden blade or a misplaced bow.
+    if weapon == "fists":
+        visible = min(motion((-330, 532, -74, 785)), motion((120, 538, 335, 784)))
+    elif weapon == "dagger":
+        visible = motion((236, 292, 437, 730))
+    else:
+        visible = motion((-301, 169, -209, 731))
+        arm = motion((-135, 612, 114, 835), "draw")
+        eye = motion((-100, 407, 100, 532), "draw")
+        if arm < 10 or eye > 17:
+            raise ValueError(f"Expected a full draw below the sneak eye ({arm:.2f}, {eye:.2f})")
+    if visible < 4:
+        raise ValueError(f"Expected {weapon} in the crouched ready pose ({visible:.2f})")
+
     def ink(page):
         # The last word extends well beyond the following bounty notice.
         return min(_hud_notice_ink(crop, page, left, right, outlined=True)
@@ -3983,7 +4002,7 @@ def inspect_sneak(folder: Path, profile: str, weapon: str) -> dict:
     hit = max(ink("strike"), ink("alert"))
     if before >= .015 or hit < .032:
         raise ValueError(f"Expected a sneak bonus only after the {weapon} hit ({before:.3f}, {hit:.3f})")
-    return {"ready": round(before, 3), "bonus": round(hit, 3)}
+    return {"ready": round(before, 3), "bonus": round(hit, 3), "pose": round(visible, 2)}
 
 
 def check_vampire_save(state):
