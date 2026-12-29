@@ -1,7 +1,10 @@
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include "activeeffects.hpp"
 #include "magicpage.hpp"
+#include "recordlabels.hpp"
 #include "magiccolumns.hpp"
 #include "effectpopup.hpp"
 #include "effectterms.hpp"
@@ -19,6 +22,9 @@
 #include <apps/openmw/mwworld/esmstore.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <components/esm3/loadalch.hpp>
+#include <components/esm3/loadspel.hpp>
+#include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/loadbook.hpp>
@@ -105,9 +111,6 @@ namespace Oblivion::Ui
             int mTab = 1;
             std::vector<EffectLine> mEffects;
             std::string mItemIcon;
-            std::string mMagnitude;
-            std::string mTime;
-            std::string mSource;
         };
 
         class MagicPage final : public ListPanel
@@ -177,6 +180,40 @@ namespace Oblivion::Ui
                 return combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
             }
 
+            std::string sourceType(const MWWorld::ESMStore& store, const ESM::RefId& id,
+                const ESM4::TimedMagic* application) const
+            {
+                const RecordLabels text{ store };
+                if (const auto* spell = store.get<ESM4::Spell>().search(id); spell && spell->mData)
+                {
+                    switch (spell->mData->mType)
+                    {
+                        case ESM4::SpellData::Ability: return text.book(0x6a835, "ability");
+                        case ESM4::SpellData::Disease: return text.book(0x6a808, "disease");
+                        case ESM4::SpellData::LesserPower: return mView->string("_lesserpower");
+                        case ESM4::SpellData::Power:
+                        {
+                            auto power = mView->string("_greaterpower");
+                            auto label = recordWord(power, "power");
+                            return label.empty() ? power : label;
+                        }
+                    }
+                    return recordWord(mView->string("_buy_spell"), "spell");
+                }
+                if (id.is<ESM::GeneratedRefId>() && store.get<ESM::Spell>().search(id))
+                    return recordWord(mView->string("_buy_spell"), "spell");
+                if (application && application->mOrigin == ESM4::MagicOrigin::Poison)
+                    return text.book(0x81f8d, "poison");
+                if (store.get<ESM4::Potion>().search(id)
+                    || (id.is<ESM::GeneratedRefId>() && store.get<ESM::Potion>().search(id)))
+                    return text.book(0x6a801, "potion");
+                if (store.get<ESM4::Ingredient>().search(id))
+                    return recordWord(mView->string("_addingredient"), "ingredient");
+                if (store.get<ESM4::Book>().search(id))
+                    return recordWord(mView->string("_scroll_map"), "scroll");
+                return text.book(0x823a1, "enchantment");
+            }
+
             void addActive(MWBase::World& world)
             {
                 const auto* rules = MWGui::presentationRules(world);
@@ -187,11 +224,22 @@ namespace Oblivion::Ui
                     mApplications = values->mTimedMagic;
                 const ESM::FormKeyResolver resolver(world.getContentFiles());
                 std::set<ESM::RefId> seen;
-                for (const auto& active : rules->mActive(world))
-                {
+                std::vector<ActiveEffect> rows;
+                auto sources = rules->mActive(world);
+                for (const auto& active : sources)
                     mSources.emplace_back(active.mId, active.mRemaining);
-                    auto effects = effectsForRecord(world.getStore(), active.mId);
-                    if (effects.empty() || !seen.insert(active.mId).second)
+                // Constant abilities precede temporary bonuses in source
+                // popups. New casts appear above earlier temporary effects.
+                auto timed = std::stable_partition(sources.begin(), sources.end(),
+                    [](const ActiveIcon& active) { return !active.mRemaining; });
+                std::reverse(timed, sources.end());
+                const auto& store = world.getStore();
+                for (const auto& active : sources)
+                {
+                    if (!seen.insert(active.mId).second)
+                        continue;
+                    auto effects = effectsForRecord(store, active.mId);
+                    if (effects.empty())
                         continue;
                     // Eating an ingredient only applies its first effect.
                     if (world.getStore().get<ESM4::Ingredient>().search(active.mId))
@@ -215,26 +263,25 @@ namespace Oblivion::Ui
                             effects.push_back({ effect->mCode, static_cast<unsigned>(std::round(effect->mMagnitude)),
                                 0, static_cast<unsigned>(effect->mDuration), ESM4::SpellEffect::Self, effect->mActorValue, {} });
                     }
-                    auto lines = mPopup.describe(effects);
-                    for (std::size_t i = 0; i < lines.size(); ++i)
+                    orderActiveEffects(effects);
+                    const auto type = sourceType(store, active.mId, live.empty() ? nullptr : live.front());
+                    for (const auto& line : mPopup.describe(effects, EffectPopup::Details::Name))
                     {
-                        Entry row;
-                        row.mTab = 5;
-                        row.mSource = active.mName;
-                        row.mSpell.mName = lines[i].mName.empty() ? lines[i].mText : lines[i].mName;
-                        row.mSpell.mId = active.mId;
-                        row.mEffects.push_back(std::move(lines[i]));
-                        const auto& effect = effects[row.mEffects.front().mIndex];
-                        if (effect.mMagnitude)
-                            row.mMagnitude = std::to_string(effect.mMagnitude);
-                        if (active.mRemaining)
-                        {
-                            const auto* timed = live.empty() ? nullptr : live[row.mEffects.front().mIndex];
-                            const float remaining = timed ? timed->mDuration - timed->mElapsed : *active.mRemaining;
-                            row.mTime = std::to_string(static_cast<int>(std::ceil(remaining)));
-                        }
-                        mEntries.push_back(std::move(row));
+                        const auto& effect = effects[line.mIndex];
+                        const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
+                        addActiveEffect(rows, effect, setting ? effectDisplayFlags(*setting) : 0, line.mName,
+                            line.mIcon, type, active.mName);
                     }
+                }
+                for (auto& effect : rows)
+                {
+                    auto& row = mEntries.emplace_back();
+                    row.mTab = 5;
+                    row.mSpell.mName = std::move(effect.mName);
+                    if (effect.mTotal)
+                        row.mSpell.mCostColumn = std::to_string(effect.mTotal);
+                    for (auto& source : effect.mSources)
+                        row.mEffects.push_back({ std::move(source), effect.mIcon, {}, row.mEffects.size() });
                 }
             }
 
@@ -275,10 +322,18 @@ namespace Oblivion::Ui
                 if (mTab == 5)
                     addActive(world);
                 else
+                {
                     addSpells(world);
-                sortEntries();
+                    sortEntries();
+                }
                 mCount = static_cast<int>(mEntries.size());
                 mView->set("magicmenu", "user0", mTab);
+                // Both ornaments derive their positions from the hidden
+                // spell header even when the Active Effects heading is used.
+                if (mTab == 5)
+                    mView->set("magic_headers_top", "_header_0", mView->string("_activeeffects"));
+                else
+                    mView->reset("magic_headers_top", "_header_0");
                 mView->set("magicmenu", "user5", mCount);
                 mView->set("magic_list_contents", "user0", mCount);
                 const float power = MWMechanics::oblivionCombatSpellPower(world, world.getPlayerPtr());
@@ -300,8 +355,8 @@ namespace Oblivion::Ui
                 const auto& spell = row.mSpell;
                 const auto count = spell.mCount > 1 ? " (" + std::to_string(spell.mCount) + ")" : "";
                 mView->set(tile, "user1", spell.mName + count);
-                mView->set(tile, "user3", row.mMagnitude);
-                mView->set(tile, "user4", row.mTime);
+                mView->set(tile, "user3", "");
+                mView->set(tile, "user4", "");
                 mView->set(tile, "user5", spell.mCostColumn);
                 mView->set(tile, "user6", !row.mItemIcon.empty() || row.mEffects.empty()
                     ? row.mItemIcon : row.mEffects.front().mIcon);
@@ -312,7 +367,7 @@ namespace Oblivion::Ui
                 mView->set(tile, "user11", index);
                 const auto width = magicNameWidth([&](std::string_view name, std::string_view trait) {
                     return mView->number(tile + "/" + std::string(name), trait);
-                }, !row.mMagnitude.empty(), !row.mTime.empty(), !spell.mCostColumn.empty());
+                }, false, false, !spell.mCostColumn.empty());
                 if (width > 0)
                     mView->set(tile + "/magic_item_name", "wrapwidth", width);
                 else
@@ -338,7 +393,7 @@ namespace Oblivion::Ui
                 if (mWheel && mWheel->selected() >= 0)
                     return leave();
                 const auto& row = mEntries[index];
-                auto footer = row.mSource;
+                std::string footer;
                 if (mTab != 5 && row.mSpell.mType == Spell::Type_EnchantedItem)
                 {
                     const auto& store = MWBase::Environment::get().getWorld()->getStore();

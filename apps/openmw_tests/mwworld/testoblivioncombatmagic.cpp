@@ -9,6 +9,7 @@
 #include <components/esm3/loadbook.hpp>
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include <games/oblivion/ui/effecttext.hpp>
+#include <games/oblivion/ui/activeeffects.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
@@ -293,6 +294,49 @@ TEST(OblivionCombatMagicStore, DescribesLegacyPoisonAndMixedPotionsWithTheLoaded
     const auto restored = ESM4::readCraftedEffects(ESM4::storeCraftedEffects(effects));
     EXPECT_EQ(labels.describePotion(fixture.mStore, restored),
         "Harm 1 point for 5 seconds on Drinker\nRestore Health 3 points on Drinker");
+}
+
+TEST(OblivionCombatMagicStore, ActiveAttributesGroupBeforeSubsequentEffectsFromTheSamePower)
+{
+    std::vector<ESM4::SpellEffect> effects;
+    for (auto attribute : { ESM4::AV::Agility, ESM4::AV::Strength, ESM4::AV::Speed, ESM4::AV::Endurance })
+        effects.push_back({ ESM::fourCC("FOAT"), 50, 0, 60, 0, attribute, {} });
+    effects.push_back({ ESM::fourCC("FOHE"), 25, 0, 60, 0, ESM4::AV::Health, {} });
+    Oblivion::Ui::orderActiveEffects(effects);
+    EXPECT_EQ(effects[0].mActorValue, ESM4::AV::Endurance);
+    EXPECT_EQ(effects[1].mActorValue, ESM4::AV::Speed);
+    EXPECT_EQ(effects[2].mActorValue, ESM4::AV::Strength);
+    EXPECT_EQ(effects[3].mActorValue, ESM4::AV::Agility);
+    EXPECT_EQ(effects[4].mActorValue, ESM4::AV::Health);
+}
+
+TEST(OblivionCombatMagicStore, ActiveEffectsKeepAllSourcesAndSeparateAttributesAndBinaryEffects)
+{
+    using namespace Oblivion::Ui;
+    std::vector<ActiveEffect> rows;
+    ESM4::SpellEffect fortify{ ESM::fourCC("FOAT"), 10, 0, 0, 0, ESM4::AV::Endurance, {} };
+    addActiveEffect(rows, fortify, 0, "Fortify Endurance", "icon", "Ability", "Warrior Birthsign");
+    fortify.mMagnitude = 50;
+    addActiveEffect(rows, fortify, 0, "Fortify Endurance", "icon", "Power", "Adrenaline Rush");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows.front().mTotal, 60);
+    EXPECT_EQ(rows.front().mSources, (std::vector<std::string>{
+        "Ability: Warrior Birthsign (10)", "Power: Adrenaline Rush (50)" }));
+    fortify.mActorValue = ESM4::AV::Strength;
+    addActiveEffect(rows, fortify, 0, "Fortify Strength", "icon", "Power", "Adrenaline Rush");
+    ASSERT_EQ(rows.size(), 2);
+    EXPECT_EQ(rows.back().mTotal, 50);
+    ESM4::SpellEffect sight{ ESM::fourCC("NEYE"), 1, 0, 30, 0, 41, {} };
+    addActiveEffect(rows, sight, ESM4::EffectProfile::NoMagnitude, "Night-Eye", {}, "Lesser Power", "Hunter's Sight");
+    ASSERT_EQ(rows.size(), 3);
+    EXPECT_EQ(rows.back().mTotal, 0);
+    EXPECT_EQ(rows.back().mSources.front(), "Lesser Power: Hunter's Sight");
+    for (int i = 0; i < 2; ++i)
+        addActiveEffect(rows, fortify, 0, "Fortify Strength", "icon", {}, "Brew");
+    ASSERT_EQ(rows.size(), 3);
+    EXPECT_EQ(rows[1].mTotal, 150);
+    EXPECT_EQ(rows[1].mSources.size(), 3);
+    EXPECT_EQ(rows[1].mSources.back(), "Brew (50)");
 }
 
 TEST(OblivionCombatMagicStore, HuntersSightUsesDetectLifeForItsIconAndNightEyeFirstInThePopup)
