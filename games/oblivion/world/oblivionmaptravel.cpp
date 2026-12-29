@@ -36,44 +36,45 @@
 
 namespace MWWorld
 {
+    const ESM4::Reference* findOblivionHorseMarker(
+        const World& world, const ESM4::Reference& marker, const ESM::RefId& province)
+    {
+        if (marker.mMapMarker != ESM4::Map_City)
+            return nullptr;
+        const auto& store = world.getStore();
+        const auto base = store.findEsm4FormKey("HorseMarker");
+        if (!base)
+            return nullptr;
+
+        // City markers include locations on the main map (Anvil
+        // Lighthouse) and in child worlds (the gates). Bound the
+        // search to the surroundings, so a city without stables
+        // such as Kvatch cannot borrow those of the next city.
+        const float radius = 8.f * ESM::getCellSize(province);
+        float nearest = radius * radius;
+        const ESM4::Reference* result = nullptr;
+        for (const auto& ref : store.get<ESM4::Reference>())
+        {
+            if (ref.mBaseKey != *base || (ref.mFlags & ESM4::Rec_Deleted))
+                continue;
+            const auto* cell = store.get<ESM4::Cell>().search(ref.mParent);
+            if (!cell || cell->mParent != province || !cell->isExterior()
+                || !Game::getReferenceEnabled(world, ref.mFormKey).value_or(!(ref.mFlags & ESM4::Rec_Disabled)))
+                continue;
+            const float dx = ref.mPos.pos[0] - marker.mPos.pos[0];
+            const float dy = ref.mPos.pos[1] - marker.mPos.pos[1];
+            const float distance = dx * dx + dy * dy;
+            if (distance < nearest)
+            {
+                nearest = distance;
+                result = &ref;
+            }
+        }
+        return result;
+    }
+
     namespace
     {
-        const ESM4::Reference* findStable(World& world, const ESM4::Reference& marker, const ESM::RefId& province)
-        {
-            if (marker.mMapMarker != ESM4::Map_City)
-                return nullptr;
-            const auto& store = world.getStore();
-            const auto base = store.findEsm4FormKey("HorseMarker");
-            if (!base)
-                return nullptr;
-
-            // City markers include locations on the main map (Anvil
-            // Lighthouse) and in child worlds (the gates). Bound the
-            // search to the surroundings, so a city without stables
-            // such as Kvatch cannot borrow those of the next city.
-            const float radius = 8.f * ESM::getCellSize(province);
-            float nearest = radius * radius;
-            const ESM4::Reference* result = nullptr;
-            for (const auto& ref : store.get<ESM4::Reference>())
-            {
-                if (ref.mBaseKey != *base || (ref.mFlags & ESM4::Rec_Deleted))
-                    continue;
-                const auto* cell = store.get<ESM4::Cell>().search(ref.mParent);
-                if (!cell || cell->mParent != province || !cell->isExterior()
-                    || !Game::getReferenceEnabled(world, ref.mFormKey).value_or(!(ref.mFlags & ESM4::Rec_Disabled)))
-                    continue;
-                const float dx = ref.mPos.pos[0] - marker.mPos.pos[0];
-                const float dy = ref.mPos.pos[1] - marker.mPos.pos[1];
-                const float distance = dx * dx + dy * dy;
-                if (distance < nearest)
-                {
-                    nearest = distance;
-                    result = &ref;
-                }
-            }
-            return result;
-        }
-
         struct HorseArrival
         {
             ESM::FormKey mHorse;
@@ -108,7 +109,7 @@ namespace MWWorld
                     horse.getCell()->getCell()->getWorldSpace(), ESM4::World::UseFlag_Map) != province)
                 return {};
 
-            const auto* stable = findStable(world, marker, province);
+            const auto* stable = findOblivionHorseMarker(world, marker, province);
             if (mounted && (stable || destination != province))
                 ai->dismountHorse(player);
             if (!stable && destination != province)

@@ -33,6 +33,8 @@ namespace MWWorld
     constexpr char mapMarkerRevealKey[] = "native.map_marker.reveal";
     using MapMarkerReveals = std::map<ESM::FormKey, std::uint8_t>;
     std::uint8_t oblivionMapMarkerFlags(const ESM4::Reference& marker, const MapMarkerReveals& reveals);
+    const ESM4::Reference* findOblivionHorseMarker(
+        const World& world, const ESM4::Reference& marker, const ESM::RefId& province);
     void teleportOblivionParty(
         World& world, const ESM::RefId& cellId, const ESM::Position& position, ESM::FormId destinationDoor = {});
     // Returns a player-facing reason when travel is unavailable.

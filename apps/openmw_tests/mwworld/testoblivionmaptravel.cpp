@@ -1,5 +1,7 @@
 #include "oblivionworldfixture.hpp"
 
+#include <components/esm/util.hpp>
+#include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadrefr.hpp>
 
 #include "games/oblivion/world/oblivionmaptravel.hpp"
@@ -38,6 +40,59 @@ TEST(OblivionMapTravel, HiddenUndiscoveredAndDeletedMarkersRejectTravelBeforeMov
     marker.mFlags = 0;
     marker.mIsMapMarker = false;
     EXPECT_FALSE(MWWorld::travelToOblivionMapMarker(fixture.mWorld, marker).empty());
+}
+
+TEST(OblivionMapTravel, OnlyCityDestinationsUseNearbyEnabledHorseMarkersOnTheSameAtlas)
+{
+    const auto bytes = [](const auto& x) { return std::string(reinterpret_cast<const char*>(&x), sizeof(x)); };
+    const std::string id("HorseMarker\0", 12);
+    const auto edid = "EDID" + bytes(static_cast<std::uint16_t>(id.size())) + id;
+    const auto record = "STAT" + bytes(static_cast<std::uint32_t>(edid.size())) + bytes(0u) + bytes(0xb01u)
+        + bytes(0u) + edid;
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, record, 1);
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    const auto key = [](unsigned n) { return ESM::FormKey::content("headless.esm", n); };
+    ASSERT_EQ(store.findEsm4FormKey("HorseMarker"), key(0xb01));
+    const ESM::RefId province(ESM::FormId{ 0xb02, 0 });
+    const ESM::RefId island(ESM::FormId{ 0xb03, 0 });
+    const auto room = [&](unsigned n, ESM::RefId atlas, bool inside = false) {
+        ESM4::Cell cell{};
+        cell.mId = ESM::RefId(ESM::FormId{ n, 0 });
+        cell.mFormKey = key(n);
+        cell.mParent = atlas;
+        if (inside)
+            cell.mCellFlags = ESM4::CELL_Interior;
+        store.getWritable<ESM4::Cell>().insertStatic(cell, cell.mFormKey);
+        return cell.mId;
+    };
+    const auto add = [&](unsigned n, ESM::RefId parent, float distance, unsigned flags = 0) {
+        ESM4::Reference ref{};
+        ref.mId = { n, 0 };
+        ref.mFormKey = key(n);
+        ref.mParent = parent;
+        ref.mBaseObj = { 0xb01, 0 };
+        ref.mBaseKey = key(0xb01);
+        ref.mPos.pos[0] = distance * ESM::getCellSize(province);
+        ref.mFlags = flags;
+        store.getWritable<ESM4::Reference>().insertStatic(ref, ref.mFormKey);
+    };
+    const auto land = room(0xb04, province);
+    add(0xb10, land, 11.f);
+    add(0xb11, land, 1.f, ESM4::Rec_Disabled);
+    add(0xb12, land, 1.f, ESM4::Rec_Deleted);
+    add(0xb13, room(0xb05, island), 1.f);
+    add(0xb14, room(0xb06, province, true), 1.f);
+    ESM4::Reference marker{};
+    marker.mMapMarker = ESM4::Map_City;
+    EXPECT_EQ(MWWorld::findOblivionHorseMarker(world, marker, province), nullptr);
+    add(0xb15, land, -6.1f);
+    add(0xb16, land, 3.f);
+    const auto* selected = MWWorld::findOblivionHorseMarker(world, marker, province);
+    ASSERT_NE(selected, nullptr);
+    EXPECT_EQ(selected->mFormKey, key(0xb16));
+    marker.mMapMarker = ESM4::Map_Settlement;
+    EXPECT_EQ(MWWorld::findOblivionHorseMarker(world, marker, province), nullptr);
 }
 
 TEST(OblivionMapTravel, OneWaypointMovesAcrossWorldspacesWithoutReplacingCellNotes)
