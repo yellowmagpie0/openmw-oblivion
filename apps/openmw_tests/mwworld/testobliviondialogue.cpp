@@ -2271,6 +2271,17 @@ TEST(OblivionDialogueMenu, NativeMessageBoxRetainsButtonsAfterFormatArgumentsAnd
         EXPECT_EQ(ObScript::asInteger(scripts.call("GetButtonPressed", {}, {}, context, {})), 0);
         scripts.call("Message", {}, {std::string("Value %d"), std::int64_t(4)}, context, {});
         EXPECT_EQ(toast, "Value 4");
+        // The crime greeting passes one format argument and a separate
+        // ten-second duration. Neither command consumes a modal reply.
+        windows.mChoice = 1;
+        context.mUnit.mContext = ObScript::ExecutionContext::DialogueResult;
+        scripts.call("Message", {}, {std::string("Current Bounty: %.0f"), 250., std::int64_t(10)}, context, {});
+        EXPECT_EQ(toast, "Current Bounty: 250");
+        scripts.call("Message", {}, {std::string("The lever is stuck and will not budge."), 5.}, context, {});
+        EXPECT_EQ(toast, "The lever is stuck and will not budge.");
+        EXPECT_EQ(windows.mChoice, 1);
+        EXPECT_THROW(scripts.call("Message", {}, {std::string("Value %d"), 7., std::string("bad")}, context, {}),
+            ObScript::RuntimeError);
         EXPECT_THROW(scripts.call("MessageBox", {}, {std::string("Value %g")}, context, {}), ObScript::RuntimeError);
         EXPECT_THROW(scripts.call("MessageBox", {}, {std::string("Text"), std::int64_t(4)}, context, {}),
             ObScript::RuntimeError);
