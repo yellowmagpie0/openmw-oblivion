@@ -4,6 +4,178 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Frozen M19 integration
+
+The UI revision under test is `d2a5d4bec9` (pc68). The executable SHA-256
+is `94a0398bf1f050edb440f414e81b603f806cecee90df8d6edf91fe62d8a4f601`.
+The following paths are relative to the private `build/uiwork` directory.
+The game files, saves and captures stay out of version control.
+
+### Regression checks
+
+* `broad1705`, `saneng1709`, `sanct1709` and `pysuite1705` recorded
+  the same revision and source fingerprint (`e03f30c076ad` prefix)
+  before and after each run. Both regular and ASan/UBSan builds matched
+  the entire inventories of 3,583 component and 2,633 engine tests.
+  No tests failed or skipped. The engine sanitizer run enabled leak
+  detection. The component sanitizer workflow disables it. Both used
+  the installed Oblivion data.
+* The initial sanitizer rebuild stopped when the cached MyGUI
+  headers disappeared. The retry used the local 3.4.3 archive after
+  checking its SHA-512 and applying the project's patch. Both loaded
+  MyGUI libraries retained the SHA-256 hashes in `gui1709.before`.
+  The Python suite passed 1,170 tests. The separate boundary check
+  in `boundary1705` passed 13.
+* The 960×720 base replay initially stopped after quickload in
+  `hotkeys`. The bow moved behind the translucent corners of the spell
+  frame. The correct power still appeared on the HUD and wheel, and
+  the saved KEYS record identified 047adf. In `4e3b2ac950` the
+  screenshot test compares the emblem inside the ring. Its difference
+  on the same captures fell from 6.60 to 0.91 at the unchanged limit
+  of 5. Substituting the earlier healing icon scored 70.21. The check
+  accepted the correct icon and rejected the substitution on each of
+  seven recordings. The add-on run, already running the original
+  driver, stopped at the same check. Its difference fell from 6.77
+  to 0.93. All 104 menu regression tests and the full 1,170 Python
+  tests passed again (`py1711unit` and `pysuite1711`).
+* `mwtests1708` passed all 79 actions in five Morrowind recordings on
+  pc68 with Tribunal and Bloodmoon. All five logs selected Morrowind
+  and none reported TES4 UI. Checked the title, HUD after quickload,
+  casting, rest dialog and waiting in the captured frames.
+
+### Menu and title replays
+
+* Both `--all-actions` runs used pc68 and its matching resources.
+  The initial reports (`initial1711.json`, `initialdlc1715.json`)
+  retain the two screenshot test failures. On resuming,
+  `replay1711` and `dlc1715` compared the manifests byte for byte,
+  verified each successful process report and repeated the inspections
+  on the existing screenshots and saves.
+  This reused 43 base and 45 add-on visits. The remaining visits
+  ran normally. No input steps or save checks were removed.
+* `replay1705` passed 114 visits with 17,976 actions and 2,393
+  screenshots using Oblivion.esm. `dlc1705` passed 120 visits
+  with 18,465 actions and 2,456 screenshots using all ten installed
+  add-ons from `DLCList.txt`. Each profile covered 38 base scenarios.
+  The add-on run also checked spell tomes and missing plugins.
+* The audits in `replay1705-audit.json` and `dlc1705-audit.json`
+  used only the respective process logs. Each list showed all 51
+  installed layouts at 1280×720, 960×720 and 1024×640 (1280×800 at
+  1.25 scale) without reported overflow, overlap or missing images.
+  The inventory includes the reticle. The temporary half-size windows
+  used for resize checks are outside these totals. The compared
+  regions of Stats, Inventory, Magic and Journal recorded zero
+  difference across reloads for all six combinations.
+* In `dlc1705/wide/harvest`, check `picked`, `current`, `active` and
+  `restored`. The Nirnroot notice led to Seeking Your Roots at the top
+  of Current Quests, followed by Tutorial. The first row used to be
+  blank with Knights enabled. The selection opened Active Quest and
+  survived F9. The missing-plugin test compared the copied list with
+  the ten saved filenames in order and verified the quicksave hash
+  after cancellation.
+* The sound-enabled title course used keyboard, mouse and a process-local
+  SDL controller. A read-only observer guided the inputs. The course did
+  not use console commands. Audio ran through OpenAL's null device.
+  The manifest hash starts with `39c83f2f6a98` in all three attempts.
+* `escape1705` stopped in segment 16. The player remained in one
+  position, attacks were rejected as airborne and the player died.
+  In `escape1712` the zombie moved out of melee range in segment 11
+  and the attack loop reached its limit. Keep both as intermittent
+  movement and combat failures. Neither run reached the exterior.
+* `escape1713` passed all 67 segments from New through save and quit
+  with 7,237 actions. A fresh process passed 225 actions from Continue.
+  The two processes produced 192 and 40 screenshots. The first log
+  recorded 167 voice playback events. Both sessions quit in-game with zero
+  text or image diagnostics. Reviewed the Emperor's dialogue, birthsign,
+  class confirmation, subtitles, Deliver the Amulet notices, sewer exit
+  choices, tutorial completion, exterior HUD and return to the title.
+* Continue loaded the exterior quicksave exactly once. The saved and
+  restored character, appearance, cell and three quest stages matched.
+  The only load adjustments were 270 consumed deferred door lock flags.
+  Lock values and levels matched. The local map had 4,298 outline
+  pixels and the blue waypoint count went from 0 to 139 and back to 0.
+  Checked the Sewers door label, Anvil Castle Gate, pause over the
+  travel prompt and cancellation.
+
+### Visual comparison
+
+* Reviewed the same 66 representative views for each of the three
+  base profiles in `visual1705/replay1705`. Each `index.json` maps the
+  pc68 screenshots to all 51 layouts in the installed master. The
+  original 1280×720 reference set was reused across profiles. In each
+  set of 62 paired views covering 47 layouts, 17 use the original
+  capture cropped to remove the 24-pixel bands above and below it.
+  Another 45 use 640×360 copies of the original frames retained in
+  earlier comparisons after the full-size files were removed. The index marks
+  these with `retained_reference`. The separate resolution list,
+  controller mappings, downloads list and optional safe-zone guide
+  have OpenMW frames only.
+* Compare the empty and populated titles in `native736/fresh` and
+  `native1529/title` with `replay1705/wide/new/title` and
+  `replay1705/wide/continue/title-continue`. The logo, borders and
+  command row follow the original composition. New leads the empty
+  menu. Continue appears with a save. The moving atlas advances
+  independently. The original executable's version is absent from
+  the data and omitted. The OpenMW Options page adds Downloaded
+  Content for installed add-ons. The list distinguishes enabled and
+  disabled plugins.
+* `native1706` used a disposable prefix, a copy of the save, an
+  isolated display and loopback only. The game and wrapper both exited
+  with status zero and all four baseline checks passed. Click and
+  Return kept the resolution row selected on Video with the widescreen
+  legend (`enterresolution`). OpenMW also opens the installed resolution
+  list. In `wheel`, holding 1 displayed eight slots and releasing it
+  closed the wheel. At 1280×720 its center was near x=755. The OpenMW
+  controller wheel is near x=1070 (`replay1705/wide/controller/wheel`).
+  The two captures use different input devices.
+* The first tutorial message shows the same quest icon, date, movement
+  instructions and Continue action. The jail example shows Quest added
+  in the original and Quest updated in the replay, where the tutorial
+  had already started. Controls show Keys in place of Keyboard. The
+  illustrated controller perk panel differs from the original PC
+  text prompt in `native675/apprentice`. Lighting, faces, focus marks,
+  selected entries and item lists also vary between the two games.
+* In the 4:3 and scaled frames the selected staff value stayed visible
+  alongside the recharge tooltip. The controller wheel, skill popup,
+  spell editor, lock instructions and quantity selector stayed on
+  screen. The three loading captures came from the New runs in
+  `slides1705/replay1705`. Their backgrounds and tips vary by load.
+  The comparisons check the displayed composition. Different scenes,
+  inputs and selected records limit the conclusions about parity.
+
+### Equipment and notice checks
+
+* At `37ce1c7d89` (pc67), `broad1650` matched 3,582 component tests
+  and 2,633 engine tests without failures or skips. The new test for
+  external morph playback and clone isolation passed alongside the
+  existing sequence coordinate test in `morph1684`.
+* Compare the original `native1685/firstdraw` with
+  `r1686/standard/gear/25231-level-draw` and the corresponding
+  `-shot` frame. The equipped bow follows the installed KF weights
+  through draw and recoil. Changing weapons removed the string and
+  arrow. The same test fired five shots at several pitches and in
+  both views, leaving twelve arrows from seventeen.
+* In `r1690`, the held arrow started behind the surface under the
+  crosshair and hit the bed (01c76a). In `r1698`, the first-person
+  shot from the eye hit Angalmo (023508). Damage rose from 2.12087 to
+  4.24175. The pc68 wide base replay recorded 2.09425 before the
+  bonus and 4.18851 on impact. The outlined notice appeared after
+  impact. The driver also checks the fists, blade and ready bow in
+  the crouched pose and clearance around the eye at full draw.
+
+### Outside this pass
+
+The isolated observations in `native1685` also cover enchantment
+charge. Frostwyrm began at 500 and 21 uses, showed 477 and 20 uses
+after a shot, then retained 17 and zero uses. Firing the depleted
+bow gave no warning. A depleted axe warned on the first contact and
+stayed quiet on the following swing. Separate development probes
+exposed limitations in elemental bow and area strike delivery. Leave
+those effects, enchanted ammunition and the melee warning to the
+combat and magic work. Experiments in the private build directory are
+excluded from pc68. The independently tested staff warning and recharge
+remain part of the UI course.
+
 ## Weapon HUD and equipment
 
 * In `native1622` three loads of the same original game save at

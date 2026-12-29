@@ -5,7 +5,8 @@ starts at a fresh launch. Use the movie and title menus, create a character,
 play through the prison and sewers, save outside, quit, restart and reload.
 The [sewer regression](SEWER-REGRESSION.md) has separate checkpoint evidence
 and [known gaps](SEWER-ESCAPE-HANDOFF.md). The voiced New to Continue
-course passed on pc66. Visual and interaction checks continue separately.
+course passed on pc68. See the [current checkpoint](#current-checkpoint)
+for the menu results, visual differences and intermittent replay failures.
 
 ## Running and changing the menus
 
@@ -223,22 +224,29 @@ python3 scripts/oblivion_ui_course.py --with-sound --output build/ui-course
 
 ## Current checkpoint
 
-On pc66 `escape1530b` passed all 67 voiced segments from New to an
-exterior save and the 225-action Continue check on a fresh launch.
-The [evidence archive](M19-UI-EVIDENCE.md) records the earlier menu
-sweeps, original game comparisons, pc66 test inventories and the
-isolated crime and vampire courses. On pc66 the regular and sanitizer
-C++ suites and five Morrowind recordings passed. The first add-on
-run exposed a race with the prison archery lesson. The revised driver
-waits for the quest before opening inventory. The next run found an
-empty journal row from Knights. A targeted replay passed after the
-fix. Verify both content lists after integrating the latest changes.
+The [frozen integration results](M19-UI-EVIDENCE.md#frozen-m19-integration)
+cover pc68 (`d2a5d4bec9`) and the screenshot check in `4e3b2ac950`.
+The voiced course passed on the third attempt with 7,237 actions from
+New and 225 after a fresh launch. The first two attempts stopped in
+combat. In one run the game kept treating the player as airborne.
+In the other the zombie moved out of reach. Retain both failures for
+the movement and combat work.
 
-The base pc65 sweep saw all 51 layouts on each canvas. Repeat that
-audit with both lists on one revision. Include the newer jail escape,
-mounted travel, vampire choices, staff and sneak HUD. Both bow poses
-now clear the reticle. The string stays straight at full draw. Check
-the installed BowMorph channel on the equipped model in both views.
+All 114 base visits and 120 visits with ten installed add-ons passed.
+All 51 installed layouts appeared on each of the three canvases for
+both lists. The audit reported no text overflow, overlap or missing
+images. All five Morrowind recordings passed. Both C++ inventories
+passed on the regular and sanitizer builds. The full Python suite
+passed again after the screenshot check changed.
+
+The visual comparison has original PC frames for 47 layouts. The
+separate resolution list, controller mapping page, local downloads
+list and safe-zone guide have OpenMW captures only. The wheel is
+farther right in the controller capture. The illustrated controller
+perk panel, focus styling, some controls wording and the extra Options
+entry differ from the PC captures. The title omits the executable-only
+version. Leave elemental weapon effects, enchanted ammunition and the
+melee charge warning to the combat and magic milestones.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The
