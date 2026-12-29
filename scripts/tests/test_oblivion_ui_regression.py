@@ -370,6 +370,32 @@ class OblivionUiReplayTest(unittest.TestCase):
                 self.assertEqual(left + right, width)
                 self.assertTrue(0 <= left < right <= width and 0 <= top < bottom <= height)
 
+    def test_riding_uses_the_horse_and_keeps_the_map_until_pause_is_dismissed(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_riding_scenario(profile)["actions"]
+            keys = [a["value"] for a in actions if a["type"] == "key"]
+            self.assertEqual(keys[keys.index("space"):],
+                             ["space", "r", "F2", "Tab", "F4", "Right", "Home", "Escape", "Escape",
+                              "Tab", "F5", "F9", "space"])
+
+    def test_riding_requires_an_owned_horse_and_matching_saddle_and_heading(self):
+        horse = {"key": "content:oblivion.esm:03f6fd", "owner": "content:oblivion.esm:000007",
+                 "position": [5, 3, 10, 0, 0, .78], "cell": "exterior"}
+        player = {"position": [5, 3, 58, 0, 0, .78], "cell": "exterior", "actor_values": {}}
+        link = {"rider": "dynamic:player:0000000000000001", "horse": horse["key"], "mounted": True,
+                "last_ridden": horse["key"]}
+        state = {"references": [horse], "player": player, "mounts": [dict(link, rider="npc"), link]}
+        ui.check_riding_save(state)
+        with self.assertRaises(ValueError):
+            ui.check_riding_save(dict(state, mounts=[dict(link, mounted=False)]))
+        with self.assertRaises(ValueError):
+            ui.check_riding_save(dict(state, references=[dict(horse, owner="null")]))
+        for axis in (0, 2, 3, 5):
+            position = player["position"].copy()
+            position[axis] -= 80
+            with self.assertRaises(ValueError):
+                ui.check_riding_save(dict(state, player=dict(player, position=position)))
+
     def test_exploration_checks_real_lock_attempts_and_waits_for_breath(self):
         for profile in ui.PROFILES:
             actions = ui.build_exploration_scenario(profile)["actions"]

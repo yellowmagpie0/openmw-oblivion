@@ -2028,6 +2028,50 @@ def build_release_scenario(profile: str, *, orrery=False) -> dict:
     return run
 
 
+def build_riding_scenario(profile: str) -> dict:
+    """Mount from the side and take the mounted camera through the player menus and F9."""
+    run, key, capture, pause = _inventory_session(profile, "riding")
+    actions = run["actions"]
+    run.update(timeout_seconds=1200, sdl_input_timeout_seconds=180)
+    _controller_input(run, actions)
+    _supply_items(run, key, ("set GameHour to 12", "player.moveto 3f6fd 0 -119 12"))
+    # Reacquire the resident actor after the paddock streams in. The
+    # first MoveTo can use the initially placed, unloaded position.
+    _supply_items(run, key, ("3f6fd.setownership", "player.moveto 3f6fd 117 0 4",
+                             "player.setangle z 270", "player.setangle x 9"))
+    capture("approach", "hudinfomenu")
+    key("space")
+    actions.append(_require_log(r"M5 activation focus: result=object ref=content:oblivion\.esm:03f6fd "))
+    capture("rider", settle=2, changed_from="approach")
+    key("r")
+    capture("saddle", changed_from="rider")
+    key("F2")
+    # On a busy exterior the map can need several frames after the
+    # layout is ready. Compare with the unobstructed riding view.
+    width, height, _ = PROFILES[profile]
+    left = -width / 2 / min(width / 1280, height / 960)
+    panel = (left + 130, 240, left + 512, 675)
+    capture("inventory", "inventorymenu", changed_from="saddle", region=panel, minimum=28)
+    key("Tab")
+    key("F4")
+    capture("local", "mapmenu", changed_from="saddle", region=panel, minimum=28)
+    key("Right")
+    key("Home")
+    capture("province", changed_from="local", region=panel, minimum=16)
+    pause("province")
+    key("Tab")
+    _save_and_reload(actions)
+    capture("restored")
+    scale = min(width / 1280, height / 960)
+    box = [round(v * scale) + (width // 2 if i % 2 == 0 else 0)
+           for i, v in enumerate((-80, 607, 80, 851))]
+    actions[-1].update(wait_for_image_seconds=45, abort_on_failure=True, wait_for_match={
+        "from": "saddle.png", "box": box, "maximum": 20})
+    key("space")
+    capture("left", settle=2, changed_from="restored")
+    return run
+
+
 def build_harvest_scenario(profile: str) -> dict:
     """Harvest a placed Nirnroot and track Seeking Your Roots from its first notice."""
     run, key, capture, pause = _inventory_session(profile, "harvest")
@@ -3920,6 +3964,35 @@ def inspect_release(folder: Path, profile: str, admission: Path, *, orrery=False
     return results
 
 
+def check_riding_save(state):
+    player = state["player"]
+    horse, = (r for r in state["references"] if r["key"] == "content:oblivion.esm:03f6fd")
+    link, = (r for r in state["mounts"] if r["rider"] == "dynamic:player:0000000000000001")
+    if (not link["mounted"] or link["last_ridden"] != horse["key"] or link["horse"] != horse["key"]
+            or horse["owner"] != "content:oblivion.esm:000007" or player["actor_values"].get("pc_misc_stat.33", 0)):
+        raise ValueError("Expected a single active ride on the player's own horse")
+    p, h = player["position"], horse["position"]
+    if (player["cell"] != horse["cell"] or math.dist(p[:2], h[:2]) > 1 or p[2] <= h[2]
+            or abs(math.remainder(p[5] - h[5], math.tau)) > .01 or abs(p[3]) > .01):
+        raise ValueError("The player should sit above the saddle facing along the horse's heading")
+
+
+def inspect_riding(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_riding_save(load_save(save))
+    crop = _screen_crop(folder, profile)
+    # Compare the neck and mane below the crosshair. Avoid the compass
+    # and the location notice that appears on returning to the world.
+    box = (-80, 607, 80, 851)
+    before = crop("saddle", box, True)
+    after = crop("restored", box, True)
+    restored = _difference(before, after)
+    changed = _difference(crop("left", box, True), after)
+    if restored > 20 or changed < 10:
+        raise ValueError(f"Expected the mounted view until dismount ({restored:.2f}, {changed:.2f})")
+    return {"reload": round(restored, 2), "dismount": round(changed, 2), "pause": _check_modal_pause(crop, "province")}
+
+
 def check_harvest_save(state, journal):
     base = "content:oblivion.esm:"
     plant, = (r for r in state["references"] if r["key"] == base + "06f1b8")
@@ -4516,7 +4589,7 @@ def parse_options(argv=None):
     parser.add_argument("--stealth-actions", action="store_true",
                         help="Check vampire dreams, sleeper choices, feeding, restored powers and reverse pickpocketing")
     parser.add_argument("--exploration-actions", action="store_true",
-                        help="Pick a lock, dive, resurface and track a newly harvested Nirnroot quest")
+                        help="Pick a lock, dive, resurface, follow the Nirnroot quest and use the map while riding")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args(argv)
@@ -4642,6 +4715,8 @@ def main() -> int:
                 visit("exploration", build_exploration_scenario(name), inspect_exploration)
                 print(f"Running {name} Nirnroot harvest and active quest", flush=True)
                 visit("harvest", build_harvest_scenario(name), inspect_harvest)
+                print(f"Running {name} mounted inventory, maps and reload", flush=True)
+                visit("riding", build_riding_scenario(name), inspect_riding)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)
