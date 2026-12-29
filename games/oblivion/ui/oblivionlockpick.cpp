@@ -104,7 +104,11 @@ namespace Oblivion::Ui
                 mGearLeft.rotate(scale, mLeft + 343, mTop + 570, -mGears.sample(1, "gear_left", opening).mRotateZ);
                 mGearRight.rotate(scale, mLeft + 484, mTop + 570, -mGears.sample(1, "gear_right", opening).mRotateZ);
 
-                float offset = 0;
+                // At rest the shaft runs through the slot in the bolt,
+                // with a six-unit gap between the tip and the free pins.
+                // The nudge takes up that gap before lifting a tumbler.
+                constexpr float contact = 40.f;
+                float offset = contact - 6.f;
                 const float raised = mTumbler.sample(1, "Tumbler_01", mTumbler.duration(1)).mY;
                 for (int i = 0; i < int(mSlots.size()); ++i)
                 {
@@ -114,7 +118,7 @@ namespace Oblivion::Ui
                     if (mLifting != -1 && index == mLifting)
                     {
                         height = liftHeight();
-                        offset = height + 40;
+                        offset = height + contact;
                         if (mFinishing == Action::Broken)
                             height *= std::max(0.f, 1 - mFinishTime / Pin::FallSeconds);
                     }
@@ -229,8 +233,9 @@ namespace Oblivion::Ui
                 bind("lockpick_auto_attempt", [this] { automatic(); });
                 mLayer = mHost->createWidget<MyGUI::Widget>(MyGUI::WidgetStyle::Overlapped, {}, {}, MyGUI::Align::Default);
                 mLayer->setInheritsPick(true);
-                mLoop.create(*mLayer, mGears.texture("Loop"));
                 mBolt.create(*mLayer, mGears.texture("Bolt"));
+                // The moving bolt slides behind the fixed keeper.
+                mLoop.create(*mLayer, mGears.texture("Loop"));
                 mGearLeft.create(*mLayer, mGears.texture("gear_left"), true);
                 mGearRight.create(*mLayer, mGears.texture("gear_right"), true);
                 for (auto& slot : mSlots)
