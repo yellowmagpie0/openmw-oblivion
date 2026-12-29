@@ -1,12 +1,52 @@
 #include "morphgeometry.hpp"
+#include "sequencemetadata.hpp"
 
+#include <osg/Group>
 #include <osgUtil/CullVisitor>
 
 #include <cassert>
+#include <cmath>
+#include <components/misc/strings/algorithm.hpp>
 #include <components/resource/scenemanager.hpp>
 
 namespace SceneUtil
 {
+    void applySequenceMorphs(osg::Node& root, const ControllerSequenceMetadata& sequence, std::optional<float> time)
+    {
+        if (sequence.mMorphs.empty())
+            return;
+        if (auto* group = root.asGroup())
+        {
+            for (unsigned int i = 0; i < group->getNumChildren(); ++i)
+                applySequenceMorphs(*group->getChild(i), sequence, time);
+            return;
+        }
+        auto* geometry = dynamic_cast<MorphGeometry*>(&root);
+        if (!geometry)
+            return;
+        for (const auto& channel : sequence.mMorphs)
+        {
+            if (!Misc::StringUtils::ciEqual(root.getName(), channel->mNode))
+                continue;
+            // The first array is the base mesh. Only external targets
+            // have a frame name. Locally animated geometry keeps its clock.
+            auto& targets = geometry->getMorphTargetList();
+            for (std::size_t i = 1; i < targets.size(); ++i)
+            {
+                auto& target = targets[i];
+                const auto& name = target.getOffsets()->getName();
+                if (name.empty() || !Misc::StringUtils::ciEqual(name, channel->mFrame))
+                    continue;
+                // Recoil can legitimately have negative weights.
+                const float weight = time ? channel->mSample(*time) : 0.f;
+                if (std::isfinite(weight) && weight != target.getWeight())
+                {
+                    target.setWeight(weight);
+                    geometry->dirty();
+                }
+            }
+        }
+    }
 
     MorphGeometry::MorphGeometry()
         : mLastFrameNumber(0)

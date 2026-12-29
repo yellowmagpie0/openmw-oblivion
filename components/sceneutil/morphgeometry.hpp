@@ -3,8 +3,15 @@
 
 #include <osg/Geometry>
 
+#include <optional>
+
 namespace SceneUtil
 {
+    struct ControllerSequenceMetadata;
+
+    /// Sample the named external morphs on this instance, or reset just
+    /// those channels to their base pose when playback is interrupted.
+    void applySequenceMorphs(osg::Node& root, const ControllerSequenceMetadata& sequence, std::optional<float> time);
 
     /// @brief Vertex morphing implementation.
     /// @note The internal Geometry used for rendering is double buffered, this allows updates to be done in a thread
