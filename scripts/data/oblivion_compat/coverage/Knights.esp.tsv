@@ -1,0 +1,18 @@
+key	editor	category	reason	evidence	reference	result	gap	next
+content:knights.esp:002d32	ND10FIN	helper	Epilogue controller with stages but no journal	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#the-priory-epilogue	Thedret speech, cheer, stopped at 200 and cold loaded	Other survivors and long-term follower state	D5
+content:knights.esp:002d33	NDKnightsConvSystem	helper	Knight conversation controller without stages	unknown			Priory talk after casualties	D5
+content:knights.esp:002d34	NDGreetings	helper	World greetings without journal	unknown			Infamy and relic reactions	D5
+content:knights.esp:002d35	NDStartingRumors	helper	Priority rumor pool without stages	unknown			Entry by rumor across installed content	D5
+content:knights.esp:002d36	NDConversations	helper	Shared campaign conversations without stages	unknown			Post-campaign availability	D5
+content:knights.esp:002d37	ND10	playable	Umaril assault	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#umaril-and-the-return-to-the-priory	Defeated Umaril, returned and cold epilogue at 200	Companion losses, late returns and priory access	D5
+content:knights.esp:002d38	ND09	playable	Prophet's power	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#the-blessing-of-talos	Curse cleared, power received and 200	Power restrictions and retained curse edge cases	D5
+content:knights.esp:002d39	ND08	playable	Underpall sword recovery and cleansing	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#underpall-and-the-sword-of-the-crusader	Sword purified, Talos opened, 200 at blessing	Avoid curse and compare companion survival	D5
+content:knights.esp:002d3a	ND07	playable	Squire and Greaves	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#the-faithful-squire-and-priory-recruitment	Knighted Lathon, Greaves granted, refusal revisited	Permanent refusal and Lathon loss	D5
+content:knights.esp:002d3b	ND06	playable	Kellen's curse and gauntlets	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#stendarrs-mercy-in-chorrol	Curse transfer and gauntlets on both dialogue paths	Consequences of retaining curse	D5
+content:knights.esp:002d3c	ND05	playable	Bulwark and shield	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#rodgars-puzzle-and-the-shield	Eight items placed, shield and 200	Puzzle recovery and later recruit state	D5
+content:knights.esp:002d3d	ND04	playable	Mace vision and chapel defense	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#returning-to-leyawiin-with-the-boots	Falls then bridge with boots, defense 200	Carodus loss, alternate relic order	D5
+content:knights.esp:002d3e	ND03	playable	Grove trial and boots	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#kynareths-grove-of-trials	Boots acquired, 200	Attack response and eligibility on return	D5
+content:knights.esp:002d3f	ND02	playable	Undercroft and relic assignments	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#the-four-relic-briefings	Trial cleared, cuirass and four assignments	Alternate relic ordering and rank persistence	D5
+content:knights.esp:002d40	ND01	playable	Vanua shrine	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#vanua-and-the-first-relic	Helm, ring, key and next quest	Altar physics and relic restrictions	D5
+content:knights.esp:002d41	NDPilgrim	playable	Wayshrine pilgrimage	outcome	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#completing-the-nine-prayers	Nine prayers and vision	High Infamy entry, repeat pilgrimage and relic restrictions	D5
+content:knights.esp:002d42	ND00	helper	Divines dialogue and stage tracker, no journal	unknown			Later shrine and church dialogue	D5

@@ -80,3 +80,4 @@ that plugin and its masters, or the specified A4 family.
 | a3-07 | f86ab83bcf | DLCSpellTomes.esp | 702/58/0 | 0/0 | 395 | 255 | C1 conjurer 0045d6 and distribution, see handoff for M19 probes | A3 DLCThievesDen.esp |
 | a3-08 | 1f1f852b75 | DLCThievesDen.esp | 1884/266/135 | 1/2 | 396 | 256 | C1 cove. C3 compare Arena 02991f and DispositionBlockers 02a86b | A3 DLCVileLair.esp |
 | a3-09 | b0acb7e770 | DLCVileLair.esp | 1000/181/1 | 1/0 | 397 | 257 | C1 lair and entry, E7 cure overlap | A3 Knights.esp |
+| a3-10 | f1e1ea4f90 | Knights.esp | 8582/980/258 | 17/0 | 414 | 262 | D5 Infamy, relic alternatives and post-finale | A4 ObScript commands |
