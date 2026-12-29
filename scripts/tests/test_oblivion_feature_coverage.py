@@ -209,3 +209,37 @@ class MenuCoverage(unittest.TestCase):
             path.unlink()
             with self.assertRaisesRegex(ValueError, 'unverified screenshot'):
                 action_counts(visit, folder)
+
+
+class MediaCoverage(unittest.TestCase):
+    def test_icon_search_avoids_world_textures_and_keeps_reduced_images(self):
+        from oblivion_media_coverage import lookup
+        files = {'textures/mace.dds', 'textures/menus80/icons/mace.dds'}
+        self.assertEqual(lookup('WEAP', 'ICON', 'Icons/Mace.tga', files, []),
+                         ('alternative', 'textures/menus80/icons/mace.dds', 1))
+        self.assertEqual(lookup('WEAP', 'ICON', 'Mace.dds', {'textures/mace.dds'}, [])[0], 'absent')
+        self.assertEqual(lookup('IDLE', 'MODL', 'IdleAnims', files, [])[0], 'group')
+        self.assertEqual(lookup('EFSH', 'ICON', '', files, [])[0], 'empty')
+
+    def test_conditional_speakers_exclude_or_and_target(self):
+        import struct
+        from oblivion_media_coverage import direct_subject
+        def check(flags, actor):
+            return dict(name='CTDA', payload=struct.pack('<B3xfIIII', flags, 1., 72, actor, 0, 0))
+        self.assertEqual(direct_subject([check(0, 12)]), 12)
+        self.assertEqual(direct_subject([check(1, 10), check(0, 12)]), 0)
+        self.assertEqual(direct_subject([check(2, 12)]), 0)
+        self.assertEqual(direct_subject([check(0, 10), check(0, 12)]), 0)
+
+    def test_voice_folder_chain_and_unrelated_full_sequences(self):
+        from oblivion_media_coverage import voice_folder, voice_index, voice_rows
+        races = {'a': ('first', ['a', 'b']), 'b': ('second', ['null', 'null'])}
+        self.assertEqual(voice_folder(('a', 0), races), '')
+        self.assertEqual(voice_folder(('a', 1), races), 'second/f')
+        audio = [f'sound/voice/base/{race}/f/p_00000001_{n}.mp3'
+                 for race, n in [('first', 1), ('first', 2), ('second', 1), ('second', 12)]]
+        index, other = voice_index(audio + ['sound/voice/base/other.mp3'])
+        self.assertEqual(len(other), 1)
+        info = {'content:base:000001': ('base', 'q', 'speaker', [2, 1])}
+        row, = voice_rows(info, {'speaker': ('a', 1)}, races, index, set())
+        self.assertEqual((row['any_folder'], row['subject_match']), ('complete', 'gap'))

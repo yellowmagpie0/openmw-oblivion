@@ -1,0 +1,16 @@
+features	implementation	priority	next	evidence	reference	note
+animation	catalog	P2	G1	observed	M11-ACTORS-ANIMATION.md#automated-and-end-to-end-verification	Bindings sampled. See groups.tsv for distinct names and per-family gaps.
+distantlod	alternative	P2	G5	related	M9-EXTERIOR-WORLD.md#delivered-implementation	Native distant references and paging. No direct LOD/CMP consumer located. Compare a long approach.
+face	partial	P2	G2	observed	M11-ACTORS-ANIMATION.md#november-2026-portrait-survey	FaceGen companions, age and morphs sampled. Validate the equipped head and speech together.
+fonts	registered	P2	G7	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Five bitmap pairs mapped by boot/session.cpp. Text diagnostics cannot verify line breaks in every state.
+fx	partial	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Random directory variants and spatial sound. AMBWindRumbleLP absent despite two placements. Check Fort Cuptor.
+lip	partial	P2	G2	related	M11-ACTORS-ANIMATION.md#delivered-implementation	Header and loudness drive facial motion in oblivionnpcanimation.cpp. Authored phoneme timing unverified.
+menus	partial	P2	G7	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Menu XML, includes and ancillary files. See menus.tsv and states.tsv for the 51 layouts and open cases.
+model	loaded	P2	G5	observed	M8-STATIC-RENDERING.md#official-content-audit	All 9600 NIF scene graphs built historically. Missing stock paths, collision and runtime fidelity separate.
+music	branch	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Explore, public, dungeon, battle and special resources. Check transitions in actual play.
+other	unknown	P3	G8	unknown	-	Ancillary files including text, authoring leftovers and controller metadata. No blanket exclusion.
+shaders	partial	P2	G4	unknown	../../games/oblivion/ui/nightvision.hpp	Night Eye tint read from shader package. No general stock shader execution assumed.
+texture	partial	P2	G4	observed	M8-STATIC-RENDERING.md#automated-and-runtime-verification	Aliases and reduced menu paths. Compare visual fallbacks, particles and portals independently.
+trees	alternative	P2	G5	observed	M9-EXTERIOR-WORLD.md#runtime-and-visual-verification	Procedural tree models use stock paths and leaf textures. Verify silhouettes and transitions.
+video	branch	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Title, logo and script media evidence. Verify transitions, audio and cancellation.
+voice	partial	P2	G6	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Sequences require matching INFO, race, sex and response. Check script voice overrides and missing paths.

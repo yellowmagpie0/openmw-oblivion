@@ -384,3 +384,64 @@ counts then stay unknown.
   messagebox.cpp path above ten buttons cannot be reached by the 1,181
   winning MessageBox calls through argument count alone (maximum ten
   arguments including the message). Other engine prompts remain open.
+
+## Media paths
+
+```sh
+for n in m10 m11; do
+    python3 scripts/oblivion_compat.py "$n-assets" --build build --oblivion-data "$DATA" --output "$OUT/$n-check"
+done
+python3 scripts/oblivion_media_coverage.py --data "$DATA" --output "$OUT/media-check"
+```
+
+`a4-10/paths.tsv` partitions the merged VFS by path, once per normalized
+name. All 17 archives and loose files, 147,535 paths, 15 groups. The
+[actor audit](M11-ACTORS-ANIMATION.md#official-content-audit) counts
+actor-facing assets (e.g. 99 EGM). Here the 260 face companions include
+**all** 154 EGM, 20 EGT and 86 TRI. This is a path and size audit. It
+doesn't compare every file's bytes or exercise the renderer. `media.tsv`
+links implementations and historical samples. `aliases.tsv` checks the
+16 C++ texture alias destinations. Verify the Kvatch double-dot correction,
+visible matching, generated distant scenery, trees and material fallbacks
+in play. No direct consumer found for 10,810 LOD and 56 CMP files.
+M9 pages distant references separately. 19 shader packages include a
+Night Eye tint path. The 78 ancillary entries remain in the denominator.
+
+* `references.tsv` has 33,349 winning MODL/2/3/4, ICON/ICO2 and M10 path
+  fields. 31,871 direct, 628 original WAV, two reduced Dark Mace icons,
+  524 resolved directories, 119 empty (111 EFSH and eight WATR), 93 IDLE
+  group paths, 112 absent. Candidate search only. This excludes indirect
+  paths like embedded NIF textures and scripted selection. See A4-07 for
+  creature parts and animation lists. The [M8](M8-STATIC-RENDERING.md#official-content-audit)
+  static and item slice uses ARMO/CLOT world MOD2 and MOD4. 16,237 uses,
+  8,119 distinct present, **65 records to 64 absent paths**. Five direct
+  placements, all in TestSERobert, TestHL or TestToddCrazy. Only indirect
+  reachability remains open. Also absent are two ANIO to one path,
+  five IDLE clips, three LTEX and one MGEF icon (BW07).
+* The [M10](M10-ENVIRONMENT-MEDIA.md#official-content-audit) 1,340 references
+  and 2,755 matched files include five SOUN and one WATR superseded records.
+  Winners give 1,334 nonempty paths and 2,747 matches (variants can repeat).
+  All 34 sound and two water exceptions match the reviewed list. Water uses
+  a fallback. **Recheck the unused-sound assumption** for AMBWindRumbleLP
+  086578. Two direct placements include 0caaba in FortCuptor02 (0ca9ab).
+  G6 owns audible behavior there. A placement alone cannot establish playback.
+* `voice.tsv` keeps 20,313 winning INFO, 25,173 numbered responses, 18
+  empty. Of 20,295 with responses, 20,208 have all required numbers in at
+  least one race/sex folder, 85 have no indexed audio and two are incomplete
+  (Martin 09226a lacks response 5, Horse Armor 00a09f has 11 for 1).
+  126 audio files lack a standard key, 163 indexed keys have no active
+  INFO. 50,909 paired stems, 33 MP3 alone and six LIP alone. See
+  `unindexed.tsv` and `orphans.tsv`.
+* Use a single positive GetIsID subject outside ORs, NPC sex and the voice
+  race chain as a conservative candidate. 5,795 unresolved subjects, 14,442
+  complete sequences (19,096 responses, eight without paired lips), 58
+  candidate gaps. Three of the 58 have full audio in **another** folder,
+  DASheogorath 09554b and 09571e and Thieves Den's override of 03d078.
+  Check script voice overrides, first-only playback, actual conditions
+  and routing before claiming silence. G6 owns Horse Armor dialogue on
+  C1's route, G2 the lip comparison. The [pc68 title run](M19-UI-EVIDENCE.md#menu-and-title-replays)
+  logged 167 playbacks on a null device. Rechecked its
+  `build/uiwork/escape1713/course/config/openmw.log` against installed
+  paths. 131 distinct files, 104 INFO keys, 118 distinct voice files with
+  lip events. The renderer uses companion presence and loudness. This
+  leaves phoneme timing, device output and all other speaker cases open.

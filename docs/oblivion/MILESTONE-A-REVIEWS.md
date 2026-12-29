@@ -191,3 +191,15 @@ layout profiles. 234 prior visits and 4,849 captures, no new gameplay.
 two with additional observations and 40 swept. Matching inputs remain open.
 The portable run also returned 51 layouts and 74 cases. 29 tests passed.
 Nine families measured, one left. Stop here. Next A4-10, media.
+
+### A4-10 · media paths
+
+Offline from `ee1ae39a3b`. Both `a4-10-m10` and `a4-10-m11` count locks
+passed. `a4-10` measured 15 groups and 147,535 paths, 11 historical
+observations, two related and two unknown. 33,349 winning fields,
+112 absent references including 36 M10 exceptions. 14,442 of 20,295
+response-bearing INFO have a full direct subject candidate, 58 gaps,
+5,795 subject unknowns. pc68 playback evidence reused. 32 focused tests
+passed. All ten A4 audits complete, reducing the unmeasured family count
+to zero. No new play. Stop here. Next A5-01, review base quest results
+and evidence links before the combined add-on check.
