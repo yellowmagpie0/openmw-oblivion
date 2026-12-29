@@ -41,3 +41,4 @@ unknowns still need investigation. Next stops at the row's specified boundary.
 | a2-05 | e5d8990525 | 01e72e–022e92 | 20 | 286 | 80/21/2/287 | 51/1/0/338 | A2 from 0232cf through 0251e6 |
 | a2-06 | fce981bcc6 | 0232cf–0251e6 | 20 | 266 | 92/27/3/268 | 61/1/0/328 | A2 from 02521a through 026de1 |
 | a2-07 | 194fd22597 | 02521a–026de1 | 20 | 246 | 105/34/3/248 | 71/1/0/318 | A2 from 026de3 through 02ae32 |
+| a2-08 | 9b749b734d | 026de3–02ae32 | 20 | 226 | 112/44/6/228 | 74/1/3/312 | A2 from 02ae33 through 02d71b |

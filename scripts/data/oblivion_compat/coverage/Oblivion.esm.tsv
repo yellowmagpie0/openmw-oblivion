@@ -140,6 +140,26 @@ content:oblivion.esm:026ad4	DAConversations	helper	Shrine conversations, 13 INFO
 content:oblivion.esm:026d72	DAWabbajack	helper	Wabbajack script only, no dialogue or journal	unknown			Transformation, reversion, death and reload	E3
 content:oblivion.esm:026de0	DarkExile	playable	First Brotherhood punishment	unknown			Trigger, defeat guardian and restore access	D3
 content:oblivion.esm:026de1	DarkExile2	playable	Second Brotherhood punishment	unknown			Repeat punishment, subsequent permanent exclusion	D3
+content:oblivion.esm:026de3	DarkExileControl	helper	Exile controller and three INFO, no stages	unknown			Escalating offense counts and cleansing	D3
+content:oblivion.esm:026de4	DarkExile3	playable	Permanent exile journal	unknown			Trigger final exile and confirm loss of access	D3
+content:oblivion.esm:027815	MS45	playable	Dar-Ma rescue	outcome	HACKDIRT-HANDOFF.md#verified-course-and-current-checkpoint	Return and safe answer 100, Mercantile +5, Fame +1 cold	Death entry versus rescue and uninterrupted path	D1
+content:oblivion.esm:027f8e	FGC06Courier	playable	Arm and escort three fighters	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#the-desolate-mine	All survived, 200 gold and 100	Different assignments or casualties, 110 and reduced pay	D6
+content:oblivion.esm:027f96	Crime	helper	Arrest and trespass script and 58 INFO, no stages	unknown			Surrender, fine, jail and resist	F3
+content:oblivion.esm:027fa7	TestToddQuest	internal	Explicit test adventure with dialogue and two journals	unknown			Check access before excluding	D7
+content:oblivion.esm:0281b1	TestQA	internal	QA dialogue record with no stages	unknown			Check debug conditions prevent normal access	D7
+content:oblivion.esm:028278	ArenaSpectator	helper	Spectator controller with stage 10 and no journal	unknown			Betting cycle and payout reset	B4
+content:oblivion.esm:028747	MS45FIN	helper	Post-Hackdirt pool with nine INFO	observed	HACKDIRT-HANDOFF.md#verified-course-and-current-checkpoint	Starts when Dar-Ma returns	Responses to alternate outcome	D1
+content:oblivion.esm:028a34	EmfridDEMO	internal	Emfrid demo script and dialogue with no stages	unknown			Check actual inn interaction before exclusion	D7
+content:oblivion.esm:028b8b	NQDHackdirt	helper	Hackdirt dialogue pool, 34 INFO no stages	unknown			Before and after rescue	D1
+content:oblivion.esm:028c05	MG05A	playable	Earana book and spell quest	observed	M19-UI-EVIDENCE.md#quest-history-movement-and-prompt-checks	Diagnostic journal switching only, staged input	Book theft, Cloud Top spell and endings 100/200/255	D6
+content:oblivion.esm:028c72	MS49	playable	Kvatch castle counterattack	outcome	ALLIES-FOR-BRUMA-HANDOFF.md#kvatchs-victory-and-pledge	Ring returned, leveled cuirass, 100 in separate course	Different allies, survivors and rewards	D6
+content:oblivion.esm:028d83	MS38	playable	Glarthir investigation	unknown			Refuse, lie, warn authorities or kill targets, payments and deaths across eight flagged entries	D1
+content:oblivion.esm:02991f	Arena	helper	Match variables and stage 10 reset, progression in ArenaDialogue	unknown			Ready, gates, reward, ResetInterior and repeat	B1
+content:oblivion.esm:02997e	MS38FIN	helper	Post-Paranoia pool, ten INFO no stages	unknown			Compare after deaths	D1
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
+content:oblivion.esm:02a69d	MQEndgame	helper	Post-crisis dialogue pool, nine INFO no stages	observed	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#light-the-dragonfires-completed	Finale verifier checks running state	Endgame dialogue and world changes	D6
+content:oblivion.esm:02a86b	DispositionBlockers	helper	Ten disposition responses, no journal	unknown			Refusals at low disposition	F1
+content:oblivion.esm:02ab4a	MS21	playable	Umbacano statue collection	unknown			Ten sales, early death, 60/100 and subsequent jobs	D1
+content:oblivion.esm:02ae32	FGConversations	helper	Guild conversation script, 247 INFO no stages	unknown			Reactions across ranks and expulsion	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
