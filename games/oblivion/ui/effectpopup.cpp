@@ -656,6 +656,19 @@ namespace Oblivion::Ui
         if (start > limit)
         {
             mView->set("magicpop_background", "x", std::max(0.f, limit));
+            // On narrow displays, clamping to the right edge can put
+            // the popup directly over the highlighted price or charge.
+            // Keep the XML's bottom margin when moving past that row.
+            if (limit < anchor.right() / scale)
+            {
+                const float panelHeight = mView->number("magicpop_background", "height");
+                const float below = anchor.bottom() / scale + gap;
+                const float above = anchor.top / scale - gap - panelHeight;
+                if (below + panelHeight <= size.height / scale - sMargin)
+                    mView->set("magicpopupmenu", "user0", below);
+                else if (above >= sMargin)
+                    mView->set("magicpopupmenu", "user0", above);
+            }
             mView->render(size.width, size.height);
         }
     }
