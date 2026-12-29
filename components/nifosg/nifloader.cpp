@@ -570,13 +570,27 @@ namespace NifOsg
 
                     for (const Nif::ControlledBlock& block : embedded.mControlledBlocks)
                     {
-                        if (block.mInterpolator.empty()
-                            || (block.mInterpolator->mRecordType != Nif::RC_NiTransformInterpolator
-                                && block.mInterpolator->mRecordType != Nif::RC_NiBSplineTransformInterpolator
-                                && block.mInterpolator->mRecordType != Nif::RC_NiBSplineCompTransformInterpolator))
-                            continue;
                         const std::string& node = block.mNodeName.empty() ? block.mTargetName : block.mNodeName;
-                        if (node.empty())
+                        if (node.empty() || block.mInterpolator.empty())
+                            continue;
+                        if (block.mInterpolator->mRecordType == Nif::RC_NiFloatInterpolator
+                            && block.mControllerType == "NiGeomMorpherController" && !block.mInterpolatorId.empty())
+                        {
+                            const auto* value = static_cast<const Nif::NiFloatInterpolator*>(block.mInterpolator.getPtr());
+                            if (!value->mData.empty() && value->mData->mKeyList && !value->mData->mKeyList->mKeys.empty())
+                            {
+                                // Share immutable key data across instances, never the
+                                // interpolator's mutable search cursor or the parsed file.
+                                metadata.mMorphs.push_back(std::make_shared<const SceneUtil::SequenceMorph>(
+                                    node, block.mInterpolatorId, [keys = value->mData->mKeyList](float time) {
+                                        return FloatInterpolator(keys).interpKey(time);
+                                    }));
+                            }
+                            continue;
+                        }
+                        if (block.mInterpolator->mRecordType != Nif::RC_NiTransformInterpolator
+                            && block.mInterpolator->mRecordType != Nif::RC_NiBSplineTransformInterpolator
+                            && block.mInterpolator->mRecordType != Nif::RC_NiBSplineCompTransformInterpolator)
                             continue;
                         metadata.mTransformPriorities.emplace_back(node, block.mPriority);
                         tracks[node].push_back({ timeline.mTimelineStart, timeline.mTimelineStop, embedded.mStartTime,
@@ -2475,8 +2489,6 @@ namespace NifOsg
 
             for (Nif::NiTimeControllerPtr ctrl = nifNode->mController; !ctrl.empty(); ctrl = ctrl->mNext)
             {
-                if (!ctrl->isActive())
-                    continue;
                 if (ctrl->mRecordType == Nif::RC_NiGeomMorpherController)
                 {
                     if (!niGeometry->mSkin.empty())
@@ -2492,12 +2504,30 @@ namespace NifOsg
                             != static_cast<const osg::Vec3Array*>(geom->getVertexArray())->size())
                         continue;
 
+                    // An externally driven morpher deliberately has no local
+                    // clock. Preserve its named relative offsets without
+                    // starting a controller that would overwrite KF weights.
+                    const bool external = !ctrl->isActive();
+                    if (external && (mVersion <= Nif::NIFFile::VER_MW || !nimorphctrl->mData->mRelativeTargets
+                            || std::none_of(morphs.begin() + 1, morphs.end(), [](const auto& morph) {
+                                   return morph.mKeyFrames && !morph.mKeyFrames->mFrameName.empty();
+                               })))
+                        continue;
                     osg::ref_ptr<SceneUtil::MorphGeometry> morphGeom = new SceneUtil::MorphGeometry;
                     morphGeom->setSourceGeometry(geom);
-                    for (unsigned int i = 0; i < morphs.size(); ++i)
-                        morphGeom->addMorphTarget(new osg::Vec3Array(static_cast<unsigned>(morphs[i].mVertices.size()),
-                                                      morphs[i].mVertices.data()),
-                            0.f);
+                    for (const auto& morph : morphs)
+                    {
+                        osg::ref_ptr<osg::Vec3Array> offsets
+                            = new osg::Vec3Array(static_cast<unsigned>(morph.mVertices.size()), morph.mVertices.data());
+                        if (external && morph.mKeyFrames)
+                            offsets->setName(morph.mKeyFrames->mFrameName);
+                        morphGeom->addMorphTarget(offsets, 0.f);
+                    }
+                    if (external)
+                    {
+                        drawable = morphGeom;
+                        break;
+                    }
 
                     // TES4 sequences bind each morph by its frame name. A
                     // shared morpher controller can own several independent
