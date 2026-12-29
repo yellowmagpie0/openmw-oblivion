@@ -529,7 +529,10 @@ namespace MWWorld
                 continue;
 
             auto row = projectQuest(quest, *state, context);
-            if (row.mSteps.empty() && !row.mIncompleteHistory && !row.mFinished && quest.mTargets.empty())
+            // A quest can set up topics or actors well before its first
+            // journal entry (NDPilgrim stage 5). Targets on the record
+            // describe later stages too. They do not announce the quest.
+            if (row.mSteps.empty() && !row.mIncompleteHistory && !row.mFinished)
                 continue;
             result.push_back(std::move(row));
         }
