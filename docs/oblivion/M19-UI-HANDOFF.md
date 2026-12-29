@@ -8,6 +8,10 @@ and [known gaps](SEWER-ESCAPE-HANDOFF.md). The voiced New to Continue
 course passed on pc68. See the [current checkpoint](#current-checkpoint)
 for the menu results, visual differences and intermittent replay failures.
 
+The [UI completion plan](M19-UI-COMPLETION-PLAN.md) lists the remaining
+comparisons and tests by layout. Start by comparing the quick key wheel
+with keyboard input in both games at 1280×720.
+
 ## Running and changing the menus
 
 Launch OpenMW with the installed Oblivion Data directory and Oblivion.esm.
