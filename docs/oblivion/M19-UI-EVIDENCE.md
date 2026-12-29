@@ -4,6 +4,53 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Spell Tomes, spell icons and the northern patrol
+
+* `native1117` used an isolated copy of the original executable,
+  Oblivion.esm and DLCSpellTomes.esp. From the `native983` save the
+  console supplied 010012AE and 0100127C. The captures cover declining,
+  learning and reopening, and the 3+2 split of the five effects in
+  Quarra's Aura. `native1145` used the same base save with just the
+  master for the Commentaries, a scroll, seven spell grants and two
+  casts. Both original processes exited with status zero. The offline
+  runs retained their input digests in the private test directories.
+* The development replay `r1109` caught the tutorial instead of the
+  offer. In `r1115` the spell was saved but the grant lacked its notice.
+  The tome pages in `r1122` still split 2+3. `r1126` showed 3+2 and
+  `r1127` the corrected prompt. At 960×720, `r1128` exercised grants,
+  duplicates, removal, powers, abilities, disease and a long name.
+  With ten add-ons the new console and keyboard regression passed on
+  widescreen in `r1133`. The scaled captures in `r1137` ran ahead of
+  the book. Waiting on the individual book and spell records fixed
+  that in `r1147`. The save checks require one spell grant and the
+  learned answer on the carried book's own script after reloading.
+* One grant in `r1128` still had the wrong icon. With effect costs
+  in `79c90f65dc`, the focused engine tests in `short1156b` passed
+  47 cases, including a winning setting that changes the icon without
+  changing effect order. `r1159` saved the five effects of Adrenaline
+  Rush with one HUD icon and failed to log the final probe receipt.
+  After `f0eb96ac34`, `r1163` completed 72 probe steps. The Hunter's
+  Sight, Wizard's Fury, Snow Flare, Serpent Spell, Gloom Wraith's Curse,
+  Gates of Aetherius and Lover's Kiss notices had the same symbols as
+  the original captures. Casting Adrenaline Rush showed five clocks.
+* At `7ea4f2c61f` (pc60), `broad1140` matched all 3,573 component and
+  2,600 engine tests, with no skips. The 1,108 Python and 13 boundary
+  tests passed. `mwtests1140` passed the five Morrowind recordings.
+* `escape1116` (pc59) stopped at action 1,136 of the continuous run.
+  The player was attacking 038176 while 159838 had reached the upper
+  pillar. `corr1142before` failed and all 32 cases passed after the
+  change. From the preceding save, `escape1143` cleared the patrol
+  and segment 17 but hit the pillar from the south in segment 18.
+  `corr1151before` reproduced that failure. After the change the
+  32 cases passed, and the 46 actions of `escape1151` reached 20.
+* The next voiced run, `escape1152` (pc60), reached segment 14.
+  At action 1,008 the player ran in place near (−19, 3990) against
+  the corner beside the magicka chest. The rat stayed at (116, 4056).
+  The route test failed in `corr1170before` and passed all 32 cases
+  in `corr1170after`. From the prior quicksave `escape1170` rounded
+  the chest, killed the rat, cleared the west approach and reached
+  segment 16 in 47 actions. These are checkpoint replays.
+
 ## Shivering Isles maps and the prison patrol
 
 * `replay1041` and `dlc1041` passed 30 base and 33 expansion scenarios

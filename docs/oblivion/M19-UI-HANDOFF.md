@@ -107,7 +107,9 @@ to the installed Data directory for archive-backed component tests.
   `--save-actions` to create, overwrite, delete and load numbered slots
   in a disposable profile, checking the feedback and previews. Add
   `--item-actions` to check long apparel names, read a carried book,
-  open repair and recharge, and verify Pause and return to inventory. Add
+  open repair and recharge, and verify Pause and return to inventory.
+  With `--dlc-list` and Spell Tomes installed, it also declines a spell,
+  learns it on the second attempt and checks the book after reload. Add
   `--service-actions` to visit Rasheda, trade a full stack, open repairs,
   train and check the shop after quickload. This uses the console for
   time, gold and travel in a separate copy of the prison save. Movement,
@@ -155,10 +157,11 @@ separate service probes cover all 51 layouts at the three sizes.
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
 City Isle map, destination labels, travel prompts and a waypoint.
-The latest full run is `escape1116` on pc59 with the observer from
-`10d29bd877`. Follow it through the fresh-process reload. The pc58
-replay from segment 25 through the start of 27 cleared the surviving
-rat at the east door that had stopped the preceding attempt.
+The latest attempt is `escape1175` on pc60 with the observer from
+`6658bf6678`. Follow it through the fresh-process reload. The archive
+records the preceding pillar, chest and patrol failures and the
+successful checkpoint replays. Check the Active Effects page and
+timer expiry across reload, and compare the illustrated book spreads.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The
@@ -170,4 +173,4 @@ is in a separate exterior cell. The development probes verified sale,
 buyback on a fresh launch and the saved stack and gold totals. Long
 apparel names fit the XML line limits at all three sizes. A staged
 Shivering Isles visit verified the parent atlas, a saved waypoint and
-travel to Bliss. Repeat the integrated sweeps and check Spell Tomes.
+travel to Bliss. Repeat the integrated sweeps with Spell Tomes.
