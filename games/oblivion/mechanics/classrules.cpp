@@ -379,14 +379,28 @@ namespace MWWorld
             const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
             if (!values)
                 return false;
-            unsigned count = ESM4::activePotionCount(*values);
+            std::vector<ESM::FormKey> other;
             // Invisibility and Water Breathing may use the shared timer.
             for (const auto& spell : actor.getClass().getCreatureStats(actor).getActiveSpells())
-                if (store.get<ESM4::Potion>().search(spell.getSourceSpellId())
-                    && std::ranges::any_of(spell.getEffects(), [](const auto& effect) {
-                        return (effect.mFlags & ESM::ActiveEffect::Flag_Applied) && effect.mTimeLeft > 0;
-                    }))
-                    ++count;
+                if (const auto key = store.get<ESM4::Potion>().findFormKey(spell.getSourceSpellId()))
+                    for (const auto& effect : spell.getEffects())
+                        if ((effect.mFlags & ESM::ActiveEffect::Flag_Applied) && effect.mTimeLeft > 0)
+                            other.push_back(*key);
+            if (const auto* scripts = scriptHost(world))
+                for (const auto& effect : scripts->playerTimedEffects())
+                    if (effect.mSource.isContent() && store.search<ESM4::Potion>(effect.mSource))
+                        other.push_back(effect.mSource);
+            const auto effectCount = [&](const ESM::FormKey& source) -> std::size_t {
+                if (source.isContent())
+                {
+                    if (const auto* potion = store.search<ESM4::Potion>(source))
+                        return potion->mEffects.size();
+                    return 0;
+                }
+                return mixtureEffects(store, source, false).size();
+            };
+            const auto count = ESM4::activePotionCount(
+                *values, { Oblivion::playerState(world.getPlayer()).pendingPotions(), other, effectCount });
 
             constexpr std::array settings{ "iMagicMaxPotionsNovice", "iMagicMaxPotionsApprentice",
                 "iMagicMaxPotionsJourneyman", "iMagicMaxPotionsExpert", "iMagicMaxPotionsMaster" };
@@ -413,9 +427,16 @@ namespace MWWorld
         const auto* potion = gameWorld.mStore.get<ESM4::Potion>().search(item.getCellRef().getRefId());
         const auto generated = OblivionInventory::sharedKey(item.getCellRef().getRefId());
         const bool crafted = generated && OblivionProfileServices::isCraftedWeaponPoison(gameWorld.mStore, *generated);
+        const auto potionKey = potion ? gameWorld.mStore.get<ESM4::Potion>().findFormKey(item.getCellRef().getRefId())
+                                      : generated;
+        const auto consumed = [&](bool success) {
+            if (success && potionKey && actor == gameWorld.getPlayerPtr())
+                Oblivion::playerState(gameWorld.getPlayer()).recordPotion(*potionKey);
+            return success;
+        };
         if (!potion && !crafted)
-            return generated && canDrinkPotion(gameWorld, actor) && drinkMixture(gameWorld, item, actor, *generated);
-        const auto potionKey = crafted ? generated : gameWorld.mStore.get<ESM4::Potion>().findFormKey(item.getCellRef().getRefId());
+            return generated && canDrinkPotion(gameWorld, actor)
+                && consumed(drinkMixture(gameWorld, item, actor, *generated));
         if (potionKey && !crafted)
             if (const auto* winner = gameWorld.mStore.getFormKeyIndex().winner(*potionKey);
                 winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_ALCH))
@@ -498,12 +519,13 @@ namespace MWWorld
         }
         if (!canDrinkPotion(gameWorld, actor))
             return false;
-        if (consumeOblivionPotionAttributes(gameWorld, item, actor)) return true;
-        if (consumeOblivionPotionLight(gameWorld, item, actor, *potion)) return true;
-        if (consumeOblivionSharedPotionEffect(gameWorld, item, actor, *potion)) return true;
+        if (consumeOblivionPotionAttributes(gameWorld, item, actor)
+            || consumeOblivionPotionLight(gameWorld, item, actor, *potion)
+            || consumeOblivionSharedPotionEffect(gameWorld, item, actor, *potion))
+            return consumed(true);
         auto* scripts = scriptHost(gameWorld);
         if (scripts && scripts->consumeInstantScriptedPotion(item, actor, *potion))
-            return true;
+            return consumed(true);
         const bool player = actor == gameWorld.getPlayerPtr();
         auto amounts = resolveOblivionPotionRestoration(gameWorld.mStore, *potion);
         const ESM4::SpellEffect* controller = nullptr;
@@ -515,7 +537,7 @@ namespace MWWorld
                 controller = &potion->mEffects.back();
         }
         if (!amounts)
-            return potionKey && drinkMixture(gameWorld, item, actor, *potionKey);
+            return potionKey && consumed(drinkMixture(gameWorld, item, actor, *potionKey));
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         if (!MWMechanics::combatService(gameWorld)->findActorValues(key)) return false;
         auto debit = actor.getClass().getInventoryStore(actor).prepareItemRemoval(item, 1);
@@ -534,6 +556,6 @@ namespace MWWorld
             scripts->dispatchSelfEffect(*potionKey, *controller);
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notifyConsumed();
-        return true;
+        return consumed(true);
     }
 }

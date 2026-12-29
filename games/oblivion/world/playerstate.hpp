@@ -8,6 +8,7 @@
 #include <cassert>
 #include <optional>
 #include <type_traits>
+#include <vector>
 
 namespace Oblivion
 {
@@ -21,6 +22,7 @@ namespace Oblivion
         const ESM4::PlayerAppearance* mPreview = nullptr;
         bool mGrabRequested = false;
         std::optional<HeldObject> mHeldObject;
+        std::vector<ESM::FormKey> mPendingPotions;
 
     public:
         void clear() noexcept override
@@ -29,7 +31,14 @@ namespace Oblivion
             mCharacterGenerationFlags = 0;
             mCharacterGeneration.reset();
             mAppearance.reset();
+            mPendingPotions.clear();
         }
+
+        // A visit can cross several paused pages. Only the persistent
+        // effects belong in a save or count after the next gameplay tick.
+        const auto& pendingPotions() const { return mPendingPotions; }
+        void recordPotion(const ESM::FormKey& source) { mPendingPotions.push_back(source); }
+        void resumePotions() { mPendingPotions.clear(); }
 
         // Bound only for the synchronous head preview rebuild. Gameplay
         // rendering and saves continue to read the accepted appearance.

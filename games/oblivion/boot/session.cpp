@@ -1,6 +1,7 @@
 #include "resourcepaths.hpp"
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/playerstate.hpp>
 #include <games/oblivion/scripts/luarules.hpp>
 #include "../ui/dialogue.hpp"
 #include <apps/openmw/mwdialogue/dialoguemanagerimp.hpp>
@@ -220,6 +221,8 @@ namespace Oblivion
         {
             if (auto* observation = static_cast<ESM4::ObservationStream*>(world.eventRecorder()))
                 observation->advance(paused || !inGame);
+            if (inGame && !paused)
+                playerState(world.getPlayer()).resumePotions();
 
             // Consume last frame's complexity in updateInput, then clear it
             // before actors run, even when script processing is disabled.
