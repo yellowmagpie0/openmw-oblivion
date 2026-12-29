@@ -12,6 +12,42 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_custom_class_and_advancement_survive_two_separate_reloads(self):
+        for profile in ui.PROFILES:
+            run = ui.build_progression_scenario(profile)
+            self.assertEqual(run["environment"]["OPENMW_OBLIVION_UI_SAFE_ZONE"], "1")
+            self.assertTrue(run["sdl_xvfb_input"])
+            actions = run["actions"]
+            events = [a.get("value", a.get("name")) for a in actions
+                      if a["type"] in ("screenshot", "gamepad_button", "key")]
+            self.assertEqual(events.count("F5"), 2)
+            self.assertEqual(events.count("F9"), 2)
+            self.assertLess(events.index("eighth.png"), events.index("F5"))
+            self.assertLess(events.index("F9"), events.index("book.png"))
+            self.assertEqual(events[events.index("book.png"):events.index("back.png") + 1],
+                             ["book.png", "a", "read.png", "b", "perk.png", "start", "paused-perk.png",
+                              "start", "resumed-perk.png", "a", "back.png"])
+            self.assertEqual(events[-10:], ["6", "increases.png", "Return", "F1", "stats.png", "Tab",
+                                            "F5", "F9", "F1", "loaded.png"])
+            waits = [actions[i + 1]["pattern"] for i, a in enumerate(actions) if a.get("value") == "F9"]
+            self.assertEqual([pattern.count("'Quicksave' is saved") for pattern in waits], [1, 2])
+            self.assertTrue(all(pattern.endswith(ui.HUD) for pattern in waits))
+
+    def test_advancement_requires_the_selected_class_attributes_major_skills_and_book(self):
+        values = {skill + ".base": 30 for skill in
+                  ("alteration", "conjuration", "destruction", "illusion", "mysticism", "restoration")}
+        values.update({"level": 2, "agility.base": 50, "intelligence.base": 50, "willpower.base": 31,
+                       "endurance.base": 41, "speechcraft.base": 25, "alchemy.base": 40})
+        player = {"class": "dynamic:player-class:1", "actor_values": values,
+                  "awarded_skill_books": ["content:oblivion.esm:02454b"]}
+        ui.check_progression_save({"player": player})
+        for key in values:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                ui.check_progression_save({"player": dict(player, actor_values={**values, key: values[key] - 1})})
+        for change in ({"class": "null"}, {"awarded_skill_books": []}):
+            with self.assertRaises(ValueError):
+                ui.check_progression_save({"player": {**player, **change}})
+
     def test_merchant_visit_repeats_the_offer_and_reopens_the_shop_after_loading(self):
         for profile in ui.PROFILES:
             run = ui.build_service_scenario(profile)
