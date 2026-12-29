@@ -316,8 +316,7 @@ namespace MWWorld
         }
         if (!debit->commit()) throw std::logic_error("native ingredient debit changed during publication");
         ESM4::incrementPlayerStat(activeSnapshot(*native), ESM4::MiscStat::IngredientsEaten);
-        if (scripted)
-            scripts->dispatchScriptedIngredient(*key);
+        const double scriptDuration = scripted ? scripts->dispatchScriptedIngredient(*key) : 0;
         if (!scriptOwner.isNull()) scripts->retireConsumedInventoryOwner(scriptOwner);
         if (!(ingredient->mEnchantment.flags & 2))
         {
@@ -326,7 +325,7 @@ namespace MWWorld
         }
         Log(Debug::Info) << "TES4 ingredient consumed: ingredient=" << key->serialize()
             << " magnitude=" << (dose ? dose->mMagnitude : profile ? profile->mMagnitude : 0.f)
-            << " duration=" << (dose ? dose->mDuration : profile ? profile->mDuration : 0.f);
+            << " duration=" << (dose ? dose->mDuration : profile ? profile->mDuration : scriptDuration);
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notifyConsumed();
         return true;

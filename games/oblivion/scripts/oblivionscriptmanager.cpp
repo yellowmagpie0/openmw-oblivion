@@ -2570,6 +2570,11 @@ namespace MWWorld
 
     bool OblivionScriptManager::supportsInstantWeaponEffect(const ESM::FormKey& script) const
     {
+        return supportsInstantEffect(script);
+    }
+
+    bool OblivionScriptManager::supportsInstantEffect(const ESM::FormKey& script) const
+    {
         const auto found = mScripts.find(script);
         if (found == mScripts.end()) return false;
         const auto& program = *found->second;
@@ -2587,15 +2592,20 @@ namespace MWWorld
         requireMutableRuntime();
         if (!mWorld.getScriptsEnabled() || target.isEmpty() || !supportsInstantWeaponEffect(script))
             return;
+        const auto victim = keyFor(target);
+        dispatchInstantEffect(script, victim, keyFor(caster));
+        trace("instant weapon effect: script=" + script.serialize() + " target=" + victim.serialize());
+    }
+
+    void OblivionScriptManager::dispatchInstantEffect(
+        const ESM::FormKey& script, const ESM::FormKey& victim, const ESM::FormKey& source)
+    {
         const auto program = mScripts.at(script);
         auto locals = ObScript::VirtualMachine::makeLocals(*program);
-        const auto victim = keyFor(target);
-        const auto source = keyFor(caster);
-        // A zero-duration contact still updates once. Dawnfang's update
-        // must see the victim's life state from the committed weapon hit.
+        // A zero-duration contact still updates once. Use the same locals
+        // for start and update, then discard them before the next hit or dose.
         execute(program, victim, victim, sScriptEffectStart, source, {}, &locals);
         execute(program, victim, victim, sScriptEffectUpdate, source, {}, &locals);
-        trace("instant weapon effect: script=" + script.serialize() + " target=" + victim.serialize());
     }
 
     static bool isStartOnlyEffect(const ObScript::Program& program)
@@ -2664,7 +2674,7 @@ namespace MWWorld
         const auto& effect = ingredient->mEffects.front();
         if (effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect || effect.mActorValue != ESM4::AV::Health
             || effect.mRange != ESM4::SpellEffect::Self || effect.mArea || effect.mMagnitude
-            || effect.mScriptEffect->mFlags.value_or(0))
+            || effect.mScriptEffect->mFlags.value_or(0) > 1)
             return nullptr;
         const auto& script = effect.mScriptEffect->mScript;
         // The consumed dose lasts one game second even when the ingredient
@@ -2678,7 +2688,7 @@ namespace MWWorld
         // A nonzero ID must resolve before removing the ingredient.
         if (script.isNull())
             return effect.mScriptEffect->mVisualEffect.value_or(0) == 0 ? &effect : nullptr;
-        return script.isContent() && supportsStartEffect(script) ? &effect : nullptr;
+        return script.isContent() && supportsInstantEffect(script) ? &effect : nullptr;
     }
 
     bool OblivionScriptManager::canUseScriptedIngredient(const ESM::FormKey& source) const
@@ -2695,7 +2705,7 @@ namespace MWWorld
             || found->second.mTimedEffect->mSource == source;
     }
 
-    void OblivionScriptManager::dispatchScriptedIngredient(const ESM::FormKey& source)
+    double OblivionScriptManager::dispatchScriptedIngredient(const ESM::FormKey& source)
     {
         requireMutableRuntime();
         const auto* effect = scriptedIngredient(source);
@@ -2703,14 +2713,20 @@ namespace MWWorld
             throw std::logic_error("scripted ingredient changed during consumption");
         const auto& script = effect->mScriptEffect->mScript;
         if (script.isNull())
-            return;
-        const auto& program = mScripts.at(script);
+            return 0;
         const auto player = keyFor(mWorld.getPlayerPtr());
+        if (!supportsStartEffect(script) && !supportsFinishEffect(script))
+        {
+            dispatchInstantEffect(script, player, player);
+            return 0;
+        }
+        const auto& program = mScripts.at(script);
         auto& instance = instanceFor(*program, player);
         instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
         instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ source, sIngredientSeconds, player };
         if (supportsStartEffect(script))
             execute(program, player, player, sScriptEffectStart, player);
+        return sIngredientSeconds;
     }
 
     bool OblivionScriptManager::consumeInstantScriptedPotion(
@@ -7174,7 +7190,8 @@ namespace MWWorld
                     if (const auto* enchantment = mStore.search<ESM4::Enchantment>(timed->mSource))
                         effect = resolveOblivionVoiceOfSheogorath(*enchantment);
                 double duration = effect ? effect->mDuration : 0;
-                if (!effect && saved.mContext == state.mPlayer.mReference && timed->mCaster == state.mPlayer.mReference)
+                if (!effect && saved.mContext == state.mPlayer.mReference && timed->mCaster == state.mPlayer.mReference
+                    && (supportsStartEffect(script) || supportsFinishEffect(script)))
                 {
                     effect = scriptedIngredient(timed->mSource);
                     duration = sIngredientSeconds;

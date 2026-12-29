@@ -197,7 +197,7 @@ namespace MWWorld
         bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
         static constexpr double sIngredientSeconds = 1;
         bool canUseScriptedIngredient(const ESM::FormKey& source) const;
-        void dispatchScriptedIngredient(const ESM::FormKey& source);
+        double dispatchScriptedIngredient(const ESM::FormKey& source);
 
         void capture(ESM4::RuntimeState& state) const;
         class PreparedRestore
@@ -385,6 +385,8 @@ namespace MWWorld
         void updateInactiveQuestActors();
         void executeScheduledEvent(const ScheduledEvent& event);
         const ESM4::SpellEffect* scriptedIngredient(const ESM::FormKey& source) const;
+        bool supportsInstantEffect(const ESM::FormKey& script) const;
+        void dispatchInstantEffect(const ESM::FormKey& script, const ESM::FormKey& target, const ESM::FormKey& caster);
         void dispatchQuestScripts(std::string_view event, int menuOnly = 0);
         bool execute(const std::shared_ptr<const ObScript::Program>& program, const ESM::FormKey& instance,
             const ESM::FormKey& self, std::string_view event, const ESM::FormKey& actionReference = {},
