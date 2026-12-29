@@ -476,9 +476,9 @@ def _require_log(pattern, *, fresh=False):
             "abort_on_failure": True, "after_start": fresh}
 
 
-def _resume_actions():
+def _resume_actions(location=DUNGEON):
     return [
-        _require_log(DUNGEON), _require_log(HUD),
+        _require_log(location), _require_log(HUD),
         {"type": "focus_window", "name": "OpenMW"},
         {"type": "sleep", "seconds": 6},
     ]
@@ -645,13 +645,13 @@ def check_slots(root: Path, profile: str, plugins: list[str], save: Path, conten
     return {**check_save(remaining[0], content), **inspect_slots(folder, profile)}
 
 
-def _inventory_session(profile: str, name: str):
+def _inventory_session(profile: str, name: str, *, location=DUNGEON):
     run = build_scenario(profile, True)
     run["name"] = f"oblivion-ui-{profile}-{name}"
     run["command"].extend(["--skip-menu=1", "--load-savegame={save}"])
     run["terminate_after_actions"] = True
-    actions = run["actions"] = _resume_actions()
-    expected = run["expected_log"] = ["Selected game profile: oblivion", DUNGEON, HUD, "Quitting peacefully"]
+    actions = run["actions"] = _resume_actions(location)
+    expected = run["expected_log"] = ["Selected game profile: oblivion", location, HUD, "Quitting peacefully"]
     run["forbidden_log"].append("Console diagnostic:")
 
     def key(value, delay=.65):
@@ -1748,6 +1748,61 @@ def build_arrest_scenario(profile: str) -> dict:
     key("F5")
     actions.append(_require_log("'Quicksave' is saved"))
     capture("jail", settle=2)
+    return run
+
+
+def build_release_scenario(profile: str) -> dict:
+    """Restart in jail, cancel the sentence prompt, then serve the time and recover the property."""
+    run, key, capture, pause = _inventory_session(
+        profile, "release", location="M10 native interior environment: cell=ChorrolCastleDungeon")
+    run.update(timeout_seconds=1240, sdl_input_timeout_seconds=180)
+    actions = run["actions"]
+    _controller_input(run, actions)
+    key("F2")
+    key("End")
+    capture("confiscated", "inventorymenu")
+    key("Tab")
+    # Aim at the cell's bedroll. Only normal activation should open
+    # the prison question and make it possible to serve the time.
+    _supply_items(run, key, ("player.setpos x -449", "player.setpos y -1650",
+                             "player.setangle z 125", "player.setangle x 58"))
+    capture("bed", "hudinfomenu", settle=2)
+    key("space")
+    capture("serve", "messagemenu", changed_from="bed")
+    pause("serve")
+    key("Down")
+    key("Return")
+    capture("cancel", changed_from="resumed-serve")
+    key("space")
+    capture("retry", changed_from="cancel")
+    key("Return")
+    actions.append(_require_log(r"served sentence hours=48 penalties=[12]\b"))
+    actions.append(_require_log(r"menu=messagemenu labels=2 "))
+    # The first streamed exterior frame can still be the loading
+    # picture. Focus the only reply before recording the message.
+    key("Home")
+    capture("losses", settle=2)
+    pause("losses")
+    key("Return")
+    capture("free", changed_from="resumed-losses")
+    for value in ("F1", "Left", "Home", "Page_Down"):
+        key(value, 1)
+    capture("stats", "statsmenu")
+    key("Tab")
+    key("F2")
+    key("Home")
+    capture("belongings")
+    key("Tab")
+    _save_and_reload(actions)
+    key("F2")
+    actions.append(_require_log(
+        r"'Quicksave' is saved(?s:.*?)Loading saved game 'Quicksave'(?s:.*?)menu=inventorymenu labels=[1-9]"))
+    key("Home")
+    capture("restored", settle=3)
+    width, height, _ = PROFILES[profile]
+    scale = min(width / 1280, height / 960)
+    actions[-1].update(wait_for_image_seconds=45, abort_on_failure=True, wait_for_match={
+        "from": "belongings.png", "box": [round(v * scale) for v in (76, 275, 657, 719)], "maximum": 5})
     return run
 
 
@@ -3383,6 +3438,67 @@ def inspect_arrest(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_release_save(before, after, log):
+    base = "content:oblivion.esm:"
+    original, = before["native_crime"]["jails"]
+    sentence, = after["native_crime"]["jails"]
+    player = after["player"]
+    if (sentence["transaction"] != original["transaction"] or sentence["remaining_hours"] != 0
+            or not all(sentence[k] for k in ("time_penalty_committed", "skill_penalty_committed",
+                                             "property_committed", "release_committed"))
+            or player["cell"] != base + "000844" or player["actor_values"].get("pc_misc_stat.0") != 2):
+        raise ValueError("Expected release outside Castle Chorrol after two days")
+    a, b = before["clock"], after["clock"]
+    hours = (b["day"] - a["day"]) * 24 + b["hour"] - a["hour"]
+    if (a["year"], a["month"]) != (b["year"], b["month"]) or not 48 <= hours < 49:
+        raise ValueError(f"Unexpected elapsed sentence time ({hours})")
+
+    def items(state):
+        chest, = (r for r in state["references"] if r["key"] == original["evidence"])
+        return chest["inventory"], state["player"]["inventory"]
+
+    held, retained = items(before)
+    remaining, returned = items(after)
+
+    def counts(inventory):
+        totals = {}
+        for item in inventory:
+            totals[item["base"]] = totals.get(item["base"], 0) + item["count"]
+        return totals
+
+    if remaining or counts(returned) != counts(held + retained):
+        raise ValueError("Property lost or duplicated during release")
+    skills = ("armorer athletics blade block blunt handtohand heavyarmor alchemy alteration conjuration "
+              "destruction illusion mysticism restoration acrobatics lightarmor marksman mercantile "
+              "security sneak speechcraft").split()
+    old, new = before["player"]["actor_values"], player["actor_values"]
+    losses = {}
+    for skill in skills:
+        key = skill + ".base"
+        if old[key] != new[key]:
+            losses[skill] = old[key] - new[key]
+    if sum(losses.values()) != 2 or any(x not in (1, 2) for x in losses.values()):
+        raise ValueError(f"Unexpected skill penalties {losses}")
+    if re.findall(r"served sentence hours=48 penalties=(\d+)", log) != [str(len(losses))]:
+        raise ValueError("Release did not match the skill changes")
+    return {"hours": round(hours, 3), "losses": losses}
+
+
+def inspect_release(folder: Path, profile: str, admission: Path) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    results = check_release_save(load_save(admission), load_save(save), (folder / "process.log").read_text(errors="replace"))
+    crop = _screen_crop(folder, profile)
+    results["pause"] = _check_modal_pause(crop, "serve", "losses")
+    box = (-178, 416, 178, 542)
+    if _difference(crop("bed", box, True), crop("cancel", box, True)) > 5:
+        raise ValueError("Cancelling did not return to the bed")
+    if _difference(crop("retry", box, True), crop("serve", box, True)) > 5:
+        raise ValueError("Activating the bed again did not repeat the question")
+    if _parchment_fraction(crop("free", box, True)) > .2:
+        raise ValueError("A second acknowledgement was required after release")
+    return results
+
+
 def check_harvest_save(state, journal):
     base = "content:oblivion.esm:"
     plant, = (r for r in state["references"] if r["key"] == base + "06f1b8")
@@ -3973,7 +4089,7 @@ def main() -> int:
     parser.add_argument("--craft-actions", action="store_true",
                         help="Use a Sigil Stone, edit a spell, mix potions and enchant a weapon")
     parser.add_argument("--crime-actions", action="store_true",
-                        help="Check the guard's timed bounty, arrest choices and confiscated inventory")
+                        help="Check the guard's timed bounty, confiscation, prison bed and sentence penalties")
     parser.add_argument("--exploration-actions", action="store_true",
                         help="Pick a lock, dive, resurface and track a newly harvested Nirnroot quest")
     parser.add_argument("--character-editor", action="store_true",
@@ -4016,16 +4132,17 @@ def main() -> int:
             if args.save_actions:
                 print(f"Running {name} manual saves and deletion", flush=True)
                 run["slots"] = check_slots(root, name, plugins, saves[0], content, variables)
-            def visit(label, scenario, inspect):
+            def visit(label, scenario, inspect, *, source=None):
                 folder = root / label
                 manifest = root / (label + ".json")
-                before = digest(saves[0])
+                source = source or saves[0]
+                before = digest(source)
                 write_scenario(manifest, scenario, plugins)
                 result = oblivion_compat.run_scenario(manifest, folder, {
-                    **variables, "profile_dir": str(folder), "save": str(saves[0])})
+                    **variables, "profile_dir": str(folder), "save": str(source)})
                 if not result["passed"]:
                     raise ValueError(f"See {folder / 'scenario.json'}")
-                if digest(saves[0]) != before:
+                if digest(source) != before:
                     raise ValueError(f"{label} scenario changed the input quicksave")
                 run[label] = inspect(folder, name)
 
@@ -4070,6 +4187,10 @@ def main() -> int:
             if args.crime_actions:
                 print(f"Running {name} guard dialogue and jail admission", flush=True)
                 visit("arrest", build_arrest_scenario(name), inspect_arrest)
+                print(f"Running {name} prison sentence and release", flush=True)
+                admission, = (root / "arrest/userdata/saves").glob("*/Quicksave.omwsave")
+                visit("release", build_release_scenario(name),
+                      lambda path, profile: inspect_release(path, profile, admission), source=admission)
             if args.exploration_actions:
                 print(f"Running {name} lockpicking and breath meter", flush=True)
                 visit("exploration", build_exploration_scenario(name), inspect_exploration)

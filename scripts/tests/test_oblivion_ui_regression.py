@@ -44,6 +44,44 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.check_arrest_save({**state, **change})
 
+    def test_release_activates_the_bed_twice_and_recovers_the_inventory_after_quickload(self):
+        for profile in ui.PROFILES:
+            run = ui.build_release_scenario(profile)
+            ui.oblivion_compat.validate_scenario_manifest(run)
+            events = [a.get("value", a.get("name")) for a in run["actions"]
+                      if a["type"] in ("key", "screenshot")]
+            self.assertEqual(events[events.index("cancel.png") - 2:events.index("losses.png")],
+                             ["Down", "Return", "cancel.png", "space", "retry.png", "Return", "Home"])
+            self.assertLess(events.index("belongings.png"), events.index("F5"))
+            self.assertLess(events.index("F9"), events.index("restored.png"))
+
+    def test_release_checks_property_sentence_time_and_penalties(self):
+        skills = ("armorer athletics blade block blunt handtohand heavyarmor alchemy alteration conjuration "
+                  "destruction illusion mysticism restoration acrobatics lightarmor marksman mercantile "
+                  "security sneak speechcraft").split()
+        stats = {k + ".base": 25 for k in skills}
+        stats.update({"pc_misc_stat.0": 2})
+        pick = dict(base="pick", count=1)
+        chest = dict(key="evidence", inventory=[dict(pick, count=4)])
+        jail = dict(transaction=1, evidence=chest["key"], remaining_hours=48)
+        day = dict(year=433, month=7, day=27, hour=12.125)
+        player = dict(cell="content:oblivion.esm:000844", inventory=[pick], actor_values=stats)
+        start = dict(clock=day, player=player, references=[chest], native_crime=dict(jails=[jail]))
+        released = dict(jail, remaining_hours=0, property_committed=True, release_committed=True,
+                        time_penalty_committed=True, skill_penalty_committed=True)
+        freed = dict(player, inventory=[dict(pick, count=5)], actor_values={**stats, "blade.base": 23})
+        end = dict(clock=dict(day, day=29), player=freed, references=[dict(chest, inventory=[])],
+                   native_crime=dict(jails=[released]))
+        log = "served sentence hours=48 penalties=1"
+        self.assertEqual(ui.check_release_save(start, end, log)["losses"], {"blade": 2})
+        for change in (dict(clock=day), dict(references=[chest]), dict(player=dict(freed, inventory=[pick])),
+                       dict(player=dict(freed, actor_values=stats)),
+                       dict(native_crime=dict(jails=[dict(released, skill_penalty_committed=False)]))):
+            with self.assertRaises(ValueError):
+                ui.check_release_save(start, {**end, **change}, log)
+        with self.assertRaises(ValueError):
+            ui.check_release_save(start, end, log + "\n" + log)
+
     def test_bow_poison_is_declined_then_applied_before_saving_hotkeys(self):
         for profile in ui.PROFILES:
             run = ui.build_hotkey_scenario(profile)
