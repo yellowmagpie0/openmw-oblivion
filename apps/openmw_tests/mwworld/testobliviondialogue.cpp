@@ -6369,6 +6369,62 @@ TEST(OblivionTutorialAction, PotionUseRestoresNativeDamageAndConsumesExactlyOne)
     }
 }
 
+TEST(OblivionTutorialAction, PotionLimitShowsTheNoticeWithoutDebitingARejectedDrink)
+{
+    struct Notices : TestingOpenMW::InventoryWindowManager
+    {
+        unsigned mLimit = 0;
+        std::string_view getGameSettingString(std::string_view name, std::string_view fallback) override
+        {
+            return name == "Interface:PotionLimit" ? name : fallback;
+        }
+        void interactiveMessageBox(std::string_view text, const std::vector<std::string>& buttons, bool, int) override
+        {
+            EXPECT_EQ(text, "Interface:PotionLimit");
+            EXPECT_EQ(buttons, std::vector<std::string>{ "#{sOK}" });
+            ++mLimit;
+        }
+    } windows;
+    const auto effect = [](unsigned code, unsigned amount, unsigned duration, unsigned value) {
+        return sub(ESM::fourCC("EFID"), bytes(code))
+            + sub(ESM::fourCC("EFIT"), bytes(code) + bytes(amount) + bytes(0u)
+                + bytes(duration) + bytes(0u) + bytes(value));
+    };
+    const auto records = record(ESM4::REC_ALCH, 0x7fc0f,
+        effect(ESM::fourCC("DRAT"), 1, 60, ESM4::AV::Intelligence)
+        + effect(ESM::fourCC("DRAT"), 1, 60, ESM4::AV::Willpower)
+        + effect(ESM::fourCC("REFA"), 2, 0, ESM4::AV::Fatigue))
+        + record(ESM4::REC_ALCH, 0x92ef, effect(ESM::fourCC("FOHE"), 50, 60, ESM4::AV::Health))
+        + record(ESM4::REC_GMST, 0xe55, sub(ESM::fourCC("EDID"), std::string("iMagicMaxPotionsNovice") + '\0')
+            + sub(ESM::fourCC("DATA"), bytes(std::int32_t{4})));
+    SwitchFixture f(false, false, records, 3);
+    f.mFixture.mEnvironment.setWindowManager(windows);
+    ASSERT_TRUE(f.initializePlayer());
+    MWClass::Potion::registerSelf();
+    auto& world = f.mFixture.mWorld;
+    const auto player = world.getPlayerPtr();
+    auto& inventory = player.getClass().getContainerStore(player);
+    const auto add = [&](unsigned form, int count) {
+        const auto* potion = world.getStore().search<ESM4::Potion>(key(form));
+        return *inventory.add(ESM::RefId(potion->mId), count, false);
+    };
+    const auto mead = add(0x7fc0f, 6);
+    const auto health = add(0x92ef, 3);
+    auto& session = Oblivion::playerState(world.getPlayer());
+    for (int i = 0; i < 4; ++i)
+        ASSERT_TRUE(player.getClass().consume(mead, player));
+    EXPECT_FALSE(player.getClass().consume(mead, player));
+    EXPECT_EQ(mead.getCellRef().getCount(), 2);
+    EXPECT_EQ(session.pendingPotions().size(), 4u);
+    EXPECT_EQ(windows.mLimit, 1u);
+    session.resumePotions();
+    ASSERT_TRUE(player.getClass().consume(health, player));
+    EXPECT_FALSE(player.getClass().consume(health, player));
+    EXPECT_EQ(health.getCellRef().getCount(), 2);
+    EXPECT_EQ(session.pendingPotions().size(), 1u);
+    EXPECT_EQ(windows.mLimit, 2u);
+}
+
 TEST(OblivionTutorialAction, PotionPickupScriptRunsOncePerTransferAndRetiresAtConsumption)
 {
     const auto records = record(ESM4::REC_SCPT, 0xd12,
