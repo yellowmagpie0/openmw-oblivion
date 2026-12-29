@@ -12,6 +12,31 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_exploration_checks_real_lock_attempts_and_waits_for_breath(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_exploration_scenario(profile)["actions"]
+            auto, = [a for a in actions if a["type"] == "repeat_until_log"]
+            self.assertTrue(auto["after_start"])
+            self.assertIn("result=lockpick_auto_opened", auto["pattern"])
+            self.assertEqual(auto["actions"][0], {"type": "gamepad_button", "value": "x"})
+            dive = next(i for i, a in enumerate(actions) if "menu=breathmenu " in a.get("pattern", ""))
+            frames = [a["name"] for a in actions[dive:] if a["type"] == "screenshot"]
+            self.assertEqual(frames, ["swim.png", "dive.png", "air.png"])
+
+    def test_skeleton_key_must_unlock_the_chest_without_consuming_a_pick(self):
+        lock = {"key": "content:oblivion.esm:094023", "lock_level": 0,
+                "custom_state": {"unlocked_with_lockpick": True}}
+        picks = {"base": "content:oblivion.esm:00000a", "count": 50}
+        key = {"base": "content:oblivion.esm:00000b", "count": 1}
+        player = {"actor_values": {"pc_misc_stat.8": 1}, "inventory": [key, picks]}
+        state = {"player": player, "references": [lock]}
+        ui.check_exploration_save(state)
+        with self.assertRaises(ValueError):
+            ui.check_exploration_save(dict(state, references=[dict(lock, lock_level=20)]))
+        for change in ({"actor_values": {}}, {"inventory": [picks]}, {"inventory": [key, dict(picks, count=49)]}):
+            with self.assertRaises(ValueError):
+                ui.check_exploration_save(dict(state, player={**player, **change}))
+
     def test_altar_opens_both_editors_and_reloads_the_created_spell(self):
         for profile in ui.PROFILES:
             run = ui.build_altar_scenario(profile)
