@@ -1178,18 +1178,18 @@ def build_hotkey_scenario(profile: str) -> dict:
 
     _supply_items(run, key, ("player.additem 25231 1", "player.additem 19171 1",
                              "player.additem 17829 17", "player.additem 8dc73 3"))
-    keys("F2 Right Home Return Down")
+    # The tutorial polls for iron arrows during gameplay. Give the quest
+    # its turn before opening inventory, which would suspend that poll.
+    actions.append(_require_log(r"setstage quest=content:oblivion\.esm:01e723 stage=52\b"))
+    capture("lesson", "questaddedmenu")
+    keys("Return F2 Right Home Return Down")
     capture("bow", "inventorymenu")
     press("y")
     capture("wheel", "quickkeysmenu")
     press("a")
     capture("bound")
     press("b")
-    keys("Down 2 Tab")
-    # Receiving arrows triggers a prison lesson once the menus close.
-    actions.append(_require_log(r"setstage quest=content:oblivion\.esm:01e723 stage=52\b"))
-    capture("lesson", "questaddedmenu")
-    keys("Return 2")
+    keys("Down 2 Tab 2")
     capture("blade")
     key("1")
     capture("ranged")

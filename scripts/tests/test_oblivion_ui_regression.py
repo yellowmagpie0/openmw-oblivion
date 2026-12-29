@@ -225,8 +225,9 @@ class OblivionUiReplayTest(unittest.TestCase):
             ui.oblivion_compat.validate_scenario_manifest(run)
             events = [a.get("value", a.get("name")) for a in run["actions"]
                       if a["type"] in ("key", "gamepad_button", "screenshot")]
-            self.assertEqual(events[events.index("bow.png"):events.index("lesson.png")],
-                             ["bow.png", "y", "wheel.png", "a", "bound.png", "b", "Down", "2", "Tab"])
+            self.assertEqual(events[events.index("lesson.png"):events.index("blade.png")],
+                             ["lesson.png", "Return", "F2", "Right", "Home", "Return", "Down", "bow.png",
+                              "y", "wheel.png", "a", "bound.png", "b", "Down", "2", "Tab", "2"])
             self.assertEqual(events[events.index("resumed-question.png")+1:events.index("accept.png")],
                              ["Return", "cancel.png", "Home", "Return", "Up", "Return"])
             self.assertLess(events.index("twice.png"), events.index("F5"))
