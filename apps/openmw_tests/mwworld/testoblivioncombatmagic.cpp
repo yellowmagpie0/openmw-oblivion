@@ -377,7 +377,7 @@ TEST(OblivionCombatMagicStore, HudKeepsOneClockPerEffectAndAttributeUntilTheLast
     std::array<LiveSource, 5> sources;
     sources[0].mEffects = { { health, AV::Health, 5, {} } };
     sources[1].mEffects = { { health, AV::Health, 50, 12, 60 }, { health, AV::Health, 50, 16, 60 } };
-    sources[2].mEffects = { { fortify, AV::Strength, 20, 10, 30 }, { fortify, AV::Endurance, 5, 2, 30 } };
+    sources[2].mEffects = { { fortify, AV::Strength, 20, 10, 30 }, { fortify, AV::Endurance, 5, 2, 22 } };
     sources[3].mEffects = { { health, AV::Health, 60, 59, 60 }, { fortify, AV::Strength, 10, 5, 20 } };
     sources[4].mEffects = { { ESM::fourCC("NEYE"), AV::NightEyeBonus, 1, 0, 30 } };
     auto clocks = effectClocks(sources);
@@ -399,6 +399,43 @@ TEST(OblivionCombatMagicStore, HudKeepsOneClockPerEffectAndAttributeUntilTheLast
     ASSERT_EQ(clocks.size(), 2);
     EXPECT_EQ(clocks.front().mCode, fortify);
     EXPECT_TRUE(sources[0].permanent());
+    // An older dose from a different timer list owns the rightmost slot.
+    sources[3].mEffects.push_back({ health, AV::Health, 50, 25, 60 });
+    clocks = effectClocks(sources);
+    ASSERT_EQ(clocks.size(), 3);
+    EXPECT_EQ(clocks[0].mCode, health);
+    EXPECT_EQ(clocks[1].mActorValue, AV::Strength);
+    EXPECT_EQ(clocks[2].mActorValue, AV::Endurance);
+}
+
+TEST(OblivionCombatMagicStore, ActiveRowsUseSchoolAndEffectNameBeforeAttributeOrSource)
+{
+    using namespace Oblivion::Ui;
+    namespace AV = ESM4::AV;
+    std::vector<ActiveEffect> rows;
+    const auto add = [&](std::uint32_t code, unsigned av, unsigned school, const char* name, const char* label) {
+        ESM4::EffectSetting setting;
+        setting.mFullName = name;
+        setting.mData.emplace().mSchool = school;
+        ESM4::SpellEffect effect{ code, 1, 0, 10, 0, av, {} };
+        addActiveEffect(rows, effect, 0, label, {}, {}, {}, &setting);
+    };
+    add(ESM::fourCC("FOHE"), AV::Health, 5, "Fortify Health", "Fortify Health");
+    add(ESM::fourCC("DTCT"), AV::DetectLifeRange, 4, "Detect Life", "Detect Life");
+    add(ESM::fourCC("FOAT"), AV::Endurance, 5, "Fortify Attribute", "Fortify Endurance");
+    add(ESM::fourCC("FOAT"), AV::Strength, 5, "Fortify Attribute", "Fortify Strength");
+    add(ESM::fourCC("NEYE"), AV::NightEyeBonus, 3, "Night-Eye", "Night-Eye");
+    add(ESM::fourCC("DRAT"), AV::Willpower, 2, "Drain Attribute", "Drain Willpower");
+    add(ESM::fourCC("DRAT"), AV::Intelligence, 2, "Drain Attribute", "Drain Intelligence");
+    sortActiveEffects(rows);
+    ASSERT_EQ(rows.size(), 7);
+    EXPECT_EQ(rows[0].mActorValue, AV::Willpower);
+    EXPECT_EQ(rows[1].mActorValue, AV::Intelligence);
+    EXPECT_EQ(rows[2].mActorValue, AV::Endurance);
+    EXPECT_EQ(rows[3].mActorValue, AV::Strength);
+    EXPECT_EQ(rows[4].mActorValue, AV::Health);
+    EXPECT_EQ(rows[5].mActorValue, AV::NightEyeBonus);
+    EXPECT_EQ(rows[6].mActorValue, AV::DetectLifeRange);
 }
 
 TEST(OblivionCombatMagicStore, ActiveListProjectsResolvedPotencyAndSkipsSpentRestoration)

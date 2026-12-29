@@ -478,6 +478,7 @@ namespace Oblivion
             for (const auto& source : sources)
                 if (source.permanent())
                     result.push_back({ source.mId, source.mName, {} });
+            // The archive lays out the oldest clock on the right.
             for (const auto& clock : Ui::effectClocks(sources))
             {
                 const auto& source = sources[clock.mSource];

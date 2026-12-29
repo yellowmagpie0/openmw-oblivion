@@ -235,9 +235,10 @@ namespace Oblivion::Ui
                         const auto& effect = effects[line.mIndex];
                         const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
                         addActiveEffect(rows, effect, setting ? effectDisplayFlags(*setting) : 0, line.mName,
-                            line.mIcon, type, name);
+                            line.mIcon, type, name, setting);
                     }
                 }
+                sortActiveEffects(rows);
                 for (auto& effect : rows)
                 {
                     auto& row = mEntries.emplace_back();

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <span>
 #include <string_view>
@@ -146,6 +147,7 @@ namespace Oblivion::Ui
         std::uint32_t mCode;
         std::uint32_t mActorValue;
         EffectTimer mTimer;
+        float mAge = 0;
     };
 
     // Keep the slot of the first dose and the timer of the last one to
@@ -164,7 +166,11 @@ namespace Oblivion::Ui
                 if (it == clocks.end())
                     it = clocks.insert(it, { i, effect.mCode, effect.mActorValue, {} });
                 it->mTimer.include(*effect.mRemaining, effect.mDuration);
+                it->mAge = std::max(it->mAge, effect.mDuration - *effect.mRemaining);
             }
+        // Different mechanics keep separate lists. Recover their relative
+        // order from elapsed time, leaving simultaneous casts in EFIT order.
+        std::ranges::stable_sort(clocks, std::greater{}, &EffectClock::mAge);
         return clocks;
     }
 }

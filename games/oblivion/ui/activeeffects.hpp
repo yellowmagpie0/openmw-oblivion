@@ -3,6 +3,7 @@
 #include <components/esm4/ability.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/loadspel.hpp>
+#include <components/misc/strings/lower.hpp>
 
 #include <algorithm>
 #include <cstdint>
@@ -50,7 +51,8 @@ namespace Oblivion::Ui
     };
 
     inline void addActiveEffect(std::vector<ActiveEffect>& rows, const ESM4::SpellEffect& effect, unsigned flags,
-        std::string_view name, std::string_view icon, std::string_view type, std::string_view source)
+        std::string_view name, std::string_view icon, std::string_view type, std::string_view source,
+        const ESM4::EffectSetting* definition = nullptr)
     {
         // Script effects share a code but can have different display names.
         auto row = std::ranges::find_if(rows, [&](const ActiveEffect& entry) {
@@ -61,10 +63,17 @@ namespace Oblivion::Ui
             rows.push_back({ effect.mId, effect.mActorValue, std::string(name), std::string(icon), 0, {} });
             row = std::prev(rows.end());
         }
-        // The school and effect name are shared by the row. Compare only
-        // the quantity part of the native key, even for localized names.
-        // For instance, 10 and 30 precede 5 and 50 in this list.
-        auto key = ESM4::passiveEffectComparisonKey(flags, 0, {}, effect.mMagnitude, effect.mDuration);
+        // The native key compares school, the unqualified effect name,
+        // magnitude and duration. Use the same ASCII folding on localized
+        // text without rejecting or altering its multibyte characters.
+        const auto school = definition && definition->mData ? definition->mData->mSchool : 6;
+        auto key = ESM4::passiveEffectComparisonKey(flags, school, {}, effect.mMagnitude, effect.mDuration);
+        if (definition)
+        {
+            auto base = definition->mFullName.substr(0, 30);
+            Misc::StringUtils::lowerCaseInPlace(base);
+            key.insert(1, base);
+        }
         auto at = std::ranges::upper_bound(row->mSources, key, {}, &ActiveSource::mKey);
         auto& line = row->mSources.insert(at, { std::move(key), std::string(type) })->mText;
         // Stock scrolls can have an unnamed ENCH. Keep the source label
@@ -79,5 +88,14 @@ namespace Oblivion::Ui
             row->mTotal += effect.mMagnitude;
             line += " (" + std::to_string(effect.mMagnitude) + ")";
         }
+    }
+
+    inline void sortActiveEffects(std::vector<ActiveEffect>& rows)
+    {
+        // Retain insertion order for equal quantities, including the
+        // different attributes of a single power.
+        std::ranges::stable_sort(rows, {}, [](const auto& row) -> const std::string& {
+            return row.mSources.front().mKey;
+        });
     }
 }
