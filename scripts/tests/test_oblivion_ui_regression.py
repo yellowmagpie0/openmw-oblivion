@@ -52,6 +52,45 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ui.check_merchant_save(log, state)
 
+    def test_tomes_use_the_active_slot_and_the_normal_learning_prompt(self):
+        self.assertIsNone(ui.tome_index([]))
+        self.assertIsNone(ui.tome_index(["Knights.esp"]))
+        self.assertEqual(ui.tome_index(["DLCSpellTomes.esp"]), 1)
+        index = ui.tome_index(["Knights.esp", "dlcspelltomes.ESP"])
+        self.assertEqual(index, 2)
+        for profile in ui.PROFILES:
+            run = ui.build_tome_scenario(profile, index)
+            actions = run["actions"]
+            self.assertEqual([a["value"] for a in actions if a["type"] == "type"],
+                             ["player.additem 020012ae 1", "player.additem 0200127c 1"])
+            self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"],
+                             [name + ".png" for name in ("tomes", "offer", "declined", "again", "added", "learned",
+                                                        "effects-question", "effects", "magic", "restored", "reread")])
+            keys = [a["value"] for a in actions if a["type"] == "key"]
+            self.assertEqual(keys[keys.index("F5"):], ["F5", "F9", "F2", "Left", "Home", "Return"])
+            self.assertTrue(any(a["type"] == "wait_log" and a["pattern"] == ui.HUD and a["after_start"]
+                                for a in actions))
+
+    def test_tome_must_own_the_saved_answer_and_grant_one_spell(self):
+        spell = "content:dlcspelltomes.esp:00120b"
+        book = {"base": "content:dlcspelltomes.esp:0012ae", "count": 1, "script_owner": "item"}
+        script = {"unit": "content:dlcspelltomes.esp:00124f@unit", "context": "item", "locals": [{}, {"value": 1}]}
+        state = {"player_spell_overrides": {spell: True}, "player": {"inventory": [book]}, "script_instances": [script]}
+        grant = f"M7 ObScript: addspell actor=dynamic:player:01 spell={spell}\n"
+        log = (grant + "M13 native book page: base=FormId:0x300127c first=1 pages=2\n"
+               "'Quicksave' is saved\nLoading saved game 'Quicksave'\n"
+               "M13 native book page: base=FormId:0x30012ae first=1 pages=1")
+        ui.check_tome_save(log, state)
+        for bad in (log.replace("pages=2", "pages=3"), log + "\n" + grant, log.replace(grant, ""),
+                    log.replace("Loading saved game", ""), log.replace("0012ae", "00127c")):
+            with self.assertRaises(ValueError):
+                ui.check_tome_save(bad, state)
+        for change in ({"player_spell_overrides": {spell: False}}, {"player": {"inventory": []}},
+                       {"script_instances": [{**script, "context": "other"}]},
+                       {"script_instances": [{**script, "locals": [{}, {"value": 0}]}]}):
+            with self.assertRaises(ValueError):
+                ui.check_tome_save(log, {**state, **change})
+
     def test_inventory_actions_use_only_console_setup_and_normal_keys(self):
         for profile in ui.PROFILES:
             run = ui.build_item_scenario(profile)

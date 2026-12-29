@@ -634,12 +634,12 @@ def _inventory_session(profile: str, name: str):
     def key(value, delay=.65):
         actions.extend([{"type": "key", "value": value}, {"type": "sleep", "seconds": delay}])
 
-    def capture(name, menu=None):
+    def capture(name, menu=None, *, settle=1.2):
         if menu:
             check = f"TES4 UI text check: menu={menu} labels=[1-9]"
             expected.append(check)
             actions.append(_require_log(check))
-        actions.extend([{"type": "sleep", "seconds": 1.2},
+        actions.extend([{"type": "sleep", "seconds": settle},
                         {"type": "screenshot", "capture": "xvfb", "name": name + ".png", "minimum_entropy": .02}])
 
     def pause(name):
@@ -651,23 +651,76 @@ def _inventory_session(profile: str, name: str):
     return run, key, capture, pause
 
 
-def build_item_scenario(profile: str) -> dict:
-    """Read a carried book and use maintenance tools from a fresh prison inventory."""
-    run, key, capture, pause = _inventory_session(profile, "items")
+def _supply_items(run, key, commands):
     actions, expected = run["actions"], run["expected_log"]
-
-    # The Old Ways, a filled petty soul gem, repair hammers and two pieces
-    # of apparel from the base master. The gauntlets and doublet both need
-    # to fit in two lines. The copies live only in this process. No quicksave.
     key("grave", 1.25)
-    for command in ("player.additem 2458e 1", "player.additem 382d1 1", "player.additem c 2",
-                    "player.additem 45df7 1", "player.additem 4898b 1"):
+    for command in commands:
         actions.extend([{"type": "type", "value": command}, {"type": "sleep", "seconds": .7}])
         key("Return")
         receipt = "Console command succeeded: " + re.escape(command)
         expected.append(receipt)
         actions.append(_require_log(receipt))
     key("grave", 3)
+
+
+def tome_index(plugins: list[str]) -> int | None:
+    # The base master occupies slot zero in the console's form IDs.
+    return next((i for i, name in enumerate(plugins, 1) if name.casefold() == "dlcspelltomes.esp"), None)
+
+
+def build_tome_scenario(profile: str, index: int) -> dict:
+    """Decline and then learn Decaying Taint, read Quarra's Aura and reload."""
+    run, key, capture, _ = _inventory_session(profile, "tomes")
+    actions = run["actions"]
+    _supply_items(run, key, [f"player.additem {index:02x}{book} 1" for book in ("0012ae", "00127c")])
+
+    def open_tomes(name):
+        key("F2")
+        key("Left")
+        key("Home")
+        capture(name, "inventorymenu")
+        key("Return")
+
+    open_tomes("tomes")
+    capture("offer", "messagemenu")
+    key("Down")
+    key("Return")
+    capture("declined", "bookmenu")
+    key("BackSpace")
+    key("Return")
+    capture("again", "messagemenu")
+    key("Return", .4)
+    capture("added", settle=.25)
+    capture("learned", settle=4)
+    key("BackSpace")
+    key("Down")
+    key("Return")
+    capture("effects-question", "messagemenu")
+    key("Down")
+    key("Return")
+    capture("effects", "bookmenu")
+    key("BackSpace")
+    key("Tab")
+    key("F3")
+    capture("magic", "magicmenu")
+    key("Tab")
+    key("F5")
+    actions.extend([_require_log("'Quicksave' is saved"), {"type": "sleep", "seconds": 1.5},
+                    {"type": "key", "value": "F9"}, _require_log(HUD, fresh=True),
+                    {"type": "sleep", "seconds": 5}])
+    open_tomes("restored")
+    capture("reread", "bookmenu")
+    return run
+
+
+def build_item_scenario(profile: str) -> dict:
+    """Read a carried book and use maintenance tools from a fresh prison inventory."""
+    run, key, capture, pause = _inventory_session(profile, "items")
+    # The Old Ways, a filled petty soul gem, repair hammers and two pieces
+    # of apparel from the base master. The gauntlets and doublet both need
+    # to fit in two lines. The copies live only in this process. No quicksave.
+    _supply_items(run, key, ("player.additem 2458e 1", "player.additem 382d1 1", "player.additem c 2",
+                             "player.additem 45df7 1", "player.additem 4898b 1"))
     key("F2")
     capture("inventory", "inventorymenu")
     key("Right")
@@ -1573,6 +1626,52 @@ def inspect_items(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_tome_save(log: str, state: dict) -> None:
+    plugin = "content:dlcspelltomes.esp:"
+    spell = plugin + "00120b"
+    before, saved, after = log.partition("'Quicksave' is saved")
+    if not saved or "Loading saved game 'Quicksave'" not in after or not re.search(
+            r"M13 native book page: base=FormId:0x[0-9a-f]+0012ae first=1 pages=1\b", after):
+        raise ValueError("Expected to reread Decaying Taint from the tome quicksave")
+    if not re.search(r"M13 native book page: base=FormId:0x[0-9a-f]+00127c first=1 pages=2\b", before):
+        raise ValueError("Expected two pages of effects in Quarra's Aura")
+    grants = re.findall(r"ObScript: addspell actor=dynamic:player:\w+ spell=(content:dlcspelltomes\.esp:\w+)", log)
+    if grants != [spell] or not state["player_spell_overrides"].get(spell):
+        raise ValueError("Expected exactly one learned spell from the two books")
+    books = [i for i in state["player"]["inventory"] if i["base"] == plugin + "0012ae"]
+    if len(books) != 1 or books[0]["count"] != 1 or not books[0].get("script_owner"):
+        raise ValueError("Missing carried tome or script owner")
+    scripts = [s for s in state["script_instances"] if s["unit"].startswith(plugin + "00124f@")
+               and s["context"] == books[0]["script_owner"]]
+    if len(scripts) != 1 or len(scripts[0]["locals"]) < 2 or scripts[0]["locals"][1]["value"] != 1:
+        raise ValueError("The tome did not remember the player's answer")
+
+
+def inspect_tomes(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_tome_save((folder / "process.log").read_text(errors="replace"), load_save(path))
+    crop = _screen_crop(folder, profile)
+    center = (-351, 360, 351, 607)
+    opened = crop("declined", center, True)
+    if any(_difference(crop(name, center, True), opened) < 12 for name in ("offer", "again")):
+        raise ValueError("Expected to be offered the spell again after declining")
+    if any(_difference(crop(name, center, True), opened) > 2 for name in ("learned", "reread")):
+        raise ValueError("Learning the spell should leave the book open without another prompt")
+    box = (25, 26, 462, 118)
+    notice = _difference(crop("added", box), crop("learned", box))
+    if notice < 6:
+        raise ValueError("Missing spell added notice over the open tome")
+    # The stock two-page spread places three illustrated effects on
+    # the left and the last two at the top of the facing page.
+    ink = []
+    for x, y in ((-520, 430), (-520, 546), (-520, 662), (28, 110), (28, 222)):
+        icon = crop("effects", (x, y, x + 66, y + 80), True).convert("L")
+        ink.append(sum(icon.histogram()[:145]) / (icon.width * icon.height))
+    if min(ink) < .14:
+        raise ValueError("Check the effect icons, captions and page break in Quarra's Aura")
+    return {"notice": notice, "effects": ink}
+
+
 def check_merchant_save(log: str, state: dict) -> dict:
     """Join the purchase and training receipts to the saved player and merchant stock."""
     trades = re.findall(ARROW_PURCHASE, log)
@@ -2136,7 +2235,7 @@ def main() -> int:
     parser.add_argument("--save-actions", action="store_true",
                         help="Create, overwrite, delete and reload saves in a separate disposable profile")
     parser.add_argument("--item-actions", action="store_true",
-                        help="Read a book and use maintenance tools from the prison inventory in a separate profile")
+                        help="Read a book, use maintenance tools and check Spell Tomes when loaded")
     parser.add_argument("--service-actions", action="store_true",
                         help="Visit Fire and Steel to barter, inspect repair services and train through dialogue")
     parser.add_argument("--character-editor", action="store_true",
@@ -2179,29 +2278,28 @@ def main() -> int:
             if args.save_actions:
                 print(f"Running {name} manual saves and deletion", flush=True)
                 run["slots"] = check_slots(root, name, plugins, saves[0], content, variables)
-            if args.item_actions:
-                print(f"Running {name} inventory reading and maintenance", flush=True)
-                manifest = root / "items.json"
-                folder = root / "items"
-                write_scenario(manifest, build_item_scenario(name), plugins)
-                result = oblivion_compat.run_scenario(manifest, folder, {
-                    **variables, "profile_dir": str(folder), "save": str(saves[0])})
-                if not result["passed"]:
-                    raise ValueError(f"See {folder / 'scenario.json'}")
-                run["items"] = inspect_items(folder, name)
-            if args.service_actions:
-                print(f"Running {name} merchant and training dialogue", flush=True)
-                folder = root / "services"
-                manifest = root / "services.json"
+            def visit(label, scenario, inspect):
+                folder = root / label
+                manifest = root / (label + ".json")
                 before = digest(saves[0])
-                write_scenario(manifest, build_service_scenario(name), plugins)
+                write_scenario(manifest, scenario, plugins)
                 result = oblivion_compat.run_scenario(manifest, folder, {
                     **variables, "profile_dir": str(folder), "save": str(saves[0])})
                 if not result["passed"]:
                     raise ValueError(f"See {folder / 'scenario.json'}")
                 if digest(saves[0]) != before:
-                    raise ValueError("Service scenario changed the input quicksave")
-                run["services"] = inspect_services(folder, name)
+                    raise ValueError(f"{label} scenario changed the input quicksave")
+                run[label] = inspect(folder, name)
+
+            if args.item_actions:
+                print(f"Running {name} inventory reading and maintenance", flush=True)
+                visit("items", build_item_scenario(name), inspect_items)
+                if (index := tome_index(plugins)) is not None:
+                    print(f"Running {name} spell tome dialogue and reload", flush=True)
+                    visit("tomes", build_tome_scenario(name, index), inspect_tomes)
+            if args.service_actions:
+                print(f"Running {name} merchant and training dialogue", flush=True)
+                visit("services", build_service_scenario(name), inspect_services)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)
