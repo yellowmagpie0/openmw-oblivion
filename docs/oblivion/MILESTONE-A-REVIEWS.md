@@ -168,3 +168,16 @@ casters selected. 10 family observations, 33 unknown. M11 fingerprint agrees.
 777 KF stems, 775 in actor catalogs, seven linked observations or focused
 checks, 770 unknown. 25 Python tests passed. Seven families measured, three
 left. Stop here. Next A4-08, placements and activation.
+
+### A4-08 · activatable objects and non-quest encounters
+
+Offline from `c372027bd4`. `placement-all-01` failed on cyclic nesting.
+Independent LVLO walk identified the single self-link. The probe now reports
+that specific exception per level. All four filtered tests passed in
+`placement-all-02` with identical magic and creature results. The first
+placement join also exposed an eight-byte LVLO silently discarded by the
+runtime. 28 Python checks passed including this layout. `a4-08` reconciles
+1,045,749 placements and 14,915 placed bases. 25 types including unplaced
+SGST, five partial, 16 registered and four scene types. 10 linked observations,
+11 related, four unknown. 1,244 rejected leveled placements, 258 with script
+risks. Eight families measured, two left. Stop here. Next A4-09, M19 states.

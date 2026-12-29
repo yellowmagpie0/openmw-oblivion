@@ -1,0 +1,15 @@
+features	implementation	priority	next	evidence	reference	note
+ACTI	partial	P1	F7	campaign	THIEVES-GUILD-PLAYTHROUGH.md#the-library-switch-and-reading-chair	Switch 06452E opened 188F0E. Default increments activation_count and can play a sound. Check named defaults, missing commands and trigger-only scripts separately.
+FURN	registered	P2	F1	campaign	THIEVES-GUILD-PLAYTHROUGH.md#the-library-switch-and-reading-chair	Reading chair 1778BC ran OnActivate and seated Bendu. Verify beds, prison and interruption separately.
+NPC_	registered	P2	F2	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#pinaruss-escort	Pinarus greeting and package change. Check sleeping, crime, feeding and corpse branches.
+CREA	registered	P2	F6	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Mount and dismount observed. Check hostile, speech and corpse alternatives.
+LVLC	partial	P1	F8	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#the-knights-of-order-ambush	Three Knights resumed combat after reload. Placed wilderness, road, bandit camp and herd list failures in bases.tsv.
+CONT	partial	P1	F5	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the-start-of-retaking-the-fringe	Scripted interior reset supports flagged containers. Elapsed natural reset not established.
+DOOR	partial	P1	D6	observed	M13-ITEMS-INVENTORY-ECONOMY.md#automated-and-end-to-end-verification	Imperial Prison keyed transition. ForceCloseOblivionGate missing on gate scripts. Check after crisis.
+FLOR	partial	P2	F5	observed	M19-UI-EVIDENCE.md#quest-selection-horse-travel-and-lock-controls	Nirnroot harvested. Check ordinary flora regeneration and changing season.
+KEYM	registered	P2	F8	observed	M13-ITEMS-INVENTORY-ECONOMY.md#automated-and-end-to-end-verification	Imperial Prison key looted and used. Check taking a loose placed key.
+ALCH AMMO APPA ARMO CLOT INGR LIGH MISC SGST SLGM WEAP	registered	P2	F8	related	M13-ITEMS-INVENTORY-ECONOMY.md#item-and-operation-matrix	Market and tutorial transfer matrix. Loose pickup by type and ownership still need direct checks. SGST has no static placements.
+BOOK	registered	P2	F8	campaign	THIEVES-GUILD-PLAYTHROUGH.md#taking-the-elder-scroll	Check ordinary reading and taking, no-take and scroll exceptions separately from the scripted heist.
+STAT TREE	scene	P3	G5	unknown	-	Scenery. No ordinary activation expected. Map markers and scripted changes use other systems.
+SOUN	scene	P2	G6	unknown	-	Ambient emitter with no ordinary activation expected. Verify positional playback.
+SBSP	scene	P3	G3	unknown	-	No native store found. Verify actual visual or spatial role before excluding.

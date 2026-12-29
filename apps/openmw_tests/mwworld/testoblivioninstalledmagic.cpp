@@ -8,6 +8,7 @@
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadench.hpp>
 #include <components/esm4/loadingr.hpp>
+#include <components/esm4/loadlvlc.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadsgst.hpp>
@@ -24,6 +25,7 @@
 #include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
+#include <games/oblivion/world/oblivionlevelled.hpp>
 
 #include <gtest/gtest.h>
 
@@ -36,7 +38,9 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <vector>
 
@@ -205,7 +209,7 @@ namespace
     GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(InstalledOblivionResolvers);
     INSTANTIATE_TEST_SUITE_P(Official, InstalledOblivionResolvers, testing::ValuesIn(coverageData()));
 
-    TEST_P(InstalledOblivionResolvers, WinningMagicInputs)
+    TEST_P(InstalledOblivionResolvers, WinningInputs)
     {
         MWWorld::ESMStore store;
         std::map<std::string, int> indices;
@@ -339,5 +343,37 @@ namespace
         for (const auto& [key, result] : creatureResults)
             creatureInventory += key + '=' + result + ' ';
         RecordProperty("creature_inputs", creatureInventory);
+
+        // phases.cpp skips an enabled placement when this check fails. Inventory
+        // support independently of the random choice, including a valid empty draw.
+        std::map<std::string, std::string> placementResults;
+        const auto& lists = store.get<ESM4::LevelledCreature>();
+        for (const auto& list : lists)
+        {
+            if (list.mFlags & ESM4::Rec_Deleted)
+                continue;
+            const auto key = lists.findFormKey(ESM::RefId(list.mId));
+            ASSERT_TRUE(key);
+            std::string result;
+            for (const auto level : { 1, 5, 10, 20, 30, 50 })
+            {
+                try
+                {
+                    result += MWWorld::supportsOblivionLevelledPlacement(store, *key, level) ? 'Y' : 'N';
+                }
+                catch (const std::invalid_argument& error)
+                {
+                    if (std::string_view(error.what()) != "cyclic or excessive native leveled-list nesting")
+                        throw;
+                    result += 'C';
+                }
+            }
+            ASSERT_TRUE(placementResults.emplace(key->serialize(), result).second);
+        }
+        EXPECT_EQ(placementResults.size(), 701u);
+        std::string placementInventory;
+        for (const auto& [key, result] : placementResults)
+            placementInventory += key + '=' + result + ' ';
+        RecordProperty("placement_inputs", placementInventory);
     }
 }

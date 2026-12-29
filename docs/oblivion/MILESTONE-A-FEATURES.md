@@ -269,3 +269,67 @@ resource paths. It does not verify attacks, swimming, flight or poses.
   28 definitions). Only two direct placements use them, both Knights test
   actors. Registration and file presence do not establish track binding
   or visible motion. See `animation/idles.tsv` and `animation/kffz.tsv`.
+
+## Placement and activation
+
+Run after [the same resolver test](#magic-effects-and-delivery) including placement inputs.
+
+```sh
+python3 scripts/oblivion_activation_coverage.py --data "$DATA" --evidence "$OUT/magic-probe" --output "$OUT/activation-check"
+```
+
+`activation.tsv` covers every placement and the unplaced SGST pickup class.
+`bases.tsv` keeps all 22,766 bases of these types, including 7,851 without
+a direct placement. 1,041,835 REFR, 2,332 ACHR and 1,582 ACRE resolve to a
+base and CELL. 2,882 initially disabled and 13,032 with an enable parent
+remain included. 825,693 scenery or emitter references (STAT, TREE, SOUN,
+SBSP), 8,154 actor lists and 211,902 registered object placements. The latter
+include 25,554 fixed lights that return NullAction. Four lights are portable.
+`variants.tsv` separates those and furniture, beds, books, doors, flora,
+containers and actors. Registration alone cannot verify activation. The
+[M13 matrix](M13-ITEMS-INVENTORY-ECONOMY.md#item-and-operation-matrix)
+is related item evidence, with separate direct checks still due.
+
+* **F8 · missing encounters.** `encounters.tsv` keys 61,295 placements
+  in 5,343 cells independently of QUST. Includes all ACTI, CONT, FURN,
+  DOOR, LVLC, NPC_, CREA, other scripted bases and map markers. A cell key
+  identifies the containing record even if the EDID is blank or grid
+  coordinates repeat across worlds. Inclusion does not imply no quest uses
+  the encounter. Follow the limits column for the most serious spawn gap.
+  `world/phases.cpp` skips an enabled placement when
+  `supportsOblivionLevelledPlacement` returns false. The real store probe
+  checks each list at levels 1, 5, 10, 20, 30 and 50. It does not draw or
+  require an encounter when chance-none applies.
+
+| LVLC result at all six levels | Lists | Direct placements | First bounded check |
+| --- | ---: | ---: | --- |
+| Y, accepted pool | 675 | 6,910 | Reuse [Knights of Order](SHIVERING-ISLES-PLAYTHROUGH.md#the-knights-of-order-ambush). XLCM still ignored. |
+| N, entry counts of two or three | 2 | 16 | LL0Deer100 0343c9 at 0054c7 (3,36). Also LL0Horse100 0343ca. |
+| N, include rejected deer list | 21 | 1,181 | 1,099 wilderness and 82 road. FingerbowlCaveExterior (3,26), 089073 on LL1WildernessForest. One rejected choice prevents the entire draw. |
+| N, nested template differs | 2 | 47 | SweetwaterCamp (10,4), 0947cf and 0947ce. Child lists supply TNAM 094048 and parent has none. |
+| C, cyclic nesting exception | 1 | 0 | 079c90 points to itself. No other LVLC parent or script reference found. H9, leave unplaced. |
+
+The 1,244 rejected placements span 1,177 cells. 31 have enable parents,
+none are initially disabled. These are actual predicate rejections, not
+observed visits or 1,244 guaranteed missing actors. Also, loadlvlc.cpp
+reads and discards one eight-byte LVLO on unplaced TesKvatchCreature 027812
+without a skip callback. Keep it separate from the cycle and rejections.
+
+* **F5 · reset.** 11,883 of 18,488 container placements have the respawn
+  flag. [Xeddefen](SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the-start-of-retaking-the-fringe)
+  proves a queued ResetInterior for flagged stock. `applyInteriorReset`
+  requires that queue. `CellStore::respawn` operates on TES3 lists.
+  No equivalent general elapsed TES4 reset found for stock, harvested
+  flora, actors or repeatable traps. Check one looted container alongside
+  persistent storage, and revisit after the reset interval. Retain distinct
+  scripted replacements and gate resets. 117 placed PitcherPlants lack
+  PFIG and follow the empty branch. No missing ingredient inferred.
+* **F7 · interaction.** 14,434 placements have an attached base script.
+  All script IDs resolve. 5,525 have OnActivate, 5,081 a trigger event and
+  3,664 OnReset. Counts overlap. 258 have a missing host command somewhere
+  in their script, including 97 gates with ForceCloseOblivionGate (D6).
+  No execution or specific event implied. Of 13,389 ACTI, 4,318 have
+  OnActivate, 4,121 other trigger scripts, 225 named and 4,725 unnamed
+  defaults. Default activation itself records a counter and may play
+  a sound. Check 0545bd (Gatekeeper bones) for alternative triggers before
+  treating any named default as a failed interaction.

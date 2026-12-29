@@ -158,3 +158,32 @@ class CreatureCoverage(unittest.TestCase):
         self.assertEqual(weapon_sound('child', data), 'weapon')
         data['child']['sound_base'] = 'child'
         self.assertEqual(weapon_sound('child', data), 'unresolved')
+
+
+class ActivationCoverage(unittest.TestCase):
+    def test_defaults_and_marker_precedence(self):
+        from oblivion_activation_coverage import variant
+        self.assertEqual(variant('ACTI', [], {'ontrigger', 'onactivate'}), 'activate')
+        self.assertEqual(variant('ACTI', [dict(name='FULL', payload=b'Test')], set()), 'named-default')
+        self.assertEqual(variant('FURN', [dict(name='MNAM', payload=(3 << 30).to_bytes(4, 'little'))], set()), 'bed')
+        self.assertEqual(variant('FURN', [dict(name='MNAM', payload=bytes(4))], set()), 'null')
+        self.assertEqual(variant('LIGH', [dict(name='DATA', payload=bytes(12) + b'\2\0\0\0')], set()), 'carry')
+
+    def test_rejection_and_nesting_diagnostics(self):
+        from oblivion_activation_coverage import list_limits, rejected_levels
+        self.assertEqual(rejected_levels('YNNYYC'), '5 10 50')
+        with self.assertRaisesRegex(ValueError, 'results'):
+            rejected_levels('YYY')
+        root = dict(level_mask='NNNNNN', multiple=0, nested='deer', template='null')
+        deer = dict(root, nested='-', multiple=2, script='null')
+        self.assertEqual(list_limits(root, {'deer': deer}), 'unsupported-child')
+        self.assertEqual(list_limits(deer, {}), 'entry-count')
+        child = dict(deer, template='actor', level_mask='YYYYYY')
+        self.assertEqual(list_limits(root, {'deer': child}), 'nested-template')
+
+    def test_short_list_entry_is_retained_as_discarded(self):
+        from oblivion_activation_coverage import list_choices
+        fields = [dict(name='LVLO', payload=bytes(n)) for n in (8, 12)]
+        self.assertEqual(list_choices(fields), ([bytes(12)], 1))
+        with self.assertRaisesRegex(ValueError, 'LVLC'):
+            list_choices([dict(name='LVLO', payload=bytes(10))])
