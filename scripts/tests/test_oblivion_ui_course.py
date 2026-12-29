@@ -518,6 +518,21 @@ player.position = vec(92,3714,-259)
 assert(ui.ratGoal(14, waiting, 207).y == waiting.position.y)
 player.position = vec(-118,3900,-258)
 assert(ui.ratGoal(14, southRat, 358).y == southRat.position.y)
+-- A stationary patrol can wait between the east wall and the column.
+-- Cross south of the chest instead of trying to squeeze between them.
+local eastRat = {position=vec(116,4056,-249)}
+player.position = vec(-160,3278,-258)
+local west = ui.ratGoal(14, eastRat, 826)
+assert(west.x < -65 and west.y > 3665 and west.y < 3800)
+for _, p in ipairs({vec(-152,3702,-258), vec(-50,3746,-258), vec(77,3782,-257)}) do
+    player.position = p
+    local cross = ui.ratGoal(14, eastRat, (p - eastRat.position):length())
+    assert(cross.x > 100 and cross.y > 3665 and cross.y < 3830)
+end
+player.position = vec(134,3782,-259)
+assert(ui.ratGoal(14, eastRat, 275).y == eastRat.position.y)
+player.position = vec(121,3974,-250)
+assert(ui.ratGoal(14, eastRat, 82).x == eastRat.position.x)
 local start = vec(-300, 3430, -258)
 player.position = vec(-42, 4207, -256)
 local opening = ui.westApproach(1, start)

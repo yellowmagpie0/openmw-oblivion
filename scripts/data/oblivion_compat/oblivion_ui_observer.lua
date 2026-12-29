@@ -257,6 +257,14 @@ function ui.ratGoal(segment, rat, distance)
             elseif r.y < 3620 and p.x < 70 and p.y < 3800 then
                 goal = vec(132, 3720, p.z + 100)
             end
+        elseif r.x > 70 and r.y >= 3800 and r.y <= 4130 and p.y < 4020 and distance > 125 then
+            -- A rat in the east alcove can stay behind the chest. Pass
+            -- the timber post first and approach up the east wall.
+            if p.y < 3665 and p.x < -65 then
+                goal = vec(-119, 3730, p.z + 100)
+            elseif p.x < 110 then
+                goal = vec(153, 3750, p.z + 100)
+            end
         elseif r.y > 3910 and p.y < 3910 and distance > 230 then
             goal = vec(-150, 3960, p.z + 100)
         elseif r.y > 4130 and r.x > -90 and distance > 145 then
