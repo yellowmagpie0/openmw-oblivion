@@ -40,7 +40,8 @@ namespace Oblivion
 
     namespace
     {
-        bool nativeItemAllowed(const ItemStack& stack, ESM4::PickpocketDirection direction, bool drawn = false)
+        ESM4::PickpocketItemDecision nativeItemDecision(
+            const ItemStack& stack, ESM4::PickpocketDirection direction, bool drawn = false)
         {
             const auto& item = stack.mBase;
             const auto& store = *MWBase::Environment::get().getESMStore();
@@ -51,7 +52,7 @@ namespace Oblivion
                 && !(clothing && ((clothing->mClothingFlags >> 16) & ESM4::Armor::TES4_NonPlayable));
             return ESM4::pickpocketItemDecision({ direction, playable, stack.mType == ItemStack::Type_Equipped,
                 item.getCellRef().getNativeBoundSource().has_value(), bool(stack.mFlags & ItemStack::Flag_Quest),
-                drawn, item.getClass().getWeight(item) }) == ESM4::PickpocketItemDecision::Allowed;
+                drawn, item.getClass().getWeight(item) });
         }
 
         class Pockets final : public ProxyItemModel
@@ -95,7 +96,7 @@ namespace Oblivion
                 {
                     const ItemStack& item = mSourceModel->getItem(static_cast<ModelIndex>(i));
 
-                    if (nativeItemAllowed(item, ESM4::PickpocketDirection::Take))
+                    if (nativeItemDecision(item, ESM4::PickpocketDirection::Take) == ESM4::PickpocketItemDecision::Allowed)
                         mItems.push_back(item);
                 }
             }
@@ -109,7 +110,15 @@ namespace Oblivion
                 const ItemStack stack(item, this, count);
                 const bool drawn = player.getClass().getCreatureStats(player).getDrawState() == MWMechanics::DrawState::Weapon
                     && weapon != inventory.end() && *weapon == item;
-                return nativeItemAllowed(stack, ESM4::PickpocketDirection::Place, drawn);
+                const auto result = nativeItemDecision(stack, ESM4::PickpocketDirection::Place, drawn);
+                if (result == ESM4::PickpocketItemDecision::PositiveWeight)
+                {
+                    const auto windows = MWBase::Environment::get().getWindowManager();
+                    const auto message = windows->getGameSettingString("Interface:PickpocketPlacement", {});
+                    if (!message.empty())
+                        windows->interactiveMessageBox(message, { "#{sOK}" }, true, 0);
+                }
+                return result == ESM4::PickpocketItemDecision::Allowed;
             }
 
             void onClose() override

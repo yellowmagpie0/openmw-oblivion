@@ -121,6 +121,10 @@ namespace Oblivion
             };
             const auto question = words.book(0x243fb, "Do you want to");
             const auto wait = Ui::textSetting(words.mStore, "sNoWaitUnderWater");
+            add("Interface:PickpocketPlacement", { words.book(0x24535, "You cannot"),
+                words.hint(0x18ad26, "place"), words.hint(0xcad14, "items"), words.hint(0x5259f, "in a"),
+                words.book(0x7f3e7, "container"), Ui::recordWord(wait, "while"),
+                words.book(0x982ef, "pickpocketing") }, true);
             // The PC master only ships the unequip suffix. Preserve the
             // installed wording and substitute the verb from a book when
             // both the original word and the replacement are available.
