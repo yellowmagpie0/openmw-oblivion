@@ -387,6 +387,22 @@ namespace Oblivion
                 verb.remove_prefix(dot + 1);
             }
             using Misc::StringUtils::ciEqual;
+            if (prefix.empty() && ciEqual(verb, "Show"))
+            {
+                // A selected reference does not shadow a global. Leave
+                // member access and compound expressions to the console.
+                std::string name, extra;
+                if (!(input >> std::quoted(name)) || (input >> extra))
+                    return std::nullopt;
+                auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+                const auto key = world.getStore().findEsm4FormKey(name);
+                if (!key || !world.getStore().search<ESM4::GlobalVariable>(*key))
+                    return std::nullopt;
+                auto* host = MWWorld::scriptHost(world);
+                if (!host)
+                    throw std::runtime_error("No active script runtime");
+                return std::format("Value = {:.4f}", ObScript::asNumber(host->resolveName(name, {})));
+            }
             const auto command = std::ranges::find_if(sCommands, [&](const auto& c) {
                 return ciEqual(c.mName, verb) || (!c.mAlias.empty() && ciEqual(c.mAlias, verb));
             });
