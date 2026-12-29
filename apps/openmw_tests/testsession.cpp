@@ -83,7 +83,12 @@ TEST(GameSession, MenuAssetsFollowLoadedContent)
         EXPECT_FALSE(assets->mPauseOverChoice(mode, 1));
         EXPECT_FALSE(assets->mPauseOverChoice(mode, 4));
     }
-    for (const auto mode : { MWGui::GM_None, MWGui::GM_MainMenu, MWGui::GM_Barter })
+    // World prompts include the prison bed and the sleeping actor's
+    // Feed/Talk or Feed/Pickpocket prompt. A notice has only one button.
+    EXPECT_TRUE(assets->mPauseOverChoice(MWGui::GM_None, 2));
+    EXPECT_FALSE(assets->mPauseOverChoice(MWGui::GM_None, 1));
+    EXPECT_FALSE(assets->mPauseOverChoice(MWGui::GM_None, 3));
+    for (const auto mode : { MWGui::GM_MainMenu, MWGui::GM_Barter })
         EXPECT_FALSE(assets->mPauseOverChoice(mode, 2));
 }
 
