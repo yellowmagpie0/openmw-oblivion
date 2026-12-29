@@ -2818,7 +2818,11 @@ def _check_prison_apparel(crop):
 def _save_notice_ink(crop, name):
     # The first autosave request and the journal update arrive together.
     # Check the far end of the label so "Save" alone cannot pass.
-    region = crop(name, (167, 40, 265, 76))
+    return _hud_notice_ink(crop, name, 167, 265)
+
+
+def _hud_notice_ink(crop, name, start, end):
+    region = crop(name, (start, 40, end, 76))
     pixels = region.load()
     ink = 0
     for y in range(region.height):
@@ -4137,12 +4141,22 @@ def check_castle_save(state):
         raise ValueError("Travel to the castle must leave the horse outside")
 
 
+def _check_trip_notice(crop, stabled):
+    # The notice about the horse extends well past the autosave label.
+    # Check both halves on arrival, before the shorter message replaces it.
+    head = _save_notice_ink(crop, "arrival")
+    tail = _hud_notice_ink(crop, "arrival", 406, 645)
+    if head < .04 or (tail >= .04) != stabled:
+        raise ValueError(f"Wrong mounted travel notice ({head:.3f}, {tail:.3f})")
+    return [round(head, 3), round(tail, 3)]
+
+
 def inspect_castle(folder: Path, profile: str) -> dict:
     for slot in ("Autosave", "Quicksave"):
         save, = (folder / "user/saves").glob(f"*/{slot}.omwsave")
         check_castle_save(load_save(save))
     crop = _screen_crop(folder, profile)
-    return {"pause": _check_modal_pause(crop, "question")}
+    return {"pause": _check_modal_pause(crop, "question"), "notice": _check_trip_notice(crop, True)}
 
 
 def check_stables_save(state):
@@ -4170,7 +4184,8 @@ def inspect_stables(folder: Path, profile: str) -> dict:
     change = _difference(crop("disabled", option, True), crop("enabled", option, True))
     if change < 2:
         raise ValueError(f"Save on Travel display did not change ({change:.2f})")
-    return {"pause": _check_modal_pause(crop, "question"), "reload": round(mane, 2), "option": round(change, 2)}
+    return {"pause": _check_modal_pause(crop, "question"), "reload": round(mane, 2), "option": round(change, 2),
+            "notice": _check_trip_notice(crop, False)}
 
 
 def check_harvest_save(state, journal):

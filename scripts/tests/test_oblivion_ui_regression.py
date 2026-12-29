@@ -420,6 +420,14 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ui.check_castle_save(state)
 
+    def test_horse_notice_distinguishes_city_and_rural_destinations(self):
+        for city in (True, False):
+            with mock.patch.object(ui, "_hud_notice_ink", side_effect=[.12, .10 if city else .01]):
+                ui._check_trip_notice(None, city)
+            for head, tail in ((0, .10), (.12, .01 if city else .10)):
+                with mock.patch.object(ui, "_hud_notice_ink", side_effect=[head, tail]), self.assertRaises(ValueError):
+                    ui._check_trip_notice(None, city)
+
     def test_castle_click_follows_the_left_hand_map_and_preserves_the_travel_prompt(self):
         for profile, (w, h, _) in ui.PROFILES.items():
             actions = ui.build_castle_scenario(profile)["actions"]
