@@ -262,4 +262,24 @@ content:oblivion.esm:03d7b0	ArenaICGrandChampion	helper	Champion fight controlle
 content:oblivion.esm:03e8ff	GenericDremora	helper	Dremora dialogue pool, 36 INFO no stages	unknown			Hostility and disguise conditions	F1
 content:oblivion.esm:03e933	MS40	playable	Count's vampire cure	unknown			Ingredient and blood handoff, both doses, Countess and cure persistence	E7
 content:oblivion.esm:03fd3f	TGDirections	playable	Five optional journal directions to fences	unknown			All five referrals against rank and active markers	D6
+content:oblivion.esm:042b9c	SE39	playable	Disrupt the ordered house	unknown			Help or betray Ahjazda's rival, 200/210/220 and reward	D4
+content:oblivion.esm:04340c	SE38	playable	Collect and exhibit oddities	unknown			Every unique item, duplicates, curator death and 190/200	D4
+content:oblivion.esm:044c44	SE35	playable	Deal with a thief	unknown			Pearls or kill Brithaur, payment	D4
+content:oblivion.esm:0452ea	SE37	playable	Collect animal specimens	unknown			Calm or kill specimens, collector survival and 200/210	D4
+content:oblivion.esm:045764	SECrime	helper	Isles crime dialogue and script, 40 INFO no stages	unknown			Realm-specific penalties and ruler immunity	F3
+content:oblivion.esm:04594c	SE04Fin	helper	Post-Addiction controller with no journal	unknown			Felldew after chalice	D4
+content:oblivion.esm:046f66	SE09Misc	helper	Experiment scene dialogue pool, 44 INFO no stages	unknown			Experiment sequence and interruptions	D4
+content:oblivion.esm:0474ec	FGInterimConversation	helper	Guild tracking script and ten INFO no stages	unknown			Responses between contracts	D6
+content:oblivion.esm:049969	NQDImperialCity	helper	City ambient script with 523 INFO no stages	unknown			District variation after crisis	F1
+content:oblivion.esm:04a755	SE04Shell	playable	Court assignments wrapper	progress	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Both court quests and wrapper reached 200	Confirm flagged 210 separately from shared 200	D4
+content:oblivion.esm:04bd1e	SE14Rez	helper	Protection script without stages or dialogue	unknown			On-death rescue, cooldown and reactivation	D4
+content:oblivion.esm:04ce4c	DarkVamp	playable	Vicente vampire offer	progress	DARK-BROTHERHOOD-PLAYTHROUGH.md#the-assassinated-man	Decline started Darkness Eternal at 10	Accept or lose Vicente, 115/116 and infection	E7
+content:oblivion.esm:04ce5b	Horses	helper	Horse controller script and 63 INFO no stages	unknown			Purchase, theft, stable, death and reload	F6
+content:oblivion.esm:04e936	MS39	playable	Nirnroot collection and elixir	progress	M19-UI-EVIDENCE.md#title-options-confirmation-size-and-menu-transactions	Harvest, active quest 10, ingredient and statistic saved	Sinderion batches, delayed rewards and death	D1
+content:oblivion.esm:053d7c	E3	internal	Demo controller and staged sequence with no journal entries	unknown			Verify startup and callers before exclusion	D7
+content:oblivion.esm:05c0f1	DAGeneric	helper	Generic shrine conditions and dialogue, 59 INFO no stages	unknown			Underlevel and repeat visits	B5
+content:oblivion.esm:05daad	SEBed	helper	Isles rental pool, ten INFO no stages	unknown			Payment, bed access and expiry	F4
+content:oblivion.esm:05e2b6	SE08FIN	helper	Fringe aftermath pool, 17 INFO and stage 0	unknown			Post-siege survivors	D4
+content:oblivion.esm:05e2b7	SE11FIN	helper	Symbols aftermath pool, ten INFO and no journal	unknown			Court dialogue after staff	D4
+content:oblivion.esm:060952	SENQDGeneric	helper	Generic Isles dialogue pool, 292 INFO no stages	unknown			Realm and rank variation	F1
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
