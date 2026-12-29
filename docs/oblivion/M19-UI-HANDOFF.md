@@ -5,7 +5,7 @@ starts at a fresh launch. Use the movie and title menus, create a character,
 play through the prison and sewers, save outside, quit, restart and reload.
 The [sewer regression](SEWER-REGRESSION.md) has separate checkpoint evidence
 and [known gaps](SEWER-ESCAPE-HANDOFF.md). The voiced New to Continue
-course passed on pc55. Visual and interaction checks continue separately.
+course passed on pc63. Visual and interaction checks continue separately.
 
 ## Running and changing the menus
 
@@ -25,7 +25,8 @@ No to stay on the map. The question survives a trip to Pause.
 Escape or controller Start opens Pause over the current player page,
 shop, character choice or tutorial. Escape cancels an active text edit
 first. Backspace or controller B backs out of a book, service or item
-selector. Delete removes an ingredient or effect. In a quantity selector
+selector. Backspace also leaves a lock without an automatic attempt.
+Delete removes an ingredient or effect. In a quantity selector
 Backspace erases a typed digit first. Tab closes inventory and containers.
 
 On the Active Effects tab, focus a row to inspect the contributions
@@ -114,7 +115,8 @@ to the installed Data directory for archive-backed component tests.
   `--save-actions` to create, overwrite, delete and load numbered slots
   in a disposable profile, checking the feedback and previews. Add
   `--item-actions` to check long apparel names, read a carried book,
-  open repair and recharge, and verify Pause and return to inventory.
+  open repair and recharge, check protected quest items and the scripted
+  Amulet of Kings prompt, and verify Pause and return to inventory.
   With `--dlc-list` and Spell Tomes installed, it also declines a spell,
   learns it on the second attempt and checks the book after reload.
   Use `--magic-actions` to grant two powers and the Warrior ability to
@@ -170,27 +172,17 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 
 ## Current checkpoint
 
-The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
-menu sweeps and the exact test inventories. The pc61 base and DLC
-sweeps with separate service probes cover all 51 layouts at the three
-sizes. On pc63 the regular and sanitizer suites passed all 3,578 component
-and 2,612 engine tests including the repaired player fixture. All five
-Morrowind recordings passed. Follow the pc63 UI runs. Recheck scripted
-drinks on pc64. Consecutive HUD frames now hold the same slots. Compare
-the order of different durations from the same bottle with the original.
-Check use and removal of quest ammunition before and after a flag change.
+On pc63 `escape1358` passed all 67 voiced segments from New to an
+exterior save and the 182-action Continue check on a fresh launch.
+The [evidence archive](M19-UI-EVIDENCE.md) records both menu sweeps,
+the additional runs needed to cover the 51 layouts and the original
+game comparisons. On pc64 the regular C++ suites and all five Morrowind
+recordings passed. Follow its sanitizer and menu runs.
 
-`escape888` passed all 67 segments from New and the 172-action Continue
-check in a fresh process. It includes both patrol adjustments, the
-City Isle map, destination labels, travel prompts and a waypoint.
-`escape1175` reached the exterior with one assisted jump and failed
-the log check. `outside1225` passed the updated 182-action Continue
-check using a copy of that exterior save. On pc61 `escape1221`
-passed the whole first process. Its older Continue driver opened Pause
-at the travel question. `outside1271` passed the new 182-action route
-on a copy of that save. `escape1257` got past the ambush but circled
-an upper tunnel waypoint. Follow `escape1358` with shorter strides and
-the updated Continue driver. Repeat both menu sweeps after integration.
+The current work moves the less common services and advancement
+screens into the repeatable input suite. Check visible results,
+transactions and reloaded state at all three sizes. Recheck the
+equipment banners and the new clock ordering after integration.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The

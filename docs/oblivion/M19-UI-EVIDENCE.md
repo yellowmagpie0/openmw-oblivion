@@ -4,6 +4,44 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Voiced course, quest equipment and simultaneous effects
+
+* `escape1358/verification.json` passed on pc63 (`21863c5c09`, executable
+  SHA-256 beginning `61a0c33e7b49200a`). The input route with shorter
+  strides completed 7,237 actions in 67 segments with sound. Continue
+  completed 182 actions in a new process with the same appearance digest.
+  Earlier attempts and the separate exterior checks are recorded below.
+* The same binary passed `replay1290` (45 scenarios, 8,955 actions)
+  and `dlc1290` (51 scenarios, 9,303 actions, ten plugins). Each
+  exercised 37 layouts. `check1407.json` and `check1419.json` also
+  include three earlier runs each from `r1111` and `r1112`. Both
+  combined sets show all 51 layouts at every size with no diagnostics.
+* On pc64 (`4edb75d9a6`), `broad1370` matched the full inventories of
+  3,580 component and 2,620 engine tests with no failures or skips.
+  All 1,123 Python tests, the 13 boundary checks and the five Morrowind
+  recordings in `mwtests1370` passed.
+* The isolated original run `native1364` compared the title with
+  `replay1290/wide/continue/title`. The map moves and the executable
+  version is absent in OpenMW. The first quest offered Continue.
+  A subsequent quest also offered to change the active quest.
+  The original refused both a click and EquipItem on the protected
+  Arrow of Extrication, leaving Iron Arrows selected. Clearing the
+  flag enabled selection. Restoring it kept the arrow equipped until
+  the next click. Tab left the Amulet of Kings prompt open. The HUD
+  showed the unequip notice above it. The game exited normally and
+  the four protected files matched their pre-run hashes.
+* Development runs `r1427` and `r1434` checked the warning, GetEquipped,
+  removal, the flag change, the amulet prompt and its HUD notice.
+  `r1426` continued the class save from `r1416` and reached level 2
+  through a skill book, ten Alchemy gains and sleep in Chorrol.
+  `r1432` cancelled a lock with Backspace. Its subsequent underwater
+  sequence sent input during loading and failed.
+* In `native1364` wine put two drains to the right of Night-Eye.
+  Adding another drink extended the shared clock in place. Effects
+  within each source followed the school and name order of the magic
+  list. In `r1428`, after drinking Mead before wine and reloading, the
+  four clocks from right to left were three drains and Night-Eye.
+
 ## Drinks after resuming play and shared item labels
 
 * The pc63 sanitizer runs in `sanct1290` and `saneng1290` matched
