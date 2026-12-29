@@ -2,12 +2,20 @@
 
 #include <games/oblivion/rules/magicapplication.hpp>
 
+#include <optional>
+
+namespace ESM4
+{
+    struct Ingredient;
+}
+
 namespace MWWorld
 {
     class World;
     class ESMStore;
     class Ptr;
 
+    std::optional<ESM4::SpellEffect> foodEffect(const ESMStore& store, const ESM4::Ingredient& ingredient);
     std::vector<ESM4::SpellEffect> mixtureEffects(
         const ESMStore& store, const ESM::FormKey& source, bool poison, const ESMStore* incoming = nullptr);
     bool drinkMixture(World& world, const Ptr& item, const Ptr& actor, const ESM::FormKey& key);

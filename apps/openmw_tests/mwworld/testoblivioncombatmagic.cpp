@@ -810,6 +810,60 @@ TEST(OblivionCombatMagicStore, AreaFireRetainsEachRecipientsStrengthAndRemaining
     EXPECT_THROW(MWWorld::writeOblivionEnvironmentalFire(reference, fire), std::invalid_argument);
 }
 
+TEST(OblivionCombatMagicStore, EatingFoodAppliesOnlyTheFirstEffectAtTheSavedFoodDose)
+{
+    Fixture fixture;
+    constexpr auto fortify = ESM::fourCC("FOHE");
+    const auto data = bytes(0x01001c72u) + bytes(.14f) + bytes(8u) + bytes(5u) + bytes(-1)
+        + std::string(44, '\0');
+    const auto effect = [](unsigned code, unsigned av) {
+        return sub(ESM::fourCC("EFID"), bytes(code))
+            + sub(ESM::fourCC("EFIT"), bytes(code) + bytes(15u) + bytes(0u) + bytes(1u) + bytes(0u) + bytes(av));
+    };
+    fixture.load("oblivion.esm", {}, {
+        record(ESM4::REC_MGEF, 0x1877, sub(ESM::fourCC("EDID"), std::string("FOHE\0", 5))
+            + sub(ESM::fourCC("DATA"), data)),
+        record(ESM4::REC_INGR, 0x33686, sub(ESM::fourCC("ENIT"), bytes(2u) + bytes(0x403u))
+            + effect(fortify, 8) + effect(ESM::fourCC("DGFA"), 10)) });
+    const auto key = ESM::FormKey::content("oblivion.esm", 0x33686);
+    const auto* ingredient = fixture.mStore.search<ESM4::Ingredient>(key);
+    ASSERT_TRUE(ingredient);
+    const auto dose = MWWorld::foodEffect(fixture.mStore, *ingredient);
+    ASSERT_TRUE(dose);
+    EXPECT_EQ(dose->mMagnitude, 5);
+    EXPECT_EQ(dose->mDuration, 1);
+    EXPECT_EQ(ingredient->mEffects.front().mMagnitude, 15);
+
+    ESM4::RuntimeActorValues actor;
+    actor.mActor = ESM::FormKey::dynamic("player", 1);
+    actor.mOwner = ESM4::ActorValueOwner::Player;
+    ASSERT_TRUE(ESM4::applyTimedMagic(actor, key, ESM4::MagicOrigin::Ingredient, { &*dose, 1 }));
+    ASSERT_EQ(actor.mTimedMagic.size(), 1);
+    EXPECT_EQ(actor.mTimedMagic.front().mCode, fortify);
+    EXPECT_EQ(ESM4::activePotionCount(actor), 0);
+    ESM4::advanceTimedMagic(actor, .5f, false);
+    ASSERT_EQ(actor.mTimedMagic.size(), 1);
+    auto saved = actor.mTimedMagic.front();
+    EXPECT_NO_THROW(MWWorld::validatePlayerMagic(fixture.mStore, saved, nullptr));
+    saved.mMagnitude = 15;
+    EXPECT_THROW(MWWorld::validatePlayerMagic(fixture.mStore, saved, nullptr), std::invalid_argument);
+    saved.mMagnitude = 5;
+    saved.mCode = ESM::fourCC("DGFA");
+    EXPECT_THROW(MWWorld::validatePlayerMagic(fixture.mStore, saved, nullptr), std::invalid_argument);
+    ESM4::advanceTimedMagic(actor, .5f, false);
+    EXPECT_TRUE(actor.mTimedMagic.empty());
+
+    auto changed = *ingredient;
+    changed.mEffects.front().mRange = ESM4::SpellEffect::Touch;
+    EXPECT_FALSE(MWWorld::foodEffect(fixture.mStore, changed));
+    changed = *ingredient;
+    changed.mEnchantment.flags = 1;
+    EXPECT_FALSE(MWWorld::foodEffect(fixture.mStore, changed));
+    changed = *ingredient;
+    changed.mScriptId = ESM::FormId{ 0x900, 1 };
+    EXPECT_FALSE(MWWorld::foodEffect(fixture.mStore, changed));
+}
+
 TEST(OblivionMagicContent, IngredientUseAdmitsOnlyFirstRestoreFatigueAndRechecksWinningContent)
 {
     Fixture fixture;
