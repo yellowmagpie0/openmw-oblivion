@@ -22,6 +22,8 @@ namespace MWWorld
         const ESMStore& store, const ESM::FormKey& source, bool poison, const ESMStore* incoming = nullptr);
     bool drinkMixture(World& world, const Ptr& item, const Ptr& actor, const ESM::FormKey& key);
     bool isPlayerMagicFollower(const World& world, const Ptr& actor);
+    bool applyActorMagic(const ESMStore& store, ESM4::RuntimeActorValues& values, const ESM::FormKey& source,
+        ESM4::MagicOrigin origin, std::span<const ESM4::SpellEffect> effects, float strength);
     bool applyPlayerMagic(World& world, const Ptr& actor, const ESM::FormKey& source, ESM4::MagicOrigin origin,
         std::span<const ESM4::SpellEffect> effects, float strength = 1.f);
     void validatePlayerMagic(const ESMStore& store, const ESM4::TimedMagic& effect, const ESMStore* incoming);

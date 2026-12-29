@@ -170,7 +170,7 @@ namespace ESM4
             && effect.mMagnitude <= 65535 && effect.mDuration <= 65535;
     }
 
-    static bool matchesAppliedEffect(const TimedMagic& saved, const SpellEffect& effect)
+    bool matchesAppliedEffect(const TimedMagic& saved, const SpellEffect& effect)
     {
         if (saved.mCode != effect.mId || !supportsTimedMagic(effect))
             return false;
@@ -308,7 +308,8 @@ namespace ESM4
     }
 
     bool applyTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin,
-        std::span<const SpellEffect> effects, float strength)
+        std::span<const SpellEffect> effects, float strength,
+        const std::function<bool(const ESM::FormKey&)>& canDispel)
     {
         if (effects.empty() || !std::ranges::all_of(effects, supportsTimedMagic)
             || !std::isfinite(strength) || strength < 0.f)
@@ -335,7 +336,8 @@ namespace ESM4
                     continue;
                 case Action::Dispel:
                     remove(recipient, [&](const TimedMagic& effect) {
-                        return effect.mOrigin == MagicOrigin::Spell && effect.mMagnitude <= delta;
+                        return effect.mOrigin == MagicOrigin::Spell && effect.mMagnitude <= delta
+                            && (!canDispel || canDispel(effect.mSource));
                     });
                     continue;
                 case Action::CureDisease:

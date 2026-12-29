@@ -35,6 +35,7 @@
 #include <components/esm4/loadingr.hpp>
 #include <games/oblivion/ui/liveeffects.hpp>
 #include <games/oblivion/rules/magicapplication.hpp>
+#include <games/oblivion/world/magicitems.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm3/loadalch.hpp>
 #include "apps/openmw/mwclass/armor.hpp"
@@ -6566,6 +6567,17 @@ TEST(OblivionTutorialAction, ScriptedIngredientFinishAddsOneTimedHealthAbilityAf
     EXPECT_EQ(live().mTimedMagic.front().mSource, key(0xd11));
     EXPECT_EQ(live().mTimedMagic.front().mDuration, 1000);
     auto values = live();
+    auto saved = values.mTimedMagic.front();
+    EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, saved, nullptr));
+    ++saved.mDuration;
+    EXPECT_THROW(MWWorld::validatePlayerMagic(store, saved, nullptr), std::invalid_argument);
+    const ESM4::SpellEffect shield{ESM::fourCC("SHLD"), 5, 0, 15, 0, 0, {}};
+    const ESM4::SpellEffect dispel{ESM::fourCC("DSPL"), 20, 0, 0, 0, 0, {}};
+    ASSERT_TRUE(MWWorld::applyActorMagic(store, values, key(0xd15), ESM4::MagicOrigin::Spell, {&shield, 1}, 1));
+    ASSERT_EQ(values.mTimedMagic.size(), 2);
+    ASSERT_TRUE(MWWorld::applyActorMagic(store, values, key(0xd16), ESM4::MagicOrigin::Spell, {&dispel, 1}, 1));
+    ASSERT_EQ(values.mTimedMagic.size(), 1);
+    EXPECT_EQ(values.mTimedMagic.front().mSource, key(0xd11));
     EXPECT_FLOAT_EQ(ESM4::advanceTimedMagic(values, .5f, false), 5);
     ASSERT_TRUE(player.getClass().consume(item, player));
     scripts->update(1);

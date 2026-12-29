@@ -1514,7 +1514,7 @@ namespace MWWorld
                 touch = true;
         }
         // Equipment and summoned actors own their timers separately.
-        if (!self.empty() && !ESM4::applyTimedMagic(values, cast.mSpell, origin, self, power)
+        if (!self.empty() && !applyActorMagic(world.getStore(), values, cast.mSpell, origin, self, power)
             && !Game::updatePlayerBoundSpells(world, cast.mSpell, 0.0))
         {
             const auto summon = resolvePlayerSummon(world.getStore(), cast.mSpell);

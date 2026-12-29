@@ -3,6 +3,7 @@
 #include "timedmagic.hpp"
 
 #include <components/esm4/loadspel.hpp>
+#include <functional>
 #include <span>
 
 namespace ESM4
@@ -13,6 +14,7 @@ namespace ESM4
     // resource recomputation, death and attribution of damage to the player.
     bool supportsTimedMagic(const SpellEffect& effect);
     bool isAbsorbMagic(std::uint32_t code);
+    bool matchesAppliedEffect(const TimedMagic& saved, const SpellEffect& effect);
     bool matchesScrollEffect(const TimedMagic& saved, const SpellEffect& effect);
     bool matchesIngredientEffect(const TimedMagic& saved, const SpellEffect& dose);
     bool isInstantEquipmentDamage(const SpellEffect& effect);
@@ -23,7 +25,8 @@ namespace ESM4
     bool retreatsFromPlayerMagic(const RuntimeActorValues& recipient, bool undead, int level);
     bool commandedByPlayerMagic(const RuntimeActorValues& recipient, bool humanoid, int level);
     bool applyTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin,
-        std::span<const SpellEffect> effects, float strength = 1.f);
+        std::span<const SpellEffect> effects, float strength = 1.f,
+        const std::function<bool(const ESM::FormKey&)>& canDispel = {});
     float advanceTimedMagic(RuntimeActorValues& recipient, float seconds, bool dead);
     // Rest and travel bypass the actor life update. Leave potentially fatal
     // health debits for the next such update with its normal attribution.

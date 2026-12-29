@@ -194,6 +194,17 @@ namespace MWWorld
             *values, actor.getType() == ESM::REC_NPC_4, actor.getClass().getCreatureStats(actor).getLevel());
     }
 
+    bool applyActorMagic(const ESMStore& store, ESM4::RuntimeActorValues& values, const ESM::FormKey& source,
+        ESM4::MagicOrigin origin, std::span<const ESM4::SpellEffect> effects, float strength)
+    {
+        // Abilities and cast spells both use SPEL records. Look up the
+        // source type only when Dispel finds a candidate to remove.
+        return ESM4::applyTimedMagic(values, source, origin, effects, strength, [&](const ESM::FormKey& key) {
+            const auto* spell = store.search<ESM4::Spell>(key);
+            return !spell || !spell->mData || spell->mData->mType != ESM4::SpellData::Ability;
+        });
+    }
+
     bool applyPlayerMagic(World& world, const Ptr& actor, const ESM::FormKey& source, ESM4::MagicOrigin origin,
         std::span<const ESM4::SpellEffect> effects, float strength)
     {
@@ -207,7 +218,7 @@ namespace MWWorld
         if (!before || !life || life->mPhase != ESM4::ActorLifePhase::Alive)
             return false;
         auto candidate = *before;
-        if (!ESM4::applyTimedMagic(candidate, source, origin, effects, strength))
+        if (!applyActorMagic(world.getStore(), candidate, source, origin, effects, strength))
             return false;
         candidate.validate();
         if (player)
@@ -312,7 +323,19 @@ namespace MWWorld
         else if (effect.mOrigin == Origin::Spell)
         {
             if (const auto* spell = store.search<ESM4::Spell>(effect.mSource))
+            {
+                if (spell->mData && spell->mData->mType == ESM4::SpellData::Ability)
+                {
+                    if (!(spell->mFlags & ESM4::Rec_Deleted)
+                        && std::ranges::any_of(spell->mEffects, [&](const auto& line) {
+                            return line.mRange == ESM4::SpellEffect::Self && !line.mArea && line.mDuration
+                                && ESM4::matchesAppliedEffect(effect, line);
+                        }))
+                        return;
+                    throw std::invalid_argument("Saved timed ability no longer resolves: " + effect.mSource.serialize());
+                }
                 effects = spell->mEffects;
+            }
         }
         else if (effect.mOrigin == Origin::Ingredient)
         {
