@@ -453,6 +453,29 @@ TEST(OblivionCombatMagicStore, HudKeepsOneClockPerEffectAndAttributeUntilTheLast
     EXPECT_EQ(clocks[2].mActorValue, AV::Endurance);
 }
 
+TEST(OblivionCombatMagicStore, FirstSortedDoseDeterminesTheOrderOfMatchingDrainRows)
+{
+    using namespace Oblivion::Ui;
+    namespace AV = ESM4::AV;
+    std::vector<ActiveEffect> rows;
+    const auto add = [&](unsigned av, unsigned magnitude, const char* label) {
+        ESM4::SpellEffect effect{ ESM::fourCC("DRAT"), magnitude, 0, magnitude == 1 ? 60u : 120u, 0, av, {} };
+        addActiveEffect(rows, effect, 0, label, {}, {}, magnitude == 1 ? "A" : "B");
+    };
+    add(AV::Intelligence, 10, "Intelligence");
+    add(AV::Agility, 10, "Agility");
+    add(AV::Willpower, 1, "Willpower");
+    add(AV::Intelligence, 1, "Intelligence");
+    sortActiveEffects(rows);
+    ASSERT_EQ(rows.size(), 3u);
+    EXPECT_EQ(rows[0].mActorValue, AV::Willpower);
+    EXPECT_EQ(rows[1].mActorValue, AV::Intelligence);
+    EXPECT_EQ(rows[1].mTotal, 11u);
+    ASSERT_EQ(rows[1].mSources.size(), 2u);
+    EXPECT_EQ(rows[1].mSources.front().mText, "A (1)");
+    EXPECT_EQ(rows[2].mActorValue, AV::Agility);
+}
+
 TEST(OblivionCombatMagicStore, ActiveRowsUseSchoolAndEffectNameBeforeAttributeOrSource)
 {
     using namespace Oblivion::Ui;

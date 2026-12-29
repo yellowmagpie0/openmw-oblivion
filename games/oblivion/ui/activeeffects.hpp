@@ -76,6 +76,7 @@ namespace Oblivion::Ui
             key.insert(1, base);
         }
         auto at = std::ranges::upper_bound(row->mSources, key, {}, &ActiveSource::mKey);
+        const bool newFirst = !row->mSources.empty() && at == row->mSources.begin();
         auto& line = row->mSources.insert(at, { std::move(key), std::string(type) })->mText;
         // Stock scrolls can have an unnamed ENCH. Keep the source label
         // and separator without substituting the name of the scroll.
@@ -91,6 +92,11 @@ namespace Oblivion::Ui
             row->mTotal = row->mTotal.value_or(0) + effect.mMagnitude;
             line += " (" + std::to_string(effect.mMagnitude) + ")";
         }
+        // The stable row sort follows each row's first *sorted* source.
+        // A smaller dose can replace that source after other attributes
+        // from the same drink have already been inserted.
+        if (newFirst)
+            std::rotate(row, std::next(row), rows.end());
     }
 
     inline void sortActiveEffects(std::vector<ActiveEffect>& rows)
