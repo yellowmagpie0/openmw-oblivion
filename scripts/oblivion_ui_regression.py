@@ -1709,6 +1709,48 @@ def build_exploration_scenario(profile: str) -> dict:
     return run
 
 
+BOUNTY_LABEL = (44, 36, 465, 85)
+
+
+def build_arrest_scenario(profile: str) -> dict:
+    """Let a guard open the arrest dialogue, choose jail and read the confiscation tutorial."""
+    run, key, capture, pause = _inventory_session(profile, "arrest")
+    run.update(timeout_seconds=1120, sdl_input_timeout_seconds=180)
+    actions = run["actions"]
+    _controller_input(run, actions)
+    _supply_items(run, key, ("set GameHour to 12", "player.additem f 900", "player.additem a 5",
+                             "coc ChorrolCastleGreatHall"))
+    capture("hall", settle=4)
+    # Position a live guard so his greeting can run independently of
+    # the route his AI package takes through the castle.
+    _supply_items(run, key, ("player.setangle z 0", "28c83.moveto player 0 92 0",
+                             "28c83.setangle z 180", "player.setcrimegold 250"))
+    actions.append(_require_log(r"message text=Current Bounty: 250 buttons=0"))
+    capture("accused", "dialogmenu", settle=.5)
+    actions.append(_require_log(r"Native dialogue options ready: topics=3 services=0"))
+    capture("choices")
+    capture("reading", settle=4)
+    # Crime's result script requests ten seconds for the bounty.
+    # Wait for the text to leave while the choices are still open.
+    width, height, _ = PROFILES[profile]
+    left = -width / 2 / min(width / 1280, height / 960)
+    x1, y1, x2, y2 = BOUNTY_LABEL
+    capture("expired", settle=4, changed_from="reading", region=(left + x1, y1, left + x2, y2))
+    pause("expired")
+    key("Home")
+    key("Return")
+    capture("reply")
+    actions.append(_require_log(r"gotojail hours=48 evidence=content:oblivion\.esm:02b7b2"))
+    actions.append(_require_log(r"setstage quest=content:oblivion\.esm:01e723 stage=140\b"))
+    capture("learn", "questaddedmenu", settle=3)
+    key("Return")
+    capture("confined", changed_from="learn", region=(-300, 245, 300, 690), minimum=22)
+    key("F5")
+    actions.append(_require_log("'Quicksave' is saved"))
+    capture("jail", settle=2)
+    return run
+
+
 def build_harvest_scenario(profile: str) -> dict:
     """Harvest a placed Nirnroot and track Seeking Your Roots from its first notice."""
     run, key, capture, pause = _inventory_session(profile, "harvest")
@@ -3305,6 +3347,42 @@ def inspect_exploration(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_arrest_save(state):
+    base = "content:oblivion.esm:"
+    actor = state["player"]
+    arrest, = state["native_crime"]["arrests"]
+    sentence, = state["native_crime"]["jails"]
+    if (actor["cell"] != base + "02898e" or actor["actor_values"].get("pc_misc_stat.4") != 250
+            or arrest["authority"] != base + "028c83" or arrest["assessed_fine"] != 250
+            or not arrest["confiscation_committed"] or arrest["fine_committed"]
+            or not arrest["transition_committed"] or sentence["transaction"] != arrest["transaction"]
+            or sentence["remaining_hours"] != 48 or sentence["release_committed"]
+            or sentence["evidence"] != base + "02b7b2"):
+        raise ValueError("Expected a two-day sentence in Castle Chorrol")
+    chest, = (r for r in state["references"] if r["key"] == sentence["evidence"])
+    property_counts = {i["base"]: i["count"] for i in chest["inventory"]}
+    if (property_counts.get(base + "00000a") != 4 or property_counts.get(base + "00000f") != 900
+            or [(i["base"], i["count"]) for i in actor["inventory"]] != [(base + "00000a", 1)]):
+        raise ValueError("Expected one lockpick left and the rest of the property in evidence")
+    tutorial, = (q for q in state["quests"] if q["quest"] == TUTORIAL)
+    if tutorial["stage"] != 140 or 140 not in tutorial["completed_stages"]:
+        raise ValueError("Missing confiscation tutorial")
+
+
+def inspect_arrest(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_arrest_save(load_save(save))
+    crop = _screen_crop(folder, profile)
+    results = _check_modal_pause(crop, "expired")
+    for page in ("choices", "reading"):
+        label = crop(page, BOUNTY_LABEL)
+        delta = _difference(label, crop("expired", BOUNTY_LABEL))
+        if delta < 12 or _difference(label, crop("choices", BOUNTY_LABEL)) > 6:
+            raise ValueError(f"Missing or unstable bounty during {page} ({delta:.2f})")
+        results[page] = round(delta, 2)
+    return results
+
+
 def check_harvest_save(state, journal):
     base = "content:oblivion.esm:"
     plant, = (r for r in state["references"] if r["key"] == base + "06f1b8")
@@ -3894,6 +3972,8 @@ def main() -> int:
                         help="Make a class, read a skill book, sleep, level up and reload")
     parser.add_argument("--craft-actions", action="store_true",
                         help="Use a Sigil Stone, edit a spell, mix potions and enchant a weapon")
+    parser.add_argument("--crime-actions", action="store_true",
+                        help="Check the guard's timed bounty, arrest choices and confiscated inventory")
     parser.add_argument("--exploration-actions", action="store_true",
                         help="Pick a lock, dive, resurface and track a newly harvested Nirnroot quest")
     parser.add_argument("--character-editor", action="store_true",
@@ -3987,6 +4067,9 @@ def main() -> int:
                 visit("altar", build_altar_scenario(name), inspect_altar)
                 print(f"Running {name} alchemy and weapon enchanting", flush=True)
                 visit("workshop", build_workshop_scenario(name), inspect_workshop)
+            if args.crime_actions:
+                print(f"Running {name} guard dialogue and jail admission", flush=True)
+                visit("arrest", build_arrest_scenario(name), inspect_arrest)
             if args.exploration_actions:
                 print(f"Running {name} lockpicking and breath meter", flush=True)
                 visit("exploration", build_exploration_scenario(name), inspect_exploration)

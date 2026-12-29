@@ -12,6 +12,38 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_arrest_waits_for_the_bounty_to_expire_before_choosing_jail(self):
+        for profile in ui.PROFILES:
+            run = ui.build_arrest_scenario(profile)
+            ui.oblivion_compat.validate_scenario_manifest(run)
+            actions = run["actions"]
+            frames = {a["name"]: a for a in actions if a["type"] == "screenshot"}
+            self.assertEqual(frames["expired.png"]["wait_for_change"]["from"], "reading.png")
+            self.assertEqual(frames["paused-expired.png"]["wait_for_change"]["from"], "expired.png")
+            events = [a.get("value", a.get("name")) for a in actions if a["type"] in ("key", "screenshot")]
+            self.assertEqual(events[events.index("resumed-expired.png") + 1:],
+                             ["Home", "Return", "reply.png", "learn.png", "Return", "confined.png", "F5", "jail.png"])
+
+    def test_arrest_requires_jail_and_the_corresponding_property_transfer(self):
+        base = "content:oblivion.esm:"
+        pick = dict(base=base + "00000a", count=1)
+        gold = dict(base=base + "00000f", count=900)
+        player = dict(cell=base + "02898e", actor_values={"pc_misc_stat.4": 250}, inventory=[pick])
+        arrest = dict(authority=base + "028c83", transaction=1, assessed_fine=250, confiscation_committed=True,
+                      fine_committed=False, transition_committed=True)
+        jail = dict(evidence=base + "02b7b2", transaction=1, remaining_hours=48, release_committed=False)
+        chest = dict(key=jail["evidence"], inventory=[gold, dict(pick, count=4)])
+        crime = dict(arrests=[arrest], jails=[jail])
+        lesson = dict(quest=ui.TUTORIAL, completed_stages=[5, 10, 140], stage=140)
+        state = dict(player=player, native_crime=crime, references=[chest], quests=[lesson])
+        ui.check_arrest_save(state)
+        for change in (dict(quests=[dict(lesson, stage=10)]), dict(player=dict(player, inventory=[])),
+                       dict(references=[dict(chest, inventory=[gold])]),
+                       dict(native_crime=dict(crime, arrests=[dict(arrest, fine_committed=True)])),
+                       dict(native_crime=dict(crime, jails=[dict(jail, transaction=2)]))):
+            with self.assertRaises(ValueError):
+                ui.check_arrest_save({**state, **change})
+
     def test_bow_poison_is_declined_then_applied_before_saving_hotkeys(self):
         for profile in ui.PROFILES:
             run = ui.build_hotkey_scenario(profile)
