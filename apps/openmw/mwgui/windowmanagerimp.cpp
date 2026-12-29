@@ -927,7 +927,9 @@ namespace MWGui
         // Clear removes gameplay notices when returning to the title.
         // The title's Load page still needs short notices for deletion.
         const bool consoleOverlay = isConsoleMode() && mRuntime->mConsole->usesOverlay();
-        const bool hideMessages = mRuntime->mShowingBlockingModal || consoleOverlay
+        // The notice slot belongs to the HUD. A save notification may
+        // still be active when a load starts or a map trip changes cells.
+        const bool hideMessages = loading || mRuntime->mShowingBlockingModal || consoleOverlay
             || (containsMode(GM_MainMenu) && state == MWBase::StateManager::State_Ended);
         const bool coveredPage = mRuntime->mPlayerMenu && mRuntime->mPlayerMenu->isVisible()
             && (getMode() == GM_MainMenu || getMode() == GM_Book || getMode() == GM_Scroll)
@@ -2399,7 +2401,8 @@ namespace MWGui
     {
         mRuntime->mHudEnabled = show;
         updateVisible();
-        mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled);
+        if (!mMenuAssets)
+            mRuntime->mMessageBoxManager->setVisible(mRuntime->mHudEnabled);
         return mRuntime->mHudEnabled;
     }
 
