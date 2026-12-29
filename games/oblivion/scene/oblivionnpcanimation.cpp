@@ -1285,10 +1285,7 @@ namespace MWRender
             return true;
         if (!hasAnimation("dialoguestandingidle"))
             return false;
-        constexpr std::array standingGroups{ "idle", "onehandidle", "twohandidle", "handtohandidle",
-            "walkforward", "runforward", "walkback", "runback", "walkleft", "walkright" };
-        const auto lowerBody = getActiveGroup(BoneGroup_LowerBody);
-        if (std::find(standingGroups.begin(), standingGroups.end(), lowerBody) == standingGroups.end())
+        if (!Oblivion::canStandForDialogue(getActiveGroup(BoneGroup_LowerBody)))
             return false;
         play("dialoguestandingidle", MWMechanics::Priority_Dialogue, BlendMask_All, false, 1.f,
             "start", "stop", 0.f, std::numeric_limits<std::uint32_t>::max(), true);

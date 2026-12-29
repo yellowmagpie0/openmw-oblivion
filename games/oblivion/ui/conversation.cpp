@@ -14,12 +14,14 @@
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
 #include <components/debug/debuglog.hpp>
+#include <components/esm/position.hpp>
 #include <components/esm3/loadnpc.hpp>
 #include <components/esm4/loadnpc.hpp>
 
 #include <SDL_gamecontroller.h>
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 
 namespace Oblivion::Ui
@@ -55,20 +57,22 @@ namespace Oblivion::Ui
             float mRemaining = 0;
             bool mSpeaking = false;
             bool mVoiced = false;
-            std::optional<osg::Vec3f> mFramedPosition;
+            std::optional<ESM::Position> mFramedPosition;
 
             void frameSpeaker()
             {
                 const auto begin = dialogueRules().mBegin;
                 if (!begin)
                     return;
-                // A greeting can start during cell activation, before AI restores
-                // the speaker's final position. Follow placement, not facial motion.
-                const auto position = mPtr.getRefData().getPosition().asVec3();
-                if (mFramedPosition && (position - *mFramedPosition).length2() < 1.f)
+                // A greeting can interrupt a package before its final move
+                // or turn has reached the actor. The dialogue pose can also
+                // turn the speaker itself, so remember the resulting yaw.
+                const auto& position = mPtr.getRefData().getPosition();
+                if (mFramedPosition && (position.asVec3() - mFramedPosition->asVec3()).length2() < 1.f
+                    && std::abs(position.rot[2] - mFramedPosition->rot[2]) < .01f)
                     return;
                 begin(mPtr);
-                mFramedPosition = position;
+                mFramedPosition = mPtr.getRefData().getPosition();
             }
 
             static Manager& manager() { return *Environment::get().getDialogueManager(); }

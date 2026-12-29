@@ -3,12 +3,25 @@
 #include <apps/openmw/mwworld/scenerules.hpp>
 
 #include <algorithm>
+#include <array>
+#include <string_view>
 
 namespace Oblivion
 {
     const MWWorld::SceneRules& sceneRules();
     void configurePlayerRig(MWRender::Objects& objects);
     void configureObjects(MWRender::Objects& objects);
+
+    // A guard can open a greeting during a turn or a sideways step.
+    // Leave furniture, combat actions and scripted idles in their own poses.
+    constexpr bool canStandForDialogue(std::string_view group)
+    {
+        constexpr std::array standing{ "idle", "onehandidle", "twohandidle", "handtohandidle",
+            "staffidle", "bowidle", "turnleft", "turnright", "walkforward", "walkback", "walkleft",
+            "walkright", "runforward", "runback", "runleft", "runright" };
+        return std::find(standing.begin(), standing.end(), group) != standing.end();
+    }
+
     // Scripted greetings can place the speaker at the player's feet. Allow at least
     // the minimum portrait distance even when the actor is already facing us.
     constexpr float MinPortraitDistance = 38.f;
