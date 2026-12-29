@@ -50,6 +50,7 @@
 #include <components/esm4/loadskil.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
+#include <games/oblivion/mechanics/spellrules.hpp>
 #include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/world/oblivionspelloverrides.hpp>
 
@@ -2781,6 +2782,21 @@ namespace MWWorld
         if (supportsStartEffect(script))
             execute(program, player, player, sScriptEffectStart, player);
         return sIngredientSeconds;
+    }
+
+    std::optional<std::array<float, 3>> OblivionScriptManager::scriptedRestoration(const ESM4::Potion& potion) const
+    {
+        // The cure for vampirism restores resources and then starts a
+        // named script. Verify both parts before committing a single dose.
+        if ((potion.mFlags & ESM4::Rec_Deleted) || !potion.mScriptId.isZeroOrUnset() || potion.mEffects.size() < 2)
+            return {};
+        const auto& effect = potion.mEffects.back();
+        if (effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect || !effect.mDuration
+            || effect.mRange != ESM4::SpellEffect::Self || effect.mArea || effect.mMagnitude
+            || effect.mScriptEffect->mVisualEffect.value_or(0) || effect.mScriptEffect->mFlags.value_or(0)
+            || !supportsStartEffect(effect.mScriptEffect->mScript))
+            return {};
+        return SpellRules::resolveInstantRestoration(mStore, { potion.mEffects.begin(), potion.mEffects.end() - 1 });
     }
 
     bool OblivionScriptManager::consumeInstantScriptedPotion(
@@ -7275,6 +7291,10 @@ namespace MWWorld
                     effect = resolveOblivionHerdirTorture(*spell);
                 if (spell && actor && !timed->mCaster.isNull() && supportsFinishEffect(script))
                     effect = resolveOblivionXeddefenEmbraceScript(*spell);
+                if (!effect && saved.mContext == state.mPlayer.mReference && timed->mCaster.isNull())
+                    if (const auto* potion = mStore.search<ESM4::Potion>(timed->mSource);
+                        potion && scriptedRestoration(*potion))
+                        effect = &potion->mEffects.back();
                 if (actor && timed->mCaster == state.mPlayer.mReference && supportsStartFinishEffect(script))
                     if (const auto* enchantment = mStore.search<ESM4::Enchantment>(timed->mSource))
                         effect = resolveOblivionVoiceOfSheogorath(*enchantment);

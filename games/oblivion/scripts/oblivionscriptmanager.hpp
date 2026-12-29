@@ -5,6 +5,7 @@
 #include <games/oblivion/obscript/compiler.hpp>
 #include <games/oblivion/obscript/vm.hpp>
 
+#include <array>
 #include <filesystem>
 #include <functional>
 #include <iosfwd>
@@ -201,6 +202,7 @@ namespace MWWorld
         void dispatchScriptedWeaponPoison(const ESM::FormKey& poison, const Ptr& target, const Ptr& caster);
         bool isActorSpellRemoved(const ESM::FormKey& actor, const ESM::FormKey& spell) const;
         bool consumeInstantScriptedPotion(const Ptr& item, const Ptr& actor, const ESM4::Potion& potion);
+        std::optional<std::array<float, 3>> scriptedRestoration(const ESM4::Potion& potion) const;
         static constexpr double sIngredientSeconds = 1;
         bool canUseScriptedIngredient(const ESM::FormKey& source) const;
         double dispatchScriptedIngredient(const ESM::FormKey& source);

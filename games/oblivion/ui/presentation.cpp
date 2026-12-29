@@ -662,6 +662,8 @@ namespace Oblivion
                 };
                 if (const auto* ingredient = store.search<ESM4::Ingredient>(timer.mSource))
                     append(ingredient->mEffects, MWWorld::OblivionScriptManager::sIngredientSeconds);
+                else if (const auto* potion = store.search<ESM4::Potion>(timer.mSource))
+                    append(potion->mEffects);
                 else if (const auto* spell = store.search<ESM4::Spell>(timer.mSource))
                     append(spell->mEffects);
                 else if (const auto* enchantment = store.search<ESM4::Enchantment>(timer.mSource))

@@ -501,12 +501,21 @@ namespace MWWorld
         if (consumeOblivionPotionAttributes(gameWorld, item, actor)) return true;
         if (consumeOblivionPotionLight(gameWorld, item, actor, *potion)) return true;
         if (consumeOblivionSharedPotionEffect(gameWorld, item, actor, *potion)) return true;
-        if (scriptHost(gameWorld) && scriptHost(gameWorld)->consumeInstantScriptedPotion(item, actor, *potion))
+        auto* scripts = scriptHost(gameWorld);
+        if (scripts && scripts->consumeInstantScriptedPotion(item, actor, *potion))
             return true;
-        const auto amounts = resolveOblivionPotionRestoration(gameWorld.mStore, *potion);
+        const bool player = actor == gameWorld.getPlayerPtr();
+        auto amounts = resolveOblivionPotionRestoration(gameWorld.mStore, *potion);
+        const ESM4::SpellEffect* controller = nullptr;
+        if (!amounts && player && scripts && potionKey && gameWorld.getScriptsEnabled()
+            && item.getCellRef().getNativeScriptOwner().isNull())
+        {
+            amounts = scripts->scriptedRestoration(*potion);
+            if (amounts)
+                controller = &potion->mEffects.back();
+        }
         if (!amounts)
             return potionKey && drinkMixture(gameWorld, item, actor, *potionKey);
-        const bool player = actor == gameWorld.getPlayerPtr();
         const auto key = player ? ESM::FormKey::dynamic("player", 1) : actor.getCellRef().getFormKey();
         if (!MWMechanics::combatService(gameWorld)->findActorValues(key)) return false;
         auto debit = actor.getClass().getInventoryStore(actor).prepareItemRemoval(item, 1);
@@ -521,6 +530,8 @@ namespace MWWorld
         gameWorld.mWorldModel.registerPtr(item);
         if (!debit->commit())
             throw std::logic_error("Restoration potion changed during resource publication");
+        if (controller)
+            scripts->dispatchSelfEffect(*potionKey, *controller);
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notifyConsumed();
         return true;
