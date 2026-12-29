@@ -30,6 +30,9 @@ The console accepts a selected reference, a hexadecimal load-order ID
 or an explicit subject. Try `prid 1fc43` in the first cell, then
 `getav health`, `player.getav health` and `getstage MQ01`. Page Up and
 Page Down scroll the output. A failed selection clears the target.
+Use `getpcinfaction 24164` and `getamountsoldstolen` to check Thieves
+Guild membership and gold fenced. The latter counts the price paid
+for stolen goods, independently of how many items changed hands.
 
 Oblivion saves its bindings in `input_oblivion_v3.xml`. Keys, Mouse and
 Joystick mappings can be changed and reset separately. Existing
@@ -144,32 +147,26 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 ## Current checkpoint
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
-menu sweeps and the exact test inventories. The latest regular build,
-`pc57`, passed 3,570 component and 2,596 engine tests in both regular
-and sanitizer builds, plus the five Morrowind recordings. Its 27 base
-and 30 add-on scenarios passed. Earlier sweeps and separate service
-probes observed all 51 layouts on all three canvases.
-For the staged level-up check, use the Mages Guild
-basement bed (03FE23) as a member. Angalmo's bed (01C76A) should refuse
-sleep even for a member. Test both waiting and sleeping before joining.
+menu sweeps and the exact test inventories. The pc58 build passed
+3,573 component and 2,598 engine tests in both regular and sanitizer
+builds, plus the five Morrowind recordings. The pc57 sweeps and
+separate service probes cover all 51 layouts at the three sizes.
+Check the pc58 sweeps with the new Fire and Steel route separately.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
 City Isle map, destination labels, travel prompts and a waypoint.
-The pc56 controller and service runs passed at all three sizes.
-The pc56 Wait failure led to a ground-state fix. All six immediate
-add-on attempts refused Wait while airborne. The pc56 course stopped
-at the sewer bank after a pursuit. A replay of that save climbed out
-and reached the exterior. On pc57 a far patrol led the player into
-the rock wall in segment 33. The checkpoint retry followed it through
-the opening, returned and passed all 16 waypoints in segment 34.
-Check the new voiced run from New separately.
+The latest full run is `escape1084` on pc58. Follow it through the
+fresh-process reload. The preceding attempt cleared the cavern patrol
+but opened Pause over Baurus's dialogue. The fixed input passed the
+separate replay from segment 47 through the start of 53.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The
 confirmed haggle position carries between item and spell shops across
-reload within one session. The Fire and Steel replay now checks stock,
-payment, five lessons and the notice area. Angalmo bought and resold a
-player brew across saves. Check the integrated pc58 gates with the
-new merchant route, then repeat the crafted trade with a damaged and
-charged player enchantment.
+reload within one session. Angalmo bought and resold the player's brew,
+damaged enchanted weapon and constant-effect apparel across saves.
+For fencing, meet Ongar in Olav's Tap and Tack at 19:00. His chest
+is in a separate exterior cell. Check the name above the category tabs,
+owned stacks, fenced gold and buyback after a fresh launch. Repeat with
+long item names and inspect their line counts before integrating.

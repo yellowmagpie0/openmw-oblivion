@@ -4,6 +4,40 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Torch greeting and fencing
+
+* `escape1035` reached segment 49 from New. The old Escape input
+  opened Pause. In `escape1070` the observer confirmed the dialogue
+  was still open when Escape was pressed. `escape1075` used Backspace
+  in dialogue, required unpaused play and completed the quicksave.
+  This was a pc58 replay of 1,835 actions from the earlier save,
+  starting at segment 47 and ending on entry into 53. All 32 tests
+  in `path1075` passed.
+* `check1089.json` combines 33 logs from the earlier pc57 menu sweep
+  and the development runs `r1049` and `r1050`. Each canvas showed
+  all 51 installed layouts with no text or image diagnostics. Widescreen
+  pc58 plus the same service runs passed in `check1090.json`.
+  These checks alone cannot detect text extending over artwork.
+* Development probes used a guild save, staged goods, time and player
+  skills. `r1071` showed only the player's own sword at Angalmo's.
+  Ongar played ServiceRefusal 03D7FE for a nonmember. After joining
+  in `r1072`, the barter page was empty. These forced conversations
+  reached an actor in a different cell, invalidating the portrait
+  captures. `r1077` also encountered trespassing. The new console
+  commands passed 54 dialogue and console cases in `mini1074b`.
+* With the chest's cell unvisited the new assertion failed in
+  `mini1076a`. All 27 ownership tests passed in `mini1078c` after
+  resolving the chest in its physical cell. In `r1080` the staged
+  barter menu sold two stolen Iron Longswords for 14, and console
+  output showed fenced gold rising from 0 to 14. The name ran over
+  the tab strip. In `r1088`, after staging the visit and positioning
+  the player at the inn, Space opened dialogue. The portrait, service
+  buttons, shop, quantity, confirmation, sale response and return to the
+  HUD were captured at 4:3. The name fit on one line. `check1086.py`
+  read both saves. Each retained one unowned sword and 14 gold on the
+  player, 14 in the fenced amount counter and two swords owned by
+  035ECA in chest 00C3EB in cell 00452B.
+
 ## Condition and merchant prices
 
 * At `b69d81b32f` (pc58), `broad1041`, `saneng1041` and `sanct1041`
