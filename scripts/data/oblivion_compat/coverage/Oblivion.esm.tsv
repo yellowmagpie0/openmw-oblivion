@@ -161,5 +161,25 @@ content:oblivion.esm:02a69d	MQEndgame	helper	Post-crisis dialogue pool, nine INF
 content:oblivion.esm:02a86b	DispositionBlockers	helper	Ten disposition responses, no journal	unknown			Refusals at low disposition	F1
 content:oblivion.esm:02ab4a	MS21	playable	Umbacano statue collection	unknown			Ten sales, early death, 60/100 and subsequent jobs	D1
 content:oblivion.esm:02ae32	FGConversations	helper	Guild conversation script, 247 INFO no stages	unknown			Reactions across ranks and expulsion	D6
+content:oblivion.esm:02ae33	SleepingTalk	unknown	No attached script, linked INFO or stages	unknown			Check engine sleep interaction or unused record	F1
+content:oblivion.esm:02b19e	MS22	playable	High Fane carving retrieval	unknown			Claude Maric ambush, recover carving and open crown quest	D1
+content:oblivion.esm:02b46d	MarkNDeleteMe	internal	Explicit cleanup marker with one INFO, no stages, deletion bit clear	unknown			Verify topic unreachable	D7
+content:oblivion.esm:02b7eb	NQDGuard	helper	Guard dialogue script with 178 INFO no stages	unknown			Guard greetings by crime status	F3
+content:oblivion.esm:02b7ec	NQDChorrolNPC	helper	Chorrol actor dialogue, three INFO no stages	unknown			Local NPC greetings	F1
+content:oblivion.esm:02b7f0	NQDSkingradNPC	helper	Skingrad actor dialogue, three INFO no stages	unknown			Local NPC greetings	F1
+content:oblivion.esm:02b8db	MS16A	playable	Weatherleah reclamation	unknown			Twins and ogre clear order, two final entries	D1
+content:oblivion.esm:02ba46	MS16B	playable	Honorblade dispute	unknown			Fathis payment versus returning sword to castle, twins' reactions	D1
+content:oblivion.esm:02c81b	MS22Fin	helper	High Fane follow-up dialogue, 25 INFO no stages	unknown			Claude and Umbacano availability	D1
+content:oblivion.esm:02ca50	MS05	playable	Henantier dream trials	unknown			Trial losses, rescue and failure, 90/100/200	D1
+content:oblivion.esm:02cbc8	MG06Bruma	playable	Bruma recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#completing-the-recommendation	Night reveal and stage 100	Independent dispel versus prank	D6
+content:oblivion.esm:02cd10	MG00Join	playable	Guild enrollment through University	outcome	MAGES-GUILD-PLAYTHROUGH.md#university-admission-and-a-mages-staff	Seven recommendations and Apprentice at 100	Other recruiters and order, robe enchantment E3	D6
+content:oblivion.esm:02d154	FGD03Viranus	playable	Escort Viranus	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#the-masters-son	Shield delivered, blade awarded and Viranus home cold	Escort separation and recovery	D6
+content:oblivion.esm:02d28b	MG01Destruct	playable	Skingrad recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#skingrad-recommendation	Escorted Erthor, 100 and cold load	Send Erthor home alone	D6
+content:oblivion.esm:02d2de	MG00General	helper	Mages dialogue script, 196 INFO no stages	unknown			Rank and expulsion responses	D3
+content:oblivion.esm:02d32b	MG04Restore	playable	Anvil recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#anvil-recommendation	Caminalda defeated, battlemages survived, 100 cold	Battlemage loss and Caminalda spell behavior E3	D6
+content:oblivion.esm:02d410	MG02Alter	playable	Cheydinhal recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#cheydinhal-recommendation	Ring kept and gems handed over, 100 cold	Discard ring, earlier Falcar search	D6
+content:oblivion.esm:02d6f5	NQDKvatch	unknown	No linked INFO, attached script or stages in base	unknown			Verify disabled or external dialogue use	D7
+content:oblivion.esm:02d71a	FGD04Defector	playable	Replace Maglir after defection	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#more-unfinished-business	Ten Imp Gall, ring and 100 gold	Earlier cover-up and Maglir cooperation	D6
+content:oblivion.esm:02d71b	FGD05Oreyn	playable	Oreyn expedition	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#azani-blackheart	Ring transferred at 100, two assignments opened cold	Companion separation and return schedule	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
