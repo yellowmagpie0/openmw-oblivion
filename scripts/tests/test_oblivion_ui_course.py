@@ -470,6 +470,18 @@ assert(ui.rat(19, south, 0x159838) == south)
 rat.dead, south.dead = false, true
 assert(ui.rat(19, south, 0x159838) == south)
 rat = nil
+-- The rat usually seen later on the descent can pin the player
+-- against the pillar while the intended target waits to the south.
+player.position = vec(-2950,4143,-252)
+local beyond = {position=vec(-2993,3922,-235)}
+local attacker = {position=vec(-2980,4052,-249), isValid=function() return true end}
+actors[0x159838] = attacker
+assert(ui.rat(16, beyond, 0x38176) == attacker)
+attacker.dead = true
+assert(ui.rat(16, beyond, 0x38176) == beyond)
+attacker.dead, beyond.dead = false, true
+assert(ui.rat(16, beyond, 0x38176) == beyond)
+actors[0x159838] = nil
 -- Keep a clear shot even when the guard moves away from the ledge.
 player.position = vec(-1508,3992,-352)
 for _, p in ipairs({vec(-1395,3992,-248), vec(-1372,3976,-230)}) do

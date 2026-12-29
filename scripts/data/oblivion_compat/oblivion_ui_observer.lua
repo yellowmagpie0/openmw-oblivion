@@ -168,7 +168,8 @@ function ui.rat(segment, original, id)
         -- advancing, even when we had to fight the patrol first.
         return nearest({0x38818}, math.min(distance, 178)) or original
     elseif id == 0x38176 and not Actor.isDead(original) then
-        return nearest({0x38175, 0x38818}, math.min(distance, 198)) or original
+        -- The lower patrol can reach the upper pillar before the guard.
+        return nearest({0x38175, 0x38818, 0x159838}, math.min(distance, 198)) or original
     elseif id == 0x38171 then
         return nearest({0x38175}, Actor.isDead(original) and 485 or math.min(485, distance)) or original
     end
