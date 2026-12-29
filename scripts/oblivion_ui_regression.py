@@ -715,9 +715,11 @@ def build_staff_scenario(profile: str) -> dict:
     capture("ready")
 
     def cast(remaining):
-        actions.extend([{"type": "mouse_down"}, {"type": "sleep", "seconds": .32}, {"type": "mouse_up"},
+        # Input and the attack state are sampled on successive frames.
+        # Keep the button down through wind-up on slow software renderers.
+        actions.extend([{"type": "mouse_down"}, {"type": "sleep", "seconds": .7}, {"type": "mouse_up"},
                         _require_log(STAFF_RELEASE + str(remaining) + r"\b"),
-                        {"type": "sleep", "seconds": 1.15}])
+                        {"type": "sleep", "seconds": 2}])
 
     for shot in range(1, 8):
         cast(500 - 63 * shot)
@@ -3247,10 +3249,19 @@ def inspect_staff(folder: Path, profile: str) -> dict:
     check_staff_charge(load_save(save), (folder / "process.log").read_text(errors="replace"))
     crop = _screen_crop(folder, profile)
     notice = [round(_hud_notice_ink(crop, name, 50, 254, outlined=True), 3)
-              for name in ("last", "dry", "holding", "expired", "late")]
+              for name in ("last", "dry", "holding", "expired", "back", "late")]
     if notice[1] < .035 or max(notice[:1] + notice[2:]) >= .015:
-        raise ValueError(f"Expected one warning while holding attack without charge ({notice})")
-    return {"notice": notice, "pause": _check_modal_pause(crop, "selected")}
+        raise ValueError(f"Expected only the initial out-of-charge warning and no gem removal banner ({notice})")
+    # Hover the same staff before and after recharging. Only the charge
+    # and uses line should change within the tooltip.
+    footer = (815, 378, 1117, 412)
+    charge = _difference(crop("low", footer), crop("high", footer))
+    description = (804, 267, 1137, 357)
+    effects = _difference(crop("low", description), crop("high", description))
+    if charge < 3 or effects > 5:
+        raise ValueError(f"Unexpected staff tooltip change (charge {charge:.2f}, effects {effects:.2f})")
+    return {"notice": notice, "charge": round(charge, 2), "effects": round(effects, 2),
+            "pause": _check_modal_pause(crop, "selected")}
 
 
 def check_magic_save(state: dict) -> None:
