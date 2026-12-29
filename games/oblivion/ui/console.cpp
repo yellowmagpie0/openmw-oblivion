@@ -16,6 +16,7 @@
 #include <components/esm/formkey.hpp>
 #include <components/esm4/common.hpp>
 #include <components/esm4/loadfact.hpp>
+#include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/loadspel.hpp>
@@ -497,6 +498,28 @@ namespace Oblivion
             return std::format("{} >> {:.2f}", label, ObScript::asNumber(result));
         }
 
+        bool setGlobal(std::string_view name, std::variant<int, float> value)
+        {
+            auto& world = dynamic_cast<MWWorld::World&>(*MWBase::Environment::get().getWorld());
+            const auto key = world.getStore().findEsm4FormKey(name);
+            if (!key || !world.getStore().search<ESM4::GlobalVariable>(*key))
+                return false;
+            auto* host = MWWorld::scriptHost(world);
+            if (!host)
+                throw std::runtime_error("No active script runtime");
+            // storeExternal updates both the value read by quest scripts and
+            // the world projection used by subsequent console expressions.
+            if (const auto* number = std::get_if<float>(&value))
+            {
+                if (!std::isfinite(*number))
+                    throw std::runtime_error("Expected a finite global value");
+                host->storeExternal(name, double(*number), {});
+            }
+            else
+                host->storeExternal(name, std::int64_t(std::get<int>(value)), {});
+            return true;
+        }
+
         void report(const MWWorld::Ptr& ptr)
         {
             auto& environment = MWBase::Environment::get();
@@ -516,7 +539,7 @@ namespace Oblivion
         static constexpr MWGui::ConsoleRules rules{ "prid", resolve, report,
             [](MyGUI::Widget& parent) -> std::unique_ptr<MWGui::ConsoleOverlay> {
                 return std::make_unique<ConsoleOverlay>(parent);
-            }, execute };
+            }, execute, setGlobal };
         return rules;
     }
 }

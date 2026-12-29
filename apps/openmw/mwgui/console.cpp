@@ -52,16 +52,34 @@ namespace MWGui
     class ConsoleInterpreterContext : public MWScript::InterpreterContext
     {
         Console& mConsole;
+        const ConsoleRules* mRules;
 
     public:
-        ConsoleInterpreterContext(Console& console, MWWorld::Ptr reference);
+        ConsoleInterpreterContext(Console& console, MWWorld::Ptr reference, const ConsoleRules* rules);
 
         void report(const std::string& message) override;
+        void setGlobalShort(std::string_view name, int value) override
+        {
+            if (!mRules || !mRules->mSetGlobal || !mRules->mSetGlobal(name, value))
+                InterpreterContext::setGlobalShort(name, value);
+        }
+        void setGlobalLong(std::string_view name, int value) override
+        {
+            if (!mRules || !mRules->mSetGlobal || !mRules->mSetGlobal(name, value))
+                InterpreterContext::setGlobalLong(name, value);
+        }
+        void setGlobalFloat(std::string_view name, float value) override
+        {
+            if (!mRules || !mRules->mSetGlobal || !mRules->mSetGlobal(name, value))
+                InterpreterContext::setGlobalFloat(name, value);
+        }
     };
 
-    ConsoleInterpreterContext::ConsoleInterpreterContext(Console& console, MWWorld::Ptr reference)
+    ConsoleInterpreterContext::ConsoleInterpreterContext(
+        Console& console, MWWorld::Ptr reference, const ConsoleRules* rules)
         : MWScript::InterpreterContext(reference.isEmpty() ? nullptr : &reference.getRefData().getLocals(), reference)
         , mConsole(console)
+        , mRules(rules)
     {
     }
 
@@ -332,7 +350,7 @@ namespace MWGui
         {
             try
             {
-                ConsoleInterpreterContext interpreterContext(*this, mPtr);
+                ConsoleInterpreterContext interpreterContext(*this, mPtr, mRules);
                 Interpreter::Interpreter interpreter;
                 MWScript::installOpcodes(interpreter, mConsoleOnlyScripts);
                 const Interpreter::Program program = output.getProgram();
