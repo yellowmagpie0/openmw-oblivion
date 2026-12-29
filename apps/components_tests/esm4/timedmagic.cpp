@@ -283,6 +283,51 @@ namespace
         EXPECT_EQ(activePotionCount(mActor), 2);
     }
 
+    TEST_F(TimedApplications, PendingDrinksAndSurvivingEffectsUseDifferentSlots)
+    {
+        const auto mead = ESM::FormKey::content("oblivion.esm", 0x7fc0f);
+        const auto health = ESM::FormKey::content("oblivion.esm", 0x92ef);
+        const auto size = [&](const ESM::FormKey& source) -> std::size_t { return source == mead ? 3 : 1; };
+        const std::array<SpellEffect, 2> drains{ {
+            { ESM::fourCC("DRAT"), 1, 0, 60, 0, AV::Intelligence, {} },
+            { ESM::fourCC("DRAT"), 1, 0, 60, 0, AV::Willpower, {} },
+        } };
+        std::vector<ESM::FormKey> pending;
+        for (unsigned i = 1; i <= 4; ++i)
+        {
+            ASSERT_TRUE(applyTimedMagic(mActor, mead, MagicOrigin::Potion, drains));
+            pending.push_back(mead);
+            EXPECT_EQ(activePotionCount(mActor, { pending, {}, size }), i);
+        }
+        advanceTimedMagic(mActor, 1, false);
+        pending.clear();
+        EXPECT_EQ(activePotionCount(mActor, { pending, {}, size }), 3);
+        // A fifth, unrelated potion fills the last slot. A pending drink
+        // of the same type replaces that source in the active count.
+        pending.push_back(health);
+        EXPECT_EQ(activePotionCount(mActor, { pending, {}, size }), 4);
+        pending.front() = mead;
+        EXPECT_EQ(activePotionCount(mActor, { pending, {}, size }), 1);
+        pending.clear();
+        advanceTimedMagic(mActor, 59, false);
+        EXPECT_EQ(activePotionCount(mActor, { pending, {}, size }), 0);
+    }
+
+    TEST_F(TimedApplications, CountGroupsLegacySharedAndScriptEffectsByPotion)
+    {
+        const auto other = ESM::FormKey::dynamic("shared-item", 3);
+        const auto size = [](const ESM::FormKey&) -> std::size_t { return 3; };
+        mActor.mPotionAttributeEffects.push_back(
+            { mSource, 60, 0, { { AV::Intelligence, -1 }, { AV::Willpower, -1 } } });
+        mActor.mPotionLightEffects.push_back({ other, {}, 20, 60, 0 });
+        std::vector<ESM::FormKey> extra{ mSource, other };
+        EXPECT_EQ(activePotionCount(mActor, { {}, extra, size }), 2);
+        extra.push_back(mSource);
+        EXPECT_EQ(activePotionCount(mActor, { {}, extra, size }), 3);
+        const std::array pending{ mSource };
+        EXPECT_EQ(activePotionCount(mActor, { pending, extra, size }), 2);
+    }
+
     TEST_F(TimedApplications, MixtureAppliesAndExpiresEveryContributionOnce)
     {
         const std::array<SpellEffect, 3> effects{ {
