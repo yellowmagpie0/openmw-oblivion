@@ -827,6 +827,49 @@ def build_scripted_food_scenario(profile: str) -> dict:
     return run
 
 
+def build_potion_limit_scenario(profile: str) -> dict:
+    """Compare four single-effect drinks with four partially instant mixtures."""
+    run, key, capture, _ = _inventory_session(profile, "potion-limit")
+    _supply_items(run, key, ["player.additem 7fc0f 8", "player.additem 92ef 8"])
+    mead = profile != "standard"
+    key("F2", 1.5)
+    for _ in range(3):
+        key("Right")
+    key("Home" if mead else "End")
+    capture("bottle", "magicpopupmenu")
+    for _ in range(4):
+        key("Return")
+    capture("four")
+    key("Return")
+    capture("limit", "messagemenu")
+    key("Return")
+    capture("dismissed")
+    key("Tab", 3)
+    capture("timers")
+    key("F2", 1.5)
+    key("End")
+    capture("health", "magicpopupmenu")
+    # Only two of the three effects of each Mead are still active.
+    # All four one-effect health potions still occupy their slots.
+    if mead:
+        key("Return")
+        capture("allowed")
+    key("Return")
+    notice = "TES4 UI text check: menu=messagemenu labels=[1-9]"
+    run["actions"].append(_require_log(notice + "(?s:.*?)" + notice))
+    capture("again")
+    key("Return")
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("sources", "magicmenu")
+    key("Tab", 1.5)
+    capture("after")
+    key("F5")
+    run["actions"].append(_require_log("'Quicksave' is saved"))
+    return run
+
+
 def build_quest_drink_scenario(profile: str) -> dict:
     """Use the quest notice, two object-scripted drinks and a timed cure in the prison."""
     run, key, capture, _ = _inventory_session(profile, "quest-drinks")
@@ -2150,6 +2193,45 @@ def inspect_scripted_food(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_potion_limit_save(state: dict, mixed: bool) -> None:
+    mead, health = ("content:oblivion.esm:" + form for form in ("07fc0f", "0092ef"))
+    player, = (a for a in state["native_actor_values"] if a["actor"].startswith("dynamic:player:"))
+    applications = {}
+    for effect in player["timed_magic"]:
+        if effect["source"] not in (mead, health):
+            continue
+        if effect["origin"] != 0 or not 0 < effect["elapsed"] < effect["duration"] == 60:
+            raise ValueError(f"Unexpected potion timer {effect}")
+        applications.setdefault(effect["application"], []).append(
+            (effect["source"], effect["actor_value"], effect["magnitude"]))
+    expected = []
+    for source, doses, contributions in ((mead, 4 if mixed else 0, [(1, 1), (2, 1)]),
+                                         (health, 1 if mixed else 4, [(8, 50)])):
+        count = sum(i["count"] for i in state["player"]["inventory"] if i["base"] == source)
+        if count != 8 - doses:
+            raise ValueError(f"Wrong remaining bottle count for {source}: {count}")
+        expected.extend([[(source, av, amount) for av, amount in contributions]] * doses)
+    if sorted(sorted(effects) for effects in applications.values()) != sorted(expected):
+        raise ValueError(f"Unexpected applications after the drink limit notices {applications}")
+
+
+def inspect_potion_limit(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    mixed = profile != "standard"
+    check_potion_limit_save(load_save(path), mixed)
+    crop = _screen_crop(folder, profile)
+    results = _check_effect_icons(crop, profile, (("timers", 2 if mixed else 1), ("after", 3 if mixed else 1)))
+    for name in ("limit", "again"):
+        # The inventory underneath also has parchment, especially at 4:3.
+        # Check the panel over the character and the dark upper frame.
+        panel = _parchment_fraction(crop(name, (90, 425, 322, 527), True))
+        frame = _parchment_fraction(crop(name, (-320, 359, -70, 391), True))
+        if panel < .7 or frame > .25:
+            raise ValueError(f"Missing drink limit prompt in {name}")
+        results[name + "-panel"] = round(panel, 3)
+    return results
+
+
 def check_quest_drink_save(state: dict, journal, track: bool) -> None:
     base = "content:oblivion.esm:"
     vintage = base + "185fed"
@@ -2929,6 +3011,8 @@ def main() -> int:
                 visit("scripted-food", build_scripted_food_scenario(name), inspect_scripted_food)
                 print(f"Running {name} quest drinks and active sources", flush=True)
                 visit("quest-drinks", build_quest_drink_scenario(name), inspect_quest_drinks)
+                print(f"Running {name} potion limits before and after resuming play", flush=True)
+                visit("potion-limit", build_potion_limit_scenario(name), inspect_potion_limit)
                 print(f"Running {name} Heart of Order and Greenmote overdose", flush=True)
                 visit("ability-food", build_ability_food_scenario(name), inspect_ability_food)
             if args.service_actions:

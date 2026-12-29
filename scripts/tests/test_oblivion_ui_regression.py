@@ -90,6 +90,44 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check([ring, meat], invalid)
 
+    def test_potion_limit_compares_doses_across_an_inventory_visit(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_potion_limit_scenario(profile)["actions"]
+            waits = [a["pattern"] for a in actions if a["type"] == "wait_log" and "messagemenu" in a["pattern"]]
+            self.assertEqual([w.count("messagemenu") for w in waits], [1, 2])
+            steps = [a.get("value", a.get("name")) for a in actions if a["type"] in ("key", "screenshot")]
+            self.assertEqual(steps[steps.index("bottle.png") + 1:steps.index("limit.png")],
+                             4 * ["Return"] + ["four.png", "Return"])
+            self.assertEqual(steps[steps.index("limit.png") + 1:steps.index("health.png")],
+                             ["Return", "dismissed.png", "Tab", "timers.png", "F2", "End"])
+            self.assertEqual(steps[steps.index("health.png") + 1:steps.index("again.png")],
+                             (["Return", "allowed.png"] if profile != "standard" else []) + ["Return"])
+
+    def test_potion_limit_checks_distinct_sources_and_rejected_drinks(self):
+        mead = "content:oblivion.esm:07fc0f"
+        health = "content:oblivion.esm:0092ef"
+        for mixed in (False, True):
+            live = []
+            stock = []
+            for source, doses, values in ((mead, 4 if mixed else 0, [(1, 1), (2, 1)]),
+                                           (health, 1 if mixed else 4, [(8, 50)])):
+                stock.append({"base": source, "count": 8 - doses})
+                for _ in range(doses):
+                    application = len(live) + 1
+                    for av, amount in values:
+                        live.append({"source": source, "application": application, "actor_value": av,
+                                     "magnitude": amount, "origin": 0, "elapsed": 3, "duration": 60})
+            state = {"native_actor_values": [{"actor": "dynamic:player:1", "timed_magic": live}],
+                     "player": {"inventory": stock}}
+            ui.check_potion_limit_save(state, mixed)
+            stock[-1]["count"] -= 1
+            with self.assertRaisesRegex(ValueError, "bottle count"):
+                ui.check_potion_limit_save(state, mixed)
+            stock[-1]["count"] += 1
+            live[-1]["application"] = live[0]["application"]
+            with self.assertRaisesRegex(ValueError, "applications"):
+                ui.check_potion_limit_save(state, mixed)
+
     def test_quest_drinks_acknowledge_or_select_the_new_quest_before_using_items(self):
         for profile in ui.PROFILES:
             run = ui.build_quest_drink_scenario(profile)
