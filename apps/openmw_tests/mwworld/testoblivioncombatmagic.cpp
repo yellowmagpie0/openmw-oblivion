@@ -18,6 +18,7 @@
 #include <games/oblivion/mechanics/spellrules.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
+#include <games/oblivion/world/oblivioncombatdata.hpp>
 #include "games/oblivion/classes/oblivionmiscconsumables.hpp"
 
 #include <components/esm4/actorvalueids.hpp>
@@ -295,6 +296,34 @@ TEST(OblivionCombatMagicStore, DescribesLegacyPoisonAndMixedPotionsWithTheLoaded
     const auto restored = ESM4::readCraftedEffects(ESM4::storeCraftedEffects(effects));
     EXPECT_EQ(labels.describePotion(fixture.mStore, restored),
         "Harm 1 point for 5 seconds on Drinker\nRestore Health 3 points on Drinker");
+}
+
+TEST(OblivionCombatMagicStore, ScriptedPotionUsesNamedDurationRangeAndPerEffectPrice)
+{
+    Fixture fixture;
+    const auto data = bytes(0x2170u) + bytes(0.f) + bytes(8u) + bytes(5u) + bytes(-1) + std::string(44, '\0');
+    fixture.load("oblivion.esm", {}, { healingEffect(),
+        record(ESM4::REC_MGEF, 0x188d, sub(ESM::fourCC("EDID"), std::string("SEFF\0", 5))
+            + sub(ESM::fourCC("DATA"), data)) });
+    Oblivion::Ui::EffectLabels labels;
+    labels.mRanges[ESM4::SpellEffect::Self] = "Drinker";
+    labels.mOn = "on";
+    labels.mFor = "for";
+    labels.mPoints[0] = "point";
+    labels.mSeconds[0] = "second";
+    ESM4::SpellScriptEffect script{};
+    script.mName = "Dose";
+    std::vector<ESM4::SpellEffect> effects{
+        { ESM::fourCC("SEFF"), 0, 0, 0, ESM4::SpellEffect::Self, ESM4::AV::Health, script } };
+    EXPECT_EQ(labels.describePotion(fixture.mStore, effects), "Dose on Drinker");
+    EXPECT_FLOAT_EQ(MWWorld::oblivionMagicItemBaseCost(fixture.mStore, effects, 99.f), 1.f);
+    effects.front().mDuration = 1;
+    effects.insert(effects.begin(), { ESM::fourCC("REHE"), 1, 0, 0, ESM4::SpellEffect::Self, ESM4::AV::Health, {} });
+    EXPECT_EQ(labels.describePotion(fixture.mStore, effects),
+        "Restore Health 1 point on Drinker\nDose for 1 second on Drinker");
+    EXPECT_FLOAT_EQ(MWWorld::oblivionMagicItemBaseCost(fixture.mStore, effects, 99.f), 2.f);
+    effects.back().mId = ESM::fourCC("REHE");
+    EXPECT_FLOAT_EQ(MWWorld::oblivionMagicItemBaseCost(fixture.mStore, effects, 99.f), 99.f);
 }
 
 TEST(OblivionCombatMagicStore, ActiveAttributesGroupBeforeSubsequentEffectsFromTheSamePower)
