@@ -46,3 +46,4 @@ unknowns still need investigation. Next stops at the row's specified boundary.
 | a2-10 | d5e216ea49 | 02d71c–030203 | 20 | 186 | 140/53/7/190 | 96/1/3/290 | A2 from 03151e through 035714 |
 | a2-11 | 6f151a5a5f | 03151e–035714 | 20 | 166 | 154/59/7/170 | 107/1/3/279 | A2 from 035715 through 03636f |
 | a2-12 | da23c56702 | 035715–03636f | 20 | 146 | 174/59/7/150 | 124/1/3/262 | A2 from 037ce1 through 03fd3f |
+| a2-13 | 84ea5145ae | 037ce1–03fd3f | 20 | 126 | 180/73/7/130 | 125/1/4/260 | A2 from 042b9c through 060952 |

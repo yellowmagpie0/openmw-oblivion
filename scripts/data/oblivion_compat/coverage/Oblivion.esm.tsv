@@ -242,4 +242,24 @@ content:oblivion.esm:036336	TG09Arrow	playable	Fathis tower burglary	outcome	THI
 content:oblivion.esm:036337	TG10Boots	playable	Springheel tomb and boots	outcome	THIEVES-GUILD-PLAYTHROUGH.md#boots-of-springheel-jak-and-the-imbel-burglary	Boots delivered for 500 and two Infamy	Alternate Imbel encounter and keeping boots	D6
 content:oblivion.esm:036338	TG11Heist	playable	Scroll heist and guild takeover	outcome	THIEVES-GUILD-PLAYTHROUGH.md#guildmasters-rewards	Boots consumed, guildmaster 160, Gray Cowl and bounty checks	Save boots, failed branches and 200	D6
 content:oblivion.esm:03636f	MS02	playable	Benirus Manor purchase and curse	unknown			Price, Velwyn return, lich and restored persistent storage	D2
+content:oblivion.esm:037ce1	ArenaIC	helper	Grand Champion match script with 34 INFO no journal	unknown			Title contest and post-title dialogue	B2
+content:oblivion.esm:038ed6	MS52	playable	Investigate Agronak's ancestry	unknown			Deliver proof versus skip, 100/115 and championship behavior	B3
+content:oblivion.esm:03ab56	BedRental	helper	Inn service pool, 119 INFO no stages	observed	MAGES-GUILD-PLAYTHROUGH.md#anvil-recommendation	Brina Cross rent and 12-hour sleep in recommendation, generic path unisolated	Confirm generic bed ownership, expiration and renewal	F4
+content:oblivion.esm:03af05	MS04	playable	Anvil gang investigation	unknown			Player sex, gang and guard choices, 100/110/150	D1
+content:oblivion.esm:03b3f1	NQDCheydinhalNPC	helper	One Cheydinhal NPC response, no stages	unknown			Local greeting	F1
+content:oblivion.esm:03b3f2	NQDKvatchNPC	helper	Kvatch NPC pool, 47 INFO no stages	unknown			Dialogue after relief	D6
+content:oblivion.esm:03b3f3	NQDLeyawiinNPC	helper	Two Leyawiin NPC responses, no stages	unknown			Local greetings	F1
+content:oblivion.esm:03b3f4	NQDBruma	helper	Bruma dialogue script with 175 INFO no stages	unknown			Local reactions after defense	F1
+content:oblivion.esm:03b3f5	NQDBrumaNPC	helper	Bruma NPC topic container, one topic no INFO	unknown			Check use or empty topic	F1
+content:oblivion.esm:03b3f7	NQDBravil	helper	Bravil dialogue script with 193 INFO no stages	unknown			Local reactions	F1
+content:oblivion.esm:03b3f8	NQDBravilNPC	helper	Bravil NPC topic container, one topic no INFO	unknown			Check use or empty topic	F1
+content:oblivion.esm:03b664	NQDAnvil	helper	Anvil dialogue script with 180 INFO no stages	unknown			Local reactions	F1
+content:oblivion.esm:03b665	NQDAnvilNPC	helper	Anvil NPC script with four INFO no stages	unknown			Local greetings	F1
+content:oblivion.esm:03b819	SE14	playable	Ruler appointment	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#final-cold-loads	Both endings cold at 6 with staff and powers	Power use, cooldown and return to realm	D4
+content:oblivion.esm:03be84	SENQDWilderness	helper	Isles wilderness dialogue script with 432 INFO no stages	unknown			Settlement reactions to succession	D4
+content:oblivion.esm:03c168	TrainingMarksman	playable	Alawen master training	unknown			Normal Elven bow gate, training and trainer death 200	D1
+content:oblivion.esm:03d7b0	ArenaICGrandChampion	helper	Champion fight controller with stage 10 no journal	unknown			Recurring opponent choices, payout and reset	B4
+content:oblivion.esm:03e8ff	GenericDremora	helper	Dremora dialogue pool, 36 INFO no stages	unknown			Hostility and disguise conditions	F1
+content:oblivion.esm:03e933	MS40	playable	Count's vampire cure	unknown			Ingredient and blood handoff, both doses, Countess and cure persistence	E7
+content:oblivion.esm:03fd3f	TGDirections	playable	Five optional journal directions to fences	unknown			All five referrals against rank and active markers	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
