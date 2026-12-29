@@ -2388,7 +2388,13 @@ TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGa
     {
         using MWState::StateManager::StateManager;
         std::vector<std::string> mSaves;
-        void quickSave(std::string name) override { mSaves.push_back(std::move(name)); }
+        bool canQuickSave(const MWBase::World&) const override { return true; }
+        void quickSave(std::string name) override
+        {
+            ADD_FAILURE() << "Deferred save repeated the announcement for " << name;
+            MWState::StateManager::quickSave(std::move(name));
+        }
+        void saveGame(std::string_view name, const MWState::Slot*) override { mSaves.emplace_back(name); }
     } saver(f.mFixture.mDirectory / "autosave-test", {"headless.esm"});
     f.mFixture.mEnvironment.setStateManager(saver);
     auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
@@ -2407,6 +2413,7 @@ TEST(OblivionDialogueMenu, ScriptAutosaveWaitsForSaveableUiAndRetainsTheOwningGa
     ASSERT_TRUE(retained.restore());
     saver.update(0);
     EXPECT_EQ(saver.mSaves, (std::vector<std::string>{"Autosave"}));
+    EXPECT_EQ(notices, 1);
     saver.update(0);
     EXPECT_EQ(saver.mSaves.size(), 1u);
 
