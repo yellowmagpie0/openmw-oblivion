@@ -33,6 +33,15 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertEqual(events[events.index("resumed-expired.png") + 1:],
                              ["Home", "Return", "reply.png", "learn.png", "Return", "confined.png", "F5", "jail.png"])
 
+    def test_guard_admission_reads_the_orrery_letter_when_installed(self):
+        for profile in ui.PROFILES:
+            run = ui.build_arrest_scenario(profile, orrery=True)
+            ui.oblivion_compat.validate_scenario_manifest(run)
+            shots = [a for a in run["actions"] if a["type"] == "screenshot"]
+            self.assertEqual([a["name"] for a in shots[-6:]],
+                             ["learn.png", "letter.png", "confined.png", "orrery.png", "destination.png", "jail.png"])
+            self.assertEqual(shots[-4]["wait_for_change"]["from"], "letter.png")
+
     def test_arrest_requires_jail_and_the_corresponding_property_transfer(self):
         base = "content:oblivion.esm:"
         pick = dict(base=base + "00000a", count=1)
@@ -46,6 +55,20 @@ class OblivionUiReplayTest(unittest.TestCase):
         lesson = dict(quest=ui.TUTORIAL, completed_stages=[5, 10, 140], stage=140)
         state = dict(player=player, native_crime=crime, references=[chest], quests=[lesson])
         ui.check_arrest_save(state)
+        letter = dict(base="content:dlcorrery.esp:11b9fd", count=1)
+        quest = dict(quest="content:dlcorrery.esp:11b9fb", stage=10, completed_stages=[10])
+        bandits = [dict(key="content:dlcorrery.esp:" + actor_id, cell=base + cell, position=spawn, enabled=True)
+                   for actor_id, (cell, spawn) in ui.ORRERY_BANDITS.items()]
+        expansion = dict(state, quests=[lesson, quest], references=[chest, *bandits],
+                         player=dict(player, inventory=[pick, letter]))
+        ui.check_arrest_save(expansion, orrery=True)
+        for missing in ("quests", "player", "references"):
+            with self.assertRaises(ValueError):
+                ui.check_arrest_save({**expansion, missing: state[missing]}, orrery=True)
+        for change in (dict(enabled=False), dict(cell=player["cell"]), dict(position=(0, 0, 0))):
+            with self.assertRaises(ValueError):
+                ui.check_arrest_save(dict(expansion, references=[chest, *bandits[1:], dict(bandits[0], **change)]),
+                                     orrery=True)
         for change in (dict(quests=[dict(lesson, stage=10)]), dict(player=dict(player, inventory=[])),
                        dict(references=[dict(chest, inventory=[gold])]),
                        dict(native_crime=dict(crime, arrests=[dict(arrest, fine_committed=True)])),
