@@ -12,6 +12,40 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_altar_opens_both_editors_and_reloads_the_created_spell(self):
+        for profile in ui.PROFILES:
+            run = ui.build_altar_scenario(profile)
+            events = [a.get("value", a.get("name")) for a in run["actions"]
+                      if a["type"] in ("type", "screenshot")]
+            self.assertLess(events.index("selected.png"), events.index("Fire Shield"))
+            self.assertLess(events.index("created.png"), events.index("showspellmaking"))
+            self.assertLess(events.index("added.png"), events.index("edit.png"))
+            self.assertLess(events.index("review.png"), events.index("Restore Health"))
+            self.assertEqual(events[-3:], ["made.png", "spellbook.png", "loaded.png"])
+
+    def test_altar_requires_saved_effects_equipped_pants_and_one_payment(self):
+        def generated(index):
+            return b"\x04" + index.to_bytes(8, "little")
+
+        spell = {b"NAME": generated(2), b"FNAM": b"Restore Health\0", b"ENID": b"REHE",
+                 b"ENAM": struct.pack("<5I", 1, 1, 1, 4, 4)}
+        pants = {b"NAME": generated(1), b"FNAM": b"Fire Shield\0", b"ENAM": generated(0)}
+        enchantment = {b"NAME": generated(0), b"ENID": b"FISH"}
+        records = {b"SPEL": spell, b"CLOT": pants, b"ENCH": enchantment}
+        gold = {"base": "content:oblivion.esm:00000f", "count": 4979}
+        worn = {"base": "dynamic:shared-item:0000000000000002", "count": 1, "equipped_slots": 8}
+        state = {"player": {"inventory": [gold, worn]},
+                 "player_spell_overrides": {"dynamic:shared-item:0000000000000003": True}}
+        ui.check_altar_save(state, records)
+        for change in ({b"CLOT": {**pants, b"ENAM": generated(3)}}, {b"SPEL": {**spell, b"ENAM": b""}},
+                       {b"ENCH": {**enchantment, b"ENID": b"FIDG"}}):
+            with self.assertRaises(ValueError):
+                ui.check_altar_save(state, {**records, **change})
+        for inventory in ([gold, dict(worn, equipped_slots=0)], [worn, dict(gold, count=5000)],
+                          [gold, worn, {"base": "content:oblivion.esm:042057", "count": 1}]):
+            with self.assertRaises(ValueError):
+                ui.check_altar_save(dict(state, player={"inventory": inventory}), records)
+
     def test_spell_shop_plays_a_round_declines_buys_and_reopens(self):
         for profile in ui.PROFILES:
             run = ui.build_spell_shop_scenario(profile)
