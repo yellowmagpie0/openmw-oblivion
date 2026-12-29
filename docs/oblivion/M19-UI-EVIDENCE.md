@@ -4,6 +4,24 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Stolen drinks and Everything In Its Place
+
+* The private `r1344` run set SE39 to stage 50 and moved to Cindanwe's
+  House. Continue left the Tutorial selected. Activating two placed
+  Meads (7FC09 and 7FC10) showed the pickup notice and saved two
+  stolen entries, each with its own script. The quest counter was 2.
+* In a fresh process `r1368` loaded that save, opened Potions and
+  drank the first Mead. Its row disappeared and the other remained.
+  The probe activated five more Meads and nine household objects.
+  The sixteenth pickup triggered stage 60 through the installed
+  scripts. The player selected the second action in the quest
+  update. Active Quest showed the new objective and the earlier
+  request. Save reinspection found both stages, two notes, SE39
+  selected, a counter of 16, and six separate stolen Meads with
+  owners 2 through 7. The first bottle's script was gone.
+  These probes used direct activations, without testing the approach
+  to the house or the quest giver's dialogue.
+
 ## Night-Eye, potion limits and upper tunnel alignment
 
 * The original `native1299` limit discrepancy below has a separate
