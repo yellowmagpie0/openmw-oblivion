@@ -282,4 +282,24 @@ content:oblivion.esm:05daad	SEBed	helper	Isles rental pool, ten INFO no stages	u
 content:oblivion.esm:05e2b6	SE08FIN	helper	Fringe aftermath pool, 17 INFO and stage 0	unknown			Post-siege survivors	D4
 content:oblivion.esm:05e2b7	SE11FIN	helper	Symbols aftermath pool, ten INFO and no journal	unknown			Court dialogue after staff	D4
 content:oblivion.esm:060952	SENQDGeneric	helper	Generic Isles dialogue pool, 292 INFO no stages	unknown			Realm and rank variation	F1
+content:oblivion.esm:061c51	SE36	playable	Hirrus request	unknown			Refuse or arrange death, 200/210 and ring	D4
+content:oblivion.esm:0622f8	MQInfoGeneral	helper	Priority main quest pool with 40 INFO no stages	unknown			Priority changes at crisis end	D6
+content:oblivion.esm:062345	NQDUpperClass	helper	Upper-class dialogue pool, 35 INFO no stages	unknown			Reaction by class	F1
+content:oblivion.esm:062baa	GenericBreton	helper	Breton response pool, 15 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:062bab	GenericDarkElf	helper	Dunmer response pool, 15 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:062bac	GenericHighElf	helper	Altmer response pool, 15 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:062bad	GenericKhajiit	helper	Khajiit response pool, 27 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:062bae	GenericNord	helper	Nord response pool, 16 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:062baf	GenericOrc	helper	Orc response pool, 15 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:062bb0	GenericRedguard	helper	Redguard response pool, 15 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:062bb1	GenericWoodElf	helper	Bosmer response pool, 15 INFO no stages	unknown			Speaker filtering and voice	F1
+content:oblivion.esm:062d30	SEObelisks	helper	Obelisk stage tracker with no journal text	unknown			Count closed obelisks and verify reset across succession	D4
+content:oblivion.esm:06443b	NPCAdventurer	helper	Six adventurer responses without journal	unknown			Dungeon meeting and aid	F8
+content:oblivion.esm:064461	TGQuestTalk	helper	Thief quest conversation script with 49 INFO	unknown			Fence and rank reactions	D6
+content:oblivion.esm:066ebe	SE34	playable	Pyke amulet retrieval	unknown			Recover before meeting, turn-in and reward	D4
+content:oblivion.esm:067dbc	BladesMartinConvSystem	helper	Martin and Blades scene pool with 67 INFO no stages	unknown			Survivor-dependent conversations	D6
+content:oblivion.esm:069475	MageConvSystem	helper	Mages conversation controller and 119 INFO no stages	unknown			Scheduled guild dialogue	D6
+content:oblivion.esm:06a7ed	SE03Fin	helper	Tsaesci blade script and seven INFO no stages	observed	SHIVERING-ISLES-PLAYTHROUGH.md#the-prison-gate-and-duskfang-superior	Duskfang Superior after twelve kills, later replayed	Counter and form changes on repeated reload	E3
+content:oblivion.esm:06d602	SE41	playable	Bernice cure quest	unknown			Pool water retrieval, payment and inn service	D4
+content:oblivion.esm:06e2e0	FGD00PostQuest	helper	Guildmaster repeating order controller without stages	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#guildmaster-orders-and-stipend	Contracts doubled stipend to 1280, collected and cold loaded	Other two orders, repeated months and items	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
