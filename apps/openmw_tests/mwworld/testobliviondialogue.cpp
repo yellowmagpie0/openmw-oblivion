@@ -4466,6 +4466,8 @@ TEST(OblivionQuestGuidance, LoadedQuestDrivesTheTargetAndDoorAfterRestore)
         sub(ESM::fourCC("EDID"), std::string("FixtureDelivery\0", 16))
         + sub(ESM::fourCC("FULL"), std::string("Deliver the parcel\0", 19))
         + sub(ESM::fourCC("DATA"), std::string{0, 50})
+        + sub(ESM::fourCC("INDX"), bytes(std::uint16_t{5}))
+        + sub(ESM::fourCC("QSDT"), std::string(1, '\0'))
         + sub(ESM::fourCC("INDX"), bytes(std::uint16_t{10}))
         + sub(ESM::fourCC("QSDT"), std::string(1, '\0'))
         + sub(ESM::fourCC("CNAM"), std::string("Find the recipient.\0", 20))
@@ -4486,7 +4488,16 @@ TEST(OblivionQuestGuidance, LoadedQuestDrivesTheTargetAndDoorAfterRestore)
         EXPECT_EQ(definition->mTargets[0].mReference, key(0xd03));
         EXPECT_EQ(definition->mTargets[1].mReference, key(0xb01));
         EXPECT_TRUE(definition->mDialogueConditions.empty());
-        ASSERT_EQ(definition->mJournalEntries.size(), 2u);
+        ASSERT_EQ(definition->mJournalEntries.size(), 3u);
+        EXPECT_FALSE(MWWorld::getOblivionQuestObjective(world));
+        EXPECT_TRUE(MWWorld::getOblivionJournal(world).empty());
+
+        // Future map targets do not put a blank setup stage in Current
+        // Quests. Its script state still counts toward stage conditions.
+        scripts.setStage(key(0xe00), 5);
+        const auto* setup = scripts.findQuestState(key(0xe00));
+        ASSERT_NE(setup, nullptr);
+        EXPECT_EQ(setup->mCompletedStages, (std::vector<std::int32_t>{ 5 }));
         EXPECT_FALSE(MWWorld::getOblivionQuestObjective(world));
         EXPECT_TRUE(MWWorld::getOblivionJournal(world).empty());
 
