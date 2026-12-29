@@ -565,7 +565,7 @@ function ui.upperTunnel(step, point)
 end
 
 local lastChannelX
-function ui.grate(step, frame)
+function ui.grate(step, frame, target)
     if frame % 2 == 0 and not (self.cell and self.cell.isExterior) then
         local blocked = step == 1 and frame > 152 and self.position.y > 1687 and self.position.y < 1704
         print('Gate act ' .. (blocked and 'activate' or 'walk'))
@@ -577,7 +577,8 @@ function ui.grate(step, frame)
             and lastChannelX and math.abs(p.x - lastChannelX) < 1
         local below = p.z < 6880 and (first or second)
         lastChannelX = p.x
-        print('Channel act ' .. (below and 'jump' or 'run'))
+        local close = target and (p.x-target.x)^2 + (p.y-target.y)^2 < 220^2
+        print('Channel act ' .. (below and 'jump' or close and 'step' or 'run'))
     end
 end
 

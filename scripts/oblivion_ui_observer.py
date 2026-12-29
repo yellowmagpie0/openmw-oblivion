@@ -181,7 +181,7 @@ def exit_route(parts):
     marker = "frame=frame+1"
     if marker not in text[index:]:
         raise ValueError("Missing grate approach")
-    text = text[:index] + text[index:].replace(marker, marker + "\n ui.grate(step,frame)", 1)
+    text = text[:index] + text[index:].replace(marker, marker + "\n ui.grate(step,frame,points[step])", 1)
     marker = "cameraFrame=cameraFrame+1"
     parts[67] = change(text, marker, marker + "\n if n>=2 and cameraFrame%3==0 then ui.status(n) end")
 

@@ -496,7 +496,16 @@ def escort(segment, a):
         steps.insert(0, RESPONSE)
     if segment == 67:
         a[29]["actions"].append(branch("Gate act", 30, activate=[key("space"), sleep(1.8)], walk=[sleep(.001)]))
-        a[30]["actions"].append(branch("Channel act", 30, jump=[key("e"), sleep(.8)], run=[sleep(.001)]))
+        # At low frame rates holding Run through two camera samples can
+        # send the player in circles around a waypoint. Turn while still,
+        # then use short, unmodified strides for the last few steps.
+        steps = a[30]["actions"]
+        run = steps.pop(0)
+        if run != {"type": "keys_down", "values": ["Shift_L", "w"]}:
+            raise ValueError("Missing upper tunnel run")
+        stop = [release("w"), release("Shift_L")]
+        steps.append(branch("Channel act", 30, jump=[run, sleep(.13), key("e"), sleep(.8), *stop],
+                            run=[run, sleep(.8), *stop], step=[hold("w", .26)]))
         a[71]["timeout_seconds"] = 180
         a[72]["timeout_seconds"] = 260
         # F5 can finish before SDL reports key release. Anchor the receipt
