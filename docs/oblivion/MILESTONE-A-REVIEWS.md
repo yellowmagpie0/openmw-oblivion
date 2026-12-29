@@ -1,0 +1,22 @@
+# Milestone A checkpoint reviews
+
+All paths below are relative to `build/oblivion-compat/milestone-a/` unless stated.
+Each entry ends a separate offline measurement on the installed English files, with the
+starting HEAD and tested inputs recorded in its local summary (including dirty tool and
+manifest hashes). No gameplay input, difficulty, starting save, new fresh-load or
+unattended result applies. Historical results retain the route, revision and limitations
+of their linked reports. No gameplay changes. Commands and current state are in the
+[handoff](MILESTONE-A.md). Each subsequent instance is separately authorized for this audit.
+
+## A1 • base only • passed
+
+Started `be0d15fb0a`. Reused M1/M2, M14 binary readers, main and Fighters reports and
+save checks. `a1-1/{quests.tsv,summary.json}` and `a1-2/` compared byte-identically.
+Oblivion.esm SHA-256 `a26e21ea8c3041f8737ffb3a266129dedb7f8a88590625ecfecd5eb7f66b4a70`.
+390 unique records match the independent esmtool count in `a1-esmtool.txt`
+(binary SHA-256 `43167acaba49d09e0d1714970a2eaf6adedad2def677f6f2ae9e00fe8f0ae0df`).
+47 unnamed, none missing EDID or deleted. Four playable with individual outcomes
+(MQ16, armor, Fighters enrollment and Rats), 386 unknown in both dimensions, no
+orphan reviews, zero helpers or internals classified yet. Three focused tests passed
+(`a1-tests.log`). First denominator established. Defer alternate rewards and guild
+eligibility to D6/D3. Next A2, first 20 unreviewed from 000925.
