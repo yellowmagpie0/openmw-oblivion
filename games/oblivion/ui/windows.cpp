@@ -100,6 +100,16 @@ namespace Oblivion
             const auto marker = menu.string("_setmarker");
             const auto markerNoun = Ui::recordWord(marker, "Marker");
             const auto your = words.hint(0xc853f, "Your");
+            const auto passive = words.book(0x73a6a, "is being");
+            const auto drained = words.hint(0x552c3, "drained");
+            if (!your.empty() && !passive.empty() && !drained.empty())
+                for (std::size_t i = 0; i < Ui::sAttributeNames.size(); ++i)
+                {
+                    const auto name = menu.string("_" + std::string(Ui::sAttributeNames[i]));
+                    if (!name.empty())
+                        labels.emplace("Interface:DrainAttribute" + std::to_string(i),
+                            your + " " + name + " " + Misc::StringUtils::lowerCase(passive + " " + drained));
+                }
             const auto move = words.book(0x24404, "move it");
             const auto leave = words.book(0x73a69, "leave it");
             const auto remove = words.book(0x24585, "remove it");

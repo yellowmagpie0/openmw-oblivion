@@ -74,6 +74,7 @@
 #include <sstream>
 #include <limits>
 #include <algorithm>
+#include <ranges>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/loadbook.hpp>
@@ -534,6 +535,16 @@ namespace MWWorld
         MWBase::Environment::get().getWorldModel()->registerPtr(item);
         combat->publishPlayerValues(world.getPlayer(), std::move(candidate), settings);
         if (!debit->commit()) throw std::logic_error("native potion debit changed during publication");
+        // The active list presents the last attribute in the drink first.
+        if (const auto windows = MWBase::Environment::get().getWindowManagerOrNull())
+            for (const auto& modifier : effect->mModifiers | std::views::reverse)
+                if (modifier.mDelta < 0)
+                {
+                    const auto message = windows->getGameSettingString(
+                        "Interface:DrainAttribute" + std::to_string(modifier.mAttribute), {});
+                    if (!message.empty())
+                        windows->messageBox(std::string(message));
+                }
         Log(Debug::Info) << "M16 potion attributes applied: potion=" << effect->mPotion.serialize()
             << " duration=" << effect->mDuration << " modifiers=" << effect->mModifiers.size()
             << " fatigue_amount=" << fatigueAmount << " fatigue_restored=" << restored << " count=1";
