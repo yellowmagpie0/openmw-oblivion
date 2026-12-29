@@ -225,6 +225,9 @@ namespace ESM4
         PathgridRouteResult route(const PathgridNodeKey& start, const PathgridNodeKey& destination,
             float heuristicWeight = 1.f) const;
         std::set<PathgridNodeKey> reachableComponent(const PathgridNodeKey& start) const;
+        // Candidates are indices on the start grid. Preserve their order,
+        // including destinations reached by leaving the grid and returning.
+        void retainReachableNodes(const PathgridNodeKey& start, std::vector<std::uint32_t>& candidates) const;
 
         const std::map<ESM::FormKey, PathgridGraph>& graphs() const { return mGraphs; }
         const std::map<ESM::FormKey, ESM::FormKey>& cells() const { return mCells; }

@@ -922,38 +922,81 @@ namespace ESM4
             PathgridRouteFailure::None, {} };
     }
 
+    namespace
+    {
+        // A village wander can start on the same directed graph as most
+        // of Tamriel. Keep node flags per grid and stop when the caller
+        // has found all its destinations.
+        template <class Visitor>
+        void visitReachable(const PathgridService& service, const PathgridNodeKey& start, Visitor visit)
+        {
+            std::unordered_map<const PathgridGraph*, std::vector<bool>> seen;
+            std::queue<std::pair<const PathgridGraph*, std::uint32_t>> queue;
+            const auto enqueue = [&](const PathgridGraph* graph, std::uint32_t node) {
+                if (!graph || !graph->contains(node) || !graph->isEnabled(node))
+                    return;
+                auto& flags = seen.try_emplace(graph, graph->nodeCount(), false).first->second;
+                if (flags[node])
+                    return;
+                flags[node] = true;
+                queue.emplace(graph, node);
+            };
+            enqueue(service.graph(start.mPathgrid), start.mNode);
+            while (!queue.empty())
+            {
+                const auto [graph, node] = queue.front();
+                queue.pop();
+                if (!visit(*graph, node))
+                    return;
+                for (const auto to : graph->outgoingNodes(node))
+                    enqueue(graph, to);
+                for (const auto index : graph->foreignLinkIndices(node))
+                {
+                    const auto& link = graph->foreignLinks()[index];
+                    if (link.mSourceNode == node && link.mDestination && !link.mAmbiguous)
+                        enqueue(service.graph(link.mDestination->mPathgrid), link.mDestination->mNode);
+                }
+            }
+        }
+    }
+
     std::set<PathgridNodeKey> PathgridService::reachableComponent(const PathgridNodeKey& start) const
     {
         std::set<PathgridNodeKey> result;
-        const PathgridGraph* graphValue = graph(start.mPathgrid);
-        if (graphValue == nullptr || !graphValue->contains(start.mNode) || !graphValue->isEnabled(start.mNode))
-            return result;
-        std::queue<PathgridNodeKey> queue;
-        queue.push(start);
-        result.insert(start);
-        while (!queue.empty())
-        {
-            const PathgridNodeKey current = queue.front();
-            queue.pop();
-            const PathgridGraph* currentGraph = graph(current.mPathgrid);
-            if (currentGraph == nullptr)
-                continue;
-            auto visit = [&](const PathgridNodeKey& node) {
-                const PathgridGraph* targetGraph = graph(node.mPathgrid);
-                if (targetGraph != nullptr && targetGraph->contains(node.mNode) && targetGraph->isEnabled(node.mNode)
-                    && result.insert(node).second)
-                    queue.push(node);
-            };
-            for (const std::uint32_t to : currentGraph->outgoingNodes(current.mNode))
-                visit({ current.mPathgrid, to });
-            for (const std::uint32_t foreignIndex : currentGraph->foreignLinkIndices(current.mNode))
-            {
-                const PathgridForeignLink& foreign = currentGraph->foreignLinks()[foreignIndex];
-                if (foreign.mSourceNode == current.mNode && foreign.mDestination && !foreign.mAmbiguous)
-                    visit(*foreign.mDestination);
-            }
-        }
+        visitReachable(*this, start, [&](const PathgridGraph& grid, std::uint32_t node) {
+            result.insert({ grid.pathgridKey(), node });
+            return true;
+        });
         return result;
+    }
+
+    void PathgridService::retainReachableNodes(
+        const PathgridNodeKey& start, std::vector<std::uint32_t>& candidates) const
+    {
+        const auto* origin = graph(start.mPathgrid);
+        if (!origin || candidates.empty())
+        {
+            candidates.clear();
+            return;
+        }
+        std::vector<bool> pending(origin->nodeCount());
+        std::size_t remaining = 0;
+        for (const auto node : candidates)
+            if (origin->contains(node) && !pending[node])
+            {
+                pending[node] = true;
+                ++remaining;
+            }
+        if (remaining != 0)
+            visitReachable(*this, start, [&](const PathgridGraph& grid, std::uint32_t node) {
+                if (&grid == origin && pending[node])
+                {
+                    pending[node] = false;
+                    --remaining;
+                }
+                return remaining != 0;
+            });
+        std::erase_if(candidates, [&](auto node) { return !origin->contains(node) || pending[node]; });
     }
 
     std::vector<PathgridNodeKey> PathgridService::disabledNodes() const

@@ -366,8 +366,7 @@ namespace MWMechanics
             // A radius can overlap a walled-off passage with its own entrance.
             // Wander locally from the package reference within the interior.
             const auto& service = MWWorld::gamePathgrids(store);
-            const auto reachable = service.reachableComponent({graph.pathgridKey(), *start});
-            std::erase_if(candidates, [&](auto node) { return !reachable.contains({graph.pathgridKey(), node}); });
+            service.retainReachableNodes({graph.pathgridKey(), *start}, candidates);
         }
 
         bool returnsToEditorLocation(const ESM4::AIPackage& package)
@@ -4483,18 +4482,15 @@ namespace MWMechanics
             if (graph == nullptr || graph->nodeCount() == 0)
                 return std::nullopt;
             std::vector<std::uint32_t> nodes;
-            std::set<ESM4::PathgridNodeKey> reachable;
+            for (std::uint32_t node = 0; node < graph->nodeCount(); ++node)
+                if (graph->isEnabled(node))
+                    nodes.push_back(node);
             if (destinationCell == live.mState.mCell)
             {
                 if (const auto start = service.nearestEnabledNode(graph->pathgridKey(),
                         { actorPosition.x(), actorPosition.y(), actorPosition.z() }, sLocalNodeSearchRadius))
-                    reachable = service.reachableComponent(*start);
+                    service.retainReachableNodes(*start, nodes);
             }
-            for (std::uint32_t node = 0; node < graph->nodeCount(); ++node)
-                if (graph->isEnabled(node)
-                    && (reachable.empty()
-                        || reachable.contains({ graph->pathgridKey(), node })))
-                    nodes.push_back(node);
             if (nodes.empty())
                 return std::nullopt;
             const std::uint32_t node = nodes[stableChoice(actorKey(actor), live.mState.mSelectionGeneration)
@@ -10718,30 +10714,25 @@ namespace MWMechanics
             = MWWorld::gamePathgrids(mWorld.getStore()).graphForCell(centreCell);
         if (graph == nullptr || graph->nodeCount() == 0)
             return std::nullopt;
-        std::set<ESM4::PathgridNodeKey> reachable;
-        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
-        // A wander location in another cell is resolved by the package's
-        // cross-cell route, not by intersecting that cell's candidates with
-        // the actor's current connected component. Applying the latter to a
-        // different graph would make every valid remote location disappear.
-        if (centreCell == live.mState.mCell)
-            if (const ESM4::PathgridGraph* actorGraph = service.graphForCell(live.mState.mCell))
-                if (const auto start = service.nearestEnabledNode(actorGraph->pathgridKey(),
-                        { actor.getRefData().getPosition().asVec3().x(), actor.getRefData().getPosition().asVec3().y(),
-                            actor.getRefData().getPosition().asVec3().z() }, sLocalNodeSearchRadius))
-                    reachable = service.reachableComponent(*start);
         std::vector<std::uint32_t> candidates;
         const float radius = static_cast<float>(std::max(0, record.mLocationData.mRadius));
         for (std::uint32_t node = 0; node < graph->nodeCount(); ++node)
         {
             if (!graph->isEnabled(node))
                 continue;
-            if (!reachable.empty() && !reachable.contains({ graph->pathgridKey(), node }))
-                continue;
             const ESM4::PathgridPoint point = graph->worldPoint(node);
             const osg::Vec3f position(point.mX, point.mY, point.mZ);
             if (radius <= 0.f || distanceSquared(origin, position) <= radius * radius)
                 candidates.push_back(node);
+        }
+        // A remote wander location uses the package's cross-cell route.
+        if (centreCell == live.mState.mCell && !candidates.empty())
+        {
+            const auto& service = MWWorld::gamePathgrids(mWorld.getStore());
+            const auto position = actor.getRefData().getPosition().asVec3();
+            if (const auto start = service.nearestEnabledNode(graph->pathgridKey(),
+                    {position.x(), position.y(), position.z()}, sLocalNodeSearchRadius))
+                service.retainReachableNodes(*start, candidates);
         }
         restrictWanderToReferenceRoom(mWorld.getStore(), location, *graph, origin, candidates);
         if (candidates.empty())
