@@ -287,6 +287,7 @@ namespace Oblivion
             { "ShowBirthsignMenu", {}, Scope::Global, Output::None },
             { "ShowSpellMaking", {}, Scope::Global, Output::None },
             { "ShowEnchantment", {}, Scope::Global, Output::None },
+            { "ModPCSkill", { Argument::ActorValue, Argument::Number }, Scope::Global, Output::None },
             { "SetActorValue", { Argument::ActorValue, Argument::Number }, Scope::Object, Output::None, "SetAV" },
             { "ModActorValue", { Argument::ActorValue, Argument::Number }, Scope::Object, Output::None, "ModAV" },
             { "ForceActorValue", { Argument::ActorValue, Argument::Number }, Scope::Object, Output::None, "ForceAV" },
