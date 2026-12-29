@@ -1643,6 +1643,57 @@ def build_exploration_scenario(profile: str) -> dict:
     return run
 
 
+def build_harvest_scenario(profile: str) -> dict:
+    """Harvest a placed Nirnroot and track Seeking Your Roots from its first notice."""
+    run, key, capture, pause = _inventory_session(profile, "harvest")
+    actions = run["actions"]
+    run.update(timeout_seconds=1150, sdl_input_timeout_seconds=180)
+    _controller_input(run, actions)
+
+    # Give the renderer time to leave the loading page before aiming.
+    _supply_items(run, key, ("set GameHour to 12", "player.moveto 6f1b8 12 -75 5"))
+    _supply_items(run, key, ("player.setangle z -9", "player.setangle x 43"))
+    capture("plant", "hudinfomenu", settle=3)
+    key("space")
+    actions.append(_require_log(r"kind=harvest result=harvested ref=content:oblivion\.esm:06f1b8"))
+    actions.append(_require_log(r"setstage quest=content:oblivion\.esm:04e936 stage=10\b"))
+    capture("picked", "questaddedmenu", changed_from="plant", region=(-380, 235, 380, 695), minimum=20)
+    pause("picked")
+    key("Down")
+    key("Return")
+    capture("gathered", changed_from="resumed-picked", region=(-380, 235, 380, 695), minimum=20)
+
+    # J opens Active Quest. Right opens Current Quests. The first
+    # record goes back to Active Quest with a return button.
+    width, height, _ = PROFILES[profile]
+    left = -width / 2 / min(width / 1280, height / 960)
+    heading = (left + 120, 161, left + 514, 219)
+    key("j")
+    capture("note", "mapmenu", changed_from="gathered", region=heading)
+    key("Right")
+    key("Home")
+    capture("current", changed_from="note", region=heading)
+    key("Return")
+    capture("active", changed_from="current", region=heading)
+    key("BackSpace")
+    capture("back", changed_from="active", region=heading)
+    key("Tab")
+    for value in ("F1", "Left", "End"):
+        key(value, 1)
+    capture("counts", "statsmenu")
+    key("Tab")
+    _save_and_reload(actions)
+    key("j")
+    actions.append(_require_log(r"'Quicksave' is saved(?s:.*?)Loading saved game 'Quicksave'(?s:.*?)menu=mapmenu labels=[1-9]"))
+    # Loading, the world and the journal can all arrive after the
+    # map layout receipt. Compare against the first journal entry.
+    capture("restored")
+    scale = min(width / 1280, height / 960)
+    actions[-1].update(wait_for_image_seconds=45, abort_on_failure=True, wait_for_match={
+        "from": "note.png", "box": [round(v * scale) for v in HARVEST_ENTRY], "maximum": 3})
+    return run
+
+
 def build_wait_scenario(profile: str) -> dict:
     """Try to wait in the air, cancel a running 24-hour wait and reopen the saved clock."""
     run = build_scenario(profile, True)
@@ -3131,6 +3182,44 @@ def inspect_exploration(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_harvest_save(state, journal):
+    base = "content:oblivion.esm:"
+    plant, = (r for r in state["references"] if r["key"] == base + "06f1b8")
+    if plant["enabled"] or plant["deleted"] or not plant["custom_state"].get("harvested"):
+        raise ValueError("Nirnroot was not harvested")
+    player = state["player"]
+    if (sum(i["count"] for i in player["inventory"] if i["base"] == base + "04e940") != 1
+            or player["actor_values"].get("pc_misc_stat.27") != 1):
+        raise ValueError("Expected a single Nirnroot and one statistics increment")
+    selected, dates = journal
+    key = base + "04e936"
+    quest, = (q for q in state["quests"] if q["quest"] == key)
+    if (selected != key or quest["stage"] != 10 or quest["completed_stages"] != [10]
+            or dates.get((key, 10, 0)) != (27, 7, 433)):
+        raise ValueError("Expected the dated Seeking Your Roots entry as the active quest")
+
+
+HARVEST_ENTRY = (85, 240, 538, 424)
+
+
+def inspect_harvest(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_harvest_save(load_save(save), read_journal(save.read_bytes()))
+    crop = _screen_crop(folder, profile)
+    results = _check_modal_pause(crop, "picked")
+    body = HARVEST_ENTRY
+    for page in ("active", "restored"):
+        delta = _difference(crop("note", body), crop(page, body))
+        if delta > 3:
+            raise ValueError(f"Journal entry changed on {page} ({delta:.2f})")
+        results[page] = round(delta, 2)
+    delta = _difference(crop("current", body), crop("back", body))
+    if delta > 3:
+        raise ValueError(f"Back changed the current quest list ({delta:.2f})")
+    results["back"] = round(delta, 2)
+    return results
+
+
 def inspect_services(folder: Path, profile: str) -> dict:
     log = (folder / "process.log").read_text(errors="replace")
     before, saved, after = log.partition("'Quicksave' is saved")
@@ -3683,7 +3772,7 @@ def main() -> int:
     parser.add_argument("--craft-actions", action="store_true",
                         help="Use a Sigil Stone, edit a spell, mix potions and enchant a weapon")
     parser.add_argument("--exploration-actions", action="store_true",
-                        help="Pick a lock with the Skeleton Key, then dive and resurface")
+                        help="Pick a lock, dive, resurface and track a newly harvested Nirnroot quest")
     parser.add_argument("--character-editor", action="store_true",
                         help="Cycle the ten stock races, inspect their bonuses and exercise the face and hair controls")
     args = parser.parse_args()
@@ -3776,6 +3865,8 @@ def main() -> int:
             if args.exploration_actions:
                 print(f"Running {name} lockpicking and breath meter", flush=True)
                 visit("exploration", build_exploration_scenario(name), inspect_exploration)
+                print(f"Running {name} Nirnroot harvest and active quest", flush=True)
+                visit("harvest", build_harvest_scenario(name), inspect_harvest)
             if plugins:
                 print(f"Running {name} missing DLC rejection and copy", flush=True)
                 run["missing"] = check_missing(root, name, plugins, saves[0], variables)

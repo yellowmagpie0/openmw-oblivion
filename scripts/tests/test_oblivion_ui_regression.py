@@ -12,6 +12,40 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_harvest_opens_the_offer_before_journal_navigation_and_reload(self):
+        for profile, (width, height, _) in ui.PROFILES.items():
+            actions = ui.build_harvest_scenario(profile)["actions"]
+            events = [a.get("value", a.get("name")) for a in actions
+                      if a["type"] in ("key", "type", "screenshot")]
+            self.assertEqual(events[events.index("plant.png") + 1:events.index("picked.png")], ["space"])
+            self.assertEqual(events[events.index("resumed-picked.png") + 1:events.index("back.png")],
+                             ["Down", "Return", "gathered.png", "j", "note.png", "Right", "Home",
+                              "current.png", "Return", "active.png", "BackSpace"])
+            self.assertEqual(events[-4:], ["F5", "F9", "j", "restored.png"])
+            self.assertEqual(actions[-1]["wait_for_match"]["from"], "note.png")
+            for a in actions:
+                if "wait_for_change" in a:
+                    left, top, right, bottom = a["wait_for_change"]["box"]
+                    self.assertTrue(0 <= left < right <= width and 0 <= top < bottom <= height)
+
+    def test_harvest_requires_a_new_dated_active_quest_plant_stat_and_ingredient(self):
+        base = "content:oblivion.esm:"
+        plant = {"key": base + "06f1b8", "enabled": False, "deleted": False, "custom_state": {"harvested": True}}
+        player = {"inventory": [{"base": base + "04e940", "count": 1}], "actor_values": {"pc_misc_stat.27": 1}}
+        key = base + "04e936"
+        quest = {"quest": key, "stage": 10, "completed_stages": [10]}
+        state = {"references": [plant], "player": player, "quests": [quest]}
+        dates = {(key, 10, 0): (27, 7, 433)}
+        ui.check_harvest_save(state, (key, dates))
+        for bad in ({"references": [dict(plant, enabled=True)]}, {"references": [dict(plant, custom_state={})]},
+                    {"player": dict(player, actor_values={})}, {"player": dict(player, inventory=[])},
+                    {"quests": [dict(quest, stage=20)]}):
+            with self.assertRaises(ValueError):
+                ui.check_harvest_save({**state, **bad}, (key, dates))
+        for journal in (("", dates), (key, {}), (key, {(key, 10, 0): (28, 7, 433)})):
+            with self.assertRaises(ValueError):
+                ui.check_harvest_save(state, journal)
+
     def test_workshop_uses_both_selectors_and_reopens_the_finished_equipment(self):
         for profile in ui.PROFILES:
             actions = ui.build_workshop_scenario(profile)["actions"]
