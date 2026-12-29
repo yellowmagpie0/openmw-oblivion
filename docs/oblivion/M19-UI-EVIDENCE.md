@@ -4,6 +4,52 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Crime, vampire choices and mounted views
+
+* The pc66 executable was built from `1e54ba3fe3`. After the test-only
+  update in `3bd9a34721`, `broad1530b`, `saneng1530` and `sanct1530`
+  matched all 2,627 engine and 3,581 component tests, with zero
+  skips and zero failures in both regular and ASan/UBSan runs.
+  `py1530` passed 1,153 tests, the boundary check passed 13 and
+  `mwtests1530` passed all five Morrowind recordings. The first
+  sanitizer build ran out of memory. The successful run isolated the
+  large engine test compilation. These totals precede the work below.
+* Compare the empty title in `native736/fresh` with
+  `replay1530/wide/new/title` and the populated title in
+  `native1529/title` with `replay1530/wide/continue/title-continue`.
+  New leads the empty menu and Continue leads the populated one.
+  The moving atlas differs by frame. The original version number
+  is absent from the game data. The first pc66 add-on run saw the
+  quest lesson before the bow was selected. In the revised base replay
+  the lesson appeared before inventory and the hotkeys course passed.
+* In the original `native1547` run, the same sleeping guild member
+  offered Feed with either Talk or Pickpocket. Escape opened Pause.
+  `native1560` showed the tinted pocket, a refusal for an ordinary
+  apple and no separate item banner for the successful placement.
+  Development run `r1569` checked the warning, Pause and reload of
+  the Poisoned Apple in the recipient's pocket at 1280×720. On the
+  same 1567 build `r1568` passed the two choices with all ten add-ons
+  at 1.25 scaling. In `r1581` on build 1578 the installed bed-right
+  track bound 73 controllers, the quest displayed one response, the
+  player returned to first person and the save contained one feeding.
+  The player approached from the foot of the bed in that capture.
+* In `r1580` the 1578 development build opened the door in an
+  independent copy of `r1504`'s admission save. The first two pin
+  regions changed by 30.69 and 31.37 at 960×720. The third set opened
+  the lock. After quickload the gate was unlocked, the bounty was 50
+  and one pick remained. The sentence and confiscated property remained
+  separate from the release course.
+* `native1547/ownedride` and `native1560/orientationride` face along
+  the mount. In `r1561` a side approach turned from 270° to the
+  horse's 45° heading. The saved rider was 48 units above the horse.
+  `native1560` stayed mounted at Grateful Pass Stables and at Kvatch.
+  Anvil Lighthouse sent the horse to Anvil's horse marker. In the
+  development run `r1585`, travel to Castle Skingrad left the horse
+  at the installed Skingrad horse marker and the player at the castle.
+  Two mid-load captures failed the image entropy check. The F9 frame
+  also revealed a lingering autosave notice. The 505 focused tests in
+  `focused1586b` include nearest enabled marker and atlas selection.
+
 ## Guard dialogue, quest markers and saves
 
 * On pc65 (`f85a9c79ab`) the ASan and UBSan suites `sanct1480` and

@@ -98,11 +98,17 @@ The eye surrounds the crosshair. Approach an unaware person from behind
 to pick a pocket. After detection the same person remembers the attempt
 across saves. In a container, Tab or Space closes without taking the
 contents. Shift+A or controller X takes everything.
+You can put a weightless item such as a Poisoned Apple in a pocket.
+Trying the same with an ordinary apple leaves the item selected after
+the warning. As a vampire, activate a sleeping person to choose Feed
+or Talk. Sneaking replaces Talk with Pickpocket.
 
 An arrest greeting shows the bounty when the guard finishes speaking.
 If you choose jail, activate the bed and choose Yes to serve the time.
 Escape opens Pause without answering. After release the game lists
 the lost points by skill in a single message.
+To pick a lock manually, move between pins with Left and Right, press
+Up and set the pin with Return at the click.
 
 ## Checking a build
 
@@ -162,6 +168,13 @@ to the installed Data directory for archive-backed component tests.
   equipment list after F9. With the Orrery installed, read Bothiel's
   letter, choose the second reply, press J and use Map. The saved
   locations of the five quest actors must survive release and reload.
+  A separate copy of the admission save tests the cell door, including
+  the tutorial and three manually set pins. Check the bounty, retained
+  pick and lock state, then F9 and inspect the gate again.
+* `--stealth-actions` uses the Chorrol guild at night. It follows two
+  vampire dreams, pauses over the choice of action, opens a pocket,
+  feeds and checks the restored powers. The second visit checks
+  refused and successful placements and the contents after F9.
 * Use `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
@@ -199,12 +212,13 @@ python3 scripts/oblivion_ui_course.py --with-sound --output build/ui-course
 
 On pc63 `escape1358` passed all 67 voiced segments from New to an
 exterior save and the 182-action Continue check on a fresh launch.
-The [evidence archive](M19-UI-EVIDENCE.md) records both menu sweeps,
-the additional runs needed to cover the 51 layouts and the original
-game comparisons. On pc65 the regular and sanitizer C++ suites and
-five Morrowind recordings passed. The add-on run exposed an unread
-Orrery quest offer at the spell shop. Check both content lists on
-the next integration build, including the offer after alchemy.
+The [evidence archive](M19-UI-EVIDENCE.md) records the earlier menu
+sweeps, original game comparisons, pc66 test inventories and the
+isolated crime and vampire courses. On pc66 the regular and sanitizer
+C++ suites and five Morrowind recordings passed. The first add-on
+run exposed a race with the prison archery lesson. The revised driver
+waits for the quest before opening inventory. Repeat the voiced
+escape and both content lists, including the Orrery offer after alchemy.
 
 The new progression, shop, crafting and lock runs need a combined
 layout audit at all three sizes on one revision. Check that the
