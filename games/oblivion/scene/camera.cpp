@@ -1,5 +1,6 @@
 #include <games/oblivion/world/game.hpp>
 #include "rules.hpp"
+#include "oblivionnpcanimation.hpp"
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
@@ -32,7 +33,8 @@ namespace Oblivion
         if (!actor.isEmpty() && actor == world.getPlayerPtr())
         {
             const auto& stats = actor.getClass().getCreatureStats(actor);
-            active = !stats.isDead() && stats.getKnockedDown();
+            active = !stats.isDead()
+                && (stats.getKnockedDown() || MWRender::OblivionNpcAnimation::vampireFeedProgress(world).has_value());
         }
         camera.setNativeRecoveryView(active);
     }

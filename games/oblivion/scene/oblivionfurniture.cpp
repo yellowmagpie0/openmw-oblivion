@@ -92,6 +92,7 @@ namespace MWWorld
     {
         ESM4::RuntimePlayerFurniture mIdentity;
         osg::Vec3f mMarkerOffset;
+        std::uint8_t mPositionRef = 0;
         float mEntryYaw = 0;
         float mIdleYaw = 0;
         std::array<std::shared_ptr<const MWRender::Animation::NativeIdleResource>, ESM4::FurnitureMarker::PhaseCount>
@@ -183,6 +184,7 @@ namespace MWWorld
         result->mIdentity = seat;
         result->mIdentity.mModelHash = hexHash(view.getHash());
         result->mMarkerOffset = marker.mOffset;
+        result->mPositionRef = marker.mPositionRef;
         const float clipHeading = left ? osg::PI_2f : right ? -osg::PI_2f : back ? osg::PIf : 0.f;
         const float entry = marker.mOrientation * 0.001f;
         // Preserve authored cardinal headings exactly across save/reload.
@@ -566,5 +568,35 @@ namespace MWWorld
             return false;
         }
         return true;
+    }
+}
+
+namespace MWRender
+{
+    std::string_view OblivionNpcAnimation::vampireFeedGroup() const
+    {
+        if (!mPackageSeat || mPackageSeat->mPhase != ESM4::FurnitureMarker::Occupied)
+            return {};
+        switch (mPackageSeat->mResources->mPositionRef)
+        {
+            case 1: return "vampirefeedbedleft";
+            case 2: return "vampirefeedbedright";
+            case 3: return "vampirefeedbedroll_side";
+            case 4: return "vampirefeedbedroll_crawl";
+            default: return {};
+        }
+    }
+
+    std::optional<float> OblivionNpcAnimation::vampireFeedProgress(const MWWorld::World& world)
+    {
+        const auto* view = world.getAnimation(world.getPlayerConstPtr());
+        if (view)
+        {
+            const auto group = view->getActiveGroup(BoneGroup_LowerBody);
+            float progress = 0.f;
+            if (group.starts_with("vampirefeed") && view->isPlaying(group) && view->getInfo(group, &progress))
+                return progress;
+        }
+        return std::nullopt;
     }
 }

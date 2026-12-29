@@ -126,6 +126,10 @@ namespace MWRender
             Resource::ResourceSystem* resourceSystem);
         osg::Vec3f runAnimation(float timepassed) override;
         bool beginStandingDialogue();
+        // The sleeper's occupied furniture marker chooses the feeder's
+        // animation. Its track plays on the player, not on the sleeper.
+        std::string_view vampireFeedGroup() const;
+        static std::optional<float> vampireFeedProgress(const MWWorld::World& world);
         void lightDialoguePortrait();
         void endDialoguePresentation();
         void updateFace(float duration, int reaction = 0);

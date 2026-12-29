@@ -6180,6 +6180,12 @@ namespace MWWorld
             auto* snapshot = mWorld.runtimeStorage()->mSnapshots.mActive.get();
             if (!snapshot || ESM4::runtimeReferenceKey(objectKey()) != ESM::FormKey::dynamic("player", 1))
                 return std::int64_t(0);
+            // Let the player bend down and rise before the quest posts
+            // its message. A missing or interrupted track never blocks it.
+            if (snapshot->mPlayer.mActorValues.contains(Oblivion::PendingVampireFeed))
+                if (const auto progress = MWRender::OblivionNpcAnimation::vampireFeedProgress(mWorld);
+                    progress && *progress < 0.95f)
+                    return std::int64_t(0);
             return std::int64_t(snapshot->mPlayer.mActorValues.erase(Oblivion::PendingVampireFeed) != 0);
         }
         if (name == "vampirefeed" && objectPtr() == mWorld.getPlayerPtr())
@@ -7063,6 +7069,17 @@ namespace MWWorld
         if (!snapshot->mPlayer.mActorValues.try_emplace(Oblivion::PendingVampireFeed, 1.0).second)
             return false;
         ESM4::incrementPlayerStat(snapshot.get(), ESM4::MiscStat::PeopleFedOn);
+        if (const auto* sleeper = dynamic_cast<const MWRender::OblivionNpcAnimation*>(mWorld.getAnimation(victim)))
+        {
+            const auto group = sleeper->vampireFeedGroup();
+            const auto& env = MWBase::Environment::get();
+            if (!group.empty() && env.getMechanicsManager()->playAnimationGroup(mWorld.getPlayerPtr(), group, 1, 1, true))
+            {
+                // Each installed clip carries the feed sound at its own timestamp.
+                Log(Debug::Info) << "Native vampire feeding: group=" << group;
+                return true;
+            }
+        }
         if (const auto key = mStore.findEsm4FormKey("NPCHumanVampireFeed"))
             if (const auto* sound = mStore.search<ESM4::Sound>(*key))
                 MWBase::Environment::get().getSoundManager()->playSound3D(victim, sound->mId, 1.f, 1.f);
