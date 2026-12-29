@@ -700,6 +700,60 @@ def tome_index(plugins: list[str]) -> int | None:
     return next((i for i, name in enumerate(plugins, 1) if name.casefold() == "dlcspelltomes.esp"), None)
 
 
+STAFF_RELEASE = r"M16 staff cast release: actor=dynamic:player:\w+ applied=1 charge="
+STAFF_RECHARGE = "TES4 equipment service: repair=0 stacks=1 price=0 soul=150"
+
+
+def build_staff_scenario(profile: str) -> dict:
+    """Exhaust the Staff of Flame and recharge it with a filled Petty Soul Gem."""
+    run, key, capture, pause = _inventory_session(profile, "staff")
+    run.update(timeout_seconds=900, sdl_input_timeout_seconds=180)
+    actions = run["actions"]
+    _controller_input(run, actions)
+    _supply_items(run, key, ("player.additem 1cecc 1", "player.equipitem 1cecc", "player.additem 382d1 1"))
+    key("f", 2)
+    capture("ready")
+
+    def cast(remaining):
+        actions.extend([{"type": "mouse_down"}, {"type": "sleep", "seconds": .32}, {"type": "mouse_up"},
+                        _require_log(STAFF_RELEASE + str(remaining) + r"\b"),
+                        {"type": "sleep", "seconds": 1.15}])
+
+    for shot in range(1, 8):
+        cast(500 - 63 * shot)
+    capture("last")
+    actions.append({"type": "mouse_down"})
+    capture("dry", settle=.84)
+    capture("holding", settle=3.9)
+    actions.append({"type": "mouse_up"})
+    capture("expired")
+    key("F2", 1.8)
+    key("Home")
+    capture("low", "inventorymenu")
+    for _ in range(4):
+        key("Right")
+    key("Home")
+    capture("gem")
+    key("Return")
+    capture("soul", "rechargemenu")
+    key("Home")
+    capture("selected")
+    pause("selected")
+    key("Return")
+    actions.append(_require_log(STAFF_RECHARGE))
+    capture("back")
+    for _ in range(3):
+        key("Left")
+    key("Home")
+    capture("high")
+    key("Tab")
+    _save_and_reload(actions)
+    capture("restored", settle=6)
+    cast(146)
+    capture("late")
+    return run
+
+
 def build_magic_scenario(profile: str) -> dict:
     """Stack a birthsign, a lesser power and a greater power. Reload while both timers run."""
     run, key, capture, _ = _inventory_session(profile, "magic")
@@ -3172,6 +3226,33 @@ def inspect_items(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_staff_charge(state, log):
+    items = state["player"]["inventory"]
+    staff, = [i for i in items if i["base"] == "content:oblivion.esm:01cecc"]
+    if staff["count"] != 1 or staff["charge"] != 209:
+        raise ValueError("Expected 59 remaining charge plus 150 points from the petty soul")
+    if any(i["base"] == "content:oblivion.esm:0382d1" for i in items):
+        raise ValueError("The recharge left the filled gem in inventory")
+    before, after = log.split(STAFF_RECHARGE)
+    expected = [500 - 63 * n for n in range(1, 8)]
+    releases = STAFF_RELEASE + r"(\d+)\b"
+    if list(map(int, re.findall(releases, before))) != expected:
+        raise ValueError("Expected seven staff releases before the insufficient charge warning")
+    if re.findall(releases, after) != ["146"]:
+        raise ValueError("Expected one successful staff attack after loading the recharged item")
+
+
+def inspect_staff(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_staff_charge(load_save(save), (folder / "process.log").read_text(errors="replace"))
+    crop = _screen_crop(folder, profile)
+    notice = [round(_hud_notice_ink(crop, name, 50, 254, outlined=True), 3)
+              for name in ("last", "dry", "holding", "expired", "late")]
+    if notice[1] < .035 or max(notice[:1] + notice[2:]) >= .015:
+        raise ValueError(f"Expected one warning while holding attack without charge ({notice})")
+    return {"notice": notice, "pause": _check_modal_pause(crop, "selected")}
+
+
 def check_magic_save(state: dict) -> None:
     actor, = (v for v in state["native_actor_values"] if v["actor"].startswith("dynamic:player:"))
     base = "content:oblivion.esm:"
@@ -4857,7 +4938,7 @@ def parse_options(argv=None):
     parser.add_argument("--item-actions", action="store_true",
                         help="Check books, maintenance, hotkeys, poison, quest items and Spell Tomes when loaded")
     parser.add_argument("--magic-actions", action="store_true",
-                        help="Check powers, apparel, potions, food, scrolls, ingredients and timed effects across quickload")
+                        help="Check staff charges, powers, apparel, potions, food, scrolls and effects across quickload")
     parser.add_argument("--service-actions", action="store_true",
                         help="Barter, repair and train at Fire and Steel, then persuade a spell merchant and buy a spell")
     parser.add_argument("--progression-actions", action="store_true",
@@ -4945,6 +5026,8 @@ def main() -> int:
                     print(f"Running {name} spell tome dialogue and reload", flush=True)
                     visit("tomes", build_tome_scenario(name, index), inspect_tomes)
             if args.magic_actions:
+                print(f"Running {name} staff depletion and soul gem recharge", flush=True)
+                visit("staff", build_staff_scenario(name), inspect_staff)
                 print(f"Running {name} powers and timed effects", flush=True)
                 visit("powers", build_magic_scenario(name), inspect_magic)
                 print(f"Running {name} apparel, potions, food and scrolls", flush=True)

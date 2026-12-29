@@ -29,6 +29,45 @@ class OblivionUiReplayTest(unittest.TestCase):
                 self.assertTrue(getattr(complete, name))
                 self.assertEqual(getattr(complete, name), getattr(explicit, name))
 
+    def test_staff_warning_is_held_once_until_clear_then_recharged_before_quickload(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_staff_scenario(profile)["actions"]
+            downs = [i for i, a in enumerate(actions) if a["type"] == "mouse_down"]
+            ups = [i for i, a in enumerate(actions) if a["type"] == "mouse_up"]
+            self.assertEqual(len(downs), 9)
+            self.assertEqual(len(ups), 9)
+            self.assertTrue(all(start < end for start, end in zip(downs, ups)))
+            frames = [a["name"] for a in actions[downs[7]:ups[7]] if a["type"] == "screenshot"]
+            self.assertEqual(frames, ["dry.png", "holding.png"])
+            recharge, = (i for i, a in enumerate(actions) if a.get("pattern") == ui.STAFF_RECHARGE)
+            reload, = (i for i, a in enumerate(actions) if a.get("value") == "F9")
+            self.assertLess(ups[7], recharge)
+            self.assertLess(recharge, reload)
+            self.assertLess(reload, downs[8])
+
+    def test_staff_charge_needs_one_gem_and_one_successful_release_after_loading(self):
+        staff = {"base": "content:oblivion.esm:01cecc", "charge": 209, "count": 1}
+        items = [staff]
+        state = {"player": {"inventory": items}}
+
+        def shot(n):
+            return f"M16 staff cast release: actor=dynamic:player:0001 applied=1 charge={n}\n"
+
+        first = "".join(shot(n) for n in (437, 374, 311, 248, 185, 122, 59))
+        log = first + ui.STAFF_RECHARGE + "\n" + shot(146)
+        ui.check_staff_charge(state, log)
+        for wrong in (first, log + shot(146), log.replace("charge=59", "charge=0"),
+                      log.replace("player", "actor"), log.replace("soul=150", "soul=300")):
+            with self.assertRaises(ValueError):
+                ui.check_staff_charge(state, wrong)
+        staff["charge"] = 59
+        with self.assertRaises(ValueError):
+            ui.check_staff_charge(state, log)
+        staff["charge"] = 209
+        items.append({"base": "content:oblivion.esm:0382d1", "count": 1})
+        with self.assertRaises(ValueError):
+            ui.check_staff_charge(state, log)
+
     def test_sneak_notice_follows_the_hit_once_for_each_weapon(self):
         for profile in ui.PROFILES:
             for weapon in ("fists", "dagger", "bow"):
