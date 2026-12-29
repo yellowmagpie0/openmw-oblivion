@@ -125,6 +125,11 @@ class OblivionUiReplayTest(unittest.TestCase):
                              ["Down", "Return", "cancel.png", "space", "retry.png", "Return", "Home"])
             self.assertLess(events.index("belongings.png"), events.index("F5"))
             self.assertLess(events.index("F9"), events.index("restored.png"))
+            expanded = ui.build_release_scenario(profile, orrery=True)
+            ui.oblivion_compat.validate_scenario_manifest(expanded)
+            steps = [a.get("value", a.get("name")) for a in expanded["actions"]
+                     if a["type"] in ("key", "screenshot")]
+            self.assertEqual(steps[-6:], ["restored.png", "Tab", "j", "orrery.png", "Return", "destination.png"])
 
     def test_release_checks_property_sentence_time_and_penalties(self):
         skills = ("armorer athletics blade block blunt handtohand heavyarmor alchemy alteration conjuration "

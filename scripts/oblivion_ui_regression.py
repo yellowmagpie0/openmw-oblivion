@@ -1816,7 +1816,7 @@ def build_arrest_scenario(profile: str, *, orrery=False) -> dict:
     return run
 
 
-def build_release_scenario(profile: str) -> dict:
+def build_release_scenario(profile: str, *, orrery=False) -> dict:
     """Restart in jail, cancel the sentence prompt, then serve the time and recover the property."""
     run, key, capture, pause = _inventory_session(
         profile, "release", location="M10 native interior environment: cell=ChorrolCastleDungeon")
@@ -1868,6 +1868,12 @@ def build_release_scenario(profile: str) -> dict:
     scale = min(width / 1280, height / 960)
     actions[-1].update(wait_for_image_seconds=45, abort_on_failure=True, wait_for_match={
         "from": "belongings.png", "box": [round(v * scale) for v in (76, 275, 657, 719)], "maximum": 5})
+    if orrery:
+        key("Tab")
+        key("j")
+        capture("orrery", "mapmenu")
+        key("Return")
+        capture("destination", changed_from="orrery", region=(-260, 220, 80, 600))
     return run
 
 
@@ -3513,6 +3519,32 @@ ORRERY_BANDITS = {
 }
 
 
+def _check_orrery_targets(state):
+    quest, = (q for q in state["quests"] if q["quest"] == "content:dlcorrery.esp:11b9fb")
+    if quest["stage"] != 10 or 10 not in quest["completed_stages"]:
+        raise ValueError("Missing Orrery quest")
+    for actor_id, (cell, spawn) in ORRERY_BANDITS.items():
+        key = "content:dlcorrery.esp:" + actor_id
+        target, = (r for r in state["references"] if r["key"] == key)
+        if (not target["enabled"] or target["cell"] != "content:oblivion.esm:" + cell
+                or not math.dist(target["position"][:3], spawn) <= 64):
+            raise ValueError(f"Missing Orrery bandit near its objective ({key})")
+
+
+def _check_orrery_marker(crop):
+    # The selected quest centers the province map on Camp Ales.
+    # The green pointer sits immediately above the camp icon.
+    results = {}
+    for page in ("orrery", "destination"):
+        region = crop(page, (-300, 303, 80, 621), True)
+        green = sum(n for n, (r, g, b) in region.getcolors(1 << 20)
+                    if g > 105 and g > 1.1 * r and g > 1.4 * b)
+        if (green >= 20) != (page == "destination"):
+            raise ValueError(f"Unexpected quest pointer on {page} ({green} pixels)")
+        results[page] = green
+    return results
+
+
 def check_arrest_save(state, *, orrery=False):
     base = "content:oblivion.esm:"
     actor = state["player"]
@@ -3529,15 +3561,7 @@ def check_arrest_save(state, *, orrery=False):
     property_counts = {i["base"]: i["count"] for i in chest["inventory"]}
     allowed = [(base + "00000a", 1)]
     if orrery:
-        quest, = (q for q in state["quests"] if q["quest"] == "content:dlcorrery.esp:11b9fb")
-        if quest["stage"] != 10 or 10 not in quest["completed_stages"]:
-            raise ValueError("Missing Orrery quest in jail")
-        for actor_id, (cell, spawn) in ORRERY_BANDITS.items():
-            key = "content:dlcorrery.esp:" + actor_id
-            target, = (r for r in state["references"] if r["key"] == key)
-            if (not target["enabled"] or target["cell"] != base + cell
-                    or not math.dist(target["position"][:3], spawn) <= 64):
-                raise ValueError(f"Missing Orrery bandit near its objective ({key})")
+        _check_orrery_targets(state)
         allowed.append(("content:dlcorrery.esp:11b9fd", 1))
     if (property_counts.get(base + "00000a") != 4 or property_counts.get(base + "00000f") != 900
             or sorted((i["base"], i["count"]) for i in actor["inventory"]) != sorted(allowed)):
@@ -3562,15 +3586,7 @@ def inspect_arrest(folder: Path, profile: str, *, orrery=False) -> dict:
         letter = crop("letter", body, True)
         if (_difference(letter, crop("learn", body, True)) < 10 or _parchment_fraction(letter) < .45):
             raise ValueError("Orrery letter did not replace the prison tutorial")
-        # The selected quest centers the province map on Camp Ales.
-        # The green pointer sits immediately above the camp icon.
-        for page in ("orrery", "destination"):
-            region = crop(page, (-300, 303, 80, 621), True)
-            green = sum(n for n, (r, g, b) in region.getcolors(1 << 20)
-                        if g > 105 and g > 1.1 * r and g > 1.4 * b)
-            if (green >= 20) != (page == "destination"):
-                raise ValueError(f"Unexpected quest pointer on {page} ({green} pixels)")
-            results[page] = green
+        results.update(_check_orrery_marker(crop))
     for page in ("choices", "reading"):
         label = crop(page, BOUNTY_LABEL)
         delta = _difference(label, crop("expired", BOUNTY_LABEL))
@@ -3626,10 +3642,19 @@ def check_release_save(before, after, log):
     return {"hours": round(hours, 3), "losses": losses}
 
 
-def inspect_release(folder: Path, profile: str, admission: Path) -> dict:
+def inspect_release(folder: Path, profile: str, admission: Path, *, orrery=False) -> dict:
     save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
-    results = check_release_save(load_save(admission), load_save(save), (folder / "process.log").read_text(errors="replace"))
+    log = (folder / "process.log").read_text(errors="replace")
+    after = load_save(save)
+    results = check_release_save(load_save(admission), after, log)
     crop = _screen_crop(folder, profile)
+    if orrery:
+        if any(f"Dropping moved ref tag for {int(ref, 16)} " in log for ref in ORRERY_BANDITS):
+            raise ValueError("Dropped a moved quest target during load")
+        if read_journal(save.read_bytes()) != read_journal(admission.read_bytes()):
+            raise ValueError("Quest selection or dates changed during the sentence")
+        _check_orrery_targets(after)
+        results.update(_check_orrery_marker(crop))
     results["pause"] = _check_modal_pause(crop, "serve", "losses")
     box = (-178, 416, 178, 542)
     if _difference(crop("bed", box, True), crop("cancel", box, True)) > 5:
@@ -4335,8 +4360,8 @@ def main() -> int:
                       lambda path, profile: inspect_arrest(path, profile, orrery=orrery))
                 print(f"Running {name} prison sentence and release", flush=True)
                 admission, = (root / "arrest/userdata/saves").glob("*/Quicksave.omwsave")
-                visit("release", build_release_scenario(name),
-                      lambda path, profile: inspect_release(path, profile, admission), source=admission)
+                visit("release", build_release_scenario(name, orrery=orrery),
+                      lambda path, profile: inspect_release(path, profile, admission, orrery=orrery), source=admission)
             if args.exploration_actions:
                 print(f"Running {name} lockpicking and breath meter", flush=True)
                 visit("exploration", build_exploration_scenario(name), inspect_exploration)
