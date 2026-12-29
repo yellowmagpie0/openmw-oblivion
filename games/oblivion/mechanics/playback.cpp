@@ -2249,7 +2249,11 @@ namespace MWMechanics
                 const float fraction = span > 0 ? std::clamp((sequenceTime - state.mKeyTimes[phase]) / span, 0.f, 1.f) : 0;
                 const float time = keys.mTimes[phase] + fraction * (keys.mTimes[phase + 1] - keys.mTimes[phase]);
                 if (!view.getInfo(state.mAnimationGroup))
-                    view.play(state.mAnimationGroup, Priority_Weapon, MWRender::BlendMask_UpperBody,
+                    // The first-person KF turns the shoulders into the
+                    // shot using the root and pelvis as well as the arms.
+                    // Keep the body's legs available for locomotion.
+                    view.play(state.mAnimationGroup, Priority_Weapon,
+                        view.isPassivePlayback() ? MWRender::BlendMask_All : MWRender::BlendMask_UpperBody,
                         false, 0.f, "start", "stop", 0, 0, false, MWRender::Animation::PlaybackScope::ThisView);
                 const float normalized = std::clamp((time - metadata->mStartTime)
                     / (metadata->mStopTime - metadata->mStartTime), 0.f, 1.f);
