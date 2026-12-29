@@ -76,7 +76,14 @@ TEST(GameSession, MenuAssetsFollowLoadedContent)
     EXPECT_TRUE(assets->mPauseOverChoice(MWGui::GM_SpellBuying, 1));
     EXPECT_FALSE(assets->mPauseOverChoice(MWGui::GM_SpellBuying, 2));
     EXPECT_FALSE(assets->mPauseOverChoice(MWGui::GM_Class, 1));
-    for (const auto mode : { MWGui::GM_None, MWGui::GM_MainMenu, MWGui::GM_Inventory, MWGui::GM_Barter })
+    for (const auto mode : { MWGui::GM_Inventory, MWGui::GM_Journal })
+    {
+        EXPECT_TRUE(assets->mPauseOverChoice(mode, 2));
+        EXPECT_TRUE(assets->mPauseOverChoice(mode, 3));
+        EXPECT_FALSE(assets->mPauseOverChoice(mode, 1));
+        EXPECT_FALSE(assets->mPauseOverChoice(mode, 4));
+    }
+    for (const auto mode : { MWGui::GM_None, MWGui::GM_MainMenu, MWGui::GM_Barter })
         EXPECT_FALSE(assets->mPauseOverChoice(mode, 2));
 }
 

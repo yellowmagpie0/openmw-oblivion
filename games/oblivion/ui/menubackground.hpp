@@ -47,6 +47,10 @@ namespace Oblivion::Ui
     {
         if (mode == MWGui::GM_SpellBuying)
             return buttons == 1;
+        // The player book stays open under the waypoint question,
+        // including the three-way Move, Leave and Remove prompt.
+        if (mode == MWGui::GM_Inventory || mode == MWGui::GM_Journal)
+            return buttons == 2 || buttons == 3;
         if (buttons != 2)
             return false;
         switch (mode)
