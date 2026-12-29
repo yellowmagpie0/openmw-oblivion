@@ -3165,7 +3165,9 @@ def inspect_hotkeys(folder: Path, profile: str) -> dict:
     width, height, _ = PROFILES[profile]
     right = width / min(width / 1280, height / 960)
     title = (right - 430, 230, right - 130, 295)
-    weapon, spell = (312, 854, 393, 931), (404, 854, 481, 931)
+    # The bow can pass behind the transparent corners of the spell
+    # frame during quickload. Compare the emblem inside the ring.
+    weapon, spell = (312, 854, 393, 931), (420, 866, 466, 912)
     for a, b, box in (("wheel", "bound", title), ("rewheel", "choice", title), ("choice", "magicchoice", title),
                       ("blade", "ranged", weapon), ("blade2", "bow2", weapon), ("hud", "spell", spell)):
         delta = _difference(crop(a, box), crop(b, box))
