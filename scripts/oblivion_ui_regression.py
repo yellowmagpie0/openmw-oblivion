@@ -1282,6 +1282,80 @@ def build_altar_scenario(profile: str) -> dict:
     return run
 
 
+def build_workshop_scenario(profile: str) -> dict:
+    """Brew three times from one recipe, enchant a dagger and check the results after a reload."""
+    run, key, capture, pause = _inventory_session(profile, "workshop")
+    actions = run["actions"]
+    run.update(timeout_seconds=950, sdl_input_timeout_seconds=180)
+    _controller_input(run, actions)
+
+    def keys(sequence):
+        for value in sequence.split():
+            key(value, .85)
+
+    _supply_items(run, key, ("player.additem f 5000", "player.additem 105e3 1", "player.additem 3365d 3",
+                             "player.additem 23d89 3", "player.additem 19171 1", "player.additem 382d1 1"))
+    keys("F2 Right Right Right Home")
+    capture("apparatus", "inventorymenu")
+    key("Return")
+    capture("tutorial", "questaddedmenu")
+    key("Return")
+    capture("mix", "alchemymenu")
+    key("Return")
+    capture("first", "repairmenu")
+    key("Return")
+    capture("apple")
+    key("Return")
+    capture("second")
+    pause("second")
+    keys("End Return")
+    capture("recipe")
+    pause("recipe")
+    key("c")
+    capture("success")
+    keys("c c")
+    mixed = r"Oblivion mixture created: .* ingredients=2 effects=1 poison=0"
+    actions.append(_require_log("(?s:.*?)".join([mixed] * 3)))
+    capture("spent")
+    key("BackSpace")
+    capture("potions")
+    key("Tab")
+
+    _supply_items(run, key, ("showenchantment",))
+    capture("altar", "enchantmentmenu")
+    key("i")
+    capture("choose")
+    keys("Home Return")
+    capture("item")
+    key("g")
+    capture("gem")
+    key("Return")
+    capture("ready")
+    keys("Home Down Return")
+    capture("settings", "effectsettingmenu")
+    key("Return")
+    capture("added")
+    key("n")
+    capture("name", "texteditmenu")
+    actions.append({"type": "type", "value": "Fire Damage"})
+    key("Return")
+    capture("named")
+    key("c")
+    actions.append(_require_log(r"Oblivion item enchanted: .* gold=[1-9]\d* effects=1 sigil=0"))
+    capture("created")
+    # The open session remembers the potions tab. After loading,
+    # the inventory opens at All Items again.
+    keys("F2 Left Left Home")
+    capture("weapons")
+    key("Tab")
+    _save_and_reload(actions)
+    keys("F2 Right Home")
+    capture("loaded")
+    keys("Right Right End")
+    capture("brews")
+    return run
+
+
 def build_progression_scenario(profile: str) -> dict:
     """Create and reload a class, earn a perk from a book and level up by sleeping."""
     run, key, capture, pause = _inventory_session(profile, "progression")
@@ -2884,6 +2958,57 @@ def inspect_altar(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_workshop_save(log, state, records, potions):
+    dagger, magic = (records[k] for k in (b"WEAP", b"ENCH"))
+    player = state["player"]
+    items = player["inventory"]
+    # Alchemy advances while mixing. The next potion can have a
+    # different duration or price, so account for every generated ID.
+    doses = 0
+    for potion in potions:
+        if potion.get(b"FNAM") != b"Restore Fatigue\0" or potion[b"ENID"][-4:] != b"REFA":
+            raise ValueError("Expected Restore Fatigue from apple and bread")
+        stack, = (i for i in items if i["base"] == _created_key(potion))
+        doses += stack["count"]
+    if doses != 3 or player["actor_values"].get("pc_misc_stat.12") != 3:
+        raise ValueError("Expected three successful brews")
+    if (dagger.get(b"FNAM") != b"Fire Damage\0" or dagger.get(b"ENAM") != magic[b"NAME"]
+            or magic[b"ENID"][-4:] != b"FIDG"):
+        raise ValueError("Expected Fire Damage on the dagger")
+    receipts = re.findall(r"Oblivion item enchanted: .* charge=(\d+) cost=(\d+) gold=(\d+) effects=1 sigil=0", log)
+    if len(receipts) != 1:
+        raise ValueError("Expected one paid weapon enchantment")
+    charge, cost, price = map(int, receipts[0])
+    kind, saved_cost, saved_charge, _ = struct.unpack("<4I", magic[b"ENDT"])
+    if not 0 < cost <= charge or not 0 < price <= 5000 or (kind, saved_cost, saved_charge) != (1, cost, charge):
+        raise ValueError("Expected a usable cast-on-strike enchantment matching the quote")
+
+    weapon, = (i for i in items if i["base"] == _created_key(dagger))
+    if weapon["count"] != 1 or weapon["charge"] != charge:
+        raise ValueError("Expected a fully charged weapon")
+    counts = {base: sum(i["count"] for i in items if i["base"] == "content:oblivion.esm:" + base)
+              for base in ("00000f", "0105e3", "03365d", "023d89", "019171", "0382d1")}
+    if counts.pop("00000f") != 5000 - price or counts.pop("0105e3") != 1 or any(counts.values()):
+        raise ValueError("Wrong workshop balance, missing mortar or unused materials")
+    return {"charge": charge, "cost": cost, "price": price, "doses": doses}
+
+
+def inspect_workshop(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    creations = list(_created_records(save.read_bytes(), (b"ALCH", b"ENCH", b"WEAP")))
+    potions = [record for kind, record in creations if kind == b"ALCH"]
+    log = (folder / "process.log").read_text(errors="replace")
+    results = check_workshop_save(log, load_save(save), dict(creations), potions)
+    crop = _screen_crop(folder, profile)
+    results.update(_check_modal_pause(crop, "second", "recipe"))
+    region = (78, 172, 521, 243)
+    delta = _difference(crop("weapons", region), crop("loaded", region))
+    if delta > 3:
+        raise ValueError(f"Enchanted weapon changed after reload ({delta:.2f})")
+    results["loaded"] = round(delta, 2)
+    return results
+
+
 def check_progression_save(state: dict) -> None:
     player = state["player"]
     if not player["class"].startswith("dynamic:player-class:"):
@@ -3556,7 +3681,7 @@ def main() -> int:
     parser.add_argument("--progression-actions", action="store_true",
                         help="Make a class, read a skill book, sleep, level up and reload")
     parser.add_argument("--craft-actions", action="store_true",
-                        help="Enchant worn apparel and edit a spell at the altar")
+                        help="Use a Sigil Stone, edit a spell, mix potions and enchant a weapon")
     parser.add_argument("--exploration-actions", action="store_true",
                         help="Pick a lock with the Skeleton Key, then dive and resurface")
     parser.add_argument("--character-editor", action="store_true",
@@ -3646,6 +3771,8 @@ def main() -> int:
             if args.craft_actions:
                 print(f"Running {name} Sigil Stone and spellmaking", flush=True)
                 visit("altar", build_altar_scenario(name), inspect_altar)
+                print(f"Running {name} alchemy and weapon enchanting", flush=True)
+                visit("workshop", build_workshop_scenario(name), inspect_workshop)
             if args.exploration_actions:
                 print(f"Running {name} lockpicking and breath meter", flush=True)
                 visit("exploration", build_exploration_scenario(name), inspect_exploration)

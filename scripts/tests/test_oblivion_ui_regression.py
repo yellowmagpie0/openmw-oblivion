@@ -12,6 +12,51 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_workshop_uses_both_selectors_and_reopens_the_finished_equipment(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_workshop_scenario(profile)["actions"]
+            events = [a.get("value", a.get("name")) for a in actions
+                      if a["type"] in ("key", "type", "screenshot")]
+            self.assertLess(events.index("second.png"), events.index("recipe.png"))
+            self.assertEqual(events[:events.index("spent.png")].count("c"), 3)
+            self.assertLess(events.index("spent.png"), events.index("showenchantment"))
+            self.assertLess(events.index("gem.png"), events.index("settings.png"))
+            self.assertLess(events.index("created.png"), events.index("F5"))
+            self.assertEqual(events[events.index("created.png") + 1:events.index("weapons.png")],
+                             ["F2", "Left", "Left", "Home"])
+            self.assertEqual(events[events.index("F9") + 1:events.index("loaded.png")], ["F2", "Right", "Home"])
+            self.assertEqual(events[-1], "brews.png")
+
+    def test_workshop_requires_three_potions_a_charged_weapon_and_material_debits(self):
+        def generated(index):
+            return b"\x04" + index.to_bytes(8, "little")
+
+        potions = [{b"NAME": generated(0), b"FNAM": b"Restore Fatigue\0", b"ENID": b"REFA"}]
+        records = {
+            b"ENCH": {b"NAME": generated(1), b"ENID": b"FIDG", b"ENDT": struct.pack("<4I", 1, 3, 150, 0)},
+            b"WEAP": {b"NAME": generated(2), b"FNAM": b"Fire Damage\0", b"ENAM": generated(1)}}
+        log = "Oblivion item enchanted: id=Generated:0x2 charge=150 cost=3 gold=30 effects=1 sigil=0\n"
+        gold = {"base": "content:oblivion.esm:00000f", "count": 4970}
+        mortar = {"base": "content:oblivion.esm:0105e3", "count": 1}
+        pots = {"base": "dynamic:shared-item:0000000000000001", "count": 3}
+        dagger = {"base": "dynamic:shared-item:0000000000000003", "charge": 150, "count": 1}
+        player = {"inventory": [gold, mortar, pots, dagger], "actor_values": {"pc_misc_stat.12": 3}}
+        self.assertEqual(ui.check_workshop_save(log, {"player": player}, records, potions)["price"], 30)
+        finer = {**potions[0], b"NAME": generated(3)}
+        extra = {"base": "dynamic:shared-item:0000000000000004", "count": 1}
+        split = dict(player, inventory=[gold, mortar, dict(pots, count=2), extra, dagger])
+        self.assertEqual(ui.check_workshop_save(log, {"player": split}, records, [*potions, finer])["doses"], 3)
+        with self.assertRaises(ValueError):
+            ui.check_workshop_save(log, {"player": split}, records, [*potions, {**finer, b"ENID": b"REHE"}])
+        for receipt in (log * 2, log.replace("gold=30", "gold=100"), log.replace("cost=3", "cost=4")):
+            with self.assertRaises(ValueError):
+                ui.check_workshop_save(receipt, {"player": player}, records, potions)
+        for changes in ({"actor_values": {}}, {"inventory": [gold, mortar, dict(pots, count=2), dagger]},
+                        {"inventory": [gold, mortar, pots, dict(dagger, charge=0)]},
+                        {"inventory": [gold, mortar, pots, dagger, {"base": "content:oblivion.esm:0382d1", "count": 1}]}):
+            with self.assertRaises(ValueError):
+                ui.check_workshop_save(log, {"player": {**player, **changes}}, records, potions)
+
     def test_pause_waits_for_presented_frames_above_and_below_the_overlay(self):
         for profile, (width, height, _) in ui.PROFILES.items():
             run, _, capture, pause = ui._inventory_session(profile, "pause")
