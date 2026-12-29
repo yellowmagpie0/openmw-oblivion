@@ -343,3 +343,23 @@ content:oblivion.esm:0bf01c	TG04BloodPrice	playable	Ahdarji penalty journal	unkn
 content:oblivion.esm:0bf01d	TG05BloodPrice	playable	Misdirection penalty journal	unknown			Kill, pay or defer, clear hold and resume	D3
 content:oblivion.esm:0bf01e	TG06BloodPrice	playable	Lost Histories penalty journal	unknown			Kill, pay or defer, clear hold and resume	D3
 content:oblivion.esm:0bf01f	TG02BloodPrice	playable	Tax ledger penalty journal	unknown			Kill, pay or defer, clear hold and resume	D3
+content:oblivion.esm:0bf020	TG07BloodPrice	playable	Lex reassignment penalty journal	unknown			Kill, pay or defer and resume	D3
+content:oblivion.esm:0bf021	TG01BloodPrice	playable	Recruitment contest penalty journal	unknown			Check both offense entries, payment and second chance	D3
+content:oblivion.esm:0bf022	TG08BloodPrice	playable	Blind Eye penalty journal	unknown			Distinguish exempt and penalized victims, pay and resume	D3
+content:oblivion.esm:0bf023	TG09BloodPrice	playable	Arrow penalty journal	unknown			Fathis and other victims, fine and recovery	D3
+content:oblivion.esm:0bf024	TG03BloodPrice	playable	Elven Maiden penalty journal	unknown			Kill, pay or defer and resume	D3
+content:oblivion.esm:0bf025	TG10BloodPrice	playable	Boots penalty journal	unknown			Target exemptions, payment and recovery	D3
+content:oblivion.esm:0c452e	MS13Alt	helper	Alternate knights script with 17 INFO no stages	unknown			Knight outcomes outside main gate route	D1
+content:oblivion.esm:0c47c0	Tutorials	helper	Script-only tutorial controller	unknown			Isolate individual notices and once-only triggers	G7
+content:oblivion.esm:0cbd06	TGGrayCowlBlocker	helper	Cowl dialogue pool with 11 INFO no stages	unknown			Greeting blocks under alternate identity	D6
+content:oblivion.esm:0cd300	lyndacarter	internal	Explicit promotional dialogue pool, one INFO no stages	unknown			Confirm no reachable topic	D7
+content:oblivion.esm:0e0c91	ArenaDialogue	playable	Arena registration and progression, 322 INFO and journal	unknown			Enroll, gear, first fight and payment, then ranks B2, champion B3 and repeats B4	B1
+content:oblivion.esm:0e6ed1	MSFIN	helper	Side-quest follow-up controller with 289 INFO	unknown			World reactions after different endings	D1
+content:oblivion.esm:177a31	SQ01	playable	Farm potato recovery	unknown			Return crops and recipe or lose giver 200	D1
+content:oblivion.esm:177a32	SQFIN	helper	Wilderness aftermath pool, 32 INFO no stages	unknown			Surviving quest giver reactions	D1
+content:oblivion.esm:181c6b	SQ02	playable	Greyland raid	unknown			Recover ring, turn-in and giver death 200	D1
+content:oblivion.esm:185fe8	SQ03	playable	Goblins and vengeance	unknown			Kill war chief and report or lose giver 200	D1
+content:oblivion.esm:185fe9	SQ04	playable	Recover enchanted stones	unknown			Return versus retain, giver death 200	D1
+content:oblivion.esm:185fea	SQ05	playable	Gravefinder contract	unknown			Kill necromancer and collect pay	D1
+content:oblivion.esm:185feb	SQ06	playable	Bear hunt	unknown			Kills, pelts, payment and giver death 200	D1
+content:oblivion.esm:185fec	SQ07	playable	Deserted farm mystery	unknown			Clue order, creature and hidden conclusion	D1
