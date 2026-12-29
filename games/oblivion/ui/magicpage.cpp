@@ -4,6 +4,7 @@
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include "activeeffects.hpp"
+#include "liveeffects.hpp"
 #include "magicpage.hpp"
 #include "recordlabels.hpp"
 #include "magiccolumns.hpp"
@@ -16,7 +17,6 @@
 #include <apps/openmw/mwbase/statemanager.hpp>
 #include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwbase/world.hpp>
-#include <apps/openmw/mwgui/presentationrules.hpp>
 #include <apps/openmw/mwgui/quickkeyresources.hpp>
 #include <apps/openmw/mwgui/spellwindow.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -36,10 +36,8 @@
 
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <exception>
 #include <format>
-#include <set>
 
 namespace Oblivion::Ui
 {
@@ -124,10 +122,7 @@ namespace Oblivion::Ui
             bool mDescending = false;
             bool mSortCost = false;
             float mCheckEffects = 0.f;
-            // ActiveIcon names are borrowed for one update. Retain only stable
-            // identities and times, including shorter effects on the same item.
-            std::vector<std::pair<ESM::RefId, std::optional<float>>> mSources;
-            std::vector<ESM4::TimedMagic> mApplications;
+            std::vector<SourceState> mSources;
 
             void addSpells(MWBase::World& world)
             {
@@ -175,15 +170,8 @@ namespace Oblivion::Ui
                 }
             }
 
-            static const ESM4::RuntimeActorValues* playerValues(MWBase::World& world)
-            {
-                const auto* native = dynamic_cast<MWWorld::World*>(&world);
-                const auto* combat = native ? MWMechanics::combatService(*native) : nullptr;
-                return combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
-            }
-
             std::string sourceType(const MWWorld::ESMStore& store, const ESM::RefId& id,
-                const ESM4::TimedMagic* application) const
+                bool poison) const
             {
                 const RecordLabels text{ store };
                 if (const auto* spell = store.get<ESM4::Spell>().search(id); spell && spell->mData)
@@ -204,7 +192,7 @@ namespace Oblivion::Ui
                 }
                 if (id.is<ESM::GeneratedRefId>() && store.get<ESM::Spell>().search(id))
                     return recordWord(mView->string("_buy_spell"), "spell");
-                if (application && application->mOrigin == ESM4::MagicOrigin::Poison)
+                if (poison)
                     return text.book(0x81f8d, "poison");
                 if (store.get<ESM4::Potion>().search(id)
                     || (id.is<ESM::GeneratedRefId>() && store.get<ESM::Potion>().search(id)))
@@ -219,55 +207,25 @@ namespace Oblivion::Ui
 
             void addActive(MWBase::World& world)
             {
-                const auto* rules = MWGui::presentationRules(world);
-                if (!rules)
-                    return;
-                const auto* values = playerValues(world);
-                if (values)
-                    mApplications = values->mTimedMagic;
-                const ESM::FormKeyResolver resolver(world.getContentFiles());
-                std::set<ESM::RefId> seen;
                 std::vector<ActiveEffect> rows;
-                auto sources = rules->mActive(world);
-                for (const auto& active : sources)
-                    mSources.emplace_back(active.mId, active.mRemaining);
-                // Constant abilities precede temporary bonuses in source
-                // popups. New casts appear above earlier temporary effects.
+                auto sources = playerEffects(world);
+                mSources.assign(sources.begin(), sources.end());
+                // New casts appear above earlier ones, preserving the
+                // order of the effects within each application.
                 auto timed = std::stable_partition(sources.begin(), sources.end(),
-                    [](const ActiveIcon& active) { return !active.mRemaining; });
+                    [](const LiveSource& active) { return active.permanent(); });
                 std::reverse(timed, sources.end());
                 const auto& store = world.getStore();
                 for (const auto& active : sources)
                 {
-                    if (!seen.insert(active.mId).second)
-                        continue;
-                    auto effects = effectsForRecord(store, active.mId);
-                    if (effects.empty())
-                        continue;
-                    // Eating an ingredient only applies its first effect.
-                    if (world.getStore().get<ESM4::Ingredient>().search(active.mId))
-                        effects.resize(1);
-                    // A bottle or spell may have multiple simultaneous applications,
-                    // different durations or a mix of instant and lasting effects.
-                    std::vector<const ESM4::TimedMagic*> live;
-                    if (!mApplications.empty())
-                    {
-                        auto source = MWWorld::OblivionInventory::sharedKey(active.mId);
-                        if (const auto* id = active.mId.getIf<ESM::FormId>())
-                            source = resolver.toFormKey(*id);
-                        for (const auto& effect : mApplications)
-                            if (source && *source == effect.mSource)
-                                live.push_back(&effect);
-                    }
-                    if (!live.empty())
-                    {
-                        effects.clear();
-                        for (const auto* effect : live)
-                            effects.push_back({ effect->mCode, static_cast<unsigned>(std::round(effect->mMagnitude)),
-                                0, static_cast<unsigned>(effect->mDuration), ESM4::SpellEffect::Self, effect->mActorValue, {} });
-                    }
+                    std::vector<ESM4::SpellEffect> effects;
+                    if (active.mEffects.empty())
+                        effects = effectsForRecord(store, active.mId);
+                    else
+                        for (const auto& effect : active.mEffects)
+                            effects.push_back(effect.display());
                     orderActiveEffects(effects);
-                    const auto type = sourceType(store, active.mId, live.empty() ? nullptr : live.front());
+                    const auto type = sourceType(store, active.mId, active.mPoison);
                     auto name = active.mName;
                     if (const auto* book = store.get<ESM4::Book>().search(active.mId))
                         if (const auto* enchantment = MWWorld::resolveOblivionScrollEnchantment(store, *book))
@@ -323,7 +281,6 @@ namespace Oblivion::Ui
                 leave();
                 mEntries.clear();
                 mSources.clear();
-                mApplications.clear();
                 mCheckEffects = 0.f;
                 auto& world = *MWBase::Environment::get().getWorld();
                 if (mTab == 5)
@@ -447,7 +404,6 @@ namespace Oblivion::Ui
             {
                 mEntries.clear();
                 mSources.clear();
-                mApplications.clear();
                 mCount = 0;
                 Panel::close();
             }
@@ -460,12 +416,7 @@ namespace Oblivion::Ui
                     return;
                 mCheckEffects = .2f;
                 auto& world = *MWBase::Environment::get().getWorld();
-                const auto* rules = MWGui::presentationRules(world);
-                const auto* values = playerValues(world);
-                if (!rules || ((values ? values->mTimedMagic == mApplications : mApplications.empty())
-                        && std::ranges::equal(mSources, rules->mActive(world), [](const auto& saved, const ActiveIcon& live) {
-                               return saved.first == live.mId && saved.second == live.mRemaining;
-                           })))
+                if (std::ranges::equal(mSources, playerEffects(world)))
                     return;
                 populate();
                 redraw();

@@ -5,6 +5,8 @@
 #include <components/esm3/loadalch.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/esm3/loadench.hpp>
+#include <components/esm3/loadmgef.hpp>
+#include <apps/openmw/mwmechanics/activespells.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
@@ -60,7 +62,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/misc/utf8stream.hpp>
 
-#include "hudmeter.hpp"
+#include "liveeffects.hpp"
 
 #include <cmath>
 #include <limits>
@@ -469,141 +471,19 @@ namespace Oblivion
             return result;
         }
 
-        std::vector<MWGui::ActiveIcon> active(MWBase::World& base)
+        std::vector<MWGui::ActiveIcon> active(MWBase::World& world)
         {
+            const auto sources = Ui::playerEffects(world);
             std::vector<MWGui::ActiveIcon> result;
-            auto* world = dynamic_cast<MWWorld::World*>(&base);
-            // Resolve the record and name once per source. The live
-            // applications below have separate symbols and expiration times.
-            std::span<const ESM4::TimedMagic> applications;
-            std::map<ESM::FormKey, Ui::EffectTimer> sources;
-            const auto addTimed = [&](const ESM::FormKey& key, float remaining, float duration = 0) {
-                if (remaining > 0)
-                    sources[key].include(remaining, duration);
-            };
-            if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
-                for (const auto& key : scripts->playerScriptedAbilities())
-                    sources.try_emplace(key);
-            if (const auto* state = world ? MWWorld::activeSnapshot(*world) : nullptr)
+            for (const auto& source : sources)
+                if (source.permanent())
+                    result.push_back({ source.mId, source.mName, {} });
+            for (const auto& clock : Ui::effectClocks(sources))
             {
-                if (const auto it = state->mNativeBoundAbilities.find(state->mPlayer.mReference);
-                    it != state->mNativeBoundAbilities.end())
-                    for (const auto& ability : it->second)
-                        addTimed(ability.mSpell, static_cast<float>(ability.mRemainingSeconds));
-                auto& index = world->runtimeStorage()->mReferenceEffects;
-                if (!index)
-                    index = std::make_unique<MWWorld::OblivionReferenceEffectIndex>();
-                for (const auto& key : index->summons(*state))
-                    if (const auto* ref = MWWorld::Game::findSavedReference(*world, key))
-                        if (const auto summon = MWWorld::SpellRules::readAccessionSummon(*ref))
-                            addTimed(summon->mSpell, static_cast<float>(summon->mRemaining));
+                const auto& source = sources[clock.mSource];
+                result.push_back({ source.mId, source.mName, clock.mTimer.mRemaining, clock.mTimer.mDuration,
+                    ESM::RefId::index(ESM::REC_MGEF4, clock.mCode) });
             }
-            if (const auto* combat = world ? MWMechanics::combatService(*world) : nullptr)
-                if (const auto* values = combat->findActorValues(ESM::FormKey::dynamic("player", 1)))
-                {
-                    if (values->mPassiveAbilities)
-                        for (const auto& ability : *values->mPassiveAbilities)
-                            sources.try_emplace(ability.mSpell);
-                    for (const auto& effect : values->mFortifyEffects)
-                        addTimed(effect.mSpell, effect.mRemaining);
-                    for (const auto& effect : values->mFireWeakness)
-                        addTimed(effect.mSpell, effect.mRemaining);
-                    for (const auto& effect : values->mSpellChameleon)
-                        addTimed(effect.mSpell, effect.mRemaining);
-                    for (const auto* effect : { &values->mBuoyancy, &values->mFrostShell })
-                        if (*effect)
-                            addTimed((*effect)->mSpell, (*effect)->mRemaining);
-                    for (const auto& effect : values->mScrollChameleon)
-                        addTimed(effect.mScroll, effect.mDuration - effect.mElapsed, effect.mDuration);
-                    for (const auto& effect : values->mPotionAttributeEffects)
-                        addTimed(effect.mPotion, effect.mDuration - effect.mElapsed, effect.mDuration);
-                    for (const auto& effect : values->mPotionLightEffects)
-                        addTimed(effect.mPotion, effect.mDuration - effect.mElapsed, effect.mDuration);
-                    for (const auto& effect : values->mIngredientRestoration)
-                        addTimed(effect.mIngredient, effect.mDuration - effect.mElapsed, effect.mDuration);
-                    applications = values->mTimedMagic;
-                    for (const auto& effect : applications)
-                    {
-                        if (effect.mOrigin == ESM4::MagicOrigin::Apparel)
-                            sources.try_emplace(effect.mSource);
-                        else
-                            addTimed(effect.mSource, effect.mDuration - effect.mElapsed, effect.mDuration);
-                    }
-                    for (const auto& effect : values->mMeleeEnchantmentModifiers)
-                        addTimed(effect.mEnchantment, effect.mRemaining);
-                }
-
-            const auto& store = base.getStore();
-            const auto player = base.getPlayerPtr();
-            if (!player.isEmpty())
-            {
-                auto& inventory = player.getClass().getInventoryStore(player);
-                for (int slot = 0; slot < MWWorld::InventoryStore::Slots; ++slot)
-                {
-                    const auto it = inventory.getSlot(slot);
-                    if (it == inventory.end() || (it->getType() != ESM::REC_ARMO && it->getType() != ESM::REC_CLOT))
-                        continue;
-                    const auto& id = it->getCellRef().getRefId();
-                    if (!Ui::effectsForRecord(store, id).empty())
-                        result.push_back({ id, it->getClass().getName(*it), {} });
-                }
-            }
-            // The rightmost HUD icon belongs to the earliest application.
-            // Preserve this order across different sources and repeated
-            // effects such as the attribute bonuses of Adrenaline Rush.
-            std::vector<MWGui::ActiveIcon> timers(applications.size());
-            for (const auto& [key, timer] : sources)
-            {
-                const auto emit = [&](const ESM::RefId& id, std::string_view name) {
-                    bool separate = false;
-                    if (timer.mRemaining)
-                    {
-                        for (std::size_t i = 0; i < applications.size(); ++i)
-                        {
-                            const auto& effect = applications[i];
-                            if (effect.mOrigin == ESM4::MagicOrigin::Apparel || effect.mSource != key)
-                                continue;
-                            timers[i] = { id, name, effect.mDuration - effect.mElapsed, effect.mDuration,
-                                ESM::RefId::index(ESM::REC_MGEF4, effect.mCode) };
-                            separate = true;
-                        }
-                    }
-                    if (separate)
-                        return;
-                    float duration = timer.mDuration;
-                    // Older native effects and summons save only time left.
-                    // Recover the starting duration from the source record.
-                    if (timer.mRemaining && duration <= 0)
-                        for (const auto& effect : Ui::effectsForRecord(store, id))
-                            duration = std::max(duration, static_cast<float>(effect.mDuration));
-                    result.push_back({ id, name, timer.mRemaining, duration });
-                };
-                const auto add = [&](const auto* record) {
-                    emit(ESM::RefId(record->mId), record->mFullName);
-                };
-                if (const auto id = MWWorld::OblivionInventory::sharedId(key))
-                {
-                    if (const auto* potion = store.get<ESM::Potion>().search(*id))
-                        emit(*id, potion->mName);
-                    else if (const auto* spell = store.get<ESM::Spell>().search(*id))
-                        emit(*id, spell->mName);
-                    else if (store.get<ESM::Enchantment>().search(*id))
-                        emit(*id, {});
-                }
-                else if (const auto* spell = store.search<ESM4::Spell>(key))
-                    add(spell);
-                else if (const auto* book = store.search<ESM4::Book>(key))
-                    add(book);
-                else if (const auto* potion = store.search<ESM4::Potion>(key))
-                    add(potion);
-                else if (const auto* ingredient = store.search<ESM4::Ingredient>(key))
-                    add(ingredient);
-                else if (const auto* enchantment = store.search<ESM4::Enchantment>(key))
-                    add(enchantment);
-            }
-            for (auto& timer : timers)
-                if (timer.mRemaining)
-                    result.push_back(std::move(timer));
             return result;
         }
 
@@ -618,6 +498,148 @@ namespace Oblivion
                 }
             return 2.5f;
         }
+    }
+
+    std::vector<Ui::LiveSource> Ui::playerEffects(MWBase::World& base)
+    {
+        auto* world = dynamic_cast<MWWorld::World*>(&base);
+        const auto& store = base.getStore();
+        std::vector<LiveSource> result;
+
+        // Resolve each winning record once. Multiple applications retain
+        // their own magnitudes and lifetimes, even after using the last item.
+        std::map<ESM::FormKey, std::size_t> indices;
+        const auto source = [&](const ESM::FormKey& key) -> LiveSource* {
+            const auto [it, inserted] = indices.try_emplace(key, result.size());
+            if (!inserted)
+                return it->second < result.size() ? &result[it->second] : nullptr;
+            const auto add = [&](const auto* record) {
+                result.push_back({ { ESM::RefId(record->mId), {} }, record->mFullName });
+            };
+            if (const auto id = MWWorld::OblivionInventory::sharedId(key))
+            {
+                if (const auto* potion = store.get<ESM::Potion>().search(*id))
+                    result.push_back({ { *id, {} }, potion->mName });
+                else if (const auto* spell = store.get<ESM::Spell>().search(*id))
+                    result.push_back({ { *id, {} }, spell->mName });
+                else if (store.get<ESM::Enchantment>().search(*id))
+                    result.push_back({ { *id, {} }, {} });
+            }
+            else if (const auto* spell = store.search<ESM4::Spell>(key))
+                add(spell);
+            else if (const auto* book = store.search<ESM4::Book>(key))
+                add(book);
+            else if (const auto* potion = store.search<ESM4::Potion>(key))
+                add(potion);
+            else if (const auto* ingredient = store.search<ESM4::Ingredient>(key))
+                add(ingredient);
+            else if (const auto* enchantment = store.search<ESM4::Enchantment>(key))
+                add(enchantment);
+            if (result.size() != it->second)
+                return &result.back();
+            it->second = std::numeric_limits<std::size_t>::max();
+            return nullptr;
+        };
+
+        const auto player = base.getPlayerPtr();
+        if (!player.isEmpty())
+        {
+            auto& inventory = player.getClass().getInventoryStore(player);
+            for (int slot = 0; slot < MWWorld::InventoryStore::Slots; ++slot)
+            {
+                const auto it = inventory.getSlot(slot);
+                if (it == inventory.end() || (it->getType() != ESM::REC_ARMO && it->getType() != ESM::REC_CLOT))
+                    continue;
+                const auto& id = it->getCellRef().getRefId();
+                if (!effectsForRecord(store, id).empty())
+                    result.push_back({ { id, {} }, it->getClass().getName(*it) });
+            }
+            // Water Breathing and Invisibility potions can use the
+            // shared spell timer. Only project instances that came from
+            // an Oblivion bottle and have actually been applied.
+            const auto& stats = player.getClass().getCreatureStats(player);
+            for (const auto& spell : stats.getActiveSpells())
+            {
+                const auto& id = spell.getSourceSpellId();
+                const auto* potion = store.get<ESM4::Potion>().search(id);
+                if (!potion || potion->mEffects.size() != 1)
+                    continue;
+                const auto& line = potion->mEffects.front();
+                for (const auto& effect : spell.getEffects())
+                {
+                    if (!(effect.mFlags & ESM::ActiveEffect::Flag_Applied) || effect.mTimeLeft <= 0)
+                        continue;
+                    if ((line.mId == ESM::fourCC("INVI") && effect.mEffectId == ESM::MagicEffect::Invisibility)
+                        || (line.mId == ESM::fourCC("WABR") && effect.mEffectId == ESM::MagicEffect::WaterBreathing))
+                    {
+                        const auto key = store.get<ESM4::Potion>().findFormKey(id);
+                        if (auto* entry = key ? source(*key) : nullptr)
+                            entry->mEffects.push_back({ line.mId, line.mActorValue, 1, effect.mTimeLeft,
+                                effect.mDuration });
+                    }
+                }
+            }
+        }
+
+        if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
+            for (const auto& key : scripts->playerScriptedAbilities())
+                source(key);
+
+        // Bound items and summons own their remaining time separately.
+        if (const auto* state = world ? MWWorld::activeSnapshot(*world) : nullptr)
+        {
+            const auto timed = [&](const ESM::FormKey& key, float remaining) {
+                if (remaining <= 0)
+                    return;
+                if (auto* entry = source(key); entry && entry->mEffects.empty())
+                    for (const auto& effect : effectsForRecord(store, entry->mId))
+                        if (effect.mDuration)
+                            entry->mEffects.push_back({ effect.mId, effect.mActorValue,
+                                static_cast<float>(effect.mMagnitude), remaining, static_cast<float>(effect.mDuration) });
+            };
+            if (const auto it = state->mNativeBoundAbilities.find(state->mPlayer.mReference);
+                it != state->mNativeBoundAbilities.end())
+                for (const auto& ability : it->second)
+                    timed(ability.mSpell, static_cast<float>(ability.mRemainingSeconds));
+            auto& index = world->runtimeStorage()->mReferenceEffects;
+            if (!index)
+                index = std::make_unique<MWWorld::OblivionReferenceEffectIndex>();
+            for (const auto& key : index->summons(*state))
+                if (const auto* ref = MWWorld::Game::findSavedReference(*world, key))
+                    if (const auto summon = MWWorld::SpellRules::readAccessionSummon(*ref))
+                        timed(summon->mSpell, static_cast<float>(summon->mRemaining));
+        }
+
+        const auto* combat = world ? MWMechanics::combatService(*world) : nullptr;
+        if (const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr)
+            visitActorEffects(*values, [&](const ESM::FormKey& key, LiveEffect effect, bool poison = false) {
+                auto* entry = source(key);
+                if (!entry)
+                    return;
+                // Older state stores just the time left. Match the live
+                // modifier to its own duration, not the longest in the spell.
+                if (effect.mRemaining && effect.mDuration <= 0)
+                {
+                    const auto effects = effectsForRecord(store, entry->mId);
+                    const auto found = std::ranges::find_if(effects, [&](const ESM4::SpellEffect& line) {
+                        if (!effect.mCode)
+                            return line.mId == ESM::fourCC("DGHE") || line.mId == ESM::fourCC("FIDG")
+                                || line.mId == ESM::fourCC("FRDG") || line.mId == ESM::fourCC("SHDG");
+                        return line.mId == effect.mCode && (!ESM4::AV::isAttribute(effect.mActorValue)
+                            || line.mActorValue == effect.mActorValue);
+                    });
+                    if (found != effects.end())
+                    {
+                        effect.mCode = found->mId;
+                        effect.mDuration = static_cast<float>(found->mDuration);
+                    }
+                    else if (!effect.mCode)
+                        return;
+                }
+                entry->mPoison = poison;
+                entry->mEffects.push_back(effect);
+            });
+        return result;
     }
 
     const MWGui::PresentationRules& presentationRules()

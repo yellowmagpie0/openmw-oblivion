@@ -10,6 +10,7 @@
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include <games/oblivion/ui/effecttext.hpp>
 #include <games/oblivion/ui/activeeffects.hpp>
+#include <games/oblivion/ui/liveeffects.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include "games/oblivion/mechanics/oblivionmagiccaster.hpp"
@@ -365,6 +366,67 @@ TEST(OblivionCombatMagicStore, ActivePopupUsesNativeQuantityOrderAndAllowsAnUnna
     EXPECT_EQ(sources[4].mText, "Potion: Strong (50)");
     EXPECT_EQ(sources[5].mText, "Enchantment:  (60)");
     EXPECT_EQ(rows[0].mTotal, 160);
+}
+
+TEST(OblivionCombatMagicStore, HudKeepsOneClockPerEffectAndAttributeUntilTheLastSourceExpires)
+{
+    using namespace Oblivion::Ui;
+    namespace AV = ESM4::AV;
+    constexpr auto health = ESM::fourCC("FOHE");
+    constexpr auto fortify = ESM::fourCC("FOAT");
+    std::array<LiveSource, 5> sources;
+    sources[0].mEffects = { { health, AV::Health, 5, {} } };
+    sources[1].mEffects = { { health, AV::Health, 50, 12, 60 }, { health, AV::Health, 50, 16, 60 } };
+    sources[2].mEffects = { { fortify, AV::Strength, 20, 10, 30 }, { fortify, AV::Endurance, 5, 2, 30 } };
+    sources[3].mEffects = { { health, AV::Health, 60, 59, 60 }, { fortify, AV::Strength, 10, 5, 20 } };
+    sources[4].mEffects = { { ESM::fourCC("NEYE"), AV::NightEyeBonus, 1, 0, 30 } };
+    auto clocks = effectClocks(sources);
+    ASSERT_EQ(clocks.size(), 3);
+    EXPECT_EQ(clocks.front().mSource, 1);
+    EXPECT_EQ(clocks.front().mCode, health);
+    EXPECT_EQ(clocks.front().mTimer.mRemaining, 59);
+    EXPECT_EQ(clocks.front().mTimer.mDuration, 60);
+    EXPECT_EQ(clocks[1].mActorValue, AV::Strength);
+    EXPECT_EQ(clocks[1].mTimer.mRemaining, 10);
+    EXPECT_EQ(clocks[1].mTimer.mDuration, 30);
+    EXPECT_EQ(clocks.back().mActorValue, AV::Endurance);
+    sources[3].mEffects.clear();
+    clocks = effectClocks(sources);
+    ASSERT_EQ(clocks.size(), 3);
+    EXPECT_EQ(clocks.front().mTimer.mRemaining, 16);
+    sources[1].mEffects.clear();
+    clocks = effectClocks(sources);
+    ASSERT_EQ(clocks.size(), 2);
+    EXPECT_EQ(clocks.front().mCode, fortify);
+    EXPECT_TRUE(sources[0].permanent());
+}
+
+TEST(OblivionCombatMagicStore, ActiveListProjectsResolvedPotencyAndSkipsSpentRestoration)
+{
+    using namespace Oblivion::Ui;
+    namespace AV = ESM4::AV;
+    ESM4::RuntimeActorValues player;
+    const auto mead = ESM::FormKey::content("Oblivion.esm", 0xb1201);
+    const auto food = ESM::FormKey::content("Oblivion.esm", 0x33686);
+    const auto power = ESM::FormKey::content("Oblivion.esm", 0x22a6e);
+    player.mPassiveAbilities.emplace().push_back({ power, { { 0, ESM::fourCC("FOAT"), AV::Strength, 8, 10 } } });
+    for (int i = 0; i < 2; ++i)
+        player.mPotionAttributeEffects.push_back({ mead, 60, 12.f + i, { { AV::Intelligence, -1 }, { AV::Willpower, -1 } } });
+    player.mTimedMagic.push_back({ food, ESM4::MagicOrigin::Ingredient, 1, ESM::fourCC("FOHE"), AV::Health, 5, 1, .25f });
+    std::vector<LiveEffect> lines;
+    visitActorEffects(player, [&](const auto&, const LiveEffect& line, bool = false) { lines.push_back(line); });
+    ASSERT_EQ(lines.size(), 6);
+    EXPECT_EQ(lines[0].display().mMagnitude, 8);
+    EXPECT_FALSE(lines[0].mRemaining);
+    for (unsigned i = 1; i <= 4; ++i)
+    {
+        EXPECT_EQ(lines[i].mCode, ESM::fourCC("DRAT"));
+        EXPECT_EQ(lines[i].display().mMagnitude, 1);
+        EXPECT_EQ(lines[i].mActorValue, i % 2 ? AV::Intelligence : AV::Willpower);
+        EXPECT_EQ(lines[i].mRemaining, i <= 2 ? 48 : 47);
+    }
+    EXPECT_EQ(lines.back().display().mMagnitude, 5);
+    EXPECT_EQ(lines.back().mRemaining, .75f);
 }
 
 TEST(OblivionCombatMagicStore, HuntersSightUsesDetectLifeForItsIconAndNightEyeFirstInThePopup)
