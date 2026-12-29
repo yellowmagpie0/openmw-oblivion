@@ -106,8 +106,8 @@ to the installed Data directory for archive-backed component tests.
   descriptions, sliders, previews and undo at each size. Add
   `--save-actions` to create, overwrite, delete and load numbered slots
   in a disposable profile, checking the feedback and previews. Add
-  `--item-actions` to read a carried book, open the repair and recharge
-  menus, and verify Pause and the return to inventory. Add
+  `--item-actions` to check long apparel names, read a carried book,
+  open repair and recharge, and verify Pause and return to inventory. Add
   `--service-actions` to visit Rasheda, trade a full stack, open repairs,
   train and check the shop after quickload. This uses the console for
   time, gold and travel in a separate copy of the prison save. Movement,
@@ -167,6 +167,7 @@ confirmed haggle position carries between item and spell shops across
 reload within one session. Angalmo bought and resold the player's brew,
 damaged enchanted weapon and constant-effect apparel across saves.
 For fencing, meet Ongar in Olav's Tap and Tack at 19:00. His chest
-is in a separate exterior cell. Check the name above the category tabs,
-owned stacks, fenced gold and buyback after a fresh launch. Repeat with
-long item names and inspect their line counts before integrating.
+is in a separate exterior cell. The development probes verified sale,
+buyback on a fresh launch and the saved stack and gold totals. Long
+apparel names fit the XML line limits at all three sizes. Repeat the
+integrated sweeps and check Spell Tomes and the Shivering Isles map.

@@ -4,6 +4,29 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Buying from a fence and fitting long names
+
+* `r1105` used a new process to load the `r1088` quicksave, verified
+  the guild, fenced amount and player inventory, added 200 gold and
+  opened Ongar's shop. Normal key input bought the two Iron Longswords
+  for 66 gold. `check1086.py` read the new save. The player held three
+  unowned swords, 148 gold and 14 credit for fencing. Chest 00C3EB no
+  longer held either sword. The earlier `r1093` selected the dagger
+  and cancelled. `r1099` bought the swords but the driver expected
+  `messageboxmenu` where Oblivion uses `messagemenu`.
+* The `r1094` captures showed the names of 045DF7 and 04898B crossing
+  the row boundary. With line diagnostics enabled, `r1096` logged
+  three lines against a limit of two in both the shop and inventory.
+  `r1101`, `r1102` and `r1103` repeated the same staged cases at
+  960×720, 1280×800 at 1.25 scale and 1280×720. Both names fit with
+  no layout diagnostics. The captures include Ongar's name, a six-digit
+  gold total, the guild rank and the greater power 050C7C.
+* The updated carried-item replay passed in `r1107` on a 960×720
+  development build using the `replay1041` prison save. The apparel
+  and misc crop difference was 29.21. The return to inventory and
+  each resume after Pause measured 0.00 difference in the tested
+  regions. All 41 regression script tests passed in `py1107`.
+
 ## Torch greeting and fencing
 
 * `escape1035` reached segment 49 from New. The old Escape input
