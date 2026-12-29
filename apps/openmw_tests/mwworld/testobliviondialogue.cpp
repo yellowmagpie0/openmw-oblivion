@@ -338,6 +338,16 @@ namespace
 
 }
 
+TEST(OblivionDialogueMenu, GuardsCanFaceThePlayerMidTurnWithoutInterruptingSpecialPoses)
+{
+    for (const auto* group : {"idle", "handtohandidle", "bowidle", "staffidle", "walkforward",
+             "turnleft", "turnright", "runleft", "runright"})
+        EXPECT_TRUE(Oblivion::canStandForDialogue(group)) << group;
+    for (const auto* group : {"", "swimidle", "swimturnright", "blockidle", "bowattack",
+             "jumpstart", "deathidle", "dialoguestandingidle"})
+        EXPECT_FALSE(Oblivion::canStandForDialogue(group)) << group;
+}
+
 TEST(OblivionDialogueMenu, CloseGreetingsNeedRoomEvenWhenFacingThePlayer)
 {
     using Oblivion::needsDialoguePortrait;
