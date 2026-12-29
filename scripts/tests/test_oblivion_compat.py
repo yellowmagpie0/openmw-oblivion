@@ -67,6 +67,25 @@ class OblivionCompatTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "wait_for_change"):
                 MODULE.validate_scenario_manifest(dict(manifest, actions=[{**action, "wait_for_change": {**change, **edit}}]))
 
+    def test_matching_frame_skips_both_the_loading_screen_and_the_world(self):
+        match = {"from": "journal.png", "box": [20, 20, 120, 70], "maximum": 3}
+        action = dict(type="screenshot", name="restored.png", wait_for_image_seconds=10, wait_for_match=match)
+        manifest = dict(schema_version=MODULE.SCHEMA_VERSION, name="frame", command=["openmw"])
+        MODULE.validate_scenario_manifest(dict(manifest, actions=[action]))
+        capture = mock.Mock()
+        capture.action.side_effect = lambda _: {"type": "screenshot", "passed": True}
+        with mock.patch.object(MODULE, "inspect_image", side_effect=lambda *a, **kw: {"passed": True}), \
+                mock.patch.object(MODULE, "_frame_difference", side_effect=[72, 44, 3]), \
+                mock.patch.object(MODULE.time, "sleep"):
+            result = MODULE._run_action(action, environment={}, output=Path(), offscreen_input=capture)
+        self.assertTrue(result["passed"])
+        self.assertEqual([x["passed"] for x in result["image_attempts"]], [False, False, True])
+        for bad in ({"wait_for_change": {}}, {"wait_for_match": {**match, "maximum": -1}},
+                    {"wait_for_match": {**match, "maximum": 255}}, {"wait_for_match": {**match, "maximum": True}},
+                    {"wait_for_match": {**match, "maximum": float("nan")}}):
+            with self.assertRaisesRegex(ValueError, "wait_for_match"):
+                MODULE.validate_scenario_manifest(dict(manifest, actions=[{**action, **bad}]))
+
     def test_frame_wait_only_accepts_bounded_inspected_captures(self):
         capture = dict(type="screenshot", name="race.png", wait_for_image_seconds=2)
         manifest = dict(schema_version=MODULE.SCHEMA_VERSION, name="frame", command=["openmw"])

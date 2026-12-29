@@ -530,18 +530,23 @@ def validate_scenario_manifest(raw: dict[str, Any]) -> None:
             if (action_type != "screenshot" or not action.get("inspect", True)
                     or type(wait) not in (int, float) or not math.isfinite(wait) or wait <= 0):
                 raise ValueError("wait_for_image_seconds requires an inspected screenshot and a finite positive timeout")
-        if "wait_for_change" in action:
-            change = action["wait_for_change"]
+        if "wait_for_change" in action and "wait_for_match" in action:
+            raise ValueError("Choose either wait_for_change or wait_for_match")
+        for kind, limit in (("wait_for_change", "minimum"), ("wait_for_match", "maximum")):
+            if kind not in action:
+                continue
+            change = action[kind]
             if not isinstance(change, dict) or "wait_for_image_seconds" not in action:
-                raise ValueError("wait_for_change requires a bounded screenshot wait")
+                raise ValueError(f"{kind} requires a bounded screenshot wait")
             before = change.get("from")
             box = change.get("box")
-            minimum = change.get("minimum")
+            threshold = change.get(limit)
             if (not isinstance(before, str) or Path(before).name != before or not before.endswith(".png")
                     or before == action.get("name") or not isinstance(box, list) or len(box) != 4
                     or not all(type(n) is int and n >= 0 for n in box) or box[0] >= box[2] or box[1] >= box[3]
-                    or type(minimum) not in (float, int) or not 0 < minimum <= 255):
-                raise ValueError("wait_for_change requires a different PNG, a nonempty box and a positive RGB threshold")
+                    or type(threshold) not in (float, int) or not 0 <= threshold <= 255
+                    or threshold == (0 if limit == "minimum" else 255)):
+                raise ValueError(f"{kind} requires a different PNG, a nonempty box and a valid RGB {limit}")
         if action_type == "repeat_until_log":
             if not (raw.get("sdl_offscreen_input") or raw.get("sdl_xvfb_input")):
                 raise ValueError("repeat_until_log requires isolated SDL input")
@@ -1438,7 +1443,8 @@ def _run_action(action: dict[str, Any], *, environment: dict[str, str], output: 
         # seconds. Retry only a valid capture that failed its image checks.
         capture = action.copy()
         deadline = started + capture.pop("wait_for_image_seconds")
-        change = capture.pop("wait_for_change", None)
+        match = capture.pop("wait_for_match", None)
+        comparison = match or capture.pop("wait_for_change", None)
         if _repeat_deadline is not None:
             deadline = min(deadline, _repeat_deadline)
         attempts = []
@@ -1447,10 +1453,12 @@ def _run_action(action: dict[str, Any], *, environment: dict[str, str], output: 
                                  offscreen_input=offscreen_input)
             inspection = result.get("image_inspection")
             if inspection is not None:
-                if result["passed"] and change:
-                    difference = _frame_difference(output / change["from"], output / capture["name"], change["box"])
+                if result["passed"] and comparison:
+                    difference = _frame_difference(
+                        output / comparison["from"], output / capture["name"], comparison["box"])
                     inspection["difference"] = difference
-                    inspection["passed"] = result["passed"] = difference >= change["minimum"]
+                    inspection["passed"] = result["passed"] = (
+                        difference <= comparison["maximum"] if match else difference >= comparison["minimum"])
                 attempts.append(inspection)
             remaining = deadline - time.monotonic()
             if result["passed"] or inspection is None or remaining <= 0:
