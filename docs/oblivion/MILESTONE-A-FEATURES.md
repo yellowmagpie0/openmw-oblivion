@@ -1,0 +1,51 @@
+# Official feature inventory
+
+Run from the checkout, using the [quest handoff](MILESTONE-A.md) for DATA and OUT.
+Pick a fresh output path. Local reports are TSV with machine-readable totals and
+fingerprints in `summary.json`. The [review tables](../../scripts/data/oblivion_compat/coverage/)
+are editable. Source locations refer to the tested files. Revisit source matches
+after renames or dispatch refactors. All evidence here is historical unless marked
+as a fresh audit check. P1 identifies likely progression or lasting state impact,
+P2 bounded behavior or verification, P3 low-impact or potentially out of scope.
+No priority excludes a feature. H9 owns residual coverage checks without a narrower
+route. A site is a static candidate unless tied to an observation. Counts of uses
+weight features by official occurrences, never by frame frequency or number of
+players affected. A cited sample cannot verify every use.
+
+```sh
+export TMPDIR=/mnt/work/openmw
+python3 scripts/oblivion_script_coverage.py --data "$DATA" --output "$OUT/commands-check"
+python3 -m unittest discover -s scripts/tests -p 'test_oblivion*coverage.py'
+```
+
+## Commands
+
+`a4-01/commands.tsv` and `missing-calls.tsv` join the C++ frontend's static calls
+to `OblivionScriptManager::call`. Count a name once even if called both in script
+predicates and elsewhere. M6 roles include every revision and classify statements
+and assignment expressions as commands. Binary record conditions are separate.
+Each use carries a compiled unit address, not player-entered console input.
+Runtime source matching checks explicit name comparisons and the faction-flag
+suffix table, stopping at OBSV100. A missing name can fault when reached with a
+valid receiver. Even a dispatch branch can reject arguments, short-circuit a
+missing receiver to zero, or lack downstream behavior. Partial denotes a reviewed
+limitation, not a count of all possible failure paths.
+
+* First observed unsupported example — [Vanua relic altar](KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#vanua-and-the-first-relic)
+  SetRigidBodyMass on load. The Helm remained obtainable. See also [probe 741](CONTENT-DEPENDENCY-RESULTS.md#additional-targeted-checks).
+* High-impact candidates — Activate Malacath's statue (script 01ec30 line 16)
+  with the race flag unset. Obtain the Battlehorn library receipt (00b0a3 line 8)
+  for the first time. In each case the missing operation precedes a relevant
+  branch or mutation. No new gameplay failure is claimed. ResetHealth in the
+  first Arena opponent is guarded by disqualification, so it does not prove
+  a blocker to a lawful first win.
+* Preserve M6's historical 287-name lock. Re-emitting the same source with
+  `e0cfaea948:scripts/obscript_reference.py` yields 18 names only in the old set
+  (including HasGrace, WhichHead and Candles) and three only in the current set
+  (CreateFullActorCopy, PosWorld, ScriptEffectElapsedSeconds). See the compiler
+  changes in `e76e35a75f`, `a50850a6c2` and `4689f6e549`. The current Python
+  reference also differs from C++. To reproduce, retain the local output of
+  `build/esmtool obscript REPORT PLUGINS...` in M2 order and run
+  `python3 scripts/obscript_reference.py REPORT --output DIFF`.
+  REPORT includes proprietary source and must stay private. This comparison
+  measures reference drift. It cannot decide which implementation is correct.

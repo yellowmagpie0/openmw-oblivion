@@ -81,3 +81,19 @@ that plugin and its masters, or the specified A4 family.
 | a3-08 | 1f1f852b75 | DLCThievesDen.esp | 1884/266/135 | 1/2 | 396 | 256 | C1 cove. C3 compare Arena 02991f and DispositionBlockers 02a86b | A3 DLCVileLair.esp |
 | a3-09 | b0acb7e770 | DLCVileLair.esp | 1000/181/1 | 1/0 | 397 | 257 | C1 lair and entry, E7 cure overlap | A3 Knights.esp |
 | a3-10 | f1e1ea4f90 | Knights.esp | 8582/980/258 | 17/0 | 414 | 262 | D5 Infamy, relic alternatives and post-finale | A4 ObScript commands |
+
+## A4 • feature families
+
+Each review uses all eleven files in M2 order. [Methods and examples](MILESTONE-A-FEATURES.md).
+Each local directory includes the named family TSV and `summary.json`. “Passed”
+describes inventory checks. Known failures remain listed for the owning milestone.
+
+**A4-01 commands • passed inventory, reference difference open.** Start `43b8101c7b`,
+tested on `3d20b51424` after a separate UI docs commit. 11,098 units, 0 frontend
+failures. 39,752 sites across revisions (30,793 command, 8,959 predicate) reconcile
+exactly with the registry. 11,051 winning units, 39,453 sites. Of 272 names, 231 have
+branches, 13 reviewed partial, 2 PC-specific, 26 missing at 175 sites. 246 without
+individual evidence. `a4-01/tests.log` passed 14 including three new focused checks.
+`a4-01/reference.json` records the nonzero Python comparison, 8 AST and 342 IR
+differences over 342 units. H9 must reconcile the stale M6 checks. No gate weakened.
+One of ten family reviews done. Next A4-02, binary conditions through all contexts.

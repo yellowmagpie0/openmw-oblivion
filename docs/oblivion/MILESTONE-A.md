@@ -4,8 +4,8 @@ Target English 1.2.0416 ordinary play with native saves and preserved Morrowind 
 Follow [the plan](POST-CAMPAIGN-PLAN.md) and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
 All counts here concern coverage. M20 and release acceptance remain open.
 
-**A3-10 complete.** 11/11 files reconciled, 414 quest keys, 262 without linked observations.
-Next A4 ObScript commands. Stop after usage, gaps and evidence review.
+**A4-01 complete.** 11 files, 414 winning quests. [Features](MILESTONE-A-FEATURES.md) cover commands, with 26 missing names and reference drift.
+Next A4-02, record conditions. Stop after counting all contexts and gaps.
 
 ## Reproduction
 

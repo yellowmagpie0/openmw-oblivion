@@ -1,0 +1,51 @@
+features	implementation	priority	next	evidence	reference	note
+getpcisrace	missing	P1	B5	unknown	-	Malacath statue 01ec30 OnActivate checks Orc before proceeding. Boethia portal selects opponents.
+getcrimeknown	missing	P1	B5	unknown	-	Mephala village scripts check witnesses during GameMode. Distinguish from bounty.
+isactorusingatorch	missing	P1	B5	unknown	-	Namira Forgotten scripts test illumination before reacting to priests.
+setshowquestitems	missing	P1	B5	unknown	-	Sanguine and MS05 dreamworld inventory visibility and restoration.
+resethealth	missing	P1	B5	unknown	-	Molag Bal after resurrection before combat cleanup. Arena 02a2b8 uses this on disqualification, not every hit.
+isactor	missing	P1	B6	unknown	-	Mora soul collection, Corruption and Sanguine Rose effects, Spell Tomes escape effect.
+deletefullactorcopy isguard	missing	P1	E3	unknown	-	Skull of Corruption target filtering and copy cleanup after expiry.
+setitemvalue	missing	P1	C2	unknown	-	Battlehorn 00b0a3 receipt OnAdd precedes library enable and counter increment. Also Thieves Den and house receipts.
+setcellfullname	missing	P1	D2	unknown	-	Seven house purchase result scripts rename cells. Check subsequent grants and persisted ownership.
+setpackduration	missing	P1	D2	unknown	-	Velwyn door package at Anvil manor, also Rythe in painted world.
+getclothingvalue	missing	P1	D1	unknown	-	Siren quest bed condition.
+removeme	missing	P1	D1	unknown	-	Statues and carving inventory, Clavicus dog, Mephala evidence, tutorial items.
+refreshtopiclist	missing	P1	D1	unknown	-	Dialogue results including 035c8f. Check available topics before leaving conversation.
+forcecloseobliviongate	missing	P1	D6	unknown	-	OnLoad of aid, Sutch and random gates after crisis. Check world-state cleanup.
+getstartingpos getstartingangle	missing	P1	D4	unknown	-	Bruscus Dannus item restoration on load in the Isles.
+getheadingangle	missing	P2	D1	unknown	-	Dar-Ma horse and Malada marker. A successful rescue does not exercise every horse branch.
+istalking	missing	P2	D5	unknown	-	Prophet and Erline scripts poll dialogue. Existing Knights completion limits inferred impact.
+getcurrentweatherpercent	missing	P2	D5	unknown	-	Knights wraith script polls weather blend.
+getisplayerbirthsign	missing	P2	E6	unknown	-	Apprentice doomstone activation.
+sendtrespassalarm	missing	P2	F2	unknown	-	Bruma corpse inspection and an Isles test spell.
+setpublic	missing	P2	D4	unknown	-	SE36 stage result. Check alias semantics separately from SetCellPublicFlag.
+setactorrefraction	missing	P2	G4	unknown	-	Dive Rock creature visual.
+setrigidbodymass	missing	P2	F7	failure	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#vanua-and-the-first-relic	Altar OnLoad unsupported, Helm obtainable. Also chimes in Thieves heist and time stop effects.
+getgs	missing	P3	H9	unknown	-	Only SETestAreaEffectSpellSCRIPT. Establish reachability before exclusion.
+addachievement	pc-noop	P3	H9	unknown	-	Explicit PC no-op. Verify guards on unreviewed calls before excluding.
+isxbox	pc-constant	P3	H9	campaign	AZURA-GLOW-DUST.md#verification	PC zero agrees with original and enrollment replay.
+cast	partial	P1	E3	mixed	MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret	Utility, player bound and environmental branches followed by deferred fallback. Check wrong-spell Shock and Spiddal casts.
+addspell	partial	P1	E3	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#scheduled-for-execution	Scales grant on repaired route. Other actor and spell shapes can fall through to deferred.
+removespell	partial	P1	E3	unknown	-	Selected forms and actor types, otherwise deferred. Verify cleanup on expiry and reload.
+setquestobject	partial	P1	D6	campaign	MAGES-GUILD-PLAYTHROUGH.md#leyawiin-recommendation	Amulet release cold. Unsupported base or missing key traces deferred and returns zero.
+unequipitem	partial	P1	D6	failure	DARK-BROTHERHOOD-PLAYTHROUGH.md#honor-thy-mother	Logged success but Arquen torch remained equipped in two saves.
+menumode	partial	P2	G7	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#permanent-retirement	Finger pickup after menu fix. Unmapped queries default false.
+dispel	partial	P2	E3	unknown	-	Script command expires matching timed instances only. Check mixed active effect ownership.
+getweaponanimtype isweaponout	partial	P2	E1	unknown	-	Unavailable service values default to zero.
+getvampire	partial	P2	E7	unknown	-	Native actor value then legacy custom state and zero fallback.
+getdetectionlevel getdetected	partial	P2	F2	unknown	-	Visibility approximation when native detection unavailable.
+setstage getactionref disable	branch	P2	D6	fixture	M7-OBScript-RUNTIME.md#live-official-content-matrix	Scheduled nested results, switch and remote context only.
+playgroup	branch	P2	G1	campaign	MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret	Pillar animations and retained puzzle state.
+getpcfactionattack setpcfactionattack	branch	P2	D3	campaign	THIEVES-GUILD-PLAYTHROUGH.md#guild-expulsion-and-readmission	Faction incident response and readmission, separate from public bounty.
+getpcexpelled setpcexpelled	branch	P2	D3	fixture	CONTENT-DEPENDENCY-RESULTS.md#additional-targeted-checks	Probe 757 queried, set and cleared flags.
+setcellpublicflag	branch	P2	D1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#a-rat-problem	Arvena home and cellar public access restored.
+getamountsoldstolen	branch	P2	F4	campaign	THIEVES-GUILD-PLAYTHROUGH.md#independent-thievery-and-the-first-commission	First fence threshold after repair.
+placeatme	branch	P2	F5	campaign	THIEVES-GUILD-PLAYTHROUGH.md#the-elven-maiden-and-armands-turn-in	Bust placement from outside active cell.
+moddisposition	branch	P2	F1	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#scheduled-for-execution	Guard modifier retained after acceptance.
+scripteffectelapsedseconds	branch	P2	E3	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#summon-haskill-and-the-court-assignments	Summon active timer resumed cold.
+kill	branch	P2	E1	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#permanent-retirement	Rose of Sithis without assigned killer.
+additem	partial	P2	F4	campaign	THIEVES-GUILD-PLAYTHROUGH.md#ahdarjis-heirloom-and-the-two-rewards	Signed merchant stock handling. Other negative deltas can throw.
+resetinterior	branch	P2	B1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the-start-of-retaking-the-fringe	Xeddefen evidence does not cover Arena reset.
+getcurrentaipackage	branch	P2	F1	campaign	MAGES-GUILD-PLAYTHROUGH.md#anvil-recommendation	Check additional public package values.
+saa setactoralpha	branch	P2	G4	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#the-cold-flame-of-agnon	Alias and fade paths, visual comparisons still open.
