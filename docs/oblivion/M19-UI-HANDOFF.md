@@ -113,7 +113,10 @@ to the installed Data directory for archive-backed component tests.
   Use `--magic-actions` to grant two powers and the Warrior ability to
   the prison character through the console. The replay casts both,
   quickloads with all seven effects live, opens the source popups,
-  and waits for each set of HUD icons to disappear. Add
+  and waits for each set of HUD icons to disappear. A second run
+  equips a ring, drinks two potions, eats an ingredient and casts a
+  scroll. It checks stack counts, the shared HUD timer, the popup
+  after each change and the separate saved applications. Add
   `--service-actions` to visit Rasheda, trade a full stack, open repairs,
   train and check the shop after quickload. This uses the console for
   time, gold and travel in a separate copy of the prison save. Movement,

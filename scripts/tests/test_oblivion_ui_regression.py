@@ -52,6 +52,44 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ui.check_merchant_save(log, state)
 
+    def test_consumption_replay_uses_equipment_both_doses_food_and_one_cast(self):
+        for profile in ui.PROFILES:
+            run = ui.build_consumption_scenario(profile)
+            actions = run["actions"]
+            self.assertEqual([a["value"] for a in actions if a["type"] == "type"], [
+                "player.additem 80578 1", "player.additem 92ef 2", "player.additem 33686 3", "player.additem 888dc 1"])
+            self.assertEqual([a["value"] for a in actions if a["type"] == "key"
+                              and a["value"] in {"c", "F5", "F9"}], ["c", "F5", "F9"])
+            self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"], [
+                name + ".png" for name in ("ring", "worn", "bottles", "doses", "food", "eaten", "scroll",
+                                           "cast", "combined", "restored", "sources")])
+            receipts = [a["pattern"] for a in actions if a["type"] == "wait_log"]
+            self.assertTrue(any(r.count("0092ef") == 2 for r in receipts))
+            self.assertTrue(any("033686 magnitude=5 duration=1" in r for r in receipts))
+
+    def test_consumption_save_requires_stacks_equipment_and_separate_applications(self):
+        base = "content:oblivion.esm:"
+        ring = {"base": base + "080578", "count": 1, "equipped_slots": 64}
+        meat = {"base": base + "033686", "count": 2}
+        bottle = {"source": base + "0092ef", "origin": 0, "application": 1, "duration": 60, "elapsed": 5,
+                  "magnitude": 50, "code": int.from_bytes(b"FOHE", "little"), "actor_value": 8}
+        scroll = dict(bottle, source=base + "0888dc", origin=3, application=3, elapsed=2, magnitude=60)
+        live = [bottle, dict(bottle, application=2), scroll]
+
+        def check(items, effects):
+            ui.check_consumption_save({"player": {"inventory": items}, "native_actor_values": [
+                {"actor": "dynamic:player:0000000000000001", "timed_magic": effects}]})
+
+        check([ring, meat], live)
+        for invalid in ([dict(ring, equipped_slots=0), meat], [ring, dict(meat, count=3)],
+                        [ring, meat, {"base": base + "0888dc", "count": 1}]):
+            with self.assertRaises(ValueError):
+                check(invalid, live)
+        for invalid in (live[1:], [bottle, bottle, scroll], [*live[:2], dict(scroll, elapsed=60)],
+                        [*live[:2], dict(scroll, actor_value=9)], [*live[:2], dict(scroll, magnitude=59)]):
+            with self.assertRaises(ValueError):
+                check([ring, meat], invalid)
+
     def test_power_replay_uses_two_casts_and_waits_for_their_separate_expiries(self):
         for profile in ui.PROFILES:
             actions = ui.build_magic_scenario(profile)["actions"]

@@ -729,6 +729,67 @@ def build_magic_scenario(profile: str) -> dict:
     return run
 
 
+def build_consumption_scenario(profile: str) -> dict:
+    """Stack the same health effect from clothing, bottles, food and a scroll."""
+    run, key, capture, _ = _inventory_session(profile, "consumption")
+    run["timeout_seconds"] = 900
+    actions = run["actions"]
+    _supply_items(run, key, ["player.additem " + item for item in ("80578 1", "92ef 2", "33686 3", "888dc 1")])
+
+    key("F2", 1.5)
+    key("Home")
+    capture("ring", "inventorymenu")
+    key("Return")
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("worn", "magicmenu")
+    key("F2")
+    for _ in range(3):
+        key("Right")
+    key("Home")
+    capture("bottles", "inventorymenu")
+    dose = r"Oblivion magic applied: source=content:oblivion\.esm:0092ef "
+    for receipt in (dose, dose + "(?s:.*?)" + dose):
+        actions.extend([{"type": "key", "value": "Return"},
+                        _require_log(receipt),
+                        {"type": "sleep", "seconds": .8}])
+    key("F3")
+    key("Home")
+    capture("doses", "magicmenu")
+    key("F2")
+    key("Home")
+    capture("food", "inventorymenu")
+    actions.extend([{"type": "key", "value": "Return"},
+                    _require_log(r"TES4 ingredient consumed: ingredient=content:oblivion\.esm:033686 magnitude=5 duration=1")])
+    key("F3")
+    key("Home")
+    capture("eaten", "magicmenu")
+    key("Right")
+    key("End")
+    capture("scroll", "magicmenu")
+    key("Return")
+    key("Tab")
+    key("c")
+    actions.append(_require_log(r"Oblivion magic applied: source=content:oblivion\.esm:0888dc "))
+    capture("cast", settle=3)
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("combined", "magicmenu")
+    key("Tab")
+    key("F5")
+    actions.extend([_require_log("'Quicksave' is saved"), {"type": "sleep", "seconds": 1.5},
+                    {"type": "key", "value": "F9"}, _require_log(HUD, fresh=True),
+                    _require_log(r"Loading saved game 'Quicksave'(?s:.*?)TES4 UI text check: menu=hudmainmenu ")])
+    capture("restored", settle=5)
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("sources", "magicmenu")
+    return run
+
+
 def build_tome_scenario(profile: str, index: int) -> dict:
     """Decline and then learn Decaying Taint, read Quarra's Aura and reload."""
     run, key, capture, _ = _inventory_session(profile, "tomes")
@@ -1716,14 +1777,11 @@ def check_magic_save(state: dict) -> None:
         raise ValueError(f"Unexpected saved effects for Hunter's Sight and Adrenaline Rush {actual}")
 
 
-def inspect_magic(folder: Path, profile: str) -> dict:
-    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
-    check_magic_save(load_save(path))
+def _check_effect_icons(crop, profile, captures):
     width, height, _ = PROFILES[profile]
     right = width / min(width / 1280, height / 960)
-    crop = _screen_crop(folder, profile)
     results = {}
-    for name, count in (("sight", 2), ("seven", 7), ("restored", 7), ("five", 5), ("expired", 0)):
+    for name, count in captures:
         # The XML places the 63-unit icons 75 units apart. Their colored
         # centers stand out against the gray prison, even in Night-Eye.
         coverage = []
@@ -1737,6 +1795,15 @@ def inspect_magic(folder: Path, profile: str) -> dict:
         if any((fraction > .08) != (i < count) for i, fraction in enumerate(coverage)):
             raise ValueError(f"Expected {count} HUD icons in {name}, measured {coverage}")
         results[name] = coverage
+    return results
+
+
+def inspect_magic(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_magic_save(load_save(path))
+    crop = _screen_crop(folder, profile)
+    results = _check_effect_icons(crop, profile, (
+        ("sight", 2), ("seven", 7), ("restored", 7), ("five", 5), ("expired", 0)))
     # Two contributions to Endurance, then one after the temporary
     # bonus expires. Also check the cleared rows and keyboard focus.
     for key, start, end, box in (("source", "remaining", "birthsign", (760, 320, 1070, 360)),
@@ -1745,6 +1812,43 @@ def inspect_magic(folder: Path, profile: str) -> dict:
         results[key] = round(_difference(crop(start, box), crop(end, box)), 2)
         if results[key] < 4:
             raise ValueError(f"Missing Active Effects {key} change between {start} and {end}")
+    return results
+
+
+def check_consumption_save(state: dict) -> None:
+    base = "content:oblivion.esm:"
+    actor, = (v for v in state["native_actor_values"] if v["actor"].startswith("dynamic:player:"))
+    items = state["player"]["inventory"]
+    for form, expected in (("080578", 1), ("0092ef", 0), ("033686", 2), ("0888dc", 0)):
+        stacks = [i for i in items if i["base"] == base + form]
+        if sum(i["count"] for i in stacks) != expected:
+            raise ValueError(f"Unexpected remaining count for {form}")
+        if form == "080578" and not any(i["equipped_slots"] for i in stacks):
+            raise ValueError("The Heirloom Ring was not equipped")
+    live = actor["timed_magic"]
+    expected = [(base + "0092ef", 0, 50)] * 2 + [(base + "0888dc", 3, 60)]
+    if [(e["source"], e["origin"], e["magnitude"]) for e in live] != expected:
+        raise ValueError("Expected two independent health potions and one scroll after the food expired")
+    if len({e["application"] for e in live}) != 3 or any(
+            e["code"] != int.from_bytes(b"FOHE", "little") or e["actor_value"] != 8
+            or e["duration"] != 60 or not 0 < e["elapsed"] < e["duration"] for e in live):
+        raise ValueError("Missing health timer or invalid application identity")
+
+
+def inspect_consumption(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_consumption_save(load_save(path))
+    crop = _screen_crop(folder, profile)
+    results = _check_effect_icons(crop, profile, (("cast", 1), ("restored", 1)))
+    # Every additional contribution changes the amount or the body of
+    # the first row's popup. The scroll replaces the short food effect.
+    for start, end in (("worn", "doses"), ("doses", "eaten"), ("eaten", "combined"),
+                       ("combined", "sources")):
+        box = (765, 231, 1060, 456)
+        delta = round(_difference(crop(start, box), crop(end, box)), 2)
+        if (end == "sources" and delta > 4) or (end != "sources" and delta < 2):
+            raise ValueError(f"Unexpected source popup change from {start} to {end} ({delta})")
+        results[end] = delta
     return results
 
 
@@ -2359,7 +2463,7 @@ def main() -> int:
     parser.add_argument("--item-actions", action="store_true",
                         help="Read a book, use maintenance tools and check Spell Tomes when loaded")
     parser.add_argument("--magic-actions", action="store_true",
-                        help="Cast powers, check stacked bonuses and watch HUD clocks expire across quickload")
+                        help="Check powers, apparel, potions, food, scrolls and timed HUD effects across quickload")
     parser.add_argument("--service-actions", action="store_true",
                         help="Visit Fire and Steel to barter, inspect repair services and train through dialogue")
     parser.add_argument("--character-editor", action="store_true",
@@ -2424,6 +2528,8 @@ def main() -> int:
             if args.magic_actions:
                 print(f"Running {name} powers and timed effects", flush=True)
                 visit("powers", build_magic_scenario(name), inspect_magic)
+                print(f"Running {name} apparel, potions, food and scrolls", flush=True)
+                visit("consumption", build_consumption_scenario(name), inspect_consumption)
             if args.service_actions:
                 print(f"Running {name} merchant and training dialogue", flush=True)
                 visit("services", build_service_scenario(name), inspect_services)
