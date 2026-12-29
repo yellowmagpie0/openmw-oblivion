@@ -4,8 +4,8 @@ Target English 1.2.0416 ordinary play with native saves and preserved Morrowind 
 Follow [the plan](POST-CAMPAIGN-PLAN.md) and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
 All counts here concern coverage. M20 and release acceptance remain open.
 
-**A2-19 complete.** 384/390 base records reviewed, 127 linked outcomes, 252 with no linked observation.
-Next A2 from 18ba38 through 18d800. Stop after counts and gap review.
+**A2-20 complete.** 390/390 base records reviewed, 127 linked outcomes, 252 with no linked observation.
+Next A3 DLCShiveringIsles.esp against the base master. Stop after counts and gap review.
 
 ## Reproduction
 

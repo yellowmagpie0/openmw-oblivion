@@ -383,3 +383,9 @@ content:oblivion.esm:18ba34	TrainingIllusion	playable	Martina master training	un
 content:oblivion.esm:18ba35	TrainingLightArmor	playable	J'bari master training	unknown			Elven cuirass, access or death	D1
 content:oblivion.esm:18ba36	TrainingMercantile	playable	Palonirya master training	unknown			Show 10000 gold, verify balance, access or death	D1
 content:oblivion.esm:18ba37	TrainingMysticism	playable	Dagail master training	unknown			Closed gate count before and after crisis or death	D1
+content:oblivion.esm:18ba38	TrainingRestoration	playable	Oleta master training	unknown			Kvatch rescue boundary or death	D1
+content:oblivion.esm:18ba39	TrainingSecurity	playable	J'baana master training	unknown			S'krivva message, prison access or death	D1
+content:oblivion.esm:18ba3a	TrainingSneak	playable	Marana master training	unknown			Unseen coin theft and return versus detection or death	D1
+content:oblivion.esm:18ba3b	TrainingSpeechcraft	playable	Tandilwe master training	unknown			Every beggar, deaths and availability, 100/200/255	D1
+content:oblivion.esm:18bcbb	NQDWilderness	helper	Wilderness response pool, 118 INFO no stages	unknown			Inn and road encounters	F8
+content:oblivion.esm:18d800	BladesConvSystem	helper	Blades conversation pool, 49 INFO no stages	unknown			Membership and survivor effects	D6
