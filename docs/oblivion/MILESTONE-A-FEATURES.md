@@ -76,3 +76,28 @@ prevent a missing predicate from being evaluated.
   Check a specific INFO after completion. For a first animation example see
   BaurusCheckEmperor 067194 (GetIdleDoneOnce). Prior tutorial progress
   survives this inventory.
+
+## Event dispatch
+
+`python3 scripts/oblivion_event_coverage.py --data "$DATA" --output "$OUT/events-check"`
+compares source declarations (reference AST cross-checked against line starts)
+with reviewed production senders in `events.tsv`. Count one block including
+empty bodies, plus one implicit result for a unit's nonempty stray statements.
+OnPackageEnd is the [same event](FIGHTERS-GUILD-PLAYTHROUGH.md#pinaruss-escort)
+as OnPackageDone. The 337 winning blocks include 143 aliases. Filter counts
+describe the reference parse. Recheck the M6 differences before relying on
+specific argument shapes. Source anchors assert that a reviewed path exists.
+They cannot prove payload, timing or delivery on every route.
+
+* `unmatched.tsv` includes all 32 OnAlarm blocks. Trigger an alarm around
+  Harrow (01fb19, stage mutation) or a Blind Monk (1778b2). Twenty-two parse
+  with multiple arguments. The current generic dispatcher tests only the
+  first. Six blocks belong to TestMessageBoxScript and remain counted.
+* Sell a statue (02ab49) on the Collector route and check which state
+  changes after the trade. Both OnSell entries lack a production sender.
+  Test a magical projectile against a Garlas target (Knights 000d77) for
+  OnTriggerMob. The normal trigger loop visits actors only.
+* Seven object-style entries in effect units need a binding/reachability
+  decision. Three are empty. The [Gate reuse replay](ALLIES-FOR-BRUMA-HANDOFF.md#when-a-second-gate-reuses-gore-steeple)
+  covers OnReset for previously instantiated objects in a reused suite. F5
+  still needs ordinary timed resets and stored-object persistence.

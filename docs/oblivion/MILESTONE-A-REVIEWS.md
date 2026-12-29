@@ -108,3 +108,14 @@ pairs. 92 dispatch branches, 5 reviewed partial, one PC constant, 26 missing
 Four linked focused checks by function, 120 without individual evidence. All
 16 focused tests passed. Two of ten families measured, eight left. No repair
 or campaign replay. Stop here. Next A4-03, dispatch of official event blocks.
+
+### A4-03 · events
+
+Offline from `b1ce4007e5`. `a4-03` has 13,545 entries across revisions,
+13,471 winning (5,808 explicit plus 7,663 results), 455 winning units without
+entries. Declaration counts agreed on all units. 27 normalized event names,
+33 context/name pairs. 21 branches, 6 partial, 3 missing at 40 blocks and
+3 unmatched effect contexts at 7 blocks. 15 pairs have observations, 5 scheduled
+evidence, 13 unknown. The two-filter fixture initially lacked a comma and parsed
+as one expression. Corrected fixture, retained failure, all 17 checks passed.
+Three families measured, seven left. Stop here. Next A4-04, all record fields.

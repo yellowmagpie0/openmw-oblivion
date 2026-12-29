@@ -1,0 +1,23 @@
+features	implementation	priority	next	evidence	reference	note
+object/onalarm	missing	P1	F2	unknown	-	No producer. MQ06HarrowScript and TG11BlindMonkScript can change stages. Most handlers need two filters. Generic VM checks only the first.
+object/onsell	missing	P1	D1	unknown	-	Sell a Collector statue with MS21statuescript 02ab49, including the buyer-specific case. Check quest state after the transaction.
+object/ontriggermob	missing	P1	F7	unknown	-	Actor overlap does not establish this event. Check projectile contacts at Garlas 000d77 and the SE03 defense triggers.
+object/onreset	partial	P1	F5	observed	ALLIES-FOR-BRUMA-HANDOFF.md#when-a-second-gate-reuses-gore-steeple	Reused Gate rooms reset. Verify ordinary respawn after elapsed days.
+object/onunequip	partial	P2	F5	observed	THIEVES-GUILD-PLAYTHROUGH.md#guildmasters-rewards	Gray Cowl retained its instance through reload. prepareInventoryUnequip is player-only.
+object/onequip	branch	P2	E4	observed	SHIVERING-ISLES-PLAYTHROUGH.md#sheogoraths-commission-and-the-manual	Manual use exercised nested activation. Verify other scripted inventory types.
+object/onadd	branch	P2	D6	observed	THIEVES-GUILD-PLAYTHROUGH.md#untaxing-the-poor	Ledger advanced stage 20. Check other owners and stacks.
+object/ondeath object/onhitwith object/menumode	branch	P2	E1	observed	DARK-BROTHERHOOD-PLAYTHROUGH.md#permanent-retirement	Rose hit, Phillida death and looted finger. Other filters and menu timing unverified.
+object/onmagiceffecthit	branch	P2	E3	observed	MAGES-GUILD-PLAYTHROUGH.md#completing-the-recommendation	Filtered dispel hit. Check other delivery modes.
+object/onpackagedone	branch	P2	F1	observed	FIGHTERS-GUILD-PLAYTHROUGH.md#pinaruss-escort	Pinarus completed the escort through the OnPackageEnd alias.
+object/onpackagechange object/onpackagestart	branch	P2	F1	observed	DEFENSE-OF-BRUMA-HANDOFF.md#battle-speech	Martin transitioned packages and reached stage 41. Check other transitions and filters.
+object/onstartcombat	branch	P2	E1	observed	SHIVERING-ISLES-PLAYTHROUGH.md#restoring-the-traitors-taunts	Replays 587 and 589 exercised all three priest handlers.
+object/ontrigger	partial	P2	F7	observed	SHIVERING-ISLES-PLAYTHROUGH.md#underdeep-victory-and-remaining-flame-checks	Courtyard light. Actor contacts only. Check non-actor objects.
+object/ontriggeractor	branch	P2	F7	observed	BRUMA-HALL-ASCENT.md#corridor-trap	Trap latch. Verify reset and repeated overlaps separately.
+object/gamemode object/onactivate quest-result/__result dialogue-result/__result effect/scripteffectstart	branch	P2	H9	scheduled	M7-OBScript-RUNTIME.md#live-official-content-matrix	Scheduled shipped scripts. Verify naturally reached cases and filters separately.
+effect/onactivate effect/gamemode effect/onhit	unmatched	P3	E3	unknown	-	Object-style entries in effect units. Reachability through any other binding unknown. All three OnActivate bodies empty.
+effect/scripteffectupdate effect/scripteffectfinish	partial	P2	E3	unknown	-	Review allowed script shapes in the timed, ability and hit paths. Not every delivery admits arbitrary sequences.
+object/ondrop	partial	P2	F5	unknown	-	Transfer and weapon drop senders. Verify manual drop, container and theft paths.
+object/onactorequip	branch	P2	F1	unknown	-	Alval Uvani item filter. Check a matching item at the scheduled meal.
+object/onhit	branch	P2	E1	unknown	-	Check hit attacker identity for melee and ranged.
+quest/gamemode quest/menumode	branch	P2	D6	unknown	-	Quest delay and menu-specific dispatch need per-handler checks.
+object/onload	branch	P2	F5	observed	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#vanua-and-the-first-relic	Vanua altar handler ran. The nested mass command was unsupported.

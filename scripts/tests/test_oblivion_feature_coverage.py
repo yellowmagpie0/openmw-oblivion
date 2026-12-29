@@ -64,3 +64,18 @@ class ConditionCoverage(unittest.TestCase):
         self.assertNotIn(197, paths['dialogue'])
         self.assertIn(36, paths['native-idle'])
         self.assertNotIn(36, paths['dialogue'])
+
+
+class EventCoverage(unittest.TestCase):
+    def test_filtered_alias_empty_block_and_result_entry(self):
+        from oblivion_event_coverage import event_rows
+        unit = dict(owner='content:base:000001', plugin='base', id='test', editor_id='', context='object',
+                    source='begin OnPackageEnd Test\nend\nbegin OnAlarm Player, 1\nreturn\nend\n')
+        rows, empty, missing = event_rows([unit, dict(unit, source='; blank\n'),
+                                           dict(unit, context='quest-result', source='return\n')], {})
+        by_key = {r['feature']: r for r in rows}
+        done = by_key['object/onpackagedone']
+        self.assertEqual((done['end_alias'], done['filtered'], done['empty_body']), (1, 1, 1))
+        self.assertEqual(by_key['quest-result/__result']['uses'], 1)
+        self.assertEqual(empty['object'], 1)
+        self.assertEqual([m['args'] for m in missing], [2])
