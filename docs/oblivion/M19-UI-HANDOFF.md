@@ -168,14 +168,15 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 ## Current checkpoint
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
-menu sweeps and the exact test inventories. The pc61 build passed
-3,574 component and 2,603 engine tests in both regular and sanitizer
-builds, plus the five Morrowind recordings. The pc60 base and DLC
+menu sweeps and the exact test inventories. The pc61 base and DLC
 sweeps with separate service probes cover all 51 layouts at the three
-sizes. Repeat the sweeps with the waypoint overlay and ingredient
-changes. On pc62 the potion fixture lacked player values in both
-engine suites. The fixed fixture passed in isolation. Repeat the full
-suites after integration.
+sizes. The pc61 sanitizer build passed 3,574 component and 2,603
+engine tests. On pc63 the regular suites passed all 3,578 component
+and 2,612 engine tests including the repaired player fixture. All five
+Morrowind recordings passed. Follow the pc63 sanitizer and UI runs.
+Recheck scripted drinks after integration, especially the Night-Eye
+view, HUD clocks and matching drain rows after a fresh load. The
+original allowed an extra dose in one mixed-drink sequence.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the

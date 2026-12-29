@@ -4,6 +4,55 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Scripted drinks, quest pickups and the vampire cure
+
+* On pc61, `replay1180` passed 33 scenarios and 7,515 actions.
+  `dlc1180` passed 39 scenarios and 7,863 actions. Including the
+  separate `srv1111` and `srv1112` service probes, each audit covered
+  all 51 installed layouts at 960×720, 1280×720 and scaled 1024×640
+  with zero layout diagnostics (`check1298.json`, `check1323.json`).
+* The pc63 regular inventories in `broad1290` matched exactly.
+  All 3,578 component and 2,612 engine tests passed with no skips.
+  `mwtests1290` passed the five Morrowind recordings. `py1290`
+  passed 1,118 tests and `boundary1290` passed 13. The earlier private
+  `r1294`, `r1295` and `r1296` runs covered Heart of Order, expiration,
+  all seven Greenmote clocks, the third dose and Pause at the lethal
+  prompt. The wide run had ten add-ons enabled.
+* The isolated original run `native1299` used console-supplied items.
+  The wide title comparison used `replay1180/wide/continue/title`.
+  All four input hashes matched after exit. The original inventory
+  showed values of 4,130 for Cure for Vampirism, 1 for Hist Sap, 2 for
+  Mead, 55 for Shadowbanish Wine and 125 for Strong Potion of Health.
+  The named cure effect showed one second on Self. Both vampire and
+  non-vampire characters could use it. In one inventory visit, a fifth
+  Mead or fifth health potion triggered the limit dialog. After closing
+  and reopening inventory, the original allowed an extra drink after
+  four Meads but blocked it after four health potions. The current limit
+  counts all active applications and does not reproduce that exception.
+* The remaining checks used private development builds and staged
+  characters. `r1300` left three cures untouched. `r1302` consumed one
+  and saved a controller with 0.60 s left. A fresh process in `r1305`
+  saved two cures and no controller after expiry. `r1310` and `r1318`
+  used older saves with 25 and 50 Vampirism respectively. Both cleared
+  Vampirism and fire weakness, set PCVampire to −1 and restored Strength
+  to 40. The first two input attempts opened the Tutorial quest popup
+  and Alchemy in place of selecting the cure. The corrected run used
+  Continue and moved past four pieces of apparatus.
+* `r1309` matched the five original values but neither quest drink
+  changed count. In `r1317` each stack went from three to two. Saved
+  Intelligence, Willpower and Agility modifiers were −11, −1 and −10.
+  The popup grouped both Intelligence sources. `mini1321a` passed 58
+  magic tests including the subsequent equal-magnitude ordering fix.
+* `r1313` transferred both bottles from the placed Fort Irony chest
+  using the quantity menu but missed the quest. In `r1316` taking the
+  same pair opened A Venerable Vintage. Choosing the second action
+  changed the tracked quest from the Tutorial. Drinking one bottle
+  applied Night-Eye and two drains. `r1319` reloaded at a different
+  scale, reopened the empty chest and saved one remaining bottle, one
+  journal entry at stage 10 and 8.4 s elapsed on the 240 s timer.
+  `mini1315c` passed all six potion and ingredient tests. These probes
+  used direct placement and activation before the menu inputs.
+
 ## Exterior reload, timed abilities and lethal prompts
 
 * `escape1221` on pc61 passed the first process from New through
