@@ -7,6 +7,7 @@ import csv
 import hashlib
 import struct
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -21,14 +22,14 @@ EVIDENCE = ('outcome', 'progress', 'observed', 'unknown')
 REVIEW = ('key', 'editor', 'category', 'reason', 'evidence', 'reference', 'result', 'gap', 'next')
 
 
-def records(data, plugin, tags=None, start=0, end=None, cell=None):
+def records(data, plugin, tags=None, start=0, end=None, cell=None, headers=False):
     """Walk TES4 like the M14 reader, retaining flags and skipping unwanted payloads."""
     end = len(data) if end is None else end
     while start < end:
         if end - start < reader.RECORD_HEADER_SIZE:
             raise ValueError(f'{plugin} truncated header at {start}')
         name, size, flags, raw, _ = struct.unpack_from('<4sIIII', data, start)
-        tag = name.decode('ascii')
+        tag = sys.intern(name.decode('ascii'))
         body = start + reader.RECORD_HEADER_SIZE
         finish = start + size if tag == 'GRUP' else body + size
         if finish > end or finish < body:
@@ -36,10 +37,12 @@ def records(data, plugin, tags=None, start=0, end=None, cell=None):
         if tag == 'GRUP':
             # In a group header the flag and ID slots are the label and group type.
             parent = flags if raw in reader.CELL_CHILD_GROUPS else cell
-            yield from records(data, plugin, tags, body, finish, parent)
+            yield from records(data, plugin, tags, body, finish, parent, headers)
         elif tags is None or tag in tags:
             payload = reader._payload(data, body, size, flags, plugin, tag)
             yield tag, raw, flags, cell, reader._subrecords(payload, plugin, tag)
+        elif headers:
+            yield tag, raw, flags, cell, None
         start = finish
 
 
@@ -62,19 +65,53 @@ def quest(key, plugin, flags, fields):
                 targets=len(reader._all(fields, 'QSTA')))
 
 
-def load_base(path):
+def owner_for(tag, raw, source, masters, definitions):
+    """Mirror FormKeyIndex::resolveRecordHeader, including ESP index-zero locals."""
+    index, local = raw >> 24, raw & 0xffffff
+    if not local:
+        raise ValueError(f'invalid {source} {tag} ID {raw:x}')
+    if index < len(masters) and definitions[masters[index]].get(local) == tag:
+        return masters[index]
+    return source
+
+
+def scan_plugin(path, definitions, overrides):
     data = path.read_bytes()
     if data[:4] != b'TES4':
-        raise ValueError('missing TES4 header')
-    rows = {}
-    for tag, raw, flags, cell, fields in records(data, path.name, {'QUST'}):
-        if not raw or raw >> 24:
-            raise ValueError(f'invalid base quest ID {raw:x}')
-        key = reader._stable_key(path.name, raw, [])
-        if key in rows:
-            raise ValueError(f'duplicate quest {key}')
-        rows[key] = quest(key, path.name, flags, fields)
-    return rows, dict(name=path.name, sha256=hashlib.sha256(data).hexdigest(), quests=len(rows))
+        raise ValueError(f'{path.name} missing TES4 header')
+    source = path.name.casefold()
+    stream = records(data, path.name, {'TES4', 'QUST'}, headers=True)
+    header = next(stream)[-1]
+    masters = [reader._decode_string(m['payload']).casefold() for m in reader._all(header, 'MAST')]
+    if source in definitions or len(masters) != len(set(masters)) or not set(masters) <= definitions.keys():
+        raise ValueError(f'{source} duplicate plugin or missing/duplicate master: {masters}')
+    local_types = definitions[source] = {}
+    counts, replaced, deleted = Counter(), Counter(), Counter()
+    quests = {}
+    for tag, raw, flags, cell, fields in stream:
+        local = raw & 0xffffff
+        owner = owner_for(tag, raw, source, masters, definitions)
+        counts[tag] += 1
+        if flags & reader.DELETED_FLAG:
+            deleted[tag] += 1
+        if owner == source:
+            if local in local_types:
+                raise ValueError(f'duplicate local form {source}:{local:06x}')
+            local_types[local] = tag
+        else:
+            if overrides.get((owner, local)) == source:
+                raise ValueError(f'duplicate override {source}:{local:06x}')
+            overrides[owner, local] = source
+            replaced[tag] += 1
+        if tag == 'QUST':
+            key = f'content:{owner}:{local:06x}'
+            quests[key] = quest(key, path.name, flags, fields)
+    if len(local_types) + sum(replaced.values()) != sum(counts.values()):
+        raise ValueError(f'{source} record count mismatch')
+    return quests, dict(name=path.name, sha256=hashlib.sha256(data).hexdigest(), masters=masters,
+                        records=sum(counts.values()), new=len(local_types), overrides=sum(replaced.values()),
+                        deleted=sum(deleted.values()), by_type=counts, overrides_by_type=replaced,
+                        deleted_by_type=deleted, quests=len(quests), overridden_quests=replaced['QUST'])
 
 
 def read_table(path):
@@ -128,13 +165,34 @@ def totals(rows):
                 unreviewed=sum(row['reason'] == 'unreviewed' for row in rows), **counts)
 
 
-def inventory(data, output):
-    quests, source = load_base(data / 'Oblivion.esm')
-    manifest = MANIFEST / 'Oblivion.esm.tsv'
-    rows = join(quests, read_table(manifest))
+def plugin_names(through):
+    order = compat.OFFICIAL_PLUGIN_ORDER
+    return order[:order.index(through) + 1]
+
+
+def inventory(data, output, through='Oblivion.esm'):
+    definitions, overrides, winners, manifests = {}, {}, {}, {}
+    sources = []
+    for name in plugin_names(through):
+        quests, source = scan_plugin(data / name, definitions, overrides)
+        sources.append(source)
+        manifest = MANIFEST / f'{name}.tsv'
+        reviews = []
+        if manifest.exists():
+            manifests[name] = compat.sha256(manifest)
+            reviews = read_table(manifest)
+        for row in join(quests, reviews):
+            key = row['key']
+            earlier = winners.get(key)
+            row['history'] = (earlier['history'] + ' > ' if earlier else '') + name
+            winners[key] = row
+    rows = [row for key, row in sorted(winners.items())]
+    if len(rows) != sum(src['quests'] - src['overridden_quests'] for src in sources):
+        raise ValueError('winning quest count mismatch')
     revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    summary = dict(revision=revision, tool_sha256=compat.sha256(Path(__file__)), manifest_sha256=compat.sha256(manifest),
-                   plugins=[source], **totals(rows))
+    summary = dict(revision=revision, tool_sha256=compat.sha256(Path(__file__)), manifest_sha256=manifests,
+                   plugins=sources, record_keys=sum(map(len, definitions.values())),
+                   record_revisions=sum(src['records'] for src in sources), **totals(rows))
     output.mkdir(parents=True)
     write_table(output / 'quests.tsv', rows)
     compat.write_json(output / 'summary.json', summary)
@@ -145,5 +203,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', type=Path, required=True, help='installed Oblivion Data directory')
     parser.add_argument('--output', type=Path, required=True, help='new local evidence directory')
+    parser.add_argument('--through', choices=compat.OFFICIAL_PLUGIN_ORDER, default='Oblivion.esm',
+                        help='stop at this plugin in the M2 order (default base only)')
     args = parser.parse_args()
-    print(inventory(args.data, args.output))
+    report = inventory(args.data, args.output, args.through)
+    print({k: report[k] for k in ('record_keys', 'record_revisions', 'total', 'category', 'evidence', 'unreviewed')})

@@ -4,8 +4,8 @@ Target English 1.2.0416 ordinary play with native saves and preserved Morrowind 
 Follow [the plan](POST-CAMPAIGN-PLAN.md) and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
 All counts here concern coverage. M20 and release acceptance remain open.
 
-**A2-20 complete.** 390/390 base records reviewed, 127 linked outcomes, 252 with no linked observation.
-Next A3 DLCShiveringIsles.esp against the base master. Stop after counts and gap review.
+**A3-01 complete.** 2/11 files reconciled, 390 quest keys, 252 without linked observations.
+Next A3 DLCBattlehornCastle.esp. Stop after usage, gaps and evidence review.
 
 ## Reproduction
 
@@ -15,6 +15,7 @@ From the checkout, use the installed official Data directory and a fresh local o
 DATA="$HOME/.local/share/Steam/steamapps/common/Oblivion/Data"
 OUT=build/oblivion-compat/milestone-a
 python3 scripts/oblivion_coverage.py --data "$DATA" --output "$OUT/base-check"
+python3 scripts/oblivion_coverage.py --data "$DATA" --through DLCShiveringIsles.esp --output "$OUT/prefix-check"
 build/esmtool -t QUST dump "$DATA/Oblivion.esm" | grep -c '^  Record: QUST'
 python3 -m unittest discover -s scripts/tests -p test_oblivion_coverage.py -v
 ```
@@ -28,3 +29,11 @@ An outcome covers the stated route only, progress covers an intermediate boundar
 observed covers a related system behavior, unknown means no linked observation.
 An observed implementation is limited to that evidence. Absence of evidence says
 nothing about whether a feature works.
+
+Use `--through` with a plugin from `oblivion_compat.OFFICIAL_PLUGIN_ORDER` to
+include it and all preceding files. Masters must already exist. Headers resolve to
+an earlier master only when its local ID **and record type** match, mirroring
+`FormKeyIndex::resolveRecordHeader`. The manifest for the source of each revision
+classifies that revision. History and the winning plugin are explicit. The base
+master also contains Isles content. A base record is not evidence of a playable
+base-only configuration.

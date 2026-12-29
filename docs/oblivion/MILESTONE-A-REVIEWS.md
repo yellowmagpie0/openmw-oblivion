@@ -54,3 +54,21 @@ unknowns still need investigation. Next stops at the row's specified boundary.
 | a2-18 | 83e2ac25de | 0bf020–185fec | 20 | 26 | 229/122/9/30 | 127/5/6/252 | A2 from 185fed through 18ba37 |
 | a2-19 | ceaf4064d1 | 185fed–18ba37 | 20 | 6 | 248/123/9/10 | 127/5/6/252 | A2 from 18ba38 through 18d800 |
 | a2-20 | dcb4c02f1f | 18ba38–18d800 | 6 | 0 | 252/125/9/4 | 127/5/6/252 | A3 DLCShiveringIsles.esp against the base master |
+
+## A3 • official plugins in M2 order
+
+Each row is a passed review, reducing remaining plugins by one. Local evidence
+`<instance>/{summary.json,quests.tsv,esmtool.json}` records the cumulative prefix
+and independent per-type counts from `build/esmtool dump "$DATA/<plugin>"`.
+New and override counts cover all record types except the header, deletions are
+a subset. QUST shows new / overridden. No evidence is inherited by an override.
+Compare unknown evidence to A2's 252. New content can grow that queue.
+The first scan rejected REFR 0100110B. Ten base REFR have index 1 without a master.
+Following M2's self rule restored 1,167,016 unique base records, zero duplicates.
+Six tests passed including that case, same-ID different types and deletions
+(`a3-tests2.log`, earlier five in `a3-tests.log`). Each next review stops after
+that plugin and its masters, or the specified A4 family.
+
+| Instance | Start | Plugin | New/override/deleted | QUST | Keys QUST | No evidence | Gap and owner | Next |
+| --- | --- | --- | --- | --- | ---: | ---: | --- | --- |
+| a3-01 | e20437ba1d | DLCShiveringIsles.esp | 0/0/0 | 0/0 | 390 | 252 | Header only. Isles quests in master, D4 and G4 still open | A3 DLCBattlehornCastle.esp |
