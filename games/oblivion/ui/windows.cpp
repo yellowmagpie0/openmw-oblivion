@@ -14,6 +14,7 @@
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadscpt.hpp>
 #include <components/esm4/loadskil.hpp>
+#include <components/esm4/loadslgm.hpp>
 
 #include <cmath>
 #include <format>
@@ -523,6 +524,11 @@ namespace Oblivion
         // second notice would cover the list and linger after closing it.
         const auto mode = windows->getMode();
         if (mode == MWGui::GM_Barter || mode == MWGui::GM_Container)
+            return;
+        // Using a filled gem returns to the updated inventory. The
+        // recharge menu already showed the soul being consumed.
+        if (mode == MWGui::GM_Recharge && delta == -1
+            && env.getESMStore()->get<ESM4::SoulGem>().search(item.getCellRef().getRefId()))
             return;
         // The altar owns the success message. A sigil stone instead
         // returns directly to inventory.
