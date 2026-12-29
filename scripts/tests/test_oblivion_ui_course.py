@@ -714,6 +714,20 @@ assert(corner.x < 410 and corner.y > 2010)
 assert(ui.upperTunnel(5, exitBend) == exitBend)
 player.position = vec(397,2027,6878)
 assert(ui.upperTunnel(4, exitBend) == exitBend)
+print = function(msg) action = msg end
+local function channel(step, x, z)
+    player.position = vec(x,2046,z)
+    ui.grate(step, 2)
+    return action
+end
+assert(channel(5, 733, 6878) == 'Channel act jump')
+assert(channel(6, 1640, 6878) == 'Channel act run')
+assert(channel(6, 1647.94, 6878) == 'Channel act run')
+assert(channel(6, 1647.94, 6878) == 'Channel act jump')
+assert(channel(6, 1647.94, 6895) == 'Channel act run')
+assert(channel(6, 1760, 6878) == 'Channel act run')
+assert(channel(7, 1647.94, 6878) == 'Channel act run')
+print = oldPrint
 """
         subprocess.run(["luajit", "-"], input=program, text=True, check=True)
 

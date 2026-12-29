@@ -564,14 +564,19 @@ function ui.upperTunnel(step, point)
     return point
 end
 
+local lastChannelX
 function ui.grate(step, frame)
     if frame % 2 == 0 and not (self.cell and self.cell.isExterior) then
         local blocked = step == 1 and frame > 152 and self.position.y > 1687 and self.position.y < 1704
         print('Gate act ' .. (blocked and 'activate' or 'walk'))
-        -- The open upper tunnel meets a raised channel grate. A stride
-        -- can end below its lip instead of stepping onto the grating.
+        -- A stride can end below either raised lip. At the second seam
+        -- let a moving player step over it before requesting a jump.
         local p = self.position
-        local below = step == 5 and p.x > 718 and p.x < 746 and p.z < 6880
+        local first = step == 5 and p.x > 718 and p.x < 746
+        local second = step == 6 and p.x > 1636 and p.x < 1660
+            and lastChannelX and math.abs(p.x - lastChannelX) < 1
+        local below = p.z < 6880 and (first or second)
+        lastChannelX = p.x
         print('Channel act ' .. (below and 'jump' or 'run'))
     end
 end
