@@ -20,6 +20,7 @@
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/mechanicsmanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
@@ -189,6 +190,13 @@ namespace MWWorld
             combat->advancePlayerFortifyEffects(world.getPlayer(), travelSeconds,
                 resolveOblivionPlayerDynamicBaseSettings(store));
         Log(Debug::Info) << "Fast travelled to " << marker.mFullName << " (" << hours << " hours)";
+        if (horse.mStabled)
+            if (const auto windows = MWBase::Environment::get().getWindowManagerOrNull())
+            {
+                const auto message = windows->getGameSettingString("Interface:HorseStabled", {});
+                if (!message.empty())
+                    windows->messageBox(std::string(message));
+            }
         return {};
     }
 

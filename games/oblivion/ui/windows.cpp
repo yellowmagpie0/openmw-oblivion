@@ -121,6 +121,8 @@ namespace Oblivion
             };
             const auto question = words.book(0x243fb, "Do you want to");
             const auto wait = Ui::textSetting(words.mStore, "sNoWaitUnderWater");
+            add("Interface:HorseStabled", { words.book(0x6b5d5, "your horse"), words.reply(0x45d2c, "is"),
+                words.book(0x7f3e7, "outside the"), words.reply(0x1e8a7, "city gate") }, true);
             add("Interface:PickpocketPlacement", { words.book(0x24535, "You cannot"),
                 words.hint(0x18ad26, "place"), words.hint(0xcad14, "items"), words.hint(0x5259f, "in a"),
                 words.book(0x7f3e7, "container"), Ui::recordWord(wait, "while"),
