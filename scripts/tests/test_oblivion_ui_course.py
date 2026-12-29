@@ -345,9 +345,9 @@ local util = {vector3=vec}
 package.loaded['openmw.util'] = util
 package.loaded['openmw.self'] = player
 package.loaded['openmw.core'] = {getFormId=function(_, id) return id end}
-local rat, interceptor, bridge = nil, nil, {}
+local rat, interceptor, actors = nil, nil, {}
 package.loaded['openmw.nearby'] = {getObjectByFormId=function(id)
-    if bridge[id] then return bridge[id] end
+    if actors[id] then return actors[id] end
     if id == 0x38172 then return interceptor end
     if id == 0x38173 or id == 0x38174 or id == 0x38818 then return rat end
 end}
@@ -374,6 +374,14 @@ local observe = ui.corridor(segment, points, function() return 0, 0 end, functio
     local step = line:match('Joined corridor waypoint (%d+) reached')
     if step then table.insert(reached, tonumber(step)) end
 end)
+if segment == 25 then
+    -- The second rat was already in the doorway at the quicksave.
+    player.position = vec(-4524,1929,-443)
+    actors[0x159832] = {position=vec(-4412,1929,-441), isValid=function() return true end}
+    observe()
+    assert(action == 'UI east hit' and #reached == 0)
+    actors[0x159832].dead = true
+end
 for i, p in ipairs(points) do
     player.position = p
     if segment == 13 and i == 4 or segment == 18 and i == 1 or segment == 23 and i == 4 then
@@ -627,18 +635,18 @@ assert(action == 'UI cavern shot clear')
 player.position = vec(-707,350,6614)
 local function look(p) return p.x, p.z end
 for _, id in ipairs({0x66a02, 0x66a03}) do
-    bridge[id] = {position=vec(-624,350,6614), isValid=function() return true end}
+    actors[id] = {position=vec(-624,350,6614), isValid=function() return true end}
     local x, y = ui.bridge(15, 0, 4, look)
     assert(x == -624 and y == 6672 and action == 'UI bridge strike')
-    bridge[id].dead = true
+    actors[id].dead = true
 end
 local follower = {position=vec(-863,350,6614), isValid=function() return true end}
-bridge[0x666a7] = follower
+actors[0x666a7] = follower
 assert(ui.bridge(15, 0, 4, look) == 0 and action == 'UI bridge step')
 follower.position = vec(-787,350,6614)
 local x, y = ui.bridge(15, 0, 4, look)
 assert(x == -787 and y == 6639 and action == 'UI bridge strike')
-bridge = {}
+actors = {}
 print = oldPrint
 local finish = vec(-455, 226, 6524)
 player.position = vec(-525, 1695, 6543)

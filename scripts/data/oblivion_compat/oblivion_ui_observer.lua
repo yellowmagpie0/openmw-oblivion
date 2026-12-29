@@ -463,6 +463,9 @@ function ui.corridor(segment, points, aim, report)
             -- bend. Deal with contact and then steer back to that point.
             target, radius = nearest({0x38174, 0x159832}, 158)
         elseif segment == 25 or segment == 26 and step == 1 and p.x < -4320 then
+            -- The surviving rat can block the doorway before the east
+            -- approach starts. Clear contact before advancing the route.
+            if segment == 25 then target, radius = nearest({0x38174, 0x159832}, 138) end
             future = ui.eastApproach(step, future)
         end
         if step == 15 and p.y > 1020 and p.x > -2745 then future = vec(-2765,1035,p.z) end
