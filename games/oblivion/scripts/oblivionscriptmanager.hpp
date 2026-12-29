@@ -111,7 +111,13 @@ namespace MWWorld
         bool deliverPackageItem(const Ptr& source, const Ptr& destination, const ESM::FormKey& item, int count);
         bool hasActorPackageEvent(const ESM::FormKey& actor, const ESM::FormKey& base, std::string_view event) const;
         const std::set<ESM::FormKey>& playerScriptedAbilities() const;
-        std::vector<ESM4::RuntimeTimedScriptEffect> playerTimedEffects() const;
+        struct PlayerTimedEffect
+        {
+            ESM::FormKey mSource;
+            ESM::FormKey mScript;
+            double mRemainingSeconds;
+        };
+        std::vector<PlayerTimedEffect> playerTimedEffects() const;
         bool supportsScriptedAbility(const ESM4::Spell& spell) const;
         bool hasInventoryAddEvent(const ESM::FormKey& base) const;
         bool hasMiscInventoryFrameEvent(const ESM::FormKey& base) const;

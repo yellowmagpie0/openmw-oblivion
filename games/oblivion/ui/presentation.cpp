@@ -482,6 +482,14 @@ namespace Oblivion
             for (const auto& clock : Ui::effectClocks(sources))
             {
                 const auto& source = sources[clock.mSource];
+                // A granted ability enters the HUD on its first gameplay
+                // update. The ingredient's own clock can appear immediately.
+                if (clock.mAge == 0)
+                {
+                    const auto* spell = world.getStore().get<ESM4::Spell>().search(source.mId);
+                    if (spell && spell->mData && spell->mData->mType == ESM4::SpellData::Ability)
+                        continue;
+                }
                 result.push_back({ source.mId, source.mName, clock.mTimer.mRemaining, clock.mTimer.mDuration,
                     ESM::RefId::index(ESM::REC_MGEF4, clock.mCode) });
             }
@@ -645,7 +653,7 @@ namespace Oblivion
             {
                 const auto append = [&](const auto& effects, float duration = 0) {
                     for (const auto& line : effects)
-                        if (line.mScriptEffect)
+                        if (line.mScriptEffect && line.mScriptEffect->mScript == timer.mScript)
                             if (auto* entry = source(timer.mSource))
                                 entry->mEffects.push_back({ line.mId, line.mActorValue, 0,
                                     static_cast<float>(timer.mRemainingSeconds),

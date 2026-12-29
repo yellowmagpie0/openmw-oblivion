@@ -2559,10 +2559,29 @@ namespace MWWorld
             if (it == mInstances.end() || !it->second.mTimedEffect)
                 continue;
             const auto program = mProgramsByUnit.at(key.mUnit);
-            auto& effect = *it->second.mTimedEffect;
+            const auto& effect = *it->second.mTimedEffect;
             const auto caster = effect.mCaster.isNull() ? key.mContext : effect.mCaster;
-            const bool update = effect.mRemainingSeconds > 0 && supportsUpdatingEffect(program->mUnit.mOwner);
-            effect.mRemainingSeconds = std::max(0.0, effect.mRemainingSeconds - secondsPassed);
+            bool update = effect.mRemainingSeconds > 0 && supportsUpdatingEffect(program->mUnit.mOwner);
+            // A newly granted ability already appears in Active Effects,
+            // but the secondary spell (e.g. Heart of Order's one-second
+            // heal) starts on its first gameplay tick. Full duration also
+            // identifies an unstarted controller across a save and reload.
+            if (update && effect.mCaster.isNull())
+            {
+                const auto* spell = mStore.search<ESM4::Spell>(effect.mSource);
+                if (spell && spell->mData && spell->mData->mType == ESM4::SpellData::Ability
+                    && !spell->mEffects.empty() && effect.mRemainingSeconds == spell->mEffects.back().mDuration)
+                {
+                    const auto source = effect.mSource;
+                    execute(program, key.mContext, key.mContext, sScriptEffectStart, caster);
+                    it = mInstances.find(key);
+                    if (it == mInstances.end() || !it->second.mTimedEffect || it->second.mTimedEffect->mSource != source)
+                        continue;
+                    update = it->second.mTimedEffect->mRemainingSeconds > 0;
+                }
+            }
+            auto& remaining = it->second.mTimedEffect->mRemainingSeconds;
+            remaining = std::max(0.0, remaining - secondsPassed);
             if (update)
                 execute(program, key.mContext, key.mContext, sScriptEffectUpdate, caster);
             it = mInstances.find(key);
@@ -2686,13 +2705,14 @@ namespace MWWorld
         trace("weapon poison spell effect: poison=" + poison.serialize() + " target=" + victim.serialize());
     }
 
-    std::vector<ESM4::RuntimeTimedScriptEffect> OblivionScriptManager::playerTimedEffects() const
+    std::vector<OblivionScriptManager::PlayerTimedEffect> OblivionScriptManager::playerTimedEffects() const
     {
-        std::vector<ESM4::RuntimeTimedScriptEffect> effects;
+        std::vector<PlayerTimedEffect> effects;
         const auto player = ESM::FormKey::dynamic("player", 1);
         for (const auto& [key, instance] : mInstances)
             if (instance.mTimedEffect && key.mContext == player && instance.mTimedEffect->mRemainingSeconds > 0)
-                effects.push_back(*instance.mTimedEffect);
+                effects.push_back({ instance.mTimedEffect->mSource, mProgramsByUnit.at(key.mUnit)->mUnit.mOwner,
+                    instance.mTimedEffect->mRemainingSeconds });
         return effects;
     }
 
@@ -3798,9 +3818,9 @@ namespace MWWorld
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }
-            const auto ability = current && spell && !actor.isEmpty() && actor == mWorld.getPlayerPtr()
+            const auto timed = current && spell && !actor.isEmpty() && actor == mWorld.getPlayerPtr()
                 ? timedAbility(*this, *spell) : TimedAbility{};
-            if (!ability.mValues.empty())
+            if (!timed.mValues.empty())
             {
                 // A timed ability is owned by the recipient. Use the same
                 // values, expiration and death processing as a spell on self.
@@ -3809,11 +3829,17 @@ namespace MWWorld
                     return std::int64_t(0);
                 if (adding)
                 {
-                    if (applyPlayerMagic(mWorld, actor, *key, ESM4::MagicOrigin::Spell, ability.mValues))
+                    if (applyPlayerMagic(mWorld, actor, *key, ESM4::MagicOrigin::Spell, timed.mValues))
                     {
                         Oblivion::notifySpellAdded(mStore, *spell);
-                        if (ability.mController)
-                            dispatchSelfEffect(*key, *ability.mController);
+                        if (timed.mController)
+                        {
+                            const auto& program = mScripts.at(timed.mController->mScriptEffect->mScript);
+                            auto& instance = instanceFor(*program, keyFor(actor));
+                            instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
+                            instance.mTimedEffect
+                                = ESM4::RuntimeTimedScriptEffect{ *key, double(timed.mController->mDuration) };
+                        }
                     }
                 }
                 else
@@ -3822,9 +3848,9 @@ namespace MWWorld
                     ESM4::removeTimedMagic(values, *key, ESM4::MagicOrigin::Spell);
                     combat->publishPlayerValues(mWorld.getPlayer(), std::move(values),
                         resolveOblivionPlayerDynamicBaseSettings(mStore));
-                    if (ability.mController)
+                    if (timed.mController)
                     {
-                        const auto& program = mScripts.at(ability.mController->mScriptEffect->mScript);
+                        const auto& program = mScripts.at(timed.mController->mScriptEffect->mScript);
                         const auto player = keyFor(actor);
                         const InstanceKey instance{ program->mUnit.serialize(), player };
                         const auto it = mInstances.find(instance);
@@ -3838,8 +3864,9 @@ namespace MWWorld
                             else
                             {
                                 auto retired = mInstances.extract(it);
-                                execute(program, player, player, sScriptEffectFinish, player, {},
-                                    &retired.mapped().mLocals);
+                                if (retired.mapped().mTimedEffect->mRemainingSeconds < timed.mController->mDuration)
+                                    execute(program, player, player, sScriptEffectFinish, player, {},
+                                        &retired.mapped().mLocals);
                             }
                         }
                     }
