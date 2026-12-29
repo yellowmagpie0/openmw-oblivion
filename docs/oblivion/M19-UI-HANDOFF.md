@@ -106,7 +106,8 @@ Pair the executable with its built resources and set `OBLIVION_UI_DATA`
 to the installed Data directory for archive-backed component tests.
 
 * [Menu regression](../../scripts/oblivion_ui_regression.py) exercises New,
-  Continue, all 20 tabs, resize, pointer focus, remapping, controller input
+  title Options, Exit cancellation, Continue, all 20 tabs, resize,
+  pointer focus, remapping, controller input
   and airborne refusal followed by cancelling a running wait. It checks
   the saved clock, HUD and page regions at 1280×720, 960×720 and
   1280×800 with 1.25 UI scaling. Add
@@ -133,12 +134,18 @@ to the installed Data directory for archive-backed component tests.
   expiry and open Pause above a fatal Greenmote overdose. The drink
   scenarios also exercise both choices in A Venerable Vintage, check
   the Night-Eye tint through a reload and expiry, and compare potion
-  limits in one visit with those after resuming play. Add
-  `--service-actions` to visit Rasheda, trade a full stack, open repairs,
-  train and check the shop after quickload. This uses the console for
-  time, gold and travel in a separate copy of the prison save. Movement,
-  dialogue and purchases use normal input. Use
-  `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
+  limits in one visit with those after resuming play.
+* These optional runs start from private copies of the prison save.
+  They use the console for setup and normal input for the transactions.
+  `--service-actions` visits Rasheda for barter, repairs and training,
+  then plays a persuasion round at Edgar's and buys a spell. Both
+  stores are visited again after quickload. `--progression-actions`
+  creates a custom class, reads a skill book, opens the controller
+  perk panel and sleeps to level up. `--craft-actions` uses a Sigil
+  Stone on worn clothing, edits a spell, mixes potions and enchants
+  a weapon. `--exploration-actions` cancels a lock attempt, uses
+  the Skeleton Key and checks the underwater meter off Weye.
+* Use `--dlc-list` to load the installed plugins listed in Data/DLCList.txt.
   The replay checks the saved file fingerprints. With add-ons, it also
   opens the save without them, compares the Xvfb clipboard to the saved
   file list in order and checks that cancellation preserves the save.
@@ -176,13 +183,14 @@ On pc63 `escape1358` passed all 67 voiced segments from New to an
 exterior save and the 182-action Continue check on a fresh launch.
 The [evidence archive](M19-UI-EVIDENCE.md) records both menu sweeps,
 the additional runs needed to cover the 51 layouts and the original
-game comparisons. On pc64 the regular C++ suites and all five Morrowind
-recordings passed. Follow its sanitizer and menu runs.
+game comparisons. On pc64 the regular and sanitizer C++ suites and
+all five Morrowind recordings passed. Follow its two menu runs.
 
-The current work moves the less common services and advancement
-screens into the repeatable input suite. Check visible results,
-transactions and reloaded state at all three sizes. Recheck the
-equipment banners and the new clock ordering after integration.
+The new progression, shop, crafting and lock runs need a combined
+layout audit at all three sizes on one revision. Check that the
+exterior frames show the quest offer, journal, underwater meter and
+surface without capturing the preceding frame. Recheck equipment
+banners, hotkeys and the new clock ordering after integration.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The

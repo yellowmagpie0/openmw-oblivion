@@ -4,6 +4,47 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Title Options, confirmation size and menu transactions
+
+* On pc64 (`4edb75d9a6`), `sanct1370` and `saneng1370` matched all
+  3,580 component and 2,620 engine tests with no failures or skips.
+  The following development runs used separate incremental binaries
+  and the installed data in private profiles.
+* In `native441/options443` and `native471/options471` the logo and
+  title buttons remain visible behind Options. Load and Credits use
+  the moving map alone. On the 1469 build, `r1470` checked the
+  restored title, a click through to the area behind Options that
+  must leave it open, Gameplay, Credits and Continue. The Continue
+  frame measured 178 pixels vertically versus 201 in `native441/cont443`.
+  On the 1471 build, `r1473` at 960×720 measured 200 pixels and
+  `r1474` at 1280×800 checked the title again, including Exit and
+  Cancel. All 18 installed menu tests passed in `tile1472`.
+* On the 1439 build, `r1455` restored the class and the level-two
+  character with identical stats regions. `r1454` bought 120 arrows
+  and trained five times, leaving 4,410 gold. `r1453` attempted to
+  walk too close to Edgar across his counter. After adjusting the
+  observer, `r1468` completed all four persuasion actions, cancelled
+  the first offer and bought one spell for 311 gold. The saved
+  balance, ownership and remaining offers matched on the return visit.
+  `r1465` and `r1459` checked the worn Fire Shield item, a 21-gold
+  spell, Pause and the spellbook after reload, the latter with all
+  ten add-ons and UI scaling.
+* On the 1471 build, `r1477` compared different inventory tabs
+  before and after reload. After accounting for the remembered
+  Potions tab and the fresh All tab, `r1482` matched the weapon
+  row across reload. Three brews, the ingredient debits, the
+  enchanted dagger, charge 150, use cost 3 and price 30 all
+  matched the saved records and the transaction log.
+* `r1467` harvested a Nirnroot and saved Seeking Your Roots at
+  stage 10 as the active quest. The save recorded the date,
+  harvested plant, one ingredient and one statistics increment.
+  Several captures preceded the expected visible frame. In `r1457`
+  the original dive point was below the terrain. `r1476` on the
+  1469 build opened the guild chest after cancelling an initial
+  attempt and checked the saved picks and chest. In open water off
+  Weye the rimmed gauge measured 170, 164 and zero filled columns
+  on entry, underwater and after surfacing.
+
 ## Voiced course, quest equipment and simultaneous effects
 
 * `escape1358/verification.json` passed on pc63 (`21863c5c09`, executable
