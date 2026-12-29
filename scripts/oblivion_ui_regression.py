@@ -998,6 +998,22 @@ def build_ability_food_scenario(profile: str) -> dict:
     capture("overdose", "messagemenu")
     key("Escape")
     capture("paused-overdose", "pausemenu")
+    # The item killed the player with inventory still open. Neither
+    # Escape nor Return should resume play. Load is the first live row.
+    key("Escape")
+    capture("blocked")
+    key("Return")
+    capture("load-list", "loadmenu", changed_from="blocked")
+    key("Return")
+    actions.append(_require_log(r"menu=loadmenu(?s:.*?)menu=messagemenu labels=3 "))
+    capture("confirm-load", changed_from="load-list")
+    key("Return")
+    actions.append(_require_log(r"native death callback:(?s:.*?)Loading saved game 'Quicksave'(?s:.*?)" + HUD))
+    capture("revived", settle=5, changed_from="confirm-load", minimum=30)
+    key("Escape")
+    capture("alive-pause", "pausemenu", changed_from="revived")
+    key("Return")
+    capture("alive", changed_from="alive-pause")
     return run
 
 
@@ -3408,6 +3424,17 @@ def inspect_ability_food(folder: Path, profile: str) -> dict:
     if background > 3 or overlay < 10:
         raise ValueError(f"Expected Pause above the overdose prompt ({background=}, {overlay=})")
     results["paused-overdose"] = [round(background, 2), round(overlay, 2)]
+    blocked = _difference(crop("paused-overdose", center, True), crop("blocked", center, True))
+    if blocked > 3:
+        raise ValueError(f"Escape resumed play after the fatal message ({blocked:.2f})")
+    results["blocked"] = round(blocked, 2)
+    results.update(_check_effect_icons(crop, profile, (("revived", 7), ("alive", 7))))
+    # The reload must clear both the dead player's prompt and the book.
+    # Return on the next visit to Pause resumes play again.
+    back = _difference(crop("alive", center, True), crop("revived", center, True))
+    if back > 8:
+        raise ValueError(f"Return failed to resume play after reloading ({back:.2f})")
+    results["resume"] = round(back, 2)
     return results
 
 

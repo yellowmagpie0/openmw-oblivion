@@ -749,9 +749,13 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertTrue(any("04b085@" in a.get("pattern", "") for a in actions))
             self.assertEqual([a["name"] for a in actions if a["type"] == "screenshot"],
                              [x + ".png" for x in ("heart", "strength", "expired", "control", "rapture",
-                                                   "second", "overdose", "paused-overdose")])
-            self.assertEqual([a["value"] for a in actions if a["type"] == "key"][-3:],
-                             ["Return", "Return", "Escape"])
+                                                   "second", "overdose", "paused-overdose", "blocked",
+                                                   "load-list", "confirm-load", "revived", "alive-pause", "alive")])
+            self.assertEqual([a["value"] for a in actions if a["type"] == "key"][-9:],
+                             ["Return", "Return", "Escape", "Escape", "Return", "Return", "Return",
+                              "Escape", "Return"])
+            self.assertTrue(any("native death callback:" in a.get("pattern", "")
+                                and "Loading saved game 'Quicksave'" in a["pattern"] for a in actions))
 
     def test_scripted_ability_save_rejects_leaked_bonuses_lost_clocks_and_early_death(self):
         base, player = "content:oblivion.esm:", "dynamic:player:0000000000000001"
