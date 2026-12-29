@@ -2094,11 +2094,11 @@ def build_castle_scenario(profile: str) -> dict:
 
 
 def build_stables_scenario(profile: str) -> dict:
-    """Travel to an outdoor marker and stay on the horse through F9."""
-    return _mounted_trip(profile, "stables", "Grateful Pass Stables", (616, 472))
+    """Enable travel saves, ride to an outdoor marker and stay mounted through F9."""
+    return _mounted_trip(profile, "stables", "Grateful Pass Stables", (616, 472), enable_travel=True)
 
 
-def _mounted_trip(profile, name, destination, target):
+def _mounted_trip(profile, name, destination, target, *, enable_travel=False):
     run, key, capture, pause = _inventory_session(profile, name, location="M10 native music state music/explore")
     run.update(timeout_seconds=1200)
     actions = run["actions"]
@@ -2107,6 +2107,26 @@ def _mounted_trip(profile, name, destination, target):
     left = -width / 2 / scale
     panel = (left + 130, 240, left + 512, 675)
     capture("mounted")
+    if enable_travel:
+        # Start with all three checks off. Enable Save on Travel in the
+        # gameplay menu without changing the shared preference.
+        settings, = (f for f in run["files"] if f["path"] == "config/settings.cfg")
+        settings["content"] += "\n[Saves]\nautosave = false\n"
+        actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
+        key("Escape", 1.2)
+        actions.append(_require_log("TES4 UI text check: menu=pausemenu"))
+        # The mounted save is an external input. In the fresh profile
+        # Load is disabled, so the second Down reaches Options.
+        for command in ("Down", "Down", "Return", "Return"):
+            key(command)
+        capture("disabled", "gameplaymenu")
+        for _ in range(6):
+            key("Down")
+        key("Return")
+        key("Up")
+        capture("enabled")
+        for _ in range(3):
+            key("Escape")
     key("F4", 1.5)
     capture("local", "mapmenu", changed_from="mounted", region=panel, minimum=28)
     key("Right")
@@ -4133,6 +4153,11 @@ def check_stables_save(state):
 
 
 def inspect_stables(folder: Path, profile: str) -> dict:
+    settings = (folder / "config/settings.cfg").read_text()
+    if not re.search(r"(?m)^save on travel\s*=\s*true\s*$", settings):
+        raise ValueError("Save on Travel was not enabled in Gameplay")
+    if not re.search(r"(?m)^autosave\s*=\s*false\s*$", settings):
+        raise ValueError("Save on Travel must not change the general autosave setting")
     for slot in ("Autosave", "Quicksave"):
         save, = (folder / "user/saves").glob(f"*/{slot}.omwsave")
         check_stables_save(load_save(save))
@@ -4141,7 +4166,11 @@ def inspect_stables(folder: Path, profile: str) -> dict:
     mane = _difference(crop("street", box, True), crop("restored", box, True))
     if mane > 20:
         raise ValueError(f"Lost mounted view at the stable after F9 ({mane:.2f})")
-    return {"pause": _check_modal_pause(crop, "question"), "reload": round(mane, 2)}
+    option = (76, 634, 140, 673)
+    change = _difference(crop("disabled", option, True), crop("enabled", option, True))
+    if change < 2:
+        raise ValueError(f"Save on Travel display did not change ({change:.2f})")
+    return {"pause": _check_modal_pause(crop, "question"), "reload": round(mane, 2), "option": round(change, 2)}
 
 
 def check_harvest_save(state, journal):

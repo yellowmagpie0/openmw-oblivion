@@ -429,8 +429,13 @@ class OblivionUiReplayTest(unittest.TestCase):
             keys = [a["value"] for a in actions if a["type"] == "key"]
             self.assertEqual(keys, ["F4", "Right", "Home", "Escape", "Escape", "Return", "F5", "F9"])
             self.assertEqual(actions[-1]["wait_for_match"]["from"], "street.png")
-            stable = ui.build_stables_scenario(profile)["actions"]
-            outdoor, = (a for a in stable if a["type"] == "mouse_move_absolute")
+            trip = ui.build_stables_scenario(profile)
+            self.assertIn("autosave = false", next(f["content"] for f in trip["files"]
+                                                    if f["path"] == "config/settings.cfg"))
+            stable = trip["actions"]
+            self.assertEqual([a["name"] for a in stable if a["type"] == "screenshot"][:3],
+                             ["mounted.png", "disabled.png", "enabled.png"])
+            outdoor, = (a for a in stable if a["type"] == "mouse_move_absolute" and a["x"] > 8)
             self.assertLess(outdoor["x"], click["x"])
             self.assertLess(outdoor["y"], click["y"])
             self.assertTrue(any("Grateful" in a.get("pattern", "") for a in stable))
