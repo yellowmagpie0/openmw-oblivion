@@ -1,4 +1,7 @@
 #include <components/esm4/actorvalueids.hpp>
+#include <components/vfs/manager.hpp>
+#include <components/vfs/recursivedirectoryiterator.hpp>
+#include <games/oblivion/ui/nightvision.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include "playeractions.hpp"
@@ -174,11 +177,21 @@ namespace Oblivion
             .mPlayerJump = &playerJump,
             .mNightEye = [](const MWWorld::World& world) {
                 // NEYE is a switch. Stacking sources extends coverage without
-                // multiplying the renderer's ambient boost.
+                // multiplying the intensity.
                 const auto* combat = MWMechanics::combatService(world);
                 return combat && combat->findActorValues(ESM::FormKey::dynamic("player", 1))
                         && combat->getPlayerValue(ESM4::AV::NightEyeBonus) > 0
                     ? 1.f : 0.f;
+            },
+            .mNightEyeColor = [](const VFS::Manager& vfs) {
+                for (const auto& path : vfs.getRecursiveDirectoryIterator(VFS::Path::NormalizedView("shaders/")))
+                {
+                    if (!path.value().starts_with("shaders/shaderpackage") || !path.value().ends_with(".sdp"))
+                        continue;
+                    if (const auto tint = Ui::readNightEyeColor(*vfs.get(path)))
+                        return *tint;
+                }
+                return osg::Vec3f();
             },
         };
         return actions;
