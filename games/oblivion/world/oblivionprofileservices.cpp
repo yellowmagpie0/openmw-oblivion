@@ -30,6 +30,7 @@
 #include <components/esm3/inventorystate.hpp>
 #include <components/esm4/inventory.hpp>
 #include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadclot.hpp>
 #include <games/oblivion/rules/playermechanics.hpp>
 #include <components/esm4/loadappa.hpp>
@@ -1434,7 +1435,13 @@ namespace MWWorld
         addInt("iLevelUp10Mult", 5);
 
         addInt("iMonthsToRespawn", 1);
-        addString("sDefaultCellname", "Wilderness");
+        // The stock master omits this setting. Its unnamed exterior
+        // fallback is also the editor ID of a cell in the master. Keep
+        // the setting present for the shared map and save code even
+        // if a replacement master has neither source.
+        const auto* wilderness = store.search<ESM4::Cell>(ESM::FormKey::content("Oblivion.esm", 0x2f22));
+        addString("sDefaultCellname",
+            wilderness && !(wilderness->mFlags & ESM4::Rec_Deleted) ? wilderness->mEditorId : std::string{});
         addString("FontColor_color_header", "223,201,159");
         addString("FontColor_color_normal", "255,255,255");
         addString("fontcolor_color_normal_over", "255,255,255");

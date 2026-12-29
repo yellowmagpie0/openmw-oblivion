@@ -8,6 +8,7 @@
 
 #include <components/esm/records.hpp>
 #include <components/esm4/loadammo.hpp>
+#include <components/esm4/loadcell.hpp>
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <components/esm3/readerscache.hpp>
@@ -374,6 +375,12 @@ namespace
     {
         MWWorld::ESMStore store;
 
+        ESM4::Cell unnamed{};
+        unnamed.mId = ESM::RefId(ESM::FormId{ 0x2f22, 0 });
+        unnamed.mFormKey = ESM::FormKey::content("Oblivion.esm", 0x2f22);
+        unnamed.mEditorId = "Wilderness02";
+        store.getWritable<ESM4::Cell>().insertStatic(unnamed, unnamed.mFormKey);
+
         ESM4::GameSetting gameSetting{};
         gameSetting.mId = ESM::FormId{ 0x10, 0 };
         gameSetting.mEditorId = "fFatigueBase";
@@ -568,6 +575,7 @@ namespace
         EXPECT_EQ(report.mClassSource, "CharactergenClass@0x30e6");
 
         const auto& settings = store.get<ESM::GameSetting>();
+        EXPECT_EQ(settings.find("sDefaultCellname")->mValue.getString(), unnamed.mEditorId);
         ASSERT_NE(settings.search("fFatigueBase"), nullptr);
         EXPECT_FLOAT_EQ(settings.find("fFatigueBase")->mValue.getFloat(), 42.f);
         EXPECT_FLOAT_EQ(settings.find("fMaxWalkSpeed")->mValue.getFloat(), 137.f);
