@@ -320,8 +320,9 @@ TEST(OblivionCombatMagicStore, ActiveEffectsKeepAllSourcesAndSeparateAttributesA
     addActiveEffect(rows, fortify, 0, "Fortify Endurance", "icon", "Power", "Adrenaline Rush");
     ASSERT_EQ(rows.size(), 1);
     EXPECT_EQ(rows.front().mTotal, 60);
-    EXPECT_EQ(rows.front().mSources, (std::vector<std::string>{
-        "Ability: Warrior Birthsign (10)", "Power: Adrenaline Rush (50)" }));
+    ASSERT_EQ(rows.front().mSources.size(), 2);
+    EXPECT_EQ(rows.front().mSources[0].mText, "Ability: Warrior Birthsign (10)");
+    EXPECT_EQ(rows.front().mSources[1].mText, "Power: Adrenaline Rush (50)");
     fortify.mActorValue = ESM4::AV::Strength;
     addActiveEffect(rows, fortify, 0, "Fortify Strength", "icon", "Power", "Adrenaline Rush");
     ASSERT_EQ(rows.size(), 2);
@@ -330,13 +331,40 @@ TEST(OblivionCombatMagicStore, ActiveEffectsKeepAllSourcesAndSeparateAttributesA
     addActiveEffect(rows, sight, ESM4::EffectProfile::NoMagnitude, "Night-Eye", {}, "Lesser Power", "Hunter's Sight");
     ASSERT_EQ(rows.size(), 3);
     EXPECT_EQ(rows.back().mTotal, 0);
-    EXPECT_EQ(rows.back().mSources.front(), "Lesser Power: Hunter's Sight");
+    EXPECT_EQ(rows.back().mSources.front().mText, "Lesser Power: Hunter's Sight");
     for (int i = 0; i < 2; ++i)
         addActiveEffect(rows, fortify, 0, "Fortify Strength", "icon", {}, "Brew");
     ASSERT_EQ(rows.size(), 3);
     EXPECT_EQ(rows[1].mTotal, 150);
     EXPECT_EQ(rows[1].mSources.size(), 3);
-    EXPECT_EQ(rows[1].mSources.back(), "Brew (50)");
+    EXPECT_EQ(rows[1].mSources.back().mText, "Brew (50)");
+}
+
+TEST(OblivionCombatMagicStore, ActivePopupUsesNativeQuantityOrderAndAllowsAnUnnamedScrollEnchantment)
+{
+    using namespace Oblivion::Ui;
+    std::vector<ActiveEffect> rows;
+    const auto add = [&](unsigned magnitude, unsigned duration, std::string_view type, std::string_view name) {
+        ESM4::SpellEffect effect{ ESM::fourCC("FOHE"), magnitude, 0, duration, 0, ESM4::AV::Health, {} };
+        addActiveEffect(rows, effect, 0, "Fortify Health", {}, type, name);
+    };
+    add(5, 0, "Enchantment", "Ring");
+    add(50, 60, "Potion", "Strong");
+    add(10, 60, "Potion", "Weak");
+    add(30, 60, "Potion", "Regular");
+    ASSERT_EQ(rows.size(), 1);
+    EXPECT_EQ(rows[0].mTotal, 95);
+    add(5, 1, "Wortcraft", "Mutton");
+    add(60, 60, "Enchantment", {});
+    const auto& sources = rows[0].mSources;
+    ASSERT_EQ(sources.size(), 6);
+    EXPECT_EQ(sources[0].mText, "Potion: Weak (10)");
+    EXPECT_EQ(sources[1].mText, "Potion: Regular (30)");
+    EXPECT_EQ(sources[2].mText, "Enchantment: Ring (5)");
+    EXPECT_EQ(sources[3].mText, "Wortcraft: Mutton (5)");
+    EXPECT_EQ(sources[4].mText, "Potion: Strong (50)");
+    EXPECT_EQ(sources[5].mText, "Enchantment:  (60)");
+    EXPECT_EQ(rows[0].mTotal, 160);
 }
 
 TEST(OblivionCombatMagicStore, HuntersSightUsesDetectLifeForItsIconAndNightEyeFirstInThePopup)

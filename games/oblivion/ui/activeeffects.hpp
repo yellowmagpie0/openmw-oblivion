@@ -1,5 +1,6 @@
 #pragma once
 
+#include <components/esm4/ability.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/loadspel.hpp>
 
@@ -9,6 +10,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace Oblivion::Ui
@@ -31,6 +33,12 @@ namespace Oblivion::Ui
 
     // The list shows the combined change to one actor value. The popup
     // retains one line per application, even for two identical potions.
+    struct ActiveSource
+    {
+        std::string mKey;
+        std::string mText;
+    };
+
     struct ActiveEffect
     {
         std::uint32_t mCode;
@@ -38,7 +46,7 @@ namespace Oblivion::Ui
         std::string mName;
         std::string mIcon;
         std::uint64_t mTotal;
-        std::vector<std::string> mSources;
+        std::vector<ActiveSource> mSources;
     };
 
     inline void addActiveEffect(std::vector<ActiveEffect>& rows, const ESM4::SpellEffect& effect, unsigned flags,
@@ -53,13 +61,17 @@ namespace Oblivion::Ui
             rows.push_back({ effect.mId, effect.mActorValue, std::string(name), std::string(icon), 0, {} });
             row = std::prev(rows.end());
         }
-        std::string& line = row->mSources.emplace_back(type);
-        if (!source.empty())
-        {
-            if (!line.empty())
-                line += ": ";
-            line += source;
-        }
+        // The school and effect name are shared by the row. Compare only
+        // the quantity part of the native key, even for localized names.
+        // For instance, 10 and 30 precede 5 and 50 in this list.
+        auto key = ESM4::passiveEffectComparisonKey(flags, 0, {}, effect.mMagnitude, effect.mDuration);
+        auto at = std::ranges::upper_bound(row->mSources, key, {}, &ActiveSource::mKey);
+        auto& line = row->mSources.insert(at, { std::move(key), std::string(type) })->mText;
+        // Stock scrolls can have an unnamed ENCH. Keep the source label
+        // and separator without substituting the name of the scroll.
+        if (!line.empty())
+            line += ": ";
+        line += source;
         if (line.empty())
             line = name;
         if (effect.mMagnitude && !(flags & ESM4::EffectProfile::NoMagnitude))

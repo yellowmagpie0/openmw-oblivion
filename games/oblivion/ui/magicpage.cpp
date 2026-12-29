@@ -2,6 +2,7 @@
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include "activeeffects.hpp"
 #include "magicpage.hpp"
 #include "recordlabels.hpp"
@@ -28,6 +29,7 @@
 #include <components/esm4/loadingr.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <components/esm4/loadbook.hpp>
+#include <components/esm4/loadench.hpp>
 #include <components/esm4/loadspel.hpp>
 
 #include <MyGUI_Window.h>
@@ -208,9 +210,10 @@ namespace Oblivion::Ui
                     || (id.is<ESM::GeneratedRefId>() && store.get<ESM::Potion>().search(id)))
                     return text.book(0x6a801, "potion");
                 if (store.get<ESM4::Ingredient>().search(id))
-                    return recordWord(mView->string("_addingredient"), "ingredient");
-                if (store.get<ESM4::Book>().search(id))
-                    return recordWord(mView->string("_scroll_map"), "scroll");
+                {
+                    auto label = text.book(0x24567, "wortcraft");
+                    return label.empty() ? recordWord(mView->string("_addingredient"), "ingredient") : label;
+                }
                 return text.book(0x823a1, "enchantment");
             }
 
@@ -265,12 +268,16 @@ namespace Oblivion::Ui
                     }
                     orderActiveEffects(effects);
                     const auto type = sourceType(store, active.mId, live.empty() ? nullptr : live.front());
+                    auto name = active.mName;
+                    if (const auto* book = store.get<ESM4::Book>().search(active.mId))
+                        if (const auto* enchantment = MWWorld::resolveOblivionScrollEnchantment(store, *book))
+                            name = enchantment->mFullName;
                     for (const auto& line : mPopup.describe(effects, EffectPopup::Details::Name))
                     {
                         const auto& effect = effects[line.mIndex];
                         const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
                         addActiveEffect(rows, effect, setting ? effectDisplayFlags(*setting) : 0, line.mName,
-                            line.mIcon, type, active.mName);
+                            line.mIcon, type, name);
                     }
                 }
                 for (auto& effect : rows)
@@ -281,7 +288,7 @@ namespace Oblivion::Ui
                     if (effect.mTotal)
                         row.mSpell.mCostColumn = std::to_string(effect.mTotal);
                     for (auto& source : effect.mSources)
-                        row.mEffects.push_back({ std::move(source), effect.mIcon, {}, row.mEffects.size() });
+                        row.mEffects.push_back({ std::move(source.mText), effect.mIcon, {}, row.mEffects.size() });
                 }
             }
 
