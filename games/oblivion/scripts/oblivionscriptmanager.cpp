@@ -1866,6 +1866,18 @@ namespace MWWorld
                 [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "onadd"); });
     }
 
+    bool OblivionScriptManager::hasPotionPickupScript(const ESM::FormKey& base) const
+    {
+        // An object script can track pickup and movement independently
+        // of the drink's EFIT list. Do not bypass equip or removal code.
+        return mStore.search<ESM4::Potion>(base) && hasInventoryAddEvent(base)
+            && std::ranges::all_of(mBaseScripts.at(base)->mEntryPoints, [](const auto& entry) {
+                return Misc::StringUtils::ciEqual(entry.mEvent, "onadd")
+                    || Misc::StringUtils::ciEqual(entry.mEvent, "onload")
+                    || Misc::StringUtils::ciEqual(entry.mEvent, "gamemode");
+            });
+    }
+
     bool OblivionScriptManager::hasMiscInventoryFrameEvent(const ESM::FormKey& base) const
     {
         const auto found = mBaseScripts.find(base);

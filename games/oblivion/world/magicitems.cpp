@@ -12,9 +12,11 @@
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/ingredientuse.hpp>
 #include <games/oblivion/rules/weaponpoison.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 
 #include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwbase/luamanager.hpp>
+#include <apps/openmw/mwbase/windowmanager.hpp>
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
@@ -29,6 +31,7 @@
 #include <components/esm4/loadingr.hpp>
 
 #include <algorithm>
+#include <ranges>
 
 namespace MWWorld
 {
@@ -167,8 +170,15 @@ namespace MWWorld
         else if (source.isContent())
         {
             const auto* record = store.search<ESM4::Potion>(source);
-            if (!record || (record->mFlags & ESM4::Rec_Deleted) || !record->mScriptId.isZeroOrUnset())
+            if (!record || (record->mFlags & ESM4::Rec_Deleted))
                 return {};
+            if (!record->mScriptId.isZeroOrUnset())
+            {
+                const auto* script = store.get<ESM4::Script>().search(record->mScriptId);
+                if (poison || !script || (script->mFlags & ESM4::Rec_Deleted) || !script->mScript.hasHeader
+                    || script->mScript.scriptHeader.type != 0)
+                    return {};
+            }
             effects = record->mEffects;
         }
         if (effects.empty() || std::ranges::all_of(effects, harmful) != poison
@@ -274,7 +284,18 @@ namespace MWWorld
 
     bool drinkMixture(World& world, const Ptr& item, const Ptr& actor, const ESM::FormKey& key)
     {
-        if (actor != world.getPlayerPtr() || !item.getCellRef().getNativeScriptOwner().isNull())
+        if (actor != world.getPlayerPtr())
+            return false;
+        const auto owner = item.getCellRef().getNativeScriptOwner();
+        const auto* record = key.isContent() ? world.getStore().search<ESM4::Potion>(key) : nullptr;
+        auto* scripts = scriptHost(world);
+        if (record && !record->mScriptId.isZeroOrUnset())
+        {
+            if (!scripts || !scripts->hasPotionPickupScript(key) || (!owner.isNull()
+                    && (item.getCellRef().getCount() != 1 || !scripts->canRetireConsumedInventoryOwner())))
+                return false;
+        }
+        else if (!owner.isNull())
             return false;
         auto& inventory = actor.getClass().getInventoryStore(actor);
         const auto effects = mixtureEffects(world.getStore(), key, false);
@@ -288,6 +309,17 @@ namespace MWWorld
             return false;
         if (!debit->commit())
             throw std::logic_error("Prepared potion debit changed during magic publication");
+        if (!owner.isNull())
+            scripts->retireConsumedInventoryOwner(owner);
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+            for (const auto& effect : effects | std::views::reverse)
+                if (effect.mId == ESM::fourCC("DRAT"))
+                {
+                    const auto message = windows->getGameSettingString(
+                        "Interface:DrainAttribute" + std::to_string(effect.mActorValue), {});
+                    if (!message.empty())
+                        windows->messageBox(std::string(message));
+                }
         MWBase::Environment::get().getLuaManager()->itemConsumed(item, actor);
         debit->notifyConsumed();
         return true;
