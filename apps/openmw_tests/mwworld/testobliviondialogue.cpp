@@ -3954,6 +3954,22 @@ TEST(OblivionConsole, QueriesUseTheSelectedActorOrExplicitSubjectAndNativeQuestS
     EXPECT_EQ(fixture.stage(), 20);
 }
 
+TEST(OblivionConsole, AcceptsFractionalAnglesAndChecksAllCoordinatesBeforeMoving)
+{
+    MenuFixture fixture(ESM4::INFO_SayOnce, true);
+    const auto run = Oblivion::consoleRules().mExecute;
+    EXPECT_EQ(run("SetAngle z -14.75", fixture.mActor), "");
+    EXPECT_EQ(run("a00.getangle Z", {}), "GetAngle >> -14.75");
+    EXPECT_EQ(run("a00.setangle Z 8.5", {}), "");
+    const auto before = fixture.mActor.getRefData().getPosition().asVec3();
+    for (const auto* invalid : { "setangle z NaN", "setangle x -inf", "setangle w 5", "setangle z 1 2",
+             "setpos x 1e50", "setpos z 1.25f", "moveto 800", "moveto", "moveto a00 1 2 3 4",
+             "MoveToMarker a00 1 2 --3", "moveto a00 0 nan" })
+        EXPECT_THROW(run(invalid, fixture.mActor), std::runtime_error) << invalid;
+    EXPECT_EQ(run("getangle z", fixture.mActor), "GetAngle >> 8.50");
+    EXPECT_EQ(fixture.mActor.getRefData().getPosition().asVec3(), before);
+}
+
 TEST(OblivionConsole, OpensCharacterAndAltarMenusThroughTheGameScriptCommands)
 {
     struct Windows : TestingOpenMW::InventoryWindowManager
