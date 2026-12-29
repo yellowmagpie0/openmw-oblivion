@@ -130,6 +130,34 @@ namespace
     }
 }
 
+TEST(OblivionOwnership, ConsoleChecksSelectedAndExplicitOwnersBeforeChangingThePlacement)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownershipRecords(), 4);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    const auto run = Oblivion::consoleRules().mExecute;
+    ASSERT_NE(run, nullptr);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    const auto door = world.getWorldModel().getResidentPtr(*resolver.toFormId(key(0xb02)));
+    ASSERT_FALSE(door.isEmpty());
+    EXPECT_EQ(run("player.IsRidingHorse", door), "IsRidingHorse >> 0.00");
+    EXPECT_EQ(run("IsPlayersLastRiddenHorse", door), "IsPlayersLastRiddenHorse >> 0.00");
+    EXPECT_EQ(run("IsOwner", door), "IsOwner >> 0.00");
+    EXPECT_EQ(run("b02.SetOwnership OwnerFaction", {}), "");
+    EXPECT_EQ(run("IsOwner b03", door), "IsOwner >> 1.00");
+    EXPECT_THROW(run("SetOwnership b01", door), std::runtime_error);
+    EXPECT_THROW(run("SetOwnership 0 800", door), std::runtime_error);
+    EXPECT_THROW(run("ClearOwnership b03", door), std::runtime_error);
+    EXPECT_EQ(run("IsOwner OwnerFaction", door), "IsOwner >> 1.00");
+    EXPECT_EQ(run("SetOwnership", door), "");
+    EXPECT_EQ(run("IsOwner 0", door), "IsOwner >> 1.00");
+    EXPECT_EQ(run("IsOwner 800", door), "IsOwner >> 1.00");
+    EXPECT_EQ(run("ClearOwnership", door), "");
+    EXPECT_EQ(run("IsOwner", door), "IsOwner >> 0.00");
+    EXPECT_EQ(run("SetOwnership 00000000", door), "");
+    EXPECT_EQ(run("IsOwner", door), "IsOwner >> 1.00");
+}
+
 TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncodingWithShiftedContent)
 {
     for (bool shifted : {false, true})
