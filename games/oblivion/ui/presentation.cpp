@@ -62,6 +62,7 @@
 #include <components/esm4/loadspel.hpp>
 #include <components/misc/utf8stream.hpp>
 
+#include "activeeffects.hpp"
 #include "liveeffects.hpp"
 
 #include <cmath>
@@ -478,8 +479,17 @@ namespace Oblivion
             for (const auto& source : sources)
                 if (source.permanent())
                     result.push_back({ source.mId, source.mName, {} });
+            const auto& definitions = world.getStore().get<ESM4::EffectSetting>();
+            const auto order = [&](const Ui::LiveEffect& effect) {
+                for (const auto& candidate : definitions)
+                    if (candidate.mEffectCode == effect.mCode && definitions.search(candidate.mId) == &candidate
+                        && !(candidate.mFlags & ESM4::Rec_Deleted))
+                        return Ui::activeEffectKey(Ui::effectDisplayFlags(candidate), &candidate,
+                            std::abs(effect.mMagnitude), effect.mDuration);
+                return std::string{};
+            };
             // The archive lays out the oldest clock on the right.
-            for (const auto& clock : Ui::effectClocks(sources))
+            for (const auto& clock : Ui::effectClocks(sources, order))
             {
                 const auto& source = sources[clock.mSource];
                 // A granted ability enters the HUD on its first gameplay

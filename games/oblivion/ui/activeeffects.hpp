@@ -51,6 +51,23 @@ namespace Oblivion::Ui
         std::vector<ActiveSource> mSources;
     };
 
+    inline std::string activeEffectKey(unsigned flags, const ESM4::EffectSetting* definition,
+        float magnitude, float duration)
+    {
+        // Both the magic list and clocks from a single cast compare school,
+        // the unqualified effect name, magnitude and duration. Fold ASCII
+        // without rejecting or altering localized multibyte characters.
+        const auto school = definition && definition->mData ? definition->mData->mSchool : 6;
+        auto key = ESM4::passiveEffectComparisonKey(flags, school, {}, magnitude, duration);
+        if (definition)
+        {
+            auto base = definition->mFullName.substr(0, 30);
+            Misc::StringUtils::lowerCaseInPlace(base);
+            key.insert(1, base);
+        }
+        return key;
+    }
+
     inline void addActiveEffect(std::vector<ActiveEffect>& rows, const ESM4::SpellEffect& effect, unsigned flags,
         std::string_view name, std::string_view icon, std::string_view type, std::string_view source,
         const ESM4::EffectSetting* definition = nullptr)
@@ -64,17 +81,7 @@ namespace Oblivion::Ui
             rows.push_back({ effect.mId, effect.mActorValue, std::string(name), std::string(icon), {}, {} });
             row = std::prev(rows.end());
         }
-        // The native key compares school, the unqualified effect name,
-        // magnitude and duration. Use the same ASCII folding on localized
-        // text without rejecting or altering its multibyte characters.
-        const auto school = definition && definition->mData ? definition->mData->mSchool : 6;
-        auto key = ESM4::passiveEffectComparisonKey(flags, school, {}, effect.mMagnitude, effect.mDuration);
-        if (definition)
-        {
-            auto base = definition->mFullName.substr(0, 30);
-            Misc::StringUtils::lowerCaseInPlace(base);
-            key.insert(1, base);
-        }
+        auto key = activeEffectKey(flags, definition, effect.mMagnitude, effect.mDuration);
         auto at = std::ranges::upper_bound(row->mSources, key, {}, &ActiveSource::mKey);
         const bool newFirst = !row->mSources.empty() && at == row->mSources.begin();
         auto& line = row->mSources.insert(at, { std::move(key), std::string(type) })->mText;

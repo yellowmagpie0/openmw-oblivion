@@ -13,6 +13,7 @@
 #include <functional>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -153,11 +154,13 @@ namespace Oblivion::Ui
         std::uint32_t mActorValue;
         EffectTimer mTimer;
         float mAge = 0;
+        std::string mOrder;
     };
 
     // Keep the slot of the first dose and the timer of the last one to
     // expire. The magic page still needs all the original contributions.
-    inline std::vector<EffectClock> effectClocks(std::span<const LiveSource> sources)
+    inline std::vector<EffectClock> effectClocks(std::span<const LiveSource> sources,
+        const std::function<std::string(const LiveEffect&)>& order = {})
     {
         std::vector<EffectClock> clocks;
         for (std::size_t i = 0; i < sources.size(); ++i)
@@ -169,18 +172,32 @@ namespace Oblivion::Ui
                     return clock.mCode == effect.mCode && clock.mActorValue == effect.mActorValue
                         && (!effect.mScript || clock.mSource == i);
                 });
-                if (it == clocks.end())
-                    it = clocks.insert(it, { i, effect.mCode, effect.mActorValue, {} });
+                const bool first = it == clocks.end();
+                if (first)
+                    it = clocks.insert(it, { i, effect.mCode, effect.mActorValue, {}, 0, {} });
                 it->mTimer.include(*effect.mRemaining, effect.mDuration);
                 // Equal-age clocks must stay tied even with different
                 // durations. Reconstructing age from rounded remaining time
                 // can swap their HUD positions on consecutive frames.
                 const float age = effect.mElapsed.value_or(effect.mDuration - *effect.mRemaining);
-                it->mAge = std::max(it->mAge, age);
+                if (first || age > it->mAge)
+                {
+                    it->mAge = age;
+                    it->mSource = i;
+                    if (order)
+                        it->mOrder = sources[i].mEffects.size() > 1 ? order(effect) : std::string{};
+                }
             }
-        // Different mechanics keep separate lists. Recover their relative
-        // order from elapsed time, leaving simultaneous casts in EFIT order.
-        std::ranges::stable_sort(clocks, std::greater{}, &EffectClock::mAge);
+        // An earlier drink keeps its slots even when both were taken
+        // without leaving inventory. Order just the clocks that arrived
+        // together from one source like the Active Effects page.
+        std::ranges::stable_sort(clocks, [](const EffectClock& a, const EffectClock& b) {
+            if (a.mAge != b.mAge)
+                return a.mAge > b.mAge;
+            if (a.mSource != b.mSource)
+                return a.mSource < b.mSource;
+            return a.mOrder < b.mOrder;
+        });
         return clocks;
     }
 }
