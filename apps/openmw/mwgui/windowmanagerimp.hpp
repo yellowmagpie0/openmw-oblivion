@@ -9,7 +9,6 @@
 
 #include <map>
 #include <memory>
-#include <span>
 #include <vector>
 
 #include <osg/ref_ptr>
@@ -159,7 +158,6 @@ namespace MWGui
             bool mScriptedMenuUnlock = true;
             bool mRestRequiresChargen = true;
             std::string_view mEncumbranceMessage = "#{sNotifyMessage59}";
-            std::span<const std::string_view> mInterfaceLabels;
             MenuLabels (*mLoadMenuLabels)(const MWWorld::ESMStore&) = nullptr;
             const std::string& (*mSpellName)(const MWWorld::ESMStore&, const ESM::RefId&) = nullptr;
             bool (*mHasSpell)(const MWWorld::ESMStore&, const ESM::RefId&) = nullptr;

@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <filesystem>
+#include <span>
 #include <thread>
 #include <utility>
 
@@ -1792,15 +1793,7 @@ namespace MWGui
             if (setting && setting->mValue.getType() == ESM::VT_String)
                 result = setting->mValue.getString();
             else
-            {
-                const auto labels = mGameWindows.mInterfaceLabels;
-                if (MWBase::Environment::get().getWorldOrNull() && std::ranges::find(labels, tagView) != labels.end())
-                {
-                    result = l10nManager.getMessage("Interface", tagView.substr(1));
-                    return;
-                }
                 result.assign(tagView.data(), tagView.size());
-            }
         }
     }
 
