@@ -12,6 +12,34 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_spell_shop_plays_a_round_declines_buys_and_reopens(self):
+        for profile in ui.PROFILES:
+            run = ui.build_spell_shop_scenario(profile)
+            observer, = [f["content"].format() for f in run["files"] if f["path"].endswith("observe_service.lua")]
+            self.assertIn("ui.approachMerchant(0x1fbac)", observer)
+            actions = run["actions"]
+            self.assertEqual([a["value"] for a in actions if a["type"] == "type"],
+                             ["set GameHour to 12", "player.additem f 5000", "player.moveto 1fbac 0 -96 0"])
+            frames = [a["name"] for a in actions if a["type"] == "screenshot"]
+            start = frames.index("resumed-round.png") + 1
+            self.assertEqual(frames[start:start+4], [f"wedge-{n}.png" for n in range(1, 5)])
+            self.assertEqual(frames[-4:], ["declined.png", "bought.png", "world.png", "reloaded.png"])
+            self.assertEqual(sum(a["type"] == "repeat_until_log" for a in actions), 2)
+
+    def test_spell_shop_uses_the_quoted_price_and_checks_the_joke(self):
+        spell = "content:oblivion.esm:0a9789"
+        gold = {"base": "content:oblivion.esm:00000f", "count": 4689}
+        player = {"inventory": [gold], "actor_values": {"pc_misc_stat.25": 1}}
+        state = {"player": player, "player_spell_overrides": {spell: True}}
+        log = f"TES4 spell purchase: spell={spell} price=311\n"
+        self.assertEqual(ui.check_spell_purchase(log, state), 311)
+        for wrong in ("", log * 2, log.replace("311", "300")):
+            with self.assertRaises(ValueError):
+                ui.check_spell_purchase(wrong, state)
+        for change in ({"player_spell_overrides": {}}, {"player": dict(player, actor_values={})}):
+            with self.assertRaises(ValueError):
+                ui.check_spell_purchase(log, {**state, **change})
+
     def test_custom_class_and_advancement_survive_two_separate_reloads(self):
         for profile in ui.PROFILES:
             run = ui.build_progression_scenario(profile)

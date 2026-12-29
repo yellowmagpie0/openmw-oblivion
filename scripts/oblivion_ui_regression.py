@@ -1454,6 +1454,46 @@ def build_service_scenario(profile: str) -> dict:
     return run
 
 
+def build_spell_shop_scenario(profile: str) -> dict:
+    """Play a persuasion round at Edgar's Discount Spells before buying a spell."""
+    run, press, capture, pause, keys, greet = _shop_visit(
+        profile, "spell-shop", 0x1fbac, "player.moveto 1fbac 0 -96 0", 3)
+    actions = run["actions"]
+    greet()
+    capture("speaker", "dialogmenu")
+    keys("Right Return")
+    for step in (110, 120, 130):
+        actions.append(_require_log(rf"setstage quest=content:oblivion\.esm:01e723 stage={step}\b"))
+        capture(f"tutorial-{step}", "questaddedmenu")
+        press("Return")
+    capture("round", "persuasionmenu")
+    pause("round")
+    press("Return")
+    for number in range(1, 5):
+        capture(f"wedge-{number}")
+        press(str(number), 1.25)
+    capture("complete")
+    keys("BackSpace Right Return")
+    capture("shop", "spellpurchasemenu")
+    pause("shop")
+    press("h")
+    capture("haggle", "negotiatemenu")
+    keys("BackSpace Home Return")
+    capture("ask", "messagemenu")
+    keys("Down Return")
+    capture("declined", "magicpopupmenu")
+    keys("Home Return Return")
+    actions.append(_require_log(r"TES4 spell purchase: spell=content:oblivion\.esm:0a9789 price=\d+"))
+    capture("bought")
+    keys("BackSpace BackSpace")
+    capture("world")
+    _save_and_reload(actions)
+    greet()
+    keys("Right Right Return")
+    capture("reloaded")
+    return run
+
+
 def build_wait_scenario(profile: str) -> dict:
     """Try to wait in the air, cancel a running 24-hour wait and reopen the saved clock."""
     run = build_scenario(profile, True)
@@ -2779,6 +2819,48 @@ def inspect_progression(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_spell_purchase(log: str, state: dict) -> int:
+    # The wheel and the time spent choosing sectors can change the final
+    # disposition. Use the actual agreed price for the balance check.
+    prices = re.findall(r"TES4 spell purchase: spell=content:oblivion\.esm:0a9789 price=(\d+)", log)
+    if len(prices) != 1 or int(prices[0]) <= 0:
+        raise ValueError("Expected one paid spell purchase")
+    price = int(prices[0])
+    if state["player_spell_overrides"].get("content:oblivion.esm:0a9789") is not True:
+        raise ValueError("Missing purchased spell")
+    player = state["player"]
+    if player["actor_values"].get("pc_misc_stat.25") != 1:
+        raise ValueError("Expected one joke in the completed persuasion round")
+    gold = sum(i["count"] for i in player["inventory"] if i["base"] == "content:oblivion.esm:00000f")
+    if gold != 5000 - price:
+        raise ValueError(f"Unexpected gold after spell purchase ({gold}, price {price})")
+    return price
+
+
+def inspect_spell_shop(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    log = (folder / "process.log").read_text(errors="replace")
+    crop = _screen_crop(folder, profile)
+    results = {"price": check_spell_purchase(log, load_save(save))}
+    for name, box in (("round", (36, 82, 421, 520)), ("shop", (95, 169, 550, 250))):
+        region = (-99, 310, 99, 647)
+        if (_difference(crop(name, region, True), crop("paused-" + name, region, True)) < 12
+                or _difference(crop(name, box), crop("resumed-" + name, box)) > 3):
+            raise ValueError(f"Pause did not restore {name}")
+    wheel = (36, 82, 421, 389)
+    for number in range(1, 4):
+        delta = _difference(crop(f"wedge-{number}", wheel), crop(f"wedge-{number + 1}", wheel))
+        if delta < 3:
+            raise ValueError(f"Persuasion wheel did not turn after action {number}")
+        results[f"wedge-{number}"] = round(delta, 2)
+    row = (180, 170, 465, 233)
+    if (_difference(crop("shop", row), crop("declined", row)) > 4
+            or _difference(crop("declined", row), crop("bought", row)) < 4
+            or _difference(crop("bought", row), crop("reloaded", row)) > 4):
+        raise ValueError("Buying the spell should remove the first offer until and after reload")
+    return results
+
+
 def inspect_services(folder: Path, profile: str) -> dict:
     log = (folder / "process.log").read_text(errors="replace")
     before, saved, after = log.partition("'Quicksave' is saved")
@@ -3320,7 +3402,7 @@ def main() -> int:
     parser.add_argument("--magic-actions", action="store_true",
                         help="Check powers, apparel, potions, food, scrolls, ingredients and timed effects across quickload")
     parser.add_argument("--service-actions", action="store_true",
-                        help="Visit Fire and Steel to barter, inspect repair services and train through dialogue")
+                        help="Barter, repair and train at Fire and Steel, then persuade a spell merchant and buy a spell")
     parser.add_argument("--progression-actions", action="store_true",
                         help="Make a class, read a skill book, sleep, level up and reload")
     parser.add_argument("--craft-actions", action="store_true",
@@ -3404,6 +3486,8 @@ def main() -> int:
             if args.service_actions:
                 print(f"Running {name} merchant and training dialogue", flush=True)
                 visit("services", build_service_scenario(name), inspect_services)
+                print(f"Running {name} persuasion and spell purchase", flush=True)
+                visit("spell-shop", build_spell_shop_scenario(name), inspect_spell_shop)
             if args.progression_actions:
                 print(f"Running {name} custom class, skill perk and level up", flush=True)
                 visit("progression", build_progression_scenario(name), inspect_progression)
