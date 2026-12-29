@@ -78,3 +78,4 @@ that plugin and its masters, or the specified A4 family.
 | a3-05 | bffe1391f3 | DLCMehrunesRazor.esp | 5268/234/15 | 1/0 | 394 | 255 | C1 Sundercliff. M7 effect script fixture gives no quest result | A3 DLCOrrery.esp |
 | a3-06 | 5176f6f1ac | DLCOrrery.esp | 120/23/2 | 1/0 | 395 | 255 | C1 isolated entry, combined opening only | A3 DLCSpellTomes.esp |
 | a3-07 | f86ab83bcf | DLCSpellTomes.esp | 702/58/0 | 0/0 | 395 | 255 | C1 conjurer 0045d6 and distribution, see handoff for M19 probes | A3 DLCThievesDen.esp |
+| a3-08 | 1f1f852b75 | DLCThievesDen.esp | 1884/266/135 | 1/2 | 396 | 256 | C1 cove. C3 compare Arena 02991f and DispositionBlockers 02a86b | A3 DLCVileLair.esp |
