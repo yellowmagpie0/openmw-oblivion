@@ -12,6 +12,45 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_fine_uses_the_last_response_with_and_without_enough_gold(self):
+        for profile in ui.PROFILES:
+            run = ui.build_fine_scenario(profile)
+            ui.oblivion_compat.validate_scenario_manifest(run)
+            events = [a.get("value", a.get("name")) for a in run["actions"]
+                      if a["type"] in ("key", "screenshot")]
+            self.assertEqual(events[events.index("choices.png"):events.index("response.png")],
+                             ["choices.png", "End", "pay.png", "Return"])
+            self.assertEqual(events[events.index("resist.png") - 1:events.index("challenge.png")],
+                             ["End", "resist.png", "Return"])
+            self.assertLess(events.index("F5"), events.index("resist.png"))
+            self.assertNotIn("F9", events)
+
+    def test_resistance_requires_the_guard_who_demanded_payment_to_attack(self):
+        log = ("Native dialogue options ready: topics=3 services=0\n"
+               "ObScript: payfine amount=250\n"
+               "Native dialogue menu: actor=second info=demand choices=2 goodbye=0\n"
+               "Native dialogue options ready: topics=2 services=0\n")
+        self.assertEqual(ui.check_arrest_responses(log + "ObScript: startcombat actor=second"),
+                         {"options": [3, 2], "attacker": "second"})
+        for extra in ("", "ObScript: startcombat actor=first", "ObScript: startcombat actor=second\nObScript: gotojail hours=48"):
+            with self.assertRaises(ValueError):
+                ui.check_arrest_responses(log + extra)
+
+    def test_fine_keeps_lawful_property_and_clears_bounty_without_a_sentence(self):
+        base = "content:oblivion.esm:"
+        pick = dict(base=base + "00000a", count=5)
+        gold = dict(base=base + "00000f", count=650)
+        player = dict(cell=base + "000844", actor_values={"pc_misc_stat.4": 250}, inventory=[pick, gold])
+        values = dict(actor="dynamic:player:0000000000000001", bounty=dict(normal=0))
+        state = dict(player=player, native_actor_values=[values], native_crime=dict(jails=[]))
+        ui.check_fine_save(state)
+        for change in (dict(player=dict(player, inventory=[pick, dict(gold, count=400)])),
+                       dict(player=dict(player, inventory=[gold])),
+                       dict(native_actor_values=[dict(values, bounty=dict(normal=250))]),
+                       dict(native_crime=dict(jails=[dict(transaction=1)]))):
+            with self.assertRaises(ValueError):
+                ui.check_fine_save({**state, **change})
+
     def test_arrest_waits_for_the_bounty_to_expire_before_choosing_jail(self):
         for profile in ui.PROFILES:
             run = ui.build_arrest_scenario(profile)

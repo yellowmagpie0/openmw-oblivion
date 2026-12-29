@@ -1713,23 +1713,73 @@ def build_exploration_scenario(profile: str) -> dict:
 BOUNTY_LABEL = (44, 36, 465, 85)
 
 
-def build_arrest_scenario(profile: str, *, orrery=False) -> dict:
-    """Let a guard open the arrest dialogue, choose jail and read the confiscation tutorial."""
-    run, key, capture, pause = _inventory_session(profile, "arrest")
+def _approach_guard(run, key, bounty):
+    # Let the live guard select his dialogue regardless of the route
+    # his AI package takes through the castle.
+    _supply_items(run, key, ("player.setangle z 0", "28c83.moveto player 0 92 0",
+                             "28c83.setangle z 180", f"player.setcrimegold {bounty}"))
+    run["actions"].append(_require_log(f"message text=Current Bounty: {bounty} buttons=0"))
+
+
+def _guard_session(profile, name):
+    run, key, capture, pause = _inventory_session(profile, name)
     run.update(timeout_seconds=1120, sdl_input_timeout_seconds=180)
     actions = run["actions"]
     _controller_input(run, actions)
     _supply_items(run, key, ("set GameHour to 12", "player.additem f 900", "player.additem a 5",
                              "coc ChorrolCastleGreatHall"))
     capture("hall", settle=4)
-    # Position a live guard so his greeting can run independently of
-    # the route his AI package takes through the castle.
-    _supply_items(run, key, ("player.setangle z 0", "28c83.moveto player 0 92 0",
-                             "28c83.setangle z 180", "player.setcrimegold 250"))
-    actions.append(_require_log(r"message text=Current Bounty: 250 buttons=0"))
+    _approach_guard(run, key, 250)
     capture("accused", "dialogmenu", settle=.5)
     actions.append(_require_log(r"Native dialogue options ready: topics=3 services=0"))
     capture("choices", settle=.4)
+    return run, key, capture, pause
+
+
+def build_fine_scenario(profile: str) -> dict:
+    """Pay what the guard asks, then resist an unaffordable second demand."""
+    run, key, capture, _ = _guard_session(profile, "fine")
+    actions = run["actions"]
+    key("End")
+    capture("pay")
+    key("Return")
+    actions.append(_require_log(r"payfine amount=250 evidence=content:oblivion\.esm:02b7b2"))
+    capture("response")
+    actions.append(_require_log("Loading cell ChorrolExterior12"))
+    key("F1")
+    actions.append(_require_log("menu=statsmenu labels=[1-9]"))
+    key("Left")
+    key("Home")
+    capture("balance")
+    key("Tab")
+    key("F2")
+    capture("wealth", "inventorymenu")
+    key("Tab")
+    key("F5")
+    actions.append(_require_log("'Quicksave' is saved"))
+    capture("settled", settle=2)
+    # Outside the castle the next guard can be on the far side of
+    # the entrance when the patrol resumes. Use the open hall again
+    # for the second demand, after saving at the release point.
+    _supply_items(run, key, ("coc ChorrolCastleGreatHall",))
+    capture("again", settle=4)
+    _approach_guard(run, key, 1200)
+    actions.append(_require_log(r"Native dialogue options ready: topics=2 services=0"))
+    key("End")
+    capture("resist")
+    key("Return")
+    actions.append(_require_log(r"startcombat actor=content:oblivion\.esm:[a-f0-9]+\b"))
+    capture("challenge")
+    capture("attacked", settle=6)
+    key("Escape")
+    capture("danger", "pausemenu")
+    return run
+
+
+def build_arrest_scenario(profile: str, *, orrery=False) -> dict:
+    """Let a guard open the arrest dialogue, choose jail and read the confiscation tutorial."""
+    run, key, capture, pause = _guard_session(profile, "arrest")
+    actions = run["actions"]
     capture("reading", settle=.65)
     # The original clears the bounty about three seconds into the
     # choices, even with the trailing 10 in the result script.
@@ -3417,6 +3467,40 @@ def inspect_exploration(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_fine_save(state):
+    base = "content:oblivion.esm:"
+    player = state["player"]
+    values, = (a for a in state["native_actor_values"] if a["actor"] == "dynamic:player:0000000000000001")
+    if (player["cell"] != base + "000844" or values["bounty"]["normal"] != 0
+            or player["actor_values"].get("pc_misc_stat.4") != 250 or state["native_crime"]["jails"]):
+        raise ValueError("Payment did not clear the bounty and release the player")
+    held = {}
+    for item in player["inventory"]:
+        key = item["base"]
+        held[key] = held.get(key, 0) + item["count"]
+    if held.get(base + "00000f") != 650 or held.get(base + "00000a") != 5:
+        raise ValueError("Expected exactly one fine and no confiscation of lawful property")
+
+
+def check_arrest_responses(log):
+    choices = re.findall("Native dialogue options ready: topics=([0-9]+) services=0", log)
+    if choices != ["3", "2"] or log.count("ObScript: payfine amount=") != 1 or "ObScript: gotojail " in log:
+        raise ValueError("Expected Pay Gold only on the first visit, then Resist Arrest")
+    # The second patrol can intercept the player before the first
+    # guard returns. The speaker who issued the demand must attack.
+    demand, = re.findall(r"Native dialogue menu: actor=(\S+) info=\S+ choices=2 goodbye=0", log)
+    combat, = re.findall(r"ObScript: startcombat actor=(\S+)", log)
+    if combat != demand:
+        raise ValueError("The guard did not attack after resistance")
+    return {"options": [int(n) for n in choices], "attacker": combat}
+
+
+def inspect_fine(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_fine_save(load_save(save))
+    return check_arrest_responses((folder / "process.log").read_text(errors="replace"))
+
+
 # The five PositionWorld commands in the Orrery quest script place the
 # quest's bandits in Tamriel. Check the saved cells as well as the
 # coordinates so a move within the original holding cell cannot pass.
@@ -4147,7 +4231,7 @@ def main() -> int:
     parser.add_argument("--craft-actions", action="store_true",
                         help="Use a Sigil Stone, edit a spell, mix potions and enchant a weapon")
     parser.add_argument("--crime-actions", action="store_true",
-                        help="Check the guard's timed bounty, confiscation, prison bed and sentence penalties")
+                        help="Pay and resist arrest, then check the timed bounty, confiscation, bed and penalties")
     parser.add_argument("--exploration-actions", action="store_true",
                         help="Pick a lock, dive, resurface and track a newly harvested Nirnroot quest")
     parser.add_argument("--character-editor", action="store_true",
@@ -4243,6 +4327,8 @@ def main() -> int:
                 print(f"Running {name} alchemy and weapon enchanting", flush=True)
                 visit("workshop", build_workshop_scenario(name), inspect_workshop)
             if args.crime_actions:
+                print(f"Running {name} payment and resistance", flush=True)
+                visit("fine", build_fine_scenario(name), inspect_fine)
                 print(f"Running {name} guard dialogue and jail admission", flush=True)
                 orrery = any(p.casefold() == "dlcorrery.esp" for p in plugins)
                 visit("arrest", build_arrest_scenario(name, orrery=orrery),
