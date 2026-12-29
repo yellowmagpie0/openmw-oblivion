@@ -302,4 +302,24 @@ content:oblivion.esm:069475	MageConvSystem	helper	Mages conversation controller 
 content:oblivion.esm:06a7ed	SE03Fin	helper	Tsaesci blade script and seven INFO no stages	observed	SHIVERING-ISLES-PLAYTHROUGH.md#the-prison-gate-and-duskfang-superior	Duskfang Superior after twelve kills, later replayed	Counter and form changes on repeated reload	E3
 content:oblivion.esm:06d602	SE41	playable	Bernice cure quest	unknown			Pool water retrieval, payment and inn service	D4
 content:oblivion.esm:06e2e0	FGD00PostQuest	helper	Guildmaster repeating order controller without stages	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#guildmaster-orders-and-stipend	Contracts doubled stipend to 1280, collected and cold loaded	Other two orders, repeated months and items	D6
+content:oblivion.esm:071002	SEMiscQuestsFIN	helper	Isles side quest follow-up pool with 11 INFO	unknown			Post-quest responses	D4
+content:oblivion.esm:071fe1	SE43	playable	Ushnar and Bhisha dispute	unknown			Drive away or kill Bhisha, dog follower	D4
+content:oblivion.esm:073236	SE42	playable	Tove tool collection	unknown			Deliver calipers and tongs to limit or lose buyer, 200/210	D4
+content:oblivion.esm:073a59	DASkullofCorruption	helper	Corruption staff script without stages or dialogue	unknown			Clone behavior, loot and cleanup	E3
+content:oblivion.esm:078512	SE44	playable	Ahjazda supply request	unknown			Three item handoffs, reward or death 201	D4
+content:oblivion.esm:078513	SE45	playable	Big-Head fork retrieval	unknown			Reward choice, fork ownership or death 205	D4
+content:oblivion.esm:078c6b	SEStartUp	helper	Isles startup script only	unknown			Realm initialization with all official plugins	D4
+content:oblivion.esm:0790cf	SE40	playable	Find a safe sleeping place	unknown			Persuade Uungor or free bedroll through death	D4
+content:oblivion.esm:07bab9	DASanguineRoseQuest	helper	Sanguine Rose script without stages or dialogue	unknown			Summon target, hostility and expiry	E3
+content:oblivion.esm:07ec67	SE07Fin	helper	Post-accession dialogue pool, 28 INFO	unknown			Court response under each ruler	D4
+content:oblivion.esm:0807a4	SE39Fin	helper	Fellmoor follow-up pool, six INFO	unknown			Reaction to sabotage outcome	D4
+content:oblivion.esm:081dd5	SE46	playable	Split population conflict	unknown			Choose Manic or Demented residents, mixed kills and rewards	D4
+content:oblivion.esm:0844c6	NQDImperialCityNPC	helper	Imperial City actor responses, three INFO	unknown			Local greetings	F1
+content:oblivion.esm:08547f	HouseLeyawiin	playable	Leyawiin purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
+content:oblivion.esm:085480	HouseBravil	playable	Bravil purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
+content:oblivion.esm:085481	HouseBruma	playable	Bruma purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
+content:oblivion.esm:085482	HouseChorrol	playable	Chorrol purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
+content:oblivion.esm:085483	HouseCheydinhal	playable	Cheydinhal purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
+content:oblivion.esm:085484	HouseSkingrad	playable	Rosethorn purchase and furnishing script	unknown			Broker survival, upgrades, servant, cache and storage	D2
+content:oblivion.esm:085485	HouseImperialCity	playable	Waterfront shack purchase and furnishing script	unknown			Deed, upgrades and storage across resets	D2
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
