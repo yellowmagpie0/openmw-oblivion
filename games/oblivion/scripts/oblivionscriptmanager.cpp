@@ -1930,6 +1930,24 @@ namespace MWWorld
         const Ptr player = mWorld.getPlayerPtr();
         if (player.isEmpty() || source == player || item.getContainerStore() != &player.getClass().getInventoryStore(player))
             return item;
+        // A whole chest stack can move in one action or join bottles
+        // already carried. A stateless OnAdd-only script needs no singleton
+        // identity. Dispatch once for this transfer, as for AddItem.
+        if (item.getCellRef().getCount() > 1)
+        {
+            const auto native = OblivionProfileServices::inventoryItemId(mStore, item.getCellRef().getRefId());
+            if (const auto* id = native.getIf<ESM::FormId>())
+            {
+                const auto base = mResolver.toFormKey(*id);
+                if (hasPotionPickupScript(base) && hasStatelessInventoryEvents(base))
+                {
+                    const SafePtr transferred(item);
+                    dispatchBaseEvent(base, "onadd", keyFor(player));
+                    return transferred.ptrOrEmpty();
+                }
+            }
+            return item;
+        }
         // OnDrop filters against the previous container. The committed Player
         // stack owns both callbacks and their locals, including across a save.
         const SafePtr transferred(item);

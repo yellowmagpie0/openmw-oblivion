@@ -1151,7 +1151,9 @@ namespace MWWorld
         const bool transferPlacedScript = (key.isContent() || droppedMiscScript) && item.mCount == 1
             && !initializeInventoryScript
             && (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_BOOK4
-                || ptr.getType() == ESM::REC_MISC4 || ptr.getType() == ESM::REC_WEAP4)
+                || ptr.getType() == ESM::REC_MISC4 || ptr.getType() == ESM::REC_WEAP4
+                || (ptr.getType() == ESM::REC_ALCH4 && MWWorld::scriptHost(gameWorld)
+                    && MWWorld::scriptHost(gameWorld)->hasPotionPickupScript(item.mBase)))
             && MWWorld::scriptHost(gameWorld) && (MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(item.mBase)
                 || MWWorld::scriptHost(gameWorld)->hasMiscInventoryFrameEvent(item.mBase));
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
