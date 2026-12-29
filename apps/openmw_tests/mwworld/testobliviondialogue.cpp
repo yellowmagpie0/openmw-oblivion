@@ -3947,6 +3947,43 @@ TEST(OblivionConsole, SelectsPlacedReferencesByHexInPluginOrderEvenAfterScriptFi
     }
 }
 
+TEST(OblivionConsole, AssignmentsReachTheQuestRuntimeAndTheNextConsoleExpression)
+{
+    const auto global = record(ESM4::REC_GLOB, 0xc30,
+        sub(ESM::fourCC("EDID"), std::string("PCVampire\0", 10))
+        + sub(ESM::fourCC("FNAM"), "s") + sub(ESM::fourCC("FLTV"), bytes(0.f)));
+    MenuFixture fixture(ESM4::INFO_SayOnce, true, {}, false, global);
+    auto& world = fixture.mFixture.mWorld;
+    auto* host = MWWorld::scriptHost(world);
+    ASSERT_NE(host, nullptr);
+    const auto assign = Oblivion::consoleRules().mSetGlobal;
+    ASSERT_NE(assign, nullptr);
+    EXPECT_FALSE(assign("Gold001", 2));
+    EXPECT_FALSE(assign("UnknownVariable", 2));
+    ASSERT_TRUE(assign("pcvampire", 1));
+    EXPECT_EQ(ObScript::asInteger(host->resolveName("PCVampire", {})), 1);
+    ASSERT_TRUE(assign("PCVAMPIRE", world.getGlobalInt(std::string_view("pcvampire")) + 1));
+    EXPECT_EQ(ObScript::asInteger(host->resolveName("pcvampire", {})), 2);
+    EXPECT_EQ(world.getGlobalInt(std::string_view("PCVampire")), 2);
+}
+
+TEST(OblivionConsole, FractionalGlobalsRejectNonfiniteWritesWithoutChangingTheScriptValue)
+{
+    const auto global = record(ESM4::REC_GLOB, 0xc30,
+        sub(ESM::fourCC("EDID"), std::string("FloatCounter\0", 13))
+        + sub(ESM::fourCC("FNAM"), "f") + sub(ESM::fourCC("FLTV"), bytes(0.f)));
+    MenuFixture fixture(ESM4::INFO_SayOnce, false, {}, false, global);
+    auto& world = fixture.mFixture.mWorld;
+    auto* host = MWWorld::scriptHost(world);
+    ASSERT_NE(host, nullptr);
+    const auto assign = Oblivion::consoleRules().mSetGlobal;
+    ASSERT_NE(assign, nullptr);
+    ASSERT_TRUE(assign("FloatCounter", 3.25f));
+    EXPECT_THROW(assign("FloatCounter", std::numeric_limits<float>::infinity()), std::runtime_error);
+    EXPECT_EQ(ObScript::asNumber(host->resolveName("FloatCounter", {})), 3.25);
+    EXPECT_EQ(world.getGlobalFloat(std::string_view("FloatCounter")), 3.25f);
+}
+
 TEST(OblivionConsole, QueriesUseTheSelectedActorOrExplicitSubjectAndNativeQuestState)
 {
     MenuFixture fixture(ESM4::INFO_SayOnce, true);
