@@ -14,7 +14,7 @@ namespace Oblivion
 {
     namespace Ui
     {
-        void showTimedMessage(const std::string& text, float duration, bool afterResponse);
+        void showScriptMessage(const std::string& text, bool afterResponse);
     }
 
     // Short responses played during menus do not replace a linked

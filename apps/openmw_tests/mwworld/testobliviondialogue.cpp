@@ -2272,7 +2272,7 @@ TEST(OblivionDialogueMenu, NativeMessageBoxRetainsButtonsAfterFormatArgumentsAnd
         scripts.call("Message", {}, {std::string("Value %d"), std::int64_t(4)}, context, {});
         EXPECT_EQ(toast, "Value 4");
         // The crime greeting passes one format argument and a separate
-        // ten-second duration. Neither command consumes a modal reply.
+        // trailing number. Neither command consumes a modal reply.
         windows.mChoice = 1;
         context.mUnit.mContext = ObScript::ExecutionContext::DialogueResult;
         scripts.call("Message", {}, {std::string("Current Bounty: %.0f"), 250., std::int64_t(10)}, context, {});

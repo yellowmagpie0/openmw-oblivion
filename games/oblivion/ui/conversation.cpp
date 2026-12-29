@@ -49,12 +49,7 @@ namespace Oblivion::Ui
             std::vector<Topic> mTopics;
             std::vector<std::string> mLines;
             std::vector<std::string> mFiles;
-            struct Notice
-            {
-                std::string mText;
-                float mDuration;
-            };
-            std::vector<Notice> mNotices;
+            std::vector<std::string> mNotices;
             std::size_t mLine = 0;
             int mService = -1;
             float mRemaining = 0;
@@ -108,7 +103,7 @@ namespace Oblivion::Ui
                     // their notices when the player can read the choices,
                     // even if the voiced line was skipped.
                     for (const auto& notice : mNotices)
-                        showTimedMessage(notice.mText, notice.mDuration, false);
+                        showScriptMessage(notice, false);
                     resetLines();
                     if (manager().isGoodbye())
                         return goodbye();
@@ -303,11 +298,11 @@ namespace Oblivion::Ui
                 speak();
             }
 
-            bool deferNotice(const std::string& text, float duration)
+            bool deferNotice(const std::string& text)
             {
                 if (mPtr.isEmpty() || mLines.empty())
                     return false;
-                mNotices.push_back({ text, duration });
+                mNotices.push_back(text);
                 return true;
             }
 
@@ -415,9 +410,9 @@ namespace Oblivion::Ui
         public:
             using ModeWindow::ModeWindow;
             void setPtr(const Ptr& actor) override { static_cast<Conversation&>(*mPanel).start(actor); }
-            bool deferNotice(const std::string& text, float duration)
+            bool deferNotice(const std::string& text)
             {
-                return mPanel && static_cast<Conversation&>(*mPanel).deferNotice(text, duration);
+                return mPanel && static_cast<Conversation&>(*mPanel).deferNotice(text);
             }
             bool exit() override { return !mPanel || static_cast<Conversation&>(*mPanel).exit(); }
             std::optional<float> getSubtitleBottom() const override
@@ -434,16 +429,18 @@ namespace Oblivion::Ui
         };
     }
 
-    void showTimedMessage(const std::string& text, float duration, bool afterResponse)
+    void showScriptMessage(const std::string& text, bool afterResponse)
     {
         MWBase::WindowManager* manager = MWBase::Environment::get().getWindowManager();
         if (auto* windows = dynamic_cast<MWGui::WindowManager*>(manager))
         {
             if (afterResponse && windows->getMode() == MWGui::GM_Dialogue)
                 if (auto* page = dynamic_cast<DialogueWindow*>(windows->getActiveControllerWindow());
-                    page && page->deferNotice(text, duration))
+                    page && page->deferNotice(text))
                     return;
-            windows->queueHudNotice(text, {}, duration);
+            // Both the lever's Message (..., 5) and Crime's bounty
+            // (..., 10) stay visible for about three seconds in game.
+            windows->queueHudNotice(text, {}, 3.f);
         }
         else
             manager->messageBox(text);

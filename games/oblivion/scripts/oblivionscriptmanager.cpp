@@ -234,14 +234,13 @@ namespace MWWorld
 
             const std::string& text() const { return mText; }
 
-            float duration() const
+            void checkMessageTime() const
             {
-                // Message has an optional time in seconds after the last
-                // substitution. MessageBox uses the same position for buttons.
-                if (mNext == mArguments.size())
-                    return 0;
-                const auto seconds = ObScript::asNumber(mArguments[mNext]);
-                return seconds > 0 && seconds <= std::numeric_limits<float>::max() ? static_cast<float>(seconds) : 0;
+                // After the substitutions, Message accepts a number where
+                // MessageBox takes button labels. It is not another value
+                // to print or a request to keep the HUD occupied that long.
+                if (mNext < mArguments.size())
+                    ObScript::asNumber(mArguments[mNext]);
             }
 
             std::vector<std::string> buttons() const
@@ -4476,12 +4475,9 @@ namespace MWWorld
             }
             if (buttons.empty())
             {
-                const auto duration = formatter.duration();
-                if (duration > 0)
-                    Oblivion::Ui::showTimedMessage(formatter.text(), duration,
-                        context.mUnit.mContext == ObScript::ExecutionContext::DialogueResult);
-                else
-                    windows->messageBox(formatter.text());
+                formatter.checkMessageTime();
+                Oblivion::Ui::showScriptMessage(formatter.text(),
+                    context.mUnit.mContext == ObScript::ExecutionContext::DialogueResult);
             }
             else
             {
