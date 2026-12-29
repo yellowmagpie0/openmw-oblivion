@@ -28,13 +28,18 @@ namespace Oblivion::Ui
                 text.remove_prefix(1);
             if (tag.empty())
                 continue;
-            // A source line ending after a closing DIV and immediately
-            // before a paragraph tag does not add a third line break.
+            // A paragraph immediately following a centered title continues
+            // its alignment (as in the school captions in spell tomes).
+            // Let the paragraph provide both breaks. A standalone closing
+            // DIV still ends its row before any subsequent BR tags.
             if (Misc::StringUtils::ciEqual(tag, "/div"))
             {
                 const std::size_t newline = text.starts_with("\r\n") ? 2 : text.starts_with('\n') ? 1 : 0;
-                if (newline && Misc::StringUtils::ciEqual(text.substr(newline, 3), "<p>"))
+                if (Misc::StringUtils::ciEqual(text.substr(newline, 3), "<p>"))
+                {
                     text.remove_prefix(newline);
+                    continue;
+                }
             }
             Misc::StringUtils::replaceAll(tag, "“", "\"");
             Misc::StringUtils::replaceAll(tag, "”", "\"");

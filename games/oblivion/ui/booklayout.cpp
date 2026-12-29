@@ -262,10 +262,6 @@ namespace Oblivion::Ui
                     }
                     else if (event == Parser::Event_DivTag || event == Parser::Event_PTag)
                     {
-                        // Alignment stays in effect until the next opening
-                        // tag. A closing DIV alone does not start a new row.
-                        if (parser.isClosingTag())
-                            continue;
                         const auto align = Misc::StringUtils::lowerCase(attribute(attr, "align"));
                         // Spell tables leave a row between the centered
                         // school details and the left-aligned effects.
