@@ -14,6 +14,7 @@
 #include <apps/openmw/mwworld/worldmodel.hpp>
 #include <components/debug/debuglog.hpp>
 #include <components/esm/formkey.hpp>
+#include <components/esm4/loadfact.hpp>
 #include <components/esm4/loadlvli.hpp>
 #include <components/esm4/loadqust.hpp>
 #include <components/esm4/loadspel.hpp>
@@ -225,7 +226,7 @@ namespace Oblivion
         }
 
         enum class Scope { Object, Quest, Global };
-        enum class Argument { ActorValue, Axis, Form, Item, ItemOrList, Spell, Reference, Number, Count };
+        enum class Argument { ActorValue, Axis, Form, Faction, Item, ItemOrList, Spell, Reference, Number, Count };
         enum class Output { Value, None };
 
         struct Command
@@ -257,7 +258,19 @@ namespace Oblivion
             { "AddSpell", { Argument::Spell }, Scope::Object, Output::None },
             { "RemoveSpell", { Argument::Spell }, Scope::Object, Output::None },
             { "GetInSameCell", { Argument::Reference } }, { "GetInCell", { Argument::Form } },
-            { "GetInFaction", { Argument::Form } }, { "GetFactionRank", { Argument::Form } },
+            { "GetInFaction", { Argument::Faction } }, { "GetFactionRank", { Argument::Faction } },
+            { "SetFactionRank", { Argument::Faction, Argument::Number }, Scope::Object, Output::None },
+            { "GetPCInFaction", { Argument::Faction }, Scope::Global },
+            { "GetPCExpelled", { Argument::Faction }, Scope::Global },
+            { "SetPCExpelled", { Argument::Faction, Argument::Number }, Scope::Global, Output::None },
+            { "GetPCFactionSteal", { Argument::Faction }, Scope::Global },
+            { "SetPCFactionSteal", { Argument::Faction, Argument::Number }, Scope::Global, Output::None },
+            { "GetPCFactionMurder", { Argument::Faction }, Scope::Global },
+            { "SetPCFactionMurder", { Argument::Faction, Argument::Number }, Scope::Global, Output::None },
+            { "GetPCFactionAttack", { Argument::Faction }, Scope::Global },
+            { "SetPCFactionAttack", { Argument::Faction, Argument::Number }, Scope::Global, Output::None },
+            { "GetAmountSoldStolen", {}, Scope::Global },
+            { "ModAmountSoldStolen", { Argument::Number }, Scope::Global, Output::None },
             { "GetCurrentAIPackage" }, { "GetCurrentAIProcedure" }, { "GetOffersServicesNow" },
             { "GetIsCurrentPackage", { Argument::Form } },
             { "GetBarterGold" }, { "GetInvestmentGold" },
@@ -390,12 +403,15 @@ namespace Oblivion
                         arguments.emplace_back(text);
                         break;
                     case Argument::Form:
+                    case Argument::Faction:
                     case Argument::Item:
                     case Argument::ItemOrList:
                     case Argument::Spell:
                     {
                         const auto key = contentKey(world, text);
                         const auto& store = world.getStore();
+                        if (argument == Argument::Faction && !store.search<ESM4::Faction>(key))
+                            throw std::runtime_error("Expected a faction");
                         if (argument == Argument::Spell && !store.search<ESM4::Spell>(key))
                             throw std::runtime_error("Expected a spell");
                         if (argument == Argument::Item || argument == Argument::ItemOrList)

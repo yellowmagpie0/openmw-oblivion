@@ -3998,6 +3998,47 @@ TEST(OblivionConsole, AppliesWholeValidatedCommandsAndKeepsScriptModifiersSepara
     EXPECT_EQ(run("getquestrunning menuquest", {}), "GetQuestRunning >> 1.00");
 }
 
+TEST(OblivionConsole, FactionChangesValidateTheTargetAndShareThePlayerScriptState)
+{
+    MenuFixture f(0, true, {}, false, record(ESM4::REC_FACT, 0xd00,
+        sub(ESM::fourCC("EDID"), std::string("MenuGuild") + '\0') + sub(ESM::fourCC("DATA"), std::string(1, '\0'))));
+    const auto run = Oblivion::consoleRules().mExecute;
+    EXPECT_EQ(run("getpcinfaction d00", f.mActor), "GetPCInFaction >> 0.00");
+    EXPECT_EQ(run("setfactionrank MenuGuild 4", f.mActor), "");
+    EXPECT_EQ(run("a00.getfactionrank d00", {}), "GetFactionRank >> 4.00");
+    EXPECT_EQ(run("player.setfactionrank d00 0", {}), "");
+    EXPECT_EQ(run("getpcinfaction MenuGuild", {}), "GetPCInFaction >> 1.00");
+    for (const std::string flag : { "PCExpelled", "PCFactionSteal", "PCFactionMurder", "PCFactionAttack" })
+    {
+        EXPECT_EQ(run("Set" + flag + " d00 1", f.mActor), "");
+        EXPECT_EQ(run("Get" + flag + " MenuGuild", {}), "Get" + flag + " >> 1.00");
+        EXPECT_EQ(run("Set" + flag + " d00 0", {}), "");
+        EXPECT_EQ(run("Get" + flag + " d00", f.mActor), "Get" + flag + " >> 0.00");
+    }
+    for (const auto* invalid : { "player.setfactionrank 900 3", "getinfaction a00", "setpcexpelled 900 1",
+             "player.setfactionrank d00 3 extra", "player.setpcfactionsteal d00 1", "getpcinfaction" })
+        EXPECT_THROW(run(invalid, f.mActor), std::exception) << invalid;
+    EXPECT_EQ(run("player.getfactionrank d00", {}), "GetFactionRank >> 0.00");
+    EXPECT_EQ(run("player.setfactionrank d00 -1", {}), "");
+    EXPECT_EQ(run("getpcinfaction d00", {}), "GetPCInFaction >> 0.00");
+    // MenuFixture uses the player base for both references.
+    EXPECT_EQ(run("getfactionrank d00", f.mActor), "GetFactionRank >> -1.00");
+}
+
+TEST(OblivionConsole, FencedGoldUsesTheGlobalScriptCounterEvenWithASelectedReference)
+{
+    MenuFixture f(0, true);
+    const auto run = Oblivion::consoleRules().mExecute;
+    EXPECT_EQ(run("getamountsoldstolen", f.mActor), "GetAmountSoldStolen >> 0.00");
+    EXPECT_EQ(run("modamountsoldstolen 29", f.mActor), "");
+    EXPECT_EQ(run("modamountsoldstolen -4", {}), "");
+    EXPECT_THROW(run("a00.ModAmountSoldStolen 3", {}), std::exception);
+    EXPECT_THROW(run("ModAmountSoldStolen 5 extra", {}), std::exception);
+    EXPECT_EQ(run("GetAmountSoldStolen", {}), "GetAmountSoldStolen >> 25.00");
+    auto& scripts = *MWWorld::scriptHost(f.mFixture.mWorld);
+    EXPECT_EQ(ObScript::asInteger(scripts.call("GetAmountSoldStolen", {}, {}, {}, {})), 25);
+}
+
 TEST(OblivionConsole, InventoryAndSpellCommandsCheckTheRecordAndCountBeforeDispatch)
 {
     for (const bool shifted : { false, true })
