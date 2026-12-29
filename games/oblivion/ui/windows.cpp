@@ -86,6 +86,13 @@ namespace Oblivion
             };
             const auto question = words.book(0x243fb, "Do you want to");
             const auto wait = Ui::textSetting(words.mStore, "sNoWaitUnderWater");
+            // The shared drop, trade and container paths use this tag.
+            // Supply it here before the general interface translation.
+            add("Interface:QuestItemRemovalDenied", { Ui::recordWord(wait, "You cannot"), menu.string("_remove"),
+                Ui::recordWord(menu.string("_questadded"), "quest"), words.hint(0xcad14, "items"),
+                words.hint(0xc75a0, "from"), Ui::recordWord(Ui::textSetting(words.mStore, "sSoulGemTooSmall"),
+                    "your inventory") }, true);
+            labels.try_emplace("Interface:QuestItemRemovalDenied", menu.string("_warning"));
             add("Interface:PotionLimit", { Ui::recordWord(wait, "You cannot"), words.hint(0x5258b, "drink"),
                 words.book(0x823a1, "any more"), words.book(0x6a801, "potions"), words.book(0xc55df, "right now") }, true);
             const auto trespass = words.book(0x24531, "trespassing");
