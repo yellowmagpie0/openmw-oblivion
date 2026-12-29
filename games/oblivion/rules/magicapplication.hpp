@@ -33,5 +33,12 @@ namespace ESM4
     void advanceRestingMagic(RuntimeActorValues& recipient, float seconds);
     void curePoisons(RuntimeActorValues& recipient);
     void removeTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin);
-    unsigned activePotionCount(const RuntimeActorValues& recipient);
+    struct PotionActivity
+    {
+        std::span<const ESM::FormKey> mPending;
+        std::span<const ESM::FormKey> mOtherEffects;
+        std::function<std::size_t(const ESM::FormKey&)> mEffectCount;
+    };
+
+    unsigned activePotionCount(const RuntimeActorValues& recipient, const PotionActivity& activity = {});
 }

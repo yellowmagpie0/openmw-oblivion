@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <map>
 
 namespace ESM4
 {
@@ -280,19 +281,53 @@ namespace ESM4
         });
     }
 
-    unsigned activePotionCount(const RuntimeActorValues& recipient)
+    unsigned activePotionCount(const RuntimeActorValues& recipient, const PotionActivity& activity)
     {
+        struct Doses
+        {
+            unsigned mApplications = 0;
+            std::size_t mEffects = 0;
+        };
+        std::map<ESM::FormKey, Doses> sources;
+        for (const auto& entry : recipient.mPotionAttributeEffects)
+        {
+            auto& doses = sources[entry.mPotion];
+            ++doses.mApplications;
+            doses.mEffects += entry.mModifiers.size();
+        }
+        const auto addEffect = [&](const ESM::FormKey& source) {
+            auto& doses = sources[source];
+            ++doses.mApplications;
+            ++doses.mEffects;
+        };
+        for (const auto& light : recipient.mPotionLightEffects)
+            addEffect(light.mPotion);
+        for (const auto& source : activity.mOtherEffects)
+            addEffect(source);
         std::uint32_t previous = 0;
-        // Each legacy entry owns one drink. Mead, for example, can
-        // modify several attributes while occupying a single slot.
-        unsigned count = static_cast<unsigned>(
-            recipient.mPotionAttributeEffects.size() + recipient.mPotionLightEffects.size());
         for (const auto& effect : recipient.mTimedMagic)
-            if (effect.mOrigin == MagicOrigin::Potion && effect.mApplication != previous)
+            if (effect.mOrigin == MagicOrigin::Potion)
             {
+                auto& doses = sources[effect.mSource];
+                doses.mApplications += effect.mApplication != previous;
+                ++doses.mEffects;
                 previous = effect.mApplication;
-                ++count;
             }
+
+        // Until gameplay resumes, the original counts each new drink and
+        // skips its source in the active list. Afterwards, group surviving
+        // effects by ALCH and fill slots the size of the complete recipe,
+        // including instant effects. Four Meads leave eight of twelve
+        // effects running, filling three slots.
+        unsigned count = static_cast<unsigned>(activity.mPending.size());
+        for (const auto& [source, doses] : sources)
+        {
+            if (std::ranges::find(activity.mPending, source) != activity.mPending.end())
+                continue;
+            const auto size = activity.mEffectCount ? activity.mEffectCount(source) : 0;
+            count += size && doses.mEffects ? static_cast<unsigned>(1 + (doses.mEffects - 1) / size)
+                                           : doses.mApplications;
+        }
         return count;
     }
 
