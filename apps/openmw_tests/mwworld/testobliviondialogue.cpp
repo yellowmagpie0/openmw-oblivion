@@ -3983,6 +3983,34 @@ TEST(OblivionConsole, AcceptsFractionalAnglesAndChecksAllCoordinatesBeforeMoving
     EXPECT_EQ(fixture.mActor.getRefData().getPosition().asVec3(), before);
 }
 
+TEST(OblivionDialogueMenu, RejectsBadPositionWorldDestinationsBeforeMovingTheObjective)
+{
+    MenuFixture fixture(ESM4::INFO_SayOnce, true);
+    auto& world = fixture.mFixture.mWorld;
+    auto& scripts = *MWWorld::scriptHost(world);
+    ESM4::World plane{};
+    plane.mId = {0xe00, fixture.mActor.getCellRef().getRefNum().mContentFile};
+    world.getStore().getWritable<ESM4::World>().insertStatic(plane, key(0xe00));
+    const ObScript::Value destination = ObScript::ReferenceValue{key(0xe00), {}};
+    const ObScript::Value wrongType = ObScript::ReferenceValue{key(0x800), {}};
+    ObScript::RuntimeContext context;
+    context.mSelf = key(0xa00);
+    const auto old = fixture.mActor.getRefData().getPosition();
+    const auto* cell = fixture.mActor.getCell();
+    for (const auto* command : {"PosWorld", "PositionWorld"})
+    {
+        EXPECT_THROW(scripts.call(command, {}, {1., 2., 3., 4., wrongType}, context, {}), ObScript::RuntimeError);
+        EXPECT_THROW(scripts.call(command, {}, {1., 2., 3., 4.}, context, {}), ObScript::RuntimeError);
+        EXPECT_THROW(scripts.call(command, {}, {1., 2., 3., 4., destination, 5.}, context, {}), ObScript::RuntimeError);
+        EXPECT_THROW(scripts.call(command, {}, {1e50, 2., 3., 4., destination}, context, {}), ObScript::RuntimeError);
+        EXPECT_THROW(scripts.call(command, {}, {1., 2., 3., std::numeric_limits<double>::quiet_NaN(), destination},
+            context, {}), ObScript::RuntimeError);
+        EXPECT_EQ(fixture.mActor.getRefData().getPosition().asVec3(), old.asVec3());
+        EXPECT_EQ(fixture.mActor.getRefData().getPosition().rot[2], old.rot[2]);
+        EXPECT_EQ(fixture.mActor.getCell(), cell);
+    }
+}
+
 TEST(OblivionConsole, OpensCharacterAndAltarMenusThroughTheGameScriptCommands)
 {
     struct Windows : TestingOpenMW::InventoryWindowManager
