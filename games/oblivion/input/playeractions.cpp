@@ -176,12 +176,15 @@ namespace Oblivion
             },
             .mPlayerJump = &playerJump,
             .mNightEye = [](const MWWorld::World& world) {
-                // NEYE is a switch. Stacking sources extends coverage without
-                // multiplying the intensity.
+                // NEYE is a switch. Scale the ambient boost for the extra
+                // gain of the stock three-channel Night-Eye pass. Calibrated
+                // against the lit and unlit prison walls. Multiple sources
+                // extend coverage without multiplying the intensity.
+                constexpr float ambient = 0.45f;
                 const auto* combat = MWMechanics::combatService(world);
                 return combat && combat->findActorValues(ESM::FormKey::dynamic("player", 1))
                         && combat->getPlayerValue(ESM4::AV::NightEyeBonus) > 0
-                    ? 1.f : 0.f;
+                    ? ambient : 0.f;
             },
             .mNightEyeColor = [](const VFS::Manager& vfs) {
                 for (const auto& path : vfs.getRecursiveDirectoryIterator(VFS::Path::NormalizedView("shaders/")))
