@@ -141,6 +141,18 @@ namespace Oblivion
             }
             if (!equipped.empty())
                 labels.emplace("Interface:EquipItemOnPlayer", std::move(equipped));
+            // Shared weapon and armor validation returns these two tags.
+            // Honor a plugin's direct override before using the PC data.
+            if (Ui::textSetting(words.mStore, "sCantEquipWeapWarning").empty())
+            {
+                const auto attack = Ui::textSetting(words.mStore, "sAnimationCanNotEquipWeapon");
+                labels.emplace("sCantEquipWeapWarning", attack.empty() ? menu.string("_warning") : attack);
+            }
+            if (Ui::textSetting(words.mStore, "sInventoryMessage1").empty())
+            {
+                add("sInventoryMessage1", { words.reply(0x3d083, "this item"), words.book(0x22b07, "is broken") }, true);
+                labels.try_emplace("sInventoryMessage1", menu.string("_warning"));
+            }
             // The shared drop, trade and container paths use this tag.
             // Supply it here before the general interface translation.
             add("Interface:QuestItemRemovalDenied", { Ui::recordWord(wait, "You cannot"), menu.string("_remove"),
