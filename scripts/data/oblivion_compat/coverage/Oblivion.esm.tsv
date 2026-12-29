@@ -59,6 +59,26 @@ content:oblivion.esm:017838	MS10	playable	Cheydinhal guard corruption	unknown			
 content:oblivion.esm:017839	MS11	playable	Bruma murder investigation	unknown			Raynil escape or interception and amulet, 120/170/200	D1
 content:oblivion.esm:017d0f	SE03A	playable	Xedilian observation rooms	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#playthrough-milestones	Lethal and nonlethal routes to 200 with rewards	Mixed trap combinations, survivors and subsequent loot	D4
 content:oblivion.esm:018e8c	SE00	helper	General Isles controller and 82 INFO, no stages	unknown			Realm dialogue after succession	D4
+content:oblivion.esm:019516	SE06Battle	helper	Stage-only Cylarne battle state	unknown			Confirm helper flags across both altar resolutions	D4
+content:oblivion.esm:019d65	SE02Conv	helper	Fringe conversation pool, 12 INFO and no stages	unknown			Conversation timing at gate	D4
+content:oblivion.esm:01d21c	MS23	playable	Imperial City vampire accusation	unknown			Kill Roland or expose Seridur, deaths, membership and dust turn-ins, 160/200/250	D1
+content:oblivion.esm:01da86	SE08Xed	helper	Xeddefen controller script with only stage 0	unknown			Verify reset and obelisk states independently	D4
+content:oblivion.esm:01dba2	MSConversations	helper	Miscellaneous quest conversations, 42 INFO and no stages	unknown			Rumor unlock and retirement	D1
+content:oblivion.esm:01e641	ArenaAnnouncer	helper	Arena speech script with 30 INFO	unknown			Announcements and gate timing	B1
+content:oblivion.esm:01e642	ArenaAggression	helper	Arena aggression control script without journal	unknown			Combat start and reset	B1
+content:oblivion.esm:01e691	ArenaSpectatorCombatant	helper	Spectator combatant control script	unknown			Bet, outcome and reset	B4
+content:oblivion.esm:01e722	MQ00	helper	Shared main story dialogue and script, 413 INFO no stages	unknown			World reaction to crisis and ending	D6
+content:oblivion.esm:01e723	MQ01	playable	Prison tutorial and class review	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#escape-and-delivery	Warrior sewer exit 100, player and quests matched cold	Alternate review and stage 84, world state drift H1	D6
+content:oblivion.esm:01e724	MQ02	playable	Priory handoff	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#escape-and-delivery	Jauffre received amulet at 100, cold quest match	Delay or change assistance choices	D6
+content:oblivion.esm:01e725	MQ03	playable	Recruit and escort Martin	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#martin-and-cloud-ruler-temple	Chapel rescue then Eronor completed quest	Different siege order and follower survival	D6
+content:oblivion.esm:01e726	MQ04	playable	Priory attack and Temple arrival	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#martin-and-cloud-ruler-temple	Jauffre survived attack, reception at 100	Join Blades and check other survivors	D6
+content:oblivion.esm:01e727	MQ05	playable	Commentaries and palace map	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#green-emperor-way	Noon activation after cipher, shrine located	Baurus fate, alternate books and sponsor routes	D6
+content:oblivion.esm:01e728	MQ06	playable	Xarxes infiltration and delivery	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#return-to-martin	Book delivered in Great Hall, desk copy and Fame	Refuse gear surrender, Jeelius death versus rescue	D6
+content:oblivion.esm:01e729	MQ07	playable	Bruma agents and orders	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#search-and-report	Both dead, orders reported, Fame seven	Discovery order and witness exposure	D6
+content:oblivion.esm:01e72a	MQ08	playable	Artifact sacrifice	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#blood-of-the-daedra-complete	Azura's Star consumed once and state reloaded	Other artifacts, quest-item removal and retained Star	D6
+content:oblivion.esm:01e72b	MQ09	playable	Sancre Tor cuirass recovery	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#blood-of-the-divines-complete	Martin accepted cuirass and Miscarcand opened	Alternate ghost order and ownership cleanup	D6
+content:oblivion.esm:01e72c	MQ10	playable	Guard training gate	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#bruma-gate-complete	Six guards survived, report at 100 and reload	Guard casualties and follow-up	D6
+content:oblivion.esm:01e72d	MQ11	playable	City reinforcement campaign	outcome	ALLIES-FOR-BRUMA-HANDOFF.md	Separate course reports seven pledges and stage 100	Partial pledges and actual deployment, separate from main course	D6
 content:oblivion.esm:024298	FGD00JoinFG	playable	Fighters enrollment	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#enrollment-in-anvil	Azzan accepted, Associate rank 0 and stage 100	Other recruiters and eligibility	D3
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
