@@ -76,6 +76,7 @@
 #include <games/oblivion/rules/idletree.hpp>
 #include <games/oblivion/rules/runtimereferences.hpp>
 #include <components/esm4/loadacti.hpp>
+#include <components/esm/util.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <games/oblivion/rules/weaponpoison.hpp>
@@ -109,6 +110,7 @@
 #include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadsndr.hpp>
 #include <components/esm4/loadsoun.hpp>
+#include <components/esm4/loadwrld.hpp>
 #include <components/esm4/loadweap.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <components/misc/messageformatparser.hpp>
@@ -4822,21 +4824,15 @@ namespace MWWorld
             }
             return ObScript::ReferenceValue{result, {}};
         }
-        if (name == "moveto" || name == "movetomarker")
+        if (name == "moveto" || name == "movetomarker" || name == "positionworld" || name == "posworld")
         {
             const Ptr ptr = objectPtr();
-            const std::size_t markerArg = 0;
-            const auto markerKey = keyFromValue(argument(markerArg));
-            const Ptr marker = markerKey ? ptrFor(*markerKey) : Ptr{};
-            if (!ptr.isEmpty() && !marker.isEmpty())
-            {
-                const auto position = marker.getRefData().getPosition();
-                auto destination = position.asVec3();
-                for (std::size_t axis = 0; axis < 3 && axis + 1 < arguments.size(); ++axis)
-                    destination[axis] += static_cast<float>(ObScript::asNumber(argument(axis + 1)));
-                const bool changedCell = ptr.getCell() != marker.getCell();
-                const Ptr moved = mWorld.moveObject(ptr, marker.getCell(), destination, true, true);
-                mWorld.rotateObject(moved, osg::Vec3f(position.rot[0], position.rot[1], position.rot[2]));
+            if (ptr.isEmpty() || !ptr.isInCell())
+                return std::int64_t(0);
+            const auto place = [&](CellStore* cell, const osg::Vec3f& destination, const osg::Vec3f& rotation) {
+                const bool changedCell = ptr.getCell() != cell;
+                const Ptr moved = mWorld.moveObject(ptr, cell, destination, true, true);
+                mWorld.rotateObject(moved, rotation);
                 if (auto* ai = oblivionAi())
                 {
                     ai->onExternalPlacement(moved);
@@ -4845,6 +4841,38 @@ namespace MWWorld
                     if (changedCell && moved != mWorld.getPlayerPtr() && ai->handles(moved))
                         ai->evaluatePackage(moved);
                 }
+            };
+            if (name == "positionworld" || name == "posworld")
+            {
+                // Orrery objectives start on actors in a holding cell.
+                // The last argument names a worldspace, not a marker.
+                const auto worldKey = keyFromValue(argument(4));
+                const auto* world = worldKey ? mStore.search<ESM4::World>(*worldKey) : nullptr;
+                if (!world || arguments.size() != 5)
+                    throw ObScript::RuntimeError("OBSV110", "PositionWorld requires x y z angle worldspace", name);
+                const auto coordinate = [&](std::size_t index) {
+                    const double value = ObScript::asNumber(arguments[index]);
+                    if (!std::isfinite(value) || std::abs(value) > std::numeric_limits<std::int32_t>::max())
+                        throw ObScript::RuntimeError("OBSV110", "PositionWorld coordinate out of range", name);
+                    return static_cast<float>(value);
+                };
+                const osg::Vec3f destination(coordinate(0), coordinate(1), coordinate(2));
+                const auto yaw = osg::DegreesToRadians(coordinate(3));
+                const auto location = ESM::positionToExteriorCellLocation(
+                    destination.x(), destination.y(), ESM::RefId(world->mId));
+                place(&mWorld.getWorldModel().getExterior(location), destination, { 0.f, 0.f, yaw });
+                trace("positionworld ref=" + objectKey().serialize() + " world=" + worldKey->serialize());
+                return std::int64_t(0);
+            }
+            const auto markerKey = keyFromValue(argument(0));
+            const Ptr marker = markerKey ? ptrFor(*markerKey) : Ptr{};
+            if (!marker.isEmpty() && marker.isInCell())
+            {
+                const auto position = marker.getRefData().getPosition();
+                auto destination = position.asVec3();
+                for (std::size_t axis = 0; axis < 3 && axis + 1 < arguments.size(); ++axis)
+                    destination[axis] += static_cast<float>(ObScript::asNumber(argument(axis + 1)));
+                place(marker.getCell(), destination, { position.rot[0], position.rot[1], position.rot[2] });
                 trace("moveto ref=" + objectKey().serialize() + " marker=" + markerKey->serialize());
             }
             return std::int64_t(0);
