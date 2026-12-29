@@ -201,5 +201,25 @@ content:oblivion.esm:030062	Dark18Mother	playable	Crypt and Listener appointment
 content:oblivion.esm:030064	Dark19Whispers	playable	Recurring Listener payment	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#whispers-of-death	200 paid, duplicate denied and seven-day reset	Second full payout and longer cycles	D6
 content:oblivion.esm:030142	MS47FIN	helper	Aleswell follow-up, 22 INFO no stages	unknown			Post-cure services	D1
 content:oblivion.esm:030203	Dark10SanctuaryFIN	playable	Hero Hill instructions journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#hero-hill-and-leafrot	First note taken, Celedaen enabled and reloaded	Delayed activation and marker state	D6
+content:oblivion.esm:03151e	MS51	playable	Chorrol painting theft	unknown			Accuse or protect Chanel, portrait reward and 100/150/220	D1
+content:oblivion.esm:03155c	MS46FIN	helper	Cropsford follow-up stages 1–5 without journals	unknown			Settlement construction and resident schedules	D1
+content:oblivion.esm:031b77	MS13	playable	Cheydinhal knights and gate	outcome	ALLIES-FOR-BRUMA-HANDOFF.md#count-indaryss-pledge	Both survived, Thornblade and Fame cold, inherited prerequisite repairs	Knights lost, alternate heirloom, earned prerequisites without repairs	D1
+content:oblivion.esm:032e05	MSMisc	helper	Seven starter responses, no stages	unknown			Discovery conditions for side quests	D1
+content:oblivion.esm:0336fa	MGNecroAnchorites	helper	Necromancer controller script with two INFO no stages	unknown			Timed soul gem ritual and altar	E3
+content:oblivion.esm:0337a0	FGGeneric	helper	Guild generic dialogue, 24 INFO no stages	unknown			Rank reactions	D3
+content:oblivion.esm:033957	NQDLeyawiin	helper	Leyawiin dialogue script with 177 INFO no stages	unknown			Local reactions	F1
+content:oblivion.esm:033e93	MS06	playable	Watchman ghost and shipwreck	unknown			Free spirit, map and treasure	D1
+content:oblivion.esm:03405c	DarkConvSystem	helper	Brotherhood dynamic dialogue, 66 INFO no stages	unknown			Pre-purge versus post-purge conversations	D6
+content:oblivion.esm:03486d	TG02taxes	playable	Tax ledger theft	outcome	THIEVES-GUILD-PLAYTHROUGH.md#untaxing-the-poor	Ledger handed over, 53 gold kept and Footpad	Leave gold, bounty and blood price	D6
+content:oblivion.esm:034e14	MG08MagesStaff	playable	Staff commissioning	outcome	MAGES-GUILD-PLAYTHROUGH.md#university-admission-and-a-mages-staff	Fire staff acquired, spent 20 charge and retained 780 cold	Other schools, effects and leveled versions	D6
+content:oblivion.esm:034ea2	TG03Elven	playable	Bust theft and informant frame-up	outcome	THIEVES-GUILD-PLAYTHROUGH.md#the-elven-maiden-and-armands-turn-in	Bandit, 100 gold, fixed bust placement, both entry orders elsewhere	Death penalty and later Myvryna state	D6
+content:oblivion.esm:035589	MSShadowscale	playable	Teinaava side contract	unknown			Kill Scar-Tail or return substitute heart before purge	D1
+content:oblivion.esm:0355df	TG00FindThievesGuild	playable	Recruitment search	outcome	THIEVES-GUILD-PLAYTHROUGH.md#finding-the-thieves-guild-and-may-the-best-thief-win	Wanted poster, midnight meeting and finding at 100	Jail invitation and beggar alternatives	D6
+content:oblivion.esm:0355e1	TG01BestThief	playable	Recruitment contest	outcome	THIEVES-GUILD-PLAYTHROUGH.md#finding-the-thieves-guild-and-may-the-best-thief-win	Direct diary, Pickpocket and Infamy	Lose diary race, theft from Methredhel or cutlass fallback	D6
+content:oblivion.esm:03564f	MG09Motives	playable	Skingrad ambush and report	outcome	MAGES-GUILD-PLAYTHROUGH.md#ulterior-motives	Message delivered to Raminus at 100 cold	Ambush allies and alternate timing	D6
+content:oblivion.esm:0356c8	FGD07Kidnap	playable	Ajum interrogation	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#information-gathering	Ring death, amulet awarded and 100 cold	Kill early or fail questioning, 105	D6
+content:oblivion.esm:0356c9	FGD08Infiltration	playable	Blackwood Company and Water's Edge	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#infiltration	Company rank cleared, four villagers dead, 100 cold	Alternate player involvement in village deaths	D6
+content:oblivion.esm:0356ca	FGD09Hist	playable	Destroy Hist and become Guildmaster	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#the-hist	Credited Modryn, appointed him, rank 9 and 100 cold	Take credit, other appointment responses	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
+content:oblivion.esm:035714	FGC02Protect	playable	Lelles burglary contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#the-unfortunate-shopkeeper	Shop and tavern reports, 100 gold and Fame	Other witness or merchant survival and reward variants	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
