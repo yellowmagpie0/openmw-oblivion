@@ -377,6 +377,21 @@ class OblivionUiReplayTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ui.check_altar_save(dict(state, player={"inventory": inventory}), records)
 
+    def test_orrery_offer_follows_persuasion_and_alchemy_before_saving_or_enchanting(self):
+        for profile in ui.PROFILES:
+            for build, after, next_input in ((ui.build_workshop_scenario, "back.png", "showenchantment"),
+                                             (ui.build_spell_shop_scenario, "world.png", "F5")):
+                run = build(profile, orrery=True)
+                ui.oblivion_compat.validate_scenario_manifest(run)
+                events = [a.get("value", a.get("name")) for a in run["actions"]
+                          if a["type"] in ("key", "screenshot", "type")]
+                offer = events.index("letter.png")
+                self.assertEqual(events[offer - 1:offer + 3], ["Home", "letter.png", "Return", after])
+                self.assertLess(offer, events.index(next_input))
+                frame, = (a for a in run["actions"] if a.get("name") == after)
+                self.assertEqual(frame["wait_for_change"]["from"], "letter.png")
+                self.assertFalse(any(a.get("name") == "letter.png" for a in build(profile)["actions"]))
+
     def test_spell_shop_plays_a_round_declines_buys_and_reopens(self):
         for profile in ui.PROFILES:
             run = ui.build_spell_shop_scenario(profile)

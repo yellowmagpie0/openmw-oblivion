@@ -1349,7 +1349,19 @@ def build_altar_scenario(profile: str) -> dict:
     return run
 
 
-def build_workshop_scenario(profile: str) -> dict:
+def _read_orrery_letter(actions, key, capture, *, track=False):
+    # Persuasion, jail and alchemy all raise the tutorial quest past
+    # stage 88. Wait for the next GameMode update after the service.
+    actions.append(_require_log(
+        r"setstage quest=content:dlcorrery\.esp:11b9fb stage=10\b(?s:.*?)menu=questaddedmenu labels=[1-9]"))
+    key("Home")
+    capture("letter", settle=2)
+    if track:
+        key("Down")
+    key("Return")
+
+
+def build_workshop_scenario(profile: str, *, orrery=False) -> dict:
     """Brew three times from one recipe, enchant a dagger and check the results after a reload."""
     run, key, capture, pause = _inventory_session(profile, "workshop")
     actions = run["actions"]
@@ -1387,6 +1399,9 @@ def build_workshop_scenario(profile: str) -> dict:
     key("BackSpace")
     capture("potions")
     key("Tab")
+    if orrery:
+        _read_orrery_letter(actions, key, capture)
+        capture("back", changed_from="letter")
 
     _supply_items(run, key, ("showenchantment",))
     capture("altar", "enchantmentmenu")
@@ -1625,7 +1640,7 @@ def build_service_scenario(profile: str) -> dict:
     return run
 
 
-def build_spell_shop_scenario(profile: str) -> dict:
+def build_spell_shop_scenario(profile: str, *, orrery=False) -> dict:
     """Play a persuasion round at Edgar's Discount Spells before buying a spell."""
     run, press, capture, pause, keys, greet = _shop_visit(
         profile, "spell-shop", 0x1fbac, "player.moveto 1fbac 0 -96 0", 3)
@@ -1657,7 +1672,9 @@ def build_spell_shop_scenario(profile: str) -> dict:
     actions.append(_require_log(r"TES4 spell purchase: spell=content:oblivion\.esm:0a9789 price=\d+"))
     capture("bought")
     keys("BackSpace BackSpace")
-    capture("world")
+    if orrery:
+        _read_orrery_letter(actions, press, capture)
+    capture("world", changed_from="letter" if orrery else None)
     _save_and_reload(actions)
     greet()
     keys("Right Right Return")
@@ -1794,14 +1811,7 @@ def build_arrest_scenario(profile: str, *, orrery=False) -> dict:
     key("Return")
     previous = "learn"
     if orrery:
-        # The prison tutorial takes MQ01 past the threshold for the
-        # Orrery letter. Finish reading the second notice before F5.
-        actions.append(_require_log(
-            r"setstage quest=content:dlcorrery\.esp:11b9fb stage=10\b(?s:.*?)menu=questaddedmenu labels=[1-9]"))
-        key("Home")
-        capture("letter", settle=2)
-        key("Down")
-        key("Return")
+        _read_orrery_letter(actions, key, capture, track=True)
         previous = "letter"
     capture("confined", changed_from=previous, region=(-300, 245, 300, 690), minimum=22)
     if orrery:
@@ -4277,6 +4287,7 @@ def main() -> int:
         if not path.exists():
             parser.error(f"Missing {path}")
     plugins = installed_dlc(args.data) if args.dlc_list else []
+    orrery = any(p.casefold() == "dlcorrery.esp" for p in plugins)
     content = {name.casefold(): "sha256:" + digest(args.data / name) for name in ["Oblivion.esm", *plugins]}
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -4353,7 +4364,7 @@ def main() -> int:
                 print(f"Running {name} merchant and training dialogue", flush=True)
                 visit("services", build_service_scenario(name), inspect_services)
                 print(f"Running {name} persuasion and spell purchase", flush=True)
-                visit("spell-shop", build_spell_shop_scenario(name), inspect_spell_shop)
+                visit("spell-shop", build_spell_shop_scenario(name, orrery=orrery), inspect_spell_shop)
             if args.progression_actions:
                 print(f"Running {name} custom class, skill perk and level up", flush=True)
                 visit("progression", build_progression_scenario(name), inspect_progression)
@@ -4361,12 +4372,11 @@ def main() -> int:
                 print(f"Running {name} Sigil Stone and spellmaking", flush=True)
                 visit("altar", build_altar_scenario(name), inspect_altar)
                 print(f"Running {name} alchemy and weapon enchanting", flush=True)
-                visit("workshop", build_workshop_scenario(name), inspect_workshop)
+                visit("workshop", build_workshop_scenario(name, orrery=orrery), inspect_workshop)
             if args.crime_actions:
                 print(f"Running {name} payment and resistance", flush=True)
                 visit("fine", build_fine_scenario(name), inspect_fine)
                 print(f"Running {name} guard dialogue and jail admission", flush=True)
-                orrery = any(p.casefold() == "dlcorrery.esp" for p in plugins)
                 visit("arrest", build_arrest_scenario(name, orrery=orrery),
                       lambda path, profile: inspect_arrest(path, profile, orrery=orrery))
                 print(f"Running {name} prison sentence and release", flush=True)
