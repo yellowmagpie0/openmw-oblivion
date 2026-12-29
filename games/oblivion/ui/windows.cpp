@@ -501,10 +501,10 @@ namespace Oblivion
         auto* windows = dynamic_cast<MWGui::WindowManager*>(env.getWindowManagerOrNull());
         if (!windows)
             return;
-        // Barter updates the rows and both purses in place. Separate
-        // transfer notices would cover the shop and linger into dialogue.
+        // Containers, pockets and shops update their rows in place. A
+        // second notice would cover the list and linger after closing it.
         const auto mode = windows->getMode();
-        if (mode == MWGui::GM_Barter)
+        if (mode == MWGui::GM_Barter || mode == MWGui::GM_Container)
             return;
         // The altar owns the success message. A sigil stone instead
         // returns directly to inventory.
