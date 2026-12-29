@@ -1678,7 +1678,7 @@ namespace MWGui
             env.getWindowManager()->exitCurrentGuiMode();
             const auto* ui = presentationRules(world);
             if (ui && ui->mAutosave && ui->mAutosave(SaveEvent::Travel))
-                env.getStateManager()->requestAutosave();
+                env.getStateManager()->requestAutosave(MWBase::StateManager::AutosaveSource::Travel);
         }
         else
             env.getWindowManager()->messageBox(std::string(*reason));

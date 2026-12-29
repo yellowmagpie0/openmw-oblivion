@@ -79,8 +79,10 @@ namespace MWBase
         /** Used for quick save and autosave **/
         virtual void quickSave(std::string = "Quicksave") = 0;
 
-        // Script requests may arrive while dialogue/character UI is unsaveable.
-        virtual void requestAutosave() { quickSave("Autosave"); }
+        // The map checks the game's travel preference before requesting
+        // a save. Script requests use the general autosave preference.
+        enum class AutosaveSource { Script, Travel };
+        virtual void requestAutosave(AutosaveSource = AutosaveSource::Script) { quickSave("Autosave"); }
 
         /// Simple loader, loads the last saved file
         /** Used for quickload **/

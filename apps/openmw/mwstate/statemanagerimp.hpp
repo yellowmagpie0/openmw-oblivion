@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -82,7 +83,7 @@ namespace MWState
         enum class LoadPrompt { None, Recent, Defeat, LeaveGame };
         LoadPrompt mLoadPrompt = LoadPrompt::None;
         bool mNewGameRequest = false;
-        bool mAutosaveRequested = false;
+        std::optional<AutosaveSource> mAutosaveRequest;
         std::optional<std::pair<const Character*, std::filesystem::path>> mLoadRequest;
         State mState;
         CharacterManager mCharacterManager;
@@ -145,7 +146,7 @@ namespace MWState
         /** This is mostly used for quicksaving and autosaving, for they use the same name over and over again
             \param name Name of save, defaults to "Quicksave"**/
         void quickSave(std::string name = "Quicksave") override;
-        void requestAutosave() override;
+        void requestAutosave(AutosaveSource source = AutosaveSource::Script) override;
 
         /// Loads the last saved file
         /** Used for quickload **/

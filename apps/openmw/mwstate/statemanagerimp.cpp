@@ -71,7 +71,7 @@ struct MWState::StateManager::RetainedRuntime::Data
     double mTimePlayed = 0;
     std::filesystem::path mLastSavegame;
     LoadPrompt mLoadPrompt = LoadPrompt::None;
-    bool mAutosaveRequested = false;
+    std::optional<AutosaveSource> mAutosaveRequest;
     bool mDetached = false;
     bool mOriginalSelected = false;
     explicit Data(StateManager& owner) : mOwner(&owner) {}
@@ -82,7 +82,7 @@ struct MWState::StateManager::RetainedRuntime::Data
         swap(mOwner->mTimePlayed, mTimePlayed);
         swap(mOwner->mLastSavegame, mLastSavegame);
         swap(mOwner->mLoadPrompt, mLoadPrompt);
-        swap(mOwner->mAutosaveRequested, mAutosaveRequested);
+        swap(mOwner->mAutosaveRequest, mAutosaveRequest);
         auto* current = mOwner->mCharacterManager.getCurrentCharacter();
         mOwner->mCharacterManager.setCurrentCharacter(mCharacter);
         mCharacter = current;
@@ -141,7 +141,7 @@ MWState::StateManager::~StateManager()
 
 void MWState::StateManager::cleanup(bool force)
 {
-    mAutosaveRequested = false;
+    mAutosaveRequest.reset();
     if (mState != State_NoGame || force)
     {
         MWBase::Environment::get().getSoundManager()->clear();
@@ -509,12 +509,21 @@ void MWState::StateManager::saveGame(std::string_view description, const Slot* s
     }
 }
 
-void MWState::StateManager::requestAutosave()
+void MWState::StateManager::requestAutosave(AutosaveSource source)
 {
-    if (mState != State_Running || mQuitRequest || !Settings::saves().mAutosave || mAutosaveRequested)
+    if (mState != State_Running || mQuitRequest
+        || (source == AutosaveSource::Script && !Settings::saves().mAutosave))
         return;
 
-    mAutosaveRequested = true;
+    if (mAutosaveRequest)
+    {
+        // One write serves both requests. A later change to the general
+        // setting must not cancel travel approved by the map.
+        if (source == AutosaveSource::Travel)
+            mAutosaveRequest = source;
+        return;
+    }
+    mAutosaveRequest = source;
     // A quest result may immediately open a journal notice. Announce the
     // request alongside it, but leave the write to the normal saving gate.
     auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
@@ -1035,15 +1044,16 @@ void MWState::StateManager::update(float duration)
     // Original quest scripts request Autosave while a dialogue result is still
     // executing. Open windows cannot be serialized here: keep the request until
     // the normal UI gate permits saving, after all load/new-game work above.
-    if (mAutosaveRequested && !mRetainedRuntime)
+    if (mAutosaveRequest && !mRetainedRuntime)
     {
-        if (mState != State_Running || mQuitRequest || !Settings::saves().mAutosave)
-            mAutosaveRequested = false;
+        if (mState != State_Running || mQuitRequest
+            || (*mAutosaveRequest == AutosaveSource::Script && !Settings::saves().mAutosave))
+            mAutosaveRequest.reset();
         else if (MWBase::Environment::get().getWindowManager()->isSavingAllowed())
         {
             // Consume before save callbacks, including a failed write. Repeated
             // requests while blocked coalesce; a later new request can retry.
-            mAutosaveRequested = false;
+            mAutosaveRequest.reset();
             // The request already displayed its notice. The player can
             // spend long enough reading a quest for that notice to expire.
             // Write the slot without reissuing the menu command.
