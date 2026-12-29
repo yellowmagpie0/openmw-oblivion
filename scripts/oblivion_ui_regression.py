@@ -157,6 +157,22 @@ def build_scenario(profile: str, resume: bool, *, addons: bool = False) -> dict:
         snap("delete-confirm")
         key("Return")
         key("Escape")
+        # Options keeps the title visible. Click Credits behind the
+        # modal and confirm that Gameplay can still be opened from it.
+        for _ in range(3):
+            key("Right")
+        key("Return")
+        wait("TES4 UI text check: menu=optionsmenu labels=[1-9]")
+        snap("title-options")
+        click(width / zoom / 2 + 262, 760)
+        snap("title-outside")
+        key("Return")
+        wait("TES4 UI text check: menu=gameplaymenu labels=[1-9]")
+        snap("title-gameplay")
+        key("Escape")
+        snap("title-back")
+        actions.append({"type": "mouse_move_absolute", "x": 8, "y": 8})
+        key("Escape")
         # The title map keeps playing under the scrolling logo and names.
         click(width / zoom / 2 + 262, 760)
         wait("TES4 UI text check: menu=creditsmenu labels=0 images=[1-9]")
@@ -2076,6 +2092,30 @@ def _check_empty_load(crop):
     return result
 
 
+def _check_title_options(crop):
+    # The map keeps moving. Check the dark ends of the logo outside
+    # Options and the red lettering in the exposed Continue button.
+    def ink(name, box, button=False):
+        image = crop(name, box, True)
+        pixels = image.load()
+
+        def matches(r, g, b):
+            return g < 80 and g + 32 < r < 162 if button else max(r, g, b) < 110
+
+        count = sum(matches(*pixels[x, y]) for y in range(image.height) for x in range(image.width))
+        return count / (image.width * image.height)
+
+    result = {}
+    for name in ("title-options", "title-outside", "title-back"):
+        left = ink(name, (-357, 321, -244, 422))
+        right = ink(name, (249, 321, 368, 422))
+        text = ink(name, (-485, 747, -328, 777), True)
+        if min(left, right) < .18 or text < .08:
+            raise ValueError(f"Missing logo or choices behind {name}")
+        result[name] = [round(v, 3) for v in (left, right, text)]
+    return result
+
+
 def _check_title_focus(crop, resume=True):
     # The map scrolls behind the choices. Sample the bottom edge of the
     # focus box below the letters and above the map's permanent border.
@@ -3315,6 +3355,9 @@ def inspect_pages(folder: Path, profile: str, resume: bool, *, addons: bool = Fa
         results["empty-load-row"] = _check_empty_load(crop)
         parchment("empty-load", (80, 265, 410, 453), .85, centered=True)
     else:
+        results["title-options-ink"] = _check_title_options(crop)
+        different("title-options", "title-gameplay", (-310, 320, 310, 610), True)
+        different("title-gameplay", "title-back", (-310, 320, 310, 610), True)
         for name in ("credits", "credits-page"):
             parchment(name, (-510, 235, -300, 712), 0.4, centered=True)
         different("title", "credits", (-450, 216, 450, 742), True)

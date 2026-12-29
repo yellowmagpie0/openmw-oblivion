@@ -799,6 +799,29 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "apparel marked stolen"):
             ui._check_prison_apparel(lambda name, box: Icons())
 
+    def test_title_options_keep_both_edges_of_the_logo_and_the_button_row(self):
+        class Strip:
+            width, height = 10, 1
+
+            def load(self):
+                return {(x, 0): self.color if x < 3 else (236, 207, 154) for x in range(self.width)}
+
+        missing = None
+
+        def crop(name, box, centered):
+            self.assertTrue(centered)
+            image = Strip()
+            section = "button" if box[1] > 700 else "left" if box[0] < 0 else "right"
+            image.color = (125, 46, 14) if section == "button" else (20, 19, 19)
+            if missing == (name, section):
+                image.color = (236, 207, 154)
+            return image
+
+        self.assertEqual(ui._check_title_options(crop)["title-back"], [.3] * 3)
+        for missing in (("title-options", "left"), ("title-outside", "button"), ("title-back", "right")):
+            with self.assertRaises(ValueError):
+                ui._check_title_options(crop)
+
     def test_save_notice_is_visible_while_the_quest_is_open(self):
         class Notice:
             width = 10
@@ -988,6 +1011,7 @@ class OblivionUiReplayTest(unittest.TestCase):
                                (("inventory", 288), "character preview on inventory")):
             with self.subTest(fault=fault), mock.patch.object(ui, "_screen_crop", return_value=sample), \
                     mock.patch.object(ui, "_check_title_focus", return_value={}), \
+                    mock.patch.object(ui, "_check_title_options", return_value={}), \
                     mock.patch.object(ui, "_check_starting_spell", return_value=.2), \
                     mock.patch.object(ui, "_difference", side_effect=delta), \
                     mock.patch.object(ui, "_parchment_fraction", side_effect=coverage), \
@@ -1222,10 +1246,11 @@ class OblivionUiReplayTest(unittest.TestCase):
                         left, top, right, bottom = shot["wait_for_change"]["box"]
                         self.assertEqual(left + right, width)
                         self.assertTrue(0 < top < bottom < height)
-                    self.assertEqual(screens[1:12] if resume else screens[1:6],
+                    self.assertEqual(screens[1:16] if resume else screens[1:6],
                                      ["title.png", "title-new.png", "title-continue.png", "title-load.png",
-                                      "title-load-confirm.png", "title-load-cancel.png", "delete-confirm.png", "credits.png",
-                                      "credits-page.png", "return-title.png", "continue.png"]
+                                      "title-load-confirm.png", "title-load-cancel.png", "delete-confirm.png",
+                                      "title-options.png", "title-outside.png", "title-gameplay.png", "title-back.png",
+                                      "credits.png", "credits-page.png", "return-title.png", "continue.png"]
                                      if resume else ["title.png", "empty-load-focus.png", "empty-load.png",
                                                      "empty-load-again.png", "new.png"])
                     self.assertEqual("quest.png" in screens, not resume)
