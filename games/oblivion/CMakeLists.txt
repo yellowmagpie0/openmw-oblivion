@@ -130,6 +130,7 @@ add_library(oblivion-resources STATIC
     ui/hudbrackets.hpp
     ui/menumodel.cpp
     ui/menumodel.hpp
+    ui/messagelayout.hpp
     ui/hudmeter.hpp
     ui/creditlist.cpp
     ui/creditlist.hpp

@@ -3,6 +3,7 @@
 #include "hudbrackets.hpp"
 #include "hudmeter.hpp"
 #include "magicpage.hpp"
+#include "messagelayout.hpp"
 #include "tileview.hpp"
 #include "tilemenu.hpp"
 
@@ -807,8 +808,13 @@ namespace Oblivion::Ui
                 mScale = menuScale(width, height);
                 for (const auto& [tile, button] : mButtons)
                     mMenu.set(*tile, "mouseover", mFocus == button ? "1" : "0");
+                const bool message = TileMenu::name(mMenu.root()) == "messagemenu";
                 const auto layout = [&] {
-                    mMenu.layout(width / mScale, height / mScale, [&](const Tile& tile) { return measure(tile); });
+                    const auto metrics = [&](const Tile& tile) { return measure(tile); };
+                    if (message)
+                        layoutMessage(mMenu, width / mScale, height / mScale, metrics);
+                    else
+                        mMenu.layout(width / mScale, height / mScale, metrics);
                 };
                 const bool perk = TileMenu::name(mMenu.root()) == "skillperkmenu";
                 if (perk)
@@ -852,7 +858,6 @@ namespace Oblivion::Ui
                         layout();
                     }
                 }
-                const bool message = TileMenu::name(mMenu.root()) == "messagemenu";
                 if (message || TileMenu::name(mMenu.root()) == "questaddedmenu")
                 {
                     const auto* paper = mMenu.find(message ? "background" : "qadd_background");
