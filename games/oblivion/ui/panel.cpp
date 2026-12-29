@@ -237,13 +237,18 @@ namespace Oblivion::Ui
         Panel::redraw();
     }
 
-    void ListPanel::assignFocused()
+    bool ListPanel::hasFocusedRow() const
     {
         if (mSelected < mTop || mSelected >= mCount || mSelected >= mTop + mRows)
-            return;
+            return false;
         auto* row = mView->button(rowName(mSelected - mTop));
         auto& input = MyGUI::InputManager::getInstance();
-        if (row && (input.getMouseFocusWidget() == row || input.getKeyFocusWidget() == row))
+        return row && (input.getMouseFocusWidget() == row || input.getKeyFocusWidget() == row);
+    }
+
+    void ListPanel::assignFocused()
+    {
+        if (hasFocusedRow())
             activate(mSelected);
     }
 

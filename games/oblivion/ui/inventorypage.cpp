@@ -391,6 +391,10 @@ namespace Oblivion::Ui
                 {
                     populate();
                     redraw();
+                    // A stack can change without moving the cursor or
+                    // keyboard focus. MyGUI won't emit a new focus event.
+                    if (hasFocusedRow())
+                        hover(mSelected);
                 }
             }
 
