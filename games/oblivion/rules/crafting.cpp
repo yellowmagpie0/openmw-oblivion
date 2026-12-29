@@ -97,7 +97,18 @@ namespace ESM4
     {
         bool validQuality(float quality) { return std::isfinite(quality) && quality >= 0.f && quality <= 10000.f; }
 
-        SpellEffect brewEffect(const IngredientEffect& effect, const AlchemyBench& bench, double power, bool poison)
+        float alchemySkill(const AlchemyBench& bench)
+        {
+            return std::clamp(bench.mSkill + 0.4f * (bench.mLuck - 50.f), 0.f, 100.f);
+        }
+
+        struct Potency
+        {
+            double mMagnitude;
+            double mDuration;
+        };
+
+        Potency potency(const IngredientEffect& effect, const AlchemyBench& bench, double power)
         {
             // Invert the magic effect cost. A normal potion has four
             // seconds per point before rounding. Each displayed value is
@@ -107,6 +118,14 @@ namespace ESM4
             const double budget = power / (std::max(0.01f, effect.mBaseCost) * double(bench.mDurationMultiplier));
             const double magnitude = hasDuration ? std::pow(budget / 4, 1 / (1.0 + bench.mCostScale))
                                                  : std::pow(budget, 1.0 / bench.mCostScale);
+            return { hasMagnitude ? magnitude : 0, hasDuration ? (hasMagnitude ? 4 * magnitude : budget) : 0 };
+        }
+
+        SpellEffect brewEffect(const IngredientEffect& effect, const AlchemyBench& bench, double power, bool poison)
+        {
+            const bool hasMagnitude = !(effect.mFlags & EffectProfile::NoMagnitude);
+            const bool hasDuration = !(effect.mFlags & EffectProfile::NoDuration);
+            const auto values = potency(effect, bench, power);
             // Approximate intermediate tool qualities by interpolating the
             // individual and combined master apparatus bonuses. A pure
             // poison benefits from the calcinator and ignores the alembic.
@@ -146,11 +165,32 @@ namespace ESM4
             result.mId = effect.mCode;
             result.mActorValue = effect.mActorValue;
             if (hasMagnitude)
-                result.mMagnitude = amount(magnitude, strength);
+                result.mMagnitude = amount(values.mMagnitude, strength);
             if (hasDuration)
-                result.mDuration = amount(hasMagnitude ? 4 * magnitude : budget, duration);
+                result.mDuration = amount(values.mDuration, duration);
             return result;
         }
+    }
+
+    std::optional<SpellEffect> wortcraftEffect(const AlchemyBench& bench, const IngredientEffect& first)
+    {
+        if (!first.mCode || !std::isfinite(first.mBaseCost) || first.mBaseCost <= 0.f
+            || !std::isfinite(bench.mSkill) || !std::isfinite(bench.mLuck)
+            || !std::isfinite(bench.mCostScale) || bench.mCostScale <= 0
+            || !std::isfinite(bench.mDurationMultiplier) || bench.mDurationMultiplier <= 0)
+            return {};
+        // Eating a raw ingredient uses about a fifth of effective Alchemy.
+        // Apparatus bonuses and the one-point brewing minimum do not apply.
+        const auto dose = potency(first, bench, std::round(alchemySkill(bench)) / 5.0);
+        const auto amount = [](double value) {
+            return static_cast<unsigned>(std::round(std::clamp(value, 0.0, 65535.0)));
+        };
+        SpellEffect result;
+        result.mId = first.mCode;
+        result.mActorValue = first.mActorValue;
+        result.mMagnitude = amount(dose.mMagnitude);
+        result.mDuration = amount(dose.mDuration);
+        return result;
     }
 
     AlchemyResult mixIngredients(const AlchemyBench& bench, std::span<const AlchemyIngredient> ingredients)
@@ -203,8 +243,7 @@ namespace ESM4
         result.mPoison = beneficial == matches.end();
         if (!result.mPoison)
             result.mPrimary = beneficial - matches.begin();
-        const float skill = std::clamp(bench.mSkill + 0.4f * (bench.mLuck - 50.f), 0.f, 100.f);
-        const double power = skill + 0.25 * bench.mQuality[0];
+        const double power = alchemySkill(bench) + 0.25 * bench.mQuality[0];
         result.mValue = static_cast<int>(std::round(
             std::clamp(power * bench.mGoldMultiplier, 1.0, double(std::numeric_limits<int>::max()))));
         for (const auto& match : matches)

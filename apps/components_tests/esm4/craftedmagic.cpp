@@ -6,6 +6,8 @@
 
 #include <gtest/gtest.h>
 
+#include <limits>
+
 namespace
 {
     using namespace ESM4;
@@ -22,6 +24,54 @@ namespace
             { ESM::RefId::stringRefId("b"), 1.5f, { sDamage, sHeal, sFortify } },
         } };
     };
+
+    TEST_F(AlchemyMix, WortcraftUsesAlchemyAndTheFirstEffectCostWithoutTools)
+    {
+        // Compare the Active Effects totals of a single dose at each skill.
+        const auto check = [&](float skill, unsigned personality, unsigned resist, unsigned fire, unsigned light) {
+            mBench.mSkill = skill;
+            const auto inspect = [&](IngredientEffect first, unsigned amount) {
+                const auto effect = wortcraftEffect(mBench, first);
+                ASSERT_TRUE(effect);
+                EXPECT_EQ(effect->mId, first.mCode);
+                EXPECT_EQ(effect->mActorValue, first.mActorValue);
+                EXPECT_EQ(effect->mMagnitude, amount);
+                EXPECT_EQ(effect->mRange, SpellEffect::Self);
+                EXPECT_EQ(effect->mArea, 0);
+                EXPECT_GT(effect->mDuration, 0);
+            };
+            inspect({ ESM::fourCC("FOAT"), AV::Personality, 0x101c72, .6f }, personality);
+            inspect({ ESM::fourCC("RSDI"), AV::ResistDisease, 0x100187a, .5f }, resist);
+            inspect({ ESM::fourCC("FIDG"), AV::Health, 0x21001c75, 7.5f }, fire);
+            inspect({ ESM::fourCC("LGHT"), AV::Health, 0x80001872, .051f }, light);
+        };
+        check(5, 2, 2, 1, 6);
+        mBench.mQuality.fill(0);
+        check(25, 4, 4, 1, 11);
+        mBench.mQuality.fill(100);
+        check(100, 7, 8, 2, 21);
+    }
+
+    TEST_F(AlchemyMix, WortcraftRoundsDurationAndMagnitudeIndependently)
+    {
+        const IngredientEffect restore{ ESM::fourCC("REAT"), AV::Intelligence, 0x100870, 38.f };
+        const IngredientEffect eye{ ESM::fourCC("NEYE"), AV::NightEyeBonus, 0x1001912, 22.f };
+        const auto novice = wortcraftEffect(mBench, restore);
+        ASSERT_TRUE(novice);
+        EXPECT_EQ(novice->mMagnitude, 0);
+        EXPECT_EQ(novice->mDuration, 1);
+        ASSERT_TRUE(wortcraftEffect(mBench, eye));
+        EXPECT_EQ(wortcraftEffect(mBench, eye)->mDuration, 0);
+        mBench.mSkill = 100;
+        const auto master = wortcraftEffect(mBench, eye);
+        ASSERT_TRUE(master);
+        EXPECT_EQ(master->mMagnitude, 0);
+        EXPECT_EQ(master->mDuration, 9);
+        mBench.mCostScale = 0;
+        EXPECT_FALSE(wortcraftEffect(mBench, restore));
+        mBench.mCostScale = std::numeric_limits<float>::quiet_NaN();
+        EXPECT_FALSE(wortcraftEffect(mBench, eye));
+    }
 
     TEST_F(AlchemyMix, TutorialCalibrationAndPrerequisites)
     {

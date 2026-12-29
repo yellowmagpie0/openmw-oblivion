@@ -63,5 +63,6 @@ namespace ESM4
         std::size_t mPrimary = 0;
     };
 
+    std::optional<SpellEffect> wortcraftEffect(const AlchemyBench& bench, const IngredientEffect& first);
     AlchemyResult mixIngredients(const AlchemyBench& bench, std::span<const AlchemyIngredient> ingredients);
 }
