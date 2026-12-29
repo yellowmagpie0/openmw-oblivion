@@ -2464,6 +2464,16 @@ namespace
     {
         TestingOpenMW::NativeWorldFixture mFixture;
         MWWorld::Ptr mActor, mSwitch;
+
+        bool initializePlayer()
+        {
+            auto player = *mActor.get<ESM4::Npc>()->mBase;
+            player.mId = { 7, player.mId.mContentFile + 1 };
+            player.mFormKey = ESM::FormKey::content("Oblivion.esm", 7);
+            mFixture.mWorld.getStore().getWritable<ESM4::Npc>().insertStatic(player, player.mFormKey);
+            return MWWorld::Game::initializePlayerActor(mFixture.mWorld);
+        }
+
         explicit SwitchFixture(bool shifted = false, bool enableParents = false,
             const std::string& extraRecords = {}, unsigned extraCount = 0, bool selectPackage = true,
             const std::string& actorScript = {}, const std::string& switchScript = {})
@@ -4472,11 +4482,7 @@ TEST(OblivionQuestGuidance, IslesDoorUsesThePlayersRealmEvenWhenTheCurrentCellDo
         }
     };
     check(false); // No native player state yet.
-    auto player = *fixture.mActor.get<ESM4::Npc>()->mBase;
-    player.mId = { 7, 1 };
-    player.mFormKey = ESM::FormKey::content("Oblivion.esm", 7);
-    world.getStore().getWritable<ESM4::Npc>().insertStatic(player, player.mFormKey);
-    ASSERT_TRUE(MWWorld::Game::initializePlayerActor(world));
+    ASSERT_TRUE(fixture.initializePlayer());
     const auto settings = MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore());
     for (const bool inside : { false, true, false })
     {
@@ -6378,6 +6384,7 @@ TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffect
     TestingOpenMW::InventoryWindowManager windows;
     SwitchFixture f(false, false, records, 2);
     f.mFixture.mEnvironment.setWindowManager(windows);
+    ASSERT_TRUE(f.initializePlayer());
     auto& world = f.mFixture.mWorld;
     auto& store = world.getStore();
     const auto player = world.getPlayerPtr();
