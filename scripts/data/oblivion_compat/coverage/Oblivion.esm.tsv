@@ -181,5 +181,25 @@ content:oblivion.esm:02d410	MG02Alter	playable	Cheydinhal recommendation	outcome
 content:oblivion.esm:02d6f5	NQDKvatch	unknown	No linked INFO, attached script or stages in base	unknown			Verify disabled or external dialogue use	D7
 content:oblivion.esm:02d71a	FGD04Defector	playable	Replace Maglir after defection	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#more-unfinished-business	Ten Imp Gall, ring and 100 gold	Earlier cover-up and Maglir cooperation	D6
 content:oblivion.esm:02d71b	FGD05Oreyn	playable	Oreyn expedition	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#azani-blackheart	Ring transferred at 100, two assignments opened cold	Companion separation and return schedule	D6
+content:oblivion.esm:02d71c	FGD06DeadViranus	playable	Forsaken Mine search	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#trolls-of-forsaken-mine	Viranus journal delivered, two contracts opened cold	Earlier report and later faction consequences	D6
+content:oblivion.esm:02d8c4	GoblinWarsQuest	helper	Goblin war script without stages or dialogue	unknown			Track offscreen tribal conflict and totems	F1
+content:oblivion.esm:02d8fd	MGConversation	helper	Mages conversation pool, 13 INFO no stages	unknown			Changes after guild attack	D6
+content:oblivion.esm:02d936	MG03Illusion	playable	Bravil recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#bravil-recommendation	Desk and drawers, staff returned and Captivate learned	Purchase staff versus drawer recovery	D6
+content:oblivion.esm:02d93c	MG07Leyawiin	playable	Leyawiin recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#leyawiin-recommendation	Dagail retained released amulet, 100 and invitation cold	Kalthar confrontation and alternate key use	D6
+content:oblivion.esm:02e5be	MS27	playable	Nenalata expedition	unknown			Crown substitution, Umbacano fate and loot	D1
+content:oblivion.esm:02f29c	DarkConversations	helper	Brotherhood scenes, 62 INFO no stages	unknown			Scene changes after deaths	D6
+content:oblivion.esm:02f86b	MS47	playable	Aleswell invisibility	unknown			Reverse effect with or without ring and lasting bed access	D1
+content:oblivion.esm:02ff1c	Dark10Sanctuary	playable	Purge Sanctuary	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#of-secret-and-shadow-and-the-purification	Purge and Hero Hill handoff	Alternative methods, survivor access and Shadowmere persistence	D6
+content:oblivion.esm:02ff1e	Dark12Harem	playable	J'Ghasta contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#broken-vows-and-the-flooded-mine	Target dead and 500 under Old Bridge	Detection, arena of combat and loot	D6
+content:oblivion.esm:02ff20	Dark13Justice	playable	Submerged target contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#final-justice	Player kill and 500, 100 cold	Long unattended survival of Shaleez	D6
+content:oblivion.esm:02ff22	Dark14Honor	playable	Alval Uvani contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#a-matter-of-honor-and-gnoll-mountain	Dagger kill and 500 in stump	Mead and alternate city timing	D6
+content:oblivion.esm:02ff24	Dark15Coldest	playable	Gnoll Mountain contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#nornal-to-the-black-hand	Havilstein defeated and 500 from Nornal	Alternate encounter and companion fate	D6
+content:oblivion.esm:02ff26	Dark16Kiss	playable	Ungolim assassination	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#nornal-to-the-black-hand	Morning kill, Lucien and next assignment cold	Evening encounter versus morning, interruption timing	D6
+content:oblivion.esm:03005f	Dark11Kin	playable	Draconis family targets	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#next-of-kin	Five credited deaths and 500 gold	Different order or omit gift list	D6
+content:oblivion.esm:030060	Dark17Following	playable	Trace dead drop informant	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#nornal-to-the-black-hand	Spared Enilroth, recovered diary and accepted ritual	Kill or rob informant and alternative entry	D6
+content:oblivion.esm:030062	Dark18Mother	playable	Crypt and Listener appointment	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#honor-thy-mother	Listener rank 7, Whispers opened, equipment assertion failed	Arquen torch still equipped after logged success	D6
+content:oblivion.esm:030064	Dark19Whispers	playable	Recurring Listener payment	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#whispers-of-death	200 paid, duplicate denied and seven-day reset	Second full payout and longer cycles	D6
+content:oblivion.esm:030142	MS47FIN	helper	Aleswell follow-up, 22 INFO no stages	unknown			Post-cure services	D1
+content:oblivion.esm:030203	Dark10SanctuaryFIN	playable	Hero Hill instructions journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#hero-hill-and-leafrot	First note taken, Celedaen enabled and reloaded	Delayed activation and marker state	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
