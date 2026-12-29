@@ -121,6 +121,26 @@ namespace Oblivion
             };
             const auto question = words.book(0x243fb, "Do you want to");
             const auto wait = Ui::textSetting(words.mStore, "sNoWaitUnderWater");
+            // The PC master only ships the unequip suffix. Preserve the
+            // installed wording and substitute the verb from a book when
+            // both the original word and the replacement are available.
+            const auto removed = Ui::textSetting(words.mStore, "sUnequipItemOnPlayer");
+            if (!removed.empty())
+                labels.emplace("Interface:UnequipItemOnPlayer", removed);
+            auto equipped = Ui::textSetting(words.mStore, "sEquipItemOnPlayer");
+            if (equipped.empty())
+            {
+                const auto verb = words.book(0x552c9, "equipped");
+                const auto original = Ui::recordWord(removed, "unequipped");
+                if (!original.empty() && !verb.empty())
+                {
+                    equipped = removed;
+                    equipped.replace(Misc::StringUtils::ciFind(removed, original), original.size(),
+                        Misc::StringUtils::lowerCase(verb));
+                }
+            }
+            if (!equipped.empty())
+                labels.emplace("Interface:EquipItemOnPlayer", std::move(equipped));
             // The shared drop, trade and container paths use this tag.
             // Supply it here before the general interface translation.
             add("Interface:QuestItemRemovalDenied", { Ui::recordWord(wait, "You cannot"), menu.string("_remove"),

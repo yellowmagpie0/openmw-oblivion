@@ -22,6 +22,7 @@
 #include <bit>
 #include <cmath>
 #include <exception>
+#include <format>
 #include <limits>
 #include <stdexcept>
 #include <tuple>
@@ -482,12 +483,25 @@ namespace MWWorld
             }
         if (found == inventory.end())
             return false;
+        // Scripted EquipItem and UnequipItem issue a text-only notice.
+        // Take the name before a stack can merge or an OnEquip handler
+        // can take the item away (e.g. the Amulet of Kings).
+        const auto announce = [equip, name = std::string(found->getClass().getName(*found))] {
+            auto* windows = MWBase::Environment::get().getWindowManagerOrNull();
+            if (!windows || name.empty())
+                return;
+            const auto suffix = windows->getGameSettingString(
+                equip ? "Interface:EquipItemOnPlayer" : "Interface:UnequipItemOnPlayer", {});
+            if (!suffix.empty())
+                windows->messageBox(std::format("{} {}.", name, suffix));
+        };
         if (!equip)
         {
             if (!inventory.isEquipped(*found))
                 return ESM4::unequipInventoryItem(activeSnapshot(gameWorld)->mPlayer.mInventory, key);
             inventory.unequipItem(*found);
             MWWorld::Game::playerEquipmentChanged(gameWorld);
+            announce();
             return true;
         }
         if (const auto warning = oblivionAmmoEquipWarning(gameWorld, ESM::RefId(*id)); !warning.empty())
@@ -512,7 +526,11 @@ namespace MWWorld
                     : static_cast<std::uint32_t>(ESM4::Armor::TES4_RightRing))
             : 0;
         ESM4::equipInventoryItem(activeSnapshot(gameWorld)->mPlayer.mInventory, *definition, preferred);
-        if (!wasEquipped) MWWorld::Game::notifyItemEquipped(gameWorld, gameWorld.getPlayerPtr(), equipped);
+        if (!wasEquipped)
+        {
+            announce();
+            MWWorld::Game::notifyItemEquipped(gameWorld, gameWorld.getPlayerPtr(), equipped);
+        }
         return true;
     }
 
