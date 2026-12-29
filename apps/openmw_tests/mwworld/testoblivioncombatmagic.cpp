@@ -10,6 +10,7 @@
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include <games/oblivion/ui/effecttext.hpp>
 #include <games/oblivion/ui/activeeffects.hpp>
+#include <games/oblivion/ui/nightvision.hpp>
 #include <games/oblivion/ui/liveeffects.hpp>
 #include <games/oblivion/rules/crafting.hpp>
 #include <components/esm3/loadmgef.hpp>
@@ -451,6 +452,32 @@ TEST(OblivionCombatMagicStore, HudKeepsOneClockPerEffectAndAttributeUntilTheLast
     EXPECT_EQ(clocks[0].mCode, health);
     EXPECT_EQ(clocks[1].mActorValue, AV::Strength);
     EXPECT_EQ(clocks[2].mActorValue, AV::Endurance);
+}
+
+TEST(OblivionCombatMagicStore, NightEyeColorRequiresAnIntactPixelShaderDeclaration)
+{
+    const auto word = [](auto value) { return bytes(Misc::toLittleEndian(value)); };
+    const auto entry = [&](std::string name, const std::string& program) {
+        name.resize(256);
+        return name + word(static_cast<std::uint32_t>(program.size())) + program;
+    };
+    const auto read = [&](const std::string& program) {
+        const auto entries = entry("NIGHTEYE000.vso", word(0u)) + entry("NIGHTEYE000.pso", program);
+        std::istringstream stream(word(100u) + word(2u) + word(static_cast<std::uint32_t>(entries.size())) + entries);
+        return Oblivion::Ui::readNightEyeColor(stream);
+    };
+    const auto def = [&](std::uint32_t reg, float red) {
+        return word(81u) + word(reg) + word(red) + word(.25f) + word(.5f) + word(0.f);
+    };
+    const auto version = word(0xffff0103u);
+    const auto declaration = def(0xa00f0003u, .75f);
+    const auto prefix = version + word(0x0006fffeu) + def(0xa00f0003u, 1.f) + def(0xa00f0002u, .5f);
+    EXPECT_EQ(read(prefix + declaration + word(0xffffu)), osg::Vec3f(.75f, .25f, .5f));
+    EXPECT_FALSE(read(prefix));
+    EXPECT_FALSE(read(prefix + declaration.substr(0, 20)));
+    EXPECT_FALSE(read(prefix + def(0xa00f0003u, std::numeric_limits<float>::infinity())));
+    EXPECT_FALSE(read(version + word(0x7ffffffeu) + declaration));
+    EXPECT_FALSE(read(version + word(0x42u) + declaration));
 }
 
 TEST(OblivionCombatMagicStore, FirstSortedDoseDeterminesTheOrderOfMatchingDrainRows)
