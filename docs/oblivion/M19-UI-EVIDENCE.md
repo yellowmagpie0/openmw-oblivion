@@ -4,6 +4,63 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Player book prompts, item effects and quest notices
+
+* The pc61 build at `3701332627` passed the regular `broad1180` and
+  sanitizer `saneng1180` and `sanct1180` inventories of 2,603 engine
+  and 3,574 component tests without skips. Both sanitizer suites used
+  address and undefined behavior checks, with leak detection enabled
+  for the engine suite. `py1180` passed 1,110 script tests, including
+  the 13 repeated in `boundary1180`. The five isolated Morrowind
+  recordings passed in `mwtests1180`. `replay1140` on pc60 passed
+  30 base scenarios with 7,182 actions over all three profiles.
+* `escape1175` used pc60 with the observer from `6658bf6678`. It reached
+  the exterior after 7,237 actions and one extra jump at the second
+  grate. The run failed with eleven AI errors in the ambush. The
+  strike ownership case failed in `world1223` and all 30 focused
+  engine tests passed after the fix in `world1223b`. The new observer
+  checks for a stalled stride before jumping at the second grate.
+* `outside1222` used a copy of that exterior save. Its attempted
+  cancellation left Pause over the travel prompt. In the isolated
+  original game `native1224`, clicking Imperial City Prison or
+  Shift-clicking the same icon opened the question. Escape opened
+  Pause and returning preserved the question. Choosing No stayed on
+  the map. Both setting and changing the pin behaved the same way.
+  `outside1225` passed all 182 actions from Continue including
+  pointer and keyboard travel, prompt restoration, two refusals,
+  resaving and player identity checks. In `r1227a` both controller
+  questions matched their original regions after Start and return.
+  The blue marker covered 131 pixels after placement, Leave and
+  cancellation, and zero after removal.
+* The original ring, drink, food and scroll comparison is `native1184`.
+  In `r1189` overlapping sources had the correct order and a total
+  of 205. `r1191` retained two distinct Mead applications after the
+  restoration expired. `r1194` and `r1197` exercised Water Breathing,
+  Light and Invisibility across a fresh launch. In `r1196` Mutton
+  raised Health from 165 to 170, spent one of three and expired.
+  The combined sequence with the shared icon and saved source rows
+  passed at 960×720 in `r1198` and with the ten add-ons at 1280×720
+  in `r1211`. `r1202` allowed four drinks. `r1219` refused another,
+  showed the installed limit message, accepted Return and kept the
+  stack and timers. Keyboard focus is outlined.
+* The isolated original game `native1215` showed Resist Disease 2,
+  Chameleon 2, Fire Damage 1, Fortify Personality 2 and Light 6 at
+  the low end of Alchemy, starting at 5 with Luck 50. A second dose
+  of Bergamot Seeds gave two rows and one symbol. Daedroth Teeth
+  were used without an active Night-Eye timer. Wisp Core showed
+  Restore Intelligence 0. At skill 100 the corresponding values
+  were 8, 7, 2, 7, 21 and 1, with Night-Eye active. Lowering the
+  skill to 25 preserved the live doses. The calculation tests are
+  in `comp1217` and the 17 timer tests in `comp1226b`.
+* The short and long quest prompts in `r1204` and `r1207` compare
+  spacing before and after the change against `native556`. The
+  development layout probe in `r1209` checked 2,338 notes at six
+  sizes (14,028 layouts). `r1208` with add-ons checked 2,475 notes
+  (14,850 layouts). Both reported zero errors. These are layout
+  checks, separate from playing each quest. The X cursor in
+  `r1214` was 32 pixels with hotspot (7, 0). In `r1213` it measured
+  48, 40, 43 and 48 pixels over the resize sequence with (0, 0).
+
 ## Illustrated books, stacked powers and expiring timers
 
 * `replay1085` (pc59, Oblivion.esm) passed the 30 scenarios and

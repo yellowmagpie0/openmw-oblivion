@@ -16,9 +16,11 @@ scripted test starts. Tab opens the player menus. F1 through F4 select
 stats, inventory, magic and map. J opens the journal. Hold a number from
 1 to 8 in inventory or magic to assign a quick key. Shift-click either
 map on open ground to place the saved blue waypoint. Shift-click again to
-move it, leave it where it is or remove it. Escape leaves it in place.
+move it, leave it where it is or remove it. Escape opens Pause above
+the question. Use Leave or the controller's B button to keep the pin.
 Right-click is an additional shortcut. A destination on the province
-map takes priority over Shift-click and opens the travel prompt.
+map takes priority over Shift-click and opens the travel prompt. Choose
+No to stay on the map. The question survives a trip to Pause.
 
 Escape or controller Start opens Pause over the current player page,
 shop, character choice or tutorial. Escape cancels an active text edit
@@ -156,20 +158,22 @@ python3 scripts/oblivion_ui_course.py --output build/ui-course
 ## Current checkpoint
 
 The [evidence archive](M19-UI-EVIDENCE.md) records the three-profile
-menu sweeps and the exact test inventories. The pc60 build passed
-3,573 component and 2,600 engine tests in both regular and sanitizer
+menu sweeps and the exact test inventories. The pc61 build passed
+3,574 component and 2,603 engine tests in both regular and sanitizer
 builds, plus the five Morrowind recordings. The pc59 base sweep and
 separate service probes cover all 51 layouts at the three sizes.
+The pc60 base sweep passed 30 scenarios. Repeat the sweeps with the
+waypoint overlay and raw ingredient changes.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
 City Isle map, destination labels, travel prompts and a waypoint.
-The latest attempt is `escape1175` on pc60 with the observer from
-`6658bf6678`. Follow it through the fresh-process reload. The archive
-records the preceding pillar, chest and patrol failures and the
-successful checkpoint replays. The power and illustrated book checks
-are recorded there. Repeat the ring, drink, food and scroll sequence
-from `native1184`, including the saved timers and individual sources.
+`escape1175` reached the exterior with one assisted jump and failed
+the log check. `outside1225` passed the updated 182-action Continue
+check using a copy of that exterior save. Follow `escape1221` through
+the second grate. Its pinned driver predates the travel fix. Run from
+New again with both the ambush fix and the current Continue driver.
+Verify novice and master ingredient timers against `native1215`.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The
