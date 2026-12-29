@@ -32,11 +32,13 @@ namespace Oblivion::Ui
         float mMagnitude;
         std::optional<float> mRemaining;
         float mDuration = 0;
+        const ESM4::SpellScriptEffect* mScript = nullptr; // Borrowed from the winning record.
 
         ESM4::SpellEffect display() const
         {
             return { mCode, static_cast<unsigned>(std::round(std::abs(mMagnitude))), 0,
-                static_cast<unsigned>(mDuration), ESM4::SpellEffect::Self, mActorValue, {} };
+                static_cast<unsigned>(mDuration), ESM4::SpellEffect::Self, mActorValue,
+                mScript ? std::optional{ *mScript } : std::nullopt };
         }
 
         friend bool operator==(const LiveEffect&, const LiveEffect&) = default;
@@ -161,7 +163,8 @@ namespace Oblivion::Ui
                 if (!effect.mRemaining || *effect.mRemaining <= 0)
                     continue;
                 auto it = std::ranges::find_if(clocks, [&](const EffectClock& clock) {
-                    return clock.mCode == effect.mCode && clock.mActorValue == effect.mActorValue;
+                    return clock.mCode == effect.mCode && clock.mActorValue == effect.mActorValue
+                        && (!effect.mScript || clock.mSource == i);
                 });
                 if (it == clocks.end())
                     it = clocks.insert(it, { i, effect.mCode, effect.mActorValue, {} });

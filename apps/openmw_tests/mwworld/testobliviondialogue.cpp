@@ -30,6 +30,10 @@
 #include "apps/openmw/mwclass/npc.hpp"
 #include "apps/openmw/mwclass/misc.hpp"
 #include "apps/openmw/mwclass/potion.hpp"
+#include "apps/openmw/mwclass/ingredient.hpp"
+#include <components/esm3/loadingr.hpp>
+#include <components/esm4/loadingr.hpp>
+#include <games/oblivion/ui/liveeffects.hpp>
 #include <components/esm4/loadalch.hpp>
 #include <components/esm3/loadalch.hpp>
 #include "apps/openmw/mwclass/armor.hpp"
@@ -6420,6 +6424,90 @@ TEST(OblivionTutorialAction, InstantScriptedPotionConsumesOneDoseWithFreshEffect
     EXPECT_EQ(inventory.count(shared.mId), 0);
     EXPECT_EQ(quest->mCompletedStages, (std::vector<std::int32_t>{10, 20}));
     EXPECT_FALSE(player.getClass().consume(item, player));
+}
+
+TEST(OblivionTutorialAction, ScriptedIngredientRequiresAResolvedDoseAndRestoresTheActiveSource)
+{
+    ESM4::ScriptHeader header{};
+    header.type = 0x100;
+    const auto records = record(ESM4::REC_SCPT, 0xd12,
+        sub(ESM::fourCC("EDID"), std::string("DoseEffect\0", 11))
+        + sub(ESM::fourCC("SCHR"), bytes(header))
+        + sub(ESM::fourCC("SCTX"),
+            "scn DoseEffect\nbegin ScriptEffectStart\nsetstage DoseQuest 10\nend\n"))
+        + record(ESM4::REC_QUST, 0xd10,
+            sub(ESM::fourCC("EDID"), std::string("DoseQuest\0", 10))
+            + sub(ESM::fourCC("DATA"), std::string{char(1), char(50)}));
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        bool mPaused = true;
+        bool isGuiMode() const override { return mPaused; }
+    } windows;
+    SwitchFixture f(false, false, records, 2);
+    f.mFixture.mEnvironment.setWindowManager(windows);
+    ASSERT_TRUE(f.initializePlayer());
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    const auto player = world.getPlayerPtr();
+    auto* scripts = MWWorld::scriptHost(world);
+    auto& inventory = player.getClass().getContainerStore(player);
+    ESM4::Ingredient ingredient{};
+    ingredient.mId = {0xc00, store.search<ESM4::Npc>(key(0x800))->mId.mContentFile};
+    ingredient.mEnchantment.flags = 3;
+    ESM4::SpellScriptEffect effect{};
+    effect.mName = "Dose";
+    effect.mScript = key(0xd11);
+    ingredient.mEffects = {{ESM::fourCC("SEFF"), 0, 0, 0, 0, 8, effect}};
+    ESM::Ingredient shared{};
+    shared.blank();
+    shared.mId = ESM::RefId(ingredient.mId);
+    store.insertStatic(shared);
+    MWClass::Ingredient::registerSelf();
+    const auto item = *inventory.add(shared.mId, 2, false);
+    const auto publish = [&] { store.getWritable<ESM4::Ingredient>().insertStatic(ingredient, key(0xc00)); };
+    publish();
+    EXPECT_FALSE(player.getClass().consume(item, player));
+    EXPECT_EQ(inventory.count(shared.mId), 2);
+    ingredient.mEffects.front().mScriptEffect->mScript = {};
+    publish();
+    ASSERT_TRUE(player.getClass().consume(item, player));
+    EXPECT_EQ(inventory.count(shared.mId), 1);
+    EXPECT_TRUE(scripts->playerTimedEffects().empty());
+
+    ingredient.mEffects.front().mScriptEffect->mScript = key(0xd12);
+    publish();
+    ASSERT_TRUE(player.getClass().consume(item, player));
+    EXPECT_EQ(inventory.count(shared.mId), 0);
+    ASSERT_NE(scripts->findQuestState(key(0xd10)), nullptr);
+    EXPECT_EQ(scripts->findQuestState(key(0xd10))->mStage, 10);
+    const auto sources = Oblivion::Ui::playerEffects(world);
+    const auto source = std::ranges::find(sources, shared.mId, &Oblivion::Ui::LiveSource::mId);
+    ASSERT_NE(source, sources.end());
+    ASSERT_EQ(source->mEffects.size(), 1);
+    const auto label = source->mEffects.front().display();
+    ASSERT_TRUE(label.mScriptEffect);
+    EXPECT_EQ(label.mScriptEffect->mName, "Dose");
+    EXPECT_EQ(label.mDuration, 1);
+    scripts->update(2);
+    ASSERT_EQ(scripts->playerTimedEffects().size(), 1);
+    windows.mPaused = false;
+    scripts->update(.25);
+    auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+    scripts->update(1);
+    EXPECT_TRUE(scripts->playerTimedEffects().empty());
+    scripts->restore(saved);
+    const auto live = scripts->playerTimedEffects();
+    ASSERT_EQ(live.size(), 1);
+    EXPECT_EQ(live.front().mSource, key(0xc00));
+    EXPECT_DOUBLE_EQ(live.front().mRemainingSeconds, .75);
+    scripts->update(.75);
+    EXPECT_TRUE(scripts->playerTimedEffects().empty());
+    const auto timer = std::ranges::find_if(saved.mScriptInstances, [](const auto& entry) {
+        return entry.mTimedEffect && entry.mTimedEffect->mSource == key(0xc00);
+    });
+    ASSERT_NE(timer, saved.mScriptInstances.end());
+    timer->mTimedEffect->mRemainingSeconds = 1.5;
+    EXPECT_THROW(scripts->restore(saved), std::invalid_argument);
 }
 
 TEST(OblivionTutorialAction, ArmorFacadeUsesNativeClassAndConditionWithoutMorrowindSettings)

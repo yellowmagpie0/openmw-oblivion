@@ -583,8 +583,21 @@ namespace Oblivion
         }
 
         if (const auto* scripts = world ? MWWorld::scriptHost(*world) : nullptr)
+        {
             for (const auto& key : scripts->playerScriptedAbilities())
                 source(key);
+            for (const auto& timer : scripts->playerTimedEffects())
+            {
+                const auto* ingredient = store.search<ESM4::Ingredient>(timer.mSource);
+                if (!ingredient || ingredient->mEffects.empty())
+                    continue;
+                const auto& line = ingredient->mEffects.front();
+                if (auto* entry = source(timer.mSource); entry && line.mScriptEffect)
+                    entry->mEffects.push_back({ line.mId, line.mActorValue, 0,
+                        static_cast<float>(timer.mRemainingSeconds), MWWorld::OblivionScriptManager::sIngredientSeconds,
+                        &*line.mScriptEffect });
+            }
+        }
 
         // Bound items and summons own their remaining time separately.
         if (const auto* state = world ? MWWorld::activeSnapshot(*world) : nullptr)

@@ -246,11 +246,6 @@ namespace MWWorld
         const auto& store = world.getStore();
         const auto* ingredient = store.get<ESM4::Ingredient>().search(item.getCellRef().getRefId());
         auto* scripts = MWWorld::scriptHost(*native);
-        if (ingredient && scripts && scripts->consumeInstantScriptedIngredient(item, actor, *ingredient))
-        {
-            ESM4::incrementPlayerStat(activeSnapshot(*native), ESM4::MiscStat::IngredientsEaten);
-            return true;
-        }
         const bool attributeRestoration = ingredient && supportsEnduranceFood(store, *ingredient);
         const bool healthDrain = ingredient && supportsDrainHealthFood(store, *ingredient);
         const auto healthRestoration = ingredient
@@ -268,7 +263,11 @@ namespace MWWorld
                 dose = rawIngredientEffect(store, *ingredient, combat->getPlayerValue(ESM4::AV::Alchemy),
                     combat->getPlayerValue(ESM4::AV::Luck));
         }
-        if (!profile && !cureDisease && !dose) return false;
+        const auto key = store.get<ESM4::Ingredient>().findFormKey(item.getCellRef().getRefId());
+        const bool scripted = !profile && !cureDisease && !dose;
+        if (!key || (scripted && (!scripts || !item.getCellRef().getNativeScriptOwner().isNull()
+                        || !scripts->canUseScriptedIngredient(*key))))
+            return false;
         const bool fatigueDamage = profile == ESM4::NoviceIngredientFatigueDamage;
         if ((healthDrain || fatigueDamage) && combat->getPlayerValue(ESM4::AV::ResistMagic) != 0.f)
             return false;
@@ -282,10 +281,9 @@ namespace MWWorld
         const auto scriptOwner = item.getCellRef().getNativeScriptOwner();
         if (!scriptOwner.isNull() && (item.getCellRef().getCount() != 1
                 || !scripts || !scripts->canRetireConsumedInventoryOwner())) return false;
-        const auto key = store.get<ESM4::Ingredient>().findFormKey(item.getCellRef().getRefId());
         const auto* before = combat->findActorValues(ESM::FormKey::dynamic("player", 1));
         const auto* life = combat->findActorLife(ESM::FormKey::dynamic("player", 1));
-        if (!key || !before || !life || life->mPhase != ESM4::ActorLifePhase::Alive) return false;
+        if (!before || !life || life->mPhase != ESM4::ActorLifePhase::Alive) return false;
         const auto settings = resolveOblivionPlayerDynamicBaseSettings(store);
         auto debit = inventory.prepareItemRemoval(item, 1);
         if (debit->getCount() != 1 || !debit->isValid()) return false;
@@ -303,7 +301,7 @@ namespace MWWorld
             if (!removals.empty())
                 combat->applyPlayerBlessing(world.getPlayer(), {}, {}, removals, settings, world.getGodModeState());
         }
-        else
+        else if (profile)
         {
             auto candidate = *before;
             candidate.mIngredientRestoration.push_back({ *key, 0.f, profile->mMagnitude, profile->mDuration,
@@ -318,6 +316,8 @@ namespace MWWorld
         }
         if (!debit->commit()) throw std::logic_error("native ingredient debit changed during publication");
         ESM4::incrementPlayerStat(activeSnapshot(*native), ESM4::MiscStat::IngredientsEaten);
+        if (scripted)
+            scripts->dispatchScriptedIngredient(*key);
         if (!scriptOwner.isNull()) scripts->retireConsumedInventoryOwner(scriptOwner);
         if (!(ingredient->mEnchantment.flags & 2))
         {

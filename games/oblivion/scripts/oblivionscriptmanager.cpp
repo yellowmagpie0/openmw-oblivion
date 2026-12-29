@@ -2624,41 +2624,81 @@ namespace MWWorld
         trace("weapon poison spell effect: poison=" + poison.serialize() + " target=" + victim.serialize());
     }
 
+    std::vector<ESM4::RuntimeTimedScriptEffect> OblivionScriptManager::playerTimedEffects() const
+    {
+        std::vector<ESM4::RuntimeTimedScriptEffect> effects;
+        const auto player = ESM::FormKey::dynamic("player", 1);
+        for (const auto& [key, instance] : mInstances)
+            if (instance.mTimedEffect && key.mContext == player && instance.mTimedEffect->mRemainingSeconds > 0)
+                effects.push_back(*instance.mTimedEffect);
+        return effects;
+    }
+
+    const ESM4::SpellEffect* OblivionScriptManager::scriptedIngredient(const ESM::FormKey& source) const
+    {
+        const auto* ingredient = mStore.search<ESM4::Ingredient>(source);
+        if (!ingredient || (ingredient->mFlags & (ESM4::Rec_Deleted | ESM4::Rec_Persistent))
+            || !ingredient->mScriptId.isZeroOrUnset() || ingredient->mEffects.size() != 1)
+            return nullptr;
+        if (const auto* winner = mStore.getFormKeyIndex().winner(source);
+            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR))
+            return nullptr;
+        const auto& effect = ingredient->mEffects.front();
+        if (effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect || effect.mActorValue != ESM4::AV::Health
+            || effect.mRange != ESM4::SpellEffect::Self || effect.mArea || effect.mMagnitude || effect.mDuration
+            || effect.mScriptEffect->mFlags.value_or(0))
+            return nullptr;
+        const auto& script = effect.mScriptEffect->mScript;
+        // Rat Poison has a named SCIT with an explicit zero script ID.
+        // A nonzero ID must resolve before removing the ingredient.
+        if (script.isNull())
+            return effect.mScriptEffect->mVisualEffect.value_or(0) == 0 ? &effect : nullptr;
+        return script.isContent() && supportsStartEffect(script) ? &effect : nullptr;
+    }
+
+    bool OblivionScriptManager::canUseScriptedIngredient(const ESM::FormKey& source) const
+    {
+        const auto* effect = scriptedIngredient(source);
+        if (!effect || !mWorld.getScriptsEnabled())
+            return false;
+        const auto& script = effect->mScriptEffect->mScript;
+        if (script.isNull())
+            return true;
+        const InstanceKey key{ mScripts.at(script)->mUnit.serialize(), ESM::FormKey::dynamic("player", 1) };
+        const auto found = mInstances.find(key);
+        return found == mInstances.end() || !found->second.mTimedEffect
+            || found->second.mTimedEffect->mSource == source;
+    }
+
+    void OblivionScriptManager::dispatchScriptedIngredient(const ESM::FormKey& source)
+    {
+        requireMutableRuntime();
+        const auto* effect = scriptedIngredient(source);
+        if (!effect)
+            throw std::logic_error("scripted ingredient changed during consumption");
+        const auto& script = effect->mScriptEffect->mScript;
+        if (script.isNull())
+            return;
+        const auto& program = mScripts.at(script);
+        const auto player = keyFor(mWorld.getPlayerPtr());
+        auto& instance = instanceFor(*program, player);
+        instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
+        instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ source, sIngredientSeconds, player };
+        execute(program, player, player, sScriptEffectStart, player);
+    }
+
     bool OblivionScriptManager::consumeInstantScriptedPotion(
         const Ptr& item, const Ptr& actor, const ESM4::Potion& potion)
     {
         if (!potion.mScriptId.isZeroOrUnset() || potion.mEffects.size() != 1)
             return false;
-        return consumeInstantScriptEffect(item, actor, potion.mEffects.front(), 0);
-    }
-
-    bool OblivionScriptManager::consumeInstantScriptedIngredient(
-        const Ptr& item, const Ptr& actor, const ESM4::Ingredient& ingredient)
-    {
-        const auto key = mStore.get<ESM4::Ingredient>().findFormKey(ESM::RefId(ingredient.mId));
-        if (!key
-            || (ingredient.mFlags & ESM4::Rec_Deleted) || !ingredient.mScriptId.isZeroOrUnset()
-            || (ingredient.mEnchantment.flags & 0xff) != 3 || ingredient.mEffects.size() != 1)
-            return false;
-        if (const auto* winner = mStore.getFormKeyIndex().winner(*key);
-            winner && (winner->mDeleted || winner->mRecordType != ESM4::REC_INGR))
-            return false;
-        const auto& effect = ingredient.mEffects.front();
-        if (!effect.mScriptEffect || effect.mActorValue != ESM4::AV::Health
-            || !effect.mScriptEffect->mScript.isContent())
-            return false;
-        return consumeInstantScriptEffect(item, actor, effect, ESM::fourCC("FOAT"));
-    }
-
-    bool OblivionScriptManager::consumeInstantScriptEffect(
-        const Ptr& item, const Ptr& actor, const ESM4::SpellEffect& effect, std::uint32_t visual)
-    {
+        const auto& effect = potion.mEffects.front();
         requireMutableRuntime();
         if (actor != mWorld.getPlayerPtr() || actor.getClass().getCreatureStats(actor).isDead()
             || !mWorld.getScriptsEnabled() || !item.getCellRef().getNativeScriptOwner().isNull())
             return false;
         if (effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect || effect.mDuration || effect.mRange
-            || effect.mArea || effect.mMagnitude || effect.mScriptEffect->mVisualEffect.value_or(0) != visual
+            || effect.mArea || effect.mMagnitude || effect.mScriptEffect->mVisualEffect.value_or(0)
             || effect.mScriptEffect->mFlags.value_or(0))
             return false;
         const auto found = mScripts.find(effect.mScriptEffect->mScript);
@@ -7083,8 +7123,14 @@ namespace MWWorld
                 if (actor && timed->mCaster == state.mPlayer.mReference && supportsStartFinishEffect(script))
                     if (const auto* enchantment = mStore.search<ESM4::Enchantment>(timed->mSource))
                         effect = resolveOblivionVoiceOfSheogorath(*enchantment);
+                double duration = effect ? effect->mDuration : 0;
+                if (!effect && saved.mContext == state.mPlayer.mReference && timed->mCaster == state.mPlayer.mReference)
+                {
+                    effect = scriptedIngredient(timed->mSource);
+                    duration = sIngredientSeconds;
+                }
                 if (!effect || effect->mScriptEffect->mScript != script || saved.mLocals.size() != oldLocals.size()
-                    || !(timed->mRemainingSeconds >= 0 && timed->mRemainingSeconds <= effect->mDuration))
+                    || !(timed->mRemainingSeconds >= 0 && timed->mRemainingSeconds <= duration))
                     throw std::invalid_argument("Saved timed script effect no longer matches its spell");
                 instance.mTimedEffect = timed;
             }
