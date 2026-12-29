@@ -2532,6 +2532,20 @@ namespace MWWorld
         return true;
     }
 
+    void OblivionScriptManager::dispatchAbilityEffect(const ESM::FormKey& script, std::string_view event)
+    {
+        const auto& program = mScripts.at(script);
+        const auto player = keyFor(mWorld.getPlayerPtr());
+        auto& instance = instanceFor(*program, player);
+        // RemoveSpell can run inside this same ability's update. Its finish
+        // block shares the locals, and the outer block may still use them.
+        ++instance.mAbilityDepth;
+        instance.mAbilityEnded = event == sScriptEffectFinish;
+        execute(program, player, player, event, player);
+        if (--instance.mAbilityDepth == 0 && instance.mAbilityEnded)
+            mInstances.erase(InstanceKey{ program->mUnit.serialize(), player });
+    }
+
     void OblivionScriptManager::updateTimedEffects(double secondsPassed)
     {
         // Snapshot keys because callbacks can start and end other effects.
@@ -3846,11 +3860,8 @@ namespace MWWorld
                 if (changed && spell->mEffects.size() == 1 && spell->mEffects.front().mScriptEffect
                     && supportsUpdatingEffect(spell->mEffects.front().mScriptEffect->mScript))
                 {
-                    const auto& program = mScripts.at(spell->mEffects.front().mScriptEffect->mScript);
-                    const auto player = keyFor(actor);
-                    execute(program, player, player, adding ? sScriptEffectStart : sScriptEffectFinish, player);
-                    if (!adding)
-                        mInstances.erase(InstanceKey{ program->mUnit.serialize(), player });
+                    dispatchAbilityEffect(spell->mEffects.front().mScriptEffect->mScript,
+                        adding ? sScriptEffectStart : sScriptEffectFinish);
                 }
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);

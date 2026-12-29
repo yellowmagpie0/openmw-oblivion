@@ -273,6 +273,8 @@ namespace MWWorld
             bool mOnLoadFired = false;
             std::optional<std::uint64_t> mLastLoadedUpdate;
             std::optional<ESM4::RuntimeTimedScriptEffect> mTimedEffect;
+            unsigned mAbilityDepth = 0;
+            bool mAbilityEnded = false;
         };
 
         struct ScheduledEvent
@@ -381,6 +383,7 @@ namespace MWWorld
         void loadScheduledEvents();
         void runScheduledEvents();
         void updateTimedEffects(double secondsPassed);
+        void dispatchAbilityEffect(const ESM::FormKey& script, std::string_view event);
         std::map<ESM::FormKey, std::set<ESM::FormKey>> mInactiveQuestActors;
         void updateInactiveQuestActors();
         void executeScheduledEvent(const ScheduledEvent& event);

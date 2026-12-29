@@ -237,11 +237,8 @@ namespace MWWorld
                 if (!ability || ability->mEffects.size() != 1 || !ability->mEffects.front().mScriptEffect)
                     continue;
                 const auto& script = ability->mEffects.front().mScriptEffect->mScript;
-                if (supportsUpdatingEffect(script))
-                {
-                    const auto player = keyFor(mWorld.getPlayerPtr());
-                    execute(mScripts.at(script), player, player, sScriptEffectUpdate, player);
-                }
+                if (playerScriptedAbilities().contains(key) && supportsUpdatingEffect(script))
+                    dispatchAbilityEffect(script, sScriptEffectUpdate);
             }
             updateTimedEffects(secondsPassed);
             if (scene)
