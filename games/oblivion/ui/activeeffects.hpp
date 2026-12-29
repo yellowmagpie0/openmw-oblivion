@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <iterator>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -46,7 +47,7 @@ namespace Oblivion::Ui
         std::uint32_t mActorValue;
         std::string mName;
         std::string mIcon;
-        std::uint64_t mTotal;
+        std::optional<std::uint64_t> mTotal;
         std::vector<ActiveSource> mSources;
     };
 
@@ -60,7 +61,7 @@ namespace Oblivion::Ui
         });
         if (row == rows.end())
         {
-            rows.push_back({ effect.mId, effect.mActorValue, std::string(name), std::string(icon), 0, {} });
+            rows.push_back({ effect.mId, effect.mActorValue, std::string(name), std::string(icon), {}, {} });
             row = std::prev(rows.end());
         }
         // The native key compares school, the unqualified effect name,
@@ -83,9 +84,11 @@ namespace Oblivion::Ui
         line += source;
         if (line.empty())
             line = name;
-        if (effect.mMagnitude && !(flags & ESM4::EffectProfile::NoMagnitude))
+        // Wisp Core can restore zero points for a second. The numeric
+        // column and source still show zero. Night-Eye leaves both blank.
+        if (!(flags & ESM4::EffectProfile::NoMagnitude) && !effect.mScriptEffect)
         {
-            row->mTotal += effect.mMagnitude;
+            row->mTotal = row->mTotal.value_or(0) + effect.mMagnitude;
             line += " (" + std::to_string(effect.mMagnitude) + ")";
         }
     }

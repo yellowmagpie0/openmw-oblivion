@@ -331,7 +331,7 @@ TEST(OblivionCombatMagicStore, ActiveEffectsKeepAllSourcesAndSeparateAttributesA
     ESM4::SpellEffect sight{ ESM::fourCC("NEYE"), 1, 0, 30, 0, 41, {} };
     addActiveEffect(rows, sight, ESM4::EffectProfile::NoMagnitude, "Night-Eye", {}, "Lesser Power", "Hunter's Sight");
     ASSERT_EQ(rows.size(), 3);
-    EXPECT_EQ(rows.back().mTotal, 0);
+    EXPECT_FALSE(rows.back().mTotal);
     EXPECT_EQ(rows.back().mSources.front().mText, "Lesser Power: Hunter's Sight");
     for (int i = 0; i < 2; ++i)
         addActiveEffect(rows, fortify, 0, "Fortify Strength", "icon", {}, "Brew");
@@ -339,6 +339,22 @@ TEST(OblivionCombatMagicStore, ActiveEffectsKeepAllSourcesAndSeparateAttributesA
     EXPECT_EQ(rows[1].mTotal, 150);
     EXPECT_EQ(rows[1].mSources.size(), 3);
     EXPECT_EQ(rows[1].mSources.back().mText, "Brew (50)");
+}
+
+TEST(OblivionCombatMagicStore, ZeroPointWortcraftRetainsTheTotalAndSourceAmount)
+{
+    using namespace Oblivion::Ui;
+    std::vector<ActiveEffect> rows;
+    ESM4::SpellEffect entry{ ESM::fourCC("REAT"), 0, 0, 1, 0, ESM4::AV::Intelligence, {} };
+    addActiveEffect(rows, entry, 0, "Restore Intelligence", {}, "Wortcraft", "Wisp Core");
+    ASSERT_EQ(rows.size(), 1u);
+    EXPECT_EQ(rows.front().mTotal, 0);
+    EXPECT_EQ(rows.front().mSources.front().mText, "Wortcraft: Wisp Core (0)");
+    entry.mMagnitude = 1;
+    addActiveEffect(rows, entry, 0, "Restore Intelligence", {}, "Wortcraft", "Wisp Core");
+    ASSERT_EQ(rows.size(), 1u);
+    EXPECT_EQ(rows.front().mTotal, 1);
+    EXPECT_EQ(rows.front().mSources.size(), 2u);
 }
 
 TEST(OblivionCombatMagicStore, ActivePopupUsesNativeQuantityOrderAndAllowsAnUnnamedScrollEnchantment)

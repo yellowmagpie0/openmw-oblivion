@@ -245,7 +245,7 @@ namespace Oblivion::Ui
                     row.mTab = 5;
                     row.mSpell.mName = std::move(effect.mName);
                     if (effect.mTotal)
-                        row.mSpell.mCostColumn = std::to_string(effect.mTotal);
+                        row.mSpell.mCostColumn = std::to_string(*effect.mTotal);
                     for (auto& source : effect.mSources)
                         row.mEffects.push_back({ std::move(source.mText), effect.mIcon, {}, row.mEffects.size() });
                 }
