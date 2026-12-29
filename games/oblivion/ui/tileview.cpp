@@ -369,14 +369,16 @@ namespace Oblivion::Ui
                     ? MyGUI::Align::HCenter : MyGUI::Align::Left;
                 text->setTextAlign(alignment | MyGUI::Align::Top);
                 text->setSize(wrap > 0 ? wrap : 16384, 16384);
-                // The birthsign, attribute and major skill rows have a
-                // fixed XML height. The selection mark measures one line.
-                const bool choice = wrap > 0 && TileMenu::name(tile) == "skills_template_name";
-                text->getSubWidgetText()->setWordWrap(wrap > 0 && !choice);
+                // One-line fields such as the merchant's name sit just above
+                // other controls. The birthsign, attribute and major skill
+                // rows also have a selection mark sized for one line.
+                const bool singleLine = wrap > 0 && (mMenu.number(tile, "wraplines") == 1
+                    || TileMenu::name(tile) == "skills_template_name");
+                text->getSubWidgetText()->setWordWrap(wrap > 0 && !singleLine);
                 const MyGUI::UString caption(mMenu.value(tile, "string"));
                 text->setCaption(MyGUI::TextIterator::toTagsString(caption));
                 auto size = text->getTextSize();
-                if (choice && size.width > wrap)
+                if (singleLine && size.width > wrap)
                 {
                     const int scaled = std::max(1, text->getFontHeight() * wrap / size.width);
                     text->setFontHeight(scaled);
@@ -385,7 +387,7 @@ namespace Oblivion::Ui
                 // MyGUI wraps at whitespace only. One long filename or
                 // character name must not shift the entire paragraph outside
                 // the paper, especially in the missing-save-content prompt.
-                if (wrap > 0 && size.width > wrap && height > 0)
+                if (wrap > 0 && !singleLine && size.width > wrap && height > 0)
                 {
                     MyGUI::UString split;
                     float word = 0;
