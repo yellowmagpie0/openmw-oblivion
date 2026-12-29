@@ -12,6 +12,49 @@ from tes4_runtime_state import RuntimeStateError
 
 
 class OblivionUiReplayTest(unittest.TestCase):
+    def test_bow_poison_is_declined_then_applied_before_saving_hotkeys(self):
+        for profile in ui.PROFILES:
+            run = ui.build_hotkey_scenario(profile)
+            ui.oblivion_compat.validate_scenario_manifest(run)
+            events = [a.get("value", a.get("name")) for a in run["actions"]
+                      if a["type"] in ("key", "gamepad_button", "screenshot")]
+            self.assertEqual(events[events.index("bow.png"):events.index("lesson.png")],
+                             ["bow.png", "y", "wheel.png", "a", "bound.png", "b", "Down", "2", "Tab"])
+            self.assertEqual(events[events.index("resumed-question.png")+1:events.index("accept.png")],
+                             ["Return", "cancel.png", "Home", "Return", "Up", "Return"])
+            self.assertLess(events.index("twice.png"), events.index("F5"))
+            self.assertLess(events.index("F9"), events.index("rewheel.png"))
+            self.assertEqual(events[events.index("rewheel.png")+1:],
+                             ["dpad_right", "choice.png", "dpad_right", "magicchoice.png", "b", "b",
+                              "2", "blade2.png", "1", "bow2.png"])
+
+    def test_hotkey_save_requires_one_coating_and_matching_equipment_and_spell_keys(self):
+        def record(name, entries):
+            body = b"".join(tag + struct.pack("<I", len(value)) + value for tag, value in entries)
+            return name + struct.pack("<III", len(body), 0, 0) + body
+
+        def keys(power=0x47adf, file=1):
+            fields = []
+            for kind, form in ((0, 0x25231), (0, 0x19171), (1, power)):
+                fields.extend([(b"TYPE", struct.pack("<I", kind)), (b"ID__", struct.pack("<BII", 3, form, file))])
+            return record(b"TES3", [(b"MAST", b"builtin.omwscripts\0"), (b"MAST", b"Oblivion.esm\0")]) + record(b"KEYS", fields)
+
+        def item(form, slot, key, count=1, poison=None):
+            return dict(base="content:oblivion.esm:" + form, equipped_slots=slot, hotkey=key,
+                        count=count, weapon_poison=poison)
+
+        inventory = [item("025231", 65536, 0, poison="content:oblivion.esm:08dc73"), item("019171", 0, 1),
+                     item("017829", 131072, -1, 17), item("08dc73", 0, -1, 2)]
+        state = {"player": {"inventory": inventory}}
+        ui.check_hotkey_save(state, keys(), ui.COATING)
+        for data, log in ((keys(3), ui.COATING), (keys(file=0), ui.COATING), (keys(), ui.COATING * 2), (keys(), "")):
+            with self.assertRaises(ValueError):
+                ui.check_hotkey_save(state, data, log)
+        for bad in ({"weapon_poison": None}, {"hotkey": 2}, {"equipped_slots": 0}, {"count": 2}):
+            items = [{**inventory[0], **bad}, *inventory[1:]]
+            with self.assertRaises(ValueError):
+                ui.check_hotkey_save({"player": {"inventory": items}}, keys(), ui.COATING)
+
     def test_harvest_opens_the_offer_before_journal_navigation_and_reload(self):
         for profile, (width, height, _) in ui.PROFILES.items():
             actions = ui.build_harvest_scenario(profile)["actions"]

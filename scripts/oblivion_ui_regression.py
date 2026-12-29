@@ -1161,6 +1161,72 @@ def build_quest_item_scenario(profile: str) -> dict:
     return run
 
 
+COATING = "TES4 weapon poison applied: poison=content:oblivion.esm:08dc73 "
+
+
+def build_hotkey_scenario(profile: str) -> dict:
+    """Bind a bow, dagger and greater power, then check the saved wheel and HUD."""
+    run, key, capture, pause = _inventory_session(profile, "hotkeys")
+    run.update(timeout_seconds=1100, sdl_input_timeout_seconds=180)
+    actions = run["actions"]
+    press = _controller_input(run, actions)
+
+    def keys(sequence):
+        for value in sequence.split():
+            key(value, .9)
+
+    _supply_items(run, key, ("player.additem 25231 1", "player.additem 19171 1",
+                             "player.additem 17829 17", "player.additem 8dc73 3"))
+    keys("F2 Right Home Return Down")
+    capture("bow", "inventorymenu")
+    press("y")
+    capture("wheel", "quickkeysmenu")
+    press("a")
+    capture("bound")
+    press("b")
+    keys("Down 2 Tab")
+    # Receiving arrows triggers a prison lesson once the menus close.
+    actions.append(_require_log(r"setstage quest=content:oblivion\.esm:01e723 stage=52\b"))
+    capture("lesson", "questaddedmenu")
+    keys("Return 2")
+    capture("blade")
+    key("1")
+    capture("ranged")
+
+    # The first prompt defaults to No. Choose Yes on the next attempt
+    # and check the warning on trying to coat the same weapon again.
+    keys("F2 Right Right Home Return")
+    capture("question", "messagemenu")
+    pause("question")
+    key("Return")
+    capture("cancel", changed_from="resumed-question")
+    keys("Home Return Up Return")
+    actions.append(_require_log(re.escape(COATING)))
+    capture("accept")
+    keys("Home Return")
+    capture("twice", changed_from="accept")
+    keys("Return Tab")
+    capture("hud", changed_from="twice")
+    keys("F3 Home 3 Tab 3")
+    capture("spell")
+    _save_and_reload(actions)
+    capture("loaded", settle=3)
+    keys("F2 Right Home Down")
+    capture("reworn")
+    press("y")
+    capture("rewheel")
+    press("dpad_right")
+    capture("choice")
+    press("dpad_right")
+    capture("magicchoice")
+    press("b b")
+    key("2")
+    capture("blade2")
+    key("1")
+    capture("bow2")
+    return run
+
+
 def build_item_scenario(profile: str) -> dict:
     """Read a carried book and use maintenance tools from a fresh prison inventory."""
     run, key, capture, pause = _inventory_session(profile, "items")
@@ -2486,6 +2552,63 @@ def inspect_quest_items(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_hotkey_save(state, data, log):
+    base = "content:oblivion.esm:"
+    items = state["player"]["inventory"]
+    for form, slot, key, count, coating in (
+            ("025231", 1 << 16, 0, 1, base + "08dc73"), ("019171", 0, 1, 1, None),
+            ("017829", 1 << 17, -1, 17, None), ("08dc73", 0, -1, 2, None)):
+        item, = (i for i in items if i["base"] == base + form)
+        if (item["equipped_slots"], item["hotkey"], item["count"], item["weapon_poison"]) != (slot, key, count, coating):
+            raise ValueError(f"Unexpected equipment, hotkey, count or coating on {form}")
+    if log.count(COATING) != 1:
+        raise ValueError("Expected exactly one coating transaction")
+
+    # Spells only appear in the shared quick keys. Resolve all three
+    # FormIds with the save's own master list, including in the DLC run.
+    header, = (subs for _, _, kind, subs in _save_records(data) if kind == b"TES3")
+    masters = [data[o+8:e].rstrip(b"\0").lower() for tag, o, e in header if tag == b"MAST"]
+    table, = (subs for _, _, kind, subs in _save_records(data) if kind == b"KEYS")
+    if len(table) < 6 or [tag for tag, _, _ in table[:6]] != [b"TYPE", b"ID__"] * 3:
+        raise ValueError("Missing hotkey bindings")
+    for i, (kind, form) in enumerate(((0, 0x25231), (0, 0x19171), (1, 0x47adf))):
+        (_, start, end), (_, offset, stop) = table[2*i:2*i+2]
+        expected = struct.pack("<BII", 3, form, masters.index(b"oblivion.esm"))
+        if data[start+8:end] != struct.pack("<I", kind) or data[offset+8:stop] != expected:
+            raise ValueError(f"Wrong quick key {i + 1}")
+
+
+def inspect_hotkeys(folder: Path, profile: str) -> dict:
+    save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
+    check_hotkey_save(load_save(save), save.read_bytes(), (folder / "process.log").read_text(errors="replace"))
+    crop = _screen_crop(folder, profile)
+    results = _check_modal_pause(crop, "question")
+    width, height, _ = PROFILES[profile]
+    right = width / min(width / 1280, height / 960)
+    title = (right - 430, 230, right - 130, 295)
+    weapon, spell = (312, 854, 393, 931), (404, 854, 481, 931)
+    for a, b, box in (("wheel", "bound", title), ("rewheel", "choice", title), ("choice", "magicchoice", title),
+                      ("blade", "ranged", weapon), ("blade2", "bow2", weapon), ("hud", "spell", spell)):
+        delta = _difference(crop(a, box), crop(b, box))
+        if delta < 7:
+            raise ValueError(f"Expected a different hotkey on {b} ({delta:.2f})")
+        results[b] = round(delta, 2)
+    for a, b, box in (("spell", "loaded", spell), ("blade", "blade2", weapon), ("hud", "bow2", weapon)):
+        delta = _difference(crop(a, box), crop(b, box))
+        if delta > 5:
+            raise ValueError(f"HUD hotkey changed from {a} to {b} ({delta:.2f})")
+    # Only the coated bow has the green drop to the left of the
+    # ammunition counter. The dagger and uncoated bow are controls.
+    for page in ("ranged", "hud", "loaded", "blade2", "bow2"):
+        badge = crop(page, (315, 891, 347, 930))
+        colors = badge.getcolors(badge.width * badge.height)
+        green = sum(n for n, (r, g, b) in colors if g > 112 and g > 1.3 * r and g > 1.5 * b)
+        if (green >= 20) != (page in ("hud", "loaded", "bow2")):
+            raise ValueError(f"Unexpected poison badge on {page} ({green} pixels)")
+        results["poison_" + page] = green
+    return results
+
+
 def inspect_items(folder: Path, profile: str) -> dict:
     crop = _screen_crop(folder, profile)
 
@@ -3762,7 +3885,7 @@ def main() -> int:
     parser.add_argument("--save-actions", action="store_true",
                         help="Create, overwrite, delete and reload saves in a separate disposable profile")
     parser.add_argument("--item-actions", action="store_true",
-                        help="Read a book, use maintenance tools, check quest items and try Spell Tomes when loaded")
+                        help="Check books, maintenance, hotkeys, poison, quest items and Spell Tomes when loaded")
     parser.add_argument("--magic-actions", action="store_true",
                         help="Check powers, apparel, potions, food, scrolls, ingredients and timed effects across quickload")
     parser.add_argument("--service-actions", action="store_true",
@@ -3829,6 +3952,8 @@ def main() -> int:
             if args.item_actions:
                 print(f"Running {name} inventory reading and maintenance", flush=True)
                 visit("items", build_item_scenario(name), inspect_items)
+                print(f"Running {name} bow poison and mixed controller and keyboard hotkeys", flush=True)
+                visit("hotkeys", build_hotkey_scenario(name), inspect_hotkeys)
                 print(f"Running {name} protected quest items and a scripted equip message", flush=True)
                 visit("quest-items", build_quest_item_scenario(name), inspect_quest_items)
                 if (index := tome_index(plugins)) is not None:
