@@ -1792,7 +1792,10 @@ def build_vampire_scenario(profile: str) -> dict:
     key("Home")
     key("Return")
     actions.append(_require_log(r"Native vampire feeding: group="))
-    capture("feeding", settle=.75, changed_from="choice")
+    # A second press while the bite is playing should not reopen the
+    # interaction menu or count as another meal.
+    key("space", .25)
+    capture("feeding", settle=.45, changed_from="choice")
     actions.append(_require_log(r"removespell .*spell=content:oblivion\.esm:03bed9(?s:.*?)ObScript: messagebox "))
     capture("fed", changed_from="choice")
     key("Return")
@@ -3642,6 +3645,8 @@ def inspect_vampire(folder: Path, profile: str) -> dict:
     if "menu=containermenu " not in visits[1] or "menu=containermenu " in visits[2]:
         raise ValueError("Only the sneaking approach should open the actor's inventory")
     group, = re.findall(r"Native vampire feeding: group=(\w+)", visits[2])
+    if "Native vampire approach: marker=content:oblivion.esm:01c76a " not in visits[2]:
+        raise ValueError("Expected to approach the occupied side of the bed")
     if (group != "vampirefeedbedright" or f'animation playing: ref="Player" group={group} ' not in visits[2]
             or visits[2].index("Native vampire feeding:") > visits[2].find("ObScript: messagebox ")):
         raise ValueError("Expected the occupied bed's feeding animation before the quest responds")

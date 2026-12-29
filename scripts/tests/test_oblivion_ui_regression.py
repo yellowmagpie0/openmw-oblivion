@@ -33,7 +33,8 @@ class OblivionUiReplayTest(unittest.TestCase):
         for profile in ui.PROFILES:
             data = ui.build_vampire_scenario(profile)
             keys = [a["value"] for a in data["actions"] if a["type"] == "key"]
-            self.assertEqual(keys.count("space"), 2)
+            self.assertEqual(keys.count("space"), 3)
+            self.assertIn("Home Return space Return F5 F9", " ".join(keys))
             self.assertEqual(keys.count("Control_L"), 2)
             images = [a["name"] for a in data["actions"] if a["type"] == "screenshot"]
             self.assertEqual(images, [name + ".png" for name in (
