@@ -10189,6 +10189,10 @@ namespace MWMechanics
             ? ESM4::PackagePhase::Select
             : ESM4::PackagePhase::Resolve);
         riderState.mNeedsSelection = riderState.mState.mPackage.isNull();
+        // The mounted view and forward input start along the horse's
+        // heading, even when the player approached from the side.
+        if (rider == mWorld.getPlayerPtr())
+            mWorld.rotateObject(rider, osg::Vec3f(0.f, 0.f, horse.getRefData().getPosition().rot[2]));
         stopMovement(rider);
         logEvent("horse-mount", riderState, "horse=" + horseKey.serialize());
         logEvent("horse-rider", horseState, "rider=" + riderKey.serialize());
