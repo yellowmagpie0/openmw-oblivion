@@ -73,8 +73,11 @@ TEST(GameSession, MenuAssetsFollowLoadedContent)
     for (const auto mode : { MWGui::GM_Race, MWGui::GM_Birth, MWGui::GM_Class, MWGui::GM_ClassPick,
              MWGui::GM_ClassCreate, MWGui::GM_ClassGenerate, MWGui::GM_Review })
         EXPECT_TRUE(assets->mPauseOverChoice(mode, 2));
-    EXPECT_TRUE(assets->mPauseOverChoice(MWGui::GM_SpellBuying, 1));
-    EXPECT_FALSE(assets->mPauseOverChoice(MWGui::GM_SpellBuying, 2));
+    for (const auto mode : { MWGui::GM_SpellBuying, MWGui::GM_Container })
+    {
+        EXPECT_TRUE(assets->mPauseOverChoice(mode, 1));
+        EXPECT_FALSE(assets->mPauseOverChoice(mode, 2));
+    }
     EXPECT_FALSE(assets->mPauseOverChoice(MWGui::GM_Class, 1));
     for (const auto mode : { MWGui::GM_Inventory, MWGui::GM_Journal })
     {

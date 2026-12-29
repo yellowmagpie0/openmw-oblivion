@@ -45,7 +45,9 @@ namespace Oblivion::Ui
 
     constexpr bool pauseOverChoice(MWGui::GuiMode mode, std::size_t buttons)
     {
-        if (mode == MWGui::GM_SpellBuying)
+        // A rejected placement leaves both inventory lists and the
+        // warning in place while the player opens Pause.
+        if (mode == MWGui::GM_SpellBuying || mode == MWGui::GM_Container)
             return buttons == 1;
         // The player book stays open under the waypoint question,
         // including the three-way Move, Leave and Remove prompt.
