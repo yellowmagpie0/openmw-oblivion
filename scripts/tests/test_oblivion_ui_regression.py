@@ -18,7 +18,16 @@ class OblivionUiReplayTest(unittest.TestCase):
             ui.oblivion_compat.validate_scenario_manifest(run)
             actions = run["actions"]
             frames = {a["name"]: a for a in actions if a["type"] == "screenshot"}
-            self.assertEqual(frames["expired.png"]["wait_for_change"]["from"], "reading.png")
+            # The last capture is a deadline. Waiting for disappearance
+            # there would also accept the wrong ten-second timeout.
+            self.assertNotIn("wait_for_change", frames["expired.png"])
+            for name in ("choices.png", "reading.png", "expired.png"):
+                delay = actions[actions.index(frames[name]) - 1]["seconds"]
+                if name == "expired.png":
+                    self.assertGreaterEqual(delay, 3)
+                    self.assertLess(delay, 5)
+                else:
+                    self.assertLess(delay, 1)
             self.assertEqual(frames["paused-expired.png"]["wait_for_change"]["from"], "expired.png")
             events = [a.get("value", a.get("name")) for a in actions if a["type"] in ("key", "screenshot")]
             self.assertEqual(events[events.index("resumed-expired.png") + 1:],

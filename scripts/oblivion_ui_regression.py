@@ -1728,14 +1728,11 @@ def build_arrest_scenario(profile: str) -> dict:
     actions.append(_require_log(r"message text=Current Bounty: 250 buttons=0"))
     capture("accused", "dialogmenu", settle=.5)
     actions.append(_require_log(r"Native dialogue options ready: topics=3 services=0"))
-    capture("choices")
-    capture("reading", settle=4)
-    # Crime's result script requests ten seconds for the bounty.
-    # Wait for the text to leave while the choices are still open.
-    width, height, _ = PROFILES[profile]
-    left = -width / 2 / min(width / 1280, height / 960)
-    x1, y1, x2, y2 = BOUNTY_LABEL
-    capture("expired", settle=4, changed_from="reading", region=(left + x1, y1, left + x2, y2))
+    capture("choices", settle=.4)
+    capture("reading", settle=.65)
+    # The original clears the bounty about three seconds into the
+    # choices, even with the trailing 10 in the result script.
+    capture("expired", settle=3.5)
     pause("expired")
     key("Home")
     key("Return")
