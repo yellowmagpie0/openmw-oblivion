@@ -399,8 +399,6 @@ namespace MWWorld
             teleportOblivionParty(mWorld, oblivionGateLandingCell(mWorld, *marker), door->mDoor.destPos);
         // A penalty dialog pauses the world and would block the transfer
         // above if opened while the player was still inside the cell.
-        for (const auto& [skill, loss] : travel->mSkillLosses)
-            if (loss)
-                Oblivion::notifyPrisonPenalty(mStore, skill, loss);
+        Oblivion::notifyPrisonPenalties(mStore, travel->mSkillLosses);
     }
 }

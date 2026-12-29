@@ -3,6 +3,8 @@
 
 #include <components/vfs/pathutil.hpp>
 
+#include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -41,7 +43,7 @@ namespace Oblivion
     enum class SleepingActorChoice { Feed, Activate, Cancel };
     SleepingActorChoice chooseSleepingActorAction(const MWWorld::ESMStore& store, bool sneak);
     bool confirmPrisonSentence(const MWWorld::ESMStore& store, int hours);
-    void notifyPrisonPenalty(const MWWorld::ESMStore& store, unsigned skill, int amount);
+    void notifyPrisonPenalties(const MWWorld::ESMStore& store, const std::map<std::uint8_t, int>& losses);
     void notifyQuest(MWWorld::World& world, const ESM4::Quest& quest,
         const ESM4::RuntimeQuestJournalStage& update, bool first, bool finished);
     void connectWindows(MWWorld::World& world, MWGui::WindowManager& windows);

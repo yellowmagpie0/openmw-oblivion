@@ -373,13 +373,14 @@ namespace Oblivion
         return windows->readPressedButton() == 0;
     }
 
-    void notifyPrisonPenalty(const MWWorld::ESMStore& store, unsigned skill, int amount)
+    void notifyPrisonPenalties(const MWWorld::ESMStore& store, const std::map<std::uint8_t, int>& losses)
     {
+        if (losses.empty())
+            return;
         auto* manager = MWBase::Environment::get().getWindowManagerOrNull();
         auto* windows = dynamic_cast<MWGui::WindowManager*>(manager);
         if (!windows)
             return;
-        const auto name = Ui::skillLabel(store, skill);
         MWGui::GameNotification notice;
         notice.mKind = MWGui::GameNotification::Kind::Message;
         // The stock master supplies the skill and verb in the Alchemy
@@ -389,12 +390,23 @@ namespace Oblivion
         const auto noun = words.hint(0xc853f, "Skill");
         const auto decrease = words.hint(0xc7595, "Decrease");
         const auto by = words.hint(0x552c8, "By");
-        if (!your.empty() && !noun.empty() && !decrease.empty() && !by.empty())
-            notice.mText = std::format("{} {} {} {}d {} {}.", your, name, Misc::StringUtils::lowerCase(noun),
-                Misc::StringUtils::lowerCase(decrease), Misc::StringUtils::lowerCase(by), amount);
-        else
-            notice.mText = std::format("{} -{}", name, amount);
-        windows->queueGameNotification(std::move(notice));
+        // Release shows one acknowledgement, with the total lost for
+        // each affected skill on its own line in actor-value order.
+        for (const auto& [skill, amount] : losses)
+        {
+            if (!amount)
+                continue;
+            if (!notice.mText.empty())
+                notice.mText += '\n';
+            const auto name = Ui::skillLabel(store, skill);
+            if (!your.empty() && !noun.empty() && !decrease.empty() && !by.empty())
+                notice.mText += std::format("{} {} {} {}d {} {}.", your, name, Misc::StringUtils::lowerCase(noun),
+                    Misc::StringUtils::lowerCase(decrease), Misc::StringUtils::lowerCase(by), amount);
+            else
+                notice.mText += std::format("{} -{}", name, amount);
+        }
+        if (!notice.mText.empty())
+            windows->queueGameNotification(std::move(notice));
     }
 
     SleepingActorChoice chooseSleepingActorAction(const MWWorld::ESMStore& store, bool sneak)
