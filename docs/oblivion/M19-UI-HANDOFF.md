@@ -174,9 +174,10 @@ sizes. The pc61 sanitizer build passed 3,574 component and 2,603
 engine tests. On pc63 the regular suites passed all 3,578 component
 and 2,612 engine tests including the repaired player fixture. All five
 Morrowind recordings passed. Follow the pc63 sanitizer and UI runs.
-Recheck scripted drinks after integration, especially the Night-Eye
-view, HUD clocks and matching drain rows after a fresh load. The
-original allowed an extra dose in one mixed-drink sequence.
+Recheck scripted drinks after integration. The installed shader packages
+supply the Night-Eye tint. Verify the HUD positions across consecutive
+frames and the pending dose count after reopening inventory. The
+original counts the remaining effects of four Meads as three slots.
 
 `escape888` passed all 67 segments from New and the 172-action Continue
 check in a fresh process. It includes both patrol adjustments, the
@@ -186,9 +187,9 @@ the log check. `outside1225` passed the updated 182-action Continue
 check using a copy of that exterior save. On pc61 `escape1221`
 passed the whole first process. Its older Continue driver opened Pause
 at the travel question. `outside1271` passed the new 182-action route
-on a copy of that save. Follow `escape1257` with the ambush fix and
-the updated Continue driver. Repeat the stock and add-on sweeps with
-the new magic scenarios and verify the saved modifiers after expiry.
+on a copy of that save. `escape1257` got past the ambush but circled
+an upper tunnel waypoint. Follow `escape1358` with shorter strides and
+the updated Continue driver. Repeat both menu sweeps after integration.
 
 The merchant probes in the archive cover package transitions, visitor
 access on older saves and Mercantile ranks 25, 50, 75 and 100. The

@@ -4,6 +4,46 @@ The [current handoff](M19-UI-HANDOFF.md) tracks outstanding acceptance
 work. These checks were collected across several builds. Reuse a result
 only for the behavior, executable and input state it exercised.
 
+## Night-Eye, potion limits and upper tunnel alignment
+
+* The original `native1299` limit discrepancy below has a separate
+  instruction check. `probe1350.py` verified the 1.2.0416 executable
+  (SHA-256 `a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`)
+  and ran the original count at 0x6623D0 including the skill and
+  limit routines. Boundary inputs were the player's Alchemy value,
+  list heads, item types, installed EFIT counts and the five installed
+  potion limits. The consumer at 0x666615 rejects a count at or above
+  the limit. `slots1351.tsv` covered five skill ranks, 45 surviving
+  effect combinations and seven pending batches. `cmp1355` matched
+  all 1,575 allow/block decisions and the counts below the limit.
+  `cmp1354` passed all 21 focused component tests. These cases isolate
+  the counting rule from the inventory and script callbacks.
+* While inventory stays open, the original counts each new dose
+  and excludes its source from the list of surviving effects. Once
+  play resumes, eight drains from four Meads fill three slots because
+  each Mead has three effects. Four health bonuses from single-effect
+  potions still fill four slots.
+* In `r1332` and `r1333` the saved quest choice, item counts, modifiers
+  and timers passed reinspection. The original screenshot checks failed
+  during the last frames of Cure for Vampirism. `797c9f6c6c` waits for
+  the four surviving clocks on the post-load HUD.
+* `readnight1323` read the same Night-Eye color from all 19 installed
+  shader packages. The private builds used disposable copies of the
+  Fort Irony and prison saves. `r1330` and `r1331` had ambient light
+  without the blue tint. `r1336` and `r1337` tinted the world but left
+  the fort too dark. In `r1337` the Active Effects page showed
+  Willpower, Intelligence, Agility and Night-Eye in the order of
+  `native1299/immediatewine`. The HUD showed four, three, one and zero
+  clocks in turn. The final save had no timed magic and zero modifiers
+  for the three attributes and Night-Eye. Across earlier frames the
+  eye icon sometimes shifted slots. In `r1347` the same fort view had
+  visible masonry, a blue world and untinted status icons. Drinking
+  the remaining wine and reopening Magic worked.
+* `escape1257` reached the upper tunnel but kept running while turning
+  around waypoint five. The revised driver in `6b77c5786e` stops to turn
+  and takes shorter steps on approach. The original targets, radii and
+  exit checks are unchanged. All 32 course tests passed.
+
 ## Scripted drinks, quest pickups and the vampire cure
 
 * On pc61, `replay1180` passed 33 scenarios and 7,515 actions.
@@ -27,8 +67,8 @@ only for the behavior, executable and input state it exercised.
   non-vampire characters could use it. In one inventory visit, a fifth
   Mead or fifth health potion triggered the limit dialog. After closing
   and reopening inventory, the original allowed an extra drink after
-  four Meads but blocked it after four health potions. The current limit
-  counts all active applications and does not reproduce that exception.
+  four Meads but blocked it after four health potions. The earlier build
+  counted applications and missed that difference.
 * The remaining checks used private development builds and staged
   characters. `r1300` left three cures untouched. `r1302` consumed one
   and saved a controller with 0.60 s left. A fresh process in `r1305`
