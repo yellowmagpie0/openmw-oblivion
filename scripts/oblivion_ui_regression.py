@@ -3260,8 +3260,17 @@ def inspect_staff(folder: Path, profile: str) -> dict:
     effects = _difference(crop("low", description), crop("high", description))
     if charge < 3 or effects > 5:
         raise ValueError(f"Unexpected staff tooltip change (charge {charge:.2f}, effects {effects:.2f})")
+    # The workbench is centered. Focusing the staff should show its
+    # popup while keeping the selected row's charge readable even at 4:3.
+    def on_focus(box):
+        return _difference(crop("soul", box, True), crop("selected", box, True))
+
+    column = on_focus((140, 304, 284, 361))
+    popup = on_focus((268, 252, 611, 554))
+    if column > 3 or popup < 15:
+        raise ValueError(f"Obscured recharge value or missing popup (column {column:.2f}, popup {popup:.2f})")
     return {"notice": notice, "charge": round(charge, 2), "effects": round(effects, 2),
-            "pause": _check_modal_pause(crop, "selected")}
+            "column": round(column, 2), "popup": round(popup, 2), "pause": _check_modal_pause(crop, "selected")}
 
 
 def check_magic_save(state: dict) -> None:
