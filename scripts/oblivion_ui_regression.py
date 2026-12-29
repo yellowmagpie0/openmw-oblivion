@@ -3742,16 +3742,32 @@ def _breath_fill(image):
     return sum(bar(x) for x in range(image.width))
 
 
+def _check_lock_mechanism(crop):
+    # The dark keeper covers the bright end of the sliding bolt.
+    # Sample the interiors on either side of the fixed brass edge.
+    def brightness(x):
+        area = crop("lock", (x, 467, x + 24, 548), True).convert("L")
+        return sum(count * gray for count, gray in area.getcolors()) / (area.width * area.height)
+
+    contrast = brightness(240) - brightness(316)
+    if contrast < 15:
+        raise ValueError(f"The bolt covers the lock's keeper ({contrast:.1f})")
+    results = {"keeper": round(contrast, 2)}
+    # Follow the tip inside the slot and the longer Skeleton Key handle.
+    for name, region in (("moved", (-101, 503, 59, 551)), ("skeleton", (-552, 486, -358, 535))):
+        delta = _difference(crop("lock", region, True), crop(name, region, True))
+        if delta < 2:
+            raise ValueError(f"Missing pick change at {name}")
+        results[name] = round(delta, 2)
+    return results
+
+
 def inspect_exploration(folder: Path, profile: str) -> dict:
     save, = (folder / "userdata/saves").glob("*/Quicksave.omwsave")
     check_exploration_save(load_save(save))
     crop = _screen_crop(folder, profile)
     results = _check_modal_pause(crop, "lock")
-    for name, region in (("moved", (-100, 540, 69, 605)), ("skeleton", (-552, 525, -358, 603))):
-        delta = _difference(crop("lock", region, True), crop(name, region, True))
-        if delta < 2:
-            raise ValueError(f"Missing pick change at {name}")
-        results[name] = round(delta, 2)
+    results.update(_check_lock_mechanism(crop))
 
     swim, dive, air = (_breath_fill(crop(frame, (-135, 84, 135, 108), True)) for frame in ("swim", "dive", "air"))
     if not swim > dive > 40 or air > 12:

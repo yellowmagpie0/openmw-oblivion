@@ -435,6 +435,27 @@ class OblivionUiReplayTest(unittest.TestCase):
             self.assertLess(outdoor["y"], click["y"])
             self.assertTrue(any("Grateful" in a.get("pattern", "") for a in stable))
 
+    def test_lock_requires_the_keeper_in_front_and_both_picks_in_the_slot(self):
+        bolt, keeper = 125, 85
+
+        def crop(name, region, centered):
+            self.assertTrue(centered)
+            if region[0] < 0:
+                return name
+            gray = bolt if region[0] == 240 else keeper
+            area = mock.Mock(width=10, height=2)
+            area.getcolors.return_value = [(20, gray)]
+            return mock.Mock(convert=mock.Mock(return_value=area))
+
+        with mock.patch.object(ui, "_difference", side_effect=[6, 8]):
+            self.assertEqual(ui._check_lock_mechanism(crop), {"keeper": 40, "moved": 6, "skeleton": 8})
+        for changes in ([0], [6, 0]):
+            with mock.patch.object(ui, "_difference", side_effect=changes), self.assertRaisesRegex(ValueError, "pick"):
+                ui._check_lock_mechanism(crop)
+        keeper = 168
+        with self.assertRaisesRegex(ValueError, "keeper"):
+            ui._check_lock_mechanism(crop)
+
     def test_exploration_checks_real_lock_attempts_and_waits_for_breath(self):
         for profile in ui.PROFILES:
             actions = ui.build_exploration_scenario(profile)["actions"]
