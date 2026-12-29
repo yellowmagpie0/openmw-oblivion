@@ -2,6 +2,8 @@
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/ui/characterdata.hpp>
 #include <games/oblivion/ui/playerstatistics.hpp>
+#include <games/oblivion/ui/windows.hpp>
+#include <apps/openmw/mwgui/consolerules.hpp>
 #include "apps/openmw/mwlua/luamanagerimp.hpp"
 #include "oblivionworldfixture.hpp"
 
@@ -118,6 +120,27 @@ namespace
                 MWWorld::resolveOblivionPlayerDynamicBaseSettings(store));
         }
     };
+}
+
+TEST(OblivionConsole, ModPCSkillAdvancesThePlayersMajorSkillThroughTheScriptHost)
+{
+    TrainingFixture fixture(true);
+    auto& world = fixture.mWorld;
+    const auto player = world.getPlayerPtr();
+    auto& stats = player.getClass().getNpcStats(player);
+    const auto& skill = stats.getSkill(ESM::RefId(ESM::Skill::Mercantile));
+    const auto run = Oblivion::consoleRules().mExecute;
+    stats.setLevelProgress(7);
+    for (const auto* invalid : { "player.modpcskill mercantile 1", "modpcskill luck 1", "modpcskill mercantile -1",
+             "modpcskill mercantile", "modpcskill mercantile 1x", "modpcskill mercantile 3 extra" })
+        EXPECT_THROW(run(invalid, player), std::runtime_error) << invalid;
+    EXPECT_EQ(run("ModPCSkill Mercantile 0", {}), "");
+    EXPECT_EQ(skill.getBase(), 98);
+    EXPECT_EQ(stats.getLevelProgress(), 7);
+    EXPECT_EQ(run("modpcskill mercantile 2", player), "");
+    EXPECT_EQ(skill.getBase(), 100);
+    EXPECT_EQ(MWMechanics::combatService(world)->getPlayerBaseValue(29), 100);
+    EXPECT_EQ(stats.getLevelProgress(), 9);
 }
 
 TEST(OblivionSkillTraining, QuestRewardPublishesNativeSkillAndSavedAdvancementForMajorAndMinor)
