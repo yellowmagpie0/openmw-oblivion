@@ -109,7 +109,11 @@ to the installed Data directory for archive-backed component tests.
   `--item-actions` to check long apparel names, read a carried book,
   open repair and recharge, and verify Pause and return to inventory.
   With `--dlc-list` and Spell Tomes installed, it also declines a spell,
-  learns it on the second attempt and checks the book after reload. Add
+  learns it on the second attempt and checks the book after reload.
+  Use `--magic-actions` to grant two powers and the Warrior ability to
+  the prison character through the console. The replay casts both,
+  quickloads with all seven effects live, opens the source popups,
+  and waits for each set of HUD icons to disappear. Add
   `--service-actions` to visit Rasheda, trade a full stack, open repairs,
   train and check the shop after quickload. This uses the console for
   time, gold and travel in a separate copy of the prison save. Movement,

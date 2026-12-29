@@ -52,6 +52,43 @@ class OblivionUiReplayTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             ui.check_merchant_save(log, state)
 
+    def test_power_replay_uses_two_casts_and_waits_for_their_separate_expiries(self):
+        for profile in ui.PROFILES:
+            actions = ui.build_magic_scenario(profile)["actions"]
+            self.assertEqual([a["value"] for a in actions if a["type"] == "type"],
+                             ["player.addspell 3beda", "player.addspell 47ae7", "player.addspell 22a6e"])
+            self.assertEqual([a.get("value") for a in actions if a.get("value") in ("c", "F5", "F9")],
+                             ["c", "c", "F5", "F9"])
+            after = actions[next(i for i, a in enumerate(actions) if a.get("value") == "F9") + 1:]
+            self.assertEqual([a["name"] for a in after if a["type"] == "screenshot"],
+                             [s + ".png" for s in ("restored", "stacked", "strength", "detect", "five",
+                                                   "remaining", "expired", "birthsign")])
+            for count in (24, 14):
+                wait, = (a for a in after if f"images={count} " in a.get("pattern", ""))
+                self.assertTrue(wait["after_start"])
+
+    def test_power_save_requires_the_actual_applications_and_their_owners(self):
+        base = "content:oblivion.esm:"
+        sight, power = base + "03beda", base + "047ae7"
+
+        def effect(spell, code, value, duration, magnitude):
+            return {"source": spell, "code": int.from_bytes(code, "little"), "actor_value": value,
+                    "elapsed": 5, "duration": duration, "magnitude": magnitude}
+
+        effects = [effect(sight, b"NEYE", 41, 30, 1), effect(sight, b"DTCT", 58, 30, 100)]
+        effects += [effect(power, b"FOAT", av, 60, 50) for av in (3, 0, 4, 5)] + [effect(power, b"FOHE", 8, 60, 25)]
+        ability = {"spell": base + "022a6e", "effects": [[0, 0, 0, 10], [1, 0, 5, 10]]}
+        player = {"actor": "dynamic:player:0000000000000001", "timed_magic": effects,
+                  "passive_abilities": [ability], "used_powers": [{"spell": power}]}
+        ui.check_magic_save({"native_actor_values": [player]})
+        for change in ({"actor": "other"}, {"passive_abilities": []}, {"used_powers": []},
+                       {"timed_magic": effects[:-1]}, {"timed_magic": [*effects, effects[-1]]},
+                       {"timed_magic": [dict(effects[0], elapsed=30), *effects[1:]]},
+                       {"timed_magic": [*effects[:-1], dict(effects[-1], magnitude=60)]},
+                       {"timed_magic": [dict(effects[0], source=power), *effects[1:]]}):
+            with self.assertRaises(ValueError):
+                ui.check_magic_save({"native_actor_values": [{**player, **change}]})
+
     def test_tomes_use_the_active_slot_and_the_normal_learning_prompt(self):
         self.assertIsNone(ui.tome_index([]))
         self.assertIsNone(ui.tome_index(["Knights.esp"]))

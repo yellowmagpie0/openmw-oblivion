@@ -668,6 +668,67 @@ def tome_index(plugins: list[str]) -> int | None:
     return next((i for i, name in enumerate(plugins, 1) if name.casefold() == "dlcspelltomes.esp"), None)
 
 
+def build_magic_scenario(profile: str) -> dict:
+    """Stack a birthsign, a lesser power and a greater power. Reload while both timers run."""
+    run, key, capture, _ = _inventory_session(profile, "magic")
+    run["timeout_seconds"] = 900
+    actions = run["actions"]
+    _supply_items(run, key, ["player.addspell " + spell for spell in ("3beda", "47ae7", "22a6e")])
+
+    def timers(name, count, *, fresh=False):
+        # In the prison with empty hands the stock HUD has 14 images.
+        # Each timed effect adds an icon and a clock. Use this only for
+        # synchronization. Check the icons themselves in inspect_magic.
+        images = 14 + count * 2
+        actions.append(_require_log(rf"TES4 UI text check: menu=hudmainmenu labels=\d+ images={images} ", fresh=fresh))
+        capture(name)
+
+    key("F3")
+    key("Home")
+    # Miriel's other powers are Eye of Fear and Eye of Night.
+    for _ in range(3):
+        key("Down")
+    capture("hunter", "magicmenu")
+    key("Return")
+    key("Tab")
+    key("c")
+    timers("sight", 2)
+    key("F3")
+    key("Home")
+    capture("adrenaline", "magicmenu")
+    key("Return")
+    key("Tab")
+    key("c")
+    timers("seven", 7)
+    key("F5")
+    actions.extend([_require_log("'Quicksave' is saved"), {"type": "sleep", "seconds": 1.5},
+                    {"type": "key", "value": "F9"}, _require_log(HUD, fresh=True)])
+    actions.append(_require_log(r"Loading saved game 'Quicksave'(?s:.*?)TES4 UI text check: "
+                                r"menu=hudmainmenu labels=\d+ images=28 "))
+    # The HUD is laid out while the loading screen is still above it.
+    # Allow the transition to finish before sampling the world view.
+    capture("restored", settle=5)
+    key("F3")
+    key("Left")
+    key("Home")
+    capture("stacked", "magicmenu")
+    key("Down")
+    capture("strength")
+    key("End")
+    capture("detect")
+    key("Tab")
+    timers("five", 5, fresh=True)
+    key("F3")
+    key("Home")
+    capture("remaining", "magicmenu")
+    key("Tab")
+    timers("expired", 0, fresh=True)
+    key("F3")
+    key("Home")
+    capture("birthsign", "magicmenu")
+    return run
+
+
 def build_tome_scenario(profile: str, index: int) -> dict:
     """Decline and then learn Decaying Taint, read Quarra's Aura and reload."""
     run, key, capture, _ = _inventory_session(profile, "tomes")
@@ -1636,6 +1697,57 @@ def inspect_items(folder: Path, profile: str) -> dict:
     return results
 
 
+def check_magic_save(state: dict) -> None:
+    actor, = (v for v in state["native_actor_values"] if v["actor"].startswith("dynamic:player:"))
+    base = "content:oblivion.esm:"
+    warrior = [a for a in actor["passive_abilities"] if a["spell"] == base + "022a6e"]
+    if len(warrior) != 1 or [(m[2], m[3]) for m in warrior[0]["effects"]] != [(0, 10), (5, 10)]:
+        raise ValueError("Missing the Warrior birthsign bonuses to Strength and Endurance")
+    if not any(a["spell"] == base + "047ae7" for a in actor["used_powers"]):
+        raise ValueError("Missing the use of Adrenaline Rush")
+    actual = [(m["source"], m["code"], m["actor_value"], m["duration"], m["magnitude"])
+              for m in actor["timed_magic"]
+              if 0 <= m["elapsed"] < m["duration"]]
+    expected = [(base + "03beda", b"NEYE", 41, 30, 1), (base + "03beda", b"DTCT", 58, 30, 100)]
+    expected.extend((base + "047ae7", b"FOAT", av, 60, 50) for av in (3, 0, 4, 5))
+    expected.append((base + "047ae7", b"FOHE", 8, 60, 25))
+    if actual != [(source, int.from_bytes(code, "little"), av, duration, magnitude)
+                  for source, code, av, duration, magnitude in expected]:
+        raise ValueError(f"Unexpected saved effects for Hunter's Sight and Adrenaline Rush {actual}")
+
+
+def inspect_magic(folder: Path, profile: str) -> dict:
+    path, = (folder / "user/saves").glob("*/Quicksave.omwsave")
+    check_magic_save(load_save(path))
+    width, height, _ = PROFILES[profile]
+    right = width / min(width / 1280, height / 960)
+    crop = _screen_crop(folder, profile)
+    results = {}
+    for name, count in (("sight", 2), ("seven", 7), ("restored", 7), ("five", 5), ("expired", 0)):
+        # The XML places the 63-unit icons 75 units apart. Their colored
+        # centers stand out against the gray prison, even in Night-Eye.
+        coverage = []
+        for i in range(8):
+            x = right - 95 - 75 * i
+            patch = crop(name, (x - 18, 72, x + 18, 108))
+            pixels = patch.load()
+            colored = sum(max(pixels[u, v]) - min(pixels[u, v]) > 80
+                          for u in range(patch.width) for v in range(patch.height))
+            coverage.append(round(colored / (patch.width * patch.height), 3))
+        if any((fraction > .08) != (i < count) for i, fraction in enumerate(coverage)):
+            raise ValueError(f"Expected {count} HUD icons in {name}, measured {coverage}")
+        results[name] = coverage
+    # Two contributions to Endurance, then one after the temporary
+    # bonus expires. Also check the cleared rows and keyboard focus.
+    for key, start, end, box in (("source", "remaining", "birthsign", (760, 320, 1070, 360)),
+                                 ("list", "remaining", "birthsign", (85, 410, 515, 580)),
+                                 ("focus", "stacked", "strength", (96, 231, 645, 317))):
+        results[key] = round(_difference(crop(start, box), crop(end, box)), 2)
+        if results[key] < 4:
+            raise ValueError(f"Missing Active Effects {key} change between {start} and {end}")
+    return results
+
+
 def check_tome_save(log: str, state: dict) -> None:
     plugin = "content:dlcspelltomes.esp:"
     spell = plugin + "00120b"
@@ -2246,6 +2358,8 @@ def main() -> int:
                         help="Create, overwrite, delete and reload saves in a separate disposable profile")
     parser.add_argument("--item-actions", action="store_true",
                         help="Read a book, use maintenance tools and check Spell Tomes when loaded")
+    parser.add_argument("--magic-actions", action="store_true",
+                        help="Cast powers, check stacked bonuses and watch HUD clocks expire across quickload")
     parser.add_argument("--service-actions", action="store_true",
                         help="Visit Fire and Steel to barter, inspect repair services and train through dialogue")
     parser.add_argument("--character-editor", action="store_true",
@@ -2307,6 +2421,9 @@ def main() -> int:
                 if (index := tome_index(plugins)) is not None:
                     print(f"Running {name} spell tome dialogue and reload", flush=True)
                     visit("tomes", build_tome_scenario(name, index), inspect_tomes)
+            if args.magic_actions:
+                print(f"Running {name} powers and timed effects", flush=True)
+                visit("powers", build_magic_scenario(name), inspect_magic)
             if args.service_actions:
                 print(f"Running {name} merchant and training dialogue", flush=True)
                 visit("services", build_service_scenario(name), inspect_services)
