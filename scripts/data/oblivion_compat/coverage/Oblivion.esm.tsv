@@ -120,6 +120,26 @@ content:oblivion.esm:02466e	Charactergen	playable	Opening build decisions and pr
 content:oblivion.esm:025032	MGExpulsion02	playable	Second Mages suspension	unknown			Second reinstatement cost, next offense and access	D3
 content:oblivion.esm:0251e5	Dark01KnifePost	helper	Two post-recruitment responses, no stages	unknown			Dialogue after alternate recruitment	D6
 content:oblivion.esm:0251e6	Dark00GeneralNPC	helper	Shared Brotherhood NPC pool, 94 INFO no stages	unknown			Response to targets and purge	D6
+content:oblivion.esm:02521a	Disease	helper	Four disease-specific greetings, no stages	unknown			Illness, cure and disposition	E7
+content:oblivion.esm:02529d	Dark03AccidentsPost	helper	Post-contract topic container with no local INFO	unknown			Check surviving Gromm dialogue linkage	D6
+content:oblivion.esm:0253b9	Dark05Assassinated	playable	François staged death and rescue	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#vicentes-contracts	Revived and escorted, Eliminator and well key	Failure 110, witness and escort losses	D6
+content:oblivion.esm:0253ba	Dark05AssassinatedFIN	playable	Vicente offer and Ocheeva handoff	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#the-assassinated-man	Decline and next contract checked	Accept vampirism and follow symptoms	D6
+content:oblivion.esm:0253bb	Dark06Wanderer	playable	Faelian assassination	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#ocheevas-first-two-contracts	Private kill without skooma trade, Shadowhunt and 50 gold	Public kill and no bonus	D6
+content:oblivion.esm:0253bc	Dark06WandererFIN	playable	Poison contract handoff	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#the-lonely-wanderer	Next assignment accepted with poison	Delay poison collection	D6
+content:oblivion.esm:0253bd	Dark07Medicine	playable	Roderick poisoning	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#bad-medicine	Bonus on unseen escape, detected regular reward in December replay	Check later Roderick state on unseen route	D6
+content:oblivion.esm:0253be	Dark07MedicineFIN	playable	Manor invitation journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#bad-medicine	Whodunit accepted after report	Handoff after unusual target death	D6
+content:oblivion.esm:0253bf	Dark08Whodunit	playable	Summitmist murder party	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#whodunit	Five private encounters, five skill gains	Witness or induce guest kills, bonus lost	D6
+content:oblivion.esm:0253c0	Dark08WhodunitFIN	playable	Retirement assignment journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#whodunit	Rose received and contract reloaded	Check after lost blessing	D6
+content:oblivion.esm:0253c1	Dark09Retirement	playable	Phillida contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#permanent-retirement	Rose hit and finger placed, 550 gold and Assassin	Direct kill or omit finger, bonus lost	D6
+content:oblivion.esm:0253c2	Dark09RetirementFIN	playable	Sealed orders and Farragut visit	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#of-secret-and-shadow-and-the-purification	Gate entry, silence and Purification orders	Different response to Lucien	D6
+content:oblivion.esm:0255df	StartupQuest	helper	Startup script only, no stages or dialogue	unknown			Fresh boot side effects across profiles	H8
+content:oblivion.esm:025802	GenericLore	helper	Lore script container, no stages or INFO	unknown			Confirm live lore use or retirement	F1
+content:oblivion.esm:02580c	GenericCurrentEvents	helper	Current affairs script and 41 INFO, no stages	unknown			Changing rumors after quests	D1
+content:oblivion.esm:025e27	FG00Expulsion	playable	Fighters disciplinary journal	unknown			Successive restitution demands, rank and permanent exclusion	D3
+content:oblivion.esm:026ad4	DAConversations	helper	Shrine conversations, 13 INFO no stages	unknown			Availability after shrine results	B5
+content:oblivion.esm:026d72	DAWabbajack	helper	Wabbajack script only, no dialogue or journal	unknown			Transformation, reversion, death and reload	E3
+content:oblivion.esm:026de0	DarkExile	playable	First Brotherhood punishment	unknown			Trigger, defeat guardian and restore access	D3
+content:oblivion.esm:026de1	DarkExile2	playable	Second Brotherhood punishment	unknown			Repeat punishment, subsequent permanent exclusion	D3
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:035713	FGC01Rats	playable	Anvil contract	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#reporting-to-arvena	Reported Quill-Weave, 100 gold, Fame and Speechcraft	Protect Quill-Weave and check alternate training	D6
 content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
