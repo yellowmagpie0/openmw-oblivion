@@ -120,7 +120,11 @@ through 11 and the unlocked entrance. [C3 marker](THIEVES-DEN.md#combined-marker
 matched. Keep `c058/Coast` and `c060/Coast`.
 [C2 captain](THIEVES-DEN.md#pirate-captain) at 15.
 e1d5ca9e17 restored melee for 15 skeleton definitions.
-Player died on the first replay. Keep `c061/First`.
+[C2 clearance](THIEVES-DEN.md#claiming-dunbarrow)
+passed. 7/7 kills, 18 persisted, 7/7 bodies disabled
+on exit. Keep `c061/First` before the captain,
+`c067/Watch` before the pair and `c070/Seven`
+before leaving. Next talk to Dahlia aboard Clarabella.
 
 **C1 and C2 [Deepscorn](DEEPSCORN.md#journal)** through 40.
 Cold journal and Rowley stock passed. Keep `c063/Journal`

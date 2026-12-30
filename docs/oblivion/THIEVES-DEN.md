@@ -92,3 +92,59 @@ Cold c064 from c061 First confirmed contact both ways.
 5 dagger hits for 24.64 and three Flare impacts.
 18 cutlass hits killed the player at 12:28:05.
 See `process.log` and `failure000.png`.
+
+Cold c066 from the same First on ad2063738628.
+Used two Weak Potions of Healing and a Potion of
+Sorcery after trading hits. Recovered 98b616756c4a
+at 57.67 HP. The driver's idle acknowledgement
+timed out while the inventory was open. Resumed
+after closing it. Over the encounter 24 cutlass
+hits for 122.92 damage, 10 dagger hits for 40.30
+and 10 Flare impacts. Death callback for 0178bb
+at 12:31:05, player credited. Cleared 374419f7f2bd
+at 7.1 HP refers to the captain alone. Stage 15,
+counter 1/7. Waited four hours. Berth 57649c4e7a79
+restored 90 HP. See `potion.png`, `empty.png`,
+`win.png`, `fallen.log`, `rest.log`.
+
+Cold c067 from Berth on the integration relink
+ede292fca9bd. Held bc391b6189d2 kept the
+captain dead, killer, stage and counter unchanged.
+Returned through 00eea5 at 12:35:13. See `hold.log`.
+
+## Upper walkways
+
+C2 continued in c067. Four Flare hits per pirate.
+East 013dbd, south 013dbc, west 013dbb. Pier
+ba6544cbf54a, South 93c03e356e6c, West e793e494a61d
+show successive totals of 2, 3, 4 with all deaths
+attributed to the player. Six enemy hits apiece
+in the last two encounters reduced health from 90
+to 40.7. After three hours' rest Watch 1aedac985d7b
+restored 90. See `walk.log`, `watch.log`, `process.log`.
+The south shortcut dropped the player into the water
+below the two pirates instead of onto their deck.
+Do not use c067 Planks 72d867e94d77 for the victory.
+
+## Claiming Dunbarrow
+
+Cold c070 from Watch. Patrol 568c41fc24e3
+kept four deaths. Retraced the catwalk to the ramp
+and engaged 013dbe and 013dbf together. Four Flare
+impacts and four dagger hits. The two pirates landed
+17 strikes for 69.73 damage. Both died by 12:43:29.
+Planks 9012f790ae9f, six deaths, 20.3 HP. Waited
+four hours and went north past the ramp. Gang
+02f40635241a, 90 HP. The final 013dc0 died at
+12:45:23. The quest immediately advanced to 18
+and directed the player to Dahlia Rackham. Dismissed
+the update after the idle check timed out. Seven
+8d7c493bcbcb, 69.43 HP, 4,019 gold. See `pair.png`,
+`two.log`, `cleared.png`, `last.log`.
+
+Cold c073 from Seven. Own 0b85fd9a2908 still had
+all seven deaths with the player as killer. All
+seven bodies enabled inside the haven. Left through
+00edee. Gone bad223e6199f in 02c37e shows all
+seven disabled and the same credits and count.
+See `persist.log`. C2 clearance passed.
