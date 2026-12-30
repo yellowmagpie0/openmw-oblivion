@@ -1144,3 +1144,29 @@ The reproducible routes and state checks are
 `tidewater-waypoints.json` and `nocturnal_state.py` under
 the evidence root. The direct discovery branch, earned
 level ten, Eye retrieval and reward still need evidence.
+
+### Recovering the Eye
+
+A black bear blocked the lower fork. Waited for Jone's
+Shadow, then followed the west side of the turn via
+(-665, 5140, -30) and (-675, 4932, -34). Saved before
+diving below (-588, 3785, -110). From the bottom of the
+pool, aimed at Eye reference 026acf and activated it with
+Space. `b246/eyeJournal.png` shows stage 60. The earlier
+bear defeat and long dive are retained in the process log.
+
+The character drowned after saving on the first ascent.
+Reloaded that save and surfaced immediately with the Eye.
+`EyeAir` dfd2b1e868ca shows 25 seconds of breath restored,
+153.5 health, one Eye and stage 60. Waited on the dry side,
+renewed Jone's Shadow and reversed the west bypass to
+the exit (0150a6). `EyeOutside` 68be92a3da8e preserves
+the Eye and objective.
+
+Fast travel was blocked by nearby enemies. Defeated
+wolves 06ddf5 and 06ddfc. The later `NorthRidge` save
+93c92647de43 shows both surviving Trolls (084a47 and 084a48)
+still in combat within 190 units. Continued on foot. Five
+selected saves matched live snapshots in
+`b246.progress-review`. Keep `EyeAir` and `EyeOutside`
+for reproducible return attempts.

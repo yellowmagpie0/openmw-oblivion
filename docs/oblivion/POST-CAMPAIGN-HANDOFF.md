@@ -105,7 +105,10 @@ Need Troll Fat, shrine dialogue and the Bleak Mine course.
 [Nocturnal](DAEDRIC-SHRINES.md#overheard-clue-and-cave-entry)
 diagnostic passed the eavesdrop and entered Tidewater Cave.
 Keep `b246/HeardTidewater` and `b246/TidewaterCave`.
-Next recover the Eye, return it and verify the key on a fresh load.
+[Eye recovered](DAEDRIC-SHRINES.md#recovering-the-eye)
+at stage 60 and taken out of the cave. Keep `b246/EyeAir`
+and `b246/EyeOutside`. Return to Nocturnal and verify the
+key on a fresh load.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
