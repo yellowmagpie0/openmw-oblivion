@@ -83,6 +83,9 @@ matched after the last standard fight.
 **C1 [Orrery](ORRERY.md#bothiels-note)** passed. Keep
 `c014/Plaza` before travelling. [C2 first two
 parts](ORRERY.md#brotch-camp) persisted after eac2eca361.
-Keep `c018/Ridge` for the regression and `c021/Cog` to
-reach Camp Ales. C2 [furnishing receipts](MERCHANT-UPGRADES.md)
-need merchant stock access after e9121c0bfb.
+Keep `c018/Ridge` for the regression. [Camp Ales](ORRERY.md#camp-ales)
+stage 20 and three flags persisted. Continue from `c022/Ales`
+to Varus and Bodean. [Furnishing purchases](MERCHANT-UPGRADES.md)
+now have stock and receipt support in e9121c0bfb and
+981bed2fdf. C1 Frostcrag from the earned Brotherhood stipend
+is in progress separately in `c024`.

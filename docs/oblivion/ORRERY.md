@@ -107,3 +107,21 @@ c022/Held eacf9003e408. `kept.log` retained both
 deaths, markers, flags, items, owners and remaining
 cargo. Stage 10 as expected before the letter.
 Two of five parts. Next west to Camp Ales.
+
+## Camp Ales
+
+C2 west on foot from c021/Cog. c022/East
+6745a4c4bf12 before combat. On the slope the first
+swings missed. Closed the distance and aimed higher.
+Nine Flare impacts, five melee hits. Player killed
+129c3e at 10:42:15 with 54.8 health left. Took
+11c3d2 and 11bee8 (`pockets1.png`, `letter.png`).
+Journal 20 (`map-note.png`). All six c022 saves matched
+live on b8830f89b11b. Fresh load of Ales bbad19d65794
+on e8475bf7a81d, c023/Retained 75c119413c94.
+
+Compare `c022/third.log` and `c023/kept.log`. Three
+distinct items and flags. New owner 49 hex runs 11e63f.
+All three carriers dead. 0175e1, 0175f3, 0175f9 discovered.
+0175e3 and 0175f5 visible. Eight hours of waiting restored
+full health. Next west to Varus, then south to Bodean.
