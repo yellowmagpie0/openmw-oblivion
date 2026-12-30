@@ -1,12 +1,22 @@
 # Official content coverage handoff
 
 Target English 1.2.0416 ordinary play with native saves and preserved Morrowind behavior.
-Follow [the plan](POST-CAMPAIGN-PLAN.md) and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
+Follow the local `POST-CAMPAIGN-PLAN.md` and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
 All counts here concern coverage. M20 and release acceptance remain open.
 
-**A5-12 complete.** 11 files, 414 winning quests, 63 content families.
-[Features](MILESTONE-A-FEATURES.md) cover the ten requested subsystems.
-Next Milestone A integration checks and final gap report only.
+**Milestone A complete.** A1, 20 base batches, ten plugins, ten subsystem
+audits and 12 reconciliation reviews. Read [ranked gaps and counts](MILESTONE-A-GAPS.md)
+first. The consolidated reports are in `build/oblivion-compat/milestone-a/final/`.
+The [replay recipe](MILESTONE-A-FEATURES.md#reproduce-the-combined-audit)
+includes the optional historical logs. All 62 tables reproduced at `3a18a1c344`.
+
+**Future assignment only — B1, first legal Arena bout.** Use an earned
+pre-enrollment save and ordinary input at normal difficulty. No specific
+starting save verified here. Approach Owyn (127672) in ICArenaBloodworks
+(037868) before joining (ArenaDialogue 0e0c91). Verify enrollment, equipment,
+gate operation, opponent outcome, payment and next eligibility after a fresh
+load. Stop there or at the first reproducible blocker. Keep disqualification
+and the Thieves Den override separate. No Milestone B work started.
 
 ## Reproduction
 
@@ -40,7 +50,7 @@ classifies that revision. History and the winning plugin are explicit. The base
 master also contains Isles content. A base record is not evidence of a playable
 base-only configuration.
 
-**Combined load** — `a5-02/quests.tsv` reports 414 winners, with 270 playable,
+**Combined load** — `final/official/quests.tsv` reports 414 winners, with 270 playable,
 131 helpers, nine internal candidates and four unresolved. Of 270, 137 have
 an outcome, eight progress, five related checks and 120 unknown. Eleven
 playable Knights records have outcomes. The smaller add-ons have one opening

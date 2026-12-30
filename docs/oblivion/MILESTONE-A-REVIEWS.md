@@ -368,3 +368,31 @@ unresolved subject choices unchanged. Historical coverage now identifies
 Horse Armor 00a09f in C1/G6. 47 Python tests passed. Stop here. All
 inventory families reviewed. Next, reconcile Milestone A reports, run
 the Python tooling integration check and hand off without gameplay.
+
+## Milestone A review · inventory passed, gameplay acceptance open
+
+Started `73a59b4206`, tested `3a18a1c344`. Consolidated the eleven-file
+reports and master-only inventory in `final/` using the
+[replay recipe](MILESTONE-A-FEATURES.md#reproduce-the-combined-audit).
+`final-run.log` and `final-check.log` record the rerun and comparison.
+All 62 TSVs matched their last reviewed versions byte for byte. Verified
+the plugin hashes, source hashes, feature totals by status and usage,
+record totals, merged asset index and encounter joins. All 155,516 rows
+with a next checkpoint have valid owners. These rows include overlaps
+and routine verification work. The 758 editable review rows cite 54
+tracked files. No new input, fresh process gameplay or campaign run.
+
+* `final-tests.log` passed 47 focused Python tests. `python-01/verification.json`
+  passed all 1,212 Python tests with stable source fingerprint, no skips.
+  Reused verified `placement-all-02` (four engine cases), `a5-06-components`
+  (153), `a5-07-components` (25), `a5-08-checks` (27 component and 66
+  engine). These were filtered checks at their recorded revisions.
+* A3 → final unknown quest evidence 262 → 254. A4 → final unknown
+  evidence for commands 246 → 236, conditions 120 → 115, event pairs
+  13 → 6, field pairs 567 → 485, effects 121 → 96, package types
+  3 → 0 and creature groups 33 → 17. Evidence gaps shrank while the
+  implementation gaps remained. The [gap report](MILESTONE-A-GAPS.md)
+  preserves observed failures, static candidates, missing measurements
+  and separate acceptance gates. No exclusions or waivers added.
+* **Stop.** All 53 checkpoint instances reviewed. Recommend only
+  [B1, first Arena bout](MILESTONE-A.md) for a subsequent session.
