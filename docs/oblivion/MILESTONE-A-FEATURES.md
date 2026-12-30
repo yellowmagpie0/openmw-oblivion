@@ -18,6 +18,46 @@ python3 scripts/oblivion_script_coverage.py --data "$DATA" --output "$OUT/comman
 python3 -m unittest discover -s scripts/tests -p 'test_oblivion*coverage.py'
 ```
 
+## Reproduce the combined audit
+
+Use the checkout's built `esmtool` and `bsatool`. Create a **fresh** DEST for
+each run. For a new install or changed data first [generate the resolver
+probe](#magic-effects-and-delivery) and point PROBE at that directory.
+This run reused the verified `placement-all-02` on unchanged inputs.
+Without the private archives, remove the options `--campaigns`,
+`--base-course`, `--uiwork` and `--playback-log` and their arguments.
+The inventories remain available, with no new archive joins.
+
+```sh
+set -e
+export TMPDIR=/mnt/work/openmw
+DATA="$HOME/.local/share/Steam/steamapps/common/Oblivion/Data"
+OUT=build/oblivion-compat/milestone-a
+DEST="$OUT/final"
+PROBE="$OUT/placement-all-02"
+CAMPAIGNS=/mnt/work/openmw/campaigns
+COURSE=build/uiwork/escape1713/course
+mkdir "$DEST"
+python3 scripts/oblivion_coverage.py --data "$DATA" --output "$DEST/base"
+python3 scripts/oblivion_coverage.py --data "$DATA" --through Knights.esp --output "$DEST/official"
+
+oblivion_report() {
+    family=$1
+    shift
+    python3 "scripts/oblivion_${family}_coverage.py" --data "$DATA" --output "$DEST/$family" "$@"
+}
+for kind in script condition event; do
+    oblivion_report "$kind" --campaigns "$CAMPAIGNS"
+done
+oblivion_report field
+oblivion_report magic --evidence "$PROBE"
+oblivion_report ai --base-course "$COURSE"
+oblivion_report activation --evidence "$PROBE"
+oblivion_report creature --evidence "$PROBE" --placements "$DEST/activation" --campaigns "$CAMPAIGNS"
+oblivion_report menu --uiwork build/uiwork
+oblivion_report media --campaigns "$CAMPAIGNS" --playback-log "$COURSE/config/openmw.log"
+```
+
 ## Commands
 
 `a4-01/commands.tsv` and `missing-calls.tsv` join the C++ frontend's static calls

@@ -103,21 +103,30 @@ class QuestInventory(unittest.TestCase):
         self.assertEqual(definitions, {'oblivion.esm': {0x110b: 'REFR'}})
 
 
-class QuestReviews(unittest.TestCase):
+class CoverageReviews(unittest.TestCase):
     def test_references_and_owners(self):
         import re
         headings = {}
-        for manifest in audit.MANIFEST.glob('*.es[mp].tsv'):
+        for manifest in sorted(audit.MANIFEST.glob('*.tsv')):
             for row in audit.read_table(manifest):
-                with self.subTest(plugin=manifest.name, key=row['key']):
+                with self.subTest(manifest=manifest.name, key=row.get('key', row.get('features'))):
                     self.assertRegex(row['next'], r'^(B[1-6]|C[1-4]|[DE][1-7]|[FG][1-8]|H([1-9]|10))$')
-                    file, _, anchor = row['reference'].partition('#')
-                    if not file:
-                        self.assertEqual(row['evidence'], 'unknown')
+                    if manifest.name == 'command-sites.tsv':
+                        self.assertTrue(row['reason'])
                         continue
+                    if 'features' in row:
+                        self.assertIn(row['priority'], ('P1', 'P2', 'P3'))
+                    file, separator, anchor = row['reference'].partition('#')
+                    if file in ('', '-'):
+                        self.assertEqual(row['evidence'], 'unknown')
+                        self.assertFalse(separator)
+                        continue
+                    self.assertTrue((audit.DOCS / file).is_file())
+                    if not separator:
+                        continue
+                    self.assertTrue(anchor)
                     if file not in headings:
                         source = (audit.DOCS / file).read_text(encoding='utf-8')
                         headings[file] = {re.sub(r'[^\w -]', '', heading.strip().lower()).replace(' ', '-')
                                           for heading in re.findall(r'^#{1,6} (.+)$', source, re.MULTILINE)}
-                    if anchor:
-                        self.assertIn(anchor, headings[file])
+                    self.assertIn(anchor, headings[file])
