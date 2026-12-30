@@ -692,3 +692,59 @@ marker. Walked from the hill to 089827, crouched through
 the Runt room and crossed the Void without a fall.
 Inner f29bfe190081, Void e703cd4b2909, Lost d7492c1746ba,
 Bridge 5a76691fcece. Five save comparisons passed.
+
+### Across the Lost Halls
+
+b226 had a Stunted Scamp and a Runt at the first pair,
+then Scamps at all three 098a41, 098be0 and 098a4d
+(`b229/va-ready.log` from b228/Ready). The earlier branch
+had two Runts in the first hall. See the detection traces
+`ai.jsonl` and the actor bases before comparing branches.
+
+b228 from Bridge. Cast Jone's Shadow at 08:10:16, ran
+across and up the stairs past 08adc9, 08adc8 and 08adc7.
+No detections. Crouched at 098be3. Opening it ended
+invisibility. West 319e1cb7cb69, three bonuses with
+77.64 seconds left. Waited 24 hours. Ready 5dfb2d2ea302,
+next cast and round the west side at (-2250,-3996).
+098be4 opened. 098a4d spotted Bendu going round the
+central obstruction. Killed him at 08:13:43 despite
+the ring returning just over one point per hit. Both
+saves checked.
+
+Retried from Ready in b229 with 8b2c5a0f7268.
+Stayed crouched through 098be4, invisible until the
+door opened at 08:15:34. Beyond 60dc0a058f3c.
+Closed it behind at 08:15:55. Waited another day,
+cast at 08:16:39. Scamp 098a4d blocked the passage at
+(-2094,-5213) even without spotting Bendu. Skirted west
+via (-2196,-5050), (-2280,-5174) and (-2230,-5343).
+098a6d at 08:17:47, Changes 889e1f3cf10e at full health.
+
+### Frost trap
+
+After another daily recharge in the Hall of Changes,
+Hall 56b2d48519dc. Opened 098b1b, cast Jone's Shadow,
+passed stone 098c39 between two Daedra, crouched to
+open 098b22, turned east. Passage 4eeaba09fa4b, still
+168 health. Four deferred casts from 04f6f6 starting
+08:19:03.215 without any projectile launches. All four
+b229 save comparisons passed. See `va/paths`, `va/tower.json`
+and the process log. The installed base has 42 nondeleted
+placements across four activators with scripts referencing
+the frost ranks (`va/frost.py`, `va/frost`).
+
+`4679781634` allowed FRDG from placed sources through
+spell selection and save validation. `frost-01`, runtime
+c08a8c54aa85. Five component tests including in-flight
+round trip and invalid source, 91 engine tests including
+resolution of all five frost and five shock ranks.
+b230 from Hall, same route and normal difficulty.
+Four launches 279–282 of 0a97ea from 098c39 beginning
+08:26:59.073. First missed, next three hit for 10 each,
+no Destruction credit. Passage b94b746f76be at 138
+health, matched its live state.
+Fresh b231 from Passage, first reported player position
+(1033,-2826,-47) at 08:28:48, 138 health. After 2eaa200f066c
+before waiting. Active flight persistence has a component
+test only.

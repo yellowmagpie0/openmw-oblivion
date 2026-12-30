@@ -50,7 +50,9 @@ and entry state persisted. Keep `b216/Shrine` before and
 through `b220/Lost`. Keep `b218/Idle` for reflection.
 [Jone Stone](DAEDRIC-SHRINES.md#jone-stone) passed
 and timed invisibility now breaks on use. Keep
-`b225/Veil` for the regression. Continue from
-`b226/Bridge` with the unused power, recover the
+`b225/Veil` for the regression. Crossed the Lost Halls.
+[Frost trap](DAEDRIC-SHRINES.md#frost-trap) fixed and
+rechecked from `b229/Hall`. Damage persisted. From
+`b230/Passage` take the next two rooms, recover the
 orb and return it.
 Higher levels and Mora's remaining prerequisites stay open.
