@@ -87,5 +87,8 @@ Keep `c018/Ridge` for the regression. [Camp Ales](ORRERY.md#camp-ales)
 stage 20 and three flags persisted. Continue from `c022/Ales`
 to Varus and Bodean. [Furnishing purchases](MERCHANT-UPGRADES.md)
 now have stock and receipt support in e9121c0bfb and
-981bed2fdf. C1 Frostcrag from the earned Brotherhood stipend
-is in progress separately in `c024`.
+981bed2fdf.
+
+**C1 [Frostcrag](FROSTCRAG.md#inheritance)** passed.
+Keep `c024/Mountain` for the climb. C2 arrival, memoirs
+and vendor activation next.
