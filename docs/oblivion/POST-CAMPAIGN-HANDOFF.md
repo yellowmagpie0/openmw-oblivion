@@ -78,4 +78,8 @@ at 40 passed. Keep `c007/Door` before choosing.
 through mounted reload after c900acefb7 fixed result
 migration. Keep `c010/Bundle` for all-plugin comparisons.
 [C4 review](HORSE-ARMOR.md#review). [Thieves Den reset](ARENA-PLAYTHROUGH.md#thieves-den-reset)
-matched after the last standard fight. Next C1 Orrery.
+matched after the last standard fight.
+
+**C1 [Orrery](ORRERY.md#bothiels-note)** passed. Keep
+`c014/Plaza` before travelling. C2 via Miscarcand to
+recover parts and the bandits’ letter.
