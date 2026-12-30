@@ -11,6 +11,7 @@ import re
 import oblivion_assets as assets
 from oblivion_coverage import MANIFEST, ROOT, compat, reader, string
 from oblivion_features import Official, report
+from oblivion_script_coverage import campaign_logs
 
 BOOT = ROOT / 'games/oblivion/boot/resourcepaths.cpp'
 VOICES = ROOT / 'games/oblivion/rules/dialoguevoices.hpp'
@@ -74,16 +75,23 @@ def lookup(tag, field, raw, paths, fx):
     return 'absent', options[0], 0
 
 
+def voice_key(path):
+    match = re.fullmatch(r'sound/voice/([^/]+)/([^/]+/[mf])/[^/]*_([0-9a-f]{8})_([0-9]+)\.mp3', path)
+    if match and match[4] == str(int(match[4])):
+        return f'content:{match[1]}:{int(match[3], 16):06x}', match[2], int(match[4])
+    return None
+
+
 def voice_index(audio):
     index, unindexed = defaultdict(lambda: defaultdict(dict)), []
     for path in sorted(audio):
-        match = re.fullmatch(r'sound/voice/([^/]+)/([^/]+/[mf])/[^/]*_([0-9a-f]{8})_([0-9]+)\.mp3', path)
-        if not match or match[4] != str(int(match[4])):
+        result = voice_key(path)
+        if not result:
             unindexed.append(path)
             continue
-        key = f'content:{match[1]}:{int(match[3], 16):06x}'
+        key, folder, number = result
         # dialogueVoiceFiles takes the first sorted match for each suffix.
-        index[key][match[2]].setdefault(int(match[4]), path)
+        index[key][folder].setdefault(number, path)
     return index, unindexed
 
 
@@ -167,7 +175,7 @@ def scan(official, paths, fx):
                 continue
             raw = string([part], field)
             status, target, count = lookup(tag, field, raw, paths, fx)
-            owner = dict(SOUN='G6', WATR='G4', WTHR='G3', CLMT='G3', IDLE='G1', EFSH='G4').get(tag)
+            owner = dict(SOUN='G6', WATR='G4', WTHR='G3', CLMT='G3', IDLE='G1', EFSH='G4', LSCR='G7').get(tag)
             if not owner:
                 owner = ('G7' if field.startswith('ICO') and tag in ITEMS else
                          'G2' if tag in {'NPC_', 'RACE', 'HAIR', 'EYES', 'ARMO', 'CLOT'} else 'G5')
@@ -180,7 +188,59 @@ def scan(official, paths, fx):
     return references, infos, npcs, races
 
 
-def generate(data, bsatool, output):
+def voice_traces(logs, paths, infos):
+    """The M10 log follows decoder open. M11 confirms a companion header, separately."""
+    receipts, traces = [], []
+    for receipt, log in logs:
+        rows, archives, sizes, plugins = {}, [], [], []
+        matched = unmatched = 0
+        with log.open('rb') as stream:
+            for i, line in enumerate(stream, 1):
+                if b'] Adding BSA archive ' in line:
+                    archives.append(Path(line.decode().strip()).name)
+                elif b'] Loading content file ' in line:
+                    name = line.partition(b'] Loading content file ')[2].strip().decode()
+                    if name.lower().endswith(('.esp', '.esm')):
+                        plugins.append(name)
+                elif b'] M10 native voice index: infos=' in line:
+                    sizes.append(int(line.rpartition(b'=')[2]))
+                elif b'] Native dialogue voices: info=' in line:
+                    if line.rstrip().endswith(b'matched=1'):
+                        matched += 1
+                    else:
+                        unmatched += 1
+                elif b'] M10 voice playback: ' in line or b'] M11 lip companion: ' in line:
+                    lip = b'] M11 lip companion: ' in line
+                    raw = line.partition(b' voice=')[2].partition(b' lip=')[0] if lip else line.partition(b'playback: ')[2]
+                    path = compat.normalize_vfs_path(raw.strip().decode())
+                    if path not in paths or (lip and path[:-4] + '.lip' not in paths):
+                        raise ValueError(f'{log}:{i}: voice or companion absent')
+                    key, folder, number = voice_key(path) or ('-', '-', '-')
+                    info = infos.get(key)
+                    row = rows.setdefault(path, dict(journal=receipt['journal'], chapter=receipt['chapter'], first=i,
+                        path=path, info=key, folder=folder, number=number, opens=0, headers=0,
+                        winner=info['plugin'] if info else '-', subject=info['subject_match'] if info else '-',
+                        next='G6'))
+                    row['headers' if lip else 'opens'] += 1
+        if plugins != ['Oblivion.esm'] or len(sizes) != 1:
+            raise ValueError(f'{log}: expected a single base-master session')
+        receipts.append(dict(**receipt, archive_names='|'.join(archives), indexed=sizes[0],
+                             matched=matched, unmatched=unmatched))
+        traces.extend(rows.values())
+    opened = [r for r in traces if r['opens']]
+    winners = {r['info'] for r in opened if r['winner'] == 'Oblivion.esm'}
+    summary = dict(logs=len(receipts), index_sizes=Counter(r['indexed'] for r in receipts),
+                   matched=sum(r['matched'] for r in receipts), unmatched=sum(r['unmatched'] for r in receipts),
+                   opens=sum(r['opens'] for r in opened), files=len({r['path'] for r in opened}),
+                   info_keys=len({r['info'] for r in opened if r['info'] != '-'}),
+                   subject_links=Counter(infos[key]['subject_match'] for key in winners),
+                   superseded=sum(r['opens'] for r in opened if r['winner'] not in ('Oblivion.esm', '-')),
+                   unlinked=sum(r['opens'] for r in opened if r['winner'] == '-'),
+                   headers=sum(r['headers'] for r in traces), lip_files=len({r['path'] for r in traces if r['headers']}))
+    return summary, {'voice-logs': receipts, 'playback': traces}
+
+
+def generate(data, bsatool, output, campaigns=None, playback_log=None):
     official = Official(data)
     paths, inventory, resources = assets.resources(data, bsatool)
     groups = defaultdict(list)
@@ -207,7 +267,10 @@ def generate(data, bsatool, output):
     models = dict(uses=len(world), absent=sum(r['status'] == 'absent' for r in world),
                   distinct={state: len({r['target'] for r in world if r['status'] == state})
                             for state in ('absent', 'direct')})
-    metadata = dict(world_models=models, plugins=official.plugins, resources=resources, references=Counter(r['status'] for r in refs),
+    metadata = dict(world_models=models, plugins=official.plugins, resources=resources,
+                    references=Counter(r['status'] for r in refs),
+                    loading_images=len(compat._m10_inventory_categories(paths)['loading_images']),
+                    loading_targets=len({r['target'] for r in refs if r['tag'] == 'LSCR'}),
                     distinct_targets=len({r['target'] for r in refs if r['target']}),
                     environment=Counter(r['status'] for r in environment),
                     environment_matches=sum(r['matches'] for r in environment), exceptions=exceptions,
@@ -217,13 +280,24 @@ def generate(data, bsatool, output):
                     subject_match=Counter(r['subject_match'] for r in voice),
                     matched_without_lip=sum(r['responses'] - r['matched_lips'] for r in voice
                                             if r['subject_match'] == 'match'))
+    logs, extra = [], {}
+    if campaigns:
+        logs.extend(campaign_logs(campaigns))
+    if playback_log:
+        receipt = dict(journal='standalone', journal_sha256='-', chapter=playback_log.parent.parent.name,
+                       difficulty='-', log='/'.join(playback_log.parts[-4:]), log_sha256=compat.sha256(playback_log))
+        logs.append((receipt, playback_log))
+    if logs:
+        metadata['playback'], extra = voice_traces(logs, paths, {r['info']: r for r in voice})
     return report(output, 'media', rows, metadata,
                   sources=[Path(__file__), Path(assets.__file__), assets.M11, Path(compat.__file__),
-                           EXCEPTIONS, BOOT, VOICES, INDEX],
+                           EXCEPTIONS, BOOT, VOICES, INDEX, ROOT / 'scripts/oblivion_script_coverage.py',
+                           ROOT / 'apps/openmw/mwsound/soundmanagerimp.cpp',
+                           ROOT / 'games/oblivion/scene/oblivionnpcanimation.cpp'],
                   tables=dict(references=refs, voice=voice, aliases=aliases,
                               unindexed=[dict(path=p) for p in unindexed],
                               orphans=[dict(key=k) for k in orphan],
-                              paths=[dict(family=family(p), path=p) for p in sorted(paths)]))
+                              paths=[dict(family=family(p), path=p) for p in sorted(paths)], **extra))
 
 
 if __name__ == '__main__':
@@ -231,5 +305,7 @@ if __name__ == '__main__':
     parser.add_argument('--data', required=True, type=Path)
     parser.add_argument('--bsatool', type=Path, default=ROOT / 'build/bsatool')
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--campaigns', type=Path, help='retained campaign journals for voice and lip traces')
+    parser.add_argument('--playback-log', type=Path, help='one additional base-only openmw.log, e.g. pc68 tutorial')
     args = parser.parse_args()
-    generate(args.data, args.bsatool, args.output)
+    generate(args.data, args.bsatool, args.output, args.campaigns, args.playback_log)

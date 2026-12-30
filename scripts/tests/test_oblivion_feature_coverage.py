@@ -372,6 +372,26 @@ class MenuCoverage(unittest.TestCase):
 
 
 class MediaCoverage(unittest.TestCase):
+    def test_decoder_open_and_lip_validation_are_separate_from_winning_info(self):
+        from oblivion_media_coverage import voice_traces
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            log = Path(folder) / 'openmw.log'
+            path = 'sound/voice/oblivion.esm/wood elf/f/line_00000002_1.mp3'
+            lip = path[:-4] + '.lip'
+            log.write_text('[I] Loading content file Oblivion.esm\n[I] M10 native voice index: infos=1\n'
+                           f'[I] M10 voice playback: {path}\n[I] M10 voice playback: {path}\n'
+                           f'[I] M11 lip companion: ref=x voice={path} lip={lip} duration_ticks=5\n')
+            key = 'content:oblivion.esm:000002'
+            logs = [(dict(journal='base', chapter='new'), log)]
+            info = {key: dict(plugin='Addon.esp', subject_match='unknown')}
+            counts, tables = voice_traces(logs, {path, lip}, info)
+            self.assertEqual((counts['opens'], counts['files'], counts['headers']), (2, 1, 1))
+            self.assertEqual(counts['superseded'], 2)
+            self.assertEqual(tables['playback'][0]['folder'], 'wood elf/f')
+            with self.assertRaisesRegex(ValueError, 'companion absent'):
+                voice_traces(logs, {path}, info)
+
     def test_icon_search_avoids_world_textures_and_keeps_reduced_images(self):
         from oblivion_media_coverage import lookup
         files = {'textures/mace.dds', 'textures/menus80/icons/mace.dds'}

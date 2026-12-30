@@ -729,3 +729,31 @@ Night Eye tint path. The 78 ancillary entries remain in the denominator.
   paths. 131 distinct files, 104 INFO keys, 118 distinct voice files with
   lip events. The renderer uses companion presence and loudness. This
   leaves phoneme timing, device output and all other speaker cases open.
+
+### Media review
+
+`a5-12b` adds `--campaigns /mnt/work/openmw/campaigns` and
+`--playback-log build/uiwork/escape1713/course/config/openmw.log`.
+`voice-logs.tsv` records the archive sets, log hashes and index sizes.
+All 316 campaign logs loaded the two base voice archives (14,467 INFO
+keys). The pc68 course also loaded the Isles voice archive (19,340).
+Both used Oblivion.esm alone for plugin records. The full static index
+has 20,373 keys across the installed set.
+
+* `playback.tsv` links 1,181 decoder opens for 763 distinct files to
+  697 INFO (all still won by the master). There were 753 successful
+  lip-header reads for 681 files. Of 1,118 logged selection results,
+  zero were unmatched. An absent INFO or unindexed file can return
+  **before** that log. Opening a decoder doesn't prove audible playback.
+  Of 697, 623 match the predicted folder and 74 have no single subject.
+  Keep those in the 5,795 static unknowns. None of the 58 predicted gaps
+  was sampled. No fresh speech or device test.
+* Join `voice.tsv` to `quests.tsv` by quest key. The 58 break down into
+  21 internal candidates, 29 helpers and eight playable-quest records.
+  Of the 85 with no indexed files in any folder, 13 are on playable
+  quests, including eight Charactergen entries. Prioritize the Horse
+  Armor dialogue on C1/G6, then check the two MQ05 entries 095891 and
+  095895 before treating them as missing speech.
+* All 341 LSCR images resolve to 50 distinct targets out of M10's 59
+  installed loading textures. G7 owns slide selection. The nine others
+  remain in `paths.tsv`, with use outside direct LSCR links unknown.

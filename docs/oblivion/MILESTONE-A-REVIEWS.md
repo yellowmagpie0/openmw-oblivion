@@ -357,3 +357,14 @@ reduced pairs. Four missing and eight unindexed cases unchanged. No new
 matched-input acceptance. E1 owns both prior combat failures. G7, start
 with keyboard 1. 46 Python tests passed. Stop here. Next A5-12, reconcile
 media paths and playback evidence, then report Milestone A.
+
+### A5-12 · media paths
+
+Passed from `0b2940022d`. `a5-12b` matches all A4-10 VFS, voice and
+alias counts. Repeated TSV outputs identical. 341 loading image fields
+assigned to G7. 112 absent direct paths, 58 subject gaps and 5,795
+unresolved subject choices unchanged. Historical coverage now identifies
+697 INFO with decoder opens, including 74 static unknowns. Prioritize
+Horse Armor 00a09f in C1/G6. 47 Python tests passed. Stop here. All
+inventory families reviewed. Next, reconcile Milestone A reports, run
+the Python tooling integration check and hand off without gameplay.
