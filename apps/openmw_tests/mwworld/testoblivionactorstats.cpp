@@ -3254,6 +3254,21 @@ namespace
             (ESM4::PlayerDynamicBaseSettings{2, 2, std::numeric_limits<float>::infinity()})), std::invalid_argument);
         EXPECT_EQ(*service.findActorValues(values.mActor), before);
         EXPECT_EQ(ptr.getClass().getCreatureStats(ptr).getHealth().getCurrent(), 92);
+        const auto& stats = ptr.getClass().getCreatureStats(ptr);
+        EXPECT_FALSE(run(8, Command::ResetHealth, Source::Script, 79, true).mAccepted);
+        EXPECT_EQ(*service.findActorValues(values.mActor), before);
+        EXPECT_TRUE(run(8, Command::ResetHealth, Source::Script, 79).mAccepted);
+        EXPECT_EQ(stats.getHealth().getCurrent(), 79);
+        EXPECT_EQ(stats.getHealth().getModified(), 89);
+        EXPECT_EQ(service.findActorValues(values.mActor)->mValues[8].mModifiers,
+            (ESM4::ActorValueModifiers{10, 12, -22}));
+        EXPECT_TRUE(run(8, Command::Mod, Source::Console, -23).mAccepted);
+        const auto restored = run(8, Command::ResetHealth, Source::Script, 79);
+        EXPECT_TRUE(restored.mAccepted);
+        EXPECT_FALSE(restored.mHealthReactionDelta);
+        EXPECT_EQ(stats.getHealth().getCurrent(), 79);
+        EXPECT_EQ(service.findActorValues(values.mActor)->mValues[8].mModifiers,
+            (ESM4::ActorValueModifiers{10, 12, -22}));
     }
 
     TEST_F(OblivionActorStatsTest, npcCommandsPreserveScaledForceFatigueEligibilityAndSharedBaseWrites)

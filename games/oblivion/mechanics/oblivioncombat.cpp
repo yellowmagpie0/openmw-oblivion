@@ -1619,7 +1619,7 @@ namespace MWMechanics
         }
         const auto change = ESM4::prepareActorValueModifierCommand(ESM4::ActorValueOwner::NonPlayer,
             value, command, source, requested,
-            command == ESM4::ActorValueCommand::Force ? getNonPlayerValue(actor, value) : 0.f, policy);
+            command == ESM4::ActorValueCommand::Mod ? 0.f : getNonPlayerValue(actor, value), policy);
         if (!change)
             return {false, std::nullopt};
         if (change->mHealthReaction)
@@ -1659,7 +1659,7 @@ namespace MWMechanics
             throw std::invalid_argument("unloaded modifier command does not affect resident siblings");
         const auto change = ESM4::prepareActorValueModifierCommand(ESM4::ActorValueOwner::NonPlayer,
             value, command, source, requested,
-            command == ESM4::ActorValueCommand::Force ? getNonPlayerValue(actor, value, store) : 0.f, policy);
+            command == ESM4::ActorValueCommand::Mod ? 0.f : getNonPlayerValue(actor, value, store), policy);
         if (!change)
             return {false, std::nullopt};
         value = nonPlayerValueIndex(creature, value);
@@ -1693,7 +1693,7 @@ namespace MWMechanics
         }
         const auto change = ESM4::prepareActorValueModifierCommand(ESM4::ActorValueOwner::Player,
             value, command, source, requested,
-            command == ESM4::ActorValueCommand::Force ? getPlayerValue(value) : 0.f, policy);
+            command == ESM4::ActorValueCommand::Mod ? 0.f : getPlayerValue(value), policy);
         if (!change)
             return {false, std::nullopt};
         if (change->mHealthReaction)

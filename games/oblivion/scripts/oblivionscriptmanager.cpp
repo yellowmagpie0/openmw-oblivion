@@ -6626,6 +6626,30 @@ namespace MWWorld
             return std::int64_t(*realm);
         }
 
+        if (name == "resethealth")
+        {
+            const auto key = ESM4::runtimeReferenceKey(objectKey());
+            const bool player = key == ESM::FormKey::dynamic("player", 1);
+            if (!player && !isDispositionActor(key))
+                return std::int64_t(0);
+            ensureScriptActorValues(key);
+            const auto* combat = MWMechanics::combatService(mWorld);
+            if (!combat || !combat->findActorValues(key))
+                throw ObScript::RuntimeError("OBSV115", "ResetHealth requires native actor values", name);
+            try
+            {
+                const auto base = player ? combat->getPlayerBaseValue(ESM4::AV::Health)
+                                         : combat->getNonPlayerBaseValue(key, ESM4::AV::Health, mStore);
+                if (!MWWorld::Game::executeActorValueCommand(mWorld, key, ESM4::AV::Health,
+                        ESM4::ActorValueCommand::ResetHealth, ESM4::ActorValueCommandSource::Script, base))
+                    throw std::invalid_argument("ResetHealth requires a registered actor");
+            }
+            catch (const std::exception& error)
+            {
+                throw ObScript::RuntimeError("OBSV115", error.what(), name);
+            }
+            return std::int64_t(0);
+        }
         if (name == "getav" || name == "getactorvalue" || name == "getbaseav" || name == "getbaseactorvalue")
         {
             const std::string attribute = lower(ObScript::valueString(argument(0)));

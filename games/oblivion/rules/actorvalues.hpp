@@ -82,7 +82,7 @@ namespace ESM4
     // and applies eligibility; this does not promise a final current value.
     float forceActorValueDelta(std::int32_t requested, float current);
 
-    enum class ActorValueCommand : std::uint8_t { Set, Mod, Force };
+    enum class ActorValueCommand : std::uint8_t { Set, Mod, Force, ResetHealth };
     enum class ActorValueCommandSource : std::uint8_t { Script, Console };
     struct ActorValueCommandPolicy
     {

@@ -291,12 +291,14 @@ namespace ESM4
         std::uint8_t value, ActorValueCommand command, ActorValueCommandSource source,
         std::int32_t requested, float current, const ActorValueCommandPolicy& policy)
     {
+        const bool resetHealth = command == ActorValueCommand::ResetHealth;
         if ((owner != ActorValueOwner::Player && owner != ActorValueOwner::NonPlayer) || value >= AV::Count
-            || (command != ActorValueCommand::Mod && command != ActorValueCommand::Force)
+            || (command != ActorValueCommand::Mod && command != ActorValueCommand::Force && !resetHealth)
+            || (resetHealth && value != AV::Health)
             || (source != ActorValueCommandSource::Script && source != ActorValueCommandSource::Console))
             throw std::invalid_argument("invalid native modifier command");
-        const float raw = command == ActorValueCommand::Force
-            ? forceActorValueDelta(requested, current) : static_cast<float>(requested);
+        const float raw = command == ActorValueCommand::Mod
+            ? static_cast<float>(requested) : forceActorValueDelta(requested, current);
         // Eligibility precedes the integer wrapper's conversion. A positive
         // request rounded beyond int32 can become negative after this gate.
         if (!actorValueModifierRequestAllowed(owner, value, raw, policy))
@@ -304,7 +306,7 @@ namespace ESM4
         // Both original CPU conversion paths return INT_MIN for rounded 2^31.
         // Other int32 inputs round to an exactly integral, in-range float.
         const float delta = command == ActorValueCommand::Mod && raw == 0x1p31f ? -0x1p31f : raw;
-        return ActorValueCommandChange{source == ActorValueCommandSource::Console
+        return ActorValueCommandChange{resetHealth || source == ActorValueCommandSource::Console
                 ? ActorValueModifier::Damage : ActorValueModifier::Script,
             delta, value == AV::Health && delta < 0};
     }

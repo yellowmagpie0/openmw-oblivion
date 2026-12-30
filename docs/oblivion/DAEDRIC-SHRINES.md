@@ -884,6 +884,32 @@ scripts no longer require a missing-command assignment
 because the shared inventory visibility operation is now
 implemented. The Dreamworld gameplay course stays D1.
 
+### ResetHealth
+
+The original 1.2.0416 command descriptor at `00b0fd40`
+calls `005028f0`. After the actor check, it reads current
+Health through virtual slot `+288` and integer base Health
+through `005f1910`. It passes base minus current to
+DamageFloat `+2a4`, with no aggressor. The existing damage
+modifier rules handle bounds and god mode. The operation
+preserves the base, script and maximum fields. It can
+lower current Health when a modifier raised it above base.
+See `reset-health-oracle-01` for the SHA-256 and local
+instruction excerpts. Native live execution was outside
+this check.
+
+The shared Oblivion actor-value path now handles the
+operation for the player and other actors. The
+`reset-health-02` verification passed 108 engine tests,
+including restoration, reduction after fortification and
+god mode through the player command path. Runtime SHA-256
+prefix a651ed4cc1c0. The first build wrapper stopped
+before testing. Its build completed, and the second
+invocation verified the resulting binaries and test inventory.
+The installed
+Molag Bal resurrection and Arena disqualification routes
+still need gameplay and fresh-load checks.
+
 ## Earned level six
 
 Resumed B from b234 Rested with four Daedric
