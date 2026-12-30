@@ -100,5 +100,6 @@ now have stock and receipt support in e9121c0bfb and
 through 40. Exit and [Take](FROSTCRAG.md#taking-the-book) opened the wall,
 including a cold timer after 783a8e25b4. Three harvests
 persisted, repeat empty. [Bedroom and lab](FROSTCRAG.md#merchant-purchases)
-persisted, 2/5. Revisit lab from `c040/Kept`. Use `c037/Present`
+persisted, 2/5. [Lab](FROSTCRAG.md#using-the-lab) bonus correctly
+reversible through a cold save. Use `c037/Present`
 for candles and C3. Library, vault, summons and final reward open.

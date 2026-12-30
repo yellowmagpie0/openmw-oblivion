@@ -138,3 +138,20 @@ sets of candles. Parent and child enables survived,
 ring box still off (`c040/before.log`). Use Present
 for independent purchases. The balance cannot cover
 every upgrade on one branch.
+
+### Using the lab
+
+C2 continued on c040. Fast travelled from the Market
+District, climbed back, entered 003ef3 and walked through
+the still open wall. 00efc8 to Furnished 7b4bc697ded0.
+See `quarters.png` and `alchemy.png`. Approached marker
+00f0b7 by the lab. Script 000d4e added 013131 at
+11:39:54. Alchemy rose from 5 to 20. Elixir 01961b637805.
+
+Fresh c043/Near 441d8911578e, still 20. Walked out
+of range at 11:41:27. Far adb3cc21a486, back to 5.
+Walked back at 11:41:42, Back 8d3e26c161cd, 20 again.
+Both messages and spells fired once per crossing.
+Compare `buff.log` in each run (`alchemy.base` in
+the live projection) and `dlc/apparatus.log`. All six
+manual saves across c040 and c043 matched live.
