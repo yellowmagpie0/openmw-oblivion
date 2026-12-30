@@ -167,8 +167,32 @@ namespace
             EXPECT_GT(*low.mCost, *high.mCost);
             EXPECT_GT(*high.mCost, 0.f);
         }
-        // A mixed script and drain still needs both pieces implemented.
-        EXPECT_FALSE(MWWorld::resolveAltarDelivery(store, ESM::FormKey::content("Oblivion.esm", 0x1C12C), true));
+    }
+
+    TEST_P(InstalledOblivionMagic, MixedScriptAndDrainPreserveBothTargetEffects)
+    {
+        const auto key = ESM::FormKey::content("Oblivion.esm", 0x1C12C);
+        const auto* spell = store.search<ESM4::Spell>(key);
+        ASSERT_NE(spell, nullptr);
+        const auto delivery = MWWorld::resolveAltarDelivery(store, key, true);
+        ASSERT_TRUE(delivery);
+        EXPECT_EQ(delivery->mRange, ESM4::SpellEffect::Target);
+        ASSERT_EQ(delivery->mEffects.size(), 2u);
+        const auto& script = delivery->mEffects.front();
+        ASSERT_TRUE(script.mScriptEffect);
+        EXPECT_EQ(script.mDuration, 120u);
+        EXPECT_EQ(script.mArea, 300u);
+        const auto& drain = delivery->mEffects.back();
+        EXPECT_EQ(drain.mId, ESM::fourCC("DRHE"));
+        EXPECT_EQ(drain.mMagnitude, 1u);
+        EXPECT_EQ(drain.mArea, 50u);
+        EXPECT_FALSE(drain.mScriptEffect);
+        ASSERT_TRUE(MWWorld::altarProjectile(store, key));
+        const auto low = MWWorld::describeOblivionSpell(store, *spell, { 5, 5, 5, 5, 5, 5 }, 50);
+        const auto high = MWWorld::describeOblivionSpell(store, *spell, { 95, 5, 5, 5, 5, 5 }, 50);
+        ASSERT_TRUE(low.mCost);
+        ASSERT_TRUE(high.mCost);
+        EXPECT_GT(*low.mCost, *high.mCost);
     }
 
     TEST_P(InstalledOblivionMagic, AllNamedOrdinarySpellsOfferedByMerchantsHaveDelivery)

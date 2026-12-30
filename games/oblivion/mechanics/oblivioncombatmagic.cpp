@@ -379,6 +379,10 @@ namespace MWWorld
         const auto costs = ESM4::buildSpellCostSettings(settings);
         bool knownCost = spell.mData->mType == ESM4::SpellData::Spell && !spell.mEffects.empty();
         const bool manualCost = (spell.mData->mFlags & 1) != 0;
+        // A leading scripted effect can declare the school of a manual-cost
+        // spell even when a following effect is from another school.
+        const bool scriptedSchool = manualCost && !spell.mEffects.empty()
+            && spell.mEffects.front().mId == ESM::fourCC("SEFF") && spell.mEffects.front().mScriptEffect;
         std::optional<std::uint32_t> manualSchool;
         float total = 0;
         std::ostringstream description;
@@ -407,7 +411,7 @@ namespace MWWorld
             }
             if (const auto& script = effect.mScriptEffect)
             {
-                if (manualCost && spell.mEffects.size() == 1 && effect.mId == ESM::fourCC("SEFF")
+                if (scriptedSchool && &effect == &spell.mEffects.front()
                     && script->mSchool && *script->mSchool < schoolSkills.size())
                     manualSchool = *script->mSchool;
                 else
@@ -416,13 +420,13 @@ namespace MWWorld
             }
             const auto& data = *definition->mData;
             if (data.mSchool >= schoolSkills.size()) { knownCost = false; continue; }
-            if (manualCost)
+            if (manualCost && !scriptedSchool)
             {
                 // A common school makes the effect-cost ordering immaterial.
                 if (manualSchool && *manualSchool != data.mSchool) knownCost = false;
                 manualSchool = data.mSchool;
             }
-            else if (!(data.mFlags & ESM4::EffectProfile::SkipAutoCost))
+            else if (!manualCost && !(data.mFlags & ESM4::EffectProfile::SkipAutoCost))
                 total += ESM4::spellEffectMagickaCost({data.mBaseCost,
                     data.mFlags & ESM4::EffectProfile::NoMagnitude ? 0u : effect.mMagnitude,
                     data.mFlags & ESM4::EffectProfile::NoDuration ? 0u : effect.mDuration,

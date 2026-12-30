@@ -16,6 +16,7 @@
 #include <components/esm4/loadscpt.hpp>
 
 #include <algorithm>
+#include <iterator>
 
 namespace MWWorld
 {
@@ -81,7 +82,7 @@ namespace MWWorld
         // does not apply the visual effect's own actor-value changes.
         bool timedScriptTarget(const ESMStore& store, const ESM4::Spell& spell)
         {
-            if (!(spell.mData->mFlags & 1) || spell.mEffects.size() != 1)
+            if (!(spell.mData->mFlags & 1) || spell.mEffects.empty())
                 return false;
             const auto& effect = spell.mEffects.front();
             if (effect.mId != ESM::fourCC("SEFF") || effect.mRange != ESM4::SpellEffect::Target
@@ -93,7 +94,8 @@ namespace MWWorld
                 return false;
             const auto* script = store.search<ESM4::Script>(data.mScript);
             return script && !(script->mFlags & ESM4::Rec_Deleted) && script->mScript.hasHeader
-                && script->mScript.scriptHeader.type == 0x100;
+                && script->mScript.scriptHeader.type == 0x100
+                && std::all_of(std::next(spell.mEffects.begin()), spell.mEffects.end(), ESM4::supportsTimedMagic);
         }
 
         std::vector<ESM4::SpellEffect> castEffects(

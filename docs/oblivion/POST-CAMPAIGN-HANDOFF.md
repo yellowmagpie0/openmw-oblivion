@@ -81,7 +81,13 @@ secondary vendor stock. Keep `b240/Offering`.
 with two more major increases, one bottle and all
 301 gold. [Sanguine refused level six](DAEDRIC-SHRINES.md#sanguines-eligibility).
 Keep b242/Shrine before activation and b242/Ineligible
-after dismissal. Level eight remains open.
+after dismissal. Earned level eight remains open. A
+separate level-eight diagnostic reached stage 30 with
+[Stark Reality](DAEDRIC-SHRINES.md#stark-reality) after
+adding mixed spell delivery and scripted inventory
+visibility. Keep b244/BeforeCast and b247/Disrobed.
+Resume with a cold check of Disrobed and the actual
+return and equipment recovery.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

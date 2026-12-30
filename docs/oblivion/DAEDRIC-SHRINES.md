@@ -991,3 +991,47 @@ fixture failures. The corrected sanguine-spell-01 gate
 passed 30 ownership, 78 save admission and two installed
 magic tests. The 232 Python state tests passed separately
 in sanguine-state-python.log.
+
+### Dinner party entry and casting reproduction
+
+b244 cloned b242 Ineligible and used one level override
+to eight. This branch diagnoses later quest behavior.
+DiagnosticLevel8 2955fcfe8559 retained the real bottle.
+The statue consumed it, played four dialogue lines,
+restored controls, set stage 20 and taught 01c12c.
+Request c5825b0fd78a. No stage or spell override was
+injected by the driver. See acceptOffering.png and
+requestNotice.png.
+
+Used the world map to reach Leyawiin's northeast
+gate, entered the County Hall through 033e21 and
+waited until 19:00. The guard chose 01c108 on
+disposition and permitted entry. Admitted
+78682f26af56 (stage 25). Used 0b1236, stood just inside
+the dining room and selected Stark Reality normally.
+BeforeCast af33be0be9c6 before activation of the spell.
+The baseline refused to cast both with and without a
+drawn weapon, at full magicka. CastRefused 417ba28c71ec
+remained at 25 with 50 carried stacks and both chests
+empty. Ten live and disk checks in b244.review.
+
+### Stark Reality
+
+Learned mixed spells with a leading timed target script
+and supported ordinary effects use the existing spell
+projectile and effect dispatch. The leading script sets
+the school for its manual cost. The new installed test
+verifies both spell effects and the projectile and cost.
+The combined sanguine-spell-01 gate passed 110 tests.
+
+b247 cold-loaded BeforeCast with executable 3436979d1e1c.
+ColdBefore cbea61513d11 retained stage 25, all 50 stacks,
+175 gold and the selected spell. One ordinary cast aimed
+at 01c16b hit the dinner and advanced to 30. Disrobed
+660ba97ba9d2 retained two hidden quest stacks with 48
+stacks transferred to shrine chest 01c13a. All five
+guests lost their clothes. The Countess's nine stacks
+went to 0b123c. The snapshot recorded both effect
+families and the script timer. See b247/process.log,
+starkSuccess.png and inventoryHidden.png. Return, recovery
+and the alternative outcome remain open.
