@@ -50,3 +50,37 @@ disk and live. Clean exit.
 * Approached 2780,−2444 via the broken corridor at 1500,−2384.
   Wolf 02d4bc and rat 02d4c6 intercepted us on the slope. Defeat
   before landing a blow. Use Camp and engage before the descent.
+
+## Using Agronak's key
+
+b153 from Camp. Engaged just before the slope at 2308,−2439.
+Two death callbacks in quick succession. The driver missed the
+second, continued swinging after the rat died, and timed out.
+Both kills credited. Waited one hour between fights. Followed
+Crowhaven01's path grid past 02d4c9 and 02d4b2. Opened gates
+02d050 and 02d04f, then killed 02d4b1. All five named saves
+matched disk and live. Clean exit.
+
+* `Bend`, `Steps`, `Below`, `Ruins` (24ec0347e992). Checked
+  the last save against `Opened` (aab03602b4e3) after activating
+  038ed9 from 2352,1200. It animated immediately, lock changed
+  from 100 to −100. One 038ee9 retained. See `b153/check.log`.
+* b154 cold Opened, source hash, same five deaths by player,
+  same bases, unlock and MS52 state in `b154/fresh.log`. Walked
+  through the open door to the stairs at the back of the fort.
+
+## Retrieving the journal
+
+b154 at 0563cee22e. Keep `Chamber` and `Study` (860eb20903f1)
+before combat. Walked closer after spotting Lord Lovidicus across
+the room. He drew his dagger and struck first. Defeated him
+with the claymore. `Lord` (63c73ef31b44) at 63.85 health. Took
+the loot including 24 gold. Waited one hour. Opened 038eea and
+chose Take in the book menu. Quest update directed the player to
+the Bloodworks (`return.png`). Continued and saved `Journal`
+(3f8bc8824a15). Four disk/live checks passed. Clean exit.
+
+`b154/proof.log` and b155 fresh Journal (`fresh.log`) show stage 30,
+TookJournal, one 038b2f, deleted world book, key still present,
+no training yet, all six deaths by player, fame 33, base Athletics
+45, Blade 42 and Block 30. Keep this branch for the hand-in.
