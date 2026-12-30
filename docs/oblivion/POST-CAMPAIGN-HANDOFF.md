@@ -27,6 +27,11 @@ on day seven. Pre-title win and loss, post-title Blue loss.
 Keep `b187/Week` before rebooking and `b188/Outcome` before
 leaving the gallery. Arena integration passed. D7 should
 review dormant helper 01e691 separately from 028278.
+[B4 Fan](ARENA-PLAYTHROUGH.md#adoring-fan) passed
+follow, cold follow, wait and resume. Quest locals
+now trigger the same AI recheck as object locals.
+Keep `b237/StillHere` for the Wait regression and
+`b238/Stationary` for the next Fan branch.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
 Four of 15 with outcomes. Azura and [Namira](DAEDRIC-SHRINES.md#namira),

@@ -916,3 +916,40 @@ ended with driver timeout and exit -9 on quit with
 the choice open, after Rank and the dialogue check.
 No clean exit claimed for c013. Crew purchases and
 their journal and target effects remain open for C2.
+
+### Adoring Fan
+
+Separate B4 continuation from b235 Gate, on
+ede292fca9bd. b236 met the Fan (0aed41) in the
+Arena District. Follow INFO 0aed46 set ArenaIC
+FanFollow. Follower 0b505d5da041 and Followed
+9682f0452ffa show package 0aed47. As the player
+moved about 800 units, the Fan moved with them
+and closed to within 47 units. Cold b237 WithFan
+3720d7b3e4a8 kept the package. The Fan crossed
+the exterior cell boundary and resumed following.
+See `fan-course.log` and the b236 and b237 reviews.
+
+Wait INFO 0aed4e cleared FanFollow and set FanHold.
+Stay 25a494261bf1 verified both local values. After
+the player left, Stayed 5879ddfbe33f still had the
+Follow package. The Fan moved another 492 units.
+This reproduces from a saved quest-variable change.
+The bounded AI package recheck watched object
+script variables. It now also watches quest locals
+for conditional followers and their waiting packages.
+See `fan-locals.log`, `b237/process.log` and `control.png`.
+
+On runtime 55721f27528d, b238 started from b237
+StillHere and replayed Wait. At 13:36:16 the AI
+selected 0aed50. WaitHere 83c2af20fba9 and
+Stationary 327ec4012938 show identical Fan positions
+as the player moved away. The final walking waypoint
+timed out near a wall. The intervening player and Fan
+positions still establish that the Fan stayed.
+Talked again and chose Follow. The AI selected
+0aed47 at 13:37:21. Resume e30f6a27aa33 and
+Rejoined d7193b138486 show the Fan following again.
+See `b238/replay.log`. Focused gate `arena-fan-ai-01`
+passed 64 engine tests. B4 follow, wait and resume
+verified. The separate dismissal branch stays open.

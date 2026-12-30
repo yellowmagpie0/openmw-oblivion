@@ -2556,11 +2556,13 @@ namespace MWMechanics
         const bool waiting = state.mPhase == ESM4::PackagePhase::Wait;
         if (waiting && state.mPackageType == ESM4::AIPackageType::Wander)
             return true;
-        // A dialogue result can change a script local used by an active
+        // A dialogue result can change an object or quest local used by an active
         // Follow or its stationary replacement without moving either actor.
         if ((waiting || reevaluateFollowContext(package))
-            && std::ranges::any_of(package->mCanonicalConditions,
-                [](const auto& condition) { return condition.mFunction == ESM4::FUN_GetScriptVariable; }))
+            && std::ranges::any_of(package->mCanonicalConditions, [](const auto& condition) {
+                   return condition.mFunction == ESM4::FUN_GetScriptVariable
+                       || condition.mFunction == ESM4::FUN_GetQuestVariable;
+               }))
             return true;
         // A higher priority conditional package can become eligible after a wait.
         if (state.mPackageType == ESM4::AIPackageType::Sleep && state.mSource == ESM4::PackageSource::Base)
