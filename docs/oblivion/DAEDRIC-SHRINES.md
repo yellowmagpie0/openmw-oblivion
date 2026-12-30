@@ -424,3 +424,47 @@ toward Mora. No duplicate grant. See `b208/sheo-persist.log`
 and `fame`. Third shrine with an outcome. Keep 105 open
 until its trigger is established. E3 owns the staff's
 transformation, reversion and death branches (026d72).
+
+## Vaermina
+
+### A Grand Soul Gem
+
+At level five the statue (01ec11) needs 000192 or
+0382e0. The Cheydinhal and Colossal quest gems have other
+IDs. Installed acquisition paths include 0ca0df on a
+necromancer boss (level five, 90% chance of nothing) or
+using Soul Trap at a necromancer altar during the Shade.
+The [guild campaign](MAGES-GUILD-PLAYTHROUGH.md#necromancers-moon)
+includes an original-game observation of the latter.
+Target the earned route with the Minor Soul Trap scroll
+and an empty Grand Soul Gem. Bendu has Mysticism 5.
+
+Travelled to the Market District from Earned. At
+`b208/Counter` 9a42e94f3b24 Calindil 01d214 carried one
+015b8e, signed count −1. Barter showed only the contents
+of linked chest 038007. See `onlychest.png`, `chest.log`.
+Counting non-gold negative CNTO on NPCs with nondeleted
+ACHR.XMRC in the master gave 22 entries at 11 of 101
+placements, including this gem at seven (`va/vendors`).
+These are candidate goods, subject to service and item
+restrictions.
+
+Fresh from Counter on 558b4f0ff849, accepted the 332 gold
+offer. Gem disappeared from the menu. Gold 1603 → 1271,
+one ordinary unowned gem received. One signed entry
+removed from the merchant and no other inventory delta.
+See `b211/gems.png`, `price.png`, `sold.png` and
+`va-stock.log`. F4 still owns the restock interval.
+
+`carried-01` passed 38 engine checks together. The new test
+initially missed container class setup in isolation. After
+adding it, the isolated run (`va/only-carried`) and the
+41-test `carried-02` selection both passed. Gem e37294027d95
+matched its live snapshot.
+
+Fresh from Gem, 847b3877dfa9, Purchase still had one gem,
+1271 gold, no merchant copy and the same chest contents.
+Reopened Barter. The gem stayed off the list
+(`b212/restock.png`, `va-reload.log`). 6876477d90 keeps
+carried stock distinct from an identical item in a linked
+chest. The altar ritual and shrine remain ahead.

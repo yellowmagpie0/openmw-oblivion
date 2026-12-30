@@ -38,7 +38,8 @@ to Martin. [Sheogorath](DAEDRIC-SHRINES.md#altar-and-missing-speech)
 passed through [Wabbajack](DAEDRIC-SHRINES.md#wabbajack).
 Keep `b202/Signs` before the theft, `b205/Storm` before
 the [drop](DAEDRIC-SHRINES.md#rain-over-border-watch)
-and `b207/Staff` after 100. Next Vaermina. At `b208/Counter`
-Calindil has a restocking Grand Soul Gem absent from Barter.
-Check the purchase before attempting the Soul Trap ritual.
+and `b207/Staff` after 100. Next [Vaermina](DAEDRIC-SHRINES.md#vaermina).
+`b208/Counter` before buying the Grand Soul Gem from Calindil,
+`b211/Gem` after. Get Minor Soul Trap near Fort Nikel before
+the altar ritual.
 Higher levels and Mora's remaining prerequisites stay open.
