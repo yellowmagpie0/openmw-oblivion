@@ -12,7 +12,7 @@ setpackduration	missing	P1	D2	unknown	-	Velwyn door package at Anvil manor, also
 getclothingvalue	missing	P1	D1	unknown	-	Siren quest bed condition.
 removeme	missing	P1	D1	unknown	-	Statues and carving inventory, Clavicus dog, Mephala evidence, tutorial items.
 refreshtopiclist	missing	P2	D1	unknown	-	Last call in 24 INFO results including 23 across all 21 training quests. Check topic availability after 035c8f, not a proven training block.
-forcecloseobliviongate	missing	P1	D6	unknown	-	OnLoad of aid, Sutch and random gates after crisis. Check world-state cleanup.
+forcecloseobliviongate	missing	P1	D6	observed	ORRERY.md#dagnys-camp	OBSV100 at 084b06 OnLoad after crisis in c016 and c017. Check gate cleanup including aid and Sutch.
 getstartingpos getstartingangle	missing	P1	D4	unknown	-	Bruscus Dannus item restoration on load in the Isles.
 getheadingangle	missing	P2	D1	unknown	-	Dar-Ma horse and Malada marker. A successful rescue does not exercise every horse branch.
 istalking	missing	P2	D5	unknown	-	Prophet and Erline scripts poll dialogue. Existing Knights completion limits inferred impact.
@@ -61,7 +61,8 @@ getisalerted getforcesneak getlos isactordetected isowner issneaking setalert se
 getcrimegold gotojail ispcamurderer isplayerinjail modcrimegold payfine payfinethief setcrimegold	branch	P2	F3	unknown	-	Separate crime attribution, payment, confiscation and release.
 clearownership drop equipitem getcontainer getequipped modamountsoldstolen removeallitems removeitem setinvestmentgold setownership	branch	P2	F4	unknown	-	Verify quantity, equipment, ownership, gold and restock across transfer.
 activate enable getdestroyed getdisabled getlocked getlocklevel getopenstate getparentref isactionref lock pcb setdestroyed setdoordefaultopen setopenstate unlock	branch	P2	F5	unknown	-	Verify reference state and parent-dependent activation on return.
-isplayerslastriddenhorse isridinghorse moveto movetomarker posworld	branch	P2	F6	observed	HORSE-ARMOR.md#prior-maborels-horse	IsPlayersLastRiddenHorse at stable entrance and MoveTo on replacement. Other commands need separate evidence.
+isplayerslastriddenhorse isridinghorse moveto movetomarker	branch	P2	F6	observed	HORSE-ARMOR.md#prior-maborels-horse	IsPlayersLastRiddenHorse at stable entrance and MoveTo on replacement. Other commands need separate evidence.
+posworld	branch	P2	C2	campaign	ORRERY.md#bothiels-note	Five placements and their cargo persisted through load. Two carriers reached.
 getangle getdistance getpos pushactoraway resetfalldamagetimer rotate setangle setpos setscale	branch	P2	F7	unknown	-	Compare visible transform, collision, motion and saved position.
 enablefasttravel getincell getinsamecell getinworldspace isindangerouswater isininterior isswimming showmap	branch	P2	F8	unknown	-	Revisit cell boundaries, discovery, map reveal and travel eligibility.
 forceflee getarmorrating getcombattarget getdeadcount getknockedstate getrestrained getshouldattack isincombat isessential scaonactor setcombatstyle setessential setghost setignorefriendlyhits setrestrained setunconscious stopcombat stopcombatalarmonactor	branch	P2	E1	unknown	-	Verify target, combat transitions and death or recovery in a reachable encounter.

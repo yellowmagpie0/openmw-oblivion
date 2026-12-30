@@ -81,5 +81,8 @@ migration. Keep `c010/Bundle` for all-plugin comparisons.
 matched after the last standard fight.
 
 **C1 [Orrery](ORRERY.md#bothiels-note)** passed. Keep
-`c014/Plaza` before travelling. C2 via Miscarcand to
-recover parts and the bandits’ letter.
+`c014/Plaza` before travelling. [C2 first two
+parts](ORRERY.md#brotch-camp) persisted after eac2eca361.
+Keep `c018/Ridge` for the regression and `c021/Cog` to
+reach Camp Ales. C2 [furnishing receipts](MERCHANT-UPGRADES.md)
+need merchant stock access after e9121c0bfb.

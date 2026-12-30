@@ -40,3 +40,70 @@ live. Fresh c015/Course 6a3d88c6ddae retained the
 stage, note, marker, all five carriers with their
 cargo and the doors (`start.log`). C1 passed. A
 single combined recovery will check play beyond entry.
+
+## Dagny's Camp
+
+C2 from c014/Plaza on cab8ec3b561e. Fast travel to
+Miscarcand then north on foot. c015/Ruin 01c44dc858a7,
+South a9433028d543. Two enemies, death on the slope.
+First four Flares hit the hillside. c016/Slope
+820af631afea. Driver terminated with signal 15 in
+combat. Retained saves passed live comparison.
+
+c017 from Slope. Approached over the crest, six Flare
+hits and six melee hits. 129c41 killed by the player
+at 10:01:35. Took 11bee5 and the gauntlets. See
+`pockets3.png`, `coherer.png`, `part.log`, `later.log`.
+Stage 10. Coherer f74bcae82db3 and Carry 079cd8ac3302
+both matched live. Death to 18ba09 north of the camp.
+c018 from Carry. Held 70dcbdadb265 retained the loot,
+death and marker (`held.log`). Killed 18ba09 at
+10:07:31. Waited one hour at the camp.
+
+All three saves still had zero in slot three of
+11b9fb. 11bee5 has only a GameMode entry (11e641)
+to set this flag. Each of 11e63f–11e643 sets one
+flag. Stage 30 requires all five. Loot had no OnAdd
+or OnDrop to allocate a script identity. The frame
+loop used to skip the item indefinitely, including
+after loading. Keep c017/Carry as the reproducer.
+
+Separate D6 issue in this post-crisis save. On the
+approach, 084b06 OnLoad reported OBSV100 for
+ForceCloseOblivionGate in both c016 and c017. It
+did not prevent the pickup.
+
+c018/Clear cd5d19e12e7d north to Brotch Camp via
+Highlands adbaece4cab5. All four c018 saves matched
+live. Ridge ebcda6d55877 still has no script owner
+for 11bee5 and flag zero. Fresh load of Ridge on
+b8830f89b11b, c021/Started 24d7ea5ef73e, gave the
+Coherer a single inventory identity 47 (hex) and
+script 11e641. Flag one, still one item. Compare
+`c018/before.log` and `c021/begun.log`.
+
+The player inventory pass now binds unowned
+singletons of type MISC with GameMode or MenuMode
+entry points. It retains each item's locals and
+dispatches by identity after traversal. No pickup
+replay. Does not split or invent locals for stacks.
+
+Exclude c019 and c020. During incremental development
+the stale codec object in 4e271dc91a79 omitted the new
+map despite the version bump. Independent save reading
+caught this in c019.review. Recompiled, relinked and
+replayed from the unchanged v136 c018/Ridge.
+
+## Brotch Camp
+
+C2 on b8830f89b11b from c018/Ridge after the
+frame-script fix eac2eca361. Six Flares, ten claymore
+hits. Player killed 129c40 at 10:24:06. Took just
+the cog 11bee9. See `c021/pockets2.png`, `cog.png`
+and `picked.log`. Slot two became one. Separate
+owner 48 (hex) for 11e640. Both c021 saves matched
+live. Fresh load from c021/Cog 19bca96155a2 to
+c022/Held eacf9003e408. `kept.log` retained both
+deaths, markers, flags, items, owners and remaining
+cargo. Stage 10 as expected before the letter.
+Two of five parts. Next west to Camp Ales.
