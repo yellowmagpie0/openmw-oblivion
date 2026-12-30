@@ -154,7 +154,7 @@ content:oblivion.esm:028b8b	NQDHackdirt	helper	Hackdirt dialogue pool, 34 INFO n
 content:oblivion.esm:028c05	MG05A	playable	Earana book and spell quest	observed	M19-UI-EVIDENCE.md#quest-history-movement-and-prompt-checks	Diagnostic journal switching only, staged input	Book theft, Cloud Top spell and endings 100/200/255	D6
 content:oblivion.esm:028c72	MS49	playable	Kvatch castle counterattack	outcome	ALLIES-FOR-BRUMA-HANDOFF.md#kvatchs-victory-and-pledge	Ring returned, leveled cuirass, 100 in separate course	Different allies, survivors and rewards	D6
 content:oblivion.esm:028d83	MS38	playable	Glarthir investigation	unknown			Refuse, lie, warn authorities or kill targets, payments and deaths across eight flagged entries	D1
-content:oblivion.esm:02991f	Arena	helper	Match variables and stage 10 reset, progression in ArenaDialogue	progress	ARENA-PLAYTHROUGH.md#sixteenth-payout	16 paid bouts and 19 kills at normal difficulty through the three Gladiators	Disqualification and two Gladiator bouts and Hero	B2
+content:oblivion.esm:02991f	Arena	helper	Match variables and stage 10 reset, progression in ArenaDialogue	progress	ARENA-PLAYTHROUGH.md#elven-sword-and-shield	17 paid bouts and 20 kills at normal difficulty through the Elven shield duel	Disqualification and one Gladiator bout and Hero	B2
 content:oblivion.esm:02997e	MS38FIN	helper	Post-Paranoia pool, ten INFO no stages	unknown			Compare after deaths	D1
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:02a69d	MQEndgame	helper	Post-crisis dialogue pool, nine INFO no stages	observed	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#light-the-dragonfires-completed	Finale verifier checks running state	Endgame dialogue and world changes	D6
@@ -353,7 +353,7 @@ content:oblivion.esm:0c452e	MS13Alt	helper	Alternate knights script with 17 INFO
 content:oblivion.esm:0c47c0	Tutorials	helper	Script-only tutorial controller	unknown			Isolate individual notices and once-only triggers	G7
 content:oblivion.esm:0cbd06	TGGrayCowlBlocker	helper	Cowl dialogue pool with 11 INFO no stages	unknown			Greeting blocks under alternate identity	D6
 content:oblivion.esm:0cd300	lyndacarter	internal	Explicit promotional dialogue pool, one INFO no stages	unknown			Confirm no reachable topic	D7
-content:oblivion.esm:0e0c91	ArenaDialogue	playable	Arena registration and progression, 322 INFO and journal	progress	ARENA-PLAYTHROUGH.md#sixteenth-payout	16 paid bouts and 19 kills at normal difficulty through the three Gladiators	two Gladiator bouts and Hero, title, repeats and light alternative	B2
+content:oblivion.esm:0e0c91	ArenaDialogue	playable	Arena registration and progression, 322 INFO and journal	progress	ARENA-PLAYTHROUGH.md#elven-sword-and-shield	17 paid bouts and 20 kills at normal difficulty through the Elven shield duel	one Gladiator bout and Hero, title, repeats and light alternative	B2
 content:oblivion.esm:0e6ed1	MSFIN	helper	Side-quest follow-up controller with 289 INFO	unknown			World reactions after different endings	D1
 content:oblivion.esm:177a31	SQ01	playable	Farm potato recovery	unknown			Return crops and recipe or lose giver 200	D1
 content:oblivion.esm:177a32	SQFIN	helper	Wilderness aftermath pool, 32 INFO no stages	unknown			Surviving quest giver reactions	D1

@@ -630,3 +630,36 @@ b168 fresh from Book17 matched rank, Arena variables, gold,
 reputation, stage, equipped conditions and killers for all 19
 dead opponents (`booking.log`). Now 16 paid and two more bouts
 to Hero. The earlier losses did not require a quest change.
+
+### Elven sword and shield
+
+Opponent 18ae6f at 117 health equipped 0977cd. b168 faced
+the opponent on the ramp. Five Flares and 11 sword hits,
+defeat. b169 from Book17 saved `Entry17` (86b55b72f1a2)
+and circled. Six Flares and 16 hits. Defeat again. Forced
+shutdown from both death dialogs. Entry17 passed disk/live.
+
+Little movement during melee in b169. Nine shield recoils and
+two staggers at 02:16:04–32. b170 from Entry17 held A in the
+empty entry hall before and during ordinary and power strikes.
+Y advanced from -538 to -487 before the first swing and to
+-298 at the last, about 26 units per second both ways. This
+and the b140 forward control do not show a general movement
+lock. Keep the crowded collision case separate.
+
+b170 backed away during combat. Five Flares, 23 hits with
+79.7 physical damage. Fatigue depleted, defeat with the
+opponent about nine HP from death. Death dialog timeout.
+
+b171 from Entry17 backed off farther, spaced power attacks
+and took casting breaks. Nine Flare hits, 17 claymore hits,
+eight enemy swings missed and five connected. Victory 04667b
+at 02:23:14. No difficulty or engine change for this duel.
+
+The Basin restored health, 01c0d1 paid 300 and reset the
+cell. 02b1e5 moved 18ae6e for the last Gladiator fight.
+
+b171 exited cleanly. `Won17` (387af4dd394d), `Paid17`
+(e17f72ca82da) and `Book18` (6541960ba70f) passed disk/live.
+b172 reloaded Book18 at 632 gold, Fame 35, with all 20 kills
+and the booking intact (`booking.log`). One bout remains to Hero.
