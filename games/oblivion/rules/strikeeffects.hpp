@@ -2,10 +2,22 @@
 
 #include "magicapplication.hpp"
 
+#include <components/esm4/randomdraw.hpp>
+
+#include <algorithm>
 #include <stdexcept>
 
 namespace ESM4
 {
+    // Reflect Damage redirects part of a physical melee hit. Contact
+    // enchantments and poison have their own defenses and damage owners.
+    inline float reflectedMeleeDamage(float physical, float percent)
+    {
+        if (physical <= 0 || percent <= 0)
+            return 0;
+        return physical * (std::min(percent, float(FullPercent)) / FullPercent);
+    }
+
     // The wielder and the struck actor have separate effect owners. The
     // contact resolver still has to admit the other effect and its MGEF.
     inline const SpellEffect* strikeLight(std::span<const SpellEffect> effects)

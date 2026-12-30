@@ -737,7 +737,8 @@ namespace MWMechanics
                     return std::nullopt;
                 result.mImmune = damage->mImmune;
                 sneakMultiplier = damage->mSneakMultiplier;
-                result.mDamage = {damage->mHealth, damage->mFatigue};
+                physicalHealth = damage->mHealth;
+                result.mDamage = {physicalHealth, damage->mFatigue};
                 result.mBlockFatigueDebit = damage->mBlockFatigueDebit;
                 result.mBlockAbsorbedFraction = damage->mBlockAbsorbedFraction;
                 deltas.mOrdinaryHitArguments = damage->mHitArguments;
@@ -833,6 +834,16 @@ namespace MWMechanics
             if (notify && !message.empty()) windows->messageBox(message);
             return result;
         }
+        float reflected = 0;
+        if (physicalHealth > 0)
+        {
+            // Sample the defender before this hit can break enchanted armor.
+            const float percent = *contact == playerContact ? service->getPlayerValue(ESM4::AV::ReflectDamage)
+                : service->getNonPlayerValue(*contact, ESM4::AV::ReflectDamage);
+            reflected = ESM4::reflectedMeleeDamage(physicalHealth, percent);
+            physicalHealth -= reflected;
+            result.mDamage.mHealth -= reflected;
+        }
         if (weaponBlockSound)
         {
             const auto& from = attacker.getRefData().getPosition();
@@ -918,6 +929,25 @@ namespace MWMechanics
             && (result.mBlockAbsorbedFraction > 0 || (deltas.mOrdinaryHitArguments
                 && deltas.mOrdinaryHitArguments->mBareHandBlock));
         const auto finishCommittedContact = [&] {
+            if (reflected > 0)
+            {
+                // Both hit paths have consumed the strike. Attribute one direct
+                // health debit to the defender before OnHit can save or kill.
+                // A second contact here would reflect recursively and train twice.
+                const auto source = *contact == playerContact ? ESM::FormKey::dynamic("player", 1)
+                    : ESM4::runtimeReferenceKey(contact->getCellRef().getFormKey());
+                const bool essential = attacker.getClass().isEssential(attacker);
+                const auto recovery = essential ? MWWorld::resolveOblivionEssentialRecoverySettings(world.getStore())
+                                                : ESM4::EssentialRecoverySettings{};
+                if (attacker == playerContact)
+                    service->changePlayerHealth(world.getPlayer(), -reflected, source, essential, recovery,
+                        MWWorld::resolveOblivionPlayerDynamicBaseSettings(world.getStore()), world.getGodModeState());
+                else
+                    service->changeNonPlayerHealth(attacker, -reflected, source, essential, recovery);
+                Log(Debug::Verbose) << "TES4 reflected melee damage: actor=" << actor.serialize()
+                                    << " id=" << actionId << " source=" << source.serialize()
+                                    << " reflected=" << reflected << " retained=" << physicalHealth;
+            }
             if (attacker == playerContact && result.mDamage.mHealth > 0)
                 Oblivion::notifySneakAttack(sneakMultiplier);
             // A rejected contact must neither spend the charge nor release the player-designed effects.

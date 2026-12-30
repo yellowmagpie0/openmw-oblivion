@@ -75,6 +75,20 @@ namespace
     GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(InstalledOblivionMagic);
     INSTANTIATE_TEST_SUITE_P(Stock, InstalledOblivionMagic, testing::ValuesIn(installedMagicFiles()));
 
+    TEST_P(InstalledOblivionMagic, NamiraReflectsOnlyPhysicalMeleeDamage)
+    {
+        const auto* ring = store.search<ESM4::Enchantment>(ESM::FormKey::content("Oblivion.esm", 0x7C300));
+        ASSERT_NE(ring, nullptr);
+        std::array<float, ESM4::AV::Count> values{};
+        ESM4::addApparelModifiers(values, ring->mEffects);
+        const float percent = values[ESM4::AV::ReflectDamage];
+        ASSERT_EQ(percent, 12.f);
+        EXPECT_FLOAT_EQ(ESM4::reflectedMeleeDamage(12.75f, percent), 1.53f);
+        EXPECT_EQ(ESM4::reflectedMeleeDamage(0.f, percent), 0.f);
+        EXPECT_EQ(ESM4::reflectedMeleeDamage(12.f, -1.f), 0.f);
+        EXPECT_EQ(ESM4::reflectedMeleeDamage(12.f, 110.f), 12.f);
+    }
+
     TEST_P(InstalledOblivionMagic, MixedStrikeRefreshesOnlyTheWieldersLight)
     {
         const auto key = ESM::FormKey::content("Oblivion.esm", 0x977BA);
