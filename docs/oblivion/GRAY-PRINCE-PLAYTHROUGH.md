@@ -110,9 +110,57 @@ at 06h. All four named saves matched disk and live. Clean exit.
   `fresh.log`. `train-cold.png` shows 45, 33 and 53. Arena rank
   still Gladiator. No gameplay changes required for this outcome.
 
-**B3 personal quest complete, championship pending.** Keep
-`b137/Blades` without MS52 and `b155/Trained` with it. Script
-037ffd starts combat in both cases. At stage 100, within 500
-units, expect combat to stop, aggression zero, restrained, Health
-100 and Suicide set. Verify those changes in the actual title
-match. Stage 115 on death during an unfinished quest remains open.
+## Championship after training
+
+B3 at `07041e42ab`, same profile and controls. Continued from
+[Champion](ARENA-PLAYTHROUGH.md#champion) after all 21 paid bouts.
+Keep the separate `b137/Blades` without MS52 and `b155/Trained` with
+the reward. Death at unfinished MS52 (stage 115) and the resisting
+branch are separate outcomes for D.
+
+* b182 reloaded Paid21. Rank 7, Fame counter 39 and 580 gold.
+  Challenged Agronak via 03a907 then 03a916. Arena stage 100,
+  ArenaIC 10, ChallengeAgronak set. Process terminated with 143
+  while walking after Challenge (`60370b35d784`). Both saves
+  checked against disk and Challenge loaded in b183.
+* Ysabel's 037ffe removed essential protection, disabled the
+  ordinary match entrance and enabled the title route. Chose
+  The Spellslinger (038b42, ArenaName 1). Saved Alias
+  (`6c04951aac8c`) before entering 0379b5, then Gate
+  (`69b94136d9ac`) in ICArena. Five announcements, gates
+  037a60 and 037a61 opened, StartCombat.
+* With MS52 stopped at 100, closing within 500 triggered 037ffd.
+  StopCombat at 03:25:21, Aggression 5 → 0, Health base 200 → 100,
+  restrained, Suicide 1, AttackPlayer 2. Saved Yield
+  (`003d423894ea`). The three b183 saves passed the live and
+  disk comparison. Fresh b184 seed matched Yield. Checked again
+  standing within striking distance in Unresisting. No combat
+  controller or engagement, no retaliation. See `b183/challenge.log`,
+  `b184/tests.log`, `b184/FirstBlow`. The stored Basin restoration
+  didn't confer extra health. The first hit took 9.32 from 100.
+* b184. Pursued after knockback, jumping past the center grate.
+  Twenty melee hits and six Flare impacts, no incoming damage.
+  At 03:31:18 the player killed 037ff9 and the announcer gave
+  048377. Arena.FightOver, GrandChampKilled and the victim's
+  killer checked in Defeated (`0eae5c2b013f`). Looted just the
+  proof, 03b1dc (`remains.png`), and saved Raiment
+  (`c7934c5db2ab`). Exit 143 on the return walk. All four named
+  saves matched disk. b185 loaded Raiment with the same killer,
+  gold, armor, quest stages and gate state (`b185/reload.log`).
+  The remaining announcements 048378 and 048386 ran across
+  the reload and exit via 037a5f.
+* At 03:33:57, Ysabel accepted the proof via 03b1d7, removing
+  03b1dc. Selected Heavy (03b1dd), received 0355fa and 1,000
+  gold. Proof → Title in `b185/proof.log`. Gold 580 → 1,580,
+  Fame counter 39 → 49, rank 7 → 8, ArenaDialogue 40 → 50.
+  Red room gate locked at 100, Agronak and the title entrance
+  disabled, 03d7b2 enabled. Swapping to Valor dispatched both
+  inventory events in order and raised health 146 → 156.
+  See `b185/championship.png` and `b185/valor.png`.
+
+**B3 passed for the trained branch.** b185 exited cleanly and
+all four named saves matched disk. b186 loaded Valor
+(`086c7b834d7e`) into a new process. Grand matched the title,
+equipped reward, Fame, gold, killer, switches and quest stages
+(`b186/reload.log`). Health still 156. D3 retains the alternative
+branch and stage 115. B4 starts from this state.
