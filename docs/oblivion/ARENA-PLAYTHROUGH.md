@@ -611,3 +611,22 @@ Six b166 disk/live checks passed including `Outcome2`
 exited cleanly. Three observed matches, both winners and two
 stake amounts. This establishes a repeatable pre-title cycle.
 Post-title access and recurring champion fights remain open.
+
+### Sixteenth payout
+
+b167 (7c8d39e7d7) reloaded Left1 at 81.31 HP with two dead
+(`check16.log`). Used the remaining weak respite and sorcery
+potions, seven Flare hits for 39.9 and eight claymore hits
+for 66.5. No difficulty change. Final power strike at 02:09:15,
+18ae70 OnDeath and victory call 04667b. `Won16` had 17.94
+health and 19 kills. Used the Basin (092282). Owyn 01c0cb
+paid 300 and reset 091b46. In `Paid16`, 146 HP, 332 gold,
+Fame 34, helper quests stopped. 02b1e6 then moved 18ae6f for
+the next fight.
+
+`Won16` (9118b7c7fb29), `Paid16` (04993f851b7c) and
+`Book17` (0c500611afd0) passed live/disk, clean exit.
+b168 fresh from Book17 matched rank, Arena variables, gold,
+reputation, stage, equipped conditions and killers for all 19
+dead opponents (`booking.log`). Now 16 paid and two more bouts
+to Hero. The earlier losses did not require a quest change.
