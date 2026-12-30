@@ -261,3 +261,50 @@ All six named saves matched live state. `b122/Cold` matched
 rank, kills, condition, six healing potions, balance, reputation
 and match flags. Owyn's 01829c moved 18ae5c for bout 13.
 Fourth promotion passed.
+
+## Gladiator
+
+From `b122/Booked13`, the fighter 18ae5c landed 21 sword hits.
+Three more drinks, 71.10 player health and 14 kills at `Won13`.
+0176b5 paid 250 to 1,070 and raised fame to 31. 018293 booked 18ae5f
+in the same process. All at normal difficulty, level 4.
+
+`b122/Booked14` (`2ff7c8302808`) gives E1 a short hostile humanoid
+reproducer. Walk to 127671 and up the ramp. NPC_ 029939 has direct
+SPLO entries 0a97b1 Entropic Bolt and 05dcb6 Corrode Weapon in
+addition to leveled lists.
+Here the actor equipped 0977c7 at 22:46:35 and landed twelve sword
+hits for 19.41 total. No enemy cast. All five player projectiles
+missed. Nine sword hits won the match (`Won14`, 126.59 health).
+The aimed combat spell path in `combatselection.cpp` calls a CREA-only
+resolver in `effects.cpp`. This is the
+[humanoid combat gap](MILESTONE-A-GAPS.md#largest-gameplay-risks-in-priority-order) despite a
+playable melee encounter. The expected native cast frequency is unknown.
+
+After the Basin, 0176b8 paid another 250 to 1,320 and raised fame
+to 32. 018290 booked 18ae5e with the glass warhammer 0977cb.
+
+### Glass warhammer
+
+The losses matter for interpreting the final result. Each run kept
+normal difficulty. The driver timed out quitting on the death screen.
+
+| Run | Result or reproducible case |
+| --- | --- |
+| b122, b123 | Defeats at 22:50:27 and 22:53:45. Three staggers in the first fight, eight misses in the second. All eight named b122 saves verified, including Booked15 and Paid14. |
+| b124, b125 | From Paid14, slept 15h and travelled to the Gilded Carafe. The ten weak potions were still gone. Bought five ordinary and one strong for 1,113. Signal 15 while walking in b124, then after saving in b125. Recovered using the verified market Autosave (`8fd0e1e4ab17`) and Resupplied (`7f97a93cbc92`). |
+| b126, b127 | Two losses from the resupplied booking. Held power swings exhausted fatigue. Short taps gave 19 hits and 38 misses. Verified quicksaves show gaps of 215 and 212 units. |
+| b128 | `OPENMW_OBLIVION_MELEE_TRACE=dynamic:player:0000000000000001` from b126/Booked15. The enemy was eligible and in cone on all 23 queries. All five misses were outside 166.4 reach plus 47 for body radii. Lost after dealing 100.9 of 112 damage. |
+| b129, b130 | Further defeats from b128/Entry15 (`4dab969775ee`). Four long shots missed in b129. Nine short-range Flares with a Weak Potion of Sorcery all hit in b130. From 23:19:10 to 23:19:28 at 1995,1656, movement failed to close the gap despite Athletics use. Quicksave `264087ed0637` is a case for F5 near the cluster of bodies. |
+| b131 | Same entrance, east route via 2600,1542. Eight spells hit. Misses also here, without nearby bodies. Defeat at 23:23:23. Quicksave `b8407fa2407b` retained 99.39 player health, 52 magicka, no healing potions and 30.85 enemy health. |
+
+`b132` resumed the verified b131 quicksave. The first magic-menu
+keypress came too early. Recovered manually from the menu timeout.
+Flash Bolt consumed scroll 0888bf, spent no magicka and hit for 20.
+Two ordinary Flares hit for 5.7 each. The player killed 18ae5e at
+23:25:08. `Won15` had 38.53 health, no scroll and 16 kills. After the
+Basin, 017832 paid 300 and promoted the player. Signal 15 after
+`Paid15` (`53a91794faaf`). Both named saves matched live state.
+`b133/Cold` retained rank 5, 16 credited deaths, condition, 507 gold,
+33 fame, no bounty and cleared match flags. 02b1e7 moved 18ae70,
+18ae6c and 18ae6d to 091b7d. Fifth promotion passed.
