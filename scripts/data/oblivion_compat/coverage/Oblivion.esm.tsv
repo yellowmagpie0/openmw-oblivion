@@ -336,7 +336,7 @@ content:oblivion.esm:091d1a	SEHaskillSummonQuest	helper	Haskill summon script wi
 content:oblivion.esm:095a68	MS93	playable	Serpent's Wake crystal ball	progress	FIGHTERS-GUILD-PLAYTHROUGH.md#drunk-and-disorderly	Ship cleared and ball returned during ectoplasm contract	Verify terminal journal and sword after reload independently	D1
 content:oblivion.esm:097ca8	MS94	playable	Hidden Sutch battle, captain and gate scripts write stages	unknown			Aid soldiers or ignore, gate closure and survivors	D1
 content:oblivion.esm:0a78ce	MG19Alchemy	playable	Arch-Mage chest service	outcome	MAGES-GUILD-PLAYTHROUGH.md#alchemy-acquisitions	Stage 100, eleven Vampire Dust and timer retained cold	Repeat after week and other ingredients	D6
-content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded	Light armor reward	D6
+content:oblivion.esm:0ade3f	MQDragonArmor	playable	Armor commission	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Heavy set worn at 30 and cold loaded. Four scripted pieces dropped and greaves recovered in ARENA-PLAYTHROUGH.md#saving-after-dropping-scripted-armor	Light armor reward	D6
 content:oblivion.esm:0b6c0c	HouseSkingradQuest	playable	Hidden Rosethorn cache	unknown			Note discovery, jewelry and storage	D2
 content:oblivion.esm:0b97dd	HouseServant	playable	Rosethorn servant hire	unknown			Eligibility, salary and services after reload	D2
 content:oblivion.esm:0bf01c	TG04BloodPrice	playable	Ahdarji penalty journal	unknown			Kill, pay or defer, clear hold and resume	D3

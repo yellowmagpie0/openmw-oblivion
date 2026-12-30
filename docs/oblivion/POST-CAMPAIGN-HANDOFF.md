@@ -14,9 +14,12 @@ timing remains open under E1 and cleanup under F5.
 
 B2 to Hero in progress. [Mobile NPC decisions](ARENA-PLAYTHROUGH.md#b2-dependency-for-the-three-gladiators)
 verified through b135/Guard16 and b136 after three-fighter losses.
-Next resupply from `b133/Cold` or resume `b133/Entry16` under
-`/mnt/work/openmw/b-01b1e0a2d8`. Opponents 18ae70, 18ae6c and 18ae6d
-together, then 18ae6f and 18ae6e. Level 4, no healing potions left.
-Check credit for all three and the usual promotion and fresh booking.
+[Scripted armor saves](ARENA-PLAYTHROUGH.md#saving-after-dropping-scripted-armor)
+repaired after a failed save in b142. Level 4, normal. Next attempt
+from `b143/Light16` under `/mnt/work/openmw/b-01b1e0a2d8` with repaired
+claymore, lighter load, one healing and two sorcery potions.
+18ae70, 18ae6c and 18ae6d together, then 18ae6f and 18ae6e. Check all
+three credits, promotion and fresh booking. `b137/Blade16` preserves
+all Imperial Dragon gear in inventory.
 See `b122/Booked14` for E1 humanoid casting and `b130/Quicksave`
 for stalled movement at the grate under F5.

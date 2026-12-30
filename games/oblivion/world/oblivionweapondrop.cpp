@@ -780,8 +780,12 @@ namespace MWWorld
                 else if constexpr (isKey) return MWWorld::Game::isQuestKey(gameWorld, *baseDefinition);
                 else return (baseDefinition->mFlags & ESM4::Rec_Persistent) != 0;
             };
-            if ((!script().isZeroOrUnset() && !transferScript) || !enchantment().isZeroOrUnset()
-                || questItem()) return std::nullopt;
+            // An unequipped armor enchantment belongs to the winning base. It
+            // carries no per-instance charge and imposes no extra transfer on
+            // the loose reference. Keep the instance checks below.
+            if ((!script().isZeroOrUnset() && !transferScript)
+                || (!isArmor && !enchantment().isZeroOrUnset()) || questItem())
+                return std::nullopt;
             if (!base || !base->isContent() || (baseDefinition->mFlags & ESM4::Rec_Deleted))
                 throw std::invalid_argument("native inventory loose item drop has no winning base");
             if (const auto* winner = gameWorld.mStore.getFormKeyIndex().winner(*base);

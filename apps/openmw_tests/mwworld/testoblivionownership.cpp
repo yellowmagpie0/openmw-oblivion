@@ -1,4 +1,6 @@
 #include <games/oblivion/world/pathgrids.hpp>
+#include <games/oblivion/input/playeractions.hpp>
+#include <apps/openmw/mwworld/playeractions.hpp>
 #include <apps/openmw/mwgui/consolerules.hpp>
 #include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/world/game.hpp>
@@ -1487,6 +1489,26 @@ namespace
         state.mScriptInstances.push_back({unit.serialize(), owner, {std::int64_t{1}}, true});
         return state;
     }
+}
+
+TEST(OblivionItemScriptTransfer, UnsupportedDropNeverDelegatesAnOwnedScriptToTheSharedStackMove)
+{
+    MWClass::Potion::registerSelf();
+    TestingOpenMW::NativeWorldFixture fixture(false);
+    auto& world = fixture.mWorld;
+    ESM::Potion potion{};
+    potion.blank();
+    MWWorld::ManualRef source(world.getStore(), world.getStore().insert(potion)->mId);
+    const auto item = source.getPtr();
+    const auto drop = [&] { return Oblivion::playerActions().mDrop(world, {}, item, 1, .5f, .5f); };
+    EXPECT_FALSE(drop().has_value());
+    const auto owner = ESM::FormKey::dynamic("inventory-script", 1);
+    item.getCellRef().setNativeScriptOwner(owner);
+    const auto refused = drop();
+    ASSERT_TRUE(refused.has_value());
+    EXPECT_TRUE(refused->isEmpty());
+    EXPECT_EQ(item.getCellRef().getNativeScriptOwner(), owner);
+    EXPECT_EQ(item.getCellRef().getCount(), 1);
 }
 
 TEST(OblivionItemScriptTransfer, CancellationAndRoundTripPreserveLocalsAndOnLoad)

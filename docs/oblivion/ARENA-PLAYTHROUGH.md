@@ -355,3 +355,79 @@ strike 3715. New logs include both power groups, both ordinary sides,
 holds, releases and two hits with 0.075 absorbed by 18ae70. The player
 lost at 23:46:54 (death modal, harness timed out on quit).
 This verifies tactics and restart, leaving bout 16 open.
+
+### Re-equipping
+
+In b137 from b133/Cold, took the 13h Market District route to
+A Fighting Chance. Rohssan repaired the raiment, helmet, claymore
+and silver dagger for 1, 32, 7 and 24 gold. Two waypoints timed
+out where two actors were walking through the arch to the Gilded
+Carafe. Advanced to the following point. Claudette's chest still
+lacked the earlier purchases. Bought one 009311 and two 00931a for
+268 and 132. Back at 17h, `Blades` showed 43 gold and condition
+2000/400/168/162 respectively. Equipped the silver dagger. 02b1e7
+booked all three again. Process exited 143 on the climb after saving
+`Retry16` and `Blade16`.
+All three named saves matched live state. b138 loaded Blade16
+(`d7fa7f9db05a`) with the dagger equipped at 162, all repaired
+conditions, the three purchased potions and 43 gold.
+Three Flares hit and the healing potion restored 50. One dagger hit and
+30 misses. Defeat. Verified b138/Quicksave (`ee9f0ee5170d`) put
+the player at 2036,2032, 128 units from 18ae70. The player stayed
+there despite forward input and Athletics use. At the fresh load
+in b139, delaying swings let the player approach within 76. Died
+again. From Blade16, b140 drove forward with 17 taps in the empty
+entrance hall. All 14 selected attacks committed misses, as expected,
+while Y advanced from -551 to 393. No general locomotion lock.
+Keep the crowded case with F5. No change to animation priorities.
+
+b141 tried continuous strafing and steering toward the selected
+opponent via normal movement controls from Blade16, starting on
+the east side. Switched to the repaired claymore. All nine swings
+landed on 18ae70 for 38 total damage. Four projectiles connected.
+The three opponents landed 29 hits for 200.4 damage. Defeat,
+death menu timeout, exit -9. The slow ramp run in b140 is consistent
+with the three native substeps per frame at about eight frames a
+second on this save. The installed walk, run and load settings
+match the implementation. No tuning changes.
+
+### Saving after dropping scripted armor
+
+b142 from Blade16 at 313629074d. Equip the iron claymore and
+Shift-click four spare Imperial Dragon pieces in Apparel, then the
+rusty iron cuirass and greaves. Keep the helmet and Heavy Raiment
+equipped. Saving `Light16` failed with **Dangling inventory script
+instance**. See `b142/failed-save.png`, process.log and do000–002.
+The observer printed a save acknowledgement, with no save-complete
+event or save file. Dismissed the modal and quit. Only the two
+unenchanted pieces had logged native drops.
+
+ARMO 0add4e, 0addaa, 0add51 and 0add52 each carry SCRI 0be32c,
+which has an OnAdd and no locals. The enchantment on the winning
+base prevented the native loose-object transfer. The shared stack
+move debited those items without moving their inventory script
+instances. Permit base enchantments on unequipped singleton armor,
+retaining the existing charge, quest, ownership, script and binding
+checks. When neither native path can move an inventory script, keep
+the item and its owner together and log the refusal. No changes to
+the shared inventory, save validator or save format.
+
+`armor-drop-01` passed 70 engine tests including the new transfer
+refusal check and built runtime `981cee6920ad`.
+
+b143 repeated do000–002 on the same save. All six transfers logged.
+`Light16` (`866f6e6d7572`) dropped carried weight from 290.7 to
+158.7. b144 loaded it in a new process and saved `Cold`. Four scripts
+moved to the four dropped references (44 through 47 hex) and only
+the equipped helmet retained its inventory context (3b). Conditions
+375, 775, 400 and 575, no extra ownership, player as dropper.
+The pieces slid down the ramp to the door (`Floor`). Faced the
+greaves in first person and pressed Space. 0add52 returned to the
+inventory with condition 575 and a new inventory script owner 4a.
+One OnAdd called SetStage 30 again, leaving the armor quest completed.
+b145 loaded `Picked` (`ffb2ad8e75ea`) with the two inventory and three
+world contexts unchanged. See `dropcheck-144.log` and `pickup-check.log`.
+Both b143 and b144 quit cleanly. All four named saves passed disk/live
+comparison and the eight coverage checks passed. This confirms recovery
+for the heavy set, leaving other scripted types and the light reward open.
+B2 still has six pre-title bouts. The save blocker is closed.

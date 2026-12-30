@@ -169,7 +169,17 @@ namespace Oblivion
                          std::size_t count, float x, float y) {
                 if (auto dropped = MWWorld::Game::dropInventoryLooseItem(world, actor, item, count, x, y))
                     return dropped;
-                return MWWorld::Game::dropInventoryIngredient(world, actor, item, count, x, y);
+                if (auto dropped = MWWorld::Game::dropInventoryIngredient(world, actor, item, count, x, y))
+                    return dropped;
+                // The shared stack move cannot rebind an inventory script to
+                // a world reference. Debiting its owner would break the next save.
+                if (!item.isEmpty() && !item.getCellRef().getNativeScriptOwner().isNull())
+                {
+                    Log(Debug::Warning) << "TES4 inventory drop requires script transfer: "
+                                        << item.getCellRef().getRefId();
+                    return std::optional<MWWorld::Ptr>(std::in_place);
+                }
+                return std::optional<MWWorld::Ptr>{};
             },
             .mYaw = [](MWWorld::World& world, float yaw) { return MWWorld::Game::rotateFurnitureView(world, yaw); },
             .mCanActivate = &canActivate,
