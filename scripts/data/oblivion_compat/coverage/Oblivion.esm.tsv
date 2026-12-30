@@ -64,8 +64,8 @@ content:oblivion.esm:019d65	SE02Conv	helper	Fringe conversation pool, 12 INFO an
 content:oblivion.esm:01d21c	MS23	playable	Imperial City vampire accusation	unknown			Kill Roland or expose Seridur, deaths, membership and dust turn-ins, 160/200/250	D1
 content:oblivion.esm:01da86	SE08Xed	helper	Xeddefen controller script with only stage 0	unknown			Verify reset and obelisk states independently	D4
 content:oblivion.esm:01dba2	MSConversations	helper	Miscellaneous quest conversations, 42 INFO and no stages	unknown			Rumor unlock and retirement	D1
-content:oblivion.esm:01e641	ArenaAnnouncer	helper	Arena speech script with 30 INFO	observed	ARENA-PLAYTHROUGH.md#first-bout	First bout announcement and gates, stopped on payment	Rank and title variants	B2
-content:oblivion.esm:01e642	ArenaAggression	helper	Arena aggression control script without journal	observed	ARENA-PLAYTHROUGH.md#first-bout	First bout StartCombat and payment reset	Multi-opponent fights	B2
+content:oblivion.esm:01e641	ArenaAnnouncer	helper	Arena speech script with 30 INFO	observed	ARENA-PLAYTHROUGH.md#bloodletter	Announcements and gates including first pair, stopped on payment	Higher ranks and title variants	B2
+content:oblivion.esm:01e642	ArenaAggression	helper	Arena aggression control script without journal	observed	ARENA-PLAYTHROUGH.md#bloodletter	Both opponents started combat, both deaths and payment reset	Three-opponent fights	B2
 content:oblivion.esm:01e691	ArenaSpectatorCombatant	helper	Spectator combatant control script	unknown			Bet, outcome and reset	B4
 content:oblivion.esm:01e722	MQ00	helper	Shared main story dialogue and script, 413 INFO no stages	unknown			World reaction to crisis and ending	D6
 content:oblivion.esm:01e723	MQ01	playable	Prison tutorial and class review	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#escape-and-delivery	Warrior sewer exit 100, player and quests matched cold	Alternate review and stage 84, world state drift H1	D6
@@ -96,7 +96,7 @@ content:oblivion.esm:0224d8	MS48	playable	Kvatch gate and plaza	outcome	MAIN-QUE
 content:oblivion.esm:0224e1	MG05Fingers	playable	Chorrol recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#chorrol-recommendation	Teekeeus received book, 100 and cold load	Give book to Earana first and check 200	D6
 content:oblivion.esm:0224eb	Dark01Knife	playable	Lucien recruitment and Rufio	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#the-black-door-and-joining-the-sanctuary	Sanctuary joined and both armor pieces received	Reject or kill Lucien, 115 and future access	D6
 content:oblivion.esm:022bdc	Mg09Test	internal	Start-enabled test script with no stages, dialogue or targets	unknown			Check live script side effects before exclusion	D7
-content:oblivion.esm:022d43	ArenaDisqualification	helper	Match control quest started by Arena readiness, no journal	unknown			Raiment removal and disqualification	B1
+content:oblivion.esm:022d43	ArenaDisqualification	helper	Match control quest started by Arena readiness, no journal	observed	ARENA-PLAYTHROUGH.md#bloodletter	Running at legal fight end, stopped after payment	Removal and actual disqualification	B1
 content:oblivion.esm:022e5a	MS37	playable	Garridan's tears recovery	unknown			Tears, S'drassa survival and reward, 100/200	D1
 content:oblivion.esm:022e92	MGExpulsion01	playable	First Mages suspension	unknown			Offense type, ingredient costs, restored rank and access	D3
 content:oblivion.esm:0232cf	Dark02Watery	playable	Captain assassination	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#a-watery-grave	Crate, death credit, ring and 100 after reload	Alternate boarding and witnesses	D6
@@ -154,7 +154,7 @@ content:oblivion.esm:028b8b	NQDHackdirt	helper	Hackdirt dialogue pool, 34 INFO n
 content:oblivion.esm:028c05	MG05A	playable	Earana book and spell quest	observed	M19-UI-EVIDENCE.md#quest-history-movement-and-prompt-checks	Diagnostic journal switching only, staged input	Book theft, Cloud Top spell and endings 100/200/255	D6
 content:oblivion.esm:028c72	MS49	playable	Kvatch castle counterattack	outcome	ALLIES-FOR-BRUMA-HANDOFF.md#kvatchs-victory-and-pledge	Ring returned, leveled cuirass, 100 in separate course	Different allies, survivors and rewards	D6
 content:oblivion.esm:028d83	MS38	playable	Glarthir investigation	unknown			Refuse, lie, warn authorities or kill targets, payments and deaths across eight flagged entries	D1
-content:oblivion.esm:02991f	Arena	helper	Match variables and stage 10 reset, progression in ArenaDialogue	progress	ARENA-PLAYTHROUGH.md#brawler	Three legal wins, gates reopened, ResetInterior, next opponent after restart	Multi-opponent resets and disqualification	B2
+content:oblivion.esm:02991f	Arena	helper	Match variables and stage 10 reset, progression in ArenaDialogue	progress	ARENA-PLAYTHROUGH.md#bloodletter	Six wins including pair, reset and reentry	Larger groups and disqualification	B2
 content:oblivion.esm:02997e	MS38FIN	helper	Post-Paranoia pool, ten INFO no stages	unknown			Compare after deaths	D1
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:02a69d	MQEndgame	helper	Post-crisis dialogue pool, nine INFO no stages	observed	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#light-the-dragonfires-completed	Finale verifier checks running state	Endgame dialogue and world changes	D6
@@ -353,7 +353,7 @@ content:oblivion.esm:0c452e	MS13Alt	helper	Alternate knights script with 17 INFO
 content:oblivion.esm:0c47c0	Tutorials	helper	Script-only tutorial controller	unknown			Isolate individual notices and once-only triggers	G7
 content:oblivion.esm:0cbd06	TGGrayCowlBlocker	helper	Cowl dialogue pool with 11 INFO no stages	unknown			Greeting blocks under alternate identity	D6
 content:oblivion.esm:0cd300	lyndacarter	internal	Explicit promotional dialogue pool, one INFO no stages	unknown			Confirm no reachable topic	D7
-content:oblivion.esm:0e0c91	ArenaDialogue	playable	Arena registration and progression, 322 INFO and journal	progress	ARENA-PLAYTHROUGH.md#brawler	Heavy enrollment, first promotion, 3 wins and cold next access at normal	Remaining ranks, title, repeats and light alternative	B2
+content:oblivion.esm:0e0c91	ArenaDialogue	playable	Arena registration and progression, 322 INFO and journal	progress	ARENA-PLAYTHROUGH.md#bloodletter	Heavy enrollment through Bloodletter, 6 wins and 7 deaths at normal	Remaining ranks, title, repeats and light alternative	B2
 content:oblivion.esm:0e6ed1	MSFIN	helper	Side-quest follow-up controller with 289 INFO	unknown			World reactions after different endings	D1
 content:oblivion.esm:177a31	SQ01	playable	Farm potato recovery	unknown			Return crops and recipe or lose giver 200	D1
 content:oblivion.esm:177a32	SQFIN	helper	Wilderness aftermath pool, 32 INFO no stages	unknown			Surviving quest giver reactions	D1

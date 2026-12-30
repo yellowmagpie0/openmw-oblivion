@@ -116,3 +116,53 @@ range and held attacks with the claymore.
 `b109/Cold` from `b108/Paid3` retained rank 1, 205 gold, 21 fame,
 the three kills, condition and equipped gear. 01c284 moved 18ae66
 to 091b7d for the next match (`Fourth`). First promotion passed.
+
+## Bloodletter
+
+- `b109` recovered from a short-range aim timeout and beat 18ae66.
+  `Won4` had 13.43 health. Wash and payment 025b39 left 305 gold
+  and 22 fame. 0182cc sent both 18ae68 and 18ae69 to the pit.
+- In the first attempts the swordsman and archer turned on each other.
+  From `b110/Entry` (`efca71b026cb`), `b111` shows the first stray arrow
+  (104 at 21:28:26) and a melee hit back a second later. The archer
+  killed his partner, the player killed the archer and 0164c4 still
+  paid out. Kept that branch apart from the campaign.
+- Fixed NPC arrow retaliation (`6e55fb0967`). A common current opponent
+  and positive shared faction reaction give an approximation of the
+  controller-backed ally path documented in
+  [M15](M15-NATIVE-RULE-PROVENANCE.md#friendly-hit-notification-order-and-process-inputs-native-prerequisite).
+  Use the existing per-victim timed counter through the fifth accident.
+  IgnoreFriendlyHits bypasses the count. This leaves player attacks and
+  deliberate hostilities alone. Full ally detection, voice and the
+  aggression decision after the threshold remain open for F.
+- `crossfire-01` passed 58 focused tests. Run
+  `python3 scripts/verify_arena_crossfire.py "$run/process.log"` on a
+  verbose pair encounter. The pre-change logs (`b110`, `b111`) fail on
+  retaliation. `b112` passed after arrow 106. The swordsman kept fighting
+  the player and killed us. The death menu blocked the observer quit
+  and the harness ended the process after its timeout.
+- `b113` passed on the same earned entry, drawing the swordsman further
+  up the ramp, casting Flare and using held attacks. Arrows 104 to 106
+  dealt damage and raised the count from 1 to 3. Two further sword hits
+  struck the player. The player killed both opponents (callbacks 255
+  and 256). `Won5` has six opponent deaths, three hits in the victim's
+  timed list and 29 health. Wash and payment 0164c4 gave 405 gold,
+  23 fame, 126 health and all three doors locking closed. 0182c6 moved
+  18ae67 in at 19h.
+- 18ae67 died at 21:43:40, with the player as killer. Although that
+  actor has no OnDeath handler, ArenaCombatant (02a2b8) polls GetDead
+  in GameMode. `Won6` recorded seven kills, FightOver and 61.04 health.
+  After the wash, 0164ca promoted the player and paid 150 gold.
+- Track corpse cleanup under F5. Both dead references remain enabled
+  in cell 091b46 in `Paid5` and `Won6`, with the same positions.
+  See `gate63.png`. The queued reset handles respawning containers.
+  Native cleanup of these moved actors is unverified. No obstruction,
+  repeat death or lost payment in the next bout.
+
+`b113/Paid6` (`c2e16632dbb8`) and `b114/Cold` match on rank 2,
+seven credited kills, 555 gold, 24 fame, no bounty, stopped match
+state, worn gear and condition. All five named saves in `b113` matched
+their live snapshots. The fresh process then used bedroll 132a91.
+Thirteen hours of sleep reached level 3 with six more points banked.
+Chose Strength, Speed and Endurance. At 09h, 0182c0 moved 18ae65 for
+the next match (`Booked7`). Second promotion passed.
