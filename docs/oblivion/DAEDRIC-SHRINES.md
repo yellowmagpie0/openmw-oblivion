@@ -1076,3 +1076,29 @@ b251/restoredInventory.png and both process logs.
 The level override remains isolated to diagnostics.
 No arrest or stage-105 outcome was observed. The staff's
 summon belongs to E3.
+
+### Earned level seven
+
+Continued from the earned level-six course with no stat overrides.
+At Fort Nikel, passed the north gate and defeated the Marauder
+(058a10) and Marauder Battlemage (0589fd) at normal difficulty.
+Kept `b245/BossLoot` c4b80ea34473 with six major advances. Sold
+surplus loot in Chorrol for 60 gold. Read *MidYear* (181cfc),
+paid Rasheda 340 for the fifth Armorer lesson at level six
+(Armorer 35), then read *Fighters Guild History, 1st Ed.*
+(0a915d). Kept `b245/PaidRasheda` 968ec2cb51d1 with eight
+advances and `b245/GuildHistory` 62127e6a5c4f with nine.
+Read *Battle of Sancre Tor* (0c7975) in Bravil Castle's public hall,
+raising Blade to 49. `b245/ReadyForSeven` 8888068422b5 had
+11 major advances and 21 gold.
+
+Paid Gilgondorin 20 for the Silverhome room (response 0b124a),
+opened its door (053aff), and slept one hour in the entitled
+bed (053b09). Chose Strength, Speed and Endurance.
+`b245/Seven` 200235f45fa8 and fresh `b252/SevenCold`
+924f5d7d8c2f show level seven, one remaining advance, 194
+health, the same major skill bases and one gold. The six
+selected b245 snapshots matched disk in `b245.review`.
+See `b245/sevenSelected.png`, the two process logs and
+`b245-earned.txt` / `b252-earned.txt`. Keep the fresh save
+for the nine advances needed before Sanguine's earned threshold.

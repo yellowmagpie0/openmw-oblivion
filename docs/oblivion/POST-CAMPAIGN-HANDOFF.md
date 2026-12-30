@@ -91,6 +91,10 @@ accepted mixed spells. The [hall-side cast and escape](DAEDRIC-SHRINES.md#sangui
 passed through 100, the Rose and all gear. Keep
 b250/HallAim, b250/Recovered and b251/RecoveredCold.
 Earned threshold, arrest and 105 remain open.
+[Earned level seven](DAEDRIC-SHRINES.md#earned-level-seven)
+passed after Fort Nikel loot, training and skill books. Keep
+`b245/Seven` and fresh `b252/SevenCold`. Nine more major
+advances to level eight.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
