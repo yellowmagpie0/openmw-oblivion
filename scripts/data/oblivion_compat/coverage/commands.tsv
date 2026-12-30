@@ -4,7 +4,7 @@ getcrimeknown	missing	P1	B5	unknown	-	Mephala village scripts check witnesses du
 isactorusingatorch	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#anga	Three torches, response only with one equipped. Combat confidence branch open.
 setshowquestitems	missing	P1	B5	unknown	-	Sanguine and MS05 dreamworld inventory visibility and restoration.
 resethealth	missing	P1	B5	unknown	-	Molag Bal after resurrection before combat cleanup. Arena 02a2b8 uses this on disqualification, not every hit.
-isactor	missing	P1	B6	unknown	-	Mora soul collection, Corruption and Sanguine Rose effects, Spell Tomes escape effect.
+isactor	missing	P1	B6	unknown	-	Mora soul collection, Corruption and Sanguine Rose effects, unlinked Spell Tomes escape script. The plugin’s only SCIT targets 00179e.
 deletefullactorcopy isguard	missing	P1	E3	unknown	-	Skull of Corruption target filtering and copy cleanup after expiry.
 setitemvalue	partial	P1	C2	focused	MERCHANT-UPGRADES.md#receipt-values	Zero value on a shared base through OnAdd and save. Check real upgrade purchases and enabled services.
 setcellfullname	missing	P1	D2	unknown	-	Seven house purchase result scripts rename cells. Check subsequent grants and persisted ownership.

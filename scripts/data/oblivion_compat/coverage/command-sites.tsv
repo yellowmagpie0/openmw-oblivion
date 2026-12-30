@@ -1,5 +1,5 @@
 key	editor	next	reason
-content:dlcspelltomes.esp:00122a	DLCTomeScriptOndusisEscapeSpell	C2	Spell Tome use
+content:dlcspelltomes.esp:00122a	DLCTomeScriptOndusisEscapeSpell	C2	Unlinked Ondusi script. No SCIT or other incoming reference in the plugin. Check actual distribution via 0045d6 and 0040ed.
 content:oblivion.esm:01c1de	MS14RytheScript	D1	Painted world exit
 content:oblivion.esm:022ca1	ArenaCombatantMulti3c	B2	Multi-opponent disqualification
 content:oblivion.esm:022ca2	ArenaCombatantMultib	B2	Multi-opponent disqualification
