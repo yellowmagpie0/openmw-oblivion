@@ -69,7 +69,13 @@ Four of 14, MQ08 100, no invitation through sleep and
 fresh load. Both failure branches left the count at one.
 [B review](DAEDRIC-SHRINES.md#b-review) and regression
 gates recorded. Ten higher-level shrines and positive
-Mora path open. Resume at Sanguine, level eight.
+Mora path open. Resume B5 at Sanguine. The new
+[earned level-six save](DAEDRIC-SHRINES.md#earned-level-six)
+`b235/Six` went through four Armorer lessons. The
+[weekly berserker](DAEDRIC-SHRINES.md#level-six-weekly-fight)
+paid 290, and `b235/Bounty` has 301 gold.
+Level eight remains open. Buy the brandy and establish
+the route, then continue from the earned chain.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

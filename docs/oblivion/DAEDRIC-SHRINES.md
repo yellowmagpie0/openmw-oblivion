@@ -874,3 +874,44 @@ runtime 2c079a190025. Components 3,588, engine 2,645
 with installed data, ESM4 ASan/UBSan 1,233, Python
 1,213. See `verification.json` for flags and provenance.
 Next independent course is C1 Horse Armor.
+
+## Earned level six
+
+Resumed B from b234 Rested with four Daedric
+successes. b235 on ede292fca9bd, Oblivion.esm,
+normal difficulty. Start d896e477dc03, level five,
+six major advances and 1,271 gold. Walked out of
+the Bloodworks and travelled to the Market.
+Rohssan 01d15a at A Fighting Chance sold four
+Armorer lessons for 300, 310, 320 and 330.
+Armorer 30 to 34, ten major advances, 11 gold.
+Apprentice 56a678d702a4. See `training.png`,
+`process.log` and `levels-b235.log`.
+
+Returned to the Bloodworks and slept in 132a91.
+The first driver call used the wait helper while
+the bed menu was open. Reopened the bed and clicked
+Rest. Selected Agility, Speed and Endurance.
+Six bc56ca9d4da5, 181 health and level progress
+reset. See `sleepOne.png`, `six.png` and `b235.review`.
+
+### Level-six weekly fight
+
+Booked the level-six one-goblin match with Ysabel
+INFO 02c33f, slept to the morning and entered
+03d61b. Pit 23d300511f47, one new Athletics advance.
+The entrance and announcements worked. At 13:33:09
+killed the berserker 03d7ad. It landed 19 strikes
+for 48.63 damage, and the player landed 44 for
+164.05 damage.
+EarnedGold 72e5070c283f, 132.37 health and no new
+skill rank from this bout. Used the Basin.
+Ysabel's 03cc0d selected 290 gold. Bounty
+7fa730d59a93, 301 gold. No repeated paid fight
+is needed to verify this level bracket. See
+`berserker-level.log`, `victory.png` and `process.log`.
+
+The b235 launcher exited with 143 after the named
+saves. The independent review passed 16 records
+including the load and 15 named saves. Keep Six,
+Bounty and AfterStock to continue.
