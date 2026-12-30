@@ -71,6 +71,7 @@ from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
 No eligible last ride despite owning Prior Maborel’s horse.
 [Free horse](HORSE-ARMOR.md#free-horse) at 41 passed.
 [Paid replacement](HORSE-ARMOR.md#paid-replacement)
-passed. Keep `c004/Door` before the purchase. From
-`c002/Yard`, try a first fitting on the prior's horse
-and check C3.
+passed. Keep `c004/Door` before the purchase.
+[First fitting](HORSE-ARMOR.md#prior-maborels-horse)
+at 40 passed. Keep `c007/Door` before choosing.
+Next C3, repeat Old Nag with all official plugins.

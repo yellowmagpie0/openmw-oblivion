@@ -88,3 +88,38 @@ new last ride, no crime, same ownership flags, one
 charge of 500 in total. Space dismounted. See
 `c005/mount.log`, `renewed.log` and `ai.jsonl`.
 All seven c004–005 live/save comparisons passed.
+
+## Prior Maborel's horse
+
+C2 from c002/Yard. c006 ended on signal 15 during
+the approach to the priory. c007 repeated the trip.
+Both logged the known D6 ForceCloseOblivionGate
+diagnostic on 026eaf, including c007 at 09:06:46.484.
+No evidence tying that to the interruption.
+
+Fast travelled to Weynon Priory. Chapel e21e789d3a4e.
+At 09:06:47.978 the winning 00cbca from Horse Armor
+ran OnPackageDone on 02008c. Followed the exterior
+path grid to the paddock. Space on 02008c, owner
+01dbcd, at 09:08:14. Rode forward. Paint c2ed01a23c85.
+Travelled mounted to Chestnut Handy Stables.
+Arrived a108204fe6f4 with both in 005ed1 instead
+of 00f30c. See `c007/paint.log`, `arrival.log` and
+`ai.jsonl`. Dismounted and entered through 067aac.
+Door 02181486222e. Same ownership as c002/Inside,
+this time IsPlayersLastRiddenHorse matched the prior's
+horse and the script set IsLastHorseLegal. See
+`door.log` and `colours.png`.
+
+Chose steel 002614. At 09:13:38 the script completed
+40 and removed the note. Fitted 5fc0a9771713, still
+1,271 gold. 02008c disabled and alive after its
+death callback. 001c24 moved to 001c28, enabled,
+owner 000007. See `quest.png`, `quest.log`, `face29.png`
+and `fitting.log`. Space and W, Armored 414f446a7694,
+new last ride and links, no crime.
+
+Fresh c008/Kept 24fa68a7584a. Reciprocal links,
+same positions, ownership and disabled original.
+Space dismounted. See `c008/kept.log` and `ai.jsonl`.
+All nine c007–008 named saves matched live.
