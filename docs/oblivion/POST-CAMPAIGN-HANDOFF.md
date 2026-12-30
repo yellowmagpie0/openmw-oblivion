@@ -29,7 +29,7 @@ leaving the gallery. Arena integration passed. D7 should
 review dormant helper 01e691 separately from 028278.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Three of 15 with outcomes. Azura and [Namira](DAEDRIC-SHRINES.md#namira),
+Four of 15 with outcomes. Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
@@ -39,7 +39,7 @@ to Martin. [Sheogorath](DAEDRIC-SHRINES.md#altar-and-missing-speech)
 passed through [Wabbajack](DAEDRIC-SHRINES.md#wabbajack).
 Keep `b202/Signs` before the theft, `b205/Storm` before
 the [drop](DAEDRIC-SHRINES.md#rain-over-border-watch)
-and `b207/Staff` after 100. Now [Vaermina](DAEDRIC-SHRINES.md#vaermina).
+and `b207/Staff` after 100. [Vaermina](DAEDRIC-SHRINES.md#vaermina)
 `b208/Counter` before buying the Grand Soul Gem from Calindil,
 `b211/Gem` after. [Ritual](DAEDRIC-SHRINES.md#shade-of-the-revenant)
 passed with Minor Soul Trap from Fort Nikel. Keep
@@ -55,5 +55,7 @@ and timed invisibility now breaks on use. Keep
 rechecked from `b229/Hall`. Damage persisted. [Orb](DAEDRIC-SHRINES.md#orb)
 recovered. Keep `b231/Vault` before the six Daedra,
 `b231/Sleeping` before picking up the orb, `b231/Orb`
-at 30. Exit via 098ce9 and 098cea, return the orb.
+at 30. [Skull](DAEDRIC-SHRINES.md#skull-of-corruption)
+passed. Keep `b232/Return` before the exchange and
+`b233/Earned` after 100. Staff use belongs to E3.
 Higher levels and Mora's remaining prerequisites stay open.

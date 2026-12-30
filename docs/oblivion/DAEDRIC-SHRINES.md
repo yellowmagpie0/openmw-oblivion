@@ -791,3 +791,22 @@ Fresh b232/Again 5a121390e082 retained these changes
 with Space before using 098cea to exit to the hill
 (100196,51646,6357). This door was missing in the
 waypoint script, a driver error.
+
+### Skull of Corruption
+
+b232 Outside 888ab1316819. Fast travelled to Vaermina's
+Shrine. Return 21ed806c359f. Space on 026b7a at
+08:40:55, controls disabled, two voiced responses
+08ade8 and 08ade9, then controls enabled, 100 and
+the exchange at 08:41:18. See `b232/completed.png`.
+All four b232 live comparisons passed. Skull
+bedcc3e3be24 → fresh b233/Earned 382ea56e9d05.
+Orb absent, one Skull 027116, condition 100 and
+charge 3,000. Fame 50 → 51 and both artifact
+statistic and Mora count 3 → 4. Actor unconscious and
+rear exit enabled after reload. See `b232/va-skull.log`,
+`b233/va-earned.log` and `va/counts`. Activated again
+at 08:43:07, then walked away. Fourth 3bf5aac46928,
+no duplicate. Four of 15 shrine quests with outcomes.
+E3 owns actual staff use including clone creation and
+cleanup, see 073a2d in the command sites inventory.
