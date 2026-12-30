@@ -971,3 +971,23 @@ champion. After dismissing the prompt, Ineligible
 677342847599 still held one bottle, 175 gold and had
 no Sanguine quest state. See b242/denied.png,
 b242.review and shrine_level.py under the evidence root.
+
+### Scripted quest-item visibility
+
+The TES4 command SetShowQuestItems hides retained quest
+stacks when its flag is 1 and restores their visibility
+at 0. It leaves the owned stacks intact. The filter runs
+on the player inventory view. Schema 138 preserves the
+flag and defaults to visible on older saves. The
+[Construction Set reference](https://cs.uesp.net/wiki/SetShowQuestItems)
+documents the flag convention.
+
+The focused test hides three quest items as one stack,
+round-trips the state and shows the same stack again.
+The initial fixture lacked native container registration
+and then a mechanics manager. See sanguine-visibility-01,
+sanguine-visibility-02 and visibility-bt.log for those
+fixture failures. The corrected sanguine-spell-01 gate
+passed 30 ownership, 78 save admission and two installed
+magic tests. The 232 Python state tests passed separately
+in sanguine-state-python.log.

@@ -5348,6 +5348,14 @@ namespace MWWorld
             trace("deferred command=setitemvalue unit=" + context.mUnit.serialize());
             return std::int64_t(0);
         }
+        if (name == "setshowquestitems")
+        {
+            const bool hidden = ObScript::asInteger(argument(0)) != 0;
+            MWWorld::Game::setQuestItemsHidden(mWorld, hidden);
+            trace(std::string("setshowquestitems hidden=") + (hidden ? "true" : "false"));
+            return std::int64_t(0);
+        }
+
         if (name == "setquestobject")
         {
             const auto base = keyFromValue(argument(0));

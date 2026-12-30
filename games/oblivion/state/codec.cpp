@@ -2469,6 +2469,8 @@ namespace ESM4
             for (const auto& cell : mPendingInteriorResets)
                 writeKey(writer, cell);
         }
+        if (mVersion >= SaveVersion::HiddenQuestItems)
+            writer.integer<std::uint8_t>(mHidePlayerQuestItems);
         std::vector<std::uint8_t> result = writer.take();
         if (result.size() > sMaximumPayloadSize)
             throw std::runtime_error("TES4 runtime-state payload exceeds the size limit");
@@ -4263,6 +4265,13 @@ namespace ESM4
                     throw std::runtime_error("Noncanonical pending interior reset order");
                 result.mPendingInteriorResets.emplace_hint(result.mPendingInteriorResets.end(), std::move(cell));
             }
+        }
+        if (result.mVersion >= SaveVersion::HiddenQuestItems)
+        {
+            const auto hidden = reader.integer<std::uint8_t>();
+            if (hidden > 1)
+                throw std::runtime_error("Invalid hidden quest items flag");
+            result.mHidePlayerQuestItems = hidden != 0;
         }
         if (!reader.eof())
             throw std::runtime_error("TES4 runtime-state payload has trailing data");
@@ -6312,6 +6321,8 @@ namespace ESM4
                 stream << (it == mPendingInteriorResets.begin() ? "\"" : ",\"") << escapeJson(it->serialize()) << '"';
             stream << ']';
         }
+        if (mVersion >= SaveVersion::HiddenQuestItems && mHidePlayerQuestItems)
+            stream << ",\"hide_player_quest_items\":true";
         stream << "}";
         return stream.str();
     }

@@ -108,6 +108,9 @@ namespace Oblivion
                     return MWWorld::consumeOblivionIngredient(world, item, actor);
                 return MWWorld::Game::consumePotion(static_cast<MWWorld::World&>(world), item, actor);
             },
+            .mHidePlayerQuestItems = [](const MWBase::World& world) {
+                return MWWorld::Game::questItemsHidden(static_cast<const MWWorld::World&>(world));
+            },
         };
         return rules;
     }

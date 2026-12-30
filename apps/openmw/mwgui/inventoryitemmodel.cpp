@@ -126,8 +126,11 @@ namespace MWGui
 
         auto* world = MWBase::Environment::get().getWorldOrNull();
         const auto* trade = MWClass::itemRules().mTrade;
-        const bool separatePurse = world && trade && trade->mSeparatePurse
-            && mActor == world->getPlayerPtr();
+        const bool isPlayer = world && mActor == world->getPlayerPtr();
+        const bool separatePurse = isPlayer && trade && trade->mSeparatePurse;
+        const auto* actorRules = isPlayer ? world->classRules() : nullptr;
+        const bool hideQuestItems = actorRules && actorRules->mHidePlayerQuestItems
+            && actorRules->mHidePlayerQuestItems(*world);
         for (MWWorld::ContainerStoreIterator it = store.begin(); it != store.end(); ++it)
         {
             MWWorld::Ptr item = *it;
@@ -137,6 +140,8 @@ namespace MWGui
             if (separatePurse && item.getCellRef().getRefId() == MWWorld::ContainerStore::sGoldId)
                 continue;
             if (!item.getClass().showsInInventory(item))
+                continue;
+            if (hideQuestItems && actorRules->mQuestItem(*world, item))
                 continue;
 
             ItemStack newItem(item, this, item.getCellRef().getCount());

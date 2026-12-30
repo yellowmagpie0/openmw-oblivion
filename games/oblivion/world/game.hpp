@@ -293,6 +293,8 @@ namespace MWWorld
         static bool isQuestKey(const World& gameWorld, const ESM4::Key& key);
         static float keyWeight(const World& gameWorld, const ESM::Miscellaneous& projected);
         static bool setQuestItem(World& gameWorld, const ESM::FormKey& base, bool flag);
+        static bool questItemsHidden(const World& gameWorld);
+        static void setQuestItemsHidden(World& gameWorld, bool hidden);
         static bool setEssential(World& gameWorld, const ESM::FormKey& base, bool essential);
         static std::optional<bool> getEssentialOverride(const World& gameWorld, const ESM::FormKey& base);
         static std::vector<ESM4::ActorFaction> getReferenceFactions(const World& gameWorld, const ESM::FormKey& actor);

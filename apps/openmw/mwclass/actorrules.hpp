@@ -37,5 +37,6 @@ namespace MWClass
         bool mKeepOpenDialogue = false;
         bool mSeparateMagic = false;
         bool (*mConsume)(MWBase::World&, const MWWorld::Ptr& item, const MWWorld::Ptr& actor);
+        bool (*mHidePlayerQuestItems)(const MWBase::World&) = nullptr;
     };
 }

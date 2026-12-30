@@ -1175,6 +1175,8 @@ namespace ESM4
         for (const auto& [base, flag] : mQuestBookFlags)
             if (!base.isContent() || ESM::FormKey::deserialize(base.serialize()) != base)
                 throw std::runtime_error("Invalid quest book identity");
+        if (mVersion < SaveVersion::HiddenQuestItems && mHidePlayerQuestItems)
+            throw std::runtime_error("Hidden quest items require runtime schema 138");
         checkSize(mItemValues.size(), "item value overrides");
         if (mVersion < SaveVersion::ItemValues && !mItemValues.empty())
             throw std::runtime_error("Item value overrides require runtime schema 137");

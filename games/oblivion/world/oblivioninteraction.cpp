@@ -670,6 +670,23 @@ namespace MWWorld
         return true;
     }
 
+    bool World::Game::questItemsHidden(const World& gameWorld)
+    {
+        const auto* snapshot = activeSnapshot(gameWorld);
+        return snapshot && snapshot->mHidePlayerQuestItems;
+    }
+
+    void World::Game::setQuestItemsHidden(World& gameWorld, bool hidden)
+    {
+        if (questItemsHidden(gameWorld) == hidden)
+            return;
+        gameWorld.ensureActiveSnapshot();
+        activeSnapshot(gameWorld)->mHidePlayerQuestItems = hidden;
+        const auto player = gameWorld.getPlayerPtr();
+        if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull())
+            windows->inventoryUpdated(player);
+    }
+
     int World::Game::addNativeInventoryItem(World& gameWorld, const Ptr& actor, const ESM::FormKey& key, int count)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !nativeInventoryOwner(actor)

@@ -599,6 +599,47 @@ static std::string ownedChestRecords()
         + chest(0xb50, "StolenGoods") + chest(0xb51, "OrdinaryChest");
 }
 
+TEST(OblivionOwnership, ScriptHidesQuestItemsFromPlayerInventoryAndPreservesStacks)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownedChestRecords(), 16);
+    auto& world = fixture.mWorld;
+    MWClass::ESM4Container::registerSelf();
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    setupPlayer(world);
+    MWMechanics::MechanicsManager mechanics{ Oblivion::actorRules() };
+    fixture.mEnvironment.setMechanicsManager(mechanics);
+    auto& host = *MWWorld::scriptHost(world);
+    const auto player = world.getPlayerPtr();
+    const auto item = key(0xb52);
+    ASSERT_EQ(MWWorld::Game::changePlayerInventory(world, item, 3), 3);
+    ASSERT_TRUE(MWWorld::Game::setQuestItem(world, item, true));
+    MWGui::InventoryItemModel model(player);
+    model.update();
+    ASSERT_EQ(model.getItemCount(), 1u);
+
+    host.call("SetShowQuestItems", {}, {std::int64_t{1}}, {}, {});
+    model.update();
+    EXPECT_EQ(model.getItemCount(), 0u);
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
+    const auto bytes = saved.serializeBinary();
+    const auto restored = ESM4::RuntimeState::deserializeBinary(bytes);
+    EXPECT_TRUE(restored.mHidePlayerQuestItems);
+    ASSERT_EQ(restored.mPlayer.mInventory.size(), 1u);
+    EXPECT_EQ(restored.mPlayer.mInventory.front().mBase, item);
+    EXPECT_EQ(restored.mPlayer.mInventory.front().mCount, 3);
+
+    auto invalid = bytes;
+    invalid.back() = 2;
+    EXPECT_THROW(ESM4::RuntimeState::deserializeBinary(invalid), std::runtime_error);
+
+    host.call("SetShowQuestItems", {}, {std::int64_t{0}}, {}, {});
+    model.update();
+    ASSERT_EQ(model.getItemCount(), 1u);
+    EXPECT_EQ(model.getItem(0).mCount, 3u);
+    EXPECT_FALSE(MWWorld::Game::captureRuntimeState(world).mHidePlayerQuestItems);
+}
+
 TEST(OblivionOwnership, HorseUsesItsOwnClaimEvenInAnOwnedCell)
 {
     TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, packageDoorRecords(0x800), 11);

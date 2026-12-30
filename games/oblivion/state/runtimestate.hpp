@@ -96,7 +96,7 @@ namespace ESM4
     // v128 retains interior resets until the next cell load.
     // v136 distinguishes collection of a prior bounty from a new incident.
     // v137 persists scripted changes to an item's base gold value.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 137;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 138;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -1081,6 +1081,7 @@ namespace ESM4
         std::map<ESM::FormKey, bool> mQuestBookFlags;
         // SetItemValue changes the base form, including copies in unloaded inventories.
         std::map<ESM::FormKey, std::int32_t> mItemValues;
+        bool mHidePlayerQuestItems = false;
         // Explicit changes to the public bit of a winning CELL record.
         std::map<ESM::FormKey, bool> mCellPublicFlags;
         std::map<ESM::FormKey, ESM::FormKey> mCellOwners;

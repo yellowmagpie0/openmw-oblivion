@@ -143,6 +143,7 @@ namespace ESM4::SaveVersion
     inline constexpr std::uint32_t CapturedSouls = 135;
     inline constexpr std::uint32_t OutstandingBounty = 136;
     inline constexpr std::uint32_t ItemValues = 137;
+    inline constexpr std::uint32_t HiddenQuestItems = 138;
 
     // Bound equipment predates script owners. Its original displaced items used
     // the inventory layout immediately before bound sources were introduced.

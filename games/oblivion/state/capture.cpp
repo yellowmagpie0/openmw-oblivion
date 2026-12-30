@@ -177,6 +177,7 @@ namespace MWWorld
             state.mPlayerSpellOverrides = activeSnapshot(*this)->mPlayerSpellOverrides;
             state.mQuestBookFlags = activeSnapshot(*this)->mQuestBookFlags;
             state.mItemValues = activeSnapshot(*this)->mItemValues;
+            state.mHidePlayerQuestItems = activeSnapshot(*this)->mHidePlayerQuestItems;
             state.mCellPublicFlags = activeSnapshot(*this)->mCellPublicFlags;
             state.mCellOwners = activeSnapshot(*this)->mCellOwners;
             state.mPendingInteriorResets = activeSnapshot(*this)->mPendingInteriorResets;

@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 137
+CURRENT_VERSION = 138
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -706,6 +706,9 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             or any(not _canonical_content_key(key) or type(value) is not int or not 0 <= value <= 0x7fffffff
                    for key, value in item_values.items())):
         raise RuntimeStateError("Invalid item value overrides")
+    hidden_quest_items = state.get("hide_player_quest_items", False)
+    if type(hidden_quest_items) is not bool or (hidden_quest_items and state["schema_version"] < 138):
+        raise RuntimeStateError("Invalid hidden quest items flag")
     public_cells = state.get("cell_public_flags", {})
     if (not isinstance(public_cells, dict) or len(public_cells) > MAX_COLLECTION
             or (public_cells and state["schema_version"] < 116)
@@ -4387,6 +4390,12 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
         result["cell_owners"] = cell_owners
     if version >= 128:
         result["pending_interior_resets"] = [reader.string() for _ in range(reader.count())]
+    if version >= 138:
+        hidden = reader.unpack("<B")
+        if hidden > 1:
+            raise RuntimeStateError("Invalid hidden quest items flag")
+        if hidden:
+            result["hide_player_quest_items"] = True
     _validate_basic_state(result)
     if reader.offset != len(payload):
         raise RuntimeStateError("TES4 runtime-state payload has trailing data")
@@ -5489,6 +5498,8 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         writer.pack("<I", len(pending_resets))
         for cell in pending_resets:
             writer.string(cell)
+    if version >= 138:
+        writer.pack("<B", state.get("hide_player_quest_items", False))
     return writer.finish()
 
 

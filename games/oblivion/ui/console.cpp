@@ -295,6 +295,7 @@ namespace Oblivion
             { "GetDisposition", { Argument::Reference } },
             { "GetPCMiscStat", { Argument::Number }, Scope::Global },
             { "SetQuestObject", { Argument::QuestBase, Argument::Number }, Scope::Global, Output::None },
+            { "SetShowQuestItems", { Argument::Number }, Scope::Global, Output::None },
             { "GetStage", {}, Scope::Quest }, { "GetStageDone", { Argument::Number }, Scope::Quest },
             { "GetQuestRunning", {}, Scope::Quest },
             { "GetCurrentTime", {}, Scope::Global },
