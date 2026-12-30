@@ -695,3 +695,41 @@ with 34.99 HP. Used the Basin. Owyn 01c0dd paid 350, then
 b174 fresh from Book20 matched rank, 22 kills and killers,
 equipment condition, 1,332 gold, Fame 37 and the booking
 (`booking.log`). Two Hero bouts left.
+
+### The Gray Aegis
+
+b174 on 34a754d560. 18ae58 entered with 77 HP, wearing
+shield 02996a (slot 8192, condition 375, ENCH 0977bb,
+RSMA 100). Six ordinary Flare hits for 5.7 each removed
+34.2 HP before melee. The shield was still equipped and
+intact. See `Entry20` (53d29e62dbc5), `AfterFlare`
+(261348aa4bd5), `shield.log` and `process.log`. All four
+saves checked, clean exit. Discarded this victory for progression.
+
+Active NPC resistance queries now include worn TES4
+apparel. Equipment owns the increase. Low process and
+unequipped items leave the underlying values alone.
+
+Fix bfab22dee4. `aegis-01` failed to compile using RefData
+for count. Corrected to CellRef. `aegis-02` passed all 232
+engine tests including four installed magic cases and
+`ActiveNpcUsesOnlyWornIntactApparelForMagicResistance`.
+It combined Resist Magic 100 with a weakness of 10 and
+Resist Frost 20, checked a binary round trip and both
+removal and breakage. Runtime a667b4f8d616.
+
+b175 loaded b174 Entry20 with unchanged equipment, 22
+prior kills, 1,332 gold and Fame 37 (`booking.log`). Five
+Flare hits for zero, one miss. Saved before the first swing.
+77 HP, shield still at 375, no saved AV64 modifier. Compare
+`b175/resist.log` with `b174/shield.log`. This checks one
+of 50 apparel sources for RSMA. Other sources, off-cell
+queries, reflected spells and absorption remain separate.
+
+20 claymore hits, 12 incoming. Opponent killed at 02:52:47
+with the player at 125.33 HP. Used the Basin. Owyn 0176be
+paid 350 and reset 091b46. `AfterFlare` (ed09fcc8cb43),
+`Won20` (2f33cc4a6ba4) and `Paid20` (0da3548bc375)
+passed live/disk checks. Clean exit. b176 fresh from Paid20
+matched rank 6, equipment condition, 23 kills and killers,
+Fame 38 and 1,682 gold (`booking.log`). One rank bout left.

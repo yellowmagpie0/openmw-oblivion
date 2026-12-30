@@ -47,3 +47,4 @@ SHLD	operation	P2	D5	focused	../../apps/components_tests/esm4/timedmagic.cpp	Scr
 DRAT DGHE CUPO SLNC REAT	operation	P2	E4	focused	../../apps/components_tests/esm4/timedmagic.cpp	TimedApplications covered mixtures, damage, cure ownership and a zero-magnitude ingredient timer. Other paths unverified.
 ABAT ABHE ABFA ABSP	operation	P2	E3	focused	../../apps/components_tests/esm4/timedmagic.cpp	TimedApplications exercised both resource owners. Verify ordinary hostile casts, expiry and persistence.
 PARA	operation	P2	E3	focused	../../apps/components_tests/esm4/combatmagicprofile.cpp	Default paralysis profile admission. Check actual recipient motion and recovery.
+RSMA	operation	P2	E3	observed	ARENA-PLAYTHROUGH.md#the-gray-aegis	Active NPC shield resisted five Flare hits after reload. One of 50 apparel sources. Check other recipients, deliveries and stacking separately.
