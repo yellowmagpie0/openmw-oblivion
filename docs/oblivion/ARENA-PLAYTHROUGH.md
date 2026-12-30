@@ -431,3 +431,43 @@ Both b143 and b144 quit cleanly. All four named saves passed disk/live
 comparison and the eight coverage checks passed. This confirms recovery
 for the heavy set, leaving other scripted types and the light reward open.
 B2 still has six pre-title bouts. The save blocker is closed.
+
+### Three Gladiators at level 4
+
+* b145 put the greaves back down and saved `Rally`
+  (`2d5de3957275`). Hit 18ae6c for 78.2 with eleven claymore
+  attacks including standing power strikes. At `Quicksave`
+  (`25d047ede617`) the player had 74.12 health and 1.64 fatigue,
+  18ae6c had 18.47 health and two others were fresh. At 2662,2018
+  the player remained still during repeated attacks with all three
+  opponents to the west. Defeat, clean exit.
+* b146 from Light16. `Edge` (`98be6b2eaa23`) before contact. Kept moving
+  and casting until the three trapped the player on the east side.
+  `Quicksave` (`96021571040c`) at 2687,2467, distances 47, 56 and 46.
+  Changed direction and broke free. Seven hits from ten Flare casts for
+  39.9. Lost to 27 hits, death modal and driver timeout (-9). All four
+  named saves matched live state across these two processes.
+* b147 from Light16. `Grate` (`afb14903e735`) just after StartCombat,
+  back to 2046,865 at the ramp lip. Cast too early. One of seven
+  projectiles hit. `Quicksave` (`42bb1ed610f8`) has all three still
+  approaching. All reached the ramp. The claymore connected three
+  times on 18ae70 and 28 times on 18ae6d. One healing potion.
+  The player killed 18ae6d at 00:29:06 local. The death callback
+  logged handled=false, as expected for GameMode script 022ca4.
+  `Left2` (`9c6afe5db6fb`) had **17** kills, fight active,
+  player health 62.6 and 80 magicka. 18ae70 had 86.16 health and
+  18ae6c was still standing. Lost to the pair, clean exit.
+  All three named saves passed disk/live validation.
+* b148 loaded Left2. `leftcheck.log` compares seed hash, distinct
+  processes, player and three opponent health, deaths and the Arena
+  script including credit. 18ae6c had 92.3 health. Backpedaling down
+  the ramp, missed with Flare and landed two sword hits. Defeat again,
+  death modal and timeout (-9).
+
+**B2 partial.** One more opponent and its credit verified, still 15
+completed bouts. No evidence yet of broken fight completion. A level
+4 player with one healing potion and an iron claymore lost the
+three-on-one matchup. Return after training or stronger equipment,
+keeping `b137/Blades` before booking and `b147/Grate` for diagnostics.
+Do not tune difficulty to force a win. Review stationary attacks and
+navigation in E1/F5 if they also block a better equipped player.
