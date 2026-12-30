@@ -1,4 +1,5 @@
 #include "containeritemmodel.hpp"
+#include "traderules.hpp"
 
 #include <algorithm>
 
@@ -163,6 +164,9 @@ namespace MWGui
     void ContainerItemModel::update()
     {
         mItems.clear();
+        // Fixed-price orders debit one specific owner. Do not combine the
+        // merchant's carried goods with an identical item in a shop chest.
+        const bool separateSources = mTrading && fixedPriceTrade(mItemSources.front().first);
         for (auto& source : mItemSources)
         {
             MWWorld::ContainerStore& store = source.first.getClass().getContainerStore(source.first);
@@ -175,6 +179,8 @@ namespace MWGui
                 bool found = false;
                 for (ItemStack& itemStack : mItems)
                 {
+                    if (separateSources && itemStack.mBase.getContainerStore() != &store)
+                        continue;
                     if (stacks(*it, itemStack.mBase))
                     {
                         // we already have an item stack of this kind, add to it

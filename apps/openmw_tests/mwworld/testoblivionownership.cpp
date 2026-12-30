@@ -834,6 +834,47 @@ TEST(OblivionOwnership, MerchantsTradeCraftedGoodsByCategoryAndRetainTheirGenera
     EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, scripted.getPtr(), false));
 }
 
+TEST(OblivionOwnership, OnlyCarriedRestockingGoodsAreOfferedAndPartialRemovalRetainsSign)
+{
+    MWClass::OblivionNpc::registerSelf();
+    MWClass::ESM4Container::registerSelf();
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownedChestRecords(), 16);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& store = world.getStore();
+    auto base = *store.search<ESM4::Npc>(key(0x800));
+    base.mAIData.aiFlags = ESM::NPC::Misc;
+    ESM4::ActorCharacter placed{};
+    placed.mId = *resolver.toFormId(key(0xa00));
+    placed.mFormKey = key(0xa00);
+    placed.mBaseObj = base.mId;
+    placed.mBaseKey = base.mFormKey;
+    MWWorld::LiveCellRef<ESM4::Npc> npc(placed, &base);
+    const MWWorld::Ptr merchant(&npc, nullptr);
+    merchant.getRefData().setCustomData(std::make_unique<MWClass::OblivionNpcCustomData>());
+    auto& goods = merchant.getClass().getInventoryStore(merchant);
+    goods.setPtr(merchant);
+    ESM4::RuntimeInventoryItem stock;
+    stock.mBase = key(0xb52);
+    stock.mCount = 2;
+    stock.mNegativeCount = true;
+    auto items = MWWorld::OblivionProfileServices::stageActorInventory(
+        MWWorld::OblivionProfileServices::prepareActorInventory(store, resolver, {stock}));
+    goods.swapPreparedContents(*items);
+    ASSERT_NE(goods.begin(), goods.end());
+    const auto item = *goods.begin();
+    EXPECT_TRUE(MWWorld::canOfferMerchantItem(world, merchant, item, true));
+    EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, item, false));
+    auto debit = goods.prepareItemRemoval(item, 1);
+    ASSERT_TRUE(debit->commit());
+    EXPECT_EQ(item.getCellRef().getCount(false), -1);
+    item.getCellRef().setCount(1);
+    EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, item, true));
+}
+
 TEST(OblivionOwnership, MerchantStockInANewlyVisitedCellDoesNotRequireChestActivation)
 {
     const auto placement = record(ESM4::REC_REFR, 0xb53, sub(ESM::fourCC("NAME"), bytes(0xb50u))

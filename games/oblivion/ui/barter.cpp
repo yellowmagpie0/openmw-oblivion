@@ -213,7 +213,8 @@ namespace Oblivion::Ui
                 if (!mTerms || mStock.isEmpty() || (item.mStack.mFlags & ItemStack::Flag_Bound))
                     return false;
                 const auto& ptr = item.mStack.mBase;
-                if ((buying && ptr.getContainerStore() != &mStock.getClass().getContainerStore(mStock))
+                if ((buying && ptr.getContainerStore() != &mStock.getClass().getContainerStore(mStock)
+                        && ptr.getContainerStore() != &mMerchant.getClass().getContainerStore(mMerchant))
                     || (!buying && (item.mStack.mFlags & ItemStack::Flag_Quest))
                     || !MWWorld::canOfferMerchantItem(world(), mMerchant, ptr, buying))
                     return false;

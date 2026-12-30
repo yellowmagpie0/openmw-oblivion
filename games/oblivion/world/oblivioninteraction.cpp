@@ -1419,7 +1419,12 @@ namespace MWWorld
             || (book && !book->mScriptId.isZeroOrUnset()) || (soulGem && !soulGem->mScriptId.isZeroOrUnset());
         const ESM::FormKeyResolver resolver(gameWorld.getContentFiles());
         auto stack = OblivionInventory::captureStack(store, resolver, item);
-        if (!stack || stack->mCount <= 0 || stack->mNegativeCount || (!buying && stack->mExtraScale)
+        // A negative count on the merchant denotes restocking goods. Keep
+        // ordinary possessions, worn gear and quest items out of that stock.
+        const bool carried = buying && item.getContainerStore() && item.getContainerStore()->getPtr() == merchant;
+        if (!stack || stack->mCount <= 0 || stack->mNegativeCount != carried || (!buying && stack->mExtraScale)
+            || (carried && (definition->mQuestItem || scripted
+                || merchant.getClass().getInventoryStore(merchant).isEquipped(item)))
             || !item.getClass().getScript(item).empty()
             || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return std::nullopt;
         if (!stack->mScriptOwner.isNull())
@@ -1456,7 +1461,9 @@ namespace MWWorld
             return false;
         const Ptr chest = MWWorld::Game::getMerchantContainer(gameWorld, merchant);
         if (chest.isEmpty() || merchant.getClass().getCreatureStats(merchant).isDead()) return false;
-        auto& stockStore = chest.getClass().getContainerStore(chest);
+        const bool carried = buying && item.getContainerStore() == &merchant.getClass().getContainerStore(merchant);
+        const Ptr stock = carried ? merchant : chest;
+        auto& stockStore = stock.getClass().getContainerStore(stock);
         const Ptr player = gameWorld.getPlayerPtr();
         auto& inventory = player.getClass().getInventoryStore(player);
         auto& sourceStore = buying ? stockStore : static_cast<ContainerStore&>(inventory);
@@ -1481,18 +1488,19 @@ namespace MWWorld
                             : inventory.prepareItemRemoval(item, count);
         if (debit->getCount() != (buying ? price : count)) return false;
 
-        const auto before = MWWorld::Game::captureInventory(gameWorld, chest);
+        const auto before = MWWorld::Game::captureInventory(gameWorld, stock);
         auto after = before;
         ESM4::RuntimeInventoryItem received;
         if (buying)
         {
-            const auto selected = std::find_if(after.begin(), after.end(), [&](const auto& stock) {
-                auto unit = stock;
+            const auto selected = std::find_if(after.begin(), after.end(), [&](const auto& entry) {
+                auto unit = entry;
                 unit.mCount = stack->mCount;
                 return unit == *stack;
             });
             if (selected == after.end() || selected->mCount < count) return false;
             received = *selected;
+            received.mNegativeCount = false;
             received.mCount = count;
             received.mEquippedSlots = 0;
             received.mHotkey = Oblivion::UnassignedHotkey;
@@ -1516,17 +1524,31 @@ namespace MWWorld
             received.mBase = *goldKey;
             received.mCount = price;
         }
-        auto chestAfter = OblivionProfileServices::stageActorInventory(
-            OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, after));
+        // The live merchant also owns equipment and readied items. Debit
+        // only the selected stack instead of reconstructing that inventory.
+        std::unique_ptr<InventoryStore::PreparedItemRemoval> carriedDebit;
+        std::unique_ptr<InventoryStore> chestAfter;
+        if (carried)
+        {
+            carriedDebit = merchant.getClass().getInventoryStore(merchant).prepareItemRemoval(item, count);
+            if (carriedDebit->getCount() != count || carriedDebit->depletesEquipment())
+                return false;
+        }
+        else
+            chestAfter = OblivionProfileServices::stageActorInventory(
+                OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, after));
         auto prototypes = OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, {received});
         auto addition = inventory.prepareItemAddition(prototypes.front().mReference.getPtr(), received.mCount);
         std::vector<Ptr> removed, inserted;
-        for (auto current : stockStore)
-            if (current.mRef->mWorldModel == &gameWorld.mWorldModel) removed.push_back(current);
-        for (auto current : *chestAfter)
+        if (chestAfter)
         {
-            current.setContainerStore(&stockStore);
-            inserted.push_back(current);
+            for (auto current : stockStore)
+                if (current.mRef->mWorldModel == &gameWorld.mWorldModel) removed.push_back(current);
+            for (auto current : *chestAfter)
+            {
+                current.setContainerStore(&stockStore);
+                inserted.push_back(current);
+            }
         }
         if (addition->needsRegistration()) inserted.push_back(addition->getItem());
         auto registration = gameWorld.mWorldModel.preparePtrReplacement(removed, inserted);
@@ -1540,7 +1562,8 @@ namespace MWWorld
         }
         if (!registration.isValid() || !debit->isValid() || !addition->isValid()
             || gameWorld.getPlayerPtr() != player || MWWorld::Game::getMerchantContainer(gameWorld, merchant) != chest
-            || MWWorld::Game::captureInventory(gameWorld, chest) != before) return false;
+            || (carriedDebit && !carriedDebit->isValid())
+            || MWWorld::Game::captureInventory(gameWorld, stock) != before) return false;
         if (!gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity)
             gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity = std::make_shared<const char>(0);
         const std::weak_ptr<const char> worldIdentity = gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity;
@@ -1549,7 +1572,10 @@ namespace MWWorld
         if (!debit->commit()) return false;
         const Ptr published = addition->commit();
         if (published.isEmpty()) throw std::logic_error("Prepared native purchase addition changed during commit");
-        stockStore.swapPreparedContents(*chestAfter);
+        if (chestAfter)
+            stockStore.swapPreparedContents(*chestAfter);
+        else if (!carriedDebit->commit())
+            throw std::logic_error("Prepared merchant inventory changed during commit");
         registration.commit();
         if (ownedSale)
         {
@@ -1562,9 +1588,10 @@ namespace MWWorld
         }
         if (activeSnapshot(gameWorld))
             for (auto& reference : activeSnapshot(gameWorld)->mReferences)
-                if (reference.mKey == chest.getCellRef().getFormKey()) reference.mInventory.swap(after);
+                if (reference.mKey == stock.getCellRef().getFormKey()) reference.mInventory.swap(after);
         Log(Debug::Info) << "TES4 merchant trade committed: merchant=" << merchant.getCellRef().getFormKey().serialize()
-            << " chest=" << chest.getCellRef().getFormKey().serialize() << " item=" << key.serialize()
+            << (carried ? " carried=" : " chest=") << stock.getCellRef().getFormKey().serialize()
+            << " item=" << key.serialize()
             << " count=" << count << " gold=" << price << " buying=" << (buying ? "true" : "false");
         std::exception_ptr failure;
         // Native Mercantile usage0 awards one transaction, independently of
@@ -1573,6 +1600,10 @@ namespace MWWorld
         {
             try { MWWorld::Game::usePlayerSkill(gameWorld, ESM4::AV::Mercantile, 0); }
             catch (...) { failure = std::current_exception(); }
+        }
+        if (carriedDebit)
+        {
+            try { carriedDebit->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
         }
         try { debit->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
         try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
