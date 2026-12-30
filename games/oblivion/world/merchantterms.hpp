@@ -33,6 +33,8 @@ namespace MWWorld
 
     // Both the menu and the atomic stock transaction resolve a fresh quote.
     // Never take the displayed price, available funds or disposition on trust.
+    // A newly sold scripted item needs its own locals before it can run OnAdd.
+    bool startsPurchaseScript(World& world, const Ptr& item);
     bool canOfferMerchantItem(World& world, const Ptr& merchant, const Ptr& item, bool buying);
     std::optional<ESM4::BarterTerms> merchantTerms(World& world, const Ptr& merchant);
 }

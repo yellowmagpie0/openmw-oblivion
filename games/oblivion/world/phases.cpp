@@ -81,7 +81,7 @@ namespace MWWorld
             }
         })
         , mEnabledChanged(&World::Game::propagateEnableChange)
-        , mMerchantContainer(&World::Game::getMerchantContainer)
+        , mMerchantContainers(&World::Game::getMerchantContainers)
         , mInJail([](const World& world) {
             if (MWMechanics::combatService(world))
                 return std::any_of(MWMechanics::combatService(world)->crimeContracts().mJails.begin(),

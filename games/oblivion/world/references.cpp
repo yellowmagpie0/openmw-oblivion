@@ -850,6 +850,28 @@ namespace MWWorld
         }
     }
 
+    void World::Game::getMerchantContainers(World& world, const ConstPtr& merchant, std::vector<Ptr>& out)
+    {
+        const Ptr chest = getMerchantContainer(world, merchant);
+        if (chest.isEmpty())
+            return;
+        // XMRC remains the destination for player sales. A shop may unlock
+        // additional stock by enabling a container and assigning it to this
+        // merchant in the same cell as the linked chest.
+        out.push_back(chest);
+        if (chest.isInCell())
+            chest.getCell()->forEachType<ESM4::Container>([&](const Ptr& other) {
+                // Do not expose the NPC's personal containers just because
+                // they are in the shop too. Require an ownership change.
+                const auto* placed = world.mStore.search<ESM4::Reference>(other.getCellRef().getFormKey());
+                if (other != chest && placed && placed->mOwner != merchant.get<ESM4::Npc>()->mBase->mId
+                    && other.getRefData().isEnabled() && !other.mRef->isDeleted()
+                    && other.getCellRef().getOwner() == merchant.getCellRef().getRefId())
+                    out.push_back(other);
+                return true;
+            });
+    }
+
     Ptr World::Game::getMerchantContainer(World& gameWorld, const ConstPtr& merchant)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || merchant.isEmpty()
@@ -875,9 +897,17 @@ namespace MWWorld
             chest = gameWorld.mWorldModel.getResidentPtr(*id);
         }
         if (chest.isEmpty() || chest.getType() != ESM::REC_CONT4 || chest.mRef->isDeleted()
-            || chest.getCellRef().getFormKey() != placement->mMerchantContainerKey
-            || chest.getCellRef().getOwner() != merchant.getCellRef().getRefId())
+            || chest.getCellRef().getFormKey() != placement->mMerchantContainerKey)
             return {};
+        // An explicit XMRC can point to a chest with no XOWN. Never use a
+        // different owner's stock, or an owned chest whose owner was cleared.
+        const auto owner = chest.getCellRef().getOwner();
+        if (owner != merchant.getCellRef().getRefId())
+        {
+            const auto* placed = gameWorld.mStore.search<ESM4::Reference>(placement->mMerchantContainerKey);
+            if (!owner.empty() || !placed || !placed->mOwner.isZeroOrUnset())
+                return {};
+        }
         return chest;
     }
 }

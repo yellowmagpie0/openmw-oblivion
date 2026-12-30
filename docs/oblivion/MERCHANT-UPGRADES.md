@@ -39,10 +39,8 @@ test passes with the other 43 engine cases in
 `inventory-frame-02/engine.log`. The runtime reader, fixture
 preflight and crime contracts passed 290 Python tests in
 `receipt-py.log`. Independent checks for save layout also use
-the [Orrery route](ORRERY.md). An actual furnishing purchase
-needs the merchant stock path. Currently the UI only includes
-the linked chest and the transfer rejects a new scripted
-purchase. C2 still needs that path and service checks.
+the [Orrery route](ORRERY.md). See [stock chests](#stock-chests)
+for the separate purchase path.
 
 Relinked gate `inventory-frame-04/verification.json` passed
 232 component tests and 44 engine tests. The first clean
@@ -52,3 +50,48 @@ zero, nonzero, negative and legacy cases. Use -04 for
 component evidence. Rechecking the compiled corpus gave
 18 SetItemValue calls and 24 remaining missing commands
 (149 uses). See `receipt-commands/commands.tsv`.
+
+## Stock chests
+
+The installed records in `dlc/sellers.log` (`python3 dlc/sellers.py`)
+show distinct ownership patterns. IDs are local to each plugin.
+The matching quest scripts are under `dlc/<plugin stem>/`.
+
+| Vendor | Cell | Linked XMRC | Second chest | Unlock |
+| --- | --- | --- | --- | --- |
+| Aurelinwae 00124a | 02c163 | 00124d | 00124f | 000d53 |
+| Rowley 003288 | 031349 | 0065ae | 0065b0 | 0041c4 |
+| Battlehorn 00b094 | 02c171 | 019b9a | 00b095 | 00b089 |
+| First mate 00fd5e | 094931 | 00fd61 | none needed | 003e84 |
+
+The Battlehorn primary has no XOWN. An explicitly linked
+container can be originally unowned. Reject changes to a
+different owner and removal of a prior owner. The three
+secondary chests start disabled and unowned. Each is enabled
+and assigned to the seller by script in the linked chest's
+cell. Do not expose ordinary personal chests just because
+they have the same owner. Recheck the physical source at
+confirmation. Sales still use the primary chest.
+
+First mate caveat. The six Thieves Den receipt scripts do
+exist on stock. NPC 00398b has zero service flags. The
+installed dialogue INFOs 01601f, 016021–25 directly charge
+500 for the captain's quarters or 1,000 each for the other
+five, advance stages 20–70 and increment DunbarrowUpgradeCount.
+Follow these choices for the playable course. Reachability
+of the corresponding OnAdd handlers is unknown. Do not
+require access to that chest or a barter option to hire crew.
+
+A fresh acquisition with OnAdd and only inventory events
+now prepares one new owner per purchase before publishing
+the stock and gold changes. Advance the serial at commit
+and deliver OnAdd after the transfer. Existing owned items
+keep their serial. Merchant-side callbacks on sale remain
+unsupported. Keep those sales out of the offer list.
+
+Runtime e8475bf7a81d. `merchant-stocks-01/verification.json`
+passed 44 engine checks including the unloaded shop,
+changes to ownership and enablement, and script eligibility.
+`stock-boundary.log` passed 47 boundary and feature tests.
+Real purchases, repeated sales of identical goods from
+different chests and service use still need gameplay evidence.

@@ -251,7 +251,7 @@ namespace MWWorld
             std::optional<bool> (*mDetectActor)(World&, const Ptr&, const Ptr&);
             void (*mAfterDisable)(World&, const Ptr&);
             void (*mEnabledChanged)(World&, const ESM::FormKey&, bool);
-            Ptr (*mMerchantContainer)(World&, const ConstPtr&);
+            void (*mMerchantContainers)(World&, const ConstPtr&, std::vector<Ptr>&);
             bool (*mInJail)(const World&);
             const bool* mUnrestrictedSight = nullptr;
         };

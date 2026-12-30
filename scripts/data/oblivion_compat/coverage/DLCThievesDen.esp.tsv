@@ -1,4 +1,4 @@
 key	editor	category	reason	evidence	reference	result	gap	next
-content:dlcthievesden.esp:003e84	DLC06ThievesDen	playable	Cove recovery, crew and upgrades	unknown			Clear pirates, hire each service, test raids and income after reset, then combined C3, check SetItemValue on six upgrades	C1
+content:dlcthievesden.esp:003e84	DLC06ThievesDen	playable	Cove recovery, crew and upgrades	unknown			Clear pirates, hire via six paid dialogue results, verify services, raids and income after reset, then combined C3. Receipt reachability unknown (MERCHANT-UPGRADES.md).	C1
 content:oblivion.esm:02991f	Arena	helper	Override keeps match reset at 10 but adds six crew journal texts and one target	observed	ARENA-PLAYTHROUGH.md#thieves-den-reset	All plugins on b181/Won21. Executed reset 10, Champion, gold, locks, active journal and challenge matched after adding Thieves Den.	Later crew purchases, target while using crew quests and disqualification	C2
 content:oblivion.esm:02a86b	DispositionBlockers	helper	Shared response blocker override with no stages	unknown			Combined low disposition greetings and crew services	C3

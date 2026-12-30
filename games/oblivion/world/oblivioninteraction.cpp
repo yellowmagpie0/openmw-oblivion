@@ -1397,6 +1397,19 @@ namespace MWWorld
         }
     }
 
+    bool startsPurchaseScript(World& world, const Ptr& item)
+    {
+        if (item.isEmpty() || !item.getCellRef().getNativeScriptOwner().isNull())
+            return false;
+        const auto* scripts = MWWorld::scriptHost(world);
+        const auto native = item.getCellRef().getRefId();
+        const auto* id = native.getIf<ESM::FormId>();
+        if (!scripts || !id)
+            return false;
+        const auto base = ESM::FormKeyResolver(world.getContentFiles()).toFormKey(*id);
+        return scripts->hasInventoryAddEvent(base) && scripts->hasOnlyInventoryEvents(base);
+    }
+
     // Build only offers the stock ledger can actually represent. Re-evaluate
     // at confirmation, including ownership and changes made by scripts.
     static std::optional<ESM4::RuntimeInventoryItem> merchantStack(
@@ -1465,7 +1478,7 @@ namespace MWWorld
                 || !scripts->supportsInventoryTrade(stack->mBase))
                 return std::nullopt;
         }
-        else if (scripted)
+        else if (scripted && (!buying || !startsPurchaseScript(gameWorld, item)))
             return std::nullopt;
         if (ownedSale && (stack->mOwner.isNull() || stack->mOwner == ESM::FormKey::dynamic("player", 1)
                 || stack->mOwner == MWWorld::OblivionRole::PlayerBase
@@ -1488,10 +1501,23 @@ namespace MWWorld
     {
         if (count <= 0 || price <= 0 || item.isEmpty() || item.getCellRef().getRefId() == ContainerStore::sGoldId)
             return false;
-        const Ptr chest = MWWorld::Game::getMerchantContainer(gameWorld, merchant);
-        if (chest.isEmpty() || merchant.getClass().getCreatureStats(merchant).isDead()) return false;
-        const bool carried = buying && item.getContainerStore() == &merchant.getClass().getContainerStore(merchant);
-        const Ptr stock = carried ? merchant : chest;
+        const auto findStock = [&]() -> Ptr {
+            std::vector<Ptr> chests;
+            gameWorld.getContainersOwnedBy(merchant, chests);
+            if (chests.empty())
+                return {};
+            if (!buying)
+                return chests.front();
+            if (item.getContainerStore() == &merchant.getClass().getContainerStore(merchant))
+                return merchant;
+            for (const auto& chest : chests)
+                if (item.getContainerStore() == &chest.getClass().getContainerStore(chest))
+                    return chest;
+            return {};
+        };
+        const Ptr stock = findStock();
+        if (stock.isEmpty() || merchant.getClass().getCreatureStats(merchant).isDead()) return false;
+        const bool carried = stock == merchant;
         auto& stockStore = stock.getClass().getContainerStore(stock);
         const Ptr player = gameWorld.getPlayerPtr();
         auto& inventory = player.getClass().getInventoryStore(player);
@@ -1553,6 +1579,17 @@ namespace MWWorld
             received.mBase = *goldKey;
             received.mCount = price;
         }
+        // New merchant stock has no script owner. Keep the original stock
+        // key for the ledger check, and assign the purchased singleton an
+        // identity before preparing its addition so it cannot merge.
+        const bool fresh = buying && startsPurchaseScript(gameWorld, item);
+        const auto serial = gameWorld.runtimeStorage()->mNextOblivionDynamicSerial;
+        if (fresh)
+        {
+            if (count != 1 || !serial || serial == std::numeric_limits<std::uint64_t>::max())
+                return false;
+            received.mScriptOwner = ESM::FormKey::dynamic("inventory-script", serial);
+        }
         // The live merchant also owns equipment and readied items. Debit
         // only the selected stack instead of reconstructing that inventory.
         std::unique_ptr<InventoryStore::PreparedItemRemoval> carriedDebit;
@@ -1590,7 +1627,8 @@ namespace MWWorld
             gameWorld.ensureActiveSnapshot();
         }
         if (!registration.isValid() || !debit->isValid() || !addition->isValid()
-            || gameWorld.getPlayerPtr() != player || MWWorld::Game::getMerchantContainer(gameWorld, merchant) != chest
+            || gameWorld.getPlayerPtr() != player || findStock() != stock
+            || (fresh && serial != gameWorld.runtimeStorage()->mNextOblivionDynamicSerial)
             || (carriedDebit && !carriedDebit->isValid())
             || MWWorld::Game::captureInventory(gameWorld, stock) != before) return false;
         if (!gameWorld.runtimeStorage()->mOblivionDynamicReferenceIdentity)
@@ -1606,6 +1644,8 @@ namespace MWWorld
         else if (!carriedDebit->commit())
             throw std::logic_error("Prepared merchant inventory changed during commit");
         registration.commit();
+        if (fresh)
+            ++gameWorld.runtimeStorage()->mNextOblivionDynamicSerial;
         if (ownedSale)
         {
             auto& counters = activeSnapshot(gameWorld)->mPlayer.mActorValues;
@@ -1636,12 +1676,13 @@ namespace MWWorld
         }
         try { debit->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
         try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
-        if (!stack->mScriptOwner.isNull() && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
+        const auto& owner = buying ? received.mScriptOwner : stack->mScriptOwner;
+        if (!owner.isNull() && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
             try
             {
                 if (buying)
-                    dispatchPlayerInventoryAdd(gameWorld, player, stack->mScriptOwner);
+                    dispatchPlayerInventoryAdd(gameWorld, player, owner);
                 if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player && activeSnapshot(gameWorld))
                     activeSnapshot(gameWorld)->mPlayer.mInventory = captureInventory(gameWorld, player);
             }

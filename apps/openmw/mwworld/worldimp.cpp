@@ -2932,8 +2932,7 @@ namespace MWWorld
     {
         if (mRuntime)
         {
-            const Ptr chest = mRuntime->mMerchantContainer(*this, owner);
-            if (!chest.isEmpty()) out.push_back(chest);
+            mRuntime->mMerchantContainers(*this, owner, out);
             return;
         }
         for (CellStore* cellstore : mWorldScene->getActiveCells())

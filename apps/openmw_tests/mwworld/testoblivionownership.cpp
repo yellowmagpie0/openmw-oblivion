@@ -880,13 +880,17 @@ TEST(OblivionOwnership, MerchantStockInANewlyVisitedCellDoesNotRequireChestActiv
     const auto placement = record(ESM4::REC_REFR, 0xb53, sub(ESM::fourCC("NAME"), bytes(0xb50u))
         + sub(ESM::fourCC("XOWN"), bytes(0x800u))
         + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})));
-    const auto records = packageDoorRecords(0x800, false, {}, placement)
+    const auto extra = record(ESM4::REC_REFR, 0xb54, sub(ESM::fourCC("NAME"), bytes(0xb55u))
+        + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})));
+    const auto records = packageDoorRecords(0x800, false, {}, placement + extra)
+        + record(ESM4::REC_CONT, 0xb55, sub(ESM::fourCC("EDID"), std::string("ExtraStock") + '\0')
+            + sub(ESM::fourCC("DATA"), std::string(1, '\0') + bytes(0.f)))
         + record(ESM4::REC_MISC, 0xb52, sub(ESM::fourCC("EDID"), std::string("TestToken") + '\0')
             + sub(ESM::fourCC("DATA"), bytes(1u) + bytes(1.f)))
         + record(ESM4::REC_CONT, 0xb50, sub(ESM::fourCC("EDID"), std::string("Stock") + '\0')
             + sub(ESM::fourCC("CNTO"), bytes(0xb52u) + bytes(2u))
             + sub(ESM::fourCC("DATA"), std::string(1, '\0') + bytes(0.f)));
-    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 14);
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 16);
     auto& world = fixture.mWorld;
     MWClass::ESM4Container::registerSelf();
     MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
@@ -919,6 +923,33 @@ TEST(OblivionOwnership, MerchantStockInANewlyVisitedCellDoesNotRequireChestActiv
     chest.getCellRef().setOwner(ESM::RefId(*resolver.toFormId(key(0xb03))));
     EXPECT_TRUE(MWWorld::Game::getMerchantContainer(world, merchant).isEmpty());
     chest.getCellRef().setOwner(ESM::RefId(base->mId));
+    const auto additional = shop.getPtr(ESM::RefId(*resolver.toFormId(key(0xb55))));
+    ASSERT_FALSE(additional.isEmpty());
+    // An explicit link can originally have no XOWN (e.g. an expansion vendor).
+    auto second = placed;
+    second.mId = *resolver.toFormId(key(0xa01));
+    second.mFormKey = key(0xa01);
+    second.mMerchantContainerKey = key(0xb54);
+    world.getStore().getWritable<ESM4::ActorCharacter>().insertStatic(second, second.mFormKey);
+    MWWorld::LiveCellRef<ESM4::Npc> other(second, base);
+    const MWWorld::Ptr peer(&other, nullptr);
+    EXPECT_EQ(MWWorld::Game::getMerchantContainer(world, peer), additional);
+    chest.getCellRef().setOwner({});
+    EXPECT_TRUE(MWWorld::Game::getMerchantContainer(world, merchant).isEmpty());
+    chest.getCellRef().setOwner(ESM::RefId(base->mId));
+    const auto sources = [&] {
+        std::vector<MWWorld::Ptr> result;
+        world.getContainersOwnedBy(merchant, result);
+        return result;
+    };
+    EXPECT_EQ(sources(), std::vector{chest});
+    additional.getRefData().disable();
+    additional.getCellRef().setOwner(ESM::RefId(base->mId));
+    EXPECT_EQ(sources(), std::vector{chest});
+    additional.getRefData().enable();
+    EXPECT_EQ(sources(), (std::vector{chest, additional}));
+    additional.getCellRef().setOwner(ESM::RefId(*resolver.toFormId(key(0xb03))));
+    EXPECT_EQ(sources(), std::vector{chest});
     ASSERT_EQ(MWWorld::Game::findSavedReference(world, key(0xb53)), nullptr);
 
     const auto token = ESM::RefId(*resolver.toFormId(key(0xb52)));
@@ -1668,6 +1699,13 @@ TEST(OblivionItemScriptTransfer, BarterRejectsUnsupportedMerchantEvents)
         SCOPED_TRACE(event);
         TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(event), 2);
         EXPECT_FALSE(MWWorld::scriptHost(fixture.mWorld)->supportsInventoryTrade(key(0xe00)));
+        // OnAdd with no recipient filter is safe for a fresh player purchase.
+        // A sale would owe a callback on the merchant and stays unsupported.
+        MWClass::Ingredient::registerSelf();
+        const auto& world = fixture.mWorld;
+        MWWorld::ManualRef item(world.getStore(),
+            ESM::RefId(*ESM::FormKeyResolver(world.getContentFiles()).toFormId(key(0xe00))));
+        EXPECT_EQ(MWWorld::startsPurchaseScript(fixture.mWorld, item.getPtr()), std::string_view(event) == "OnAdd");
     }
 }
 

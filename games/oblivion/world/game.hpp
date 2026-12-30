@@ -507,6 +507,7 @@ namespace MWWorld
             const osg::Quat& rotation);
         static bool restoreAnimatedReferenceScene(const World& gameWorld, const Ptr& ptr);
         static Ptr getMerchantContainer(World& gameWorld, const ConstPtr& merchant);
+        static void getMerchantContainers(World& world, const ConstPtr& merchant, std::vector<Ptr>& out);
         static bool tradeMerchantItem(World& gameWorld, const Ptr& merchant, const Ptr& item, int count,
             int price, bool buying, int haggle = 0);
         static void restHour(World& gameWorld, bool sleeping);

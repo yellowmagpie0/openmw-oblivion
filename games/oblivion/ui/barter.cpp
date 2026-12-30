@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <format>
 #include <limits>
+#include <vector>
 
 namespace Oblivion::Ui
 {
@@ -69,7 +70,7 @@ namespace Oblivion::Ui
         {
             TradeWindow& mTrade;
             Ptr mMerchant;
-            Ptr mStock;
+            std::vector<Ptr> mStock;
             std::optional<ESM4::BarterTerms> mTerms;
             std::unique_ptr<HaggleDialog> mHaggle;
             bool mRefresh = false;
@@ -166,14 +167,15 @@ namespace Oblivion::Ui
             void setPtr(const Ptr& merchant) override
             {
                 mMerchant = merchant;
-                mStock = Game::getMerchantContainer(world(), merchant);
+                mStock.clear();
+                world().getContainersOwnedBy(merchant, mStock);
                 ExchangeWindow::setPtr(merchant);
             }
 
             void clear() override
             {
                 mMerchant = {};
-                mStock = {};
+                mStock.clear();
                 mTerms.reset();
                 mOrder = {};
                 mRefresh = false;
@@ -210,11 +212,13 @@ namespace Oblivion::Ui
 
             bool offer(ItemRow& item, bool buying) override
             {
-                if (!mTerms || mStock.isEmpty() || (item.mStack.mFlags & ItemStack::Flag_Bound))
+                if (!mTerms || mStock.empty() || (item.mStack.mFlags & ItemStack::Flag_Bound))
                     return false;
                 const auto& ptr = item.mStack.mBase;
-                if ((buying && ptr.getContainerStore() != &mStock.getClass().getContainerStore(mStock)
-                        && ptr.getContainerStore() != &mMerchant.getClass().getContainerStore(mMerchant))
+                if ((buying && ptr.getContainerStore() != &mMerchant.getClass().getContainerStore(mMerchant)
+                        && std::ranges::none_of(mStock, [&](const Ptr& chest) {
+                            return ptr.getContainerStore() == &chest.getClass().getContainerStore(chest);
+                        }))
                     || (!buying && (item.mStack.mFlags & ItemStack::Flag_Quest))
                     || !MWWorld::canOfferMerchantItem(world(), mMerchant, ptr, buying))
                     return false;
@@ -231,7 +235,9 @@ namespace Oblivion::Ui
                 const auto stack = model->getItem(index);
                 mOrder = { stack.mBase, buying };
                 const auto& input = MyGUI::InputManager::getInstance();
-                const int count = input.isControlPressed() ? 1 : static_cast<int>(stack.mCount);
+                // Each scripted purchase delivers a separate physical item and OnAdd.
+                const bool single = input.isControlPressed() || (buying && MWWorld::startsPurchaseScript(world(), stack.mBase));
+                const int count = single ? 1 : static_cast<int>(stack.mCount);
                 if (count > 1 && !input.isShiftPressed())
                 {
                     auto* box = Environment::get().getWindowManager()->getCountDialog();
