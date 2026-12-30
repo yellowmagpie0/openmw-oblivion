@@ -78,6 +78,19 @@ class ConditionCoverage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'CTDA'):
             list(conditions('PACK', [dict(name='CTDA', payload=data[:20])]))
 
+    def test_condition_traces_distinguish_zero_value_from_unsupported(self):
+        import tempfile
+        from oblivion_condition_coverage import dialogue_traces
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / 'sample.log'
+            path.write_text('[I] Native dialogue condition: function=72 subject=0 actual=0 status=0\n'
+                            '[I] Native dialogue condition: function=41 subject=1 actual=0 status=2\n'
+                            '[W] Skipping native dialogue response with unresolved condition: content:base:000001\n')
+            tables = dialogue_traces([({'log': 'sample.log'}, path)], {72: 'id', 41: 'clothes'})
+            self.assertEqual({r['feature']: r['status'] for r in tables['traces']},
+                             {'id': 'value', 'clothes': 'unsupported'})
+            self.assertEqual(tables['skipped'][0]['info'], 'content:base:000001')
+
     def test_numeric_dispatch_alias_and_separate_idle_path(self):
         from oblivion_condition_coverage import dispatch
         native, labels, paths = dispatch()

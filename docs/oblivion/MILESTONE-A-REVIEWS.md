@@ -265,3 +265,14 @@ labels only. All assigned by function. Six units logged deferral in 316
 successful chapter logs. E3 owns the siege fire probe from siege, before
 expanding to other deferred spells. 35 focused tests passed. Stop here.
 Next A5-04, reconcile binary condition gaps with dialogue and idle owners.
+
+### A5-04 · binary conditions
+
+Passed from `93adace1bc`. `a5-04` matches A4-02 across all 124 IDs,
+64,432 uses, 226 contexts and 464 risk sites. 26 missing, five partial,
+92 branch and one platform constant. Unknown checks 120 → 117. Of those
+53 have diagnostic values without checked outcomes. First confirmed
+failure for D3 is the skipped Fighters response 025e2a (three chapter
+entries across one run). F1 and B5 split generic and shrine clothing
+responses. No campaign regression inferred. 36 tests passed. Stop here.
+Next A5-05, compare event producers with the same chapter logs.

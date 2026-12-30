@@ -1,7 +1,7 @@
 features	implementation	priority	next	evidence	reference	note
 GetPCIsRace	missing	P1	B5	unknown	-	Malacath 0579ca and Boethia 09f9a4 INFO require race. Also separate ObScript gap.
-GetClothingValue	missing	P1	B5	unknown	-	Sanguine INFO 01c106 checks clothing on target. Verify entry in suitable clothes.
-GetPCFactionSteal	missing	P1	D3	unknown	-	Fighters Guild expulsion 025e15. ID 197 maps to GetPCEnemyofFaction while the shared faction helper expects GetPCFactionSteal.
+GetClothingValue	missing	P1	B5	failure	MILESTONE-A-FEATURES.md#condition-review	GenericKhajiit INFO 0a343e and 0a348b skipped in west. Sanguine 01c106 and 01c107 also check target clothing.
+GetPCFactionSteal	missing	P1	D3	failure	MILESTONE-A-FEATURES.md#condition-review	Fighters expulsion INFO 025e2a skipped three times. ID 197 maps to GetPCEnemyofFaction but the faction helper expects GetPCFactionSteal.
 GetPCIsClass	missing	P1	D1	unknown	-	Ten MS51 replies check player class. A subject class check uses a different ID.
 IsTorchOut	missing	P2	D4	unknown	-	SE36 dialogue and idle selection. Check the held torch state.
 GetAlarmed	missing	P2	D6	unknown	-	MG04Restore and MSConversations dialogue. Check alert and post-alert responses.
@@ -16,3 +16,22 @@ WhichServiceMenu	partial	P2	G7	unknown	-	Requires supplied menu context for dial
 IsXBox	platform	P3	H9	unknown	-	PC journal context returns zero including controller input.
 GetPlayerInSEWorld GetIsPlayableRace	branch	P2	D4	focused	M15-NATIVE-RULE-PROVENANCE.md#native-dialogue-player-realm-and-playable-race	Focused predicate and world checks. Verify dialogue across the realm transition.
 GetScriptVariable GetQuestVariable	branch	P2	D6	focused	M14-NAVIGATION-DETECTION-AI.md#native-condition-variable-identities-2026-09-07	Native variable identity regression. No blanket claim about every use or course.
+GetIsPlayerBirthsign GetIsRace GetIsSex GetPCIsSex GetIsClass GetIsClassDefault GetClassDefaultMatch SameRace SameSex SameSexAsPC	branch	P2	E6	unknown	-	Verify dialogue for two contrasting player builds. ID 224 uses a TES4 numeric birthsign branch despite the generic lookup label.
+GetActorValue GetLevel	branch	P2	E2	unknown	-	Compare numeric actor stats at two levels for present and absent actors.
+GetInWorldspace	branch	P2	F8	related	M2-FORM-IDENTITY.md#rechecking-the-graph-for-quest-markers	All twelve arguments resolve. Verify selection through a worldspace transition.
+GetDistance GetInCell GetInCellParam GetInSameCell IsInInterior IsInDangerousWater IsPlayerMovingIntoNewSpace IsSwimming	branch	P2	F8	unknown	-	Verify resolved cells, target and position on both sides of a door or travel boundary.
+GetCurrentTime GetDayOfWeek GetDisposition GetIsCurrentPackage GetSitting GetSleeping GetTalkedToPC	branch	P2	F1	unknown	-	Compare dialogue, live and offscreen schedule changes.
+GetAttacked GetDead GetDeadCount GetEquipped GetFriendHit GetIsCreature GetIsGhost GetKnockedState GetWeaponAnimType IsActor IsInCombat IsWeaponOut	branch	P2	E1	unknown	-	Follow an actual combat or recovery transition with the predicate target identified.
+CanPayCrimeGold GetCrimeGold IsGuard IsPlayerInJail IsTurnArrest	branch	P2	F3	unknown	-	Compare guard options before and after bounty settlement.
+GetCrime GetDetected GetDetectionLevel GetIsAlerted GetLineOfSight GetTrespassWarningLevel IsCellOwner IsInMyOwnedCell IsPCAMurderer IsSneaking IsTrespassing	branch	P2	F2	unknown	-	Compare detection, ownership and report state on a witnessed and hidden action.
+GetAmountSoldStolen GetGold GetInvestmentGold GetItemCount	branch	P2	F4	unknown	-	Compare service and fence options to held and sold counts.
+GetFactionRank GetFactionRankDifference GetInFaction GetPCExpelled GetPCFactionMurder GetPCFame GetPCInFaction GetPCInfamy	branch	P2	D3	unknown	-	Verify alternative response after faction standing or crime changes.
+GetGlobalValue GetIsID GetIsReference GetQuestRunning GetStage GetStageDone	branch	P2	D6	unknown	-	Check response, marker and objective changes against recorded quest state.
+GetDisabled GetLocked	branch	P2	F5	unknown	-	Verify active reference state after a reset and fresh load.
+GetDisease GetVampire	branch	P2	E7	unknown	-	Compare response and service eligibility before and after disease progression.
+GetPCMiscStat	branch	P2	G7	unknown	-	Check conditional response and matching displayed statistic.
+GetRandomPercent	branch	P2	F1	unknown	-	Verify reachable branches without requiring identical draws.
+IsFacingUp IsLeftUp	branch	P2	G1	unknown	-	Check idle and recovery decisions against actual pose.
+IsPlayersLastRiddenHorse IsRidingHorse	branch	P2	F6	unknown	-	Check mount and last-horse identity across dismount and reload.
+IsPleasant IsRaining IsSnowing	branch	P2	G3	unknown	-	Recheck condition during weather transition.
+IsSpellTarget	branch	P2	E3	unknown	-	Observe active effect, expiry and branch response together.

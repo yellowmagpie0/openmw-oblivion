@@ -123,6 +123,31 @@ prevent a missing predicate from being evaluated.
   BaurusCheckEmperor 067194 (GetIdleDoneOnce). Prior tutorial progress
   survives this inventory.
 
+### Condition review
+
+Use `--campaigns /mnt/work/openmw/campaigns` as for the command review.
+In `a5-04`, `chapters.tsv` matches all 316 inputs. `traces.tsv` groups
+423,105 diagnostic values for 57 functions by log and status. A zero value
+can be valid. Five separate Unsupported results precede exactly five
+logged rejections in `skipped.tsv`. All three distinct INFO are present
+in the static unmatched list and have candidate audio. No causality
+assigned to the audio, or to a particular outcome. These observations
+cover response filtering, not play of the owning quest. Of 124 functions,
+seven have linked checks, 53 more have dialogue value traces alone,
+64 neither. The logs sample diagnostic paths only.
+
+* D3 — Fighters associate log line 27125, rat-contract 2213 and shop-contract
+  10703 skip FG00Expulsion 025e2a after function 197. Check a real theft
+  and restitution from a pre-incident save. Murder uses a different flag.
+* F1 — Brotherhood west lines 19553 and 19559 skip GenericKhajiit 0a343e
+  and 0a348b on function 41. B5 owns the separate Sanguine checks.
+* 200 unmatched INFO conditions span 154 records, 263 IDLE conditions span
+  185 records and one belongs to MQEndgame. Do not add these to the
+  381 uses of wholly missing functions. The difference of 83 comes
+  from IDLE MenuMode and IsWaiting through the dialogue evaluator.
+  ID 224 has an explicit birthsign branch despite its shared lookup name.
+  The separate ObScript GetIsPlayerBirthsign command is still missing.
+
 ## Event dispatch
 
 `python3 scripts/oblivion_event_coverage.py --data "$DATA" --output "$OUT/events-check"`

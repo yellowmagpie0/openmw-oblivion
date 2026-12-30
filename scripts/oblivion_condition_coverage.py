@@ -8,7 +8,8 @@ from pathlib import Path
 import re
 
 from oblivion_coverage import ROOT, reader, string
-from oblivion_features import Official, report
+from oblivion_features import Official, report, reviews
+import oblivion_script_coverage as scripts
 
 GAME = ROOT / 'games/oblivion'
 ESM = ROOT / 'components/esm4'
@@ -108,7 +109,29 @@ def inventory(official):
     return rows, contexts, layouts, unmatched
 
 
-def run(data, output):
+def dialogue_traces(logs, functions):
+    statuses = ('value', 'missing-context', 'unsupported', 'failed')
+    chapters, traces, skipped = [], [], []
+    for receipt, path in logs:
+        chapters.append(receipt)
+        counts, examples = Counter(), {}
+        with path.open('rb') as lines:
+            for i, line in enumerate(lines, 1):
+                if b'] Native dialogue condition: ' in line:
+                    match = re.search(rb'function=(\d+) .*?status=(\d+)', line)
+                    if not match:
+                        raise ValueError(f'unknown dialogue trace at {path}:{i}')
+                    key = functions[int(match[1])], statuses[int(match[2])]
+                    counts[key] += 1
+                    examples.setdefault(key, i)
+                elif b'] Skipping native dialogue response with unresolved condition: ' in line:
+                    skipped.append(dict(info=line.split()[-1].decode(), log=receipt['log'], line=i))
+        traces.extend(dict(feature=name, status=status, log=receipt['log'], first=examples[name, status], labels=n)
+                      for (name, status), n in sorted(counts.items()))
+    return dict(chapters=chapters, traces=traces, skipped=skipped)
+
+
+def run(data, output, campaigns=None):
     official = Official(data)
     rows, contexts, layouts, unmatched = inventory(official)
     by_context = Counter()
@@ -116,15 +139,32 @@ def run(data, output):
         by_context[row['context']] += row['uses']
     metadata = dict(plugins=official.plugins, layouts=layouts, by_context=by_context, contexts=len(contexts), unmatched_sites=len(unmatched),
                     unmatched_contexts=sum(r['unmatched'] != '-' for r in contexts))
+    reviewed = reviews('conditions')
+    for site in unmatched:
+        site['next'] = 'G1' if site['context'] == 'IDLE' else reviewed[site['feature']]['next']
+    tables = {'contexts': contexts, 'unmatched': unmatched}
+    if campaigns:
+        tables.update(dialogue_traces(scripts.campaign_logs(campaigns), {r['code']: r['feature'] for r in rows}))
+        values, errors = Counter(), Counter()
+        for trace in tables['traces']:
+            counts = values if trace['status'] == 'value' else errors
+            counts[trace['feature']] += trace['labels']
+        for row in rows:
+            row.update(values=values[row['feature']], non_values=errors[row['feature']])
+        known = {name for name, review in reviewed.items() if review['evidence'] != 'unknown'}
+        metadata.update(value_functions=len(values), value_traces=sum(values.values()),
+                        non_values=errors, skipped=len(tables['skipped']),
+                        neither=len(rows) - len(known | values.keys() | errors.keys()))
     return report(output, 'conditions', rows, metadata,
-                  sources=[Path(__file__), AI, QUEST, TARGET, NATIVE, LOOKUP, ENUM, FACTION,
+                  sources=[Path(__file__), Path(scripts.__file__), ESM / 'aiconditions.hpp', AI, QUEST, TARGET, NATIVE, LOOKUP, ENUM, FACTION,
                            GAME / 'rules/aiconditions.cpp', ESM / 'loadqust.cpp'],
-                  tables={'contexts': contexts, 'unmatched': unmatched})
+                  tables=tables)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--campaigns', type=Path, help='Optional private campaign journal root')
     args = parser.parse_args()
-    run(args.data, args.output)
+    run(args.data, args.output, args.campaigns)
