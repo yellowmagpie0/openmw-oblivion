@@ -69,4 +69,6 @@ Mora path open. Resume at Sanguine, level eight.
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
 No eligible last ride despite owning Prior Maborel’s horse.
-Try the free horse, then check replacements and C3.
+[Free horse](HORSE-ARMOR.md#free-horse) at 41 passed.
+Use `c003/Mounted` to check paid replacement. Keep
+`c002/Yard` before the free service and check C3.

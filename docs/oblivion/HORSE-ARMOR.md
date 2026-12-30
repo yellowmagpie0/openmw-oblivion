@@ -46,3 +46,24 @@ Four live/save comparisons passed. Fresh c003/Again
 retained stage 30, one note, the disposition change,
 same ownership flags and topic. The offer still led
 to three choices. See `c003/again.log`, `request.png`.
+
+## Free horse
+
+c003 from Advice. Talked to Snak again. Asked for a horse,
+accepted any (006ab3). Script 004382 enabled 0034cb,
+moved it to 001c28, set 41 and removed the note.
+`steel.png` and Order b9480cd159e6. Still 1,271 gold.
+OwnOldNag one in addition to the prior's horse, horses
+owned statistic up by one. Both armor flags one as
+authored in the reply. Stable 12aa643a85b4 after 067adb.
+See `dlc/horse.py` and `c003/order.log`.
+
+Steel visible (`face8.png`). At 08:57:52 used Space on
+0034cb, reference owner 000007. No crime. Held W for
+1.6 seconds. Mounted ff5d91e0c57a at (17594,64200,3036)
+with the horse 48 units below, mounted and rider fields
+reciprocal. See `dlc/mount.py` and `c003/mounted.log`.
+Four c003 saves matched their live snapshots. Fresh
+c004/Rider 99df1f663f91 retained the relation. Space
+dismounted. Afoot 5757943570d7 retained last ride 0034cb
+with both active links clear. See `c004/mount.log`.
