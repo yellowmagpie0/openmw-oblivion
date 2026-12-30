@@ -15,7 +15,7 @@ object/ontrigger	partial	P2	F7	observed	SHIVERING-ISLES-PLAYTHROUGH.md#underdeep
 object/ontriggeractor	branch	P2	F7	observed	BRUMA-HALL-ASCENT.md#corridor-trap	Trap latch. Verify reset and repeated overlaps separately.
 object/gamemode object/onactivate	branch	P2	F5	scheduled	M7-OBScript-RUNTIME.md#live-official-content-matrix	Scheduled shipped scripts. Verify naturally reached cases and filters separately.
 quest-result/__result dialogue-result/__result	branch	P2	D6	scheduled	M7-OBScript-RUNTIME.md#live-official-content-matrix	Scheduled shipped scripts. Verify naturally reached cases and filters separately.
-effect/scripteffectstart	branch	P2	E3	scheduled	M7-OBScript-RUNTIME.md#live-official-content-matrix	Scheduled shipped scripts. Verify naturally reached cases and filters separately.
+effect/scripteffectstart	branch	P2	E3	campaign	DAEDRIC-SHRINES.md#numeric-quest-member-on-impact	Shroud start executed on a priest hit in Anga. Other effect sources remain separate.
 effect/onactivate effect/gamemode effect/onhit	unmatched	P3	E3	unknown	-	Object-style entries in effect units. Reachability through any other binding unknown. All three OnActivate bodies empty.
 effect/scripteffectupdate effect/scripteffectfinish	partial	P2	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#summon-haskill-and-the-court-assignments	Haskill active cast resumed after restart, finished once. Verify allowed shapes on other delivery paths.
 object/ondrop	partial	P2	F5	observed	LUTHER-BROADS-BASEMENT-HANDOFF.md#original-records-and-runtime-checks	Astav corpse book OnDrop advanced MQ05 to 35. Verify manual world drop, containers and theft.

@@ -3423,7 +3423,29 @@ namespace MWWorld
                 case ObScript::VariableType::Float: type = ObScript::ValueType::Float; break;
                 case ObScript::VariableType::Reference: type = ObScript::ValueType::Reference; break;
             }
-            state.mLocals[i] = ObScript::convert(value, type);
+            // Shipped scripts also assign GetSelf to numeric quest members.
+            // Resolve the form in the active load order before applying the
+            // destination's numeric limits. Keep ref members lossless.
+            if (const auto* ref = std::get_if<ObScript::ReferenceValue>(&value);
+                ref && type != ObScript::ValueType::Reference)
+            {
+                std::int64_t number = 0;
+                if (!ref->mKey.isNull() || !ref->mName.empty())
+                {
+                    auto key = keyFromValue(value);
+                    if (!key)
+                        return false;
+                    if (*key == ESM::FormKey::dynamic("player", 1))
+                        key = ESM4::playerReferenceKey();
+                    const auto form = mResolver.toFormId(*key);
+                    if (!form || !form->hasContentFile() || form->mContentFile > 0xfe)
+                        return false;
+                    number = form->toUint32();
+                }
+                state.mLocals[i] = ObScript::convert(number, type);
+            }
+            else
+                state.mLocals[i] = ObScript::convert(value, type);
             return true;
         }
         return false;

@@ -142,3 +142,18 @@ confirmed the death, 110, no spell in F3, no ring and
 Mora's count still one (`b194/check.log`, `absent.png`).
 All 17 named saves across b191–194 matched their live
 snapshots. One of three journal endings now covered.
+
+### Numeric quest member on impact
+
+`shroud-03` b85a5254bf0e passed 84 focused tests. Replayed
+from Priest, R for first person, aim at 01ceb7 down the
+corridor, C. In `b195/process.log` start sequence 31261465
+ran without OBSV003. Fourth has one timed instance, the
+fourth priest flag, changed torch and a numeric value in
+the quest's last local (`fourth.log`).
+For a ref written to a numeric external member, use the
+resolved FormId with the VM's existing destination limits
+(32767 in this short). An approximation. This member's
+only subsequent reads in the installed quest are comments.
+Priest identity comes from IsSpellTarget on the individual
+references. Ref-typed members still use stable keys.
