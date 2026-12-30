@@ -35,8 +35,10 @@ Keep `b237/StillHere` for the Wait regression and
 [Two Trolls](ARENA-PLAYTHROUGH.md#two-trolls-contact)
 exposed an unsupported mixed passive ability. The fix
 passed 138 engine cases and restored melee both ways in
-`b253`. Keep `b252/TwoTrollPit` for the open victory
-and payment check.
+`b253`. In the later `b254` bout, a fresh iron claymore
+and Flare killed the first Troll. The second killed the
+player. Keep `b254/FreshClaymoreTrollPit` for the open
+victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
 Six of 15 primary rewards reached, four on earned

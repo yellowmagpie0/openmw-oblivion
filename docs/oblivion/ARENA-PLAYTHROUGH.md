@@ -976,3 +976,18 @@ hits, and the two Trolls landed 20 between them before
 killing the player. See `b253/process.log` and `b253/TrollGateOpen`.
 The character had 194 health and a worn iron claymore.
 The two-Troll victory and payment remain open.
+
+On the separate earned level-seven branch, Ysabel refused a
+rematch before seven days and offered both Trolls after the
+reset. `b254/FreshClaymoreTrollPit` 9312bb58ada9 has a
+full-condition iron claymore, 194 Health, and 291 gold.
+An interrupted movement sequence stopped the first attempt
+at the opening gate until the Trolls killed the player.
+The normal load menu restored this checkpoint. The second
+attempt registered seven Flare impacts, 16 player melee
+hits and 20 incoming melee hits. The first Troll (02c342)
+died and its authored death script played the crowd cheer.
+The second Troll (03d7a7) killed the player. See
+`b254/process.log` at 16:42:34–16:42:58. Resume from the
+pre-bout save with a stronger loadout for the two-Troll
+victory and purse.
