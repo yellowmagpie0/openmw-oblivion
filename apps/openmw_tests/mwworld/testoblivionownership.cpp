@@ -1540,7 +1540,8 @@ namespace
 {
     // Lifecycle guards supplement the original-content UI course. They do not
     // establish original game semantics or normal-input acceptance.
-    std::string transferableIngredientRecords(const std::string& event = "OnAdd player")
+    std::string transferableItemRecords(
+        const std::string& event = "OnAdd player", std::uint32_t type = ESM4::REC_INGR)
     {
         const std::array<std::uint32_t, 6> local{1, 0, 0, 0, 1, 0};
         return record(ESM4::REC_SCPT, 0xe01,
@@ -1548,7 +1549,7 @@ namespace
             + sub(ESM::fourCC("SLSD"), bytes(local))
             + sub(ESM::fourCC("SCVR"), std::string("found\0", 6))
             + sub(ESM::fourCC("SCTX"), "scn TransferScript\nshort found\nbegin " + event + "\nset found to 1\nend\n"))
-            + record(ESM4::REC_INGR, 0xe00, sub(ESM::fourCC("EDID"), std::string("TransferIngredient\0", 19))
+            + record(type, 0xe00, sub(ESM::fourCC("EDID"), std::string("TransferIngredient\0", 19))
                 + sub(ESM::fourCC("SCRI"), bytes(0xe01u)));
     }
 
@@ -1648,7 +1649,7 @@ TEST(OblivionItemScriptTransfer, BarterRetainsAnOwnedSingletonWithPlayerPickupCo
 {
     MWClass::Ingredient::registerSelf();
     MWClass::OblivionNpc::registerSelf();
-    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(), 2);
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableItemRecords(), 2);
     auto& world = fixture.mWorld;
     const auto& store = world.getStore();
     const ESM::FormKeyResolver resolver(world.getContentFiles());
@@ -1697,7 +1698,7 @@ TEST(OblivionItemScriptTransfer, BarterRejectsUnsupportedMerchantEvents)
     for (const auto* event : { "OnAdd", "OnSell", "OnDrop player" })
     {
         SCOPED_TRACE(event);
-        TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(event), 2);
+        TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableItemRecords(event), 2);
         EXPECT_FALSE(MWWorld::scriptHost(fixture.mWorld)->supportsInventoryTrade(key(0xe00)));
         // OnAdd with no recipient filter is safe for a fresh player purchase.
         // A sale would owe a callback on the merchant and stays unsupported.
@@ -1729,9 +1730,29 @@ TEST(OblivionItemScriptTransfer, UnsupportedDropNeverDelegatesAnOwnedScriptToThe
     EXPECT_EQ(item.getCellRef().getCount(), 1);
 }
 
+TEST(OblivionItemScriptTransfer, TakingAPlacedBookRetainsItsPendingFrameScript)
+{
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {},
+        transferableItemRecords("GameMode", ESM4::REC_BOOK), 2);
+    auto& host = *MWWorld::scriptHost(fixture.mWorld);
+    ASSERT_TRUE(host.hasInventoryFrameEvent(key(0xe00)));
+    ASSERT_FALSE(host.hasInventoryAddEvent(key(0xe00)));
+    ESM4::RuntimeState placed;
+    const ObScript::ScriptUnitId unit{key(0xe01), "headless.esm", ObScript::ExecutionContext::Object, {}, {}};
+    placed.mScriptInstances.push_back({unit.serialize(), key(0xe02), {std::int64_t{4}}, true});
+    host.restore(placed);
+    const auto owner = ESM::FormKey::dynamic("inventory-script", 1);
+    auto take = host.prepareItemScriptTransfer(key(0xe00), key(0xe02), owner);
+    ASSERT_TRUE(take->commit());
+    ESM4::RuntimeState actual;
+    host.capture(actual);
+    placed.mScriptInstances.front().mContext = owner;
+    EXPECT_EQ(actual.mScriptInstances, placed.mScriptInstances);
+}
+
 TEST(OblivionItemScriptTransfer, CancellationAndRoundTripPreserveLocalsAndOnLoad)
 {
-    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(), 2);
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableItemRecords(), 2);
     auto& host = *MWWorld::scriptHost(fixture.mWorld);
     const auto saved = transferableIngredientState();
     host.restore(saved);
@@ -1762,7 +1783,7 @@ TEST(OblivionItemScriptTransfer, CancellationAndRoundTripPreserveLocalsAndOnLoad
 
 TEST(OblivionItemScriptTransfer, RestoreClearAndMissingSourceRejectStalePublication)
 {
-    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(), 2);
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableItemRecords(), 2);
     auto& host = *MWWorld::scriptHost(fixture.mWorld);
     const auto saved = transferableIngredientState();
     host.restore(saved);

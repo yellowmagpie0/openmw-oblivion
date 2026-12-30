@@ -1217,6 +1217,8 @@ namespace MWWorld
             && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasStatelessInventoryEvents(item.mBase);
         const bool droppedMiscScript = key.isDynamic() && ptr.getType() == ESM::REC_MISC4
             && sourceRelations.mDropper && !sourceRelations.mDropper->isNull();
+        // Reading can start a timer in OnActivate before Take publishes the
+        // book to the inventory. Its GameMode must resume with those locals.
         const bool transferPlacedScript = (key.isContent() || droppedMiscScript) && item.mCount == 1
             && !initializeInventoryScript
             && (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_BOOK4
@@ -1224,7 +1226,7 @@ namespace MWWorld
                 || (ptr.getType() == ESM::REC_ALCH4 && MWWorld::scriptHost(gameWorld)
                     && MWWorld::scriptHost(gameWorld)->hasPotionPickupScript(item.mBase)))
             && MWWorld::scriptHost(gameWorld) && (MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(item.mBase)
-                || MWWorld::scriptHost(gameWorld)->hasMiscInventoryFrameEvent(item.mBase));
+                || MWWorld::scriptHost(gameWorld)->hasInventoryFrameEvent(item.mBase));
         std::unique_ptr<OblivionScriptManager::PreparedItemScriptTransfer> scriptTransfer;
         const auto scriptSerial = gameWorld.runtimeStorage()->mNextOblivionDynamicSerial;
         if (transferredIngredient || transferredItem || initializeInventoryScript || transferPlacedScript)

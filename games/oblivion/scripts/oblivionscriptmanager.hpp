@@ -122,7 +122,7 @@ namespace MWWorld
         bool supportsScriptedAbility(const ESM4::Spell& spell) const;
         bool hasInventoryAddEvent(const ESM::FormKey& base) const;
         bool hasPotionPickupScript(const ESM::FormKey& base) const;
-        bool hasMiscInventoryFrameEvent(const ESM::FormKey& base) const;
+        bool hasInventoryFrameEvent(const ESM::FormKey& base) const;
         bool hasOnlyInventoryEvents(const ESM::FormKey& base) const;
         bool supportsInventoryTrade(const ESM::FormKey& base) const;
         bool hasStatelessInventoryEvents(const ESM::FormKey& base) const;

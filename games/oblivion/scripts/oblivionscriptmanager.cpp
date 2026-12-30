@@ -1892,10 +1892,11 @@ namespace MWWorld
             });
     }
 
-    bool OblivionScriptManager::hasMiscInventoryFrameEvent(const ESM::FormKey& base) const
+    bool OblivionScriptManager::hasInventoryFrameEvent(const ESM::FormKey& base) const
     {
         const auto found = mBaseScripts.find(base);
-        return found != mBaseScripts.end() && mStore.search<ESM4::MiscItem>(base)
+        return found != mBaseScripts.end()
+            && (mStore.search<ESM4::MiscItem>(base) || mStore.search<ESM4::Book>(base))
             && std::ranges::any_of(found->second->mEntryPoints, [](const auto& entry) {
                 return Misc::StringUtils::ciEqual(entry.mEvent, "gamemode")
                     || Misc::StringUtils::ciEqual(entry.mEvent, "menumode");
@@ -2099,7 +2100,7 @@ namespace MWWorld
             throw std::invalid_argument("item script transfer requires distinct idle owners");
         const auto program = mBaseScripts.find(base);
         if (program == mBaseScripts.end() || (!hasInventoryAddEvent(base) && !hasStatelessInventoryEvents(base)
-                && !hasMiscInventoryFrameEvent(base)))
+                && !hasInventoryFrameEvent(base)))
             throw std::invalid_argument("item script transfer requires a supported inventory lifecycle");
         auto data = std::make_unique<ItemTransfer::Data>();
         data->mOwner = this;

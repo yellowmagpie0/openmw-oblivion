@@ -342,7 +342,7 @@ namespace MWWorld
                     // Loot and older saves can supply a singleton with no OnAdd or
                     // OnDrop entry. Start its frame script without replaying pickup.
                     const auto* base = mStore.get<ESM4::MiscItem>().search(ref.getRefId());
-                    if (base && !base->mScriptId.isZeroOrUnset() && hasMiscInventoryFrameEvent(mResolver.toFormKey(base->mId)))
+                    if (base && !base->mScriptId.isZeroOrUnset() && hasInventoryFrameEvent(mResolver.toFormKey(base->mId)))
                         owners.push_back(ensureInventoryScriptOwner(item));
                 }
             }
