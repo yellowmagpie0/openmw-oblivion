@@ -43,7 +43,8 @@ namespace MWWorld
         bool isVisualOnlyCreatureAbility(const ESMStore& store, const ESM4::Spell& spell)
         {
             const auto script = visualAbilityScript(store, spell);
-            if (!script || script->mBlocks.size() != 2)
+            if (!script || script->mBlocks.size() != 2
+                || Misc::StringUtils::ciEqual(script->mBlocks.front().mEvent, script->mBlocks.back().mEvent))
                 return false;
 
             std::optional<ESM::FormKey> start, finish;
@@ -87,6 +88,10 @@ namespace MWWorld
                         return false;
                 }
             }
+            // Some shipped abilities comment out both shader calls. The parsed
+            // start and finish events then have no effect on combat or rendering.
+            if (script->mBlocks.front().mBody.empty() && script->mBlocks.back().mBody.empty())
+                return true;
             return start && start == finish
                 && ((!startAlpha && !finishAlpha) || (startAlpha && finishAlpha == 1));
         }

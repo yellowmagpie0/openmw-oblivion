@@ -7617,6 +7617,16 @@ namespace
 
         auto changedScript = *store.search<ESM4::Script>(shaderScript);
         changedScript.mScript.scriptSource = "scn TestShaderEffect\n"
+            "Begin ScriptEffectStart\n; PlayMagicShaderVisuals TestFrostShader\nEnd\n"
+            "Begin ScriptEffectFinish\n; StopMagicShaderVisuals TestFrostShader\nEnd\n";
+        store.getWritable<ESM4::Script>().insertStatic(changedScript, shaderScript);
+        const auto passive = MWWorld::resolveOblivionCreaturePassiveAbilityInputs(store, base.mFormKey);
+        ASSERT_TRUE(passive);
+        ASSERT_EQ(passive->size(), 1u);
+        EXPECT_EQ(passive->front().mSpell, resistance.mFormKey);
+        EXPECT_TRUE(MWWorld::resolveOblivionCreatureContactSpellSources(store, base.mFormKey));
+
+        changedScript.mScript.scriptSource = "scn TestShaderEffect\n"
             "Begin ScriptEffectStart\nPlayMagicShaderVisuals TestFrostShader\nSetAlert 1\nEnd\n"
             "Begin ScriptEffectFinish\nStopMagicShaderVisuals TestFrostShader\nEnd\n";
         store.getWritable<ESM4::Script>().insertStatic(changedScript, shaderScript);
