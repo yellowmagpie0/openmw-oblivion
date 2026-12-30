@@ -355,8 +355,8 @@ namespace MWWorld
             throw std::logic_error("Validated native item placement rejected");
         insertion->commit();
         registry.commit();
-        references.insert(std::lower_bound(references.begin(), references.end(), key,
-            [](const auto& ref, const auto& id) { return ref.mKey < id; }), std::move(saved));
+        // Active snapshots can have an unsorted tail. Capture orders the keys.
+        references.push_back(std::move(saved));
 
         if (removal)
         {
@@ -519,18 +519,18 @@ namespace MWWorld
             throw std::logic_error("Stale native PlaceAtMe preparation");
         insertion->commit();
         registry.commit();
-        references.insert(std::lower_bound(references.begin(), references.end(), key,
-            [](const auto& ref, const auto& id) { return ref.mKey < id; }), std::move(saved));
+        // Active snapshots can have an unsorted tail. Capture orders the keys.
+        references.push_back(std::move(saved));
         gameWorld.getPrng() = random;
 
         // Commit the selected base before lazy actor/inventory construction.
         // Its native key and level remain authoritative across later loads.
         actor.getClass().getInventoryStore(actor);
         auto inventory = MWWorld::Game::captureInventory(gameWorld, actor);
-        auto& currentReferences = activeSnapshot(gameWorld)->mReferences;
-        const auto live = std::lower_bound(currentReferences.begin(), currentReferences.end(), key,
-            [](const auto& ref, const auto& id) { return ref.mKey < id; });
-        if (live == currentReferences.end() || live->mKey != key)
+        // Lazy construction can append or reorder references. Resolve the
+        // published key again without assuming sorted storage or stable pointers.
+        auto* live = MWWorld::Game::findSavedReference(gameWorld, key);
+        if (!live)
             throw std::logic_error("Native PlaceAtMe lost its published actor");
         live->mInventory = std::move(inventory);
         live->mCustomState.erase("native.spawn.inventory_pending");
