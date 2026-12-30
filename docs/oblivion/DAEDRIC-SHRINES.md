@@ -468,3 +468,69 @@ Reopened Barter. The gem stayed off the list
 (`b212/restock.png`, `va-reload.log`). 6876477d90 keeps
 carried stock distinct from an identical item in a linked
 chest. The altar ritual and shrine remain ahead.
+
+### Minor Soul Trap
+
+B5 continued on e3e5c2b2cc, executable 847b3877dfa9.
+Travelled to Chestnut Handy Stables, then ran west across
+the bridge through Weye and north of Fort Nikel. The
+placed scroll 0c46c4 sits on the stones near SackGold
+00a96a. Got within reach despite the last jump timing
+out. Keyboard activation at (-15518,71288,1877) took
+08ad92. See `b213/stone.png`, `b213/process.log`
+and `va-scroll.log` there. The rock obscured the view,
+but the book icon and activation target matched.
+
+Bridge cdd82ca3daef had one empty Grand Soul Gem and
+no scroll. Scroll 12af065dfaf9 had both. Travelled to
+Miscarcand, 14.26 hours. Ruin bdceb0c70a20 had both with
+daytimer three. Save comparisons passed (`b213.review`).
+Two launches ended with signal 15 during the bridge run
+and while waiting. Continued from checked autosaves
+b212 1df124edc566 and b213 2c28de0fae35, respectively.
+The latter was on Frostfall 27 at 05:31 with daytimer four,
+Halo off and both items (`b213/va-auto.log`).
+
+### Shade of the Revenant
+
+b214 was still running 847b3877dfa9 while the new
+build was prepared. Four more 24-hour waits, returning
+to play between them, reached Frostfall 31 around 05:36.
+MGNecroAnchorites (0336fa) had Halo 1, daytimer zero.
+Ran southeast past Rasava Camp to the altar by Fort
+Istirus. Got onto the stone and activated 0835c7 with
+Space at (-106904,-13243,5882). Transferred one 015b8e
+from Stones. Selected Minor Soul Trap from Books,
+aimed at the altar and saved Offering 257bd4087c69
+around 08:06 (`b214/deposit.png`, `selected.png`,
+`focus.png`, `va-offering.log`). C consumed exactly
+one 08ad92, group casttouch, applied 1, magicka still
+80. Impact kept 015b8e inside the altar with no black
+gem. No scroll left. Halo still one.
+
+198b8736d7 queues the direct non-actor contact for
+each touch effect in the shared spell and scroll path.
+After release, resolve the winning MGEF and dispatch
+OnMagicEffectHit with the player and exact filter.
+Does not enlist the object as a combatant. Projectile
+and dedicated Damage Magicka scroll dispatch are unchanged.
+`touch-01` passed 91 tests including a scripted switch
+on shifted content, existing hostility and installed
+scroll admission.
+
+Fresh b215, e4758ab3aea8 from the same Offering. C again
+consumed the one scroll, at 80 magicka. The altar's 0038ad
+ran its STRP and empty catch-all blocks. Exactly one
+015b8e removed and one 000192 added. Reopened and took
+the Black Soul Gem (`b215/converted.png`, `va-impact.log`,
+`va-black.log`). Its separate Dispel cast (0be5c0)
+remains deferred. E3 owns that secondary effect, G the
+flash. See also the [original altar probe](MAGES-GUILD-PLAYTHROUGH.md#necromancers-moon).
+No claim here about the MG11 stage-50 branch or NPC ritual.
+
+`b214.review` includes the failed Impact 7b199ba24e5b.
+`b215.review` matched Impact 6cdee2cfdcd7 and Black
+3123f0cd9859 with the gem taken. Fresh b216 from Black
+still had one 000192 on the player, no 015b8e or 08ad92
+and an empty altar (`va-cold.log`). Vaermina remains
+at stage zero. Next offer the gem at Lake Poppad.

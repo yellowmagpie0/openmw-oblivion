@@ -38,8 +38,10 @@ to Martin. [Sheogorath](DAEDRIC-SHRINES.md#altar-and-missing-speech)
 passed through [Wabbajack](DAEDRIC-SHRINES.md#wabbajack).
 Keep `b202/Signs` before the theft, `b205/Storm` before
 the [drop](DAEDRIC-SHRINES.md#rain-over-border-watch)
-and `b207/Staff` after 100. Next [Vaermina](DAEDRIC-SHRINES.md#vaermina).
+and `b207/Staff` after 100. Now [Vaermina](DAEDRIC-SHRINES.md#vaermina).
 `b208/Counter` before buying the Grand Soul Gem from Calindil,
-`b211/Gem` after. Get Minor Soul Trap near Fort Nikel before
-the altar ritual.
+`b211/Gem` after. [Ritual](DAEDRIC-SHRINES.md#shade-of-the-revenant)
+passed with Minor Soul Trap from Fort Nikel. Keep
+`b214/Offering` before casting, `b215/Black` after taking
+the gem. Next offer it to 026b7a at Lake Poppad.
 Higher levels and Mora's remaining prerequisites stay open.
