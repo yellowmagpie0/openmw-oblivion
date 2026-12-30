@@ -34,6 +34,7 @@ namespace
         if (version >= 96) tail.insert(tail.end(), unusedProjectiles.begin(), unusedProjectiles.end());
         if (version >= 106) tail.push_back(0); // No furniture.
         if (version >= 110) tail.insert(tail.end(), 4, 0); // Quest book overrides.
+        if (version >= 137) tail.insert(tail.end(), 4, 0); // Base item value overrides.
         if (version >= 114) tail.insert(tail.end(), 4, 0); // Owned scripted abilities.
         if (version >= 116) tail.insert(tail.end(), 4, 0); // Cell public overrides.
         if (version >= 118) tail.insert(tail.end(), 4, 0); // Player spell overrides.
@@ -2200,6 +2201,23 @@ namespace
         EXPECT_THROW(state.validate(), std::runtime_error);
         state.mNativeActorManagerTime = 0;
         state.mNativeActorUpdateTimes = {{actor, 0}};
+        EXPECT_THROW(state.validate(), std::runtime_error);
+    }
+
+    TEST(ESM4RuntimeState, ItemValuesPreserveZeroAndRejectLossyDowngrade)
+    {
+        auto state = engagedState();
+        state.mVersion = 136;
+        EXPECT_TRUE(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()).mItemValues.empty());
+        const auto item = ESM::FormKey::content("Oblivion.esm", 0x800);
+        state.mItemValues[item] = 0;
+        EXPECT_THROW(state.validate(), std::runtime_error);
+        state.mVersion = 137;
+        state.mItemValues[ESM::FormKey::content("Oblivion.esm", 0x801)] = 42;
+        const auto restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+        EXPECT_EQ(restored.mItemValues, state.mItemValues);
+        EXPECT_EQ(restored.canonicalJson(), state.canonicalJson());
+        state.mItemValues[item] = -1;
         EXPECT_THROW(state.validate(), std::runtime_error);
     }
 

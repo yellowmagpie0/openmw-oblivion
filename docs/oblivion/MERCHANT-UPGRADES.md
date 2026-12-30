@@ -43,3 +43,12 @@ the [Orrery route](ORRERY.md). An actual furnishing purchase
 needs the merchant stock path. Currently the UI only includes
 the linked chest and the transfer rejects a new scripted
 purchase. C2 still needs that path and service checks.
+
+Relinked gate `inventory-frame-04/verification.json` passed
+232 component tests and 44 engine tests. The first clean
+run (-03) exposed three wire tests missing the v137 empty
+table count. Updated the common expected layout and added
+zero, nonzero, negative and legacy cases. Use -04 for
+component evidence. Rechecking the compiled corpus gave
+18 SetItemValue calls and 24 remaining missing commands
+(149 uses). See `receipt-commands/commands.tsv`.
