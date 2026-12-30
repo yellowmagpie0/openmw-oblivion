@@ -114,3 +114,7 @@ cold loads passed in both configurations. Two of
 286 books. Keep `c047/Found` and `c056/Found`.
 Second natural copies and dungeon loot unverified.
 F5 owns the island route and wait-end overlap.
+
+**C1 [Thieves Den](THIEVES-DEN.md#finding-the-cove)**
+through 11 and the unlocked entrance. [C3 marker](THIEVES-DEN.md#combined-marker)
+matched. Keep `c058/Coast` and `c060/Coast`.
