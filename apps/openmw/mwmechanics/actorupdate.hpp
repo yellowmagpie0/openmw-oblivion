@@ -222,7 +222,12 @@ namespace MWMechanics
         {
             if (actor.isInvalid())
                 continue;
-            const float dist = (playerPos - actor.getPtr().getRefData().getPosition().asVec3()).length();
+            auto offset = playerPos - actor.getPtr().getRefData().getPosition().asVec3();
+            // Actors enabled high above the player need gravity to enter the
+            // normal processing sphere. Keep AI and visibility ranges intact.
+            if constexpr (Frame::sProcessOverheadMovement)
+                offset.z() = std::max(offset.z(), 0.f);
+            const float dist = offset.length();
             const bool isPlayer = actor.getPtr() == player;
             CreatureStats& stats = actor.getPtr().getClass().getCreatureStats(actor.getPtr());
             // Actors with active AI should be able to move.

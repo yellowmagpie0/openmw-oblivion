@@ -105,6 +105,7 @@ add_library(oblivion-resources STATIC
     rules/referenceplacement.hpp
     rules/trapdamage.cpp
     rules/trapdamage.hpp
+    rules/fall.hpp
     state/weatherstate.cpp
     state/weatherstate.hpp
     state/runtimestate.cpp

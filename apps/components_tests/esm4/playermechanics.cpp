@@ -1,3 +1,4 @@
+#include <games/oblivion/rules/fall.hpp>
 #include <games/oblivion/rules/movementdefaults.hpp>
 #include <games/oblivion/world/classprojection.hpp>
 #include <components/esm4/effectprofiles.hpp>
@@ -81,6 +82,21 @@ TEST(ESM4PlayerMechanics, MovementFormulaBoundariesAndMonotonicity)
     EXPECT_FLOAT_EQ(ESM4::playerRunFatigueCost(2.f), 16.f);
     EXPECT_FLOAT_EQ(ESM4::playerJumpFatigueCost(), 30.f);
     EXPECT_FLOAT_EQ(ESM4::playerFatigueRecovery(2.f), 20.f);
+}
+
+TEST(ESM4PlayerMechanics, FallDamageAllowsOrdinaryJumpsAndScalesLongDrops)
+{
+    const ESM4::FallSettings settings{ .mTimeMult = 80.f };
+    EXPECT_EQ(ESM4::fallDamage(0.f, 0.f, settings), 0.f);
+    EXPECT_EQ(ESM4::fallDamage(ESM4::playerJumpHeight(100.f, 0.f, 200.f), 0.f, settings), 0.f);
+    EXPECT_EQ(ESM4::fallDamage(400.f, 0.f, settings), 0.f);
+    EXPECT_GT(ESM4::fallDamage(450.f, 0.f, settings), 0.f);
+    const float drop = ESM4::fallDamage(1200.f, 25.f, settings);
+    EXPECT_NEAR(drop, 80.f, 1.f);
+    EXPECT_NEAR(ESM4::fallDamage(1200.f, 25.f, {}), drop / 4.f, .01f);
+    EXPECT_LT(ESM4::fallDamage(1200.f, 100.f, settings), drop);
+    EXPECT_EQ(ESM4::fallDamage(1200.f, 150.f, settings), 0.f);
+    EXPECT_GT(ESM4::fallDamage(2000.f, 25.f, settings), drop);
 }
 
 TEST(ESM4PlayerMechanics, MapsExactlyTheTwentyOneNativeSkills)

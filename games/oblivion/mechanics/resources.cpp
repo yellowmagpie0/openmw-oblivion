@@ -1,4 +1,6 @@
 #include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/loadgmst.hpp>
+#include <games/oblivion/rules/fall.hpp>
 #include <games/oblivion/rules/vampirism.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
@@ -33,6 +35,59 @@
 
 namespace MWWorld
 {
+    namespace
+    {
+        ESM4::FallSettings fallSettings(const ESMStore& store)
+        {
+            ESM4::FallSettings settings;
+            const auto read = [&](std::string_view id, float& value) {
+                if (const auto key = store.findEsm4FormKey(id))
+                    if (const auto* record = store.search<ESM4::GameSetting>(*key))
+                        if (const auto* number = std::get_if<float>(&record->mData))
+                            value = *number;
+            };
+            read("fJumpFallVelocityMin", settings.mVelocityMin);
+            read("fJumpFallTimeMin", settings.mTimeMin);
+            read("fJumpFallTimeBase", settings.mTimeBase);
+            read("fJumpFallTimeMult", settings.mTimeMult);
+            read("fJumpFallSkillBase", settings.mSkillBase);
+            read("fJumpFallSkillMult", settings.mSkillMult);
+            return settings;
+        }
+
+        void updateLanding(World& world, const Ptr& actor, bool player)
+        {
+            const auto& cls = actor.getClass();
+            auto& stats = cls.getCreatureStats(actor);
+            if (stats.getFallHeight() <= 0.f || stats.isDead() || !world.isOnGround(actor))
+                return;
+
+            // Physics retains the last descent for one grounded frame. Consume it
+            // independently of whether the skeleton has a jump/land sequence.
+            const float height = stats.land(player);
+            if (world.isSwimming(actor) || world.isFlying(actor) || (player && world.getGodModeState()))
+                return;
+            const float damage = ESM4::fallDamage(height, cls.getSkill(actor, ESM::Skill::Acrobatics),
+                fallSettings(world.getStore()));
+            if (damage <= 0.f)
+                return;
+
+            auto* combat = MWMechanics::combatService(world);
+            const bool essential = cls.isEssential(actor);
+            const auto recovery = essential
+                ? resolveOblivionEssentialRecoverySettings(world.getStore()) : ESM4::EssentialRecoverySettings{};
+            auto adoption = combat->guardLifeAdoption(actor, player ? &world.getPlayer() : nullptr);
+            World::Game::adoptActorLife(world, actor);
+            const bool changed = player
+                ? combat->changePlayerHealth(world.getPlayer(), -damage, {}, essential, recovery,
+                    resolveOblivionPlayerDynamicBaseSettings(world.getStore()), world.getGodModeState())
+                : combat->changeNonPlayerHealth(actor, -damage, {}, essential, recovery);
+            adoption.commit();
+            if (changed && player)
+                MWBase::Environment::get().getWindowManager()->activateHitOverlay(false);
+        }
+    }
+
     bool World::Game::updateBreath(World& gameWorld, const Ptr& actor, float duration)
     {
         if (!MWMechanics::combatService(gameWorld))
@@ -116,6 +171,8 @@ namespace MWWorld
             return false;
         const auto settings = resolveOblivionFrameSettings(gameWorld.mStore);
         const bool player = actor == gameWorld.getPlayerPtr();
+        if (duration > 0)
+            updateLanding(gameWorld, actor, player);
         if (player && duration > 0)
             Oblivion::updateGrab(gameWorld, duration);
         const auto key = player ? ESM::FormKey::dynamic("player", 1)

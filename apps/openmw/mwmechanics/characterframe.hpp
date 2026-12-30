@@ -373,7 +373,9 @@ namespace MWMechanics
                 {
                     float height = cls.getCreatureStats(mPtr).land(isPlayer);
                     float healthLost = 0.f;
-                    if (!inwater)
+                    // Projected health is owned by the game's resource update,
+                    // which also covers actors without a jump animation.
+                    if (!inwater && !cls.getCreatureStats(mPtr).getHealth().isNativeProjection())
                         healthLost = CharacterDetail::getFallDamage(mPtr, height);
 
                     if (healthLost > 0.0f)

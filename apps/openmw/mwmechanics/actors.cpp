@@ -1311,6 +1311,7 @@ namespace MWMechanics
         {
             using Avoidance = ActorFrame::DefaultAvoidance;
             static constexpr bool sAlwaysAvoidCollisions = false;
+            static constexpr bool sProcessOverheadMovement = false;
             static constexpr bool sFreezeParalysis = true;
 
             static void pause(const auto&, auto&) {}

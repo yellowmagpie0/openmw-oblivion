@@ -105,6 +105,7 @@ namespace Oblivion
         {
             struct Avoidance;
             static constexpr bool sAlwaysAvoidCollisions = true;
+            static constexpr bool sProcessOverheadMovement = true;
             // Physical Down/GetUp needs frame time even while paralyzed.
             static constexpr bool sFreezeParalysis = false;
 
