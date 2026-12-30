@@ -1244,6 +1244,28 @@ class CourseTest(unittest.TestCase):
                 self.assertEqual(g.x.called, flags in (0, 8))
                 self.assertEqual(g.wait.call_count, 2 if flags in (0, 8) else 1)
 
+    def test_save_request_clears_before_next_load(self):
+        from oblivion_campaign_runtime import Game
+
+        for timed_out in (False, True):
+            with self.subTest(timed_out=timed_out), tempfile.TemporaryDirectory() as directory:
+                game = Mock(out=Path(directory))
+                request = game.out / 'observer/save.txt'
+                request.parent.mkdir()
+
+                def acknowledge(*_):
+                    self.assertEqual(request.read_text(), 'BeforeReload\n')
+                    if timed_out:
+                        raise TimeoutError
+
+                game.wait.side_effect = acknowledge
+                if timed_out:
+                    with self.assertRaises(TimeoutError):
+                        Game.save(game, 'BeforeReload')
+                else:
+                    Game.save(game, 'BeforeReload')
+                self.assertEqual(request.read_text().strip(), '')
+
     def test_camp_waits_until_six_if_safe(self):
         with patch.object(course, 'trek') as trek, patch.object(course.time, 'sleep'):
             g = Mock()

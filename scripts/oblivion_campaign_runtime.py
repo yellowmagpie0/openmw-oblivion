@@ -155,8 +155,14 @@ class Game:
 
     def save(self, name):
         pos = self.mark()
-        write(self.out / 'observer/save.txt', name)
-        self.wait(pos, 'Course saved ' + name, 60)
+        request = self.out / 'observer/save.txt'
+        write(request, name)
+        try:
+            self.wait(pos, 'Course saved ' + name, 60)
+        finally:
+            # The menu script starts fresh after an in-game load. Clear the
+            # request so loading another slot cannot overwrite this save.
+            write(request, '')
         print('Saved', name, flush=True)
 
     def kill(self, ref, height, attempts=16, *, reach=None, counter=False):

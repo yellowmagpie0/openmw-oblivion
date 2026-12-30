@@ -8,7 +8,7 @@ local function frame(dt)
     local file = vfs.open('save.txt')
     local name = file:read('*l')
     file:close()
-    if not name or name == last then return end
+    if not name or name == '' or name == last then return end
     if name == 'quit' then menu.quit() return end
     if menu.getState() == menu.STATE.Running then
         last = name
