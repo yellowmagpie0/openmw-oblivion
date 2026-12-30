@@ -1,7 +1,7 @@
 features	implementation	priority	next	evidence	reference	note
 getpcisrace	missing	P1	B5	unknown	-	Malacath statue 01ec30 OnActivate checks Orc before proceeding. Boethia portal selects opponents.
 getcrimeknown	missing	P1	B5	unknown	-	Mephala village scripts check witnesses during GameMode. Distinguish from bounty.
-isactorusingatorch	missing	P1	B5	unknown	-	Namira Forgotten scripts test illumination before reacting to priests.
+isactorusingatorch	branch	P1	B5	unknown	-	Check the live left-hand light versus inventory-only torches in Anga.
 setshowquestitems	missing	P1	B5	unknown	-	Sanguine and MS05 dreamworld inventory visibility and restoration.
 resethealth	missing	P1	B5	unknown	-	Molag Bal after resurrection before combat cleanup. Arena 02a2b8 uses this on disqualification, not every hit.
 isactor	missing	P1	B6	unknown	-	Mora soul collection, Corruption and Sanguine Rose effects, Spell Tomes escape effect.

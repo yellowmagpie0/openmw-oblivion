@@ -4720,6 +4720,18 @@ namespace MWWorld
             return std::int64_t(0);
         }
 
+        if (name == "isactorusingatorch")
+        {
+            const Ptr actor = objectPtr();
+            if (actor.isEmpty() || !actor.getClass().isActor() || !actor.getClass().hasInventoryStore(actor))
+                return std::int64_t(0);
+            // The shared left-hand slot can hold a shield or a projected TES4 light.
+            auto& inventory = actor.getClass().getInventoryStore(actor);
+            const auto left = inventory.getSlot(InventoryStore::Slot_CarriedLeft);
+            return std::int64_t(left != inventory.end() && left->getType() == ESM::REC_LIGH
+                && left->getCellRef().getCount() > 0);
+        }
+
         if (name == "getequipped")
         {
             const auto item = keyFromValue(argument(0));
