@@ -99,7 +99,13 @@ Earned threshold, arrest and 105 remain open.
 [Earned level seven](DAEDRIC-SHRINES.md#earned-level-seven)
 passed after Fort Nikel loot, training and skill books. Keep
 `b245/Seven` and fresh `b252/SevenCold`. Nine more major
-advances to level eight. [Malacath](DAEDRIC-SHRINES.md#malacath)
+advances to level eight. The repeat Berserker paid
+290 in `b254/TrainingPurse`. Keep `b254/FreshClaymore`
+and `b254/MarketBeforeHammers` with 291 gold and Wabbajack
+retained. Native Misc vendors now expose the shared Repair
+Hammer category. The `repair-hammer-stock-01` gate passed
+44 cases, binary 233209422854. A shop purchase in the
+installed game remains to be checked. [Malacath](DAEDRIC-SHRINES.md#malacath)
 player race queries are wired and focused engine tests passed.
 Need Troll Fat, shrine dialogue and the Bleak Mine course.
 [Nocturnal](DAEDRIC-SHRINES.md#overheard-clue-and-cave-entry)

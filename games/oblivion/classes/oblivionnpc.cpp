@@ -357,9 +357,9 @@ namespace MWClass
             & (ESM::NPC::Weapon | ESM::NPC::Armor | ESM::NPC::Clothing | ESM::NPC::Books | ESM::NPC::Misc
                 | ESM::NPC::Potions | ESM::NPC::Ingredients | ESM::NPC::Lights | ESM::NPC::Apparatus
                 | ESM::NPC::MagicItems));
-        // Native Lockpick is MISC; its shared inventory projection is a
-        // TES3 Lockpick and therefore asks for Picks during UI filtering.
-        if (services & ESM::NPC::Misc) services |= ESM::NPC::Picks;
+        // Oblivion stores both tools as MISC. The shared inventory
+        // projects them into separate lockpick and repair categories.
+        if (services & ESM::NPC::Misc) services |= ESM::NPC::Picks | ESM::NPC::RepairItem;
         // Journeymen can trade outside the shop's usual categories.
         // Only existing traders qualify. Stolen goods and bound items
         // still go through the normal filters and transaction checks.

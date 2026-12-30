@@ -10,6 +10,7 @@
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <apps/openmw/mwclass/ingredient.hpp>
 #include <apps/openmw/mwclass/potion.hpp>
+#include <apps/openmw/mwclass/repair.hpp>
 #include <apps/openmw/mwclass/weapon.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
 #include <components/esm3/loadench.hpp>
@@ -874,6 +875,39 @@ TEST(OblivionOwnership, MerchantsTradeCraftedGoodsByCategoryAndRetainTheirGenera
     store.getWritable<ESM4::Weapon>().insertStatic(source, key(0xb52));
     MWWorld::ManualRef scripted(store, enchanted);
     EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, scripted.getPtr(), false));
+}
+
+TEST(OblivionOwnership, NativeMiscMerchantsOfferProjectedRepairHammers)
+{
+    MWClass::Repair::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
+    const auto records = packageDoorRecords(0x800)
+        + record(ESM4::REC_MISC, 0xb52, sub(ESM::fourCC("EDID"), std::string("RepairHammer\0", 13))
+            + sub(ESM::fourCC("DATA"), bytes(10u) + bytes(1.f)));
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, records, 16);
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto base = *store.search<ESM4::Npc>(key(0x800));
+    ESM4::ActorCharacter placed{};
+    placed.mId = *resolver.toFormId(key(0xa00));
+    placed.mFormKey = key(0xa00);
+    placed.mBaseObj = base.mId;
+    placed.mBaseKey = base.mFormKey;
+    MWWorld::LiveCellRef<ESM4::Npc> npc(placed, &base);
+    const MWWorld::Ptr merchant(&npc);
+    ESM4::RuntimeInventoryItem hammer;
+    hammer.mBase = key(0xb52);
+    hammer.mCount = 20;
+    hammer.mOwner = base.mFormKey;
+    auto stock = MWWorld::OblivionProfileServices::prepareActorInventory(store, resolver, {hammer});
+    ASSERT_EQ(stock.size(), 1u);
+    const auto item = stock.front().mReference.getPtr();
+    EXPECT_EQ(item.getType(), ESM::REC_REPA);
+    base.mAIData.aiFlags = ESM::NPC::Weapon | ESM::NPC::Repair;
+    EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, item, true));
+    base.mAIData.aiFlags |= ESM::NPC::Misc;
+    EXPECT_TRUE(MWWorld::canOfferMerchantItem(world, merchant, item, true));
 }
 
 TEST(OblivionOwnership, OnlyCarriedRestockingGoodsAreOfferedAndPartialRemovalRetainsSign)
