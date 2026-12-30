@@ -10471,6 +10471,61 @@ namespace
             }
     }
 
+    TEST(OblivionWorldTest, ActiveNpcUsesOnlyWornIntactApparelForMagicResistance)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        MWClass::Armor::registerSelf();
+        const auto actor = addNativeNpc(fixture, 0x801);
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, actor));
+        auto& combat = *MWMechanics::combatService(world);
+        combat.changeNonPlayerValue(actor, 64, ESM4::ActorValueModifier::Script, -10);
+
+        ESM4::Enchantment enchantment{};
+        enchantment.mId = {0x944, 0};
+        enchantment.mFormKey = ESM::FormKey::content("headless.esm", 0x944);
+        enchantment.mData = ESM4::EnchantmentData{3, 0, 0, 0};
+        enchantment.mEffects = {{ESM::fourCC("RSMA"), 100, 0, 0, 0, 64, {}},
+            {ESM::fourCC("RSFR"), 20, 0, 0, 0, 62, {}}};
+        store.getWritable<ESM4::Enchantment>().insertStatic(enchantment, enchantment.mFormKey);
+        ESM4::Armor shield{};
+        shield.mId = {0x941, 0};
+        shield.mArmorFlags = ESM4::Armor::TES4_Shield;
+        shield.mGeneralFlags = ESM4::Armor::TYPE_TES4;
+        shield.mData.health = 100;
+        shield.mEnchantment = enchantment.mId;
+        const auto key = ESM::FormKey::content("headless.esm", 0x941);
+        store.getWritable<ESM4::Armor>().insertStatic(shield, key);
+        ESM::Armor view;
+        view.blank();
+        view.mId = ESM::RefId(shield.mId);
+        view.mData.mType = ESM::Armor::Shield;
+        view.mData.mHealth = 100;
+        store.insertStatic(view);
+        ESM4::RuntimeInventoryItem item;
+        item.mBase = key;
+        item.mCount = 1;
+        item.mCondition = 100;
+        installEquipmentInventory(fixture, actor, {item});
+        EXPECT_EQ(combat.getNonPlayerValue(actor, 64), -10);
+        item.mEquippedSlots = ESM4::Armor::TES4_Shield;
+        installEquipmentInventory(fixture, actor, {item});
+        EXPECT_EQ(combat.getNonPlayerValue(actor, 64), 90);
+        EXPECT_EQ(combat.getNonPlayerIntegerValue(actor, 64), 90);
+        EXPECT_EQ(combat.getNonPlayerValue(actor, 62), 20);
+        const auto snapshot = captureNativeActorState(fixture, actor);
+        combat.restore(ESM4::RuntimeState::deserializeBinary(snapshot.serializeBinary()), store);
+        EXPECT_EQ(combat.getNonPlayerValue(actor, 64), 90);
+        auto& inventory = actor.getClass().getInventoryStore(actor);
+        inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft)->getCellRef().setNativeItemCondition(0);
+        EXPECT_EQ(combat.getNonPlayerValue(actor, 64), -10);
+        EXPECT_EQ(combat.getNonPlayerValue(actor, 62), 0);
+        item.mEquippedSlots = 0;
+        installEquipmentInventory(fixture, actor, {item});
+        EXPECT_EQ(combat.getNonPlayerValue(actor, 64), -10);
+    }
+
     TEST(OblivionWorldTest, EquippedBlockingUsesShieldPriorityBaseMasteryAndSequentialWearAtomically)
     {
         NativeWorldFixture fixture;

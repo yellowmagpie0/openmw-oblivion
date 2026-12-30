@@ -353,6 +353,48 @@ namespace MWMechanics
             life.validate();
         }
 
+        template <class Id>
+        void addNativeApparelModifiers(std::span<float> modifiers, const MWWorld::ESMStore& store, const Id& id)
+        {
+            ESM::FormId enchantmentId;
+            if (const auto* armor = store.get<ESM4::Armor>().search(id))
+                enchantmentId = armor->mEnchantment;
+            else if (const auto* clothing = store.get<ESM4::Clothing>().search(id))
+                enchantmentId = clothing->mEnchantment;
+            if (enchantmentId.isZeroOrUnset())
+                return;
+            const auto* enchantment = store.get<ESM4::Enchantment>().search(enchantmentId);
+            if (enchantment && enchantment->mData
+                && static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType)
+                    == MWWorld::OblivionEnchantmentType::Apparel)
+                ESM4::addApparelModifiers(modifiers, enchantment->mEffects);
+        }
+
+        float wornResistance(const MWWorld::Ptr& actor, std::uint8_t value, ESM4::ActorValueProcess process)
+        {
+            // Live inventory owns these constant effects. Like other maximum modifiers they
+            // apply only during active processing and must never accumulate in the save.
+            if (value < ESM4::AV::ResistFire || value > ESM4::AV::ResistShock
+                || process != ESM4::ActorValueProcess::Active || actor.getType() != ESM::REC_NPC_4 || !actor.isInCell())
+                return 0.f;
+            const auto* world = MWBase::Environment::get().getWorldOrNull();
+            if (!world)
+                return 0.f;
+            const auto& store = world->getStore();
+            const auto& inventory = actor.getClass().getInventoryStore(actor);
+            std::array<float, ESM4::AV::Count> modifiers{};
+            for (int slot = 0; slot < MWWorld::InventoryStore::Slots; ++slot)
+            {
+                const auto worn = inventory.getSlot(slot);
+                if (worn == inventory.end() || worn->getCellRef().getCount() <= 0
+                    || worn->getCellRef().getNativeItemCondition() == 0.f)
+                    continue;
+                const auto id = MWWorld::OblivionProfileServices::nativeItemId(store, worn->getCellRef().getRefId());
+                addNativeApparelModifiers(modifiers, store, id);
+            }
+            return modifiers[value];
+        }
+
         ESM4::ActorValueState playerValueWithApparel(const ESM4::RuntimeActorValues& values, std::uint8_t value,
             std::span<const float> apparelModifiers)
         {
@@ -1670,15 +1712,17 @@ namespace MWMechanics
     float OblivionCombatService::getNonPlayerValue(const MWWorld::Ptr& actor, std::uint8_t value) const
     {
         const auto& values = nonPlayerValues(actor);
-        return nonPlayerFloat(values, nonPlayerValueIndex(actor.getType() == ESM::REC_CREA4, value),
+        const auto current = nonPlayerFloat(values, nonPlayerValueIndex(actor.getType() == ESM::REC_CREA4, value),
             findActorBase(values.mBase));
+        return current + wornResistance(actor, value, values.mProcess);
     }
 
     std::int32_t OblivionCombatService::getNonPlayerIntegerValue(const MWWorld::Ptr& actor, std::uint8_t value) const
     {
         const auto& values = nonPlayerValues(actor);
-        return nonPlayerInteger(values, nonPlayerValueIndex(actor.getType() == ESM::REC_CREA4, value),
+        const auto current = nonPlayerInteger(values, nonPlayerValueIndex(actor.getType() == ESM::REC_CREA4, value),
             findActorBase(values.mBase));
+        return current + static_cast<std::int32_t>(wornResistance(actor, value, values.mProcess));
     }
 
     const ESM4::RuntimeActorValues& OblivionCombatService::nonPlayerValues(const ESM::FormKey& actor) const
@@ -2290,17 +2334,7 @@ namespace MWMechanics
                     ESM4::addApparelModifiers(modifiers, ESM4::readCraftedEffects(enchantment->mEffects));
                 continue;
             }
-            ESM::FormId enchantmentId;
-            if (const auto* armor = store.search<ESM4::Armor>(item.mBase))
-                enchantmentId = armor->mEnchantment;
-            else if (const auto* clothing = store.search<ESM4::Clothing>(item.mBase))
-                enchantmentId = clothing->mEnchantment;
-            if (enchantmentId.isZeroOrUnset())
-                continue;
-            const auto* enchantment = store.get<ESM4::Enchantment>().search(enchantmentId);
-            if (!enchantment || !enchantment->mData || static_cast<MWWorld::OblivionEnchantmentType>(enchantment->mData->mType) != MWWorld::OblivionEnchantmentType::Apparel)
-                continue;
-            ESM4::addApparelModifiers(modifiers, enchantment->mEffects);
+            addNativeApparelModifiers(modifiers, store, item.mBase);
         }
         if (modifiers == mPlayerApparelModifiers)
             return;
