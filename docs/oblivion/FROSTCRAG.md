@@ -155,3 +155,25 @@ Both messages and spells fired once per crossing.
 Compare `buff.log` in each run (`alchemy.base` in
 the live projection) and `dlc/apparatus.log`. All six
 manual saves across c040 and c043 matched live.
+
+## Magetallow Candles
+
+C2 alternative from Present on 3c18c21619fb. c042,
+scrolled the merchant's last tab, bought one of two
+000d44 from 00124f for 3,159 at 11:41:56 (`candles.png`,
+`price.png`). 01312e ran once. Bought a71ad874cc82.
+860 gold, one candle set on inventory owner 24 hex,
+one left in stock, Candles one and TotalCount zero as
+authored. See `purchase.log`. Returned to the tower
+via the same marker and stairs. Altars 7960a4127026.
+
+Activated 00ee2f at 11:46:17. Removed the set and
+script owner, disabled 00ee2f, enabled 00efb1. Powered
+24a3af544b40. Opened the enchanting menu at 11:46:29,
+exited, tried 00ee2e at 11:46:48. No second use.
+See `service.png` and `second.png`. Cold c046/Active
+048e9e78b313 reopened enchanting (`menu.png`).
+Compare `c042/candles.log` and `c046/active.log`.
+All four saves matched live. This checks altar access.
+[Creating enchanted items](M19-UI-EVIDENCE.md)
+has separate prior evidence.

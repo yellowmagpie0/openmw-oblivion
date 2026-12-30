@@ -101,5 +101,6 @@ through 40. Exit and [Take](FROSTCRAG.md#taking-the-book) opened the wall,
 including a cold timer after 783a8e25b4. Three harvests
 persisted, repeat empty. [Bedroom and lab](FROSTCRAG.md#merchant-purchases)
 persisted, 2/5. [Lab](FROSTCRAG.md#using-the-lab) bonus correctly
-reversible through a cold save. Use `c037/Present`
-for candles and C3. Library, vault, summons and final reward open.
+reversible through a cold save. [Enchanting](FROSTCRAG.md#magetallow-candles)
+opened across reload. Use `c042/Altars` for spellmaking. C3,
+library, vault, summons and final reward open.
