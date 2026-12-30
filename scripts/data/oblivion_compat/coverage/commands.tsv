@@ -64,7 +64,8 @@ activate enable getdestroyed getdisabled getlocked getlocklevel getopenstate get
 isplayerslastriddenhorse isridinghorse moveto movetomarker posworld	branch	P2	F6	unknown	-	Verify actor or horse identity and destination through movement and reload.
 getangle getdistance getpos pushactoraway resetfalldamagetimer rotate setangle setpos setscale	branch	P2	F7	unknown	-	Compare visible transform, collision, motion and saved position.
 enablefasttravel getincell getinsamecell getinworldspace isindangerouswater isininterior isswimming showmap	branch	P2	F8	unknown	-	Revisit cell boundaries, discovery, map reveal and travel eligibility.
-forceflee getarmorrating getcombattarget getdead getdeadcount getknockedstate getrestrained getshouldattack isincombat isessential resurrect scaonactor setcombatstyle setessential setghost setignorefriendlyhits setrestrained setunconscious startcombat stopcombat stopcombatalarmonactor	branch	P2	E1	unknown	-	Verify target, combat transitions and death or recovery in a reachable encounter.
+forceflee getarmorrating getcombattarget getdeadcount getknockedstate getrestrained getshouldattack isincombat isessential scaonactor setcombatstyle setessential setghost setignorefriendlyhits setrestrained setunconscious stopcombat stopcombatalarmonactor	branch	P2	E1	unknown	-	Verify target, combat transitions and death or recovery in a reachable encounter.
+getdead resurrect startcombat	branch	P2	E1	observed	ARENA-PLAYTHROUGH.md#spectator-betting	Both spectator combatants fought, death registered and both were resurrected and disabled. Check other transitions.
 setlevel getiscreature	branch	P2	E2	unknown	-	Check actual creature and actor scaling in a matched encounter.
 createfullactorcopy hasmagiceffect isspelltarget	branch	P2	E3	unknown	-	Verify effect ownership, copied actor lifetime and expiry.
 showenchantment showspellmaking	branch	P2	E4	unknown	-	Check access, learned effects and persistence of the crafted result.

@@ -550,3 +550,31 @@ moves the high water mark from 17 to 18 of 26 rank opponents.
 Still 15 paid fights. No demonstrated quest failure. Use
 `Left1` for the final duel, preserving the pre-bout branch.
 Move to independent betting before revisiting this fight.
+
+## Spectator betting
+
+Independent B4 branch before the championship. b164 on
+e891618626 runtime 03c8ef13b4cb, from b159/Equipped with 32
+gold. At 15h Hundolin 127673 was at his work marker 037875.
+Selected Yes, Blue, 25 gold (028273, 01e666, 02a99b, 02a99d).
+Seven gold left. Both fighters moved. Door 037874 took the
+player to ChorrolArena 01c60f. Door 0273e2 blocked exit with
+a message mid-match (`during.png`). Announcements 04216e
+and 047c62, gates 027315 and 027359 opened and the fighters
+started combat at 01:58:41. Blue 02acd8 had 140 health plus
+5 for Luck. Yellow 02acd9 had 140. `Duel` preserved damage
+29.23 and 35.60 respectively.
+
+Yellow won. INFO 047c64 unlocked the gallery. After departure,
+Hundolin 02c4eb ran both stage 10 results. `Lost` had seven
+gold, no Luck boost or match flags, both fighters alive with
+140 health, disabled, and both gates locked at 100, closing
+animation complete. `b164/sgcheck.log` compares that with
+`Blue25` (initial locks 1) and `Duel` (both open at -1).
+
+All seven b164 saves passed live/disk including `Outcome`
+(442571b19ed2) and `Lost` (d1c9b7c4f804). Clean shutdown.
+ArenaSpectator 028278 ran. Helper 01e691 was stopped with
+no script instance at Duel. Keep its reachability open.
+Loss reset covered. A payout and another match after time
+passes still need verification.

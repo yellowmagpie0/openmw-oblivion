@@ -22,7 +22,9 @@ then face 18ae6f and 18ae6e. No evidence yet of broken progression.
 
 B3 [MS52](GRAY-PRINCE-PLAYTHROUGH.md#gray-princes-training) stage 100
 and training passed. Championship effects and alternative depend
-on B2. Keep `b137/Blades` without MS52. Next independent check is
-B4 betting from `b159/Equipped` before the title.
+on B2. Keep `b137/Blades` without MS52. B4
+[spectator loss and reset](ARENA-PLAYTHROUGH.md#spectator-betting)
+passed. Next verify a payout and re-entry from `b164/GallerySteps`.
+Pre-title evidence only.
 See `b122/Booked14` for E1 humanoid casting and `b130/Quicksave`
 for stalled movement at the grate under F5.

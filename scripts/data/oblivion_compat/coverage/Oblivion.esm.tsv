@@ -66,7 +66,7 @@ content:oblivion.esm:01da86	SE08Xed	helper	Xeddefen controller script with only 
 content:oblivion.esm:01dba2	MSConversations	helper	Miscellaneous quest conversations, 42 INFO and no stages	unknown			Rumor unlock and retirement	D1
 content:oblivion.esm:01e641	ArenaAnnouncer	helper	Arena speech script with 30 INFO	observed	ARENA-PLAYTHROUGH.md#bloodletter	Announcements and gates including first pair, stopped on payment	Higher ranks and title variants	B2
 content:oblivion.esm:01e642	ArenaAggression	helper	Arena aggression control script without journal	observed	ARENA-PLAYTHROUGH.md#bloodletter	Both opponents started combat, both deaths and payment reset	Three-opponent fights	B2
-content:oblivion.esm:01e691	ArenaSpectatorCombatant	helper	Spectator combatant control script	unknown			Bet, outcome and reset	B4
+content:oblivion.esm:01e691	ArenaSpectatorCombatant	helper	Spectator combatant control script	unknown			Stopped during the spectator fight. Check 01e691 reachability separately from 028278	B4
 content:oblivion.esm:01e722	MQ00	helper	Shared main story dialogue and script, 413 INFO no stages	unknown			World reaction to crisis and ending	D6
 content:oblivion.esm:01e723	MQ01	playable	Prison tutorial and class review	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#escape-and-delivery	Warrior sewer exit 100, player and quests matched cold	Alternate review and stage 84, world state drift H1	D6
 content:oblivion.esm:01e724	MQ02	playable	Priory handoff	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#escape-and-delivery	Jauffre received amulet at 100, cold quest match	Delay or change assistance choices	D6
@@ -147,7 +147,7 @@ content:oblivion.esm:027f8e	FGC06Courier	playable	Arm and escort three fighters	
 content:oblivion.esm:027f96	Crime	helper	Arrest and trespass script and 58 INFO, no stages	unknown			Surrender, fine, jail and resist	F3
 content:oblivion.esm:027fa7	TestToddQuest	internal	Explicit test adventure with dialogue and two journals	unknown			Check access before excluding	D7
 content:oblivion.esm:0281b1	TestQA	internal	QA dialogue record with no stages	unknown			Check debug conditions prevent normal access	D7
-content:oblivion.esm:028278	ArenaSpectator	helper	Spectator controller with stage 10 and no journal	unknown			Betting cycle and payout reset	B4
+content:oblivion.esm:028278	ArenaSpectator	helper	Spectator controller with stage 10 and no journal	progress	ARENA-PLAYTHROUGH.md#spectator-betting	Blue wager, loss, resurrection and gate reset	Payout and subsequent cycle	B4
 content:oblivion.esm:028747	MS45FIN	helper	Post-Hackdirt pool with nine INFO	observed	HACKDIRT-HANDOFF.md#verified-course-and-current-checkpoint	Starts when Dar-Ma returns	Responses to alternate outcome	D1
 content:oblivion.esm:028a34	EmfridDEMO	internal	Emfrid demo script and dialogue with no stages	unknown			Check actual inn interaction before exclusion	D7
 content:oblivion.esm:028b8b	NQDHackdirt	helper	Hackdirt dialogue pool, 34 INFO no stages	unknown			Before and after rescue	D1
