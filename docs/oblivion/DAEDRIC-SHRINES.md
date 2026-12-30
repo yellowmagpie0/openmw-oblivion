@@ -1211,7 +1211,8 @@ After quitting, `b257/SkeletonKeyCold` cb7706d785eb loaded
 233209422854. Both saves have one key, no Eye, the same
 completed stages, Security 45 and five counted artifacts.
 The fresh save was taken before the pursuing Trolls defeated
-the player. See `nocturnal-reward-chain.txt`,
+the player. The wrapper exited with -9 after that defeat.
+Its named save still matched the captured snapshot. See `nocturnal-reward-chain.txt`,
 `b246-reward.review` and `b257.review`.
 
 This is the level-ten diagnostic branch. The earned eligibility

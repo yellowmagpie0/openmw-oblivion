@@ -39,7 +39,9 @@ passed 138 engine cases and restored melee both ways in
 and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Four of 15 with outcomes. Azura and [Namira](DAEDRIC-SHRINES.md#namira),
+Six of 15 primary rewards reached, four on earned
+branches and two on level-override diagnostic branches
+(Sanguine and Nocturnal). Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
