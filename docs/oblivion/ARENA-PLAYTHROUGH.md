@@ -663,3 +663,23 @@ b171 exited cleanly. `Won17` (387af4dd394d), `Paid17`
 (e17f72ca82da) and `Book18` (6541960ba70f) passed disk/live.
 b172 reloaded Book18 at 632 gold, Fame 35, with all 20 kills
 and the booking intact (`booking.log`). One bout remains to Hero.
+
+## Hero
+
+b172 (0077746d64) loaded Book18 and faced 18ae6e at 109
+health. Continued the backpedal and cast strategy at normal
+difficulty. Five Flare hits and 16 claymore hits. Death at
+02:27:21. The player survived seven hits with 62.24 HP.
+The Basin restored 146 HP total. Owyn 01c0d7 advanced
+ArenaCombatants to rank 6, paid 350 and reset 091b46.
+
+`Entry18` (2a3c1380829d), `Won18` (ab994e026c84) and
+`Paid18` (c50999f12b69) passed live/disk, clean exit.
+b173 `Cold` matched the save chain, rank, 21 kills and
+killers, equipment condition, Fame 36 and 982 gold
+(`check-rank6.log`). Wait reported airborne on the raised
+spot at 1530,2270,6064 beside Owyn. Stepping back to
+1559,2232,6060 gave solid ground and allowed a 15-hour wait.
+At 10h 02b1e4 moved 18ae5d into place (`Book19`).
+Hero passed. Three bouts with five opponents remain for
+Champion. Title and post-title fights are separate.
