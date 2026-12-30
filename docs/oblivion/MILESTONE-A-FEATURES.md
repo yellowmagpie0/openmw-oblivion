@@ -50,6 +50,52 @@ limitation, not a count of all possible failure paths.
   REPORT includes proprietary source and must stay private. This comparison
   measures reference drift. It cannot decide which implementation is correct.
 
+### Command review
+
+Run the same script with `--campaigns /mnt/work/openmw/campaigns` for
+`a5-03b`. The optional input is the frozen [journal collection](CAMPAIGN-AUTOMATION.md).
+`chapters.tsv` checks verified chapter name, input and ending save digests
+and difficulty against the journal, recording journal and log hashes. No
+new save comparison. 316 linked chapter logs (160 main, 139 Brotherhood,
+17 Fighters), 92 at zero difficulty, one at −50 and 223 at −100. Keep the
+45 recorded unsuccessful attempts separate. Only Brotherhood through
+weekly reset has a documented full unattended pass. Fighters automation
+stops after the two Anvil contracts. Main still needs H3.
+
+`traces.tsv` counts M7 ObScript operation labels matching official names
+plus the two Activate variants. 34,773 labels for 64 names. Repeats and
+internal calls can log, many queries do not. A label isn't proof the
+command completed. Of 272 names, 36 have a separate linked check (including
+failures and related checks), 47 more only a log label, 189 neither. All
+175 missing-dispatch sites remain. `missing-calls.tsv` shows the first
+three calls on later lines in the same entry to help prioritize inspection.
+Conditional branches can be unrelated. RefreshTopicList comes last
+in each of 24 dialogue results (join the INFO key to `voice.tsv` QSTI).
+23 are spread over **all 21 master training quests**. Verify redisplay
+before inferring lost progression. SetCellFullName precedes ownership or
+stat updates. SetItemValue precedes upgrade actions in Battlehorn but
+is last in the six Thieves Den upgrade scripts.
+
+`deferred.tsv` shows 26 explicit fallbacks in successful chapters, separate
+from the 175 static missing sites. Replay one at a time from the preceding
+journal save if needed. Diagnostic count alone does not prove the actor
+was affected, or that another path failed to apply the effect.
+
+| Owner | Log chapter and unit | What to check |
+| --- | --- | --- |
+| E3 | siege 06946e ×12, deadlands/ascent/feast 022c88 ×7 | Siege fire and Spiddal plant damage |
+| E3 | sands 053f29 ×2 | Celedaen's skeleton summon before the theft |
+| D6 | battlefield 01e72f stage 31 | Bruma cheer cast on marker |
+| E3 | elder-council 03b661 | Dagon remove/add area attack, one each |
+| D6 | promotion 0253c2 stage 30 | Two Lucien ability removals before Purification |
+
+Also check non-player GetLevel (constant 1, 35 unqualified Isles calls
+in seven units vs 357 explicit Player calls), TrapUpdate (22 calls rely
+on collision damage instead), and Reset3DState (133 sites, ACTI-specific
+path). These account for the three newly classified partial commands.
+E2 can start at SE12GnarlScript line 118. F7 can start at OblivionLavaBlast
+line 62. Keep H9 on PC-only, test and shared setting/roll checks.
+
 ## Conditions
 
 `python3 scripts/oblivion_condition_coverage.py --data "$DATA" --output "$OUT/conditions-check"`

@@ -253,3 +253,15 @@ the seven listed spells rejected by A4-05. M19's staged 0012ae grants
 00120b. The 00127c pages for 0011e6 establish no cast result.
 34 tests passed including master/local spell and superseded list checks.
 Two inventory reviews closed. Stop here. Next A5-03, commands.
+
+### A5-03 · commands
+
+Passed from `f5c47ce080`. `a5-03` and `a5-03b` have identical archived
+trace tables, the latter adds call ordering. A4-01's 272 names, 39,453
+winning calls and all 175 missing sites match. 228 branch matches,
+16 partial (up three with fallback review), 26 missing and two PC
+behaviors. Unlinked checks fell 246 → 236, including 47 with journal
+labels only. All assigned by function. Six units logged deferral in 316
+successful chapter logs. E3 owns the siege fire probe from siege, before
+expanding to other deferred spells. 35 focused tests passed. Stop here.
+Next A5-04, reconcile binary condition gaps with dialogue and idle owners.

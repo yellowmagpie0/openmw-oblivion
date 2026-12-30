@@ -11,7 +11,7 @@ setcellfullname	missing	P1	D2	unknown	-	Seven house purchase result scripts rena
 setpackduration	missing	P1	D2	unknown	-	Velwyn door package at Anvil manor, also Rythe in painted world.
 getclothingvalue	missing	P1	D1	unknown	-	Siren quest bed condition.
 removeme	missing	P1	D1	unknown	-	Statues and carving inventory, Clavicus dog, Mephala evidence, tutorial items.
-refreshtopiclist	missing	P1	D1	unknown	-	Dialogue results including 035c8f. Check available topics before leaving conversation.
+refreshtopiclist	missing	P2	D1	unknown	-	Last call in 24 INFO results including 23 across all 21 training quests. Check topic availability after 035c8f, not a proven training block.
 forcecloseobliviongate	missing	P1	D6	unknown	-	OnLoad of aid, Sutch and random gates after crisis. Check world-state cleanup.
 getstartingpos getstartingangle	missing	P1	D4	unknown	-	Bruscus Dannus item restoration on load in the Isles.
 getheadingangle	missing	P2	D1	unknown	-	Dar-Ma horse and Malada marker. A successful rescue does not exercise every horse branch.
@@ -27,7 +27,7 @@ addachievement	pc-noop	P3	H9	unknown	-	Explicit PC no-op. Verify guards on unrev
 isxbox	pc-constant	P3	H9	campaign	AZURA-GLOW-DUST.md#verification	PC zero agrees with original and enrollment replay.
 cast	partial	P1	E3	mixed	MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret	Utility, player bound and environmental branches followed by deferred fallback. Check wrong-spell Shock and Spiddal casts.
 addspell	partial	P1	E3	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#scheduled-for-execution	Scales grant on repaired route. Other actor and spell shapes can fall through to deferred.
-removespell	partial	P1	E3	unknown	-	Selected forms and actor types, otherwise deferred. Verify cleanup on expiry and reload.
+removespell	partial	P1	E3	mixed	CONTENT-DEPENDENCIES.md#c34--umarils-armor-reaction	Shipped Umaril abilities on a test creature. Deferred on Lucien and Dagon in journal traces. Verify removal after transition.
 setquestobject	partial	P1	D6	campaign	MAGES-GUILD-PLAYTHROUGH.md#leyawiin-recommendation	Amulet release cold. Unsupported base or missing key traces deferred and returns zero.
 unequipitem	partial	P1	D6	failure	DARK-BROTHERHOOD-PLAYTHROUGH.md#honor-thy-mother	Logged success but Arquen torch remained equipped in two saves.
 menumode	partial	P2	G7	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#permanent-retirement	Finger pickup after menu fix. Unmapped queries default false.
@@ -49,3 +49,38 @@ additem	partial	P2	F4	campaign	THIEVES-GUILD-PLAYTHROUGH.md#ahdarjis-heirloom-an
 resetinterior	branch	P2	B1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the-start-of-retaking-the-fringe	Xeddefen evidence does not cover Arena reset.
 getcurrentaipackage	branch	P2	F1	campaign	MAGES-GUILD-PLAYTHROUGH.md#anvil-recommendation	Check additional public package values.
 saa setactoralpha	branch	P2	G4	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#the-cold-flame-of-agnon	Alias and fade paths, visual comparisons still open.
+getlevel	partial	P1	E2	unknown	-	Player level only, otherwise constant 1. Check unqualified Isles calls on a Gnarl and Knight of Order.
+trapupdate	partial	P2	F7	unknown	-	Host returns zero, relies on physical collision damage. Check a lava blast and trigger reset.
+reset3dstate	partial	P2	G4	unknown	-	Only ACTI clears queued groups and saved poses. Verify repeat activation after unload.
+getgold getitemcount	branch	P2	F4	fixture	CONTENT-DEPENDENCY-RESULTS.md#additional-targeted-checks	Probe 754 prison repair and inventory queries. Check merchant and leveled stock separately.
+enableplayercontrols disableplayercontrols	branch	P2	D6	fixture	CONTENT-DEPENDENCY-RESULTS.md#additional-targeted-checks	Probe 740 scheduled Mannimarco effects. Check release on interrupted combat and reload.
+addscriptpackage evaluatepackage evp getcurrentaiprocedure getiscurrentpackage removescriptpackage setactorsai setforcerun stopwaiting wait	branch	P2	F1	unknown	-	Track override, procedure, waiting and return to schedule across unload.
+getcurrenttime getdayofweek getsecondspassed istimepassing getsitting getsleeping ispcsleeping wakeuppc	branch	P2	F1	unknown	-	Compare active schedule and elapsed time across rest, interruption and restart.
+getdisposition gettalkedtopc setnorumors startconversation	branch	P2	F1	unknown	-	Confirm available responses and retained social state.
+getisalerted getforcesneak getlos isactordetected isowner issneaking setalert setforcesneak	branch	P2	F2	unknown	-	Compare witnessed and hidden actions with the same observer.
+getcrimegold gotojail ispcamurderer isplayerinjail modcrimegold payfine payfinethief setcrimegold	branch	P2	F3	unknown	-	Separate crime attribution, payment, confiscation and release.
+clearownership drop equipitem getcontainer getequipped modamountsoldstolen removeallitems removeitem setinvestmentgold setownership	branch	P2	F4	unknown	-	Verify quantity, equipment, ownership, gold and restock across transfer.
+activate enable getdestroyed getdisabled getlocked getlocklevel getopenstate getparentref isactionref lock pcb setdestroyed setdoordefaultopen setopenstate unlock	branch	P2	F5	unknown	-	Verify reference state and parent-dependent activation on return.
+isplayerslastriddenhorse isridinghorse moveto movetomarker posworld	branch	P2	F6	unknown	-	Verify actor or horse identity and destination through movement and reload.
+getangle getdistance getpos pushactoraway resetfalldamagetimer rotate setangle setpos setscale	branch	P2	F7	unknown	-	Compare visible transform, collision, motion and saved position.
+enablefasttravel getincell getinsamecell getinworldspace isindangerouswater isininterior isswimming showmap	branch	P2	F8	unknown	-	Revisit cell boundaries, discovery, map reveal and travel eligibility.
+forceflee getarmorrating getcombattarget getdead getdeadcount getknockedstate getrestrained getshouldattack isincombat isessential resurrect scaonactor setcombatstyle setessential setghost setignorefriendlyhits setrestrained setunconscious startcombat stopcombat stopcombatalarmonactor	branch	P2	E1	unknown	-	Verify target, combat transitions and death or recovery in a reachable encounter.
+setlevel getiscreature	branch	P2	E2	unknown	-	Check actual creature and actor scaling in a matched encounter.
+createfullactorcopy hasmagiceffect isspelltarget	branch	P2	E3	unknown	-	Verify effect ownership, copied actor lifetime and expiry.
+showenchantment showspellmaking	branch	P2	E4	unknown	-	Check access, learned effects and persistence of the crafted result.
+forceav getactorvalue getav getbaseactorvalue getbaseav modactorvalue modav modpcskill setactorvalue setav	branch	P2	E5	unknown	-	Compare base and modified values through advancement and reload.
+getisplayablerace getisrace getpcissex setclass setinchargen showbirthsignmenu showclassmenu showracemenu	branch	P2	E6	unknown	-	Verify player identity and review edits after character creation.
+hasvampirefed vampirefeed	branch	P2	E7	unknown	-	Verify feeding timing and daily state, including the Vile Lair prisoner.
+getfactionrank getinfaction getpcfactionmurder getpcfactionsteal getpcfame getpcinfamy modfactionreaction modpcfame modpcinfamy setfactionrank setfactionreaction setpcfactionmurder setpcfactionsteal setpcfame setpcinfamy	branch	P2	D3	unknown	-	Check crime and faction flags, reactions and readmission after restart.
+getplayerinseworld setplayerinseworld	branch	P2	D4	unknown	-	Confirm realm flag on portal return with saved state.
+closecurrentobliviongate closeobliviongate disablelinkedpathpoints enablelinkedpathpoints setallreachable setallvisible setnoavoidance setsceneiscomplex	branch	P2	D6	unknown	-	Follow gate or battle transitions through related navigation and cleanup.
+addtopic completequest getplayercontrolsdisabled getquestrunning getstage getstagedone startquest stopquest	branch	P2	D6	unknown	-	Check consequential dialogue unlocks, stages and script lifetime on an alternate route.
+getisid getisreference getself setactorfullname	branch	P2	D1	unknown	-	Confirm base versus reference targets and identity after a lasting change.
+setcellownership	branch	P2	D2	unknown	-	Confirm access and storage after transfer.
+isanimplaying isidleplaying look pickidle stoplook	branch	P2	G1	unknown	-	Observe idle and animation state against the requested pose.
+forceweather fw getiscurrentweather israining releaseweatheroverride setweather sw	branch	P2	G3	unknown	-	Check transition, override persistence and release in the same region.
+playmagiceffectvisuals playmagicshadervisuals pme pms sme sms stopmagicshadervisuals triggerhitshader	branch	P2	G4	unknown	-	Verify onset, actor layers and visible cleanup.
+playbink playsound playsound3d say sayto	branch	P2	G6	related	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Official media cases and audio output. Verify each selected resource, spatialization and interruption.
+getbuttonpressed getpcmiscstat message messagebox modpcmiscstat showdialogsubtitles	branch	P2	G7	unknown	-	Check presentation, answer consumption and saved UI state.
+autosave essentialdeathreload	branch	P2	H1	unknown	-	Verify fresh-process restoration and required actor state.
+getgamesetting getrandompercent	branch	P2	H9	unknown	-	Verify type and domain on an observed consumer. Do not require identical random sequences.

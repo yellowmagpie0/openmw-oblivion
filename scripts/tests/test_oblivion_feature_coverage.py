@@ -30,10 +30,33 @@ class ScriptCoverage(unittest.TestCase):
         report = dict(coverage=roles, units=[unit, replacement])
         rows, missing = scripts.command_rows(report, {('base', 7): 'addon'}, self.host)
         self.assertEqual([r['uses'] for r in rows], [0, 1])
-        self.assertEqual(missing, [dict(feature='y', site='override GameMode L3')])
+        self.assertEqual(missing, [dict(feature='y', site='override GameMode L3', later_calls='-')])
         roles[1]['condition_uses'] = 2
         with self.assertRaisesRegex(ValueError, 'roles'):
             scripts.command_rows(report, {}, self.host)
+
+    def test_trace_labels_require_chapter_receipts_and_keep_deferred_separate(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'journal').mkdir()
+            chapter = dict(run='run', chapter='scene', input_sha256='before', sha256='after', difficulty=0)
+            (root / 'journal/results.json').write_text(json.dumps(dict(passed=True, chapters=[chapter])))
+            folder = root / 'run/scene'
+            folder.mkdir(parents=True)
+            (folder / 'verified.json').write_text(json.dumps(chapter))
+            (folder / 'process.log').write_text('[I] M7 ObScript: activate-script ref=first\n'
+                                                 '[I] M7 ObScript: activate-default ref=last\n'
+                                                 '[I] M7 ObScript: deferred command=cast unit=one\n'
+                                                 '[I] M7 ObScript: dispatch event=onhit\n')
+            logs = scripts.campaign_logs(root, ['journal'])
+            tables = scripts.command_traces(logs, {'activate', 'cast'})
+            self.assertEqual([(t['feature'], t['labels']) for t in tables['traces']], [('activate', 2)])
+            self.assertEqual(tables['deferred'][0]['unit'], 'one')
+            (folder / 'verified.json').write_text(json.dumps(dict(chapter, sha256='other')))
+            with self.assertRaisesRegex(ValueError, 'verification differ'):
+                list(scripts.campaign_logs(root, ['journal']))
 
     def test_unknowns_and_uses_counted_separately(self):
         rows = [dict(uses=uses, implementation='branch', evidence='unknown', priority='P2') for uses in (3, 0)]
