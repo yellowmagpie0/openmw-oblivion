@@ -66,6 +66,7 @@ fresh load. Both failure branches left the count at one.
 gates recorded. Ten higher-level shrines and positive
 Mora path open. Resume at Sanguine, level eight.
 
-**C1 Horse Armor** from `b234/Rested`. Start with the
-isolated notice and stable service before checking the
-combined load.
+**C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
+from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
+No eligible last ride despite owning Prior Maborel’s horse.
+Try the free horse, then check replacements and C3.
