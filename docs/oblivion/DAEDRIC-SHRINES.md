@@ -630,3 +630,65 @@ See `va/ring.py`, identical `va/returned` and `va/again`,
 and both process logs. `redg-01` passed 96 engine tests
 including installed 07c300, runtime 0547874bbe23.
 E3 still needs a lethal return and Reflect Spell.
+
+### Jone Stone
+
+To get past the bridge with the same Warrior, from
+b218/Outside travelled to Grateful Pass Stables, walked
+north through the vineyards to the Great Forest.
+See `va/north.json` and b225. After Road, approach
+(-72340,17412,6946). Another OnLoad ForceCloseOblivionGate
+OBSV100 at 07:47:34.487, this time 0572ee with random
+gate script 084b06, sequence 35835786. D6, travel continued.
+
+Road cb716e5954d7, North dac62149d926, Jone 3f269c706796.
+At night, renown 50. Pressed Space facing 18a229
+(-74616,38561,9202), first response and AddSpell from
+06b6b2. Save Shadow 615c5fc511ca. Jone's Shadow 06b69e
+listed under Greater Powers. Fresh b226/Known retained
+the unused power and the stone's locals 1 and 50. See
+`va/prior`, `va/shadow.py`, `b226/va-known.log`.
+The fork's earlier ring build 0547874bbe23 was still
+running for b225 and b226.
+
+Separate test in b225. Cast with C, Veil ae86f38300f4,
+one daily use, 120 seconds of Invisibility and +30 each
+to Sneak, Acrobatics and Athletics. Activated the stone
+with Space again, repeat response. Swung the claymore
+and missed, then cast Heal Minor Wounds. Invisibility
+remained after **all three** actions, 113.23, 107.87 and
+103.11 seconds respectively. See Touched df6e1bc73e7c,
+Swing 426131a897a9, Healed ec2418cf4e2d and
+`b225/va-*.log`. Eight live/save checks passed.
+
+### Breaking invisibility
+
+`cb1d89ceab`. The earlier activation path checked shared
+MagicEffects. TES4 timed INVI had its own owner which
+continued to conceal the player. Retire that modifier
+alone on activation, successful start of a spell or staff
+cast, committed melee hit or miss, and arrow release.
+E3 should check the staff and bow paths, creature
+spellcasting and ordering with combat scripts in play.
+
+`invi-01` passed 21 component and 116 engine tests,
+including installed powers, build 2a014f07fe1b.
+Reopened Veil in b227. Active 8a25dcfe9571 at 116.59
+seconds. Space removed INVI before OnActivate, with
+the power use at 1653.116 unchanged. Three FOSK effects
+had 112.32 seconds left. After waiting 24 hours, recast,
+missed with claymore. Waited another 24, recast and used
+Heal Minor Wounds. The latter two results had all three
+skills at +30, 114.46 and 113.21 seconds respectively,
+INVI absent both times. All four save checks passed.
+See Touched ff3faa48a817, Swing c1547175c719 and Healed
+51df123676cf in `b227/va-{stone,swing,heal}.log`.
+`invi-02` added the guard for permanent apparel, 21
+component and seven focused engine tests passed.
+Build 8b2c5a0f7268.
+
+Meanwhile b226 from Shadow used the tower's discovered
+marker. Walked from the hill to 089827, crouched through
+the Runt room and crossed the Void without a fall.
+Inner f29bfe190081, Void e703cd4b2909, Lost d7492c1746ba,
+Bridge 5a76691fcece. Five save comparisons passed.

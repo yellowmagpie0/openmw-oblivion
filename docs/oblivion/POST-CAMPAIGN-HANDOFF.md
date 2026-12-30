@@ -48,6 +48,9 @@ the gem. [Offering](DAEDRIC-SHRINES.md#vaerminas-request)
 and entry state persisted. Keep `b216/Shrine` before and
 `b217/Tower` after stage 20. [Tower](DAEDRIC-SHRINES.md#to-arkveds-tower)
 through `b220/Lost`. Keep `b218/Idle` for reflection.
-After three Lost Halls deaths try the Jone Stone from
-`b218/Outside`, then recover and return the orb.
+[Jone Stone](DAEDRIC-SHRINES.md#jone-stone) passed
+and timed invisibility now breaks on use. Keep
+`b225/Veil` for the regression. Continue from
+`b226/Bridge` with the unused power, recover the
+orb and return it.
 Higher levels and Mora's remaining prerequisites stay open.
