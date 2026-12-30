@@ -1196,3 +1196,24 @@ still in combat within 190 units. Continued on foot. Five
 selected saves matched live snapshots in
 `b246.progress-review`. Keep `EyeAir` and `EyeOutside`
 for reproducible return attempts.
+
+### Returning the Eye
+
+Walked the rest of the way along the authored exterior
+path grids while the Trolls pursued. `b246/EyeAtShrineOnFoot`
+7a3b54aae255 has the Eye and stage 60. Activated statue
+026acd, heard both return lines and received the Skeleton
+Key at completed stage 100. The Eye was consumed and ability
+0c45aa raised Security from 5 to 45.
+
+After quitting, `b257/SkeletonKeyCold` cb7706d785eb loaded
+`b246/SkeletonKey` 9033a1ab825a on the current binary
+233209422854. Both saves have one key, no Eye, the same
+completed stages, Security 45 and five counted artifacts.
+The fresh save was taken before the pursuing Trolls defeated
+the player. See `nocturnal-reward-chain.txt`,
+`b246-reward.review` and `b257.review`.
+
+This is the level-ten diagnostic branch. The earned eligibility
+boundary, direct discovery route and opening a lock with the
+key remain separate checks.

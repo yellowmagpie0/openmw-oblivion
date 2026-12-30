@@ -115,8 +115,11 @@ diagnostic passed the eavesdrop and entered Tidewater Cave.
 Keep `b246/HeardTidewater` and `b246/TidewaterCave`.
 [Eye recovered](DAEDRIC-SHRINES.md#recovering-the-eye)
 at stage 60 and taken out of the cave. Keep `b246/EyeAir`
-and `b246/EyeOutside`. Return to Nocturnal and verify the
-key on a fresh load.
+and `b246/EyeOutside`. [Returned the Eye](DAEDRIC-SHRINES.md#returning-the-eye);
+stage 100, Skeleton Key and Security 45 survived fresh
+`b257/SkeletonKeyCold`. Earned eligibility remains open.
+Next Malacath in a distinct diagnostic branch with a
+legitimate Troll Fat acquisition.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
