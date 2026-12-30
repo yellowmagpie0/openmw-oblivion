@@ -105,3 +105,36 @@ c035/Retained 0ffe2ec768cc. Tried 00f01d again, empty at
 `produce.log` in each. Regrowth and other seasons untested.
 
 All seven manual saves across c032, c034 and c035 matched live.
+
+## Merchant purchases
+
+C2 from c028/Outside 89dc0c16dcd2. Fast travelled to
+the Market District. Street f26e22cb3776, waited 13 h.
+Trade e1b558201ddf. Hostiles 01d5b5 and 01d5b6 from
+the Brotherhood route intervened (see `law.log`). Shop
+still locked, no break-in. Driver exit −9 on quit.
+c030 from Outside, waited before travel instead. Night
+f6f0c64a5a4a to Trade 900f8057e418 at 10.71 without
+the fight. Calindil still en route. Exit 143. All ten
+saves across both matched live.
+
+c037 on 3c18c21619fb. From the latter Trade, waited
+in the street until Calindil 01d214 unlocked 02c3d0 at
+11:30:23. Shop 35dc01974deb. Aurelinwae 00124a still
+walking, arrived during package 001247. Present
+06e42970d09f at 12.18, all four receipts and two
+candle sets in 00124f, owner 001246 (`arriving.log`,
+`stock.png`). Bought the bedroom for 1,580 at 11:33:40
+and lab for 2,369 at 11:33:53. Both ran 0ca0fd OnAdd.
+After closing trade, 00f0b3 and 00f0b2 enabled at
+11:33:57. All three saves matched live.
+
+Bought 2e135c26cac2 to cold c040/Kept 5f8a72972cf0.
+Compare `c037/upgrades.log` and `c040/kept.log`.
+70 gold, two purchases counted, stage 40. Receipts
+000d5a and 000d5f on script owners 24 and 25 hex with
+values zero. Chest still has library, vault and two
+sets of candles. Parent and child enables survived,
+ring box still off (`c040/before.log`). Use Present
+for independent purchases. The balance cannot cover
+every upgrade on one branch.
