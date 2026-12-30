@@ -46,7 +46,7 @@ moddisposition	branch	P2	F1	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#scheduled-f
 scripteffectelapsedseconds	branch	P2	E3	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#summon-haskill-and-the-court-assignments	Summon active timer resumed cold.
 kill	branch	P2	E1	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#permanent-retirement	Rose of Sithis without assigned killer.
 additem	partial	P2	F4	campaign	THIEVES-GUILD-PLAYTHROUGH.md#ahdarjis-heirloom-and-the-two-rewards	Signed merchant stock handling. Other negative deltas can throw.
-resetinterior	branch	P2	B1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the-start-of-retaking-the-fringe	Xeddefen evidence does not cover Arena reset.
+resetinterior	branch	P2	B2	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the-start-of-retaking-the-fringe	Arena first legal reset also ran (ARENA-PLAYTHROUGH.md#first-bout). Check repeat cell entry and multi-opponent cleanup.
 getcurrentaipackage	branch	P2	F1	campaign	MAGES-GUILD-PLAYTHROUGH.md#anvil-recommendation	Check additional public package values.
 saa setactoralpha	branch	P2	G4	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#the-cold-flame-of-agnon	Alias and fade paths, visual comparisons still open.
 getlevel	partial	P1	E2	unknown	-	Player level only, otherwise constant 1. Check unqualified Isles calls on a Gnarl and Knight of Order.
