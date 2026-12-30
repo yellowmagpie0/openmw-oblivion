@@ -32,3 +32,43 @@ Fresh c025/Snow 22f8f5c53560. Compare `c024/slope.log`
 and `c025/fresh.log`. Same items, rank, stage, quest
 variables, marker, vendor and stock. C1 passed. Walk
 from the marker to the arrival trigger for C2.
+
+## Taking possession
+
+C2 c025, runtime e8475bf7a81d. Climbed from the travel
+marker. Bridge 919960ff75de. At 10:55:51 the proximity
+test advanced to 20 and assigned the player three cells
+01540d, 018093 and 01b836. Entrance a335ccadf3fa.
+Entered 003ef3, approached the book. Stage 30 at
+10:56:46. Memoirs cb867771353b before activation.
+Read 00efbf including the last page. At 10:57:11
+stage 40 enabled the chest and set the owner to
+Aurelinwae 001246. Took the book. Property 3b167ed38700.
+All five c025 manual saves matched live. The driver
+ended with signal 15 after the blocked walk to 00efc8.
+
+Fresh c027/Owned efac91360b01 on 4454cb23c834 matched
+live. Items, three owners, quest state, chest owner,
+four receipts and two candle sets persisted. Compare
+`c025/upgrade.log` and `c027/retained.log`. But the wall
+still blocked the path to 00efc7 as well. The four
+second timer on the deleted book never advanced.
+`c025/traps.log` records 000d58 with init one and all
+eight 000d17 instances dormant.
+
+### Leaving the book
+
+Control c028 from c025/Memoirs on 4454cb23c834. Chose
+Exit. Wall retained a running timer. Chain 9f640c7329b7
+after all eight activations. See `early.log`, `chain.log`
+and `visit.log`. At 11:05:42 wall 00efc4 played forward
+and fired the dust sequence. Walked through. Used
+00efc8 to Rooms 216e2380b648 and 00f0b4 back. Used
+00efc7 to Vault ab1195b67080 and 00f169 back.
+All four upgrade parents still disabled. Climbed the
+east stairs to Altars c603b30c0731. Selected Flame
+at 00efb6. Refused for lack of three Fire Salts.
+00ee2f refused for lack of Magetallow Candles.
+See `summon.png`, `without.png` and `process.log`
+at 11:09:08–12. No positive summon or enchantment
+claim.

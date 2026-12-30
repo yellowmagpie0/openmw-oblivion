@@ -92,5 +92,7 @@ now have stock and receipt support in e9121c0bfb and
 981bed2fdf.
 
 **C1 [Frostcrag](FROSTCRAG.md#inheritance)** passed.
-Keep `c024/Mountain` for the climb. C2 arrival, memoirs
-and vendor activation next.
+[Ownership](FROSTCRAG.md#taking-possession) persisted
+through 40. Exit opened the wall. Keep `c025/Memoirs`
+for Take. Check the timer through reload, then upgrades
+from `c030/Trade` after Calindil arrives.
