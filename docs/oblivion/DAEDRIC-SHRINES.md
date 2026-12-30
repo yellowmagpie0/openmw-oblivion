@@ -1103,6 +1103,32 @@ See `b245/sevenSelected.png`, the two process logs and
 `b245-earned.txt` / `b252-earned.txt`. Keep the fresh save
 for the nine advances needed before Sanguine's earned threshold.
 
+### Armorer practice and funding
+
+Won the single Berserker bout again after the weekly reset,
+at earned level seven and normal difficulty. Thirty player
+melee hits and eight Flare impacts landed. Took 14 hits,
+then used the basin. Ysabel paid 290, leaving 291 in
+`b254/TrainingPurse` 005eb3910bce. Picked up the unworn
+Iron Claymore 071028 from the public Bloodworks rack
+(`FreshClaymore` ee74e3cc3a2f).
+
+In the Cheydinhal Fighters Guild, read *The Armorer's Challenge*
+at its placed reference 060902. `b254/Armorer36` cd7ffb0cf0b3
+has Armorer 36, level seven, two major advances and 291 gold.
+Four selected snapshots matched disk in `b254.review`.
+
+On the separate merchant branch, Rohssan's authored chest
+037cd2 contained twenty repair hammers. Oblivion's Misc
+service now maps to the shared repair category. Purchased
+six for 108 gold through ordinary barter. After quitting,
+`b256/HammersCold` c82a0ea21374 retained the six hammers,
+183 gold, fourteen in the shop and Wabbajack. It matches
+`b255/SixHammers` a311148c96f5 in those fields. Both snapshots
+matched disk. See `b255/hammerQuantity.png`,
+`b256/fourteenCold.png`, `b256-stock.txt` and the 44-case
+`repair-hammer-stock-01` gate.
+
 ## Malacath
 
 The installed statue script 01ec30 calls `GetPCIsRace Orc`

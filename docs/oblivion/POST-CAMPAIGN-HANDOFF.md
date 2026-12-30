@@ -104,8 +104,10 @@ advances to level eight. The repeat Berserker paid
 and `b254/MarketBeforeHammers` with 291 gold and Wabbajack
 retained. Native Misc vendors now expose the shared Repair
 Hammer category. The `repair-hammer-stock-01` gate passed
-44 cases, binary 233209422854. A shop purchase in the
-installed game remains to be checked. [Malacath](DAEDRIC-SHRINES.md#malacath)
+44 cases, binary 233209422854. [Purchased six](DAEDRIC-SHRINES.md#armorer-practice-and-funding)
+from Rohssan. Keep `b256/HammersCold` with 183 gold and
+six tools. Separate `b254/Armorer36` read a public guild book
+and now needs eight major advances to level eight. [Malacath](DAEDRIC-SHRINES.md#malacath)
 player race queries are wired and focused engine tests passed.
 Need Troll Fat, shrine dialogue and the Bleak Mine course.
 [Nocturnal](DAEDRIC-SHRINES.md#overheard-clue-and-cave-entry)
