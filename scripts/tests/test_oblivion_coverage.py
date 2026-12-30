@@ -77,3 +77,23 @@ class QuestInventory(unittest.TestCase):
         definitions = {}
         audit.scan_plugin(self.path, definitions, {})
         self.assertEqual(definitions, {'oblivion.esm': {0x110b: 'REFR'}})
+
+
+class QuestReviews(unittest.TestCase):
+    def test_references_and_owners(self):
+        import re
+        headings = {}
+        for manifest in audit.MANIFEST.glob('*.es[mp].tsv'):
+            for row in audit.read_table(manifest):
+                with self.subTest(plugin=manifest.name, key=row['key']):
+                    self.assertRegex(row['next'], r'^(B[1-6]|C[1-4]|[DE][1-7]|[FG][1-8]|H([1-9]|10))$')
+                    file, _, anchor = row['reference'].partition('#')
+                    if not file:
+                        self.assertEqual(row['evidence'], 'unknown')
+                        continue
+                    if file not in headings:
+                        source = (audit.DOCS / file).read_text(encoding='utf-8')
+                        headings[file] = {re.sub(r'[^\w -]', '', heading.strip().lower()).replace(' ', '-')
+                                          for heading in re.findall(r'^#{1,6} (.+)$', source, re.MULTILINE)}
+                    if anchor:
+                        self.assertIn(anchor, headings[file])

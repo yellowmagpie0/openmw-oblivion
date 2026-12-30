@@ -160,7 +160,9 @@ def totals(rows):
         counts[field] = {name: values[name] for name in options}
         if sum(counts[field].values()) != len(rows):
             raise ValueError(f'unaccounted {field}')
-    return dict(total=len(rows), unnamed=sum(not row['named'] for row in rows),
+    playable = [r for r in rows if r['category'] == 'playable']
+    return dict(total=len(rows), playable_evidence=Counter(r['evidence'] for r in playable),
+                next_checkpoint=Counter(r['next'] for r in rows), unnamed=sum(not row['named'] for row in rows),
                 no_editor=sum(not row['editor'] for row in rows), deleted=sum(row['deleted'] for row in rows),
                 unreviewed=sum(row['reason'] == 'unreviewed' for row in rows), **counts)
 

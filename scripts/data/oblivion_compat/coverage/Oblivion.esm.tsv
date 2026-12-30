@@ -5,7 +5,7 @@ content:oblivion.esm:00395f	MG12Gate	playable	Mucianus investigation	outcome	MAG
 content:oblivion.esm:003960	MG13Information	playable	Skingrad hunter bargain	outcome	MAGES-GUILD-PLAYTHROUGH.md#information-at-a-price	Peaceful resolution with four hunters alive, completed	Hunter deaths and disposition	D6
 content:oblivion.esm:003961	MG14Plot	playable	Bruma guild attack	outcome	MAGES-GUILD-PLAYTHROUGH.md#a-plot-revealed	Reported with J'skar alive, both relic assignments opened	Quest spell effects and survivor follow-up	D6
 content:oblivion.esm:007b2e	MS46	playable	Cropsford settlement rescue	unknown			Resolve tribal conflict via totem or shaman, check settlement	D1
-content:oblivion.esm:007bf2	Dark10SpecialWizard	playable	Celedaen contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#affairs-of-a-wizard	Direct kill and sack, hourglass alternative to 30 with resave	Finish theft route through reward	D6
+content:oblivion.esm:007bf2	Dark10SpecialWizard	playable	Celedaen contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#hero-hill-and-leafrot	Theft, scripted death, Orders 2 and 500 gold, KinRestored. Direct kill in Affairs of a Wizard.	Detection and escape consequences before taking the hourglass	D6
 content:oblivion.esm:00c039	MG15Helm	playable	Helm recovery	outcome	MAGES-GUILD-PLAYTHROUGH.md#the-bloodworm-helm	Wizard rank and cleared flags survived reload	Reverse relic order and leveled variants	D6
 content:oblivion.esm:00c03a	MG16Amulet	playable	Caranya and amulet	outcome	MAGES-GUILD-PLAYTHROUGH.md#the-necromancers-amulet	Amulet removed, Caranya dead, 100 cold	Reverse relic order and leveled variants	D6
 content:oblivion.esm:00c03b	MG17Ambush	playable	Silorn ambush	outcome	MAGES-GUILD-PLAYTHROUGH.md#ambush	Falcar dead, surviving battlemages and gem retained	Immediate attack and battlemage losses	D6
@@ -36,17 +36,17 @@ content:oblivion.esm:0146a2	DAAzura	playable	Shrine and vampire cave	outcome	MAI
 content:oblivion.esm:0146a3	DABoethia	playable	Shrine tournament	unknown			Offering, champions, portal return and Goldbrand	B5
 content:oblivion.esm:0146a4	DAClavicusVile	playable	Umbra shrine bargain	unknown			Keep sword versus trade for Masque, 100 and 105	B5
 content:oblivion.esm:0146a5	DAHircine	playable	Unicorn hunt	unknown			Horn turn-in and hide, prior unicorn death	B5
-content:oblivion.esm:0146a6	DAMalacath	playable	Release enslaved ogres	unknown			Rescue versus losses, 100 and 200 and Volendrung	B5
-content:oblivion.esm:0146a7	DAMephala	playable	Bleaker's Way feud	unknown			Framing, discovery and failures, 100/105/110/115 and Ebony Blade	B5
+content:oblivion.esm:0146a6	DAMalacath	playable	Release enslaved ogres	unknown			Rescue versus losses, 100 and 200 and Volendrung, check GetPCIsRace on statue	B5
+content:oblivion.esm:0146a7	DAMephala	playable	Bleaker's Way feud	unknown			Framing, discovery and failures, 100/105/110/115 and Ebony Blade, check GetCrimeKnown on both families	B5
 content:oblivion.esm:0146a8	DAMeridia	playable	Shrine necromancer hunt	unknown			Offering alternatives, all targets and ring	B5
 content:oblivion.esm:0146a9	DANamira	playable	Shrine and Forgotten	unknown			Personality gate, priests and kills by player versus allies, 100/105/110	B5
 content:oblivion.esm:0146aa	DANocturnal	playable	Eye recovery	unknown			Eavesdrop or find directly, Skeleton Key ownership	B5
 content:oblivion.esm:0146ab	DAPeryite	playable	Recover lost souls	unknown			Portal return with all souls and Spell Breaker	B5
-content:oblivion.esm:0146ac	DASanguine	playable	Dinner disruption	unknown			Spell audience, arrest or escape, returned items and 100/105	B5
+content:oblivion.esm:0146ac	DASanguine	playable	Dinner disruption	unknown			Spell audience, arrest or escape, returned items and 100/105, check SetShowQuestItems and clothing checks	B5
 content:oblivion.esm:0146ad	DASheogorath	playable	Border Watch prophecy	unknown			Shaman survival, 100/105, Wabbajack and post-Isles variant	B5
 content:oblivion.esm:0146ae	DAVaermina	playable	Dreamworld orb recovery	unknown			Soul gem offering, orb turn-in and staff	B5
 content:oblivion.esm:0146af	DAHermaeusMora	playable	Final shrine eligibility and collection	unknown			Prior shrine failures, ten souls and Oghma path choices	B6
-content:oblivion.esm:0146b0	DAMolagBal	playable	Corrupt Melus	unknown			Mace death and restoration versus failures, 100/105/110	B5
+content:oblivion.esm:0146b0	DAMolagBal	playable	Corrupt Melus	unknown			Mace death and restoration versus failures, 100/105/110, check ResetHealth in quest script	B5
 content:oblivion.esm:015639	SE30	playable	Dual smith commissioning journals	unknown			Amber versus madness ore, matrices and repeated crafting	D4
 content:oblivion.esm:015641	SE13	playable	Defend palace and succession	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#final-cold-loads	Both branches cold loaded at 255 with powers	Repeatable ruler services and defeated forces	D4
 content:oblivion.esm:015dbb	NQDBeggars	helper	Beggar dialogue pool, 32 INFO no stages	unknown			Disposition and information purchases	F1
@@ -106,7 +106,7 @@ content:oblivion.esm:0232d4	Dark03AccidentsFIN	playable	Sewer key handoff journa
 content:oblivion.esm:0239e1	Dark04Execution	playable	Valen Dreth assassination	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#scheduled-for-execution	Bonus, Scales and 50 gold	Kill a guard, forfeit bonus	D6
 content:oblivion.esm:023dd6	Dark01KnifeFIN	playable	First Sanctuary contract journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#the-black-door-and-joining-the-sanctuary	100 and A Watery Grave started	Defer first contract	D6
 content:oblivion.esm:023dd7	Dark04ExecutionFIN	playable	Languorwine handoff journal	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#scheduled-for-execution	100 and next contract, items cold loaded	Delay contract, blade and antidote ownership	D6
-content:oblivion.esm:023dd9	Dark00General	helper	Brotherhood shared controller with 175 INFO and no stages	unknown			Sanctuary greetings after purge or discipline	D3
+content:oblivion.esm:023dd9	Dark00General	helper	Brotherhood shared controller with 175 INFO and no stages	observed	DARK-BROTHERHOOD-PLAYTHROUGH.md#recruitment-in-bruma	Running on the pre-recruitment bed save with Dark01Knife stopped	Sanctuary greetings after purge or discipline	D3
 content:oblivion.esm:023e85	MS16	playable	Reunite Jemane twins	unknown			Return to Chorrol and open farm quest	D1
 content:oblivion.esm:023fe8	NQDCheydinhal	helper	Cheydinhal dialogue pool, 165 INFO no stages	unknown			Ambient reactions to local quests	F1
 content:oblivion.esm:024297	FGD01Default	playable	Maglir default and journal retrieval	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#unfinished-business	Reported player's work at 100, gold and Fame	Cover for Maglir at 105, later cooperation	D6
@@ -170,7 +170,7 @@ content:oblivion.esm:02b7f0	NQDSkingradNPC	helper	Skingrad actor dialogue, three
 content:oblivion.esm:02b8db	MS16A	playable	Weatherleah reclamation	unknown			Twins and ogre clear order, two final entries	D1
 content:oblivion.esm:02ba46	MS16B	playable	Honorblade dispute	unknown			Fathis payment versus returning sword to castle, twins' reactions	D1
 content:oblivion.esm:02c81b	MS22Fin	helper	High Fane follow-up dialogue, 25 INFO no stages	unknown			Claude and Umbacano availability	D1
-content:oblivion.esm:02ca50	MS05	playable	Henantier dream trials	unknown			Trial losses, rescue and failure, 90/100/200	D1
+content:oblivion.esm:02ca50	MS05	playable	Henantier dream trials	unknown			Trial losses, rescue and failure, 90/100/200, check SetShowQuestItems at 80	D1
 content:oblivion.esm:02cbc8	MG06Bruma	playable	Bruma recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#completing-the-recommendation	Night reveal and stage 100	Independent dispel versus prank	D6
 content:oblivion.esm:02cd10	MG00Join	playable	Guild enrollment through University	outcome	MAGES-GUILD-PLAYTHROUGH.md#university-admission-and-a-mages-staff	Seven recommendations and Apprentice at 100	Other recruiters and order, robe enchantment E3	D6
 content:oblivion.esm:02d154	FGD03Viranus	playable	Escort Viranus	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#the-masters-son	Shield delivered, blade awarded and Viranus home cold	Escort separation and recovery	D6
@@ -188,7 +188,7 @@ content:oblivion.esm:02d936	MG03Illusion	playable	Bravil recommendation	outcome	
 content:oblivion.esm:02d93c	MG07Leyawiin	playable	Leyawiin recommendation	outcome	MAGES-GUILD-PLAYTHROUGH.md#leyawiin-recommendation	Dagail retained released amulet, 100 and invitation cold	Kalthar confrontation and alternate key use	D6
 content:oblivion.esm:02e5be	MS27	playable	Nenalata expedition	unknown			Crown substitution, Umbacano fate and loot	D1
 content:oblivion.esm:02f29c	DarkConversations	helper	Brotherhood scenes, 62 INFO no stages	unknown			Scene changes after deaths	D6
-content:oblivion.esm:02f86b	MS47	playable	Aleswell invisibility	unknown			Reverse effect with or without ring and lasting bed access	D1
+content:oblivion.esm:02f86b	MS47	playable	Aleswell invisibility	outcome	M19-UI-EVIDENCE.md#input-spells-and-effects	Scroll and ring, Luck protected, visible family and complete journal at 100 on reload, setup unspecified	Ordinary discovery, no-ring consequences and lasting bed access	D1
 content:oblivion.esm:02ff1c	Dark10Sanctuary	playable	Purge Sanctuary	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#of-secret-and-shadow-and-the-purification	Purge and Hero Hill handoff	Alternative methods, survivor access and Shadowmere persistence	D6
 content:oblivion.esm:02ff1e	Dark12Harem	playable	J'Ghasta contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#broken-vows-and-the-flooded-mine	Target dead and 500 under Old Bridge	Detection, arena of combat and loot	D6
 content:oblivion.esm:02ff20	Dark13Justice	playable	Submerged target contract	outcome	DARK-BROTHERHOOD-PLAYTHROUGH.md#final-justice	Player kill and 500, 100 cold	Long unattended survival of Shaleez	D6
@@ -208,7 +208,7 @@ content:oblivion.esm:032e05	MSMisc	helper	Seven starter responses, no stages	unk
 content:oblivion.esm:0336fa	MGNecroAnchorites	helper	Necromancer controller script with two INFO no stages	unknown			Timed soul gem ritual and altar	E3
 content:oblivion.esm:0337a0	FGGeneric	helper	Guild generic dialogue, 24 INFO no stages	unknown			Rank reactions	D3
 content:oblivion.esm:033957	NQDLeyawiin	helper	Leyawiin dialogue script with 177 INFO no stages	unknown			Local reactions	F1
-content:oblivion.esm:033e93	MS06	playable	Watchman ghost and shipwreck	unknown			Free spirit, map and treasure	D1
+content:oblivion.esm:033e93	MS06	playable	Watchman ghost and shipwreck	observed	MARTINS-XARXES-HANDOFF.md#runtime-and-content-checks	Nighttime Watchman script moved once during the Xarxes return replay, no quest route	Free spirit, map and treasure	D1
 content:oblivion.esm:03405c	DarkConvSystem	helper	Brotherhood dynamic dialogue, 66 INFO no stages	unknown			Pre-purge versus post-purge conversations	D6
 content:oblivion.esm:03486d	TG02taxes	playable	Tax ledger theft	outcome	THIEVES-GUILD-PLAYTHROUGH.md#untaxing-the-poor	Ledger handed over, 53 gold kept and Footpad	Leave gold, bounty and blood price	D6
 content:oblivion.esm:034e14	MG08MagesStaff	playable	Staff commissioning	outcome	MAGES-GUILD-PLAYTHROUGH.md#university-admission-and-a-mages-staff	Fire staff acquired, spent 20 charge and retained 780 cold	Other schools, effects and leveled versions	D6
@@ -229,7 +229,7 @@ content:oblivion.esm:035718	FGC07Heirloom	playable	Biene debt contract	outcome	F
 content:oblivion.esm:035719	FGC08Prison	playable	Prison escapees	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#the-fugitives	Four deaths and 100 gold cold	Order of targets and earlier kills	D6
 content:oblivion.esm:03571a	FGC09Ogres	playable	Rogbut rescue	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#the-nobles-daughter	Home alive, sword and 100 cold	Escort interruption and weapon behavior	D6
 content:oblivion.esm:03571b	FGC10Swamp	playable	Harlun disappearance investigation	outcome	FIGHTERS-GUILD-PLAYTHROUGH.md#mystery-at-harluns-watch	Fifteen trolls defeated, ring and payout cold	Earlier cave clearance and second final entry	D6
-content:oblivion.esm:035a95	MS43	playable	Stark realities of Rosentia's staff and scamps	unknown			Transfer staff, followers and shrine disposal	D1
+content:oblivion.esm:035a95	MS43	playable	Rosentia’s staff and scamps	unknown			Transfer staff, followers and shrine disposal	D1
 content:oblivion.esm:035ca8	MS26	playable	Imperial Watch extortion	unknown			Witnesses, arrest and later revenge, 91/119	D1
 content:oblivion.esm:035de0	TG04Mistake	playable	Recover Ahdarji's ring	outcome	THIEVES-GUILD-PLAYTHROUGH.md#ahdarjis-heirloom-and-the-two-rewards	Two payouts totaling 400, Prowler	Lower negotiated reward and blood price	D6
 content:oblivion.esm:035f28	MG10Vahtacen	playable	Ruin puzzle and relic	outcome	MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret	Helmet removed, Fame 13 and 100 cold	Alternate spell and trap handling	D6
@@ -237,7 +237,7 @@ content:oblivion.esm:036300	MG11NecroMoon	playable	Investigate black soul gems	o
 content:oblivion.esm:036332	TG05Misdirection	playable	Staff burglary and Lex withdrawal	outcome	THIEVES-GUILD-PLAYTHROUGH.md#misdirection-and-ontus-vanins-chest	Staff planted and 300 gold	Detection and witness outcomes	D6
 content:oblivion.esm:036333	TG06Atonement	playable	Rescue Amusei and recover book	outcome	THIEVES-GUILD-PLAYTHROUGH.md#lost-histories-and-the-handoff-to-taking-care-of-lex	Escaped, bounty reversed and 400 gold	Undetected exit and blood price	D6
 content:oblivion.esm:036334	TG07Lex	playable	Forge Lex reassignment	outcome	THIEVES-GUILD-PLAYTHROUGH.md#taking-care-of-lex-and-the-shadowfoot-promotion	Reassigned, 1000 gold and Shadowfoot	Alternative approaches and witness consequences	D6
-content:oblivion.esm:036335	TG08Blind	playable	Sevilla's Stone theft	outcome	THIEVES-GUILD-PLAYTHROUGH.md#turning-a-blind-eye-and-the-monks-detection	Stone delivered, 500 and next assignment	Monk casualties and penalty	D6
+content:oblivion.esm:036335	TG08Blind	playable	Savilla’s Stone theft	outcome	THIEVES-GUILD-PLAYTHROUGH.md#turning-a-blind-eye-and-the-monks-detection	Stone delivered, 500 and next assignment	Monk casualties and penalty	D6
 content:oblivion.esm:036336	TG09Arrow	playable	Fathis tower burglary	outcome	THIEVES-GUILD-PLAYTHROUGH.md#turning-a-blind-eye-and-the-monks-detection	Fathis alive, arrowhead delivered and Master Thief	Killing Fathis and guild implications	D6
 content:oblivion.esm:036337	TG10Boots	playable	Springheel tomb and boots	outcome	THIEVES-GUILD-PLAYTHROUGH.md#boots-of-springheel-jak-and-the-imbel-burglary	Boots delivered for 500 and two Infamy	Alternate Imbel encounter and keeping boots	D6
 content:oblivion.esm:036338	TG11Heist	playable	Scroll heist and guild takeover	outcome	THIEVES-GUILD-PLAYTHROUGH.md#guildmasters-rewards	Boots consumed, guildmaster 160, Gray Cowl and bounty checks	Save boots, failed branches and 200	D6
@@ -260,9 +260,9 @@ content:oblivion.esm:03be84	SENQDWilderness	helper	Isles wilderness dialogue scr
 content:oblivion.esm:03c168	TrainingMarksman	playable	Alawen master training	unknown			Normal Elven bow gate, training and trainer death 200	D1
 content:oblivion.esm:03d7b0	ArenaICGrandChampion	helper	Champion fight controller with stage 10 no journal	unknown			Recurring opponent choices, payout and reset	B4
 content:oblivion.esm:03e8ff	GenericDremora	helper	Dremora dialogue pool, 36 INFO no stages	unknown			Hostility and disguise conditions	F1
-content:oblivion.esm:03e933	MS40	playable	Count's vampire cure	unknown			Ingredient and blood handoff, both doses, Countess and cure persistence	E7
+content:oblivion.esm:03e933	MS40	playable	Count's vampire cure	observed	M19-UI-EVIDENCE.md#scripted-drinks-quest-pickups-and-the-vampire-cure	Cure item only, staged use at 25 and 50 Vampirism, both cleared, no quest route	Ingredient and blood handoff, both doses, Countess and cure persistence	E7
 content:oblivion.esm:03fd3f	TGDirections	playable	Five optional journal directions to fences	unknown			All five referrals against rank and active markers	D6
-content:oblivion.esm:042b9c	SE39	playable	Disrupt the ordered house	unknown			Help or betray Ahjazda's rival, 200/210/220 and reward	D4
+content:oblivion.esm:042b9c	SE39	playable	Disrupt the ordered house	progress	M19-UI-EVIDENCE.md#stolen-drinks-and-everything-in-its-place	Staged 50 and direct activations, fresh load and pickup 16 triggered 60, saved objective	Fellmoor entry, Ranaar-Jo, Kishashi and Cindanwe choices, 200/210/220 and reward	D4
 content:oblivion.esm:04340c	SE38	playable	Collect and exhibit oddities	unknown			Every unique item, duplicates, curator death and 190/200	D4
 content:oblivion.esm:044c44	SE35	playable	Deal with a thief	unknown			Pearls or kill Brithaur, payment	D4
 content:oblivion.esm:0452ea	SE37	playable	Collect animal specimens	unknown			Calm or kill specimens, collector survival and 200/210	D4
@@ -282,7 +282,7 @@ content:oblivion.esm:05daad	SEBed	helper	Isles rental pool, ten INFO no stages	u
 content:oblivion.esm:05e2b6	SE08FIN	helper	Fringe aftermath pool, 17 INFO and stage 0	unknown			Post-siege survivors	D4
 content:oblivion.esm:05e2b7	SE11FIN	helper	Symbols aftermath pool, ten INFO and no journal	unknown			Court dialogue after staff	D4
 content:oblivion.esm:060952	SENQDGeneric	helper	Generic Isles dialogue pool, 292 INFO no stages	unknown			Realm and rank variation	F1
-content:oblivion.esm:061c51	SE36	playable	Hirrus request	unknown			Refuse or arrange death, 200/210 and ring	D4
+content:oblivion.esm:061c51	SE36	playable	Hirrus request	observed	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#priory-of-the-nine	Background controller running with no stages, fixed guidance no longer points to Hirrus	Refuse or arrange death, 200/210 and ring, check SetPublic at 20	D4
 content:oblivion.esm:0622f8	MQInfoGeneral	helper	Priority main quest pool with 40 INFO no stages	unknown			Priority changes at crisis end	D6
 content:oblivion.esm:062345	NQDUpperClass	helper	Upper-class dialogue pool, 35 INFO no stages	unknown			Reaction by class	F1
 content:oblivion.esm:062baa	GenericBreton	helper	Breton response pool, 15 INFO no stages	unknown			Speaker filtering and voice	F1
@@ -315,13 +315,13 @@ content:oblivion.esm:07ec67	SE07Fin	helper	Post-accession dialogue pool, 28 INFO
 content:oblivion.esm:0807a4	SE39Fin	helper	Fellmoor follow-up pool, six INFO	unknown			Reaction to sabotage outcome	D4
 content:oblivion.esm:081dd5	SE46	playable	Split population conflict	unknown			Choose Manic or Demented residents, mixed kills and rewards	D4
 content:oblivion.esm:0844c6	NQDImperialCityNPC	helper	Imperial City actor responses, three INFO	unknown			Local greetings	F1
-content:oblivion.esm:08547f	HouseLeyawiin	playable	Leyawiin purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
-content:oblivion.esm:085480	HouseBravil	playable	Bravil purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
-content:oblivion.esm:085481	HouseBruma	playable	Bruma purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
-content:oblivion.esm:085482	HouseChorrol	playable	Chorrol purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
-content:oblivion.esm:085483	HouseCheydinhal	playable	Cheydinhal purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items	D2
-content:oblivion.esm:085484	HouseSkingrad	playable	Rosethorn purchase and furnishing script	unknown			Broker survival, upgrades, servant, cache and storage	D2
-content:oblivion.esm:085485	HouseImperialCity	playable	Waterfront shack purchase and furnishing script	unknown			Deed, upgrades and storage across resets	D2
+content:oblivion.esm:08547f	HouseLeyawiin	playable	Leyawiin purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items, check SetCellFullName at 10	D2
+content:oblivion.esm:085480	HouseBravil	playable	Bravil purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items, check SetCellFullName at 10	D2
+content:oblivion.esm:085481	HouseBruma	playable	Bruma purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items, check SetCellFullName at 10	D2
+content:oblivion.esm:085482	HouseChorrol	playable	Chorrol purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items, check SetCellFullName at 10	D2
+content:oblivion.esm:085483	HouseCheydinhal	playable	Cheydinhal purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items, check SetCellFullName at 10	D2
+content:oblivion.esm:085484	HouseSkingrad	playable	Rosethorn purchase and furnishing script	unknown			Broker survival, upgrades, servant, cache and storage, check SetCellFullName at 10	D2
+content:oblivion.esm:085485	HouseImperialCity	playable	Waterfront shack purchase and furnishing script	unknown			Deed, upgrades and storage across resets, check SetCellFullName at 10	D2
 content:oblivion.esm:08596c	MS91	playable	Mazoga revenge expedition	unknown			Weebam-Na, party order, Mazoga survival and 100/200/210	D1
 content:oblivion.esm:08596d	MS92	playable	White Stallion knighthood	unknown			Black Brugo, Mazoga death, lodge access and black bows 100/105/110	D1
 content:oblivion.esm:0860be	MS91FIN	helper	Mazoga follow-up pool with four INFO no stages	unknown			Death versus knighthood	D1
@@ -349,7 +349,7 @@ content:oblivion.esm:0bf022	TG08BloodPrice	playable	Blind Eye penalty journal	un
 content:oblivion.esm:0bf023	TG09BloodPrice	playable	Arrow penalty journal	unknown			Fathis and other victims, fine and recovery	D3
 content:oblivion.esm:0bf024	TG03BloodPrice	playable	Elven Maiden penalty journal	unknown			Kill, pay or defer and resume	D3
 content:oblivion.esm:0bf025	TG10BloodPrice	playable	Boots penalty journal	unknown			Target exemptions, payment and recovery	D3
-content:oblivion.esm:0c452e	MS13Alt	helper	Alternate knights script with 17 INFO no stages	unknown			Knight outcomes outside main gate route	D1
+content:oblivion.esm:0c452e	MS13Alt	helper	Alternate knights script with 17 INFO no stages	observed	DRAGONFIRES-HANDOFF.md#the-cheydinhal-survivors	DragonfiresRelit setup retired three guards, survivor rumor overrides and PostMQSetup persisted cold	Knight outcomes outside main gate route	D1
 content:oblivion.esm:0c47c0	Tutorials	helper	Script-only tutorial controller	unknown			Isolate individual notices and once-only triggers	G7
 content:oblivion.esm:0cbd06	TGGrayCowlBlocker	helper	Cowl dialogue pool with 11 INFO no stages	unknown			Greeting blocks under alternate identity	D6
 content:oblivion.esm:0cd300	lyndacarter	internal	Explicit promotional dialogue pool, one INFO no stages	unknown			Confirm no reachable topic	D7
@@ -363,7 +363,7 @@ content:oblivion.esm:185fe9	SQ04	playable	Recover enchanted stones	unknown			Ret
 content:oblivion.esm:185fea	SQ05	playable	Gravefinder contract	unknown			Kill necromancer and collect pay	D1
 content:oblivion.esm:185feb	SQ06	playable	Bear hunt	unknown			Kills, pelts, payment and giver death 200	D1
 content:oblivion.esm:185fec	SQ07	playable	Deserted farm mystery	unknown			Clue order, creature and hidden conclusion	D1
-content:oblivion.esm:185fed	SQ08	playable	Nerussa wine collection	unknown			Shadowbanish hand-in and repeat payments	D1
+content:oblivion.esm:185fed	SQ08	playable	Nerussa wine collection	progress	M19-UI-EVIDENCE.md#scripted-drinks-quest-pickups-and-the-vampire-cure	Direct placement, Fort Irony chest pair triggered 10, remaining bottle and journal after reload	Ordinary collection, Shadowbanish hand-in and repeat payments	D1
 content:oblivion.esm:185fee	SQ09	playable	Rumare fishing	unknown			Twelve specific scales, ring, savings and 100/110/200	D1
 content:oblivion.esm:185fef	SQ10	playable	Rockshatter recovery	unknown			Return mace or lose Maeva, 100/200	D1
 content:oblivion.esm:18b11c	ImperialLegionDialogue	helper	Legion pool with 78 INFO no stages	unknown			Guard enforcement and rank reactions	F3

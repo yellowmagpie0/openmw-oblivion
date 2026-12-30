@@ -203,3 +203,29 @@ response-bearing INFO have a full direct subject candidate, 58 gaps,
 passed. All ten A4 audits complete, reducing the unmeasured family count
 to zero. No new play. Stop here. Next A5-01, review base quest results
 and evidence links before the combined add-on check.
+
+## A5 • reconciliation
+
+Each row or section closes its own offline instance. Compare with A2, A3 or
+A4 as indicated. Checkpoint owners in the TSVs refer to the plan. A smaller
+unknown count reflects better attribution unless there is new execution evidence.
+
+### A5-01 · master quests
+
+Passed from `3e52532642`, `a5-01`. Compared every structural and category
+field to A2-20. All 390 identical, no orphans. Result links rose 138 → 146.
+252 playable now have 126 outcomes, seven progress, four related and 115
+unknown. Of the other 138, two outcomes and seven observations. Still four
+unresolved classifications, MS17 and its FIN, SleepingTalk and NQDKvatch.
+D7/F1 own their reachability. Nine internal records retained for review.
+
+Recovered the Aleswell ending, Fort Irony and staged Fellmoor progress,
+Watchman, vampire cure item, Hirrus guidance, Brotherhood startup and
+MS13Alt. Corrected the Sands theft through reward, Savilla and Rosentia.
+Staged and background checks remain separate. M19's diagnostic MG05A is
+still open. The MS04 parser example alone does not establish a route.
+Added high-risk house, shrine and side quest call sites to the route gaps.
+D1 has the most playable entries without outcomes (62), D4 has 18.
+33 tests passed including owners and Markdown anchors. Stop here. Next
+A5-02, reconcile A3 against this review and M2, including add-ons without
+a QUST.
