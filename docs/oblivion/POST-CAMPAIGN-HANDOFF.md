@@ -4,14 +4,13 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**B1 passed. B2, first promotion next.** [First bout](ARENA-PLAYTHROUGH.md#first-bout)
-closed entry, legal heavy equipment, gates, win, payment and cold access at
-normal difficulty. Fixed area restoration from activators in `0fec75e242`.
-ArenaDialogue moved from unknown to progress. Three helper records gained
-evidence. One of 21 regular bouts won, no promotions yet.
+**B1 and B2 through [Brawler](ARENA-PLAYTHROUGH.md#brawler) passed.**
+Normal difficulty, 3 of 21 bouts and 3 of 26 opponents, 1 of 7 promotions.
+Fixed activator restoration (`0fec75e242`) and scripted Lock on open doors
+(`91c81be56c`). Keep disqualification, light raiment and the combined
+Thieves Den override separate. Held attack timing remains open under E1.
 
-The first second-bout crossing failed on `b104/Second`. After the
-[gate fix](ARENA-PLAYTHROUGH.md#locking-the-gates) continue from `b106/Second` under `/mnt/work/openmw/b-01b1e0a2d8`.
-Play 18ae6a then 18ae6b, verify rewards, rank and next access after restart.
-Keep disqualification, the light branch and the combined Thieves Den
-override separate.
+Next B2 to Bloodletter from `b109/Fourth` under
+`/mnt/work/openmw/b-01b1e0a2d8`. Opponents 18ae66, 18ae68 + 18ae69,
+18ae67. Verify both deaths in the group, payouts, promotion and fresh
+next eligibility.

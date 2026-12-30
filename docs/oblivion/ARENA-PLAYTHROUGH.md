@@ -89,3 +89,30 @@ same rank, one kill, gear, fame and 55 gold. Booking 00c0e6 now opened
 127670. Walked through it and used 127671. The announcer ran again,
 both match gates opened and 18ae6a started combat. This checks the live
 and unloaded script Lock paths without changing the authored default.
+
+## Brawler
+
+Normal difficulty throughout. `b106` lost to 18ae6a after 18 dagger
+hits and a focus timeout. A copy of its `Second` in `b107` took an
+iron claymore (0ad460) from the Bloodworks, dropped the spare bow and
+club and equipped the sword at 289/290 encumbrance. No bounty. The game
+session ended with signal 15 on the next ramp approach, with no reported
+engine fault. `b108` resumed `Armed` (`7c67936d5df1`) and used longer
+range and held attacks with the claymore.
+
+- 18ae6a died with the player as killer. `Won2` recorded 53.92 health and
+  two kills. After the Basin, 01dc4d gave 50 gold and one fame.
+  `Paid2` recorded 105 gold, 20 fame, 126 health, all three gates shut
+  and the temporary faction cleared.
+- Booking 00c167 opened the gates again in the same process. Archer
+  18ae6b fired ten arrows before dying to the player. `Won3` had 81.96
+  health and three kills. After another wash, 01dc4c promoted the player
+  and paid 100. `Paid3` had 205 gold and 21 fame with no bounty.
+- Track one possible combat issue under E1. Six held claymore attacks
+  against 18ae6a selected six standard swings and six power attacks.
+  The two separate hits at 21:11:35 and 21:11:36 in `b108/process.log`
+  provide a timing case. The expected behavior of held input is open.
+
+`b109/Cold` from `b108/Paid3` retained rank 1, 205 gold, 21 fame,
+the three kills, condition and equipped gear. 01c284 moved 18ae66
+to 091b7d for the next match (`Fourth`). First promotion passed.
