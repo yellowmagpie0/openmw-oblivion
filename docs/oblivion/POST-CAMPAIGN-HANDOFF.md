@@ -93,6 +93,7 @@ now have stock and receipt support in e9121c0bfb and
 
 **C1 [Frostcrag](FROSTCRAG.md#inheritance)** passed.
 [Ownership](FROSTCRAG.md#taking-possession) persisted
-through 40. Exit opened the wall. Keep `c025/Memoirs`
-for Take. Check the timer through reload, then upgrades
-from `c030/Trade` after Calindil arrives.
+through 40. Exit and [Take](FROSTCRAG.md#taking-the-book) opened the wall,
+including a cold timer after 783a8e25b4. Three harvests
+persisted, repeat empty. Check shop and upgrade persistence
+from `c037/Shop`. Aurelinwae is outside during her shift.

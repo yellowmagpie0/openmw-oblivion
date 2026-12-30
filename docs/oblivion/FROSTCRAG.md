@@ -72,3 +72,36 @@ at 00efb6. Refused for lack of three Fire Salts.
 See `summon.png`, `without.png` and `process.log`
 at 11:09:08–12. No positive summon or enchantment
 claim.
+
+### Taking the book
+
+783a8e25b4 transfers placed singleton BOOK scripts with
+GameMode or MenuMode to the inventory item, including
+existing locals and OnLoad state. No OnAdd required.
+`book-frames-02/verification.json` passed 55 engine tests.
+Earlier saves that already lost the link cannot safely
+associate a deleted source with an unowned copy.
+
+c032, runtime 0defcf5692a4, same starting Memoirs as the
+control. Take at 11:21:58. Taken 52bd48e8c312 retains the
+parent, init one and 2.192 seconds on inventory owner
+24 hex (`timer.log`, `early.log`). Wall played at 11:22:24.
+Chain f5080f8e5180, Rooms e9d85dfa21f1 via 00efc8.
+
+Fresh c034 from Taken, relink 3c18c21619fb. Timer finished,
+wall played at 11:24:35. Walked through, used 00efc8 again.
+Garden 314e4e1bf2e3. Compare `c032/chain.log` with
+`c034/reload.log`. All eight activators ran. Owner 24,
+init two, nextTrap one. No second book or activation.
+
+### Garden
+
+C2 c034. Found 137 plant placements across 33 types in
+the installed living quarters (`dlc/garden.log`). Harvested
+00f049, 00f014, 00f01d in that order for one each of
+08446b, 08529e, 03369d. Harvest b4083d63f3c4 to fresh
+c035/Retained 0ffe2ec768cc. Tried 00f01d again, empty at
+11:27:35. Picked 763535f3fa8b. No duplicate. Compare
+`produce.log` in each. Regrowth and other seasons untested.
+
+All seven manual saves across c032, c034 and c035 matched live.
