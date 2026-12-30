@@ -103,5 +103,5 @@ persisted, repeat empty. [Bedroom and lab](FROSTCRAG.md#merchant-purchases)
 persisted, 2/5. [Lab](FROSTCRAG.md#using-the-lab) bonus correctly
 reversible through a cold save. [Enchanting](FROSTCRAG.md#magetallow-candles)
 opened across reload. [C3 shop](FROSTCRAG.md#combined-shop) matched.
-Check spellmaking from `c042/Altars`, then library, vault,
-summons and final reward.
+[Spellmaking](FROSTCRAG.md#spellmaking-instead) also reopened.
+Check library and vault. Summons, both sets and final reward open.

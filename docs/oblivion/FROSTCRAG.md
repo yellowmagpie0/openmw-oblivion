@@ -194,3 +194,17 @@ See `c044/owner.log`, `stock.png`, `firstprice.png`,
 All five manual saves matched live, including two later
 outdoor checks. 01d5b5 killed the player at Chestnut
 Handy after Road. Keep Kept for the shop.
+
+### Spellmaking instead
+
+C2 c048 from Altars. Ready 76e893d7ba61 retained
+000d44 and owner 24. Activated 00ee2e at 11:50:24.
+Powered 0d574bcd46bb, no set or owner left, 00ee2e
+off and 00efb2 on. 00ee2f still unpowered.
+Opened 00efb2 at 11:50:36. Cold c049/Active
+8a4f05aac208 opened the spellmaking menu again
+at 11:52:23. Compare `c048/candles.log`,
+`service.png`, `c049/active.log` and `menu.png`.
+All three saves matched live. Both powered services
+are verified on separate branches. Neither reaches
+the two-purchase counter.
