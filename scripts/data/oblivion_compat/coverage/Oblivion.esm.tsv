@@ -39,7 +39,7 @@ content:oblivion.esm:0146a5	DAHircine	playable	Unicorn hunt	unknown			Horn turn-
 content:oblivion.esm:0146a6	DAMalacath	playable	Release enslaved ogres	unknown			Rescue versus losses, 100 and 200 and Volendrung, check GetPCIsRace on statue	B5
 content:oblivion.esm:0146a7	DAMephala	playable	Bleaker's Way feud	unknown			Framing, discovery and failures, 100/105/110/115 and Ebony Blade, check GetCrimeKnown on both families	B5
 content:oblivion.esm:0146a8	DAMeridia	playable	Shrine necromancer hunt	unknown			Offering alternatives, all targets and ring	B5
-content:oblivion.esm:0146a9	DANamira	playable	Shrine and Forgotten	outcome	DAEDRIC-SHRINES.md#namira	Refused at Personality 45, accepted at 5. Ally killed a shrouded priest. Player killed a Forgotten, failed at 110, no reward after reload	All four allied kills and ring at 100, player kills priest at 105	B5
+content:oblivion.esm:0146a9	DANamira	playable	Shrine and Forgotten	outcome	DAEDRIC-SHRINES.md#namira	Refused at Personality 45, accepted at 5. Four allied kills and ring at 100. No reward for player killing a priest at 105 or a Forgotten at 110	Ring displays both effects. Verify physical and spell reflection on contact	E3
 content:oblivion.esm:0146aa	DANocturnal	playable	Eye recovery	unknown			Eavesdrop or find directly, Skeleton Key ownership	B5
 content:oblivion.esm:0146ab	DAPeryite	playable	Recover lost souls	unknown			Portal return with all souls and Spell Breaker	B5
 content:oblivion.esm:0146ac	DASanguine	playable	Dinner disruption	unknown			Spell audience, arrest or escape, returned items and 100/105, check SetShowQuestItems and clothing checks	B5

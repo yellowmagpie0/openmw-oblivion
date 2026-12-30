@@ -157,3 +157,61 @@ resolved FormId with the VM's existing destination limits
 only subsequent reads in the installed quest are comments.
 Priest identity comes from IsSpellTarget on the individual
 references. Ref-typed members still use stable keys.
+
+### Four allied kills
+
+From b192/Priest in `shroud-03`, used the narrow passages as
+cover, restored magicka between casts and let the Forgotten
+fight. In b195, four direct hits changed all four torches and
+the scripts issued 12 StartCombat calls. No OBSV diagnostics.
+
+| Priest | Hit save | Killer |
+| --- | --- | --- |
+| 01ceb7 | Fourth | 01ceb6 |
+| 01cea0 | First | 05dc9a |
+| 01ceae | Second | 05dc9e |
+| 01ceb2 | Third | 01ceb4 |
+
+Priests killed 05dc9b and 05dca3 without triggering player
+failure. `Objective` 12d3064b01c0 at 40 has the four flags and
+four deaths. See `b195/{process,objective,requirements}.log`.
+Opened gate 04d121, operated button 04d12f and crossed plate
+04d149 to pass walls 04d147 and 04d148. Escaped the undead
+with Heal Minor Wounds. `Return` 4860646897de outside Anga.
+
+The first trip back failed. Travel refused, then a road bandit
+killed the player. Reloaded Return in b196. Engaged exterior
+0a7030 on the slope, won using Flare and claymore, and could
+travel normally despite leaving two undead in the ruin. Used
+Space facing 01e70b at (47085,141146,22284). Two speeches,
+stage 100 and reward journal (`b196/success.png`). Hjolfrodi
+lost essential status, Shroud removed, one Ring of Namira.
+Both the artifact statistic and Mora local 12 went from one
+to two. See `b196/ending.log`.
+
+Equipped through F2. Ring e6233c0542a3 → Worn f959c2eeb690
+(slot mask 64). F3 Active Effects showed Reflect Damage 12
+and Reflect Spell 10 (`reflections.png`). These are equipment
+effects. Saved raw AV 59 and 53 stayed zero. E3 needs a
+contact test. In particular, the REDG mapping exists but
+no ReflectDamage consumer was evident in TES4 melee.
+
+### Killing a priest
+
+Separate b197 from Priest, Flare and claymore against 01ceb7
+instead of Shroud. Player credited. Stage 105, failure text
+(`failure105.png`), Hjolfrodi no longer essential, no spell
+or reward. The journal blocked the observer's idle request
+until Continue. Quit after PriestKill 9b0bf7af1463. Fresh
+b198/Failure105 70997fb59052 confirmed one death and no
+increment in either counter (`b198/check.log`, `absent.png`).
+All 14 named saves across b195–198 matched live snapshots.
+
+### Namira review
+
+Fresh from Worn, `b199/Reward` f5aa820bf8d8 confirmed stage
+100, four killers, ring worn, both counters at two, Shroud
+absent and both displayed effects. See `b199/initial.review`,
+`check.log` and `ringcheck.png`. B5 now has all three Namira
+endings, up from one. Two of 15 shrines have a demonstrated
+reward. Next check the offerings for Sheogorath.
