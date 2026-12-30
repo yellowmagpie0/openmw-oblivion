@@ -88,7 +88,8 @@ stage 20 and three flags persisted. [Varus](ORRERY.md#varus-camp) passed
 after 971aab1c34. Keep `c023/Bend` for MS94.
 [Bodean](ORRERY.md#bodean-camp) passed. All five parts at
 stage 30. [Repair](ORRERY.md#repair-and-activation) and activation
-passed through 110. Next check powers from `c033/Active`.
+passed through 110. [Power swap](ORRERY.md#changing-powers) passed
+after reload. Next compare turn-in with all plugins from `c031/TurnIn`.
 [Furnishing purchases](MERCHANT-UPGRADES.md)
 now have stock and receipt support in e9121c0bfb and
 981bed2fdf.

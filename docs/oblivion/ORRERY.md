@@ -208,3 +208,28 @@ animation, Active ae33d687de2c (`title.png`). The other
 script instance 11d292 is below the floor. Quest completion
 is a journal flag, distinct from stopping the running script.
 All three c031 saves matched live.
+
+## Changing powers
+
+C2 c033. Space again on 121791 at 11:26:40, day 80
+phase two. Received Secunda's Will 11dc62 (`power.png`,
+Moon bd7035edf1d6). Selected in Greater Powers and cast
+with C at 11:27:18. Will f0fab026c099, +20 Willpower
+and −20 Intelligence (`release.log`). All seven c033
+manual saves matched live. The wrapper exited 143 on quit
+after saving, so cold verification follows.
+
+Fresh c036/Lunar 648b5a6f9b9b retained both effects and
+40 current magicka. Waited 24 h. Next f09bb5bfa37a,
+both modifiers cleared and magicka 80. Day 81, phase
+three. Space, Yes on swap. Swap fcdf864ff38d. Exactly
+one of eight power overrides true, now 11dc64. Selected
+Secunda's Opportunity and cast. Luck 51de42d13bc8,
+Luck +20 and Personality −25 (previously −5).
+
+Fresh c038/Retained d00ecd8bb4cc. Same phase, console
+refused repeat at 11:33:29. Same 36501164c5e0 kept
+the spell and modifiers. Compare both `phase.log` files,
+`c036/new.log`, `powers.png` and `c038/same.png`.
+All six manual saves across c036 and c038 matched live.
+Six other phases and declining the swap remain untested.
