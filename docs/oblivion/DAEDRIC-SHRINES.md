@@ -960,3 +960,14 @@ Cold b241 from Offering. Retained 353b0a930bc3
 showed the same item, gold, empty chest and ownership.
 Ogier still opened barter with his other stock and no
 second bottle. See `persist.log` and `outOfStock.png`.
+
+### Sanguine's eligibility
+
+b242 used b240 Offering, the bought bottle, an ordinary
+road approach from Skingrad and activation of statue
+01c133. Keep Shrine d94994ea1847 before activation.
+At level six, the statue asked for a more powerful
+champion. After dismissing the prompt, Ineligible
+677342847599 still held one bottle, 175 gold and had
+no Sanguine quest state. See b242/denied.png,
+b242.review and shrine_level.py under the evidence root.

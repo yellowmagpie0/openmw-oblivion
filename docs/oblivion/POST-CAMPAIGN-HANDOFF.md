@@ -79,7 +79,9 @@ bought and cold-verified after fixing authored
 secondary vendor stock. Keep `b240/Offering`.
 `b239/TempleOffering` is the earned alternative
 with two more major increases, one bottle and all
-301 gold. Level eight remains open.
+301 gold. [Sanguine refused level six](DAEDRIC-SHRINES.md#sanguines-eligibility).
+Keep b242/Shrine before activation and b242/Ineligible
+after dismissal. Level eight remains open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
