@@ -564,6 +564,38 @@ without a skip callback. Keep it separate from the cycle and rejections.
   a sound. Check 0545bd (Gatekeeper bones) for alternative triggers before
   treating any named default as a failed interaction.
 
+### Placement review
+
+`a5-10c-activation` retains A4's placement counts and adds an exterior
+`reference_grid` from the authored position, in TES4 cells of 4,096 units.
+The containing cell can be the world's persistent group. Keep its key.
+In `phases.cpp` the support check precedes the random roll and the saved
+empty-choice marker. The 1,244 failed checks bypass both. The 343
+overlapping A5-09 contacts are a subset, not extra spawn rejections.
+
+* The 258 script-risk references have 163 OnLoad, 100 GameMode, 26
+  OnHit, 12 OnAdd, four MenuMode and three OnActivate associations
+  (overlapping). B5, check Malacath 026b5b at −50,2 and Sanguine's chests
+  0b123c in Leyawiin Castle and 01c13a at −21,9. By contrast, script
+  06b6a5 has no direct attachment in the base inventory. The placed
+  Apprentice stone 18a024 uses 0c9f23. Keep E6 open. The named Gatekeeper
+  bones have a [successful Jayred route](SHIVERING-ISLES-PLAYTHROUGH.md#the-gatekeepers-weaknesses).
+  No player OnActivate requirement established there.
+* `a5-10c-script/missing-calls.tsv` and the placement results now share
+  [site assignments](../../scripts/data/oblivion_compat/coverage/command-sites.tsv)
+  when an operation spans several routes. All 26 placed ResetHealth
+  risks are Arena OnHit scripts. The Molag Bal call is a quest script.
+  The eight placed SetItemValue risks are house furnishings. C2 remains
+  responsible for the separately acquired add-on receipts.
+* `stock.tsv` covers 954 container bases with 10,434 CNTO entries,
+  including 2,881 links to item lists. 677 such bases account for
+  17,907 placements. 1,482 LVLI have 17,078 entries including 3,668
+  nested links. No cycles or unsupported leaf types found. The LVLI
+  reader defaults 93 short entries to one item. 04bf16 has no entries.
+  This checks structure only. F4, open FallenRockCave chest 053b47,
+  verify the actual draw and persistence. F5, revisit after the reset
+  interval and compare with safe storage.
+
 ## UI states
 
 ```sh

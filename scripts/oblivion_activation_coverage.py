@@ -7,11 +7,11 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import struct
 
-from oblivion_coverage import ROOT, owner_for, reader, string
+from oblivion_coverage import MANIFEST, ROOT, owner_for, reader, string
 from oblivion_event_coverage import entries
-from oblivion_features import Official, report
+from oblivion_features import Official, report, reviews
 from oblivion_magic_coverage import PROBE, read_probe
-from oblivion_script_coverage import HOST, LOCK, compile_corpus, current, handlers
+from oblivion_script_coverage import HOST, LOCK, SITES, compile_corpus, current, handlers, site_owners
 
 GAME = ROOT / 'games/oblivion'
 CLASSES = GAME / 'classes/classes.cpp'
@@ -61,15 +61,21 @@ def variant(tag, fields, events):
 
 def object_scripts(corpus, overrides):
     dispatch = handlers(HOST.read_text())[0]
+    commands = reviews('commands')
+    owners = site_owners(corpus, overrides, dispatch)
     scripts = {}
     for unit in corpus['units']:
         if unit['context'] != 'object' or not current(unit, overrides):
             continue
         events = {e for e, _, _ in entries(unit)}
-        missing = {call['name'] for call in unit['static_calls'] if call['name'] not in dispatch}
+        missing = [c for c in unit['static_calls'] if c['name'] not in dispatch]
+        names = {c['name'] for c in missing}
+        sites = {c['event'].lower() for c in missing}
+        routes = {owners.get(unit['owner'], commands[name]['next']) for name in names}
         if unit['owner'] in scripts:
             raise ValueError('duplicate object script')
-        scripts[unit['owner']] = (events, ' '.join(sorted(missing)) or '-')
+        scripts[unit['owner']] = (events, ' '.join(sorted(names)) or '-', ' '.join(sorted(sites)) or '-',
+                                  ' '.join(sorted(routes)) or '-')
     return scripts
 
 
@@ -77,6 +83,14 @@ def describe_cell(fields):
     coords = reader._first(fields, 'XCLC')
     grid = ','.join(map(str, struct.unpack_from('<ii', coords['payload']))) if coords else ''
     return ' '.join(filter(None, [string(fields, 'EDID'), grid])) or '-'
+
+
+def reference_grid(fields):
+    # Persistent exterior references can be stored in the world's 0,0 cell.
+    position = reader._first(fields, 'DATA')
+    if not position:
+        return '-'
+    return ','.join(str(int(v // 4096)) for v in struct.unpack_from('<ff', position['payload']))
 
 
 def rejected_levels(mask):
@@ -118,17 +132,18 @@ def bases_and_cells(official, scripts, probe):
     base_tags = set(TAKE) | set(DIRECT) | SCENE | {'LVLC'}
     for tag, key, plugin, _, fields in official.records(base_tags | {'CELL'}):
         if tag == 'CELL':
-            cells[key] = describe_cell(fields)
+            cells[key] = describe_cell(fields), bool(reader._first(fields, 'XCLC'))
             continue
         attached = reader._first(fields, 'SCRI')
         sid = reader._stable_key(plugin, reader._u32(attached['payload'], 0),
                                  official.masters[plugin]) if attached else 'null'
-        events, missing = scripts.get(sid, (set(), '-'))
+        events, missing, sites, routes = scripts.get(sid, (set(), '-', '-', '-'))
         variant_name = variant(tag, fields, events)
         row = dict(key=key, plugin=plugin, editor=string(fields, 'EDID'), type=tag, variant=variant_name,
                    named=bool(string(fields, 'FULL')), script=sid, indexed=sid in scripts,
                    activate='onactivate' in events, reset='onreset' in events,
                    trigger=any(e.startswith('ontrigger') for e in events), missing_commands=missing,
+                   missing_events=sites, command_next=routes,
                    level_mask='-', unsupported_levels='-', nested='-', template='null', multiple=0,
                    limits='-', discarded=0, placed=0, disabled=0,
                    parent=0, locks=0, owned=0, teleport=0, example='-', cell='-', location='-')
@@ -172,16 +187,20 @@ def placements(official, bases, cells):
         row['locks'] += 'XLOC' in kinds
         row['owned'] += 'XOWN' in kinds
         row['teleport'] += 'XTEL' in kinds
-        if row['example'] == '-' or (row['placed'] - row['disabled'] == 1 and not disabled):
-            row.update(example=key, cell=location, location=cells[location])
         if location not in cells:
             raise ValueError(f'{key}: unresolved cell {location}')
+        label, exterior = cells[location]
+        if row['example'] == '-' or (row['placed'] - row['disabled'] == 1 and not disabled):
+            row.update(example=key, cell=location, location=label)
         if row['type'] in ENCOUNTERS or row['script'] != 'null' or 'XMRK' in kinds:
             contexts[location] += 1
-            visits.append(dict(key=key, plugin=plugin, cell=location, location=cells[location], base=base,
+            visits.append(dict(key=key, plugin=plugin, cell=location, location=label, base=base,
+                               reference_grid=reference_grid(fields) if exterior else '-',
                                type=row['type'], variant=row['variant'], editor=row['editor'],
                                disabled=disabled, parent=parent, lock='XLOC' in kinds, map_marker='XMRK' in kinds,
-                               level_modifier='XLCM' in kinds, script=row['script'], limits=row['limits'], next='F8'))
+                               level_modifier='XLCM' in kinds, script=row['script'], limits=row['limits'],
+                               missing_commands=row['missing_commands'], missing_events=row['missing_events'],
+                               next=row['command_next'] if row['command_next'] != '-' else 'F8'))
     return visits, counts, len(contexts)
 
 
@@ -195,6 +214,43 @@ def totals(rows):
                 example=sample['example'], base=sample['key'], editor=sample['editor'], cell=sample['cell'])
 
 
+def stock_sources(official, bases):
+    """Structural check for opening containers, before any level, draw, count or reset decisions."""
+    stock = {}
+    for tag, key, plugin, _, fields in official.records({'CONT', 'LVLI'}):
+        offset = 0 if tag == 'CONT' else 4
+        entries = [f['payload'] for f in reader._all(fields, 'CNTO' if tag == 'CONT' else 'LVLO')]
+        links = [reader._stable_key(plugin, reader._u32(data, offset), official.masters[plugin]) for data in entries]
+        stock[key] = dict(key=key, plugin=plugin, editor=string(fields, 'EDID'), type=tag,
+                          placed=bases[key]['placed'] if tag == 'CONT' else 0, entries=len(entries),
+                          short=sum(len(data) == 8 for data in entries) if tag == 'LVLI' else 0, links=links)
+    items = {k for k, r in bases.items() if r['type'] in TAKE or r['type'] == 'BOOK' or r['variant'] == 'carry'}
+    lists = {k for k, r in stock.items() if r['type'] == 'LVLI'}
+    for row in stock.values():
+        links = row['links']
+        row.update(list_links=sum(k in lists for k in links),
+                   unmatched=' '.join(sorted(set(links) - lists - items)) or '-', next='F4')
+        row['links'] = set(links) & lists
+    for row in stock.values():
+        seen, pending = set(), row['links'].copy()
+        while pending:
+            child = pending.pop()
+            seen.add(child)
+            pending.update(stock[child]['links'] - seen)
+        row['cycle'] = row['key'] in seen
+    for row in stock.values():
+        del row['links']
+    return list(stock.values())
+
+
+def stock_totals(rows):
+    return dict(records=len(rows), entries=sum(r['entries'] for r in rows),
+                placements=sum(r['placed'] for r in rows),
+                with_list=sum(r['placed'] for r in rows if r['list_links']),
+                list_links=sum(r['list_links'] for r in rows), short=sum(r['short'] for r in rows),
+                cycles=sum(r['cycle'] for r in rows), unmatched=sum(r['unmatched'] != '-' for r in rows))
+
+
 def run(data, esmtool, evidence, output):
     official = Official(data)
     corpus, overrides, metadata = compile_corpus(data, esmtool)
@@ -204,6 +260,9 @@ def run(data, esmtool, evidence, output):
     probe, provenance = read_probe(evidence, 'placement_inputs')
     bases, cells = bases_and_cells(official, scripts, probe)
     visits, counts, locations = placements(official, bases, cells)
+    stock = stock_sources(official, bases)
+    if sum(r['placed'] for r in stock) != sum(r['type'] == 'CONT' for r in visits):
+        raise ValueError('stock sources and container placements disagree')
     by_type, variants, unresolved, list_checks = defaultdict(list), defaultdict(list), [], Counter()
     for r in bases.values():
         by_type[r['type']].append(r)
@@ -234,14 +293,18 @@ def run(data, esmtool, evidence, output):
                     rejected_with_parent=sum(v['parent'] for v in rejected),
                     cells=len(cells), encounter_references=len(visits), encounter_cells=locations,
                     unresolved_scripts=unresolved, placed_bases=sum(r['placed_bases'] for r in rows),
-                    bases=len(bases), missing_command_placements=sum(r['script_risk'] for r in rows))
+                    bases=len(bases), missing_command_placements=sum(r['script_risk'] for r in rows),
+                    missing_events=Counter(e for v in visits for e in v['missing_events'].split() if e != '-'),
+                    stock={tag: stock_totals([r for r in stock if r['type'] == tag]) for tag in ('LVLI', 'CONT')})
     return report(output, 'activation', rows, metadata, sources=[
-        Path(__file__), PROBE, HOST, LOCK, CLASSES, INTERACTION, ROOT / 'scripts/oblivion_script_coverage.py',
+        Path(__file__), PROBE, HOST, LOCK, SITES, MANIFEST / 'commands.tsv', CLASSES, INTERACTION,
+        ROOT / 'scripts/oblivion_script_coverage.py', ROOT / 'components/misc/constants.hpp',
         ROOT / 'scripts/oblivion_event_coverage.py', ROOT / 'scripts/oblivion_magic_coverage.py',
         GAME / 'classes/esm4interactive.cpp', GAME / 'classes/esm4interactive.hpp', GAME / 'classes/esm4furniture.cpp',
         GAME / 'classes/oblivionlight.cpp', GAME / 'world/oblivionlevelled.cpp', GAME / 'world/phases.cpp',
-        ROOT / 'components/esm4/loadlvlc.cpp'],
-        tables={'bases': list(bases.values()), 'encounters': visits,
+        ROOT / 'components/esm4/loadlvlc.cpp', ROOT / 'components/esm4/loadlvli.cpp',
+        GAME / 'world/oblivionprofileservices.cpp'],
+        tables={'bases': list(bases.values()), 'encounters': visits, 'stock': stock,
                 'variants': [dict(type=t, variant=v, **totals(group)) for (t, v), group in sorted(variants.items())]})
 
 

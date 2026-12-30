@@ -17,7 +17,7 @@ getstartingpos getstartingangle	missing	P1	D4	unknown	-	Bruscus Dannus item rest
 getheadingangle	missing	P2	D1	unknown	-	Dar-Ma horse and Malada marker. A successful rescue does not exercise every horse branch.
 istalking	missing	P2	D5	unknown	-	Prophet and Erline scripts poll dialogue. Existing Knights completion limits inferred impact.
 getcurrentweatherpercent	missing	P2	D5	unknown	-	Knights wraith script polls weather blend.
-getisplayerbirthsign	missing	P2	E6	unknown	-	Apprentice doomstone activation.
+getisplayerbirthsign	missing	P3	E6	unknown	-	Script 06b6a5 lacks a direct base attachment. The placed Apprentice stone 18a024 uses 0c9f23. Check acquisition separately.
 sendtrespassalarm	missing	P2	F2	unknown	-	Bruma corpse inspection and an Isles test spell.
 setpublic	missing	P2	D4	unknown	-	SE36 stage result. Check alias semantics separately from SetCellPublicFlag.
 setactorrefraction	missing	P2	G4	unknown	-	Dive Rock creature visual.

@@ -271,6 +271,39 @@ class CreatureCoverage(unittest.TestCase):
 
 
 class ActivationCoverage(unittest.TestCase):
+    def test_stale_command_owner_rejected_after_implementation(self):
+        import tempfile
+        key = 'content:base.esm:000002'
+        unit = dict(owner=key, editor_id='Opponent', plugin='Base.esm', static_calls=[dict(name='resethealth')])
+        with tempfile.TemporaryDirectory() as temp:
+            table = Path(temp) / 'routes.tsv'
+            table.write_text(f'key\teditor\tnext\treason\n{key}\tOpponent\tB1\tforfeit\n')
+            self.assertEqual(scripts.site_owners(dict(units=[unit]), {}, {}, table), {key: 'B1'})
+            with self.assertRaisesRegex(ValueError, 'stale'):
+                scripts.site_owners(dict(units=[unit]), {}, {'resethealth'}, table)
+
+    def test_exterior_placement_uses_floor_for_negative_coordinates(self):
+        from oblivion_activation_coverage import reference_grid
+        import struct
+        self.assertEqual(reference_grid([dict(name='DATA', payload=struct.pack('<ff', -0.5, 8192))]), '-1,2')
+
+    def test_stock_keeps_short_item_entries_and_reports_wrong_leaf_types(self):
+        from oblivion_activation_coverage import stock_sources
+        from types import SimpleNamespace
+        root, child, light = ('content:base.esm:%06x' % i for i in range(1, 4))
+        records = [
+            ('CONT', root, 'base.esm', None, [dict(name='CNTO', payload=bytes([2]) + bytes(7))]),
+            ('LVLI', child, 'base.esm', None, [dict(name='LVLO', payload=bytes(4) + bytes([n]) + bytes(3))
+                                              for n in (2, 3)])]
+        official = SimpleNamespace(records=lambda tags: records, masters={'base.esm': []})
+        cont, item = stock_sources(official, {root: dict(type='CONT', placed=3, variant='respawn'),
+                                              light: dict(type='LIGH', variant='fixed')})
+        self.assertEqual(cont['list_links'], 1)
+        self.assertFalse(cont['cycle'])
+        self.assertTrue(item['cycle'])
+        self.assertEqual(item['unmatched'], light)
+        self.assertEqual(item['short'], 2)
+
     def test_defaults_and_marker_precedence(self):
         from oblivion_activation_coverage import variant
         self.assertEqual(variant('ACTI', [], {'ontrigger', 'onactivate'}), 'activate')

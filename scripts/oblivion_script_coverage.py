@@ -10,11 +10,12 @@ import re
 import subprocess
 import tempfile
 
-from oblivion_coverage import MANIFEST, ROOT, compat, scan_plugin
+from oblivion_coverage import MANIFEST, ROOT, compat, read_table, scan_plugin
 from oblivion_features import report, reviews
 
 HOST = ROOT / 'games/oblivion/scripts/oblivionscriptmanager.cpp'
 LOCK = MANIFEST.parent / 'm6_obscript_count_lock.json'
+SITES = MANIFEST / 'command-sites.tsv'
 
 
 def handlers(source):
@@ -37,6 +38,19 @@ def current(unit, overrides):
 
 def unit_site(unit):
     return unit['id'] + (' ' + unit['editor_id'] if unit['editor_id'] else '')
+
+
+def site_owners(corpus, overrides, dispatch, sites=SITES):
+    """Route shared missing commands by the owning record when consequences differ."""
+    missing = {(u['owner'], u['editor_id']) for u in corpus['units'] if current(u, overrides)
+               and any(c['name'] not in dispatch for c in u['static_calls'])}
+    result = {}
+    for row in read_table(sites):
+        key = row['key']
+        if key in result or (key, row['editor']) not in missing or not row['reason']:
+            raise ValueError(f'duplicate or stale missing command site {key}')
+        result[key] = row['next']
+    return result
 
 
 def command_rows(corpus, overrides, source):
@@ -156,8 +170,9 @@ def run(data, esmtool, output, campaigns=None):
         name = row['feature']
         if name in reviewed and (reviewed[name]['implementation'] == 'missing') != (row['implementation'] == 'missing'):
             raise ValueError(f'{name}: command review disagrees with host')
+    owners = site_owners(corpus, overrides, handlers(HOST.read_text())[0])
     for gap in missing:
-        gap['next'] = reviewed[gap['feature']]['next']
+        gap['next'] = owners.get(gap['site'].partition('@')[0], reviewed[gap['feature']]['next'])
     tables = {'missing-calls': missing}
     if campaigns:
         tables.update(command_traces(campaign_logs(campaigns), {r['feature'] for r in rows}))
@@ -170,7 +185,7 @@ def run(data, esmtool, output, campaigns=None):
                         deferred=Counter(r['feature'] for r in tables['deferred']))
         for row in rows:
             row['trace_labels'] = counts[row['feature']]
-    return report(output, 'commands', rows, metadata, sources=[Path(__file__), HOST, LOCK], tables=tables)
+    return report(output, 'commands', rows, metadata, sources=[Path(__file__), HOST, LOCK, SITES], tables=tables)
 
 
 if __name__ == '__main__':

@@ -335,3 +335,15 @@ direct and 3,722 possible leveled references including 343 with earlier
 spawn limits. E1/B5, test a Tidewater Cave troll. 42 Python checks and
 a duplicate generation of risk rows and traces passed. Stop here. Next
 A5-10, reconcile placement limits and activation paths.
+
+### A5-10 · placed encounters and activation
+
+Passed from `9224d19064`. `a5-10c-activation` matches all 61,295 A4-08
+encounter keys and original columns except 258 more specific owners.
+Three direct OnActivate risks, 1,244 spawn rejections unchanged. 24
+missing command sites rerouted in `a5-10c-script`. Four scenery/emitter
+types still lack activation evidence. F8, start at Fingerbowl Cave.
+Initial `a5-10` stock rows sampled before counting placements. Corrected
+the order and checked against all 18,488 container references. No
+unmatched stock types. 45 Python tests passed. Stop here. Next A5-11,
+reconcile UI states with the frozen pc68 evidence.
