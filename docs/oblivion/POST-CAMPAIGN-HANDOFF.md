@@ -32,6 +32,11 @@ follow, cold follow, wait and resume. Quest locals
 now trigger the same AI recheck as object locals.
 Keep `b237/StillHere` for the Wait regression and
 `b238/Stationary` for the next Fan branch.
+[Two Trolls](ARENA-PLAYTHROUGH.md#two-trolls-contact)
+exposed an unsupported mixed passive ability. The fix
+passed 138 engine cases and restored melee both ways in
+`b253`. Keep `b252/TwoTrollPit` for the open victory
+and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
 Four of 15 with outcomes. Azura and [Namira](DAEDRIC-SHRINES.md#namira),

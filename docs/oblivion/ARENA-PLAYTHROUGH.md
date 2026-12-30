@@ -970,4 +970,9 @@ passive actor-value slot. This admits ordinary creature melee
 with both effects present and also applies to the medium
 Tidewater Troll. The `arena-troll-regeneration-01` gate passed
 138 cases, including the paired-effect regression. Runtime SHA-256
-prefix 3e41da2eb51f. A fresh bout remains to be played.
+prefix 3e41da2eb51f. Fresh `b253` loaded the same pit
+save. On normal difficulty the player landed five melee
+hits, and the two Trolls landed 20 between them before
+killing the player. See `b253/process.log` and `b253/TrollGateOpen`.
+The character had 194 health and a worn iron claymore.
+The two-Troll victory and payment remain open.
