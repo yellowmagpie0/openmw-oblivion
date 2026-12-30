@@ -1,7 +1,7 @@
 features	implementation	priority	next	evidence	reference	note
 getpcisrace	missing	P1	B5	unknown	-	Malacath statue 01ec30 OnActivate checks Orc before proceeding. Boethia portal selects opponents.
 getcrimeknown	missing	P1	B5	unknown	-	Mephala village scripts check witnesses during GameMode. Distinguish from bounty.
-isactorusingatorch	branch	P1	B5	unknown	-	Check the live left-hand light versus inventory-only torches in Anga.
+isactorusingatorch	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#anga	Three torches, response only with one equipped. Combat confidence branch open.
 setshowquestitems	missing	P1	B5	unknown	-	Sanguine and MS05 dreamworld inventory visibility and restoration.
 resethealth	missing	P1	B5	unknown	-	Molag Bal after resurrection before combat cleanup. Arena 02a2b8 uses this on disqualification, not every hit.
 isactor	missing	P1	B6	unknown	-	Mora soul collection, Corruption and Sanguine Rose effects, Spell Tomes escape effect.
@@ -67,7 +67,8 @@ enablefasttravel getincell getinsamecell getinworldspace isindangerouswater isin
 forceflee getarmorrating getcombattarget getdeadcount getknockedstate getrestrained getshouldattack isincombat isessential scaonactor setcombatstyle setessential setghost setignorefriendlyhits setrestrained setunconscious stopcombat stopcombatalarmonactor	branch	P2	E1	unknown	-	Verify target, combat transitions and death or recovery in a reachable encounter.
 getdead resurrect startcombat	branch	P2	E1	observed	ARENA-PLAYTHROUGH.md#spectator-betting	Both spectator combatants fought, death registered and both were resurrected and disabled. Check other transitions.
 setlevel getiscreature	branch	P2	E2	unknown	-	Check actual creature and actor scaling in a matched encounter.
-createfullactorcopy hasmagiceffect isspelltarget	branch	P2	E3	unknown	-	Verify effect ownership, copied actor lifetime and expiry.
+isspelltarget	branch	P2	E3	campaign	DAEDRIC-SHRINES.md#anga	First shrouded priest reacted to his own timed script spell. Other origins open.
+createfullactorcopy hasmagiceffect	branch	P2	E3	unknown	-	Verify effect ownership, copied actor lifetime and expiry.
 showenchantment showspellmaking	branch	P2	E4	unknown	-	Check access, learned effects and persistence of the crafted result.
 forceav getactorvalue getav getbaseactorvalue getbaseav modactorvalue modav modpcskill setactorvalue setav	branch	P2	E5	unknown	-	Compare base and modified values through advancement and reload.
 getisplayablerace getisrace getpcissex setclass setinchargen showbirthsignmenu showclassmenu showracemenu	branch	P2	E6	unknown	-	Verify player identity and review edits after character creation.

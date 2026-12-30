@@ -97,3 +97,48 @@ Unappealing 3cef056991b6, Shroud eb1b9fce2020, Tested
 still had stage 30, the spell, no wine and Personality 45
 (`reloaded.log`). Two eligibility responses and the grant
 are covered. All four priest outcomes are still open.
+
+### Anga
+
+b191/Anga c64655002cce reached door 01759a on foot after
+the focus test above. Journeyman Athletics en route. Gate
+`shroud-02` at 33ce451c2c passed 94 including both installed
+single-script targets, price versus school and mixed spell
+rejection. Mora's trap has only a resolver check here.
+b192 and b193 use 498b358c79bb.
+
+* Entered cell 016640 and saved Priest b2278d269d9b before
+  casting. Cost 67 (`b192/price.png`). C with the priest
+  moving missed, 80 → 13, no target timer or quest flag
+  (`Hit`, `miss.log`). Switched to first person with R and
+  aimed down the passage. 01ceb7 alone received the effect
+  (Struck 66cd4eb7a1ca). His script saw IsSpellTarget,
+  swapped 02cf9f for 084aa2 and set priest4. Three
+  Forgotten started combat. The effect's own assignment of
+  GetSelf to a short raised OBSV003, sequence 31383506.
+* Quit and reloaded Struck. Timer 119.85 → 118.89 seconds
+  on the same actor, source and caster, no repeat start
+  (`b192/struck.log`, `b193/reload.log`). 05dca7 killed
+  the priest. His death counted once. The timer continued
+  on the body to 3.20 seconds in Forgotten and was gone in
+  Expired (`b193/outcome.log`, `b194/expired.log`).
+* Next to 01cea6 at (1390,1128,-614), Dark → Lit → Unlit.
+  Equipped one of three torches, then put it away. Left
+  slot 0 → 262144 → 0. His response flag went 0 → 1 → 0.
+  Four PickIdle calls for that actor, all during the lit
+  interval, including onehandyield 084ab6. See b193
+  `torch-check.log`, `cower.png` and `process.log`.
+  This exercises the proximity response. The separate
+  combat confidence branch remains untested.
+
+### Killing a Forgotten
+
+In a separate branch from b193/Unlit attacked 01cea6 with
+Flare and claymore. Player credited with kill, stage 110
+and explicit failure journal (`b193/failure110.png`).
+Shroud removed and Hjolfrodi lost essential status. Quit
+after Expired 970f81eb5ed7. b194/Failure110 700d067aacbe
+confirmed the death, 110, no spell in F3, no ring and
+Mora's count still one (`b194/check.log`, `absent.png`).
+All 17 named saves across b191–194 matched their live
+snapshots. One of three journal endings now covered.
