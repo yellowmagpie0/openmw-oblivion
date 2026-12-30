@@ -19,9 +19,10 @@ repaired after a failed save in b142. [One kill](ARENA-PLAYTHROUGH.md#three-glad
 persisted in b147/Left2, then defeat. Level 4, claymore, lightened
 load and one healing potion insufficient. Revisit 18ae70, 18ae6c,
 18ae6d with better equipment or training, then 18ae6f and 18ae6e.
-B3 [MS52](GRAY-PRINCE-PLAYTHROUGH.md) in progress, stage 30.
-From `b154/Journal` under `/mnt/work/openmw/b-01b1e0a2d8`, leave
-Crowhaven. Return to Agronak and check training and persistent effects.
-Keep `b137/Blades` for the alternative. Championship still depends on B2.
+B3 [MS52](GRAY-PRINCE-PLAYTHROUGH.md#gray-princes-training) stage 100
+and training passed. Championship effects and alternative still depend
+on B2. Keep `b137/Blades` without MS52. Resume at `b155/Trained`
+under `/mnt/work/openmw/b-01b1e0a2d8` with +3 Athletics, Block and
+Blade. Re-equip at the Imperial City Market District for bout 16.
 See `b122/Booked14` for E1 humanoid casting and `b130/Quicksave`
 for stalled movement at the grate under F5.

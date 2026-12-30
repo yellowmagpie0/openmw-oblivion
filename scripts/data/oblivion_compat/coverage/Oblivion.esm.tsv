@@ -243,7 +243,7 @@ content:oblivion.esm:036337	TG10Boots	playable	Springheel tomb and boots	outcome
 content:oblivion.esm:036338	TG11Heist	playable	Scroll heist and guild takeover	outcome	THIEVES-GUILD-PLAYTHROUGH.md#guildmasters-rewards	Boots consumed, guildmaster 160, Gray Cowl and bounty checks	Save boots, failed branches and 200	D6
 content:oblivion.esm:03636f	MS02	playable	Benirus Manor purchase and curse	unknown			Price, Velwyn return, lich and restored persistent storage	D2
 content:oblivion.esm:037ce1	ArenaIC	helper	Grand Champion match script with 34 INFO no journal	unknown			Title contest and post-title dialogue	B2
-content:oblivion.esm:038ed6	MS52	playable	Investigate Agronak's ancestry	progress	GRAY-PRINCE-PLAYTHROUGH.md#retrieving-the-journal	Stages 10 to 30, key unlock, Lord fight and journal pickup on fresh loads	Return, training, stage 115 and championship	B3
+content:oblivion.esm:038ed6	MS52	playable	Investigate Agronak's ancestry	outcome	GRAY-PRINCE-PLAYTHROUGH.md#gray-princes-training	Stage 100 via journal hand-in, training, key release and AV38 on fresh load	Stage 115, champion encounter with and without training	B3
 content:oblivion.esm:03ab56	BedRental	helper	Inn service pool, 119 INFO no stages	observed	MAGES-GUILD-PLAYTHROUGH.md#anvil-recommendation	Brina Cross rent and 12-hour sleep in recommendation, generic path unisolated	Confirm generic bed ownership, expiration and renewal	F4
 content:oblivion.esm:03af05	MS04	playable	Anvil gang investigation	unknown			Player sex, gang and guard choices, 100/110/150	D1
 content:oblivion.esm:03b3f1	NQDCheydinhalNPC	helper	One Cheydinhal NPC response, no stages	unknown			Local greeting	F1

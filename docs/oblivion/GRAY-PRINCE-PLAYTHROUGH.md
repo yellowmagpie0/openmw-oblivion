@@ -84,3 +84,35 @@ the Bloodworks (`return.png`). Continued and saved `Journal`
 TookJournal, one 038b2f, deleted world book, key still present,
 no training yet, all six deaths by player, fame 33, base Athletics
 45, Blade 42 and Block 30. Keep this branch for the hand-in.
+
+## Gray Prince's Training
+
+b155 at 0563cee22e. Retraced both corridors, crossed the rubble
+and saved `Inner`. Left through 016011. Archer 064d5a attacked
+again. Killed it, saved `Outside` and used the world map to
+travel 32.61 hours to Imperial City Arena. Entered the Bloodworks
+at 06h. All four named saves matched disk and live. Clean exit.
+
+* `Proof` (c5d75f362346) to `Trained` (7eaff17c1c98).
+  Greeted 037ff9. INFO 03b359 took 038b2f, set 100, stopped
+  MS52, released the quest flag on 038ee9 and awarded 0cbf19.
+  Kept one key. A single passive with three FOSK entries. Blade
+  42 → 45, Block 30 → 33, Athletics 45 → 48 plus the unchanged
+  five-point bonus. `b155/handin.log`, `reward.png` and
+  `trained-skills.png`.
+* The first check expected raw Fame 34 and temporary skill
+  modifiers. The compiled result uses ModAV 38. The raw Fame
+  counter remained 33, with +1 in AV38. See the separate channels
+  in [M15](M15-S3-AUTHORITY.md). The increases above are in the
+  base skill fields. Checked again after restart with both channels.
+* b156 at 7e629e657e. Fresh hash, stages, stopped state, reward,
+  AV38, key flag, journal removal and six deaths matched in
+  `fresh.log`. `train-cold.png` shows 45, 33 and 53. Arena rank
+  still Gladiator. No gameplay changes required for this outcome.
+
+**B3 personal quest complete, championship pending.** Keep
+`b137/Blades` without MS52 and `b155/Trained` with it. Script
+037ffd starts combat in both cases. At stage 100, within 500
+units, expect combat to stop, aggression zero, restrained, Health
+100 and Suicide set. Verify those changes in the actual title
+match. Stage 115 on death during an unfinished quest remains open.
