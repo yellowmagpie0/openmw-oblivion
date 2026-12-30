@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import re
 
-from oblivion_coverage import MANIFEST, ROOT, reader, string
+from oblivion_coverage import MANIFEST, ROOT, compat, reader, string
 from oblivion_features import Official, report
 from oblivion_script_coverage import LOCK, compile_corpus, current, unit_site
 
@@ -67,7 +67,53 @@ def flag_rows(packs, sources):
         raise ValueError('unlisted PKDT flags')
 
 
-def run(data, esmtool, output):
+def package_traces(lines, packs):
+    """Attribute logged package selections and transitions, keeping master-only revisions separate."""
+    pairs = {}
+    empty = 0
+    for number, line in enumerate(lines, 1):
+        event = json.loads(line)
+        action, key = event['event'], event.get('package')
+        if not key or key == 'null':
+            empty += action == 'selection'
+            continue
+        pack = packs[key]
+        if not key.startswith('content:oblivion.esm:'):
+            raise ValueError(f'{number}: non-master PACK on base route')
+        actor = event['actor']
+        row = pairs.setdefault((key, actor), dict(key=key, actor=actor, kind=pack['package_type'],
+            winning=pack['plugin'] == 'Oblivion.esm', first_line=number, high=0, low=0,
+            reached=0, complete=0, blocked=0, preparation_failed=0, stalled=0, deferred=0,
+            boundary_line='-', next='F6' if pack['package_type'] in ('Escort', 'Follow', 'Accompany') else 'F1'))
+        if action == 'selection':
+            match = re.search(r'\btype=(\d+)', event['reason'])
+            if not match or int(match[1]) != pack['package_type_raw'] or event['tier'] not in (0, 1):
+                raise ValueError(f'{number}: selection type or tier disagrees with PACK {key}')
+            row[('high', 'low')[event['tier']]] += 1
+        elif action == 'phase':
+            reason = event['reason']
+            row['reached'] += reason == 'destination-reached'
+            row['complete'] += reason in ('action-complete', 'wait-complete', 'dialogue-complete')
+            row['stalled'] += reason == 'bounded-repath-exhausted'
+            row['deferred'] += reason == 'effect-action-deferred-to-m16'
+            if (row['stalled'] or row['deferred']) and row['boundary_line'] == '-':
+                row['boundary_line'] = number
+        elif action == 'route-preparation-failed':
+            row['preparation_failed'] += 1
+        elif action == 'route-blocked':
+            row['blocked'] += 1  # Throttled diagnostics, not individual blocked ticks.
+    selected = [r for r in pairs.values() if r['high'] or r['low']]
+    if not selected:
+        raise ValueError('no authored package selections')
+    counts = dict(null_selections=empty)
+    for winning, group in ((True, 'winning'), (False, 'overridden')):
+        subset = [r for r in selected if r['winning'] == winning]
+        counts[group] = dict(packages=len({r['key'] for r in subset}), actors=len({r['actor'] for r in subset}),
+                             high=sum(r['high'] for r in subset), low=sum(r['low'] for r in subset))
+    return list(pairs.values()), counts
+
+
+def run(data, esmtool, output, base_course=None):
     official = Official(data)
     corpus, overrides, metadata = compile_corpus(data, esmtool)
     if official.plugins != metadata['plugins']:
@@ -144,10 +190,20 @@ def run(data, esmtool, output):
                     conditions=sum(p['conditions'] for p in details), possible_arrays=dict(candidates),
                     flags=dict(Counter(r['status'] for r in flags)), procedures=len(procedures),
                     positions=sum(p['positions'] for p in procedures))
+    tables = {'definitions': details, 'procedures': procedures, 'flags': flags}
+    if base_course:
+        config, log = base_course / 'config/openmw.cfg', base_course / 'ai-events.jsonl'
+        files = [line.split('=', 1)[1] for line in config.read_text().splitlines()
+                 if line.startswith('content=') and not line.endswith('.omwscripts')]
+        if files != ['Oblivion.esm']:
+            raise ValueError('expected a base-only course')
+        with log.open() as lines:
+            tables['traces'], counts = package_traces(lines, packs)
+        metadata['base_course'] = dict(log=compat.sha256(log), config=compat.sha256(config), **counts)
     return report(output, 'packages', rows, metadata, sources=[
         Path(__file__), M14, LOCK, PHASE, CONDITIONS, QUERIES, FLAGS, Path(reader.__file__),
         ROOT / 'scripts/oblivion_script_coverage.py', *sources],
-        tables={'definitions': details, 'procedures': procedures, 'flags': flags})
+        tables=tables)
 
 
 if __name__ == '__main__':
@@ -155,5 +211,6 @@ if __name__ == '__main__':
     parser.add_argument('--data', type=Path, required=True)
     parser.add_argument('--esmtool', type=Path, default=ROOT / 'build/esmtool')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--base-course', type=Path, help='base-only archived route with ai-events.jsonl and config')
     args = parser.parse_args()
-    run(args.data, args.esmtool, args.output)
+    run(args.data, args.esmtool, args.output, args.base_course)

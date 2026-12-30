@@ -54,7 +54,7 @@ trapupdate	partial	P2	F7	unknown	-	Host returns zero, relies on physical collisi
 reset3dstate	partial	P2	G4	unknown	-	Only ACTI clears queued groups and saved poses. Verify repeat activation after unload.
 getgold getitemcount	branch	P2	F4	fixture	CONTENT-DEPENDENCY-RESULTS.md#additional-targeted-checks	Probe 754 prison repair and inventory queries. Check merchant and leveled stock separately.
 enableplayercontrols disableplayercontrols	branch	P2	D6	fixture	CONTENT-DEPENDENCY-RESULTS.md#additional-targeted-checks	Probe 740 scheduled Mannimarco effects. Check release on interrupted combat and reload.
-addscriptpackage evaluatepackage evp getcurrentaiprocedure getiscurrentpackage removescriptpackage setactorsai setforcerun stopwaiting wait	branch	P2	F1	unknown	-	Track override, procedure, waiting and return to schedule across unload.
+addscriptpackage evaluatepackage evp getiscurrentpackage removescriptpackage setactorsai setforcerun stopwaiting wait	branch	P2	F1	unknown	-	Track override, procedure, waiting and return to schedule across unload.
 getcurrenttime getdayofweek getsecondspassed istimepassing getsitting getsleeping ispcsleeping wakeuppc	branch	P2	F1	unknown	-	Compare active schedule and elapsed time across rest, interruption and restart.
 getdisposition gettalkedtopc setnorumors startconversation	branch	P2	F1	unknown	-	Confirm available responses and retained social state.
 getisalerted getforcesneak getlos isactordetected isowner issneaking setalert setforcesneak	branch	P2	F2	unknown	-	Compare witnessed and hidden actions with the same observer.
@@ -84,3 +84,4 @@ playbink playsound playsound3d say sayto	branch	P2	G6	related	M10-ENVIRONMENT-ME
 getbuttonpressed getpcmiscstat message messagebox modpcmiscstat showdialogsubtitles	branch	P2	G7	unknown	-	Check presentation, answer consumption and saved UI state.
 autosave essentialdeathreload	branch	P2	H1	unknown	-	Verify fresh-process restoration and required actor state.
 getgamesetting getrandompercent	branch	P2	H9	unknown	-	Verify type and domain on an observed consumer. Do not require identical random sequences.
+getcurrentaiprocedure	partial	P2	F1	unknown	-	Generic command uses the engine procedure ordinal or combat constant. Compare MG17Script L178 against actual package progress.

@@ -372,6 +372,43 @@ preserve the two additional active records. None are actor or package records.
   evaluator can return unsupported where the generic one yields a number.
   Do not infer native procedure execution from a passing package route.
 
+### AI review
+
+For `a5-08b`, add `--base-course build/uiwork/escape1713/course` to the
+command above. This reuses [pc68](M19-UI-EVIDENCE.md#menu-and-title-replays),
+master and observer only. `traces.tsv` aggregates by actor reference and
+package, checking selection type and separating replaced definitions.
+Of 16,632 selections, 114 have no package and 633 name 22 master
+definitions since overridden by Battlehorn or Knights. C3 and D5 must
+check those schedules with the plugins loaded. The other 15,885
+(152 high, 15,733 low process) cover 1,532 actors and 2,845 winning
+packages. 4,823 winners have no selection in this log. 781 have some
+logged action, wait or dialogue completion. Several types normally stay
+active. These are traces, without assertions on the intended result.
+
+* Of the 2,845, 432 use unmatched flag bits, including 28 UseHorse.
+  Glenroy 032a16 reached his destination on Accompany 00bf21 (line
+  182982). F6 still needs separation and recovery. Tar-Meena 034ebc
+  reached the deferred action at 12.015 game hours (55425, low process).
+  F1, compare her resident cast and follow-through.
+* Five exhausted route attempts affect three PACKs. Follow 1771fd
+  stalled on both dogs at 8.60 (F6), Wander 0c47bf on swimmer 06e408
+  (F1) and 037e45 on two prison rats. 30,515 preparation failures come
+  from just 11 actor/package pairs, including 27,296 on rat 047b66.
+  Inspect local pathing in F1 if movement is affected. Blocked diagnostics
+  are throttled. The tutorial still finished.
+* `a5-08-checks` passed 27 component and 66 engine tests selected for
+  phases, conditions and package services. All 12 types have at least a
+  mapping or gait check. FleeNotCombat has no linked gameplay example
+  (F1, TG06FleePrisoners 00cd8c). The
+  [query fixtures](../../apps/components_tests/esm4/aiconditions.cpp)
+  check raw 6, 9, 13 and 44 with a supplied cursor. The
+  [engine test](../../apps/openmw_tests/mwworld/testoblivionworld.cpp)
+  expects Unsupported on an authored Wander procedure query. All 45
+  raw codes still lack a per-code execution check. The A5-03 generic
+  GetCurrentAIProcedure branch therefore moves to partial. The two
+  corresponding A5-04 IDLE query names gain focused evidence.
+
 ## Creatures and animation groups
 
 Use the same 11-file resolver run as magic, with creature properties enabled.

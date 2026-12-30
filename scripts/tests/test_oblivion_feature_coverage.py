@@ -188,6 +188,24 @@ class MagicCoverage(unittest.TestCase):
 
 
 class PackageCoverage(unittest.TestCase):
+    def test_selection_is_not_completion_or_evidence_for_a_later_override(self):
+        import json
+        from oblivion_ai_coverage import package_traces
+        key = 'content:oblivion.esm:0693fc'
+        packs = {key: dict(plugin='Addon.esp', package_type='CastMagic', package_type_raw=11)}
+        event = dict(event='selection', package=key, actor='caster', tier=1, reason='source=1 type=11')
+        rows, counts = package_traces(map(json.dumps, [
+            dict(event, package='null'), event, event,
+            dict(event, event='phase', reason='effect-action-deferred-to-m16')]), packs)
+        self.assertEqual(counts['null_selections'], 1)
+        self.assertEqual(counts['winning']['packages'], 0)
+        self.assertEqual(counts['overridden']['packages'], 1)
+        self.assertEqual(rows[0]['low'], 2)
+        self.assertEqual(rows[0]['boundary_line'], 4)
+        self.assertEqual(rows[0]['complete'], 0)
+        with self.assertRaisesRegex(ValueError, 'selection type'):
+            package_traces([json.dumps(dict(event, reason='type=4'))], packs)
+
     def test_script_sites_keep_repeated_uses_and_reject_unresolved_arguments(self):
         from oblivion_ai_coverage import script_packages
         unit = dict(source='a.AddScriptPackage walk\r\nb.addscriptpackage WALK ; home', id='unit', editor_id='',

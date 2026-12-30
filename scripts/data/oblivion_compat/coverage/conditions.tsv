@@ -11,7 +11,7 @@ IsContinuingPackagePCNear	missing	P2	F1	unknown	-	Generic and MQ00 dialogue whil
 GetPersuasionNumber GetTotalPersuasionNumber	missing	P2	G7	unknown	-	Generic persuasion responses need current and accumulated results.
 IsShieldOut IsYielding GetWeaponSkillType IsIdlePlaying IsTalking GetFurnitureMarkerID HasMagicEffect GetIsUsedItem GetIsUsedItemType GetUsedItemLevel GetUsedItemActivate GetIdleDoneOnce	missing	P2	G1	unknown	-	Idle eligibility including sitting, item use, dialogue and combat. Check fallback when selection fails.
 IsWaiting MenuMode	partial	P2	G1	unknown	-	Native idle evaluator has a dedicated case. PickIdle via dialogue conditions lacks this branch.
-GetCurrentAIProcedure GetCurrentAIPackage	partial	P2	F1	unknown	-	Ambiguous package or procedure selection can yield unsupported on the native idle path.
+GetCurrentAIProcedure GetCurrentAIPackage	partial	P2	F1	focused	../../apps/openmw_tests/mwworld/testoblivionworld.cpp	NativePackageQueries verifies explicit unsupported results and values. Ambiguous package or procedure selection can yield unsupported on the native idle path.
 WhichServiceMenu	partial	P2	G7	unknown	-	Requires supplied menu context for dialogue. Check service entry and exit.
 IsXBox	platform	P3	H9	unknown	-	PC journal context returns zero including controller input.
 GetPlayerInSEWorld GetIsPlayableRace	branch	P2	D4	focused	M15-NATIVE-RULE-PROVENANCE.md#native-dialogue-player-realm-and-playable-race	Focused predicate and world checks. Verify dialogue across the realm transition.

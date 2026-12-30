@@ -310,3 +310,17 @@ to 96. 25/25 filtered component and 39 Python tests passed. Four
 unresolved or wrong-type script links and three nulls now have owners.
 Prioritize Ruin's Edge on the saved Syl route in E1. Stop here. Next
 A5-08, assess AI schedules and procedure evidence.
+
+### A5-08 · packages and procedures
+
+Passed from `ccde507975`. `a5-08b` matches A4-06 definitions, procedure
+tables and flags. 2,845/7,668 winning PACKs selected in the retained pc68
+base course, 781 with a completion, one deferred cast and five stalled
+pairs. 22 overridden PACKs selected only in their earlier form. Unknown
+links fell from three to zero **types** but 4,823 definitions have no
+selection in this sample. F1, observe Tar-Meena at noon. 45 raw codes
+still need execution evidence. `a5-08-checks` passed 27 component and 66
+engine tests. 40 Python passed. `a5-08-script` updates A5-03 to 17 partial
+commands. `a5-08-condition` reduces A5-04 unknowns from 117 to 115.
+All other tables including traces unchanged. Stop here. Next A5-09,
+match creature and animation gaps to encounters and observations.
