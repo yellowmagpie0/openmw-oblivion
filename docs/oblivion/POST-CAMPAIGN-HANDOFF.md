@@ -124,6 +124,10 @@ stage 100, Skeleton Key and Security 45 survived fresh
 `b257/SkeletonKeyCold`. Earned eligibility remains open.
 Next Malacath in a distinct diagnostic branch with a
 legitimate Troll Fat acquisition.
+On that branch, [Meridia's offering](DAEDRIC-SHRINES.md#bonemeal-and-first-request)
+passed through stage 20. Keep `b258/MeridiaRequest`.
+Clear Howling Cave for Meridia and collect its placed
+Troll Fat 06b2a8 for Malacath. Both rewards remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

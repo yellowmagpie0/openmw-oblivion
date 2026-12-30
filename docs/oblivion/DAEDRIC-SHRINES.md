@@ -1227,3 +1227,32 @@ Its named save still matched the captured snapshot. See `nocturnal-reward-chain.
 This is the level-ten diagnostic branch. The earned eligibility
 boundary, direct discovery route and opening a lock with the
 key remain separate checks.
+
+## Meridia
+
+### Bonemeal and first request
+
+On `b258`, the same level-ten diagnostic used to prepare
+Malacath, Skingrad's Troll Fat was behind a locked display
+case. Felen Relas in Anvil had no Troll Fat and
+sold one Bonemeal for eight gold. `PurchasedBonemeal`
+efdf5a54cfd1 had 167 gold and the reagent. See
+`felenScrollIngredients.png` and `bonemealPrice.png`.
+
+From Grateful Pass Stables, followed the exterior path grids
+to Meridia's shrine. The Ring of Namira killed the road wolf
+by reflecting damage. After a one-hour wait, activated
+the statue 02710b and offered the purchased Bonemeal.
+Four voice responses played. `MeridiaRequest` 040468897dc5
+has stage 20, no Bonemeal, controls available and the
+revealed Howling Cave marker. `MeridiaShrineApproach`
+3c839e31e840 has one Bonemeal and no journal stage.
+All three named observations matched disk in
+`b258-meridia-stage20.review`. See also
+`b258-meridia-stage20.txt`, `meridiaOfferPrompt.png`
+and the `b258/process.log`.
+
+The lower galleries also contain Troll Fat 06b2a8.
+Next clear the five Necromancers and collect the
+ingredient on the same trip. Meridia's reward and
+fresh-load verification remain open.
