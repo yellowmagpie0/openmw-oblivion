@@ -67,3 +67,33 @@ b189 terminated with 143 walking out. All five named saves
 matched disk. b190 reloaded Fifth, checked again in Departure.
 Health 168 with Valor, four bottles, Namira unstarted. See
 `b189/preflight.log`, `level5.png` and `b190/level.log`.
+
+### Shroud
+
+From Wildeye Stables walked to the shrine, b190/Approach.
+At Personality 45 Hjolfrodi's shrine topic and first answer
+(01ce98 → 01ce9a) gave stage 10. Pressing Space at the
+statue refused the player (`statue-check.png`). Drank four
+Cheap Wines. Unappealing had zero wine, Personality 5
+and 40 magicka. Her new greeting 01ce95 gave stage 20.
+From (47047,141144,22284) look up at the statue, Space.
+All five speeches played. Control returned, door 01759a
+enabled, stage 30 and spell 01cea4 granted. See b190
+`pregate.log`, `checkwine.log`, `accepted.png`,
+`stage30.png`, `stage30.log` and `process.log`.
+
+On 3951602f53 F3 showed no cost (`selected.png`). After
+the drain wore off, aim downhill and cast. Descent and
+Tested both have 80 magicka and next projectile ID 271
+(`casting.log`). The same input with Flare spent 13 and
+launched 271. This isolates A4's no-delivery result from
+the earlier magicka drain. E3 should also check waiting
+with active potions. One hour of waiting before Shroud
+left the wine effects active.
+
+All 12 named snapshots matched the saves in `b190.review`.
+Unappealing 3cef056991b6, Shroud eb1b9fce2020, Tested
+329ca673489b. Quit and loaded Tested in b191. Continued
+still had stage 30, the spell, no wine and Personality 45
+(`reloaded.log`). Two eligibility responses and the grant
+are covered. All four priest outcomes are still open.

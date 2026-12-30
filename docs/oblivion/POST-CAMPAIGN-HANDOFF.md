@@ -31,7 +31,9 @@ review dormant helper 01e691 separately from 028278.
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
 One of 15 outcomes through Azura. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender).
-`b189/Fifth` at level 5 with four Cheap Wines. Check Namira
-before and after the Personality drain. Next Sheogorath and
+Namira refused at 45, accepted at 5. Stage 30 after fresh
+load. Keep `b190/Unappealing` and `b190/Tested`. Fix timed
+script projectiles and try the Shroud on the priests in
+Anga. Next Sheogorath and
 Vaermina. Higher levels and Mora's prerequisites stay open.
 D6 owns the alternate sacrifice to Martin.
