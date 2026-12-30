@@ -748,3 +748,46 @@ Fresh b231 from Passage, first reported player position
 (1033,-2826,-47) at 08:28:48, 138 health. After 2eaa200f066c
 before waiting. Active flight persistence has a component
 test only.
+
+### Shock and the Rending Halls
+
+b231 continued at difficulty zero after After. Waited
+24 hours before each of three new uses of Jone's Shadow.
+Middle b67f6c68e175, past 098b23 and 098b26 to Turn
+866b3c3f4038, Spark c8eab6e0faf2 before 098b27. Clannfear
+Runt 098c0b obstructed the waypoint at (940,-4459) from
+(1009,-4368). Went round via (802,-4260), (788,-4429).
+Crouched through 098b2a. Seven launches 283–289 from
+098c3a with 0a97f3, seven impacts at eight each, health
+168 → 112. No Destruction use. No detections by 098c0d,
+098c0e or 098c0b. Crossed 098aee to Arkved's Rending
+Halls. Halls f745e65fff3d before waiting, Vault
+0499dd4ae2bf after. Five Stunted Scamps and one Runt
+in the passage (`b231/va-rending.log`).
+
+Cast at 08:33:52. Ran past the first four, kept south
+of 098c18 then north of 098c13. Crouched at 098c44,
+activation broke invisibility at 08:35:27.767. 098c13
+detected Bendu and landed 11 hits before he got away.
+Crossed the bodies and took 098b08 with 85.10 health.
+Route in `b231/do005`, detection and contacts in
+`ai.jsonl` and `process.log`.
+
+### Orb
+
+Entering the Death Quarters triggered 01ec10 at
+08:36:24.123. Arkved 098cec unconscious, rear exit
+08982a enabled, quest local 0 now one. Quarters
+c6143465017b. Through portcullis 098ce8 to the table.
+Sleeping 0d0858b4c6a3. Activating from (1291,-54)
+was out of reach. Stepped closer. Space at (1321,-139)
+took 098ceb at 08:37:22.129, stage 30 at 08:37:22.137.
+`b231/got.png`. Orb 3a49db7f2b73, one 01ec18
+in inventory, reference count zero. See `va/orb.py`
+and `b231/va-orb.log`.
+All nine named b231 saves matched live captures.
+Fresh b232/Again 5a121390e082 retained these changes
+(`b232/va-again.log`). Opened the hall door 098ce9
+with Space before using 098cea to exit to the hill
+(100196,51646,6357). This door was missing in the
+waypoint script, a driver error.

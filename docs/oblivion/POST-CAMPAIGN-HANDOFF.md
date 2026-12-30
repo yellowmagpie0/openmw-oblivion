@@ -52,7 +52,8 @@ through `b220/Lost`. Keep `b218/Idle` for reflection.
 and timed invisibility now breaks on use. Keep
 `b225/Veil` for the regression. Crossed the Lost Halls.
 [Frost trap](DAEDRIC-SHRINES.md#frost-trap) fixed and
-rechecked from `b229/Hall`. Damage persisted. From
-`b230/Passage` take the next two rooms, recover the
-orb and return it.
+rechecked from `b229/Hall`. Damage persisted. [Orb](DAEDRIC-SHRINES.md#orb)
+recovered. Keep `b231/Vault` before the six Daedra,
+`b231/Sleeping` before picking up the orb, `b231/Orb`
+at 30. Exit via 098ce9 and 098cea, return the orb.
 Higher levels and Mora's remaining prerequisites stay open.
