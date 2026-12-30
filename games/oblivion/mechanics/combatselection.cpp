@@ -107,7 +107,7 @@ namespace MWMechanics
                 const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
                 const auto* weapon = world.getStore().get<ESM4::Weapon>().search(id);
                 return weapon && !(weapon->mFlags & ESM4::Rec_Deleted) && weapon->mData.type == ESM4::WeaponType::Bow
-                    && !(weapon->mData.flags & 1u) && weapon->mEnchantment.isZeroOrUnset()
+                    && weapon->mEnchantment.isZeroOrUnset()
                     && item.getCellRef().getItemCondition(weapon->mData.health) > 0 ? weapon : nullptr;
             };
             const auto current = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
@@ -127,9 +127,11 @@ namespace MWMechanics
                 if (item.getCellRef().getCount() <= 0) return false;
                 // AMMO shares an inventory WEAP facade. Resolve the native
                 // identity before checking the winning ammunition definition.
+                // Bit 0 bypasses normal weapon resistance on impact. Both bow
+                // playback and projectile restoration accept that flag.
                 const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), item.getCellRef().getRefId());
                 const auto* definition = world.getStore().get<ESM4::Ammunition>().search(id);
-                return definition && !(definition->mFlags & ESM4::Rec_Deleted) && !definition->mData.mFlags
+                return definition && !(definition->mFlags & ESM4::Rec_Deleted) && (definition->mData.mFlags & ~1u) == 0
                     && definition->mEnchantment.isZeroOrUnset() && definition->mAmmoEffects.empty();
             };
             const auto selectedAmmo = inventory.getSlot(MWWorld::InventoryStore::Slot_Ammunition);
