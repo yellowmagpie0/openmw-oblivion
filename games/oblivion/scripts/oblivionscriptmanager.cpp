@@ -147,6 +147,7 @@
 #include <apps/openmw/mwworld/class.hpp>
 #include <apps/openmw/mwworld/containerstore.hpp>
 #include <apps/openmw/mwworld/esmstore.hpp>
+#include <apps/openmw/mwworld/esm4results.hpp>
 #include <apps/openmw/mwworld/globals.hpp>
 #include <apps/openmw/mwworld/globalvariablename.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
@@ -7424,30 +7425,34 @@ namespace MWWorld
             {
                 const auto separator = saved.mUnit.find('@');
                 const auto key = ESM::FormKey::deserialize(saved.mUnit.substr(0, separator));
-                const auto replacement = mScripts.find(key);
                 const auto* history = mStore.getFormKeyIndex().history(key);
-                if (replacement != mScripts.end() && history && !savedPlugins.contains(history->back().mWinningPlugin))
+                if (history && !history->back().mDeleted && !savedPlugins.contains(history->back().mWinningPlugin))
                 {
                     const auto previous = std::find_if(history->rbegin(), history->rend(), [&](const auto& revision) {
                         return savedPlugins.contains(revision.mWinningPlugin);
                     });
                     if (previous != history->rend() && !previous->mDeleted)
                     {
-                        if (const auto* script = mStore.findOverriddenEsm4Script(key, previous->mWinningPlugin))
+                        const auto& plugin = previous->mWinningPlugin;
+                        ObScript::Corpus corpus;
+                        if (const auto* script = mStore.findOverriddenEsm4Script(key, plugin))
+                            corpus.add(*script, plugin);
+                        else if (const auto* results = findOverriddenEsm4Results(mStore, key, plugin);
+                            results && saved.mContext == key)
+                            std::visit([&](const auto& record) { corpus.add(record, plugin); }, *results);
+                        corpus.finalize();
+                        for (const auto& unit : corpus.units())
                         {
-                            ObScript::Corpus corpus;
-                            corpus.add(*script, previous->mWinningPlugin);
-                            corpus.finalize();
-                            for (const auto& unit : corpus.units())
-                            {
-                                if (unit.mId.serialize() != saved.mUnit
-                                    || unit.mId.mContext != replacement->second->mUnit.mContext)
-                                    continue;
-                                previousProgram = mCache.compile(unit).mProgram;
-                                if (previousProgram)
-                                    winning = mProgramsByUnit.find(replacement->second->mUnit.serialize());
-                                break;
-                            }
+                            if (unit.mId.serialize() != saved.mUnit)
+                                continue;
+                            // Only the winning plugin may change. In particular a result
+                            // must still belong to the same stage, entry and ordinal.
+                            auto replacement = unit.mId;
+                            replacement.mRevisionPlugin = history->back().mWinningPlugin;
+                            previousProgram = mCache.compile(unit).mProgram;
+                            if (previousProgram)
+                                winning = mProgramsByUnit.find(replacement.serialize());
+                            break;
                         }
                     }
                 }

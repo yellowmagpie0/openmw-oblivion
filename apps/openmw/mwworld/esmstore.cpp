@@ -2,6 +2,7 @@
 #include <components/esm4/records.hpp>
 
 #include "esmstore.hpp"
+#include "esm4results.hpp"
 #include "idleload.hpp"
 
 #include <algorithm>
@@ -255,6 +256,13 @@ namespace MWWorld
         std::vector<std::uint32_t> mEsm4ContentIndices;
         std::vector<IdleLoadEvent> mNativeIdleLoadEvents;
         std::map<std::pair<ESM::FormKey, std::string>, ESM4::Script> mOverriddenScripts;
+        std::map<std::pair<ESM::FormKey, std::string>, Esm4ResultRecord> mOverriddenResults;
+
+        static const auto& overriddenResults(const ESMStore& store)
+        {
+            return store.mStoreImp->mOverriddenResults;
+        }
+
 
         template <typename T>
         static void assignStoreToIndex(ESMStore& stores, Store<T>& store)
@@ -358,6 +366,13 @@ namespace MWWorld
                                 if (const auto* script = store.searchStatic(key))
                                     stores.mStoreImp->mOverriddenScripts.insert_or_assign(
                                         std::make_pair(key, previous->mWinningPlugin), *script);
+                        }
+                        else if constexpr (std::is_same_v<T, ESM4::Quest> || std::is_same_v<T, ESM4::DialogInfo>)
+                        {
+                            if (const auto* previous = stores.mFormKeyIndex.winner(key))
+                                if (const auto* record = store.searchStatic(key); record && !record->mResultScripts.empty())
+                                    stores.mStoreImp->mOverriddenResults.insert_or_assign(
+                                        std::make_pair(key, previous->mWinningPlugin), *record);
                         }
                         stores.mFormKeyIndex.apply(std::move(metadata));
                         if constexpr (requires { std::string_view(value.mEditorId); })
@@ -1295,6 +1310,14 @@ namespace MWWorld
             return result;
         };
         ESM4::ReaderUtils::readAll(reader, visitorRec, [](ESM4::Reader&) {});
+    }
+
+    const Esm4ResultRecord* findOverriddenEsm4Results(
+        const ESMStore& store, const ESM::FormKey& key, const std::string& plugin)
+    {
+        const auto& results = ESMStoreImp::overriddenResults(store);
+        const auto found = results.find({ key, plugin });
+        return found == results.end() ? nullptr : &found->second;
     }
 
     const ESM4::Script* ESMStore::findOverriddenEsm4Script(

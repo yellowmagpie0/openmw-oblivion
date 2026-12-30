@@ -60,6 +60,7 @@
 #include <components/settings/values.hpp>
 #include <components/esm3/dialoguestate.hpp>
 #include <components/esm3/esmreader.hpp>
+#include <components/esm4/reader.hpp>
 #include <components/esm3/esmwriter.hpp>
 #include <components/loadinglistener/loadinglistener.hpp>
 #include <format>
@@ -697,6 +698,68 @@ TEST(OblivionDialogueMenu, ScriptGetPCExpelledReadsPlayerFactionState)
         scripts.call("SetPCExpelled", {}, {fact, std::int64_t(0)}, context, {});
         EXPECT_EQ(expelled(), 0);
     }
+}
+
+TEST(OblivionDialogueMenu, AddedPluginRebindsQuestAndDialogueResultsWithoutReplayingThem)
+{
+    const auto stage = [](unsigned number, const std::string& source) {
+        return sub(ESM::fourCC("INDX"), bytes(number)) + sub(ESM::fourCC("QSDT"), std::string(1, '\0'))
+            + sub(ESM::fourCC("SCTX"), source);
+    };
+    const auto quest = [](const std::string& stages) {
+        return record(ESM4::REC_QUST, 0x910, sub(ESM::fourCC("EDID"), std::string("OtherQuest") + '\0')
+            + sub(ESM::fourCC("DATA"), std::string{char(1), char(50)}) + stages);
+    };
+    MenuFixture f(0, false, {}, false, quest(stage(10, "setstage MenuQuest 30\n")));
+    auto& world = f.mFixture.mWorld;
+    auto& original = *MWWorld::scriptHost(world);
+    original.dispatchDialogueResult(key(0x902), 0, f.mActor);
+    original.setStage(key(0x910), 10);
+    ASSERT_EQ(f.stage(), 30);
+    ESM4::RuntimeState saved;
+    original.capture(saved);
+    saved.mContent.push_back({ "headless.esm", {} });
+    ASSERT_EQ(saved.mScriptInstances.size(), 2u);
+
+    const auto patch = record(ESM4::REC_TES4, 0,
+        sub(ESM::fourCC("HEDR"), bytes(1.f) + bytes(2u) + bytes(0x1000u))
+        + sub(ESM::fourCC("MAST"), std::string("headless.esm") + '\0')
+        + sub(ESM::fourCC("DATA"), std::string(8, '\0')))
+        + quest(stage(10, "setstage MenuQuest 40\n") + stage(11, "setstage MenuQuest 50\n"))
+        + group(0x901, response(0x902, 0, 0x903));
+    auto stream = std::make_unique<std::stringstream>(patch, std::ios::in | std::ios::binary);
+    ESM4::Reader reader(std::move(stream), "patch.esp", nullptr, nullptr, true);
+    reader.setModIndex(1);
+    reader.updateModIndices({ { "headless.esm", 0 }, { "patch.esp", 1 } });
+    world.getStore().loadESM4(reader, nullptr);
+    MWWorld::OblivionScriptManager current(world, world.getStore(), { "headless.esm", "patch.esp" });
+    current.restore(saved);
+    ESM4::RuntimeState after;
+    current.capture(after);
+    EXPECT_EQ(after.mScriptEventSequence, saved.mScriptEventSequence);
+    EXPECT_EQ(after.mQuests, saved.mQuests);
+    ASSERT_EQ(after.mScriptInstances.size(), 2u);
+    for (const auto& instance : after.mScriptInstances)
+        EXPECT_NE(instance.mUnit.find("@patch.esp/"), std::string::npos);
+    after.mContent = saved.mContent;
+    after.mContent.push_back({ "patch.esp", {} });
+    EXPECT_NO_THROW(current.restore(after));
+
+    auto invalid = saved;
+    invalid.mContent = after.mContent; // The old unit was already superseded when saving.
+    EXPECT_THROW(current.restore(invalid), std::invalid_argument);
+    invalid = saved;
+    invalid.mScriptInstances.front().mContext = key(0x123);
+    EXPECT_THROW(current.restore(invalid), std::invalid_argument);
+    invalid = saved;
+    invalid.mScriptInstances.front().mContext = key(0x910);
+    invalid.mScriptInstances.front().mUnit = key(0x910).serialize()
+        + "@headless.esm/quest-result/stage=11/entry=0/unit=1"; // Only exists in the patch.
+    EXPECT_THROW(current.restore(invalid), std::invalid_argument);
+    ESM4::RuntimeState unchanged;
+    current.capture(unchanged);
+    EXPECT_EQ(unchanged.mScriptInstances, after.mScriptInstances);
+    EXPECT_EQ(unchanged.mQuests, after.mQuests);
 }
 
 TEST(OblivionDialogueMenu, ActualLoaderResolvesChoicesAfterResultsAndRejectsStaleCallbacks)
