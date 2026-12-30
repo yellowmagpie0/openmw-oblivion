@@ -233,3 +233,35 @@ the spell and modifiers. Compare both `phase.log` files,
 `c036/new.log`, `powers.png` and `c038/same.png`.
 All six manual saves across c036 and c038 matched live.
 Six other phases and declining the swap remain untested.
+
+## Combined turn-in
+
+C3 c039, full [official order](HORSE-ARMOR.md#adding-the-full-set)
+from c031/TurnIn. Cleared the six new notices. Set
+19d32f93aada still had the five script owners, five flags
+and five parts. Bothiel's voiced 11e155 and stage 40 ran
+from DLCOrrery.esp at 11:36:15. Paid 2dbf5d89f802,
+same update and 500 gold, all five owners gone, letter
+and note retained. Compare `before.log`, `after.log` and
+`paid.png` with c031. The observer could not locate a
+disabled replacement or the old door in another cell.
+The saves show the expected state of all four doors.
+
+Fresh c041/Account 7f7908722cbf. Same balance, items
+and day check. Five hours later the update fired at
+11:38:38. Repair 2dfead391a34, 100, both door pairs
+switched as in c033. Entered via 11e156 again. Gallery
+50276429d324. See `compare.log`, `update.png` and
+`doors.log`. All five manual saves across both matched live.
+
+## Review
+
+C4 covers the single playable quest, all six installed
+stages, all five recoveries, activation and a power
+change. The full load matched payment and repair. No
+remaining blocker observed on this route. Unexercised
+cases include the two pre-turn-in greetings 11e154 and
+11e158, different reward bands, six powers, declining a
+swap and post-repair power use on the full load. Keep
+`c031/TurnIn` and `c036/Next`. The nearby gate issue
+remains separate under D6.
