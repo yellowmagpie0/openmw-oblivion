@@ -102,5 +102,6 @@ including a cold timer after 783a8e25b4. Three harvests
 persisted, repeat empty. [Bedroom and lab](FROSTCRAG.md#merchant-purchases)
 persisted, 2/5. [Lab](FROSTCRAG.md#using-the-lab) bonus correctly
 reversible through a cold save. [Enchanting](FROSTCRAG.md#magetallow-candles)
-opened across reload. Use `c042/Altars` for spellmaking. C3,
-library, vault, summons and final reward open.
+opened across reload. [C3 shop](FROSTCRAG.md#combined-shop) matched.
+Check spellmaking from `c042/Altars`, then library, vault,
+summons and final reward.

@@ -177,3 +177,20 @@ Compare `c042/candles.log` and `c046/active.log`.
 All four saves matched live. This checks altar access.
 [Creating enchanted items](M19-UI-EVIDENCE.md)
 has separate prior evidence.
+
+## Combined shop
+
+C3 c044 with the full [official order](HORSE-ARMOR.md#adding-the-full-set)
+from Present. Cleared six new notices. Store 6570c6993940,
+same 00124a in 02c163, stock, owner, stage, cell ownership
+and 4,019 gold. Opened the same shop. At 11:44:27 and
+11:44:32 bought 000d5a and 000d5f from 00124f. Same prices,
+confirmations, master receipt scripts and enabled rooms.
+
+Bought 58dda094f46e to cold c045/Kept 0933891c458a.
+Two counted, 70 gold, no price reset or stock duplication.
+See `c044/owner.log`, `stock.png`, `firstprice.png`,
+`secondprice.png`, `paid.log` and `c045/kept.log`.
+All five manual saves matched live, including two later
+outdoor checks. 01d5b5 killed the player at Chestnut
+Handy after Road. Keep Kept for the shop.
