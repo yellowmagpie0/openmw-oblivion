@@ -298,6 +298,36 @@ readiness and delivery never certify impact, visuals, stacked modifiers, ownersh
 or reloading. Individual historical observations in the review table are additional
 to these probes. Retain [M19's installed spell and item evidence](M19-UI-EVIDENCE.md#input-spells-and-effects).
 
+### Magic review
+
+`a5-07b` repeats A4 on the later `placement-all-02` probe. The 6,096
+source rows and delivery breakdown agree byte for byte. 2,600 have
+specific resolver results, 1,610 operation checks only, 1,102 link to
+apparel results and 784 use source constraints. Of 95 ordinary delivery
+rejections across spells and powers, 57 include a scripted effect.
+[Timed application checks](../../apps/components_tests/esm4/timedmagic.cpp)
+and the combat magic profile passed 25 filtered component tests in
+`a5-07-components`. 35 codes have linked observations, 22 focused checks,
+96 neither beyond the generic inventory. Some observations cover a menu
+or timer only. Do not extrapolate to every attached weapon or spell.
+
+* Of 161 SCIT in `entries.tsv`, 154 name 105 live SCPT records. Two
+  target LAND and REFR on TestPoof and MS40TestSpell (H9). Three are
+  null, including Sheogorath's rat poison 026b08 (B5), RitualofDeactivation
+  025357 and DarkNightBless 0cbf18 (D1, establish actual use). Two are
+  the unresolved M2 Knights links. NDGreetingsScript 000d0d adds/removes
+  NDAbArmorCumulative and NDArmorBootsSCRIPT 000dba adds/removes
+  NDAbWoodlandGrace. D5, verify the full set bonus and boot behavior.
+  A missing link alone does not establish an expected effect.
+* The seven object-style events in effect scripts map to five SCPT
+  records. Three empty OnActivate entries, two apparent test cases
+  (ErikTestSpell1 and SETestTimeStop, H9) and SE11DopplegangerSpell
+  (D4, 016eb5) account for six. The other GameMode links through
+  055754 to both a test spell and 055758, the enchantment on Ruin's
+  Edge 055757. [Syl's reward](SHIVERING-ISLES-PLAYTHROUGH.md#syls-verdict)
+  survives on the earned save. The bow resolver rejects it. E1 should
+  check firing and hit effects on that save.
+
 ## AI packages and procedures
 
 ```sh

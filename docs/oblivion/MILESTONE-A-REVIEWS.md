@@ -300,3 +300,13 @@ verification links fell 567 → 485. ROAD use and the four dangling graph
 targets have owners. E2 remains the most useful placement check at
 FallenRockCave. Stop here. Next A5-07, reconcile magic delivery,
 rejections and known exceptions.
+
+### A5-07 · magic
+
+Passed from `0674ec6001`. `a5-07b` reconciles A4-05's 6,270 effects and
+6,096 sources with all 11 plugins, M2 and A5-05. Two missing operations
+and 21 unmatched codes remain. Unknown direct evidence shrank from 121
+to 96. 25/25 filtered component and 39 Python tests passed. Four
+unresolved or wrong-type script links and three nulls now have owners.
+Prioritize Ruin's Edge on the saved Syl route in E1. Stop here. Next
+A5-08, assess AI schedules and procedure evidence.

@@ -50,12 +50,13 @@ def parse_effects(fields):
             if code != pending:
                 raise ValueError('EFIT code mismatch')
             effects.append(dict(code=code.decode('ascii'), delivery=('self', 'touch', 'target')[delivery],
-                                area=bool(area), timed=bool(duration), scripted=False))
+                                area=bool(area), timed=bool(duration), scripted=False, script_id=None))
             pending = None
         if tag == 'SCIT':
             if pending or not effects or effects[-1]['scripted']:
                 raise ValueError('orphan script effect')
             effects[-1]['scripted'] = True
+            effects[-1]['script_id'] = reader._u32(data, 0)
     if pending:
         raise ValueError('missing EFIT')
     return effects
@@ -74,13 +75,29 @@ def melee_candidate(codes, soul_trap):
         {'DGHE', 'WKMA'}, {'FIDG', 'TURN'}, {'FIDG', 'DGSP'}, {'ABSK', 'SLNC'})
 
 
+def script_binding(script, scripts, definitions):
+    if script in ('-', 'null'):
+        return script
+    if script in scripts:
+        return 'record'
+    _, owner, local = script.split(':')
+    tag = definitions[owner].get(int(local, 16))
+    if tag and tag != 'SCPT':
+        return f'wrong-type-{tag}'
+    return 'deleted' if tag else 'unresolved'
+
+
 def inventory(official, probe):
     definitions, items, links, offers = {}, {}, {}, set()
-    tags = set(KINDS) | set(ITEMS) | {'MGEF', 'NPC_', 'BOOK', 'WEAP', 'AMMO', 'ARMO', 'CLOT'}
+    scripts = set()
+    tags = set(KINDS) | set(ITEMS) | {'MGEF', 'NPC_', 'BOOK', 'WEAP', 'AMMO', 'ARMO', 'CLOT', 'SCPT'}
     for tag, key, plugin, _, fields in official.records(tags):
         def ref(field):
             return reader._stable_key(plugin, reader._u32(field['payload'], 0), official.masters[plugin])
 
+        if tag == 'SCPT':
+            scripts.add(key)
+            continue
         editor = string(fields, 'EDID')
         if tag == 'MGEF':
             if editor in definitions:
@@ -154,11 +171,14 @@ def inventory(official, probe):
         items_table.append(item)
         counts[kind][result] += 1
         for effect, op in zip(effects, item['ops'], strict=True):
+            raw = effect.pop('script_id')
+            script = '-' if raw is None else reader._stable_key(item['plugin'], raw, official.masters[item['plugin']])
+            binding = script_binding(script, scripts, official.definitions)
             code = effect['code']
             samples.setdefault(code, key + ' ' + item['editor'])
             uses[code, op] += 1
             paths[code, kind, effect['delivery'], op] += 1
-            sites.append(dict(key=key, kind=kind, operation=op, **effect))
+            sites.append(dict(key=key, kind=kind, operation=op, **effect, script=script, binding=binding))
     rows = []
     for code in sorted(set(definitions) | set(samples)):
         total = sum(uses[code, op] for op in 'TI-')
@@ -177,6 +197,8 @@ def inventory(official, probe):
             staves['unenchanted' if not item['codes'] else 'script-context' if item['script']
                    or 'SEFF' in item['codes'] else 'unscripted'] += 1
     metadata = dict(staff_rejections=staves, unresolved_links=sum(v != '-' and v not in items for v in links.values()),
+                    script_bindings=Counter(s['binding'] for s in sites if s['scripted']),
+                    script_records=len({s['script'] for s in sites if s['binding'] == 'record'}),
                     plugins=official.plugins, by_kind=counts, definitions=len(definitions), used_codes=len(samples),
                     without_definition=sorted(samples.keys()-definitions.keys()),
                     scripted=sum(s['scripted'] for s in sites), area=sum(s['area'] for s in sites),

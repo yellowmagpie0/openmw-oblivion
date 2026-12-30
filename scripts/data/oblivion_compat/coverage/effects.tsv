@@ -1,7 +1,7 @@
 features	implementation	priority	next	evidence	reference	note
 REAN	missing	P1	E3	unknown	-	Staff of Worms 04a24e points to 04a24f. No reanimation operation. Check on a recently slain enemy.
 LOCK	missing	P3	E3	unknown	-	Two ordinary spell records have DELETED editor names but live headers. No lock spell application found. Determine legitimate acquisition first.
-DIAR DIWE	partial	P2	E3	unknown	-	Only instant, non-area, touch or targeted equipment damage reaches the shared instant operation. Check other ranges and durations.
+DIAR DIWE	partial	P2	E3	focused	../../apps/components_tests/esm4/timedmagic.cpp	Only instant, non-area, touch or targeted equipment damage reaches the shared instant operation. Check other ranges and durations.
 BA01 BA02 BA03 BA04 BA05 BA06 BW01 BW02 BW03 BW04 BW05 BW06 BW08	unmatched	P2	D4	unknown	-	Numbered bound codes outside the admitted set. Check actual equipment sources before inferring an unequipped actor. No winning BA01 to BA06 definitions.
 DUMY RSWD	unmatched	P3	E3	unknown	-	No matching definition. Determine whether Dagon attack placeholders or water damage immunity need an effect.
 FOMM	unmatched	P3	E3	unknown	-	Welkynd item restored Magicka via a separate path. No evidence for this power operation.
@@ -33,5 +33,16 @@ TELE	operation	P2	F7	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Shield
 STRP	operation	P2	E4	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Longsword captured a soul. Check other kill sources and timing.
 FRSH RESP CHML	operation	P2	E3	observed	CONTENT-DEPENDENCY-RESULTS.md#coverage-by-case	Frost Shell, restoration and Chameleon scroll probes. Verify other sources and stacking.
 DSPL	operation	P2	E3	observed	MAGES-GUILD-PLAYTHROUGH.md#completing-the-recommendation	Filtered Dispel hit on J'skar. Check weaker effects separately.
-FOAT FOSK	partial	P2	E3	unknown	-	Some actor-value payloads outside the generic operation. Check actual effect targets.
+FOSK	partial	P2	E3	unknown	-	Some actor-value payloads outside the generic operation. Check actual effect targets.
 REDG FOHE FOSP LISH	operation	P2	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#restoring-the-five-body-part-abilities	Cistern ability ownership and modifiers, without measuring reflected hits.
+FOAT	partial	P2	E3	observed	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#pilgrims-grace	Eight active attribute grants, saved cooldown and expiry. Two authored payloads outside the generic operation.
+WABR LGHT	operation	P2	E3	observed	M19-UI-EVIDENCE.md#player-book-prompts-item-effects-and-quest-notices	Source rows and timers across a fresh launch. Verify actual underwater or lighting behavior.
+INVI	operation	P2	E3	observed	MAGES-GUILD-PLAYTHROUGH.md#a-plot-revealed	Ability persisted on J'skar in Bruma. Check ordinary detection and break conditions separately.
+REHE	operation	P2	E3	observed	M19-UI-EVIDENCE.md#player-menus-dialogue-and-markers	Heal Minor Wounds restored health to 80. Other sources and stacking unverified.
+REFA	operation	P2	E4	observed	M19-UI-EVIDENCE.md#crafting-equipment-and-journal-prompts	Crafted mixture restored to inventory with displayed potency. Verify consumption and expiry.
+FISH FTHR	operation	P2	E3	focused	../../apps/components_tests/esm4/timedmagic.cpp	ApparelMagic verified fire resistance, defense and encumbrance. Check in-world stacking and removal.
+COHU COCR TURN DEMO	operation	P2	E3	focused	../../apps/components_tests/esm4/timedmagic.cpp	TimedApplications checked recipient type and level. Verify actual AI response and expiry in play.
+SHLD	operation	P2	D5	focused	../../apps/components_tests/esm4/timedmagic.cpp	Scroll refresh and defense expiry. Check the Crusader armor set and the Knights script references separately.
+DRAT DGHE CUPO SLNC REAT	operation	P2	E4	focused	../../apps/components_tests/esm4/timedmagic.cpp	TimedApplications covered mixtures, damage, cure ownership and a zero-magnitude ingredient timer. Other paths unverified.
+ABAT ABHE ABFA ABSP	operation	P2	E3	focused	../../apps/components_tests/esm4/timedmagic.cpp	TimedApplications exercised both resource owners. Verify ordinary hostile casts, expiry and persistence.
+PARA	operation	P2	E3	focused	../../apps/components_tests/esm4/combatmagicprofile.cpp	Default paralysis profile admission. Check actual recipient motion and recovery.

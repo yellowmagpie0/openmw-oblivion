@@ -162,11 +162,21 @@ class MagicCoverage(unittest.TestCase):
         effect = [dict(name='EFID', payload=b'SEFF'), dict(name='EFIT', payload=b'SEFF' + bytes(20)),
                   dict(name='SCIT', payload=bytes(4))]
         self.assertEqual(parse_effects(effect), [
-            dict(code='SEFF', delivery='self', area=False, timed=False, scripted=True)])
+            dict(code='SEFF', delivery='self', area=False, timed=False, scripted=True, script_id=0)])
+        self.assertIsNone(parse_effects(effect[:2])[0]['script_id'])
+        effect[2]['payload'] = bytes.fromhex('04 0e 00 01') + bytes(12)
+        self.assertEqual(parse_effects(effect)[0]['script_id'], 0x01000e04)
         with self.assertRaisesRegex(ValueError, 'missing EFIT'):
             parse_effects(effect[:1])
         with self.assertRaisesRegex(ValueError, 'mismatch'):
             parse_effects(effect[1:])
+
+    def test_script_link_requires_a_winning_script(self):
+        from oblivion_magic_coverage import script_binding
+        scripts = {'content:base.esm:000001'}
+        definitions = {'base.esm': {1: 'SCPT', 2: 'LAND', 3: 'SCPT'}}
+        for key, status in enumerate(('record', 'wrong-type-LAND', 'deleted', 'unresolved'), 1):
+            self.assertEqual(script_binding(f'content:base.esm:{key:06x}', scripts, definitions), status)
 
     def test_charged_melee_is_narrower_than_effect_recognition(self):
         from oblivion_magic_coverage import melee_candidate
