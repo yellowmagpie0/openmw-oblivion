@@ -129,3 +129,15 @@ before leaving. Next talk to Dahlia aboard Clarabella.
 **C1 and C2 [Deepscorn](DEEPSCORN.md#journal)** through 40.
 Cold journal and Rowley stock passed. Keep `c063/Journal`
 for C3 and `c065/Outside` for the shop.
+
+**Add-on regression review.** At 03e468fdbd,
+`addons-integration-01` relinked ede292fca9bd.
+3,589 components, 2,649 engine with official data and
+1,234 ESM4 ASan/UBSan passed. The overall gate failed
+on Python. Seven recipe errors and one round-trip
+mismatch after schema 137. 0b1373d254 updated the
+three migration recipes and empty item-value maps.
+13 focused cases passed (`receipt-admission-01.log`),
+then all 1,214 Python tests (`addons-python-02`).
+Both runs keep verification.json under the evidence
+root above. No engine change between runs.
