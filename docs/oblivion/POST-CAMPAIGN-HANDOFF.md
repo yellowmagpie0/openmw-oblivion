@@ -121,3 +121,7 @@ matched. Keep `c058/Coast` and `c060/Coast`.
 [C2 captain](THIEVES-DEN.md#pirate-captain) at 15.
 e1d5ca9e17 restored melee for 15 skeleton definitions.
 Player died on the first replay. Keep `c061/First`.
+
+**C1 and C2 [Deepscorn](DEEPSCORN.md#journal)** through 40.
+Cold journal and Rowley stock passed. Keep `c063/Journal`
+for C3 and `c065/Outside` for the shop.
