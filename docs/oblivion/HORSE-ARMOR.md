@@ -67,3 +67,24 @@ Four c003 saves matched their live snapshots. Fresh
 c004/Rider 99df1f663f91 retained the relation. Space
 dismounted. Afoot 5757943570d7 retained last ride 0034cb
 with both active links clear. See `c004/mount.log`.
+
+## Paid replacement
+
+c004/Door 91116dcfec08 after 067aac. Legal last ride,
+steel only. Chose the 500 gold service 002615, Elven
+002611. At 09:00:14 the installed script disabled and
+resurrected the previous horse, enabled the new one,
+moved it outside and took 500. The death handler
+ran once (341) without removing Old Nag ownership.
+Paid 64c8f1de42aa, Elven cf16dee9fd87 outside.
+0034cb disabled and alive, 0034cd enabled and alive,
+771 gold and stage 41. Last ride still steel until
+mounting 0034cd with Space. See `c004/door.log`,
+`choices.png`, `paid.log`, `replacement.log`, `face11.png`.
+
+After riding, Golden bf1b61c93379 → c005/Renewed
+264bcfef5393. Mounted on the Elven horse with the
+new last ride, no crime, same ownership flags, one
+charge of 500 in total. Space dismounted. See
+`c005/mount.log`, `renewed.log` and `ai.jsonl`.
+All seven c004–005 live/save comparisons passed.

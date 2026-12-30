@@ -1,2 +1,2 @@
 key	editor	category	reason	evidence	reference	result	gap	next
-content:dlchorsearmor.esp:000cec	DLCHorseArmor	playable	Stable service and armor choices	outcome	HORSE-ARMOR.md#free-horse	Stage 41, free steel Old Nag, note removed. 1,271 gold retained. Ownership, mounted ride, dismount and last ride across saves.	Own mount at 40, paid armor change, C3 combined and G6 advice audio 00a09f	C2
+content:dlchorsearmor.esp:000cec	DLCHorseArmor	playable	Stable service and armor choices	outcome	HORSE-ARMOR.md#free-horse	Free steel Old Nag 41. Rode, dismounted, changed to Elven for 500. Ownership and new mount retained on reload.	Existing mount at 40, C3 combined and G6 advice audio 00a09f	C2
