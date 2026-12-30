@@ -20,6 +20,7 @@
 
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
+#include <games/oblivion/mechanics/spellrules.hpp>
 #include <games/oblivion/rules/strikeeffects.hpp>
 #include <games/oblivion/scripts/visualabilities.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
@@ -74,6 +75,26 @@ namespace
 
     GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(InstalledOblivionMagic);
     INSTANTIATE_TEST_SUITE_P(Stock, InstalledOblivionMagic, testing::ValuesIn(installedMagicFiles()));
+
+    TEST_P(InstalledOblivionMagic, TrapStonesLaunchAllFiveFrostAndShockRanks)
+    {
+        // The two installed autofire scripts select different spells at each level band.
+        for (const auto id : { 0xa97eau, 0xa97ebu, 0xa97ecu, 0xa97edu, 0xa97eeu,
+                 0xa97f3u, 0xa97f4u, 0xa97f8u, 0xa97fdu, 0xa97f9u })
+        {
+            SCOPED_TRACE(id);
+            const auto* spell = store.search<ESM4::Spell>(ESM::FormKey::content("Oblivion.esm", id));
+            ASSERT_NE(spell, nullptr);
+            ASSERT_EQ(spell->mEffects.size(), 1u);
+            const auto bolt = MWWorld::SpellRules::environmentalProjectile(store, *spell);
+            ASSERT_TRUE(bolt);
+            const bool frost = spell->mEffects.front().mId == ESM::fourCC("FRDG");
+            EXPECT_EQ(bolt->mEffectCode, spell->mEffects.front().mId);
+            EXPECT_EQ(bolt->mResistanceActorValue, frost ? ESM4::AV::ResistFrost : ESM4::AV::ResistShock);
+            EXPECT_EQ(bolt->mMagnitude, spell->mEffects.front().mMagnitude);
+            EXPECT_FALSE(bolt->mModel.empty());
+        }
+    }
 
     TEST_P(InstalledOblivionMagic, NamiraReflectsOnlyPhysicalMeleeDamage)
     {

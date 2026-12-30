@@ -885,7 +885,8 @@ namespace MWWorld
             if (weakFireballEffect(spell) || resolveWizardsFury(store, spell))
                 return {};
             const auto damage = resolveOblivionTargetSpellDamage(store, spell);
-            if (!damage || (damage->mEffectCode != ESM::fourCC("FIDG") && damage->mEffectCode != ESM::fourCC("SHDG")))
+            if (!damage || (damage->mEffectCode != ESM::fourCC("FIDG") && damage->mEffectCode != ESM::fourCC("FRDG")
+                               && damage->mEffectCode != ESM::fourCC("SHDG")))
                 return {};
             return damage;
         }

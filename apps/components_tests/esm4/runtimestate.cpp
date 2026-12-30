@@ -6989,6 +6989,25 @@ TEST(ESM4RuntimeState, NativeSpellCastRetainsReleaseBoundaryAndRejectsDanglingOw
     EXPECT_THROW(ESM4::RuntimeState::deserializeBinary(wire), std::runtime_error);
 }
 
+TEST(ESM4RuntimeState, FrostProjectileFromPlacedTrapPreservesFlightAndRequiresItsSource)
+{
+    auto state = makeState();
+    auto& flight = state.mNativeMagicProjectiles[1];
+    state.mNextMagicProjectile = 2;
+    flight.mCaster = state.mReferences.front().mKey;
+    flight.mSource = ESM::FormKey::content("Oblivion.esm", 0xa97ea);
+    flight.mCell = state.mPlayer.mCell;
+    flight.mEffectCode = ESM::fourCC("FRDG");
+    flight.mMagnitude = 10;
+    flight.mPosition = { 3, 4, 5 };
+    flight.mVelocity = { 0, 1000, 0 };
+    flight.mDistance = 250;
+    flight.mModel = "MagicEffects/frostCloud.NIF";
+    EXPECT_EQ(ESM4::RuntimeState::deserializeBinary(state.serializeBinary()), state);
+    flight.mCaster = ESM::FormKey::content("Oblivion.esm", 0x999);
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
+}
+
 TEST(ESM4RuntimeState, NativeMagicProjectilePreservesFlightAndRejectsReusedSerial)
 {
     auto state = makeState();
