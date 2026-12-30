@@ -11,6 +11,7 @@
 #include "apps/openmw/mwworld/player.hpp"
 
 #include <games/oblivion/state/runtimestate.hpp>
+#include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/loadachr.hpp>
 #include <components/esm4/loadmgef.hpp>
 #include <components/esm4/loadnpc.hpp>
@@ -291,7 +292,7 @@ TEST(OblivionWorldTest, EnvironmentalFirePendingSaveResumesOnlyRemainingDamageAn
     EXPECT_THROW(MWWorld::Game::validateSaveState(world, saved), std::invalid_argument);
 }
 
-TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningSpell)
+TEST(OblivionWorldTest, EnvironmentalFlightRestoresItsActivatorAndWinningSpell)
 {
     struct Case
     {
@@ -299,7 +300,8 @@ TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningS
         std::uint32_t mArea;
         int mResistance;
     };
-    for (const auto& [code, area, resistance] : {Case{ESM::fourCC("SHDG"), 0, 68}, Case{ESM::fourCC("DGHE"), 12, 64}})
+    for (const auto& [code, area, resistance] : {Case{ESM::fourCC("SHDG"), 0, 68}, Case{ESM::fourCC("DGHE"), 12, 64},
+             Case{ESM::fourCC("REHE"), 75, ESM4::EffectProfile::NoResistance}})
     {
         SCOPED_TRACE(code);
         EnvironmentalFireFixture fixture;
@@ -317,6 +319,11 @@ TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningS
             {ESM::fourCC("DATA"), false, std::move(data)},
             {ESM::fourCC("MODL"), false, {std::begin(model), std::end(model)}},
         };
+        if (code == ESM::fourCC("REHE"))
+        {
+            definition.mData->mSchool = ESM4::EffectProfile::Restoration;
+            definition.mData->mFlags = ESM4::EffectProfile::RestoreResource;
+        }
         store.getWritable<ESM4::EffectSetting>().insertStatic(definition, effectKey);
         auto spell = *store.get<ESM4::Spell>().search(fixture.mSpellKey);
         auto& effect = spell.mEffects.front();
@@ -325,6 +332,22 @@ TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningS
         effect.mMagnitude = 10;
         effect.mRange = 2;
         effect.mDuration = 0;
+        if (code == ESM::fourCC("REHE"))
+        {
+            // All three resources must still resolve to one instant target spell with the same area.
+            auto resource = effect;
+            for (const auto other : {ESM::fourCC("RESP"), ESM::fourCC("REFA")})
+            {
+                resource.mId = other;
+                ++resource.mActorValue;
+                spell.mEffects.push_back(resource);
+                definition.mEffectCode = other;
+                definition.mData->mAssociatedData = resource.mActorValue;
+                definition.mId = {0x980u + resource.mActorValue, 0};
+                definition.mFormKey = ESM::FormKey::content("headless.esm", definition.mId.mIndex);
+                store.getWritable<ESM4::EffectSetting>().insertStatic(definition, definition.mFormKey);
+            }
+        }
         store.getWritable<ESM4::Spell>().insertStatic(spell, fixture.mSpellKey);
 
         auto save = MWWorld::Game::captureRuntimeState(world);
@@ -347,7 +370,7 @@ TEST(OblivionWorldTest, EnvironmentalDamageFlightRestoresItsActivatorAndWinningS
 
         if (area)
         {
-            effect.mArea = 0;
+            spell.mEffects.front().mArea = 0;
             store.getWritable<ESM4::Spell>().insertStatic(spell, fixture.mSpellKey);
             EXPECT_THROW(MWWorld::Game::validateSaveState(world, restored), std::invalid_argument);
         }

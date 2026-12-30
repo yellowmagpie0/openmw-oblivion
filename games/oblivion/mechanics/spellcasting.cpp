@@ -1011,17 +1011,20 @@ namespace MWWorld
             }
     }
 
-    static std::optional<OblivionTargetDamage> restorationBolt(const ESMStore& store, const ESM4::Spell& spell)
+    static std::optional<OblivionTargetDamage> restorationBolt(
+        const ESMStore& store, const ESM4::Spell& spell, bool fromActivator)
     {
+        // Single-target activator blessings have their own immediate delivery and presentation.
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Spell
-            || spell.mEffects.size() != 3)
+            || spell.mEffects.size() != 3 || (fromActivator && !spell.mEffects.front().mArea))
             return {};
         const auto amounts = resolveInstantRestoration(store, spell.mEffects,
             ESM4::SpellEffect::Target, spell.mEffects.front().mArea);
         if (!amounts || std::ranges::any_of(*amounts, [](float value) { return value <= 0; }))
             return {};
         const auto health = std::ranges::find(spell.mEffects, ESM::fourCC("REHE"), &ESM4::SpellEffect::mId);
-        return resolveUtilityProjectile(*ingredientEffectDefinition(store, health->mId), *health, 0);
+        const auto* definition = ingredientEffectDefinition(store, health->mId);
+        return definition ? resolveUtilityProjectile(*definition, *health, 0) : std::nullopt;
     }
 
     static std::vector<Ptr> areaRecipients(const ESMStore& store, const ESM::FormKey& cellKey,
@@ -1065,27 +1068,30 @@ namespace MWWorld
                 }
             }
         }
-        if (targetsPlayer && source.getType() == ESM::REC_CONT4 && source.getCell() == target.getCell())
+        const bool fromActivator = source.getType() == ESM::REC_ACTI4;
+        if (targetsPlayer && (source.getType() == ESM::REC_CONT4 || fromActivator) && source.getCell() == target.getCell())
         {
             const auto* spell = gameWorld.mStore.search<ESM4::Spell>(spellKey);
-            const auto inputs = spell ? restorationBolt(gameWorld.mStore, *spell) : std::nullopt;
-            if (!inputs || !gameWorld.mPhysics) return false;
-            const auto origin = source.getRefData().getPosition().asVec3();
-            auto direction = target.getRefData().getPosition().asVec3() - origin;
-            direction.z() += gameWorld.mPhysics->getRenderingHalfExtents(target).z();
-            if (!direction.normalize()) return false;
-            auto projectile = makeSpellProjectile(gameWorld.mStore, source, source.getCellRef().getFormKey(),
-                spellKey, *inputs, 1.f, origin, direction);
-            gameWorld.ensureActiveSnapshot();
-            auto& state = *activeSnapshot(gameWorld);
-            const auto id = state.mNextMagicProjectile;
-            if (!id || id == std::numeric_limits<std::uint64_t>::max()
-                || !state.mNativeMagicProjectiles.emplace(id, std::move(projectile)).second)
-                throw std::runtime_error("Invalid restoration projectile serial");
-            ++state.mNextMagicProjectile;
-            return true;
+            if (const auto inputs = spell ? restorationBolt(gameWorld.mStore, *spell, fromActivator) : std::nullopt)
+            {
+                if (!gameWorld.mPhysics) return false;
+                const auto origin = source.getRefData().getPosition().asVec3();
+                auto direction = target.getRefData().getPosition().asVec3() - origin;
+                direction.z() += gameWorld.mPhysics->getRenderingHalfExtents(target).z();
+                if (!direction.normalize()) return false;
+                auto projectile = makeSpellProjectile(gameWorld.mStore, source, source.getCellRef().getFormKey(),
+                    spellKey, *inputs, 1.f, origin, direction);
+                gameWorld.ensureActiveSnapshot();
+                auto& state = *activeSnapshot(gameWorld);
+                const auto id = state.mNextMagicProjectile;
+                if (!id || id == std::numeric_limits<std::uint64_t>::max()
+                    || !state.mNativeMagicProjectiles.emplace(id, std::move(projectile)).second)
+                    throw std::runtime_error("Invalid restoration projectile serial");
+                ++state.mNextMagicProjectile;
+                return true;
+            }
         }
-        if (source.getType() == ESM::REC_ACTI4 && targetsPlayer
+        if (fromActivator && targetsPlayer
             && (source.getCell() == target.getCell()
                 || (source.getCell()->isExterior() && target.getCell()->isExterior()
                     && source.getCell()->getCell()->getWorldSpace() == target.getCell()->getCell()->getWorldSpace())))
@@ -1865,13 +1871,28 @@ namespace MWWorld
             }
             if (projectile.mEffectCode == ESM::fourCC("REHE") && hit.mHit)
             {
-                const auto* spell = gameWorld.mStore.search<ESM4::Spell>(projectile.mSource);
+                const auto flight = projectile;
                 it = projectiles.erase(it);
-                if (spell && hit.mHitObject == player && !player.getClass().getCreatureStats(player).isDead())
-                    if (const auto amounts = resolveInstantRestoration(gameWorld.mStore, spell->mEffects,
-                            ESM4::SpellEffect::Target, spell->mEffects.front().mArea))
-                        MWMechanics::combatService(gameWorld)->restorePotionResources(player, gameWorld.mPlayer.get(), *amounts,
-                            resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore));
+                const auto* spell = gameWorld.mStore.search<ESM4::Spell>(flight.mSource);
+                if (!spell || spell->mEffects.empty()) continue;
+                const auto area = spell->mEffects.front().mArea;
+                const auto amounts = resolveInstantRestoration(gameWorld.mStore, spell->mEffects, ESM4::SpellEffect::Target, area);
+                if (!amounts) continue;
+                auto* combat = MWMechanics::combatService(gameWorld);
+                const auto baseSettings = resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore);
+                for (const auto& recipient : areaRecipients(gameWorld.mStore, flight.mCell, hit.mHitPos,
+                         gameWorld.feetToGameUnits(static_cast<float>(area)), hit.mHitObject, caster))
+                {
+                    auto* owner = recipient == player ? gameWorld.mPlayer.get() : nullptr;
+                    auto adoption = combat->guardLifeAdoption(recipient, owner);
+                    MWWorld::Game::adoptActorLife(gameWorld, recipient);
+                    if (combat->restorePotionResources(recipient, owner, *amounts, baseSettings))
+                    {
+                        adoption.commit();
+                        Log(Debug::Info) << "TES4 restoration impact: spell=" << flight.mSource.serialize()
+                                         << " target=" << actorKey(recipient).serialize();
+                    }
+                }
                 continue;
             }
             if (staffScript && hit.mHit)
@@ -2599,17 +2620,19 @@ namespace MWWorld
                 const auto* activator = placement ? gameWorld.mStore.get<ESM4::Activator>().search(placement->mBaseObj) : nullptr;
                 const auto* spell = gameWorld.mStore.get<ESM4::Spell>().search(projectile.mSource);
                 const auto* container = placement ? gameWorld.mStore.get<ESM4::Container>().search(placement->mBaseObj) : nullptr;
-                const bool healing = container && !(container->mFlags & ESM4::Rec_Deleted)
+                const bool fromActivator = activator && !(activator->mFlags & ESM4::Rec_Deleted);
+                const bool healing = (fromActivator || (container && !(container->mFlags & ESM4::Rec_Deleted)))
                     && projectile.mEffectCode == ESM::fourCC("REHE");
                 if (spell)
-                    damage = healing ? restorationBolt(gameWorld.mStore, *spell) : environmentalProjectile(gameWorld.mStore, *spell);
+                    damage = healing ? restorationBolt(gameWorld.mStore, *spell, fromActivator)
+                                     : environmentalProjectile(gameWorld.mStore, *spell);
                 const bool executionMarker = isSpellMarker(gameWorld.mStore, projectile.mCaster)
                     && !projectile.mTarget.isNull()
                     && std::ranges::find(state.mNativeActorValues, projectile.mTarget,
                         &ESM4::RuntimeActorValues::mActor) != state.mNativeActorValues.end();
                 if (!projectile.mTarget.isNull() && !executionMarker)
                     throw std::invalid_argument("saved explicit projectile target requires a marker caster");
-                if ((!healing && !executionMarker && (!activator || (activator->mFlags & ESM4::Rec_Deleted))) || !damage
+                if ((!healing && !executionMarker && !fromActivator) || !damage
                     || projectile.mMagnitude != damage->mMagnitude)
                     throw std::invalid_argument("saved environmental projectile source no longer resolves");
             }
