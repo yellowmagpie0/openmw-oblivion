@@ -123,3 +123,74 @@ Fresh c008/Kept 24fa68a7584a. Reciprocal links,
 same positions, ownership and disabled original.
 Space dismounted. See `c008/kept.log` and `ai.jsonl`.
 All nine c007–008 named saves matched live.
+
+## Adding the full set
+
+C3 from b234/Rested d16ad51c9ccd. Same difficulty,
+unchanged save, all 11 in `OFFICIAL_PLUGIN_ORDER`
+(Oblivion, Isles, Battlehorn, Frostcrag, Horse Armor,
+Mehrunes, Orrery, Spell Tomes, Thieves Den, Vile Lair,
+Knights). Per-run `config/openmw.cfg` includes the
+matching installed archives and two observer scripts.
+
+Found a real blocker at 09:16:30.028 in `c009/process.log`.
+Thieves Den overrides Arena 02991f. The loader could
+migrate standalone scripts but rejected the saved quest
+result at 10/0/0 before the world opened. The store now
+retains superseded QUST and INFO records with result
+scripts. Validate the old winner and compile its exact
+unit before rebinding to the new winner. Same owner,
+context, stage, entry and ordinal. Existing local type
+checks still apply. No script replay. Different result
+layouts remain unsupported. 34 focused engine tests
+(`added-results-01/verification.json`) and 13 game
+boundary checks passed. Runtime cab8ec3b561e.
+
+After c900acefb7, c010 restored 2,468 script instances and
+390 quests from the same seed. `compare.log` checks the whole
+saved state of 02991f and 0e0c91, controller variables and
+rank against Rested. Unchanged, both at 100, rank 8,
+26 opponents. The saved reset now names dlcthievesden.esp.
+No reset executed on load. All seven quest notices appeared
+in order. See `battle.png`, `spire.png`, `horse.png`,
+`razor.png`, `orrery.png`, `den.png`, `lair.png`. Chose Horse
+Armor as active. Bundle cab061119b22. Six new items,
+one each, stage 30 plus six at 10. Same 1,271 gold, note,
+ownership and Snak state as isolated. See `note.log`.
+
+Yard 25d5a5b2fef2. Same door override, Inside
+16116acac32d. Thieves Den added Gray Fox 035dc8
+at 09:25:57.668 above the service (`topic.png`).
+Selected Horse Armor, asked for a horse and accepted
+any. Same 000cf0, 0034c8 and 006ab3 as isolated.
+Same completion message (`steel.png`), stage 41,
+note removed, prior and Old Nag ownership, both armor
+flags, one more horse owned and 1,271 gold. See
+Order 71ec62d5df42, `order.log` and c003/Order.
+0034cb at the same marker, player owner. Mounted
+with Space. Combined 513e2657497a, no incident.
+See `link.log` and `mount22.png`. No new M7 diagnostics.
+The legacy local script warnings on cell entry
+persist, e.g. 0363d7 and 068c09.
+
+Fresh c011/Persisted 92666e131f15. Same flags,
+quest, rider and mount links, positions and gold.
+Space dismounted. See `cold.log`, `ownership.log`
+and `ai.jsonl`. H1 check the legacy dropped-cell
+warnings for Generated 151–153, also seen before
+adding plugins (b234). No loss demonstrated here.
+All six c010–011 named saves matched live.
+
+## Review
+
+C1–C4 covered the plugin's one playable quest,
+both completion stages (40 and 41), free service
+on two mounts, both materials, a 500 gold change
+and mounted persistence. The 41 outcome also passed
+with the full official set. Keep c007/Door and
+c004/Door for changes to either service. The
+combined load blocker is fixed. Remaining checks
+include G6 advice audio, other horse types, theft
+and non-scripted deaths (F6). The threat response
+006ab4, insufficient funds and other permutations
+of horse and material were not exercised.

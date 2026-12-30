@@ -1,2 +1,2 @@
 key	editor	category	reason	evidence	reference	result	gap	next
-content:dlchorsearmor.esp:000cec	DLCHorseArmor	playable	Stable service and armor choices	outcome	HORSE-ARMOR.md#prior-maborels-horse	Free steel on prior's horse 40 or Old Nag 41. Rode, dismounted and changed Old Nag to Elven for 500. Ownership and mount retained on reload.	C3 combined and G6 advice audio 00a09f	C3
+content:dlchorsearmor.esp:000cec	DLCHorseArmor	playable	Stable service and armor choices	outcome	HORSE-ARMOR.md#review	Free steel 40 on earned horse, Old Nag 41, paid Elven replacement for 500. Both retained. All plugins matched 41 through mounted reload.	G6 advice audio 00a09f. F6 other horses, theft and ordinary death. Other material and refusal permutations untested.	G6

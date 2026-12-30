@@ -74,4 +74,8 @@ No eligible last ride despite owning Prior Maborel’s horse.
 passed. Keep `c004/Door` before the purchase.
 [First fitting](HORSE-ARMOR.md#prior-maborels-horse)
 at 40 passed. Keep `c007/Door` before choosing.
-Next C3, repeat Old Nag with all official plugins.
+[C3](HORSE-ARMOR.md#adding-the-full-set) matched 41
+through mounted reload after c900acefb7 fixed result
+migration. Keep `c010/Bundle` for all-plugin comparisons.
+[C4 review](HORSE-ARMOR.md#review). Next compare the
+Thieves Den reset from `b181/Won21`, then C1 Orrery.
