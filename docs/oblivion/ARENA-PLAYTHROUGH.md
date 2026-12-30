@@ -513,3 +513,40 @@ helmet and claymore for 1, 13 and 8. See `b158/coldsale.log`,
 `b158/armor.log`, `b158.review` (ColdSale, Returned, Funds
 all passed disk/live). b159 reloaded Funds (14b52ac577f4),
 932 gold, all eight owners and conditions preserved.
+
+### Returning with training and potions
+
+b159 bought two strong healing potions 009311 for 542 and
+one strong frost shield 09847c for 358 at the Gilded Carafe.
+Returned by map at 15h. `Carafe`, `Equipped`, `Book16` and
+`Stronger` passed live/disk checks. The process ended with
+signal 15 on the ramp. b160 fresh from `Stronger` (1f2acb31b4ab)
+matched the gear, clock, 16 kills, three enemies at 98 HP each,
+player at 146, 32 gold, three strong healing potions and one
+strong frost shield. See `b159.review` and `b160/check16.log`.
+
+b160 used the frost shield (09847c applied), all three healing
+potions (+50 health each) and standing power attacks (e.g.
+15.71 damage, 46 fatigue). `Down1` (d767dbbfb7e5) passed
+disk/live. 18ae6d dead, 18ae6c at 38.43, 18ae70 at 93.92,
+player at 82.75 with 80 magicka. Defeat, death dialog timeout
+and forced shutdown after the save.
+
+b161 restarted from Down1. Five Flare impacts (28.5 total)
+and two hits killed 18ae6c. `Down2` (3656e7a6c483) passed
+disk/live, 18 kills and 37.38 HP. Lost to 18ae70. Forced
+shutdown on the death dialog.
+
+b162 reloaded Down2 with two dead. See `check16.log` in
+b161 and b162 for the two fresh comparisons. The inventory
+clicks missed. Healed once while retreating down the ramp.
+18ae70 followed, defeat and another forced shutdown.
+
+b163 from Stronger concentrated on one opponent at a time.
+`Left2` (d37c3bf47ed2) and `Left1` (979bb33c30da) passed
+disk/live. Reached the swordsman with 81 HP, dealt 86.5 in 17
+hits, took 83.4 in 14. Defeat and forced shutdown. Review
+moves the high water mark from 17 to 18 of 26 rank opponents.
+Still 15 paid fights. No demonstrated quest failure. Use
+`Left1` for the final duel, preserving the pre-bout branch.
+Move to independent betting before revisiting this fight.
