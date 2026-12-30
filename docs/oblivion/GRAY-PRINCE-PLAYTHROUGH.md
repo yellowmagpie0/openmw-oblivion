@@ -164,3 +164,18 @@ all four named saves matched disk. b186 loaded Valor
 equipped reward, Fame, gold, killer, switches and quest stages
 (`b186/reload.log`). Health still 156. D3 retains the alternative
 branch and stage 115. B4 starts from this state.
+
+### First sleep after surrender
+
+A lasting consequence on the [weekly match](ARENA-PLAYTHROUGH.md#seven-day-reset)
+branch. Dark00General.Murderer was 0 in Yield and FirstBlow,
+then 1 in Defeated and `b189/Bedside` (`b189/trigger.log`).
+No incident, arrest or jail entries in Bedside. Lucien 0177d2
+interrupted the first one-hour rest in 132a91. The wait driver
+timed out expecting an uninterrupted hour. Stayed silent through
+022ba1, 022ba4 and 022ba7. Dark01Knife 10, one 022ba8,
+`b189/invitation.png`, Invitation a5631771e3f0. The second
+rest succeeded. b190 still had stage 10 and one blade after
+loading Fifth (`b190/level.log`). Left Rufio untouched.
+See the [independent guild run](DARK-BROTHERHOOD-PLAYTHROUGH.md#recruitment-in-bruma)
+for the approximation used to identify peaceful victims.

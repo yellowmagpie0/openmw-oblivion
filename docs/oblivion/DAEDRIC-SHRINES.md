@@ -50,3 +50,20 @@ reuse in the menu course. D6 still needs a connected earned route
 with another artifact given to Martin, the Star retained and the
 effect on later availability checked. The Arena branch already
 surrendered its Star.
+
+## Namira
+
+### Level and supplies
+
+From b188/Outcome, picked up four player-owned Cheap Wines in
+the gallery (0a7048, 0a7037, 0a7047, 0c49d4), settled the loss
+and returned to the Bloodworks with 1,645 gold. No crime
+incidents. Bedside 76741e53e295, Warrior level 4 with 12
+major advances and Personality base 50. After [Lucien's
+visit](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
+slept an hour. Chose Strength, Speed and Endurance to 64, 55
+and 67. Fifth 9b8800a15c28, level 5, two advances left.
+b189 terminated with 143 walking out. All five named saves
+matched disk. b190 reloaded Fifth, checked again in Departure.
+Health 168 with Valor, four bottles, Namira unstarted. See
+`b189/preflight.log`, `level5.png` and `b190/level.log`.
