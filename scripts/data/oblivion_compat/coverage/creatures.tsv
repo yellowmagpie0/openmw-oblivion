@@ -5,7 +5,7 @@ flameatronach frostatronach daedroth	partial	P1	E1	unknown	-	Target cast animati
 stormatronach	partial	P1	E1	unknown	-	No spell selected. Contact inputs also rejected on 8 of 9. Check 01FF23.
 troll	partial	P1	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#the-masters-son	Savage Trolls registered contact. Check ICArenaTroll and Painted Troll separately, both reject passive and contact inputs.
 zombie	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#skingrad-recommendation	Seven kills with Weak Fireball. Test physical contact and special strike selection separately.
-skeleton	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#liberation-or-apprehension	Archer killed the player and died on replay. Check the distinct rejected Battlehorn or pirate skeleton inputs.
+skeleton	partial	P1	E1	campaign	THIEVES-DEN.md#pirate-captain	All 15 rejected skeleton definitions now admit contact. Pirate captain exchanged real hits. See MAGES-GUILD-PLAYTHROUGH.md for earlier archer. Other variants need play.
 mountainlion	assembly	P2	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#a-rat-problem	Pinarus hunt and basement combat. Verify knockdown and recovery.
 horse	assembly	P2	F6	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Riding, dismount and reload. Check water and transitions with armor.
 goblin	partial	P2	G1	observed	M11-ACTORS-ANIMATION.md#automated-and-end-to-end-verification	Seven Goblins and 51 bound idle controllers. Check attack choice and the missing Seep idle.

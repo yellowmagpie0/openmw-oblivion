@@ -118,3 +118,6 @@ F5 owns the island route and wait-end overlap.
 **C1 [Thieves Den](THIEVES-DEN.md#finding-the-cove)**
 through 11 and the unlocked entrance. [C3 marker](THIEVES-DEN.md#combined-marker)
 matched. Keep `c058/Coast` and `c060/Coast`.
+[C2 captain](THIEVES-DEN.md#pirate-captain) at 15.
+e1d5ca9e17 restored melee for 15 skeleton definitions.
+Player died on the first replay. Keep `c061/First`.
