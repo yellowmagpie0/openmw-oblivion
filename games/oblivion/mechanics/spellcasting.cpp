@@ -1371,6 +1371,10 @@ namespace MWWorld
         {
             if (effect.mRange != range || effect.mId == ESM::fourCC("TELE"))
                 continue;
+            // A scripted object can react to a touch even when there is no
+            // actor to receive the effect. Projectiles have their own hit queue.
+            if (hits && range == ESM4::SpellEffect::Touch && !direct.isEmpty() && !direct.getClass().isActor())
+                hits->push_back({ caster, direct, false, effect.mId });
             if (origin == ESM4::MagicOrigin::Strike && effect.mId == ESM::fourCC("STRP")
                 && !direct.isEmpty() && direct.getClass().isActor() && direct != caster
                 && direct.getClass().getCreatureStats(direct).isDead()
@@ -1580,6 +1584,18 @@ namespace MWWorld
         if (mCaster == mTarget || mCaster.isEmpty() || mTarget.isEmpty()
             || (mCaster != player && mTarget != player))
             return;
+        if (mObjectEffect)
+        {
+            if (mCaster != player || !mTarget.isInCell() || !mTarget.getRefData().isEnabled()
+                || mTarget.getCellRef().getCount() <= 0 || mTarget.getClass().isActor())
+                return;
+            const auto target = mTarget.getCellRef().getFormKey();
+            auto* scripts = scriptHost(world);
+            if (scripts && !target.isNull())
+                if (const auto* effect = ingredientEffectDefinition(world.getStore(), mObjectEffect))
+                    scripts->dispatchObjectEvent(target, "onmagiceffecthit", ESM::FormKey::dynamic("player", 1), effect->mFormKey);
+            return;
+        }
         const auto& other = mCaster == player ? mTarget : mCaster;
         if ((other.getType() != ESM::REC_NPC_4 && other.getType() != ESM::REC_CREA4)
             || !other.isInCell() || !other.getRefData().isEnabled() || other.getCellRef().getCount() <= 0)

@@ -3123,6 +3123,23 @@ TEST(OblivionTutorialAction, MagicEffectHitReturnStopsTheLaterCatchAllBlock)
     EXPECT_EQ(fixture.calls(), 11);
 }
 
+TEST(OblivionMagicHit, DirectTouchMatchesTheWinningEffectOnAScriptedObject)
+{
+    const auto soulTrap = record(ESM4::REC_MGEF, 0xe45,
+        sub(ESM::fourCC("EDID"), std::string("STRP\0", 5)) + sub(ESM::fourCC("DATA"), std::string(64, '\0')));
+    SwitchFixture f(true, false, soulTrap, 1, false, {},
+        "scn TestSwitchScript\nshort calls\nbegin OnMagicEffectHit STRP\n"
+        "set calls to calls + 1\nreturn\nend\nbegin OnMagicEffectHit\n"
+        "set calls to calls + 10\nend\n");
+    auto& world = f.mFixture.mWorld;
+    const auto player = world.getPlayerPtr();
+    MWWorld::OblivionMagicHit{player, f.mSwitch, false, ESM::fourCC("STRP")}.notify(world);
+    EXPECT_EQ(f.calls(), 1);
+    MWWorld::OblivionMagicHit{player, f.mSwitch, false, ESM::fourCC("XXXX")}.notify(world);
+    MWWorld::OblivionMagicHit{player, f.mSwitch}.notify(world);
+    EXPECT_EQ(f.calls(), 1);
+}
+
 TEST(OblivionTutorialAction, UnsupportedMembraneVisualsDoNotBlockDefaultActivation)
 {
     TestingOpenMW::InventoryWindowManager windows;
