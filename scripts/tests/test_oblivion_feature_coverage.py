@@ -103,6 +103,19 @@ class ConditionCoverage(unittest.TestCase):
 
 
 class EventCoverage(unittest.TestCase):
+    def test_dispatch_is_per_unit_not_per_declaration_or_other_override(self):
+        from collections import Counter
+        from oblivion_event_coverage import event_rows
+        source = 'begin OnPackageEnd A\nend\nbegin OnPackageDone B\nend\n'
+        unit = dict(owner='content:base:000001', plugin='base', id='original',
+                    editor_id='Horse', context='object', source=source)
+        traces = Counter({('original', 'onpackagedone'): 4, ('replacement', 'onpackagedone'): 2})
+        bindings = {}
+        rows, _, _ = event_rows([unit, dict(unit, plugin='addon', id='replacement')],
+                                {('base', 1): 'addon'}, traces, bindings)
+        self.assertEqual((rows[0]['uses'], rows[0]['traced_units'], rows[0]['dispatches']), (2, 1, 2))
+        self.assertEqual(bindings['original', 'onpackagedone'], 'superseded')
+
     def test_filtered_alias_empty_block_and_result_entry(self):
         from oblivion_event_coverage import event_rows
         unit = dict(owner='content:base:000001', plugin='base', id='test', editor_id='', context='object',

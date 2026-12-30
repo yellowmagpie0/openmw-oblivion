@@ -173,6 +173,26 @@ They cannot prove payload, timing or delivery on every route.
   covers OnReset for previously instantiated objects in a reused suite. F5
   still needs ordinary timed resets and stored-object persistence.
 
+### Event review
+
+`a5-05b` uses `--campaigns /mnt/work/openmw/campaigns` with the same
+316 chapter logs. The host prints dispatch **after** filter selection
+and **before** execution. `traces.tsv` matches 30,764 entries to 868
+distinct winning (unit, normalized event) pairs across 17 context/event
+types. This includes 11 OnHit units and the MQ05 OnDrop at basement
+022b1c followed by stage 35. The other 121 traces are accounted for.
+Prior Maborel's horse (00cbca, 92) and Shadowmere (00cbc9, 29) ran their
+master OnPackageEnd handlers. C3 must check the Horse Armor overrides
+separately. No unrecognized dispatch in this sample.
+
+Multiple blocks in a unit can share one name. 13,471 entries correspond
+to 13,052 winning unit/event pairs. GameMode, MenuMode and ScriptEffectUpdate
+are deliberately absent from the dispatch log, leaving 11,199 non-frame
+pairs. Absence from three courses carries no verdict. Separate links cover
+the Alval dinner and allergy after restart, Haskill's timed script, Lucien's
+sleep interruption and the Watchman. Recheck alternative handlers and
+filters even when the event type has a linked observation.
+
 ## Record fields
 
 `python3 scripts/oblivion_field_coverage.py --data "$DATA" --output "$OUT/fields-check"`

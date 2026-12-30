@@ -8,8 +8,8 @@ from pathlib import Path
 import re
 
 import obscript_reference as reference
-from oblivion_features import ROOT, report
-from oblivion_script_coverage import HOST, LOCK, compile_corpus, current, unit_site
+from oblivion_features import ROOT, report, reviews
+from oblivion_script_coverage import HOST, LOCK, campaign_logs, compile_corpus, current, trace_lines, unit_site
 
 GAME = ROOT / 'games/oblivion'
 PHASE = GAME / 'scripts/phase.cpp'
@@ -58,7 +58,29 @@ def entries(unit):
         yield '__result', 0, True
 
 
-def event_rows(units, overrides):
+def event_traces(logs):
+    # The host intentionally omits per-frame GameMode, MenuMode and ScriptEffectUpdate.
+    chapters, traces, totals = [], [], Counter()
+    for receipt, path in logs:
+        chapters.append(receipt)
+        counts, first = Counter(), {}
+        for i, msg in trace_lines(path):
+            if not msg.startswith('dispatch '):
+                continue
+            match = re.search(r' event=(\w+) unit=(\S+) ', msg)
+            if not match:
+                raise ValueError(f'unknown dispatch trace at {path}:{i}')
+            event, unit = match.groups()
+            key = (unit, event)
+            counts[key] += 1
+            first.setdefault(key, i)
+        traces.extend(dict(unit=unit, event=event, log=receipt['log'], first=first[unit, event], dispatches=n)
+                      for (unit, event), n in sorted(counts.items()))
+        totals.update(counts)
+    return dict(chapters=chapters, traces=traces), totals
+
+
+def event_rows(units, overrides, traces=None, bindings=None):
     files = {p: p.read_text() for p, _ in PRODUCERS.values()}
     if ('? "onpackagedone" : event' not in files[HOST]
             or 'gameMode ? "gamemode" : "menumode"' not in files[PHASE]):
@@ -72,6 +94,8 @@ def event_rows(units, overrides):
         for ordinal, (event, args, body) in enumerate(blocks):
             feature = unit['context'] + '/' + ('onpackagedone' if event == 'onpackageend' else event)
             counts[feature] += 1
+            if bindings is not None:
+                bindings[unit['id'], feature.split('/')[1]] = 'winner' if winning else 'superseded'
             if winning:
                 site = dict(feature=feature, event=event, unit=unit_site(unit), ordinal=ordinal, args=args, body=body)
                 sites[feature].append(site)
@@ -85,6 +109,10 @@ def event_rows(units, overrides):
             path, anchor = PRODUCERS[feature]
             line = files[path].count('\n', 0, files[path].index(anchor)) + 1
             source = f'{path.relative_to(ROOT)}:{line}'
+        keys = {(r['unit'].split()[0], feature.split('/')[1]) for r in records}
+        coverage = {'units': len(keys)}
+        if traces is not None:
+            coverage.update(traced_units=len(keys & traces.keys()), dispatches=sum(traces[k] for k in keys))
         status = 'branch' if source != '-' else 'unmatched'
         if feature in {'object/onalarm', 'object/onsell', 'object/ontriggermob'}:
             status = 'missing'
@@ -93,18 +121,35 @@ def event_rows(units, overrides):
                          empty_body=sum(not r['body'] for r in records),
                          end_alias=sum(r['event'] == 'onpackageend' for r in records),
                          implementation=status, source=source,
-                         example=records[0]['unit'] if records else '-'))
+                         example=records[0]['unit'] if records else '-', **coverage))
     return rows, empty, unmatched
 
 
-def run(data, esmtool, output):
+def run(data, esmtool, output, campaigns=None):
     corpus, overrides, metadata = compile_corpus(data, esmtool)
-    rows, empty, unmatched = event_rows(corpus['units'], overrides)
+    tables, traces = event_traces(campaign_logs(campaigns)) if campaigns else ({}, None)
+    bindings = {}
+    rows, empty, unmatched = event_rows(corpus['units'], overrides, traces, bindings)
+    reviewed = reviews('events')
+    for site in unmatched:
+        site['next'] = reviewed[site['feature']]['next']
+    tables['unmatched'] = unmatched
+    if traces is not None:
+        history = Counter()
+        for trace in tables['traces']:
+            trace['combined'] = bindings.get((trace['unit'], trace['event']), 'unknown')
+            history[trace['combined']] += trace['dispatches']
+        if history['winner'] != sum(r['dispatches'] for r in rows):
+            raise ValueError('event trace join mismatch')
+        metadata.update(trace_pairs=sum(bool(r['traced_units']) for r in rows),
+                        event_units=sum(r['units'] for r in rows), traced_event_units=sum(r['traced_units'] for r in rows),
+                        dispatches=sum(traces.values()),
+                        dispatch_bindings=history)
     metadata.update(no_entries=empty, all_entries=sum(r['all_revisions'] for r in rows),
                     explicit_blocks=sum(r['uses'] for r in rows if '/__result' not in r['feature']),
                     normalized_events=len({r['feature'].split('/')[1] for r in rows}))
     files = sorted({p for p, _ in PRODUCERS.values()})
-    return report(output, 'events', rows, metadata, tables={'unmatched': unmatched},
+    return report(output, 'events', rows, metadata, tables=tables,
                   sources=[Path(__file__), Path(reference.__file__), ROOT / 'scripts/oblivion_script_coverage.py',
                            LOCK, *files])
 
@@ -114,5 +159,6 @@ if __name__ == '__main__':
     parser.add_argument('--data', type=Path, required=True)
     parser.add_argument('--esmtool', type=Path, default=ROOT / 'build/esmtool')
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--campaigns', type=Path, help='Optional private campaign journal root')
     args = parser.parse_args()
-    run(args.data, args.esmtool, args.output)
+    run(args.data, args.esmtool, args.output, args.campaigns)

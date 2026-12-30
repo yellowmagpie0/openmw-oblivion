@@ -276,3 +276,15 @@ failure for D3 is the skipped Fighters response 025e2a (three chapter
 entries across one run). F1 and B5 split generic and shrine clothing
 responses. No campaign regression inferred. 36 tests passed. Stop here.
 Next A5-05, compare event producers with the same chapter logs.
+
+### A5-05 · event dispatch
+
+Passed from `7b9bf6e1b0`. A4-03 declaration counts and implementation
+statuses unchanged. `a5-05` and `a5-05b` (clarified Watchman note)
+agree on 30,885 traces. First join left 121 unmatched to winning units.
+Both units are overridden by Horse Armor, no unknown identity after
+joining history. Type-level unknowns 13 → 6 with Alval, corpse transfer,
+combat, quest and effect evidence. 40 blocks still lack senders and
+seven effect entries need binding review. 37 tests passed including
+alias and override deduplication. Stop here. Next A5-06, reconcile
+live fields and silent discards with M1 and M2.
