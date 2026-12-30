@@ -24,6 +24,15 @@ class CampaignTest(unittest.TestCase):
                 self.assertIn('--load-savegame={input_save}', scenario['command'])
                 self.assertEqual(scenario['actions'][-1]['type'], 'assert_file')
 
+    def test_expanded_master_voice_and_sound_archives(self):
+        for name in campaigns.SEEDS:
+            with self.subTest(name=name):
+                cfg = next(f['content'] for f in campaigns.manifest(name)['files']
+                           if f['path'] == 'config/openmw.cfg').splitlines()
+                for archive in ('Sounds', 'Voices'):
+                    self.assertEqual(cfg.count(f'fallback-archive=DLCShiveringIsles - {archive}.bsa'), 1)
+                self.assertEqual('content=DLCShiveringIsles.esp' in cfg, name.startswith('isles-'))
+
     def test_guidance_cannot_deadlock_active_frame_observer(self):
         actions = campaigns.manifest("brotherhood")["actions"]
         close = next(i for i, action in enumerate(actions) if action["type"] == "mouse_click")

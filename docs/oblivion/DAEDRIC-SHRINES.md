@@ -247,3 +247,48 @@ Quit and continued from Hillside in b200. `Village` at
 dogs active, zero recorded quest deaths (`sheo-village.log`).
 B5 review — all three prerequisites acquired and persisted.
 Still stage zero. Next reach the shrine and try the offering.
+
+### Altar and missing speech
+
+Walked north from Village. Pilgrim in b200 has both map
+markers discovered (3). At dusk Gregory Arne was out of
+reach. Spoke with Beewos (INFO 026add, stage 10), then
+asked Ferul Ravel about the shrine and requested an
+audience (026ae1, 20). See `hint.png`, `instructions.png`,
+`sheo-asked.log`. From Asked near (75609,-87772,3371),
+face the pedestal of 026ae6, Space, Yes.
+
+* At `c6aa9d2960`, b200 removed each item once and reached
+  30, but five Say calls all returned zero seconds (097612
+  through 09760e). See `b200/process.log`, `silent.png`,
+  b200/Silent and `b201/sheo-silent.log`.
+* The expanded master selects these specific INFOs outside
+  the Isles. All five matching MP3s are in the installed
+  Isles Voices BSA (`sheo/archives`). Normal automatic
+  discovery already includes it. The campaign's explicit
+  archive list bypassed discovery. Its base profile had
+  just meshes and textures from that expansion.
+* Mounted both audio archives for the expanded master in
+  the common GOTY campaign profile. No extra plugin,
+  substitution or change to ordinary engine discovery.
+  The manifest test caught both missing base profiles,
+  then 35 campaign, runtime and map tests passed
+  (`sheo/voice-{before,after}.log`).
+* Replayed from b200/Asked 6e84d22d1246 in b201 on the
+  same runtime. Voice index 14,467 → 19,340 INFO keys.
+  Five of five selected responses matched, playback
+  logged for each. About 55 seconds to return control,
+  stage 30, Border Watch still discovered. OpenAL null
+  device, no audible-output claim. Compare
+  `b201/process.log`, `accepted.png`, `sheo-offer.log`.
+
+The stage 105 result has a comment about entering the Isles
+first. No corresponding SetStage call in a plain-text scan of
+the installed base master. Reachability remains open. Do not
+equate this with Haskill's conditional reward text at 100.
+
+B5 review — segments through 30 now pass. All five named
+saves across b200–201 matched snapshots. Fresh from b201/Quest
+2e927d96eb6a, b202/Reload retained both markers and 30, no
+remaining offerings or repeated speech (`sheo-cold.log`).
+Next check the prophecy dialogue with Ri'Bassa at Border Watch.

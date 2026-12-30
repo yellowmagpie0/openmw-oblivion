@@ -34,6 +34,7 @@ including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
 E3 owns reflection on contact. D6 owns the alternate sacrifice
-to Martin. Next go north from `b200/Village` with all three
-[Sheogorath offerings](DAEDRIC-SHRINES.md#sheogorath), then
+to Martin. [Sheogorath](DAEDRIC-SHRINES.md#altar-and-missing-speech)
+at 30. Keep `b200/Asked` before offering. Next return to
+Border Watch from `b201/Quest` and talk to Ri'Bassa. Then
 Vaermina. Higher levels and Mora's prerequisites stay open.

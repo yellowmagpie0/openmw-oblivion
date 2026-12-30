@@ -73,8 +73,10 @@ def manifest(name):
         observers[f'scripts/{script}.lua'] = 'return {{engineHandlers={{}}}}\n'
     for path, content in observers.items():
         scenario['files'].append(dict(path='observer/' + path, content=content))
+    # Explicit archives replace discovery. The expanded Oblivion.esm also selects
+    # dialogue from the Isles archives on base-game routes such as Sheogorath.
+    cfg['content'] += 'fallback-archive=DLCShiveringIsles - Sounds.bsa\nfallback-archive=DLCShiveringIsles - Voices.bsa\n'
     if name.startswith('isles-'):
-        cfg['content'] += 'fallback-archive=DLCShiveringIsles - Sounds.bsa\nfallback-archive=DLCShiveringIsles - Voices.bsa\n'
         return scenario
     cfg['content'] = cfg['content'].replace('content=DLCShiveringIsles.esp\n', '')
     scenario['expected_log'].remove('Loading cell SETamrielGate')
