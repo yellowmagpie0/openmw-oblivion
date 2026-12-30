@@ -52,6 +52,7 @@ class CachedBlockInputTests(unittest.TestCase):
             for key, value in before.items():
                 self.assertEqual(actual[key], value, key)
             self.assertEqual(actual.get('native_loose_weapons'), [])
+            self.assertEqual(actual['item_values'], {})
             self.assertEqual(actual.get('native_animated_references'), [])
             self.assertEqual(actual.get('native_trap_contacts'), [])
             self.assertEqual(actual.get('native_spell_casts'), [])

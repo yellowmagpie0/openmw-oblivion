@@ -6092,6 +6092,7 @@ def mutate_for_acceptance(state: dict[str, Any], label: str) -> dict[str, Any]:
     _upgrade_melee_input_release(result)
     result.setdefault("native_player_furniture", None)
     result.setdefault("cell_public_flags", {})
+    result.setdefault("item_values", {})
     result.setdefault("cell_owners", {})
     result.setdefault("pending_interior_resets", [])
     result.setdefault("player_faction_flags", {})
