@@ -191,3 +191,73 @@ character to rank 3. All nine named `b114` saves matched live state.
 gold, 27 fame, no bounty, ten kills, condition and the cleared
 match state. 0182ae moved 18ae61 into place (`Booked10`). Third
 promotion passed.
+
+## Warrior
+
+### Mixed melee effects
+
+`b116/Booked10` (`11b49e09b44d`) moved 18ae61 into the pit with
+Shimmerstrike 02990e, condition 500 and 200 charge. ENCH 0977ba has
+five seconds of Light on the wielder and an instant Frost Damage
+touch effect on the target. In `b116/process.log` there were 18 attack
+selections, two committed misses and **no committed hits**. The resolver
+discarded physical contact along with the unsupported effect pair.
+`Won10` preserved full player health (136), unchanged dagger condition
+and charge. Kept this route out of subsequent progression.
+
+Admit instant elemental Touch together with timed Light on Self in
+either order. Damage and charge still go through contact preparation.
+A new paid strike refreshes the wielder's timed effect. Playback uses
+the installed light definition. `light-01` passed 155 engine tests
+including the installed mixed strike test. Runtime SHA-256 prefix
+`d945faefe917`.
+
+From the same booking, `b117` used Flare before first contact.
+The first hit (3493) dealt 3.1185 physical plus 5 frost and spent
+14 charge. `Frost` recorded 127.88 player health, 186 weapon charge
+and one magnitude 100 Light on 18ae61 only, 0.148 seconds into its
+five-second duration. See `b117/light.png` for the illuminated pit and
+the unrelated lingering bodies. Only the first contact is in this save.
+
+`b118` resumed `b117/Frost` (`db6d2ac10c85`). Hit 3494 spent 14 of
+the saved 186 charge. Eleven hits each added 5 frost damage, three
+misses spent no charge. The player won with 38.37 health. `Won10`
+retained 32 charge and 493.52 weapon condition. No light remained
+on the dead wielder. See `a529a897b2`. The focused test covers
+refresh and expiry. The script query has no separate gameplay witness.
+
+### Promotion
+
+`b118` continued from the saved combat. 0176a3 paid 200 after
+the wash. 0182a8 moved 18ae62 into place. The player won with
+90.19 health. 0176a9 paid another 200 for 1,455 total and 29 fame.
+0182a2 booked the battleaxe fighter 18ae60. Only one opening Flare
+landed. The enemy killed the player at 22:18:04. As in `b112` the
+death screen blocked observer quit, with forced termination after the
+timeout. `Booked12` remained intact.
+
+Two further attempts from the booking ended in player death.
+In `b120` the fatigue loss of 100 from Star of the West reduced
+incoming blows briefly. Tried a different approach from the last
+payment. No change to difficulty. In `b121`, after 17 hours on the
+Bloodworks bedroll, chose Strength, Speed and Endurance for level 4.
+`FourthLevel` had 146 health. Travelled by map to the Market District.
+At A Fighting Chance, Rohssan repaired 01c6cd, 029921 and 0adda2 for
+15, 1 and 39 gold. The Main Ingredient sold ingredients. At the
+Gilded Carafe, Claudette 01d212 sold ten Weak Potions of Healing
+009310 from chest 03800b for 830 gold.
+
+`Purchased` preserved 570 gold, the ten potions and full condition
+(400, 2000 and 168 for helmet, raiment and sword). Travelled back
+to the Arena and took 0182a2 at 13h. Two Flares hit. Using the
+inventory mid-fight for four drinks restored health from 61.56 to
+141.56. See `b121/sip164.png`. Twenty axe hits in total. `Won12`
+retained six potions, 86.05 health, 13 credited kills and FightOver.
+
+After the wash 0176af paid 250 and granted rank 4. `b121/Paid12`
+(`8d46b0e882dc`) has 820 gold, 30 fame, no bounty and the cleared
+match state.
+All six named saves matched live state. `b122/Cold` matched
+rank, kills, condition, six healing potions, balance, reputation
+and match flags. Owyn's 01829c moved 18ae5c for bout 13.
+Fourth promotion passed.
