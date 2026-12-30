@@ -324,3 +324,14 @@ engine tests. 40 Python passed. `a5-08-script` updates A5-03 to 17 partial
 commands. `a5-08-condition` reduces A5-04 unknowns from 117 to 115.
 All other tables including traces unchanged. Stop here. Next A5-09,
 match creature and animation gaps to encounters and observations.
+
+### A5-09 · creatures and animation
+
+Passed from `373cdd01c0`. `a5-09b` matches A4-07 definitions and paths.
+Unknown family evidence shrank from 33 to 17 of 43 including templates.
+Of 777 stems, 56 have campaign binding evidence, seven broader links.
+76 contact rejections are unchanged. New exposure join identifies 39
+direct and 3,722 possible leveled references including 343 with earlier
+spawn limits. E1/B5, test a Tidewater Cave troll. 42 Python checks and
+a duplicate generation of risk rows and traces passed. Stop here. Next
+A5-10, reconcile placement limits and activation paths.

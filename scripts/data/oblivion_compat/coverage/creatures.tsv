@@ -1,7 +1,7 @@
 features	implementation	priority	next	evidence	reference	note
 no-model	template	P3	H9	unknown	-	Five model-less CREA used as LVLC TNAM templates. No direct ACRE or LVLO links. Check inherited behavior.
 ghost	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret	Two Ghosts cast and hit Bendu. The selector requires the frost and fatigue pair. Verify Ghostly Touch separately.
-wraith flameatronach frostatronach daedroth	partial	P1	E1	unknown	-	Target cast animation available but no combat spell selected. Check a hostile caster with Magicka before closing distance.
+flameatronach frostatronach daedroth	partial	P1	E1	unknown	-	Target cast animation available but no combat spell selected. Check a hostile caster with Magicka before closing distance.
 stormatronach	partial	P1	E1	unknown	-	No spell selected. Contact inputs also rejected on 8 of 9. Check 01FF23.
 troll	partial	P1	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#the-masters-son	Savage Trolls registered contact. Check ICArenaTroll and Painted Troll separately, both reject passive and contact inputs.
 zombie	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#skingrad-recommendation	Seven kills with Weak Fireball. Test physical contact and special strike selection separately.
@@ -12,3 +12,19 @@ goblin	partial	P2	G1	observed	M11-ACTORS-ANIMATION.md#automated-and-end-to-end-v
 gnarl	partial	P1	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#opening-the-dementia-gate-with-a-hatchling	Follow and Root Door. Check power fallback and absent Dementia GetUp assets separately.
 jyggylag	partial	P1	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#jyggalags-regeneration-and-the-staff	Observed paralysis resistance and restoration. Check boss spell selection.
 gatekeeper	partial	P2	G1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#assembling-the-gatekeeper-and-recovering-the-ceremony	Ceremony recovery. Verify special_idle and special_reach variants.
+baliwog	assembly	P2	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#leaving-brellach-and-fighting-the-young-baliwog	Road fight 052eaa, corrected contact and retained effects. Swimming regeneration unverified.
+hunger	partial	P2	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#activating-the-essence-of-breath	Five defeated on replay 536. Verify hostile spell selection separately.
+elytra	partial	P1	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#addiction-and-the-entrance-to-dunroot-burrow	Flare and Felldew loot at the entrance. Contact preconditions rejected all five choices in the interior Felldew list.
+grummite	partial	P2	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#the-chalice-of-reversal	Archer killed Runs-in-Circles and lost to Dawnfang. Check non-archers and selection.
+fleshatronach	partial	P2	E1	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#crossing-xaselm	Mangled Flesh Atronach defeated with Duskfang. Other spell and summon cases unverified.
+bear	assembly	P2	D5	campaign	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#kynareths-grove-of-trials	Guardian challenge and failed retreat with retry. Verify ordinary wild encounter separately.
+spriggan	partial	P2	E1	related	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#kynareths-grove-of-trials	Both in the grove passed. Check hostile cast selection on a wild variant.
+ogre	assembly	P2	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#the-masters-son	Savage Ogre 0869a2 hits and passive weakness on the repaired build. Verify other weapons.
+willothewisp	partial	P1	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#mystery-at-harluns-watch	Proximity trigger and three survivors. These quest wisps lacked Magicka. Check normal attack choice on a capable variant.
+imp	partial	P2	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#more-unfinished-business	Ten defeated and looted in Robber's Glen. Check cast selection and flight.
+wraith	partial	P1	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#drunk-and-disorderly	Sailor death pose, movement after recovery and loot. No ordinary creature spell selected despite a cast animation.
+clannfear	assembly	P2	E2	campaign	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#eldamil-and-orthe	Forbidden Grotto deaths and low-difficulty replay. Verify at normal difficulty.
+mudcrab	partial	P1	E1	campaign	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#the-sponsor	Sewer kill after an earlier death. MQ15ParadiseMudCrab is a separate contact rejection.
+rat	assembly	P2	E1	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#affairs-of-a-wizard	Defeated on the route to the study. Verify close movement and the tutorial path stalls.
+scamp	partial	P2	E1	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#broken-vows-and-the-flooded-mine	Followed to the mine and defeated. Check offensive spell selection.
+dog	partial	P1	F6	observed	MILESTONE-A-FEATURES.md#ai-review	Rena's two dogs selected Follow and stalled in low process. Check recovery on return and contact separately.

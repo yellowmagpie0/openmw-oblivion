@@ -228,6 +228,31 @@ class PackageCoverage(unittest.TestCase):
 
 
 class CreatureCoverage(unittest.TestCase):
+    def test_contact_exposure_counts_each_reachable_leaf_once(self):
+        from oblivion_creature_coverage import contact_exposure
+        start = dict(key='ref', cell='cell', location='name', base='root', editor='list',
+                     type='LVLC', disabled='False', parent='False', limits='unsupported-child')
+        lists = {'root': {'child', 'bad'}, 'child': {'bad', 'safe', 'root'}}
+        rows = list(contact_exposure([start, dict(start, base='safe')], lists, {'bad'}))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]['leaves'], rows[0]['rejected'], rows[0]['next']), (2, 1, 'F8'))
+
+    def test_animation_alias_playback_cannot_identify_a_file(self):
+        import tempfile
+        from oblivion_creature_coverage import animation_traces
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / 'process.log'
+            log.write_text('[I] M11 animation loaded: ref=x group=death1 source=stagger.kf controllers=3 skipped_tracks=2\n'
+                           '[I] M11 animation playing: ref=x group=Death1 start=0 stop=1 bound_controllers=3\n')
+            logs = [(dict(journal='journal', chapter='chapter'), log)]
+            tables, stats = animation_traces(logs, {'stagger.kf'})
+            self.assertEqual(stats['with_skips'], 1)
+            self.assertEqual(stats['bound_stems'], 1)
+            self.assertEqual(tables['traces'][1]['path'], '-')
+            self.assertEqual(tables['traces'][1]['requested'], 'death1')
+            with self.assertRaisesRegex(ValueError, 'unknown KF'):
+                animation_traces(logs, set())
+
     def test_nested_variant_and_death_fallback(self):
         from oblivion_creature_coverage import catalog, death_clip
         groups = catalog(['root/specialanims/attack.kf', 'root/attack.kf', 'root/stagger.kf'])

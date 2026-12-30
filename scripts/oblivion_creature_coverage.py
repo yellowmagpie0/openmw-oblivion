@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+import json
 from pathlib import Path
+import re
 
 import oblivion_assets as assets
-from oblivion_coverage import ROOT, compat, reader, string
+from oblivion_coverage import ROOT, compat, read_table, reader, string
 from oblivion_features import Official, report
 from oblivion_magic_coverage import KINDS, PROBE, parse_effects, read_probe
+from oblivion_script_coverage import campaign_logs
 import tes4_m15_audit as m15
 
 GAME = ROOT / 'games/oblivion'
@@ -50,6 +53,7 @@ def weapon_sound(key, creatures):
 
 def read_actors(official, paths):
     actors, creatures, spells, idles, animations = {}, {}, {}, [], []
+    lists = {}
     refs, entries, templates = defaultdict(list), Counter(), Counter()
     for tag, key, plugin, _, fields in official.records(
             {'CREA', 'NPC_', 'ACRE', 'LVLC', 'LVSP', 'SPEL', 'IDLE'}):
@@ -62,7 +66,10 @@ def read_actors(official, paths):
             refs[target(reader._first(fields, 'NAME'))].append(key)
         elif tag == 'LVLC':
             templates.update(target(f) for f in reader._all(fields, 'TNAM'))
-            entries.update(target(f, 4) for f in reader._all(fields, 'LVLO'))
+            values = reader._all(fields, 'LVLO')
+            entries.update(target(f, 4) for f in values)
+            # The eight-byte variant is discarded by the engine loader.
+            lists[key] = {target(f, 4) for f in values if len(f['payload']) == 12}
         elif tag == 'LVSP':
             spells[key] = ('leveled', False)
         elif tag == 'SPEL':
@@ -99,7 +106,29 @@ def read_actors(official, paths):
                      lesser=counts['lesser-power'], ability=counts['ability'], disease=counts['disease'],
                      leveled=counts['leveled'], direct=len(direct), touch_or_target=len(aimed),
                      first_aimed=next(iter(aimed), '-'), next='E1')
-    return actors, creatures, refs, entries, templates, idles, animations
+    return actors, creatures, refs, entries, templates, idles, animations, lists
+
+
+def contact_exposure(encounters, lists, rejected):
+    """Set of possible leaves, independent of player level, chance, draw and actor life state."""
+    leaves = {}
+    for r in encounters:
+        if r['type'] not in ('CREA', 'LVLC'):
+            continue
+        base = r['base']
+        if base not in leaves:
+            seen, pending = set(), {base}
+            while pending:
+                child = pending.pop()
+                seen.add(child)
+                pending.update(lists.get(child, set()) - seen)
+            leaves[base] = seen - lists.keys()
+        unsafe = leaves[base] & rejected
+        if unsafe:
+            yield dict(key=r['key'], cell=r['cell'], location=r['location'], base=base, editor=r['editor'],
+                       type=r['type'], disabled=r['disabled'], parent=r['parent'], limits=r['limits'],
+                       leaves=len(leaves[base]), rejected=len(unsafe), creatures=' '.join(sorted(unsafe)),
+                       next='E1' if r['limits'] == '-' else 'F8')
 
 
 def actor_counts(actors, tag):
@@ -136,10 +165,51 @@ def animation_inventory(inventory, idles, animations):
     return groups, rows, sources
 
 
-def run(data, bsatool, evidence, output):
+def animation_traces(logs, paths):
+    """Binding names a file. Playback names a requested group, which may be an alias."""
+    chapters, traces = [], []
+    for receipt, log in logs:
+        chapters.append(receipt)
+        by_group = {}
+        with log.open('rb') as stream:
+            for i, line in enumerate(stream, 1):
+                if b'] M11 animation ' not in line:
+                    continue
+                msg = line.partition(b'] M11 animation ')[2].decode().strip()
+                loaded = re.fullmatch(r'loaded: ref=.+ group=(.+) source=(.+) controllers=(\d+) skipped_tracks=(\d+)', msg)
+                playing = re.fullmatch(r'playing: ref=.+ group=(.+) start=\S+ stop=\S+ bound_controllers=(\d+)', msg)
+                if loaded:
+                    name, path, bound, skipped = loaded.groups()
+                    path = normalize(path)
+                    if path not in paths:
+                        raise ValueError(f'{log}:{i} unknown KF {path}')
+                elif playing:
+                    name, bound = playing.groups()
+                    path, skipped = '-', '0'
+                else:
+                    raise ValueError(f'{log}:{i} unexpected M11 animation event')
+                group = name.casefold()
+                row = by_group.setdefault((group, path), dict(journal=receipt['journal'], chapter=receipt['chapter'],
+                    line=i, requested=group, path=path, event='loaded' if loaded else 'playing',
+                    uses=0, with_controllers=0, with_skips=0, next='G1'))
+                row['uses'] += 1
+                row['with_controllers'] += int(bound) > 0
+                row['with_skips'] += int(skipped) > 0
+        traces.extend(by_group.values())
+    bound = {t['path'] for t in traces if t['event'] == 'loaded' and t['with_controllers']}
+    return dict(chapters=chapters, traces=traces), dict(
+        events={event: sum(t['uses'] for t in traces if t['event'] == event)
+                for event in ('loaded', 'playing')},
+        bound_paths=len(bound), bound_stems=len({Path(p).stem for p in bound}),
+        playing_names=len({t['requested'] for t in traces if t['event'] == 'playing'}),
+        with_skips=sum(t['with_skips'] for t in traces),
+        zero_controllers=sum(t['uses'] - t['with_controllers'] for t in traces))
+
+
+def run(data, bsatool, evidence, output, placements=None, campaigns=None):
     official = Official(data)
     paths, inventory, metadata = assets.resources(data, bsatool)
-    actors, creatures, refs, entries, templates, idles, animations = read_actors(official, paths)
+    actors, creatures, refs, entries, templates, idles, animations, lists = read_actors(official, paths)
     groups, clips, sources = animation_inventory(inventory, idles, animations)
     probe, provenance = read_probe(evidence, 'creature_inputs')
     if probe.keys() != creatures.keys():
@@ -189,7 +259,23 @@ def run(data, bsatool, evidence, output):
               GAME / 'scene/catalog.cpp', GAME / 'scene/oblivionnpcanimation.cpp']
     metadata.update(plugins=official.plugins)
     unused = sorted(set(groups) - {a['directory'] for a in actors.values()} - {'meshes/characters/_1stperson'})
+    tables = {'definitions': details, 'actor-spells': list(actors.values()), 'absent-parts': absent}
+    exposure = {}
+    if placements:
+        inputs = json.loads((placements / 'summary.json').read_text())
+        if inputs['plugins'] != official.plugins or inputs['probe']['xml'] != provenance['xml']:
+            raise ValueError('placement inventory and creature inputs differ')
+        file = placements / 'encounters.tsv'
+        encounters = list(read_table(file))
+        if len(encounters) != inputs['encounter_references'] or len({r['key'] for r in encounters}) != len(encounters):
+            raise ValueError('incomplete or duplicate placement keys')
+        rejected = {r['key'] for r in details if r['contact'] == '-'}
+        risks = tables['contact-risk'] = list(contact_exposure(encounters, lists, rejected))
+        exposure = dict(sha256=compat.sha256(file), references=Counter(r['type'] for r in risks),
+                        cells=len({r['cell'] for r in risks}), spawn_limits=sum(r['limits'] != '-' for r in risks),
+                        all_leaves=sum(r['type'] == 'LVLC' and r['leaves'] == r['rejected'] for r in risks))
     summary = report(output, 'creatures', rows, dict(metadata, probe=provenance, unused_roots=unused,
+        contact_exposure=exposure,
         placements=sum(map(len, refs.values())), placed=len(refs), actor_spells={
             tag: actor_counts(actors.values(), tag) for tag in ('CREA', 'NPC_')},
         casts=Counter(r['cast'] for r in details), passive_rejected=sum(r['passive'] == '-' for r in details),
@@ -199,14 +285,19 @@ def run(data, bsatool, evidence, output):
             *shared, Path(m15.__file__), PROBE, ROOT / 'scripts/oblivion_magic_coverage.py',
             GAME / 'world/oblivionactorstats.cpp', GAME / 'mechanics/effects.cpp',
             GAME / 'mechanics/combatselection.cpp', GAME / 'mechanics/playback.cpp', GAME / 'mechanics/melee.cpp'],
-        tables={'definitions': details, 'actor-spells': list(actors.values()), 'absent-parts': absent})
+        tables=tables)
+    tables = {'paths': sources, 'idles': idles, 'kffz': animations}
+    if campaigns:
+        logs, metadata['bindings'] = animation_traces(campaign_logs(campaigns), {r['path'] for r in sources})
+        tables.update(logs)
+        shared.extend([ROOT / 'apps/openmw/mwrender/animation.cpp', ROOT / 'scripts/oblivion_script_coverage.py'])
     report(output / 'animation', 'groups', clips, dict(metadata,
         idles=Counter(i['status'] for i in idles), kffz=Counter(a['status'] for a in animations),
         kffz_actors=Counter(a['actor'] for a in animations), shadowed=sum(r['shadowed'] for r in clips),
         outside_actor=sum(s['outside'] for s in sources),
         animations={k: len(v) for k, v in inventory.items() if k.endswith('_animations')}),
         sources=[*shared, GAME / 'scene/idleresources.cpp', ROOT / 'components/esm4/nativeidle.cpp'],
-        tables={'paths': sources, 'idles': idles, 'kffz': animations})
+        tables=tables)
     return summary
 
 
@@ -216,5 +307,7 @@ if __name__ == '__main__':
     parser.add_argument('--bsatool', type=Path, default=ROOT / 'build/bsatool')
     parser.add_argument('--evidence', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--placements', type=Path, help='matching activation inventory for potential contact sites')
+    parser.add_argument('--campaigns', type=Path, help='retained campaign journals for M11 controller traces')
     args = parser.parse_args()
-    run(args.data, args.bsatool, args.evidence, args.output)
+    run(args.data, args.bsatool, args.evidence, args.output, args.placements, args.campaigns)

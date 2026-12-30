@@ -461,6 +461,45 @@ resource paths. It does not verify attacks, swimming, flight or poses.
   actors. Registration and file presence do not establish track binding
   or visible motion. See `animation/idles.tsv` and `animation/kffz.tsv`.
 
+### Creature and animation review
+
+`a5-09b` adds `--placements "$OUT/a4-08" --campaigns /mnt/work/openmw/campaigns`
+using the same `placement-all-02` XML. Generate the placement report below
+first when using both options. `contact-risk.tsv` follows all distinct
+LVLC leaves, including nested choices, ignoring the discarded short form
+and deduplicating paths. The result is **potential exposure** before
+chance, player level, script gates, templates, actor state or actual
+combat. Of 76 rejected definitions, 59 occur in this graph at 3,761
+references in 1,548 cells. The other 17 still need a dynamic use check.
+
+* 39 direct references to 24 creatures include six Painted Trolls
+  (D1), four Arena Trolls and two consequential add-on locations.
+  C2, check 0178bb in Dunbarrow Haven and 012e15 in Battlehorn Castle's
+  Forgotten Passage. Both are skeletons, both fail passive admission.
+  The other six directly placed Dunbarrow skeletons of type 011ad8
+  resolve, so test the specific reference.
+* 3,722 LVLC references to 136 lists split into 343 with an earlier
+  spawn rejection (F8), 3,339 with mixed choices and 40 with **every**
+  leaf rejected. The latter are 25 TrollLeveled (E1), 11 Felldew
+  Elytra (D4), three in Tidewater Cave (B5) and one initially disabled
+  Sunken One (D1). Nocturnal list 084a44 has four choices starting at
+  levels 1, 4, 11 and 18. All four fail. Start at 0878db. Preserve
+  [Dunroot's successful Flare route](SHIVERING-ISLES-PLAYTHROUGH.md#addiction-and-the-entrance-to-dunroot-burrow).
+  The [earlier Baliwog failure](SHIVERING-ISLES-PLAYTHROUGH.md#leaving-brellach-and-fighting-the-young-baliwog)
+  establishes why these inputs matter to **both** sides of melee.
+
+In `animation/traces.tsv`, M11 logs the first successful lazy binding
+and separately the first playing state for a request on an animation
+instance. The 316 chapter logs yield 16,363 bindings on 163 files
+(56 stems) and 16,362 play records under 46 request names. No zero
+controller counts. 11,488 bindings report skipped tracks, 10,964 on
+the male rig directory alone. Aliases such as walkback/WalkBackward
+and death1/stagger prevent direct attribution of a play line to a file.
+The seven separately reviewed stems are among the 56. 49 have only a
+binding trace here, 721 neither. 2,164 files have no binding in this
+sample. G1, check the relevant movement in both views before treating
+a skipped track as a visible defect.
+
 ## Placement and activation
 
 Run after [the same resolver test](#magic-effects-and-delivery) including placement inputs.
