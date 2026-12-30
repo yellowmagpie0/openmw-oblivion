@@ -124,7 +124,14 @@ e1d5ca9e17 restored melee for 15 skeleton definitions.
 passed. 7/7 kills, 18 persisted, 7/7 bodies disabled
 on exit. Keep `c061/First` before the captain,
 `c067/Watch` before the pair and `c070/Seven`
-before leaving. Next talk to Dahlia aboard Clarabella.
+before leaving. [First hires](THIEVES-DEN.md#first-hires)
+through 30, two hires and Zedrick persisted in
+`c076/Retained`. Keep `c073/Ship` before buying and
+`c073/Crew` after the fence and fletcher. Next C2
+from Crew, return to the haven and verify the new
+merchants and Zedrick. Complete one ordinary sale,
+then quit and check the transfer after reload.
+Four purchases, raids and repeat income remain.
 
 **C1 and C2 [Deepscorn](DEEPSCORN.md#journal)** through 40.
 [C3 shop](DEEPSCORN.md#combined-shop) matched.

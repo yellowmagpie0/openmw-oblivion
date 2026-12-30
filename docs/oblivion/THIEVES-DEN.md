@@ -148,3 +148,47 @@ seven bodies enabled inside the haven. Left through
 00edee. Gone bad223e6199f in 02c37e shows all
 seven disabled and the same credits and count.
 See `persist.log`. C2 clearance passed.
+
+## First hires
+
+C2 continued from Gone in c073. Exit 02c54c
+into Tamriel. Shore 9a463fb99237. Direct swim to
+the ship failed. After steering away from the
+rocks, travelled to Anvil Dock Gate. Dock
+a37cdb3885d5 is inside the city worldspace.
+Crossed through 006b97. Quay 7dc173d68e1f.
+Reached the Sea Tub Clarabella through 09493a
+at 12:55:56. Ship f17c15218429, 4,019 gold,
+stage 18. Open 094af1 inside before approaching
+Dahlia 00fd5e. See `port.log`, `topics.png` and
+the driver inputs in `do007` through `do013`.
+
+The upgrades topic 01602c offered seven choices.
+Picked the fence, then reopened the topic and
+picked the fletcher. INFO 01601f at 12:57:06
+and 016021 at 12:57:27 each removed 1,000 gold,
+advanced to 20 then 30 and enabled 01c258 then
+01c25b. At 12:57:32 the quest enabled 01d111
+and Zedrick 00ee17 and announced his arrival.
+Dismissed both journal updates. Crew a5d6e4293d83,
+2,019 gold, two upgrades and seven deaths. The
+two later pirates and captain's quarters remain
+disabled. See `fence.png`, `two.png`, `khafiz.png`,
+`fletcher.png`, `paid.log` and `process.log`.
+
+Cold c076 from Crew. Retained 84df4f62c5fa
+kept 2,019 gold, stage 30, counts 7 and 2,
+both shop parents, clutter, the fletcher and
+Zedrick enabled. See `cold.log`, `c073.review`
+and `c076.review`. These last two use local
+`parallel_review.py` for the same hash, event
+order and live versus disk checks in parallel.
+
+**C4 partial.** One playable quest. The hire
+transactions and first bonus pirate passed.
+Return from c073 Crew to check the merchants
+in the haven. Security expert, spymaster,
+supplier and quarters are still unpaid. Four
+more purchases cost 3,500 gold, so this branch
+needs another 1,481 for the full set. Stage 100,
+services, raids and repeat income remain open.
