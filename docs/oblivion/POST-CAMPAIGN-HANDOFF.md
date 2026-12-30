@@ -19,9 +19,9 @@ repaired after a failed save in b142. [One kill](ARENA-PLAYTHROUGH.md#three-glad
 persisted in b147/Left2, then defeat. Level 4, claymore, lightened
 load and one healing potion insufficient. Revisit 18ae70, 18ae6c,
 18ae6d with better equipment or training, then 18ae6f and 18ae6e.
-B3 [MS52](GRAY-PRINCE-PLAYTHROUGH.md) in progress, stage 10.
-From `b149/Anvil` under `/mnt/work/openmw/b-01b1e0a2d8`, walk to
-Crowhaven 01750e. Check key, journal, training and persistent effects.
+B3 [MS52](GRAY-PRINCE-PLAYTHROUGH.md) in progress, stage 20.
+From `b151/Camp` under `/mnt/work/openmw/b-01b1e0a2d8`, clear the
+first stairs. Check key, journal, training and persistent effects.
 Keep `b137/Blades` for the alternative. Championship still depends on B2.
 See `b122/Booked14` for E1 humanoid casting and `b130/Quicksave`
 for stalled movement at the grate under F5.

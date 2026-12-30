@@ -26,3 +26,27 @@ No commands to change game state. Level 4 Imperial Warrior, Gladiator,
   The exterior path begins on the far side of gate 006b98.
   The first walking instruction timed out at the gate. Activated
   it with Space to leave the Anvil worldspace.
+
+## Entering Crowhaven
+
+b150 received signal 15 near the hill. In b151 at 5656c57baf,
+loaded Anvil, waited eight hours and used gate 006b98. Followed
+the exterior path grid northwest to Crowhaven. Waypoints in
+`west.json`, controls in `b151/do000`. No edits to the game state.
+`Stable`, `Hill`, `Ridge`, `Coast`, `Crowhaven` (22a7d5160535),
+`Entered` (25decced238e) and `Camp` (96b91fb39631) all matched
+disk and live. Clean exit.
+
+* On approach skeleton 064d5a landed arrows on the player and
+  killed 129bc9. Passed through 01750e at 73.64 health.
+  MS52Script advanced to 20 and enabled 038edf. Continued past
+  the journal update. One key, no journal, marker 01750d changed
+  to 3, 038ed9 locked at 100. Four 01e5f6 timber wolves and one
+  025314 rat selected by five 0340bb placements at player level 4.
+* Cast Heal Minor Wounds and waited one hour. Camp at 146 health
+  with the claymore. b152 fresh process matched the source hash,
+  MS52 state, training absence, skills, eight references including
+  all five selections, and deaths (`b152/fresh.log`).
+* Approached 2780,−2444 via the broken corridor at 1500,−2384.
+  Wolf 02d4bc and rat 02d4c6 intercepted us on the slope. Defeat
+  before landing a blow. Use Camp and engage before the descent.
