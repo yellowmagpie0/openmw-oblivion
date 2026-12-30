@@ -733,3 +733,83 @@ paid 350 and reset 091b46. `AfterFlare` (ed09fcc8cb43),
 passed live/disk checks. Clean exit. b176 fresh from Paid20
 matched rank 6, equipment condition, 23 kills and killers,
 Fame 38 and 1,682 gold (`booking.log`). One rank bout left.
+
+### Champion booking
+
+b176 from Paid20 travelled to Chorrol North Gate. Interrupted
+by signal 15 outside the guild. Recovered from the arrival
+Autosave afdb4c54db42. Checked separately with `lastauto.py`
+since the named checkpoint verifier excludes autosaves.
+b177 matched at load, waited nine hours and entered 0008a8.
+Opened the interior wooden door 000de3 and traded with
+Angalmo 023508. Bought three each of 009311 for 717, 00931b
+for 432 and 098496 for 453. The first two stacks sold out.
+Two regular healing potions remained in 024a26. Returned to
+the Arena and waited 12 hours. `Guild`, `Supplies`,
+`Prepared` (ec8f52f4bc71) and `Book21` (57630df57bbf)
+passed, clean exit. 02b1e2 moved 18ae5a, 18ae59 and 18ae57
+to 091b7d, disabled 146840 and moved Porkchop 146842 to
+064d32. SetEssential 14683e 0 succeeded.
+
+b178 fresh matched 23 kills, equipment and rank 6, Fame 38,
+80 gold, all four actors in 091b46 and both inventories.
+See `booking.log`, `book-stock.log`, `check-potions.log`
+and b177's checks. At entry the archer had 80 HP, the
+shield fighter 136, the mage 63 and Porkchop 150.
+
+### Silver arrows
+
+b178 `Entry21` e8a5aa2ce9f0. The player and Porkchop
+against three. On 04666f the boar started combat against
+18ae57, killed him and then 18ae59. A player swing hit the
+boar for 6.31 and he turned on the player at 03:06:49.
+The player survived and killed 18ae5a. 26 kills counted.
+Used the Basin. 0176c4 paid 500, rank 7, stage 40.
+`Entry21`, `Left1`, `Won21`, `Paid21` passed, clean exit.
+Diagnostic only. Review allied melee retaliation under E1
+before changing it. 18ae57 punched the boar. No spell
+release. NPC casting including LVSP remains E1.
+
+18ae5a owned ebony bow 0977d0 and one Silver Arrow 01efd4
+but struck barehanded 19 times and fired no arrows. The
+NPC selection filter rejected resistance bypass (bit 0)
+even though playback, restoration and impact handle it.
+Now accept that flag on bows and ammunition. Other ammunition
+flags, enchantments and attached ammo effects remain out of scope.
+`silver-01` passed 38 engine tests. Runtime d2c16dae45dd.
+
+b179 with 824fc0de0e loaded the same Entry21. The archer
+equipped the ebony bow and released 31 silver arrows where
+previously the archer used only fists (`silver.log`, `silver.py b178 b179`).
+The first three hit the player for about 9.5 apiece. Porkchop
+killed the mage. He again turned on the player after being
+struck. The archer killed Porkchop, teammate 18ae59
+and finally the player. Exit -9 after defeat. Recovered
+`Left1` (9c1eaa78b7af), checked live/disk before the defeat.
+No healing left, one strong sorcery potion, 73.25 HP against
+35.36. Archer still had bow and silver ammunition equipped.
+
+b180 from Left1. Silver arrow 169 as in b179, 9.38 damage.
+Six Flare hits for 34.2, unable to close straight across
+the ring. Defeat, exit -9. b181 loaded the same save with
+25 counted, same killers, bow, ammunition and health
+(`booking.log`, `final.log`). Moved west first past
+1574,2575. Three arrows struck scenery. One Flare, last
+sorcery potion, six more Flare hits. Death at 03:17:53.
+Survived with 26.56 HP.
+
+## Champion
+
+b181 `Won21` c545d395ef68. Used the Basin, returned to
+Owyn at 03:19:00. 0176c4, 500 gold, 091b46 reset,
+ArenaDialogue stage 40. `Paid21` ca8d508eddeb. Both
+saves checked, clean exit. b182 `Cold` matched 26 deaths
+and killers, faction rank 7, stage 40, equipment condition,
+580 gold and Fame 39 (`check-rank7.log`). Agronak greeted
+the player with 03a907 and both challenge choices
+(`b182/champion.png`).
+
+**B2 passed.** Seven promotions, 21 of 21 ordinary matches
+and 26 of 26 rank opponents accounted for. The Grand
+Champion fight and repeat bouts are separate. Keep
+`b181/Paid21` before the challenge.
