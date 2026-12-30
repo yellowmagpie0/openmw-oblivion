@@ -4,6 +4,7 @@
 #include "enchanting.hpp"
 #include "oblivioncombatdata.hpp"
 #include "oblivionprofileservices.hpp"
+#include "oblivioninteraction.hpp"
 
 #include <apps/openmw/mwmechanics/npcstats.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -122,7 +123,8 @@ namespace MWWorld
     int oblivionTradeValue(const World& world, const Ptr& item, bool playerBuys)
     {
         const auto& cls = item.getClass();
-        const int price = oblivionItemValue(world.getStore(), item.getCellRef().getRefId(), cls.getValue(item));
+        const auto& id = item.getCellRef().getRefId();
+        const int price = oblivionItemValue(world.getStore(), id, oblivionBaseItemValue(world, id, cls.getValue(item)));
         // Merchants ask full value even for damaged stock. Only the price
         // paid to a Novice for selling a damaged item uses its condition.
         if (playerBuys || !cls.hasItemHealth(item) || mercantileRank(world) >= 25)

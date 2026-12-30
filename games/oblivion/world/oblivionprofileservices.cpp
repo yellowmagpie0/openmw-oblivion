@@ -7,6 +7,7 @@
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionroles.hpp"
 #include "oblivionprofileservices.hpp"
@@ -1218,6 +1219,8 @@ namespace MWWorld
         }
         else
             return std::nullopt;
+        if (world)
+            result.mValue = oblivionBaseItemValue(*world, id, result.mValue);
         if (result.mQuestItem) result.mWeight = 0.f;
         return result;
     }

@@ -1576,6 +1576,43 @@ TEST(OblivionItemScriptTransfer, CarriedFrameOnlyScriptStartsOnceWithItsOwnLocal
     EXPECT_EQ(found->mLocals.front(), ESM4::RuntimeScriptValue{std::int64_t{2}});
 }
 
+TEST(OblivionItemScriptTransfer, OnAddChangesSharedBaseValueBeforeTheNextInstruction)
+{
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {},
+        scriptedMiscRecords("begin OnAdd player\nSetItemValue 0\nset found to 1\nend\n"), 6);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    const auto player = world.getPlayerPtr();
+    auto& inventory = player.getClass().getContainerStore(player);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    const ESM::RefId id(*resolver.toFormId(key(0xe00)));
+    auto& scripts = *MWWorld::scriptHost(world);
+    const auto item = *inventory.add(id, 1, false);
+    ASSERT_EQ(MWWorld::oblivionTradeValue(world, item, true), 73);
+    const auto source = world.getWorldModel().getPtr(*resolver.toFormId(key(0xb02)));
+    ASSERT_EQ(scripts.dispatchLootedItem(source, item), item);
+    const auto details = Oblivion::Ui::itemDetails(world, item);
+    ASSERT_TRUE(details);
+    EXPECT_EQ(details->mValue, 0);
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, false), 0);
+    EXPECT_EQ(MWWorld::oblivionTradeValue(world, item, true), 0);
+    EXPECT_EQ(MWWorld::oblivionBaseItemValue(world, id, 73), 0);
+    EXPECT_EQ(MWWorld::oblivionBaseItemValue(world, source.getCellRef().getRefId(), 19), 19);
+    EXPECT_EQ(item.getClass().getValue(item), 73);
+    auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+    ASSERT_EQ(saved.mItemValues.size(), 1u);
+    EXPECT_EQ(saved.mItemValues.at(key(0xe00)), 0);
+    const auto owner = item.getCellRef().getNativeScriptOwner();
+    const auto found = std::ranges::find(saved.mScriptInstances, owner, &ESM4::RuntimeScriptInstance::mContext);
+    ASSERT_NE(found, saved.mScriptInstances.end());
+    ASSERT_EQ(found->mLocals.size(), 1u);
+    EXPECT_EQ(found->mLocals.front(), ESM4::RuntimeScriptValue{std::int64_t{1}});
+    saved.mVersion = 136;
+    EXPECT_THROW(saved.serializeBinary(), std::runtime_error);
+}
+
 TEST(OblivionItemScriptTransfer, BarterRetainsAnOwnedSingletonWithPlayerPickupCode)
 {
     MWClass::Ingredient::registerSelf();

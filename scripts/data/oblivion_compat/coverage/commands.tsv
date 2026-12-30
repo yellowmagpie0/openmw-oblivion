@@ -6,7 +6,7 @@ setshowquestitems	missing	P1	B5	unknown	-	Sanguine and MS05 dreamworld inventory
 resethealth	missing	P1	B5	unknown	-	Molag Bal after resurrection before combat cleanup. Arena 02a2b8 uses this on disqualification, not every hit.
 isactor	missing	P1	B6	unknown	-	Mora soul collection, Corruption and Sanguine Rose effects, Spell Tomes escape effect.
 deletefullactorcopy isguard	missing	P1	E3	unknown	-	Skull of Corruption target filtering and copy cleanup after expiry.
-setitemvalue	missing	P1	C2	unknown	-	Battlehorn 00b0a3 receipt OnAdd precedes library enable and counter increment. Also Thieves Den and house receipts.
+setitemvalue	partial	P1	C2	focused	MERCHANT-UPGRADES.md#receipt-values	Zero value on a shared base through OnAdd and save. Check real upgrade purchases and enabled services.
 setcellfullname	missing	P1	D2	unknown	-	Seven house purchase result scripts rename cells. Check subsequent grants and persisted ownership.
 setpackduration	missing	P1	D2	unknown	-	Velwyn door package at Anvil manor, also Rythe in painted world.
 getclothingvalue	missing	P1	D1	unknown	-	Siren quest bed condition.

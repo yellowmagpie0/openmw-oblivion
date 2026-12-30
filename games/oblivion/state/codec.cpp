@@ -2412,6 +2412,15 @@ namespace ESM4
                 writer.integer<std::uint8_t>(flag);
             }
         }
+        if (mVersion >= SaveVersion::ItemValues)
+        {
+            writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mItemValues.size()));
+            for (const auto& [base, value] : mItemValues)
+            {
+                writeKey(writer, base);
+                writer.integer<std::int32_t>(value);
+            }
+        }
         if (mVersion >= SaveVersion::ScriptedAbilities)
         {
             writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mPlayerScriptedAbilities.size()));
@@ -4172,6 +4181,17 @@ namespace ESM4
                 if (flag > 1 || (i && !(result.mQuestBookFlags.rbegin()->first < base)))
                     throw std::runtime_error("Noncanonical quest book override");
                 result.mQuestBookFlags.emplace_hint(result.mQuestBookFlags.end(), std::move(base), flag != 0);
+            }
+        }
+        if (result.mVersion >= SaveVersion::ItemValues)
+        {
+            const auto count = reader.count();
+            for (std::uint32_t i = 0; i < count; ++i)
+            {
+                auto base = readKey(reader);
+                if (i && !(result.mItemValues.rbegin()->first < base))
+                    throw std::runtime_error("Noncanonical item value override");
+                result.mItemValues.emplace_hint(result.mItemValues.end(), std::move(base), reader.integer<std::int32_t>());
             }
         }
         if (result.mVersion >= SaveVersion::ScriptedAbilities)
@@ -6236,6 +6256,14 @@ namespace ESM4
             for (auto it = mQuestBookFlags.begin(); it != mQuestBookFlags.end(); ++it)
                 stream << (it == mQuestBookFlags.begin() ? "\"" : ",\"") << escapeJson(it->first.serialize())
                        << "\":" << (it->second ? "true" : "false");
+            stream << '}';
+        }
+        if (mVersion >= SaveVersion::ItemValues)
+        {
+            stream << ",\"item_values\":{";
+            for (auto it = mItemValues.begin(); it != mItemValues.end(); ++it)
+                stream << (it == mItemValues.begin() ? "\"" : ",\"") << escapeJson(it->first.serialize())
+                       << "\":" << it->second;
             stream << '}';
         }
         if (mVersion >= SaveVersion::ScriptedAbilities)

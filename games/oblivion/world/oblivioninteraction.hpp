@@ -18,6 +18,8 @@ namespace MWWorld
     class World;
     class ESMStore;
     bool hasOblivionQuestItemBase(const ESMStore& store, const ESM::FormKey& base);
+    bool hasOblivionItemValueBase(const ESMStore& store, const ESM::FormKey& base);
+    int oblivionBaseItemValue(const World& world, const ESM::RefId& id, int projected);
     template <class Record>
     bool isOblivionQuestInventoryItem(const World& world, const Record& record);
     float oblivionQuestItemWeight(const World& world, const ESM::RefId& id, float projectedWeight);

@@ -5321,6 +5321,32 @@ namespace MWWorld
             return std::int64_t(0);
         }
 
+        if (name == "setitemvalue")
+        {
+            // The script may run on a particular inventory stack, but the
+            // value belongs to its shared TESValueForm, not to the instance.
+            const auto item = objectPtr();
+            const auto value = ObScript::asInteger(argument(0));
+            if (!item.isEmpty() && arguments.size() == 1 && value >= 0 && value <= std::numeric_limits<std::int32_t>::max())
+            {
+                const auto native = OblivionProfileServices::inventoryItemId(mStore, item.getCellRef().getRefId());
+                if (const auto* id = native.getIf<ESM::FormId>())
+                {
+                    const auto base = mResolver.toFormKey(*id);
+                    if (hasOblivionItemValueBase(mStore, base))
+                    {
+                        auto& state = mWorld.runtimeStorage()->mSnapshots.mActive;
+                        if (!state)
+                            state = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
+                        state->mItemValues.insert_or_assign(base, static_cast<std::int32_t>(value));
+                        trace("setitemvalue base=" + base.serialize() + " value=" + std::to_string(value));
+                        return std::int64_t(0);
+                    }
+                }
+            }
+            trace("deferred command=setitemvalue unit=" + context.mUnit.serialize());
+            return std::int64_t(0);
+        }
         if (name == "setquestobject")
         {
             const auto base = keyFromValue(argument(0));

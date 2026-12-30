@@ -568,15 +568,43 @@ namespace MWWorld
         return false;
     }
 
-    bool hasOblivionQuestItemBase(const ESMStore& store, const ESM::FormKey& base)
+    static bool commonItemBase(const ESMStore& store, const ESM::FormKey& base)
     {
         const auto winning = [](const auto* record) { return record && !(record->mFlags & ESM4::Rec_Deleted); };
-        // The original SetQuestObject also writes the form flag on NPC bases.
-        return winning(store.search<ESM4::Npc>(base))
-            || winning(store.search<ESM4::Book>(base)) || winning(store.search<ESM4::Key>(base))
+        return winning(store.search<ESM4::Book>(base)) || winning(store.search<ESM4::Key>(base))
             || winning(store.search<ESM4::Weapon>(base)) || winning(store.search<ESM4::MiscItem>(base))
             || winning(store.search<ESM4::Clothing>(base)) || winning(store.search<ESM4::Armor>(base))
             || winning(store.search<ESM4::SoulGem>(base)) || winning(store.search<ESM4::Ammunition>(base));
+    }
+
+    bool hasOblivionQuestItemBase(const ESMStore& store, const ESM::FormKey& base)
+    {
+        // The original SetQuestObject also writes the form flag on NPC bases.
+        const auto* npc = store.search<ESM4::Npc>(base);
+        return (npc && !(npc->mFlags & ESM4::Rec_Deleted)) || commonItemBase(store, base);
+    }
+
+    bool hasOblivionItemValueBase(const ESMStore& store, const ESM::FormKey& base)
+    {
+        const auto winning = [](const auto* record) { return record && !(record->mFlags & ESM4::Rec_Deleted); };
+        return commonItemBase(store, base) || winning(store.search<ESM4::Apparatus>(base))
+            || winning(store.search<ESM4::Light>(base)) || winning(store.search<ESM4::SigilStone>(base));
+    }
+
+    int oblivionBaseItemValue(const World& world, const ESM::RefId& id, int projected)
+    {
+        const auto* state = activeSnapshot(world);
+        if (state && !state->mItemValues.empty())
+        {
+            const auto native = OblivionProfileServices::inventoryItemId(world.getStore(), id);
+            if (const auto* form = native.getIf<ESM::FormId>())
+            {
+                const auto base = ESM::FormKeyResolver(world.getContentFiles()).toFormKey(*form);
+                if (const auto it = state->mItemValues.find(base); it != state->mItemValues.end())
+                    return it->second;
+            }
+        }
+        return projected;
     }
 
     float oblivionQuestItemWeight(const World& world, const ESM::RefId& id, float projectedWeight)

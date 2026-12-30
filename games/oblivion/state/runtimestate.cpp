@@ -1175,6 +1175,12 @@ namespace ESM4
         for (const auto& [base, flag] : mQuestBookFlags)
             if (!base.isContent() || ESM::FormKey::deserialize(base.serialize()) != base)
                 throw std::runtime_error("Invalid quest book identity");
+        checkSize(mItemValues.size(), "item value overrides");
+        if (mVersion < SaveVersion::ItemValues && !mItemValues.empty())
+            throw std::runtime_error("Item value overrides require runtime schema 137");
+        for (const auto& [base, value] : mItemValues)
+            if (!base.isContent() || ESM::FormKey::deserialize(base.serialize()) != base || value < 0)
+                throw std::runtime_error("Invalid item value override");
         checkSize(mCellPublicFlags.size(), "cell public overrides");
         if (mVersion < SaveVersion::CellPublicFlags && !mCellPublicFlags.empty())
             throw std::runtime_error("Cell public overrides require runtime schema 116");

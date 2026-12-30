@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 136
+CURRENT_VERSION = 137
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -700,6 +700,12 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
             or (quest_books and state["schema_version"] < 110)
             or any(not _canonical_content_key(key) or type(value) is not bool for key, value in quest_books.items())):
         raise RuntimeStateError("Invalid quest book overrides")
+    item_values = state.get("item_values", {})
+    if (not isinstance(item_values, dict) or len(item_values) > MAX_COLLECTION
+            or (item_values and state["schema_version"] < 137)
+            or any(not _canonical_content_key(key) or type(value) is not int or not 0 <= value <= 0x7fffffff
+                   for key, value in item_values.items())):
+        raise RuntimeStateError("Invalid item value overrides")
     public_cells = state.get("cell_public_flags", {})
     if (not isinstance(public_cells, dict) or len(public_cells) > MAX_COLLECTION
             or (public_cells and state["schema_version"] < 116)
@@ -4319,6 +4325,17 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             books[base] = bool(flag)
             previous = order
         result["quest_book_flags"] = books
+    if version >= 137:
+        item_values = {}
+        previous = None
+        for _ in range(reader.count()):
+            base = reader.string()
+            order = _global_identity(base)
+            if previous is not None and order <= previous:
+                raise RuntimeStateError("Noncanonical item value override")
+            item_values[base] = reader.unpack("<i")
+            previous = order
+        result["item_values"] = item_values
     if version >= 114:
         result["player_scripted_abilities"] = [reader.string() for _ in range(reader.count())]
     if version >= 116:
@@ -5432,6 +5449,12 @@ def encode_payload(state: dict[str, Any]) -> bytes:
         for base in sorted(books, key=_global_identity):
             writer.string(base)
             writer.pack("<B", books[base])
+    if version >= 137:
+        item_values = state.get("item_values", {})
+        writer.pack("<I", len(item_values))
+        for base in sorted(item_values, key=_global_identity):
+            writer.string(base)
+            writer.pack("<i", item_values[base])
     if version >= 114:
         abilities = state.get("player_scripted_abilities", [])
         writer.pack("<I", len(abilities))
@@ -5933,6 +5956,9 @@ def write_save(source: Path, destination: Path, state: dict[str, Any]) -> None:
     state = copy.deepcopy(state)
     _upgrade_player_scripted_abilities(state)
     _upgrade_quest_books(state)
+    if state["schema_version"] < 137 and state.get("item_values"):
+        raise RuntimeStateError("Legacy runtime schema cannot contain item value overrides")
+    state.setdefault("item_values", {})
     _upgrade_counter_melee(state)
     _upgrade_melee_phases(state)
     _upgrade_power_melee_phases(state)

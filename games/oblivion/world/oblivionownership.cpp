@@ -1,6 +1,7 @@
 #include <games/oblivion/rules/sociallimits.hpp>
 #include <components/esm4/runtimelimits.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <games/oblivion/world/runtimestorage.hpp>
 #include "oblivionownership.hpp"
 #include "obliviontrespass.hpp"
@@ -369,7 +370,8 @@ namespace MWWorld
         if (owner.isNull())
             return;
         ESM4::incrementPlayerStat(activeSnapshot(gameWorld), ESM4::MiscStat::Thefts);
-        const int unit = item.getClass().isGold(item) ? 1 : std::max(0, item.getClass().getValue(item));
+        const int unit = item.getClass().isGold(item) ? 1
+            : std::max(0, oblivionBaseItemValue(gameWorld, item.getCellRef().getRefId(), item.getClass().getValue(item)));
         constexpr auto limit = std::numeric_limits<std::int32_t>::max();
         const int value = static_cast<int>(std::min<std::int64_t>(std::int64_t(unit) * count, limit));
         reportObservedCrime(gameWorld, ESM4::CrimeOffense::Theft, value, owner);

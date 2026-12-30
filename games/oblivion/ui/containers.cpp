@@ -1,5 +1,6 @@
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/oblivioninteraction.hpp>
 #include <games/oblivion/world/oblivionownership.hpp>
 #include "windows.hpp"
 #include "dialogue.hpp"
@@ -135,8 +136,9 @@ namespace Oblivion
             bool onTakeItem(const MWWorld::Ptr& item, int count) override
             {
                 mUntouched = false;
-                return check(ESM4::PickpocketOperation::Take,
-                    ESM4::pickpocketAmount(item.getClass().getValue(item), count));
+                const auto& world = dynamic_cast<const MWWorld::World&>(*MWBase::Environment::get().getWorldOrNull());
+                const int value = MWWorld::oblivionBaseItemValue(world, item.getCellRef().getRefId(), item.getClass().getValue(item));
+                return check(ESM4::PickpocketOperation::Take, ESM4::pickpocketAmount(value, count));
             }
 
             bool check(ESM4::PickpocketOperation operation, float amount)

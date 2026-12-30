@@ -6076,6 +6076,24 @@ class PlayerFactionFlagTests(unittest.TestCase):
             state_io.encode_payload(dict(state, schema_version=122))
 
 
+class ItemValueStateTests(unittest.TestCase):
+    def test_item_values_require_content_bases_and_preserve_zero(self):
+        state = make_state()
+        key = "content:oblivion.esm:000456"
+        values = {key: 0, "content:oblivion.esm:000234": 123}
+        state.update(schema_version=137, ai_rng_state=1, item_values=values)
+        data = state_io.encode_payload(state)
+        self.assertEqual(state_io.decode_payload(data)["item_values"], values)
+        for invalid in ({key: -1}, {key: False}, {key: 2**31}, {"dynamic:player:0000000000000001": 0}):
+            with self.subTest(invalid=invalid), self.assertRaises(state_io.RuntimeStateError):
+                state_io.encode_payload(dict(state, item_values=invalid))
+        state["schema_version"] = 136
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(state)
+        del state["item_values"]
+        self.assertNotIn("item_values", state_io.decode_payload(state_io.encode_payload(state)))
+
+
 class QuestBookStateTests(unittest.TestCase):
     def test_base_flags_round_trip_and_legacy_admission(self):
         state = make_state()

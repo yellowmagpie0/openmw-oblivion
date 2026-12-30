@@ -122,6 +122,9 @@ namespace MWWorld
         for (const auto& [base, flag] : state.mQuestBookFlags)
             if (!hasOblivionQuestItemBase(gameWorld.mStore, base))
                 throw std::runtime_error("Quest object override has no supported winning base: " + base.serialize());
+        for (const auto& [base, value] : state.mItemValues)
+            if (!hasOblivionItemValueBase(gameWorld.mStore, base))
+                throw std::runtime_error("Item value override has no supported winning base: " + base.serialize());
         for (const auto& [key, flag] : state.mCellPublicFlags)
         {
             const auto* cell = gameWorld.mStore.search<ESM4::Cell>(key);
