@@ -334,3 +334,25 @@ around (71203,-112845,2545) among rats on the steps to the
 square (`b203/stuck.png`, Delivery and Powder). Check for
 movement and the package-end conversation separately. The
 first dose suffices to try the feeding trough.
+
+### Feeding trough
+
+In b204, Ri'Bassa remained near the steps after loading.
+A normal four-hour wait by the pen completed 03e20f. The
+package-end script set its quest flag. The player was outside
+BorderWatch and saw no automatic conversation. Trough has
+ground stack 46 at (72087,-112786,2223), 45 still deleted,
+one dose held and none left with the shaman (`drops2.log`).
+All 11 rats had reached the marker. Retain live crowding on
+the steps for F5 and the in-cell conversation for D6.
+
+Opened gate 093e85, approached 026b03 at (71972,-115919,2265),
+Space, Yes, Done. One poison consumed. Feed f725ed4b7a6d
+retained poisonVAR 2 and six feeding timers at 3.42 seconds.
+The runner exited 143 before the result. All three named
+saves matched snapshots. Fresh b205/Reload retained all six
+assignments with timers at 4.68 (`b204/timers.log`,
+`b205/reload.log`). Death callbacks 309–314, six livestock
+deaths and 60. Speech 09760c played, then 65. Center retained
+all six deaths, all rats disabled, and no dogs active
+(`b205/second.png`, `center.log`). Second sign passed.
