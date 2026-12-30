@@ -72,6 +72,11 @@ and assigned to the seller by script in the linked chest's
 cell. Do not expose ordinary personal chests just because
 they have the same owner. Recheck the physical source at
 confirmation. Sales still use the primary chest.
+Same-cell persistent containers authored with Vendor
+or ChestVendor base IDs can also supply stock if they
+still belong to the merchant. The Main Ingredient's
+brandy verifies this case with no script ownership
+change. See [Sanguine's offering](DAEDRIC-SHRINES.md#sanguines-offering).
 
 First mate caveat. The six Thieves Den receipt scripts do
 exist on stock. NPC 00398b has zero service flags. The

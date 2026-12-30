@@ -75,8 +75,8 @@ namespace
     std::string sub(std::uint32_t tag, const std::string& data)
     { return bytes(tag) + bytes(static_cast<std::uint16_t>(data.size())) + data; }
 
-    std::string record(std::uint32_t tag, std::uint32_t id, const std::string& data)
-    { return bytes(tag) + bytes(static_cast<std::uint32_t>(data.size())) + bytes(0u) + bytes(id) + bytes(0u) + data; }
+    std::string record(std::uint32_t tag, std::uint32_t id, const std::string& data, std::uint32_t flags = 0)
+    { return bytes(tag) + bytes(static_cast<std::uint32_t>(data.size())) + bytes(flags) + bytes(id) + bytes(0u) + data; }
 
     std::string group(unsigned kind, unsigned label, const std::string& data)
     { return bytes(ESM::fourCC("GRUP")) + bytes(static_cast<std::uint32_t>(20 + data.size()))
@@ -882,8 +882,18 @@ TEST(OblivionOwnership, MerchantStockInANewlyVisitedCellDoesNotRequireChestActiv
         + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})));
     const auto extra = record(ESM4::REC_REFR, 0xb54, sub(ESM::fourCC("NAME"), bytes(0xb55u))
         + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})));
-    const auto records = packageDoorRecords(0x800, false, {}, placement + extra)
+    const auto ownedChest = [&](unsigned reference, unsigned container) {
+        return record(ESM4::REC_REFR, reference, sub(ESM::fourCC("NAME"), bytes(container))
+            + sub(ESM::fourCC("XOWN"), bytes(0x800u))
+            + sub(ESM::fourCC("DATA"), bytes(std::array<float, 6>{})), ESM4::Rec_Persistent);
+    };
+    const auto records = packageDoorRecords(0x800, false, {}, placement + extra
+            + ownedChest(0xb56, 0xb57) + ownedChest(0xb58, 0xb59))
         + record(ESM4::REC_CONT, 0xb55, sub(ESM::fourCC("EDID"), std::string("ExtraStock") + '\0')
+            + sub(ESM::fourCC("DATA"), std::string(1, '\0') + bytes(0.f)))
+        + record(ESM4::REC_CONT, 0xb57, sub(ESM::fourCC("EDID"), std::string("VendorSecondChest") + '\0')
+            + sub(ESM::fourCC("DATA"), std::string(1, '\0') + bytes(0.f)))
+        + record(ESM4::REC_CONT, 0xb59, sub(ESM::fourCC("EDID"), std::string("PersonalChest") + '\0')
             + sub(ESM::fourCC("DATA"), std::string(1, '\0') + bytes(0.f)))
         + record(ESM4::REC_MISC, 0xb52, sub(ESM::fourCC("EDID"), std::string("TestToken") + '\0')
             + sub(ESM::fourCC("DATA"), bytes(1u) + bytes(1.f)))
@@ -942,13 +952,21 @@ TEST(OblivionOwnership, MerchantStockInANewlyVisitedCellDoesNotRequireChestActiv
         world.getContainersOwnedBy(merchant, result);
         return result;
     };
-    EXPECT_EQ(sources(), std::vector{chest});
+    const auto vendorChest = shop.getPtr(ESM::RefId(*resolver.toFormId(key(0xb57))));
+    ASSERT_FALSE(vendorChest.isEmpty());
+    EXPECT_EQ(sources(), (std::vector{chest, vendorChest}));
     additional.getRefData().disable();
     additional.getCellRef().setOwner(ESM::RefId(base->mId));
-    EXPECT_EQ(sources(), std::vector{chest});
+    EXPECT_EQ(sources(), (std::vector{chest, vendorChest}));
     additional.getRefData().enable();
-    EXPECT_EQ(sources(), (std::vector{chest, additional}));
+    const auto allSources = sources();
+    ASSERT_EQ(allSources.size(), 3u);
+    EXPECT_EQ(allSources.front(), chest);
+    EXPECT_EQ(std::ranges::count(allSources, additional), 1);
+    EXPECT_EQ(std::ranges::count(allSources, vendorChest), 1);
     additional.getCellRef().setOwner(ESM::RefId(*resolver.toFormId(key(0xb03))));
+    EXPECT_EQ(sources(), (std::vector{chest, vendorChest}));
+    vendorChest.getCellRef().setOwner({});
     EXPECT_EQ(sources(), std::vector{chest});
     ASSERT_EQ(MWWorld::Game::findSavedReference(world, key(0xb53)), nullptr);
 

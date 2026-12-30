@@ -915,3 +915,48 @@ The b235 launcher exited with 143 after the named
 saves. The independent review passed 16 records
 including the load and 15 named saves. Keep Six,
 Bounty and AfterStock to continue.
+
+## Sanguine's offering
+
+b235 AfterStock e3ac95379294 on ede292fca9bd.
+The Main Ingredient's barter list had neither a
+potion row nor the bottle. The snapshot showed one
+033569 in 0ca161, owned by Ogier's base 015e9a.
+His placement 01d159 links 037cd3 through XMRC.
+0ca161 is another persistent same-cell container,
+with authored base editor ID VendorTheMainIngredient.
+See `sanguine-supplies.log` and b235 `drinks.png`.
+The original executable probe did not launch.
+See `brandy-oracle/error.png` for the Steam error.
+The [original game's walkthrough](https://www.gamebanshee.com/oblivion/walkthrough/sanguine.php)
+also describes buying from this shop.
+
+Added same-cell persistent authored vendor chests
+to the secondary stock rules. Owner, enabled and
+deleted checks still apply. An unmarked private chest
+stays excluded. XMRC remains first and receives
+sales. `sanguine-stock-02` passed 29 ownership tests.
+The first test build tried a matcher unavailable in
+the fixture and was rebuilt with ordinary assertions.
+
+b240 on 83c2bb246cda loaded AfterStock directly.
+The potion tab now showed exactly one bottle, price
+126. Bought it at 13:47:30. Trace names 01d159,
+0ca161 and 033569. Offering 5923b9294426,
+301 to 175 gold, chest 1 to 0 and player 0 to 1.
+See `vendor.png`, `offer.png`, `purchase.png` and
+`process.log`.
+
+Alternate earned branch b239 from b235 Temple.
+Opened 07c25a and 00cd8a in the Great Hall, read,
+closed and left both books in place. Block 33 to 34
+and Athletics 53 to 54. ReadBoth da85ce7df5f8.
+Via 03fe81, entered the West Wing and picked up
+07032e at 13:48:43. TempleOffering retains the extra
+two major advances and one bottle (fe54c99fc371). See
+`b239.review`, `shelf.png` and `process.log`.
+
+Cold b241 from Offering. Retained 353b0a930bc3
+showed the same item, gold, empty chest and ownership.
+Ogier still opened barter with his other stock and no
+second bottle. See `persist.log` and `outOfStock.png`.

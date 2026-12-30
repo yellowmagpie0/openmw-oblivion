@@ -46,6 +46,7 @@
 #include <components/esm4/loadkeym.hpp>
 #include <components/esm4/loadligh.hpp>
 #include <components/esm4/loadmisc.hpp>
+#include <components/misc/strings/algorithm.hpp>
 #include <components/esm4/loadnpc.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <components/esm4/loadstat.hpp>
@@ -855,18 +856,22 @@ namespace MWWorld
         const Ptr chest = getMerchantContainer(world, merchant);
         if (chest.isEmpty())
             return;
-        // XMRC remains the destination for player sales. A shop may unlock
-        // additional stock by enabling a container and assigning it to this
-        // merchant in the same cell as the linked chest.
+        // XMRC remains the destination for player sales. Additional stock can
+        // be authored as a vendor chest or enabled and assigned by a script.
         out.push_back(chest);
         if (chest.isInCell())
             chest.getCell()->forEachType<ESM4::Container>([&](const Ptr& other) {
-                // Do not expose the NPC's personal containers just because
-                // they are in the shop too. Require an ownership change.
+                if (other == chest || !other.getRefData().isEnabled() || other.mRef->isDeleted()
+                    || other.getCellRef().getOwner() != merchant.getCellRef().getRefId())
+                    return true;
                 const auto* placed = world.mStore.search<ESM4::Reference>(other.getCellRef().getFormKey());
-                if (other != chest && placed && placed->mOwner != merchant.get<ESM4::Npc>()->mBase->mId
-                    && other.getRefData().isEnabled() && !other.mRef->isDeleted()
-                    && other.getCellRef().getOwner() == merchant.getCellRef().getRefId())
+                if (!placed)
+                    return true;
+                const auto& editorId = other.get<ESM4::Container>()->mBase->mEditorId;
+                const bool authoredStock = (placed->mFlags & ESM4::Rec_Persistent)
+                    && (Misc::StringUtils::ciStartsWith(editorId, "Vendor")
+                        || Misc::StringUtils::ciStartsWith(editorId, "ChestVendor"));
+                if (authoredStock || placed->mOwner != merchant.get<ESM4::Npc>()->mBase->mId)
                     out.push_back(other);
                 return true;
             });

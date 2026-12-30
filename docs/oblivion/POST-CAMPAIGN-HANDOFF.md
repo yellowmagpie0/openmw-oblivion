@@ -74,8 +74,12 @@ Mora path open. Resume B5 at Sanguine. The new
 `b235/Six` went through four Armorer lessons. The
 [weekly berserker](DAEDRIC-SHRINES.md#level-six-weekly-fight)
 paid 290, and `b235/Bounty` has 301 gold.
-Level eight remains open. Buy the brandy and establish
-the route, then continue from the earned chain.
+[Brandy](DAEDRIC-SHRINES.md#sanguines-offering)
+bought and cold-verified after fixing authored
+secondary vendor stock. Keep `b240/Offering`.
+`b239/TempleOffering` is the earned alternative
+with two more major increases, one bottle and all
+301 gold. Level eight remains open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
