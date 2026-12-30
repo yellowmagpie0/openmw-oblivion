@@ -5504,9 +5504,10 @@ namespace MWWorld
             return std::int64_t(*value);
         }
 
-        if (name == "getiscreature" || name == "getisplayablerace" || name == "getisrace" || name == "getisclass")
+        if (name == "getiscreature" || name == "getisplayablerace" || name == "getisrace" || name == "getpcisrace"
+            || name == "getisclass")
         {
-            const auto subject = objectKey();
+            const auto subject = name == "getpcisrace" ? ESM::FormKey::dynamic("player", 1) : objectKey();
             const auto actor = ptrFor(subject);
             const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, subject);
             if (name == "getiscreature")
@@ -5519,7 +5520,7 @@ namespace MWWorld
                 return std::int64_t(ai && actorClass
                     && ai->matchesClass(actor, base.value_or(ESM::FormKey{}), *actorClass));
             }
-            if (name == "getisrace")
+            if (name == "getisrace" || name == "getpcisrace")
             {
                 const auto race = keyFromValue(argument(0));
                 return std::int64_t(ai && race && ai->matchesRace(actor, base.value_or(ESM::FormKey{}), *race));

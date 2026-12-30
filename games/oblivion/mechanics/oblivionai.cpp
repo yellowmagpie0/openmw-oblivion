@@ -683,6 +683,14 @@ namespace MWMechanics
             return ESM4::ConditionValue::value(sex == (male ? 0 : 1) ? 1.0 : 0.0);
         }
 
+        ESM4::ConditionValue nativePlayerRaceCondition(MWWorld::World& world, const ESM::FormKey& expected)
+        {
+            const auto player = world.getPlayerPtr();
+            if (player.isEmpty()) return ESM4::ConditionValue::missing();
+            return ESM4::ConditionValue::value(!expected.isNull()
+                && nativeNpcRace(world, player, {}) == expected ? 1.0 : 0.0);
+        }
+
         ESM4::ConditionValue nativePlayerBirthsignCondition(MWWorld::World& world, const ESM::FormKey& expected)
         {
             const auto& chosen = world.getPlayer().getBirthSign();
@@ -1900,6 +1908,8 @@ namespace MWMechanics
                 return nativePlayerBirthsignCondition(mWorld, condition.mParameter1.mReferenceKey);
             if (condition.mFunction == ESM4::FUN_GetPCIsSex)
                 return nativePlayerSexCondition(mWorld, condition.mParameter1.mNumber);
+            if (condition.mFunction == ESM4::FUN_GetPCIsRace)
+                return nativePlayerRaceCondition(mWorld, condition.mParameter1.mReferenceKey);
             if (condition.mFunction == ESM4::FUN_GetPlayerInSEWorld)
                 return playerRealmCondition();
             const std::optional<StableLocation> subjectLocation = locationFor(subjectKey);
@@ -2792,6 +2802,7 @@ namespace MWMechanics
                         return scripts ? value(scripts->playerIsMurderer() ? 1.0 : 0.0)
                                        : ESM4::ConditionValue::missing();
                     case ESM4::FUN_GetPCIsSex: return nativePlayerSexCondition(mWorld, condition.mParameter1.mNumber);
+                    case ESM4::FUN_GetPCIsRace: return nativePlayerRaceCondition(mWorld, key);
                     case ESM4::OblivionCondition::GetIsPlayerBirthsign: return nativePlayerBirthsignCondition(mWorld, condition.mParameter1.mReferenceKey);
                     case ESM4::FUN_GetMenuMode:
                     {
@@ -3058,6 +3069,8 @@ namespace MWMechanics
                 return nativePlayerBirthsignCondition(mWorld, condition.mParameter1.mReferenceKey);
             if (condition.mFunction == ESM4::FUN_GetPCIsSex)
                 return nativePlayerSexCondition(mWorld, condition.mParameter1.mNumber);
+            if (condition.mFunction == ESM4::FUN_GetPCIsRace)
+                return nativePlayerRaceCondition(mWorld, condition.mParameter1.mReferenceKey);
             if (condition.mFunction == ESM4::FUN_GetPlayerInSEWorld)
                 return playerRealmCondition();
             if (subjectPtr.isEmpty())

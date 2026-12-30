@@ -1102,3 +1102,16 @@ selected b245 snapshots matched disk in `b245.review`.
 See `b245/sevenSelected.png`, the two process logs and
 `b245-earned.txt` / `b252-earned.txt`. Keep the fresh save
 for the nine advances needed before Sanguine's earned threshold.
+
+## Malacath
+
+The installed statue script 01ec30 calls `GetPCIsRace Orc`
+before checking the offering. The two authored sets of five
+request responses (0579ca–0579d3) also use condition 130.
+The Oblivion script host, dialogue, AI and idle condition
+resolvers now use the player's current race for this query.
+The focused `malacath-race-01` gate passed 94 cases in the
+ownership and AI suites, including matching and nonmatching
+races and an absent dialogue target. Runtime binary SHA-256
+prefix 15a9b20365c4. The installed statue and both
+voice paths still need gameplay confirmation.

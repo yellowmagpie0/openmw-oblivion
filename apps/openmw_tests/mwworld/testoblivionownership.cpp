@@ -25,6 +25,7 @@
 #include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loadslgm.hpp>
 #include <components/esm4/loadweap.hpp>
+#include <components/esm4/script.hpp>
 #include <games/oblivion/rules/aiphase.hpp>
 #include <gtest/gtest.h>
 
@@ -1096,6 +1097,21 @@ TEST(OblivionOwnership, ScriptedRaceQueryUsesPlayerRaceAndRejectsNonActors)
     EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", player, {ref(0xb04)}, {}, {})), 1);
     EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", player, {ref(0xb03)}, {}, {})), 0);
     EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", ref(0xb02), {ref(0xb04)}, {}, {})), 0);
+    EXPECT_EQ(ObScript::asInteger(host.call("GetPCIsRace", ref(0xb02), {ref(0xb04)}, {}, {})), 1);
+    EXPECT_EQ(ObScript::asInteger(host.call("GetPCIsRace", {}, {ref(0xb03)}, {}, {})), 0);
+    EXPECT_EQ(ObScript::asInteger(host.call("GetPCIsRace", {}, {}, {}, {})), 0);
+
+    auto& ai = *MWMechanics::packageService(world);
+    ESM4::PackageCondition condition{};
+    condition.mFunction = ESM4::FUN_GetPCIsRace;
+    condition.mComparisonValue = 1;
+    condition.mOperator = ESM4::ConditionOperator::Equal;
+    condition.mParameter1.mIsFormId = true;
+    condition.mParameter1.mReferenceKey = key(0xb04);
+    const auto speaker = world.getPlayerPtr();
+    EXPECT_EQ(ai.evaluateDialogueConditions(speaker, {}, std::span{&condition, 1}), ESM4::ConditionResult::True);
+    condition.mParameter1.mReferenceKey = key(0xb03);
+    EXPECT_EQ(ai.evaluateDialogueConditions(speaker, {}, std::span{&condition, 1}), ESM4::ConditionResult::False);
 }
 
 TEST(OblivionOwnership, PackageArrivalUsesAiCellAndChangesOnlyOwnedBoundaryLocks)
