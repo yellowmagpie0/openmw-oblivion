@@ -288,3 +288,15 @@ combat, quest and effect evidence. 40 blocks still lack senders and
 seven effect entries need binding review. 37 tests passed including
 alias and override deduplication. Stop here. Next A5-06, reconcile
 live fields and silent discards with M1 and M2.
+
+### A5-06 · record fields
+
+Passed from `3e01c036d2`. `a5-06` retained all A4-04 totals for 63 types,
+576 field pairs, 4,664,933 live fields including 52 header uses and
+13,395 explicit skips across revisions. 1,187,868 active records.
+LVLC/LVLO moved to partial. M2 and 153/153 filtered components checked
+before updating the reviews. 38 focused Python tests passed. Unknown
+verification links fell 567 → 485. ROAD use and the four dangling graph
+targets have owners. E2 remains the most useful placement check at
+FallenRockCave. Stop here. Next A5-07, reconcile magic delivery,
+rejections and known exceptions.

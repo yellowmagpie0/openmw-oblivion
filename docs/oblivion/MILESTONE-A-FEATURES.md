@@ -226,6 +226,39 @@ See `skip-payload-sizes.tsv` for active counts by length.
   significant omissions include regional object data and tree metadata. The
   allowlist explains low-priority metadata deferrals. No skips were waived.
 
+### Field review
+
+`a5-06` compares 569 content and seven header pairs. 514 reader,
+five header, 48 skipped, six without a typed store, three partial.
+The 50 pairs with explicit skip telemetry include two partial ones.
+`discarded.tsv` adds LVLC/LVLO to partial **separately**. The loader
+consumes but discards one eight-byte entry out of 4,231 at unplaced
+TesKvatchCreature 027812. LVLI has its own tested compact format.
+A silent loss outside these inspected paths can still go undetected.
+The two ROAD networks have a registered store but no direct typed
+retrieval found in gameplay code. F1 should check long travel against
+the active PGRD route before assuming a navigation defect.
+
+Rechecked [M2](M2-FORM-IDENTITY.md#rechecking-the-graph-for-quest-markers)
+with `python3 scripts/oblivion_compat.py form-graph --esmtool build/esmtool
+--oblivion-data "$DATA" --output /mnt/work/openmw/graph-check` (fresh
+directory). `a5-m2/acceptance.json` records 2,952,906 edges, restart and
+runtime index reorder stable, zero enable-parent cycles, no stale rules.
+Of 4,367 reviewed unresolved edges, 4,339 name the engine-created player,
+24 point to absent region 078856 (G3), two to missing sound 010b5f
+(G6) and Knights spells 000e01 and 000e04 have absent script references
+020ae4 and 020ae2 (D5). Check actual armor and Woodland Grace effects.
+These are installed data exceptions. Do not manufacture missing forms.
+
+`a5-06-components/verification.json` records the exact filter and XML
+inventory for the loader, raw record, FormKey and form field tests.
+Repeat with the repository's `run_checks.py`, `--mode components`, and
+`--filter "$(cat "$OUT/a5-06-components.filter")"`. 153 tests in
+34 suites passed. `fields.tsv` links focused cases for 89 pairs and
+related graph checks for two others across 28 types. Tests of malformed
+layouts and boundaries count only for that scope. All 576 have a
+structural census. 485 still lack individual verification links.
+
 ## Magic effects and delivery
 
 ```sh

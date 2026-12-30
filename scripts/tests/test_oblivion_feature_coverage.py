@@ -139,6 +139,14 @@ class FieldCoverage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'more skipped'):
             field_status('Race', 2, 8, 3, 8)
 
+    def test_reviewed_loader_fields_have_consumer_owners(self):
+        from oblivion_features import reviews
+        from oblivion_field_coverage import OWNERS
+        for pair, review in reviews('fields').items():
+            self.assertIn(pair.split('/')[0], OWNERS)
+            self.assertRegex(review['next'], r'^[B-H]([1-9]|10)$')
+        self.assertEqual(reviews('fields')['LVLC/LVLO']['implementation'], 'partial')
+
     def test_tool_and_runtime_registration_are_independent(self):
         from oblivion_field_coverage import registration
         tool = ('case ESM4::REC_LSCR: readTypedRecord<ESM4::RawRecord>(params, reader);'

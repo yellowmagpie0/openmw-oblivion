@@ -14,3 +14,31 @@ ACHR/XLOD	skipped	P3	G5	unknown	-	One distant reference. Check only if visible.
 TES4/DELE TES4/OFST WRLD/OFST	skipped	P3	H9	unknown	-	Reviewed header metadata and offset tables. Current readers walk groups. See M1 allowlist.
 IDLE/ANAM IDLE/DATA IDLE/CTDA IDLE/CTDT	reader	P2	G1	focused	M14-NAVIGATION-DETECTION-AI.md#native-idle-record-retention-2026-09-07	Base layout and focused reader checks. Dispatch and animation are separate.
 INFO/DATA INFO/TRDT RACE/VNAM	reader	P2	G6	focused	M14-NAVIGATION-DETECTION-AI.md#dialogue-voice-resources-and-legacy-info-layouts-2026-09-06	Legacy layout and voice helpers. Check selected responses during gameplay.
+LVLC/LVLO	partial	P3	E2	unknown	../../components/esm4/loadlvlc.cpp	TesKvatchCreature 027812 has an eight-byte entry consumed but discarded. No placement found. Other entries 12 bytes.
+ROAD/PGRP ROAD/PGRR	reader	P2	F1	unknown	../../components/esm4/loadroad.cpp	Two road networks loaded. No typed retrieval found outside the store. Check offscreen travel and route selection against pathgrids.
+CELL/XCLR	reader	P2	G3	related	M2-FORM-IDENTITY.md#rechecking-the-graph-for-quest-markers	24 references to absent region 078856. Check actual region selection and fallback.
+WTHR/SNAM	reader	P2	G6	related	M2-FORM-IDENTITY.md#rechecking-the-graph-for-quest-markers	Knights 000fd3 and 000fd4 reference absent master sound 010b5f.
+CELL/XRNK CELL/XCLW	reader	P2	F5	focused	../../apps/components_tests/esm4/testloadcell.cpp	Signed optional ownership ranks and wet versus dry default heights. Verify owner checks and water in the active cell.
+REGN/RPLD REGN/RPLI REGN/RDMP	reader	P2	G5	focused	../../apps/components_tests/esm4/testloadcell.cpp	Disjoint areas and map priority. Confirm player-visible region and map changes.
+CREA/DATA CREA/RNAM CREA/CSDT CREA/CSDI CREA/CSDC CREA/CSCR	reader	P2	E1	focused	../../apps/components_tests/esm4/testloadcrea.cpp	Reach, combat data and sound slots. Check combat cues in play.
+CSTY/CSTD CSTY/CSAD	reader	P2	E1	focused	../../apps/components_tests/esm4/testloadcsty.cpp	Combat layouts, signed bonuses and advanced values. Verify decision changes.
+EFSH/DATA EFSH/ICON EFSH/ICO2	reader	P2	G4	focused	../../apps/components_tests/esm4/testloadefsh.cpp	Shader layout and texture fields. Visible materials and cleanup still open.
+FACT/DATA FACT/XNAM FACT/CNAM	reader	P2	D3	focused	../../apps/components_tests/esm4/testloadfact.cpp	Flags, relationships and multiplier. Verify dialogue and crime response.
+FURN/MNAM	reader	P2	G1	focused	../../apps/components_tests/esm4/testloadfurn.cpp	Marker restrictions and bedrolls. Verify actual seat and sleep poses.
+GMST/EDID GMST/DATA	reader	P2	H9	focused	../../apps/components_tests/esm4/testloadgmst.cpp	Typed numeric settings and reuse. Check winning value in actual consumer.
+LVSP/LVLO LVSP/LVLD LVSP/LVLF	reader	P2	E3	focused	../../apps/components_tests/esm4/testloadlvsp.cpp	Spell selection admits reviewed shapes. Other combinations and deliveries open.
+LVLI/LVLO	reader	P2	F4	focused	../../apps/components_tests/esm4/testloadlvsp.cpp	Compact and full reward entries. Verify leveled stock, duplicate and missing combinations.
+MGEF/DATA	reader	P2	E3	focused	../../apps/components_tests/esm4/testloadmgef.cpp	Effect flags, typed values and references. Verify effect behavior by delivery path.
+NPC_/DATA NPC_/ACBS NPC_/AIDT NPC_/ZNAM NPC_/SPLO NPC_/CNTO	reader	P2	E1	focused	../../apps/components_tests/esm4/testloadnpc.cpp	Combat data widths, duplicate checks and record reuse. Verify live combat and inventory.
+ACHR/XMRC	reader	P2	F4	focused	../../apps/components_tests/esm4/testloadnpc.cpp	Merchant container link identity. Check restock and ownership through trade.
+PACK/CTDA PACK/CTDT PACK/PKDT PACK/PLDT PACK/PSDT PACK/PTDT	reader	P2	F1	focused	../../apps/components_tests/esm4/testloadpack.cpp	Package layout and discriminants. Compare loaded and offscreen scheduling.
+INFO/CTDA INFO/CTDT INFO/PNAM INFO/TCLT INFO/TCLF	reader	P2	F1	focused	../../apps/components_tests/esm4/testloadpack.cpp	Condition and topic links, choice order. Verify alternative dialogue selection.
+QUST/CTDA QUST/INDX QUST/QSDT QUST/QSTA	reader	P2	D6	focused	../../apps/components_tests/esm4/testloadpack.cpp	Condition section boundaries. Check journal, dialogue and marker consequences separately.
+PGRD/DATA PGRD/PGAG PGRD/PGRI PGRD/PGRL PGRD/PGRP PGRD/PGRR	reader	P2	F1	focused	../../apps/components_tests/esm4/testloadpgrd.cpp	Points, links, groups and foreign references. Check multi-cell routing.
+LSCR/ICON LSCR/DESC LSCR/LNAM	reader	P2	G7	focused	../../apps/components_tests/esm4/testloadskil.cpp	Typed runtime screen caption, image and location matching. Verify selection at travel time.
+SKIL/INDX SKIL/DATA	reader	P2	E5	focused	../../apps/components_tests/esm4/testloadskil.cpp	Skill values and actor value identity. Verify advancement at rank boundary.
+RACE/DATA RACE/CNAM	reader	P2	E6	focused	../../apps/components_tests/esm4/testloadskil.cpp	Signed bonuses and default hair colour. Check chargen and appearance.
+SPEL/SPIT SPEL/EFID SPEL/EFIT	reader	P2	E3	focused	../../apps/components_tests/esm4/testloadspel.cpp	Spell type and ordered effects. See delivery and operation inventory.
+SPEL/SCIT	reader	P2	D5	focused	../../apps/components_tests/esm4/testloadspel.cpp	Script effect layouts. M2 still has missing Knights targets 020ae4 on 000e01 and 020ae2 on 000e04. Check actual benefits.
+ENCH/ENIT ENCH/EFID ENCH/EFIT ENCH/SCIT	reader	P2	E4	focused	../../apps/components_tests/esm4/testloadspel.cpp	Enchantment charge and effects. Check weapon costs and reuse.
+ALCH/EFID ALCH/EFIT ALCH/SCIT INGR/DATA INGR/ENIT INGR/EFID INGR/EFIT SGST/DATA SGST/EFID SGST/EFIT	reader	P2	E4	focused	../../apps/components_tests/esm4/testloadspel.cpp	Consumables and sigil stone choices. Verify actual crafting, use and persistence.
