@@ -208,3 +208,35 @@ at 11:52:23. Compare `c048/candles.log`,
 All three saves matched live. Both powered services
 are verified on separate branches. Neither reaches
 the two-purchase counter.
+
+## Library and vault
+
+C2 c051 from Present, same seller and stock. At 11:53:51
+and 11:53:56 purchased 000d5e and 000d5d, each 1,580.
+Both prices reset to zero. Enabled 00efcc and 00f168.
+Bought 3ea870dab367 and cold c052/Kept 8eb34ea9e6f1
+both matched live. See `c051/paid.log` and `c052/kept.log`.
+859 gold, receipt owners 24 and 25 hex, two counted,
+two other receipts and both candle sets in the shop.
+
+## Review
+
+C4 partial. One playable quest. Verified 10, 20, 30, 40,
+ownership, passage, three harvests and both transport
+pairs. Four of four receipts retained across two branches.
+Two powered menus on separate branches, one set per run.
+Combined shop matched two purchases. Library and vault
+enables are save evidence only, room contents uninspected.
+
+C2 still needs both sets on one branch and five of five
+upgrades for stage 50 and ring box 00f0b1. At these
+prices all six purchases cost 13,427 gold against 4,019.
+Only the altar's missing-salts branch was observed. Need
+three of one type for summoning, follower commands and
+reload. `dlc/salts.log` and `dlc/stockSalts.log` locate
+regular Frost Salts 022e5b at 0a2e9d in 02c179 and
+05c472–73 in 0855a6. Prefer a retained University member
+with access. The historical Arch-Mage save directory here
+was empty. The creature ingredient vendor list 03c785
+first includes Frost Salts at level nine. Avoid test
+containers. No positive summon failure established.

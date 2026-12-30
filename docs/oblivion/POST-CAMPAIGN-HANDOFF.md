@@ -104,4 +104,6 @@ persisted, 2/5. [Lab](FROSTCRAG.md#using-the-lab) bonus correctly
 reversible through a cold save. [Enchanting](FROSTCRAG.md#magetallow-candles)
 opened across reload. [C3 shop](FROSTCRAG.md#combined-shop) matched.
 [Spellmaking](FROSTCRAG.md#spellmaking-instead) also reopened.
-Check library and vault. Summons, both sets and final reward open.
+[C4 partial](FROSTCRAG.md#review), 4/4 receipts on separate
+branches. Need three matching salts and funding for a full
+5/5 save. Keep `c037/Present`, `c042/Altars`.
