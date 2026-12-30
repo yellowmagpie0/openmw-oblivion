@@ -71,6 +71,7 @@
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <games/oblivion/rules/weaponenchantment.hpp>
+#include <games/oblivion/rules/strikeeffects.hpp>
 
 namespace MWMechanics
 {
@@ -2300,6 +2301,12 @@ namespace MWMechanics
                     || (effects->mHealthDamageRate > 0 && effects->mHealthDamageDuration == 0)
                     || (effects->mMagicWeakness > 0 && effects->mMagicWeaknessDuration == 0))
                     throw std::invalid_argument("invalid timed melee enchantment contact request");
+                // Stage self effects alongside charge and damage, including
+                // on a lethal strike. Only the victim's effects require survival.
+                const auto& store = *MWBase::Environment::get().getESMStore();
+                if (const auto* source = store.search<ESM4::Enchantment>(effects->mEnchantment))
+                    if (const auto* light = ESM4::strikeLight(source->mEffects))
+                        ESM4::refreshStrikeLight(attacking, effects->mEnchantment, *light);
                 if (receivingLife->mPhase == ESM4::ActorLifePhase::Alive)
                 {
                     if (effects->mSpeechcraft > 0)

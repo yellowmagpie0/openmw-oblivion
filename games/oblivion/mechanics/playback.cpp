@@ -43,6 +43,7 @@
 
 #include <components/esm4/loadarmo.hpp>
 #include <components/esm4/loadligh.hpp>
+#include <components/esm4/loadmgef.hpp>
 
 #include <apps/openmw/mwsound/nativeaudioutils.hpp>
 #include <components/esm4/loadsoun.hpp>
@@ -377,22 +378,36 @@ namespace MWMechanics
         void setLight(float light)
         {
             const ESM4::Light* lightDefinition = nullptr;
-            if (mController.mPtr == getPlayer())
-                if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
-                    world && world->getGameProfile() == ESM::GameProfile::Oblivion)
+            if (auto* world = dynamic_cast<MWWorld::World*>(MWBase::Environment::get().getWorldOrNull());
+                world && world->getGameProfile() == ESM::GameProfile::Oblivion)
+            {
+                const auto* combat = MWMechanics::combatService(*world);
+                const auto key = mController.mPtr == getPlayer() ? ESM::FormKey::dynamic("player", 1)
+                    : mController.mPtr.getCellRef().getFormKey();
+                if (const auto* values = combat ? combat->findActorValues(key) : nullptr)
                 {
-                    const auto* combat = MWMechanics::combatService(*world);
-                    const auto* values = combat ? combat->findActorValues(ESM::FormKey::dynamic("player", 1)) : nullptr;
-                    if (values && !values->mPotionLightEffects.empty())
+                    const auto& store = world->getStore();
+                    const auto consider = [&](const ESM::FormKey& source, float magnitude) {
+                        if (magnitude <= light && lightDefinition)
+                            return;
+                        if (const auto* definition = store.get<ESM4::Light>().search(source))
+                        {
+                            lightDefinition = definition;
+                            light = magnitude;
+                        }
+                    };
+                    for (const auto& potion : values->mPotionLightEffects)
+                        consider(potion.mLight, potion.mMagnitude);
+                    for (const auto& effect : values->mTimedMagic)
                     {
-                        const auto& strongest = *std::max_element(values->mPotionLightEffects.begin(),
-                            values->mPotionLightEffects.end(),
-                            [](const auto& a, const auto& b) { return a.mMagnitude < b.mMagnitude; });
-                        lightDefinition = world->getStore().get<ESM4::Light>().search(strongest.mLight);
-                        if (lightDefinition)
-                            light = strongest.mMagnitude;
+                        if (effect.mCode != ESM::fourCC("LGHT"))
+                            continue;
+                        const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mCode);
+                        if (setting && setting->mData && setting->mData->mLight)
+                            consider(*setting->mData->mLight, effect.mMagnitude);
                     }
                 }
+            }
             mController.mAnimation->setLightEffect(light, lightDefinition);
         }
 

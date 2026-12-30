@@ -58,6 +58,7 @@
 #include <games/oblivion/rules/runtimereferences.hpp>
 #include <games/oblivion/rules/stealthrules.hpp>
 #include <games/oblivion/rules/weaponenchantment.hpp>
+#include <games/oblivion/rules/strikeeffects.hpp>
 #include <games/oblivion/rules/weaponpoison.hpp>
 #include <apps/openmw/mwworld/worldimp.hpp>
 #include <apps/openmw/mwrender/animation.hpp>
@@ -1785,6 +1786,15 @@ namespace MWMechanics
                 const auto key = store.get<ESM4::Enchantment>().findFormKey(weapon.mEnchantment);
                 if (!key)
                     return std::nullopt;
+                if (const auto* light = ESM4::strikeLight(weaponEffects))
+                {
+                    const auto damage = instantElementalDamage(light == &first ? second : first);
+                    if (!damage)
+                        return std::nullopt;
+                    result.mHealth = *damage;
+                    result.mTimedEffects = OblivionMeleeEnchantmentEffects{ *key };
+                    return result;
+                }
                 const auto validTimedTouch = [&](const auto& effect, int resistance) {
                     const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
                     return !effect.mScriptEffect && effect.mRange == ESM4::SpellEffect::Touch && effect.mArea == 0 && effect.mDuration

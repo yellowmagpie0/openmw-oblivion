@@ -3581,7 +3581,10 @@ namespace MWWorld
                     case ESM::fourCC("CHML"):
                         return std::int64_t(!values->mScrollChameleon.empty() || !values->mSpellChameleon.empty());
                     case ESM::fourCC("WKFI"): return std::int64_t(!values->mFireWeakness.empty());
-                    case ESM::fourCC("LGHT"): return std::int64_t(!values->mPotionLightEffects.empty());
+                    case ESM::fourCC("LGHT"):
+                        return std::int64_t(!values->mPotionLightEffects.empty()
+                            || std::ranges::find(values->mTimedMagic, code, &ESM4::TimedMagic::mCode)
+                                != values->mTimedMagic.end());
                     case ESM::fourCC("WABR"):
                         return std::int64_t(values->mBuoyancy.has_value()
                             || (values->mOwner == ESM4::ActorValueOwner::Player

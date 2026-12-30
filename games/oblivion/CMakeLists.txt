@@ -17,6 +17,7 @@ add_library(oblivion-resources STATIC
     rules/playermechanics.hpp
     rules/weaponenchantment.cpp
     rules/weaponenchantment.hpp
+    rules/strikeeffects.hpp
     rules/combatsettings.cpp
     rules/combatsettings.hpp
     rules/combatstylepolicy.cpp

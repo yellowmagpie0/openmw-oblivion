@@ -20,7 +20,9 @@
 
 #include <games/oblivion/mechanics/oblivioncombatmagic.hpp>
 #include <games/oblivion/mechanics/oblivionmagiccaster.hpp>
+#include <games/oblivion/rules/strikeeffects.hpp>
 #include <games/oblivion/scripts/visualabilities.hpp>
+#include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
@@ -72,6 +74,35 @@ namespace
 
     GTEST_ALLOW_UNINSTANTIATED_PARAMETERIZED_TEST(InstalledOblivionMagic);
     INSTANTIATE_TEST_SUITE_P(Stock, InstalledOblivionMagic, testing::ValuesIn(installedMagicFiles()));
+
+    TEST_P(InstalledOblivionMagic, MixedStrikeRefreshesOnlyTheWieldersLight)
+    {
+        const auto key = ESM::FormKey::content("Oblivion.esm", 0x977BA);
+        const auto* enchantment = store.search<ESM4::Enchantment>(key);
+        ASSERT_NE(enchantment, nullptr);
+        auto effects = enchantment->mEffects;
+        ASSERT_EQ(effects.size(), 2);
+        ASSERT_EQ(effects[1].mId, ESM::fourCC("FRDG"));
+        ASSERT_EQ(ESM4::strikeLight(effects), &effects[0]);
+        ESM4::RuntimeActorValues wielder;
+        ESM4::refreshStrikeLight(wielder, key, effects[0]);
+        EXPECT_EQ(ESM4::advanceTimedMagic(wielder, 3.f, false), 0.f);
+        std::ranges::reverse(effects);
+        ASSERT_EQ(ESM4::strikeLight(effects), &effects[1]);
+        ESM4::refreshStrikeLight(wielder, key, effects[1]);
+        ASSERT_EQ(wielder.mTimedMagic.size(), 1);
+        const auto& light = wielder.mTimedMagic.front();
+        EXPECT_EQ(light.mSource, key);
+        EXPECT_EQ(light.mOrigin, ESM4::MagicOrigin::Strike);
+        EXPECT_EQ(light.mCode, ESM::fourCC("LGHT"));
+        EXPECT_EQ(light.mMagnitude, 100.f);
+        EXPECT_EQ(light.mElapsed, 0.f);
+        EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, light, nullptr));
+        EXPECT_EQ(ESM4::advanceTimedMagic(wielder, 5.f, false), 0.f);
+        EXPECT_TRUE(wielder.mTimedMagic.empty());
+        effects[1].mRange = ESM4::SpellEffect::Touch;
+        EXPECT_EQ(ESM4::strikeLight(effects), nullptr);
+    }
 
     TEST_P(InstalledOblivionMagic, AllNamedOrdinarySpellsOfferedByMerchantsHaveDelivery)
     {
