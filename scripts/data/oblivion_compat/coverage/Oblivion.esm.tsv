@@ -44,7 +44,7 @@ content:oblivion.esm:0146aa	DANocturnal	playable	Eye recovery	unknown			Eavesdro
 content:oblivion.esm:0146ab	DAPeryite	playable	Recover lost souls	unknown			Portal return with all souls and Spell Breaker	B5
 content:oblivion.esm:0146ac	DASanguine	playable	Dinner disruption	unknown			Spell audience, arrest or escape, returned items and 100/105, check SetShowQuestItems and clothing checks	B5
 content:oblivion.esm:0146ad	DASheogorath	playable	Border Watch prophecy	outcome	DAEDRIC-SHRINES.md#sheogorath	Offerings, speech, cheese theft, rats and poison, six sheep, storm and restored controls. Reloaded 100, Wabbajack, Fame and Mora count	Stage 105 trigger, post-Isles variant and alternate shaman conversation. See DAWabbajack for staff use	D6
-content:oblivion.esm:0146ae	DAVaermina	playable	Dreamworld orb recovery	unknown			Soul gem offering, orb turn-in and staff	B5
+content:oblivion.esm:0146ae	DAVaermina	playable	Dreamworld orb recovery	progress	DAEDRIC-SHRINES.md#vaerminas-request	Ritual, offering, five responses and stage 20. Enabled front entrance and map reveal persist.	Tower, orb recovery, rear exit, return and staff	B5
 content:oblivion.esm:0146af	DAHermaeusMora	playable	Final shrine eligibility and collection	unknown			Prior shrine failures, ten souls and Oghma path choices	B6
 content:oblivion.esm:0146b0	DAMolagBal	playable	Corrupt Melus	unknown			Mace death and restoration versus failures, 100/105/110, check ResetHealth in quest script	B5
 content:oblivion.esm:015639	SE30	playable	Dual smith commissioning journals	unknown			Amber versus madness ore, matrices and repeated crafting	D4

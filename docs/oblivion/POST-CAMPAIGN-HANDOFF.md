@@ -43,5 +43,8 @@ and `b207/Staff` after 100. Now [Vaermina](DAEDRIC-SHRINES.md#vaermina).
 `b211/Gem` after. [Ritual](DAEDRIC-SHRINES.md#shade-of-the-revenant)
 passed with Minor Soul Trap from Fort Nikel. Keep
 `b214/Offering` before casting, `b215/Black` after taking
-the gem. Next offer it to 026b7a at Lake Poppad.
+the gem. [Offering](DAEDRIC-SHRINES.md#vaerminas-request)
+and entry state persisted. Keep `b216/Shrine` before and
+`b217/Tower` after stage 20. Next recover the orb in
+Arkved's Tower and return it.
 Higher levels and Mora's remaining prerequisites stay open.

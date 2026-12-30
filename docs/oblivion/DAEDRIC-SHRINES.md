@@ -534,3 +534,34 @@ No claim here about the MG11 stage-50 branch or NPC ritual.
 still had one 000192 on the player, no 015b8e or 08ad92
 and an empty altar (`va-cold.log`). Vaermina remains
 at stage zero. Next offer the gem at Lake Poppad.
+
+### Vaermina's request
+
+198b8736d7. From b216/Reload 3b66af35a8ce with the Black
+Soul Gem, travelled to Black Waterside Stables and ran
+south via Ridge f760c3504efd to Shrine b4212fc73acc.
+The marker was discovered. No quest stage yet. Reached
+the pedestal near (104923,65084,1169) and used Space.
+The initial attempt ended with signal 15 in the second
+voice line. All three saves passed comparison.
+
+From Shrine, b217 accepted the confirmation and spent
+exactly one 000192. Player controls off for the five Say
+lines (08ade3 through 08ade7, resolved voice paths),
+then back on. Quest 0146ae reached 20. Acknowledged
+the new quest. Tower 078b74542f29 matched, no gem,
+entrance 089827 enabled, exit 08982a disabled, map
+marker 08dc45 revealed but undiscovered (1).
+See `b217/offer.png`, `start.png`, `marker.png` and
+`va-opened.log`.
+
+D6 reproducer on this post-main-quest branch. From
+b216/Reload, travel to Black Waterside Stables.
+OnLoad of gate 026f12 raised OBSV100 for
+ForceCloseOblivionGate, 026eaf, sequence 35003298 in
+`b216/process.log`. See the [97-gate
+inventory](MILESTONE-A-FEATURES.md). Travel still worked.
+
+Fresh b218/Marker kept stage 20, the spent gem, both
+door states and both marker flags (`va-marker.log`).
+Next reach the tower and retrieve 01ec18. No reward yet.
