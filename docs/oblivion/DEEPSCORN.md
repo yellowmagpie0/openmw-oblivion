@@ -48,3 +48,120 @@ no purchases. Took 00166d into 0013c8, climbed ladder
 other exit 009213 enabled. Used the journal's travel
 marker to reach Wawnet Inn at 12:30:36. See
 `carried.log`, `ladder.png`, `exit.log` and `stop.png`.
+
+## Rowley
+
+C2. Entered 031386. The c065 launcher exited with
+143 after Inn 204ba3954c65. The new process c068 on
+the integration relink ede292fca9bd
+loaded that save. Return 60d328bee820, 6.69h,
+stage 40, same journal instance, 4,019 gold.
+Rowley 003288 offered all seven books at 2,993 each.
+Confirmed Dark Minion at 12:35:43. Merchant trace
+names chest 0065b0 and one 0046b2. OnAdd on new
+instance 0025 set the base value to zero. Minion
+42758ac7600a after closing barter and dialogue,
+1,026 gold, Doonce3 and TotalCount both one.
+Boxing marker 000e1d and actor 000e1c enabled.
+Prison marker and prisoner still off. See c068
+`merchant.log`, `rowley.png`, `stock.png`, `choices.png`,
+`offer.png`, `paid.png`, `process.log` and `bought.log`.
+
+Cold c069 from Minion. Hired e79c0e0952e2 kept
+both inventory script owners, stock owner 003286,
+gold, actor, marker and count. See `again.log`.
+Travelled back to the Hollow in 32 hours.
+
+## Combined shop
+
+C3 c071 from the same c065 Inn, [all official
+plugins](HORSE-ARMOR.md). Two of the six additional
+quest notices needed manual clicks after the driver's
+clock check timed out. Continued through the Orrery
+and Dunbarrow notices. No duplicate inheritance.
+Store 6262611ee951 at 40. Bought the same book
+from the same merchant and chest at 12:44:38.
+Minion caae94b12054 matches price, remaining gold,
+receipt and journal script identities, SetItemValue,
+quest flags, count, ownership and enables. See
+`combined.log`, `books.png`, `offer.png`, `paid.png`,
+`process.log` and `c071.review`. Isolated c069 is
+the fresh post-purchase check.
+
+## Dark Minion
+
+C2 continued on c069. Entered via 001319, found
+the minion in 000ce6. Servant da7eef3a0d4e before
+the order. Selected the murder topic 007973.
+INFO 007974 set Slay and ended dialogue. Package
+007976 carried 000e1c through 00166d. Compare
+Order 1c07beb1ca82 to Leaving eae86ac8a824 in
+0013c8. OnPackageEnd at 12:43:50 disabled the
+minion, cleared Slay and started KillCheck.
+See `options.png`, `order.png`, `staff.log`,
+`dispatch.log`, `ai.jsonl` and `process.log`.
+
+**Timing limit.** Away 3a164d7cac98 and Later
+30d9edbc60cd in 000ce6 still had zero CurrentDay.
+Entered the ladder room 0013c8 to activate the
+persistent actor's GameMode block. Absent
+0786cd37fe0c in that room shows day 78 at 19.36h.
+This course does not establish that time away
+from the home counts. F5 should compare the same
+order from outside the lair before treating that
+as a defect.
+
+Waited twice for 24 hours. Night 51b34993eb32
+was still pending. Waited seven more. At 12:47:21
+the success message paused the driver. Dismissed
+it and saved Returned 5667ab98d566. RandomKill 48,
+infamy 27 to 28, actor enabled. Followed his
+return to 000ce6. After a three-hour wait,
+package 007e62 completed at 12:49:06. Nine
+AddItem calls to 01430d. Dawn 83f9316536eb
+has nine list entries and Success reset. Opening
+the chest resolved the lists to actual items
+including an iron warhammer and 50 gold.
+Take All left 1,076 gold and an empty chest in
+Loot 7b8fd470a575. See `later.log`, `clock.log`,
+`success.png`, `finish.log`, `chest.log`, `loot.png`,
+`gold.png` and `gold.log`.
+
+Cold c075 from Loot. Wages b2c041bc9a82 retained
+the enabled minion, infamy 28, gold and completed
+order flags. Reopened the empty chest. See `paid.log`,
+`empty.png` and `c075.review`. Success branch passed.
+Failure, refusal and a second order remain open.
+
+## Cattle Cell
+
+C2 independent purchase from c065 Inn on the same
+relink. One stipend buys one book here. c072 at
+12:46:56, same price via 0065b0. Cell 224e696e1ce6,
+one 0046b3 with owner 0025 instead of the Minion
+receipt, 1,026 gold, Doonce1 and TotalCount one.
+Enabled 0015ed and 001410. The minion and training
+marker remain disabled. See `offer.png` and
+`cattle.log`.
+
+Cold c074 from Cell. Captive 4c0658cf8323, unchanged
+(`cold.log`). Retried travel from the world map after
+the driver tried the local map. Resumed past the
+now absent journal at the desk. Entered 0013c8.
+At 12:52:55 the prisoner's sleep package triggered
+SetUnconscious. Bars 6665142a5455. First approach
+stopped at the closed door. Opened 001406, then
+activated 001410. At 12:54:01 script 00a0e9 showed
+the expected refusal for a non-vampire. Refused
+3efa305cc2c0 retained the purchase, count and
+stage 40. See `process.log`, `refusal.png`,
+`prison.log` and `c074.review`.
+
+**C4 partial.** A3's one playable quest now has
+10, 20, 30 and 40. Two of seven book upgrades
+verified on separate branches. No combined
+furnishing set. Bedroom, dining, garden, storage,
+study and the eighth trigger (Ichor of Sithis)
+remain. C2 also owns vampire feeding, cure, altar
+and the final armoire and stage 50. Keep c065 Inn
+for another purchase and c074 Bars for the cell.

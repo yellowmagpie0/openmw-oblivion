@@ -127,8 +127,13 @@ on exit. Keep `c061/First` before the captain,
 before leaving. Next talk to Dahlia aboard Clarabella.
 
 **C1 and C2 [Deepscorn](DEEPSCORN.md#journal)** through 40.
-Cold journal and Rowley stock passed. Keep `c063/Journal`
-for C3 and `c065/Outside` for the shop.
+[C3 shop](DEEPSCORN.md#combined-shop) matched.
+[C2 minion](DEEPSCORN.md#dark-minion) through a successful
+order and cold loot. Keep `c069/Order` and `c069/Loot`.
+[Cattle Cell](DEEPSCORN.md#cattle-cell) through the
+non-vampire refusal. C4 partial, two of seven upgrades
+on separate branches. Keep `c065/Inn` and `c074/Bars`.
+Vampire feeding, cure and the full set remain open.
 
 **Add-on regression review.** At 03e468fdbd,
 `addons-integration-01` relinked ede292fca9bd.
