@@ -62,5 +62,7 @@ distribution, override and upgrade checks.
 conjurer as `content:dlcspelltomes.esp:0045d6` (ACHR), separately from the
 [console-supplied book and spell checks](M19-UI-EVIDENCE.md#spell-tomes-spell-icons-and-the-northern-patrol)
 including books 0012ae and 00127c. Those exercises cover the prompt, decline,
-learning, duplicate handling and retained answer. C1/C2/C3 still need ordinary
-distribution, encounter, ownership and combined-load persistence.
+learning, duplicate handling and retained answer. After A3, the
+[ordinary conjurer encounters](SPELL-TOMES.md) covered two book rolls,
+learning and a fresh reread in isolation and under the combined order.
+Other sources and naturally rolled duplicate copies remain open.

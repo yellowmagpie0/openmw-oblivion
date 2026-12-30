@@ -107,3 +107,10 @@ opened across reload. [C3 shop](FROSTCRAG.md#combined-shop) matched.
 [C4 partial](FROSTCRAG.md#review), 4/4 receipts on separate
 branches. Need three matching salts and funding for a full
 5/5 save. Keep `c037/Present`, `c042/Altars`.
+
+**C1–C4 [Spell Tomes](SPELL-TOMES.md#review).**
+Natural conjurer loot, learning and rereading across
+cold loads passed in both configurations. Two of
+286 books. Keep `c047/Found` and `c056/Found`.
+Second natural copies and dungeon loot unverified.
+F5 owns the island route and wait-end overlap.
