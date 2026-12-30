@@ -308,3 +308,50 @@ Basin, 017832 paid 300 and promoted the player. Signal 15 after
 `b133/Cold` retained rank 5, 16 credited deaths, condition, 507 gold,
 33 fame, no bounty and cleared match flags. 02b1e7 moved 18ae70,
 18ae6c and 18ae6d to 091b7d. Fifth promotion passed.
+
+### B2 dependency for the three Gladiators
+
+`b133/Entry16` (`70b7e68546ce`) and the perimeter attempt
+`b134/Circuit` (`7694a2b9faf1`) reproduced 33 and 34 incoming hits
+to death. Opponents 18ae70, 18ae6c and 18ae6d made 35 and 87
+selections respectively, all alternating left/right. Bases 029945–7
+have no ZNAM. The default 40 attack and 30 block settings (0038bf,
+0038c0) still resulted in an unconditional attack whenever facing and
+in reach. No one attempted a block or power strike.
+
+Read-only checks of the installed 1.2.0416 executable (SHA-256 as in
+[M15 defaults](M15-COMBAT-STYLE-DEFAULTS.json), local
+`original-gate.json`) guided a practical approximation. Attack and block
+scores at 546800 and 546d40 use 547b90 for effective skill. Power
+at 546930 uses fatigue with explicit 0/100 endpoints. See 6208ce for
+the combined score with fCombatMaxHoldScore (initializer 9e9e60,
+30), 62094a for selection and 620bfb for hold timing. These are
+static observations. No original-game behavioral replay.
+
+Mobile humanoids can now choose to guard, hold, swing or perform a
+standing power attack. The target's attack, guard, stagger and knockdown
+affect scores. Sample once per decision. For AI the existing saved
+melee input holds the remaining time, cleared on retarget. Defense uses
+the actual BlockIdle and release path. No player or save schema changes.
+Separate work for E1 includes creature and ranged tactics, dodging,
+directional power choice, spell and consumable selection, and bare-hand
+blocks against NPC weapons lacking a complete hit continuation.
+
+`tactics-01` passed 43 component checks. One engine failure in
+DefaultMeleeAiUsesPhysicalReachAndReleasesControlsOnDisabledProcessing
+exposed lost readiness before an animation controller binds. Restored
+the signal without spending a draw. Isolated `tactics-02` passed,
+then `tactics-03` passed all 43 component and 57 engine checks
+selected. Runtime `3b5f116dae07`.
+
+At normal difficulty `b135` replayed Entry16 with the same five Flare
+attempts. Four hit for 22.8. `Guard16` (`375d5a82fc2b`) matched live
+state with 83.37 player health. Clean quit. Process 3252761 (`b136`)
+loaded the save from process 3252476. Both held blocks and all three
+inputs, targets and strikes matched at load (`guardcheck.log`). 18ae70
+had 0.116 s of guard left and 18ae6d had 0.385 s. The engine bound
+and released the one-hand and unarmed guards and resumed 18ae6c's
+strike 3715. New logs include both power groups, both ordinary sides,
+holds, releases and two hits with 0.075 absorbed by 18ae70. The player
+lost at 23:46:54 (death modal, harness timed out on quit).
+This verifies tactics and restart, leaving bout 16 open.

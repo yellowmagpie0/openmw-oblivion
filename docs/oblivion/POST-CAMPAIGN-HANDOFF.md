@@ -12,7 +12,9 @@ and elemental weapon hits (`a529a897b2`). Keep disqualification, light
 raiment and the combined Thieves Den override separate. Held attack
 timing remains open under E1 and cleanup under F5.
 
-Next B2 to Hero from `b133/Booked16` under
+B2 to Hero in progress. [Mobile NPC decisions](ARENA-PLAYTHROUGH.md#b2-dependency-for-the-three-gladiators)
+verified through b135/Guard16 and b136 after three-fighter losses.
+Next resupply from `b133/Cold` or resume `b133/Entry16` under
 `/mnt/work/openmw/b-01b1e0a2d8`. Opponents 18ae70, 18ae6c and 18ae6d
 together, then 18ae6f and 18ae6e. Level 4, no healing potions left.
 Check credit for all three and the usual promotion and fresh booking.

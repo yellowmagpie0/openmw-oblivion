@@ -1,6 +1,8 @@
 #include <components/esm4/randomdraw.hpp>
 #include "combatstylepolicy.hpp"
+#include "processcodes.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -104,4 +106,50 @@ namespace ESM4
         return *record->mAdvanced;
     }
 
+    MeleeTactic chooseMeleeTactic(const CombatStyleStandard& style, const CombatStyleAdvanced& advanced,
+        const MeleeTacticInput& input, unsigned actionDraw, unsigned detailDraw)
+    {
+        if (!RandomDraw::validRaw(actionDraw) || !RandomDraw::validRaw(detailDraw))
+            throw std::invalid_argument("invalid melee tactic draw");
+        const bool underAttack = input.mTargetAction == ProcessAction::AttackWindup
+            || input.mTargetAction == ProcessAction::AttackRelease;
+        const bool vulnerable = input.mTargetAction == ProcessAction::Recoil
+            || input.mTargetAction == ProcessAction::Stagger;
+
+        // TES4 1.2.0416 attack/block scores (546800, 546d40). Keep a
+        // disabled choice unavailable even with positive skill bonuses.
+        float attack = style.mAttackChance + advanced.mAttackSkillBase
+            + advanced.mAttackSkillMultiplier * input.mWeaponSkill / FullPercent;
+        if (vulnerable) attack += style.mAttackRecoilBonus;
+        if (input.mTargetDown) attack += style.mAttackUnconsciousBonus;
+        if (input.mUnarmed) attack += style.mAttackUnarmedBonus;
+        attack *= underAttack ? advanced.mAttackUnderAttack : advanced.mAttackNotUnderAttack;
+        if (input.mTargetAction == ProcessAction::Block) attack *= advanced.mAttackDuringBlock;
+        attack = style.mAttackChance ? std::max(0.f, attack) : 0.f;
+
+        float block = style.mBlockChance + advanced.mBlockSkillBase
+            + advanced.mBlockSkillMultiplier * input.mBlockSkill / FullPercent;
+        block *= underAttack ? advanced.mBlockUnderAttack : advanced.mBlockNotUnderAttack;
+        block = input.mCanBlock && style.mBlockChance ? std::max(0.f, block) : 0.f;
+
+        // Practical in-reach subset of 6208ce. fCombatMaxHoldScore is 30
+        // in the executable (9e9e60). No spell, rush or dodge candidates.
+        const float hold = std::clamp(FullPercent - attack - block, 0.f, 30.f);
+        const float roll = actionDraw / (RandomDraw::RawMaximum + 1.f) * (attack + block + hold);
+        if (roll < attack)
+        {
+            // 546930 treats the two power chance endpoints specially.
+            float power = style.mPowerAttackChance + advanced.mPowerAttackFatigueBase
+                + advanced.mPowerAttackFatigueMultiplier * (1.f - input.mFatigueRatio);
+            if (vulnerable) power += style.mPowerAttackRecoilBonus;
+            if (input.mTargetDown) power += style.mPowerAttackUnconsciousBonus;
+            const bool powered = input.mCanPower && style.mPowerAttackChance != 0
+                && (style.mPowerAttackChance == FullPercent || detailDraw % RandomDraw::PercentileCount < power);
+            return {powered ? MeleeTactic::Power : MeleeTactic::Attack, 0};
+        }
+        const bool guard = roll < attack + block;
+        const auto& interval = guard ? style.mIdle : style.mHold;
+        return {guard ? MeleeTactic::Block : MeleeTactic::Hold,
+            std::lerp(interval.mMinimum, interval.mMaximum, static_cast<float>(RandomDraw::rawFraction(detailDraw)))};
+    }
 }

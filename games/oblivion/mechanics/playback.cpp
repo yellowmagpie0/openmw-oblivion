@@ -2460,7 +2460,13 @@ namespace MWMechanics
             return false;
         }
         const auto* earlyControls = MWBase::Environment::get().getLuaManager()->getActorControls(mController.mPtr);
-        if ((!earlyControls || !earlyControls->mBlock) && service->getProcessAction(actor) == ESM4::ProcessAction::Block
+        const auto holdingAiBlock = [&] {
+            const auto* state = service->findMeleeState(actor);
+            return !player && state && state->mAiIntent && state->mInput.mHeldSeconds > 0
+                && service->getProcessAction(actor) == ESM4::ProcessAction::Block;
+        };
+        if ((!earlyControls || !earlyControls->mBlock) && !holdingAiBlock()
+            && service->getProcessAction(actor) == ESM4::ProcessAction::Block
             && hasResidentHeld(service->findMeleeState(actor)))
             if (!releaseBlock()) return false;
         // BlockHit keeps the held BlockIdle channel resident. A fresh renderer
@@ -2477,7 +2483,7 @@ namespace MWMechanics
             && oblivionKnockedState(*world, mController.mPtr) == 0 && !oblivionParalyzed(*world, mController.mPtr) && !mController.mSkipAnim)
         {
             const auto* controls = MWBase::Environment::get().getLuaManager()->getActorControls(mController.mPtr);
-            if (controls && controls->mBlock)
+            if ((controls && controls->mBlock) || holdingAiBlock())
                 try
                 {
                     const auto cause = state->mReaction->mContactId;
@@ -2723,7 +2729,8 @@ namespace MWMechanics
             else releaseBlock();
         }
         bool blockAccepted = false;
-        if (!counterActive && controls && controls->mBlock && mController.mAnimation->hasAnimation(blockGroup))
+        const bool blocking = (controls && controls->mBlock) || holdingAiBlock();
+        if (!counterActive && blocking && mController.mAnimation->hasAnimation(blockGroup))
         {
             const bool resident = hasResidentHeld(service->findMeleeState(actor));
             if (resident && service->getProcessAction(actor) == ESM4::ProcessAction::Block)
@@ -2757,7 +2764,7 @@ namespace MWMechanics
         }
         // Counter action2 defers release. After contact, action6 can release
         // posture while cached slot3 and held-slot retirement keep advancing.
-        if (!counterActive || !controls || !controls->mBlock) releaseBlock();
+        if (!counterActive || !blocking) releaseBlock();
         persistOblivionMeleeProgress();
         const auto* saved = service->findMeleeState(actor);
         auto input = saved ? saved->mInput : ESM4::RuntimeMeleeInput{};
@@ -2874,7 +2881,8 @@ namespace MWMechanics
         MWWorld::Ptr powerSpeaker;
         std::weak_ptr<const char> powerSpeakerIdentity;
         if (!input.mRequireRelease && input.mQueued != ESM4::MeleeQueuedStrike::None && queueWindow)
-            selected = input.mQueued == ESM4::MeleeQueuedStrike::Power ? powerKindForInput()
+            selected = input.mQueued == ESM4::MeleeQueuedStrike::Power
+                ? (saved && saved->mAiIntent ? ESM4::MeleeStrikeKind::StandingPower : powerKindForInput())
                 : input.mPreferLeft ? ESM4::MeleeStrikeKind::Left : ESM4::MeleeStrikeKind::Right;
         else if (pressed)
         {
@@ -2885,9 +2893,7 @@ namespace MWMechanics
                 {
                     const auto policy = service->resolveCombatPolicy(
                         world->getStore(), service->findActorValues(actor)->mBase, actor);
-                    // Preserve explicit stationary fixture policy. Ordinary
-                    // combat uses real alternating melee sequences; tactical
-                    // power/block/dodge selection is a separate AI decision.
+                    // Mobile power inputs were handled by the queue above.
                     selected = isOblivionStationaryMeleeStyle(policy.mStandard)
                         ? selectOblivionStationaryMeleeStrike(policy.mStandard, input.mPreferLeft)
                         : input.mPreferLeft ? ESM4::MeleeStrikeKind::Left : ESM4::MeleeStrikeKind::Right;

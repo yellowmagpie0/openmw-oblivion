@@ -1,4 +1,7 @@
 #include <games/oblivion/rules/combatstylepolicy.hpp>
+#include <games/oblivion/rules/combatsettings.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
+#include <components/esm4/randomdraw.hpp>
 #include <gtest/gtest.h>
 #include <cmath>
 #include <limits>
@@ -21,6 +24,56 @@ namespace
         result.mDoNotAcquire = true;
         return result;
     }
+}
+
+TEST(ESM4CombatStylePolicy, MobileMeleeWeighsStrikeBlockAndHoldByTargetAction)
+{
+    using namespace ESM4;
+    auto [style, advanced] = buildCombatStyleDefaults({});
+    MeleeTacticInput input{ 30, 20, 1, ProcessAction::Idle, false, false, true, true };
+    style.mHold = { 0.6f, 1.2f };
+    style.mIdle = { 0.3f, 0.8f };
+    const auto choose = [&](unsigned percent, unsigned detail = 95) {
+        return chooseMeleeTactic(style, advanced, input, percent * (RandomDraw::RawMaximum + 1) / 100, detail);
+    };
+    EXPECT_EQ(choose(35).mAction, MeleeTactic::Attack);
+    EXPECT_EQ(choose(60).mAction, MeleeTactic::Block);
+    EXPECT_NEAR(choose(60, 0).mDuration, 0.3f, 0.01f);
+    EXPECT_EQ(choose(88).mAction, MeleeTactic::Hold);
+    EXPECT_NEAR(choose(88, RandomDraw::RawMaximum).mDuration, 1.2f, 0.01f);
+    input.mTargetAction = ProcessAction::AttackWindup;
+    EXPECT_EQ(choose(45).mAction, MeleeTactic::Block);
+    EXPECT_EQ(choose(90).mAction, MeleeTactic::Block);
+    input.mTargetAction = ProcessAction::Block;
+    EXPECT_EQ(choose(35).mAction, MeleeTactic::Block);
+    input.mTargetAction = ProcessAction::Stagger;
+    EXPECT_EQ(choose(48).mAction, MeleeTactic::Attack);
+    input.mCanBlock = false;
+    EXPECT_EQ(choose(95).mAction, MeleeTactic::Hold);
+    style.mAttackChance = 0;
+    EXPECT_EQ(choose(0).mAction, MeleeTactic::Hold);
+}
+
+TEST(ESM4CombatStylePolicy, MobilePowerUsesFatigueAndNeverRequiresAMissingSequence)
+{
+    using namespace ESM4;
+    auto [style, advanced] = buildCombatStyleDefaults({});
+    MeleeTacticInput input{ 40, 50, 1, ProcessAction::Idle, false, true, true, true };
+    const auto choose = [&](unsigned detail) {
+        return chooseMeleeTactic(style, advanced, input, 0, detail).mAction;
+    };
+    EXPECT_EQ(choose(24), MeleeTactic::Power);
+    input.mFatigueRatio = 0.1f;
+    EXPECT_EQ(choose(24), MeleeTactic::Attack);
+    input.mTargetDown = true;
+    EXPECT_EQ(choose(24), MeleeTactic::Power);
+    style.mPowerAttackChance = 0;
+    EXPECT_EQ(choose(0), MeleeTactic::Attack);
+    style.mPowerAttackChance = 100;
+    EXPECT_EQ(choose(99), MeleeTactic::Power);
+    input.mCanPower = false;
+    EXPECT_EQ(choose(0), MeleeTactic::Attack);
+    EXPECT_THROW(choose(RandomDraw::RawMaximum + 1), std::invalid_argument);
 }
 
 TEST(ESM4CombatStylePolicy, NullStyleAndHistoricalRecordHaveDifferentTailDefaults)

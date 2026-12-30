@@ -21,7 +21,7 @@ WTHR/SNAM	reader	P2	G6	related	M2-FORM-IDENTITY.md#rechecking-the-graph-for-ques
 CELL/XRNK CELL/XCLW	reader	P2	F5	focused	../../apps/components_tests/esm4/testloadcell.cpp	Signed optional ownership ranks and wet versus dry default heights. Verify owner checks and water in the active cell.
 REGN/RPLD REGN/RPLI REGN/RDMP	reader	P2	G5	focused	../../apps/components_tests/esm4/testloadcell.cpp	Disjoint areas and map priority. Confirm player-visible region and map changes.
 CREA/DATA CREA/RNAM CREA/CSDT CREA/CSDI CREA/CSDC CREA/CSCR	reader	P2	E1	focused	../../apps/components_tests/esm4/testloadcrea.cpp	Reach, combat data and sound slots. Check combat cues in play.
-CSTY/CSTD CSTY/CSAD	reader	P2	E1	focused	../../apps/components_tests/esm4/testloadcsty.cpp	Combat layouts, signed bonuses and advanced values. Verify decision changes.
+CSTY/CSTD CSTY/CSAD	reader	P2	E1	focused	../../apps/components_tests/esm4/testloadcsty.cpp	Layouts and signed values. Combat style policy tests cover skill and fatigue. ARENA-PLAYTHROUGH.md b135/136 exercised default tactics. Check explicit styles, dodging and creatures.
 EFSH/DATA EFSH/ICON EFSH/ICO2	reader	P2	G4	focused	../../apps/components_tests/esm4/testloadefsh.cpp	Shader layout and texture fields. Visible materials and cleanup still open.
 FACT/DATA FACT/XNAM FACT/CNAM	reader	P2	D3	focused	../../apps/components_tests/esm4/testloadfact.cpp	Flags, relationships and multiplier. Verify dialogue and crime response.
 FURN/MNAM	reader	P2	G1	focused	../../apps/components_tests/esm4/testloadfurn.cpp	Marker restrictions and bedrolls. Verify actual seat and sleep poses.

@@ -13,6 +13,24 @@ namespace ESM4
 
     CombatStyleAdvanced resolveCombatStyleAdvanced(
         const CombatStyle* record, const CombatStyleAdvanced& defaults);
+
+    struct MeleeTacticInput
+    {
+        float mWeaponSkill, mBlockSkill; // Effective, luck-adjusted skills.
+        float mFatigueRatio;
+        std::int16_t mTargetAction;
+        bool mTargetDown, mUnarmed, mCanBlock, mCanPower;
+    };
+    struct MeleeTactic
+    {
+        enum Action { Attack, Power, Block, Hold } mAction;
+        float mDuration; // Seconds to hold this input. Strikes own their own playback.
+    };
+
+    // Sample once at a reachable, facing decision point. The second raw draw
+    // selects the attack type or the duration of a defensive decision.
+    MeleeTactic chooseMeleeTactic(const CombatStyleStandard& style, const CombatStyleAdvanced& advanced,
+        const MeleeTacticInput& input, unsigned actionDraw, unsigned detailDraw);
 }
 
 #endif

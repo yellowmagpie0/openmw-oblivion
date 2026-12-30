@@ -52,6 +52,8 @@
 #include <components/sceneutil/keyframe.hpp>
 #include <components/esm/records.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
+#include <games/oblivion/rules/combatstylepolicy.hpp>
+#include <games/oblivion/rules/processcodes.hpp>
 #include <components/misc/strings/algorithm.hpp>
 
 #include <algorithm>
@@ -205,6 +207,77 @@ namespace MWMechanics
             inventory.equip(MWWorld::InventoryStore::Slot_CarriedRight, found);
             Log(Debug::Info) << "M15 combat melee weapon equipped: actor=" << key.serialize()
                              << " item=" << selected.getCellRef().getRefId();
+        }
+
+        void updateNpcMeleeInput(MWWorld::World& world, OblivionCombatService& combat, const MWWorld::Ptr& actor,
+            const MWWorld::OblivionCombatPolicy& policy, const ESM4::Weapon* weapon,
+            std::span<const ESM4::GameSetting* const> settings, bool ready, float duration)
+        {
+            const auto key = actor.getCellRef().getFormKey();
+            const auto* melee = combat.findMeleeState(key);
+            if (!melee || !melee->mAiIntent || melee->mStrike || melee->mReaction || duration <= 0) return;
+            const auto intent = *melee->mAiIntent;
+            auto input = melee->mInput;
+            // An AI-owned input holds a defensive decision for the remaining
+            // seconds. It never charges a player button. Save/load retains the
+            // interval, and changing the target or style clears the input.
+            input.mHeldSeconds = std::max(0.f, input.mHeldSeconds - duration);
+            input.mInputHeld = false;
+            input.mQueued = ESM4::MeleeQueuedStrike::None;
+            if (!ready || input.mHeldSeconds > 0 || combat.getProcessAction(key) != ESM4::ProcessAction::Idle
+                || (!policy.mStandard.mAttackChance && !policy.mStandard.mBlockChance))
+            {
+                combat.setMeleeInput(key, input);
+                return;
+            }
+            const auto* animation = world.getAnimation(actor);
+            if (!animation)
+            {
+                // Physics can establish readiness before the animation
+                // controller binds. Don't spend a decision on that frame.
+                combat.setMeleeInput(key, input);
+                actor.getClass().getCreatureStats(actor).setAttackingOrSpell(policy.mStandard.mAttackChance != 0);
+                return;
+            }
+            const auto& inventory = actor.getClass().getInventoryStore(actor);
+            const auto left = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedLeft);
+            const bool shield = left != inventory.end() && left->getType() == ESM::REC_ARMO;
+            const std::string family = !weapon ? "handtohand"
+                : ESM4::WeaponType::oneHanded(weapon->mData.type) ? "onehand" : "twohand";
+            const auto block = shield ? "blockidle" : family + "blockidle";
+            const auto physical = ESM4::buildPhysicalCombatSettings(settings);
+            const int luck = combat.getNonPlayerIntegerValue(actor, ESM4::AV::Luck);
+            const auto skill = [&](ESM4::AV::Id id) {
+                return ESM4::effectiveCombatSkill(combat.getNonPlayerIntegerValue(actor, id), luck, physical);
+            };
+            // Bare-hand blocks against a weapon still need the NPC/NPC
+            // general-hit continuation. Don't select an unresolvable defense.
+            const bool canBlock = (weapon || shield || intent.mTarget == ESM::FormKey::dynamic("player", 1))
+                && animation->hasAnimation(block);
+            const ESM4::MeleeTacticInput context{
+                skill(weapon ? ESM4::WeaponType::meleeSkill(weapon->mData.type) : ESM4::AV::HandToHand),
+                skill(ESM4::AV::Block),
+                ESM4::combatFatigueRatio(combat.getNonPlayerValue(actor, ESM4::AV::Fatigue),
+                    combat.getNonPlayerBaseValue(key, ESM4::AV::Fatigue, world.getStore())),
+                combat.getProcessAction(intent.mTarget), combat.getProcessKnockedState(intent.mTarget) != 0,
+                !weapon, canBlock, animation->hasAnimation(family + "attackpower") };
+            const auto draw = combat.drawNativeRandom();
+            const auto choice = ESM4::chooseMeleeTactic(
+                policy.mStandard, policy.mAdvanced, context, draw, combat.drawNativeRandom());
+            input.mHeldSeconds = choice.mDuration;
+            if (choice.mAction == ESM4::MeleeTactic::Attack || choice.mAction == ESM4::MeleeTactic::Power)
+            {
+                if (choice.mAction == ESM4::MeleeTactic::Power) input.mQueued = ESM4::MeleeQueuedStrike::Power;
+                actor.getClass().getCreatureStats(actor).setAttackingOrSpell(true);
+            }
+            else if (choice.mAction == ESM4::MeleeTactic::Block && MWWorld::Game::beginHeldBlock(world, actor, block))
+            {
+                // Block activation retires the previous attack input.
+                combat.setMeleeAiIntent(key, intent, world.getStore());
+            }
+            combat.setMeleeInput(key, input);
+            Log(Debug::Verbose) << "M15 NPC melee choice: actor=" << key.serialize()
+                                << " action=" << choice.mAction << " duration=" << choice.mDuration;
         }
     }
 
@@ -596,12 +669,13 @@ namespace MWMechanics
             actor.get<ESM4::Creature>()->mBase->mData.creatureType, scale.z(), reachSettings)
             : ESM4::unarmedMeleeReach(scale.z(), reachSettings);
         auto& inventory = actor.getClass().getInventoryStore(actor);
+        const ESM4::Weapon* weapon = nullptr;
         if (const auto equipped = inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
             equipped != inventory.end())
         {
             const auto id = MWWorld::OblivionProfileServices::nativeItemId(world.getStore(), equipped->getCellRef().getRefId());
             const auto* form = id.getIf<ESM::FormId>();
-            const auto* weapon = form ? world.getStore().get<ESM4::Weapon>().search(*form) : nullptr;
+            weapon = form ? world.getStore().get<ESM4::Weapon>().search(*form) : nullptr;
             if (!weapon || !ESM4::WeaponType::melee(weapon->mData.type))
             {
                 combat->clearMeleeAiIntent(key);
@@ -624,7 +698,10 @@ namespace MWMechanics
             ai->approachCombatTarget(actor, target, duration);
         else
             ai->clearCombatRoute(actor);
-        stats.setAttackingOrSpell(reachable && facing && style.mAttackChance != 0);
+        if (creature || stationary)
+            stats.setAttackingOrSpell(reachable && facing && style.mAttackChance != 0);
+        else
+            updateNpcMeleeInput(*nativeWorld, *combat, actor, policy, weapon, settings, reachable && facing, duration);
         return true;
     }
 }
