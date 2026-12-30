@@ -126,8 +126,14 @@ Next Malacath in a distinct diagnostic branch with a
 legitimate Troll Fat acquisition.
 On that branch, [Meridia's offering](DAEDRIC-SHRINES.md#bonemeal-and-first-request)
 passed through stage 20. Keep `b258/MeridiaRequest`.
-Clear Howling Cave for Meridia and collect its placed
-Troll Fat 06b2a8 for Malacath. Both rewards remain open.
+[Lower galleries](DAEDRIC-SHRINES.md#lower-galleries).
+One of five Necromancer deaths counted. Keep
+`b258/FirstNecromancerRested` for the other four and
+`b258/MeridiaTrollFat` for the approach under Jone's Shadow.
+The placed Troll Fat was recovered and seen at load.
+The staff wielder stopped the retreat, and a replayed
+observer request replaced the close save. Try the separate
+Skingrad case for Malacath. Both rewards remain open.
 
 [ResetHealth](DAEDRIC-SHRINES.md#resethealth) passed 108
 engine tests. [Arena disqualification](ARENA-PLAYTHROUGH.md#disqualification-and-re-entry)

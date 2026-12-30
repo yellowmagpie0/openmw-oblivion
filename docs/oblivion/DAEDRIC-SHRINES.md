@@ -1278,7 +1278,32 @@ All three named observations matched disk in
 `b258-meridia-stage20.txt`, `meridiaOfferPrompt.png`
 and the `b258/process.log`.
 
-The lower galleries also contain Troll Fat 06b2a8.
-Next clear the five Necromancers and collect the
-ingredient on the same trip. Meridia's reward and
-fresh-load verification remain open.
+### Lower galleries
+
+Entered the lower galleries and defeated the leveled undead
+059d2a with the silver dagger. A one-hour wait in the entrance
+corridor restored 161 Health. The rest left the disease in
+place. Bendu dropped the broken Rusty Iron Cuirass and worn
+Iron Claymore at the entrance to get below the carry limit.
+
+In `b258`, Flare, dagger attacks and Namira's ring brought
+down 01ec07. The native death callback dispatched the authored
+handler. `FirstNecromancerDown` 0c18ae3b6861 has one of five
+deaths recorded and the quest at stage 20. Keep
+`FirstNecromancerRested` b568b7b9acb6 for the next targets.
+
+Used Jone's Shadow to get to the unowned Troll Fat, 06b2a8.
+At the table, stepped to (1434, 863, 21) and took it with
+Space. The original `TrollFatCollected` d663e81fd292 showed
+one Troll Fat and the same first kill on disk and at load
+(`b258/events.jsonl` 72–73). The closer position is in range
+of 01ec0b's Staff of Fire. The original pickup, loaded retreat
+and a faster pickup-and-retreat all ended in defeat. The
+observer replayed its last save request after an in-game load
+and overwrote the named slot. For a reproducible approach,
+keep `MeridiaTrollFat` 2b43aba79b14 with 161 Health under
+Jone's Shadow on the near side of the table. Keep
+`FirstNecromancerRested` for a safer position in the corridor.
+
+Four Necromancers and Meridia's stage 30, ring and fresh-load
+verification remain open.
