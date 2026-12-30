@@ -292,3 +292,45 @@ saves across b200–201 matched snapshots. Fresh from b201/Quest
 2e927d96eb6a, b202/Reload retained both markers and 30, no
 remaining offerings or repeated speech (`sheo-cold.log`).
 Next check the prophecy dialogue with Ri'Bassa at Border Watch.
+
+### Prophecy and theft
+
+B5 from `10cc2838fa`. After travel from the shrine, found
+Ri'Bassa 026aee outside at night. In b202 chose the scholar
+answer to K'Sharra Prophecy, then Three Signs and asked about
+the third sign (026af7, stage 40). Border Watch topic gave
+45 (0b122c). Both journal pages after leaving the dialogue
+(`prophecy.png`, `suggestion.png`). Signs 0520cd543551.
+
+In a separate attempt accidentally took mead from the counter
+and tried to pickpocket Display Case Key 08dd5f. S'thasa
+voiced a warning and remembered the attempt. No transferred
+key or bounty (`b202/Attempt`, `inn.log`, `pocket.png`).
+All three b202 named saves matched.
+
+Cold from Signs, b203 used Space in sneak at the case 08c269
+from (262,-58,-116). Set pins 1–5 manually, Up then Return
+on each logged click. Took 115eda with Space. Olroy saved
+eight picks, unlocked case, one cheese with S'thasa's owner
+key, empty world stack and no bounty. See `case.log`,
+`pins.png`, `open.png`. No claim about witness detection.
+
+### Infestation
+
+At (70611,-113079,2629) aimed into pot 03e203. Space, Yes.
+One 08c26a removed, stage 47, 11 rats enabled through
+08dfea. Five reached marker 08dfe7 for 50, enabling the
+sixth sheep. See b203 Cheese, Vermin and `sheo-*.log`.
+Ri'Bassa completed delivery 03e20d. Delivery save has one
+dose on the ground at (70826,-112805,2630) and one still
+carried. Took the first with Space. Powder has one 026b08,
+world stack 45 deleted (`drops.log`, `poison.png`).
+
+All five b203 saves matched. Fresh from Powder 765355db0988,
+b204/Reload retained the collected dose, deleted stack, seven
+rats counted and 50 (`drops.log`, `cohort.log`). The first
+sign passed. Second delivery 03e20f remained in phase 2
+around (71203,-112845,2545) among rats on the steps to the
+square (`b203/stuck.png`, Delivery and Powder). Check for
+movement and the package-end conversation separately. The
+first dose suffices to try the feeding trough.

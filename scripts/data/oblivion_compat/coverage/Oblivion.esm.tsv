@@ -43,7 +43,7 @@ content:oblivion.esm:0146a9	DANamira	playable	Shrine and Forgotten	outcome	DAEDR
 content:oblivion.esm:0146aa	DANocturnal	playable	Eye recovery	unknown			Eavesdrop or find directly, Skeleton Key ownership	B5
 content:oblivion.esm:0146ab	DAPeryite	playable	Recover lost souls	unknown			Portal return with all souls and Spell Breaker	B5
 content:oblivion.esm:0146ac	DASanguine	playable	Dinner disruption	unknown			Spell audience, arrest or escape, returned items and 100/105, check SetShowQuestItems and clothing checks	B5
-content:oblivion.esm:0146ad	DASheogorath	playable	Border Watch prophecy	progress	DAEDRIC-SHRINES.md#sheogorath	Gathered all three items, Beewos and Ferul gave 10 and 20. Altar consumed offerings, five speeches and stage 30	Shaman, prophecy, 100/105, Wabbajack and post-Isles variant	B5
+content:oblivion.esm:0146ad	DASheogorath	playable	Border Watch prophecy	progress	DAEDRIC-SHRINES.md#sheogorath	Offering and speeches, shaman 40/45, picked the case, cheese lured rats to 50. First dose of poison reloaded	Second delivery and conversation, livestock, final scene, 100/105, Wabbajack and post-Isles variant	B5
 content:oblivion.esm:0146ae	DAVaermina	playable	Dreamworld orb recovery	unknown			Soul gem offering, orb turn-in and staff	B5
 content:oblivion.esm:0146af	DAHermaeusMora	playable	Final shrine eligibility and collection	unknown			Prior shrine failures, ten souls and Oghma path choices	B6
 content:oblivion.esm:0146b0	DAMolagBal	playable	Corrupt Melus	unknown			Mace death and restoration versus failures, 100/105/110, check ResetHealth in quest script	B5
