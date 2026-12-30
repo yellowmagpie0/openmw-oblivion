@@ -5104,6 +5104,30 @@ namespace MWWorld
                     const int level = !arguments.empty() ? boundedCount(arguments.front())
                         : placed && placed->mLockLevel != 0 ? std::abs(int(placed->mLockLevel))
                                                           : std::abs(ptr.getCellRef().getLockLevel());
+                    // Lock closes an open door before setting its difficulty. Otherwise
+                    // a later Unlock + Activate would close the passage on the player.
+                    if (door && !boundary)
+                    {
+                        const auto animated = oblivionAnimatedDoorState(mWorld, ptr);
+                        const auto state = animated.value_or(MWMechanics::oblivionDoorOpenState(
+                            ptr.getClass().getDoorState(ptr), ptr.getRefData().getPosition().rot[2],
+                            ptr.getCellRef().getPosition().rot[2]));
+                        if (state == MWMechanics::ScriptDoor::Open || state == MWMechanics::ScriptDoor::Opening)
+                        {
+                            if (animated && !mWorld.getAnimation(ptr))
+                            {
+                                // No live controller in an unloaded cell. Replace the saved
+                                // embedded pose without scheduling a hinge rotation on entry.
+                                ESM::AnimationState::ScriptedAnimation pose;
+                                pose.mGroup = "close";
+                                pose.mTime = 1.f;
+                                ptr.getRefData().getAnimationState().mScriptedAnims = { std::move(pose) };
+                                persistAnimationState(objectKey(), "close", 1, false, true);
+                            }
+                            else
+                                mWorld.activateDoor(ptr, DoorState::Closing);
+                        }
+                    }
                     ptr.getCellRef().lock(level);
                     if (boundary)
                     {

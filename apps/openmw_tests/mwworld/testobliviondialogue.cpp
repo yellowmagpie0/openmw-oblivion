@@ -3570,6 +3570,32 @@ TEST(OblivionTutorialDoor, ScriptDefaultOpenOverridesAuthoredDefaultIndependentl
     EXPECT_FALSE(std::get<bool>(ref->mCustomState.at("obscript.door_default_open")));
 }
 
+TEST(OblivionTutorialDoor, ScriptRelockClosesOffscreenEmbeddedDoorAcrossRestart)
+{
+    AnimatedDoorFixture f(true);
+    auto& world = f.mFixture.mWorld;
+    ObScript::RuntimeContext context;
+    context.mSelf = key(0xc01);
+    auto* scripts = MWWorld::scriptHost(world);
+    scripts->call("Unlock", {}, {}, context, {});
+    ASSERT_EQ(f.query(), 1);
+    scripts->call("Lock", {}, { std::int64_t(75) }, context, {});
+    EXPECT_EQ(f.query(), 3);
+    ASSERT_TRUE(f.mDoor.getCellRef().isLocked());
+    EXPECT_EQ(f.mDoor.getCellRef().getLockLevel(), 75);
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
+    TestingOpenMW::readNativeSnapshot(f.mFixture, saved);
+    MWWorld::Game::applyRuntimeState(world);
+    EXPECT_EQ(f.query(), 3);
+    EXPECT_TRUE(f.mDoor.getCellRef().isLocked());
+    EXPECT_EQ(f.mDoor.getClass().getDoorState(f.mDoor), MWWorld::DoorState::Idle);
+    scripts = MWWorld::scriptHost(world);
+    scripts->call("Unlock", {}, {}, context, {});
+    EXPECT_FALSE(f.mDoor.getCellRef().isLocked());
+    EXPECT_EQ(f.query(), 3);
+    EXPECT_EQ(ObScript::asInteger(scripts->call("GetDefaultOpen", {}, {}, context, {})), 1);
+}
+
 TEST(OblivionTutorialDoor, PendingOffscreenDoorMotionSurvivesSaveIndependentlyOfDefault)
 {
     AnimatedDoorFixture f;

@@ -49,9 +49,43 @@ the disk and live comparisons.
 - `b104` loaded Paid after a clean quit. `Cold` retained 126 health, 55
   gold, 19 fame, rank 0, stage 20, equipped gear and condition, the
   defeated opponent and reset. Ready for a Match now gave INFO 00c0e6,
-  reopened the red gate and moved **18ae6a** to 091b7d. Saved `Second`.
+  activated the red gate and moved **18ae6a** to 091b7d. Saved `Second`.
+  The next physical crossing failed. See [locking the gates](#locking-the-gates).
 
-B1 passed. The first legal bout now has evidence from entry through cold
-eligibility. One of the 21 regular matches is won. Next is B2 from Second
-to the first promotion. Disqualification stays a separate branch. The
-inventory keeps the Thieves Den override separate until combined play.
+B1 passed through cold eligibility. Disqualification and the Thieves Den
+override remain separate branches.
+
+## Locking the gates
+
+The first payment and second booking succeeded, yet the next walk
+failed in `b104`. `Paid` and `Cold` had lock level 100 **and an open
+pose** on 127670 and both match gates. Booking 00c0e6 unlocked and
+activated 127670, switching it to *close* (`Second`). `Blocked` showed
+that completed pose, the player against the bars and no way through by
+activating the gate. This was a physical progression defect.
+
+The installed 1.2.0416 executable (SHA-256
+`a8f313845c1545e9a60e1e995961eef4c033115da9443f6d756341df3c2b7dc6`)
+confirms the missing behavior. Static instruction check, no execution
+stubs. Lock 1072 at 00504a10 checks reference flag 4 via 004d8260 and
+0041f830. If set, 00504a71 calls 004de460 with (0,1) before writing the
+lock. That path checks base type 18 hex via virtual slot +170 hex,
+clears the flag, and handles Open and Close sequences if resident.
+GetOpenState 004f5520 → 004de660 uses that flag for the open (1) versus
+closed (3) endpoint even without a live animation. This supports closing
+on scripted Lock independently of the authored default. No original-game
+animation timing claim.
+
+Reproduce from `b103/Restored` (after the first Basin, before payment),
+speak to Owyn, save, quit, reload, book the second fight and walk up to the
+Arena. The old already-locked saves retain their recorded poses.
+
+`gate-01` passed 31 engine checks including relocking a default-open
+offscreen door across save and restore. With runtime `80602ea3fb01`,
+`b105/PaidAgain` preserved the same reward. Both inactive match gates
+were fully closed and the active gate was 84% through closing.
+After a clean quit `b106/Cold` continued that motion and retained the
+same rank, one kill, gear, fame and 55 gold. Booking 00c0e6 now opened
+127670. Walked through it and used 127671. The announcer ran again,
+both match gates opened and 18ae6a started combat. This checks the live
+and unloaded script Lock paths without changing the authored default.

@@ -10,7 +10,8 @@ normal difficulty. Fixed area restoration from activators in `0fec75e242`.
 ArenaDialogue moved from unknown to progress. Three helper records gained
 evidence. One of 21 regular bouts won, no promotions yet.
 
-Continue from `b104/Second` under `/mnt/work/openmw/b-01b1e0a2d8`.
+The first second-bout crossing failed on `b104/Second`. After the
+[gate fix](ARENA-PLAYTHROUGH.md#locking-the-gates) continue from `b106/Second` under `/mnt/work/openmw/b-01b1e0a2d8`.
 Play 18ae6a then 18ae6b, verify rewards, rank and next access after restart.
 Keep disqualification, the light branch and the combined Thieves Den
 override separate.
