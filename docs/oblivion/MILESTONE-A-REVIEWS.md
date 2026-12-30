@@ -229,3 +229,27 @@ D1 has the most playable entries without outcomes (62), D4 has 18.
 33 tests passed including owners and Markdown anchors. Stop here. Next
 A5-02, reconcile A3 against this review and M2, including add-ons without
 a QUST.
+
+### A5-02 · combined quest and add-on inventory
+
+Passed from `59459116d1`. `a5-02` repeated byte-identically. Rechecked all
+ten A3 per-plugin esmtool counts, master declarations, hashes, all structural
+fields and winning histories. [M2](M2-FORM-IDENTITY.md#rechecking-the-graph-for-quest-markers)
+keys and revisions match. 416 QUST revisions yield 388 winners from
+Oblivion.esm, three Thieves Den (two overrides), 17 Knights and six other
+add-ons. With A5-01, 262 → 254 unknown evidence. 140 outcomes, eight
+progress, 12 observations. Three outcomes belong to helpers. Of 270 playable
+records 133 still lack an outcome. No C1 route proved complete by these
+links. Preserve the [four deleted actors check](M19-UI-EVIDENCE.md#books-character-choices-and-the-return-through-the-sewers)
+for C3. Compare the Arena and DispositionBlockers overrides separately.
+Eleven Battlehorn and six Thieves Den receipts need C2 SetItemValue checks.
+
+`tomes.tsv` joins all 286 books to a single spell reference per attached
+script. 226 master spells plus 60 local, 286 distinct. 284 direct entries
+in 24 lists cover 283 books. 00229f, 0022bf and 002329 appear in
+TestQASpellTomes 004fa3 along with all others but have no such list
+entry. C1 owns distribution including the conjurer. C2 owns use, especially
+the seven listed spells rejected by A4-05. M19's staged 0012ae grants
+00120b. The 00127c pages for 0011e6 establish no cast result.
+34 tests passed including master/local spell and superseded list checks.
+Two inventory reviews closed. Stop here. Next A5-03, commands.

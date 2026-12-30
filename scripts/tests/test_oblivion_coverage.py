@@ -71,6 +71,30 @@ class QuestInventory(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'master'):
             audit.scan_plugin(esp, definitions, {})
 
+    def test_tome_distinguishes_master_spell_and_overridden_distribution(self):
+        path = self.path.with_name('Tomes.esp')
+        def raw(n):
+            return n.to_bytes(4, 'little')
+
+        header = record('TES4', 0, string('MAST', 'Oblivion.esm'))
+        book = record('BOOK', 0x1000001, sub('SCRI', raw(0x1000002)))
+        script = record('SCPT', 0x1000002, sub('SCRO', raw(1)) + sub('SCRO', raw(3)))
+        entry = record('LVLI', 4, sub('LVLO', raw(1) + raw(0x1000001) + raw(1)))
+        path.write_bytes(header + book + script + entry)
+        master = 'oblivion.esm'
+        definitions = {master: {1: 'SPEL', 3: 'MISC', 4: 'LVLI'}}
+        overrides = {}
+        audit.scan_plugin(path, definitions, overrides)
+        row, = audit.tome_rows(path, [master], definitions, overrides)
+        self.assertEqual(row['spell'], 'content:oblivion.esm:000001')
+        self.assertEqual(row['lists'], 'content:oblivion.esm:000004')
+        overrides[master, 4] = 'later.esp'
+        row, = audit.tome_rows(path, [master], definitions, overrides)
+        self.assertEqual(row['list_uses'], 0)
+        definitions[master][3] = 'SPEL'
+        with self.assertRaisesRegex(ValueError, 'one spell reference'):
+            audit.tome_rows(path, [master], definitions, overrides)
+
     def test_base_reference_with_index_beyond_master_list_is_local(self):
         # Ten installed base REFR headers use index 1 despite having no masters.
         self.path.write_bytes(self.header + record('REFR', 0x0100110b, b''))

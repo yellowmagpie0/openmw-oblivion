@@ -172,6 +172,43 @@ def plugin_names(through):
     return order[:order.index(through) + 1]
 
 
+def tome_rows(path, masters, definitions, overrides):
+    """Spell Tomes has no quest. Join BOOK scripts to the referenced spell and direct distribution."""
+    source = path.name.casefold()
+    books, scripts, lists, containers = {}, {}, {}, {}
+    tags = {'BOOK', 'SCPT', 'LVLI', 'CONT', 'NPC_', 'CREA'}
+    for tag, raw, flags, _, fields in records(path.read_bytes(), path.name, tags):
+        local = raw & 0xffffff
+        owner = owner_for(tag, raw, source, masters, definitions)
+        if flags & reader.DELETED_FLAG or overrides.get((owner, local), owner) != source:
+            continue
+        key = f'content:{owner}:{local:06x}'
+        if tag == 'BOOK':
+            script = reader._first(fields, 'SCRI')
+            books[key] = string(fields, 'EDID'), reader._stable_key(path.name, reader._u32(script['payload'], 0), masters)
+        elif tag == 'SCPT':
+            spells = set()
+            for link in reader._all(fields, 'SCRO'):
+                ref = reader._u32(link['payload'], 0)
+                plugin = masters[ref >> 24] if ref >> 24 < len(masters) else source
+                if definitions[plugin].get(ref & 0xffffff) == 'SPEL':
+                    spells.add(reader._stable_key(path.name, ref, masters))
+            scripts[key] = spells
+        else:
+            table, field, offset = (lists, 'LVLO', 4) if tag == 'LVLI' else (containers, 'CNTO', 0)
+            for part in reader._all(fields, field):
+                target = reader._stable_key(path.name, reader._u32(part['payload'], offset), masters)
+                table.setdefault(target, []).append(key)
+    rows = []
+    for key, (editor, script) in sorted(books.items()):
+        if len(scripts.get(script, ())) != 1:
+            raise ValueError(f'{key} expected one spell reference on {script}')
+        spell, = scripts[script]
+        rows.append(dict(key=key, editor=editor, script=script, spell=spell, list_uses=len(lists.get(key, ())),
+                         lists=' '.join(lists.get(key, [])), inventories=' '.join(containers.get(key, [])), next='C1'))
+    return rows
+
+
 def inventory(data, output, through='Oblivion.esm'):
     definitions, overrides, winners, manifests = {}, {}, {}, {}
     sources = []
@@ -195,7 +232,19 @@ def inventory(data, output, through='Oblivion.esm'):
     summary = dict(revision=revision, tool_sha256=compat.sha256(Path(__file__)), manifest_sha256=manifests,
                    plugins=sources, record_keys=sum(map(len, definitions.values())),
                    record_revisions=sum(src['records'] for src in sources), **totals(rows))
+    summary['by_winner'] = {src['name']: totals([r for r in rows if r['winner'] == src['name']])
+                            for src in sources}
+    tome_plugin = 'DLCSpellTomes.esp'
+    tomes = []
+    if tome_plugin.casefold() in definitions:
+        masters = next(src['masters'] for src in sources if src['name'] == tome_plugin)
+        tomes = tome_rows(data / tome_plugin, masters, definitions, overrides)
+        summary['tomes'] = dict(books=len(tomes), spells=len({row['spell'] for row in tomes}),
+                                listed=sum(bool(row['lists']) for row in tomes),
+                                list_uses=sum(row['list_uses'] for row in tomes))
     output.mkdir(parents=True)
+    if tomes:
+        write_table(output / 'tomes.tsv', tomes)
     write_table(output / 'quests.tsv', rows)
     compat.write_json(output / 'summary.json', summary)
     return summary

@@ -1,2 +1,2 @@
 key	editor	category	reason	evidence	reference	result	gap	next
-content:dlchorsearmor.esp:000cec	DLCHorseArmor	playable	Stable service and armor choices	unknown			Owned horse versus none, free and paid armor, persistent replacement C2 and combined C3	C1
+content:dlchorsearmor.esp:000cec	DLCHorseArmor	playable	Stable service and armor choices	unknown			Owned horse versus none, free and paid armor, persistent replacement C2 and combined C3, check voice sequence 00a09f in the service dialogue	C1

@@ -4,9 +4,9 @@ Target English 1.2.0416 ordinary play with native saves and preserved Morrowind 
 Follow [the plan](POST-CAMPAIGN-PLAN.md) and [checkpoint reviews](MILESTONE-A-REVIEWS.md).
 All counts here concern coverage. M20 and release acceptance remain open.
 
-**A5-01 complete.** 11 files, 414 winning quests, 63 content families.
+**A5-02 complete.** 11 files, 414 winning quests, 63 content families.
 [Features](MILESTONE-A-FEATURES.md) cover the ten requested subsystems.
-Next A5-02, reconcile combined quest counts and add-on evidence.
+Next A5-03, verify command gaps, use counts and evidence owners.
 
 ## Reproduction
 
@@ -17,6 +17,7 @@ DATA="$HOME/.local/share/Steam/steamapps/common/Oblivion/Data"
 OUT=build/oblivion-compat/milestone-a
 python3 scripts/oblivion_coverage.py --data "$DATA" --output "$OUT/base-check"
 python3 scripts/oblivion_coverage.py --data "$DATA" --through DLCShiveringIsles.esp --output "$OUT/prefix-check"
+python3 scripts/oblivion_coverage.py --data "$DATA" --through Knights.esp --output "$OUT/full-check"
 build/esmtool -t QUST dump "$DATA/Oblivion.esm" | grep -c '^  Record: QUST'
 python3 -m unittest discover -s scripts/tests -p test_oblivion_coverage.py -v
 ```
@@ -38,6 +39,14 @@ an earlier master only when its local ID **and record type** match, mirroring
 classifies that revision. History and the winning plugin are explicit. The base
 master also contains Isles content. A base record is not evidence of a playable
 base-only configuration.
+
+**Combined load** — `a5-02/quests.tsv` reports 414 winners, with 270 playable,
+131 helpers, nine internal candidates and four unresolved. Of 270, 137 have
+an outcome, eight progress, five related checks and 120 unknown. Eleven
+playable Knights records have outcomes. The smaller add-ons have one opening
+(Orrery), one staged check (Battlehorn) and five quest records without
+evidence. Spell Tomes is separate. See A5-02 in the reviews for unresolved
+distribution, override and upgrade checks.
 
 **Outside QUST** — Spell Tomes has 286 BOOK and 47 LVLI revisions. Track the
 conjurer as `content:dlcspelltomes.esp:0045d6` (ACHR), separately from the
