@@ -259,6 +259,7 @@ TEST(GameSession, ScenePolicySurvivesReplacementWithoutBindingSceneObjects)
     EXPECT_NE(game.mScene->mRestoreObject, nullptr);
     EXPECT_NE(game.mScene->mAfterInsert, nullptr);
     EXPECT_TRUE(game.mScene->mLimitInteriorDrop);
+    EXPECT_TRUE(game.mScene->mLimitActorDrop);
 }
 
 TEST(GameSession, LoadedContentOwnsCalendarAliasesEntryMarkersAndInventoryRules)

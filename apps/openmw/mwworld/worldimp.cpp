@@ -10,6 +10,7 @@
 #include "customdata.hpp"
 #include "scenerules.hpp"
 #include "savedreference.hpp"
+#include "../mwphysics/constants.hpp"
 #include "../mwphysics/movementsolver.hpp"
 
 #include <array>
@@ -1580,8 +1581,15 @@ namespace MWWorld
             && !(ptr.getClass().isPersistent(ptr) && ptr.getClass().getCreatureStats(ptr).isDeathAnimationFinished());
         if (force || !ptr.getClass().isActor() || (!isFlying(ptr) && !swims && isActorCollisionEnabled(ptr)))
         {
-            float height = static_cast<float>(ESM::getCellSize(ptr.getCell()->getCell()->getWorldSpace()));
-            osg::Vec3f traced = mPhysics->traceDown(ptr, pos, height);
+            // A newly enabled actor may be deliberately airborne. Only snap
+            // to nearby ground, leaving longer drops to the movement solver.
+            const bool nearby = !force && ptr.getClass().isActor() && mContentSetup.mScene
+                && mContentSetup.mScene->mLimitActorDrop;
+            const float height = nearby ? MWPhysics::sStepSizeDown
+                : static_cast<float>(ESM::getCellSize(ptr.getCell()->getCell()->getWorldSpace()));
+            const osg::Vec3f traced = mPhysics->traceDown(ptr, pos, height);
+            if (nearby && traced == pos)
+                return;
             pos.z() = std::min(pos.z(), traced.z());
         }
 

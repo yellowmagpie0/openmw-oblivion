@@ -177,6 +177,7 @@ namespace Oblivion
             },
             .mRefineFocus = &refineFocus,
             .mLimitInteriorDrop = true,
+            .mLimitActorDrop = true,
         };
         return rules;
     }

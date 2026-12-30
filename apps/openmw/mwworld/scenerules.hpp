@@ -44,5 +44,6 @@ namespace MWWorld
         bool (*mAnimateDoor)(World&, const Ptr&, std::optional<DoorState>) = nullptr;
         Ptr (*mRefineFocus)(World&, MWPhysics::PhysicsSystem*, const FocusQuery&, Ptr, float& distance) = nullptr;
         bool mLimitInteriorDrop = false;
+        bool mLimitActorDrop = false;
     };
 }
