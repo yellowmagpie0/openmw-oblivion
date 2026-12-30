@@ -154,7 +154,7 @@ content:oblivion.esm:028b8b	NQDHackdirt	helper	Hackdirt dialogue pool, 34 INFO n
 content:oblivion.esm:028c05	MG05A	playable	Earana book and spell quest	observed	M19-UI-EVIDENCE.md#quest-history-movement-and-prompt-checks	Diagnostic journal switching only, staged input	Book theft, Cloud Top spell and endings 100/200/255	D6
 content:oblivion.esm:028c72	MS49	playable	Kvatch castle counterattack	outcome	ALLIES-FOR-BRUMA-HANDOFF.md#kvatchs-victory-and-pledge	Ring returned, leveled cuirass, 100 in separate course	Different allies, survivors and rewards	D6
 content:oblivion.esm:028d83	MS38	playable	Glarthir investigation	unknown			Refuse, lie, warn authorities or kill targets, payments and deaths across eight flagged entries	D1
-content:oblivion.esm:02991f	Arena	helper	Match variables and stage 10 reset, progression in ArenaDialogue	progress	GRAY-PRINCE-PLAYTHROUGH.md#championship-after-training	21 ordinary bouts and title at normal difficulty. Counted ally and crossfire. Paid rank 8	Disqualification and repeats	B4
+content:oblivion.esm:02991f	Arena	helper	Match variables and stage 10 reset, progression in ArenaDialogue	progress	ARENA-PLAYTHROUGH.md#weekly-challenge	All 21 bouts, title and paid boar. Cleared victory flags	Disqualification and rematch	B4
 content:oblivion.esm:02997e	MS38FIN	helper	Post-Paranoia pool, ten INFO no stages	unknown			Compare after deaths	D1
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:02a69d	MQEndgame	helper	Post-crisis dialogue pool, nine INFO no stages	observed	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#light-the-dragonfires-completed	Finale verifier checks running state	Endgame dialogue and world changes	D6
@@ -258,7 +258,7 @@ content:oblivion.esm:03b665	NQDAnvilNPC	helper	Anvil NPC script with four INFO n
 content:oblivion.esm:03b819	SE14	playable	Ruler appointment	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#final-cold-loads	Both endings cold at 6 with staff and powers	Power use, cooldown and return to realm	D4
 content:oblivion.esm:03be84	SENQDWilderness	helper	Isles wilderness dialogue script with 432 INFO no stages	unknown			Settlement reactions to succession	D4
 content:oblivion.esm:03c168	TrainingMarksman	playable	Alawen master training	unknown			Normal Elven bow gate, training and trainer death 200	D1
-content:oblivion.esm:03d7b0	ArenaICGrandChampion	helper	Champion fight controller with stage 10 no journal	unknown			Recurring opponent choices, payout and reset	B4
+content:oblivion.esm:03d7b0	ArenaICGrandChampion	helper	Champion fight controller with stage 10 no journal	progress	ARENA-PLAYTHROUGH.md#weekly-challenge	One boar, 90 gold, reset interior and immediate refusal. Payout and cooldown persisted	Challenge on day 7 and other match types	B4
 content:oblivion.esm:03e8ff	GenericDremora	helper	Dremora dialogue pool, 36 INFO no stages	unknown			Hostility and disguise conditions	F1
 content:oblivion.esm:03e933	MS40	playable	Count's vampire cure	observed	M19-UI-EVIDENCE.md#scripted-drinks-quest-pickups-and-the-vampire-cure	Cure item only, staged use at 25 and 50 Vampirism, both cleared, no quest route	Ingredient and blood handoff, both doses, Countess and cure persistence	E7
 content:oblivion.esm:03fd3f	TGDirections	playable	Five optional journal directions to fences	unknown			All five referrals against rank and active markers	D6
@@ -353,7 +353,7 @@ content:oblivion.esm:0c452e	MS13Alt	helper	Alternate knights script with 17 INFO
 content:oblivion.esm:0c47c0	Tutorials	helper	Script-only tutorial controller	unknown			Isolate individual notices and once-only triggers	G7
 content:oblivion.esm:0cbd06	TGGrayCowlBlocker	helper	Cowl dialogue pool with 11 INFO no stages	unknown			Greeting blocks under alternate identity	D6
 content:oblivion.esm:0cd300	lyndacarter	internal	Explicit promotional dialogue pool, one INFO no stages	unknown			Confirm no reachable topic	D7
-content:oblivion.esm:0e0c91	ArenaDialogue	playable	Arena registration and progression, 322 INFO and journal	progress	GRAY-PRINCE-PLAYTHROUGH.md#championship-after-training	Rank 8, stage 50, 1000 gold, Heavy Raiment of Valor and Fame 49	Stage 100, recurring matches and light alternative	B4
+content:oblivion.esm:0e0c91	ArenaDialogue	playable	Arena registration and progression, 322 INFO and journal	outcome	ARENA-PLAYTHROUGH.md#weekly-challenge	Rank 8, heavy reward, stage 100 and paid first weekly fight at normal difficulty	Weekly reset and light alternative	B4
 content:oblivion.esm:0e6ed1	MSFIN	helper	Side-quest follow-up controller with 289 INFO	unknown			World reactions after different endings	D1
 content:oblivion.esm:177a31	SQ01	playable	Farm potato recovery	unknown			Return crops and recipe or lose giver 200	D1
 content:oblivion.esm:177a32	SQFIN	helper	Wilderness aftermath pool, 32 INFO no stages	unknown			Surviving quest giver reactions	D1

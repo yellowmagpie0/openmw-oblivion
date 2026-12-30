@@ -20,7 +20,9 @@ F5 owns stalled movement at the grate (`b130/Quicksave`).
 passed.** MS52 100, surrender, title, rank 8, heavy reward
 and new door all persisted. Keep `b137/Blades` for D3 without
 training, `b183/Yield` before the kill and `b185/Valor` after
-payment. Continue B4 with Ysabel's recurring match and reset.
+payment. B4 [weekly match](ARENA-PLAYTHROUGH.md#weekly-challenge)
+paid on the boar branch, ArenaDialogue 100. Continue from
+`b186/Winnings` to check the seven-day reset.
 [Betting payout and reset](ARENA-PLAYTHROUGH.md#payout-and-a-second-match)
 passed before the title, including a next-day loss. Confirm access
 after the title.

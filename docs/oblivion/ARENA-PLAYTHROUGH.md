@@ -813,3 +813,33 @@ the player with 03a907 and both challenge choices
 and 26 of 26 rank opponents accounted for. The Grand
 Champion fight and repeat bouts are separate. Keep
 `b181/Paid21` before the challenge.
+
+## Weekly challenge
+
+B4 on the [Grand Champion](GRAY-PRINCE-PLAYTHROUGH.md#championship-after-training)
+route, runtime d2c16dae45dd, same official profile. b186 reloaded
+`b185/Valor` at level 4. Ysabel 03d62b advanced ArenaDialogue to
+100. The Ready topic opened three options in 02c338 (`menu.png`).
+One boar, 02c339, set FightType 1 and ReadyMatch, unlocked the
+gate, enabled and moved 03d7a1. Saved Boar, then Den inside 03d7b2.
+Two announcements and both gates opened at 03:38:28.
+
+Boar closed from the far side and landed five power hits for
+99.84 damage. E1 should check the timing of power-only attackers.
+There were 18 unavailable ordinary left selections and ten available
+power selections. The official boar directory contains three power
+strike clips and no ordinary strike. This did not prevent attacks.
+Five Flare hits and 15 melee hits killed it at 03:39:00. OnDeath
+03cc0c counted one, FightOver reached 2 and 093cdb played.
+BoarDown retained the killer and 56 health (`b186/check.log`).
+Returned via 03d78f. Basin 092282 restored health to 156.
+
+Ysabel 03cc0d paid 90 gold from 047c7f. That is a lower
+eligible entry in the fork's interpretation of LVLD 80.
+Exact native selection unverified. Stage 10 locked the gates at
+100, reset the interior and left the boar alive and disabled.
+Saved Winnings (`18902163b1db`) with 1,670 gold, ReadyMatch 0,
+FightOver 0, KillCount 0, Victory 1 and OneWeek 54. Immediate
+refusal 03d7b6 (`early.png`). Clean exit. All six named saves
+checked against disk. b187's fresh Banked matched these values
+and both quest stages (`b187/reload.log`).
