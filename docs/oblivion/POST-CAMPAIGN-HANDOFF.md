@@ -87,7 +87,9 @@ Keep `c018/Ridge` for the regression. [Camp Ales](ORRERY.md#camp-ales)
 stage 20 and three flags persisted. [Varus](ORRERY.md#varus-camp) passed
 after 971aab1c34. Keep `c023/Bend` for MS94.
 [Bodean](ORRERY.md#bodean-camp) passed. All five parts at
-stage 30. Next Bothiel from `c029/Five`. [Furnishing purchases](MERCHANT-UPGRADES.md)
+stage 30. [Repair](ORRERY.md#repair-and-activation) and activation
+passed through 110. Next check powers from `c033/Active`.
+[Furnishing purchases](MERCHANT-UPGRADES.md)
 now have stock and receipt support in e9121c0bfb and
 981bed2fdf.
 

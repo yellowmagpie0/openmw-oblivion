@@ -180,3 +180,31 @@ Five cargo items, five flags, five dead carriers, five
 discovered markers, letter and note. Still 1,271 gold
 and original doors. Recovery passed. Continue at the
 Arch-Mage's Lobby for payment and the repair.
+
+## Repair and activation
+
+C2 c031, runtime 4454cb23c834. From Set, travelled to the
+Arcane University (+25.95 h) and walked the university path
+to 003884. TurnIn 22baa41c44cb at level five, day 79,
+stage 30. Bothiel 034eba selected 11e155 at 11:21:03.
+The greeting played, removed five different parts, retired
+their owners and paid 500 through 123015. Paid bfa936e42f4f
+at 40 with 1,771 gold, the letter, note and day check 79.
+See `bothiel.png`, `paid.png` and `handover.log`.
+
+Fresh c033, runtime 0defcf5692a4. Account c0eb36830ed2
+matched (`paid.log`). Waited five hours through midnight.
+Update to 100 at 11:23:21 (`midnight.png`). Original
+02c1d1 and 122648 off, replacement pair 11e156 and 11e157
+on. Repair 01349d15435a. Used 11e156 from the lobby to
+Gallery bc3843e5e018, cell 02c173. See `doors.log`.
+
+Used 129270 at 11:25:09 to reach the lower floor and
+took the east stairs (nodes 11, 24–32 and 34 in
+`dlc/orrery.log`). Controls 6be07d76b5ac. The final walk
+timed out within activation distance. Pressed Space at
+121791 at 11:26:06. Completed stage 110, panel and gear
+animation, Active ae33d687de2c (`title.png`). The other
+script instance 11d292 is below the floor. Quest completion
+is a journal flag, distinct from stopping the running script.
+All three c031 saves matched live.
