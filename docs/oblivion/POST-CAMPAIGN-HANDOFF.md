@@ -129,6 +129,12 @@ passed through stage 20. Keep `b258/MeridiaRequest`.
 Clear Howling Cave for Meridia and collect its placed
 Troll Fat 06b2a8 for Malacath. Both rewards remain open.
 
+[ResetHealth](DAEDRIC-SHRINES.md#resethealth) passed 108
+engine tests. [Arena disqualification](ARENA-PLAYTHROUGH.md#disqualification-and-re-entry)
+verified the opponent reset, no purse and a fresh rebooking.
+Keep `b259/OwynDisqualified` and `b260/RematchAfterDisqualification`.
+Molag Bal's use of the command remains open.
+
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
 No eligible last ride despite owning Prior Maborel’s horse.

@@ -52,8 +52,31 @@ the disk and live comparisons.
   activated the red gate and moved **18ae6a** to 091b7d. Saved `Second`.
   The next physical crossing failed. See [locking the gates](#locking-the-gates).
 
-B1 passed through cold eligibility. Disqualification and the Thieves Den
-override remain separate branches.
+B1 passed through cold eligibility. See below for the later
+disqualification course. The Thieves Den override remains open.
+
+### Disqualification and re-entry
+
+In `b259`, loaded `b101/Inside` on executable
+a651ed4cc1c0. Opened the gate normally and hit the first
+opponent once with the silver dagger. Replaced the Arena
+raiment with Imperial Dragon armor through the inventory.
+The announcer called the disqualification and combat stopped.
+Followed the opponent into the tunnel and landed another hit.
+The authored 02a2b8 OnHit script ran through `ResetHealth`
+and displayed the order to return to Owyn. The two melee
+hits totalled 4.70 damage. `OpponentReset` c88d9a6401c5
+recorded the opponent at base Health 45, with zero kills
+and disqualification 3.
+
+The blue gate allowed departure. Owyn reprimanded the
+player and reset the match to stage 10. No gold was paid.
+After quitting, `b260/DisqualificationCold` 38abf6d4468e
+retained five gold, zero kills, no active match and the same
+opponent Health. Equipped the raiment and booked the first
+opponent again in `RematchAfterDisqualification`
+14b30bbe76ef. See `arena-disqualification-chain.txt`,
+`b259.review`, `b260.review` and both process logs.
 
 ## Locking the gates
 
