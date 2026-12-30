@@ -28,5 +28,9 @@ Keep `b187/Week` before rebooking and `b188/Outcome` before
 leaving the gallery. Arena integration passed. D7 should
 review dormant helper 01e691 separately from 028278.
 
-**Next B5.** Reuse Azura and MQ08 evidence, check the reachable
-shrine prerequisites and begin Namira after earning level 5.
+**B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
+Azura verified by prior play and retained saves, 1 of 15 shrine
+quest outcomes. The earned player has 12 major skill advances.
+Next Namira at 5, then Sheogorath and Vaermina. Keep higher
+levels and Mora's prerequisites open. D6 owns the alternate
+sacrifice to Martin.

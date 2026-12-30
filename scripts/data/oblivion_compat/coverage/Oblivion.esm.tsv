@@ -32,7 +32,7 @@ content:oblivion.esm:013642	SE11a	playable	Howling Halls eye subquest	progress	S
 content:oblivion.esm:013643	SE11b	helper	No journal, tracks reflection within Symbols	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#the-grove-of-reflection	Reflection killed and branch taken at 91	Check reflection with changed player build and branch first	D4
 content:oblivion.esm:01383c	SE12	playable	Cleanse pools and imbue staff	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#imbuing-the-staff-of-sheogorath	Imbuement ended quest at 200	Reverse cleansing order and traitor outcomes	D4
 content:oblivion.esm:013a5d	SE05Conversations	helper	Conspiracy dialogue pool, 70 INFO, no stages	unknown			Check witness dialogue across outcomes	D4
-content:oblivion.esm:0146a2	DAAzura	playable	Shrine and vampire cave	outcome	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#the-star	Star awarded, memorial and reward cold loaded, later surrendered	Keep and reuse Star instead of surrender to Martin	B5
+content:oblivion.esm:0146a2	DAAzura	playable	Shrine and vampire cave	outcome	DAEDRIC-SHRINES.md#azura	Shrine, mine and memorial. Star 1 to 0 on MQ08. Separate capture, recharge and refill course	Reach MQ08 with another sacrifice and retain the earned Star	D6
 content:oblivion.esm:0146a3	DABoethia	playable	Shrine tournament	unknown			Offering, champions, portal return and Goldbrand	B5
 content:oblivion.esm:0146a4	DAClavicusVile	playable	Umbra shrine bargain	unknown			Keep sword versus trade for Masque, 100 and 105	B5
 content:oblivion.esm:0146a5	DAHircine	playable	Unicorn hunt	unknown			Horn turn-in and hide, prior unicorn death	B5
