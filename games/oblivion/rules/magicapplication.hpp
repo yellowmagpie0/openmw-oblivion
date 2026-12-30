@@ -32,6 +32,7 @@ namespace ESM4
     // health debits for the next such update with its normal attribution.
     void advanceRestingMagic(RuntimeActorValues& recipient, float seconds);
     void curePoisons(RuntimeActorValues& recipient);
+    void removeTimedInvisibility(RuntimeActorValues& recipient);
     void removeTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin);
     struct PotionActivity
     {

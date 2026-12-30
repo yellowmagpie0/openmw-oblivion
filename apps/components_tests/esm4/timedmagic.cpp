@@ -64,6 +64,41 @@ namespace
         }
     }
 
+    TEST_F(TimedApplications, BreakingInvisibilityPreservesOtherEffectsAndTheirClocks)
+    {
+        std::array<SpellEffect, 2> effects{ {
+            { ESM::fourCC("INVI"), 0, 0, 120, SpellEffect::Self, AV::Invisibility, {} },
+            { ESM::fourCC("FOSK"), 30, 0, 120, SpellEffect::Self, AV::Sneak, {} },
+        } };
+        const SpellEffect conceal{ ESM::fourCC("CHML"), 25, 0, 30, SpellEffect::Self, AV::Chameleon, {} };
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Spell, effects));
+        const auto potion = ESM::FormKey::content("Oblivion.esm", 2);
+        ASSERT_TRUE(applyTimedMagic(mActor, potion, MagicOrigin::Potion, std::span(effects).first(1)));
+        ASSERT_TRUE(applyTimedMagic(mActor, potion, MagicOrigin::Potion, { &conceal, 1 }));
+        advanceTimedMagic(mActor, 5.f, false);
+        ASSERT_EQ(maximum(AV::Invisibility), 2.f);
+        removeTimedInvisibility(mActor);
+        removeTimedInvisibility(mActor);
+        ASSERT_EQ(mActor.mTimedMagic.size(), 2u);
+        EXPECT_EQ(maximum(AV::Invisibility), 0.f);
+        EXPECT_EQ(maximum(AV::Sneak), 30.f);
+        EXPECT_EQ(maximum(AV::Chameleon), 25.f);
+        advanceTimedMagic(mActor, 25.f, false);
+        EXPECT_EQ(maximum(AV::Chameleon), 0.f);
+        EXPECT_EQ(maximum(AV::Sneak), 30.f);
+        advanceTimedMagic(mActor, 90.f, false);
+        EXPECT_EQ(maximum(AV::Sneak), 0.f);
+        EXPECT_TRUE(mActor.mTimedMagic.empty());
+
+        const auto invisibility = std::span(effects).first(1);
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Apparel, invisibility));
+        ASSERT_TRUE(applyTimedMagic(mActor, potion, MagicOrigin::Potion, invisibility));
+        removeTimedInvisibility(mActor);
+        EXPECT_EQ(maximum(AV::Invisibility), 1.f);
+        ASSERT_EQ(mActor.mTimedMagic.size(), 1u);
+        EXPECT_EQ(mActor.mTimedMagic.front().mOrigin, MagicOrigin::Apparel);
+    }
+
     TEST_F(TimedApplications, ElementalSoulWeaponsApplyOneTouchSequence)
     {
         std::array<SpellEffect, 2> effects{ {

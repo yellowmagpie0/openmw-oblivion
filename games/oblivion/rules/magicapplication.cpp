@@ -331,6 +331,15 @@ namespace ESM4
         return count;
     }
 
+    void removeTimedInvisibility(RuntimeActorValues& recipient)
+    {
+        // Remove the effect, not the source. Other effects from the same
+        // casting keep their own remaining durations and application IDs.
+        remove(recipient, [](const TimedMagic& effect) {
+            return effect.mCode == fourCC("INVI") && effect.mOrigin != MagicOrigin::Apparel;
+        });
+    }
+
     void curePoisons(RuntimeActorValues& recipient)
     {
         recipient.mWeaponPoisonEffects.clear();

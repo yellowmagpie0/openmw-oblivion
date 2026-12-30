@@ -43,6 +43,7 @@ namespace MWWorld::SpellRules
 
     std::optional<PlayerSummon> resolvePlayerSummon(const ESMStore& store, const ESM::FormKey& source);
     bool placePlayerSummon(World& world, const ESM::FormKey& source, const PlayerSummon& summon);
+    void breakTimedInvisibility(World& world, const Ptr& actor);
 
     const ESM4::EffectSetting* ingredientEffectDefinition(const ESMStore& store, std::uint32_t code);
     bool ingredientCuresDisease(const ESMStore& store, const ESM4::Ingredient& ingredient);

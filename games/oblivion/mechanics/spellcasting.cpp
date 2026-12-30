@@ -442,6 +442,30 @@ namespace MWWorld
         Log(Debug::Info) << "M16 player summon expired: actor=" << key.serialize();
     }
 
+    void SpellRules::breakTimedInvisibility(World& world, const Ptr& actor)
+    {
+        auto* service = MWMechanics::combatService(world);
+        if (!service || actor.isEmpty())
+            return;
+        const bool player = actor == world.getPlayerPtr();
+        const auto key = player ? ESM::FormKey::dynamic("player", 1)
+                                : ESM4::runtimeReferenceKey(actor.getCellRef().getFormKey());
+        const auto* current = service->findActorValues(key);
+        if (!current || std::ranges::none_of(current->mTimedMagic, [](const auto& effect) {
+                return effect.mCode == ESM::fourCC("INVI") && effect.mOrigin != ESM4::MagicOrigin::Apparel;
+            }))
+            return;
+
+        auto values = *current;
+        ESM4::removeTimedInvisibility(values);
+        if (player)
+            service->publishPlayerValues(world.getPlayer(), std::move(values),
+                resolveOblivionPlayerDynamicBaseSettings(world.getStore()));
+        else
+            service->publishNonPlayerValues(actor, std::move(values));
+        Log(Debug::Verbose) << "TES4 timed invisibility broken: actor=" << key.serialize();
+    }
+
     bool SpellRules::placePlayerSummon(World& world, const ESM::FormKey& source, const PlayerSummon& summon)
     {
         const auto player = world.getPlayerPtr();

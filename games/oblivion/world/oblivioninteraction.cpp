@@ -63,6 +63,7 @@
 
 #include <apps/openmw/mwmechanics/creaturestats.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/mechanics/spellrules.hpp>
 
 #include <apps/openmw/mwworld/actionopen.hpp>
 #include <apps/openmw/mwworld/class.hpp>
@@ -1794,6 +1795,10 @@ namespace MWWorld
             const auto* saved = MWWorld::Game::findSavedReference(gameWorld, ptr.getCellRef().getFormKey());
             if (saved && isDestroyedOblivionGate(*saved)) return;
         }
+        // The actor has committed an activation even when a script
+        // handles it. The script's default action is part of the same use.
+        if (!gameWorld.runtimeStorage()->mOblivionDefaultActivation)
+            SpellRules::breakTimedInvisibility(gameWorld, actor);
         if (MWWorld::Game::dispatchActivation(gameWorld, ptr, actor))
             return;
 

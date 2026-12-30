@@ -35,6 +35,7 @@
 #include "playback.hpp"
 #include "oblivionai.hpp"
 #include "magichit.hpp"
+#include "spellrules.hpp"
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <apps/openmw/mwmechanics/characterframe.hpp>
 #include <apps/openmw/mwworld/timestamp.hpp>
@@ -691,6 +692,10 @@ namespace MWMechanics
         }
         const auto contact = commitOblivionMeleeContact(*world, strike.mActionId, mController.mPtr, selectedTarget,
             reach, weaponWeight, oblivionNormalizedDifficulty(Settings::game().mDifficulty), mController.isSneaking());
+        // Resolve sneak against the pre-contact state. A committed miss
+        // also reveals the attacker, unlike a rejected attack request.
+        if (contact)
+            MWWorld::SpellRules::breakTimedInvisibility(*world, mController.mPtr);
         if (contact && !contact->mVictim.isEmpty() && mController.mPtr == world->getPlayerPtr())
         {
             if (auto* window = MWBase::Environment::get().getWindowManagerOrNull())
@@ -1733,6 +1738,8 @@ namespace MWMechanics
                     if (!MWWorld::beginOblivionScrollCast(*world, item, std::move(cast))) return false;
                 }
                 else if (!service->beginSpellCast(actor, std::move(cast))) return false;
+                // Remove prior invisibility before this cast can grant a new one.
+                MWWorld::SpellRules::breakTimedInvisibility(*world, mController.mPtr);
                 Log(Debug::Info) << "M16 native cast begin: spell=" << key->serialize() << " group=" << group;
             }
             const auto* pending = service->findSpellCast(actor);
@@ -1940,6 +1947,7 @@ namespace MWMechanics
                         (keys.mTimes[1] - keys.mTimes[0]) / metadata->mFrequency,
                         (keys.mTimes[2] - keys.mTimes[0]) / metadata->mFrequency, false}))
                     return true;
+                MWWorld::SpellRules::breakTimedInvisibility(world, mController.mPtr);
                 pending = service.findSpellCast(actor);
             }
             const float nextTime = std::min(pending->mDuration, pending->mElapsed + duration);
@@ -2040,6 +2048,7 @@ namespace MWMechanics
                     (keys.mTimes[1] - keys.mTimes[0]) / metadata->mFrequency,
                     (keys.mTimes[2] - keys.mTimes[0]) / metadata->mFrequency, false};
                 if (!service->beginSpellCast(actor, std::move(cast), false)) return true;
+                MWWorld::SpellRules::breakTimedInvisibility(*world, mController.mPtr);
                 Log(Debug::Info) << "M16 staff cast begin: actor=" << actor.serialize();
                 pending = service->findSpellCast(actor);
             }
@@ -2317,6 +2326,7 @@ namespace MWMechanics
             {
                 if (!MWWorld::Game::releaseArrow(*world, id, *mController.mAnimation))
                     throw std::invalid_argument("native arrow release could not be published");
+                MWWorld::SpellRules::breakTimedInvisibility(*world, mController.mPtr);
                 mController.mAnimation->detachArrow();
             }
             if (state.mProgress.mPhase == ESM4::BowAnimationPhase::End && acceptInput && (!player || !held))
