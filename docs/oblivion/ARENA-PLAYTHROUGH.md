@@ -683,3 +683,15 @@ spot at 1530,2270,6064 beside Owyn. Stepping back to
 At 10h 02b1e4 moved 18ae5d into place (`Book19`).
 Hero passed. Three bouts with five opponents remain for
 Champion. Title and post-title fights are separate.
+
+### First Hero fight
+
+b173 from Paid18. 18ae5d at 131 HP. Nine Flare hits and
+26 claymore hits. Ten incoming hits. Victory at 02:32:52
+with 34.99 HP. Used the Basin. Owyn 01c0dd paid 350, then
+02b1e3 moved 18ae58. `Cold`, `Book19`, `Entry19`, `Won19`
+(94917a85579d), `Paid19` (4b2a5842383d) and `Book20`
+(4ebcfe2c4da4) passed disk/live, clean exit.
+b174 fresh from Book20 matched rank, 22 kills and killers,
+equipment condition, 1,332 gold, Fame 37 and the booking
+(`booking.log`). Two Hero bouts left.
