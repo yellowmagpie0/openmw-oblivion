@@ -29,14 +29,16 @@ leaving the gallery. Arena integration passed. D7 should
 review dormant helper 01e691 separately from 028278.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Two of 15 with outcomes. Azura and [Namira](DAEDRIC-SHRINES.md#namira),
+Three of 15 with outcomes. Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
 E3 owns reflection on contact. D6 owns the alternate sacrifice
 to Martin. [Sheogorath](DAEDRIC-SHRINES.md#altar-and-missing-speech)
-at 65 after the [feeding trough](DAEDRIC-SHRINES.md#feeding-trough).
-Keep `b200/Asked`, `b202/Signs` and `b203/Powder` before the
-altar, theft and second dose. Next walk east from `b205/Storm`
-into the square and check the final sign and reward. Then
-Vaermina. Higher levels and Mora's prerequisites stay open.
+passed through [Wabbajack](DAEDRIC-SHRINES.md#wabbajack).
+Keep `b202/Signs` before the theft, `b205/Storm` before
+the [drop](DAEDRIC-SHRINES.md#rain-over-border-watch)
+and `b207/Staff` after 100. Next Vaermina. At `b208/Counter`
+Calindil has a restocking Grand Soul Gem absent from Barter.
+Check the purchase before attempting the Soul Trap ritual.
+Higher levels and Mora's remaining prerequisites stay open.

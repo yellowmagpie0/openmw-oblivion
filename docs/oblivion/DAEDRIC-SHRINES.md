@@ -356,3 +356,71 @@ assignments with timers at 4.68 (`b204/timers.log`,
 deaths and 60. Speech 09760c played, then 65. Center retained
 all six deaths, all rats disabled, and no dogs active
 (`b205/second.png`, `center.log`). Second sign passed.
+
+### Rain over Border Watch
+
+Keep b205/Storm c2ee3ef5852f just west of the town square.
+On b85a5254bf0e walk to (71618,-112756,2413). Quest 0146ad
+disabled controls. After 30 seconds it enabled parent
+026b86. Stranded f762e407d272, 41 seconds later, retained
+stage 65 and zero deaths. Twelve dogs landed alive and 18
+were still at their original altitude. All 30 enabled.
+The required 14 OnDeath calls were impossible. See
+`b205/stranded.png`, `b205/sheo-dogs.log`, `fall/before`
+and the four matching save comparisons in `b205.review`.
+
+The Oblivion movement pass now includes actors overhead
+within horizontal range. AI and visibility retain their
+distance checks. On ground contact, native health takes
+one environmental debit even without a jump animation.
+No quest, species, NPC or location test.
+
+The original 1.2.0416 image (SHA-256 a8f313845c15…,
+`fall/metadata.json`) initializes six fJumpFall settings at
+009EAF50–009EB05F. 00535297 sets the speed gate and
+00890740 accumulates time above it. 005EFD57–005EFE7B
+clears the timer and applies the minimum time and linear
+time and skill terms. 06ee1f overrides TimeMult to 80.
+We estimate the elapsed interval from the shared physics
+descent under constant gravity. Treat interrupted drops,
+speed at a scripted reset, mounted impacts and Acrobatics
+advancement as separate E/F checks. No exact parity claim.
+
+At 6bd7e9dcdd, 64 component and 123 engine checks passed
+(`fall-01/verification.json`). Fresh b206 from Storm with
+869fffc66c04. Same coordinates. Storm 067199, parent enabled
+after 30 seconds, callbacks 315–340 with no killer.
+The 14th gave 70 and restored controls. Clear 038eee and
+sound 0b1222 disabled. Sign 6f0a656fcb38 retained 26 deaths
+and 26 increments. Save matched the live snapshot. See
+`b206/fear.png`, `clear.png` and `sheo-drop.log`.
+
+Four shorter drops still landed alive. First placement
+searched a whole exterior cell for ground. a11953a46d limits
+that check to step range for non-forced Oblivion actor
+placement. 76 engine checks passed (`fall-02`). Fresh
+b209 from Storm, d90d529dd961, same walk. Callbacks
+315–344, controls back at the 14th, all 30 dead in Plague
+c1664d2697c6 and 30 counted. See `b209/falling.png`,
+`fear.png` and `sheo-drop.log`.
+Fresh b210/Aftermath retained 70 and 30 of 30, with no
+repeat death events and a successful walk away (`b210/sheo-cold.log`).
+
+### Wabbajack
+
+Fresh from Sign, b207/Resumed retained 70, 26 counted and
+26 dead. Walked west with controls restored. Travelled to
+Sheogorath's Shrine and used Space at (75608,-87784,3370).
+Speech 09760b, controls restored, 100 and the completion
+journal. Essential flags cleared on 026aed and 026ad6.
+Staff e59665bb472c retained one 0228f0 (3000 charge, 100
+condition), Fame 49 → 50, artifacts and Mora counter 2 → 3.
+Both saves matched. See `b207/complete.png`, `wabbajack.png`,
+`sheo-cold.log`, `sheo-award.log` and `fame`.
+
+Fresh from Staff, `b208/Earned` retained 100, one fully
+charged staff, Fame 50, three credited artifacts and three
+toward Mora. No duplicate grant. See `b208/sheo-persist.log`
+and `fame`. Third shrine with an outcome. Keep 105 open
+until its trigger is established. E3 owns the staff's
+transformation, reversion and death branches (026d72).
