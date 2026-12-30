@@ -875,6 +875,15 @@ with installed data, ESM4 ASan/UBSan 1,233, Python
 1,213. See `verification.json` for flags and provenance.
 Next independent course is C1 Horse Armor.
 
+The later `b-coverage-recheck-01` reports reconcile the
+current host with command and condition inventory evidence.
+The command scan found 22 missing commands across 132
+authored sites. The condition scan found 46 GetPCIsRace
+dialogue uses with an implementation branch. Two MS05
+scripts no longer require a missing-command assignment
+because the shared inventory visibility operation is now
+implemented. The Dreamworld gameplay course stays D1.
+
 ## Earned level six
 
 Resumed B from b234 Rested with four Daedric

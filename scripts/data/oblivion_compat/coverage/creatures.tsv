@@ -3,7 +3,7 @@ no-model	template	P3	H9	unknown	-	Five model-less CREA used as LVLC TNAM templat
 ghost	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#vahtacens-secret	Two Ghosts cast and hit Bendu. The selector requires the frost and fatigue pair. Verify Ghostly Touch separately.
 flameatronach frostatronach daedroth	partial	P1	E1	unknown	-	Target cast animation available but no combat spell selected. Check a hostile caster with Magicka before closing distance.
 stormatronach	partial	P1	E1	unknown	-	No spell selected. Contact inputs also rejected on 8 of 9. Check 01FF23.
-troll	partial	P1	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#the-masters-son	Savage Trolls registered contact. Check ICArenaTroll and Painted Troll separately, both reject passive and contact inputs.
+troll	partial	P1	E1	campaign	ARENA-PLAYTHROUGH.md#two-trolls-contact	Normal melee registered in both directions after admitting mixed innate regeneration. Cold Tidewater Trolls also landed hits. Check Painted Troll and weekly payout.
 zombie	partial	P1	E1	campaign	MAGES-GUILD-PLAYTHROUGH.md#skingrad-recommendation	Seven kills with Weak Fireball. Test physical contact and special strike selection separately.
 skeleton	partial	P1	E1	campaign	THIEVES-DEN.md#pirate-captain	All 15 rejected skeleton definitions now admit contact. Pirate captain exchanged real hits. See MAGES-GUILD-PLAYTHROUGH.md for earlier archer. Other variants need play.
 mountainlion	assembly	P2	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#a-rat-problem	Pinarus hunt and basement combat. Verify knockdown and recovery.

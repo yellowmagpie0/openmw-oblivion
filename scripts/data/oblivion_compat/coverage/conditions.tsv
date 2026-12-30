@@ -1,5 +1,5 @@
 features	implementation	priority	next	evidence	reference	note
-GetPCIsRace	missing	P1	B5	unknown	-	Malacath 0579ca and Boethia 09f9a4 INFO require race. Also separate ObScript gap.
+GetPCIsRace	branch	P1	B5	focused	DAEDRIC-SHRINES.md#malacath	Loaded and unloaded AI, dialogue and idle conditions evaluate the current player race. Verify authored Malacath and Boethia responses.
 GetClothingValue	missing	P1	B5	failure	MILESTONE-A-FEATURES.md#condition-review	GenericKhajiit INFO 0a343e and 0a348b skipped in west. Sanguine 01c106 and 01c107 also check target clothing.
 GetPCFactionSteal	missing	P1	D3	failure	MILESTONE-A-FEATURES.md#condition-review	Fighters expulsion INFO 025e2a skipped three times. ID 197 maps to GetPCEnemyofFaction but the faction helper expects GetPCFactionSteal.
 GetPCIsClass	missing	P1	D1	unknown	-	Ten MS51 replies check player class. A subject class check uses a different ID.

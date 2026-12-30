@@ -1,8 +1,8 @@
 features	implementation	priority	next	evidence	reference	note
-getpcisrace	missing	P1	B5	unknown	-	Malacath statue 01ec30 OnActivate checks Orc before proceeding. Boethia portal selects opponents.
+getpcisrace	branch	P1	B5	focused	DAEDRIC-SHRINES.md#malacath	Checks the current player race. Malacath statue and Boethia portal outcomes remain open.
 getcrimeknown	missing	P1	B5	unknown	-	Mephala village scripts check witnesses during GameMode. Distinguish from bounty.
 isactorusingatorch	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#anga	Three torches, response only with one equipped. Combat confidence branch open.
-setshowquestitems	branch	P1	B5	focused	DAEDRIC-SHRINES.md#scripted-quest-item-visibility	Player inventory visibility, retained stacks and schema 138 verified in ownership fixture. Verify Sanguine and MS05 quest calls.
+setshowquestitems	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#sanguine-escape-and-recovery	Stark Reality hid and restored retained quest items through reload. Check MS05 separately.
 resethealth	missing	P1	B5	unknown	-	Molag Bal after resurrection before combat cleanup. Arena 02a2b8 uses this on disqualification, not every hit.
 isactor	missing	P1	B6	unknown	-	Mora soul collection, Corruption and Sanguine Rose effects, unlinked Spell Tomes escape script. The plugin’s only SCIT targets 00179e.
 deletefullactorcopy isguard	missing	P1	E3	unknown	-	Skull of Corruption target filtering and copy cleanup after expiry.
