@@ -843,3 +843,44 @@ FightOver 0, KillCount 0, Victory 1 and OneWeek 54. Immediate
 refusal 03d7b6 (`early.png`). Clean exit. All six named saves
 checked against disk. b187's fresh Banked matched these values
 and both quest stages (`b187/reload.log`).
+
+### Seven-day reset
+
+b187. Used Wait six times for 24 hours each. DaySix
+(`af724c0c74fd`) still had Victory 1 on Frostfall 18 at
+18h. Ysabel refused again with 03d7b6. Waited 16 hours
+into Frostfall 19. The script tests GameDaysPassed.
+Victory cleared at the calendar boundary by 10h, before
+168 elapsed hours. Week (`32e6dd6fc4f9`). Both gates
+locked and opponent alive but disabled. 02c338 offered
+all three options again. Rebooked the same boar in
+Rematch (`5f17269e2f81`). ReadyMatch and FightType 1,
+live opponent enabled, entrance unlocked, 1,670 gold.
+See `b187/six.png`, `renewed.png`, `check.log`. All four
+named saves matched disk, clean exit. b188 loaded Week
+on a separate branch. Reset matched gold, quest, gates,
+opponent and controller state (`b188/reload.log`).
+
+Hundolin still accepted bets. Blue for 25 (02a99b and 02a99d),
+then 037874 into ChorrolArena. Legacy local script warnings for
+02ade2/02ade3 on entry. Both contestants engaged, Yellow killed
+Blue at 03:49:54 and 047c64 announced the outcome. Returned
+via 0273e2. Loss 02c4eb, stage 10. Gold 1,670 → 1,645 with
+no payout. Both alive with 140 health, disabled in Settled
+(`b188/sg.log`). See [the separate win](#payout-and-a-second-match).
+
+**B4 passed.** Arena integration at `0e2d894c04`,
+`arena-integration-01/verification.json`. Component 3,585,
+engine 2,640 including installed tests with OBLIVION_UI_DATA
+and OBLIVION_COVERAGE_DATA, sanitized ESM4 suites 1,231
+(ASan/UBSan, no leak check), Python 1,212. The rebuilt
+runtime used for b188 has SHA-256 prefix e08050107e13.
+The untracked plan and existing local Star verifier edits
+were present. D3 retains disqualification, light reward and
+the other challenge route. E2 owns higher-level encounters.
+
+All six b188 saves matched disk, clean exit. b189 reloaded
+Outcome (`7c7ecb4e7601`) before leaving, matching open gates,
+bet, gold, damage, killer and both enabled actors in a new process
+(`b189/sgcheck.log`). Keep Week for independent play without
+a bet or new booking.
