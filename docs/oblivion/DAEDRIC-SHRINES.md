@@ -1115,3 +1115,32 @@ ownership and AI suites, including matching and nonmatching
 races and an absent dialogue target. Runtime binary SHA-256
 prefix 15a9b20365c4. The installed statue and both
 voice paths still need gameplay confirmation.
+
+## Nocturnal
+
+### Overheard clue and cave entry
+
+On the independent level-ten diagnostic branch `b246` from
+`b244/Leyawiin`, travelled to shrine 026ac8's placed statue
+on foot and heard the five request lines. Stage 20 in
+`NocturnalRequest` 12151f4a0259. Returned to Leyawiin and
+asked Weebam-Na (0359bf) about the Eye. Response 026ac7
+advanced to 40 in `EyeDenied` eccd27598151.
+
+The thieves deferred their conversation while the player
+was visible, including while crouched at the door. Left
+the house and waited until Jone's Shadow was available
+again. Re-entered and cast the power, then held position in
+the entry hall. Bejeen and Weebam-Na started their
+conversation at 51. Stage 50 posted the journal clue and
+revealed the cave on the map. `HeardTidewater` ea0515caf48c
+records completed stages 20, 40, 50, 51 and reveal 1 on
+marker 04fae1. See `b246/nocturnalTip.png` and its process log.
+
+Walked south from Leyawiin's northeast gate, discovered
+Tidewater Cave and entered via 04fae2. `TidewaterCave`
+82662153a3f3 retains the journal and marker reveal 3.
+The reproducible routes and state checks are
+`tidewater-waypoints.json` and `nocturnal_state.py` under
+the evidence root. The direct discovery branch, earned
+level ten, Eye retrieval and reward still need evidence.

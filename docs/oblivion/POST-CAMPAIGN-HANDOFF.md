@@ -97,6 +97,10 @@ passed after Fort Nikel loot, training and skill books. Keep
 advances to level eight. [Malacath](DAEDRIC-SHRINES.md#malacath)
 player race queries are wired and focused engine tests passed.
 Need Troll Fat, shrine dialogue and the Bleak Mine course.
+[Nocturnal](DAEDRIC-SHRINES.md#overheard-clue-and-cave-entry)
+diagnostic passed the eavesdrop and entered Tidewater Cave.
+Keep `b246/HeardTidewater` and `b246/TidewaterCave`.
+Next recover the Eye, return it and verify the key on a fresh load.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
