@@ -84,8 +84,10 @@ matched after the last standard fight.
 `c014/Plaza` before travelling. [C2 first two
 parts](ORRERY.md#brotch-camp) persisted after eac2eca361.
 Keep `c018/Ridge` for the regression. [Camp Ales](ORRERY.md#camp-ales)
-stage 20 and three flags persisted. Continue from `c022/Ales`
-to Varus and Bodean. [Furnishing purchases](MERCHANT-UPGRADES.md)
+stage 20 and three flags persisted. [Varus](ORRERY.md#varus-camp) passed
+after 971aab1c34. Keep `c023/Bend` for MS94.
+[Bodean](ORRERY.md#bodean-camp) passed. All five parts at
+stage 30. Next Bothiel from `c029/Five`. [Furnishing purchases](MERCHANT-UPGRADES.md)
 now have stock and receipt support in e9121c0bfb and
 981bed2fdf.
 

@@ -125,3 +125,58 @@ distinct items and flags. New owner 49 hex runs 11e63f.
 All three carriers dead. 0175e1, 0175f3, 0175f9 discovered.
 0175e3 and 0175f5 visible. Eight hours of waiting restored
 full health. Next west to Varus, then south to Bodean.
+
+## Varus Camp
+
+C2 from c022/Ales. Walked west. c023/Road 915f65010176,
+Bend 8342f264b709, Varus d3d254c5d27a, Tube cb75e12a8fb0.
+All six manual saves matched live. Stage 20 with four
+flags in `c027/trial.log`. Keep as a regression case.
+GameMode 05a018 failed on the way in at 10:55:02 with
+OBSV999. The second PlaceAtMe call from 097c88 had
+published dynamic actor 4b (hex) but left inventory
+initialization pending. The script tried again. Nine
+actors instead of eight. Separate OnLoad failure on
+05a016 for ForceCloseOblivionGate remains D6. This
+post-crisis encounter itself is suspect. In c026,
+097ca8 moved to 100 then 90 at 11:03:15, then 55
+at 11:04:19. Captain 05466e and gate 05403e share
+enable parent 097c88. Direct Disable on the captain
+does not override that link. See `dlc/gate.log` and
+`dlc/visitor.log`. The placement fix covers publication
+once the script runs, leaving eligibility open.
+
+971aab1c34 appends to the live reference list and looks
+up the published actor again after lazy construction.
+Binary search on the unsorted tail could miss an actor.
+`placed-reference-01/engine.log` passed 49 tests.
+Runtime 4454cb23c834. c026 from Bend on the same route,
+Varus 8198f8078f70. Eight successful placements without
+a pending one. Compare `spawns.log` in c023, c026, c029.
+
+Approached south of the tents. Five Flare hits, one miss
+and eight melee hits. Killed 129c43 at 11:06:23, took
+11bee6 (`pockets5.png`, `tube.png`). Both manual saves
+matched live. Tube d17cca5ea817 to fresh c029/Retained
+f51ca18f156f. Stage 20. Four flags and items, four dead
+carriers, 0175e3 discovered. Owner 52 hex runs 11e643.
+Compare `part4.log` in c026 and c029. Next south for
+the Cylinder.
+
+## Bodean Camp
+
+C2 c029. Left Varus via the south side. Used the slope
+south of the rocks after two waypoint timeouts near
+(-177500,21900). West 362b0c3a408b, South a93f86665f9a,
+Crest 1ceebbd28654. Five Flare hits, one miss and nine
+melee hits. Killed 129c42 at 11:17:24 with 84 health
+remaining. Took the Cylinder 11bee7. See `pockets4.png`,
+`cylinder.png` and `stage30.png`. Stage 30 at 11:17:45.
+All five manual saves matched live.
+
+Five a146b1641733 to fresh c031/Set 34a841bb4d8a.
+`five.log` in each. Owner 53 hex runs 11e642.
+Five cargo items, five flags, five dead carriers, five
+discovered markers, letter and note. Still 1,271 gold
+and original doors. Recovery passed. Continue at the
+Arch-Mage's Lobby for payment and the repair.
