@@ -953,3 +953,21 @@ Rejoined d7193b138486 show the Fan following again.
 See `b238/replay.log`. Focused gate `arena-fan-ai-01`
 passed 64 engine tests. B4 follow, wait and resume
 verified. The separate dismissal branch stays open.
+
+### Two Trolls contact
+
+At earned level seven after the weekly reset, Ysabel offered the
+two-Troll bout (02c340). Both moved into the pit (02c342 and
+03d7a7). Before the fix, four Flare hits registered and melee
+registered in neither direction. Both Trolls stayed alive in the
+two post-combat diagnostic saves. Use `b252/TwoTrollPit`
+c2577cadc096, before opening the gate, for a clean replay.
+
+The authored Troll ability 02b545 combines weakness to fire and
+continuous health restoration. The latter now runs through the
+resident health update while the weakness stays in its existing
+passive actor-value slot. This admits ordinary creature melee
+with both effects present and also applies to the medium
+Tidewater Troll. The `arena-troll-regeneration-01` gate passed
+138 cases, including the paired-effect regression. Runtime SHA-256
+prefix 3e41da2eb51f. A fresh bout remains to be played.

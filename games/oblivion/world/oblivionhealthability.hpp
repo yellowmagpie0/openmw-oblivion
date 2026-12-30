@@ -28,6 +28,7 @@ namespace MWWorld
     };
 
     std::optional<OblivionHealthAbility> resolveOblivionHealthAbility(const ESM4::Spell& spell);
+    float oblivionInnateHealthRestoreRate(const ESM4::Spell& spell);
     std::span<const ESM::FormId> oblivionActorBaseSpells(const ESMStore& store, const ESM::FormKey& base);
     std::optional<ESM::FormKey> resolveOblivionWaterHealingScript(const ESMStore& store, const ESM4::Spell& spell);
 

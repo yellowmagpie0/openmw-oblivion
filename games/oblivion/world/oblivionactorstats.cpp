@@ -42,6 +42,23 @@
 
 namespace MWWorld
 {
+    static bool isInnateHealthRestore(const ESM4::SpellEffect& effect)
+    {
+        return effect.mId == ESM::fourCC("REHE") && effect.mActorValue == ESM4::AV::Health
+            && effect.mRange == ESM4::SpellEffect::Self && !effect.mArea && effect.mDuration <= 1 && !effect.mScriptEffect;
+    }
+
+    float oblivionInnateHealthRestoreRate(const ESM4::Spell& spell)
+    {
+        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability)
+            return 0.f;
+        float rate = 0.f;
+        for (const auto& effect : spell.mEffects)
+            if (isInnateHealthRestore(effect))
+                rate += effect.mMagnitude;
+        return rate;
+    }
+
     std::optional<OblivionHealthAbility> resolveOblivionHealthAbility(const ESM4::Spell& spell)
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.empty())
@@ -59,12 +76,9 @@ namespace MWWorld
             }
             if (effect.mActorValue != ESM4::AV::Health || effect.mRange || effect.mArea || effect.mScriptEffect)
                 return std::nullopt;
-            // Grummite regeneration is an ongoing Ability4 even though its Restore Health EFIT has duration 1.
-            if (effect.mDuration && (effect.mId != ESM::fourCC("REHE") || effect.mDuration != 1))
-                return std::nullopt;
-            if (effect.mId == ESM::fourCC("REHE"))
+            if (isInnateHealthRestore(effect))
                 ability.mRestorePerSecond += effect.mMagnitude;
-            else if (effect.mId == ESM::fourCC("FOHE"))
+            else if (effect.mId == ESM::fourCC("FOHE") && !effect.mDuration)
                 ability.mFortify += effect.mMagnitude;
             else
                 return std::nullopt;
@@ -652,6 +666,9 @@ namespace MWWorld
                 const auto& effect = spell->mEffects[index];
                 if (source == PassiveAbilitySource::Creature && isInnateWaterWalking(effect))
                     continue; // The physics movement query owns this innate effect.
+                if (source == PassiveAbilitySource::Creature && ability.mSpellType == ESM4::SpellData::Ability
+                    && isInnateHealthRestore(effect))
+                    continue; // The resident Health update runs restoration alongside the other passive effects.
                 if (effect.mId == ESM::fourCC("SUDG") && Oblivion::isVampirismAbility(*spell))
                     continue; // Sunlight exposure varies with time and location.
                 if (health && health->mHasParalysisResistance && effect.mId == ESM::fourCC("REHE"))

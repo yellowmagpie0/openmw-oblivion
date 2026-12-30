@@ -289,14 +289,21 @@ namespace MWWorld
                     for (const auto id : oblivionActorBaseSpells(gameWorld.mStore, state->mBase))
                     {
                         const auto* spell = spells.search(id);
-                        const auto health = spell ? resolveOblivionHealthAbility(*spell) : std::nullopt;
-                        if (!health || health->mFortify != 0.f)
+                        if (!spell)
                             continue;
                         if (reference && (reference->mCustomState.contains(oblivionRemovedSpellKey(spell->mFormKey))
                                 || reference->mCustomState.contains(
                                     std::string(OblivionHealthAbilityPrefix) + spell->mFormKey.serialize())))
                             continue;
-                        restore += health->mRestorePerSecond;
+                        if (const auto health = resolveOblivionHealthAbility(*spell))
+                        {
+                            if (health->mFortify == 0.f)
+                                restore += health->mRestorePerSecond;
+                        }
+                        else if (actor.getType() == ESM::REC_CREA4 && state->mPassiveAbilities
+                            && std::ranges::any_of(*state->mPassiveAbilities,
+                                [&](const auto& ability) { return ability.mSpell == spell->mFormKey; }))
+                            restore += oblivionInnateHealthRestoreRate(*spell);
                     }
                     const double change = (restore - harm) * duration;
                     if (change > 0 && deficit > 0)

@@ -3756,6 +3756,47 @@ namespace
         EXPECT_FALSE(service.findActorValues(reference.mFormKey)->mLeveledContactSpells);
     }
 
+    TEST_F(OblivionActorStatsTest, CreaturePassiveWeaknessCanCoexistWithInnateRestoration)
+    {
+        sharedStats();
+        const auto key = [](unsigned id) { return ESM::FormKey::content("actors.esm", id); };
+        ESM4::EffectSetting weakness{};
+        weakness.mId = {0xa30, 3};
+        weakness.mEffectCode = ESM::fourCC("WKFI");
+        weakness.mData = ESM4::EffectSettingData{};
+        weakness.mData->mSchool = 2;
+        weakness.preparePassiveValueModifierDefinition();
+        mStore.getWritable<ESM4::EffectSetting>().insertStatic(weakness, key(0xa30));
+
+        ESM4::Spell ability{};
+        ability.mId = {0xa31, 3};
+        ability.mFormKey = key(0xa31);
+        ability.mData.emplace().mType = ESM4::SpellData::Ability;
+        ability.mEffects = {{*weakness.mEffectCode, 50, 0, 0, 0, ESM4::AV::ResistFire, {}},
+            {ESM::fourCC("REHE"), 2, 0, 0, 0, ESM4::AV::Health, {}}};
+        mStore.getWritable<ESM4::Spell>().insertStatic(ability, ability.mFormKey);
+        ESM4::Creature creature{};
+        creature.mId = {0x800, 3};
+        creature.mFormKey = mActorKey;
+        creature.mSpell = {ability.mId};
+        mStore.getWritable<ESM4::Creature>().insertStatic(creature, mActorKey);
+
+        EXPECT_FLOAT_EQ(MWWorld::oblivionInnateHealthRestoreRate(ability), 2.f);
+        EXPECT_FALSE(MWWorld::resolveOblivionHealthAbility(ability));
+        const auto passives = MWWorld::resolveOblivionCreaturePassiveAbilityInputs(mStore, mActorKey);
+        ASSERT_TRUE(passives);
+        ASSERT_EQ(passives->size(), 1u);
+        ASSERT_EQ(passives->front().mEffects.size(), 1u);
+        EXPECT_EQ(passives->front().mEffects.front().mValues.mActorValue, ESM4::AV::ResistFire);
+        EXPECT_EQ(passives->front().mEffects.front().mEffectIndex, 0u);
+        EXPECT_TRUE(MWWorld::resolveOblivionCreatureContactSpellSources(mStore, mActorKey));
+
+        ability.mEffects.back().mRange = ESM4::SpellEffect::Touch;
+        mStore.getWritable<ESM4::Spell>().insertStatic(ability, ability.mFormKey);
+        EXPECT_FLOAT_EQ(MWWorld::oblivionInnateHealthRestoreRate(ability), 0.f);
+        EXPECT_FALSE(MWWorld::resolveOblivionCreatureContactSpellSources(mStore, mActorKey));
+    }
+
     TEST_F(OblivionActorStatsTest, authoredZeroHealthCreatureStartsDeadWithoutKillEventsAndRestoresLife)
     {
         sharedStats();
