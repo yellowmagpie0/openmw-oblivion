@@ -1035,3 +1035,19 @@ went to 0b123c. The snapshot recorded both effect
 families and the script timer. See b247/process.log,
 starkSuccess.png and inventoryHidden.png. Return, recovery
 and the alternative outcome remain open.
+
+b248 reproduced a cold-load failure from Disrobed. The
+validator still required a single-effect spell and reported
+that the timed script effect no longer matched its source.
+It now checks the leading script through the same spell
+delivery resolver while keeping recipient, caster, script,
+local layout and remaining-duration checks.
+
+On 9a32f67485f5, b249 loaded the exact same source.
+HiddenCold 125fbda69174 kept stage 30, all ten timed
+owners, the 48 chest stacks, zero carried gold and both
+hidden quest stacks. See b248/process.log, b249/process.log,
+b249/hiddenColdMenu.png and dinner_state.py.
+sanguine-reload-01 passed 79 tests. The two doorway
+attempts ended in defeat by guard 01c165. Keep the
+pre-cast save to test a nearer exit position.

@@ -7537,7 +7537,7 @@ namespace MWWorld
                     effect = resolveOblivionXeddefenEmbraceScript(*spell);
                 if (!effect && spell && actor && timed->mCaster == state.mPlayer.mReference
                     && (supportsStartEffect(script) || supportsStartFinishEffect(script))
-                    && spell->mEffects.size() == 1 && spell->mEffects.front().mId == ESM::fourCC("SEFF")
+                    && !spell->mEffects.empty() && spell->mEffects.front().mId == ESM::fourCC("SEFF")
                     && spell->mEffects.front().mScriptEffect && resolveAltarDelivery(mStore, timed->mSource, true))
                     effect = &spell->mEffects.front();
                 if (!effect && saved.mContext == state.mPlayer.mReference && timed->mCaster.isNull())
