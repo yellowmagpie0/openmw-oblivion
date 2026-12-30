@@ -86,8 +86,11 @@ separate level-eight diagnostic reached stage 30 with
 [Stark Reality](DAEDRIC-SHRINES.md#stark-reality) after
 adding mixed spell delivery and scripted inventory
 visibility. Keep b244/BeforeCast and b247/Disrobed.
-Resume with a cold check of Disrobed and the actual
-return and equipment recovery.
+Cold b249/HiddenCold passed after the save validator
+accepted mixed spells. The [hall-side cast and escape](DAEDRIC-SHRINES.md#sanguine-escape-and-recovery)
+passed through 100, the Rose and all gear. Keep
+b250/HallAim, b250/Recovered and b251/RecoveredCold.
+Earned threshold, arrest and 105 remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

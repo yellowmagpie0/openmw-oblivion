@@ -1051,3 +1051,28 @@ b249/hiddenColdMenu.png and dinner_state.py.
 sanguine-reload-01 passed 79 tests. The two doorway
 attempts ended in defeat by guard 01c165. Keep the
 pre-cast save to test a nearer exit position.
+
+### Sanguine escape and recovery
+
+b250 returned to BeforeCast, stepped out of the open
+dinner doorway and faced back toward the table. HallAim
+13c74816655e. One cast reached stage 30. The guard landed
+hits before the player reached the main hall. Followed
+the hall to 024f74 and left with 162 health in Escape
+80dfbd1535a4. This route uses the guard's existing admission
+and the open door. Keep it for the earned replay.
+
+Fast travelled to the shrine, activated the statue,
+listened to both lines and reached 100. Rose 381a56517320
+contains one 0228ef. The quest removed 01c12c. Opening the
+shrine chest 01c13a restored quest-item visibility, then
+Take All returned the gear. Recovered 064532ac0d3a and
+fresh b251 RecoveredCold a6cf424fd00a show stage 100,
+an empty chest, 175 gold, all pre-cast item counts and
+condition and charge values, and one new Rose. Artifact
+count is five. See returned_sanguine.py, b250/roseEarned.png,
+b251/restoredInventory.png and both process logs.
+
+The level override remains isolated to diagnostics.
+No arrest or stage-105 outcome was observed. The staff's
+summon belongs to E3.
