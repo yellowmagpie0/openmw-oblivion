@@ -22,6 +22,7 @@
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include <games/oblivion/mechanics/oblivionarrowrecovery.hpp>
 #include <games/oblivion/rules/combatsettings.hpp>
+#include <games/oblivion/rules/friendhit.hpp>
 #include <components/esm4/loadgmst.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
 #include <games/oblivion/scripts/oblivionscriptmanager.hpp>
@@ -59,6 +60,43 @@ namespace MWWorld
 {
     namespace
     {
+        bool toleratesCrossfire(World& world, const ESM::FormKey& victim, const ESM::FormKey& shooter)
+        {
+            // Admit only combatants attacking the same opponent. A shooter
+            // deliberately engaging the victim is never firing a stray arrow.
+            const auto opponent = Game::getCombatTarget(world, shooter);
+            if (!opponent || opponent->isNull() || opponent != Game::getCombatTarget(world, victim)
+                || Game::isCombatTarget(world, shooter, victim).value_or(false))
+                return false;
+
+            const auto factions = Game::getReferenceFactions(world, shooter);
+            const ESM::FormKeyResolver resolver(world.getContentFiles());
+            for (const auto& member : Game::getReferenceFactions(world, victim))
+            {
+                if (member.rank < 0 || !std::ranges::any_of(factions, [&](const auto& other) {
+                        return other.rank >= 0 && other.faction == member.faction;
+                    }))
+                    continue;
+                const auto faction = resolver.toFormKey(ESM::FormId::fromUint32(member.faction));
+                if (Game::getFactionReaction(world, faction, faction).value_or(0) <= 0)
+                    continue;
+                if (Game::getIgnoreFriendlyHits(world, victim).value_or(false))
+                    return true;
+
+                // Notification follows hit scripts. The controller-backed
+                // ally threshold uses the new count in the timed victim list.
+                auto& entries = activeSnapshot(world)->mFriendHitCounters[victim];
+                ESM4::FriendHitCounters counters(true, entries);
+                counters.increment(shooter);
+                entries.assign(counters.entries().begin(), counters.entries().end());
+                const auto count = counters.count(shooter);
+                Log(Debug::Info) << "M15 friendly arrow hit: victim=" << victim.serialize()
+                    << " shooter=" << shooter.serialize() << " count=" << count;
+                return count <= 5;
+            }
+            return false;
+        }
+
         ESM::FormKey bowSource(const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming = nullptr)
         {
             if (key.isContent())
@@ -478,7 +516,8 @@ namespace MWWorld
             if (life && life->mPhase == ESM4::ActorLifePhase::Alive
                 && target.getRefData().isEnabled() && target.getCellRef().getCount() > 0
                 && MWMechanics::combatService(gameWorld)->getNonPlayerIntegerValue(target, ESM4::AV::Confidence) > 0
-                && !MWWorld::Game::isCombatTarget(gameWorld, key, casterKey).value_or(false))
+                && !MWWorld::Game::isCombatTarget(gameWorld, key, casterKey).value_or(false)
+                && (notification.mCaster == player || !toleratesCrossfire(gameWorld, key, casterKey)))
             {
                 const bool idle = notification.mCaster == player && target.getType() == ESM::REC_NPC_4
                     && !MWWorld::Game::hasCombatController(gameWorld, key).value_or(false)
