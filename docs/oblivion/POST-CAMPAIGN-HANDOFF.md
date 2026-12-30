@@ -58,4 +58,14 @@ recovered. Keep `b231/Vault` before the six Daedra,
 at 30. [Skull](DAEDRIC-SHRINES.md#skull-of-corruption)
 passed. Keep `b232/Return` before the exchange and
 `b233/Earned` after 100. Staff use belongs to E3.
-Higher levels and Mora's remaining prerequisites stay open.
+
+**B6 [below threshold](DAEDRIC-SHRINES.md#mora-eligibility).**
+Four of 14, MQ08 100, no invitation through sleep and
+fresh load. Both failure branches left the count at one.
+[B review](DAEDRIC-SHRINES.md#b-review) and regression
+gates recorded. Ten higher-level shrines and positive
+Mora path open. Resume at Sanguine, level eight.
+
+**C1 Horse Armor** from `b234/Rested`. Start with the
+isolated notice and stable service before checking the
+combined load.

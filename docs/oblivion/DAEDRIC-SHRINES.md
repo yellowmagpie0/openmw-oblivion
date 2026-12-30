@@ -810,3 +810,67 @@ at 08:43:07, then walked away. Fourth 3bf5aac46928,
 no duplicate. Four of 15 shrine quests with outcomes.
 E3 owns actual staff use including clone creation and
 cleanup, see 073a2d in the command sites inventory.
+
+### Mora eligibility
+
+B6, below the threshold. The installed quest 0146af,
+script 01ef79, checks **questcount == 14** and MQ08
+at least 10 in GameMode. MenuMode also requires sleep,
+no earlier invitation, stage zero and no competing
+Brotherhood visit. Dark01Knife is already 10. The
+statue 01ef7b tests the same questsdone variable.
+
+`va/gate.py` against the checked snapshots, `va/counts`
+and `va/sleep`. MQ08 at 100 throughout. Slot 12 after
+Azura was one (b189/Fifth), stayed one after either
+Namira failure in b194 and b198. Two in b196/Worn,
+three in b208/Earned and b231/Orb, four from b232/Skull.
+Local 0 (questsdone) and 14 (initiate) zero throughout.
+
+From b233/Fourth travelled to the Imperial City Arena.
+Plaza 62dd6cc5e3d3 before the Adoring Fan 0aed41 approached (08:44:21,
+0aed44). Declined the follower offer (0aed45), then
+entered the Bloodworks normally. The driver timed out
+during conversation. No door failure. Keep Plaza for
+the alternate D3 branch. Before ed648f37e30f, used
+bedroll 132a91. Slept one hour (08:46:15), 168 health,
+no summons. Slept 6a6ce9299683, still four and stage zero.
+Fresh b234/Rested d16ad51c9ccd confirmed four,
+questsdone 0, initiate 0, no invitation. See
+`va/reloaded`. On load the engine warned of dropping
+Generated cells 14e, 14f, 150. Related warnings in
+b177, b178 and b189. H1 should check for meaningful
+world divergence. No loss seen in the tracked fields.
+
+### B review
+
+Arena progression, title, betting, weekly match and reset
+have linked outcomes. Keep the untrained alternative, fan
+acceptance, disqualification and light equipment branches
+open. See [Arena](ARENA-PLAYTHROUGH.md) and
+[Gray Prince](GRAY-PRINCE-PLAYTHROUGH.md). Four of 15
+shrines have a completion, two additional Namira failures.
+Ten higher-level entries remain unplayed (see
+[eligibility](#eligibility)). At level five this character
+has six major skill advances toward level six. No eligible
+level-eight character found.
+The next direct threshold after five is eight (Sanguine).
+At b213/Bridge, a header check of the build tree and this
+course found 6,047 files with Oblivion.esm and PLLE, with
+level five the maximum. Another 544 in the retained
+campaigns were at most level two. File counts include
+copies. See `va/levels.py`, `va/levels` and
+`va/campaign-levels`. No basis to assume a level-eight
+seed or start an unrelated questline.
+Revisit Sanguine at eight. Recheck Mora at 14 counted
+successes, including the invitation after sleep, statue
+access, collection and book choices. No positive Mora
+or complete M22/M23 claim. Preserve the Star surrender
+in the main quest chain separately from E3 artifact use.
+
+All five b233 saves and b234/Rested matched their live
+captures. `shrines-integration-01` at 99a68d08cf passed,
+runtime 2c079a190025. Components 3,588, engine 2,645
+with installed data, ESM4 ASan/UBSan 1,233, Python
+1,213. See `verification.json` for flags and provenance.
+Next independent course is C1 Horse Armor.
