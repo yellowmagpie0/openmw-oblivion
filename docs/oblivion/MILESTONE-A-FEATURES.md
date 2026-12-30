@@ -647,6 +647,28 @@ counts then stay unknown.
   winning MessageBox calls through argument count alone (maximum ten
   arguments including the message). Other engine prompts remain open.
 
+### Menu review
+
+`a5-11` rechecked the two inventories, process and action logs and
+62 distinct PC source hashes across sizes, including 45 where the
+original is now available only in a reduced pair. `comparisons.tsv`
+includes the actual source and new target hashes. `captures.tsv` lists
+819 distinct route/capture names underlying 4,849 screenshots. 797
+have six visits each and 21 have just the three add-on visits (13 in
+tomes/missing and eight in the workshop, spell-shop and crime routes).
+The remaining label `potion-limit/allowed` occurs four times. The
+[driver](../../scripts/oblivion_ui_regression.py) intentionally checks
+four single-effect drinks on standard and different mixtures on the
+other two canvases.
+
+73 labels map to the 74-state sample. Loading uses separate slides.
+The other 746 labels include intermediate frames and different values
+on shared layouts. They are searchable evidence, without an inferred
+one-to-one mapping to distinct states. Leave G7 open on the wheel,
+unpaired and unindexed views. The [two earlier failed escapes](M19-UI-COMPLETION-PLAN.md#explicitly-deferred)
+belong to E1, segment 16 for airborne rejection and segment 11 for the
+zombie leaving melee range. The third pass does not settle either.
+
 ## Media paths
 
 ```sh

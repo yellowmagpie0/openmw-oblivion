@@ -57,6 +57,28 @@ def action_counts(visit, path):
     return actions, captures
 
 
+def capture_inventory(root, inputs):
+    """Keep all driver labels, without equating a screenshot with a verified layout or a distinct state."""
+    groups = defaultdict(dict)
+    for path, devices in inputs.items():
+        content, size, route, filename = path.relative_to(root).parts
+        groups[route + '/' + Path(filename).stem][content, size] = devices
+    for name, profiles in sorted(groups.items()):
+        yield dict(capture=name, visits=len(profiles),
+                   base=' '.join(size for size in SIZES if ('replay1705', size) in profiles) or '-',
+                   addons=' '.join(size for size in SIZES if ('dlc1705', size) in profiles) or '-',
+                   preceding_inputs=' '.join(sorted(set(profiles.values()))), next='G7')
+
+
+def visual_reference(root, entry):
+    source = entry.get('retained_reference') or entry['reference']
+    if not source:
+        return 'none', '-', '-'
+    if not (root / source).is_file():
+        raise ValueError(f'missing PC reference {source}')
+    return 'retained' if entry.get('retained_reference') else 'original', source, compat.sha256(root / source)
+
+
 def review_archive(root, plugins, master, layouts):
     visits, logs, views, receipts, metadata = [], [], [], defaultdict(Counter), {}
     inputs = {}
@@ -66,7 +88,9 @@ def review_archive(root, plugins, master, layouts):
         audit = json.loads((root / f'{name}-audit.json').read_text())
         expected = {k.casefold(): 'sha256:' + v for k, v in plugins.items()
                     if name == 'dlc1705' or k == 'Oblivion.esm'}
+        addons = sorted(plugins.keys() - {'Oblivion.esm'}) if name == 'dlc1705' else []
         if (not summary['passed'] or summary['executable'] != PC68 or summary['content'] != expected
+                or summary['master'] != plugins['Oblivion.esm'] or sorted(summary['plugins']) != addons
                 or not audit['passed'] or audit['master_sha256'] != master or set(audit['inventory']) != layouts):
             raise ValueError(f'{name}: profile, installed content or menu master differs from pc68')
         totals, coverage, seen = Counter(), defaultdict(set), set()
@@ -92,7 +116,8 @@ def review_archive(root, plugins, master, layouts):
                                keyboard=sum(counts[k] for k in ('key', 'key_down', 'key_up', 'type')),
                                mouse=sum(v for k, v in counts.items() if k.startswith('mouse_')),
                                controller=sum(v for k, v in counts.items() if k.startswith('gamepad_')),
-                               command=counts['command'], sha256=log['sha256'], next='G7'))
+                               command=counts['command'], sha256=log['sha256'],
+                               scenario_sha256=compat.sha256(folder / 'scenario.json'), next='G7'))
         routes = {route for _, route in seen}
         if (any(layouts - coverage[profile] for profile in SIZES) or len(seen) != len(routes) * len(SIZES)
                 or any(any(summary['runs'][p]['reload_difference'].values()) for p in SIZES)):
@@ -106,9 +131,10 @@ def review_archive(root, plugins, master, layouts):
             if not (root / entry['target']).is_file() or not (path / entry['image']).is_file():
                 raise ValueError(f'{profile}: missing indexed comparison file')
             example = entry['target'].split(f'/{profile}/', 1)[1].removesuffix('.png')
-            original = 'retained' if entry.get('retained_reference') else 'original' if entry['reference'] else 'none'
+            original, reference, fingerprint = visual_reference(root, entry)
             views.append(dict(profile=profile, layout=entry['layout'], state=example,
-                              original=original, image=entry['image'], next='G7'))
+                              original=original, source=reference, source_sha256=fingerprint,
+                              target_sha256=compat.sha256(root / entry['target']), image=entry['image'], next='G7'))
     attempts = {}
     for run in ('escape1705', 'escape1712', 'escape1713'):
         check = json.loads((root / run / 'verification.json').read_text())
@@ -117,7 +143,9 @@ def review_archive(root, plugins, master, layouts):
         attempts[run] = dict(passed=check['passed'], manifest=check['manifest'],
                              actions=[check[k]['actions'] for k in ('new', 'continue')] if check['passed'] else [])
     metadata.update(attempts=attempts, executable=PC68, visual=Counter(v['original'] for v in views))
-    return metadata, receipts, dict(visits=visits, receipts=logs, comparisons=views), inputs
+    captures = list(capture_inventory(root, inputs))
+    metadata['capture_multiplicity'] = Counter(c['visits'] for c in captures)
+    return metadata, receipts, dict(visits=visits, receipts=logs, comparisons=views, captures=captures), inputs
 
 
 def state_examples(layouts):
@@ -143,6 +171,9 @@ def run(data, bsatool, esmtool, uiwork, output):
     if uiwork:
         archive, receipts, tables, inputs = review_archive(uiwork, metadata['plugins'], metadata['master'], names)
         metadata['archive'] = archive
+        samples = {example for _, example in pairs}
+        for capture in tables['captures']:
+            capture['in_sample'] = capture['capture'] in samples
         for view in tables['comparisons']:
             pair = (view['layout'], view['state'])
             if pair not in pairs or view['profile'] in reviewed[pair]:

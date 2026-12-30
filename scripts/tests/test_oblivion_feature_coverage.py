@@ -333,6 +333,23 @@ class ActivationCoverage(unittest.TestCase):
 
 
 class MenuCoverage(unittest.TestCase):
+    def test_capture_labels_and_reduced_sources_remain_distinct(self):
+        from oblivion_menu_coverage import capture_inventory, visual_reference
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            rows = list(capture_inventory(root, {
+                root / 'replay1705/wide/new/menu.png': 'keyboard',
+                root / 'dlc1705/wide/new/menu.png': 'controller',
+                root / 'dlc1705/wide/continue/menu.png': 'keyboard'}))
+            self.assertEqual([r['visits'] for r in rows], [1, 2])
+            entry = dict(reference='absent.png', retained_reference='pair.jpg')
+            with self.assertRaisesRegex(ValueError, 'missing PC'):
+                visual_reference(root, entry)
+            (root / 'pair.jpg').write_bytes(b'fixture')
+            self.assertEqual(visual_reference(root, entry)[:2], ('retained', 'pair.jpg'))
+            self.assertEqual(visual_reference(root, dict(reference=None)), ('none', '-', '-'))
+
     def test_devices_only_since_previous_capture(self):
         from oblivion_menu_coverage import action_counts
         from pathlib import Path

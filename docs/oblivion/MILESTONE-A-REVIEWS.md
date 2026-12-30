@@ -347,3 +347,13 @@ Initial `a5-10` stock rows sampled before counting placements. Corrected
 the order and checked against all 18,488 container references. No
 unmatched stock types. 45 Python tests passed. Stop here. Next A5-11,
 reconcile UI states with the frozen pc68 evidence.
+
+### A5-11 · UI states
+
+Passed from `540b2a1e88`. `a5-11` matches A4-09's 51 layouts, 74 sample
+states and 2,244 receipts byte for byte. All 819 capture labels now
+enumerated. All 62 PC reference sources accounted for, including 45
+reduced pairs. Four missing and eight unindexed cases unchanged. No new
+matched-input acceptance. E1 owns both prior combat failures. G7, start
+with keyboard 1. 46 Python tests passed. Stop here. Next A5-12, reconcile
+media paths and playback evidence, then report Milestone A.
