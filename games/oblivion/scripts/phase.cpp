@@ -23,6 +23,7 @@
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadnpc.hpp>
+#include <components/esm4/loadmisc.hpp>
 #include <components/esm4/loaddoor.hpp>
 #include <components/esm4/loadspel.hpp>
 #include <games/oblivion/rules/referenceflags.hpp>
@@ -333,8 +334,17 @@ namespace MWWorld
             std::vector<ESM::FormKey> owners;
             for (const auto& item : player.getClass().getInventoryStore(player))
             {
-                if (const auto& owner = item.getCellRef().getNativeScriptOwner(); !owner.isNull())
+                const auto& ref = item.getCellRef();
+                if (const auto& owner = ref.getNativeScriptOwner(); !owner.isNull())
                     owners.push_back(owner);
+                else if (item.getType() == ESM::REC_MISC && ref.getCount() == 1)
+                {
+                    // Loot and older saves can supply a singleton with no OnAdd or
+                    // OnDrop entry. Start its frame script without replaying pickup.
+                    const auto* base = mStore.get<ESM4::MiscItem>().search(ref.getRefId());
+                    if (base && !base->mScriptId.isZeroOrUnset() && hasMiscInventoryFrameEvent(mResolver.toFormKey(base->mId)))
+                        owners.push_back(ensureInventoryScriptOwner(item));
+                }
             }
             std::sort(owners.begin(), owners.end());
             for (const auto& owner : owners)

@@ -410,6 +410,7 @@ namespace MWWorld
         std::shared_ptr<const ObScript::Program> scriptFor(const ESM::FormKey& key);
         bool dispatchBaseEvent(const ESM::FormKey& base, std::string_view event,
             const ESM::FormKey& actionReference);
+        ESM::FormKey ensureInventoryScriptOwner(const Ptr& item);
         bool dispatchInventoryEvent(const Ptr& actor, const Ptr& item, std::string_view event, const Ptr& actionReference);
         Ptr ptrFor(const ESM::FormKey& key);
         ESM::FormKey keyFor(const Ptr& ptr) const;

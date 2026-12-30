@@ -1984,6 +1984,21 @@ namespace MWWorld
         return transferred.ptrOrEmpty();
     }
 
+    ESM::FormKey OblivionScriptManager::ensureInventoryScriptOwner(const Ptr& item)
+    {
+        auto key = item.getCellRef().getNativeScriptOwner();
+        if (key.isNull())
+        {
+            if (!mWorld.runtimeStorage()->mNextOblivionDynamicSerial
+                || mWorld.runtimeStorage()->mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
+                throw std::runtime_error("Native inventory script identity exhausted");
+            key = ESM::FormKey::dynamic("inventory-script", mWorld.runtimeStorage()->mNextOblivionDynamicSerial);
+            item.getCellRef().setNativeScriptOwner(key);
+            ++mWorld.runtimeStorage()->mNextOblivionDynamicSerial;
+        }
+        return key;
+    }
+
     bool OblivionScriptManager::dispatchInventoryEvent(const Ptr& actor, const Ptr& item,
         std::string_view event, const Ptr& actionReference)
     {
@@ -2005,16 +2020,7 @@ namespace MWWorld
                 return Misc::StringUtils::ciEqual(entry.mEvent, event)
                     || (event == "onequip" && Misc::StringUtils::ciEqual(entry.mEvent, "onunequip"));
             })) return false;
-        auto key = item.getCellRef().getNativeScriptOwner();
-        if (key.isNull())
-        {
-            if (!mWorld.runtimeStorage()->mNextOblivionDynamicSerial
-                || mWorld.runtimeStorage()->mNextOblivionDynamicSerial == std::numeric_limits<std::uint64_t>::max())
-                throw std::runtime_error("Native inventory script identity exhausted");
-            key = ESM::FormKey::dynamic("inventory-script", mWorld.runtimeStorage()->mNextOblivionDynamicSerial);
-            item.getCellRef().setNativeScriptOwner(key);
-            ++mWorld.runtimeStorage()->mNextOblivionDynamicSerial;
-        }
+        const auto key = ensureInventoryScriptOwner(item);
         if (event != "gamemode" && event != "menumode")
             Log(Debug::Info) << "M7 inventory " << event.substr(2)
                 << " event: item=" << base.serialize()
