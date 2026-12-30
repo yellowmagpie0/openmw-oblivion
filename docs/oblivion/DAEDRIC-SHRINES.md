@@ -215,3 +215,35 @@ absent and both displayed effects. See `b199/initial.review`,
 `check.log` and `ringcheck.png`. B5 now has all three Namira
 endings, up from one. Two of 15 shrines have a demonstrated
 reward. Next check the offerings for Sheogorath.
+
+## Sheogorath
+
+### Gathering the offerings
+
+From b196/Worn in b199 (`shroud-03`, normal difficulty,
+level 5). The opening checkpoint starts at `d58b75579b`.
+
+* Mystic Emporium. Waited eight hours outside. Calindil's
+  package unlocked the door. Bought one empty Lesser Soul
+  Gem 023d69 from 01d214, chest 038007. Gold 1645 → 1603.
+* Waterfront. Boarded the Bloated Float and went below deck
+  via 03531a. Took yarn 025205 from shelf 0365f0 with Space
+  at (-409,-25,-51). Lettuce on this deck was behind locked
+  storage door 0353d7. Left the storage room alone. No
+  overnight stay. See `b199/yarn.log`.
+* Applewatch. At (4433,150367,27027), Space on 05464a
+  harvested lettuce 033681. `b199/Offerings` at stage zero
+  has one of each (`sheo-stock.log`, `pickresult.png`).
+
+Travelled to Five Riders Stables, then north on foot via
+Undertow Cavern. On the diagonal up to (75008,-113920,2064),
+the driver timed out after 21 seconds. Arrived two seconds later
+(`b199/process.log`, course 144). H7 can compare the slowdown
+from the long run against the fresh approach. All four named
+saves matched live snapshots, including Hillside 04eadab2be66.
+Quit and continued from Hillside in b200. `Village` at
+(72263,-112735,2186) has Border Watch marker 01779f discovered
+(3), all three offerings intact, five sheep enabled, no rats or
+dogs active, zero recorded quest deaths (`sheo-village.log`).
+B5 review — all three prerequisites acquired and persisted.
+Still stage zero. Next reach the shrine and try the offering.
