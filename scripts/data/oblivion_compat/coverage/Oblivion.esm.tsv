@@ -147,7 +147,7 @@ content:oblivion.esm:027f8e	FGC06Courier	playable	Arm and escort three fighters	
 content:oblivion.esm:027f96	Crime	helper	Arrest and trespass script and 58 INFO, no stages	unknown			Surrender, fine, jail and resist	F3
 content:oblivion.esm:027fa7	TestToddQuest	internal	Explicit test adventure with dialogue and two journals	unknown			Check access before excluding	D7
 content:oblivion.esm:0281b1	TestQA	internal	QA dialogue record with no stages	unknown			Check debug conditions prevent normal access	D7
-content:oblivion.esm:028278	ArenaSpectator	helper	Spectator controller with stage 10 and no journal	progress	ARENA-PLAYTHROUGH.md#spectator-betting	Blue wager, loss, resurrection and gate reset	Payout and subsequent cycle	B4
+content:oblivion.esm:028278	ArenaSpectator	helper	Spectator controller with stage 10 and no journal	outcome	ARENA-PLAYTHROUGH.md#payout-and-a-second-match	Pre-title 25 wager paid 50, reload, 18 h wait, new 50 bet lost and both resets	After title and recurring champion challenges	B4
 content:oblivion.esm:028747	MS45FIN	helper	Post-Hackdirt pool with nine INFO	observed	HACKDIRT-HANDOFF.md#verified-course-and-current-checkpoint	Starts when Dar-Ma returns	Responses to alternate outcome	D1
 content:oblivion.esm:028a34	EmfridDEMO	internal	Emfrid demo script and dialogue with no stages	unknown			Check actual inn interaction before exclusion	D7
 content:oblivion.esm:028b8b	NQDHackdirt	helper	Hackdirt dialogue pool, 34 INFO no stages	unknown			Before and after rescue	D1

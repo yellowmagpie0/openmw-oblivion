@@ -578,3 +578,36 @@ ArenaSpectator 028278 ran. Helper 01e691 was stopped with
 no script instance at Duel. Keep its reachability open.
 Loss reset covered. A payout and another match after time
 passes still need verification.
+
+### Payout and a second match
+
+b165 restarted `b164/GallerySteps` (d5cafed35232), selected
+Yellow and 25 (02a99c and 02a99e). Seven gold remained in
+`Yellow25`. Yellow got the Luck bonus and won (`Outcome`,
+4b49639be2a3). Returned normally. Hundolin 02adde paid 50,
+both stage 10 results ran, 57 gold in `Settled` (56a891003dbb).
+All four saves passed disk/live. b166 reloaded Settled. Both
+fighters alive with 140 health, disabled, gates closed at 100.
+The gold, quest, time, actor and gate states matched on both
+restarts with distinct processes (`b165/sgcheck.log` and
+`b166/sgcheck.log`).
+
+Waited 18 hours to 10h the next day. The returning greeting
+02a999 skipped the first question. The input driver chose 50
+on Yellow (02a99c, 02a9a1) and timed out waiting for a 25
+deduction. Continued the actual match without another purchase.
+`NextDay` had 57 gold and the reset intact. `Again50` had
+seven gold, team and bet both 2, both fighters alive, enabled
+and undamaged. `Gallery2` had one new +5 for Yellow.
+
+Blue won (047c63). `Outcome2` preserved the reversed kill
+and both open gates at -100. Hundolin 02c4ea paid nothing,
+stage 10 ran both results again. `Settled2` confirmed seven
+gold, stopped quest, both alive at 140 health and disabled,
+both gates closed at lock 100. See `b166/sgcheck.log`.
+
+Six b166 disk/live checks passed including `Outcome2`
+(31ff41ca5b4b) and `Settled2` (6a3075118b3f). Both processes
+exited cleanly. Three observed matches, both winners and two
+stake amounts. This establishes a repeatable pre-title cycle.
+Post-title access and recurring champion fights remain open.
