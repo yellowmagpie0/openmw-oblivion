@@ -33,7 +33,8 @@ Three of 15 with outcomes. Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
-E3 owns reflection on contact. D6 owns the alternate sacrifice
+[Physical reflection](DAEDRIC-SHRINES.md#reflect-damage)
+passed. E3 owns spell reflection and lethal returns. D6 owns the alternate sacrifice
 to Martin. [Sheogorath](DAEDRIC-SHRINES.md#altar-and-missing-speech)
 passed through [Wabbajack](DAEDRIC-SHRINES.md#wabbajack).
 Keep `b202/Signs` before the theft, `b205/Storm` before
@@ -45,6 +46,8 @@ passed with Minor Soul Trap from Fort Nikel. Keep
 `b214/Offering` before casting, `b215/Black` after taking
 the gem. [Offering](DAEDRIC-SHRINES.md#vaerminas-request)
 and entry state persisted. Keep `b216/Shrine` before and
-`b217/Tower` after stage 20. Next recover the orb in
-Arkved's Tower and return it.
+`b217/Tower` after stage 20. [Tower](DAEDRIC-SHRINES.md#to-arkveds-tower)
+through `b220/Lost`. Keep `b218/Idle` for reflection.
+After three Lost Halls deaths try the Jone Stone from
+`b218/Outside`, then recover and return the orb.
 Higher levels and Mora's remaining prerequisites stay open.

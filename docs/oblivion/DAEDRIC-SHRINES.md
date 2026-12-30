@@ -192,9 +192,9 @@ to two. See `b196/ending.log`.
 Equipped through F2. Ring e6233c0542a3 → Worn f959c2eeb690
 (slot mask 64). F3 Active Effects showed Reflect Damage 12
 and Reflect Spell 10 (`reflections.png`). These are equipment
-effects. Saved raw AV 59 and 53 stayed zero. E3 needs a
-contact test. In particular, the REDG mapping exists but
-no ReflectDamage consumer was evident in TES4 melee.
+effects. Saved raw AV 59 and 53 stayed zero. Later
+[melee contact](#reflect-damage) checks the live modifier.
+Spell reflection on impact remains open for E3.
 
 ### Killing a priest
 
@@ -564,4 +564,69 @@ inventory](MILESTONE-A-FEATURES.md). Travel still worked.
 
 Fresh b218/Marker kept stage 20, the spent gem, both
 door states and both marker flags (`va-marker.log`).
-Next reach the tower and retrieve 01ec18. No reward yet.
+No reward at this stage.
+
+### To Arkved's Tower
+
+Marker 48dbe2a7c84d is the b218 fresh shrine save.
+Crossed west, went around by MuckValleyCavernExterior
+and up the hill. Outside d63590f907db recorded map flag
+3 for the tower. Entered 089827 on foot. Entry be73b2a7370f,
+Hunt 4d7ced1281df after four animated hall doors. No
+latch or scripted door override needed. Save comparisons
+passed. The two leveled opponents 08dc46 and 08dc47
+both drew Clannfear Runts 03e9cc at level five.
+
+F7 and G should check local water. In b218 from Marker,
+head toward (104751,65360) and west to (99515,66168).
+At 07:07:54.546 in `process.log`, the character reached
+(101653,65596,124) in cell (24,16). Observed Athletics
+usage 0, no swimming use 1 in this crossing, despite
+XCLW 550 (`va/lake` 005ec6, also 005ee5–6 and 005ec7).
+Confirm the visual surface and physical water separately.
+
+Idle 631de677cdbc was 85 units from 08dc46 with LOS
+but score 30 and detected false. A claymore hit provoked
+both and Bendu died. Replayed the last door from Hunt
+with OPENMW_OBLIVION_AI_EVENTS. In b219 the two Runts
+acquired him unaided on approach, awareness 1 and 22,
+light 4, both moving samples with LOS. The first attacked
+at 07:18:51, before Bendu cast Flare. Second death.
+See `b219/ai.jsonl`, `process.log`, `va/idle`.
+No basis to assume passive enemies or change detection.
+
+From Hunt, crouched through the last two doors. Neither Runt
+detected Bendu in b220. Void 4712a3747c2a. First attempt ran
+off the walkway after a high Z waypoint. The engine reset to
+the cell start (07:23:19.981). Corrected the leg in b220 and
+reached Lost 636987909889 at full health, 168. Running past
+08adc9 got him to Stairs f9c2829950e9, 142.5 health. 098be4
+animated but he died by that door to 098a41. Reloaded Stairs
+in b221, sneaking with an enemy already in pursuit, killed by
+098be0. Reloaded Lost in b222 and crouched before the bridge.
+08adc8 saw him in the light and killed him on the bridge.
+These are combat losses. No evidence of a locked quest door.
+Routes from stock path grids in `va/course.py`, `va/tower.json`,
+and the per-session input requests in `doNNN`.
+
+### Reflect Damage
+
+At b218/Idle, hit 08dc46 with the claymore. Before
+`98901178ac` that cost the Runt 3.92353 and its reply
+cost the player 12.75. Neither the creature's 20 points
+nor the ring's 12 did anything. Same save, same attacks
+in b223. The Runt took 3.13883 and returned 0.784707.
+Bendu took 11.22 and returned 1.53. The split uses
+resolved physical health damage after mitigation. Arrows,
+poison and enchantments are outside this path. This is
+a practical placement of the split, without an assertion
+of native armor ordering.
+
+`b223/Returned` d401aa6a3379 → fresh `b224/Again`
+82013de07e57. Both save comparisons passed. The two
+health debits 4.66883 and 12.00471 survived, no repeated
+strike on load, next contact 4705 also returned 1.53.
+See `va/ring.py`, identical `va/returned` and `va/again`,
+and both process logs. `redg-01` passed 96 engine tests
+including installed 07c300, runtime 0547874bbe23.
+E3 still needs a lethal return and Reflect Spell.
