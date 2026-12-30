@@ -405,9 +405,13 @@ namespace MWWorld
                     description << '\n';
                 description << line;
             }
-            if (effect.mScriptEffect)
+            if (const auto& script = effect.mScriptEffect)
             {
-                knownCost = false;
+                if (manualCost && spell.mEffects.size() == 1 && effect.mId == ESM::fourCC("SEFF")
+                    && script->mSchool && *script->mSchool < schoolSkills.size())
+                    manualSchool = *script->mSchool;
+                else
+                    knownCost = false;
                 continue;
             }
             const auto& data = *definition->mData;

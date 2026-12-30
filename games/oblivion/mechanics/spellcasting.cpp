@@ -1399,6 +1399,12 @@ namespace MWWorld
                 const auto target = ptr.getCellRef().getFormKey();
                 if (!combat.findActorValues(target))
                     continue;
+                if (origin == ESM4::MagicOrigin::Spell && effect.mId == ESM::fourCC("SEFF"))
+                {
+                    if (auto* scripts = scriptHost(world))
+                        scripts->dispatchTimedEffect(source, ESM::FormKey::dynamic("player", 1), effect, ptr);
+                    continue;
+                }
                 if (effect.mId == ESM::fourCC("CHRM"))
                 {
                     const float resistance = combat.getNonPlayerValue(ptr, ESM4::AV::ResistMagic);

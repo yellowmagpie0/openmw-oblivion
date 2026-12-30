@@ -6,6 +6,7 @@
 #include <games/oblivion/rules/inventorylimits.hpp>
 #include <components/esm4/actorvalueids.hpp>
 #include <games/oblivion/state/saveversion.hpp>
+#include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/pathgrids.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/merchantterms.hpp>
@@ -2549,14 +2550,26 @@ namespace MWWorld
             || target.getCellRef().getCount() <= 0 || !effect.mScriptEffect)
             return false;
         const auto& script = effect.mScriptEffect->mScript;
-        const bool start = supportsStartFinishEffect(script);
+        const bool paired = supportsStartFinishEffect(script);
+        const bool start = paired || supportsStartEffect(script);
         if (!start && !supportsFinishEffect(script))
             return false;
         const auto program = mScripts.at(script);
         const auto victim = keyFor(target);
         auto& instance = instanceFor(*program, victim);
-        if (instance.mTimedEffect && (start || instance.mTimedEffect->mSource != source))
-            return false;
+        if (instance.mTimedEffect)
+        {
+            if (paired || instance.mTimedEffect->mSource != source)
+                return false;
+            // Refresh an existing start-only effect without replaying its script.
+            if (start)
+            {
+                if (instance.mTimedEffect->mCaster != caster)
+                    return false;
+                instance.mTimedEffect->mRemainingSeconds = effect.mDuration;
+                return true;
+            }
+        }
         if (!instance.mTimedEffect)
             instance.mLocals = ObScript::VirtualMachine::makeLocals(*program);
         instance.mTimedEffect = ESM4::RuntimeTimedScriptEffect{ source, double(effect.mDuration), caster };
@@ -6033,6 +6046,26 @@ namespace MWWorld
         if (name == "isspelltarget")
         {
             const auto spell = keyFromValue(argument(0));
+            if (spell)
+            {
+                const auto recipient = ESM4::runtimeReferenceKey(objectKey());
+                if (const auto* source = mStore.search<ESM4::Spell>(*spell))
+                    for (const auto& effect : source->mEffects)
+                    {
+                        if (!effect.mScriptEffect)
+                            continue;
+                        const auto script = mScripts.find(effect.mScriptEffect->mScript);
+                        if (script == mScripts.end())
+                            continue;
+                        const auto instance = mInstances.find({ script->second->mUnit.serialize(), recipient });
+                        if (instance != mInstances.end() && instance->second.mTimedEffect)
+                        {
+                            const auto& timed = *instance->second.mTimedEffect;
+                            if (timed.mSource == *spell && timed.mRemainingSeconds > 0)
+                                return std::int64_t(1);
+                        }
+                    }
+            }
             if (spell && MWWorld::Game::isDemoralized(mWorld, ESM4::runtimeReferenceKey(objectKey())))
             {
                 const auto* state = MWWorld::Game::findSavedReference(mWorld, ESM4::runtimeReferenceKey(objectKey()));
@@ -7422,6 +7455,11 @@ namespace MWWorld
                     effect = resolveOblivionHerdirTorture(*spell);
                 if (spell && actor && !timed->mCaster.isNull() && supportsFinishEffect(script))
                     effect = resolveOblivionXeddefenEmbraceScript(*spell);
+                if (!effect && spell && actor && timed->mCaster == state.mPlayer.mReference
+                    && (supportsStartEffect(script) || supportsStartFinishEffect(script))
+                    && spell->mEffects.size() == 1 && spell->mEffects.front().mId == ESM::fourCC("SEFF")
+                    && spell->mEffects.front().mScriptEffect && resolveAltarDelivery(mStore, timed->mSource, true))
+                    effect = &spell->mEffects.front();
                 if (!effect && saved.mContext == state.mPlayer.mReference && timed->mCaster.isNull())
                     if (const auto* potion = mStore.search<ESM4::Potion>(timed->mSource);
                         potion && scriptedRestoration(*potion))

@@ -8,10 +8,12 @@
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/magicapplication.hpp>
 #include <games/oblivion/rules/magicsource.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <components/esm3/loadspel.hpp>
 #include <components/esm4/effectprofiles.hpp>
 #include <components/esm4/loadbook.hpp>
 #include <components/esm4/loadench.hpp>
+#include <components/esm4/loadscpt.hpp>
 
 #include <algorithm>
 
@@ -75,6 +77,25 @@ namespace MWWorld
 
     namespace
     {
+        // SCIT supplies both the school and the projectile art. Its visual
+        // does not apply the visual effect's own actor-value changes.
+        bool timedScriptTarget(const ESMStore& store, const ESM4::Spell& spell)
+        {
+            if (!(spell.mData->mFlags & 1) || spell.mEffects.size() != 1)
+                return false;
+            const auto& effect = spell.mEffects.front();
+            if (effect.mId != ESM::fourCC("SEFF") || effect.mRange != ESM4::SpellEffect::Target
+                || effect.mMagnitude || !effect.mDuration || !effect.mScriptEffect)
+                return false;
+            const auto& data = *effect.mScriptEffect;
+            if (data.mFlags != 0 || !data.mVisualEffect || !data.mSchool
+                || *data.mSchool > ESM4::EffectProfile::Restoration || !data.mScript.isContent())
+                return false;
+            const auto* script = store.search<ESM4::Script>(data.mScript);
+            return script && !(script->mFlags & ESM4::Rec_Deleted) && script->mScript.hasHeader
+                && script->mScript.scriptHeader.type == 0x100;
+        }
+
         std::vector<ESM4::SpellEffect> castEffects(
             const ESMStore& store, const ESM::FormKey& key, const ESMStore* incoming)
         {
@@ -94,7 +115,8 @@ namespace MWWorld
                     })
                     || (spell->mEffects.size() == 1 && (SpellRules::supportsCharmDelivery(store, spell->mEffects.front())
                         || SpellRules::supportsOpenDelivery(store, spell->mEffects.front())))
-                    || supportsPlayerBoundSpell(store, key) || SpellRules::resolvePlayerSummon(store, key)))
+                    || timedScriptTarget(store, *spell) || supportsPlayerBoundSpell(store, key)
+                    || SpellRules::resolvePlayerSummon(store, key)))
                 return spell->mEffects;
             return {};
         }
@@ -113,8 +135,10 @@ namespace MWWorld
         const auto& definitions = store.get<ESM4::EffectSetting>();
         for (const auto& effect : effects)
             if (requiresMagicProjectile(effect))
+            {
+                const auto visual = effect.mScriptEffect ? effect.mScriptEffect->mVisualEffect : effect.mId;
                 for (const auto& definition : definitions)
-                    if (definition.mEffectCode == effect.mId && !(definition.mFlags & ESM4::Rec_Deleted)
+                    if (definition.mEffectCode == visual && !(definition.mFlags & ESM4::Rec_Deleted)
                         && definitions.search(definition.mId) == &definition)
                         if (auto projectile = SpellRules::resolveUtilityProjectile(definition, effect, ESM4::AV::ResistMagic))
                         {
@@ -122,6 +146,7 @@ namespace MWWorld
                             projectile->mMagnitude = 1.f;
                             return projectile;
                         }
+            }
         return {};
     }
 
@@ -171,6 +196,17 @@ namespace MWWorld
         {
             const auto* spell = store.search<ESM4::Spell>(key);
             const auto description = describeOblivionPlayerSpell(world, *spell);
+            if (const auto& script = result.mEffects.front().mScriptEffect)
+            {
+                const auto* host = scriptHost(world);
+                if (!description.mCost || !script->mSchool || !host
+                    || (!host->supportsStartEffect(script->mScript) && !host->supportsStartFinishEffect(script->mScript)))
+                    return {};
+                result.mCost = *description.mCost;
+                result.mRank = spell->mData->mLevel;
+                result.mSkill = static_cast<std::uint8_t>(ESM4::AV::Alteration + *script->mSchool);
+                return delivery;
+            }
             const auto primary = std::ranges::find(definitions, result.mEffects.front().mId, &ESM4::MagicDesign::mCode);
             if (primary == definitions.end() || primary->mSchool > ESM4::EffectProfile::Restoration)
                 return {};

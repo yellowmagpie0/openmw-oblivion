@@ -104,6 +104,38 @@ namespace
         EXPECT_EQ(ESM4::strikeLight(effects), nullptr);
     }
 
+    TEST_P(InstalledOblivionMagic, TimedTargetScriptsUseTheirOwnSchoolAndProjectile)
+    {
+        for (const auto id : { 0x1CEA4u, 0x1C10Eu })
+        {
+            const auto key = ESM::FormKey::content("Oblivion.esm", id);
+            const auto* spell = store.search<ESM4::Spell>(key);
+            ASSERT_NE(spell, nullptr);
+            SCOPED_TRACE(spell->mEditorId);
+            const auto delivery = MWWorld::resolveAltarDelivery(store, key, true);
+            ASSERT_TRUE(delivery);
+            ASSERT_EQ(delivery->mEffects.size(), 1);
+            const auto& effect = delivery->mEffects.front();
+            ASSERT_TRUE(effect.mScriptEffect);
+            EXPECT_EQ(effect.mId, ESM::fourCC("SEFF"));
+            EXPECT_EQ(effect.mDuration, 120u);
+            EXPECT_EQ(effect.mArea, 1u);
+            EXPECT_EQ(delivery->mRange, ESM4::SpellEffect::Target);
+            const auto projectile = MWWorld::altarProjectile(store, key);
+            ASSERT_TRUE(projectile);
+            EXPECT_FALSE(projectile->mModel.empty());
+            EXPECT_GT(projectile->mProjectileSpeedFactor, 0.f);
+            const auto low = MWWorld::describeOblivionSpell(store, *spell, { 5, 5, 5, 5, 5, 5 }, 50);
+            const auto high = MWWorld::describeOblivionSpell(store, *spell, { 95, 5, 5, 5, 5, 5 }, 50);
+            ASSERT_TRUE(low.mCost);
+            ASSERT_TRUE(high.mCost);
+            EXPECT_GT(*low.mCost, *high.mCost);
+            EXPECT_GT(*high.mCost, 0.f);
+        }
+        // A mixed script and drain still needs both pieces implemented.
+        EXPECT_FALSE(MWWorld::resolveAltarDelivery(store, ESM::FormKey::content("Oblivion.esm", 0x1C12C), true));
+    }
+
     TEST_P(InstalledOblivionMagic, AllNamedOrdinarySpellsOfferedByMerchantsHaveDelivery)
     {
         std::set<ESM::FormId> offered;
