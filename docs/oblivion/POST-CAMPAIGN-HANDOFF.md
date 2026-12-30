@@ -21,8 +21,10 @@ load and one healing potion insufficient. Revisit 18ae70, 18ae6c,
 18ae6d with better equipment or training, then 18ae6f and 18ae6e.
 B3 [MS52](GRAY-PRINCE-PLAYTHROUGH.md#gray-princes-training) stage 100
 and training passed. Championship effects and alternative still depend
-on B2. Keep `b137/Blades` without MS52. Resume at `b155/Trained`
-under `/mnt/work/openmw/b-01b1e0a2d8` with +3 Athletics, Block and
-Blade. Re-equip at the Imperial City Market District for bout 16.
+on B2. Keep `b137/Blades` without MS52. B2-6d
+[scripted sales and buyback](ARENA-PLAYTHROUGH.md#bartering-scripted-inventory)
+passed. Resume at `b158/Funds` under `/mnt/work/openmw/b-01b1e0a2d8`
+with +3 Athletics, Block and Blade, 932 gold and repaired equipment.
+Buy healing at the Gilded Carafe for bout 16.
 See `b122/Booked14` for E1 humanoid casting and `b130/Quicksave`
 for stalled movement at the grate under F5.

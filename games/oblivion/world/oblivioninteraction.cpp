@@ -343,6 +343,21 @@ namespace MWWorld
         return MWWorld::Game::removeNativeInventoryItem(gameWorld, player, key, requested);
     }
 
+    static void dispatchPlayerInventoryAdd(World& world, const Ptr& player, const ESM::FormKey& owner)
+    {
+        // Observers may have replaced the inventory or removed the item.
+        // Locate the committed owner again and keep no iterator across script.
+        Ptr added;
+        for (const auto& item : player.getClass().getInventoryStore(player))
+            if (item.getCellRef().getNativeScriptOwner() == owner)
+            {
+                added = item;
+                break;
+            }
+        if (auto* scripts = MWWorld::scriptHost(world); scripts && !added.isEmpty())
+            scripts->dispatchInventoryAdd(player, added);
+    }
+
     int World::Game::addPlayerInventoryItem(World& gameWorld, ESM4::RuntimeInventoryItem item, bool dispatchAddEvent)
     {
         const auto canonical = [](const ESM::FormKey& key) {
@@ -422,17 +437,7 @@ namespace MWWorld
             activeSnapshot(gameWorld)->mPlayer.mInventory = MWWorld::Game::captureInventory(gameWorld, gameWorld.getPlayerPtr());
         if (dispatchAddEvent && item.mCount == 1 && !item.mScriptOwner.isNull() && MWWorld::scriptHost(gameWorld))
         {
-            // Notification may have replaced the inventory or removed the item.
-            // Locate the committed owner again; keep no iterator across script.
-            Ptr added;
-            auto& current = player.getClass().getInventoryStore(player);
-            for (auto it = current.begin(); it != current.end(); ++it)
-                if (it->getCellRef().getNativeScriptOwner() == item.mScriptOwner)
-                {
-                    added = *it;
-                    break;
-                }
-            try { if (!added.isEmpty()) MWWorld::scriptHost(gameWorld)->dispatchInventoryAdd(player, added); }
+            try { dispatchPlayerInventoryAdd(gameWorld, player, item.mScriptOwner); }
             catch (...) { if (!observerFailure) observerFailure = std::current_exception(); }
             if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player && activeSnapshot(gameWorld))
                 activeSnapshot(gameWorld)->mPlayer.mInventory = MWWorld::Game::captureInventory(gameWorld, gameWorld.getPlayerPtr());
@@ -1317,13 +1322,7 @@ namespace MWWorld
         }
         if (scriptTransfer && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
-            // Re-find the owner after inventory observers before firing OnAdd.
-            Ptr added;
-            auto& current = player.getClass().getInventoryStore(player);
-            for (auto it = current.begin(); it != current.end(); ++it)
-                if (it->getCellRef().getNativeScriptOwner() == item.mScriptOwner)
-                { added = *it; break; }
-            try { if (!added.isEmpty()) MWWorld::scriptHost(gameWorld)->dispatchInventoryAdd(player, added); }
+            try { dispatchPlayerInventoryAdd(gameWorld, player, item.mScriptOwner); }
             catch (...) { if (!failure) failure = std::current_exception(); }
         }
         if (failure) std::rethrow_exception(failure);
@@ -1407,21 +1406,33 @@ namespace MWWorld
         const auto* ammo = store.get<ESM4::Ammunition>().search(nativeId);
         const auto* apparatus = store.get<ESM4::Apparatus>().search(nativeId);
         const auto* light = store.get<ESM4::Light>().search(nativeId);
-        if ((!brewed && !ammo && !apparatus && !light && !potion && !misc && !ingredient && !weapon && !armor
-                && !clothing && !book && !soulGem)
-            || (ammo && !ammo->mScript.isZeroOrUnset()) || (apparatus && !apparatus->mScriptId.isZeroOrUnset())
+        if (!brewed && !ammo && !apparatus && !light && !potion && !misc && !ingredient && !weapon && !armor
+            && !clothing && !book && !soulGem)
+            return std::nullopt;
+        const bool scripted = (ammo && !ammo->mScript.isZeroOrUnset())
+            || (apparatus && !apparatus->mScriptId.isZeroOrUnset())
             || (light && !light->mScriptId.isZeroOrUnset())
             || (ingredient && !ingredient->mScriptId.isZeroOrUnset())
             || (potion && !potion->mScriptId.isZeroOrUnset()) || (weapon && !weapon->mScriptId.isZeroOrUnset())
             || (misc && !misc->mScriptId.isZeroOrUnset()) || (armor && !armor->mScriptId.isZeroOrUnset())
             || (clothing && !clothing->mScriptId.isZeroOrUnset())
-            || (book && !book->mScriptId.isZeroOrUnset()) || (soulGem && !soulGem->mScriptId.isZeroOrUnset()))
-            return std::nullopt;
+            || (book && !book->mScriptId.isZeroOrUnset()) || (soulGem && !soulGem->mScriptId.isZeroOrUnset());
         const ESM::FormKeyResolver resolver(gameWorld.getContentFiles());
         auto stack = OblivionInventory::captureStack(store, resolver, item);
         if (!stack || stack->mCount <= 0 || stack->mNegativeCount || (!buying && stack->mExtraScale)
-            || !item.getClass().getScript(item).empty() || !stack->mScriptOwner.isNull()
+            || !item.getClass().getScript(item).empty()
             || stack->mBoundSource || !stack->mWeaponPoison.isNull()) return std::nullopt;
+        if (!stack->mScriptOwner.isNull())
+        {
+            // Keep the same singleton identity and locals in the merchant
+            // chest. Never split, merge, or invent a script owner in barter.
+            const auto* scripts = MWWorld::scriptHost(gameWorld);
+            if (!scripted || stack->mCount != 1 || !stack->mBase.isContent() || !scripts
+                || !scripts->supportsInventoryTrade(stack->mBase))
+                return std::nullopt;
+        }
+        else if (scripted)
+            return std::nullopt;
         if (ownedSale && (stack->mOwner.isNull() || stack->mOwner == ESM::FormKey::dynamic("player", 1)
                 || stack->mOwner == MWWorld::OblivionRole::PlayerBase
                 || stack->mOwner == merchant.get<ESM4::Npc>()->mBase->mFormKey
@@ -1565,6 +1576,17 @@ namespace MWWorld
         }
         try { debit->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
         try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
+        if (!stack->mScriptOwner.isNull() && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
+        {
+            try
+            {
+                if (buying)
+                    dispatchPlayerInventoryAdd(gameWorld, player, stack->mScriptOwner);
+                if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player && activeSnapshot(gameWorld))
+                    activeSnapshot(gameWorld)->mPlayer.mInventory = captureInventory(gameWorld, player);
+            }
+            catch (...) { if (!failure) failure = std::current_exception(); }
+        }
         if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
             if (auto* windows = MWBase::Environment::get().getWindowManagerOrNull()) windows->inventoryUpdated(player);

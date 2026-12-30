@@ -124,6 +124,7 @@ namespace MWWorld
         bool hasPotionPickupScript(const ESM::FormKey& base) const;
         bool hasMiscInventoryFrameEvent(const ESM::FormKey& base) const;
         bool hasOnlyInventoryEvents(const ESM::FormKey& base) const;
+        bool supportsInventoryTrade(const ESM::FormKey& base) const;
         bool hasStatelessInventoryEvents(const ESM::FormKey& base) const;
         bool dispatchInventoryAdd(const Ptr& actor, const Ptr& item);
         bool canRetireConsumedInventoryOwner() const { return !mDepth && !mRetainedRuntime; }

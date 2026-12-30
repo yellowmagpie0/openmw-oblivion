@@ -7,6 +7,8 @@
 #include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/rules/crafting.hpp>
+#include <games/oblivion/rules/inventorymechanics.hpp>
+#include <apps/openmw/mwclass/ingredient.hpp>
 #include <apps/openmw/mwclass/potion.hpp>
 #include <apps/openmw/mwclass/weapon.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
@@ -1466,14 +1468,14 @@ namespace
 {
     // Lifecycle guards supplement the original-content UI course. They do not
     // establish original game semantics or normal-input acceptance.
-    std::string transferableIngredientRecords()
+    std::string transferableIngredientRecords(const std::string& event = "OnAdd player")
     {
         const std::array<std::uint32_t, 6> local{1, 0, 0, 0, 1, 0};
         return record(ESM4::REC_SCPT, 0xe01,
             sub(ESM::fourCC("EDID"), std::string("TransferScript\0", 15))
             + sub(ESM::fourCC("SLSD"), bytes(local))
             + sub(ESM::fourCC("SCVR"), std::string("found\0", 6))
-            + sub(ESM::fourCC("SCTX"), "scn TransferScript\nshort found\nbegin OnAdd player\nset found to 1\nend\n"))
+            + sub(ESM::fourCC("SCTX"), "scn TransferScript\nshort found\nbegin " + event + "\nset found to 1\nend\n"))
             + record(ESM4::REC_INGR, 0xe00, sub(ESM::fourCC("EDID"), std::string("TransferIngredient\0", 19))
                 + sub(ESM::fourCC("SCRI"), bytes(0xe01u)));
     }
@@ -1488,6 +1490,64 @@ namespace
         ObScript::ScriptUnitId unit{key(0xe01), "headless.esm"};
         state.mScriptInstances.push_back({unit.serialize(), owner, {std::int64_t{1}}, true});
         return state;
+    }
+}
+
+TEST(OblivionItemScriptTransfer, BarterRetainsAnOwnedSingletonWithPlayerPickupCode)
+{
+    MWClass::Ingredient::registerSelf();
+    MWClass::OblivionNpc::registerSelf();
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(), 2);
+    auto& world = fixture.mWorld;
+    const auto& store = world.getStore();
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto base = *store.search<ESM4::Npc>(key(0x800));
+    base.mAIData.aiFlags = ESM::NPC::Ingredients;
+    ESM4::ActorCharacter placed{};
+    placed.mId = *resolver.toFormId(key(0xa00));
+    placed.mFormKey = key(0xa00);
+    placed.mBaseObj = base.mId;
+    placed.mBaseKey = key(0x800);
+    MWWorld::LiveCellRef<ESM4::Npc> npc(placed, &base);
+    const MWWorld::Ptr merchant(&npc, nullptr);
+
+    auto state = transferableIngredientState();
+    auto& scripts = *MWWorld::scriptHost(world);
+    scripts.restore(state);
+    const auto owner = state.mScriptInstances.front().mContext;
+    auto goods = MWWorld::OblivionProfileServices::prepareActorInventory(store, resolver, state.mPlayer.mInventory);
+    const auto item = goods.front().mReference.getPtr();
+    EXPECT_TRUE(MWWorld::canOfferMerchantItem(world, merchant, item, false));
+    item.getCellRef().setCount(2);
+    EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, item, false));
+    item.getCellRef().setCount(1);
+    item.getCellRef().setNativeScriptOwner({});
+    EXPECT_FALSE(MWWorld::canOfferMerchantItem(world, merchant, item, false));
+    item.getCellRef().setNativeScriptOwner(owner);
+
+    auto& stock = state.mReferences.emplace_back().mInventory;
+    auto sold = MWWorld::OblivionInventory::captureStack(store, resolver, item);
+    ASSERT_TRUE(sold);
+    sold->mOwner = base.mFormKey;
+    ASSERT_TRUE(ESM4::addInventoryItem(stock, *sold));
+    state.mPlayer.mInventory.clear();
+    scripts.restore(state);
+    auto buyback = MWWorld::OblivionProfileServices::prepareActorInventory(store, resolver, stock);
+    const auto offer = buyback.front().mReference.getPtr();
+    EXPECT_TRUE(MWWorld::canOfferMerchantItem(world, merchant, offer, true));
+    EXPECT_EQ(offer.getCellRef().getNativeScriptOwner(), owner);
+    ESM4::RuntimeState actual;
+    scripts.capture(actual);
+    EXPECT_EQ(actual.mScriptInstances, state.mScriptInstances);
+}
+
+TEST(OblivionItemScriptTransfer, BarterRejectsUnsupportedMerchantEvents)
+{
+    for (const auto* event : { "OnAdd", "OnSell", "OnDrop player" })
+    {
+        SCOPED_TRACE(event);
+        TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableIngredientRecords(event), 2);
+        EXPECT_FALSE(MWWorld::scriptHost(fixture.mWorld)->supportsInventoryTrade(key(0xe00)));
     }
 }
 

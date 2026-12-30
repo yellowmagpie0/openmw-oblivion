@@ -471,3 +471,45 @@ three-on-one matchup. Return after training or stronger equipment,
 keeping `b137/Blades` before booking and `b147/Grate` for diagnostics.
 Do not tune difficulty to force a win. Review stationary attacks and
 navigation in E1/F5 if they also block a better equipped player.
+
+
+### Bartering scripted inventory
+
+b156 from [MS52](GRAY-PRINCE-PLAYTHROUGH.md#gray-princes-training).
+Waited five hours and visited A Fighting Chance at 13h. At
+01d15a, Barter → player → Apparel showed an empty sale list.
+`b156/no-armor.png`, `Training` (295971b30f0e), `Merchant`
+(ff847fd3fc11). 67 gold. Both saves matched disk/live.
+Rohssan trades armor. All six spare pieces have scripts.
+
+The trade filter excluded all attached scripts and all script
+owners. Allow a singleton with its existing inventory script
+identity if only OnEquip or Player-filtered OnAdd can run.
+Keep the owner when moving to the linked chest. Fire Player
+OnAdd after buying back and rechecking the inventory after
+notifications. Keep unowned script instances, bound, poisoned
+and quest items out of sale. Scripts
+requiring OnSell still need D1. No changes to shared trading.
+
+`armor-trade-01` passed 74 engine tests, runtime 8b9ada3404ec.
+b157 from Merchant. Sold rusty greaves 0661c3 for 2 (0661bf,
+OnAdd Player and OnEquip Player) and spare Dragon boots,
+cuirass, gauntlets and greaves for 219, 405, 56 and 239
+(0be32c, OnAdd Player). A click below the Yes button timed out.
+Confirmed without a duplicate transfer. `Sold` (9b95a73aef64)
+at 988 gold. Separately sold the equipped Dragon helmet,
+`Bare` (4862a826e608), 1,182 gold, helmet slot cleared.
+Chest 037cd2 acquired the same six identities and conditions
+including helmet 354.3. `b157/armor.log`. Both disk/live checks
+passed. Continue from Sold to keep the helmet.
+
+`armor-trade-02` on 1601d5e1ed plus these changes passed 74
+engine tests, runtime 03c8ef13b4cb. b158 reloaded Sold at 988
+gold. Same eight script owners and conditions. Bought back the
+rusty greaves for 36, one OnAdd dispatch to the original script
+instance ending in 0003 (sequence 26783216), cleared merchant
+ownership. Sold again for 2. Repaired the heavy raiment, Dragon
+helmet and claymore for 1, 13 and 8. See `b158/coldsale.log`,
+`b158/armor.log`, `b158.review` (ColdSale, Returned, Funds
+all passed disk/live). b159 reloaded Funds (14b52ac577f4),
+932 gold, all eight owners and conditions preserved.

@@ -1927,6 +1927,20 @@ namespace MWWorld
         });
     }
 
+    bool OblivionScriptManager::supportsInventoryTrade(const ESM::FormKey& base) const
+    {
+        // Barter can dispatch a Player pickup on purchase. Selling must not
+        // skip an OnAdd for the merchant, OnSell or any other transfer event.
+        if (!hasOnlyInventoryEvents(base))
+            return false;
+        return std::ranges::all_of(mBaseScripts.at(base)->mEntryPoints, [](const auto& entry) {
+            return Misc::StringUtils::ciEqual(entry.mEvent, "onequip")
+                || (entry.mRuntimeArguments.size() == 1
+                    && ObScript::builtinReferenceKey(entry.mRuntimeArguments.front(), {}, {})
+                        == ESM::FormKey::dynamic("player", 1));
+        });
+    }
+
     bool OblivionScriptManager::dispatchInventoryAdd(const Ptr& actor, const Ptr& item)
     {
         requireMutableRuntime();

@@ -5,7 +5,7 @@ object/ontriggermob	missing	P1	F7	unknown	-	Actor overlap does not establish thi
 object/onreset	partial	P1	F5	observed	ALLIES-FOR-BRUMA-HANDOFF.md#when-a-second-gate-reuses-gore-steeple	Reused Gate rooms reset. Verify ordinary respawn after elapsed days.
 object/onunequip	partial	P2	F5	observed	THIEVES-GUILD-PLAYTHROUGH.md#guildmasters-rewards	Gray Cowl retained its instance through reload. prepareInventoryUnequip is player-only.
 object/onequip	branch	P2	E4	observed	SHIVERING-ISLES-PLAYTHROUGH.md#sheogoraths-commission-and-the-manual	Manual use exercised nested activation. Verify other scripted inventory types.
-object/onadd	branch	P2	D6	observed	THIEVES-GUILD-PLAYTHROUGH.md#untaxing-the-poor	Ledger advanced stage 20. Check other owners and stacks.
+object/onadd	branch	P2	D6	observed	THIEVES-GUILD-PLAYTHROUGH.md#untaxing-the-poor	Ledger advanced stage 20. ARENA-PLAYTHROUGH.md#bartering-scripted-inventory verifies 0661c3 buyback. Other owners and stacks open.
 object/ondeath object/onhitwith object/menumode	branch	P2	E1	observed	DARK-BROTHERHOOD-PLAYTHROUGH.md#permanent-retirement	Rose hit, Phillida death and looted finger. Other filters and menu timing unverified.
 object/onmagiceffecthit	branch	P2	E3	observed	MAGES-GUILD-PLAYTHROUGH.md#completing-the-recommendation	Filtered dispel hit. Check other delivery modes.
 object/onpackagedone	branch	P2	F1	observed	FIGHTERS-GUILD-PLAYTHROUGH.md#pinaruss-escort	Pinarus completed the escort through the OnPackageEnd alias.
