@@ -9,7 +9,7 @@ Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
 and 7 of 7 promotions. Fresh after `b181/Paid21` under
 `/mnt/work/openmw/b-01b1e0a2d8`. Keep `b177/Prepared` before
 the booking and `b178/Entry21` for the silver-arrow regression.
-Light raiment, disqualification and the Thieves Den override remain separate.
+Light raiment and disqualification remain separate.
 E1 owns humanoid casting, attack timing and allied melee
 retaliation. See `b122/Booked14`, `b178/Entry21` and the
 [three-on-two match](ARENA-PLAYTHROUGH.md#silver-arrows).
@@ -77,5 +77,5 @@ at 40 passed. Keep `c007/Door` before choosing.
 [C3](HORSE-ARMOR.md#adding-the-full-set) matched 41
 through mounted reload after c900acefb7 fixed result
 migration. Keep `c010/Bundle` for all-plugin comparisons.
-[C4 review](HORSE-ARMOR.md#review). Next compare the
-Thieves Den reset from `b181/Won21`, then C1 Orrery.
+[C4 review](HORSE-ARMOR.md#review). [Thieves Den reset](ARENA-PLAYTHROUGH.md#thieves-den-reset)
+matched after the last standard fight. Next C1 Orrery.

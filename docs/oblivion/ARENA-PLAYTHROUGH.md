@@ -884,3 +884,35 @@ Outcome (`7c7ecb4e7601`) before leaving, matching open gates,
 bet, gold, damage, killer and both enabled actors in a new process
 (`b189/sgcheck.log`). Keep Week for independent play without
 a bet or new booking.
+
+## Thieves Den reset
+
+C3, runtime cab8ec3b561e, [all official plugins](HORSE-ARMOR.md#adding-the-full-set).
+This override caused the load failure fixed in c900acefb7.
+Checked execution as well as migration. Kept b181/Won21
+before payment. c012 loaded with 26.56 HP. Dismissed
+the seven notices, left via 091b75, used the Basin and
+returned to Owyn. At 09:33:42 INFO 0176c4 paid 500,
+promoted the player to rank 7, reset 091b46, set
+ArenaDialogue 40 and Arena 10. Dispatch 28650381
+used 02991f@dlcthievesden.esp/quest-result/stage=10/entry=0/unit=0.
+
+Paid 6516ac4120a1. `dlc/reset.py` and `c012/test.log`
+compare b181/Paid21. Same 580 gold, Fame 39, rank,
+26 defeated opponents and killers, gear and first
+ten controller variables. Both quest records identical.
+091b7e, 091b7f and 127670 locked at 100. No crew
+journal in the controller. Selected The Arena at
+the promotion. Same challenge objective in the active
+journal and a single green local marker, no redirect to
+the cove. See `champion.png`, `journal.png`, `target.png`.
+
+Fresh c013/Rank 917ceb9f47f2 still matched (see
+`rank.log`). Direct steering stalled, walked around
+through (1709,2022) as in b182. Agronak offered both
+challenge options at 09:36:13, 03a907, `champion.png`.
+Both named saves matched live. Clean c012 exit. c013
+ended with driver timeout and exit -9 on quit with
+the choice open, after Rank and the dialogue check.
+No clean exit claimed for c013. Crew purchases and
+their journal and target effects remain open for C2.
