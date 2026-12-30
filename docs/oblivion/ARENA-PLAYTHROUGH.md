@@ -166,3 +166,28 @@ their live snapshots. The fresh process then used bedroll 132a91.
 Thirteen hours of sleep reached level 3 with six more points banked.
 Chose Strength, Speed and Endurance. At 09h, 0182c0 moved 18ae65 for
 the next match (`Booked7`). Second promotion passed.
+
+## Myrmidon
+
+The first two fights from `b114/Booked7` used level 3, heavy raiment,
+Flare and the same iron claymore. Normal difficulty. The player killed
+18ae65 (16.53 health left) and 18ae64 (90.09 left). The Basin restored
+136 health. 017690 paid 150 gold, raising the balance to 705 and
+fame to 25. 0182b9 booked the second opponent.
+017696 paid another 150 (855 gold, 26 fame). After 0182b4,
+18ae63 used melee despite carrying a bow. At 21:54:40 the Journeyman
+Heavy Armor message interrupted attacks. Mouse dismissal resumed
+combat and the player killed 18ae63. `Won9` preserved Heavy Armor 50,
+83.11 health, ten kills and FightOver. See `b114/journeyman.png`.
+This establishes the notification and resumption. The wear modifier
+remains a separate E check.
+
+`b114` received signal 15 at 21:56:01 during the walk back from
+the Basin. The log ends during movement with no reported engine
+error. `b115` started from `b114/Won9`, retaining the bout state.
+After another wash, 01769c paid 200 gold once and promoted the
+character to rank 3. All nine named `b114` saves matched live state.
+`b115/Paid9` (`ae32d374c235`) to `b116/Cold` retained rank 3, 1,055
+gold, 27 fame, no bounty, ten kills, condition and the cleared
+match state. 0182ae moved 18ae61 into place (`Booked10`). Third
+promotion passed.
