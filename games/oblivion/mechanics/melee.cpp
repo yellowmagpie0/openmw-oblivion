@@ -1759,9 +1759,19 @@ namespace MWMechanics
                 return ESM4::difficultyDamage(magnitude, difficulty,
                     ESM4::buildDifficultyDamageMultiplier(settings), role);
             };
+            const auto& weaponEffects = enchantment->mEffects;
+            if (auto timed = ESM4::prepareTimedWeaponMagic(
+                    weaponEffects, value(ESM4::AV::ResistMagic), value(ESM4::AV::ResistParalysis)))
+            {
+                if (!timed->empty())
+                {
+                    result.mTimedEffects = OblivionMeleeEnchantmentEffects{ enchantment->mFormKey };
+                    result.mTimedEffects->mTimedMagic = std::move(*timed);
+                }
+                return result;
+            }
             // The superior blades add a one-second absorb to the scripted elemental hit.
             // Dawnfang and Duskfang store the two nonscripted effects in opposite orders.
-            const auto& weaponEffects = enchantment->mEffects;
             if (weaponEffects.size() == 3 || (weaponEffects.size() == 2
                     && (weaponEffects[0].mId == ESM::fourCC("SEFF") || weaponEffects[1].mId == ESM::fourCC("SEFF"))))
             {

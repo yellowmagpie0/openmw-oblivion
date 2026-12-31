@@ -168,8 +168,10 @@ visit and `b270/CleanNextNight` outside. Both pieces
 were acquired with no recorded crime. The two leader
 defeats and corpse transfers remain open.
 `b270/IsolatedNivan` has only Nivan present and both
-pieces at 50. E1 owns Volendrung swings completing
-without contact.
+pieces at 50. [Timed weapon effects](DAEDRIC-SHRINES.md#timed-strike-effects)
+restore physical strike admission for Volendrung. Passes
+22 component and 81 engine cases. Verify it in the live
+encounter before attempting the corpse transfer.
 [Scripted evidence transfer](DAEDRIC-SHRINES.md#scripted-evidence-transfer)
 passed focused coverage for receiving actor OnAdd and
 exact singleton removal. Verify the actual corpses on

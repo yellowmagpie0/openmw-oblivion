@@ -9060,6 +9060,79 @@ namespace
         }
     }
 
+    TEST(OblivionWorldTest, TimedWeaponMagicCommitsWithDamageAndRefreshesOnAnotherHit)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        auto& service = *MWMechanics::combatService(world);
+        MWClass::Weapon::registerSelf();
+        const auto attacker = addNativeNpc(fixture, 0x801);
+        const auto victim = addNativeNpc(fixture, 0x802);
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, attacker));
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, victim));
+        const auto key = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
+
+        ESM4::Weapon weapon{};
+        weapon.mId = {0x940, 0};
+        weapon.mData.health = 100;
+        weapon.mData.damage = 7;
+        weapon.mData.speed = weapon.mData.reach = 1;
+        weapon.mEnchantment = {0x944, 0};
+        weapon.mEnchantmentPoints = 50;
+        store.getWritable<ESM4::Weapon>().insertStatic(weapon, key(0x940));
+        ESM::Weapon projected;
+        projected.blank();
+        projected.mId = ESM::RefId(weapon.mId);
+        projected.mData.mHealth = 100;
+        store.insertStatic(projected);
+
+        ESM4::Enchantment enchantment{};
+        enchantment.mId = weapon.mEnchantment;
+        enchantment.mFormKey = key(0x944);
+        enchantment.mData = ESM4::EnchantmentData{2, 5, 5, 1};
+        enchantment.mEffects = {
+            {ESM::fourCC("PARA"), 0, 0, 3, ESM4::SpellEffect::Touch, ESM4::AV::Paralysis, {}},
+            {ESM::fourCC("DRHE"), 5, 0, 20, ESM4::SpellEffect::Touch, ESM4::AV::Health, {}},
+        };
+        store.getWritable<ESM4::Enchantment>().insertStatic(enchantment, enchantment.mFormKey);
+        ESM4::RuntimeInventoryItem saved;
+        saved.mBase = key(0x940);
+        saved.mCount = 1;
+        saved.mCondition = 100;
+        saved.mEquippedSlots = ESM4::InventorySlotWeapon;
+        const auto inventoryState = MWWorld::OblivionProfileServices::prepareActorInventory(
+            store, ESM::FormKeyResolver({"headless.esm"}), {saved});
+        auto staged = MWWorld::OblivionProfileServices::stageActorInventory(inventoryState);
+        auto& inventory = attacker.getClass().getInventoryStore(attacker);
+        inventory.swapPreparedContents(*staged);
+        const auto item = *inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+        const auto victimKey = victim.getCellRef().getFormKey();
+        service.changeNonPlayerValue(victim, ESM4::AV::Health, ESM4::ActorValueModifier::Script, 100.f);
+        float expected = service.getNonPlayerValue(victim, ESM4::AV::Health) - 5.f;
+
+        for (float remainingCharge : {45.f, 40.f})
+        {
+            const auto damage = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, attacker, victim, item, 0, false);
+            ASSERT_TRUE(damage);
+            ASSERT_TRUE(damage->mEnchantmentChargeChange);
+            ASSERT_TRUE(damage->mMeleeEnchantmentEffects);
+            EXPECT_GT(damage->mHealth, 0.f);
+            MWMechanics::OblivionPhysicalContactDeltas deltas{};
+            deltas.mVictimHealth = -damage->mHealth;
+            deltas.mMeleeEnchantmentEffects = damage->mMeleeEnchantmentEffects;
+            deltas.mEnchantmentChargeChanges.push_back(*damage->mEnchantmentChargeChange);
+            const auto id = MWWorld::Game::beginPhysicalAction(world, attacker);
+            ASSERT_TRUE(MWWorld::Game::commitPhysicalContact(world, id, attacker, victim, deltas));
+            EXPECT_FALSE(MWWorld::Game::commitPhysicalContact(world, id, attacker, victim, deltas));
+            expected -= damage->mHealth;
+            EXPECT_NEAR(service.getNonPlayerValue(victim, ESM4::AV::Health), expected, .01f);
+            EXPECT_EQ(service.getProcessParalysis(victimKey), 1);
+            ASSERT_EQ(service.findActorValues(victimKey)->mTimedMagic.size(), 2u);
+            EXPECT_EQ(item.getCellRef().getEnchantmentCharge(), remainingCharge);
+        }
+    }
+
     TEST(OblivionWorldTest, NativeContactPublishesPreparedConditionsAtomicallyAndOnce)
     {
         NativeWorldFixture fixture;

@@ -9,6 +9,7 @@
 #include <games/oblivion/world/combatservice.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
 #include <games/oblivion/rules/ingredientuse.hpp>
+#include <games/oblivion/rules/magicapplication.hpp>
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/oblivionhealthability.hpp>
 #include <games/oblivion/rules/projectilerules.hpp>
@@ -2330,6 +2331,16 @@ namespace MWMechanics
                     if (effects->mMagicWeakness > 0)
                         applyTimedEnchantmentModifier(*receiving, {effects->mEnchantment, attackerKey,
                             ESM4::AV::ResistMagic, -effects->mMagicWeakness, effects->mMagicWeaknessDuration});
+                    if (!effects->mTimedMagic.empty()
+                        && !(playerGodMode && receiving->mOwner == ESM4::ActorValueOwner::Player))
+                    {
+                        ESM4::removeTimedMagic(*receiving, effects->mEnchantment, ESM4::MagicOrigin::Strike);
+                        if (!ESM4::applyTimedMagic(*receiving, effects->mEnchantment, ESM4::MagicOrigin::Strike,
+                                effects->mTimedMagic))
+                            throw std::invalid_argument("invalid native timed weapon magic");
+                        receivingLife = prepareHealthReaction(
+                            *receiving, victimEssential, recovery, playerGodMode, attackerKey);
+                    }
                 }
             }
             if (deltas.mVictimDefaultParalysisPower && receiving->mOwner != ESM4::ActorValueOwner::Player

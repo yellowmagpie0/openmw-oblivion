@@ -4,7 +4,9 @@
 
 #include <components/esm4/loadspel.hpp>
 #include <functional>
+#include <optional>
 #include <span>
+#include <vector>
 
 namespace ESM4
 {
@@ -22,6 +24,8 @@ namespace ESM4
     bool harmfulMagic(std::uint32_t code);
     bool hasSoulTrap(const RuntimeActorValues& recipient);
     bool soulTrapStrike(std::span<const SpellEffect> effects);
+    std::optional<std::vector<SpellEffect>> prepareTimedWeaponMagic(
+        std::span<const SpellEffect> effects, float resistMagic, float resistParalysis);
     bool retreatsFromPlayerMagic(const RuntimeActorValues& recipient, bool undead, int level);
     bool commandedByPlayerMagic(const RuntimeActorValues& recipient, bool humanoid, int level);
     bool applyTimedMagic(RuntimeActorValues& recipient, const ESM::FormKey& source, MagicOrigin origin,

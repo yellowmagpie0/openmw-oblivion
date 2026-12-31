@@ -2,6 +2,7 @@
 #define OPENMW_MWMECHANICS_OBLIVIONCOMBAT_H
 
 #include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/loadspel.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
 #include <games/oblivion/rules/actorvalues.hpp>
 #include <games/oblivion/rules/physicalcombat.hpp>
@@ -374,6 +375,7 @@ namespace MWMechanics
         float mTurnUndeadDuration = 0;
         float mMagicWeakness = 0;
         float mMagicWeaknessDuration = 0;
+        std::vector<ESM4::SpellEffect> mTimedMagic{};
     };
 
     struct OblivionWeaponAbsorb

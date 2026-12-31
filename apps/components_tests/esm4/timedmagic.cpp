@@ -140,6 +140,33 @@ namespace
         }
     }
 
+    TEST_F(TimedApplications, WeaponParalysisAndDrainUseIndependentResistanceAndExpiry)
+    {
+        std::array<SpellEffect, 2> effects{ {
+            { ESM::fourCC("PARA"), 0, 0, 8, SpellEffect::Touch, AV::Paralysis, {} },
+            { ESM::fourCC("DRHE"), 10, 0, 20, SpellEffect::Touch, AV::Health, {} },
+        } };
+        const auto applied = prepareTimedWeaponMagic(effects, 50.f, 50.f);
+        ASSERT_TRUE(applied);
+        ASSERT_EQ(applied->size(), 2u);
+        EXPECT_EQ((*applied)[0].mDuration, 2u);
+        EXPECT_EQ((*applied)[1].mMagnitude, 5u);
+        EXPECT_EQ((*applied)[1].mDuration, 20u);
+        ASSERT_TRUE(applyTimedMagic(mActor, mSource, MagicOrigin::Strike, *applied));
+        EXPECT_EQ(maximum(AV::Paralysis), 1.f);
+        EXPECT_EQ(maximum(AV::Health), -5.f);
+        EXPECT_EQ(advanceTimedMagic(mActor, 2.f, false), 0.f);
+        EXPECT_EQ(maximum(AV::Paralysis), 0.f);
+        EXPECT_EQ(maximum(AV::Health), -5.f);
+        EXPECT_EQ(advanceTimedMagic(mActor, 18.f, false), 0.f);
+        EXPECT_EQ(maximum(AV::Health), 0.f);
+        const auto immune = prepareTimedWeaponMagic(effects, 100.f, 0.f);
+        ASSERT_TRUE(immune);
+        EXPECT_TRUE(immune->empty());
+        effects[0].mRange = SpellEffect::Target;
+        EXPECT_FALSE(prepareTimedWeaponMagic(effects, 0.f, 0.f));
+    }
+
     TEST_F(TimedApplications, CalmFrenzyAndRallyModifyOnlyTheirOwnAiValuesUntilExpiry)
     {
         mActor.mOwner = ActorValueOwner::NonPlayer;

@@ -259,6 +259,38 @@ namespace ESM4
         });
     }
 
+    std::optional<std::vector<SpellEffect>> prepareTimedWeaponMagic(
+        std::span<const SpellEffect> effects, float resistMagic, float resistParalysis)
+    {
+        if (effects.empty() || !std::isfinite(resistMagic) || !std::isfinite(resistParalysis))
+            return std::nullopt;
+        const float magicFactor = std::max(0.f, 1.f - resistMagic * .01f);
+        const float paralysisFactor = std::max(0.f, 1.f - resistParalysis * .01f);
+        std::vector<SpellEffect> applied;
+        for (auto effect : effects)
+        {
+            if (effect.mRange != SpellEffect::Touch || effect.mArea || !effect.mDuration || !supportsTimedMagic(effect))
+                return std::nullopt;
+            if (effect.mId == fourCC("PARA") && effect.mActorValue == AV::Paralysis && !effect.mMagnitude)
+            {
+                effect.mDuration = static_cast<unsigned>(
+                    std::clamp(std::round(effect.mDuration * magicFactor * paralysisFactor), 0.f, 65535.f));
+                if (effect.mDuration)
+                    applied.push_back(std::move(effect));
+            }
+            else if (effect.mId == fourCC("DRHE") && effect.mActorValue == AV::Health)
+            {
+                effect.mMagnitude = static_cast<unsigned>(
+                    std::clamp(std::round(effect.mMagnitude * magicFactor), 0.f, 65535.f));
+                if (effect.mMagnitude)
+                    applied.push_back(std::move(effect));
+            }
+            else
+                return std::nullopt;
+        }
+        return applied;
+    }
+
     bool retreatsFromPlayerMagic(const RuntimeActorValues& recipient, bool undead, int level)
     {
         // Use the level scale of the magic menu. Resistance and spell

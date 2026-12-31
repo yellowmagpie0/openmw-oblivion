@@ -1400,6 +1400,26 @@ E1 owns the hammer contact failure. Keep the clean save
 for a stronger one-handed weapon or another verified
 combat approach.
 
+### Timed strike effects
+
+Volendrung's installed enchantment 09db50 combines
+three seconds of Paralysis with twenty seconds of
+Drain Health. Melee preparation rejected the effects,
+so a swing could finish without committing physical damage.
+
+Timed, single-target weapon Paralysis and Drain Health now
+use the existing Oblivion active-magic state. A committed
+strike publishes the effects alongside damage and the charge
+debit. A second strike refreshes the same source. Existing
+magic and Paralysis resistances are applied independently.
+
+The exact inventories passed 22 component cases in
+`timed-weapon-magic-01` and 81 engine cases in
+`timed-weapon-magic-02`. The first runner was interrupted
+during the engine build. The second linked runtime f8b724d8bb2d
+and passed the contact tests. The live encounter starts from
+`b270/IsolatedNivan`.
+
 ### Scripted evidence transfer
 
 The installed 1.2.0416 `RemoveMe` handler at 00500450
