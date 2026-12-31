@@ -517,6 +517,38 @@ TEST(OblivionDialogueMenu, ScriptedElementalShieldOwnsDefenseAndResistanceOnce)
     EXPECT_EQ(value(62), frost);
 }
 
+TEST(OblivionDialogueMenu, ScriptedTimedAbilityBelongsToTheExplicitNpcRecipient)
+{
+    MenuFixture f;
+    auto& world = f.mFixture.mWorld;
+    auto& store = world.getStore();
+    auto& scripts = *MWWorld::scriptHost(world);
+    auto& combat = *MWMechanics::combatService(world);
+    const auto file = f.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile;
+    ESM4::Spell ability{};
+    ability.mId = {0xe00, file};
+    ability.mFormKey = key(0xe00);
+    ability.mData = ESM4::SpellData{ESM4::SpellData::Ability, 0, 0, 0, {}};
+    ability.mEffects.push_back({ESM::fourCC("DGHE"), 10, 0, 1000, 0, ESM4::AV::Health, {}});
+    store.getWritable<ESM4::Spell>().insertStatic(ability, ability.mFormKey);
+
+    ObScript::RuntimeContext context;
+    context.mSelf = ESM::FormKey::dynamic("player", 1);
+    const auto& actor = f.mActor.getCellRef().getFormKey();
+    const ObScript::Value target = ObScript::ReferenceValue{actor, {}};
+    const std::vector<ObScript::Value> grant{ObScript::ReferenceValue{ability.mFormKey, {}}};
+    scripts.call("AddSpell", target, grant, context, {});
+    scripts.call("AddSpell", target, grant, context, {});
+    auto values = *combat.findActorValues(actor);
+    ASSERT_EQ(values.mTimedMagic.size(), 1);
+    EXPECT_EQ(values.mTimedMagic.front().mSource, ability.mFormKey);
+    EXPECT_TRUE(combat.findActorValues(context.mSelf)->mTimedMagic.empty());
+    EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, values.mTimedMagic.front(), nullptr));
+    EXPECT_FLOAT_EQ(ESM4::advanceTimedMagic(values, .5f, false), 5);
+    scripts.call("RemoveSpell", target, grant, context, {});
+    EXPECT_TRUE(combat.findActorValues(actor)->mTimedMagic.empty());
+}
+
 TEST(OblivionDialogueMenu, ScriptedInvisibilityLastsUntilAQualifyingSelfDispel)
 {
     MenuFixture fixture;
@@ -1480,6 +1512,49 @@ TEST(OblivionPlayerStatistics, ContractDiseaseOnlyOnceUntilCured)
     scripts.call("RemoveSpell", {}, grant, context, {});
     scripts.call("AddSpell", {}, grant, context, {});
     EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::DiseasesContracted), 2u);
+}
+
+TEST(OblivionPlayerStatistics, ScriptedDiseaseOwnsAndRemovesBothAttributeDrains)
+{
+    MenuFixture f;
+    auto& world = f.mFixture.mWorld;
+    TestingOpenMW::readNativeSnapshot(f.mFixture, MWWorld::Game::captureRuntimeState(world));
+    ASSERT_NO_THROW(MWWorld::Game::applyRuntimeState(world));
+    auto& store = world.getStore();
+    auto& scripts = *MWWorld::scriptHost(world);
+    const auto file = f.mActor.get<ESM4::Npc>()->mBase->mId.mContentFile;
+    ESM4::EffectSetting drain{};
+    drain.mId = {0xe20, file};
+    drain.mFormKey = key(0xe20);
+    drain.mEffectCode = ESM::fourCC("DRAT");
+    drain.mFullName = "Drain Attribute";
+    drain.mData.emplace();
+    drain.preparePassiveValueModifierDefinition(nullptr);
+    store.getWritable<ESM4::EffectSetting>().insertStatic(drain, drain.mFormKey);
+    ESM4::Spell disease{};
+    disease.mId = {0xe00, file};
+    disease.mFormKey = key(0xe00);
+    disease.mData = ESM4::SpellData{ESM4::SpellData::Disease, 0, 0, 0, {}};
+    disease.mEffects.push_back({*drain.mEffectCode, 20, 0, 0, 0, ESM4::AV::Intelligence, {}});
+    disease.mEffects.push_back({*drain.mEffectCode, 20, 0, 0, 0, ESM4::AV::Agility, {}});
+    store.getWritable<ESM4::Spell>().insertStatic(disease, disease.mFormKey);
+
+    ObScript::RuntimeContext context;
+    context.mSelf = ESM::FormKey::dynamic("player", 1);
+    const std::vector<ObScript::Value> grant{ObScript::ReferenceValue{disease.mFormKey, {}}};
+    const auto value = [&](int av) {
+        return MWWorld::Game::getScriptActorValue(world, context.mSelf, av, false).value();
+    };
+    const auto intelligence = value(ESM4::AV::Intelligence);
+    const auto agility = value(ESM4::AV::Agility);
+    scripts.call("AddSpell", {}, grant, context, {});
+    scripts.call("AddSpell", {}, grant, context, {});
+    EXPECT_EQ(value(ESM4::AV::Intelligence), intelligence - 20);
+    EXPECT_EQ(value(ESM4::AV::Agility), agility - 20);
+    EXPECT_EQ(scripts.playerMiscStat(ESM4::MiscStat::DiseasesContracted), 1u);
+    scripts.call("RemoveSpell", {}, grant, context, {});
+    EXPECT_EQ(value(ESM4::AV::Intelligence), intelligence);
+    EXPECT_EQ(value(ESM4::AV::Agility), agility);
 }
 
 TEST(OblivionPlayerStatistics, CreditOnlyThePlayersOwnKillAndConsumeItOnce)

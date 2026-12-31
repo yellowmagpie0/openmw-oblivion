@@ -316,3 +316,43 @@ count 1). The stage 90 save preserves the choice between
 forcing the gate and consuming the Champion's heart.
 See `c127/RazorDrothanFightResult.png`, `c127/RazorJournalCloser.png`
 and `c127/RazorStage90Prompt.png`.
+
+## The Champion's heart
+
+At normal difficulty c129 spoke to the Champion at his altar
+and took the Beating Heart (001af2) through the container
+opened by his script. The original ingredient effect (001af6)
+consumed the heart, roused the Champion, removed his collision
+cage, added four Infamy and contracted Porphyric Hemophilia.
+The engine deferred the poison and Prion Disease. Keep
+`c129/RazorHeartDeferralRepro` 5bfb2897cfbe for that failure
+and `c129/RazorChampionHeartOwned` 3ca6289376ae before use.
+
+AddSpell now uses the existing timed self-magic path for an
+explicit NPC or creature recipient. Scripted Drain Attribute
+diseases use the player's existing passive-effect ownership,
+disease count and removal path. Nine focused engine tests
+passed in `razor-scripted-self-effects-02/verification.json`.
+The first run passed eight and exposed missing effect-name
+metadata in the synthetic removal fixture. The replay used
+runtime 09d2694cddf3, built from the same engine source.
+
+A fresh c131 process used the retained heart with ordinary
+inventory input. At stage 90, `c131/RazorHeartEffectsActive`
+88825cbaa594 saved 8.30 seconds of the Champion's poison,
+the player's two 20-point attribute drains, Porphyric
+Hemophilia and four Infamy. The poison killed the Champion.
+His original death script opened the gate. Walking past
+the gate triggered the award, which selected 005fbc from the
+original leveled list and completed stage 100. Keep
+`c131/RazorRecovered` 9c4805ba2c19 and
+`c131/RazorInForgottenTunnels` after the original exit into
+the tunnel. See `razor-heart-recovery.review`,
+`c131/failure003.png` (the completion notice interrupted
+the walking command), and `c131/RazorWeaponOwned.png`.
+
+The first normal-difficulty force-gate attempt in c127
+roused the Champion and refused to open the gate with
+Strength at or below 90. The fight remained unfinished.
+Use the stage 90 choice save for a better-equipped attempt
+or for the high-Strength gate outcome.

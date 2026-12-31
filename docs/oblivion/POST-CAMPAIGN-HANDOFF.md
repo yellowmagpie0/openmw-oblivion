@@ -328,8 +328,12 @@ in `c122/RazorExcavatedRuinCold`.
 passed the original city crossing and Nefarivigum entrance
 at normal difficulty. [C2 Drothan and his journal](MEHRUNES-RAZOR.md#drothan-and-the-field-journal)
 passed at normal difficulty. `c127/RazorBeforeChampionChoice`
-holds stage 90 and Drothan's looted key. Use it to branch
-the gate choices and check Razor acquisition, exit and use.
+holds stage 90 and Drothan's looted key. [C2 Champion's heart](MEHRUNES-RAZOR.md#the-champions-heart)
+passed normal ingredient use, poison death, gate and stage
+100 on the updated runtime. Keep `c131/RazorRecovered`
+and `c131/RazorInForgottenTunnels`. Cold effect persistence,
+the exterior exit, weapon use, force-gate outcome and C3
+remain open.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.

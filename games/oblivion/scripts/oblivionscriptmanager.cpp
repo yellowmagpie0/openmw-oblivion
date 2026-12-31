@@ -1805,7 +1805,12 @@ namespace MWWorld
     {
         if (Oblivion::isVampirismAbility(spell) || Oblivion::isDrainFatigueDisease(spell))
             return true;
-        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData && spell.mData->mType == ESM4::SpellData::Ability
+        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData
+            && (spell.mData->mType == ESM4::SpellData::Ability
+                || (spell.mData->mType == ESM4::SpellData::Disease
+                    && std::ranges::all_of(spell.mEffects, [](const auto& effect) {
+                        return effect.mId == ESM::fourCC("DRAT");
+                    })))
             && !spell.mEffects.empty() && std::ranges::all_of(spell.mEffects, isPlayerPassiveValueEffect);
     }
 
@@ -3958,14 +3963,18 @@ namespace MWWorld
             const auto key = keyFromValue(argument(0));
             const auto* spell = key ? mStore.search<ESM4::Spell>(*key) : nullptr;
             auto* combat = MWMechanics::combatService(mWorld);
+            const bool playerRecipient = !actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell;
+            const auto timed = spell ? timedAbility(*this, *spell) : TimedAbility{};
+            const bool nonPlayerTimed = !timed.mValues.empty() && !timed.mController && !actor.isEmpty()
+                && !playerRecipient && (actor.getType() == ESM::REC_NPC_4 || actor.getType() == ESM::REC_CREA4);
             // An altar can grant abilities to a disabled creature before Enable.
             // Construct its low-process values without making the actor visible.
-            if (name == "addspell" && !actor.isEmpty() && actor.getType() == ESM::REC_CREA4 && spell
-                && (isOblivionNonPlayerPassiveAbility(*spell) || resolveOblivionHealthAbility(*spell)))
+            if (name == "addspell" && (nonPlayerTimed
+                    || (!actor.isEmpty() && actor.getType() == ESM::REC_CREA4 && spell
+                        && (isOblivionNonPlayerPassiveAbility(*spell) || resolveOblivionHealthAbility(*spell)))))
                 ensureScriptActorValues(objectKey());
             const auto* current = combat ? combat->findActorValues(objectKey()) : nullptr;
-            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell && key->isContent()
-                && isPlayerSpellbookEntry(*spell))
+            if (playerRecipient && key->isContent() && isPlayerSpellbookEntry(*spell))
             {
                 if (!mWorld.runtimeStorage()->mSnapshots.mActive)
                     mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
@@ -3988,9 +3997,7 @@ namespace MWWorld
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }
-            const auto timed = current && spell && !actor.isEmpty() && actor == mWorld.getPlayerPtr()
-                ? timedAbility(*this, *spell) : TimedAbility{};
-            if (!timed.mValues.empty())
+            if (current && !timed.mValues.empty() && (playerRecipient || nonPlayerTimed))
             {
                 // A timed ability is owned by the recipient. Use the same
                 // values, expiration and death processing as a spell on self.
@@ -4001,7 +4008,8 @@ namespace MWWorld
                 {
                     if (applyPlayerMagic(mWorld, actor, *key, ESM4::MagicOrigin::Spell, timed.mValues))
                     {
-                        Oblivion::notifySpellAdded(mStore, *spell);
+                        if (playerRecipient)
+                            Oblivion::notifySpellAdded(mStore, *spell);
                         if (timed.mController)
                         {
                             const auto& program = mScripts.at(timed.mController->mScriptEffect->mScript);
@@ -4016,8 +4024,11 @@ namespace MWWorld
                 {
                     auto values = *current;
                     ESM4::removeTimedMagic(values, *key, ESM4::MagicOrigin::Spell);
-                    combat->publishPlayerValues(mWorld.getPlayer(), std::move(values),
-                        resolveOblivionPlayerDynamicBaseSettings(mStore));
+                    if (playerRecipient)
+                        combat->publishPlayerValues(mWorld.getPlayer(), std::move(values),
+                            resolveOblivionPlayerDynamicBaseSettings(mStore));
+                    else
+                        combat->publishNonPlayerValues(actor, std::move(values));
                     if (timed.mController)
                     {
                         const auto& program = mScripts.at(timed.mController->mScriptEffect->mScript);
@@ -4044,7 +4055,6 @@ namespace MWWorld
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }
-            const bool playerRecipient = !actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell;
             const bool scripted = playerRecipient && supportsScriptedAbility(*spell);
             const bool passive = playerRecipient && (isPlayerPassiveValueAbility(*spell)
                 || (scripted && std::ranges::any_of(spell->mEffects, isPlayerPassiveValueEffect)));
