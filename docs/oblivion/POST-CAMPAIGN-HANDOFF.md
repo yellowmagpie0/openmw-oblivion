@@ -171,6 +171,10 @@ defeats and corpse transfers remain open.
 pieces at 50. E1 owns Volendrung swings completing
 without contact. Continue B5 independently with
 Peryite's request and plane entry.
+[Scripted evidence transfer](DAEDRIC-SHRINES.md#scripted-evidence-transfer)
+passed focused coverage for receiving actor OnAdd and
+exact singleton removal. Verify the actual corpses on
+runtime d2cac2e9a84d or later.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

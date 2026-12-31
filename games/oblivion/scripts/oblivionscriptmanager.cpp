@@ -1957,7 +1957,19 @@ namespace MWWorld
     {
         requireMutableRuntime();
         const Ptr player = mWorld.getPlayerPtr();
-        if (player.isEmpty() || source == player || item.getContainerStore() != &player.getClass().getInventoryStore(player))
+        if (player.isEmpty() || item.getContainerStore() == nullptr)
+            return item;
+        if (source == player)
+        {
+            const auto recipient = item.getContainerStore()->getPtr();
+            if (recipient == player || !nativeInventoryOwner(recipient))
+                return item;
+            const SafePtr transferred(item);
+            dispatchInventoryEvent(recipient, item, "onadd", recipient);
+            const auto& survivingItem = transferred.ptrOrEmpty();
+            return survivingItem.isEmpty() || survivingItem.getCellRef().getCount() == 0 ? Ptr{} : survivingItem;
+        }
+        if (item.getContainerStore() != &player.getClass().getInventoryStore(player))
             return item;
         // A whole chest stack can move in one action or join bottles
         // already carried. A stateless OnAdd-only script needs no singleton
@@ -2004,11 +2016,12 @@ namespace MWWorld
         std::string_view event, const Ptr& actionReference)
     {
         requireMutableRuntime();
-        // An exact Player-owned singleton. Its identity is neither the item
+        // An exact carried singleton. Its identity is neither the item
         // base nor the containing actor, including during nested event calls.
-        if (actor != mWorld.getPlayerPtr() || item.isEmpty() || item.getCellRef().getCount() != 1)
+        if ((actor != mWorld.getPlayerPtr() && !nativeInventoryOwner(actor))
+            || item.isEmpty() || item.getCellRef().getCount() != 1)
             return false;
-        auto& inventory = actor.getClass().getInventoryStore(actor);
+        auto& inventory = actor.getClass().getContainerStore(actor);
         if (item.getContainerStore() != &inventory) return false;
         const auto native = OblivionProfileServices::inventoryItemId(mStore, item.getCellRef().getRefId());
         const auto* id = native.getIf<ESM::FormId>();
@@ -3529,6 +3542,24 @@ namespace MWWorld
             return context.mSelf;
         };
         const auto objectPtr = [&]() { return ptrFor(objectKey()); };
+        const auto inventoryItem = [&]() -> Ptr {
+            const auto key = objectKey();
+            if (!key.isDynamic() || key.mNamespace != "inventory-script")
+                return {};
+            if (const auto playerItem = ptrFor(key); !playerItem.isEmpty())
+                return playerItem;
+            // A named OnAdd belongs to the receiving NPC or container, not
+            // to the player who placed the item.
+            if (context.mEvent == "onadd")
+            {
+                const auto recipient = ptrFor(context.mActionReference);
+                if (nativeInventoryOwner(recipient))
+                    for (const auto& item : recipient.getClass().getContainerStore(recipient))
+                        if (item.getCellRef().getNativeScriptOwner() == key)
+                            return item;
+            }
+            return {};
+        };
         const auto messageBoxOwner = [&]() {
             const auto self = ESM4::runtimeReferenceKey(objectKey());
             if (self == ESM::FormKey::dynamic("player", 1)) return self;
@@ -3821,14 +3852,29 @@ namespace MWWorld
         {
             if (context.mSelf.isDynamic() && context.mSelf.mNamespace == "inventory-script")
             {
-                const auto item = ptrFor(context.mSelf);
-                const auto player = mWorld.getPlayerPtr();
-                const auto& inventory = player.getClass().getInventoryStore(player);
-                return ObScript::ReferenceValue{
-                    !item.isEmpty() && item.getContainerStore() == &inventory
-                        ? ESM::FormKey::dynamic("player", 1) : ESM::FormKey{}, "container"};
+                const auto item = inventoryItem();
+                return ObScript::ReferenceValue{item.isEmpty() ? ESM::FormKey{}
+                    : keyFor(item.getContainerStore()->getPtr()), "container"};
             }
             return ObScript::ReferenceValue{ context.mSelf, "self" };
+        }
+        if (name == "removeme" && arguments.empty())
+        {
+            const auto item = inventoryItem();
+            if (item.isEmpty())
+                return std::int64_t(0);
+            auto& inventory = *item.getContainerStore();
+            const auto owner = inventory.getPtr();
+            const auto instance = item.getCellRef().getNativeScriptOwner();
+            if (inventory.remove(item, 1) != 0)
+            {
+                retireConsumedInventoryOwner(instance);
+                if (owner != mWorld.getPlayerPtr())
+                    if (auto* state = referenceState(keyFor(owner)))
+                        state->mInventory = MWWorld::Game::captureInventory(mWorld, owner);
+                trace("removeme owner=" + keyFor(owner).serialize() + " item=" + instance.serialize());
+            }
+            return std::int64_t(0);
         }
         if (name == "getactionref" || name == "getactionreference")
             return ObScript::ReferenceValue{ context.mActionReference, "actionref" };

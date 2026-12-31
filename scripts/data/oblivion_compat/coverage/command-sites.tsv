@@ -1,13 +1,8 @@
 key	editor	next	reason
 content:dlcspelltomes.esp:00122a	DLCTomeScriptOndusisEscapeSpell	C2	Unlinked Ondusi script. No SCIT or other incoming reference in the plugin. Check actual distribution via 0045d6 and 0040ed.
 content:oblivion.esm:01c1de	MS14RytheScript	D1	Painted world exit
-content:oblivion.esm:022f85	CGBladesEquipmentScript	D6	Prison equipment
-content:oblivion.esm:026b26	DAClavicusDogScript	B5	Dog statuette
 content:oblivion.esm:03ee77	SETestGodSpellSCRIPT	H9	Test spell reachability
-content:oblivion.esm:047ac1	CGAkaviriLongswordScript	D6	Prison equipment
 content:oblivion.esm:073268	MelisandeScript	E7	Vampire cure
 content:oblivion.esm:073a2d	DASkullofCorruptionSpellScript	E3	Skull of Corruption hit
 content:oblivion.esm:07bab8	DASanguineRoseSpellScript	E3	Sanguine Rose hit
-content:oblivion.esm:0bba9b	DAMephalaDalviluDaggerSCRIPT	B5	Planted evidence
-content:oblivion.esm:0bba9c	DAMephalaUlfgarRingSCRIPT	B5	Planted evidence
 content:oblivion.esm:0d3b02	ErlineLirrianSCRIPT	D1	Bruma investigation

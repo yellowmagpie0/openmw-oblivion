@@ -1400,6 +1400,27 @@ E1 owns the hammer contact failure. Keep the clean save
 for a stronger one-handed weapon or another verified
 combat approach.
 
+### Scripted evidence transfer
+
+The installed 1.2.0416 `RemoveMe` handler at 00500450
+uses the current item and its container to remove one.
+All seven installed base calls omit the optional
+destination. See `remove-me-oracle-01` for the
+executable fingerprint, instructions and call sites.
+
+Native inventory transfers now run the receiving
+actor's filtered OnAdd for the transferred singleton.
+`GetContainer` resolves the current receiver and
+argument-free `RemoveMe` consumes that exact instance.
+The test uses a recipient that already holds another
+copy and checks that copy and the saved script state.
+The first two fixture runs exposed missing NPC race
+and mechanics setup. The corrected targeted test and
+the 54-case `native-item-transfer-04` gate passed.
+Runtime d2cac2e9a84d. Putting the two pieces into
+the actual bodies, and optional command destinations,
+remain unverified.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry

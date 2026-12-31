@@ -10,7 +10,7 @@ setitemvalue	partial	P1	C2	focused	MERCHANT-UPGRADES.md#receipt-values	Zero valu
 setcellfullname	missing	P1	D2	unknown	-	Seven house purchase result scripts rename cells. Check subsequent grants and persisted ownership.
 setpackduration	missing	P1	D2	unknown	-	Velwyn door package at Anvil manor, also Rythe in painted world.
 getclothingvalue	missing	P1	D1	unknown	-	Siren quest bed condition.
-removeme	missing	P1	D1	unknown	-	Statues and carving inventory, Clavicus dog, Mephala evidence, tutorial items.
+removeme	partial	P1	B5	focused	DAEDRIC-SHRINES.md#scripted-evidence-transfer	No-argument exact inventory removal and named OnAdd passed a transfer test. Verify Mephala corpses and other authored callers. Optional destination remains open.
 refreshtopiclist	missing	P2	D1	unknown	-	Last call in 24 INFO results including 23 across all 21 training quests. Check topic availability after 035c8f, not a proven training block.
 forcecloseobliviongate	missing	P1	D6	observed	ORRERY.md#dagnys-camp	OBSV100 at 084b06 OnLoad after crisis in c016 and c017. Check gate cleanup including aid and Sutch.
 getstartingpos getstartingangle	missing	P1	D4	unknown	-	Bruscus Dannus item restoration on load in the Isles.

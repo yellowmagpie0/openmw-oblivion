@@ -1893,6 +1893,59 @@ TEST(OblivionItemScriptTransfer, TakingPlacedClothingDispatchesItsInventoryScrip
     EXPECT_EQ(script->mLocals.front(), ESM4::RuntimeScriptValue{std::int64_t{1}});
 }
 
+TEST(OblivionItemScriptTransfer, NamedOnAddRemovesOnlyTheItemTransferredToTheRecipient)
+{
+    TestingOpenMW::InventoryWindowManager windows;
+    MWClass::Miscellaneous::registerSelf();
+    const std::array<float, 6> position{};
+    const auto recipient = record(ESM4::REC_ACHR, 0xe02,
+        sub(ESM::fourCC("EDID"), std::string("ScriptedRecipient") + '\0')
+        + sub(ESM::fourCC("NAME"), bytes(0x800u)) + sub(ESM::fourCC("DATA"), bytes(position)));
+    const auto script = record(ESM4::REC_SCPT, 0xe01,
+        sub(ESM::fourCC("EDID"), std::string("TransferEvidence") + '\0')
+        + sub(ESM::fourCC("SCTX"), "scn TransferEvidence\nbegin OnAdd ScriptedRecipient\n"
+            "if GetContainer == ScriptedRecipient\nRemoveMe\nendif\nend\n"));
+    const auto base = record(ESM4::REC_MISC, 0xe00,
+        sub(ESM::fourCC("EDID"), std::string("Evidence") + '\0')
+        + sub(ESM::fourCC("SCRI"), bytes(0xe01u)) + sub(ESM::fourCC("DATA"), bytes(5u) + bytes(1.f)));
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {},
+        packageDoorRecords(0x800, false, recipient) + script + base, 14);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    const auto player = world.getPlayerPtr();
+    auto actorBase = *world.getStore().search<ESM4::Npc>(key(0x800));
+    actorBase.mRace = *resolver.toFormId(key(0xb04));
+    actorBase.mClass = *resolver.toFormId(key(0xb05));
+    world.getStore().getWritable<ESM4::Npc>().insertStatic(actorBase, actorBase.mFormKey);
+    const auto actor = player.getCell()->getPtr(ESM::RefId(*resolver.toFormId(key(0x800))));
+    ASSERT_FALSE(actor.isEmpty());
+    world.getWorldModel().registerPtr(actor);
+    ASSERT_EQ(actor.getCellRef().getFormKey(), key(0xe02));
+    const auto id = ESM::RefId(*resolver.toFormId(key(0xe00)));
+    auto& inventory = actor.getClass().getContainerStore(actor);
+    const auto existing = *inventory.add(id, 1, false);
+    ASSERT_EQ(MWWorld::Game::changePlayerInventory(world, key(0xe00), 1, {}, true), 1);
+    const auto item = *player.getClass().getInventoryStore(player).begin();
+    ASSERT_EQ(item.getCellRef().getRefId(), id);
+    const auto scriptOwner = item.getCellRef().getNativeScriptOwner();
+    ASSERT_FALSE(scriptOwner.isNull());
+    MWMechanics::MechanicsManager mechanics{Oblivion::actorRules()};
+    fixture.mEnvironment.setMechanicsManager(mechanics);
+    fixture.mEnvironment.setWindowManager(windows);
+    MWGui::InventoryItemModel playerModel(player);
+    MWGui::ContainerItemModel recipientModel(actor);
+
+    EXPECT_TRUE(playerModel.moveItem(MWGui::ItemStack(item, &playerModel, 1), 1, &recipientModel).isEmpty());
+
+    EXPECT_EQ(MWWorld::Game::playerItemCount(world, key(0xe00)), 0);
+    EXPECT_EQ(existing.getCellRef().getCount(), 1);
+    EXPECT_EQ(inventory.count(id), 1);
+    const auto saved = ESM4::RuntimeState::deserializeBinary(MWWorld::Game::captureRuntimeState(world).serializeBinary());
+    EXPECT_EQ(std::ranges::find(saved.mScriptInstances, scriptOwner, &ESM4::RuntimeScriptInstance::mContext),
+        saved.mScriptInstances.end());
+}
+
 TEST(OblivionItemScriptTransfer, CancellationAndRoundTripPreserveLocalsAndOnLoad)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, transferableItemRecords(), 2);
