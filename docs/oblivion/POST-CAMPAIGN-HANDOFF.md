@@ -342,7 +342,10 @@ matched with all 11 official files and a fresh reload.
 passed with diagnostic funds and normal barter. The knight
 delivered the forge offer, and stage 100, nine receipts and
 803 furnishing flags survived in `c106/BattlehornAllFurnishingsCold`.
-Next C2 is the forge effect, then staff and the hidden wing.
+[C2 hidden Grotto entry](BATTLEHORN-CASTLE.md#hidden-grotto)
+passed at normal difficulty. The switches and Grotto cell
+survived in `c111/BattlehornGrottoEntryCold`. Continue
+with the forge effect, staff, trophies and Grotto encounter.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

@@ -199,3 +199,33 @@ enable-parent children. 716 were enabled. Evidence is
 `c100/BattlehornAllFurnishingsJournal.png`.
 Staff interactions, the forge effect and the hidden wing
 remain separate checks.
+
+## Hidden Grotto
+
+After furnishing the castle, c106 opened the Great Hall's
+Movable Pillar 0033d1 with Space. The original script 0033d2
+animated its panel 0033d0. The player walked through and used
+door 001e1d to reach the basement, saving
+`c106/BattlehornHiddenBasementEntry` 63256c44b96b. The
+ordinary wooden door 003b51 initially blocked the player
+during its swing. Stepping back and using the opened doorway
+allowed passage at normal difficulty.
+
+Space on basement Candelabra 00f21f ran script 006393. It
+animated the Candelabra and panel 00638f and enabled the
+panel's linked path points. The player walked through the
+opening and down the original stairs, then used door 00638c
+to enter the Grotto 00605c. The head of the route inherits
+the diagnostic funding described above. The hidden switches
+and doors used ordinary input at normal difficulty.
+
+`c106/BattlehornGrottoEntry` c9fd21b055f9 and fresh
+`c111/BattlehornGrottoEntryCold` ac9cabd8042c matched their
+independent save decodes. Both retained the Grotto cell
+and the activated state on Great Hall switch 0033d1, basement
+switch 00f21f and basement panel 00638f. Evidence includes
+`battlehorn-grotto-cold.review`,
+`c106/BattlehornGrottoPanelOpened.png` and
+`c111/BattlehornGrottoColdView.png`. Arielle Jurard,
+Lord Kain, their loot and the Decrepit Note remain for
+a bounded run from the fresh save.
