@@ -319,8 +319,12 @@ now sets and persists after normal pickup.
 [The Forgemaster's Bezoar](MEHRUNES-RAZOR.md#forgemaster-and-second-bezoar)
 advanced the quest to 50 at normal difficulty after a
 reduced-difficulty Mines traversal. Both items survived in
-`c110/RazorTwoBezoarsCold`. Keep `c110/RazorTentRested`
-for the lower Forge shortcut, then test the Bezoar gate.
+`c110/RazorTwoBezoarsCold`. [C2 Bezoar gate](MEHRUNES-RAZOR.md#opening-the-bezoar-gate)
+passed at reduced difficulty with diagnostic healing supplies.
+Both items were consumed by the original pedestals and
+stage 60 and the disabled barriers survived normal reload
+in `c122/RazorExcavatedRuinCold`. Continue to Varsa Baalim,
+then the Nefarivigum and artifact choice.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.

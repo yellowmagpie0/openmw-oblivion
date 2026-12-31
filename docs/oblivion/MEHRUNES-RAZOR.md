@@ -235,3 +235,38 @@ attempt to cross the opening. The cause of the movement
 stall at the wall remains unisolated. The next bounded check
 is crossing the shortcut to the Village and using both
 pedestals at the lower Commune gate.
+
+## Opening the Bezoar gate
+
+After its rope opened the Rock Wall, c112 cleared three
+pursuers at difficulty −50 using ordinary combat. The player
+walked through the opening and used door 003437 back to the
+Village. Keep `c112/RazorForgeShortcut` 1628336c2259.
+The normal-difficulty c115 reload was overwhelmed while
+attempting to wait. c116 continued at −50, reached lower
+Commune door 00157b and saved `RazorLowerCommune`
+f654066d0bc5 with both Bezoars. Its first pedestal activation
+consumed one item. An archer killed the player before the
+second activation in both c116 and the direct c117 retry.
+
+On a separate diagnostic branch c120 added six Strong
+Potions of Healing and two Strong Potions of Invisibility
+from the installed master. The player drank three healing
+potions through the inventory before continuing at −50.
+The two Bezoars were carried from the earned stage-50 save.
+Space on pedestals 00202c and 002534 consumed both items,
+ran scripts 002522 and 002540 and advanced the quest to 60.
+The original quest script disabled marker 002524 and all
+four linked barriers. Ordinary activation of 002545 entered
+the Excavated Ruin 000ecc.
+
+`c120/RazorBezoarGateOpened` a40be56722b2,
+`c120/RazorExcavatedRuin` c5f39f26c7d1 and fresh
+`c122/RazorExcavatedRuinCold` d18dfff34e50 matched their
+independent save decodes. The cold run restored normal
+difficulty. All three saves held stage 60, zero Bezoars,
+both placed flags and the gate's completion flag, with
+all five references disabled. See
+`razor-bezoar-gate-cold.review` and
+`c120/RazorGateOpenedJournal.png`. Next C2 is the crossing
+to Varsa Baalim and the route to the Nefarivigum.
