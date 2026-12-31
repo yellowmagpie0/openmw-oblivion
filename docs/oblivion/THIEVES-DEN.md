@@ -192,3 +192,33 @@ supplier and quarters are still unpaid. Four
 more purchases cost 3,500 gold, so this branch
 needs another 1,481 for the full set. Stage 100,
 services, raids and repeat income remain open.
+
+## Fletcher service
+
+c121 returned from Dahlia's ship to the discovered Dunbarrow
+Cove marker at normal difficulty. A pathfinding approach down
+the south shore stalled after losing health. Fresh c123 used a
+direct shoreline descent and swim and reached door 02c385
+without health loss. Ordinary Space opened that door and
+001398 to the occupied Haven. The two earlier hires and all
+seven kill credits came from the earned crew save.
+
+Melliwin 00ee14 was present at the fletcher's station in the
+Haven at stage 30. Normal dialogue and Barter offered two Iron
+Bows. The player bought one for the displayed 17 gold.
+`c123/ThievesDenBeforeFletcherTrade` aedbb528b836,
+`c123/ThievesDenFletcherBow` d2fd68e20e6b and fresh
+`c124/ThievesDenFletcherBowCold` f87dba3ca2a7 matched
+independent decodes. Gold fell from 2,019 to 2,002. The player
+kept one Iron Bow, the vendor stock retained one, and the
+stage and crew enable flags survived. See
+`den-fletcher-cold.review` and
+`c123/ThievesDenIronBowConfirmation.png`.
+
+Melliwin appeared suspended sideways at her work location
+during both regular dialogue and the cold load. The actor
+was alive and the barter worked with ordinary activation
+when aiming at the visible body. Keep this presentation
+case for G with `c123/ThievesDenMelliwinTryTalk.png`,
+`c124/ThievesDenMelliwinColdPosture.png` and the cold save.
+The fence and raid proceeds remain open.

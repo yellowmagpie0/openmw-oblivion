@@ -418,11 +418,12 @@ on exit. Keep `c061/First` before the captain,
 before leaving. [First hires](THIEVES-DEN.md#first-hires)
 through 30, two hires and Zedrick persisted in
 `c076/Retained`. Keep `c073/Ship` before buying and
-`c073/Crew` after the fence and fletcher. Next C2
-from Crew, return to the haven and verify the new
-merchants and Zedrick. Complete one ordinary sale,
-then quit and check the transfer after reload.
-Four purchases, raids and repeat income remain.
+`c073/Crew` after the fence and fletcher.
+[C2 fletcher](THIEVES-DEN.md#fletcher-service) passed a
+normal purchase and cold load in `c124/ThievesDenFletcherBowCold`.
+Melliwin's sideways pose persisted and is tracked for G.
+Next C2 is Zedrick's plunder cycle and the fence. Four
+purchases and repeat income remain.
 
 **C1 and C2 [Deepscorn](DEEPSCORN.md#journal)** through 40.
 [C3 shop](DEEPSCORN.md#combined-shop) matched.
