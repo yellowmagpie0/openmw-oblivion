@@ -41,9 +41,10 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Nine of 15 primary rewards reached, four on earned
-branches and five on level-override diagnostic branches
-(Sanguine, Nocturnal, Malacath, Mephala and Molag Bal). Azura and [Namira](DAEDRIC-SHRINES.md#namira),
+Ten of 15 primary rewards reached, four on earned
+branches and six on diagnostic branches (Sanguine,
+Nocturnal, Malacath, Mephala, Molag Bal and Peryite).
+Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
@@ -177,17 +178,14 @@ and fresh load. Keep `b279/FeudReported` before returning
 and `b282/MephalaEbonyBladeCold` at 100. Two residents hit
 a route failure after the report. Full feud aftermath,
 earned eligibility and stages 110 and 115 remain open.
-[Peryite's plane entry](DAEDRIC-SHRINES.md#frozen-worshippers-and-plane-entry)
-passed at 20 after a diagnostic shrine arrival.
-Keep `b272/PeryiteRouteBlocked` for the overland
-route and `b273/PeryitePlaneCold` for the five souls.
-[Ilvel approach](DAEDRIC-SHRINES.md#route-to-ilvel)
-reached the valley by the north ridge. Keep
-`b273/IlvelLavaEdge` at full Health and
-`b273/IlvelTrail36` near the pack. Two runs ended
-before activating a soul, including one native invisibility
-cast. Resume with a prepared pack encounter or a different
-soul route.
+[Peryite](DAEDRIC-SHRINES.md#souls-return-portal-and-spell-breaker)
+passed all five soul interactions, the native return portal,
+the worshippers waking and the reward. Keep
+`b299/PeryiteAllSouls` before the exit and
+`b301/PeryiteSpellBreakerCold` after stage 100.
+Diagnostic movement bypassed blocked overland and plane
+approaches. Keep `b272/PeryiteRouteBlocked` and
+`b273/PeryitePlaneCold` for continuous travel follow-up.
 [Molag Bal's offering](DAEDRIC-SHRINES.md#offering-gates-and-the-cursed-mace)
 passed both refusals, declined an offering and reached 20
 on the diagnostic branch. Keep `b275/MolagOfferingDeclined`

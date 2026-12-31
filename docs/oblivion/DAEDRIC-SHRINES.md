@@ -1713,6 +1713,54 @@ Resume from the full-health lava-edge save with preparation
 for the pack, or approach via another soul. Both passes used
 runtime d2cac2e9a84d on normal difficulty.
 
+### Souls, return portal and Spell Breaker
+
+On runtime a80a20e8bcd2, the first Er-Teeus approach stopped
+at the same lava edge. Keep `b295/ErTeeusLavaEdge`. From
+the far side of the detour, the foot route toward Mirie
+reached trail point 22. A Daedric beast (090d6d) defeated
+the player, with 090d6b also landing blows. Keep
+`b273/IlvelValley` and use `peryite-mirie.json` to
+reproduce the approach.
+
+The continuation isolated the quest interactions with
+console moves to the installed soul references. Each
+soul was released by walking within reach and using the
+ordinary interaction. Er-Teeus disappeared after the
+script delay. Er-Teeus and Mirie were disabled in
+`b298/PeryiteMirie` 55015eae6404. Mirie fought the Daedra
+that attacked the player before she disappeared. That
+Daedra defeated the player after the save.
+
+After quitting, `b299/PeryiteTwoSoulsAtEntry` 79cdc5391f3c
+retained both releases. A normal one-hour wait near the
+plane entrance restored Health to 181. Kewan, Ilvel and
+Maren then supplied stages 30, 50 and 40. All five souls
+were disabled and all five worshippers awoke. At stage 80
+the authored script enabled the return portal.
+`b299/PeryiteAllSouls` b89f1787377a captures those changes.
+
+Moved near the portal to isolate the exit. Walked back
+from the arch and activated 0e7a92. The native door carried
+the player to the shrine, where stage 90 posted in
+`PeryiteReturned` e74fd60c74de. Walked to the statue and
+activated it. Two reward lines played and granted one
+Spell Breaker (0897c2) at stage 100. Fame increased from
+53 to 54 and both artifact counters increased from six to
+seven. `b299/PeryiteSpellBreaker` e1bc5ce31aef and
+`b301/PeryiteSpellBreakerCold` f4f990fe95a6 retain these
+changes, including after another statue activation.
+See `b298-b299-peryite-reward.review`,
+`b301-peryite-cold.review` and `b299/peryiteRewardJournal.png`.
+Equipped the shield through the inventory in
+`b301/PeryiteSpellBreakerEquipped` 94e296b31e7b. The saved
+shield slot matched the live state and the displayed armor
+rose from 12 to 24. The tooltip lists Reflect Spell 30%.
+
+The continuous overland and plane routes and the earned
+eligibility threshold remain open. E3 owns incoming spell
+reflection with the shield.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry
