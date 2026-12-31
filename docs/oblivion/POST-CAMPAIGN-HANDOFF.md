@@ -311,8 +311,11 @@ reached stage 18 at normal difficulty in isolation.
 `c080/BattlehornSiegeCold` keeps the opening journal
 and Hjalti's kill. [C2 portcullis](BATTLEHORN-CASTLE.md#opening-the-portcullis)
 passed after e580df2192. `c089/BattlehornGateCold25`
-retains the NPC activation and open gate. Continue the
-three remaining marauders and the knight's ownership greeting.
+retains the NPC activation and open gate.
+[C2 ownership](BATTLEHORN-CASTLE.md#castle-ownership) passed.
+`c091/BattlehornGreatHallCold` retains stage 90, four kills,
+the will and faction rank. Next C2 is the first furnishing
+purchase from Nilphas Omellian in the Imperial City.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

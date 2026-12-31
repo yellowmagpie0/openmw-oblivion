@@ -71,3 +71,32 @@ marauder as the activator, the forward animation and
 the gate's open flag. Hjalti's kill still persisted.
 See `battlehorn-npc-gate-cold.review`. The siege
 deaths and castle ownership remain separate C2 checks.
+
+## Castle ownership
+
+C2 from c089/BattlehornGateCold25, normal difficulty.
+Hjalti's earlier kill counted. The player defeated the
+archer 013425 at 01:55:01, mage 013426 at 01:56:49 and
+boss 013423 at 01:57:29 with ordinary melee. The
+boss fight crossed the open portcullis. Four deaths
+advanced the quest to 28. Man-at-arms 00ca2c approached
+and offered the ownership greeting. Its original result
+advanced 30 and nested 90, added Lord Kelvyn's Will
+00b08c and set Battlehorn faction 00b09e to rank 0.
+
+BattlehornCastleEarned 370d418254cb at the courtyard
+retained the four kills and the deed journal. Walked to
+00816f and entered the Great Hall 001197 with Space
+at 01:59:17. BattlehornGreatHallOwned 01f6b956ab0d
+and fresh c091 BattlehornGreatHallCold e4aa35083510
+retained ownership, the same faction rank, one will
+and the interior cell. All three saves matched live.
+See `battlehorn-ownership-cold.review`,
+`c089/battlehornOwnershipDialogue.png`,
+`c089/battlehornGreatHallEntered.png` and
+`c091/battlehornGreatHallCold.png`.
+
+C2 siege, ownership and Great Hall entry passed.
+Next C2 is one furnishing purchase from Nilphas in
+the Merchants Inn and a cold verification of the
+receipt and the installed furnishing.
