@@ -526,7 +526,9 @@ The normal road, original pressure plate, bridge collapse and first
 statue pickup passed. Cold `d011/CollectorCulotteStatueCold` retains
 one statue, one found count, stage 0 and the same item script owner.
 Keep `d005/CollectorCulotteBeforeTake` for the original zombie trigger.
-The connected exit and sale remain open.
+The original staircase and stone door returned the player to the world.
+Keep `d011/CollectorCulotteEscaped` with the original statue. The connected
+sale remains open.
 
 **D2 [Waterfront storage](WATERFRONT-HOUSE.md#storage-and-return).**
 Sergius sold the original receipt for 667 gold on a separately funded

@@ -74,10 +74,15 @@ at stage 0 and counted one find. Both saves held the same one gold and
 no sales. Keep `d005/CollectorCulotteBeforeTake`,
 `d005/CollectorCulotteStatue` (`8f30a662850f`), and
 `d011/CollectorCulotteStatueCold` (`d432355dd958`). The waypoint
-routes and trace are in the evidence root. The next boundary on this
-earned branch is leaving Culotte and selling this exact statue. The
-full collection, repurchase, Umbacano's later jobs and early-death
-branches remain open.
+routes and trace are in the evidence root. From the cold pickup save
+the player used Jone's Shadow to return through the lower hall and
+jumped across the collapsed bridge. The east ramp reached a balcony
+over the entry route. An ordinary drop to that corridor, a walk up
+the original stairs, and the stone door (016898) led outside. Keep
+`d011/CollectorCulotteEscaped` (`54a279902115`).
+
+The connected sale, full collection, repurchase, Umbacano's later jobs
+and early-death branches remain open.
 
 ## Regression checks
 
@@ -85,4 +90,5 @@ At `ffd75f5f07`, all 99 focused engine cases passed, including
 the closed-menu stock retention, exact RemoveMe identity and
 script-local serialization checks. See
 `/mnt/work/openmw/b-01b1e0a2d8/collector-trade-06/verification.json`.
-The full Milestone C gate remains the latest combined integration run.
+The later [Waterfront integration gate](WATERFRONT-HOUSE.md#regression-checks)
+covered this change.
