@@ -261,6 +261,16 @@ and the disabled familiar. Six save comparisons passed in
 `c148/FrostcragSameSaveSpellmaking.png` and
 `c148/FrostcragRingBoxContents.png`.
 
+## Combined completion save
+
+c152 loaded the completed tower with all eleven official files.
+After six other add-on notices, the original box opened again
+with Space and stayed empty. The new save
+`c152/FrostcragPentamagicLoopOwnedCold` 3f8301662df9
+retains the Pentamagic Loop, stage 50, 765 gold, four receipt
+owners, both active altars and the disabled familiar.
+`frostcrag-combined-cold.review` independently decoded both saves.
+
 ## Review
 
 C1–C4 cover one playable quest, stages 10, 20, 30, 40 and
@@ -268,8 +278,8 @@ C1–C4 cover one playable quest, stages 10, 20, 30, 40 and
 transport pairs and all five upgrades on one branch. The lab
 bonus reversed on leaving and survived reload while in range.
 Both menus opened on the stage-50 branch, and both have
-separate fresh menu evidence. Combined shop pricing and two
-upgrades matched. The Frost familiar was summoned, followed,
+separate fresh menu evidence. Combined shop pricing, two room
+purchases and the later completed tower matched. The Frost familiar was summoned, followed,
 survived a restart, waited and was dismissed.
 
 Earning the full upgrade cost, collecting the salts, the Storm

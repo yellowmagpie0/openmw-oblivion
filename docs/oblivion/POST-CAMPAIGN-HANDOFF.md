@@ -474,6 +474,14 @@ a persistent movement lock. F5 owns that lock. Keep
 `c145/DeepscornVampireReady` before and
 `c145/DeepscornFedVampire` after feeding.
 
+**[Milestone C review](SMALLER-ADDONS-REVIEW.md).** All
+eight isolated and combined courses have evidence. Keep
+`c154/ThievesDenSecondRaidDispatchedCombined` and
+`c152/FrostcragPentamagicLoopOwnedCold`. The largest open
+issue is the persistent post-feed movement lock. The next
+bounded assignment is D1, one Ayleid statue acquisition and
+ordinary sale to exercise The Collector's player-seller OnSell.
+
 **Add-on regression review.** At 03e468fdbd,
 `addons-integration-01` relinked ede292fca9bd.
 3,589 components, 2,649 engine with official data and

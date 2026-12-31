@@ -277,3 +277,35 @@ and `c130/ThievesDenSecondRaidDispatched` 3b02df81f10b.
 See `c128/ThievesDenRaidWaitDay7.png`,
 `c128/ThievesDenPlunderChestOpened.png` and
 `c130/ThievesDenJohnTopics.png`.
+
+
+## Combined repeat dispatch and Khafiz trade
+
+c154 loaded `c128/ThievesDenSecondRaidAvailable`
+dc0e9f34eeef with all eleven official files. After the other
+add-on notices, `c154/ThievesDenSecondRaidAvailableCombinedCold`
+9639cd00b76e kept stage 100, 119 gold, the empty payout chest
+and its key, the enabled crew and the ready flag. Ordinary
+Space on Scurvy John 00ee0d chose the same original goodbye
+INFO 013dcb as c130 and selected departure package 01602f.
+`c154/ThievesDenSecondRaidDispatchedCombined` b00e2e992f98
+retains the second order. See `den-raid-combined.review` for
+the isolated and combined state comparisons.
+
+The isolated player then used Khafiz's ordinary barter service
+to sell 30 Steel Arrows for 30 gold.
+`c130/ThievesDenKhafizArrowSale` 23492dde356f kept 149 gold.
+The sold stack had a prior owner and the engine's fenced-item
+counter stayed zero. This verifies a trade with Khafiz.
+A sale of an item known to be stolen remains open.
+
+## Review
+
+C1–C4 cover one playable quest, seven skeletons, all six upgrades
+and an accessible captain's cabin. Normal fletcher purchase and
+the first 100-gold payment survived a restart. Cooldown and a
+repeat dispatch passed in both configurations. The all-official
+Arena reset also matched the Thieves Den override. Other crew
+services, an actual stolen-lot sale, crew travel to their
+holding points and the second payout remain open. Track
+Melliwin's sideways presentation and the stair route separately.
