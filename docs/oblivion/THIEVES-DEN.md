@@ -245,3 +245,35 @@ and `c126/ThievesDenFinalPendingJournal.png`. Continue with a
 plunder order and its returned share in the captain's chest.
 The physical services and contents of the newly enabled
 rooms still need their own checks.
+
+## Repeatable plunder
+
+At normal difficulty in c128, Yinz'r accepted the original
+plunder order after all six upgrades. Seven 24-hour waits
+through the native Wait menu advanced the date from the
+11th to the 18th of Sun's Dusk. The Fletcher script announced
+the return and deposited 100 gold into chest 00eea7, the
+level-one payment. The captain's cabin door 00eded opened
+normally. Taking the gold raised the wallet from 19 to 119
+and left the Smuggler's Key in the chest.
+
+After an eighth 24-hour wait in the cabin, entering the
+Haven again let Melliwin's script announce readiness. A
+fresh c130 process retained the 119 gold, the emptied gold
+stack and the ready crew. Scurvy John accepted another
+order, resetting the timer from game day 77 to 85. The
+second payout has not been collected. The first order set
+the active raid flags while the pirates were still visible.
+Their transfer to the holding marker was not verified.
+
+The save decodes match the live observations in
+`den-raid-cold.review` and `den-raid-repeat-cold.review`.
+Keep `c128/ThievesDenCrewDeparted` d9e8b28135c3,
+`c128/ThievesDenRaidRewardReady` 1c958b17543d,
+`c128/ThievesDenFirstPlunderCollected` c886698b434b,
+`c128/ThievesDenSecondRaidAvailable` dc0e9f34eeef,
+`c130/ThievesDenSecondRaidAvailableCold` e5711ff1707d
+and `c130/ThievesDenSecondRaidDispatched` 3b02df81f10b.
+See `c128/ThievesDenRaidWaitDay7.png`,
+`c128/ThievesDenPlunderChestOpened.png` and
+`c130/ThievesDenJohnTopics.png`.

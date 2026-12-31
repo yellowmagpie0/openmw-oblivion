@@ -431,7 +431,11 @@ Melliwin's sideways pose persisted and is tracked for G.
 passed stage 100 after four further purchases with
 diagnostic funds. All six upgrade parents and three pirates
 survived in `c128/ThievesDenStage100FullCrewCold`.
-Next C2 is the plunder cycle and the fence.
+[C2 plunder](THIEVES-DEN.md#repeatable-plunder) passed
+the first 100-gold payment, eighth-day reset and a second
+order in a fresh process. `c130/ThievesDenSecondRaidDispatched`
+preserves the restart. Crew travel, fence and other services
+remain open.
 
 **C1 and C2 [Deepscorn](DEEPSCORN.md#journal)** through 40.
 [C3 shop](DEEPSCORN.md#combined-shop) matched.
