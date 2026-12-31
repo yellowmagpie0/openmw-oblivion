@@ -296,8 +296,14 @@ prerequisites, alternate offerings and consequential
 branches tracked in the inventory. Six shrines need replay
 on the connected eight-count save to verify earned Mora
 eligibility. No further engine defect blocked the primary
-shrine routes tested here. Next C1 is isolated Mehrunes'
-Razor entry at Sundercliff.
+shrine routes tested here.
+
+**C1 [Mehrunes' Razor](MEHRUNES-RAZOR.md#sundercliff-watch)**
+stage 10 and marker reveal persisted in isolation.
+Keep `c077/RazorOpeningIsolated`. Finish the Sundercliff
+Watch entry and cold check, then continue to the
+steward's door. Isolated Battlehorn siege approach is
+also in progress from the earned `b176/Autosave`.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
