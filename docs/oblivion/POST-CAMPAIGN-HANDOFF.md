@@ -41,10 +41,10 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Twelve of 15 primary rewards reached, four on earned
-branches and eight on diagnostic branches (Sanguine,
-Nocturnal, Malacath, Mephala, Molag Bal, Peryite, Meridia
-and Clavicus Vile).
+Thirteen of 15 primary rewards reached, four on earned
+branches and nine on diagnostic branches (Sanguine,
+Nocturnal, Malacath, Mephala, Molag Bal, Peryite, Meridia,
+Clavicus Vile and Boethia).
 Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
@@ -230,8 +230,14 @@ persisted. A save while standing on dropped loot now succeeds.
 [Round two](DAEDRIC-SHRINES.md#second-champion) passed on the
 lower-difficulty diagnostic branch.
 Keep `b324/BoethiaSecondChampionRested` for the third gate.
-Normal-difficulty round two, seven more rounds, portal return
-and Goldbrand remain open.
+[Tournament return and Goldbrand](DAEDRIC-SHRINES.md#tournament-return-and-goldbrand)
+passed through stage 100 and fresh load on the diagnostic
+branch. Eight player kills and the Orc's death in lava
+advanced the nine rounds. Keep
+`b327/BoethiaReturnedFromTournament` before turn-in and
+`b335/BoethiaGoldbrandCold` after reload. Earned
+eligibility and a continuous normal-difficulty tournament
+remain open.
 [Clavicus Vile](DAEDRIC-SHRINES.md#offering-and-barbas-warning)
 passed both eligibility responses and Barbas's warning.
 Keep `b309/VileBarbasWarning` at stage 30. The

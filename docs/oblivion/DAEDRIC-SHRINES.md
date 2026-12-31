@@ -1737,6 +1737,37 @@ The earned level threshold, overland shrine approach,
 normal-difficulty second victory, seven further victories
 and Goldbrand remain open.
 
+### Tournament return and Goldbrand
+
+The lower-difficulty continuation crossed the native bridges
+and triggers. In round three the Orc fell into lava and died
+with a null killer. The original handler advanced the round
+in `b326/BoethiaOrcNorthRidge` 9ab52728237a. Keep that save
+before the fourth gate. The player died on a later attempt
+to reach the Orc's corpse. Keep the win against the Nord
+separate from that environmental outcome.
+
+Fresh b327 from the north ridge defeated the Redguard,
+Wood Elf, Argonian, Breton, Dunmer and High Elf with
+ordinary attacks. Along with the Khajiit and Nord, eight
+deaths record the player as killer. The final round reached
+stage 30 and enabled the original exit portal. Keep
+`BoethiaNineOpponentsDiagnostic` 70bf50d54be0, with
+quest locals 5 and 11. See `b327-boethia-nine.review`.
+
+Declining the portal left the character in the tournament.
+Keep `BoethiaExitDeclined` 4b3480b55e1e. Accepting at the
+same portal returned directly to the original shrine
+exterior in `BoethiaReturnedFromTournament` fac1ad9cdc26.
+The player walked back to the statue and the original
+reward dialogue granted Goldbrand 027105 at stage 100.
+Keep `b327/BoethiaGoldbrandDiagnostic` ce4076a9561a and
+fresh normal-difficulty `b335/BoethiaGoldbrandCold`
+76573427e481. The artifact statistic and Mora count
+each rose from seven to eight on this branch. See
+`b327-b335-boethia-completion.review`. Earned eligibility
+and a continuous normal-difficulty tournament remain open.
+
 ## Clavicus Vile
 
 ### Offering and Barbas warning
