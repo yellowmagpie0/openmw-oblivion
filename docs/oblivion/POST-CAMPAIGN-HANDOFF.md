@@ -348,8 +348,10 @@ survived in `c111/BattlehornGrottoEntryCold`.
 [C2 forge Armorer bonus](BATTLEHORN-CASTLE.md#forge-armorer-bonus)
 passed in `c114/BattlehornForgeSkillCold`. The temporary
 bonus was reversible by walking away and by direct fast
-travel to another cell. Continue with staff, trophies and
-the Grotto encounter.
+travel to another cell. [C2 Niels repair](BATTLEHORN-CASTLE.md#blacksmith-repair)
+passed for five items at the displayed price. Keep
+`c119/BattlehornNielsRepairedCold`. Other staff, trophies
+and the Grotto encounter remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

@@ -263,3 +263,23 @@ in `battlehorn-forge-normal.review`, `battlehorn-forge-cold.review`
 and `battlehorn-forge-fast-travel.review`. All 13 focused
 engine cases passed with the exact inventory in
 `mixed-passive-ability-01/verification.json`.
+
+## Blacksmith repair
+
+After the fast-travel forge check, c114 returned to the castle
+at normal difficulty. Niels 00c517 was working outside by the
+gate. The player spoke to him with Space and chose Repair using
+the dialogue keys. The ordinary Repair All confirmation quoted
+75 gold for five damaged items. The player paid that amount,
+reducing the balance from 6,586 to 6,511. The balance comes
+from the diagnostic-funding branch used for the furnishings.
+
+`c114/BattlehornBeforeRepair` 7cc404eacd1a,
+`c114/BattlehornNielsRepaired` 6b8cd644fe37 and fresh
+`c119/BattlehornNielsRepairedCold` d0c9e30c42d7 matched
+their independent decodes. The five condition changes include
+the broken Rusty Iron Cuirass at 0 → 250. Every repaired
+item and the new gold balance survived cold load. See
+`battlehorn-niels-cold.review` and the confirmation and
+receipt screenshots under c114. Other staff and trophies
+remain open.
