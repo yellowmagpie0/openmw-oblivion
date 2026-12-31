@@ -467,8 +467,12 @@ for the previously deferred Cast and
 `c147/DeepscornBlessingActiveCold` for the corrected effects.
 The initial underwater route and ordinary selection of two
 crypt doors remain open. Keep `c074/Bars` for the
-non-vampire Cattle Cell and `c145/DeepscornVampireReady`
-for the feeding and cure branch.
+non-vampire Cattle Cell. [C2 feeding and purification](DEEPSCORN.md#vampire-feeding-and-the-pool-of-purification)
+passed transformation after diagnostic infection, original
+feeding and cold cure with diagnostic travel to get around
+a persistent movement lock. F5 owns that lock. Keep
+`c145/DeepscornVampireReady` before and
+`c145/DeepscornFedVampire` after feeding.
 
 **Add-on regression review.** At 03e468fdbd,
 `addons-integration-01` relinked ede292fca9bd.

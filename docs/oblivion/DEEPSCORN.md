@@ -243,3 +243,52 @@ restriction survived, and elapsed time advanced from 1.16
 to 2.97 seconds. See `deepscorn-blessing-live.review` and
 `deepscorn-blessing-cold.review`. The other reputation
 bands remain open for separate runtime checks.
+
+## Vampire feeding and the Pool of Purification
+
+c145 began from the raiment save. It supplied the original
+Porphyric Hemophilia spell 03db3d diagnostically. The installed
+coffin 00217e opened normal Rest. One day of sleep and two
+days of ordinary waiting incubated the disease. Another coffin
+rest produced the original dream and transformed the player.
+`c145/DeepscornVampireReady` c61d518564c7 retains PCVampire
+1, Vampirism 25, the three passive vampire abilities and the
+Hunter's Sight power. The first rest also gave the earned
+level-two advancement.
+
+The original bedroom exit was activated through the observer.
+The Cattle Cell gate opened with Space, which then reached
+prisoner 001410 from beside the bed. Choosing Yes played
+the installed `vampirefeedbedroll_side` group and the hunger
+satisfaction message. `c145/DeepscornFedVampire`
+2e653a576136 retained one People Fed On, PCVampire 1 and
+all three passive vampire abilities.
+
+After feeding, ordinary movement and jumping left the player
+at (−1524.93, −2705.86, −1503.50) with 95 health. The fresh
+c150 load reproduced the lock. Diagnostic position changes
+also failed to restore locomotion in a clear part of the lair.
+c151 repeated the feed with a swept placement check and
+a two-unit clearance correction. The saved position and
+movement failure matched the earlier run. Keep
+`c151/DeepscornFeedingPlacementRetest`,
+`deepscorn-feed-placement-attempt.patch` and
+`deepscorn-feed-placement-01` for F5. That experiment passed
+seven focused tests and the runtime failure remained. The
+cause of the movement lock is open.
+
+In c150, diagnostic positioning reached the original salt rock
+002089. Space opened its inventory and Take All transferred
+one Purgeblood Salts 001372. A second diagnostic move reached
+the original pool 001407. Ordinary Space and Yes ran its
+original 001375 cure, consumed the salts, removed the faction
+rank and set PCVampire to −1. Vampirism fell to zero,
+the three passive abilities cleared and the People Fed On
+count stayed one. The cure persisted in
+`c150/DeepscornPurified` 8aa067dc77b2 and fresh
+`c153/DeepscornPurifiedCold` 8face99b2b34. A second normal
+use of the pool refused the cured, salt-free player.
+See `deepscorn-purification.review` for the five exact
+save comparisons and the per-run screenshots. The feed and
+cure behavior is verified. A continuous ordinary route from
+the feeding bed to the pool remains blocked on this branch.
