@@ -1177,6 +1177,36 @@ races and an absent dialogue target. Runtime binary SHA-256
 prefix 15a9b20365c4. The installed statue and both
 voice paths still need gameplay confirmation.
 
+## Mephala
+
+### GetCrimeKnown
+
+The original 1.2.0416 command calls the incident query at
+`00675c40`. The query accepts crime codes 0 through 6
+and matches a perpetrator, an optional victim and the
+calling actor's membership in the witness list. See
+`crime-known-oracle-01` for the executable fingerprint and
+instruction excerpts. Four installed village scripts
+query this during GameMode at 30 authored call sites.
+
+The fork now retains each observer's identity and report
+eligibility for observed crimes. Assault and murder
+also retain the victim. The bounty is assessed once for
+each incident with an eligible reporter. A witness can
+know a crime even when they did not report it. The
+existing native save contracts retain that knowledge
+independently of the bounty balance.
+
+`crime-known-components-02` passed nine contract tests.
+`crime-known-engine-02` passed 49 tests across the command,
+save restoration, ownership, bounty and dialogue.
+Runtime SHA-256 prefix 2bf1a638231c. The first engine
+build caught a missing include, corrected before the
+passing run. Both the witnessed failure and successful
+framing remain open in the rendered village. Victim
+bindings for theft and pickpocketing remain outside this
+attack-crime implementation.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry

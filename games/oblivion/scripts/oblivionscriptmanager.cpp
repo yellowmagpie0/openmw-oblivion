@@ -6595,6 +6595,19 @@ namespace MWWorld
                 return double(*bounty);
             return std::int64_t(actor.getClass().getContainerStore(actor).count(ContainerStore::sGoldId) >= *bounty);
         }
+        if (name == "getcrimeknown")
+        {
+            const auto offense = ObScript::asInteger(argument(0));
+            const auto perpetrator = keyFromValue(argument(1));
+            const auto victim = keyFromValue(argument(2));
+            const auto* combat = MWMechanics::combatService(mWorld);
+            if (!combat || !perpetrator || offense < 0 || offense > static_cast<int>(ESM4::CrimeOffense::JailBreak))
+                return std::int64_t(0);
+            const auto caller = objectKey();
+            const auto witness = isDispositionActor(caller) ? caller : ESM::FormKey{};
+            return std::int64_t(combat->crimeContracts().knowsCrime(static_cast<ESM4::CrimeOffense>(offense),
+                *perpetrator, victim.value_or(ESM::FormKey{}), witness));
+        }
         if (name == "getisclassdefault")
             return std::int64_t(oblivionIsClassDefault(mWorld, keyFromValue(argument(0)).value_or(ESM::FormKey{})));
         if (name == "getclassdefaultmatch")

@@ -1,6 +1,7 @@
 #include "crimecontracts.hpp"
 #include <games/oblivion/rules/runtimereferences.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <limits>
@@ -143,6 +144,26 @@ namespace ESM4
             if (incident.mOutcome.mReportPhase != CrimeReportPhase::Resolved)
                 return true;
         return false;
+    }
+
+    bool CrimeStateContracts::knowsCrime(CrimeOffense offense, const ESM::FormKey& perpetrator,
+        const ESM::FormKey& victim, const ESM::FormKey& witness) const
+    {
+        if (offense < CrimeOffense::Theft || offense > CrimeOffense::JailBreak || perpetrator.isNull())
+            return false;
+        const auto offender = runtimeReferenceKey(perpetrator);
+        const auto injured = runtimeReferenceKey(victim);
+        const auto observer = runtimeReferenceKey(witness);
+        return std::ranges::any_of(mIncidents, [&](const CrimeIncident& incident) {
+            const auto& request = incident.mRequest;
+            if (request.mOffense != offense || runtimeReferenceKey(request.mPerpetrator) != offender
+                || (!injured.isNull() && runtimeReferenceKey(request.mVictim) != injured))
+                return false;
+            return observer.isNull() || std::ranges::any_of(incident.mOutcome.mWitnesses,
+                [&](const CrimeWitnessDecision& decision) {
+                    return decision.mObserved && runtimeReferenceKey(decision.mWitness) == observer;
+                });
+        });
     }
 
     const JailTransaction* CrimeStateContracts::playerSentence() const

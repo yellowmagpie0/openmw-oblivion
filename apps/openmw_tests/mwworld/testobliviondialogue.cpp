@@ -1334,6 +1334,45 @@ TEST(OblivionDialogueMenu, CrimeGoldQueriesUseSubjectLegalBountyAndLiveInventory
     EXPECT_EQ(inventory.count(MWWorld::ContainerStore::sGoldId), 5);
 }
 
+TEST(OblivionDialogueMenu, CrimeKnownReadsTheCallingActorAndSurvivesRuntimeRestore)
+{
+    MenuFixture f;
+    auto& world = f.mFixture.mWorld;
+    auto& combat = *MWMechanics::combatService(world);
+    auto& scripts = *MWWorld::scriptHost(world);
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    const auto victim = f.mActor.getCellRef().getFormKey();
+    ESM4::CrimeRequest request;
+    request.mPerpetrator = player;
+    request.mVictim = victim;
+    request.mCell = f.mActor.getCell()->getCell()->getEsm4().mFormKey;
+    request.mOffense = ESM4::CrimeOffense::Assault;
+    ESM4::CrimeOutcome outcome;
+    outcome.mReportPhase = ESM4::CrimeReportPhase::Resolved;
+    outcome.mWitnesses = {{victim, true, false}};
+    outcome.mConsequencesCommitted = true;
+    const auto knows = [&](const ESM::FormKey& caller, ESM4::CrimeOffense offense) {
+        ObScript::RuntimeContext context;
+        context.mSelf = caller;
+        return ObScript::asInteger(scripts.call("GetCrimeKnown", {}, {static_cast<std::int64_t>(offense),
+            ObScript::ReferenceValue{player, {}}, ObScript::ReferenceValue{victim, {}}}, context, {}));
+    };
+
+    EXPECT_EQ(knows(victim, request.mOffense), 0);
+    combat.recordObservedCrime(request, outcome);
+    EXPECT_EQ(knows(victim, request.mOffense), 1);
+    EXPECT_EQ(knows(player, request.mOffense), 0);
+    EXPECT_EQ(knows(victim, ESM4::CrimeOffense::Murder), 0);
+    EXPECT_EQ(combat.crimeBounty(player), 0);
+
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
+    const auto restored = ESM4::RuntimeState::deserializeBinary(saved.serializeBinary());
+    combat.restore(restored);
+    ASSERT_EQ(combat.crimeContracts().mIncidents.size(), 1);
+    EXPECT_EQ(knows(victim, request.mOffense), 1);
+    EXPECT_FALSE(combat.crimeContracts().hasUnresolvedIncidents());
+}
+
 TEST(OblivionDialogueMenu, GuardConditionReadsNativeClassFlagRatherThanActorName)
 {
     MenuFixture f;

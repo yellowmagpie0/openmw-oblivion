@@ -141,6 +141,12 @@ verified the opponent reset, no purse and a fresh rebooking.
 Keep `b259/OwynDisqualified` and `b260/RematchAfterDisqualification`.
 Molag Bal's use of the command remains open.
 
+[Mephala's witness query](DAEDRIC-SHRINES.md#getcrimeknown)
+now uses saved observed crimes, including the victims of
+assault and murder. Nine contract and 49 engine checks
+passed. Next verify witness discovery and unobserved
+framing in Bleaker's Way on runtime 2bf1a638231c.
+
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
 No eligible last ride despite owning Prior Maborel’s horse.

@@ -983,6 +983,20 @@ namespace MWMechanics
         return mActions.consume(id);
     }
 
+    void OblivionCombatService::recordObservedCrime(ESM4::CrimeRequest request, ESM4::CrimeOutcome outcome)
+    {
+        if (mCrimeContracts.mIncidents.size() >= ESM4::MaxCrimeContractEntries
+            || mCrimeContracts.mNextIncident == std::numeric_limits<std::uint64_t>::max())
+            return;
+        request.mAction = allocateAction();
+        consumeAction(request.mAction);
+        outcome.mIncident = mCrimeContracts.mNextIncident;
+        request.validate();
+        outcome.validate();
+        mCrimeContracts.mIncidents.push_back({std::move(request), std::move(outcome)});
+        ++mCrimeContracts.mNextIncident;
+    }
+
     const ESM4::RuntimeActorValues& OblivionCombatService::nonPlayerValues(const MWWorld::Ptr& actor) const
     {
         if (actor.isEmpty())

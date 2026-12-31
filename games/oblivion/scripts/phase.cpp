@@ -100,7 +100,7 @@ namespace MWWorld
                 if (isPlayerMurder(*event))
                 {
                     notifyPlayerMurder();
-                    reportOblivionMurder(mWorld);
+                    reportOblivionMurder(mWorld, event->mActor);
                 }
                 const bool handled = dispatchObjectEvent(
                     event->mActor, "ondeath", event->mKiller);

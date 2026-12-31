@@ -711,6 +711,7 @@ namespace MWMechanics
             mScriptDispositionValue = value;
         }
         const ESM4::CrimeStateContracts& crimeContracts() const noexcept { return mCrimeContracts; }
+        void recordObservedCrime(ESM4::CrimeRequest request, ESM4::CrimeOutcome outcome);
         void publishCrimeContracts(ESM4::CrimeStateContracts contracts)
         {
             contracts.validate();

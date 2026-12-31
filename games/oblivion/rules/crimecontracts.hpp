@@ -151,6 +151,8 @@ namespace ESM4
         std::vector<JailTransaction> mJails;
 
         bool hasUnresolvedIncidents() const;
+        bool knowsCrime(CrimeOffense offense, const ESM::FormKey& perpetrator,
+            const ESM::FormKey& victim, const ESM::FormKey& witness) const;
         const JailTransaction* playerSentence() const;
         void admitPlayer(std::uint64_t action, const ESM::FormKey& authority, const ESM::FormKey& origin,
             const ESM::FormKey& destination, std::int32_t fine, JailTransaction sentence);

@@ -22,7 +22,7 @@ namespace MWWorld
     void recordOblivionPickpocketDetection(World& world, const Ptr& victim);
     bool caughtOblivionPickpocket(const World& world, const Ptr& victim);
     void recordOblivionProvocation(World& world, const Ptr& victim);
-    void reportOblivionMurder(World& world);
+    void reportOblivionMurder(World& world, const ESM::FormKey& victim);
     float oblivionCrimeAlarmRadius(const World& world);
     void reportOblivionTrespass(World& world);
     bool oblivionTakingIsTheft(World& world, const ConstPtr& target);

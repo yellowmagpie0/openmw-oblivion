@@ -63,6 +63,26 @@ namespace
     }
 }
 
+TEST(ESM4CrimeContracts, CrimeKnowledgeMatchesWitnessOffensePerpetratorAndOptionalVictim)
+{
+    auto state = populated();
+    auto& incident = state.mIncidents.front();
+    incident.mRequest.mOffense = ESM4::CrimeOffense::Murder;
+    incident.mOutcome.mWitnesses = {{content(4), true, false}, {content(6), false, false}};
+    incident.mOutcome.mReportPhase = ESM4::CrimeReportPhase::Resolved;
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    const auto murder = ESM4::CrimeOffense::Murder;
+
+    EXPECT_TRUE(state.knowsCrime(murder, player, content(1), content(4)));
+    EXPECT_TRUE(state.knowsCrime(murder, player, {}, content(4)));
+    EXPECT_TRUE(state.knowsCrime(murder, player, content(1), {}));
+    EXPECT_FALSE(state.knowsCrime(murder, player, content(1), content(6)));
+    EXPECT_FALSE(state.knowsCrime(murder, player, content(8), content(4)));
+    EXPECT_FALSE(state.knowsCrime(murder, content(3), content(1), content(4)));
+    EXPECT_FALSE(state.knowsCrime(ESM4::CrimeOffense::Assault, player, content(1), content(4)));
+    EXPECT_FALSE(state.knowsCrime(ESM4::CrimeOffense::OutstandingBounty, player, {}, {}));
+}
+
 TEST(ESM4CrimeContracts, AGuardCanEnforceAnExistingBalanceOnceAndOnlyServingAppliesPenalties)
 {
     ESM4::CrimeStateContracts state;
