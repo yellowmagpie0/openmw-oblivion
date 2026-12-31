@@ -1294,10 +1294,8 @@ independently of the bounty balance.
 save restoration, ownership, bounty and dialogue.
 Runtime SHA-256 prefix 2bf1a638231c. The first engine
 build caught a missing include, corrected before the
-passing run. Both the witnessed failure and successful
-framing remain open in the rendered village. Victim
-bindings for theft and pickpocketing remain outside this
-attack-crime implementation.
+passing run. Victim bindings for theft and pickpocketing
+remain outside this attack-crime implementation.
 
 ### Nightshade and the midnight offering
 
@@ -1319,6 +1317,24 @@ All three pre- and post-offering saves matched disk to
 live. See `b262-mephala-offering.txt`,
 `b262-mephala-request.txt` and
 `b262-mephala-request.review`. Runtime 2bf1a638231c.
+
+### Witnessed assault
+
+Reached Bleaker's Way on foot from Anga. Kept
+`b262/BleakersDay` and `BeforeWitness` 5669b4f5502c
+at stage 20 for independent routes. In the evening,
+Hrol Ulfgar walked from his house toward the village
+meeting spot while Ulrika was nearby. One ordinary
+dagger strike on Hrol (01ecfc) posted the failure
+journal at 90.
+
+`b262/WitnessedAssault` c795561d29ce contains one assault
+with Hrol as its victim. Ulrika (09824b) and Hrol both
+observed it and neither reported it. Stage 90 therefore
+advanced with no new bounty or guard response. Both
+saves matched disk to live, and the process quit cleanly.
+See `b262-mephala-witness.txt` and
+`b262-mephala-witness.review`. Runtime 2bf1a638231c.
 
 ## Nocturnal
 

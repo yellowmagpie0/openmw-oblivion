@@ -155,9 +155,10 @@ assault and murder. Nine contract and 49 engine checks
 passed. [Midnight offering](DAEDRIC-SHRINES.md#nightshade-and-the-midnight-offering)
 verified the daylight refusal, reagent consumption and
 stage 20 marker reveal. Keep `b262/MephalaDaylight` and
-`b262/MephalaRequest`. Next reach Bleaker's Way and
-verify witness discovery on runtime 2bf1a638231c,
-then use a separate branch for unobserved framing.
+`b262/MephalaRequest`. [Witnessed assault](DAEDRIC-SHRINES.md#witnessed-assault)
+reached 90 after Ulrika saw Hrol attacked. Keep
+`b262/WitnessedAssault` for the failed return at 105
+and `b262/BeforeWitness` for unobserved framing.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
