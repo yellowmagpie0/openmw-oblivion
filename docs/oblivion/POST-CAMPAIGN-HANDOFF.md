@@ -412,9 +412,13 @@ persisted, 2/5. [Lab](FROSTCRAG.md#using-the-lab) bonus correctly
 reversible through a cold save. [Enchanting](FROSTCRAG.md#magetallow-candles)
 opened across reload. [C3 shop](FROSTCRAG.md#combined-shop) matched.
 [Spellmaking](FROSTCRAG.md#spellmaking-instead) also reopened.
-[C4 partial](FROSTCRAG.md#review), 4/4 receipts on separate
-branches. Need three matching salts and funding for a full
-5/5 save. Keep `c037/Present`, `c042/Altars`.
+[C2 full tower](FROSTCRAG.md#all-purchases-the-familiar-and-the-ring)
+passed all five upgrades, both candles, the Pentamagic Loop
+and a Frost familiar with diagnostic gold and salts.
+Keep `c148/FrostcragFamiliarFollowingCold` and
+`c148/FrostcragPentamagicLoopOwned`.
+[C4 review](FROSTCRAG.md#review) retains the untested
+familiar variants, resource acquisition and room contents.
 
 **C1–C4 [Spell Tomes](SPELL-TOMES.md#review).**
 Natural conjurer loot, learning and rereading across

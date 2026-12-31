@@ -219,24 +219,61 @@ both matched live. See `c051/paid.log` and `c052/kept.log`.
 859 gold, receipt owners 24 and 25 hex, two counted,
 two other receipts and both candle sets in the shop.
 
+## All purchases, the familiar and the ring
+
+From `c037/Present`, c144 supplied 10,000 diagnostic gold and
+three official Frost Salts 022e5b. Normal player movement around
+the counter reached Aurelinwae behind it. The actual six barter
+purchases reduced 14,019 gold to 765. Four receipts each retained
+a distinct inventory script owner, the two candle sets had their
+own owners, and the original quest script recorded five upgrades
+and stage 50 at 11:12:59. `c144/FrostcragAllPurchases`
+ad703a38f04d has all four room or furnishing parents and the
+Pentamagic Loop box 00f0b1 enabled. Compare
+`c144/FrostcragAfterAllPurchases.png` and `frostcrag-final.review`.
+
+Back at the tower, ordinary Space activated altar 00efb6.
+The original Frost option removed all three salts and placed
+a Frost Atronach Familiar 000d26 beside marker 00efb5.
+`c144/FrostcragFamiliarSummoned` e69b77ad900f retains its
+dynamic reference and Atronach faction owner. The normal Follow
+option selected package 00173b. After movement across the floor,
+the familiar followed from x1479 to x1813. The original faction
+owner, summoned flag, reference and Follow package survived in
+`c144/FrostcragFamiliarFollowing` 6a8c6ff8d18a and fresh
+`c148/FrostcragFamiliarFollowingCold` 6d3da9aeed9f.
+
+In c148, Space reopened the familiar's command menu after
+reload. Wait selected 00173c and saved
+`c148/FrostcragFamiliarWaiting` adddf56528b0. Dismiss played
+the original fade and disabled the familiar, resetting the
+altar's summoned flag. Both normal candle activations then
+consumed the two sets and opened enchanting and spellmaking
+on that branch. `c148/FrostcragBothAltarsPowered` 9ce1d866869a
+preserves both powered altars and the dismissed creature.
+
+Normal Space teleported to the living area. The stage-50 box
+opened and Take All granted one Pentamagic Loop 005e36.
+`c148/FrostcragPentamagicLoopOwned` 366c84fc3ef4 retains
+the loop, empty box, active altar replacements, four receipts
+and the disabled familiar. Six save comparisons passed in
+`frostcrag-final.review`. See `c148/FrostcragSameSaveEnchanting.png`,
+`c148/FrostcragSameSaveSpellmaking.png` and
+`c148/FrostcragRingBoxContents.png`.
+
 ## Review
 
-C4 partial. One playable quest. Verified 10, 20, 30, 40,
-ownership, passage, three harvests and both transport
-pairs. Four of four receipts retained across two branches.
-Two powered menus on separate branches, one set per run.
-Combined shop matched two purchases. Library and vault
-enables are save evidence only, room contents uninspected.
+C1–C4 cover one playable quest, stages 10, 20, 30, 40 and
+50, ownership, the hidden passage, three harvests, both
+transport pairs and all five upgrades on one branch. The lab
+bonus reversed on leaving and survived reload while in range.
+Both menus opened on the stage-50 branch, and both have
+separate fresh menu evidence. Combined shop pricing and two
+upgrades matched. The Frost familiar was summoned, followed,
+survived a restart, waited and was dismissed.
 
-C2 still needs both sets on one branch and five of five
-upgrades for stage 50 and ring box 00f0b1. At these
-prices all six purchases cost 13,427 gold against 4,019.
-Only the altar's missing-salts branch was observed. Need
-three of one type for summoning, follower commands and
-reload. `dlc/salts.log` and `dlc/stockSalts.log` locate
-regular Frost Salts 022e5b at 0a2e9d in 02c179 and
-05c472–73 in 0855a6. Prefer a retained University member
-with access. The historical Arch-Mage save directory here
-was empty. The creature ingredient vendor list 03c785
-first includes Frost Salts at level nine. Avoid test
-containers. No positive summon failure established.
+Earning the full upgrade cost, collecting the salts, the Storm
+and Flame familiar variants, and detailed library or vault
+contents remain open. Earlier saves give two powered menu
+paths and a negative salt check. Later diagnostic supplies
+enable the positive checks above.
