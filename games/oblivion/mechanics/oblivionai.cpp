@@ -156,6 +156,17 @@ namespace MWMechanics
                 && authoredNpc->mData.health == 0;
         }
 
+        bool hasDeadFindTarget(const MWWorld::World& world, const ESM4::AIPackage& package,
+            const ESM::FormKey& target)
+        {
+            if (package.mPackageType != ESM4::AIPackageType::Find
+                || package.mTargetData.mKind != ESM4::PackageTargetKind::SpecificReference || target.isNull())
+                return false;
+            const auto* combat = MWMechanics::combatService(world);
+            const auto* life = combat ? combat->findActorLife(target) : nullptr;
+            return life && life->mPhase == ESM4::ActorLifePhase::Dead;
+        }
+
         constexpr float sFixedStep = 1.f / 30.f;
         constexpr int sMaxStepsPerUpdate = 8;
         constexpr float sLowProcessInterval = .25f;
@@ -6275,6 +6286,15 @@ namespace MWMechanics
         }
         if (live.mState.mPhase == ESM4::PackagePhase::Act)
         {
+            // A dead actor cannot perform the pending visit. Release the
+            // package even when it was mandatory so authored conditions can
+            // choose a replacement without reporting a successful visit.
+            if (hasDeadFindTarget(mWorld, *current, live.mState.mTarget))
+            {
+                transitionUnloaded(live, { .mInterrupted = true });
+                live.mState.mInterruptionReason = "find-target-dead";
+                return;
+            }
             if (searchesForCreatureGroup(mWorld.getStore(), *current))
             {
                 if (refreshMovingTargetRoute(live, *current))
@@ -9273,6 +9293,13 @@ namespace MWMechanics
         }
         if (live.mState.mPhase == ESM4::PackagePhase::Act)
         {
+            if (hasDeadFindTarget(mWorld, *current, live.mState.mTarget))
+            {
+                stopMovement(actor);
+                const bool changed = transitionPackage(actor, live, { .mInterrupted = true });
+                live.mState.mInterruptionReason = "find-target-dead";
+                return changed;
+            }
             if (searchesForCreatureGroup(mWorld.getStore(), *current))
             {
                 if (refreshMovingTargetRoute(live, *current, highProcess ? actor : MWWorld::Ptr{}))

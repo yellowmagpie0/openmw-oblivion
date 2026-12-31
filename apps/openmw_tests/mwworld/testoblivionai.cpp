@@ -1774,6 +1774,75 @@ TEST(OblivionAiTest, OutdoorFindStopsWhenThePlayerEntersAnInterior)
     EXPECT_NE(ai.state(actor)->mPackage, find.mFormKey);
 }
 
+TEST(OblivionAiTest, MandatoryFindVisitReleasesItsDeadTargetAfterRestore)
+{
+    ExteriorGridActor grid(false);
+    const auto stable = ExteriorGridActor::stable;
+    const auto seeker = grid.actor.getCellRef().getFormKey();
+    const auto base = stable(0x909);
+    ESM4::ActorCharacter target{};
+    target.mId = { 0x910, 0 };
+    target.mFormKey = stable(0x910);
+    target.mBaseKey = base;
+    target.mBaseObj = ESM::FormId{ 0x909, 0 };
+    target.mParent = grid.interior.mId;
+    grid.store.getWritable<ESM4::ActorCharacter>().insertStatic(target, target.mFormKey);
+
+    ESM4::AIPackage find{};
+    find.mId = { 0x911, 0 };
+    find.mFormKey = stable(0x911);
+    find.mPackageType = AIPackageType::Find;
+    find.mPackageFlags = ESM4::decodePackageFlags(0x6);
+    find.mTargetData.mKind = PackageTargetKind::SpecificReference;
+    find.mTargetData.mReferenceKey = target.mFormKey;
+    grid.store.getWritable<ESM4::AIPackage>().insertStatic(find, find.mFormKey);
+
+    ESM4::RuntimeState saved;
+    saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
+    saved.mPlayer.mCell = grid.interior.mFormKey;
+    saved.mPlayer.mRace = stable(0x908);
+    saved.mPlayer.mClass = ESM::FormKey::dynamic("fixture-class", 1);
+    for (const auto& key : { seeker, target.mFormKey })
+    {
+        ESM4::RuntimeReferenceState reference;
+        reference.mKey = key;
+        reference.mBase = base;
+        reference.mCell = grid.interior.mFormKey;
+        saved.mReferences.push_back(reference);
+    }
+    ESM4::RuntimeActorAiState visiting;
+    visiting.mActor = seeker;
+    visiting.mBase = base;
+    visiting.mCell = visiting.mLastValidCell = grid.interior.mFormKey;
+    visiting.mPackage = find.mFormKey;
+    visiting.mSource = ESM4::PackageSource::Base;
+    visiting.mPackageType = find.mPackageType;
+    visiting.mProcedure = ESM4::packageProcedure(find.mPackageType);
+    visiting.mPhase = PackagePhase::Act;
+    visiting.mTarget = target.mFormKey;
+
+    auto& ai = *MWMechanics::packageService(grid.world);
+    auto& combat = *MWMechanics::combatService(grid.world);
+    combat.capture(saved);
+    saved.mNativeActorLife.push_back({ target.mFormKey, base, ESM4::ActorLifePhase::Dead, 0.f, seeker });
+    for (const bool highProcess : { true, false })
+    {
+        SCOPED_TRACE(highProcess);
+        visiting.mTier = highProcess ? ESM4::ProcessTier::High : ESM4::ProcessTier::Low;
+        saved.mActorAi = { visiting };
+        combat.restore(saved, grid.store);
+        ai.restore(saved);
+        ai.update(grid.actor, highProcess ? .05f : .3f, highProcess);
+        const auto* state = ai.state(grid.actor);
+        ASSERT_NE(state, nullptr);
+        EXPECT_EQ(state->mPhase, PackagePhase::Interrupted);
+        EXPECT_EQ(state->mInterruptionReason, "find-target-dead");
+        ESM4::RuntimeState captured;
+        ai.capture(captured);
+        EXPECT_TRUE(captured.mPendingPackageDone.empty());
+    }
+}
+
 void ExteriorGridActor::checkWander(bool holdEditorPosition)
 {
     ESM4::Static marker{};
