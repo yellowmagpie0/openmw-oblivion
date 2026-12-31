@@ -78,3 +78,23 @@ See `razor-steward-passed.review` and
 `razor-steward-cold.review`. C2 steward's door passed.
 Continue from this save to the next Watch exit and
 the village. The prisoner and later branches remain open.
+
+## Village entry
+
+C2 from c088/RazorStewardCold. The normal-difficulty
+attempt beyond the door ended in a player death. A
+separate follow-up c090 kept ordinary input and used
+difficulty -50 to verify the route and world state.
+The earned Volendrung defeated the steward 005fac
+at 01:56:07 and soldier 000d9d at 01:56:50. Followed
+the Watch path grid to 000e0b and used Space at
+01:59:40 to enter Sundercliff Village 000ec4.
+
+RazorVillageEntry 43f8297768f4 and fresh c092
+RazorVillageCold f4869e67db4b matched live with
+148.1 HP, stage 17, one diary and both deaths. The
+cold client was back at normal difficulty. See
+`razor-village-cold.review` and
+`c090/razorVillageEntered.png`. The descent and load
+door passed. Normal combat through the Watch remains
+unverified. Continue from c092 to the Village jail.

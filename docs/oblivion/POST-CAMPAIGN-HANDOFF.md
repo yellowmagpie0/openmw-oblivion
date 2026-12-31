@@ -303,8 +303,9 @@ passed isolated Watch entry and discovery through stage 15.
 `c082/RazorWatchCold` retains the entrance state.
 [C2 steward's door](MEHRUNES-RAZOR.md#stewards-door) passed.
 `c088/RazorStewardCold` keeps stage 17, the same diary
-and the open door. Next C2 is the exit from the Watch
-and the approach to Sundercliff Village.
+and the open door. [C2 Village entry](MEHRUNES-RAZOR.md#village-entry)
+passed at reduced difficulty and reloaded at normal in
+`c092/RazorVillageCold`. Next C2 is the Village jail.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.
