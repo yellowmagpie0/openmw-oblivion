@@ -1378,9 +1378,14 @@ script advanced to 50 in `b269/UlfgarRingRetaken`
 de44e56e3305. Three disk-to-live checks passed.
 Beirir had entered and witnessed the pickup. The theft
 record has no victim binding, so this save does not
-establish a clean framing route. Use `b267/DalviluDagger`
-to take the placed ring while Hrol is alone.
-See `ulfgar-stage-chain.txt` and `b269-ring.review`.
+establish a clean framing route. Fresh `b270` continued
+from `b267/DalviluDagger` and took the original placed
+ring before Beirir arrived. `PlacedRingApproach`
+7d7bf4353b85 and `CleanEvidence` 06b3351f27c6 verify
+stage 40 to 50 with both items and no recorded crime.
+Three more disk-to-live checks passed.
+See `ulfgar-stage-chain.txt`, `b269-ring.review`
+and `b270-clean-evidence.review`.
 
 ## Nocturnal
 
