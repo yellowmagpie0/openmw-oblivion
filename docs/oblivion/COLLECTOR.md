@@ -81,8 +81,18 @@ over the entry route. An ordinary drop to that corridor, a walk up
 the original stairs, and the stone door (016898) led outside. Keep
 `d011/CollectorCulotteEscaped` (`54a279902115`).
 
-The connected sale, full collection, repurchase, Umbacano's later jobs
-and early-death branches remain open.
+After defeating the creature that followed outside (06de7e), the player
+fast travelled to Bravil and sold the earned statue to Nilawen for 109
+gold. OnSell received the same inventory script owner
+`dynamic:inventory-script:0000000000000047` recorded at pickup. Closing
+the menus advanced the journal to stage 5 and removed that exact item
+from her stock. `d011/CollectorCulotteSold` (`0830969b30b9`) and
+`d014/CollectorCulotteSoldCold` (`3c552adcdd7e`) each retain one statue
+found, one sold, 110 gold and no remaining copy of the sold statue.
+See `collector-earned-sale-final.jsonl` and `d011/process.log` in the
+evidence root. This connects the original placed statue to its first
+paid sale and cold persistence. The remaining nine statues, repurchase,
+Umbacano's later jobs and early-death branches remain open.
 
 ## Regression checks
 

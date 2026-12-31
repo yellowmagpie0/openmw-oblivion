@@ -527,8 +527,10 @@ statue pickup passed. Cold `d011/CollectorCulotteStatueCold` retains
 one statue, one found count, stage 0 and the same item script owner.
 Keep `d005/CollectorCulotteBeforeTake` for the original zombie trigger.
 The original staircase and stone door returned the player to the world.
-Keep `d011/CollectorCulotteEscaped` with the original statue. The connected
-sale remains open.
+The connected ordinary sale to Nilawen paid 109 gold and retired the
+same statue script owner. Keep `d011/CollectorCulotteEscaped` before
+sale and `d014/CollectorCulotteSoldCold` with stage 5, one sale and 110
+gold. The remaining nine statues and later quest branches stay open.
 
 **D2 [Waterfront storage](WATERFRONT-HOUSE.md#storage-and-return).**
 Sergius sold the original receipt for 667 gold on a separately funded

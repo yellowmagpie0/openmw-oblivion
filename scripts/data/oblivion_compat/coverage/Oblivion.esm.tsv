@@ -159,7 +159,7 @@ content:oblivion.esm:02997e	MS38FIN	helper	Post-Paranoia pool, ten INFO no stage
 content:oblivion.esm:02a38f	MQ16	playable	Temple finale	outcome	MAIN-QUEST-PLAYTHROUGH.md#final-checks	Dragonfires 100, journal matched after reload	Other survivors and ending world state	D6
 content:oblivion.esm:02a69d	MQEndgame	helper	Post-crisis dialogue pool, nine INFO no stages	observed	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#light-the-dragonfires-completed	Finale verifier checks running state	Endgame dialogue and world changes	D6
 content:oblivion.esm:02a86b	DispositionBlockers	helper	Ten disposition responses, no journal	unknown			Refusals at low disposition	F1
-content:oblivion.esm:02ab4a	MS21	playable	Umbacano statue collection	progress	COLLECTOR.md#first-sale	Natural Culotte pickup and cold quest start. Separate diagnostic acquisition branch verified first paid sale, stage 5 and exact stock removal through reload.	Connected sale of the Culotte statue, buyback, ten sales, early death, 60/100 and later jobs.	D1
+content:oblivion.esm:02ab4a	MS21	playable	Umbacano statue collection	progress	COLLECTOR.md#earned-culotte-statue	Original Culotte pickup, natural exit and 109-gold sale to Nilawen, stage 5 and one sale through cold reload.	Buyback, nine further finds and sales, early death, 60/100 and later jobs.	D1
 content:oblivion.esm:02ae32	FGConversations	helper	Guild conversation script, 247 INFO no stages	unknown			Reactions across ranks and expulsion	D6
 content:oblivion.esm:02ae33	SleepingTalk	unknown	No attached script, linked INFO or stages	unknown			Check engine sleep interaction or unused record	F1
 content:oblivion.esm:02b19e	MS22	playable	High Fane carving retrieval	unknown			Claude Maric ambush, recover carving and open crown quest	D1
