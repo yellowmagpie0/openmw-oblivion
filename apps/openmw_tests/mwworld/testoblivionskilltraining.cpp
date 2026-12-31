@@ -197,7 +197,12 @@ TEST(OblivionSkillTraining, InvalidRewardInputsLeaveNativeValuesAndBookkeepingUn
         EXPECT_THROW(host.call("ModPCSkill", {}, {std::string{skill}, std::int64_t{-1}}, {}, {}), ObScript::RuntimeError);
     EXPECT_THROW(host.call("ModPCSkill", {}, {std::string{"Mercantile"}, std::numeric_limits<std::int64_t>::max()}, {}, {}),
         ObScript::RuntimeError);
+    EXPECT_THROW(host.call("ModPCSkill", {}, {std::string{"Health"}, std::int64_t{10}}, {}, {}), ObScript::RuntimeError);
     EXPECT_EQ(ObScript::asInteger(host.call("ModPCSkill", {}, {std::string{"Mercantile"}, std::int64_t{0}}, {}, {})), 0);
+    ObScript::RuntimeContext scriptedChoice;
+    scriptedChoice.mEvent = "menumode";
+    EXPECT_EQ(ObScript::asInteger(
+        host.call("ModPCSkill", {}, {std::string{"Willpower"}, std::int64_t{10}}, scriptedChoice, {})), 0);
     const auto after = MWWorld::Game::captureRuntimeState(world);
     EXPECT_EQ(after.mNativeActorValues, before.mNativeActorValues);
     EXPECT_EQ(after.mPlayer.mActorValues, before.mPlayer.mActorValues);

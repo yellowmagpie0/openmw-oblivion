@@ -6344,13 +6344,18 @@ namespace MWWorld
         {
             try
             {
-                const auto skill = ESM4::actorValueIndex(lower(ObScript::valueString(argument(0))));
+                const auto value = ESM4::actorValueIndex(lower(ObScript::valueString(argument(0))));
                 const auto count = ObScript::asInteger(argument(1));
-                if (!skill || !ESM4::AV::isSkill(*skill) || count < 0
+                const bool skill = value && ESM4::AV::isSkill(*value);
+                const bool scriptedAttribute = value && ESM4::AV::isAttribute(*value) && context.mEvent != "console";
+                if ((!skill && !scriptedAttribute) || count < 0
                     || count > std::numeric_limits<std::int32_t>::max())
                     throw std::invalid_argument("ModPCSkill requires a skill and nonnegative int32 level count");
-                if (count == 0) return std::int64_t(0);
-                MWWorld::Game::updatePlayerSkill(mWorld, *skill, static_cast<std::int32_t>(count));
+                // The original game ignores attribute operands and continues
+                // running the script, including subsequent skill awards.
+                if (count == 0 || !skill)
+                    return std::int64_t(0);
+                MWWorld::Game::updatePlayerSkill(mWorld, *value, static_cast<std::int32_t>(count));
                 return std::int64_t(0);
             }
             catch (const std::exception& error)
