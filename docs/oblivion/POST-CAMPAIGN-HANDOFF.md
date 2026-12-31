@@ -333,8 +333,11 @@ passed with diagnostic funding and normal barter. The receipt,
 `c097/BattlehornBedroomCold`.
 [C3 combined bedroom](BATTLEHORN-CASTLE.md#combined-bedroom-purchase)
 matched with all 11 official files and a fresh reload.
-Remaining C2 work covers the rest of the upgrades,
-staff and hidden wing.
+[C2 all nine furnishings](BATTLEHORN-CASTLE.md#all-nine-furnishings)
+passed with diagnostic funds and normal barter. The knight
+delivered the forge offer, and stage 100, nine receipts and
+803 furnishing flags survived in `c106/BattlehornAllFurnishingsCold`.
+Next C2 is the forge effect, then staff and the hidden wing.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

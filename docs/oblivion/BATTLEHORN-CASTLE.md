@@ -166,3 +166,36 @@ their live snapshots. See `battlehorn-bedroom-combined.review`,
 `c098/BattlehornCombinedBooks.png` and
 `c098/BattlehornCombinedTrade.png`. This comparison checks
 the purchase and the persisted furnishings from the inn.
+
+## All nine furnishings
+
+C2 continued from c095/BattlehornBedroomPurchased.
+Added 25000 gold to the separate funded c100 branch.
+After a normal wait for Nilphas to return from his room,
+bought the other seven standard receipts through barter.
+Each cost 2344 gold. c100/BattlehornEightFurnishings
+cf4fdd14ac05 retained eight receipts and 8930 gold.
+
+Returning to Battlehorn ran stage 40, stocked the Dwemer
+Forge receipt, and started the knight's delivery package.
+After the player approached through the Great Hall,
+knight 00ca2c greeted the player and delivered the forge
+offer 00d433. The authored action set stages 45 and 50.
+See c100/BattlehornForgeOffer a64a3681361b and
+`c100/failure014.png` for the offer notice.
+
+Returned to Nilphas and bought the forge receipt 00b0ac
+for the displayed 2344 gold. The original OnAdd enabled
+the forge and raised TotalBought to 9 and the quest to
+stage 100. The player saw the completion notice.
+c100/BattlehornAllFurnishings a7bbeec52da5 and fresh
+c106/BattlehornAllFurnishingsCold b48c2eb4fbd3 matched
+disk and live. Both retained 6586 gold, nine zero-value
+receipts with their script state, nine enabled furnishing
+parents, and the expected state of all 803 direct
+enable-parent children. 716 were enabled. Evidence is
+`battlehorn-furnishings-cold.review`,
+`c100/BattlehornDwemerForgePrice.png` and
+`c100/BattlehornAllFurnishingsJournal.png`.
+Staff interactions, the forge effect and the hidden wing
+remain separate checks.
