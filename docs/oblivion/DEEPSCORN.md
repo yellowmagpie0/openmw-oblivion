@@ -165,3 +165,27 @@ study and the eighth trigger (Ichor of Sithis)
 remain. C2 also owns vampire feeding, cure, altar
 and the final armoire and stage 50. Keep c065 Inn
 for another purchase and c074 Bars for the cell.
+
+## Full furnishings and stage 50
+
+c133 returned to Rowley at normal difficulty from
+`c065/Inn`. Diagnostic funding added 20,000 gold for
+the seven receipts and another 2,100 for the Ichor.
+The native shop charged 2,993 per receipt and 5,131 for
+the Ichor, leaving 37 gold. The seven receipts ran their
+original OnAdd scripts and remained separate inventory
+instances. After purchasing the Ichor and exiting
+dialogue, the original quest counted all eight upgrades,
+enabled the armoire (0060b2) and completed stage 50.
+
+`c133/DeepscornSevenReceipts` ec095c86ca77 retains seven
+purchases at stage 40, with the Ichor still in stock.
+`c133/DeepscornFullyFurnished` a4a5343b2eef and fresh
+`c135/DeepscornFullyFurnishedCold` 83756043dd97 retain
+all seven receipts and their script owners, one Ichor,
+eight enabled furnishings or staff references, the
+enabled armoire and an empty upgrade stock list.
+See `deepscorn-upgrades-cold.review` and
+`c133/DeepscornFullyFurnishedNotice.png`. Physical
+access to the armoire, shrine activation and use,
+feeding and the Pool of Purification remain separate.

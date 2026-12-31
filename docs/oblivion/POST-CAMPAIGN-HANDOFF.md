@@ -447,9 +447,11 @@ remain open.
 [C2 minion](DEEPSCORN.md#dark-minion) through a successful
 order and cold loot. Keep `c069/Order` and `c069/Loot`.
 [Cattle Cell](DEEPSCORN.md#cattle-cell) through the
-non-vampire refusal. C4 partial, two of seven upgrades
-on separate branches. Keep `c065/Inn` and `c074/Bars`.
-Vampire feeding, cure and the full set remain open.
+non-vampire refusal. [C2 full furnishings](DEEPSCORN.md#full-furnishings-and-stage-50)
+passed all eight purchases and stage 50 with diagnostic
+funding. Keep `c135/DeepscornFullyFurnishedCold` for the
+armoire, shrine, vampire feeding and cure facilities.
+Keep `c074/Bars` for the non-vampire cell.
 
 **Add-on regression review.** At 03e468fdbd,
 `addons-integration-01` relinked ede292fca9bd.
