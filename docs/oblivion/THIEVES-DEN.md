@@ -222,3 +222,26 @@ when aiming at the visible body. Keep this presentation
 case for G with `c123/ThievesDenMelliwinTryTalk.png`,
 `c124/ThievesDenMelliwinColdPosture.png` and the cold save.
 The fence and raid proceeds remain open.
+
+## Full crew and completion
+
+An isolated branch from the earlier paid hires added 1,500
+gold for this test. This gave Dahlia's customer 3,519 gold at
+stage 30. With ordinary dialogue and normal difficulty,
+c126 bought captain's quarters for 500 and hired the security
+expert, spymaster and supplier for 1,000 each. It bought the
+quarters first. All six original purchase stages completed,
+including the earlier fence and fletcher. After leaving
+dialogue the quest enabled the last two pirates, announced
+their arrival and advanced to stage 100.
+
+`c126/ThievesDenStage100FullCrew` 9a6a109725c4 and fresh
+`c128/ThievesDenStage100FullCrewCold` 69a17c0793b1
+matched independent save decodes. Both retained 19 gold,
+all six upgrade parents, all three pirates and seven
+original clearance credits. The authored quest reset its
+upgrade counter after completion. See `den-full-crew-cold.review`
+and `c126/ThievesDenFinalPendingJournal.png`. Continue with a
+plunder order and its returned share in the captain's chest.
+The physical services and contents of the newly enabled
+rooms still need their own checks.

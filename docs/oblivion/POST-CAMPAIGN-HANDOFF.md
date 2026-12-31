@@ -425,8 +425,11 @@ through 30, two hires and Zedrick persisted in
 [C2 fletcher](THIEVES-DEN.md#fletcher-service) passed a
 normal purchase and cold load in `c124/ThievesDenFletcherBowCold`.
 Melliwin's sideways pose persisted and is tracked for G.
-Next C2 is Zedrick's plunder cycle and the fence. Four
-purchases and repeat income remain.
+[C2 full crew](THIEVES-DEN.md#full-crew-and-completion)
+passed stage 100 after four further purchases with
+diagnostic funds. All six upgrade parents and three pirates
+survived in `c128/ThievesDenStage100FullCrewCold`.
+Next C2 is the plunder cycle and the fence.
 
 **C1 and C2 [Deepscorn](DEEPSCORN.md#journal)** through 40.
 [C3 shop](DEEPSCORN.md#combined-shop) matched.
