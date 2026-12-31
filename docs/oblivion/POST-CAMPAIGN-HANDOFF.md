@@ -165,17 +165,15 @@ verified both locks and dagger stage 40. Native clothing
 script transfer restored ring stage 50 on pickup.
 Keep `b270/CleanEvidence` at 50 before Beirir's 4 a.m.
 visit and `b270/CleanNextNight` outside. Both pieces
-were acquired with no recorded crime. The two leader
-defeats and corpse transfers remain open.
-`b270/IsolatedNivan` has only Nivan present and both
-pieces at 50. [Timed weapon effects](DAEDRIC-SHRINES.md#timed-strike-effects)
-restore physical strike admission for Volendrung. Passes
-22 component and 81 engine cases. Verify it in the live
-encounter before attempting the corpse transfer.
-[Scripted evidence transfer](DAEDRIC-SHRINES.md#scripted-evidence-transfer)
-passed focused coverage for receiving actor OnAdd and
-exact singleton removal. Verify the actual corpses on
-runtime d2cac2e9a84d or later.
+were acquired with no recorded crime. [Timed weapon effects](DAEDRIC-SHRINES.md#timed-strike-effects)
+restored Volendrung contact. Passes 22 component and 81
+engine cases. [Nivan's defeat and ring](DAEDRIC-SHRINES.md#nivans-defeat-and-the-planted-ring)
+passed stages 60 and 65, including named OnAdd and exact
+item removal through the corpse inventory. Keep
+`b277/VolendrungFirstHit` and `b278/NivanFramedCold`.
+`b278/HrolWatchOutside` is ready for the other leader.
+His family shares his house at night. Observe their daylight
+positions before attempting the second defeat.
 [Peryite's plane entry](DAEDRIC-SHRINES.md#frozen-worshippers-and-plane-entry)
 passed at 20 after a diagnostic shrine arrival.
 Keep `b272/PeryiteRouteBlocked` for the overland

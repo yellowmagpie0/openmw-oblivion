@@ -1387,18 +1387,12 @@ Three more disk-to-live checks passed.
 See `ulfgar-stage-chain.txt`, `b269-ring.review`
 and `b270-clean-evidence.review`.
 
-The two bodies and both evidence transfers remain open.
-`b270/IsolatedNivan` 0c5e19bdf8e0 has both items at 50,
-full Health and Nivan as the only NPC in the house.
-Native Volendrung inputs started and recovered from a
-swing with no committed hit in either tested view.
-A Silver Dagger had landed on Hrol in the same
-position as the failed hammer swings. A separate Rose
-attempt established equipment and stance only.
-See `b270-isolated-room-state.txt` and the attack logs.
-E1 owns the hammer contact failure. Keep the clean save
-for a stronger one-handed weapon or another verified
-combat approach.
+Keep `b270/IsolatedNivan` 0c5e19bdf8e0 with both items
+at stage 50 and Nivan alone. Volendrung swings finished
+without committing contact in either tested view. A Silver
+Dagger landed in the same position. The separate Rose
+attempt established equipment and stance. The timed strike
+fix below restored contact on the clean branch.
 
 ### Timed strike effects
 
@@ -1440,6 +1434,32 @@ the 54-case `native-item-transfer-04` gate passed.
 Runtime d2cac2e9a84d. Putting the two pieces into
 the actual bodies, and optional command destinations,
 remain unverified.
+
+### Nivan's defeat and the planted ring
+
+A fresh load of `IsolatedNivan` on f8b724d8bb2d retained
+stage 50 and both pieces of evidence. The first ordinary
+Volendrung hit did 8.13 physical damage and reduced charge
+from 2500 to 2344. `b277/VolendrungFirstHit` 24c588005cb3
+captured both authored timed effects on Nivan. Eight total
+charged hits defeated him. His original death script posted
+stage 60 in `b277/NivanDefeated` 2d0f24c36548.
+
+Ordinary Space opened Nivan's corpse. In the player's
+apparel tab, selecting the Ulfgar Family Ring transferred
+it to the corpse. The original receiving OnAdd posted stage
+65 and RemoveMe consumed the transferred singleton.
+`b277/NivanFramed` 6b04174c95f2 and fresh
+`b278/NivanFramedCold` 09ffd1c933eb retain the death,
+stage 65, the other dagger and no recorded crime.
+Four warm and one cold disk-to-live checks passed. See
+`b277-volendrung-impact.txt`, `b277-nivan-framing.review`
+and `b278-nivan-framing.review`.
+
+Hrol was still in his own home with both family members
+at this hour. Keep `b278/HrolWatchOutside` for daylight
+observation. The second defeat and planted dagger remain
+open.
 
 ## Molag Bal
 
