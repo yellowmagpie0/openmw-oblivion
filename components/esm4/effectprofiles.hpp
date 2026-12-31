@@ -39,6 +39,7 @@ namespace ESM4::EffectProfile
     inline constexpr std::uint32_t Summon = 0x00042112;
     inline constexpr std::uint32_t RestoreAttribute = 0x00100870;
     inline constexpr std::uint32_t FortifyAttribute = 0x00101c72;
+    inline constexpr std::uint32_t FortifySkill = 0x00081c72;
     inline constexpr std::uint32_t DrainAttribute = 0x00101c77;
     inline constexpr std::uint32_t ChameleonRequired = 0x0100001a;
     inline constexpr std::uint32_t RestoreResource = 0x01000870;

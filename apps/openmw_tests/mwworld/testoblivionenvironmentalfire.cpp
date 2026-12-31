@@ -5,6 +5,7 @@
 #include "games/oblivion/classes/esm4interactive.hpp"
 #include "games/oblivion/classes/oblivionnpc.hpp"
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
+#include <games/oblivion/world/magicitems.hpp>
 #include <games/oblivion/world/oblivionactorstats.hpp>
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include "games/oblivion/scripts/oblivionscriptmanager.hpp"
@@ -166,6 +167,70 @@ TEST(OblivionWorldTest, EnvironmentalFireScriptCastTicksAndExpiresWithoutActorCa
     EXPECT_TRUE(MWWorld::Game::captureRuntimeState(world).mNativeSpellCasts.empty());
     EXPECT_FALSE(MWWorld::Game::castEnvironmentalFire(world, world.getPlayerPtr(), fixture.mSpellKey,
         ESM::FormKey::dynamic("player", 1)));
+}
+
+TEST(OblivionWorldTest, ScriptedShrineBlessingCombinesTimedSkillAndChameleonWithRestoration)
+{
+    namespace AV = ESM4::AV;
+    namespace Profile = ESM4::EffectProfile;
+    EnvironmentalFireFixture fixture;
+    auto& world = fixture.mWorld;
+    auto& store = world.getStore();
+    auto& combat = *MWMechanics::combatService(world);
+    auto spell = *store.search<ESM4::Spell>(fixture.mSpellKey);
+    spell.mEffects.clear();
+    unsigned nextDefinition = 0x990;
+    const auto addEffect = [&](std::uint32_t code, std::uint32_t flags, Profile::School school, unsigned associated,
+                               unsigned av, unsigned magnitude, unsigned duration) {
+        ESM4::EffectSetting definition{};
+        definition.mId = {nextDefinition, 0};
+        definition.mFormKey = ESM::FormKey::content("headless.esm", nextDefinition++);
+        definition.mEffectCode = code;
+        definition.mData.emplace();
+        definition.mData->mFlags = flags;
+        definition.mData->mSchool = school;
+        definition.mData->mResistanceActorValue = Profile::NoResistance;
+        definition.mData->mAssociatedData = associated;
+        store.getWritable<ESM4::EffectSetting>().insertStatic(definition, definition.mFormKey);
+        ESM4::SpellEffect effect{};
+        effect.mId = code;
+        effect.mActorValue = av;
+        effect.mMagnitude = magnitude;
+        effect.mDuration = duration;
+        effect.mRange = ESM4::SpellEffect::Target;
+        spell.mEffects.push_back(effect);
+    };
+    addEffect(ESM::fourCC("FOHE"), Profile::FortifyResource, Profile::Restoration, AV::Health, AV::Health, 15, 30);
+    addEffect(ESM::fourCC("FOSK"), Profile::FortifySkill, Profile::Restoration, 0, AV::Sneak, 5, 30);
+    addEffect(ESM::fourCC("CHML"), Profile::ChameleonRequired | Profile::AllowTarget,
+        Profile::Illusion, AV::Chameleon, AV::Chameleon, 25, 30);
+    addEffect(ESM::fourCC("REHE"), Profile::RestoreResource, Profile::Restoration, AV::Health, AV::Health, 30, 0);
+    store.getWritable<ESM4::Spell>().insertStatic(spell, fixture.mSpellKey);
+
+    const auto player = ESM::FormKey::dynamic("player", 1);
+    const auto settings = MWWorld::resolveOblivionPlayerDynamicBaseSettings(store);
+    const float health = combat.getPlayerValue(AV::Health);
+    const float sneak = combat.getPlayerValue(AV::Sneak);
+    const float magicka = combat.getPlayerValue(AV::Magicka);
+    auto wounded = *combat.findActorValues(player);
+    auto& woundedHealth = wounded.mValues[AV::Health];
+    woundedHealth = ESM4::changeActorValueModifier(
+        woundedHealth, wounded.mOwner, AV::Health, ESM4::ActorValueModifier::Damage, -20);
+    combat.publishPlayerValues(world.getPlayer(), std::move(wounded), settings);
+
+    ASSERT_TRUE(MWWorld::Game::castScriptedUtilitySpell(world, fixture.mSource, fixture.mSpellKey, world.getPlayerPtr()));
+    EXPECT_FLOAT_EQ(combat.getPlayerValue(AV::Health), health + 15);
+    EXPECT_FLOAT_EQ(combat.getPlayerValue(AV::Sneak), sneak + 5);
+    EXPECT_FLOAT_EQ(combat.getPlayerValue(AV::Chameleon), 25);
+    EXPECT_FLOAT_EQ(combat.getPlayerValue(AV::Magicka), magicka);
+    const auto& active = combat.findActorValues(player)->mTimedMagic;
+    ASSERT_EQ(active.size(), 3);
+    for (const auto& effect : active)
+        EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, effect, nullptr));
+    combat.advancePlayerFortifyEffects(world.getPlayer(), 31, settings);
+    EXPECT_FLOAT_EQ(combat.getPlayerValue(AV::Health), health);
+    EXPECT_FLOAT_EQ(combat.getPlayerValue(AV::Sneak), sneak);
+    EXPECT_FLOAT_EQ(combat.getPlayerValue(AV::Chameleon), 0);
 }
 
 TEST(OblivionWorldTest, ScriptedImmolationStoresTimedFireOnTheCastingNpc)

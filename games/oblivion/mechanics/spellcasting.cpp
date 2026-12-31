@@ -927,6 +927,7 @@ namespace MWWorld
             std::array<float, ESM4::AV::RestorableCount> mRestoration{};
             bool mCuresDisease = false;
             bool mCuresPoison = false;
+            bool mUsesGeneralEffects = false;
             const ESM4::EffectSetting* mPresentation = nullptr;
         };
 
@@ -945,11 +946,30 @@ namespace MWWorld
                 if (!definition || !definition->mData)
                     return {};
                 const auto& data = *definition->mData;
-                if (data.mSchool != ESM4::EffectProfile::Restoration
-                    || data.mResistanceActorValue != ESM4::EffectProfile::NoResistance || data.mAssociatedForm)
+                namespace Profile = ESM4::EffectProfile;
+                if (data.mResistanceActorValue != Profile::NoResistance || data.mAssociatedForm)
                     return {};
 
                 const auto av = effect.mActorValue;
+                const bool fortifiesSkill = effect.mId == ESM::fourCC("FOSK") && ESM4::AV::isSkill(av)
+                    && data.mSchool == Profile::Restoration && data.mFlags == Profile::FortifySkill
+                    && data.mAssociatedData == 0;
+                const bool grantsChameleon = effect.mId == ESM::fourCC("CHML") && av == ESM4::AV::Chameleon
+                    && data.mSchool == Profile::Illusion && data.mAssociatedData == av
+                    && (data.mFlags & Profile::ChameleonRequired) == Profile::ChameleonRequired
+                    && (data.mFlags & Profile::ChameleonExcluded) == 0;
+                if (fortifiesSkill || grantsChameleon)
+                {
+                    if (!effect.mMagnitude || !effect.mDuration)
+                        return {};
+                    result.mUsesGeneralEffects = true;
+                    if (!result.mPresentation)
+                        result.mPresentation = definition;
+                    continue;
+                }
+                if (data.mSchool != Profile::Restoration)
+                    return {};
+
                 if ((effect.mId == ESM::fourCC("FOAT") && ESM4::AV::isAttribute(av))
                     || (effect.mId == ESM::fourCC("FOHE") && av == ESM4::AV::Health)
                     || (effect.mId == ESM::fourCC("FOSP") && av == ESM4::AV::Magicka))
@@ -1127,11 +1147,21 @@ namespace MWWorld
             if (!blessing || !values || !life || life->mPhase != ESM4::ActorLifePhase::Alive)
                 return false;
 
-            std::vector<MWMechanics::OblivionPassiveEffectIdentity> removals;
-            if (blessing->mCuresDisease)
-                removals = resolveOblivionPlayerDiseaseRemovalOrder(gameWorld.mStore, *values);
-            MWMechanics::combatService(gameWorld)->applyPlayerBlessing(*gameWorld.mPlayer, blessing->mFortify, blessing->mRestoration, removals,
-                resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore), gameWorld.getGodModeState(), {}, blessing->mCuresPoison);
+            if (blessing->mUsesGeneralEffects)
+            {
+                const auto* spell = gameWorld.mStore.search<ESM4::Spell>(spellKey);
+                if (!applyPlayerMagic(gameWorld, target, spellKey, ESM4::MagicOrigin::Spell, spell->mEffects))
+                    return false;
+            }
+            else
+            {
+                std::vector<MWMechanics::OblivionPassiveEffectIdentity> removals;
+                if (blessing->mCuresDisease)
+                    removals = resolveOblivionPlayerDiseaseRemovalOrder(gameWorld.mStore, *values);
+                MWMechanics::combatService(gameWorld)->applyPlayerBlessing(*gameWorld.mPlayer, blessing->mFortify,
+                    blessing->mRestoration, removals, resolveOblivionPlayerDynamicBaseSettings(gameWorld.mStore),
+                    gameWorld.getGodModeState(), {}, blessing->mCuresPoison);
+            }
             const auto& presentation = *blessing->mPresentation;
             const auto model = oblivionMagicEffectModel(presentation);
             if (gameWorld.mRendering && !model.empty()

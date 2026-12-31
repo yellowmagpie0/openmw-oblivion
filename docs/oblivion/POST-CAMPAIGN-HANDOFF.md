@@ -456,9 +456,15 @@ order and cold loot. Keep `c069/Order` and `c069/Loot`.
 [Cattle Cell](DEEPSCORN.md#cattle-cell) through the
 non-vampire refusal. [C2 full furnishings](DEEPSCORN.md#full-furnishings-and-stage-50)
 passed all eight purchases and stage 50 with diagnostic
-funding. Keep `c135/DeepscornFullyFurnishedCold` for the
-armoire, shrine, vampire feeding and cure facilities.
-Keep `c074/Bars` for the non-vampire cell.
+funding. [C2 hatch, armoire and shrine](DEEPSCORN.md#surface-hatch-armoire-and-shrine-to-sithis)
+passed the surface hatch, raiment and original tier-2
+blessing across a restart. Keep `c142/DeepscornShrinePowered`
+for the previously deferred Cast and
+`c147/DeepscornBlessingActiveCold` for the corrected effects.
+The initial underwater route and ordinary selection of two
+crypt doors remain open. Keep `c074/Bars` for the
+non-vampire Cattle Cell and `c145/DeepscornVampireReady`
+for the feeding and cure branch.
 
 **Add-on regression review.** At 03e468fdbd,
 `addons-integration-01` relinked ede292fca9bd.

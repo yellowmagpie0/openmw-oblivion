@@ -189,3 +189,57 @@ See `deepscorn-upgrades-cold.review` and
 `c133/DeepscornFullyFurnishedNotice.png`. Physical
 access to the armoire, shrine activation and use,
 feeding and the Pool of Purification remain separate.
+
+## Surface hatch, armoire and Shrine to Sithis
+
+c142 approached the installed surface hatch 009213 from
+the southwest after fast travel to the marsh. From
+(116244, −178014, 98), ordinary Space selected the hatch
+and reached LairVile02 with 90 health. The exact interior
+save is `c142/DeepscornSurfaceHatchInterior` 7c9019980e52.
+This route reuses the ladder unlocked earlier from inside.
+The initial underwater entrance remains unverified with
+ordinary input. An unassisted earlier dive lost the player
+to drowning, and the input ray had selected adjacent scenery.
+
+The ordinary ray on crypt door 0021bb selected doorway
+scenery 001499 from the tested approach. Keep
+`c142/DeepscornBedroomFocusRepro` f5e1fc1980d8. Observer
+activation took the original teleport into LairVile03.
+The player opened inner door 002148 and armoire 0060b2
+with ordinary Space and took the Raiment of the Crimson
+Scar 00be65. `c142/DeepscornCrimsonScarOwned` 37374082ea9f
+has one raiment, the empty armoire, stage 50 and the Ichor.
+Both saves match independent decoding in
+`addon-service-part1.review`.
+
+Observer activation of original door 0021bc entered
+LairVile04 after two ordinary aim attempts selected its
+doorway. The player walked down the ramp and stairs and
+used Space on basin 005a87. The original script 00137a
+consumed one Ichor, played the basin animation and set
+IchorCount to two. Keep `c142/DeepscornShrinePowered`
+4cdc10591579 before the blessing. On the earlier runtime,
+a second activation displayed the blessing message and
+set the day restriction, but logged a deferred Cast.
+`c142/DeepscornBlessingDeferred` 47883c8613be has the
+restricted day and zero applied blessing effects.
+
+The updated runtime uses the native timed magic path for
+scripted activator blessings that combine restoration with
+Fortify Skill or Chameleon. 68 focused engine tests passed
+in `deepscorn-blessing-01/verification.json`, including
+skill and Chameleon application, expiry and save admission.
+The relinked OpenMW binary begins 6ac7bb98749d.
+
+In c146, Space on the powered shrine applied the original
+tier-2 spell 00a5d6 for 900 seconds, with Fortify Health
+15, Endurance 2 and Sneak 5 in one application. The original
+script refused a second blessing that day. Saves
+`c146/DeepscornBlessingActive` 203c16d9fe9a and fresh
+`c147/DeepscornBlessingActiveCold` 4487e7e1121a
+matched live state. The same three effects and the daily
+restriction survived, and elapsed time advanced from 1.16
+to 2.97 seconds. See `deepscorn-blessing-live.review` and
+`deepscorn-blessing-cold.review`. The other reputation
+bands remain open for separate runtime checks.
