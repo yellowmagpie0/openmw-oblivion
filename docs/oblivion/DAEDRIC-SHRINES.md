@@ -1783,6 +1783,46 @@ gallery 12 save and resumed the encounter without a placement
 exception. See the b318 and b320 process logs and
 `b318-vindasel-placement.review`.
 
+### Umbra and both bargains
+
+The lower-difficulty continuation reached Umbra through the
+stock galleries, doors and traps. A host out-of-memory kill
+interrupted b321. Fresh b325 resumed the north gallery from
+the retained save. The original Umbra and Pell's Gate
+topics reached stage 45. Keep `b325/VileUmbraStage45`
+8e27831a4c37 before the two choices. The peaceful choice
+left Umbra alive, kept the sword out of the inventory and
+recorded stage 47 in `VileUmbraPeaceful` 5df99c4bd1ad.
+See `b326-orc-and-b325-umbra.review`.
+
+Fresh b328 chose to fight from the same stage-45 save.
+The player defeated Umbra with ordinary attacks. A close
+assisted activation opened her corpse where it fell against
+the rock, and selecting the sword in the inventory reached
+stage 50. Keep `VileUmbraSwordAcquired` fb3eb4176c5c.
+After scoped travel to the shrine marker and an ordinary
+walk to the statue, Barbas repeated his warning. Keep
+`VileBeforeArtifactChoice` 49f8e46a0c58 for both bargains.
+
+Accepting the bargain used the original voiced exchange,
+took Umbra and awarded the Masque at stage 100. Keep
+`b328/VileMasqueDiagnostic` 0e164f7958b8. In fresh
+normal-difficulty b332, `VileMasqueCold` 22aeb7689fa4
+retained it. Equipping activated Fortify Personality 20.
+Keep `VileMasqueEquippedCold` ecb017858905.
+
+Fresh normal-difficulty b330 from the shared choice save
+refused, reached 105 and kept Umbra. The sword resumed its
+normal weight of 45 when it ceased to be a quest item. Keep
+`VileUmbraKept` ac8c751a318f and fresh
+`b333/VileUmbraKeptCold` 7524885722fe. Both outcomes added
+one to Mora's count, from seven to eight. The refusal left
+the artifact statistic and Fame unchanged.
+`b328-b330-b332-b333-vile-outcomes.review` checked the seven
+named save and live snapshot pairs. Earned eligibility,
+continuous normal-difficulty travel and combat, and the
+peaceful return from stage 47 remain open.
+
 ## Hircine
 
 ### Bear pelt and shrine request

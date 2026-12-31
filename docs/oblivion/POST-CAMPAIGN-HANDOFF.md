@@ -41,9 +41,10 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Eleven of 15 primary rewards reached, four on earned
-branches and seven on diagnostic branches (Sanguine,
-Nocturnal, Malacath, Mephala, Molag Bal, Peryite and Meridia).
+Twelve of 15 primary rewards reached, four on earned
+branches and eight on diagnostic branches (Sanguine,
+Nocturnal, Malacath, Mephala, Molag Bal, Peryite, Meridia
+and Clavicus Vile).
 Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
@@ -78,8 +79,9 @@ passed. Keep `b232/Return` before the exchange and
 Four of 14, MQ08 100, no invitation through sleep and
 fresh load. Both failure branches left the count at one.
 [B review](DAEDRIC-SHRINES.md#b-review) and regression
-gates recorded. Seven counted successes on the current
-`b282/MephalaEbonyBladeCold` branch. Positive Mora eligibility remains open.
+gates recorded. Eight counted successes on the connected
+`b328/VileMasqueDiagnostic` and `b333/VileUmbraKeptCold`
+branches. Positive Mora eligibility remains open.
 The
 [earned level-six save](DAEDRIC-SHRINES.md#earned-level-six)
 `b235/Six` went through four Armorer lessons. The
@@ -235,8 +237,13 @@ passed both eligibility responses and Barbas's warning.
 Keep `b309/VileBarbasWarning` at stage 30. The
 [Vindasel trap](DAEDRIC-SHRINES.md#vindasel-galleries) exposed a
 short creature placement failure and now permits recovery and
-saving. Continue from `b318/VileRecoveredGallery12` before
-the next enemy group. Umbra and both bargains remain open.
+saving. [Umbra and both bargains](DAEDRIC-SHRINES.md#umbra-and-both-bargains)
+passed stage 47 with Umbra alive and stage 50 after the fight.
+Keep `b325/VileUmbraStage45` before choosing and
+`b328/VileBeforeArtifactChoice` before the trade.
+Fresh `b332/VileMasqueCold` at 100 and
+`b333/VileUmbraKeptCold` at 105 retained their outcomes.
+Earned eligibility and the peaceful return remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
