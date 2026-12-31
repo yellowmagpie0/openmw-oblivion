@@ -302,8 +302,14 @@ shrine routes tested here.
 stage 10 and marker reveal persisted in isolation.
 Keep `c077/RazorOpeningIsolated`. Finish the Sundercliff
 Watch entry and cold check, then continue to the
-steward's door. Isolated Battlehorn siege approach is
-also in progress from the earned `b176/Autosave`.
+steward's door.
+
+**C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
+reached stage 18 at normal difficulty in isolation.
+`c080/BattlehornSiegeCold` keeps the opening journal
+and Hjalti's kill. C2 continues from that save to the
+castle gate and the four marauder deaths, then the
+knight's ownership greeting and a fresh load.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
