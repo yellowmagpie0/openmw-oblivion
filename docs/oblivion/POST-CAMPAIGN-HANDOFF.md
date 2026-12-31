@@ -81,7 +81,16 @@ fresh load. Both failure branches left the count at one.
 [B review](DAEDRIC-SHRINES.md#b-review) and regression
 gates recorded. Eight counted successes on the connected
 `b328/VileMasqueDiagnostic` and `b333/VileUmbraKeptCold`
-branches. Positive Mora eligibility remains open.
+branches. [Threshold and invitation](DAEDRIC-SHRINES.md#mora-invitation-and-collection-kit)
+passed on a diagnostic save. Eight without a count change
+and thirteen with a diagnostic change did not summon Casta.
+Fourteen summoned him after sleeping. Keep
+`b339/MoraCastaInvitationDiagnostic` at 10 and
+`b339/MoraSoulTrapGrantedDiagnostic` at 20 with the kit.
+The first cast exposed unsupported `IsActor`.
+935de98ed9 adds the query and passes two focused tests.
+Replay from the kit save. The earned fourteen-shrine
+branch, soul collection and Oghma choices remain open.
 The
 [earned level-six save](DAEDRIC-SHRINES.md#earned-level-six)
 `b235/Six` went through four Armorer lessons. The

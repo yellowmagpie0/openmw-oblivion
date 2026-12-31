@@ -842,6 +842,53 @@ Generated cells 14e, 14f, 150. Related warnings in
 b177, b178 and b189. H1 should check for meaningful
 world divergence. No loss seen in the tracked fields.
 
+### Mora invitation and collection kit
+
+Both Clavicus bargains brought their connected branch to
+eight. Keep `b333/VileUmbraKeptCold` as the precursor
+without any change to the count. Moved a copy to the
+Arena Bloodworks bedroll 132a91. Sleeping one hour
+left the count, quest stage and invitation unchanged.
+Keep `b336/MoraEightBeforeThresholdProbe` 46affe580a43
+and `MoraEightAfterSleep` df6557296373.
+
+For the threshold check, copied the pre-sleep save twice
+and changed only quest script local 12 from eight to
+thirteen or fourteen. The save codec round-tripped each
+copy. Keep `mora_count_probe.py` and
+`mora-count-probe.review` in the run evidence. The original
+character and counted quests remain available in b333.
+
+One hour at thirteen left stage zero and the invitation
+unset in `b338/MoraThirteenAfterSleep` bdcc2cb5d3c6.
+At fourteen, the same bed triggered Casta Flavus 0a9489
+with original greeting 0a9485. Keep
+`b339/MoraFourteenBeforeSleep` 4eeb13b53910 at stage zero
+and `MoraCastaInvitationDiagnostic` ee242a245371 at 10.
+The saved qualification and invitation locals became 1
+and 2 respectively.
+
+After scoped travel to the stock shrine marker and a walk
+to statue 01c13b, ordinary activation played the original
+request. Stage 20 disabled Casta and granted Mora's Soul
+Trap 01c10e and the quest gem 08b61e. Keep
+`b339/MoraSoulTrapGrantedDiagnostic` 844fb9a6d103 and
+`b336-b338-b339-mora-invitation.review` for the six
+save and live snapshot comparisons. The connected
+unmodified count remains eight. Boethia, Hircine, Mephala,
+Meridia, Molag Bal and Nocturnal need replay on that branch
+for a positive eligibility check without fixture changes.
+
+At normal difficulty, targeting Norasa Adus 05d50e with
+the granted spell launched a projectile and reached the
+authored effect script. The script stopped at unsupported
+`IsActor` in `b339/process.log` at 00:08:38 local.
+Keep `MoraFirstCastUnsupported` and the pre-cast save.
+Commit 935de98ed9 adds the general Oblivion script query.
+Two focused engine cases passed in
+`mora-actor-query-01/verification.json`. Soul capture,
+ten-race completion and the Oghma paths remain open.
+
 ### B review
 
 Arena progression, title, betting, weekly match and reset
