@@ -140,9 +140,11 @@ One of five Necromancer deaths counted. Keep
 `b258/FirstNecromancerRested` for the other four and
 `b258/MeridiaTrollFat` for the approach under Jone's Shadow.
 The placed Troll Fat was recovered and seen at load.
-The staff wielder stopped the retreat, and a replayed
-observer request replaced the close save. Meridia's
-ring remains open.
+The staff wielder stopped the normal-difficulty retreat.
+[Three of five deaths](DAEDRIC-SHRINES.md#second-and-third-necromancers)
+are now recorded on the separate lower-difficulty branch.
+Keep `b323/MeridiaWesternHealed` before the east galleries.
+Stage 30, the ring and normal-difficulty continuation remain open.
 
 [ResetHealth](DAEDRIC-SHRINES.md#resethealth) passed 108
 engine tests. [Arena disqualification](ARENA-PLAYTHROUGH.md#disqualification-and-re-entry)
@@ -221,9 +223,12 @@ cage opening and first challenge. Keep
 `b307/BoethiaTournamentEntrance` for the original greeting
 and `b310/BoethiaRightPath7` before the first challenge.
 [Round one](DAEDRIC-SHRINES.md#first-champion) is won and
-persisted. Keep `b313/BoethiaFirstWinnerRepaired` for the
-second challenge. A save while standing on dropped loot now
-succeeds. Eight rounds, portal return and Goldbrand remain open.
+persisted. A save while standing on dropped loot now succeeds.
+[Round two](DAEDRIC-SHRINES.md#second-champion) passed on the
+lower-difficulty diagnostic branch.
+Keep `b324/BoethiaSecondChampionRested` for the third gate.
+Normal-difficulty round two, seven more rounds, portal return
+and Goldbrand remain open.
 [Clavicus Vile](DAEDRIC-SHRINES.md#offering-and-barbas-warning)
 passed both eligibility responses and Barbas's warning.
 Keep `b309/VileBarbasWarning` at stage 30. The

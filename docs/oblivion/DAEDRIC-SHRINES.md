@@ -1715,8 +1715,27 @@ when opening the file. Recreating the sandbox directory allowed
 `BoethiaFirstWinnerRetry` to write. The original failures and
 recovery are recorded in `b312/process.log`.
 
+### Second champion
+
+The second trigger, 09ac92, opened gate 09c45f and started
+the Nord challenge. Moving directly toward the Nord led off
+the bridge into lava. The route along the installed path
+grid crossed safely to `b317/BoethiaSecondBridge30`.
+The normal-difficulty attempts reached the Nord, and shield
+blocks reduced several hits. The Nord won those attempts.
+
+On separate b324 at difficulty -100, crossed to the wider
+landing and closed the distance after each retreat. The
+trace records misses beyond reach and valid contacts within
+reach. The axe killed Nord 025644, and the original handler
+advanced the round to three in
+`BoethiaSecondChampionDiagnostic` a10de6d1b376.
+The live and disk records matched in
+`b324-boethia-second.review`. Continue from
+`BoethiaSecondChampionRested` 1d51ec58ca72.
 The earned level threshold, overland shrine approach,
-eight further victories and Goldbrand remain open.
+normal-difficulty second victory, seven further victories
+and Goldbrand remain open.
 
 ## Clavicus Vile
 
@@ -2061,5 +2080,20 @@ same level-ten kit. Before the player could close enough
 for sustained dagger strikes, four native Staff of Fire
 hits exhausted 161 Health. Keep `b258/FirstNecromancerRested`
 for a route with cover or equipment to withstand the staff.
-Four Necromancers and Meridia's stage 30, ring and fresh-load
-verification remain open.
+### Second and third necromancers
+
+On b323 at difficulty -100, crossed the Staff of Fire's line
+of sight with the silver dagger drawn and killed 01ec0b in
+close combat. The stock death handler counted two at stage
+20 in `MeridiaStaffNecromancerDiagnostic` 8eb2bb038c76.
+Looted the Staff of Fire and healing and sorcery potions.
+Keep `MeridiaFireStaffLooted` 8759c4b139c6.
+
+Followed the northern passage and killed 01ec09. The
+original death handler counted three in
+`MeridiaWesternNecromancerDiagnostic` 465131e860d5.
+Both named quest states matched their disk saves in
+`b323-meridia-second.review` and `b323-meridia-third.review`.
+Keep `MeridiaWesternHealed` 8a83caf5d348 before the east
+galleries. Two Necromancers, stage 30, the ring, fresh-load
+verification and normal-difficulty continuation remain open.
