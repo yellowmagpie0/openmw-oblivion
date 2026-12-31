@@ -500,19 +500,36 @@ namespace MWMechanics
             return selected;
         }
 
-        bool canActivatePlacedObject(const MWWorld::World& world,
-            const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float authoredReach = 0.f)
+        bool canActivatePlacedObject(MWWorld::World& world,
+            const MWWorld::Ptr& actor, const MWWorld::Ptr& target, float authoredReach = 0.f,
+            bool allowExteriorBoundary = false)
         {
             if (!packageActivationTarget(target) || actor.isEmpty() || !actor.isInCell()
-                || actor.getCell() != target.getCell() || target.getCellRef().getCount() <= 0
+                || target.getCellRef().getCount() <= 0
                 || !target.getRefData().isEnabled())
+                return false;
+            const bool sameCell = actor.getCell() == target.getCell();
+            if (!sameCell && (!allowExteriorBoundary || !actor.getCell()->isExterior()
+                    || !target.getCell()->isExterior()
+                    || actor.getCell()->getCell()->getWorldSpace() != target.getCell()->getCell()->getWorldSpace()))
                 return false;
             auto origin = actor.getRefData().getPosition().asVec3();
             // A hinged door can sit at chest height above its approach point.
             if (target.getType() == ESM::REC_DOOR4)
                 origin.z() += world.getHalfExtents(actor).z();
             const float reach = std::max(world.getMaxActivationDistance(), authoredReach);
-            return (target.getRefData().getPosition().asVec3() - origin).length2() <= reach * reach;
+            const auto destination = target.getRefData().getPosition().asVec3();
+            if ((destination - origin).length2() > reach * reach)
+                return false;
+            if (sameCell)
+                return true;
+            const auto* physics = MWWorld::Game::physics(world);
+            if (!physics)
+                return false;
+            const osg::Vec3f height(0.f, 0.f, world.getHalfExtents(actor).z());
+            const auto hit = physics->castRay(actor.getRefData().getPosition().asVec3() + height,
+                destination + height, { actor }, {}, MWPhysics::CollisionType_World | MWPhysics::CollisionType_Door);
+            return !hit.mHit || hit.mHitObject == target;
         }
 
         bool canReachFindContainer(const MWWorld::Ptr& actor, const MWWorld::Ptr& target,
@@ -5032,7 +5049,8 @@ namespace MWMechanics
         // PGRI boundaries. Native PGRD remains the stable intent graph.
         const auto prepareContinuousRoute = [&](const osg::Vec3f& target,
                                                 std::span<const osg::Vec3f> checkpoints,
-                                                std::optional<float> minimumPartialProgress = std::nullopt) {
+                                                std::optional<float> minimumPartialProgress = std::nullopt,
+                                                float activationReach = 0.f) {
             bool success = false;
             DetourNavigator::Status status = DetourNavigator::Status::NavMeshNotFound;
             if (DetourNavigator::Navigator* navigator = mWorld.getNavigator())
@@ -5067,12 +5085,18 @@ namespace MWMechanics
                         }
                     }
 
-                    const float tolerance = sameCell && live.mState.mPackageType == ESM4::AIPackageType::Sleep
+                    const float tolerance = activationReach > 0.f ? activationReach
+                        : sameCell && live.mState.mPackageType == ESM4::AIPackageType::Sleep
                         ? sOblivionFurnitureUseDistance : sArrivalTolerance;
                     status = DetourNavigator::findPath(*navigator, mWorld.getPathfindingAgentBounds(actor),
                         actor.getRefData().getPosition().asVec3(), target, flags, costs, tolerance,
                         checkpoints, std::back_inserter(live.mContinuousRoute));
                     success = status == DetourNavigator::Status::Success && !live.mContinuousRoute.empty();
+                    if (activationReach > 0.f)
+                        success = (success || status == DetourNavigator::Status::PartialPath)
+                            && !live.mContinuousRoute.empty()
+                            && distanceSquared(live.mContinuousRoute.back(), destination)
+                                <= activationReach * activationReach;
                     if (minimumPartialProgress && status == DetourNavigator::Status::PartialPath
                         && !live.mContinuousRoute.empty())
                     {
@@ -5082,8 +5106,6 @@ namespace MWMechanics
                                 > *minimumPartialProgress * *minimumPartialProgress
                             && distanceSquared(endpoint, target) < distanceSquared(position, target);
                     }
-                    if (!success)
-                        live.mContinuousRoute.clear();
                 }
             }
 
@@ -5092,25 +5114,56 @@ namespace MWMechanics
                 std::ostringstream event;
                 event << "status=" << DetourNavigator::getMessage(status)
                       << " continuous=" << (success ? "true" : "false");
-                for (const auto& point : live.mContinuousRoute)
-                    event << " (" << point.x() << ',' << point.y() << ',' << point.z() << ')';
+                if (success || activationReach > 0.f)
+                    for (const auto& point : live.mContinuousRoute)
+                        event << " (" << point.x() << ',' << point.y() << ',' << point.z() << ')';
                 logEvent("route-navmesh", live, event.str());
             }
+            if (!success)
+                live.mContinuousRoute.clear();
             return success;
         };
 
+        const auto* current = package(live.mState.mPackage);
+        const auto activationTarget = !sameCell && current && findsReferenceWithoutFixedLocation(*current)
+            ? loadedActivatorFor(live.mState.mTarget) : MWWorld::Ptr{};
+        const float exteriorActivationReach = activationTarget.isEmpty() ? 0.f
+            : std::max(mWorld.getMaxActivationDistance(), findTargetRange(*current, activationTarget));
+        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
+        const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
+        const auto approachExteriorTarget = [&]() {
+            if (prepareContinuousRoute(destination, {}, std::nullopt, exteriorActivationReach))
+                return true;
+            if (!graph || exteriorActivationReach == 0.f)
+                return false;
+            // An activator can close the crossing before the actor reaches it.
+            // Approach its linked point from this side without enabling the crossing.
+            for (const auto& link : graph->objectLinks())
+            {
+                if (link.mObject != live.mState.mTarget)
+                    continue;
+                for (const auto node : link.mNodes)
+                {
+                    const auto point = graph->worldPoint(node);
+                    if (prepareContinuousRoute({point.mX, point.mY, point.mZ}, {},
+                            std::nullopt, exteriorActivationReach))
+                        return true;
+                }
+            }
+            return false;
+        };
         bool hasContinuousRoute = false;
         if (sameCell)
         {
             hasContinuousRoute = prepareContinuousRoute(destination, {});
         }
 
-        else if ((live.mState.mPackageType == ESM4::AIPackageType::Travel
+        else if ((exteriorActivationReach > 0.f || live.mState.mPackageType == ESM4::AIPackageType::Travel
                 || ((live.mState.mPackageType == ESM4::AIPackageType::Follow
                         || live.mState.mPackageType == ESM4::AIPackageType::Accompany)
                     && !loadedPtrFor(live.mState.mTarget).isEmpty()))
             && sameCoordinateSpace(mWorld.getStore(), live.mState.mCell, destinationCell)
-            && prepareContinuousRoute(destination, {}))
+            && approachExteriorTarget())
         {
             // The resident navmesh can span an exterior grid line even
             // where no authored pathgrid edge crosses it.
@@ -5124,8 +5177,6 @@ namespace MWMechanics
             return true;
         }
 
-        const ESM4::PathgridService& service = MWWorld::gamePathgrids(mWorld.getStore());
-        const ESM4::PathgridGraph* graph = service.graphForCell(live.mState.mCell);
         if (graph == nullptr)
             return hasContinuousRoute || ((destinationCell.isNull() || destinationCell == live.mState.mCell)
                 && distanceSquared(actor.getRefData().getPosition().asVec3(), destination) <= sArrivalTolerance
@@ -7703,8 +7754,9 @@ namespace MWMechanics
             reached = true;
             return true;
         };
-        const bool usingActivator = current && current->mPackageType == ESM4::AIPackageType::UseItemAt
-            && current->mTargetData.hasReference() && !actor.getCell()->isExterior()
+        const bool usingActivator = current && current->mTargetData.hasReference()
+            && (actor.getCell()->isExterior() ? findsReferenceWithoutFixedLocation(*current)
+                                            : current->mPackageType == ESM4::AIPackageType::UseItemAt)
             && !loadedActivatorFor(current->mTargetData.mReferenceKey).isEmpty();
         const auto steer = [&](const osg::Vec3f& point, bool mesh = false) {
             faceAndMove(actor, point, run, sneak);
@@ -9112,12 +9164,15 @@ namespace MWMechanics
             {
                 const auto target = loadedPtrFor(live.mState.mTarget);
                 const float range = findTargetRange(*current, target);
-                const bool usableActivator = canActivatePlacedObject(mWorld, actor, target);
+                const bool exteriorActivation = actor.getCell()->isExterior()
+                    && findsReferenceWithoutFixedLocation(*current);
+                const bool usableActivator = canActivatePlacedObject(mWorld, actor, target,
+                    exteriorActivation ? range : 0.f, exteriorActivation);
                 // A scripted search can reach the outside of a cupboard while its origin
                 // remains inside the collision mesh. The package-end result owns the search.
                 const bool reachedContainer = current->mTargetData.mDistance == 0 && MWWorld::Game::physics(mWorld)
                     && canReachFindContainer(actor, target, *MWWorld::Game::physics(mWorld), mWorld.getMaxActivationDistance());
-                if (reachedContainer || (!target.isEmpty() && target != actor
+                if (reachedContainer || (exteriorActivation && usableActivator) || (!target.isEmpty() && target != actor
                     && (usableActivator || ((target == mWorld.getPlayerPtr() || target.getType() == ESM::REC_NPC_4)
                         && getLOS(actor, target)))
                     && cellKey(actor) == cellKey(target)
@@ -9808,7 +9863,8 @@ namespace MWMechanics
                 ? findTargetRange(*current, target) : 0.f;
             if (!current || !current->mTargetData.hasReference()
                 || current->mTargetData.mReferenceKey != actionTarget
-                || !canActivatePlacedObject(mWorld, actor, target, reach))
+                || !canActivatePlacedObject(mWorld, actor, target, reach,
+                    expected.mPackageType == ESM4::AIPackageType::Find && findsReferenceWithoutFixedLocation(*current)))
             {
                 live.mState.mInterruptionReason = "activation-target-unavailable";
                 transitionPackage(actor, live,
