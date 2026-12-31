@@ -1299,6 +1299,27 @@ framing remain open in the rendered village. Victim
 bindings for theft and pickpocketing remain outside this
 attack-crime implementation.
 
+### Nightshade and the midnight offering
+
+On the level-15 diagnostic from `b262/VolendrungCold`,
+harvested Nightshade 07416c near Vaermina's Shrine using
+the ordinary activate input. `b262/MephalaNightshade`
+cd26804bb79b kept one Nightshade. At Mephala's statue,
+use at 13:10 produced “Nothing happens.” The offering
+and stage zero remained in `MephalaDaylight` cfd11f8ee15e.
+Waited through the ordinary menu until 1:12. At the
+same statue, Mephala consumed the Nightshade, played
+four request lines and advanced to 20 in
+`MephalaRequest` fcdeb7fc34d0.
+
+The stage 20 result revealed Bleaker's Way 017799.
+The map refused fast travel to the newly revealed
+marker and offered travel to previously discovered Anga.
+All three pre- and post-offering saves matched disk to
+live. See `b262-mephala-offering.txt`,
+`b262-mephala-request.txt` and
+`b262-mephala-request.review`. Runtime 2bf1a638231c.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry

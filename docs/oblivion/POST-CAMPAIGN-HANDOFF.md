@@ -152,8 +152,12 @@ Molag Bal's use of the command remains open.
 [Mephala's witness query](DAEDRIC-SHRINES.md#getcrimeknown)
 now uses saved observed crimes, including the victims of
 assault and murder. Nine contract and 49 engine checks
-passed. Next verify witness discovery and unobserved
-framing in Bleaker's Way on runtime 2bf1a638231c.
+passed. [Midnight offering](DAEDRIC-SHRINES.md#nightshade-and-the-midnight-offering)
+verified the daylight refusal, reagent consumption and
+stage 20 marker reveal. Keep `b262/MephalaDaylight` and
+`b262/MephalaRequest`. Next reach Bleaker's Way and
+verify witness discovery on runtime 2bf1a638231c,
+then use a separate branch for unobserved framing.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
