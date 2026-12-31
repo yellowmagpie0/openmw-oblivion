@@ -178,6 +178,14 @@ runtime d2cac2e9a84d or later.
 passed at 20 after a diagnostic shrine arrival.
 Keep `b272/PeryiteRouteBlocked` for the overland
 route and `b273/PeryitePlaneCold` for the five souls.
+[Ilvel approach](DAEDRIC-SHRINES.md#route-to-ilvel)
+reached the valley by the north ridge. Keep
+`b273/IlvelLavaEdge` at full Health and
+`b273/IlvelTrail36` near the pack. Two runs ended
+before activating a soul, including one native invisibility
+cast. Resume with a prepared pack encounter or a different
+soul route. Next independent B5 course is Molag Bal's
+offering and Melus's restoration.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

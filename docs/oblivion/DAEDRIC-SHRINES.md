@@ -1450,6 +1450,29 @@ load used d2cac2e9a84d. See `b272-peryite-entry.txt`,
 All five soul recoveries, return, reward and earned
 eligibility remain open.
 
+### Route to Ilvel
+
+The direct path stopped at the lava edge. From
+`b273/IlvelLavaEdge` 98d2c74217de, a north-ridge detour
+reached the original trail without changing the player's
+position through the console. Keep `b273/IlvelValley`
+b076256e065f and `b273/IlvelTrail36` 78c0e36cf6c3.
+All three saves have stage 20 and all five souls still enabled.
+
+The leveled pack killed the player beyond trail point 46.
+On a fresh load of `IlvelTrail36` with 80.7 Health, a native
+Jone's Shadow cast applied successfully. The same pack
+killed the player about nine seconds later during a pause
+between movement requests. The log establishes the cast
+and the attack. Whether the enemies retained an existing
+target despite the effect remains open.
+
+Use `peryite-ilvel.json` and `b273-b274-peryite-approach.txt`
+under the evidence root. The turn toward Ilvel remains open.
+Resume from the full-health lava-edge save with preparation
+for the pack, or approach via another soul. Both passes used
+runtime d2cac2e9a84d on normal difficulty.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry
