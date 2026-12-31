@@ -127,6 +127,7 @@ namespace MWWorld
         bool supportsInventoryTrade(const ESM::FormKey& base) const;
         bool hasStatelessInventoryEvents(const ESM::FormKey& base) const;
         bool dispatchInventoryAdd(const Ptr& actor, const Ptr& item);
+        void dispatchInventorySell(const Ptr& recipient, const ESM::FormKey& owner, const Ptr& seller);
         bool canRetireConsumedInventoryOwner() const { return !mDepth && !mRetainedRuntime; }
         // Caller validates idle admission before publishing its inventory debit.
         void retireConsumedInventoryOwner(const ESM::FormKey& owner);
@@ -387,6 +388,7 @@ namespace MWWorld
         void publishInventoryTransfer(const Ptr& source, const Ptr& destination,
             std::vector<ESM4::RuntimeInventoryItem>& kept, std::vector<ESM4::RuntimeInventoryItem>& received);
         std::vector<ESM::FormKey> mDiscardedItemScripts;
+        const SafePtr* mInventoryEventItem = nullptr;
         void indexNativeVoices();
         NativeVoice findNativeVoice(const ESM::FormKey& info, const Ptr& actor, const ESM::FormKey& voiceType,
             bool firstResponseOnly = false) const;

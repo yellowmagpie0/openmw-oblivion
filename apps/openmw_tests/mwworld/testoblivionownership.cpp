@@ -4,6 +4,7 @@
 #include <apps/openmw/mwgui/consolerules.hpp>
 #include <games/oblivion/ui/windows.hpp>
 #include <games/oblivion/world/game.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 #include <games/oblivion/world/merchantterms.hpp>
 #include <games/oblivion/world/oblivioninventoryidentity.hpp>
 #include <games/oblivion/rules/crafting.hpp>
@@ -1683,10 +1684,10 @@ namespace
 
 namespace
 {
-    std::string scriptedMiscRecords(const std::string& body)
+    std::string scriptedMiscRecords(const std::string& body, const std::string& base = ownershipRecords())
     {
         const std::array<std::uint32_t, 6> local{1, 0, 0, 0, 1, 0};
-        return ownershipRecords() + record(ESM4::REC_SCPT, 0xe01,
+        return base + record(ESM4::REC_SCPT, 0xe01,
             sub(ESM::fourCC("EDID"), std::string("ItemScript") + '\0')
             + sub(ESM::fourCC("SLSD"), bytes(local))
             + sub(ESM::fourCC("SCVR"), std::string("found") + '\0')
@@ -1831,6 +1832,68 @@ TEST(OblivionItemScriptTransfer, BarterRetainsAnOwnedSingletonWithPlayerPickupCo
     ESM4::RuntimeState actual;
     scripts.capture(actual);
     EXPECT_EQ(actual.mScriptInstances, state.mScriptInstances);
+}
+
+TEST(OblivionItemScriptTransfer, SaleFramesRemoveOnlyTheCommittedMerchantSingleton)
+{
+    MWClass::ESM4Container::registerSelf();
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    const auto records = scriptedMiscRecords(
+        "begin OnAdd player\nset found to found + 1\nend\n"
+        "begin OnSell player\nset found to 10\nreturn\nend\n"
+        "begin OnSell\nset found to 0\nend\n"
+        "begin GameMode\nif found == 10\nRemoveMe\nendif\nend\n", ownedChestRecords());
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 18);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    struct Windows : TestingOpenMW::InventoryWindowManager
+    {
+        bool mInBarter = true;
+        bool isGuiMode() const override { return mInBarter; }
+    } windows;
+    fixture.mEnvironment.setWindowManager(windows);
+    const auto player = world.getPlayerPtr();
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    const auto chest = world.getWorldModel().getResidentPtr(*resolver.toFormId(key(0xb53)));
+    ASSERT_FALSE(chest.isEmpty());
+    world.getWorldModel().registerPtr(chest);
+    auto& stock = chest.getClass().getContainerStore(chest);
+    auto& scripts = *MWWorld::scriptHost(world);
+    const auto soldOwner = ESM::FormKey::dynamic("inventory-script", 1);
+    const auto otherOwner = ESM::FormKey::dynamic("inventory-script", 2);
+    world.runtimeStorage()->mNextOblivionDynamicSerial = 3;
+    ESM4::RuntimeInventoryItem sold;
+    sold.mBase = key(0xe00);
+    sold.mCount = 1;
+    sold.mScriptOwner = soldOwner;
+    auto other = sold;
+    other.mScriptOwner = otherOwner;
+    auto items = MWWorld::OblivionProfileServices::prepareActorInventory(world.getStore(), resolver, {sold, other});
+    for (const auto& item : items)
+        stock.add(item.mReference.getPtr(), 1, false);
+    ASSERT_TRUE(scripts.supportsInventoryTrade(sold.mBase));
+
+    scripts.dispatchInventorySell(chest, soldOwner, player);
+    auto pending = MWWorld::Game::captureRuntimeState(world);
+    const auto instance = std::ranges::find(pending.mScriptInstances, soldOwner, &ESM4::RuntimeScriptInstance::mContext);
+    ASSERT_NE(instance, pending.mScriptInstances.end());
+    ASSERT_EQ(instance->mLocals, (std::vector{ESM4::RuntimeScriptValue{std::int64_t{10}}}));
+    ASSERT_EQ(std::distance(stock.begin(), stock.end()), 2);
+    auto& active = world.runtimeStorage()->mSnapshots.mActive;
+    active = std::make_unique<ESM4::RuntimeState>(ESM4::RuntimeState::deserializeBinary(pending.serializeBinary()));
+    scripts.restore(*active);
+    scripts.update(0);
+    EXPECT_EQ(std::distance(stock.begin(), stock.end()), 2);
+    windows.mInBarter = false;
+    scripts.update(0);
+
+    ASSERT_NE(stock.begin(), stock.end());
+    EXPECT_EQ(stock.begin()->getCellRef().getNativeScriptOwner(), otherOwner);
+    EXPECT_EQ(std::distance(stock.begin(), stock.end()), 1);
+    const auto completed = MWWorld::Game::captureRuntimeState(world);
+    EXPECT_EQ(std::ranges::find(completed.mScriptInstances, soldOwner, &ESM4::RuntimeScriptInstance::mContext),
+        completed.mScriptInstances.end());
 }
 
 TEST(OblivionItemScriptTransfer, BarterRejectsUnsupportedMerchantEvents)

@@ -31,6 +31,8 @@
 #include <components/debug/debuglog.hpp>
 #include <components/esm4/loadfact.hpp>
 
+#include <algorithm>
+
 namespace MWWorld
 {
     void OblivionScriptManager::runPhase(double secondsPassed)
@@ -351,10 +353,46 @@ namespace MWWorld
             for (const auto& owner : owners)
                 dispatchInventoryEvent(player, ptrFor(owner), frameEvent, {});
         }
+        if (gameMode && mWorld.runtimeStorage()->mSnapshots.mActive)
+        {
+            // The stock chest can be outside the active scene. Its saved
+            // inventory also allows a committed sale to resume after loading.
+            std::vector<std::pair<ESM::FormKey, ESM::FormKey>> stockScripts;
+            for (const auto& reference : mWorld.runtimeStorage()->mSnapshots.mActive->mReferences)
+                for (const auto& item : reference.mInventory)
+                {
+                    if (item.mScriptOwner.isNull())
+                        continue;
+                    const auto program = mBaseScripts.find(item.mBase);
+                    if (program != mBaseScripts.end() && std::ranges::any_of(program->second->mEntryPoints,
+                            [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "gamemode"); })
+                        && supportsInventoryTrade(item.mBase))
+                        stockScripts.emplace_back(reference.mKey, item.mScriptOwner);
+                }
+            std::sort(stockScripts.begin(), stockScripts.end());
+            for (const auto& [containerKey, owner] : stockScripts)
+            {
+                const auto id = mResolver.toFormId(containerKey);
+                Ptr container = id ? mWorld.getWorldModel().getResidentPtr(*id) : Ptr{};
+                if (container.isEmpty())
+                    container = ptrFor(containerKey);
+                if (container.isEmpty() || container.getType() != ESM::REC_CONT4 || container.mRef->isDeleted())
+                    continue;
+                Ptr carried;
+                for (const auto& item : container.getClass().getContainerStore(container))
+                    if (item.getCellRef().getNativeScriptOwner() == owner)
+                    {
+                        carried = item;
+                        break;
+                    }
+                dispatchInventoryEvent(container, carried, frameEvent, {});
+            }
+        }
         // Instantaneous hits are observable through this script frame only.
         if (gameMode && mWorld.runtimeStorage()->mSnapshots.mActive)
             for (auto& reference : mWorld.runtimeStorage()->mSnapshots.mActive->mReferences)
-                std::erase_if(reference.mCustomState, [](const auto& item) { return item.first.starts_with("obscript.hit."); });
+                std::erase_if(reference.mCustomState,
+                    [](const auto& item) { return item.first.starts_with("obscript.hit."); });
         writeRuntimeReport();
     }
 }

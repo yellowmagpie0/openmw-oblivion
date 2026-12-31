@@ -1268,6 +1268,13 @@ namespace MWWorld
             return mWorld.getPlayerPtr();
         if (key.isDynamic() && key.mNamespace == "inventory-script")
         {
+            if (mInventoryEventItem)
+            {
+                const Ptr& item = mInventoryEventItem->ptrOrEmpty();
+                if (!item.isEmpty() && item.getCellRef().getNativeScriptOwner() == key
+                    && item.getCellRef().getCount() == 1)
+                    return item;
+            }
             auto& inventory = mWorld.getPlayerPtr().getClass().getInventoryStore(mWorld.getPlayerPtr());
             for (auto item = inventory.begin(); item != inventory.end(); ++item)
                 if (item->getCellRef().getNativeScriptOwner() == key) return *item;
@@ -1941,13 +1948,19 @@ namespace MWWorld
 
     bool OblivionScriptManager::supportsInventoryTrade(const ESM::FormKey& base) const
     {
-        // Barter can dispatch a Player pickup on purchase. Selling must not
-        // skip an OnAdd for the merchant, OnSell or any other transfer event.
-        if (!hasOnlyInventoryEvents(base))
+        const auto found = mBaseScripts.find(base);
+        if (found == mBaseScripts.end() || found->second->mEntryPoints.empty())
             return false;
-        return std::ranges::all_of(mBaseScripts.at(base)->mEntryPoints, [](const auto& entry) {
+        const auto& entries = found->second->mEntryPoints;
+        const bool scriptedSale = hasInventoryAddEvent(base)
+            && std::ranges::any_of(entries, [](const auto& entry) {
+                return Misc::StringUtils::ciEqual(entry.mEvent, "onsell");
+            });
+        return std::ranges::all_of(entries, [scriptedSale](const auto& entry) {
             return Misc::StringUtils::ciEqual(entry.mEvent, "onequip")
-                || (entry.mRuntimeArguments.size() == 1
+                || (scriptedSale && (Misc::StringUtils::ciEqual(entry.mEvent, "onsell")
+                    || Misc::StringUtils::ciEqual(entry.mEvent, "gamemode")))
+                || (Misc::StringUtils::ciEqual(entry.mEvent, "onadd") && entry.mRuntimeArguments.size() == 1
                     && ObScript::builtinReferenceKey(entry.mRuntimeArguments.front(), {}, {})
                         == ESM::FormKey::dynamic("player", 1));
         });
@@ -1960,6 +1973,21 @@ namespace MWWorld
         // scripted ingredients cannot merge and share their persistent locals.
         if (item.isEmpty() || item.getCellRef().getNativeScriptOwner().isNull()) return false;
         return dispatchInventoryEvent(actor, item, "onadd", actor);
+    }
+
+    void OblivionScriptManager::dispatchInventorySell(
+        const Ptr& recipient, const ESM::FormKey& owner, const Ptr& seller)
+    {
+        if (recipient != mWorld.getPlayerPtr() && !nativeInventoryOwner(recipient))
+            return;
+        Ptr sold;
+        for (const auto& item : recipient.getClass().getContainerStore(recipient))
+            if (item.getCellRef().getNativeScriptOwner() == owner)
+            {
+                sold = item;
+                break;
+            }
+        dispatchInventoryEvent(recipient, sold, "onsell", seller);
     }
 
     Ptr OblivionScriptManager::dispatchLootedItem(const Ptr& source, const Ptr& item)
@@ -2048,8 +2076,15 @@ namespace MWWorld
             Log(Debug::Info) << "M7 inventory " << event.substr(2)
                 << " event: item=" << base.serialize()
                 << " self=" << key.serialize() << " container=" << keyFor(actor).serialize();
-        // execute/instanceFor retain locals by the actual item identity. Script
-        // callbacks may unequip the item; no borrowed slot iterator survives.
+        // Keep the exact singleton available to GetContainer and RemoveMe
+        // even when its new container belongs to the merchant.
+        const SafePtr subject(item);
+        struct RestoreSubject
+        {
+            const SafePtr*& mSlot;
+            const SafePtr* mPrevious;
+            ~RestoreSubject() { mSlot = mPrevious; }
+        } restore{mInventoryEventItem, std::exchange(mInventoryEventItem, &subject)};
         return execute(program, key, key, event, keyFor(actionReference));
     }
 

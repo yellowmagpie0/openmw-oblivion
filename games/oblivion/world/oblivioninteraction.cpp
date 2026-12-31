@@ -1448,7 +1448,8 @@ namespace MWWorld
         if (!scripts || !id)
             return false;
         const auto base = ESM::FormKeyResolver(world.getContentFiles()).toFormKey(*id);
-        return scripts->hasInventoryAddEvent(base) && scripts->hasOnlyInventoryEvents(base);
+        return scripts->hasInventoryAddEvent(base)
+            && (scripts->hasOnlyInventoryEvents(base) || scripts->supportsInventoryTrade(base));
     }
 
     // Build only offers the stock ledger can actually represent. Re-evaluate
@@ -1667,6 +1668,22 @@ namespace MWWorld
             fencedAmount.emplace(ESM4::PlayerAmountSoldStolenKey, ESM4::addPlayerAmountSoldStolen(previous, price));
             gameWorld.ensureActiveSnapshot();
         }
+        const auto& owner = buying ? received.mScriptOwner : stack->mScriptOwner;
+        const auto stockKey = stock.getCellRef().getFormKey();
+        ESM4::RuntimeReferenceState* savedStock = nullptr;
+        std::optional<ESM4::RuntimeReferenceState> newStock;
+        if (!owner.isNull())
+            gameWorld.ensureActiveSnapshot();
+        if (activeSnapshot(gameWorld))
+        {
+            savedStock = MWWorld::Game::findSavedReference(gameWorld, stockKey);
+            if (!savedStock && !buying && !owner.isNull())
+            {
+                newStock.emplace(MWWorld::Game::captureLiveReference(gameWorld, stock, resolver));
+                activeSnapshot(gameWorld)->mReferences.reserve(activeSnapshot(gameWorld)->mReferences.size() + 1);
+                savedStock = &*newStock;
+            }
+        }
         if (!registration.isValid() || !debit->isValid() || !addition->isValid()
             || gameWorld.getPlayerPtr() != player || findStock() != stock
             || (fresh && serial != gameWorld.runtimeStorage()->mNextOblivionDynamicSerial)
@@ -1696,9 +1713,10 @@ namespace MWWorld
             else
                 counters.insert(std::move(amount));
         }
-        if (activeSnapshot(gameWorld))
-            for (auto& reference : activeSnapshot(gameWorld)->mReferences)
-                if (reference.mKey == stock.getCellRef().getFormKey()) reference.mInventory.swap(after);
+        if (savedStock)
+            savedStock->mInventory.swap(after);
+        if (newStock)
+            activeSnapshot(gameWorld)->mReferences.push_back(std::move(*newStock));
         Log(Debug::Info) << "TES4 merchant trade committed: merchant=" << merchant.getCellRef().getFormKey().serialize()
             << (carried ? " carried=" : " chest=") << stock.getCellRef().getFormKey().serialize()
             << " item=" << key.serialize()
@@ -1717,12 +1735,13 @@ namespace MWWorld
         }
         try { debit->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
         try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
-        const auto& owner = buying ? received.mScriptOwner : stack->mScriptOwner;
         if (!owner.isNull() && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
         {
             try
             {
-                if (buying)
+                if (auto* scripts = MWWorld::scriptHost(gameWorld))
+                    scripts->dispatchInventorySell(buying ? player : stock, owner, buying ? merchant : player);
+                if (buying && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
                     dispatchInventoryAdd(gameWorld, player, owner);
                 if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player && activeSnapshot(gameWorld))
                     activeSnapshot(gameWorld)->mPlayer.mInventory = captureInventory(gameWorld, player);
