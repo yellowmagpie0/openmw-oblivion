@@ -1,5 +1,34 @@
 # Dark Brotherhood playthrough
 
+## Accidents Happen without the bonus
+
+Checkpoint D3 branched from the earned `db17-07/DarkCleanBeforeFastenings`
+save (`36a3976e0122`), previously used to earn Sufferthorn. The original
+save and bonus route are preserved. The fork used normal difficulty,
+the installed Oblivion.esm and runtime `889598bd7642`.
+
+The player left the fastenings alone, walked down to Baenlin and killed
+him using the equipped blade. Baenlin's original death script advanced
+the contract to stage 30 and the journal said that the bonus was
+forfeited. Gromm survived. The player received the kill, walked out of
+the house through door 03040e and fast travelled to Cheydinhal East
+Gate. Keep `d013/BaenlinDirectStage30` (`9474271b3ef5`) and
+`d013/BaenlinDirectEscaped` (`fe39d7e3097e`) under
+`/mnt/work/openmw/b-01b1e0a2d8`. The original notice is visible in
+`d013/BaenlinDirectKilled.png`.
+
+Vicente used greeting 023F7B in the Sanctuary, completed the contract
+at stage 100 and opened No Rest for the Wicked at stage 10. His payment
+raised gold from 4 to 54, infamy from 2 to 3, and rank from Murderer
+to Slayer. Sufferthorn and the broadsheet were absent. The accident
+branch from the same starting save paid the same gold and promotion,
+gave one Sufferthorn and enabled the broadsheet. The direct branch kept
+stages 10, 15, 30 and 100, Baenlin's player kill credit and Gromm alive
+after quitting and loading. Keep `d013/BaenlinRegularReward`
+(`48aacd2de492`) and `d015/BaenlinRegularRewardCold`
+(`69e0ea29b516`). The exact-state comparison is in
+`d013/baenlin-saves.jsonl` and `d015/baenlin-cold.jsonl`.
+
 ## December 17 replay from before recruitment
 
 This separate run starts from the main quest's Bruma guild checkpoint

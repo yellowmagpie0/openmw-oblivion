@@ -538,6 +538,14 @@ branch. The enabled chest retained the Iron Dagger after an ordinary
 exit and return and again in `d012/WaterfrontStorageCold`. The four
 remaining furnishing packages and stage 30 are still open. The full
 gate passed 3,592 component and 2,669 engine tests with official data.
-Next D checkpoint is one faction consequence from a separate pre-choice
-save. The Gray Prince's resisting branch requires a replay from before
-training. A smaller existing guild fork can satisfy D3 independently.
+
+**D3 [Accidents Happen without the bonus](DARK-BROTHERHOOD-PLAYTHROUGH.md#accidents-happen-without-the-bonus).**
+Normal-difficulty direct kill from the separate pre-choice save reached
+stage 30, then Vicente paid 50 gold and awarded Slayer without
+Sufferthorn or the broadsheet. `d015/BaenlinRegularRewardCold` retained
+stage 100, Gromm alive, the player kill, infamy and the next contract
+prompt. This closes one consequential faction alternative. The Gray
+Prince's resisting branch and other guild alternatives remain open.
+Next is D4. Cast the earned Manipulate Weather power outdoors from
+`ShiveringIslesPrinceOfMadness504`, then check the weather, buff and
+state across reload and realm departure.
