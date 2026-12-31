@@ -39,3 +39,35 @@ C1 covered isolated discovery and siege initiation while
 approaching the castle. C2 remains to cross the gate
 threshold, defeat the remaining marauders, accept the
 castle and verify ownership across a fresh launch.
+
+## Opening the portcullis
+
+C2 from BattlehornSiegeCold. At stage 20 on the original
+runtime, marauder 013423 selected Find package 01342b
+and stalled at the closed gate. The path grids 0c01a6
+and 0cc483 had no open crossing. Keep
+`c080/BattlehornGateStage20` and `c081.ai.jsonl`
+for the reproducer. A separate c083 branch reached 25
+by opening the gate with Space. That branch confirmed
+the gate script and linked path points. It ended in a
+player death before the rest of the siege.
+
+e580df2192 lets eligible exterior Find packages
+approach a placed activator from their side of the
+boundary and evade obstacles while keeping ordinary
+reach and collision checks. All 65 OblivionAiTest cases
+passed in `exterior-activator-find-04/verification.json`.
+On runtime 14fac6be6203, c087 reached 20 at 01:51:06.
+The marauder followed its linked approach, recovered at
+a corner and activated 010b35 at 01:51:25. The original
+script advanced to 25, played the forward animation
+and enabled its linked path points. See `c087.ai.jsonl`
+and `c087/process.log`. No player gate activation.
+
+BattlehornGateNpc25 a4a84fa64389 and fresh c089
+BattlehornGateCold25 636912b8bdec matched their live
+snapshots. The resave retained stage 25, the original
+marauder as the activator, the forward animation and
+the gate's open flag. Hjalti's kill still persisted.
+See `battlehorn-npc-gate-cold.review`. The siege
+deaths and castle ownership remain separate C2 checks.

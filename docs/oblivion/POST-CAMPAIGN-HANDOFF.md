@@ -309,9 +309,10 @@ and the approach to Sundercliff Village.
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.
 `c080/BattlehornSiegeCold` keeps the opening journal
-and Hjalti's kill. C2 continues from that save to the
-castle gate and the four marauder deaths, then the
-knight's ownership greeting and a fresh load.
+and Hjalti's kill. [C2 portcullis](BATTLEHORN-CASTLE.md#opening-the-portcullis)
+passed after e580df2192. `c089/BattlehornGateCold25`
+retains the NPC activation and open gate. Continue the
+three remaining marauders and the knight's ownership greeting.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
