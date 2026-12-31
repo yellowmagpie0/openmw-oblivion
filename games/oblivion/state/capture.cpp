@@ -114,11 +114,16 @@ namespace MWWorld
                 snapshot.mState.mPositionAdjusted = mechanics->getActors().positionAdjusted(snapshot.mActor);
             if (!snapshot.mStandingOn.isEmpty())
             {
+                const auto& standing = snapshot.mStandingOn.getCellRef();
                 snapshot.mState.mStandingOn = snapshot.mStandingOn == player ? ESM::FormKey::dynamic("player", 1)
-                    : snapshot.mStandingOn.getCellRef().getFormKey();
-                if (snapshot.mState.mStandingOn.isNull())
+                    : standing.getFormKey();
+                // Compatibility inventory drops are saved by RefNum in the cell.
+                // Physics can rediscover this transient contact after loading.
+                if (snapshot.mState.mStandingOn.isNull()
+                    && (standing.getNativeReference() || standing.getNativeActor() || standing.hasContentFile()
+                        || !snapshot.mStandingOn.getClass().isItem(snapshot.mStandingOn)))
                     throw std::runtime_error("native movement capture has an unidentified standing reference: base="
-                        + snapshot.mStandingOn.getCellRef().getRefId().toDebugString()
+                        + standing.getRefId().toDebugString()
                         + " type=" + std::to_string(snapshot.mStandingOn.getType()));
             }
             if (!movement.mActors.emplace(key, std::move(snapshot.mState)).second)

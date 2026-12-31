@@ -1677,8 +1677,65 @@ silver dagger. Keep `b310/BoethiaRightPath7` before the
 trigger. See `b303-b307-b310-boethia-entry.review` and the
 `b310/process.log`.
 
+### First champion
+
+In b311, charged Volendrung brought down Khajiit 025643
+at normal difficulty. The death handler advanced the
+tournament's round local from one to two. The player had
+19.63 Health in `BoethiaFirstChampionDown` 21c954a8e19a.
+A one-hour wait restored 181 Health in
+`BoethiaFirstChampionRested` acbb62d6c2d7. Looted the
+champion's Daedric War Axe, two Strong Potions of Healing
+and one Strong Poison of Illness, equipped the axe and
+dropped the depleted Volendrung. Keep
+`b311/BoethiaAxePrepared` efcaaf1973d6 as the first round
+outcome. Death, round, equipment and loot persisted
+in b312. See `b311-first-champion.review` and
+`b311-b312-boethia-axe-reload-02.review`.
+
+Immediately saving that loaded position failed because
+the player stood on the legacy inventory drop. Native movement
+capture now leaves that transient contact for physics to rebuild.
+The dropped item still belongs to its cell save, and native
+actor and object links keep their usual validation. The 28
+focused movement, loose weapon and physical save checks passed.
+Fresh b313 loaded the same input with runtime 8c0f2b616976
+and saved at the starting position as
+`BoethiaFirstWinnerRepaired` 4009a7e2d32e. See
+`boethia-drop-standing-01/verification.json` and
+`b313-boethia-standing.review`.
+
+A separate recovery issue remains for H. In a fresh character
+directory, b312's first failed save removed the empty directory.
+After moving away from the weapon, the next save still failed
+when opening the file. Recreating the sandbox directory allowed
+`BoethiaFirstWinnerRetry` to write. The original failures and
+recovery are recorded in `b312/process.log`.
+
 The earned level threshold, overland shrine approach,
-all nine victories and Goldbrand remain open.
+eight further victories and Goldbrand remain open.
+
+## Clavicus Vile
+
+### Offering and Barbas warning
+
+On the separate b309 branch, sold Volendrung to Rohssan for
+1200 gold, bought the Fine Steel Longsword for 159 and paid 65
+for repairs. `VileFunded` 907b0c8c32b4 retained Spell Breaker
+and had 1111 gold. After scoped diagnostic arrival at the
+installed shrine marker, walked to statue 026b23. The level-15
+refusal in `VileLevel15Refused` 69aa587f72b3 left the gold
+unchanged. Set level 20 for `VileOfferingDeclined` 8bf26c16e5ba.
+On the next offer, heard three original lines, paid 500 gold,
+received the small dog statuette 026b25 and reached stage 20
+in `VileUmbraRequest` d38ecf7c85c9.
+
+Walking toward Vindasel played Barbas's five original warning
+lines and reached stage 30. Keep `b309/VileBarbasWarning`
+ab16dab0e945 before the ruins. All five named saves agreed with
+their live snapshots in `b309-vile-offering.review`. The earned
+level threshold, overland shrine arrival, Umbra and both reward
+branches remain open.
 
 ## Hircine
 

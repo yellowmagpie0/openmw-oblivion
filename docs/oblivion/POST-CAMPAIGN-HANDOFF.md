@@ -220,7 +220,14 @@ the purchased offering, diagnostic level gate, portal,
 cage opening and first challenge. Keep
 `b307/BoethiaTournamentEntrance` for the original greeting
 and `b310/BoethiaRightPath7` before the first challenge.
-The first victory and remaining rounds are open.
+[Round one](DAEDRIC-SHRINES.md#first-champion) is won and
+persisted. Keep `b313/BoethiaFirstWinnerRepaired` for the
+second challenge. A save while standing on dropped loot now
+succeeds. Eight rounds, portal return and Goldbrand remain open.
+[Clavicus Vile](DAEDRIC-SHRINES.md#offering-and-barbas-warning)
+passed both eligibility responses and Barbas's warning.
+Keep `b309/VileBarbasWarning` at stage 30. Vindasel, Umbra
+and both bargains remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
