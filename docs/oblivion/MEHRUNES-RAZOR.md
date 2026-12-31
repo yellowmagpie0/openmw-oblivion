@@ -158,3 +158,24 @@ marker flag stayed 0 after the inventory OnAdd event.
 Stage 40 and the item acquisition still persisted. Keep
 the original and cold saves for both reproducers.
 Next C2 from the cold save is the Forgemaster’s Bezoar.
+
+### Assassin after the kill
+
+2b862e3854 releases an active Find visit when the
+specific target's native life state is Dead. This works
+in resident and low process and preserves the distinction
+between interruption and a completed visit. All 66
+`OblivionAiTest` cases passed in `dead-find-target-02`.
+The first fixture run dropped the seeker's saved actor
+values during restore. The corrected fixture preserves them.
+
+Cold-loaded the original commander save in c101 on
+runtime 26640d7637f4. The old package interrupted and
+the assassin selected authored travel 002533 immediately.
+`c101/RazorAssassinPostKill` fa98d7723da1 and
+`razor-assassin-package.review` retain the new package,
+assassination, and Bezoar. The travel then exhausted its
+route retries between Commander's Quarters 0019af and
+the Waterfront destination cell 006504. See c101.ai.jsonl
+for the source and destination pathgrids. Reaching the
+Waterfront remains open.
