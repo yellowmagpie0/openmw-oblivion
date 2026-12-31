@@ -89,8 +89,12 @@ Fourteen summoned him after sleeping. Keep
 `b339/MoraSoulTrapGrantedDiagnostic` at 20 with the kit.
 The first cast exposed unsupported `IsActor`.
 935de98ed9 adds the query and passes two focused tests.
-Replay from the kit save. The earned fourteen-shrine
-branch, soul collection and Oghma choices remain open.
+[First soul](DAEDRIC-SHRINES.md#moras-first-soul) passed
+with the original cast, a player kill and effect finish
+at normal difficulty on that branch. Keep
+`b341/MoraFirstSoulCapturedDiagnostic` at 35.
+The earned fourteen-shrine branch, nine other races and
+Oghma choices remain open.
 The
 [earned level-six save](DAEDRIC-SHRINES.md#earned-level-six)
 `b235/Six` went through four Armorer lessons. The

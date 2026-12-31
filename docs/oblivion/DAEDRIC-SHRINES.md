@@ -886,8 +886,24 @@ authored effect script. The script stopped at unsupported
 Keep `MoraFirstCastUnsupported` and the pre-cast save.
 Commit 935de98ed9 adds the general Oblivion script query.
 Two focused engine cases passed in
-`mora-actor-query-01/verification.json`. Soul capture,
-ten-race completion and the Oghma paths remain open.
+`mora-actor-query-01/verification.json`.
+
+### Mora's first soul
+
+Fresh normal-difficulty b341 loaded the spell and gem
+from the pre-cast save. The same projectile marked Norasa
+without an unsupported command. The live and disk records
+in `b341-mark.review` retained the player as caster, Norasa
+as the quest target, and 119 seconds left on the effect.
+Keep `MoraDarkElfMarkedDiagnostic` 916defa84acc.
+The player defeated her with ordinary attacks before the
+effect finished. The finish callback then advanced
+the original gem script to stage 35. The journal identified
+a Dunmer soul. `MoraFirstSoulCapturedDiagnostic`
+37f524b42e48 has exactly one race flag and keeps the spell
+and gem. See `b341-first-soul.review` and the timed events in
+`b341/process.log`. Nine more distinct souls and the
+Oghma paths remain open.
 
 ### B review
 

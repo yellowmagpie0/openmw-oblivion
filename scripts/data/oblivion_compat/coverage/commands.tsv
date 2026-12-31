@@ -4,7 +4,7 @@ getcrimeknown	partial	P1	B5	campaign	DAEDRIC-SHRINES.md#witnessed-assault	Ulrika
 isactorusingatorch	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#anga	Three torches, response only with one equipped. Combat confidence branch open.
 setshowquestitems	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#sanguine-escape-and-recovery	Stark Reality hid and restored retained quest items through reload. Check MS05 separately.
 resethealth	branch	P1	B5	campaign	ARENA-PLAYTHROUGH.md#disqualification-and-re-entry	Verified the first opponent's Health reset during disqualification and after reload. Verify Molag Bal's resurrection.
-isactor	partial	P1	B6	focused	DAEDRIC-SHRINES.md#mora-invitation-and-collection-kit	Implements the Oblivion actor query and checks actor, non-actor and missing references. Replay Mora plus Corruption and Sanguine Rose effects. The unlinked Spell Tomes escape script is separate.
+isactor	branch	P1	B6	campaign	DAEDRIC-SHRINES.md#moras-first-soul	The native Mora spell applied its authored mark to an actor and the capture reached stage 35. The focused tests also cover non-actor and missing references. Corruption, Sanguine Rose and the unlinked Spell Tomes escape script have their own routes.
 deletefullactorcopy isguard	missing	P1	E3	unknown	-	Skull of Corruption target filtering and copy cleanup after expiry.
 setitemvalue	partial	P1	C2	focused	MERCHANT-UPGRADES.md#receipt-values	Zero value on a shared base through OnAdd and save. Check real upgrade purchases and enabled services.
 setcellfullname	missing	P1	D2	unknown	-	Seven house purchase result scripts rename cells. Check subsequent grants and persisted ownership.
