@@ -2080,6 +2080,7 @@ same level-ten kit. Before the player could close enough
 for sustained dagger strikes, four native Staff of Fire
 hits exhausted 161 Health. Keep `b258/FirstNecromancerRested`
 for a route with cover or equipment to withstand the staff.
+
 ### Second and third necromancers
 
 On b323 at difficulty -100, crossed the Staff of Fire's line
@@ -2095,5 +2096,34 @@ original death handler counted three in
 Both named quest states matched their disk saves in
 `b323-meridia-second.review` and `b323-meridia-third.review`.
 Keep `MeridiaWesternHealed` 8a83caf5d348 before the east
-galleries. Two Necromancers, stage 30, the ring, fresh-load
-verification and normal-difficulty continuation remain open.
+galleries.
+
+### Ring of Khajiiti
+
+Killed 01ec0a in the east gallery. The two routes toward
+the last Necromancer stalled around the south fork. Used
+a scoped MoveTo beside 01ec08, then ordinary dagger strikes
+to defeat him. All five player kills and the original
+stage 30 journal are recorded in
+`b323/MeridiaLastNecromancerDiagnostic` 5cea676e7d08 and
+`b323-meridia-all-five.review`.
+
+After another obstructed return attempt, used a scoped move
+to the lower exit and opened the original door with Space.
+The upper route also stalled with Health at 3.72. Returned
+by a scoped move to the previously walked shrine approach,
+then walked to the statue and activated it. The original
+voice and quest script awarded 027110 and posted stage 100
+in `MeridiaRingOfKhajiitiDiagnostic` 44e975383a11. Fame
+rose from 52 to 53, and the artifact and Mora counts rose
+from five to six on this branch.
+
+Fresh b329 at normal difficulty retained stage 100 and one
+ring in `MeridiaRingCold` 5397972efd44. Equipping it raised
+the Speed modifier from −10 to 0 and showed Chameleon 35
+in Active Effects. Keep `MeridiaRingEquippedCold`
+eaec92d7ea5c. See `b323-b328-b5-rewards.review`,
+`b329-meridia-cold.review` and `b329-meridia-ring-equipped.review`.
+Earned eligibility, a continuous normal-difficulty cave
+course, offering alternatives and Chameleon's effect on
+detection remain open.

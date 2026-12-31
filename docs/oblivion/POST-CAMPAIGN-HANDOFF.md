@@ -41,9 +41,9 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Ten of 15 primary rewards reached, four on earned
-branches and six on diagnostic branches (Sanguine,
-Nocturnal, Malacath, Mephala, Molag Bal and Peryite).
+Eleven of 15 primary rewards reached, four on earned
+branches and seven on diagnostic branches (Sanguine,
+Nocturnal, Malacath, Mephala, Molag Bal, Peryite and Meridia).
 Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
@@ -141,10 +141,11 @@ One of five Necromancer deaths counted. Keep
 `b258/MeridiaTrollFat` for the approach under Jone's Shadow.
 The placed Troll Fat was recovered and seen at load.
 The staff wielder stopped the normal-difficulty retreat.
-[Three of five deaths](DAEDRIC-SHRINES.md#second-and-third-necromancers)
-are now recorded on the separate lower-difficulty branch.
-Keep `b323/MeridiaWesternHealed` before the east galleries.
-Stage 30, the ring and normal-difficulty continuation remain open.
+All five deaths, the ring at 100 and a fresh load passed on the
+[diagnostic branch](DAEDRIC-SHRINES.md#ring-of-khajiiti).
+Keep `b323/MeridiaWesternHealed` before the east galleries and
+`b329/MeridiaRingCold` after the turn-in. Continuous cave travel and
+normal-difficulty continuation remain open.
 
 [ResetHealth](DAEDRIC-SHRINES.md#resethealth) passed 108
 engine tests. [Arena disqualification](ARENA-PLAYTHROUGH.md#disqualification-and-re-entry)
