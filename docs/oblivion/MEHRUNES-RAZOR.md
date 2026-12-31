@@ -377,3 +377,46 @@ attribution and disease ownership as `c131/RazorRecovered`.
 See `razor-combined-cold.review`,
 `c132/RazorCombinedAwardNotice.png` and
 `c131/RazorNibenShoreLoaded.png`.
+
+## Forcing the gate
+
+On a separate copy of `c127/RazorBeforeChampionChoice`,
+c134 received one ordinary and one strong official Strength
+potion as diagnostic supplies. Drinking both through the
+inventory raised the displayed carrying capacity from
+320 to 495. The original gate's Yes choice animated it
+open. Crossing the altar awarded a Razor at stage 100
+with the Champion alive, no disease from the heart and no
+Infamy change. The gate script set both of its choice flags.
+
+`c134/RazorForcedGateRecovered` b8fd56819fd7 and fresh
+`c136/RazorForcedGateRecoveredCold` de0482331f57 retain
+the same charged Razor and living Champion. See
+`razor-forced-gate.review` and `c134/RazorStrongGateResult.png`.
+The low-Strength approach followed by defeating the
+Champion in combat remains unverified.
+
+## Using the Razor
+
+The existing melee resolver rejected the Razor's scripted
+weapon effect paired with equipment damage. Mixed native
+strikes now run their original scripts and use the shared
+equipment wear path on an accepted contact. The equipped
+Razor variant's original record specifies ten points of
+armor damage for five seconds. The current implementation
+applies the 50-point total on the strike. Timing and the
+script effect's separate visual remain open.
+
+The normal-difficulty c138 run hit the original Champion
+with the equipped Razor. One charged strike reduced his
+armor 03e9b3 from 750 to 700, spent 84 charge from 8,000
+and dispatched the original banishing script 001ab2.
+The random kill did not occur on that hit. The new charge
+and armor condition matched independent save decodes in
+`c138/RazorMixedStrikeSaved` f7116d063850 and fresh
+`c139/RazorMixedStrikeCold` bcbcd7000e5d. Keep
+`c136/RazorChampionStrikeReady` 58abc4909958 for replay.
+See `razor-mixed-strike-cold.review` and `c138/process.log`.
+Two focused engine tests passed in
+`razor-mixed-strike-01/verification.json`. Runtime
+090b7e1f14bf was built in the same check.

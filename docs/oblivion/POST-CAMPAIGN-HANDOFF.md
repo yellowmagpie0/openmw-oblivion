@@ -333,8 +333,12 @@ passed normal ingredient use, poison death, gate and stage
 100 on the updated runtime. Keep `c131/RazorRecovered`
 and `c131/RazorOutsideSundercliff` after the original exit.
 [C3 cold poison and award](MEHRUNES-RAZOR.md#forgotten-tunnels-and-the-combined-award)
-matched with all 11 official files. Weapon use and the
-force-gate outcome remain open.
+matched with all 11 official files. [C2 force gate](MEHRUNES-RAZOR.md#forcing-the-gate)
+passed with two diagnostic Strength potions and normal
+inputs. [C2 weapon use](MEHRUNES-RAZOR.md#using-the-razor)
+passed one charged hit, original script dispatch, armor
+loss and cold load. Low-Strength combat completion, rare
+banishing, full normal dungeon and Waterfront travel remain.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.

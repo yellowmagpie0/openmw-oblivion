@@ -195,6 +195,7 @@ namespace MWMechanics
         bool mImmune = false;
         std::optional<ESM::FormKey> mInstantWeaponEffect{};
         std::optional<OblivionWeaponAbsorb> mWeaponAbsorb{};
+        std::optional<ESM4::SpellEffect> mEquipmentDamage{};
         float mSneakMultiplier = 1.f;
     };
     // A physical arrow has already sampled damage and paid shot costs. Reuse

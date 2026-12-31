@@ -9058,6 +9058,27 @@ namespace
             EXPECT_FLOAT_EQ(service.getNonPlayerValue(victim, av), target - (health ? 5 : 2));
             EXPECT_FLOAT_EQ(item.getCellRef().getEnchantmentCharge(), health ? 45 : 40);
         }
+
+        // A mixed script and disintegration strike still commits ordinary
+        // weapon damage and charge. The visual tag is independent of the script.
+        scriptEffect.mVisualEffect = ESM::fourCC("CHML");
+        scriptEffect.mFlags = 1;
+        ESM4::Enchantment enchantment{};
+        enchantment.mId = weapon.mEnchantment;
+        enchantment.mData = ESM4::EnchantmentData{2, 5, 5, 1};
+        enchantment.mEffects = {{ESM::fourCC("SEFF"), 0, 0, 0, 1, 8, scriptEffect},
+            {ESM::fourCC("DIAR"), 10, 0, 5, 1, 8, {}}};
+        store.getWritable<ESM4::Enchantment>().insertStatic(enchantment, key(0x944));
+        const auto damage = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, attacker, victim, item, 0, false);
+        ASSERT_TRUE(damage);
+        EXPECT_GT(damage->mHealth, 0);
+        EXPECT_EQ(damage->mInstantWeaponEffect, scriptEffect.mScript);
+        ASSERT_TRUE(damage->mEquipmentDamage);
+        EXPECT_EQ(damage->mEquipmentDamage->mId, ESM::fourCC("DIAR"));
+        EXPECT_EQ(damage->mEquipmentDamage->mDuration, 0);
+        EXPECT_EQ(damage->mEquipmentDamage->mMagnitude, 50);
+        ASSERT_TRUE(damage->mEnchantmentChargeChange);
+        EXPECT_FLOAT_EQ(item.getCellRef().getEnchantmentCharge(), 40);
     }
 
     TEST(OblivionWorldTest, InstantAbsorbHealthAndTimedSilenceCommitOnTheSameWeaponHit)

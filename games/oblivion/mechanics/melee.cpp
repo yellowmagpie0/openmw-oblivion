@@ -720,6 +720,7 @@ namespace MWMechanics
         bool weaponBlockSound = false;
         bool enchantedSound = false;
         std::optional<ESM::FormKey> instantWeaponEffect;
+        std::optional<ESM4::SpellEffect> equipmentDamage;
         bool observeEnchantment = false;
         float physicalHealth = 0, enchantmentHealth = 0;
         float sneakMultiplier = 1.f;
@@ -785,6 +786,7 @@ namespace MWMechanics
                 deltas.mPoisonUse = damage->mPoisonUse;
                 deltas.mMeleeEnchantmentEffects = damage->mMeleeEnchantmentEffects;
                 instantWeaponEffect = damage->mInstantWeaponEffect;
+                equipmentDamage = damage->mEquipmentDamage;
                 observeEnchantment = !weapon->mEnchantment.isZeroOrUnset();
                 physicalHealth = damage->mHealth; enchantmentHealth = damage->mEnchantmentHealth;
                 if (damage->mEnchantmentChargeChange)
@@ -959,6 +961,8 @@ namespace MWMechanics
             if (trainedSkill >= 0) MWWorld::Game::usePlayerSkill(*nativeWorld, trainedSkill, 0);
             if (trainedBlock) MWWorld::Game::usePlayerSkill(*nativeWorld, ESM4::AV::Block, 0);
             if (trainedArmor >= 0) MWWorld::Game::usePlayerSkill(*nativeWorld, trainedArmor, 0);
+            if (equipmentDamage)
+                MWWorld::damageEnchantedTargetEquipment(*nativeWorld, *contact, *equipmentDamage);
             if (instantWeaponEffect)
                 if (auto* scripts = MWWorld::scriptHost(*nativeWorld))
                     scripts->dispatchInstantWeaponEffect(*instantWeaponEffect, *contact, attacker);
@@ -1704,6 +1708,7 @@ namespace MWMechanics
             std::optional<OblivionMeleeEnchantmentEffects> mTimedEffects;
             std::optional<ESM::FormKey> mInstantWeaponEffect;
             std::optional<OblivionWeaponAbsorb> mWeaponAbsorb;
+            std::optional<ESM4::SpellEffect> mEquipmentDamage;
         };
 
         std::optional<PreparedWeaponEnchantment> prepareWeaponEnchantment(MWBase::World& world,
@@ -1794,6 +1799,11 @@ namespace MWMechanics
             if (weaponEffects.size() == 3 || (weaponEffects.size() == 2
                     && (weaponEffects[0].mId == ESM::fourCC("SEFF") || weaponEffects[1].mId == ESM::fourCC("SEFF"))))
             {
+                const auto disintegrates = [](const auto& effect) {
+                    return effect.mId == ESM::fourCC("DIAR") || effect.mId == ESM::fourCC("DIWE");
+                };
+                const bool equipmentStrike = weaponEffects.size() == 2
+                    && std::ranges::any_of(weaponEffects, disintegrates);
                 for (const auto& effect : weaponEffects)
                 {
                     if (effect.mId == ESM::fourCC("SEFF"))
@@ -1801,11 +1811,25 @@ namespace MWMechanics
                         constexpr unsigned hostile = 1u;
                         if (result.mInstantWeaponEffect || !scripts || !effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch
                             || effect.mArea || effect.mDuration || effect.mMagnitude
-                            || effect.mScriptEffect->mVisualEffect.value_or(0)
+                            || (!equipmentStrike && effect.mScriptEffect->mVisualEffect.value_or(0))
                             || (effect.mScriptEffect->mFlags.value_or(0) & ~hostile)
                             || !scripts->supportsInstantWeaponEffect(effect.mScriptEffect->mScript))
                             return std::nullopt;
                         result.mInstantWeaponEffect = effect.mScriptEffect->mScript;
+                    }
+                    else if (equipmentStrike && disintegrates(effect))
+                    {
+                        auto damage = effect;
+                        damage.mDuration = 0;
+                        if (effect.mRange != ESM4::SpellEffect::Touch || !ESM4::isInstantEquipmentDamage(damage))
+                            return std::nullopt;
+                        // Apply the full condition loss on contact. Equipment damage
+                        // over time has no active-effect owner yet.
+                        const double resistance
+                            = ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
+                        damage.mMagnitude = static_cast<std::uint32_t>(std::min(65535.0,
+                            effect.mMagnitude * resistance * std::max(1u, effect.mDuration)));
+                        result.mEquipmentDamage = std::move(damage);
                     }
                     else if (effect.mId == ESM::fourCC("ABHE") || effect.mId == ESM::fourCC("ABSP"))
                     {
@@ -2065,6 +2089,7 @@ namespace MWMechanics
         result.mEnchantmentChargeChange = enchantment->mCharge;
         result.mMeleeEnchantmentEffects = enchantment->mTimedEffects;
         result.mInstantWeaponEffect = enchantment->mInstantWeaponEffect;
+        result.mEquipmentDamage = enchantment->mEquipmentDamage;
         result.mEnchantedSound = enchantment->mActive;
         return result;
     }
