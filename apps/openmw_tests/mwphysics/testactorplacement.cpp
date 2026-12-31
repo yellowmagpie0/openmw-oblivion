@@ -99,4 +99,18 @@ namespace
         EXPECT_FALSE(MWPhysics::isActorPlacementClear(scene.mScheduler, nullptr, {}, {}, {1, 1, 2}, true));
         EXPECT_TRUE(MWPhysics::isActorPlacementClear(scene.mScheduler, actor, {}, {}, {1, 1, 2}, true));
     }
+
+    TEST(ActorPlacementTest, ShortCreatureFitsUnderOverhangAndStillSweepsAgainstWalls)
+    {
+        PlacementWorld scene;
+        const osg::Vec3f bounds(.5f, 1.2f, .4f);
+        scene.box({0, 0, -1}, {10, 10, 1}, MWPhysics::CollisionType_World);
+        scene.box({0, 0, 1.2f}, {1, 2, .2f}, MWPhysics::CollisionType_World);
+        EXPECT_TRUE(MWPhysics::isActorPlacementClear(scene.mScheduler, nullptr, {}, {}, bounds));
+        EXPECT_FALSE(MWPhysics::isActorPlacementClear(scene.mScheduler, nullptr, {}, {0, 0, -.1f}, bounds));
+
+        scene.box({3, 0, .6f}, {.2f, 2, .6f}, MWPhysics::CollisionType_World);
+        EXPECT_TRUE(MWPhysics::isActorPlacementClear(scene.mScheduler, nullptr, {5, 0, .1f}, {5, 0, .1f}, bounds));
+        EXPECT_FALSE(MWPhysics::isActorPlacementClear(scene.mScheduler, nullptr, {0, 0, .1f}, {5, 0, .1f}, bounds));
+    }
 }

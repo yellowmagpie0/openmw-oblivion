@@ -226,8 +226,11 @@ second challenge. A save while standing on dropped loot now
 succeeds. Eight rounds, portal return and Goldbrand remain open.
 [Clavicus Vile](DAEDRIC-SHRINES.md#offering-and-barbas-warning)
 passed both eligibility responses and Barbas's warning.
-Keep `b309/VileBarbasWarning` at stage 30. Vindasel, Umbra
-and both bargains remain open.
+Keep `b309/VileBarbasWarning` at stage 30. The
+[Vindasel trap](DAEDRIC-SHRINES.md#vindasel-galleries) exposed a
+short creature placement failure and now permits recovery and
+saving. Continue from `b318/VileRecoveredGallery12` before
+the next enemy group. Umbra and both bargains remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

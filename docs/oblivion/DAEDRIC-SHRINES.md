@@ -1701,9 +1701,12 @@ actor and object links keep their usual validation. The 28
 focused movement, loose weapon and physical save checks passed.
 Fresh b313 loaded the same input with runtime 8c0f2b616976
 and saved at the starting position as
-`BoethiaFirstWinnerRepaired` 4009a7e2d32e. See
+`BoethiaFirstWinnerRepaired` 4009a7e2d32e. Fresh b315
+reloaded that save with the Khajiit dead, round two active,
+and the loot and equipped items still present. See
 `boethia-drop-standing-01/verification.json` and
-`b313-boethia-standing.review`.
+`b313-boethia-standing.review` and
+`b315-boethia-standing-cold-03.review`.
 
 A separate recovery issue remains for H. In a fresh character
 directory, b312's first failed save removed the empty directory.
@@ -1736,6 +1739,30 @@ ab16dab0e945 before the ruins. All five named saves agreed with
 their live snapshots in `b309-vile-offering.review`. The earned
 level threshold, overland shrine arrival, Umbra and both reward
 branches remain open.
+
+### Vindasel galleries
+
+The b309 road branch reached the door and was killed by a
+wilderness enemy while within sight of it. Fresh b314 resumed
+`VileAtVindasel` and the course's door activation loaded
+Vindasel cell 01664b. In the lower gallery, a falling rat
+blocked movement updates and saving with an invalid actor
+placement envelope. Keep `b314/VileVindaselGallery8` before
+the trap. Its process log records both the frame exceptions
+and the failed save from the far lip of the pit.
+
+Placement queries now use box bounds for creatures whose
+height cannot support an upright capsule. All 84 focused
+placement, actor bounds and Oblivion AI checks passed in
+`vindasel-short-actor-01/verification.json`. From the same
+gallery save, b318 on runtime 20324af91b53 crossed the trap,
+recovered fallen rat 02c401 and saved beyond the original
+failure at `VileRecoveredGallery12` d99822fb1645. At the
+next bend, `VileRecoveredGallery22` caad84968053 captured
+the approach to further enemies. Fresh b320 reloaded the
+gallery 12 save and resumed the encounter without a placement
+exception. See the b318 and b320 process logs and
+`b318-vindasel-placement.review`.
 
 ## Hircine
 
