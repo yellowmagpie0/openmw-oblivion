@@ -46,3 +46,15 @@ The next main assignment after the C review is D1. Start The Collector
 by obtaining one Ayleid statue and selling it in ordinary barter.
 An A3 script gap predicts the transaction will miss the player-seller
 OnSell event. Preserve the same save before making any fix.
+
+## Final integration gate
+
+At `841737a469`, all 3,592 component, 2,667 engine, 1,235
+ESM4 ASan/UBSan and 1,217 Python cases passed. The engine and
+Python runs used the installed official data. The relinked
+runtime SHA-256 begins `7025ec46e8c2`. The source fingerprint
+matched before and after the run. Test inventories, XML and
+logs are in
+`/mnt/work/openmw/b-01b1e0a2d8/addons-integration-final-02/verification.json`.
+An earlier retry exposed four fixtures targeting the old trailing
+byte. The verified correction only changes the test fixtures.

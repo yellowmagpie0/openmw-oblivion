@@ -493,3 +493,8 @@ three migration recipes and empty item-value maps.
 then all 1,214 Python tests (`addons-python-02`).
 Both runs keep verification.json under the evidence
 root above. No engine change between runs.
+
+**C final integration passed.** At `841737a469`, runtime
+`7025ec46e8c2`, 3,592 component, 2,667 engine, 1,235
+ESM4 ASan/UBSan and 1,217 Python tests passed. See
+[gate provenance](SMALLER-ADDONS-REVIEW.md#final-integration-gate).
