@@ -1918,6 +1918,47 @@ See `b306-unicorn-boundary.review` and
 `b308-unicorn-mount-load.review`. The guardian is still
 active. The horn and reward remain open.
 
+### Horn and Saviour's Hide
+
+In b334, the weapon trace reached a valid hit on the Unicorn.
+The charged Ebony Blade's mixed instant Absorb Health and
+timed Silence was unsupported. The whole attack was lost.
+Switching to a silver dagger restored hits, and the player
+died during that fight.
+
+Commit 251c447582 resolves both effects in the same melee
+contact. It uses the existing resistance, Health transfer
+and charge transaction. All three selected engine tests
+passed in `ebony-blade-contact-02/verification.json`.
+Fresh b337 on runtime 4beede527660 repeated the Harcane
+approach from the mounted boundary save at lower difficulty.
+Four ordinary Ebony Blade contacts recorded physical and
+enchanted damage, five seconds of Silence after Resist Magic,
+and one 82-point charge deduction per contact. The Unicorn
+died with the player as killer. Keep
+`HircineUnicornDefeatedDiagnostic` d3e35d33e4d3.
+
+Close assisted corpse activation was needed on the slope
+under the tree. Taking the original Unicorn Horn 01ec5b
+from the inventory advanced to stage 30 in
+`HircineHornObtainedDiagnostic` 8be2129a1594.
+A scoped return to the stock shrine marker bypassed the
+previously unsafe overland path. The player walked to the
+statue, activated it and heard the original reward dialogue.
+The horn was removed and Saviour's Hide 027107 was added at
+100 in `HircineSaviorsHideDiagnostic` 1991c346f64a.
+The artifact statistic and Mora count both went from seven
+to eight on this branch.
+
+Fresh normal-difficulty `b340/HircineHideCold` 9440ba675de0 retained
+stage 100, the hide and the Unicorn's death. Equipping the armor
+showed Resist Magic 25 in Active Effects. Keep
+`HircineHideEquippedCold` b303c739ca63, the screenshot
+`b340/hircineHideResistMagicShown.png` and the five checked save
+pairs in `b337-b340-hircine-reward.review`. Earned eligibility,
+the normal-difficulty hunt, continuous overland travel and the
+pre-quest horn branch remain open.
+
 ## Peryite
 
 ### Frozen worshippers and plane entry

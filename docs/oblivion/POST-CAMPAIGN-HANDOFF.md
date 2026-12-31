@@ -41,10 +41,10 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Thirteen of 15 primary rewards reached, four on earned
-branches and nine on diagnostic branches (Sanguine,
+Fourteen of 15 primary rewards reached, four on earned
+branches and ten on diagnostic branches (Sanguine,
 Nocturnal, Malacath, Mephala, Molag Bal, Peryite, Meridia,
-Clavicus Vile and Boethia).
+Clavicus Vile, Boethia and Hircine).
 Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
@@ -220,6 +220,11 @@ reached and mounted the unicorn on foot with the weapon
 sheathed. Exterior cell crossing and fresh load retain
 the mounted state after the attachment fix. Keep
 `b306/HircineMountedBoundaryFallback` for the pursuit.
+[Horn and Saviour's Hide](DAEDRIC-SHRINES.md#horn-and-saviours-hide)
+passed diagnostic hunt, original turn-in and cold stage 100.
+The Ebony Blade delivers Absorb Health and Silence in one
+hit. Keep `b337/HircineHornObtainedDiagnostic` before turn-in
+and `b340/HircineHideCold` after reload.
 [Boethia](DAEDRIC-SHRINES.md#cage-and-right-gate) passed
 the purchased offering, diagnostic level gate, portal,
 cage opening and first challenge. Keep
