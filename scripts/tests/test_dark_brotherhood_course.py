@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -1253,10 +1254,11 @@ class CourseTest(unittest.TestCase):
                 request = game.out / 'observer/save.txt'
                 request.parent.mkdir()
 
-                def acknowledge(*_):
+                def acknowledge(_position, pattern, _timeout):
                     self.assertEqual(request.read_text(), 'BeforeReload\n')
                     if timed_out:
                         raise TimeoutError
+                    return re.search(pattern, "'BeforeReload' is saved in 5ms")
 
                 game.wait.side_effect = acknowledge
                 if timed_out:
