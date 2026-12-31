@@ -98,3 +98,29 @@ cold client was back at normal difficulty. See
 `c090/razorVillageEntered.png`. The descent and load
 door passed. Normal combat through the Watch remains
 unverified. Continue from c092 to the Village jail.
+
+## Morag Tong release
+
+C2 from c092/RazorVillageCold, normal difficulty.
+Waited 24 hours at the Village entrance and restored
+181 HP. Cast Jone's Shadow again and followed the Village
+path grid to the jail. Space on 001a1a entered 001a1b
+at 02:05:02. RazorVillageJail 5b9a87f93bb2 is the save
+before opening the cage.
+
+The average lock on 001a88 started with seven picks.
+Set its three tumblers with ordinary mouse input at
+Security 7 and kept all seven picks. At 02:07:12 the
+cage opened, the quest recorded MoragTongCellStatus 1
+and assassin 001aae selected package 00252e targeting
+commander 001a08. RazorMoragReleased c52c415c8134 kept
+stage 17 and the open cage. The assassin used the jail
+exit and the upper Village door 00157a into the Commune.
+
+RazorMoragDeparted 4ce492a031c3 and fresh c093
+RazorMoragCold 9d764bbed7a1 retained the open cage,
+release flag and the assassin's active package in the
+Commune. See `razor-morag-cold.review`,
+`c092/razorPrisonLock.png` and `c092/process.log`.
+The release and departure passed. The assassination,
+Bezoars and lower dungeon remain open.

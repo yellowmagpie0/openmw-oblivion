@@ -305,7 +305,10 @@ passed isolated Watch entry and discovery through stage 15.
 `c088/RazorStewardCold` keeps stage 17, the same diary
 and the open door. [C2 Village entry](MEHRUNES-RAZOR.md#village-entry)
 passed at reduced difficulty and reloaded at normal in
-`c092/RazorVillageCold`. Next C2 is the Village jail.
+`c092/RazorVillageCold`. [C2 Morag Tong release](MEHRUNES-RAZOR.md#morag-tong-release)
+passed at normal difficulty. `c093/RazorMoragCold` keeps the
+open cage and the assassin's route into the Commune.
+Next C2 is the assassination outcome and the first Bezoar.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.
