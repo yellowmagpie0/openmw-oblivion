@@ -948,6 +948,75 @@ restored Health on the same branch. See
 `b341-mora-six-seven.review` and `b341-mora-eight-nine.review`.
 Keep `b341/MoraNineSoulsRested` before the last capture.
 
+### Mora's tenth soul and Oghma Infinium
+
+The live Mephala shrine approach found Rona 098249 in
+the Flowing Bowl in Anvil. The first cast at the shrine
+missed. A scoped move to her live reference reached the
+inn, where the player marked and defeated her with the
+original spell and ordinary melee at normal difficulty.
+The finish callback recorded the Redguard at 38 and
+advanced the quest to 40. The exact save and live records
+in `b341-mora-ten.review` show all ten race flags and ten
+distinct player kills. Keep
+`b341/MoraTenSoulsDiagnostic` 8f557277ebaa.
+
+The player walked to the inn door, used it, fast-travelled
+to Mora's shrine and walked back to the statue. The
+original voiced turn-in removed the spell and gem and
+granted the Oghma Infinium 0228f1 at stage 100. Fame rose
+from 54 to 55 and the artifact statistic from seven to
+eight. Keep `b341/MoraOghmaRewardDiagnostic` b737cd6f2730.
+See `b341-mora-oghma-reward.review`.
+
+Fresh normal-difficulty b343 retained the reward in
+`MoraOghmaCold` 73177a5c2dbc. The decline left the book and
+all five tested base values in place at
+`MoraOghmaDeclined` 759133c53a05. Opening the book again and
+choosing Steel removed it and raised base Strength,
+Speed, Blade, Heavy Armor and Blunt by ten each in
+`MoraOghmaSteel` e8ade9333702. Fresh b344 retained those
+changes and the consumed book in `MoraOghmaSteelCold`
+56d781e7af9c. See `b343-mora-oghma-steel.review` and
+`b344-mora-oghma-steel-cold.review`.
+
+Fresh normal-difficulty b347 took Shadow from the same
+untouched reward. `MoraOghmaShadow` c176e8eaddad consumed the
+book and raised base Agility, Speed, Sneak, Security and
+Light Armor by ten each. See `b347-mora-oghma-shadow.review`.
+
+The first Spirit attempt in b345 stopped at the book
+script's `ModPCSkill` call with a Willpower argument.
+`MoraOghmaSpiritInterrupted` f4ba0846afe8 retained the
+book and the first two increases. Conjuration and
+Restoration had yet to change. See
+`b345-mora-oghma-spirit-failure.review`. Historical evidence
+for the original release describes the remaining skill
+grants with Willpower unchanged.
+[Original-game walkthrough](https://www.neoseeker.com/elder-scrolls-iv-oblivion/faqs/130172-oblivion-d.html)
+
+811d9918c7 lets the authored Oblivion script continue past
+the attribute operand. Direct console validation still
+rejects it. Three focused cases passed in
+`oghma-spirit-attribute-02/verification.json`, including the
+console case exposed in the initial run.
+
+Fresh b346 reopened the untouched reward and completed
+Spirit through the original choice. Intelligence,
+Destruction, Conjuration and Restoration each rose by
+ten. Willpower stayed at its prior value and the book
+was consumed. Keep `MoraOghmaSpirit` b7312ce78293.
+Fresh `b348/MoraOghmaSpiritCold` a9ebd47804d5
+and `b349/MoraOghmaShadowCold` b8483dad8c52
+retained their respective rewards and book consumption.
+See `mora-oghma-paths-cold.review`.
+
+The collection, turn-in and book paths used original
+content on the diagnostic eligibility branch. The
+fourteen-shrine prerequisite still needs a connected
+run without the count change. The closest unedited
+save remains `b333/VileUmbraKeptCold` at eight.
+
 ### B review
 
 Arena progression, title, betting, weekly match and reset

@@ -41,10 +41,9 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Fourteen of 15 primary rewards reached, four on earned
-branches and ten on diagnostic branches (Sanguine,
-Nocturnal, Malacath, Mephala, Molag Bal, Peryite, Meridia,
-Clavicus Vile, Boethia and Hircine).
+All 15 primary rewards reached. Four were on earned
+branches and eleven had diagnostic prerequisites,
+travel or combat.
 Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
@@ -95,11 +94,13 @@ at normal difficulty on that branch. Keep
 `b341/MoraFirstSoulCapturedDiagnostic` at 35.
 [Three souls and the cold timer](DAEDRIC-SHRINES.md#moras-first-three-souls-and-cold-timer)
 passed. Keep `b341/MoraThreeSoulsRested` and
-`b342/MoraThreeSoulsCold`. [Nine souls](DAEDRIC-SHRINES.md#moras-next-six-races)
-now persist on that branch after ordinary travel and combat.
-Keep `b341/MoraNineSoulsRested` before the Redguard.
-The earned fourteen-shrine branch, Redguard capture, turn-in
-and Oghma choices remain open.
+`b342/MoraThreeSoulsCold`. [All ten souls and the reward](DAEDRIC-SHRINES.md#moras-tenth-soul-and-oghma-infinium)
+passed on the diagnostic eligibility branch with normal
+combat. Keep `b341/MoraTenSoulsDiagnostic` at 40 and
+`b341/MoraOghmaRewardDiagnostic` at 100. The three book
+paths and the decline passed. Keep `b344/MoraOghmaSteelCold`,
+`b348/MoraOghmaSpiritCold` and `b349/MoraOghmaShadowCold`.
+The earned fourteen-shrine branch remains open.
 The
 [earned level-six save](DAEDRIC-SHRINES.md#earned-level-six)
 `b235/Six` went through four Armorer lessons. The
@@ -283,7 +284,20 @@ stale assertion for the next unsupported schema. 69893afe1a
 kept the future-schema rejection at 139 while verifying 138.
 All 1,217 Python cases passed in
 `milestone-b-python-03/verification.json`. The engine code
-was the same across these checks.
+was the same across these checks. The subsequent Spirit
+change passed three focused engine cases and an original
+book replay with cold persistence.
+
+**B review.** The standard Arena card, trained Gray Prince
+branch, betting and recurring match have normal-difficulty
+evidence. Every shrine now has a primary reward save.
+Keep the untrained championship, earned higher-level
+prerequisites, alternate offerings and consequential
+branches tracked in the inventory. Six shrines need replay
+on the connected eight-count save to verify earned Mora
+eligibility. No further engine defect blocked the primary
+shrine routes tested here. Next C1 is isolated Mehrunes'
+Razor entry at Sundercliff.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
