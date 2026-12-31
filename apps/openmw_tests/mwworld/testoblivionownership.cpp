@@ -1842,6 +1842,26 @@ TEST(OblivionItemScriptTransfer, UnsupportedDropNeverDelegatesAnOwnedScriptToThe
     EXPECT_EQ(item.getCellRef().getCount(), 1);
 }
 
+TEST(OblivionItemScriptTransfer, StatelessEquipScriptCanFollowAWorldDrop)
+{
+    const auto records = record(ESM4::REC_SCPT, 0xe01,
+        sub(ESM::fourCC("EDID"), std::string("EquipOnly") + '\0')
+            + sub(ESM::fourCC("SCTX"), "scn EquipOnly\nbegin OnEquip player\nreturn\nend\n"))
+        + record(ESM4::REC_WEAP, 0xe00, sub(ESM::fourCC("SCRI"), bytes(0xe01u)));
+    TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, records, 2);
+    auto& host = *MWWorld::scriptHost(fixture.mWorld);
+    EXPECT_FALSE(host.hasInventoryAddEvent(key(0xe00)));
+    ASSERT_TRUE(host.hasStatelessInventoryEvents(key(0xe00)));
+    const auto dropped = ESM::FormKey::dynamic("reference", 1);
+    ASSERT_TRUE(host.prepareItemScriptTransfer(key(0xe00), {}, dropped, true)->commit());
+    const auto pickedUp = ESM::FormKey::dynamic("inventory-script", 2);
+    ASSERT_TRUE(host.prepareItemScriptTransfer(key(0xe00), dropped, pickedUp)->commit());
+    ESM4::RuntimeState saved;
+    host.capture(saved);
+    ASSERT_EQ(saved.mScriptInstances.size(), 1u);
+    EXPECT_EQ(saved.mScriptInstances.front().mContext, pickedUp);
+}
+
 TEST(OblivionItemScriptTransfer, TakingAPlacedBookRetainsItsPendingFrameScript)
 {
     TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {},

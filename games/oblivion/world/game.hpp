@@ -186,6 +186,7 @@ namespace MWWorld
             const ESM4::RuntimeState& state, PreparedOblivionServices* prepared,
             const ESMStore* incoming = nullptr);
         static void takeReference(World& gameWorld, const Ptr& ptr);
+        static void takeReference(World& gameWorld, const Ptr& ptr, const Ptr& recipient);
         static std::optional<std::int32_t> getDispositionWithModifier(const World& gameWorld, const ESM::FormKey& actor,
             const ESM::FormKey& target, std::optional<std::int32_t> modifier);
         static std::optional<std::int32_t> modifyDispositionImpl(World& gameWorld, const ESM::FormKey& actor,

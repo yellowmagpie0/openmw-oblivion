@@ -344,19 +344,19 @@ namespace MWWorld
         return MWWorld::Game::removeNativeInventoryItem(gameWorld, player, key, requested);
     }
 
-    static void dispatchPlayerInventoryAdd(World& world, const Ptr& player, const ESM::FormKey& owner)
+    static void dispatchInventoryAdd(World& world, const Ptr& actor, const ESM::FormKey& owner)
     {
         // Observers may have replaced the inventory or removed the item.
         // Locate the committed owner again and keep no iterator across script.
         Ptr added;
-        for (const auto& item : player.getClass().getInventoryStore(player))
+        for (const auto& item : actor.getClass().getInventoryStore(actor))
             if (item.getCellRef().getNativeScriptOwner() == owner)
             {
                 added = item;
                 break;
             }
         if (auto* scripts = MWWorld::scriptHost(world); scripts && !added.isEmpty())
-            scripts->dispatchInventoryAdd(player, added);
+            scripts->dispatchInventoryAdd(actor, added);
     }
 
     int World::Game::addPlayerInventoryItem(World& gameWorld, ESM4::RuntimeInventoryItem item, bool dispatchAddEvent)
@@ -438,7 +438,7 @@ namespace MWWorld
             activeSnapshot(gameWorld)->mPlayer.mInventory = MWWorld::Game::captureInventory(gameWorld, gameWorld.getPlayerPtr());
         if (dispatchAddEvent && item.mCount == 1 && !item.mScriptOwner.isNull() && MWWorld::scriptHost(gameWorld))
         {
-            try { dispatchPlayerInventoryAdd(gameWorld, player, item.mScriptOwner); }
+            try { dispatchInventoryAdd(gameWorld, player, item.mScriptOwner); }
             catch (...) { if (!observerFailure) observerFailure = std::current_exception(); }
             if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player && activeSnapshot(gameWorld))
                 activeSnapshot(gameWorld)->mPlayer.mInventory = MWWorld::Game::captureInventory(gameWorld, gameWorld.getPlayerPtr());
@@ -1097,8 +1097,23 @@ namespace MWWorld
 
     void World::Game::takeReference(World& gameWorld, const Ptr& ptr)
     {
-        if (ptr.isEmpty() || !ptr.isInCell() || ptr.getContainerStore() || ptr.getClass().isActor()
+        takeReference(gameWorld, ptr, gameWorld.getPlayerPtr());
+    }
+
+    void World::Game::takeReference(World& gameWorld, const Ptr& ptr, const Ptr& recipient)
+    {
+        if (recipient.isEmpty() || ptr.isEmpty() || !ptr.isInCell() || ptr.getContainerStore() || ptr.getClass().isActor()
             || !ptr.getClass().isItem(ptr) || ptr.getClass().useAnim() || ptr.getCellRef().getCount() <= 0)
+            return;
+        const Ptr player = gameWorld.getPlayerPtr();
+        const bool playerPickup = recipient == player;
+        const auto recipientRef = recipient.getCellRef().getRefNum();
+        const auto recipientAvailable = [&] {
+            return playerPickup ? gameWorld.getPlayerPtr() == player
+                                : recipientRef.isSet() && gameWorld.mWorldModel.getPtr(recipientRef) == recipient
+                    && recipient.isInCell() && recipient.getCell() == ptr.getCell() && !recipient.mRef->isDeleted();
+        };
+        if (!playerPickup && (ptr.getType() != ESM::REC_WEAP4 || !recipientAvailable()))
             return;
         if (ptr.getType() == ESM::REC_BOOK4 || ptr.getType() == ESM::REC_BOOK)
         {
@@ -1159,7 +1174,7 @@ namespace MWWorld
             {
                 const auto& cell = ptr.getCell()->getCell()->getEsm4();
                 const auto cellOwner = MWWorld::Game::getCellOwner(gameWorld, cell);
-                if (!cellOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(gameWorld, gameWorld.getPlayerPtr(), *ptr.getCell()))
+                if (!cellOwner.isZeroOrUnset() && !oblivionActorHasCellOwnershipClaim(gameWorld, recipient, *ptr.getCell()))
                 {
                     owner = ESM::RefId(cellOwner);
                     item.mOwnershipRank = cell.mOwnershipRank;
@@ -1182,6 +1197,12 @@ namespace MWWorld
             || !std::isfinite(item.mCharge) || item.mCharge < Oblivion::NoItemCharge
             || !std::isfinite(item.mRemainingUsageTime) || item.mRemainingUsageTime < Oblivion::NoUsageTime)
             throw std::invalid_argument("invalid native pickup metadata");
+        if (!playerPickup)
+        {
+            const auto& dropper = ptr.getCellRef().getNativeDropRelations().mDropper;
+            if (projected || !item.mOwner.isNull() || item.mCount != 1 || !dropper || dropper->isNull())
+                return;
+        }
         gameWorld.ensureActiveSnapshot();
         const auto findSource = [&]() -> ESM4::RuntimeReferenceState* {
             if (projected || !activeSnapshot(gameWorld)) return nullptr;
@@ -1255,8 +1276,7 @@ namespace MWWorld
                 initializeInventoryScript ? ESM::FormKey{} : key, item.mScriptOwner, initializeInventoryScript);
         }
         auto sources = OblivionProfileServices::prepareActorInventory(gameWorld.mStore, resolver, {item});
-        const Ptr player = gameWorld.getPlayerPtr();
-        auto& inventory = player.getClass().getInventoryStore(player);
+        auto& inventory = recipient.getClass().getInventoryStore(recipient);
         auto addition = inventory.prepareItemAddition(sources.front().mReference.getPtr(), item.mCount);
         std::optional<WorldModel::PreparedPtrReplacement> registration;
         if (addition->needsRegistration())
@@ -1273,7 +1293,7 @@ namespace MWWorld
             scene = gameWorld.mWorldScene->prepareItemRemoval(ptr);
         else if (ptr.getRefData().getBaseNode())
             throw std::invalid_argument("pickup source model has no owning scene");
-        if (worldIdentity.expired() || gameWorld.getPlayerPtr() != player || activeSnapshot(gameWorld) != cacheOwner
+        if (worldIdentity.expired() || !recipientAvailable() || activeSnapshot(gameWorld) != cacheOwner
             || (newSource ? findSource() != nullptr
                     || activeSnapshot(gameWorld)->mReferences.size() != cachedSize
                     || activeSnapshot(gameWorld)->mReferences.capacity() <= cachedSize
@@ -1344,13 +1364,13 @@ namespace MWWorld
         // Release navigation/collision locks before any inventory/UI observer.
         scene.reset();
         std::exception_ptr failure;
-        if (!item.mOwner.isNull() && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
+        if (!item.mOwner.isNull() && !worldIdentity.expired() && recipientAvailable())
         {
             try { recordOblivionTheft(gameWorld, ptr, addition->getItem(), item.mCount); }
             catch (...) { failure = std::current_exception(); }
         }
         try { addition->notify(); } catch (...) { if (!failure) failure = std::current_exception(); }
-        if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
+        if (playerPickup && !worldIdentity.expired() && recipientAvailable())
         {
             try
             {
@@ -1359,7 +1379,7 @@ namespace MWWorld
             }
             catch (...) { if (!failure) failure = std::current_exception(); }
         }
-        if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
+        if (playerPickup && !worldIdentity.expired() && recipientAvailable())
         {
             try
             {
@@ -1368,15 +1388,17 @@ namespace MWWorld
             }
             catch (...) { if (!failure) failure = std::current_exception(); }
         }
-        if (scriptTransfer && !worldIdentity.expired() && gameWorld.getPlayerPtr() == player)
+        if (scriptTransfer && !worldIdentity.expired() && recipientAvailable())
         {
-            try { dispatchPlayerInventoryAdd(gameWorld, player, item.mScriptOwner); }
+            try { dispatchInventoryAdd(gameWorld, recipient, item.mScriptOwner); }
             catch (...) { if (!failure) failure = std::current_exception(); }
         }
         if (failure) std::rethrow_exception(failure);
-        if (worldIdentity.expired() || gameWorld.getPlayerPtr() != player) return;
+        if (worldIdentity.expired() || !recipientAvailable()) return;
         Log(Debug::Info) << "M5 interaction: kind=take result=taken ref=" << key.serialize()
-                         << " base=" << item.mBase.serialize();
+                         << " base=" << item.mBase.serialize()
+                         << " actor=" << (playerPickup ? ESM::FormKey::dynamic("player", 1)
+                                                       : recipient.getCellRef().getFormKey()).serialize();
     }
 
     namespace
@@ -1701,7 +1723,7 @@ namespace MWWorld
             try
             {
                 if (buying)
-                    dispatchPlayerInventoryAdd(gameWorld, player, owner);
+                    dispatchInventoryAdd(gameWorld, player, owner);
                 if (!worldIdentity.expired() && gameWorld.getPlayerPtr() == player && activeSnapshot(gameWorld))
                     activeSnapshot(gameWorld)->mPlayer.mInventory = captureInventory(gameWorld, player);
             }

@@ -1709,7 +1709,7 @@ namespace MWWorld
     bool OblivionScriptManager::dispatchInventoryEquip(const Ptr& actor, const Ptr& item)
     {
         requireMutableRuntime();
-        if (actor.isEmpty() || actor != mWorld.getPlayerPtr() || item.isEmpty())
+        if (actor.isEmpty() || item.isEmpty() || (actor != mWorld.getPlayerPtr() && !nativeInventoryOwner(actor)))
             return false;
         // A book's OnEquip can request its default reading action with Activate.
         // That action opens the book without sending another OnEquip to the same item.
@@ -1912,7 +1912,7 @@ namespace MWWorld
         const bool bookActivation = mStore.search<ESM4::Book>(base)
             && std::any_of(entries.begin(), entries.end(),
                 [](const auto& entry) { return Misc::StringUtils::ciEqual(entry.mEvent, "onactivate"); });
-        return (hasInventoryAddEvent(base) || bookActivation)
+        return !entries.empty()
             && std::all_of(entries.begin(), entries.end(), [bookActivation](const auto& entry) {
                 return Misc::StringUtils::ciEqual(entry.mEvent, "onadd")
                     || Misc::StringUtils::ciEqual(entry.mEvent, "onequip")

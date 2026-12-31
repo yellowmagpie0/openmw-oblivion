@@ -30,6 +30,7 @@
 #include <apps/openmw/mwphysics/actor.hpp>
 #include <apps/openmw/mwphysics/physicssystem.hpp>
 #include <apps/openmw/mwworld/class.hpp>
+#include <apps/openmw/mwworld/cellstore.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <games/oblivion/world/oblivionprofileservices.hpp>
 #include "../scripts/oblivionscriptmanager.hpp"
@@ -182,7 +183,40 @@ namespace MWMechanics
             return true;
         }
 
-        void equipOwnedMeleeWeapon(MWWorld::World& world, const MWWorld::Ptr& actor,
+        void takeReachableMeleeWeapon(MWWorld::World& world, const MWWorld::Ptr& actor)
+        {
+            const auto* physics = MWWorld::Game::physics(world);
+            if (!physics || !actor.isInCell())
+                return;
+            const auto origin = actor.getRefData().getPosition().asVec3();
+            constexpr float reach = 160.f;
+            const osg::Vec3f handHeight(0.f, 0.f, 64.f);
+            const osg::Vec3f objectClearance(0.f, 0.f, 16.f);
+            MWWorld::Ptr nearest;
+            float bestDistance = reach * reach;
+            actor.getCell()->forEachType<ESM4::Weapon>([&](const MWWorld::Ptr& item) {
+                const auto& ref = item.getCellRef();
+                const auto& dropper = ref.getNativeDropRelations().mDropper;
+                if (!dropper || dropper->isNull() || ref.getCount() != 1 || !ref.getOwner().empty()
+                    || !item.getRefData().isEnabled() || ref.getNativeBoundSource()
+                    || ref.getNativeItemCondition().value_or(1.f) <= 0.f
+                    || !ESM4::WeaponType::melee(item.get<ESM4::Weapon>()->mBase->mData.type))
+                    return true;
+                const auto position = item.getRefData().getPosition().asVec3();
+                const float distance = (position - origin).length2();
+                if (distance >= bestDistance
+                    || physics->castRay(origin + handHeight, position + objectClearance,
+                        MWPhysics::CollisionType_World | MWPhysics::CollisionType_Door).mHit)
+                    return true;
+                nearest = item;
+                bestDistance = distance;
+                return true;
+            });
+            if (!nearest.isEmpty())
+                MWWorld::Game::takeReference(world, nearest, actor);
+        }
+
+        void equipMeleeWeapon(MWWorld::World& world, const MWWorld::Ptr& actor,
             OblivionCombatService& combat)
         {
             const bool weaponCreature = actor.getType() == ESM::REC_CREA4
@@ -190,7 +224,14 @@ namespace MWMechanics
             if (actor.getType() != ESM::REC_NPC_4 && !weaponCreature) return;
             auto& inventory = actor.getClass().getInventoryStore(actor);
             if (inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight) != inventory.end()) return;
-            const auto selected = selectUsablePhysicalWeapon(world, actor, {}, ESM4::WeaponType::BluntTwoHand);
+            auto selected = selectUsablePhysicalWeapon(world, actor, {}, ESM4::WeaponType::BluntTwoHand);
+            if (selected.isEmpty() && actor.getType() == ESM::REC_NPC_4)
+            {
+                takeReachableMeleeWeapon(world, actor);
+                if (inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight) != inventory.end())
+                    return;
+                selected = selectUsablePhysicalWeapon(world, actor, {}, ESM4::WeaponType::BluntTwoHand);
+            }
             if (selected.isEmpty()) return;
             const auto key = actor.getCellRef().getFormKey();
             auto* mechanics = MWBase::Environment::get().getMechanicsManagerOrNull();
@@ -206,9 +247,24 @@ namespace MWMechanics
                 || inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight) != inventory.end()
                 || selectUsablePhysicalWeapon(world, actor, {}, ESM4::WeaponType::BluntTwoHand) != selected)
                 return;
+            std::unique_ptr<MWWorld::World::Game::PreparedOblivionEquipmentNotification> notification;
+            if (!selected.getCellRef().getNativeScriptOwner().isNull())
+            {
+                // Run named OnEquip after actor updates, using the committed
+                // singleton and its actual wielder. The callback may change
+                // combat or remove the item.
+                notification = MWWorld::Game::prepareEquipmentNotification(world,
+                    [&world, owner = MWWorld::SafePtr(actor), item = MWWorld::SafePtr(selected)] {
+                        if (auto* scripts = MWWorld::scriptHost(world))
+                            scripts->dispatchInventoryEquip(owner.ptrOrEmpty(), item.ptrOrEmpty());
+                    });
+            }
+            const auto itemId = selected.getCellRef().getRefId();
             inventory.equip(MWWorld::InventoryStore::Slot_CarriedRight, found);
+            if (notification)
+                static_cast<void>(notification->commit());
             Log(Debug::Info) << "M15 combat melee weapon equipped: actor=" << key.serialize()
-                             << " item=" << selected.getCellRef().getRefId();
+                             << " item=" << itemId;
         }
 
         void updateNpcMeleeInput(MWWorld::World& world, OblivionCombatService& combat, const MWWorld::Ptr& actor,
@@ -637,7 +693,7 @@ namespace MWMechanics
         }
         if (updateOwnedBow(*nativeWorld, actor, target, *combat, *ai, style, duration)) return true;
         if (const auto* afterEquipment = combat->findMeleeState(key); !afterEquipment || !afterEquipment->mStrike)
-            equipOwnedMeleeWeapon(*nativeWorld, actor, *combat);
+            equipMeleeWeapon(*nativeWorld, actor, *combat);
         // Equipment observers can stop combat or replace its target.
         if (MWWorld::Game::getCombatTarget(*nativeWorld, key) != currentTarget)
         {
