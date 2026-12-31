@@ -527,3 +527,13 @@ statue pickup passed. Cold `d011/CollectorCulotteStatueCold` retains
 one statue, one found count, stage 0 and the same item script owner.
 Keep `d005/CollectorCulotteBeforeTake` for the original zombie trigger.
 The connected exit and sale remain open.
+
+**D2 [Waterfront storage](WATERFRONT-HOUSE.md#storage-and-return).**
+Sergius sold the original receipt for 667 gold on a separately funded
+branch. The enabled chest retained the Iron Dagger after an ordinary
+exit and return and again in `d012/WaterfrontStorageCold`. The four
+remaining furnishing packages and stage 30 are still open. The full
+gate passed 3,592 component and 2,669 engine tests with official data.
+Next D checkpoint is one faction consequence from a separate pre-choice
+save. The Gray Prince's resisting branch requires a replay from before
+training. A smaller existing guild fork can satisfy D3 independently.
