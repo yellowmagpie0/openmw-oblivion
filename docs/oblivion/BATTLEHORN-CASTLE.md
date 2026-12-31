@@ -148,3 +148,21 @@ See `battlehorn-bedroom-cold.review`,
 `c095/BattlehornBedroomFurnished.png` and
 `c097/BattlehornBedroomFurnishedCold.png`. The other
 eight purchases, staffing and hidden rooms remain open.
+
+## Combined bedroom purchase
+
+C3 from the same c095 funded pre-purchase save
+3c09d81b34ad with all 11 installed official files in the
+campaign load order. Dismissed the other add-on notices.
+Nilphas gave the same six visible quotes, 2344 gold
+each. The ordinary bedroom purchase again left 338 gold,
+one zero-value receipt, TotalBought 1, stage 90 ownership
+and the same state for all 123 bedroom enable-parent
+children. The furnishing parent was enabled as in isolation.
+
+c098/BattlehornBedroomCombined 3f7257bedd34 and fresh
+c099/BattlehornBedroomCombinedCold e6354b9f17a4 matched
+their live snapshots. See `battlehorn-bedroom-combined.review`,
+`c098/BattlehornCombinedBooks.png` and
+`c098/BattlehornCombinedTrade.png`. This comparison checks
+the purchase and the persisted furnishings from the inn.
