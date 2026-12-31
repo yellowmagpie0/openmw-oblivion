@@ -297,3 +297,22 @@ independent save decodes. All retained stage 70, the city
 entry flag and the open Bezoar gate. See
 `razor-varsa-cold.review` and `c122/RazorVarsaJournal.png`.
 Continue with Drothan, the champion choices and the Razor.
+
+## Drothan and the field journal
+
+The normal-difficulty c127 run defeated Frathen Drothan
+(00218f) with the Ebony Warhammer. The native death callback
+identified the player as the killer and Drothan's original
+script advanced the quest to 80. The player then took
+Drothan's Key (0014fc) from his body through the loot menu.
+Reading the placed field journal (001aeb) with Space ran
+its original script (001b3a) and advanced the quest to 90.
+
+The live observations matched independent save decodes for
+`c127/RazorBeforeDrothan` eb08eae9eb18 (70),
+`c127/RazorDrothanDefeated` d51620ef7135 (80) and
+`c127/RazorBeforeChampionChoice` 8ff6425301a1 (90, key
+count 1). The stage 90 save preserves the choice between
+forcing the gate and consuming the Champion's heart.
+See `c127/RazorDrothanFightResult.png`, `c127/RazorJournalCloser.png`
+and `c127/RazorStage90Prompt.png`.

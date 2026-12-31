@@ -326,8 +326,10 @@ stage 60 and the disabled barriers survived normal reload
 in `c122/RazorExcavatedRuinCold`.
 [C2 Varsa Baalim](MEHRUNES-RAZOR.md#varsa-baalim-and-the-nefarivigum)
 passed the original city crossing and Nefarivigum entrance
-at normal difficulty. Keep `c127/RazorNefarivigumEntryCold`
-at stage 70 for Drothan, the champion choices and Razor use.
+at normal difficulty. [C2 Drothan and his journal](MEHRUNES-RAZOR.md#drothan-and-the-field-journal)
+passed at normal difficulty. `c127/RazorBeforeChampionChoice`
+holds stage 90 and Drothan's looted key. Use it to branch
+the gate choices and check Razor acquisition, exit and use.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.
