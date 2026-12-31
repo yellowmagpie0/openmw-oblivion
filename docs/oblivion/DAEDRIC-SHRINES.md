@@ -1387,6 +1387,19 @@ Three more disk-to-live checks passed.
 See `ulfgar-stage-chain.txt`, `b269-ring.review`
 and `b270-clean-evidence.review`.
 
+The two bodies and both evidence transfers remain open.
+`b270/IsolatedNivan` 0c5e19bdf8e0 has both items at 50,
+full Health and Nivan as the only NPC in the house.
+Native Volendrung inputs started and recovered from a
+swing with no committed hit in either tested view.
+A Silver Dagger had landed on Hrol in the same
+position as the failed hammer swings. A separate Rose
+attempt established equipment and stance only.
+See `b270-isolated-room-state.txt` and the attack logs.
+E1 owns the hammer contact failure. Keep the clean save
+for a stronger one-handed weapon or another verified
+combat approach.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry

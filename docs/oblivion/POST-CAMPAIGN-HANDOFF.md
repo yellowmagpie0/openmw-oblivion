@@ -167,6 +167,10 @@ Keep `b270/CleanEvidence` at 50 before Beirir's 4 a.m.
 visit and `b270/CleanNextNight` outside. Both pieces
 were acquired with no recorded crime. The two leader
 defeats and corpse transfers remain open.
+`b270/IsolatedNivan` has only Nivan present and both
+pieces at 50. E1 owns Volendrung swings completing
+without contact. Continue B5 independently with
+Peryite's request and plane entry.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
