@@ -21,7 +21,7 @@ local function read()
     local f = vfs.open('course.txt')
     local line = f:read('*l')
     f:close()
-    if not line or line == seen then return end
+    if not line or line == '' or line == seen then return end
     refresh, elapsed = 0, 0
     seen, last, stuck, point, actor = line, self.position, 0, nil, nil
     local a = {}

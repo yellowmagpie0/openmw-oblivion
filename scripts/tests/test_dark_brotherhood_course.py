@@ -912,7 +912,7 @@ class CourseTest(unittest.TestCase):
         with patch('oblivion_campaign_runtime.write', side_effect=send):
             for _ in range(2):
                 self.game.move('step 1 2 3', interrupt=re.compile('hit (\\w+)'))
-        self.assertEqual(commands, ['1 step 1 2 3', '2 idle', '3 step 1 2 3'])
+        self.assertEqual(commands, ['1 step 1 2 3', '2 idle', '', '3 step 1 2 3', ''])
 
     def test_forced_dialogue_queues_stop_while_player_lua_is_paused(self):
         import re
@@ -1264,6 +1264,27 @@ class CourseTest(unittest.TestCase):
                         Game.save(game, 'BeforeReload')
                 else:
                     Game.save(game, 'BeforeReload')
+                self.assertEqual(request.read_text().strip(), '')
+
+    def test_acknowledged_movement_request_clears_before_next_load(self):
+        from oblivion_campaign_runtime import Game, RetryableAction
+
+        for acknowledgement in ('arrived', 'unavailable'):
+            with self.subTest(acknowledgement=acknowledgement), tempfile.TemporaryDirectory() as directory:
+                game = Mock(out=Path(directory), serial=0)
+                request = game.out / 'observer/course.txt'
+                request.parent.mkdir()
+
+                def acknowledge(*_):
+                    self.assertEqual(request.read_text(), '1 talk 01ec34\n')
+                    return None, acknowledgement
+
+                game.wait.side_effect = acknowledge
+                if acknowledgement == 'unavailable':
+                    with self.assertRaises(RetryableAction):
+                        Game.move(game, 'talk 01ec34')
+                else:
+                    Game.move(game, 'talk 01ec34')
                 self.assertEqual(request.read_text().strip(), '')
 
     def test_camp_waits_until_six_if_safe(self):

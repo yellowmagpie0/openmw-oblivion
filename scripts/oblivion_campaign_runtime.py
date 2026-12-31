@@ -119,7 +119,8 @@ class Game:
         line = f'{self.serial} {command}'
         pos = self.mark()
         print(line, flush=True)
-        write(self.out / 'observer/course.txt', line)
+        request = self.out / 'observer/course.txt'
+        write(request, line)
         pattern = r'Course (arrived|unavailable) ' + re.escape(line) + r'(?=\s|$)'
         if interrupt:
             pattern += '|' + interrupt.pattern
@@ -132,6 +133,8 @@ class Game:
             else:
                 self.move('idle')
             return pos
+        # Player Lua forgets its latest acknowledgement on load.
+        write(request, '')
         if event[1] != 'arrived':
             raise RetryableAction(line)
         return pos
