@@ -1541,11 +1541,11 @@ grave package 026fbf and transitioned from travel to
 Melus Petilus's house (025e28). His package destination
 0579c1 resolves to Vena's grave exterior (007c7d).
 Player traversal between the grave and the house succeeded
-through normal door activation. Both the unloaded trace
-`b280-melus-route.review` and resident observation in
-`b281/MolagResidentScheduleFailure` reproduced the route
-failure. At home, Melus gave his ordinary request to leave
-(INFO 026fc2).
+through normal door activation. The unloaded trace
+`b280-melus-route.review` and a normal wait inside his house
+(`b281/MolagResidentScheduleFailure`) both reproduced the
+route failure. At home, Melus gave his ordinary request
+to leave (INFO 026fc2).
 
 The house has two disconnected PGRD groups beside one
 load door. The closest door node is unreachable from
@@ -1558,8 +1558,32 @@ On runtime 4391d6b3130b, `b284-melus-ai.jsonl` records the
 unloaded house exit through 026fbb, promotion outdoors,
 resident navigation to the grave and selection of the
 grave wait package 0579c2 at 10:35 a.m.
-Grave combat, mace pickup, player restoration and reward
-remain unverified.
+`b285-melus-route.review` also repeats the exit after a
+native wait inside the house. The wait itself routes the
+actor at low process.
+
+### Grave challenge and refusal without the mace
+
+Normal activation beside Vena's grave gave INFO 026aaa.
+Keep `b284/MolagGraveMeeting` 1519d1acd272 with the Cursed
+Mace and full Health. A native drop debited the mace but
+produced no native loose reference in this build. A dagger
+hit ran the named OnHit, the grave challenge INFO 026aae,
+and ordinary combat. Melus fought barehanded.
+
+The original quest lowered no difficulty settings. After
+Melus reduced Health below 20, the quest stopped combat,
+restored Health to 171 and returned the player to 026fc4.
+Keep `b284/MolagRestoredWithoutMace` 8d28680637b2 at 60.
+Normal shrine activation and the refusal line 03780c
+posted 105. No artifact was awarded. Mora's counter rose
+from six to seven on this branch. `b284/MolagMaceRefused`
+b63ce5b3d526 and fresh `b287/MolagMaceRefusedCold`
+8b85526138b1 agree, with Melus alive and player movement
+working. Six selected observations matched disk to live
+in `b284-b287-molag-refusal-02.review`. The primary mace
+outcome, Melus's death branch and lethal restoration
+remain separate checks.
 
 ## Peryite
 
@@ -1741,5 +1765,10 @@ keep `MeridiaTrollFat` 2b43aba79b14 with 161 Health under
 Jone's Shadow on the near side of the table. Keep
 `FirstNecromancerRested` for a safer position in the corridor.
 
+`b283` reached the second Necromancer (01ec0b) with the
+same level-ten kit. Before the player could close enough
+for sustained dagger strikes, four native Staff of Fire
+hits exhausted 161 Health. Keep `b258/FirstNecromancerRested`
+for a route with cover or equipment to withstand the staff.
 Four Necromancers and Meridia's stage 30, ring and fresh-load
 verification remain open.

@@ -198,10 +198,11 @@ advanced to 40 via normal travel and dialogue. Melus's
 house pathgrid blocked his 10 a.m. trip. A bounded
 load-door approach fix passed 65 engine cases. The
 `b284` replay crossed the door from his unloaded house
-and reached the grave on foot. Keep `b276/MolagGraveLead`
-for reproduction and `b281/MolagMelusBeforeSchedule`
-for the resident retest. Grave combat, mace acquisition,
-restoration and reward remain open.
+and reached the grave on foot. [The unarmed challenge](DAEDRIC-SHRINES.md#grave-challenge-and-refusal-without-the-mace)
+restored the player and passed 105, including a fresh
+load in `b287/MolagMaceRefusedCold`. Keep
+`b284/MolagGraveMeeting` before dropping the mace. The
+primary reward and Melus's death branch remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
