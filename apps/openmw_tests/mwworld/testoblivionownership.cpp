@@ -9,6 +9,7 @@
 #include <games/oblivion/rules/crafting.hpp>
 #include <games/oblivion/rules/inventorymechanics.hpp>
 #include <apps/openmw/mwclass/ingredient.hpp>
+#include <apps/openmw/mwclass/clothing.hpp>
 #include <apps/openmw/mwclass/potion.hpp>
 #include <apps/openmw/mwclass/repair.hpp>
 #include <apps/openmw/mwclass/weapon.hpp>
@@ -20,6 +21,7 @@
 #include "games/oblivion/mechanics/oblivionai.hpp"
 #include "apps/openmw/mwclass/misc.hpp"
 #include <components/esm4/loadarmo.hpp>
+#include <components/esm4/loadclot.hpp>
 #include <components/esm4/loadcont.hpp>
 #include <components/esm4/loadglob.hpp>
 #include <components/esm4/loadpack.hpp>
@@ -1650,7 +1652,8 @@ namespace
     // Lifecycle guards supplement the original-content UI course. They do not
     // establish original game semantics or normal-input acceptance.
     std::string transferableItemRecords(
-        const std::string& event = "OnAdd player", std::uint32_t type = ESM4::REC_INGR)
+        const std::string& event = "OnAdd player", std::uint32_t type = ESM4::REC_INGR,
+        const std::string& properties = {})
     {
         const std::array<std::uint32_t, 6> local{1, 0, 0, 0, 1, 0};
         return record(ESM4::REC_SCPT, 0xe01,
@@ -1659,7 +1662,7 @@ namespace
             + sub(ESM::fourCC("SCVR"), std::string("found\0", 6))
             + sub(ESM::fourCC("SCTX"), "scn TransferScript\nshort found\nbegin " + event + "\nset found to 1\nend\n"))
             + record(type, 0xe00, sub(ESM::fourCC("EDID"), std::string("TransferIngredient\0", 19))
-                + sub(ESM::fourCC("SCRI"), bytes(0xe01u)));
+                + sub(ESM::fourCC("SCRI"), bytes(0xe01u)) + properties);
     }
 
     ESM4::RuntimeState transferableIngredientState()
@@ -1857,6 +1860,37 @@ TEST(OblivionItemScriptTransfer, TakingAPlacedBookRetainsItsPendingFrameScript)
     host.capture(actual);
     placed.mScriptInstances.front().mContext = owner;
     EXPECT_EQ(actual.mScriptInstances, placed.mScriptInstances);
+}
+
+TEST(OblivionItemScriptTransfer, TakingPlacedClothingDispatchesItsInventoryScript)
+{
+    MWClass::Clothing::registerSelf();
+    MWClass::ESM4Takeable<ESM4::Clothing>::registerSelf();
+    const std::array<float, 6> position{};
+    const auto placement = group(6, 0xb00, group(9, 0xb00, record(ESM4::REC_REFR, 0xe02,
+        sub(ESM::fourCC("NAME"), bytes(0xe00u)) + sub(ESM::fourCC("DATA"), bytes(position)))));
+    auto records = ownershipRecords() + transferableItemRecords("OnAdd player", ESM4::REC_CLOT,
+        sub(ESM::fourCC("BMDT"), bytes(std::uint32_t{ESM4::Armor::TES4_Amulet}))) + placement;
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, records, 7);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& room = *world.getPlayerPtr().getCell();
+    const auto clothing = room.getPtr(ESM::RefId(*resolver.toFormId(key(0xe00))));
+    ASSERT_FALSE(clothing.isEmpty());
+    world.getWorldModel().registerPtr(clothing);
+
+    MWWorld::Game::takeReference(world, clothing);
+
+    EXPECT_EQ(clothing.getCellRef().getCount(), 0);
+    const auto save = MWWorld::Game::captureRuntimeState(world);
+    const auto item = std::ranges::find(save.mPlayer.mInventory, key(0xe00), &ESM4::RuntimeInventoryItem::mBase);
+    ASSERT_NE(item, save.mPlayer.mInventory.end());
+    ASSERT_FALSE(item->mScriptOwner.isNull());
+    const auto script = std::ranges::find(save.mScriptInstances, item->mScriptOwner, &ESM4::RuntimeScriptInstance::mContext);
+    ASSERT_NE(script, save.mScriptInstances.end());
+    ASSERT_EQ(script->mLocals.size(), 1u);
+    EXPECT_EQ(script->mLocals.front(), ESM4::RuntimeScriptValue{std::int64_t{1}});
 }
 
 TEST(OblivionItemScriptTransfer, CancellationAndRoundTripPreserveLocalsAndOnLoad)

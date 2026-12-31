@@ -771,8 +771,9 @@ namespace MWWorld
             const bool transferMiscScript = std::is_same_v<Record, ESM4::MiscItem> && base
                 && !item.getCellRef().getNativeScriptOwner().isNull() && MWWorld::scriptHost(gameWorld)
                 && MWWorld::scriptHost(gameWorld)->hasInventoryAddEvent(*base);
-            const bool transferScript = transferMiscScript || ((isArmor || isWeapon || isBook) && !script().isZeroOrUnset() && base
-                && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasStatelessInventoryEvents(*base));
+            const bool transferScript = transferMiscScript
+                || ((isArmor || isClothing || isWeapon || isBook) && !script().isZeroOrUnset() && base
+                    && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasStatelessInventoryEvents(*base));
             const auto questItem = [&] {
                 if constexpr (isWeapon || isAmmunition || std::is_same_v<Record, ESM4::MiscItem>)
                     return isOblivionQuestInventoryItem(gameWorld, *baseDefinition);

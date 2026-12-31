@@ -1223,8 +1223,8 @@ namespace MWWorld
         const bool transferredIngredient = ptr.getType() == ESM::REC_INGR4
             && !ptr.get<ESM4::Ingredient>()->mBase->mScriptId.isZeroOrUnset()
             && key.isDynamic() && MWWorld::scriptHost(gameWorld);
-        const bool transferredItem = (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_WEAP4
-                || ptr.getType() == ESM::REC_BOOK4)
+        const bool transferredItem = (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_CLOT4
+                || ptr.getType() == ESM::REC_WEAP4 || ptr.getType() == ESM::REC_BOOK4)
             && key.isDynamic()
             && sourceRelations.mDropper && !sourceRelations.mDropper->isNull()
             && MWWorld::scriptHost(gameWorld) && MWWorld::scriptHost(gameWorld)->hasStatelessInventoryEvents(item.mBase);
@@ -1238,7 +1238,7 @@ namespace MWWorld
         // book to the inventory. Its GameMode must resume with those locals.
         const bool transferPlacedScript = (key.isContent() || droppedMiscScript) && item.mCount == 1
             && !initializeInventoryScript
-            && (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_BOOK4
+            && (ptr.getType() == ESM::REC_ARMO4 || ptr.getType() == ESM::REC_CLOT4 || ptr.getType() == ESM::REC_BOOK4
                 || ptr.getType() == ESM::REC_MISC4 || ptr.getType() == ESM::REC_WEAP4
                 || (ptr.getType() == ESM::REC_ALCH4 && MWWorld::scriptHost(gameWorld)
                     && MWWorld::scriptHost(gameWorld)->hasPotionPickupScript(item.mBase)))
