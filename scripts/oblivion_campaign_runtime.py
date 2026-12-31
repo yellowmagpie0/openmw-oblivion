@@ -161,7 +161,9 @@ class Game:
         request = self.out / 'observer/save.txt'
         write(request, name)
         try:
-            self.wait(pos, 'Course saved ' + name, 60)
+            result = self.wait(pos, rf"'{re.escape(name)}' is saved in |Failed to save game: [^\n]+", 60)
+            if result[0].startswith('Failed to save game:'):
+                raise RuntimeError(result[0])
         finally:
             # The menu script starts fresh after an in-game load. Clear the
             # request so loading another slot cannot overwrite this save.

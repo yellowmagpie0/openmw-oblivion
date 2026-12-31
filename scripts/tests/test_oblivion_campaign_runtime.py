@@ -45,6 +45,24 @@ class SelectionTest(unittest.TestCase):
             log.write('arrived 2\n')
         self.assertEqual(game.wait(pos, r'arrived (\d)', 1)[1], '2')
 
+    def test_save_reports_an_engine_failure_even_when_the_menu_acknowledges_the_request(self):
+        process = Mock()
+        process.poll.return_value = None
+        game = runtime.Game(self.out, process)
+        game.log.touch()
+        (self.out / 'observer').mkdir()
+        write = runtime.write
+
+        def respond(path, value):
+            write(path, value)
+            if value:
+                game.log.write_text('Failed to save game: unidentified standing reference\nCourse saved Tournament\n')
+
+        with patch.object(runtime, 'write', side_effect=respond):
+            with self.assertRaisesRegex(RuntimeError, 'unidentified standing reference'):
+                game.save('Tournament')
+        self.assertEqual((self.out / 'observer/save.txt').read_text().strip(), '')
+
     def test_companion_death_stops_the_action_before_the_defeat_dialog_times_out(self):
         process = Mock()
         process.poll.return_value = None
