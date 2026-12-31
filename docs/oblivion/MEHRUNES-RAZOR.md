@@ -122,5 +122,39 @@ RazorMoragCold 9d764bbed7a1 retained the open cage,
 release flag and the assassin's active package in the
 Commune. See `razor-morag-cold.review`,
 `c092/razorPrisonLock.png` and `c092/process.log`.
-The release and departure passed. The assassination,
-Bezoars and lower dungeon remain open.
+The release and departure passed. The commander
+encounter continues from RazorMoragCold.
+
+## Commander and first Bezoar
+
+C2 from c093/RazorMoragCold at normal difficulty.
+Followed on foot and used Space on Commune door 00157a.
+After a normal 24-hour wait, the assassin used quarters
+door 0019ed while offscreen. The player followed on
+foot along the upper route and used the same door.
+
+RazorCommanderHouse 273b14861f1f is inside before
+the outcome. The Morag Tong assassin 001aae killed the
+commander 001a08 in their native melee encounter at
+07:51:59 UTC−06:00. The player stayed at 181 HP and
+did not attack. The original quest script set
+MoragTongKillStatus to 1. Walked upstairs and used
+Space on Enchanted Bezoar 001a15. The OnAdd script
+advanced stage 40 and created one inventory instance.
+
+c094/RazorCommanderBezoar a5a208024730 and fresh
+c096/RazorCommanderBezoarCold 34323b7dd341 matched
+their live snapshots. Both retained the commander’s
+death and killer, the release and kill flags, and the
+same Bezoar script owner 0052. See
+`razor-commander-cold.review`, `c094/process.log`,
+`c094.ai.jsonl`, and `c094/RazorBezoarFocusLower.png`.
+
+Two follow-through issues were reproduced cold. The
+assassin remained in the Act phase of 00252e targeting
+the dead commander instead of selecting the authored
+post-kill package 002533. The quest’s Bezoar01taken
+marker flag stayed 0 after the inventory OnAdd event.
+Stage 40 and the item acquisition still persisted. Keep
+the original and cold saves for both reproducers.
+Next C2 from the cold save is the Forgemaster’s Bezoar.

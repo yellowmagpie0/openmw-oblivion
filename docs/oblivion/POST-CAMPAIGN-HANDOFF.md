@@ -308,7 +308,12 @@ passed at reduced difficulty and reloaded at normal in
 `c092/RazorVillageCold`. [C2 Morag Tong release](MEHRUNES-RAZOR.md#morag-tong-release)
 passed at normal difficulty. `c093/RazorMoragCold` keeps the
 open cage and the assassin's route into the Commune.
-Next C2 is the assassination outcome and the first Bezoar.
+[C2 commander and first Bezoar](MEHRUNES-RAZOR.md#commander-and-first-bezoar)
+passed at normal difficulty. The assassin killed the commander
+and the player collected one Bezoar. Stage 40, the kill and
+the item survived in `c096/RazorCommanderBezoarCold`.
+The assassin's departure and Bezoar quest-marker flag remain
+open. Next C2 is the Forgemaster's Bezoar.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.
