@@ -207,6 +207,11 @@ reward and cold stage 100 in `b292/MolagMaceRewardCold`.
 with the original armor after the death-admission fix.
 Keep `b284/MolagGraveMeeting` before dropping the mace.
 The lethal restoration and Melus's death branch remain open.
+[Hircine's request](DAEDRIC-SHRINES.md#bear-pelt-and-shrine-request)
+passed after a purchased pelt, level-15 refusal and level-17
+decline. Keep `b296/HircineRequest` at stage 20 before
+the hunt. The shrine arrival and level 17 used the console
+after both overland attempts encountered the guardian.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

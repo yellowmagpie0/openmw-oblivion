@@ -1629,6 +1629,38 @@ ordinary combat wearing the same raiment and restored
 Health to 171. The intentionally lethal restoration and
 Melus's own death at 110 remain open.
 
+## Hircine
+
+### Bear pelt and shrine request
+
+In `b286`, bought one Bear Pelt (0228e3) from Nilawen
+at The Fair Deal for 47 gold. `HircineBearPelt`
+3da701960bae has one pelt and 128 gold. The overland
+approach from Bay Roan Stables drew the Harcane guardian
+00a3bd. A northern detour also ended in defeat after it
+followed the player along the exterior path grids. Keep
+`b286/PeltRoad073` and `b294/HircineDetour20`
+503e9b6bcfad for those approaches.
+
+In `b296`, moved the same character from the stables to
+the official shrine marker with the console, then walked
+to the statue. At level 15, ordinary activation refused
+the offering. `HircineLevel15Refused` f8cec2179856
+keeps the pelt and stage zero. After setting level 17
+for the diagnostic, selected **Do Nothing**. The pelt and
+stage zero persisted in `HircineOfferingDeclined`
+bc4608869d70. Then offered the pelt through the same
+menu. Four lines played, the pelt was consumed and the
+journal requested the Unicorn Horn at stage 20.
+`HircineRequest` f11ffd0ddfa6f retains 128 gold and
+the request. See `b296-hircine-offering.review`,
+`b296-hircine-request.review` and `b296/hircineRequest.png`.
+The authored quest targets the unicorn at stage 20.
+Harcane Grove's separate map marker remained undiscovered.
+
+The earned level threshold, overland arrival, unicorn
+hunt, pre-quest horn branch and reward remain open.
+
 ## Peryite
 
 ### Frozen worshippers and plane entry
