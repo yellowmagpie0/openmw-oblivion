@@ -1336,6 +1336,24 @@ saves matched disk to live, and the process quit cleanly.
 See `b262-mephala-witness.txt` and
 `b262-mephala-witness.review`. Runtime 2bf1a638231c.
 
+### Failed return
+
+`b266/WitnessCold` 55f0bc073382 loaded the assault and
+stage 90 intact. Hrol resumed fighting and blocked map
+travel. Bendu retreated into the Goodwill Inn and waited
+five hours. On leaving, travel to Mephala became available.
+The shrine posted completed stage 105 with no Ebony Blade.
+The statue script requested speech at local value 8.
+The six installed topic responses cover 1–4 and 6–7,
+so this branch had no matching voice line.
+
+`b266/MephalaRefused` 329f55f280a5 and the fresh
+`b268/MephalaRefusedCold` 1b490bec137a retain stages
+20, 90 and 105 and the exact same witness incident.
+See `mephala-return-chain.txt`, `mephala-voice-conditions.txt`,
+`b266-mephala-return.review` and `b268-mephala-refused.review`.
+Successful framing and stages 100, 110 and 115 remain open.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry
