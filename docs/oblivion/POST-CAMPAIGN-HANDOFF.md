@@ -331,9 +331,10 @@ passed at normal difficulty. `c127/RazorBeforeChampionChoice`
 holds stage 90 and Drothan's looted key. [C2 Champion's heart](MEHRUNES-RAZOR.md#the-champions-heart)
 passed normal ingredient use, poison death, gate and stage
 100 on the updated runtime. Keep `c131/RazorRecovered`
-and `c131/RazorInForgottenTunnels`. Cold effect persistence,
-the exterior exit, weapon use, force-gate outcome and C3
-remain open.
+and `c131/RazorOutsideSundercliff` after the original exit.
+[C3 cold poison and award](MEHRUNES-RAZOR.md#forgotten-tunnels-and-the-combined-award)
+matched with all 11 official files. Weapon use and the
+force-gate outcome remain open.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.

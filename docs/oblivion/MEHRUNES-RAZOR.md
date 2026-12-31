@@ -356,3 +356,24 @@ roused the Champion and refused to open the gate with
 Strength at or below 90. The fight remained unfinished.
 Use the stage 90 choice save for a better-equipped attempt
 or for the high-Strength gate outcome.
+
+## Forgotten Tunnels and the combined award
+
+c131 took the original door 0032f5, opened the unlocked
+rear gate 005093 with Space, and swam to door 00346a.
+`c131/RazorOutsideSundercliff` 28d7a7939863 retained one
+Razor and both diseases outside on the Niben shore. Its
+independent save decode matched live state.
+
+The combined c132 run loaded `c131/RazorHeartEffectsActive`
+in a fresh process with all 11 official files. The poison
+source, recipient, elapsed time and both player diseases
+matched at load. The poison then killed the Champion and
+the original gate opened. The completion notice matched
+the isolated run. `c132/RazorRecoveredCombined` 30e93b421064
+has the same Razor variant 005fbc, charge 8,000, item script
+owner, stage 100 journal, five disabled references, death
+attribution and disease ownership as `c131/RazorRecovered`.
+See `razor-combined-cold.review`,
+`c132/RazorCombinedAwardNotice.png` and
+`c131/RazorNibenShoreLoaded.png`.
