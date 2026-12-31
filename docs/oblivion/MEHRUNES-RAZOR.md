@@ -199,3 +199,39 @@ same inventory script owner. See
 `razor-bezoar-marker-cold.review` and
 `c103/RazorBezoarMarkerFocus.png`. The earlier saves
 with the flag unset are retained as reproductions.
+
+## Forgemaster and second Bezoar
+
+The original route into the lower Forge passed through the
+Mines. c096 crossed the upper Forge and entered the Mines
+through 0033b9 at normal difficulty. Normal attempts reached
+the upper Mines passage in c105 and encountered pursuing
+actors and a constricted approach to exit 0032bd. After those
+attempts, c108 resumed from the earned upper passage at
+difficulty −50. Ordinary movement, a jump and the original
+exits reached the Forgemaster Tent through door 000efd.
+Keep `c108/RazorForgeTentEntry` as the bounded pre-pickup save.
+
+Fresh c109 restored normal difficulty. Space on the second
+placed Enchanted Bezoar 005674 ran OnAdd 0013ba, set the
+Forgemaster quest-marker local and advanced the quest to 50.
+`c109/RazorTwoBezoars` 55c1eab95a05 and fresh
+`c110/RazorTwoBezoarsCold` 46b39a72cfef matched independent
+save decodes. Both held two Bezoars with the same script
+owners 0052 and 0053. The first marker stayed 0 because
+this branch used the earlier stage-40 pickup. The first
+marker fix has its own cold evidence in c104 above.
+Both saves and decodes are recorded in
+`razor-two-bezoars-cold.review`. All evidence is under the
+same campaign work directory.
+
+An ordinary 24-hour wait in the tent restored health from
+22.83 to 181. Keep `c110/RazorTentRested` 118a0ee95bbee.
+c110 returned to the lower Forge at normal difficulty and
+used Space on Pull Rope 002693. Its script activated Rock Wall
+002694 from the intended side and both played their forward
+animations. Pursuers killed the player during the first
+attempt to cross the opening. The cause of the movement
+stall at the wall remains unisolated. The next bounded check
+is crossing the shortcut to the Village and using both
+pedestals at the lower Commune gate.
