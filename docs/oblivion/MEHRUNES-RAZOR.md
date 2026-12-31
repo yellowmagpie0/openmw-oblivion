@@ -179,3 +179,23 @@ route retries between Commander's Quarters 0019af and
 the Waterfront destination cell 006504. See c101.ai.jsonl
 for the source and destination pathgrids. Reaching the
 Waterfront remains open.
+
+### Bezoar quest-marker flag
+
+The implicit GetInCell in the Bezoar OnAdd script now
+queries the cell of the inventory holder. This lets the
+authored location check set the flag after the item
+has moved into inventory. All 12 `OblivionItemScriptTransfer`
+tests passed in `inventory-getincell-01`.
+
+On runtime da96f8a89746, c103 loaded the original
+pre-pickup Commander’s Quarters save. Repeated the
+upstairs route and used Space to take the placed
+Bezoar. Stage 40, one Bezoar and Bezoar01taken 1
+persisted in c103/RazorCommanderBezoarMarker
+ab6fe66babd9 and fresh c104/RazorCommanderBezoarMarkerCold
+21ef4f9f73f7. Both matched live and disk, including the
+same inventory script owner. See
+`razor-bezoar-marker-cold.review` and
+`c103/RazorBezoarMarkerFocus.png`. The earlier saves
+with the flag unset are retained as reproductions.

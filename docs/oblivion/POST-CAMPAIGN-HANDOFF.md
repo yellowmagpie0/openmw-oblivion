@@ -313,8 +313,9 @@ passed at normal difficulty. The assassin killed the commander
 and the player collected one Bezoar. Stage 40, the kill and
 the item survived in `c096/RazorCommanderBezoarCold`.
 2b862e3854 unblocked the [post-kill package selection](MEHRUNES-RAZOR.md#assassin-after-the-kill)
-on fresh c101. Its route to the Waterfront and the Bezoar
-quest-marker flag remain open. Next C2 is the Forgemaster's Bezoar.
+on fresh c101. Its route to the Waterfront remains open.
+[The first Bezoar marker flag](MEHRUNES-RAZOR.md#bezoar-quest-marker-flag)
+now sets and persists after normal pickup. Next C2 is the Forgemaster's Bezoar.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.

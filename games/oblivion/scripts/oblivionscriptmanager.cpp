@@ -5027,10 +5027,14 @@ namespace MWWorld
             const auto cellKey = keyFromValue(argument(0));
             if (!cellKey)
                 return std::int64_t(0);
-            const auto key = objectKey();
+            auto key = objectKey();
+            // An inventory script's reference has no placed cell. Its
+            // containing reference supplies the location, including OnAdd.
+            if (const auto item = inventoryItem(); !item.isEmpty() && item.getContainerStore())
+                key = keyFor(item.getContainerStore()->getPtr());
             if (const auto* ai = oblivionAi(); ai && ai->state(key))
                 return std::int64_t(ai->referenceInCell(key, *cellKey));
-            const Ptr left = objectPtr();
+            const Ptr left = ptrFor(key);
             if (left.isEmpty() || !left.isInCell())
                 return std::int64_t(0);
             const ESM::FormId* cellId = left.getCell()->getCell()->getId().getIf<ESM::FormId>();

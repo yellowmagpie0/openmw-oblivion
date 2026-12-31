@@ -1760,6 +1760,31 @@ TEST(OblivionItemScriptTransfer, OnAddChangesSharedBaseValueBeforeTheNextInstruc
     EXPECT_THROW(saved.serializeBinary(), std::runtime_error);
 }
 
+TEST(OblivionItemScriptTransfer, OnAddGetInCellUsesTheReceivingInventoryLocation)
+{
+    MWClass::ESM4Takeable<ESM4::MiscItem>::registerSelf();
+    MWClass::Miscellaneous::registerSelf();
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {},
+        scriptedMiscRecords("begin OnAdd player\nif GetInCell OwnershipRoom == 1\nset found to 1\nendif\nend\n"),
+        6);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    const auto player = world.getPlayerPtr();
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    const auto item = *player.getClass().getContainerStore(player).add(
+        ESM::RefId(*resolver.toFormId(key(0xe00))), 1, false);
+    ASSERT_FALSE(item.isInCell());
+    const auto source = world.getWorldModel().getPtr(*resolver.toFormId(key(0xb02)));
+    ASSERT_EQ(MWWorld::scriptHost(world)->dispatchLootedItem(source, item), item);
+    const auto owner = item.getCellRef().getNativeScriptOwner();
+    ASSERT_FALSE(owner.isNull());
+    const auto saved = MWWorld::Game::captureRuntimeState(world);
+    const auto found = std::ranges::find(saved.mScriptInstances, owner, &ESM4::RuntimeScriptInstance::mContext);
+    ASSERT_NE(found, saved.mScriptInstances.end());
+    ASSERT_EQ(found->mLocals.size(), 1u);
+    EXPECT_EQ(found->mLocals.front(), ESM4::RuntimeScriptValue{std::int64_t{1}});
+}
+
 TEST(OblivionItemScriptTransfer, BarterRetainsAnOwnedSingletonWithPlayerPickupCode)
 {
     MWClass::Ingredient::registerSelf();
