@@ -1759,6 +1759,25 @@ namespace MWMechanics
                 return ESM4::difficultyDamage(magnitude, difficulty,
                     ESM4::buildDifficultyDamageMultiplier(settings), role);
             };
+            const auto prepareAbsorb = [&](const ESM4::SpellEffect& effect, unsigned duration) {
+                const std::uint8_t av = effect.mId == ESM::fourCC("ABHE") ? ESM4::AV::Health : ESM4::AV::Magicka;
+                const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
+                if (result.mWeaponAbsorb || effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch
+                    || effect.mArea || effect.mDuration != duration || effect.mActorValue != av || !setting
+                    || !setting->mData || setting->mData->mAssociatedData != av
+                    || setting->mData->mResistanceActorValue != ESM4::AV::ResistMagic)
+                    return false;
+                float amount = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
+                if (av == ESM4::AV::Health)
+                    amount = ESM4::difficultyDamage(amount, difficulty, ESM4::buildDifficultyDamageMultiplier(settings), role);
+                amount = std::clamp(amount, 0.f, std::max(0.f, value(av)));
+                result.mWeaponAbsorb = OblivionWeaponAbsorb{av, amount};
+                if (av == ESM4::AV::Health)
+                    result.mHealth += amount;
+                else
+                    result.mMagicka = amount;
+                return true;
+            };
             const auto& weaponEffects = enchantment->mEffects;
             if (auto timed = ESM4::prepareTimedWeaponMagic(
                     weaponEffects, value(ESM4::AV::ResistMagic), value(ESM4::AV::ResistParalysis)))
@@ -1790,22 +1809,8 @@ namespace MWMechanics
                     }
                     else if (effect.mId == ESM::fourCC("ABHE") || effect.mId == ESM::fourCC("ABSP"))
                     {
-                        const std::uint8_t av = effect.mId == ESM::fourCC("ABHE") ? ESM4::AV::Health : ESM4::AV::Magicka;
-                        const auto* setting = MWWorld::oblivionWeaponEffect(store, effect.mId);
-                        if (result.mWeaponAbsorb || effect.mScriptEffect || effect.mRange != ESM4::SpellEffect::Touch || effect.mArea
-                            || effect.mDuration != 1 || effect.mActorValue != av || !setting || !setting->mData
-                            || setting->mData->mAssociatedData != av || setting->mData->mResistanceActorValue != ESM4::AV::ResistMagic)
+                        if (!prepareAbsorb(effect, 1))
                             return std::nullopt;
-                        float amount = effect.mMagnitude * ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
-                        if (av == ESM4::AV::Health)
-                            amount = ESM4::difficultyDamage(amount, difficulty,
-                                ESM4::buildDifficultyDamageMultiplier(settings), role);
-                        amount = std::clamp(amount, 0.f, std::max(0.f, value(av)));
-                        result.mWeaponAbsorb = OblivionWeaponAbsorb{av, amount};
-                        if (av == ESM4::AV::Health)
-                            result.mHealth += amount;
-                        else
-                            result.mMagicka = amount;
                     }
                     else
                     {
@@ -1840,6 +1845,22 @@ namespace MWMechanics
                     return !effect.mScriptEffect && effect.mRange == ESM4::SpellEffect::Touch && effect.mArea == 0 && effect.mDuration
                         && setting && setting->mData && setting->mData->mResistanceActorValue == resistance;
                 };
+                const auto& silence = first.mId == ESM::fourCC("SLNC") ? first : second;
+                const auto& other = first.mId == ESM::fourCC("SLNC") ? second : first;
+                if (silence.mId == ESM::fourCC("SLNC") && other.mId == ESM::fourCC("ABHE"))
+                {
+                    if (silence.mActorValue != ESM4::AV::Silence || silence.mMagnitude != 0
+                        || !validTimedTouch(silence, ESM4::AV::ResistMagic) || !prepareAbsorb(other, 0))
+                        return std::nullopt;
+                    const float factor = ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
+                    if (factor > 0)
+                    {
+                        OblivionMeleeEnchantmentEffects effects{*key};
+                        effects.mSilenceDuration = silence.mDuration * factor;
+                        result.mTimedEffects = effects;
+                    }
+                    return result;
+                }
                 const auto& damage = first.mId == ESM::fourCC("DGHE") ? first : second;
                 const auto& weakness = first.mId == ESM::fourCC("DGHE") ? second : first;
                 if (damage.mId == ESM::fourCC("DGHE") && weakness.mId == ESM::fourCC("WKMA"))
@@ -1904,16 +1925,15 @@ namespace MWMechanics
                     return result;
                 }
                 // Rugdumph's Sword applies a paired skill transfer and Silence on touch.
-                const auto& absorb = first.mId == ESM::fourCC("ABSK") ? first : second;
-                const auto& silence = first.mId == ESM::fourCC("ABSK") ? second : first;
-                if (absorb.mId != ESM::fourCC("ABSK") || absorb.mActorValue != ESM4::AV::Speechcraft || !validTimedTouch(absorb, ESM4::AV::ResistMagic)
+                if (other.mId != ESM::fourCC("ABSK") || other.mActorValue != ESM4::AV::Speechcraft
+                    || !validTimedTouch(other, ESM4::AV::ResistMagic)
                     || silence.mId != ESM::fourCC("SLNC") || silence.mActorValue != ESM4::AV::Silence || silence.mMagnitude != 0
                     || !validTimedTouch(silence, ESM4::AV::ResistMagic))
                     return std::nullopt;
                 const float factor = ESM4::nativeEffectResistanceMultiplier(value(ESM4::AV::ResistMagic), 0);
                 if (factor > 0)
                     result.mTimedEffects = OblivionMeleeEnchantmentEffects{*key,
-                        std::trunc(absorb.mMagnitude * factor), static_cast<float>(absorb.mDuration),
+                        std::trunc(other.mMagnitude * factor), static_cast<float>(other.mDuration),
                         silence.mDuration * factor};
                 return result;
             }

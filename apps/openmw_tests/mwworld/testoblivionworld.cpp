@@ -9060,6 +9060,87 @@ namespace
         }
     }
 
+    TEST(OblivionWorldTest, InstantAbsorbHealthAndTimedSilenceCommitOnTheSameWeaponHit)
+    {
+        NativeWorldFixture fixture;
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        auto& service = *MWMechanics::combatService(world);
+        MWClass::Weapon::registerSelf();
+        const auto attacker = addNativeNpc(fixture, 0x801), victim = addNativeNpc(fixture, 0x802);
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, attacker));
+        ASSERT_TRUE(MWWorld::Game::activateActor(world, victim));
+        const auto key = [](unsigned id) { return ESM::FormKey::content("headless.esm", id); };
+
+        ESM4::Weapon weapon{};
+        weapon.mId = {0x940, 0};
+        weapon.mData.health = 100;
+        weapon.mData.damage = 7;
+        weapon.mData.speed = weapon.mData.reach = 1;
+        weapon.mEnchantment = {0x944, 0};
+        weapon.mEnchantmentPoints = 50;
+        store.getWritable<ESM4::Weapon>().insertStatic(weapon, key(0x940));
+        ESM::Weapon projected;
+        projected.blank();
+        projected.mId = ESM::RefId(weapon.mId);
+        projected.mData.mHealth = 100;
+        store.insertStatic(projected);
+
+        ESM4::EffectSetting definition{};
+        definition.mId = {0x945, 0};
+        definition.mEffectCode = ESM::fourCC("ABHE");
+        definition.mData = ESM4::EffectSettingData{};
+        definition.mData->mAssociatedData = ESM4::AV::Health;
+        definition.mData->mResistanceActorValue = ESM4::AV::ResistMagic;
+        store.getWritable<ESM4::EffectSetting>().insertStatic(definition, key(0x945));
+        definition.mId = {0x946, 0};
+        definition.mEffectCode = ESM::fourCC("SLNC");
+        definition.mData->mAssociatedData = ESM4::AV::Silence;
+        store.getWritable<ESM4::EffectSetting>().insertStatic(definition, key(0x946));
+
+        ESM4::Enchantment enchantment{};
+        enchantment.mId = weapon.mEnchantment;
+        enchantment.mFormKey = key(0x944);
+        enchantment.mData = ESM4::EnchantmentData{2, 5, 5, 1};
+        enchantment.mEffects = {
+            {ESM::fourCC("SLNC"), 0, 0, 10, ESM4::SpellEffect::Touch, ESM4::AV::Silence, {}},
+            {ESM::fourCC("ABHE"), 8, 0, 0, ESM4::SpellEffect::Touch, ESM4::AV::Health, {}},
+        };
+        store.getWritable<ESM4::Enchantment>().insertStatic(enchantment, enchantment.mFormKey);
+        const ESM4::RuntimeInventoryItem saved{.mBase = key(0x940), .mCount = 1, .mCondition = 100,
+            .mEquippedSlots = ESM4::InventorySlotWeapon};
+        const auto prepared = MWWorld::OblivionProfileServices::prepareActorInventory(
+            store, ESM::FormKeyResolver({"headless.esm"}), {saved});
+        auto staged = MWWorld::OblivionProfileServices::stageActorInventory(prepared);
+        auto& inventory = attacker.getClass().getInventoryStore(attacker);
+        inventory.swapPreparedContents(*staged);
+        const auto item = *inventory.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
+        service.changeNonPlayerValue(attacker, ESM4::AV::Health, ESM4::ActorValueModifier::Damage, -8.f);
+        service.changeNonPlayerValue(victim, ESM4::AV::Health, ESM4::ActorValueModifier::Script, 30.f);
+        service.changeNonPlayerValue(victim, ESM4::AV::ResistMagic, ESM4::ActorValueModifier::Script, 50.f);
+        const float attackerHealth = service.getNonPlayerValue(attacker, ESM4::AV::Health);
+        const float victimHealth = service.getNonPlayerValue(victim, ESM4::AV::Health);
+
+        const auto damage = MWMechanics::resolveOblivionOrdinaryWeaponContact(world, attacker, victim, item, 0, false);
+        ASSERT_TRUE(damage);
+        ASSERT_TRUE(damage->mWeaponAbsorb && damage->mEnchantmentChargeChange && damage->mMeleeEnchantmentEffects);
+        EXPECT_GT(damage->mHealth, 0);
+        EXPECT_FLOAT_EQ(damage->mEnchantmentHealth, 4);
+        EXPECT_FLOAT_EQ(damage->mMeleeEnchantmentEffects->mSilenceDuration, 5);
+        MWMechanics::OblivionPhysicalContactDeltas deltas{};
+        deltas.mVictimHealth = -damage->mHealth - damage->mEnchantmentHealth;
+        deltas.mWeaponAbsorb = damage->mWeaponAbsorb;
+        deltas.mMeleeEnchantmentEffects = damage->mMeleeEnchantmentEffects;
+        deltas.mEnchantmentChargeChanges.push_back(*damage->mEnchantmentChargeChange);
+        const auto id = MWWorld::Game::beginPhysicalAction(world, attacker);
+        ASSERT_TRUE(MWWorld::Game::commitPhysicalContact(world, id, attacker, victim, deltas));
+        EXPECT_FALSE(MWWorld::Game::commitPhysicalContact(world, id, attacker, victim, deltas));
+        EXPECT_FLOAT_EQ(service.getNonPlayerValue(attacker, ESM4::AV::Health), attackerHealth + 4);
+        EXPECT_FLOAT_EQ(service.getNonPlayerValue(victim, ESM4::AV::Health), victimHealth + deltas.mVictimHealth);
+        EXPECT_FLOAT_EQ(service.getNonPlayerValue(victim, ESM4::AV::Silence), 1);
+        EXPECT_FLOAT_EQ(item.getCellRef().getEnchantmentCharge(), 45);
+    }
+
     TEST(OblivionWorldTest, TimedWeaponMagicCommitsWithDamageAndRefreshesOnAnotherHit)
     {
         NativeWorldFixture fixture;
