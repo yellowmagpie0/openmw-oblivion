@@ -194,12 +194,14 @@ on the diagnostic branch. Keep `b275/MolagOfferingDeclined`
 with the pelt and `b276/MolagRequestCold` with the mace.
 After the encumbrance check, dropped Volendrung at the
 altar. [Torbal and the grave approach](DAEDRIC-SHRINES.md#brindle-home-and-venas-grave)
-advanced to 40 via normal travel and dialogue. At 10 a.m.,
-Melus selected his grave package and hit a route failure
-from his unloaded house. Keep `b276/MolagGraveLead` for
-reproduction and `b276/MolagGraveMidday` for the captured
-failure. Verify the resident route before testing the
-grave combat, restoration and reward.
+advanced to 40 via normal travel and dialogue. Melus's
+house pathgrid blocked his 10 a.m. trip. A bounded
+load-door approach fix passed 65 engine cases. The
+`b284` replay crossed the door from his unloaded house
+and reached the grave on foot. Keep `b276/MolagGraveLead`
+for reproduction and `b281/MolagMelusBeforeSchedule`
+for the resident retest. Grave combat, mace acquisition,
+restoration and reward remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

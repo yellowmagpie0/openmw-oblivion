@@ -1541,9 +1541,23 @@ grave package 026fbf and transitioned from travel to
 Melus Petilus's house (025e28). His package destination
 0579c1 resolves to Vena's grave exterior (007c7d).
 Player traversal between the grave and the house succeeded
-as far as the porch approach in
-`b276/MolagMelusHouseApproach` 9d607342c71e.
-The resident attempt and precise planner failure are open.
+through normal door activation. Both the unloaded trace
+`b280-melus-route.review` and resident observation in
+`b281/MolagResidentScheduleFailure` reproduced the route
+failure. At home, Melus gave his ordinary request to leave
+(INFO 026fc2).
+
+The house has two disconnected PGRD groups beside one
+load door. The closest door node is unreachable from
+Melus's group. The planner now tries nearby reachable
+nodes on the interior side and floor of the paired XTEL
+arrival when the ordinary exit route fails. The exit must
+land on a connected exterior route. The 65 focused engine
+cases passed in `interior-door-approach-01/verification.json`.
+On runtime 4391d6b3130b, `b284-melus-ai.jsonl` records the
+unloaded house exit through 026fbb, promotion outdoors,
+resident navigation to the grave and selection of the
+grave wait package 0579c2 at 10:35 a.m.
 Grave combat, mace pickup, player restoration and reward
 remain unverified.
 

@@ -85,6 +85,17 @@ namespace
         EXPECT_FALSE(oblivionRegionReachable(regions, 0, 3));
     }
 
+    TEST(OblivionAiTest, AlternateInteriorDoorApproachStaysNearArrivalAndOnItsSide)
+    {
+        const osg::Vec3f door(0.f, 0.f, 80.f);
+        const osg::Vec3f arrival(0.f, 48.f, 0.f);
+        using MWMechanics::oblivionLocalDoorApproach;
+        EXPECT_TRUE(oblivionLocalDoorApproach({ -45.f, 150.f, 0.f }, door, arrival, 128.f));
+        EXPECT_FALSE(oblivionLocalDoorApproach({ 0.f, -10.f, 0.f }, door, arrival, 128.f));
+        EXPECT_FALSE(oblivionLocalDoorApproach({ 0.f, 48.f, 40.f }, door, arrival, 128.f));
+        EXPECT_FALSE(oblivionLocalDoorApproach({ 0.f, 180.f, 0.f }, door, arrival, 128.f));
+    }
+
     TEST(OblivionAiTest, TravelDoorCanApproachNearbyDropOnlyWithFallPermission)
     {
         ESM4::AIPackage travel;

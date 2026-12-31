@@ -4889,14 +4889,17 @@ namespace MWMechanics
         if (remaining[startRegion] == invalid || remaining[startRegion] == 0)
         {
             live.mLastRouteFailure = "door-route-no-connected-exit";
-            return false;
         }
         // Enumerate only exits approachable without another teleport, including
         // exits across directed PGRI streets. Evaluate equal-hop candidates by
         // the real approach cost, regardless of which CELL owns the door.
         std::vector<bool> visited(mDoorRegions.size(), false);
-        std::vector<std::size_t> walking{startRegion};
-        visited[startRegion] = true;
+        std::vector<std::size_t> walking;
+        if (remaining[startRegion] != invalid && remaining[startRegion] != 0)
+        {
+            walking.push_back(startRegion);
+            visited[startRegion] = true;
+        }
         std::vector<std::pair<float, std::size_t>> candidates;
         const auto point = source->worldPoint(start.mNode);
         const osg::Vec3f origin(point.mX, point.mY, point.mZ);
@@ -4952,11 +4955,57 @@ namespace MWMechanics
                 bestApproach = approach;
             }
         }
+        const auto* fromCell = mWorld.getStore().search<ESM4::Cell>(source->cellKey());
+        const auto* toCell = mWorld.getStore().search<ESM4::Cell>(destinationCell);
+        if (!bestRoute && fromCell && !fromCell->isExterior() && toCell && toCell->isExterior())
+        {
+            // Some small interiors have separate node groups beside the same
+            // load door. Keep the authored route to a reachable node, then
+            // use the paired door's actual interior arrival for the short
+            // final approach. This fallback covers only an exit that lands
+            // on a connected outdoor route to the destination.
+            const auto localDoors = mUnloadedDoorsByCell.find(source->cellKey());
+            if (localDoors != mUnloadedDoorsByCell.end())
+                for (const auto index : localDoors->second)
+                {
+                    if (!mDoorEndpoints[index] || !available(index))
+                        continue;
+                    const auto& door = mUnloadedLocations[index];
+                    const auto& [primary, landing] = *mDoorEndpoints[index];
+                    if (regionFor(primary) == startRegion || !service.route(landing, *goal))
+                        continue;
+                    const auto& paired = mUnloadedLocations[mUnloadedLocationByReference.at(door.mTeleportDoor)];
+                    if (paired.mTeleportDoor != door.mReference)
+                        continue;
+                    const auto& arrival = paired.mTeleportPosition;
+                    for (std::uint32_t node = 0; node < source->nodeCount(); ++node)
+                    {
+                        if (!source->isEnabled(node))
+                            continue;
+                        const auto point = source->worldPoint(node);
+                        const osg::Vec3f approach(point.mX, point.mY, point.mZ);
+                        if (!oblivionLocalDoorApproach(approach, door.mPosition, arrival, sDoorLookAheadDistance))
+                            continue;
+                        auto route = service.route(start, { source->pathgridKey(), node });
+                        if (!route)
+                            continue;
+                        const float cost = route.mRoute->mCost + (approach - arrival).length();
+                        if (cost >= bestCost)
+                            continue;
+                        bestRoute = std::move(*route.mRoute);
+                        bestDoor = index;
+                        bestCost = cost;
+                        bestApproach = arrival;
+                    }
+                }
+        }
         if (!bestRoute)
         {
-            live.mLastRouteFailure = "door-route-no-reachable-approach";
+            if (live.mLastRouteFailure.empty())
+                live.mLastRouteFailure = "door-route-no-reachable-approach";
             return false;
         }
+        live.mLastRouteFailure.clear();
         live.mRoute = std::move(bestRoute->mNodes);
         live.mRouteCursor = live.mRoute.size() > 1 ? 1 : live.mRoute.size();
         live.mForeignRouteTarget.reset();

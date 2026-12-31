@@ -154,6 +154,19 @@ namespace MWMechanics
             && (position - destination).length2() <= maximumDistance * maximumDistance;
     }
 
+    // A paired load door's arrival point identifies the walkable side and
+    // floor of its interior approach even when the nearest PGRD node lies
+    // in a separate component.
+    inline bool oblivionLocalDoorApproach(const osg::Vec3f& node, const osg::Vec3f& door,
+        const osg::Vec3f& arrival, float maximumDistance)
+    {
+        const auto inward = arrival - door;
+        const auto fromDoor = node - door;
+        return inward.x() * fromDoor.x() + inward.y() * fromDoor.y() > 0.f
+            && std::abs(node.z() - arrival.z()) <= sOblivionPathgridVerticalTolerance / 2.f
+            && oblivionRouteTailWithinDirectApproach(node, arrival, maximumDistance);
+    }
+
     inline bool oblivionRouteAffectedByOverlay(ESM4::PackagePhase phase,
         const ESM::FormKey& currentPathgrid, std::span<const ESM4::PathgridNodeKey> route,
         const std::set<ESM::FormKey>& changedPathgrids)
