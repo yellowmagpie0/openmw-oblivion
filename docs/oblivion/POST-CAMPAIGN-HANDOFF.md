@@ -190,9 +190,13 @@ passed both refusals, declined an offering and reached 20
 on the diagnostic branch. Keep `b275/MolagOfferingDeclined`
 with the pelt and `b276/MolagRequestCold` with the mace.
 After the encumbrance check, dropped Volendrung at the
-altar. Keep `b276/MolagHammerAtShrine` for the foot route
-to Brindle Home. Melus's grave encounter, restoration and
-reward are the next checks.
+altar. [Torbal and the grave approach](DAEDRIC-SHRINES.md#brindle-home-and-venas-grave)
+advanced to 40 via normal travel and dialogue. At 10 a.m.,
+Melus selected his grave package and hit a route failure
+from his unloaded house. Keep `b276/MolagGraveLead` for
+reproduction and `b276/MolagGraveMidday` for the captured
+failure. Verify the resident route before testing the
+grave combat, restoration and reward.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

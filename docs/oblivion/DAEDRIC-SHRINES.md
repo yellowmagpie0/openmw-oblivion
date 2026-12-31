@@ -1496,7 +1496,31 @@ the scripted-item guard. Dropping Volendrung at the shrine
 let the player travel. Keep `b276/MolagHammerAtShrine`
 0423d2a10e7a and the pre-drop save. See `b275-b276-molag-opening.review`,
 `b275-b276-molag-levels.txt` and `molag-speech-conditions.txt`.
-Melus, restoration and reward remain open.
+
+### Brindle Home and Vena's grave
+
+Walked from the shrine to Brindle Home. Torbal's first
+response at disposition 50 was refusal INFO 026b48.
+One normal 102-gold bribe and the persuasion wheel raised
+disposition to 60. His next response (026b47) advanced to
+30 and the Vena topic (026b49) advanced to 40. Keep
+`b276/MolagGraveLead` 73c6f9631e9d before the walk.
+`brindle-grave.json` records the official pathgrid route.
+`b276/MolagVenaGrave` 0ddce5ae4e0a and
+`b276/MolagGraveMidday` 75316d56c1f4 preserve the
+ordinary approach and wait. Melus did not arrive.
+
+At 10 a.m., the offscreen Melus (026fc0) selected his
+grave package 026fbf and transitioned from travel to
+`route-unavailable`. The midday save retains him in
+Melus Petilus's house (025e28). His package destination
+0579c1 resolves to Vena's grave exterior (007c7d).
+Player traversal between the grave and the house succeeded
+as far as the porch approach in
+`b276/MolagMelusHouseApproach` 9d607342c71e.
+The resident attempt and precise planner failure are open.
+Grave combat, mace pickup, player restoration and reward
+remain unverified.
 
 ## Peryite
 
