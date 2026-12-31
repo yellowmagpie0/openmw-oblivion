@@ -95,10 +95,11 @@ at normal difficulty on that branch. Keep
 `b341/MoraFirstSoulCapturedDiagnostic` at 35.
 [Three souls and the cold timer](DAEDRIC-SHRINES.md#moras-first-three-souls-and-cold-timer)
 passed. Keep `b341/MoraThreeSoulsRested` and
-`b342/MoraThreeSoulsCold`. Continue from the rested
-branch through the discovered Clavicus Vile shrine.
-The earned fourteen-shrine branch, seven other races,
-turn-in and Oghma choices remain open.
+`b342/MoraThreeSoulsCold`. [Nine souls](DAEDRIC-SHRINES.md#moras-next-six-races)
+now persist on that branch after ordinary travel and combat.
+Keep `b341/MoraNineSoulsRested` before the Redguard.
+The earned fourteen-shrine branch, Redguard capture, turn-in
+and Oghma choices remain open.
 The
 [earned level-six save](DAEDRIC-SHRINES.md#earned-level-six)
 `b235/Six` went through four Armorer lessons. The

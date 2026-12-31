@@ -923,8 +923,30 @@ The restored timer dispatched the original finish callback
 and counted the Khajiit at 34 in `MoraThreeSoulsCold`
 e67d37c63359. The two runs agreed on all three race flags
 and retained the gem and spell. See
-`b341-b342-mora-three-souls.review`. Seven other races,
-the shrine return and the Oghma paths remain open.
+`b341-b342-mora-three-souls.review`.
+
+### Mora's next six races
+
+The rested b341 character used the world map to travel
+to the discovered Clavicus Vile and Sheogorath shrines.
+The player marked and defeated Anedhel and Gul gro-Burbog
+at Clavicus Vile's shrine. `MoraFiveSoulsDiagnostic`
+a99eba252ac2 retains their Bosmer and Orc flags at 32
+and 39. See `b341-mora-fourth.review` and
+`b341-mora-five-souls.review`.
+
+Beewos, Gregory Arne, Angalsama and Ortis supplied the
+Argonian, Breton, Altmer and Nord souls at Sheogorath's
+shrine. The Altmer could be reached from the stock
+pathgrid after the first approach failed to aim correctly.
+A Blade Journeyman notice paused the Nord fight. After
+dismissing the notice, ordinary attacks finished the fight
+before the same mark expired. Stages 30, 31, 36 and 37
+joined the existing race flags. `MoraNineSoulsDiagnostic`
+15a472ed017a retains nine distinct souls. A one-hour wait
+restored Health on the same branch. See
+`b341-mora-six-seven.review` and `b341-mora-eight-nine.review`.
+Keep `b341/MoraNineSoulsRested` before the last capture.
 
 ### B review
 
