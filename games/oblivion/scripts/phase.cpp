@@ -235,11 +235,12 @@ namespace MWWorld
             for (const auto& key : abilities)
             {
                 const auto* ability = mStore.search<ESM4::Spell>(key);
-                if (!ability || ability->mEffects.size() != 1 || !ability->mEffects.front().mScriptEffect)
+                if (!ability)
                     continue;
-                const auto& script = ability->mEffects.front().mScriptEffect->mScript;
-                if (playerScriptedAbilities().contains(key) && supportsUpdatingEffect(script))
-                    dispatchAbilityEffect(script, sScriptEffectUpdate);
+                for (const auto& effect : ability->mEffects)
+                    if (effect.mScriptEffect && playerScriptedAbilities().contains(key)
+                        && supportsUpdatingEffect(effect.mScriptEffect->mScript))
+                        dispatchAbilityEffect(effect.mScriptEffect->mScript, sScriptEffectUpdate);
             }
             updateTimedEffects(secondsPassed);
             if (scene)

@@ -101,7 +101,7 @@ namespace MWWorld
     // Narrow Ability4 self effects. Resolve stable winning definitions and
     // prepared override history; reject unsupported or ambiguous inputs.
     std::vector<ESM4::PassiveAbilityInput> resolveOblivionPassiveAbilityInputs(
-        const ESMStore& store, std::span<const ESM::FormKey> spells);
+        const ESMStore& store, std::span<const ESM::FormKey> spells, bool hasScriptController = false);
 
     // Direct Creature Ability4 inputs supported by the passive-value owner.
     // Null means unresolved content; an empty vector means no direct ability.

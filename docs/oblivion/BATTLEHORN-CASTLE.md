@@ -229,3 +229,37 @@ switch 00f21f and basement panel 00638f. Evidence includes
 `c111/BattlehornGrottoColdView.png`. Arielle Jurard,
 Lord Kain, their loot and the Decrepit Note remain for
 a bounded run from the fresh save.
+
+## Forge Armorer bonus
+
+In c106 the furnished forge's original radius script showed
+the +15 Armorer message while the actual skill stayed at 30.
+`c106/BattlehornForgeInRadius` 73f618bdd92e recorded the
+script's BuffedOn flag at 1 with neither the passive effect
+nor its controller installed. Ability 00c512 combines an
+untimed Armorer modifier with update-only script 01743e.
+
+The TES4 runtime now admits one supported untimed script
+controller alongside native passive actor-value effects.
+AddSpell and RemoveSpell update both owners. The existing
+snapshot fields preserve the modifier and the script across
+reload. No new save schema is needed.
+
+On runtime 4224632c28b8, c113 started outside the radius at
+Armorer 30 and walked to the original forge at normal
+difficulty. `c113/BattlehornForgeSkillActive` 9abf9ab89c73
+recorded Armorer 45, one passive effect, one scripted controller
+and BuffedOn 1. Walking away returned Armorer to 30 and
+removed both owners in `c113/BattlehornForgeSkillRemoved`
+553fe2f1d1c1. Fresh `c114/BattlehornForgeSkillCold`
+1b334bd6ac53 retained the full active state. The ordinary
+world map then took the player directly to Chorrol North
+Gate. The update controller removed the skill bonus after
+the cell change and reset BuffedOn. See
+`c114/BattlehornForgeFastsafeRemoved` 86875f4f8610.
+
+The live snapshots and independent save decodes are recorded
+in `battlehorn-forge-normal.review`, `battlehorn-forge-cold.review`
+and `battlehorn-forge-fast-travel.review`. All 13 focused
+engine cases passed with the exact inventory in
+`mixed-passive-ability-01/verification.json`.

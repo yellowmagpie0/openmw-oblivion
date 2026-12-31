@@ -1773,38 +1773,40 @@ namespace MWWorld
             && (spell.mData->mType == ESM4::SpellData::Spell || spell.mData->mType == ESM4::SpellData::Power || spell.mData->mType == ESM4::SpellData::LesserPower);
     }
 
+    static bool isPlayerPassiveValueEffect(const ESM4::SpellEffect& effect)
+    {
+        if (effect.mRange || effect.mArea || effect.mDuration || effect.mScriptEffect)
+            return false;
+        switch (effect.mId)
+        {
+            case ESM::fourCC("FOAT"):
+            case ESM::fourCC("DRAT"):
+                return ESM4::AV::isAttribute(effect.mActorValue);
+            case ESM::fourCC("DRHE"):
+            case ESM::fourCC("FOHE"):
+                return effect.mActorValue == ESM4::AV::Health;
+            case ESM::fourCC("FOSP"):
+                return effect.mActorValue == ESM4::AV::Magicka;
+            case ESM::fourCC("FOSK"):
+                return ESM4::AV::isSkill(effect.mActorValue);
+            case ESM::fourCC("STMA"):
+            case ESM::fourCC("WKFI"):
+            case ESM::fourCC("WKFR"):
+            case ESM::fourCC("WKMA"):
+            case ESM::fourCC("WKPO"):
+            case ESM::fourCC("WKSH"):
+                return true;
+            default:
+                return false;
+        }
+    }
+
     static bool isPlayerPassiveValueAbility(const ESM4::Spell& spell)
     {
         if (Oblivion::isVampirismAbility(spell) || Oblivion::isDrainFatigueDisease(spell))
             return true;
-        if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Ability || spell.mEffects.empty())
-            return false;
-        return std::ranges::all_of(spell.mEffects, [](const ESM4::SpellEffect& effect) {
-            if (effect.mRange || effect.mArea || effect.mDuration || effect.mScriptEffect)
-                return false;
-            switch (effect.mId)
-            {
-                case ESM::fourCC("FOAT"):
-                case ESM::fourCC("DRAT"):
-                    return ESM4::AV::isAttribute(effect.mActorValue);
-                case ESM::fourCC("DRHE"):
-                case ESM::fourCC("FOHE"):
-                    return effect.mActorValue == ESM4::AV::Health;
-                case ESM::fourCC("FOSP"):
-                    return effect.mActorValue == ESM4::AV::Magicka;
-                case ESM::fourCC("FOSK"):
-                    return ESM4::AV::isSkill(effect.mActorValue);
-                case ESM::fourCC("STMA"):
-                case ESM::fourCC("WKFI"):
-                case ESM::fourCC("WKFR"):
-                case ESM::fourCC("WKMA"):
-                case ESM::fourCC("WKPO"):
-                case ESM::fourCC("WKSH"):
-                    return true;
-                default:
-                    return false;
-            }
-        });
+        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData && spell.mData->mType == ESM4::SpellData::Ability
+            && !spell.mEffects.empty() && std::ranges::all_of(spell.mEffects, isPlayerPassiveValueEffect);
     }
 
     struct TimedAbility
@@ -1855,14 +1857,16 @@ namespace MWWorld
             return false;
         if (isOblivionFatigueDamageAbility(spell))
             return true;
-        if (spell.mEffects.size() == 1)
-        {
-            const auto& effect = spell.mEffects.front();
-            if (effect.mId == ESM::fourCC("SEFF") && !effect.mRange && !effect.mArea
+        const auto controller = [&](const ESM4::SpellEffect& effect) {
+            return effect.mId == ESM::fourCC("SEFF") && !effect.mRange && !effect.mArea
                 && !effect.mMagnitude && !effect.mDuration && effect.mScriptEffect
-                && supportsUpdatingEffect(effect.mScriptEffect->mScript))
-                return true;
-        }
+                && supportsUpdatingEffect(effect.mScriptEffect->mScript);
+        };
+        if (std::ranges::count_if(spell.mEffects, controller) == 1
+            && std::ranges::all_of(spell.mEffects, [&](const ESM4::SpellEffect& effect) {
+                return isPlayerPassiveValueEffect(effect) || controller(effect);
+            }))
+            return true;
         return std::ranges::all_of(spell.mEffects, [&](const ESM4::SpellEffect& effect) {
             if (effect.mRange != ESM4::SpellEffect::Self || effect.mId != ESM::fourCC("SEFF") || !effect.mScriptEffect)
                 return false;
@@ -2491,12 +2495,14 @@ namespace MWWorld
             return false;
         const auto& entries = found->second->mEntryPoints;
         constexpr std::array events{ sScriptEffectStart, sScriptEffectUpdate, sScriptEffectFinish };
-        return entries.size() == events.size()
-            && std::ranges::all_of(events, [&](auto event) {
-                    return std::ranges::any_of(entries, [&](const ObScript::EntryPoint& entry) {
-                        return entry.mRuntimeArguments.empty() && Misc::StringUtils::ciEqual(entry.mEvent, event);
-                    });
+        return std::ranges::any_of(entries, [](const ObScript::EntryPoint& entry) {
+                   return Misc::StringUtils::ciEqual(entry.mEvent, sScriptEffectUpdate);
+               })
+            && std::ranges::all_of(entries, [&](const ObScript::EntryPoint& entry) {
+                return entry.mRuntimeArguments.empty() && std::ranges::any_of(events, [&](auto event) {
+                    return Misc::StringUtils::ciEqual(entry.mEvent, event);
                 });
+            });
     }
 
     void OblivionScriptManager::dispatchSelfEffect(const ESM::FormKey& source, const ESM4::SpellEffect& effect)
@@ -4038,57 +4044,66 @@ namespace MWWorld
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }
-            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell && supportsScriptedAbility(*spell))
+            const bool playerRecipient = !actor.isEmpty() && actor == mWorld.getPlayerPtr() && spell;
+            const bool scripted = playerRecipient && supportsScriptedAbility(*spell);
+            const bool passive = playerRecipient && (isPlayerPassiveValueAbility(*spell)
+                || (scripted && std::ranges::any_of(spell->mEffects, isPlayerPassiveValueEffect)));
+            if ((scripted || passive) && (!passive || current))
             {
-                if (!mWorld.runtimeStorage()->mSnapshots.mActive)
-                    mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
-                mWorld.runtimeStorage()->mSnapshots.mActive->mVersion = ESM4::CurrentRuntimeStateVersion;
-                auto& owned = mWorld.runtimeStorage()->mSnapshots.mActive->mPlayerScriptedAbilities;
                 const bool adding = name == "addspell";
-                const bool changed = adding ? owned.insert(*key).second : owned.erase(*key) != 0;
-                if (changed && adding)
-                    Oblivion::notifySpellAdded(mStore, *spell);
-                if (changed && spell->mEffects.size() == 1 && spell->mEffects.front().mScriptEffect
-                    && supportsUpdatingEffect(spell->mEffects.front().mScriptEffect->mScript))
+                bool learned = false;
+                if (passive)
                 {
-                    dispatchAbilityEffect(spell->mEffects.front().mScriptEffect->mScript,
-                        adding ? sScriptEffectStart : sScriptEffectFinish);
-                }
-                trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
-                return std::int64_t(0);
-            }
-            if (!actor.isEmpty() && actor == mWorld.getPlayerPtr() && current && spell
-                && isPlayerPassiveValueAbility(*spell))
-            {
-                const auto settings = resolveOblivionPlayerDynamicBaseSettings(mStore);
-                if (name == "addspell")
-                {
-                    const std::array requested{*key};
-                    const auto abilities = resolveOblivionPassiveAbilityInputs(mStore, requested);
-                    const bool learned = !current->mPassiveAbilities || std::ranges::find(*current->mPassiveAbilities, *key,
-                        &ESM4::RuntimePassiveAbility::mSpell) == current->mPassiveAbilities->end();
-                    combat->grantPlayerPassiveAbilities(mWorld.getPlayer(), abilities, settings);
-                    if (learned)
+                    const auto settings = resolveOblivionPlayerDynamicBaseSettings(mStore);
+                    if (adding)
                     {
-                        if (spell->mData && spell->mData->mType == ESM4::SpellData::Disease)
+                        const std::array requested{*key};
+                        const auto abilities = resolveOblivionPassiveAbilityInputs(mStore, requested, scripted);
+                        learned = !current->mPassiveAbilities || std::ranges::find(*current->mPassiveAbilities, *key,
+                            &ESM4::RuntimePassiveAbility::mSpell) == current->mPassiveAbilities->end();
+                        combat->grantPlayerPassiveAbilities(mWorld.getPlayer(), abilities, settings);
+                        if (learned && spell->mData->mType == ESM4::SpellData::Disease)
                             ESM4::incrementPlayerStat(activeSnapshot(mWorld), ESM4::MiscStat::DiseasesContracted);
-                        Oblivion::notifySpellAdded(mStore, *spell);
                     }
-                }
-                else if (current->mPassiveAbilities)
-                {
-                    const auto found = std::ranges::find(*current->mPassiveAbilities, *key, &ESM4::RuntimePassiveAbility::mSpell);
-                    if (found != current->mPassiveAbilities->end())
+                    else if (current->mPassiveAbilities)
                     {
-                        const std::array owned{*found};
-                        const auto order = found->mSpellType == ESM4::SpellData::Disease
-                            ? resolveOblivionPlayerDiseaseRemovalOrder(mStore, *current)
-                            : resolveOblivionPlayerPassiveRemovalOrder(mStore, owned);
-                        for (const auto& effect : order)
-                            if (effect.mSpell == *key)
-                                combat->removePlayerPassiveEffect(mWorld.getPlayer(), *key, effect.mEffectIndex, settings);
+                        const auto found = std::ranges::find(*current->mPassiveAbilities, *key,
+                            &ESM4::RuntimePassiveAbility::mSpell);
+                        if (found != current->mPassiveAbilities->end())
+                        {
+                            const std::array owned{*found};
+                            const auto order = found->mSpellType == ESM4::SpellData::Disease
+                                ? resolveOblivionPlayerDiseaseRemovalOrder(mStore, *current)
+                                : resolveOblivionPlayerPassiveRemovalOrder(mStore, owned);
+                            for (const auto& effect : order)
+                                if (effect.mSpell == *key)
+                                    combat->removePlayerPassiveEffect(mWorld.getPlayer(), *key, effect.mEffectIndex, settings);
+                        }
                     }
                 }
+                const ESM4::SpellEffect* controller = nullptr;
+                if (scripted)
+                {
+                    if (!mWorld.runtimeStorage()->mSnapshots.mActive)
+                        mWorld.runtimeStorage()->mSnapshots.mActive = std::make_unique<ESM4::RuntimeState>(MWWorld::Game::captureRuntimeState(mWorld));
+                    auto& state = *mWorld.runtimeStorage()->mSnapshots.mActive;
+                    state.mVersion = ESM4::CurrentRuntimeStateVersion;
+                    auto& owned = state.mPlayerScriptedAbilities;
+                    const bool changed = adding ? owned.insert(*key).second : owned.erase(*key) != 0;
+                    learned |= changed && adding;
+                    if (changed)
+                    {
+                        const auto effect = std::ranges::find_if(spell->mEffects, [&](const ESM4::SpellEffect& entry) {
+                            return entry.mScriptEffect && supportsUpdatingEffect(entry.mScriptEffect->mScript);
+                        });
+                        if (effect != spell->mEffects.end())
+                            controller = &*effect;
+                    }
+                }
+                if (learned)
+                    Oblivion::notifySpellAdded(mStore, *spell);
+                if (controller)
+                    dispatchAbilityEffect(controller->mScriptEffect->mScript, adding ? sScriptEffectStart : sScriptEffectFinish);
                 trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
                 return std::int64_t(0);
             }

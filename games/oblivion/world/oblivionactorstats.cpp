@@ -643,7 +643,8 @@ namespace MWWorld
     }
 
     static std::vector<ESM4::PassiveAbilityInput> resolveOblivionPassiveAbilityInputs(
-        const ESMStore& store, std::span<const ESM::FormKey> spells, PassiveAbilitySource source)
+        const ESMStore& store, std::span<const ESM::FormKey> spells, PassiveAbilitySource source,
+        bool hasScriptController = false)
     {
         std::vector<ESM4::PassiveAbilityInput> result;
         std::set<ESM::FormKey> seen;
@@ -664,6 +665,8 @@ namespace MWWorld
             for (std::size_t index = 0; index < spell->mEffects.size(); ++index)
             {
                 const auto& effect = spell->mEffects[index];
+                if (hasScriptController && effect.mId == ESM::fourCC("SEFF") && effect.mScriptEffect)
+                    continue; // The script manager has admitted and owns this controller.
                 if (source == PassiveAbilitySource::Creature && isInnateWaterWalking(effect))
                     continue; // The physics movement query owns this innate effect.
                 if (source == PassiveAbilitySource::Creature && ability.mSpellType == ESM4::SpellData::Ability
@@ -705,9 +708,9 @@ namespace MWWorld
     }
 
     std::vector<ESM4::PassiveAbilityInput> resolveOblivionPassiveAbilityInputs(
-        const ESMStore& store, std::span<const ESM::FormKey> spells)
+        const ESMStore& store, std::span<const ESM::FormKey> spells, bool hasScriptController)
     {
-        return resolveOblivionPassiveAbilityInputs(store, spells, PassiveAbilitySource::ActorValues);
+        return resolveOblivionPassiveAbilityInputs(store, spells, PassiveAbilitySource::ActorValues, hasScriptController);
     }
 
     std::optional<std::vector<ESM4::PassiveAbilityInput>> resolveOblivionNpcPassiveAbilityInputs(

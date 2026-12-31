@@ -344,8 +344,12 @@ delivered the forge offer, and stage 100, nine receipts and
 803 furnishing flags survived in `c106/BattlehornAllFurnishingsCold`.
 [C2 hidden Grotto entry](BATTLEHORN-CASTLE.md#hidden-grotto)
 passed at normal difficulty. The switches and Grotto cell
-survived in `c111/BattlehornGrottoEntryCold`. Continue
-with the forge effect, staff, trophies and Grotto encounter.
+survived in `c111/BattlehornGrottoEntryCold`.
+[C2 forge Armorer bonus](BATTLEHORN-CASTLE.md#forge-armorer-bonus)
+passed in `c114/BattlehornForgeSkillCold`. The temporary
+bonus was reversible by walking away and by direct fast
+travel to another cell. Continue with staff, trophies and
+the Grotto encounter.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
