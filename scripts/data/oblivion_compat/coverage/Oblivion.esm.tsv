@@ -321,7 +321,7 @@ content:oblivion.esm:085481	HouseBruma	playable	Bruma purchase and furnishing sc
 content:oblivion.esm:085482	HouseChorrol	playable	Chorrol purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items, check SetCellFullName at 10	D2
 content:oblivion.esm:085483	HouseCheydinhal	playable	Cheydinhal purchase and furnishing script	unknown			Eligibility, deed, each upgrade and stored items, check SetCellFullName at 10	D2
 content:oblivion.esm:085484	HouseSkingrad	playable	Rosethorn purchase and furnishing script	unknown			Broker survival, upgrades, servant, cache and storage, check SetCellFullName at 10	D2
-content:oblivion.esm:085485	HouseImperialCity	playable	Waterfront shack purchase and furnishing script	unknown			Deed, upgrades and storage across resets, check SetCellFullName at 10	D2
+content:oblivion.esm:085485	HouseImperialCity	playable	Waterfront shack purchase and furnishing script	progress	WATERFRONT-HOUSE.md#replayed-purchase	Stage 20 through the 2000-gold purchase after a diagnostic 330-gold supplement, native access and cold name, key and ownership.	Storage receipt, stored items across transitions, all five furnishings and stage 30.	D2
 content:oblivion.esm:08596c	MS91	playable	Mazoga revenge expedition	unknown			Weebam-Na, party order, Mazoga survival and 100/200/210	D1
 content:oblivion.esm:08596d	MS92	playable	White Stallion knighthood	unknown			Black Brugo, Mazoga death, lodge access and black bows 100/105/110	D1
 content:oblivion.esm:0860be	MS91FIN	helper	Mazoga follow-up pool with four INFO no stages	unknown			Death versus knighthood	D1

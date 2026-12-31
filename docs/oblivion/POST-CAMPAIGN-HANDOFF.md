@@ -510,3 +510,13 @@ The fix passed all 99 focused tests. Keep
 branch. Natural pickup, repurchase and the remaining statue
 course stay open. The next independent assignment is D2,
 purchase the Waterfront house and verify access and storage.
+
+**D2 [Waterfront house purchase](WATERFRONT-HOUSE.md#replayed-purchase).**
+The original reply charged 2,000, granted one key and moved the house
+to the player. The renamed door opened in ordinary play. The cold
+interior retained stage 20 and Houses Owned one. Keep
+`d007/WaterfrontBeforePurchaseDiagnostic` for the exact-funded replay
+and `d010/WaterfrontInsideCold` for entry and ownership.
+The new display-name override passed 232 component, 100 engine and
+1,218 Python tests. The next D2 boundary is the original storage
+receipt, enabled chest and an item retained across leaving and loading.

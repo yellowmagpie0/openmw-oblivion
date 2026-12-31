@@ -7,7 +7,7 @@ resethealth	branch	P1	B5	campaign	ARENA-PLAYTHROUGH.md#disqualification-and-re-e
 isactor	branch	P1	B6	campaign	DAEDRIC-SHRINES.md#moras-first-soul	The native Mora spell applied its authored mark to an actor and the capture reached stage 35. The focused tests also cover non-actor and missing references. Corruption, Sanguine Rose and the unlinked Spell Tomes escape script have their own routes.
 deletefullactorcopy isguard	missing	P1	E3	unknown	-	Skull of Corruption target filtering and copy cleanup after expiry.
 setitemvalue	partial	P1	C2	focused	MERCHANT-UPGRADES.md#receipt-values	Zero value on a shared base through OnAdd and save. Check real upgrade purchases and enabled services.
-setcellfullname	missing	P1	D2	unknown	-	Seven house purchase result scripts rename cells. Check subsequent grants and persisted ownership.
+setcellfullname	branch	P1	D2	campaign	WATERFRONT-HOUSE.md#replayed-purchase	Waterfront purchase, native door label and interior map title passed through a fresh load on schema 139. Other house result scripts remain open.
 setpackduration	missing	P1	D2	unknown	-	Velwyn door package at Anvil manor, also Rythe in painted world.
 getclothingvalue	missing	P1	D1	unknown	-	Siren quest bed condition.
 removeme	partial	P1	B5	focused	DAEDRIC-SHRINES.md#scripted-evidence-transfer	No-argument exact inventory removal and named OnAdd passed a transfer test. Verify Mephala corpses and other authored callers. Optional destination remains open.
