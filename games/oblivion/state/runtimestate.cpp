@@ -1189,6 +1189,13 @@ namespace ESM4
         for (const auto& [cell, flag] : mCellPublicFlags)
             if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell)
                 throw std::runtime_error("Invalid cell public override identity");
+        checkSize(mCellDisplayNames.size(), "cell display name overrides");
+        if (mVersion < SaveVersion::CellDisplayNames && !mCellDisplayNames.empty())
+            throw std::runtime_error("Cell display name overrides require runtime schema 139");
+        for (const auto& [cell, name] : mCellDisplayNames)
+            if (!cell.isContent() || ESM::FormKey::deserialize(cell.serialize()) != cell
+                || name.size() > sMaximumStringSize || name.find('\0') != std::string::npos)
+                throw std::runtime_error("Invalid cell display name override");
         checkSize(mCellOwners.size(), "cell owner overrides");
         if (mVersion < SaveVersion::CellOwners && !mCellOwners.empty())
             throw std::runtime_error("Cell owner overrides require runtime schema 127");

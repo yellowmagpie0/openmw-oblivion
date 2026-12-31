@@ -252,6 +252,7 @@ namespace MWWorld
             void (*mAfterDisable)(World&, const Ptr&);
             void (*mEnabledChanged)(World&, const ESM::FormKey&, bool);
             void (*mMerchantContainers)(World&, const ConstPtr&, std::vector<Ptr>&);
+            std::optional<std::string_view> (*mCellDisplayNameOverride)(const World&, const ESM4::Cell&);
             bool (*mInJail)(const World&);
             const bool* mUnrestrictedSight = nullptr;
         };

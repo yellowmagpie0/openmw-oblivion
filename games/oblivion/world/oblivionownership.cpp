@@ -432,6 +432,31 @@ namespace MWWorld
         return true;
     }
 
+    std::optional<std::string_view> World::Game::getCellDisplayNameOverride(
+        const World& gameWorld, const ESM4::Cell& cell)
+    {
+        if (const auto* state = incomingOrActive(gameWorld))
+            if (const auto found = state->mCellDisplayNames.find(cell.mFormKey); found != state->mCellDisplayNames.end())
+                return found->second;
+        return {};
+    }
+
+    bool World::Game::setCellDisplayName(World& gameWorld, const ESM::FormKey& key, std::string_view name)
+    {
+        const auto* cell = gameWorld.mStore.search<ESM4::Cell>(key);
+        if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !cell || (cell->mFlags & ESM4::Rec_Deleted)
+            || name.size() > ESM4::sMaximumStringSize || name.find('\0') != std::string_view::npos)
+            return false;
+        if (pendingSnapshot(gameWorld))
+            throw std::logic_error("Cannot change cell display name during runtime restoration");
+        gameWorld.ensureActiveSnapshot();
+        auto& overrides = activeSnapshot(gameWorld)->mCellDisplayNames;
+        if (overrides.size() >= ESM4::sMaximumCollectionSize && !overrides.contains(key))
+            throw std::length_error("Native cell display name override map exceeds the collection limit");
+        overrides.insert_or_assign(key, std::string(name));
+        return true;
+    }
+
     ESM::FormId World::Game::getCellOwner(const World& gameWorld, const ESM4::Cell& cell)
     {
         const auto* state = incomingOrActive(gameWorld);

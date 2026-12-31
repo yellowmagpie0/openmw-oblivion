@@ -5128,6 +5128,17 @@ namespace MWWorld
             trace("setcellpublicflag cell=" + cell->serialize() + " public=" + std::to_string(flag));
             return std::int64_t(0);
         }
+        if (name == "setcellfullname")
+        {
+            const auto cell = keyFromValue(argument(0));
+            const auto value = argument(1);
+            const auto* displayName = std::get_if<std::string>(&value);
+            if (arguments.size() != 2 || !cell || !displayName
+                || !MWWorld::Game::setCellDisplayName(mWorld, *cell, *displayName))
+                throw ObScript::RuntimeError("OBSV117", "SetCellFullName requires a cell and display name", name);
+            trace("setcellfullname cell=" + cell->serialize() + " name=" + *displayName);
+            return std::int64_t(0);
+        }
         if (name == "setcellownership")
         {
             const auto cell = keyFromValue(argument(0));

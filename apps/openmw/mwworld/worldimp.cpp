@@ -739,6 +739,9 @@ namespace MWWorld
 
     std::string_view World::getCellName(const MWWorld::Cell& cell) const
     {
+        if (mRuntime && cell.isEsm4())
+            if (const auto name = mRuntime->mCellDisplayNameOverride(*this, cell.getEsm4()))
+                return *name;
         if (!cell.isExterior() || !cell.getDisplayName().empty())
             return cell.getDisplayName();
 

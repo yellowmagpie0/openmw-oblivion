@@ -24,7 +24,7 @@ except ImportError:
 
 
 MAGIC = b"OMW4STATE"
-CURRENT_VERSION = 138
+CURRENT_VERSION = 139
 SUPPORTED_VERSIONS = set(range(1, CURRENT_VERSION + 1))
 MAX_COLLECTION = 1_000_000
 MAX_STRING = 16 * 1024 * 1024
@@ -709,6 +709,12 @@ def _validate_basic_state(state: dict[str, Any]) -> None:
     hidden_quest_items = state.get("hide_player_quest_items", False)
     if type(hidden_quest_items) is not bool or (hidden_quest_items and state["schema_version"] < 138):
         raise RuntimeStateError("Invalid hidden quest items flag")
+    cell_names = state.get("cell_display_names", {})
+    if (not isinstance(cell_names, dict) or len(cell_names) > MAX_COLLECTION
+            or (cell_names and state["schema_version"] < 139)
+            or any(not _canonical_content_key(cell) or not isinstance(name, str)
+                   or "\0" in name or len(name.encode("utf-8")) > MAX_STRING for cell, name in cell_names.items())):
+        raise RuntimeStateError("Invalid cell display name overrides")
     public_cells = state.get("cell_public_flags", {})
     if (not isinstance(public_cells, dict) or len(public_cells) > MAX_COLLECTION
             or (public_cells and state["schema_version"] < 116)
@@ -4396,6 +4402,18 @@ def decode_payload(payload: bytes) -> dict[str, Any]:
             raise RuntimeStateError("Invalid hidden quest items flag")
         if hidden:
             result["hide_player_quest_items"] = True
+    if version >= 139:
+        names = {}
+        previous = None
+        for _ in range(reader.count()):
+            cell, name = reader.string(), reader.string()
+            order = _global_identity(cell)
+            if previous is not None and order <= previous:
+                raise RuntimeStateError("Noncanonical cell display name override order")
+            names[cell] = name
+            previous = order
+        if names:
+            result["cell_display_names"] = names
     _validate_basic_state(result)
     if reader.offset != len(payload):
         raise RuntimeStateError("TES4 runtime-state payload has trailing data")
@@ -5500,6 +5518,12 @@ def encode_payload(state: dict[str, Any]) -> bytes:
             writer.string(cell)
     if version >= 138:
         writer.pack("<B", state.get("hide_player_quest_items", False))
+    if version >= 139:
+        names = state.get("cell_display_names", {})
+        writer.pack("<I", len(names))
+        for cell in sorted(names, key=_global_identity):
+            writer.string(cell)
+            writer.string(names[cell])
     return writer.finish()
 
 

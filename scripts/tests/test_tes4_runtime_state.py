@@ -6094,6 +6094,23 @@ class ItemValueStateTests(unittest.TestCase):
         self.assertNotIn("item_values", state_io.decode_payload(state_io.encode_payload(state)))
 
 
+class CellDisplayNameTests(unittest.TestCase):
+    def test_display_names_round_trip_and_reject_legacy_or_invalid_names(self):
+        state = make_state()
+        cell = "content:oblivion.esm:000456"
+        names = {cell: "The Bought Room", "content:oblivion.esm:000234": ""}
+        state.update(schema_version=139, ai_rng_state=1, cell_display_names=names)
+        payload = state_io.encode_payload(state)
+        restored = state_io.decode_payload(payload)
+        self.assertEqual(restored["cell_display_names"], names)
+        self.assertEqual(state_io.encode_payload(restored), payload)
+        for invalid in ({cell: None}, {cell: "Bad\0name"}, {"dynamic:player:0000000000000001": "Name"}):
+            with self.subTest(invalid=invalid), self.assertRaises(state_io.RuntimeStateError):
+                state_io.encode_payload(dict(state, cell_display_names=invalid))
+        with self.assertRaises(state_io.RuntimeStateError):
+            state_io.encode_payload(dict(state, schema_version=138))
+
+
 class QuestBookStateTests(unittest.TestCase):
     def test_base_flags_round_trip_and_legacy_admission(self):
         state = make_state()

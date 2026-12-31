@@ -96,7 +96,7 @@ namespace ESM4
     // v128 retains interior resets until the next cell load.
     // v136 distinguishes collection of a prior bounty from a new incident.
     // v137 persists scripted changes to an item's base gold value.
-    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 138;
+    inline constexpr std::uint32_t CurrentRuntimeStateVersion = 139;
 
     // v106: one Player-owned forward chair lifecycle. Clip clocks are independent
     // of actor locomotion; cold loading never replays entry or marker selection.
@@ -1085,6 +1085,7 @@ namespace ESM4
         // Explicit changes to the public bit of a winning CELL record.
         std::map<ESM::FormKey, bool> mCellPublicFlags;
         std::map<ESM::FormKey, ESM::FormKey> mCellOwners;
+        std::map<ESM::FormKey, std::string> mCellDisplayNames;
         std::set<ESM::FormKey> mPendingInteriorResets;
         // Player abilities whose self-targeted script effects have no executable blocks.
         std::set<ESM::FormKey> mPlayerScriptedAbilities;

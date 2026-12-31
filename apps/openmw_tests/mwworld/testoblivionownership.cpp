@@ -65,6 +65,7 @@
 #include <components/esm4/loadclas.hpp>
 #include <components/esm4/loadrace.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
+#include <games/oblivion/state/saveversion.hpp>
 #include <components/esm3/loadclas.hpp>
 #include <components/esm3/loadrace.hpp>
 
@@ -165,6 +166,31 @@ TEST(OblivionOwnership, ConsoleChecksSelectedAndExplicitOwnersBeforeChangingTheP
     EXPECT_EQ(run("IsOwner", door), "IsOwner >> 0.00");
     EXPECT_EQ(run("SetOwnership 00000000", door), "");
     EXPECT_EQ(run("IsOwner", door), "IsOwner >> 1.00");
+}
+
+TEST(OblivionOwnership, ScriptRenamesTheCellDisplayWithoutChangingItsIdentity)
+{
+    TestingOpenMW::NativeWorldFixture fixture(true, false, false, {}, {}, ownershipRecords(), 4);
+    auto& world = fixture.mWorld;
+    setupPlayer(world);
+    auto& host = *MWWorld::scriptHost(world);
+    const ESM::FormKeyResolver resolver(world.getContentFiles());
+    auto& room = world.getWorldModel().getCell(ESM::RefId(*resolver.toFormId(key(0xb00))));
+    const auto identity = room.getCell()->getEsm4().mEditorId;
+
+    EXPECT_EQ(ObScript::asInteger(
+        host.call("SetCellFullName", {}, {ref(0xb00), std::string("Bought room")}, {}, {})), 0);
+    EXPECT_EQ(world.getCellName(&room), "Bought room");
+    EXPECT_EQ(room.getCell()->getEsm4().mEditorId, identity);
+    EXPECT_THROW(host.call("SetCellFullName", {}, {ref(0xb01), std::string("Invalid")}, {}, {}),
+        ObScript::RuntimeError);
+
+    auto state = MWWorld::Game::captureRuntimeState(world);
+    const auto restored = ESM4::RuntimeState::deserializeBinary(state.serializeBinary());
+    EXPECT_EQ(restored.mCellDisplayNames.at(key(0xb00)), "Bought room");
+    EXPECT_EQ(restored.canonicalJson(), state.canonicalJson());
+    state.mVersion = ESM4::SaveVersion::CellDisplayNames - 1;
+    EXPECT_THROW(state.serializeBinary(), std::runtime_error);
 }
 
 TEST(OblivionOwnership, ScriptOwnerUsesFactionOrNpcBaseAndSurvivesNativeEncodingWithShiftedContent)

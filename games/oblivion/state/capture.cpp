@@ -185,6 +185,7 @@ namespace MWWorld
             state.mHidePlayerQuestItems = activeSnapshot(*this)->mHidePlayerQuestItems;
             state.mCellPublicFlags = activeSnapshot(*this)->mCellPublicFlags;
             state.mCellOwners = activeSnapshot(*this)->mCellOwners;
+            state.mCellDisplayNames = activeSnapshot(*this)->mCellDisplayNames;
             state.mPendingInteriorResets = activeSnapshot(*this)->mPendingInteriorResets;
             state.mIgnoreFriendlyHits = activeSnapshot(*this)->mIgnoreFriendlyHits;
             state.mPlayer.mAwardedSkillBooks = activeSnapshot(*this)->mPlayer.mAwardedSkillBooks;

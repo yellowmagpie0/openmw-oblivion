@@ -43,6 +43,7 @@ namespace
         if (version >= 127) tail.insert(tail.end(), 4, 0); // Cell owner overrides.
         if (version >= 128) tail.insert(tail.end(), 4, 0); // Pending interior resets.
         if (version >= 138) tail.push_back(0); // Quest-item hiding.
+        if (version >= 139) tail.insert(tail.end(), 4, 0); // Cell display names.
         return tail;
     }
 
@@ -6703,7 +6704,8 @@ TEST(ESM4RuntimeState, PlayerFactionFlagsPreserveOffenseAndExplicitClears)
     EXPECT_EQ(restored.canonicalJson(), state.canonicalJson());
     const auto laterFields = (state.mVersion >= ESM4::SaveVersion::CellOwners ? 4 : 0)
         + (state.mVersion >= ESM4::SaveVersion::InteriorResets ? 4 : 0)
-        + (state.mVersion >= ESM4::SaveVersion::HiddenQuestItems ? 1 : 0);
+        + (state.mVersion >= ESM4::SaveVersion::HiddenQuestItems ? 1 : 0)
+        + (state.mVersion >= ESM4::SaveVersion::CellDisplayNames ? 4 : 0);
     encoded.at(encoded.size() - laterFields - 1) = 1; // Hidden belongs to the authored faction.
     EXPECT_THROW(ESM4::RuntimeState::deserializeBinary(encoded), std::runtime_error);
     state.mVersion = 122;

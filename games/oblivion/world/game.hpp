@@ -310,6 +310,8 @@ namespace MWWorld
         static void recordFactionTheft(World& gameWorld, const Ptr& source);
         static std::uint16_t getCellFlags(const World& gameWorld, const ESM4::Cell& cell);
         static bool setCellPublicFlag(World& gameWorld, const ESM::FormKey& cell, bool flag);
+        static std::optional<std::string_view> getCellDisplayNameOverride(const World& gameWorld, const ESM4::Cell& cell);
+        static bool setCellDisplayName(World& gameWorld, const ESM::FormKey& cell, std::string_view name);
         static ESM::FormId getCellOwner(const World& gameWorld, const ESM4::Cell& cell);
         static bool setCellOwner(World& gameWorld, const ESM::FormKey& cell, const ESM::FormKey& owner);
         static bool requestInteriorReset(World& gameWorld, const ESM::FormKey& cell);

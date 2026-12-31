@@ -2471,6 +2471,15 @@ namespace ESM4
         }
         if (mVersion >= SaveVersion::HiddenQuestItems)
             writer.integer<std::uint8_t>(mHidePlayerQuestItems);
+        if (mVersion >= SaveVersion::CellDisplayNames)
+        {
+            writer.integer<std::uint32_t>(static_cast<std::uint32_t>(mCellDisplayNames.size()));
+            for (const auto& [cell, name] : mCellDisplayNames)
+            {
+                writeKey(writer, cell);
+                writer.string(name);
+            }
+        }
         std::vector<std::uint8_t> result = writer.take();
         if (result.size() > sMaximumPayloadSize)
             throw std::runtime_error("TES4 runtime-state payload exceeds the size limit");
@@ -4272,6 +4281,18 @@ namespace ESM4
             if (hidden > 1)
                 throw std::runtime_error("Invalid hidden quest items flag");
             result.mHidePlayerQuestItems = hidden != 0;
+        }
+        if (result.mVersion >= SaveVersion::CellDisplayNames)
+        {
+            const auto count = reader.count();
+            for (std::uint32_t i = 0; i < count; ++i)
+            {
+                auto cell = readKey(reader);
+                auto name = reader.string();
+                if (i && !(result.mCellDisplayNames.rbegin()->first < cell))
+                    throw std::runtime_error("Noncanonical cell display name override order");
+                result.mCellDisplayNames.emplace_hint(result.mCellDisplayNames.end(), std::move(cell), std::move(name));
+            }
         }
         if (!reader.eof())
             throw std::runtime_error("TES4 runtime-state payload has trailing data");
@@ -6323,6 +6344,14 @@ namespace ESM4
         }
         if (mVersion >= SaveVersion::HiddenQuestItems && mHidePlayerQuestItems)
             stream << ",\"hide_player_quest_items\":true";
+        if (mVersion >= SaveVersion::CellDisplayNames && !mCellDisplayNames.empty())
+        {
+            stream << ",\"cell_display_names\":{";
+            for (auto it = mCellDisplayNames.begin(); it != mCellDisplayNames.end(); ++it)
+                stream << (it == mCellDisplayNames.begin() ? "\"" : ",\"")
+                       << escapeJson(it->first.serialize()) << "\":\"" << escapeJson(it->second) << '"';
+            stream << '}';
+        }
         stream << "}";
         return stream.str();
     }

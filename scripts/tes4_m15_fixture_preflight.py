@@ -156,6 +156,7 @@ def creature_gamepad_setup_only(manifest):
 def is_current_fixture_schema(target, current, minimum):
     """Admit reviewed current schemas without duplicating version lists.
 
+    Version 139 preserves optional cell display names.
     Version 138 preserves the optional player quest-item visibility flag.
     Older fixtures start with quest items visible.
     Version 137 adds an empty map of base item values for these fixtures.
@@ -233,7 +234,7 @@ def is_current_fixture_schema(target, current, minimum):
     Each fixture retains its own minimum schema and complete state assertions.
     """
     return (type(target) is int and type(current) is int and type(minimum) is int
-            and target == current and minimum <= target <= 138)
+            and target == current and minimum <= target <= 139)
 
 
 def creature_passive_course_state(state, actor, abilities, *, stage):
