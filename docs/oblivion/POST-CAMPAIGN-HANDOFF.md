@@ -549,3 +549,24 @@ Prince's resisting branch and other guild alternatives remain open.
 Next is D4. Cast the earned Manipulate Weather power outdoors from
 `ShiveringIslesPrinceOfMadness504`, then check the weather, buff and
 state across reload and realm departure.
+
+**D4 suspended at the weekly limit.** The earned greater power was
+selectable outdoors in the Isles, but the old runtime recorded no
+cast, timed script, weather change, buff or daily use. Save
+`d016/IslesWeatherOutsideBefore` (`481b1467f5c1`) is the exact replay
+point. Keep `d016/IslesWeatherOutsideAfterNoEffect` (`5ecefe822b64`)
+and `d016/isles-weather-baseline.jsonl` in the evidence root. The
+installed spell defines a 15-second self script. The isolated original
+executable stopped at Steam startup error P:0000065432.
+
+The uncommitted candidate admits standalone timed self greater powers
+through the native cast and daily-use paths, with a focused test for
+timed effect restore and an excessive duration rejection. The runtime
+build was stopped when weekly usage reached 2% remaining at
+19:55:07 UTC on December 31. Neither the candidate nor the test has
+completed verification. The recovery patch is
+`isles-weather-review.patch` and the build log is
+`isles-weather-runtime-01.log` in the evidence root. Resume the build,
+run the focused test, and replay the same exterior save. Verify the
+original weather change, buff, expiration and cold daily-use state
+before starting D5.
