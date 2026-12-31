@@ -902,8 +902,29 @@ the original gem script to stage 35. The journal identified
 a Dunmer soul. `MoraFirstSoulCapturedDiagnostic`
 37f524b42e48 has exactly one race flag and keeps the spell
 and gem. See `b341-first-soul.review` and the timed events in
-`b341/process.log`. Nine more distinct souls and the
-Oghma paths remain open.
+`b341/process.log`.
+
+### Mora's first three souls and cold timer
+
+The same normal-difficulty character captured Bruscius
+Longus 05d50d and Rijirr 01c13f at the shrine using the
+original spell and ordinary melee. Stages 33 and 34
+were recorded after stage 35. The current stage remained
+35 and the three race flags were distinct. Keep
+`b341/MoraImperialCapturedDiagnostic` d35f854960f4
+and `MoraThreeSoulsDiagnostic` 0e6b056fefc6.
+An ordinary one-hour wait restored Health to 181 in
+`MoraThreeSoulsRested` c46cf95fca04.
+
+Fresh b342 loaded `b341/MoraKhajiitDefeatedDiagnostic`
+after the Khajiit died while the timed script was still
+active. Keep `b342/MoraKhajiitEffectCold` 154fa0299fa2.
+The restored timer dispatched the original finish callback
+and counted the Khajiit at 34 in `MoraThreeSoulsCold`
+e67d37c63359. The two runs agreed on all three race flags
+and retained the gem and spell. See
+`b341-b342-mora-three-souls.review`. Seven other races,
+the shrine return and the Oghma paths remain open.
 
 ### B review
 
