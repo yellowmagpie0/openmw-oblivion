@@ -7558,9 +7558,22 @@ namespace MWMechanics
         const ESM::FormKey horseKey = live.mState.mMount;
         const MWWorld::Ptr horse = ptrFor(horseKey);
         const auto horseFound = mActors.find(horseKey);
-        const ESM::FormKey horseCell = horseFound != mActors.end() ? horseFound->second.mState.mCell
-                                                                     : cellKey(horse);
-        if (!horseCell.isNull() && horseCell != live.mState.mCell)
+        const bool realized = highProcess && !horse.isEmpty() && rider.isInCell() && horse.isInCell();
+        const bool playerMounted = realized && rider == mWorld.getPlayerPtr();
+        const ESM::FormKey horseCell = playerMounted || horseFound == mActors.end()
+            ? cellKey(horse)
+            : horseFound->second.mState.mCell;
+        // The physics step can advance the horse into the next exterior cell
+        // before the player has moved. Only carry the nearby player across
+        // that continuous boundary. Doors and abstract NPC travel still
+        // detach the rider.
+        constexpr float saddleTransitionRange = 256.f;
+        const bool followHorseCell = playerMounted && rider.getCell()->isExterior() && horse.getCell()->isExterior()
+            && rider.getCell() != horse.getCell()
+            && sameCoordinateSpace(mWorld.getStore(), live.mState.mCell, horseCell)
+            && distanceSquared(rider.getRefData().getPosition().asVec3(), horse.getRefData().getPosition().asVec3())
+                < saddleTransitionRange * saddleTransitionRange;
+        if (!horseCell.isNull() && horseCell != live.mState.mCell && !followHorseCell)
         {
             // A mounted actor cannot cross a door independently.  The door
             // coordinator will reselect a normal follow/travel route after a
@@ -7590,12 +7603,16 @@ namespace MWMechanics
                 saddleHeight = std::max(saddleHeight, reference->mBase->mBoundRadius * 0.35f);
         const osg::Vec3f attachedPosition = horsePosition + osg::Vec3f(0.f, 0.f, saddleHeight);
 
-        if (highProcess && !horse.isEmpty() && rider.isInCell() && horse.isInCell())
+        MWWorld::Ptr attachedRider = rider;
+        if (realized)
         {
-            if (distanceSquared(rider.getRefData().getPosition().asVec3(), attachedPosition) > 1.f)
+            if (followHorseCell || distanceSquared(rider.getRefData().getPosition().asVec3(), attachedPosition) > 1.f)
                 try
                 {
-                    mWorld.moveObject(rider, rider.getCell(), attachedPosition, true, false);
+                    attachedRider = mWorld.moveObject(
+                        rider, followHorseCell ? horse.getCell() : rider.getCell(), attachedPosition, true, false);
+                    if (followHorseCell)
+                        synchronizeIdentity(live, attachedRider);
                 }
                 catch (const std::exception& error)
                 {
@@ -7604,7 +7621,7 @@ namespace MWMechanics
                     dismountHorse(rider);
                     return true;
                 }
-            live.mState.mLastValidPosition = rider.getRefData().getPosition();
+            live.mState.mLastValidPosition = attachedRider.getRefData().getPosition();
             live.mState.mLastValidCell = live.mState.mCell;
             live.mAbstractPositionDirty = false;
         }
@@ -7617,7 +7634,7 @@ namespace MWMechanics
             live.mState.mLastValidCell = live.mState.mCell;
             live.mAbstractPositionDirty = true;
         }
-        stopMovement(rider);
+        stopMovement(attachedRider);
         return true;
     }
 
@@ -10275,8 +10292,7 @@ namespace MWMechanics
         if (found == mActors.end() || found->second.mState.mMount.isNull()
             || player.getClass().getCreatureStats(player).isDead())
             return false;
-        // Synchronize the cell before attachment so crossing a boundary
-        // dismounts instead of applying the old horse's coordinates there.
+        // Check the current player cell before following any horse movement.
         synchronizeIdentity(found->second, player);
         return updateMountedAttachment(player, found->second, true);
     }

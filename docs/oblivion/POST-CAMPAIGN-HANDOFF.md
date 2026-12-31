@@ -210,6 +210,11 @@ passed after a purchased pelt, level-15 refusal and level-17
 decline. Keep `b296/HircineRequest` at stage 20 before
 the hunt. The shrine arrival and level 17 used the console
 after both overland attempts encountered the guardian.
+[The Harcane approach](DAEDRIC-SHRINES.md#mounting-and-the-exterior-boundary)
+reached and mounted the unicorn on foot with the weapon
+sheathed. Exterior cell crossing and fresh load retain
+the mounted state after the attachment fix. Keep
+`b306/HircineMountedBoundaryFallback` for the pursuit.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

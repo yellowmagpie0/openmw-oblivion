@@ -1661,6 +1661,38 @@ Harcane Grove's separate map marker remained undiscovered.
 The earned level threshold, overland arrival, unicorn
 hunt, pre-quest horn branch and reward remain open.
 
+### Mounting and the exterior boundary
+
+From `b296/HircineHuntTrail18`, walked through Harcane Grove
+with the Ebony Blade sheathed and passed between the three
+guardians. `b300/UnicornArc9` a120c1f17ce4 has 181 Health
+and the unicorn (01ec59) in reach. Ordinary activation
+mounted it. `b300/HircineUnicornMounted` d67ce9af195d
+records the reciprocal mount relation. The Minotaur
+00a3bd reached the rider during the stop and defeated
+the player after dismount.
+
+The immediate ride east on runtime a80a20e8bcd2 crossed
+x49152. The engine detached the player when the horse
+entered the next exterior cell. The final save
+`b302/HircineUnicornRiddenEast` 4b8de97e808a records the
+unicorn as last ridden and the player on foot. Two later
+attempts to fight the pursuing guardian ended in defeat.
+The shorter attack inputs committed two misses.
+
+The mount attachment now carries a nearby player across
+a continuous exterior cell boundary in the same world.
+All 65 `OblivionAiTest` cases passed in
+`mounted-exterior-boundary-01/verification.json`.
+On runtime f9a3124fc40a, the same approach retained the
+mount beyond x49152. `b306/HircineMountedBoundaryFallback`
+e616576270e2 records both references in cell 00650e, the
+same horizontal position and a 48-unit saddle offset.
+The fresh load in `b308` matched that mounted state.
+See `b306-unicorn-boundary.review` and
+`b308-unicorn-mount-load.review`. The guardian is still
+active. The horn and reward remain open.
+
 ## Peryite
 
 ### Frozen worshippers and plane entry
