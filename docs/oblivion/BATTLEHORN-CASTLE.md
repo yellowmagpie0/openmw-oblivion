@@ -100,3 +100,23 @@ C2 siege, ownership and Great Hall entry passed.
 Next C2 is one furnishing purchase from Nilphas in
 the Merchants Inn and a cold verification of the
 receipt and the installed furnishing.
+
+## Furnishing quote
+
+From c091/BattlehornGreatHallCold, left the hall with
+Space and fast travelled to the Imperial City Market
+District using the world map. Walked to the Merchants
+Inn. The campaign driver's within-reach activation
+opened 02c3dc after the ordinary focus was interrupted
+by a passerby. BattlehornMerchantInn 3fa97b0536c1 is
+inside at 1682 earned gold, before talking to Nilphas.
+
+A normal greeting with Nilphas 00b094 ran INFO
+01391c and gave the Battlehorn Castle Upgrades List
+0147d7. Opened barter and viewed furnishings. Each
+of the six visible receipts, including the bedroom,
+was quoted at 2344 gold. The bedroom requires
+662 more gold at that quote. See
+`c091/battlehornNilphasGreeting.png` and
+`c091/battlehornFurnishingBooks.png`. The purchase
+and furnishing persistence are the next checkpoint.

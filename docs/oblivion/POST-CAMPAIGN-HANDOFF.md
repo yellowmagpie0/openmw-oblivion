@@ -318,8 +318,9 @@ passed after e580df2192. `c089/BattlehornGateCold25`
 retains the NPC activation and open gate.
 [C2 ownership](BATTLEHORN-CASTLE.md#castle-ownership) passed.
 `c091/BattlehornGreatHallCold` retains stage 90, four kills,
-the will and faction rank. Next C2 is the first furnishing
-purchase from Nilphas Omellian in the Imperial City.
+the will and faction rank. [C2 furnishing quote](BATTLEHORN-CASTLE.md#furnishing-quote)
+from `c091/BattlehornMerchantInn` shows the stock and the
+662-gold gap. Next C2 is the first purchase and cold check.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
