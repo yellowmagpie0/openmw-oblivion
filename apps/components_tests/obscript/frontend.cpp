@@ -620,6 +620,40 @@ end
         EXPECT_EQ(host.mCalls, (std::vector<std::string>{"moveto", "evp", "getsecondspassed"}));
     }
 
+    TEST(ObScriptVm, speechFormOperandsResolveRecordsWithCollidingNumericLocals)
+    {
+        const auto compiled = ObScript::CompilationCache{}.compile(makeUnit(13,
+            "short Salutation\nlong SpeakerVoice\nref Choice\nbegin gamemode\n"
+            "set Salutation to 1\nset SpeakerVoice to 2\nset Choice to OtherTopic\n"
+            "Marker.Say Salutation 1 SpeakerVoice 1\n"
+            "Marker.SayTo Player Choice 1 SpeakerVoice 1\nend\n"));
+        ASSERT_TRUE(compiled.mProgram);
+        auto locals = ObScript::VirtualMachine::makeLocals(*compiled.mProgram);
+        TestRuntimeHost host;
+        const ObScript::ReferenceValue topic{ESM::FormKey::content("memory.esm", 21), "salutation"};
+        const ObScript::ReferenceValue voice{ESM::FormKey::content("memory.esm", 22), "speakervoice"};
+        const ObScript::ReferenceValue choice{ESM::FormKey::content("memory.esm", 23), "othertopic"};
+        const ObScript::ReferenceValue player{ESM::FormKey::dynamic("player", 1), "player"};
+        host.mExternal["salutation"] = topic;
+        host.mExternal["speakervoice"] = voice;
+        host.mExternal["othertopic"] = choice;
+        host.mExternal["player"] = player;
+        ObScript::RuntimeContext context;
+        context.mUnit = compiled.mProgram->mUnit;
+        context.mEvent = "gamemode";
+        const auto result = ObScript::VirtualMachine{}.execute(
+            *compiled.mProgram, compiled.mProgram->mEntryPoints.front(), locals, host, context);
+        ASSERT_TRUE(result.mCompleted);
+        EXPECT_TRUE(result.mDiagnostics.empty());
+        EXPECT_EQ(host.mCalls, (std::vector<std::string>{"say", "sayto"}));
+        ASSERT_EQ(host.mArguments.size(), 2u);
+        EXPECT_EQ(host.mArguments[0], (std::vector<ObScript::Value>{topic, std::int64_t(1), voice, std::int64_t(1)}));
+        EXPECT_EQ(host.mArguments[1],
+            (std::vector<ObScript::Value>{player, choice, std::int64_t(1), voice, std::int64_t(1)}));
+        EXPECT_EQ(locals[0], ObScript::Value(std::int64_t(1)));
+        EXPECT_EQ(locals[1], ObScript::Value(std::int64_t(2)));
+    }
+
     TEST(ObScriptVm, actorValueParametersDoNotResolveCollidingRecords)
     {
         const std::vector<std::string> commands{"GetAV", "GetActorValue", "GetBaseAV", "GetBaseActorValue",

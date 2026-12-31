@@ -285,6 +285,8 @@ namespace ObScript
                 for (std::size_t i = 1; i <= argumentCount; ++i)
                 {
                     const auto& argument = value.mChildren[i];
+                    const bool speechForm = (command == "say" && (i == 1 || i == 3))
+                        || (command == "sayto" && (i == 2 || i == 4));
                     if (i == 1 && (usesAxis || actorValueCommand(command)) && argument.mKind == ExpressionKind::Name)
                     {
                         // Axis and ActorValue operands are tokens in the original
@@ -292,6 +294,21 @@ namespace ObScript
                         Instruction literal = instruction(OpCode::PushString, ValueType::String, argument.mLocation);
                         literal.mText = lowerCase(argument.mValue);
                         entry.mCode.push_back(std::move(literal));
+                    }
+                    else if (speechForm && argument.mKind == ExpressionKind::Name)
+                    {
+                        // Topic and voice operands are forms. A numeric
+                        // script local can share their editor ID.
+                        const auto local = findLocal(argument.mValue, program);
+                        if (local && valueType(program.mLocals[*local].mType) == ValueType::Reference)
+                            compileExpression(argument, entry, program, role);
+                        else
+                        {
+                            Instruction reference
+                                = instruction(OpCode::LoadReference, ValueType::Reference, argument.mLocation);
+                            reference.mText = lowerCase(argument.mValue);
+                            entry.mCode.push_back(std::move(reference));
+                        }
                     }
                     else if (i == 1 && command == "getisid" && argument.mKind == ExpressionKind::Name
                         && !findLocal(argument.mValue, program))

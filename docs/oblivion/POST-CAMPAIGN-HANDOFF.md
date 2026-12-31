@@ -215,6 +215,12 @@ reached and mounted the unicorn on foot with the weapon
 sheathed. Exterior cell crossing and fresh load retain
 the mounted state after the attachment fix. Keep
 `b306/HircineMountedBoundaryFallback` for the pursuit.
+[Boethia](DAEDRIC-SHRINES.md#cage-and-right-gate) passed
+the purchased offering, diagnostic level gate, portal,
+cage opening and first challenge. Keep
+`b307/BoethiaTournamentEntrance` for the original greeting
+and `b310/BoethiaRightPath7` before the first challenge.
+The first victory and remaining rounds are open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

@@ -1629,6 +1629,57 @@ ordinary combat wearing the same raiment and restored
 Health to 171. The intentionally lethal restoration and
 Melus's own death at 110 remain open.
 
+## Boethia
+
+### Offering and tournament entry
+
+Ogier Georick sold one Daedra Heart (01ec8f) for 40 gold.
+`b303/BoethiaDaedraHeart` ddb78408753d has 135 gold and
+the heart. On the fresh `b307` branch, moved to the
+installed shrine marker for a diagnostic approach and
+walked up to statue 01ec8a. The level-15 refusal saved
+in `BoethiaLevel15Refused` 4f3ee40a237a. After setting
+level 20, declined the offering and kept the heart in
+`BoethiaOfferingDeclined` bf4b1ad531a9. Accepting played
+four lines, consumed the heart and enabled portal
+09f98f at stage 20 in `BoethiaTournamentRequest` d436566ab6bf.
+
+Declined transport in `BoethiaPortalDeclined` f15580aa1f80
+and confirmed the player stayed outside. Accepted on the
+next activation. The original script moved the player to
+the Brood Cage. `BoethiaTournamentEntrance` efbc6ec3d286
+has nine active opponents, the Imperial excluded for the
+Imperial player and the Khajiit assigned first.
+
+### Cage and right gate
+
+Ordinary use opened the cage on runtime f9a3124fc40a and
+the player walked out. The greeting resolved to a null
+topic. The original script declares a numeric local named
+`Salutation` and uses the same name for dialogue topic
+09f983. The compiler now resolves named topic and voice
+operands as forms while preserving reference locals.
+The focused suites passed 35 ObScript cases and 67
+dialogue and console cases. Evidence is in
+`boethia-speech-components-01/verification.json` and
+`boethia-speech-runtime-01/verification.json`.
+
+Fresh `b310` on runtime dc278f836321 replayed the cage
+from the entrance save. It played the original greeting
+09f99e and retained the stage and opponent roster at
+`BoethiaFirstLandingCold` efbafc12f678. The right-hand
+route triggered 09ac9d, opened the first gate and enabled
+its linked path points. The script announced the Khajiit
+challenge and gave 025643 the approach package.
+`b310/BoethiaFirstGateTrigger` 6e0442fbe1f6 preserves this
+state. The Khajiit won the first attempt against the
+silver dagger. Keep `b310/BoethiaRightPath7` before the
+trigger. See `b303-b307-b310-boethia-entry.review` and the
+`b310/process.log`.
+
+The earned level threshold, overland shrine approach,
+all nine victories and Goldbrand remain open.
+
 ## Hircine
 
 ### Bear pelt and shrine request
