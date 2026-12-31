@@ -41,9 +41,9 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Eight of 15 primary rewards reached, four on earned
-branches and four on level-override diagnostic branches
-(Sanguine, Nocturnal, Malacath and Mephala). Azura and [Namira](DAEDRIC-SHRINES.md#namira),
+Nine of 15 primary rewards reached, four on earned
+branches and five on level-override diagnostic branches
+(Sanguine, Nocturnal, Malacath, Mephala and Molag Bal). Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
@@ -200,9 +200,13 @@ load-door approach fix passed 65 engine cases. The
 `b284` replay crossed the door from his unloaded house
 and reached the grave on foot. [The unarmed challenge](DAEDRIC-SHRINES.md#grave-challenge-and-refusal-without-the-mace)
 restored the player and passed 105, including a fresh
-load in `b287/MolagMaceRefusedCold`. Keep
-`b284/MolagGraveMeeting` before dropping the mace. The
-primary reward and Melus's death branch remain open.
+load in `b287/MolagMaceRefusedCold`. [The Mace of Molag Bal](DAEDRIC-SHRINES.md#cursed-mace-pickup-and-the-artifact)
+passed through native pickup, named OnEquip, restoration,
+reward and cold stage 100 in `b292/MolagMaceRewardCold`.
+`b293/MolagFortifiedRestored` passed the armed stage 60
+with the original armor after the death-admission fix.
+Keep `b284/MolagGraveMeeting` before dropping the mace.
+The lethal restoration and Melus's death branch remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

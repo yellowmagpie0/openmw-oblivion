@@ -4,9 +4,16 @@
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
 #include <apps/openmw/mwclass/book.hpp>
+#include <apps/openmw/mwclass/npc.hpp>
+#include <apps/openmw/mwbase/environment.hpp>
 #include <apps/openmw/mwworld/inventorystore.hpp>
 #include <apps/openmw/mwworld/manualref.hpp>
+#include <apps/openmw/mwworld/player.hpp>
+#include <apps/openmw/mwworld/worldmodel.hpp>
 #include <components/esm3/loadbook.hpp>
+#include <components/esm3/loadnpc.hpp>
+#include <components/esm3/npcstate.hpp>
+#include <components/esm3/readerscache.hpp>
 #include "games/oblivion/mechanics/oblivioncombatmagic.hpp"
 #include <games/oblivion/ui/effecttext.hpp>
 #include <games/oblivion/ui/activeeffects.hpp>
@@ -20,6 +27,8 @@
 #include <games/oblivion/world/oblivionlevelled.hpp>
 #include <games/oblivion/world/altarcasting.hpp>
 #include <games/oblivion/world/oblivioncombatdata.hpp>
+#include <games/oblivion/world/classprojection.hpp>
+#include <games/oblivion/world/oblivionactorstats.hpp>
 #include "games/oblivion/classes/oblivionmiscconsumables.hpp"
 
 #include <components/esm4/actorvalueids.hpp>
@@ -1377,6 +1386,73 @@ TEST(OblivionCombatMagicStore, EquippedCrusaderRelicsContributeActorValuesAcross
     EXPECT_EQ(reloaded.getPlayerIntegerValue(53), 0);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(43), 0);
     EXPECT_EQ(reloaded.getPlayerIntegerValue(25), restorationBefore);
+}
+
+TEST(OblivionCombatMagicStore, FortifiedApparelHealthCountsBeforeAdmittingDeath)
+{
+    Fixture fixture;
+    const auto fortify = ESM::fourCC("FOHE");
+    const auto armor = record(ESM4::REC_ARMO, 0xecd, sub(ESM::fourCC("ENAM"), bytes(0xdf5u)));
+    const auto enchantment = record(ESM4::REC_ENCH, 0xdf5,
+        sub(ESM::fourCC("ENIT"), bytes(3u) + bytes(0u) + bytes(0u) + bytes(0u))
+            + sub(ESM::fourCC("EFID"), bytes(fortify))
+            + sub(ESM::fourCC("EFIT"),
+                bytes(fortify) + bytes(10u) + bytes(0u) + bytes(0u) + bytes(0u) + bytes(8u)));
+    fixture.load("oblivion.esm", {}, { armor, enchantment });
+    for (int i = 0; i < ESM4::AV::AttributeCount; ++i)
+    {
+        ESM::Attribute attribute{};
+        attribute.mId = *ESM::Attribute::indexToRefId(i).getIf<ESM::StringRefId>();
+        fixture.mStore.getWritable<ESM::Attribute>().insertStatic(attribute);
+    }
+    for (const auto& id : MWWorld::oblivionSkillIds())
+    {
+        ESM::Skill skill{};
+        skill.mId = *id.getIf<ESM::StringRefId>();
+        fixture.mStore.getWritable<ESM::Skill>().insertStatic(skill);
+    }
+    MWBase::Environment environment;
+    environment.setESMStore(fixture.mStore);
+    ESM::ReadersCache readers;
+    MWWorld::WorldModel model(fixture.mStore, readers);
+    environment.setWorldModel(model);
+    MWClass::Npc::registerSelf();
+    ESM::NPC base{};
+    base.blank();
+    base.mId = ESM::RefId::stringRefId("Player");
+    MWWorld::Player player(fixture.mStore.insertStatic(base));
+    ESM::NpcState initial{};
+    initial.blank();
+    player.getPlayer().getClass().readAdditionalState(player.getPlayer(), initial);
+
+    const auto health = ESM4::AV::Health;
+    const ESM4::PlayerDynamicBaseSettings settings{ 2, 1.5f, 5 };
+    ESM4::RuntimeActorValues values;
+    values.mActor = ESM::FormKey::dynamic("player", 1);
+    values.mBase = ESM::FormKey::dynamic("player-base", 1);
+    values.mOwner = ESM4::ActorValueOwner::Player;
+    values.mPlayerFormValues = {{ 0, 0, 0, 0 }};
+    values.mValues[ESM4::AV::Endurance].mBase = 50;
+    MWMechanics::OblivionCombatService combat;
+    combat.publishPlayerValues(player, values, settings);
+    combat.publishPlayerLife(player, { values.mActor, values.mBase, ESM4::ActorLifePhase::Alive, 0, {} });
+    ESM4::RuntimeInventoryItem equipped;
+    equipped.mBase = ESM::FormKey::content("oblivion.esm", 0xecd);
+    equipped.mCount = 1;
+    equipped.mEquippedSlots = ESM4::Armor::TES4_Hands;
+    combat.setPlayerApparelModifiers({ &equipped, 1 }, fixture.mStore);
+    ASSERT_EQ(combat.getPlayerValue(health), 110.f);
+    const auto hurt = [&](int amount) {
+        combat.executePlayerValueCommand(player, health, ESM4::ActorValueCommand::Mod,
+            ESM4::ActorValueCommandSource::Script, -amount, {}, settings, false, { 10, .1f });
+    };
+    hurt(104);
+    EXPECT_EQ(combat.getPlayerValue(health), 6.f);
+    EXPECT_EQ(combat.findActorLife(values.mActor)->mPhase, ESM4::ActorLifePhase::Alive);
+    EXPECT_FALSE(combat.takeNextDeathEvent());
+    hurt(7);
+    EXPECT_EQ(combat.findActorLife(values.mActor)->mPhase, ESM4::ActorLifePhase::Dead);
+    EXPECT_TRUE(combat.takeNextDeathEvent());
 }
 
 TEST(OblivionCombatMagicStore, FlashBoltScrollRequiresCompleteWinningNativeItemAndEffect)

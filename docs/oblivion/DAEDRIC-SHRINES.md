@@ -1571,8 +1571,7 @@ produced no native loose reference in this build. A dagger
 hit ran the named OnHit, the grave challenge INFO 026aae,
 and ordinary combat. Melus fought barehanded.
 
-The original quest lowered no difficulty settings. After
-Melus reduced Health below 20, the quest stopped combat,
+After Melus reduced Health below 20 in normal combat, the quest stopped combat,
 restored Health to 171 and returned the player to 026fc4.
 Keep `b284/MolagRestoredWithoutMace` 8d28680637b2 at 60.
 Normal shrine activation and the refusal line 03780c
@@ -1581,9 +1580,54 @@ from six to seven on this branch. `b284/MolagMaceRefused`
 b63ce5b3d526 and fresh `b287/MolagMaceRefusedCold`
 8b85526138b1 agree, with Melus alive and player movement
 working. Six selected observations matched disk to live
-in `b284-b287-molag-refusal-02.review`. The primary mace
-outcome, Melus's death branch and lethal restoration
-remain separate checks.
+in `b284-b287-molag-refusal-02.review`.
+
+### Cursed Mace pickup and the artifact
+
+Equipped-only stateless scripts can now follow their
+items between inventory and world. An unarmed combatant
+can pick up a reachable unowned dropped melee weapon in
+the same cell. The native pickup transaction transfers
+the script instance, and the combat equip dispatches its
+named OnEquip after publishing the equipment change.
+Both focused runs passed 27 engine cases. See
+`reachable-combat-weapon-02/verification.json`.
+
+In `b288/MolagNativeGroundMace` 8b6300de462f, the
+ordinary inventory drop and the cold load preserved the
+native Cursed Mace and its script owner. Melus picked up
+the same reference after the ordinary grave challenge.
+The equipped item fired the authored 0b1679 OnEquip
+with Melus as its container. The unfortified replay
+restored 171 Health and reached stage 60 with Melus
+alive, combat stopped and the Cursed Mace still equipped
+in `b290/MolagRestoredWithMace` 1c35c4268f30.
+
+At the shrine, both return lines played and stage 100
+awarded one Mace of Molag Bal. Fame increased from 53
+to 54 and the artifact and Mora counts from six to seven.
+Fresh reload and repeat activation retained one mace.
+Keep `b290/MolagMaceReward` 716a08856857 and
+`b292/MolagMaceRewardCold` a1ca1d347fbe. Five selected
+disk-to-live observations passed in
+`b288-b292-molag-success-02.review`.
+The level and pelt diagnostics used for the offering
+remain part of this branch's provenance.
+
+### Survival with enchanted apparel
+
+The first armed course admitted player death while the
+raiment's Fortify Health kept displayed Health above
+zero. ResetHealth and the shrine move ran, but the
+pending death event opened the load menu before stage 60.
+Death admission now includes the same equipped Fortify
+Health used by GetAV and the HUD. The 18 focused tests in
+`fortified-apparel-survival-04/verification.json` cover
+positive fortified Health and a subsequent lethal hit.
+`b293/MolagFortifiedRestored` reached stage 60 through
+ordinary combat wearing the same raiment and restored
+Health to 171. The intentionally lethal restoration and
+Melus's own death at 110 remain open.
 
 ## Peryite
 

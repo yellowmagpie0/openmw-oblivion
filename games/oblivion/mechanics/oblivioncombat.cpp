@@ -2701,7 +2701,8 @@ namespace MWMechanics
         const bool player = values.mOwner == ESM4::ActorValueOwner::Player;
         const auto* base = findActorBase(values.mBase);
         const float current = player
-            ? ESM4::composeActorValue(values.mValues[ESM4::AV::Health], values.mOwner, values.mProcess)
+            ? ESM4::composeActorValue(playerValueWithApparel(values, ESM4::AV::Health, mPlayerApparelModifiers),
+                values.mOwner, values.mProcess)
             : nonPlayerFloat(values, ESM4::AV::Health, base);
         auto life = found->second;
         if (life.mPhase == ESM4::ActorLifePhase::Alive && current < 1.f)
