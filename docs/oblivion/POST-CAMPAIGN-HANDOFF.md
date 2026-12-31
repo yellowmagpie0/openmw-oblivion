@@ -117,9 +117,13 @@ and now needs eight major advances to level eight.
 accepted the Troll Fat and played all five non-Orc lines.
 [Both pens and Volendrung](DAEDRIC-SHRINES.md#bleak-mine-rescue-and-volendrung)
 passed. All six alive at 50, stage 100 and the reward
-persisted in `b262/VolendrungCold`. Keep
-`b261/DradsEstateDoor` for dialogue alternatives and
-`b261/FirstOgrePen` for the failure branch.
+persisted in `b262/VolendrungCold`.
+[Lady Drad's lead](DAEDRIC-SHRINES.md#lady-drads-lead)
+passed at 34 and retained the mine's level-10 lock after
+fresh and in-game loads. Keep `b264/DradRefused` at 31,
+`b264/LadyDradLead` at 34 and `b261/FirstOgrePen` for
+the open failure branch. An attack after 50 ended in
+the player's death. Orc and earned eligibility remain open.
 [Nocturnal](DAEDRIC-SHRINES.md#overheard-clue-and-cave-entry)
 diagnostic passed the eavesdrop and entered Tidewater Cave.
 Keep `b246/HeardTidewater` and `b246/TidewaterCave`.

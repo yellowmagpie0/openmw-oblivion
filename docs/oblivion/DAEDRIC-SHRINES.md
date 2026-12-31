@@ -1241,8 +1241,33 @@ Five b261 saves and the b262 save matched disk to live.
 See `b261-rescue.txt`, `b261-rescue.review`,
 `malacath-reward-chain.txt` and `b262-volendrung.review`.
 
-The Orc speech, earned level boundary, Drad's other
-dialogue and the stage 200 failure remain open.
+### Lady Drad's lead
+
+On the separate `b264` branch from `b261/DradsEstateDoor`,
+“No creature should be a slave” ended the Lord's
+conversation at 31. Lady Drad refused at disposition 51.
+With her alone upstairs, Voice of the Emperor applied
+30 points of Charm to her and exposed response 026b66.
+The response advanced the quest to 34 and locked the
+mine's exterior door 01752c at level 10.
+
+`b264/DradRefused` 81433e6e6816 and `RefusalReloaded`
+a6cd1b435a77 both retain 31 and the unlocked door.
+`b264/LadyDradLead` 78add0e3520a and the fresh
+`b265/LadyLeadCold` ed7e87c58a7f and in-game
+`LadyLeadReloaded` 23c35d8f3790 retain 34 and the
+level-10 lock. A stale observer talk request had replayed
+after the first in-game load. With acknowledged requests
+cleared, the native load left the player in control and
+the earlier save unchanged. Runtime 2bf1a638231c.
+See `malacath-alternate-chain.txt` and
+`b265-alternate.review`.
+
+On `b263/RescueBeforeLossBranch`, Bendu attacked a rescued
+ogre with Flare after stage 50. The ogre killed Bendu
+before any ogre died. See `b263-loss-attempt.txt`.
+Stage 200, Orc speech and the earned level boundary
+remain open.
 
 ## Mephala
 
