@@ -41,9 +41,9 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Six of 15 primary rewards reached, four on earned
-branches and two on level-override diagnostic branches
-(Sanguine and Nocturnal). Azura and [Namira](DAEDRIC-SHRINES.md#namira),
+Seven of 15 primary rewards reached, four on earned
+branches and three on level-override diagnostic branches
+(Sanguine, Nocturnal and Malacath). Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
@@ -77,8 +77,9 @@ passed. Keep `b232/Return` before the exchange and
 Four of 14, MQ08 100, no invitation through sleep and
 fresh load. Both failure branches left the count at one.
 [B review](DAEDRIC-SHRINES.md#b-review) and regression
-gates recorded. Ten higher-level shrines and positive
-Mora path open. Resume B5 at Sanguine. The new
+gates recorded. Six counted successes on the current
+Malacath branch. Positive Mora eligibility remains open.
+The
 [earned level-six save](DAEDRIC-SHRINES.md#earned-level-six)
 `b235/Six` went through four Armorer lessons. The
 [weekly berserker](DAEDRIC-SHRINES.md#level-six-weekly-fight)
@@ -114,9 +115,11 @@ six tools. Separate `b254/Armorer36` read a public guild book
 and now needs eight major advances to level eight.
 [Malacath's diagnostic branch](DAEDRIC-SHRINES.md#troll-fat-and-drads-lead)
 accepted the Troll Fat and played all five non-Orc lines.
-Drad's dialogue and the mine key are verified. Keep
-`b261/MalacathRequest`, `b261/DradsEstateDoor` and
-`b261/BleakKey`. Next open both pens and check the rescue.
+[Both pens and Volendrung](DAEDRIC-SHRINES.md#bleak-mine-rescue-and-volendrung)
+passed. All six alive at 50, stage 100 and the reward
+persisted in `b262/VolendrungCold`. Keep
+`b261/DradsEstateDoor` for dialogue alternatives and
+`b261/FirstOgrePen` for the failure branch.
 [Nocturnal](DAEDRIC-SHRINES.md#overheard-clue-and-cave-entry)
 diagnostic passed the eavesdrop and entered Tidewater Cave.
 Keep `b246/HeardTidewater` and `b246/TidewaterCave`.

@@ -1210,8 +1210,39 @@ quest to 30 and made the Bleak Mine topic available.
 `DradStage30` 60dc6c6eb20f has no key. From downstairs,
 took 098224 using Space. `BleakKey` dd2e19379e46 has
 one mine key. Keep `DradsEstateDoor` for Drad's alternate
-dialogue. The rescue, reward, failure and earned threshold
-remain open.
+dialogue.
+
+### Bleak Mine rescue and Volendrung
+
+Bendu reached stage 35 by entering the mine with Space
+and the Bleak Mine Key. Jone's Shadow gave enough cover
+to reach the first pen. Both Hard pen locks were opened by
+setting all eight tumblers through mouse input. The first
+door 09db41 advanced the quest to 36, and the second
+09db42 advanced it through 37 to 50. All six ogres were
+alive and moved out of Drad's faction. The Malacath ogres
+became friendly to the player. Security increased from
+6 to 7 and Bendu took no damage in the mine.
+
+Keep `b261/OgrePenOneFreed` 104baf3466c1 at 36 and
+`b261/OgreRescue50` 00204f1462e2 at 50. Both doors were
+unlocked at 50, with two pens recorded and no ogres
+killed. The mine exit and the return to the shrine worked
+through normal door activation and map travel.
+
+Malacath played the three return lines and awarded one
+Volendrung at completed stage 100. Fame increased from
+52 to 53. The numbered artifacts and Mora's quest counter
+each increased from five to six. `b261/Volendrung`
+b48a7aaf6fcb and the fresh `b262/VolendrungCold`
+158d2eb5d21b agree on the reward, stages, both locks and
+all six ogres. The fresh run used runtime 2bf1a638231c.
+Five b261 saves and the b262 save matched disk to live.
+See `b261-rescue.txt`, `b261-rescue.review`,
+`malacath-reward-chain.txt` and `b262-volendrung.review`.
+
+The Orc speech, earned level boundary, Drad's other
+dialogue and the stage 200 failure remain open.
 
 ## Mephala
 
