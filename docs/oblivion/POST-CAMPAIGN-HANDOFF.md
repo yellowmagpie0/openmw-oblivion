@@ -111,9 +111,12 @@ Hammer category. The `repair-hammer-stock-01` gate passed
 44 cases, binary 233209422854. [Purchased six](DAEDRIC-SHRINES.md#armorer-practice-and-funding)
 from Rohssan. Keep `b256/HammersCold` with 183 gold and
 six tools. Separate `b254/Armorer36` read a public guild book
-and now needs eight major advances to level eight. [Malacath](DAEDRIC-SHRINES.md#malacath)
-player race queries are wired and focused engine tests passed.
-Need Troll Fat, shrine dialogue and the Bleak Mine course.
+and now needs eight major advances to level eight.
+[Malacath's diagnostic branch](DAEDRIC-SHRINES.md#troll-fat-and-drads-lead)
+accepted the Troll Fat and played all five non-Orc lines.
+Drad's dialogue and the mine key are verified. Keep
+`b261/MalacathRequest`, `b261/DradsEstateDoor` and
+`b261/BleakKey`. Next open both pens and check the rescue.
 [Nocturnal](DAEDRIC-SHRINES.md#overheard-clue-and-cave-entry)
 diagnostic passed the eavesdrop and entered Tidewater Cave.
 Keep `b246/HeardTidewater` and `b246/TidewaterCave`.
@@ -122,9 +125,7 @@ at stage 60 and taken out of the cave. Keep `b246/EyeAir`
 and `b246/EyeOutside`. [Returned the Eye](DAEDRIC-SHRINES.md#returning-the-eye);
 stage 100, Skeleton Key and Security 45 survived fresh
 `b257/SkeletonKeyCold`. Earned eligibility remains open.
-Next Malacath in a distinct diagnostic branch with a
-legitimate Troll Fat acquisition.
-On that branch, [Meridia's offering](DAEDRIC-SHRINES.md#bonemeal-and-first-request)
+On a separate branch, [Meridia's offering](DAEDRIC-SHRINES.md#bonemeal-and-first-request)
 passed through stage 20. Keep `b258/MeridiaRequest`.
 [Lower galleries](DAEDRIC-SHRINES.md#lower-galleries).
 One of five Necromancer deaths counted. Keep
@@ -132,8 +133,8 @@ One of five Necromancer deaths counted. Keep
 `b258/MeridiaTrollFat` for the approach under Jone's Shadow.
 The placed Troll Fat was recovered and seen at load.
 The staff wielder stopped the retreat, and a replayed
-observer request replaced the close save. Try the separate
-Skingrad case for Malacath. Both rewards remain open.
+observer request replaced the close save. Meridia's
+ring remains open.
 
 [ResetHealth](DAEDRIC-SHRINES.md#resethealth) passed 108
 engine tests. [Arena disqualification](ARENA-PLAYTHROUGH.md#disqualification-and-re-entry)

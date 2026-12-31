@@ -1,5 +1,5 @@
 features	implementation	priority	next	evidence	reference	note
-getpcisrace	branch	P1	B5	focused	DAEDRIC-SHRINES.md#malacath	Checks the current player race. Malacath statue and Boethia portal outcomes remain open.
+getpcisrace	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#troll-fat-and-drads-lead	Malacath's statue recorded the non-Orc result and played the correct request lines. Check the Orc route and Boethia portal.
 getcrimeknown	partial	P1	B5	focused	DAEDRIC-SHRINES.md#getcrimeknown	Queries saved actor-scoped witness records. Assault and murder retain the victim. Verify discovery and framing in Bleaker's Way.
 isactorusingatorch	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#anga	Three torches, response only with one equipped. Combat confidence branch open.
 setshowquestitems	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#sanguine-escape-and-recovery	Stark Reality hid and restored retained quest items through reload. Check MS05 separately.

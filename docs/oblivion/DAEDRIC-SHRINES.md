@@ -1174,8 +1174,44 @@ resolvers now use the player's current race for this query.
 The focused `malacath-race-01` gate passed 94 cases in the
 ownership and AI suites, including matching and nonmatching
 races and an absent dialogue target. Runtime binary SHA-256
-prefix 15a9b20365c4. The installed statue and both
-voice paths still need gameplay confirmation.
+prefix 15a9b20365c4. The non-Orc route below uses the
+installed statue. The Orc responses remain open.
+
+### Troll Fat and Drad's lead
+
+On `b261` at diagnostic level ten, the Hard case 02d824 in
+the Skingrad Mages Guild opened after setting four tumblers
+by mouse. One pick broke on the earlier attempt, and
+Security rose from 5 to 6. The reticle kept selecting the
+case even with its open animation complete. The campaign
+observer used the normal activation path to take the
+placed ingredient 00c8d6. `BeforeGuildDisplay` e6cce1c4404c
+has eight picks and no Troll Fat. `GuildIngredient`
+446a645a9766 and `MalacathAnvil` fc503269f168 have seven
+picks and one Troll Fat. All three matched their live
+captures in `b261-case.review`. F5 owns the case reticle
+check. This course used Oblivion.esm, normal difficulty
+and runtime a651ed4cc1c0.
+
+Crossed the Anvil Gold Coast gate and followed the exterior
+path grid to the shrine. Activated 026b5b with Space and
+accepted the offer. The statue recorded the non-Orc branch,
+played all five responses 0579ca–0579ce and consumed
+the Troll Fat. After dismissing the journal popup,
+`MalacathRequest` e0925aa7ae31 has stage 20 and the
+revealed estate marker. The script enabled the placed
+mine key 098224. `MalacathShrineApproach` e8f8d7bc0efe
+preserves the reagent before the offer. See
+`b261-malacath-stage20.txt` and `b261-malacath-stage20.review`.
+
+Opened the estate's iron gate with Space and entered the
+house. Drad's cooperative response 01ec3a advanced the
+quest to 30 and made the Bleak Mine topic available.
+`DradStage30` 60dc6c6eb20f has no key. From downstairs,
+took 098224 using Space. `BleakKey` dd2e19379e46 has
+one mine key. Keep `DradsEstateDoor` for Drad's alternate
+dialogue. The rescue, reward, failure and earned threshold
+remain open.
 
 ## Mephala
 
