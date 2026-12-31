@@ -1456,10 +1456,35 @@ Four warm and one cold disk-to-live checks passed. See
 `b277-volendrung-impact.txt`, `b277-nivan-framing.review`
 and `b278-nivan-framing.review`.
 
-Hrol was still in his own home with both family members
-at this hour. Keep `b278/HrolWatchOutside` for daylight
-observation. The second defeat and planted dagger remain
-open.
+### Hrol, the feud and the Ebony Blade
+
+Hrol left his house at 8 p.m. and reached the village lane
+while his relatives were indoors. Keep `b279/HrolAloneOutside`
+at full Health before the fight. Normal melee at night
+defeated him and posted stage 70 in `HrolDefeated`
+2956c7aa6133. The player's corpse inventory tab transferred
+the Dalvilu Ceremonial Dagger. The original OnAdd 0bba9b
+set 75, advanced to 80 and consumed the transferred dagger
+from Hrol. Keep `BothLeadersFramed` d34202ae2fa5.
+
+Ulrika's Hrol topic in the Goodwill Inn ran INFO 01ebd3,
+posted stage 85 and switched the households to opposing
+factions. The war package was selected and several actors
+left their buildings with weapons drawn. Two offscreen
+actors reported route failures. The full village fight and
+its aftermath remain open. Keep `FeudReported` e542d7d4a0bd.
+
+Normal map travel and statue activation awarded one Ebony
+Blade at 100. Fame rose from 53 to 54, counted artifacts
+from six to seven and Mora's counter from six to seven.
+`b279/MephalaEbonyBlade` 14353dc169d9 and
+`b282/MephalaEbonyBladeCold` 8928649df8c0 matched on the
+reward, faction changes, both deaths, quest stages and no
+recorded crime. Repeat shrine activation after the fresh
+load left the count at one. Six selected disk-to-live
+checks passed in `b279-b282-mephala-success-02.review`
+on f8b724d8bb2d. This course inherited the level-15
+diagnostic offering branch. Stages 110 and 115 remain open.
 
 ## Molag Bal
 

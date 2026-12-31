@@ -41,9 +41,9 @@ player. Keep `b254/FreshClaymoreTrollPit` for the open
 victory and payment check.
 
 **B5 [shrine requirements](DAEDRIC-SHRINES.md#eligibility).**
-Seven of 15 primary rewards reached, four on earned
-branches and three on level-override diagnostic branches
-(Sanguine, Nocturnal and Malacath). Azura and [Namira](DAEDRIC-SHRINES.md#namira),
+Eight of 15 primary rewards reached, four on earned
+branches and four on level-override diagnostic branches
+(Sanguine, Nocturnal, Malacath and Mephala). Azura and [Namira](DAEDRIC-SHRINES.md#namira),
 including 100, 105 and 110. Keep `b189/Bedside` before
 [Lucien](GRAY-PRINCE-PLAYTHROUGH.md#first-sleep-after-surrender),
 `b192/Priest` before Shroud and `b196/Worn` with the ring.
@@ -77,8 +77,8 @@ passed. Keep `b232/Return` before the exchange and
 Four of 14, MQ08 100, no invitation through sleep and
 fresh load. Both failure branches left the count at one.
 [B review](DAEDRIC-SHRINES.md#b-review) and regression
-gates recorded. Six counted successes on the current
-Malacath branch. Positive Mora eligibility remains open.
+gates recorded. Seven counted successes on the current
+`b282/MephalaEbonyBladeCold` branch. Positive Mora eligibility remains open.
 The
 [earned level-six save](DAEDRIC-SHRINES.md#earned-level-six)
 `b235/Six` went through four Armorer lessons. The
@@ -171,9 +171,12 @@ engine cases. [Nivan's defeat and ring](DAEDRIC-SHRINES.md#nivans-defeat-and-the
 passed stages 60 and 65, including named OnAdd and exact
 item removal through the corpse inventory. Keep
 `b277/VolendrungFirstHit` and `b278/NivanFramedCold`.
-`b278/HrolWatchOutside` is ready for the other leader.
-His family shares his house at night. Observe their daylight
-positions before attempting the second defeat.
+[Hrol and the Ebony Blade](DAEDRIC-SHRINES.md#hrol-the-feud-and-the-ebony-blade)
+passed the fight, both framings, Ulrika's report, reward
+and fresh load. Keep `b279/FeudReported` before returning
+and `b282/MephalaEbonyBladeCold` at 100. Two residents hit
+a route failure after the report. Full feud aftermath,
+earned eligibility and stages 110 and 115 remain open.
 [Peryite's plane entry](DAEDRIC-SHRINES.md#frozen-worshippers-and-plane-entry)
 passed at 20 after a diagnostic shrine arrival.
 Keep `b272/PeryiteRouteBlocked` for the overland
