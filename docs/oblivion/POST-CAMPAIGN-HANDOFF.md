@@ -184,8 +184,15 @@ reached the valley by the north ridge. Keep
 `b273/IlvelTrail36` near the pack. Two runs ended
 before activating a soul, including one native invisibility
 cast. Resume with a prepared pack encounter or a different
-soul route. Next independent B5 course is Molag Bal's
-offering and Melus's restoration.
+soul route.
+[Molag Bal's offering](DAEDRIC-SHRINES.md#offering-gates-and-the-cursed-mace)
+passed both refusals, declined an offering and reached 20
+on the diagnostic branch. Keep `b275/MolagOfferingDeclined`
+with the pelt and `b276/MolagRequestCold` with the mace.
+After the encumbrance check, dropped Volendrung at the
+altar. Keep `b276/MolagHammerAtShrine` for the foot route
+to Brindle Home. Melus's grave encounter, restoration and
+reward are the next checks.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

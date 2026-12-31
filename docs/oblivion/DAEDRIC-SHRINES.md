@@ -1421,6 +1421,43 @@ Runtime d2cac2e9a84d. Putting the two pieces into
 the actual bodies, and optional command destinations,
 remain unverified.
 
+## Molag Bal
+
+### Offering gates and the Cursed Mace
+
+The overland pelt attempt from Wawnet Inn reached Ceyatatar
+at full Health. The fixed lion 0641ed belongs to worldspace
+02525f. Keep `b275/MolagCeyatatarTrail` 3015de509944.
+The nearest candidate in the Tamriel leveled-list scan was
+08b07f at 18.8k from the search point. Natural pelt acquisition
+and ordinary shrine arrival remain open.
+
+An isolated console move to 03b368 established the shrine
+diagnostic. Ordinary walking and use reached the statue,
+which refused level 15. Setting level 17 exposed a separate
+missing-pelt refusal. After adding one official Lion Pelt
+0228e4 to the diagnostic inventory, declining kept it at
+stage 0 in `MolagOfferingDeclined` 9553450ca1c1.
+Accepting consumed it, gave the Cursed Mace 026f98 and
+revealed Brindle Home 01779d at stage 20. Keep
+`b275/MolagRequest` 1a1140d25aec.
+
+Three original voiced responses played. The installed script
+changes its speech variable from 3 to 4 before the third
+call, then from 4 to 5 before the fourth. The topic has a
+response for 3 and none for 5. This accounts for the skipped
+response and the logged missing fourth response.
+
+`b276/MolagRequestCold` restored the stage, weapon and marker
+in a fresh process on d2cac2e9a84d. The 43-weight mace raised
+the carried weight to 350 against a 320 limit. The spare
+Arena Heavy Raiment stayed in inventory when the drop hit
+the scripted-item guard. Dropping Volendrung at the shrine
+let the player travel. Keep `b276/MolagHammerAtShrine`
+0423d2a10e7a and the pre-drop save. See `b275-b276-molag-opening.review`,
+`b275-b276-molag-levels.txt` and `molag-speech-conditions.txt`.
+Melus, restoration and reward remain open.
+
 ## Peryite
 
 ### Frozen worshippers and plane entry
