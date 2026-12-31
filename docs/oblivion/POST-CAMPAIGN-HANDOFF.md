@@ -160,6 +160,13 @@ reached 90 after Ulrika saw Hrol attacked.
 [Failed return](DAEDRIC-SHRINES.md#failed-return)
 retained the witnessed incident and stage 105 across fresh
 loads. Keep `b262/BeforeWitness` for unobserved framing.
+[Framing evidence](DAEDRIC-SHRINES.md#framing-evidence-pickup)
+verified both locks and dagger stage 40. Native clothing
+script transfer restored ring stage 50 on pickup.
+Keep `b267/DalviluDagger` for a clean approach before
+Beirir's 4 a.m. visit. `b269/UlfgarRingRetaken` contains
+a witnessed theft with no victim binding. The two
+leader defeats and corpse transfers remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.

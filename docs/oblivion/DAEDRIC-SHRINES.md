@@ -1354,6 +1354,34 @@ See `mephala-return-chain.txt`, `mephala-voice-conditions.txt`,
 `b266-mephala-return.review` and `b268-mephala-refused.review`.
 Successful framing and stages 100, 110 and 115 remain open.
 
+### Framing evidence pickup
+
+In the separate `b267` branch, opened both Hard house
+locks through their four tumbler inputs. In Nivan's house,
+point-and-use did not select the ceremonial dagger.
+The observer activated placed dagger 091413 from in
+reach. Its Player OnAdd advanced to 40 and
+`b267/DalviluDagger` de123c122e36 retained the item.
+
+Ordinary use took the Ulfgar Family Ring 01ecfb, but
+the ring's Player OnAdd did not run. Native item pickup
+excluded TES4 clothing from script transfer.
+11481a09fc gives clothing the same script transfer as
+other supported biped items, including loose-item drop.
+`scripted-clothing-01` passed 75 focused engine tests,
+including a placed clothing OnAdd regression test.
+
+On runtime d56e3e8fea14, a fresh load retained the
+pre-fix ring at stage 40. Dropped and retook it through
+ordinary inventory and use inputs. The ring's original
+script advanced to 50 in `b269/UlfgarRingRetaken`
+de44e56e3305. Three disk-to-live checks passed.
+Beirir had entered and witnessed the pickup. The theft
+record has no victim binding, so this save does not
+establish a clean framing route. Use `b267/DalviluDagger`
+to take the placed ring while Hrol is alone.
+See `ulfgar-stage-chain.txt` and `b269-ring.review`.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry
