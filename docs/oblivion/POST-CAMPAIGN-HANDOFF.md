@@ -323,8 +323,11 @@ reduced-difficulty Mines traversal. Both items survived in
 passed at reduced difficulty with diagnostic healing supplies.
 Both items were consumed by the original pedestals and
 stage 60 and the disabled barriers survived normal reload
-in `c122/RazorExcavatedRuinCold`. Continue to Varsa Baalim,
-then the Nefarivigum and artifact choice.
+in `c122/RazorExcavatedRuinCold`.
+[C2 Varsa Baalim](MEHRUNES-RAZOR.md#varsa-baalim-and-the-nefarivigum)
+passed the original city crossing and Nefarivigum entrance
+at normal difficulty. Keep `c127/RazorNefarivigumEntryCold`
+at stage 70 for Drothan, the champion choices and Razor use.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.

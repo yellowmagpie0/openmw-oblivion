@@ -270,3 +270,30 @@ all five references disabled. See
 `razor-bezoar-gate-cold.review` and
 `c120/RazorGateOpenedJournal.png`. Next C2 is the crossing
 to Varsa Baalim and the route to the Nefarivigum.
+
+## Varsa Baalim and the Nefarivigum
+
+At normal difficulty c122 rested in the Excavated Ruin, then
+walked its original passages to 002fdb. Space entered Varsa
+Baalim and the quest advanced to 70. Varsa's native combat
+log recorded 0064eb killing 0064ed before the player joined
+the fight. The player crossed the plaza using Jone's Shadow,
+then went through Cava Beldameld via 002f2e and 003ae4.
+`c122/RazorVarsaUpperBeldameld` 2167d0cd9952 kept that branch.
+
+The player descended the rock ledge on foot to the lower
+passage, then crossed Cava Marspanga through 002fe6 and
+003ae2. The fights in the two caves did not block passage.
+The player drank one remaining healing potion from the
+diagnostic supplies and went down the final spiral to door
+002feb. Space entered the Nefarivigum 000ed0, with 166.35
+health on arrival. The entire city crossing ran at normal
+difficulty.
+
+`c122/RazorVarsaBaalim` 9fc2fb2a5f4a,
+`c122/RazorNefarivigumEntry` 9b3ec2a11aeb and fresh
+`c127/RazorNefarivigumEntryCold` e3cbf4c5cfa6 matched
+independent save decodes. All retained stage 70, the city
+entry flag and the open Bezoar gate. See
+`razor-varsa-cold.review` and `c122/RazorVarsaJournal.png`.
+Continue with Drothan, the champion choices and the Razor.
