@@ -498,3 +498,15 @@ root above. No engine change between runs.
 `7025ec46e8c2`, 3,592 component, 2,667 engine, 1,235
 ESM4 ASan/UBSan and 1,217 Python tests passed. See
 [gate provenance](SMALLER-ADDONS-REVIEW.md#final-integration-gate).
+
+**D1 [The Collector](COLLECTOR.md#first-sale).** The first
+ordinary sale reached stage 5 for 109 gold on a diagnostic
+acquisition branch. The same stock item offered buyback until
+the menus closed, then the original script retired it. Cold
+`d006/CollectorFirstSaleCold` has 110 gold and one sale.
+The fix passed all 99 focused tests. Keep
+`d002/CollectorBeforeSale` for the former missing offer and
+`d004/CollectorFanacasLastCorridor` for the earned dungeon
+branch. Natural pickup, repurchase and the remaining statue
+course stay open. The next independent assignment is D2,
+purchase the Waterfront house and verify access and storage.
