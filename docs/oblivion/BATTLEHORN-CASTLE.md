@@ -120,3 +120,31 @@ was quoted at 2344 gold. The bedroom requires
 `c091/battlehornNilphasGreeting.png` and
 `c091/battlehornFurnishingBooks.png`. The purchase
 and furnishing persistence are the next checkpoint.
+
+## Bedroom furnishings
+
+C2 at normal difficulty. Kept the earned merchant save
+intact. On the separate c095 branch, added 1000 gold
+through the console to cover the 662-gold gap. All
+purchasing and travel used ordinary player input.
+
+In Nilphas's barter menu, bought the 00b097 bedroom
+receipt for 2344 gold. The balance fell from 2682 to
+338. The original OnAdd script set the receipt value
+to 0, enabled bedroom parent 004e55 and incremented
+TotalBought to 1. Ownership stayed at stage 90.
+
+Walked out of the Merchants Inn, fast travelled to the
+castle, entered the Great Hall, and used door 003307
+into the Private Quarters. Walked to the new table
+004e26 and checked the visible furnishings.
+c095/BattlehornBedroomFurnished 445cb9147d73 and
+fresh c097/BattlehornBedroomCold a1c15596049e matched
+disk and live. Both retained the receipt, gold, counter,
+parent and all 123 direct enable-parent children. The
+number of enabled children changed from 34 to 89.
+See `battlehorn-bedroom-cold.review`,
+`c095/BattlehornBedroomPurchaseConfirm.png`,
+`c095/BattlehornBedroomFurnished.png` and
+`c097/BattlehornBedroomFurnishedCold.png`. The other
+eight purchases, staffing and hidden rooms remain open.
