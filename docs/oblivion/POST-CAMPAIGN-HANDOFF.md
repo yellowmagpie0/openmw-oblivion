@@ -273,6 +273,17 @@ Fresh `b332/VileMasqueCold` at 100 and
 `b333/VileUmbraKeptCold` at 105 retained their outcomes.
 Earned eligibility and the peaceful return remain open.
 
+**B engine and tooling regression gate.** All 2,653 engine cases
+passed with a matched inventory in
+`milestone-b-integration-01/verification.json`. The first Python
+run found 21 errors in stale schema pins and a save confirmation
+mock. 16a1eab817 corrected those fixtures. The rerun found a
+stale assertion for the next unsupported schema. 69893afe1a
+kept the future-schema rejection at 139 while verifying 138.
+All 1,217 Python cases passed in
+`milestone-b-python-03/verification.json`. The engine code
+was the same across these checks.
+
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
 No eligible last ride despite owning Prior Maborel’s horse.
