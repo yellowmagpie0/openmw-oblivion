@@ -299,10 +299,10 @@ eligibility. No further engine defect blocked the primary
 shrine routes tested here.
 
 **C1 [Mehrunes' Razor](MEHRUNES-RAZOR.md#sundercliff-watch)**
-stage 10 and marker reveal persisted in isolation.
-Keep `c077/RazorOpeningIsolated`. Finish the Sundercliff
-Watch entry and cold check, then continue to the
-steward's door.
+passed isolated Watch entry and discovery through stage 15.
+`c082/RazorWatchCold` retains both journal entries and the
+discovered map marker. C2 continues from that save through the
+steward's door and the village.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.

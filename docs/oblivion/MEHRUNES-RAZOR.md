@@ -25,3 +25,21 @@ spare Goblin Shaman Staff using the inventory. The
 inherited carry weight dropped from 325/320 to 315/320.
 Followed the installed terrain path grid northeast
 from Peryite's Shrine, passing Lost Boy Cavern.
+
+c078 discovered Sundercliff Watch at 01:34:16.
+The final approach used the official plugin's terrain
+path grid overrides. Used the ordinary jump and forward
+inputs to cross the last step, then Space on 00206a
+at 01:35:48. The entry volume 004afa advanced the
+quest to 15. Dismissed the journal and saved inside
+000ce6 with 181 HP.
+
+RazorWatchEntry 6fb9d92b7a21 and fresh c082
+RazorWatchCold 828332fd893c matched their live
+snapshots. Both retained stages 10 and 15, the two
+journal entries and the discovered map marker (flags
+3). See `razor-watch-cold.review`,
+`c078/razorWatchInside.png` and `c082/razorWatchCold.png`.
+C1 passed in isolation. C2 starts from RazorWatchCold
+and covers the steward's door and the approach to the
+village.
