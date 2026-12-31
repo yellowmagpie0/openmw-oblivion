@@ -1421,6 +1421,35 @@ Runtime d2cac2e9a84d. Putting the two pieces into
 the actual bodies, and optional command destinations,
 remain unverified.
 
+## Peryite
+
+### Frozen worshippers and plane entry
+
+The level-15 diagnostic branch kept its earned equipment.
+The route from Arkved's Tower stalled twice on the ridge.
+Keep `b272/PeryiteRouteBlocked` and the installed-grid
+`arkved-peryite.json` for overland follow-up. Used an
+isolated console move to the shrine's official marker to
+check the quest itself.
+
+All five worshippers were unconscious when the player
+arrived. Walking to the statue posted stage 10 in
+`PeryiteFrozen` 24074713dd4a. Ordinary use played five
+request lines and advanced to 20 in `PeryiteRequest`
+668d8bdad9c3. Declining retained stage 20 outdoors
+in `PeryiteDeclined` 8ba10f5faeb4. Accepting on the
+next activation moved the player to marker 0e7a91,
+with the quest's door flag set and all five souls enabled.
+
+`b272/PeryitePlane` b6d07f5149bc and the fresh
+`b273/PeryitePlaneCold` fac2cace9cbc retain the same
+quest state in the plane. Five disk-to-live checks passed.
+The request used runtime d56e3e8fea14 and the fresh
+load used d2cac2e9a84d. See `b272-peryite-entry.txt`,
+`b272-peryite-entry.review` and `b273-peryite-plane.review`.
+All five soul recoveries, return, reward and earned
+eligibility remain open.
+
 ## Nocturnal
 
 ### Overheard clue and cave entry
