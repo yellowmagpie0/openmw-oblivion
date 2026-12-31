@@ -300,9 +300,11 @@ shrine routes tested here.
 
 **C1 [Mehrunes' Razor](MEHRUNES-RAZOR.md#sundercliff-watch)**
 passed isolated Watch entry and discovery through stage 15.
-`c082/RazorWatchCold` retains both journal entries and the
-discovered map marker. C2 continues from that save through the
-steward's door and the village.
+`c082/RazorWatchCold` retains the entrance state.
+[C2 steward's door](MEHRUNES-RAZOR.md#stewards-door) passed.
+`c088/RazorStewardCold` keeps stage 17, the same diary
+and the open door. Next C2 is the exit from the Watch
+and the approach to Sundercliff Village.
 
 **C1 [Battlehorn Castle](BATTLEHORN-CASTLE.md#siege-approach)**
 reached stage 18 at normal difficulty in isolation.

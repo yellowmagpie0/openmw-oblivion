@@ -43,3 +43,38 @@ journal entries and the discovered map marker (flags
 C1 passed in isolation. C2 starts from RazorWatchCold
 and covers the steward's door and the approach to the
 village.
+
+## Steward's door
+
+C2 on c086 from RazorWatchCold. Used the earned Jone's
+Shadow power at 01:46:35. Walked past the first Drothmeri
+soldier at full health. RazorWatchShadowed 45a58aaf2642
+is outside the door. Two earlier combat attempts ended
+in player deaths while steering stalled. This route used
+ordinary movement and magic at normal difficulty.
+
+Opened the Abandoned Knapsack 00156e with Space at
+01:47:22. Took the Small Diary 001582 and read all
+six pages. The original OnAdd event opened the reader
+and set stage 17 at 01:47:44. RazorStewardDiary b0440a0f3b6b
+keeps the same diary script owner 0051 and door locals
+DoOnce 0 and Button -1. Other items stayed in the pack.
+
+Space on 001568 brought up the steward's question.
+Selected Chimer. The authored script animated the door
+at 01:49:03. Crossed to x4617.9 with 181 HP.
+RazorStewardPassed 2c44536c4d89 kept one diary,
+stage 17 and DoOnce 1 and Button 1. See
+`c086/razorKnapsackContents.png`,
+`c086/razorDiaryLast.png`,
+`c086/razorStewardChallenge.png` and
+`c086/razorStewardBeyond.png`.
+
+Fresh c088 RazorStewardCold 81e480f28095 matched the
+live state at the same position. The open door animation,
+script locals, original diary instance and all three
+journal entries persisted, with the marker still discovered.
+See `razor-steward-passed.review` and
+`razor-steward-cold.review`. C2 steward's door passed.
+Continue from this save to the next Watch exit and
+the village. The prisoner and later branches remain open.
