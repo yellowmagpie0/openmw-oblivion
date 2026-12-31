@@ -226,9 +226,32 @@ and the activated state on Great Hall switch 0033d1, basement
 switch 00f21f and basement panel 00638f. Evidence includes
 `battlehorn-grotto-cold.review`,
 `c106/BattlehornGrottoPanelOpened.png` and
-`c111/BattlehornGrottoColdView.png`. Arielle Jurard,
-Lord Kain, their loot and the Decrepit Note remain for
-a bounded run from the fresh save.
+`c111/BattlehornGrottoColdView.png`.
+
+### Lord Kain and Arielle Jurard
+
+From c111, c141 followed the installed Grotto pathgrid to
+Movable Pillar 006278. Space ran 00627b and opened a third
+secret panel, 006277. The open route and 146 health are in
+`c141/BattlehornGrottoBeforeEncounter` 839619d22d2a. This
+run supplied one official Torch for visibility. The player
+killed Lord Kain 012e15 with normal melee at normal
+difficulty, then used Space and Take All to loot the
+Dragonsword of Lainlyn 012e13 and Lord Kain's Shield 0156c9.
+`c141/BattlehornKainSpoils` 1d0521e6cb08 and fresh
+`c143/BattlehornKainSpoilsCold` 6ddb24dd136f matched
+live and saved state for the pillar, death attribution,
+empty corpse and both items. Evidence is in
+`addon-service-part1.review` and `c141/BattlehornKainLoot.png`
+under the add-on evidence root.
+
+The same run reached Arielle Jurard 00e338 on the western
+stair. Her staff delivered three 40-health hits and consumed
+charge. The player landed two contact hits before stopping at
+26 health. The cold spoils save is the pre-fight branch. Return
+with better gear or spell protection for the key, Decrepit
+Note and locked Grotto chest. The observed exchange
+established working attacks in both directions.
 
 ## Forge Armorer bonus
 

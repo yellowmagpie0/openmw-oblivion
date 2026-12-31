@@ -368,8 +368,11 @@ passed in `c114/BattlehornForgeSkillCold`. The temporary
 bonus was reversible by walking away and by direct fast
 travel to another cell. [C2 Niels repair](BATTLEHORN-CASTLE.md#blacksmith-repair)
 passed for five items at the displayed price. Keep
-`c119/BattlehornNielsRepairedCold`. Other staff, trophies
-and the Grotto encounter remain open.
+`c119/BattlehornNielsRepairedCold`. [C2 Lord Kain](BATTLEHORN-CASTLE.md#lord-kain-and-arielle-jurard)
+passed the third pillar, normal kill and cold sword and
+shield. Keep `c143/BattlehornKainSpoilsCold` before Arielle
+Jurard. Arielle's lethal staff, the hidden chest, other
+staff and trophies remain open.
 
 **C1 [Horse Armor](HORSE-ARMOR.md#stable-offer)** passed
 from `b234/Rested`. Keep `c002/Advice` at 30 for C2.
