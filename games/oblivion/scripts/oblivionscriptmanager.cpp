@@ -3577,7 +3577,7 @@ namespace MWWorld
                 return quest->second;
             return script;
         };
-        const auto isDispositionActor = [&](const ESM::FormKey& key) {
+        const auto hasActorBase = [&](const ESM::FormKey& key) {
             const auto base = MWWorld::Game::getReferenceBaseKey(mWorld, key);
             return base && (mStore.search<ESM4::Npc>(*base) || mStore.search<ESM4::Creature>(*base));
         };
@@ -5522,7 +5522,7 @@ namespace MWWorld
             const auto delta = ObScript::asInteger(argument(1));
             if (delta < std::numeric_limits<std::int32_t>::min() || delta > std::numeric_limits<std::int32_t>::max())
                 throw ObScript::RuntimeError("OBSV117", "ModDisposition requires an int32 delta", name);
-            if (!isDispositionActor(objectKey()) || !isDispositionActor(*other)) return std::int64_t(0);
+            if (!hasActorBase(objectKey()) || !hasActorBase(*other)) return std::int64_t(0);
             ensureScriptActorValues(objectKey());
             ensureScriptActorValues(*other);
             const auto value = MWWorld::Game::modifyDisposition(mWorld, objectKey(), *other, static_cast<std::int32_t>(delta));
@@ -5541,7 +5541,7 @@ namespace MWWorld
         {
             const auto other = keyFromValue(argument(0));
             if (!other) return std::int64_t(0);
-            if (!isDispositionActor(objectKey()) || !isDispositionActor(*other)) return std::int64_t(0);
+            if (!hasActorBase(objectKey()) || !hasActorBase(*other)) return std::int64_t(0);
             ensureScriptActorValues(objectKey());
             ensureScriptActorValues(*other);
             const auto value = MWWorld::Game::getScriptDisposition(mWorld, objectKey(), *other);
@@ -5550,6 +5550,11 @@ namespace MWWorld
             return std::int64_t(*value);
         }
 
+        if (name == "isactor")
+        {
+            const auto actor = objectPtr();
+            return std::int64_t(actor.isEmpty() ? hasActorBase(objectKey()) : actor.getClass().isActor());
+        }
         if (name == "getiscreature" || name == "getisplayablerace" || name == "getisrace" || name == "getpcisrace"
             || name == "getisclass")
         {
@@ -5601,7 +5606,7 @@ namespace MWWorld
             return std::int64_t(MWWorld::Game::getScriptWeaponAnimationType(mWorld, objectKey()).value_or(0.0));
         if (name == "gettalkedtopc")
         {
-            return std::int64_t(isDispositionActor(objectKey()) && hasTalkedToPlayer(objectKey()));
+            return std::int64_t(hasActorBase(objectKey()) && hasTalkedToPlayer(objectKey()));
         }
         if (name == "getarmorrating")
         {
@@ -6650,7 +6655,7 @@ namespace MWWorld
             if (!combat || !perpetrator || offense < 0 || offense > static_cast<int>(ESM4::CrimeOffense::JailBreak))
                 return std::int64_t(0);
             const auto caller = objectKey();
-            const auto witness = isDispositionActor(caller) ? caller : ESM::FormKey{};
+                const auto witness = hasActorBase(caller) ? caller : ESM::FormKey{};
             return std::int64_t(combat->crimeContracts().knowsCrime(static_cast<ESM4::CrimeOffense>(offense),
                 *perpetrator, victim.value_or(ESM::FormKey{}), witness));
         }
@@ -6689,7 +6694,7 @@ namespace MWWorld
         {
             const auto key = ESM4::runtimeReferenceKey(objectKey());
             const bool player = key == ESM::FormKey::dynamic("player", 1);
-            if (!player && !isDispositionActor(key))
+            if (!player && !hasActorBase(key))
                 return std::int64_t(0);
             ensureScriptActorValues(key);
             const auto* combat = MWMechanics::combatService(mWorld);

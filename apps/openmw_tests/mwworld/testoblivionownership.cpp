@@ -1130,6 +1130,9 @@ TEST(OblivionOwnership, ScriptedRaceQueryUsesPlayerRaceAndRejectsNonActors)
     setupPlayer(world);
     auto& host = *MWWorld::scriptHost(world);
     const ObScript::ReferenceValue player{ESM::FormKey::dynamic("player", 1), {}};
+    EXPECT_EQ(ObScript::asInteger(host.call("IsActor", player, {}, {}, {})), 1);
+    EXPECT_EQ(ObScript::asInteger(host.call("IsActor", ref(0xb02), {}, {}, {})), 0);
+    EXPECT_EQ(ObScript::asInteger(host.call("IsActor", ref(0xffff), {}, {}, {})), 0);
     EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", player, {ref(0xb04)}, {}, {})), 1);
     EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", player, {ref(0xb03)}, {}, {})), 0);
     EXPECT_EQ(ObScript::asInteger(host.call("GetIsRace", ref(0xb02), {ref(0xb04)}, {}, {})), 0);
