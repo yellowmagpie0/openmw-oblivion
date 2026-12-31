@@ -55,9 +55,29 @@ movement defect remain to be verified.
 Keep `d001/CollectorFanacasEntry`, `d004/CollectorFanacasWolfDefeated`,
 `d004/CollectorFanacasAcrossBladeHall` and
 `d004/CollectorFanacasLastCorridor`. The second branch started from
-the clean Bravil save before the diagnostic acquisition. Culotte is the
-next natural pickup candidate. A full ten-statue collection, Umbacano's
-later jobs and early-death branches remain separate.
+the clean Bravil save before the diagnostic acquisition.
+
+## Earned Culotte statue
+
+The level-seven branch traveled through Arkved's Tower marker, walked
+the original road past Cropsford and opened Culotte's original door.
+The closed return gate at the lower crossing opened from its linked
+pressure plate after the western stairs. The player crossed the upper
+bridge and reached the lower vault after its original collapse sequence.
+At 194 Health the player took the placed Ayleid Statue `08440b` with
+ordinary activation. The original trigger enabled the zombie encounter
+as the player approached.
+
+The normal save and a fresh-process save each held one statue with the
+same script owner and pickup locals. The original script started MS21
+at stage 0 and counted one find. Both saves held the same one gold and
+no sales. Keep `d005/CollectorCulotteBeforeTake`,
+`d005/CollectorCulotteStatue` (`8f30a662850f`), and
+`d011/CollectorCulotteStatueCold` (`d432355dd958`). The waypoint
+routes and trace are in the evidence root. The next boundary on this
+earned branch is leaving Culotte and selling this exact statue. The
+full collection, repurchase, Umbacano's later jobs and early-death
+branches remain open.
 
 ## Regression checks
 

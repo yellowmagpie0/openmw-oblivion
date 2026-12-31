@@ -520,3 +520,10 @@ and `d010/WaterfrontInsideCold` for entry and ownership.
 The new display-name override passed 232 component, 100 engine and
 1,218 Python tests. The next D2 boundary is the original storage
 receipt, enabled chest and an item retained across leaving and loading.
+
+**D1 [earned Culotte pickup](COLLECTOR.md#earned-culotte-statue).**
+The normal road, original pressure plate, bridge collapse and first
+statue pickup passed. Cold `d011/CollectorCulotteStatueCold` retains
+one statue, one found count, stage 0 and the same item script owner.
+Keep `d005/CollectorCulotteBeforeTake` for the original zombie trigger.
+The connected exit and sale remain open.
