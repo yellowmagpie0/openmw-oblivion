@@ -519,10 +519,10 @@ end
 function ui.bridge(step, x, y, aim)
     local action = 'step'
     if step >= 11 then
-        -- Either goblin can intercept the crossing. The rat can follow
-        -- onto the bridge too, but do not chase it over the edge.
+        -- Either goblin can intercept the crossing. The rats can follow
+        -- onto the bridge too, but do not chase them over the edge.
         local foe, distance = nearest({0x66a02, 0x66a03}, 185)
-        local rat = nearest({0x666a7}, math.min(distance, 97))
+        local rat = nearest({0x666a7, 0x66a04}, math.min(distance, 97))
         if rat then
             x, y = aim(rat.position + vec(0,0,25))
             action = math.abs(x) > 850 and 'turn' or 'strike'

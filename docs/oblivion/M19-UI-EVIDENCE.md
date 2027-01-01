@@ -2303,7 +2303,18 @@ killed the player. The smallest retained restart is
 (`60a167240c38`), at waypoint 11 with 102.04 Health before the stall.
 Keep `milestone-g-segment65-observation.png` with that save.
 
+### Section 65 bridge recovery
+
+`milestone-g-sewer-step-recovery-01` loaded a private copy of waypoint 11
+(`60a167240c38`) at difficulty 0 on executable `a5fcd898bbe7`. The bridge
+observer included the approaching rat 066A04 when aiming ordinary melee
+input. The rat hit the player, the player killed it, and the native death
+callback credited the player. The route passed the former stall at waypoint
+13 and reached waypoint 15 at (−615.17, 350.29, 6609.46) with 89.59 Health.
+Keep the run's `process.log`, `waypoint-11-restored.png`, and
+`resume65.json` with the original quicksave.
+
 The current candidate has no completed New through Continue replay.
-The prior pc68 success remains historical evidence. The two current
-failures establish where to resume and leave the cause of the movement
-stalls open. The full visual contract also remains open.
+The prior pc68 success remains historical evidence. The bridge recovery
+covers the earlier stall at the step. The remaining western rat, exit,
+and full visual contract still need acceptance on the current course.
