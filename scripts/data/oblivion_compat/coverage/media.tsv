@@ -4,7 +4,7 @@ distantlod	alternative	P2	G5	related	M9-EXTERIOR-WORLD.md#delivered-implementati
 face	partial	P2	G2	observed	M11-ACTORS-ANIMATION.md#november-2026-portrait-survey	FaceGen companions, age and morphs sampled. Validate the equipped head and speech together.
 fonts	registered	P2	G7	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Five bitmap pairs mapped by boot/session.cpp. Text diagnostics cannot verify line breaks in every state.
 fx	partial	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Random directory variants and spatial sound. AMBWindRumbleLP absent despite two placements. Check Fort Cuptor.
-lip	partial	P2	G2	related	M11-ACTORS-ANIMATION.md#delivered-implementation	Header and loudness drive facial motion in oblivionnpcanimation.cpp. Authored phoneme timing unverified.
+lip	partial	P2	G2	observed	M11-ACTORS-ANIMATION.md#g2-rohssans-shop-greeting	Installed Rohssan greeting paired with speech-driven lip movement and a return to rest. Authored phoneme timing remains unverified.
 menus	partial	P2	G7	observed	M19-UI-EVIDENCE.md#menu-and-title-replays	Menu XML, includes and ancillary files. See menus.tsv and states.tsv for the 51 layouts and open cases.
 model	loaded	P2	G5	observed	M8-STATIC-RENDERING.md#official-content-audit	All 9600 NIF scene graphs built historically. Missing stock paths, collision and runtime fidelity separate.
 music	branch	P2	G6	observed	M10-ENVIRONMENT-MEDIA.md#automated-and-runtime-verification	Explore, public, dungeon, battle and special resources. Check transitions in actual play.

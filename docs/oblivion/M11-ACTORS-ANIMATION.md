@@ -268,3 +268,26 @@ and source and timing checks in
 `build/evidence/b-01b1e0a2d8`. The first take in `f029`
 retains the idle vanity camera transition. Damage against an
 opponent is covered in the [Arena bout 14 replay](ARENA-PLAYTHROUGH.md#bout-14-blade-and-block-review).
+
+## G2 Rohssan’s shop greeting
+
+In `f034`, Bendu loaded `f027/FortNikelDaggerSoldCold`
+at normal difficulty and activated Rohssan (01D15A). The
+dialogue selected INFO 047653 and the installed female
+Redguard voice and LIP companion from `Oblivion - Voices2.bsa`.
+The 9.80-second voice began as the dialogue camera moved in.
+The runtime opened the LIP companion 29 ms after starting
+playback.
+
+At 1280×720 and a 30 fps cap, the lips changed shape and
+briefly exposed the teeth during speech. They returned to
+rest after the line. Frame samples from the mouth region
+showed greater variation during speech than in the resting
+close-up. The runtime drives these morphs with audio position
+and loudness. The authored phoneme sequence remains unverified.
+
+Find the uncropped clip, mouth frame samples and after-greeting
+image in `f034`, with the voice, LIP and clip digests and timing
+in `rohssan-lip-motion-review.jsonl` under
+`build/evidence/b-01b1e0a2d8`. This used integration runtime
+`fa5d61e9a5eb` and the shop’s existing camera and lighting.

@@ -4,12 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is G2, Rohssan’s greeting and lip motion.**
-Use `f027/FortNikelDaggerSoldCold` (`121df4ab83b9`) at
-A Fighting Chance at normal difficulty. Activate Rohssan
-(01D15A) and match the greeting’s INFO and installed voice
-to the close-up mouth motion. Record the timing of the
-visible motion and return to rest.
+**Current assignment is G3, daylight and night lighting at Anvil Chapel.**
+Use the earned `f002/ProphetDay` save at normal difficulty
+with Knights loaded. Keep the camera fixed on the chapel
+facade and use ordinary Wait to advance to night. Record
+the weather and game time with both captures. Compare the
+facade, sky and local lights in the same framing.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -768,3 +768,8 @@ Both views showed the raised two-handed grip and similar
 power-swing timing. Keep `f031` and `f030` for the
 matched first- and third-person clips, and `f032` for
 the reframed third-person follow-through.
+
+**G2 [Rohssan’s shop greeting](M11-ACTORS-ANIMATION.md#g2-rohssans-shop-greeting).**
+`f034` matched greeting 047653 to the installed voice and LIP.
+The close-up shows mouth motion during the line and return
+to rest. Authored phoneme timing remains open.
