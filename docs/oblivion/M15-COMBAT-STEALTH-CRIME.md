@@ -30755,3 +30755,42 @@ This closes the pickup implementation checkpoint, not S5 acceptance.
 Concrete native bow/projectile launch, impact/recovery persistence and normal
 input acceptance remain open, as do S6-S14. Container/lock interaction observer
 safety and navigation removal performance remain follow-up work.
+
+## F2 Gilded Carafe theft
+
+The matched branches started from `f006/CarafeBeforeTakingPotion`,
+earned by entering the Gilded Carafe from `b121/Purchased` on normal
+difficulty. The red activation cursor identified Claudette Perrick's
+Weak Potion of Health (030B78). Both branches used the Activate binding
+on that same placement and took one bottle. The stolen stack retained
+Claudette's NPC base (015EAB) in each case.
+
+During business hours Claudette (01D212) witnessed and reported the
+theft. The bounty rose from 0 to 11.
+Imperial Watch guard 01C34D intercepted Bendu in the Market District
+and opened the stock three-choice crime greeting (0BF1BE). The
+matched branch waited in the shop until after midnight. Claudette
+was outside the loaded shop interior, and the pickup while sneaking
+recorded one theft and kept the ownership with zero bounty and
+no witnessed incident.
+
+The baseline witnessed incident identified the player and Claudette
+as witness, but its victim, source and owner fields were empty.
+The pickup now carries the existing ownership resolution, quantity
+and stable source into the incident. A witnessing owner supplies
+the placed victim identity. The rebuilt game recorded Bendu as
+the perpetrator, Claudette as witness and victim, owner base 015EAB,
+reference 030B78 and quantity one. It retained the same bounty and
+opened the same guard greeting when Bendu activated the guard. The
+midnight control still left no witnessed
+incident. A separate process restored the incident, the stolen
+bottle and 11 bounty in `f011/CarafeReportedOutsideCold`.
+
+The eight named saves matched the live snapshots in
+`carafe-theft-review.jsonl` under `build/evidence/b-01b1e0a2d8`.
+All 53 focused ownership, pickup and crime tests passed in
+`carafe-theft-focused-01/verification.json` (runtime `e2c23d79c172`,
+source fingerprint `d84f251a6b49`). Dynamic source attribution,
+pickpocketing and cases where the owner is away while someone else
+witnesses the theft remain open. F3 uses the earned bounty to check
+fine payment and confiscation.

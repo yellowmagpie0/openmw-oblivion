@@ -155,8 +155,7 @@ namespace MWWorld
 
     namespace
     {
-        void reportObservedCrime(World& gameWorld, ESM4::CrimeOffense offense, int value = 0,
-            const ESM::FormKey& theftOwner = {}, const ESM::FormKey& victim = {}, const Ptr& defender = {})
+        void reportObservedCrime(World& gameWorld, ESM4::CrimeRequest request, const Ptr& defender = {})
         {
             const auto player = gameWorld.getPlayerPtr();
             const auto& store = gameWorld.getStore();
@@ -193,9 +192,16 @@ namespace MWWorld
                 const auto& key = witness.getCellRef().getFormKey();
                 if (!seenWitnesses.insert(key).second)
                     continue;
-                if (outcome.mWitnesses.empty() && !theftOwner.isNull())
-                    MWWorld::Game::recordPlayerFactionOffense(gameWorld, theftOwner, ESM4::FactionFlag::PlayerTheft);
-                const auto* cls = store.get<ESM4::Class>().search(witness.get<ESM4::Npc>()->mBase->mClass);
+                const auto& owner = request.mOwnership.mOwner;
+                const auto* npc = witness.get<ESM4::Npc>()->mBase;
+                if (!owner.isNull())
+                {
+                    if (outcome.mWitnesses.empty())
+                        MWWorld::Game::recordPlayerFactionOffense(gameWorld, owner, ESM4::FactionFlag::PlayerTheft);
+                    if (request.mVictim.isNull() && npc->mFormKey == owner)
+                        request.mVictim = key;
+                }
+                const auto* cls = store.get<ESM4::Class>().search(npc->mClass);
                 const auto responsibility = MWWorld::Game::getScriptActorValue(gameWorld,
                     key, ESM4::AV::Responsibility, false).value_or(0);
                 const bool willReport = ESM4::crimeReportEligible({ true, true, false, static_cast<int>(responsibility),
@@ -212,7 +218,8 @@ namespace MWWorld
                     if (seen.insert(entry.mId).second)
                         settings.push_back(gmsts.search(entry.mId));
                 constexpr auto limit = std::numeric_limits<std::int32_t>::max();
-                const double fine = ESM4::baseCrimeFine(offense, value, ESM4::buildCrimeFineSettings(settings));
+                const double fine = ESM4::baseCrimeFine(request.mOffense, request.mItemValue,
+                    ESM4::buildCrimeFineSettings(settings));
                 const int bounty = player.getClass().getNpcStats(player).getBounty();
                 const int updated = static_cast<int>(std::min<double>(limit, bounty + fine));
                 if (MWWorld::Game::setPlayerCrimeLevel(gameWorld, updated))
@@ -222,12 +229,8 @@ namespace MWWorld
             if (!combat || outcome.mWitnesses.empty() || !player.isInCell() || !player.getCell()->getCell()->isEsm4())
                 return;
 
-            ESM4::CrimeRequest request;
             request.mPerpetrator = ESM::FormKey::dynamic("player", 1);
-            request.mVictim = victim;
             request.mCell = player.getCell()->getCell()->getEsm4().mFormKey;
-            request.mOffense = offense;
-            request.mItemValue = value;
             // All eligible witnesses contribute one assessment. Their knowledge
             // persists independently of the balance collected by a guard.
             outcome.mReportPhase = ESM4::CrimeReportPhase::Resolved;
@@ -294,18 +297,26 @@ namespace MWWorld
         if (!isOblivionPeacefulNpc(world, victim))
             return;
         ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::Assaults);
-        reportObservedCrime(world, ESM4::CrimeOffense::Assault, 0, {}, victim.getCellRef().getFormKey(), victim);
+        ESM4::CrimeRequest request{};
+        request.mOffense = ESM4::CrimeOffense::Assault;
+        request.mVictim = victim.getCellRef().getFormKey();
+        reportObservedCrime(world, std::move(request), victim);
     }
 
     void reportOblivionMurder(World& world, const ESM::FormKey& victim)
     {
-        reportObservedCrime(world, ESM4::CrimeOffense::Murder, 0, {}, victim);
+        ESM4::CrimeRequest request{};
+        request.mOffense = ESM4::CrimeOffense::Murder;
+        request.mVictim = victim;
+        reportObservedCrime(world, std::move(request));
     }
 
     void reportOblivionTrespass(World& world)
     {
         ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::Trespasses);
-        reportObservedCrime(world, ESM4::CrimeOffense::Trespass);
+        ESM4::CrimeRequest request{};
+        request.mOffense = ESM4::CrimeOffense::Trespass;
+        reportObservedCrime(world, std::move(request));
     }
 
     namespace
@@ -328,7 +339,7 @@ namespace MWWorld
         // Use the same claim, permission global and effective rank for the
         // red activation icon and the completed transfer. A horse has its
         // own actor reference and does not belong to the surrounding cell.
-        ESM::FormKey theftOwner(World& gameWorld, const ConstPtr& source)
+        ESM4::ResolvedOwnership theftOwnership(World& gameWorld, const ConstPtr& source)
         {
             if (source.isEmpty() || gameWorld.getPlayerPtr().isEmpty())
                 return {};
@@ -358,49 +369,67 @@ namespace MWWorld
             if (ESM4::hasOwnershipClaim({faction ? ESM4::CrimeOwnerKind::Faction : ESM4::CrimeOwnerKind::Actor,
                     !faction && base && ownership.mOwner == *base, global, rank, ownership.mRank, true}))
                 return {};
-            return ownership.mOwner;
+            return ownership;
+        }
+
+        void reportObservedTheft(World& world, const ConstPtr& source, ESM4::ResolvedOwnership ownership,
+            int value, int count, ESM4::CrimeOffense offense = ESM4::CrimeOffense::Theft)
+        {
+            ESM4::CrimeRequest request{};
+            request.mOffense = offense;
+            request.mItemValue = value;
+            request.mCount = count;
+            if (const auto& key = source.getCellRef().getFormKey(); key.isContent())
+                request.mAffectedReference = key;
+            const auto* permission = world.getStore().search<ESM4::GlobalVariable>(ownership.mGlobal);
+            if (!permission || (permission->mFlags & ESM4::Rec_Deleted))
+                ownership.mGlobal = {};
+            request.mOwnership = std::move(ownership);
+            request.mOwnerHasClaim = true;
+            reportObservedCrime(world, std::move(request));
         }
     }
 
     bool oblivionTakingIsTheft(World& world, const ConstPtr& target)
     {
-        return !theftOwner(world, target).isNull();
+        return !theftOwnership(world, target).mOwner.isNull();
     }
 
     void recordOblivionHorseTheft(World& world, const Ptr& horse)
     {
-        const auto owner = theftOwner(world, horse);
-        if (owner.isNull())
+        auto ownership = theftOwnership(world, horse);
+        if (ownership.mOwner.isNull())
             return;
         ESM4::incrementPlayerStat(activeSnapshot(world), ESM4::MiscStat::HorsesStolen);
-        reportObservedCrime(world, ESM4::CrimeOffense::HorseTheft, 0, owner);
+        reportObservedTheft(world, horse, std::move(ownership), 0, 1, ESM4::CrimeOffense::HorseTheft);
     }
 
     void recordOblivionGrab(World& world, const Ptr& source, int unitValue)
     {
-        const auto owner = theftOwner(world, source);
-        if (owner.isNull())
+        auto ownership = theftOwnership(world, source);
+        if (ownership.mOwner.isNull())
             return;
         // Grabbing an owned object is observable even if it never enters
         // inventory. Leave ownership and the player's stolen stacks intact.
         const auto value = std::int64_t(std::max(0, unitValue)) * source.getCellRef().getCount();
-        reportObservedCrime(world, ESM4::CrimeOffense::Theft,
-            static_cast<int>(std::min<std::int64_t>(value, std::numeric_limits<std::int32_t>::max())), owner);
+        reportObservedTheft(world, source, std::move(ownership),
+            static_cast<int>(std::min<std::int64_t>(value, std::numeric_limits<std::int32_t>::max())),
+            source.getCellRef().getCount());
     }
 
     void recordOblivionTheft(World& gameWorld, const Ptr& source, const Ptr& item, int count)
     {
         if (item.isEmpty() || count <= 0)
             return;
-        const auto owner = theftOwner(gameWorld, source);
-        if (owner.isNull())
+        auto ownership = theftOwnership(gameWorld, source);
+        if (ownership.mOwner.isNull())
             return;
         ESM4::incrementPlayerStat(activeSnapshot(gameWorld), ESM4::MiscStat::Thefts);
         const int unit = item.getClass().isGold(item) ? 1
             : std::max(0, oblivionBaseItemValue(gameWorld, item.getCellRef().getRefId(), item.getClass().getValue(item)));
         constexpr auto limit = std::numeric_limits<std::int32_t>::max();
         const int value = static_cast<int>(std::min<std::int64_t>(std::int64_t(unit) * count, limit));
-        reportObservedCrime(gameWorld, ESM4::CrimeOffense::Theft, value, owner);
+        reportObservedTheft(gameWorld, source, std::move(ownership), value, count);
     }
 
     std::uint16_t World::Game::getCellFlags(const World& gameWorld, const ESM4::Cell& cell)

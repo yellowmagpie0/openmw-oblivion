@@ -8,7 +8,8 @@ CONT	partial	P1	F5	campaign	SHIVERING-ISLES-PLAYTHROUGH.md#xeddefen-reset-at-the
 DOOR	partial	P1	D6	observed	M13-ITEMS-INVENTORY-ECONOMY.md#automated-and-end-to-end-verification	Imperial Prison keyed transition. ForceCloseOblivionGate missing on gate scripts. Check after crisis.
 FLOR	partial	P2	F5	observed	M19-UI-EVIDENCE.md#quest-selection-horse-travel-and-lock-controls	Nirnroot harvested. Check ordinary flora regeneration and changing season.
 KEYM	registered	P2	F8	observed	M13-ITEMS-INVENTORY-ECONOMY.md#automated-and-end-to-end-verification	Imperial Prison key looted and used. Check taking a loose placed key.
-ALCH AMMO APPA ARMO CLOT INGR LIGH MISC SGST SLGM WEAP	registered	P2	F8	related	M13-ITEMS-INVENTORY-ECONOMY.md#item-and-operation-matrix	Market and tutorial transfer matrix. Loose pickup by type and ownership still need direct checks. SGST has no static placements.
+ALCH	registered	P2	F8	campaign	M15-COMBAT-STEALTH-CRIME.md#f2-gilded-carafe-theft	Owned loose potion taken with and without witnesses. Ownership, report and cold retention checked. Other loose potions remain open.
+AMMO APPA ARMO CLOT INGR LIGH MISC SGST SLGM WEAP	registered	P2	F8	related	M13-ITEMS-INVENTORY-ECONOMY.md#item-and-operation-matrix	Market and tutorial transfer matrix. Loose pickup by type and ownership still need direct checks. SGST has no static placements.
 BOOK	registered	P2	F8	campaign	THIEVES-GUILD-PLAYTHROUGH.md#taking-the-elder-scroll	Check ordinary reading and taking, no-take and scroll exceptions separately from the scripted heist.
 STAT TREE	scene	P3	G5	unknown	-	Scenery. No ordinary activation expected. Map markers and scripted changes use other systems.
 SOUN	scene	P2	G6	unknown	-	Ambient emitter with no ordinary activation expected. Verify positional playback.

@@ -1,6 +1,6 @@
 features	implementation	priority	next	evidence	reference	note
 getpcisrace	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#troll-fat-and-drads-lead	Malacath's statue recorded the non-Orc result and played the correct request lines. Check the Orc route and Boethia portal.
-getcrimeknown	partial	P1	B5	campaign	DAEDRIC-SHRINES.md#witnessed-assault	Ulrika's witnessed assault on Hrol advanced stage 90 without a bounty. Witness knowledge persisted on fresh loads at 90 and 105. Verify unobserved framing. Theft and pickpocketing victim bindings remain open.
+getcrimeknown	partial	P1	B5	campaign	DAEDRIC-SHRINES.md#witnessed-assault	Ulrika's witnessed assault on Hrol advanced stage 90 without a bounty. Witness knowledge persisted on fresh loads at 90 and 105. Verify unobserved framing. The Gilded Carafe pickup now retains the witnessing owner as victim. Scripted theft queries and pickpocketing remain open.
 isactorusingatorch	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#anga	Three torches, response only with one equipped. Combat confidence branch open.
 setshowquestitems	branch	P1	B5	campaign	DAEDRIC-SHRINES.md#sanguine-escape-and-recovery	Stark Reality hid and restored retained quest items through reload. Check MS05 separately.
 resethealth	branch	P1	B5	campaign	ARENA-PLAYTHROUGH.md#disqualification-and-re-entry	Verified the first opponent's Health reset during disqualification and after reload. Verify Molag Bal's resurrection.

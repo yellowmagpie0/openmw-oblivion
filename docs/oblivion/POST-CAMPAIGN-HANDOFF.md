@@ -4,11 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is F2, witnessed and unwitnessed theft.**
-Resume `b121/Purchased` (`a9b7df08aed9`) at normal difficulty.
-Use the Gilded Carafe's owned stock for a matched pickup comparison.
-Keep a save before taking the item and record detection, ownership,
-bounty and any guard response under `build/evidence/b-01b1e0a2d8`.
+**Current assignment is F3, fine payment and confiscation.**
+Resume `f011/CarafeReportedOutsideCold` (`f00761b7506a`) at
+normal difficulty. Approach Imperial Watch guard 01C34D and choose
+Pay Gold. Check the 11-gold debit, evidence inventory, release
+placement and state after a full quit and reload.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -691,3 +691,10 @@ save. The 21:00 switch to sleep package 002DE2 occurred with the
 player present and away. `f004/ProphetAfterChapelReturn` and
 `f005/ProphetActiveNightCold` preserve the sleep package after a
 restart. Bed selection and next morning's sermon remain open.
+
+**F2 [Gilded Carafe theft](M15-COMBAT-STEALTH-CRIME.md#f2-gilded-carafe-theft).**
+The same owned potion produced an 11-gold bounty in Claudette's
+presence and zero bounty when she was away after midnight. The
+repaired incident retained the owner, source and victim through
+restart. The Market guard opened his crime greeting. Pickpocketing
+and cases with a witness other than an absent owner remain open.
