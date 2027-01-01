@@ -10,7 +10,10 @@ defeated rat 066A04 and crossed the former stall with ordinary input at
 normal difficulty. The [western-rat recovery](M19-UI-EVIDENCE.md#section-65-western-rat-recovery)
 then defeated 0666A7 and entered section 66. The [lower-bank recovery](M19-UI-EVIDENCE.md#section-66-lower-bank-recovery)
 walked up the navigable slope and rejoined the route to the exit.
-The bridge restart is the normal-difficulty
+The recovered [exit and fresh Continue](M19-UI-EVIDENCE.md#recovered-sewer-exit-and-continue)
+passed from `milestone-g-sewer-step-recovery-03/exterior-earned/Quicksave.omwsave`
+(`a8d4805950d4`). The next G check starts a full normal-difficulty New
+through Continue replay. The bridge restart is the normal-difficulty
 `milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
 (`60a167240c38`) in `build/evidence/b-01b1e0a2d8`.
 

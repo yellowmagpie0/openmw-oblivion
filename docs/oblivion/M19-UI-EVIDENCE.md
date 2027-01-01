@@ -2336,7 +2336,20 @@ used the navigator's 11-node route to find the slope back onto the bank.
 Ordinary input reached the recorded route near (−460, 244, 6526) with
 89.59 Health. `course/process.log` records the nodes and movement.
 
-The current candidate has no completed New through Continue replay.
-The prior pc68 success remains historical evidence. The bridge recovery
-covers the earlier stall at the step. The exit and full visual contract
-still need acceptance on the current course.
+### Recovered sewer exit and Continue
+
+The same normal-difficulty replay completed MQ01 at stage 100, reached
+the exterior with MQ02 at 20 and character generation at 88, and quit
+through the menu. Keep `milestone-g-sewer-step-recovery-03/exterior-earned/Quicksave.omwsave`
+(`a8d4805950d4`) and the before-exit quicksave (`ca34f934d4a9`).
+
+A fresh process loaded the exterior quicksave exactly once through
+Continue. Aya's appearance, class, birthsign, cell, and quest stages
+matched. The restore applied 65 deferred door locks. The local map
+showed the exit outlines and the placed waypoint appeared and cleared.
+The native receipts, input logs, and map captures are in the run's
+`course` and `continue` directories.
+
+The current candidate still needs a completed title New through Continue replay.
+The prior pc68 success remains historical evidence. The full visual
+contract remains open.
