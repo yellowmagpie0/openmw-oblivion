@@ -4,13 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H1, cold-load divergence.**
-The historical `build/mq-dec16/control02` and `drop02` directories
-are absent. Use the receipt-verified stage-22 autosave
-`milestone-g-new-continue-01/course/retained-saves/3-0011-Autosave.omwsave`
-(`511aa80da6d7`) in `build/evidence/b-01b1e0a2d8`.
-Cold-load identical copies in two processes and compare the
-player, quests and references against the saved state.
+**Current assignment is H2, the Last Brethren automation failure.**
+Replay the retained CTest 83 `lower-mine/Deep` save
+(`250dda588c31`) through Last Brethren on the current build.
+Keep the original retry history and compare the approach to
+the sentry with ordinary input and the native combat receipts.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -820,3 +818,10 @@ and reached section 65. Keep its receipt-verified waypoint 11
 save `3-0021-Quicksave` (`60a167240c38`) for the sewer rat
 stall. New through Continue on the current candidate and full
 visual acceptance remain open.
+
+**H1 [stage-22 cold-load comparison](MAIN-QUEST-PLAYTHROUGH-HISTORY.md#h1-stage-22-cold-load-comparison).**
+Two processes produced identical snapshots. Player and quest
+state matched the save. Installed enable-parent chains explain
+54 enabled flags, and restored doors consumed 33 deferred lock
+markers. The historical `control02` and `drop02` saves were
+unavailable, so their older reference-count difference remains open.

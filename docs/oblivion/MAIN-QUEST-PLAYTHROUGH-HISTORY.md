@@ -502,3 +502,31 @@ Next check Ocato's commission and the completed state through reload.
 The shipped outro ran for 58 seconds. Told Ocato what happened, received the Champion title and discussed the armor. verify_dragonfires_finale.py passed with fire03 Finished (`baa9f31cf51ee478e223a73f3f84cb7748baed211c4bb5fc655dff7893080c35`) and cold fire04 Loaded against fire03/console.log. The journal shows the stage 100 ending under Finished. Baurus survived. 211 pictures.
 
 verify_dragonfires_survivors.py passed its two save checks but expected separate disable traces for 08FD02 and 08FD04. Both ACHRs have XESP 031C74. Local endguards.py passed the same two save checks and the ordered rumor, child cascade and parent disable events. Next collect the Imperial Dragon Armor from this commission.
+
+## H1 stage-22 cold-load comparison
+
+The historical `build/mq-dec16/control02` and `drop02` artifacts
+were unavailable. The fallback was Aya's receipt-verified autosave
+`milestone-g-new-continue-01/course/retained-saves/3-0011-Autosave.omwsave`
+(`511aa80da6d7`), earned at the same CharacterGen stage 22 as the
+older control. The saved snapshot matched its parsed native save.
+
+Two fresh processes on candidate `3024206cb56d` loaded that same
+save with the installed base data and the recording's −82 difficulty.
+Both exited cleanly and produced byte-identical initial snapshots
+(`ca19202b64c3`). Player, quests, scripts, actor AI and game clock
+matched the source. All 43,628 reference identities survived.
+
+The save and both loads differed in 87 reference rows. Thirty-three
+doors consumed their deferred lock projection marker. All other
+fields of those doors, including lock state and level, matched.
+The other 54 differences were enabled flags. The first was 008B65,
+which became enabled along with its installed enable parent 020096.
+An independent scan of the installed master resolved the entire
+parent chain and inversion flag for all 54 and matched both loads.
+The original 6,516-reference difference is still unverified.
+
+See `h1-prison-cold-02`, `h1-prison-cold-02.log` and
+`h1-prison-enable-parent.jsonl` under `build/evidence/b-01b1e0a2d8`.
+The first harness attempt stopped before launching the games because
+the scenario runner registers a main-thread signal handler.
