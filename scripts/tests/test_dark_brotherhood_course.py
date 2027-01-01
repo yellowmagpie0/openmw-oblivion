@@ -1241,7 +1241,7 @@ class CourseTest(unittest.TestCase):
                 g = Mock()
                 g.wait.return_value = (None, str(flags))
                 Game.rest(g, 10, optional=True)
-                self.assertEqual(g.click.called, flags in (0, 8))
+                self.assertEqual('Return' in [c.args[0] for c in g.key.call_args_list], flags in (0, 8))
                 self.assertEqual(g.x.called, flags in (0, 8))
                 self.assertEqual(g.wait.call_count, 2 if flags in (0, 8) else 1)
 

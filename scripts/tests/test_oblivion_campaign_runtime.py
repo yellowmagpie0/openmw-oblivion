@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import oblivion_campaign_runtime as runtime
@@ -22,6 +22,8 @@ class SelectionTest(unittest.TestCase):
                     game.x.assert_not_called()
                 else:
                     game.x.assert_called_once_with('key', '--repeat', hours - 1, '--delay', 120, 'Up')
+                self.assertEqual(game.key.call_args_list, [call('t'), call('Return')])
+                game.click.assert_not_called()
                 game.wait.assert_called_with(game.mark.return_value, rf'completed={hours} total={hours}\b', 150)
 
     def test_death_between_actions_is_not_hidden_by_the_next_log_mark(self):

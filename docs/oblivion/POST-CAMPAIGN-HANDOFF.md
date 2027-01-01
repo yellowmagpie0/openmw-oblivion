@@ -4,11 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H2, the Last Brethren automation failure.**
-Replay the retained CTest 83 `lower-mine/Deep` save
-(`250dda588c31`) through Last Brethren on the current build.
-Keep the original retry history and compare the approach to
-the sentry with ordinary input and the native combat receipts.
+**Current assignment is H3, one main quest campaign invocation.**
+The older Bendu Shore save is absent. Start the full main quest
+driver from Aya's earned `build/uiwork/escape1713/course/userdata/saves/Aya/Quicksave.omwsave`
+(`4aa41e66b5c1`), with Deliver the Amulet at stage 20.
+Use the recorded per-chapter difficulty, two allowed retries and
+no rewinds. Preserve the first failure and exact ending state.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -825,3 +826,10 @@ state matched the save. Installed enable-parent chains explain
 54 enabled flags, and restored doors consumed 33 deferred lock
 markers. The historical `control02` and `drop02` saves were
 unavailable, so their older reference-count difference remains open.
+
+**H2 [Last Brethren automation](CAMPAIGN-AUTOMATION.md#h2-last-brethren-from-ctest-83).**
+The original `Deep` save reproduced the sentry approach stall.
+Backing out and taking the southern bend cleared the fight.
+The driver now dismisses Azura's notice and confirms Wait by
+keyboard. `h2-last-brethren-05/Freed` passed without a retry
+or manual input.

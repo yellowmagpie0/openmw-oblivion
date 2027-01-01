@@ -152,7 +152,7 @@ class Game:
         time.sleep(.55)
         if hours > 1:
             self.x('key', '--repeat', hours - 1, '--delay', 120, 'Up')
-        self.click(662, 408)
+        self.key('Return')
         self.wait(pos, f'completed={hours} total={hours}\\b', 150)
         time.sleep(1)
 

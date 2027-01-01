@@ -1889,3 +1889,34 @@ The Brotherhood pilot needed a change to process dialogue before waiting
 for 60 active frames. The gate approach needed a larger vertical tolerance
 for the elevated door origins. All 668 Python tests passed in
 `build/campaign-python-01`.
+
+## H2 Last Brethren from CTest 83
+
+The retained `main-yo5ibpd_/lower-mine/Deep` save
+(`250dda588c31`) reproduced the final CTest 83 failure with the
+current engine. The Orc 098207 died normally. The driver then
+stalled near (1534.25, 2648.92, −395.20) among the supports while
+routing to sentry 098208. The sentry was in the east aisle near
+(1235.94, 2262.41, −396.14). A direct southward step also stalled.
+
+Backing out along the Orc's approach and following the southern
+bend reached the sentry using ordinary movement. Both vampire
+deaths and Azura stage 30 were recorded. That exposed two later
+driver failures. Azura's quest-update modal intercepted the
+Wait key, and the old pointer coordinates missed the Wait
+button after the modal was dismissed. The driver now dismisses
+the notice before moving or waiting and accepts the Wait dialog
+with Return. A separate pointer path in the temple finale was
+outside this check.
+
+`h2-last-brethren-05` repeated the exact Deep save at the
+established chapter difficulty of −100. One attempt recorded
+both native deaths, Azura stage 30 and a completed one-hour
+wait. The verifier accepted Deep, FourthBrother and Freed
+(`89732957a9f1`). This is an automation route and input repair.
+The replay did not require a change to movement, combat or quest
+rules. The three focused Python modules passed 311 tests.
+
+The original failure, first probe, combat-only result, manual Wait
+check and unattended replay remain in `build/evidence/b-01b1e0a2d8`
+under `h2-last-brethren-01` through `h2-last-brethren-05`.

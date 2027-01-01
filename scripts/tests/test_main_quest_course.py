@@ -2232,6 +2232,25 @@ class DeliveryTest(unittest.TestCase):
         self.assertNotIn('use 06e79b', moves)
         self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098207', '098208'])
 
+    def test_east_aisle_sentry_uses_the_southern_bend_after_the_orc_attacks(self):
+        from unittest.mock import Mock, call, patch
+        g = Mock()
+        g.wait.side_effect = [None, (None, 'true'), (None, '1236', '2262'), None]
+        g.since.return_value = 'melee hit committed: actor=' + form(0x98207) + ' id=8 victim=dynamic:player'
+        with patch.object(course.time, 'sleep'):
+            course.last_brethren(g)
+        moves = [c.args[0] for c in g.move.call_args_list]
+        sentry = moves.index('approach 098208')
+        orc = moves.index('aim 098207 60')
+        self.assertEqual(moves[orc + 1:sentry], [
+            'step 1658 2654 -416', 'step 1658 2533 -420', 'step 1436 2533 -420',
+            'step 1410 2305 -420', 'step 1307 2153 -416',
+        ])
+        self.assertEqual([c.args[0] for c in g.kill.call_args_list], ['098207', '098208'])
+        updated = g.mock_calls.index(call.wait(0, 'setstage quest=' + form(0x146A2) + ' stage=30'))
+        self.assertLess(updated, g.mock_calls.index(call.key('Return')))
+        self.assertLess(g.mock_calls.index(call.key('Return')), g.mock_calls.index(call.rest(1)))
+
     def test_return_to_mine_exit_starts_on_the_correct_side(self):
         from unittest.mock import Mock
         for x, y, first in [(1103, 2607, 1124), (403, 2510, 519), (1103, 2107, 1307)]:

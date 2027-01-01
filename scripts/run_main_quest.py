@@ -2189,11 +2189,12 @@ def last_brethren(g):
         west = x < 700
         north = 700 <= x < 1250 and y > 2450
         by_crates = 700 <= x < 1100 and 2250 < y <= 2450
-    sentry_west = sentry_north = behind_orc = both_by_crates = False
+    sentry_west = sentry_north = sentry_east_aisle = behind_orc = both_by_crates = False
     if not attack.search(g.since(0)):
         x, y = location('098208')
         sentry_west = x < 700
         sentry_north = 700 <= x < 1250 and y > 2450
+        sentry_east_aisle = 1100 <= x < 1350 and 2150 < y < 2390
         # Both can crowd the crates. From the east, the nearer Orc
         # blocks the approach to a sentry standing just behind him.
         both_by_crates = by_crates and 700 <= x < 1100 and 2250 < y <= 2450
@@ -2201,11 +2202,17 @@ def last_brethren(g):
     sentry_first = (west or north or by_crates) and not sentry_west and not behind_orc
 
     def fight_sentry():
+        approach = ()
         if sentry_north:
-            for step in ('step 1436 2533 -420', 'step 1238 2630 -404'):
-                if attack.search(g.since(0)):
-                    break
-                g.move(step, interrupt=attack)
+            approach = ('step 1436 2533 -420', 'step 1238 2630 -404')
+        elif sentry_east_aisle and not sentry_first:
+            # Back out along the Orc's approach before turning around the supports.
+            approach = ('step 1658 2654 -416', 'step 1658 2533 -420', 'step 1436 2533 -420',
+                        'step 1410 2305 -420', 'step 1307 2153 -416')
+        for step in approach:
+            if attack.search(g.since(0)):
+                break
+            g.move(step, interrupt=attack)
         if not attack.search(g.since(0)):
             g.move('approach 098208', 40, interrupt=attack)
         g.kill('098208', 58, reach=115, counter=True)
@@ -2266,10 +2273,11 @@ def last_brethren(g):
             break_planks()
         fight_sentry()
     g.wait(0, 'setstage quest=' + FORM + '0146a2 stage=30')
+    time.sleep(1)
+    g.key('Return')  # Dismiss Azura's quest update before moving or waiting.
     if sentry_west or west:
         # Step off the fallen boards onto solid rock before resting.
         g.walk([(799,2321,-412), (1003,2315,-418), (1131,2212,-402)])
-    time.sleep(1)
     g.rest(1)
     g.save('Freed')
 
