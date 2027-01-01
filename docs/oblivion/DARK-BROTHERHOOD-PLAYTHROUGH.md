@@ -488,8 +488,8 @@ in the living quarters. The repeat Dark Gift topic offered both
 answers. Acceptance ran 04CE45 and reached stage 20 with no disease in
 `DarkGiftAccepted`.
 
-Bendu used bed 04BBD5 for one hour. The pending level-up offered three
-choices, and Bendu selected Willpower, Speed and Endurance at +5 each.
+Bendu used bed 04BBD5 for one hour. The pending level-up allowed three
+choices. Bendu selected Willpower, Speed and Endurance at +5 each.
 After the level-up window closed, the original quest script granted
 Porphyric Hemophilia (03DB3D) and advanced to stage 100.
 `d025/DarkGiftFirstSleepCold` (`b5e2ed03472b`) keeps stages 10, 20
@@ -502,6 +502,28 @@ succeeded. The receipt comparison is `dark-gift-review.jsonl` under
 The result covers the gift and initial disease. E7 owns incubation
 and transformation. Vicente's death and stages 115 and 116 remain
 open.
+
+### Level two during the first sleep
+
+The E5 review reused the earned normal-difficulty sleep and
+cold load. Before sleep, Bendu was level 1 with 17 major-skill
+advances toward leveling. The menu showed a limit of three
+attribute choices and kept Exit unavailable before selection.
+The saved values advanced Willpower from 30 to 35, Speed from
+40 to 45 and Endurance from 55 to 60. The five other attributes
+kept their starting values.
+
+The level-up spent ten advances and left seven toward the next
+level. The attribute and specialization counters reset. Base
+Health rose from 110 to 126, consistent with the new Endurance
+base and the level bonus for this case.
+[Construction Set health multiplier reference](https://cs.uesp.net/wiki/FStatsHealthLevelMult)
+
+The cold save retained level 2, all eight attributes, 126 Health
+and the same advancement counters. Evidence is in
+`build/evidence/b-01b1e0a2d8/dark-gift-level-review.jsonl`
+and `d024/DarkGiftFirstWake.png` under that evidence root.
+Training limits and the attribute cap remain separate.
 
 ## The Lonely Wanderer
 
