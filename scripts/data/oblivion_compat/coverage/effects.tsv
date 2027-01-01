@@ -39,7 +39,7 @@ FOAT	partial	P2	E3	observed	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#pilgrims-grace	Ei
 WABR	operation	P2	E3	observed	M19-UI-EVIDENCE.md#player-book-prompts-item-effects-and-quest-notices	Source rows and timers across a fresh launch. Verify actual underwater behavior.
 LGHT	operation	P2	E3	observed	ARENA-PLAYTHROUGH.md#mixed-melee-effects	Timed weapon light on wielder, charged hit preserved across restart. Potion timer in M19-UI-EVIDENCE.md. Check other sources and script query.
 INVI	operation	P2	E3	observed	MAGES-GUILD-PLAYTHROUGH.md#a-plot-revealed	Ability persisted on J'skar in Bruma. Check ordinary detection and break conditions separately.
-REHE	operation	P2	E3	observed	M19-UI-EVIDENCE.md#player-menus-dialogue-and-markers	Heal Minor Wounds restored health to 80. Basin restored full health and four instant drinks restored 80 during combat (ARENA-PLAYTHROUGH.md). Check timed stacking.
+REHE	operation	P2	E3	observed	ARENA-PLAYTHROUGH.md#crafted-restoration-after-bout-12	One crafted dose restored five Health over five seconds and stayed spent across reload. Spell, Basin and instant drink evidence remains in M19 and the Arena course. Check timed stacking.
 REFA	operation	P2	E4	observed	M19-UI-EVIDENCE.md#crafting-equipment-and-journal-prompts	Crafted mixture restored to inventory with displayed potency. Verify consumption and expiry.
 FISH FTHR	operation	P2	E3	focused	../../apps/components_tests/esm4/timedmagic.cpp	ApparelMagic verified fire resistance, defense and encumbrance. Check in-world stacking and removal.
 COHU COCR TURN DEMO	operation	P2	E3	focused	../../apps/components_tests/esm4/timedmagic.cpp	TimedApplications checked recipient type and level. Verify actual AI response and expiry in play.

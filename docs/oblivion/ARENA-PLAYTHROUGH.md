@@ -285,6 +285,26 @@ rank, kills, condition, six healing potions, balance, reputation
 and match flags. Owyn's 01829c moved 18ae5c for bout 13.
 Fourth promotion passed.
 
+### Crafted restoration after bout 12
+
+E4 loaded the earned `b121/Purchased` (`a9b7df08aed9`) at normal
+difficulty. In the Market District, Bendu bought a novice mortar
+from Claudette for 45 gold, then a Daedra Heart and a portion of
+Lady's Mantle Leaves from Ogier for 40 and 8. In the Alchemy menu the
+pair produced one Restore Health potion, rated at one point per
+second for five seconds. Both ingredients were consumed, the
+mortar remained, and Alchemy advanced from 5 to 6.
+
+On this branch Bendu won bout 12 with 134.08 Health after using
+ordinary healing potions during combat. He drank the crafted dose
+after the opponent died, before using the Basin. Health rose to
+139.08 over the potion's duration and held there. The bottle was
+gone. `e008/AlchemyDoseCold` (`3390940db502`) retained Health,
+Alchemy, the mortar and the ingredient debits after a full quit and
+load. The warm and cold save comparisons are in
+`build/evidence/b-01b1e0a2d8/arena-crafted-restoration-review.jsonl`.
+This covers one novice recipe and one dose. Stacking remains open.
+
 ## Gladiator
 
 From `b122/Booked13`, the fighter 18ae5c landed 21 sword hits.

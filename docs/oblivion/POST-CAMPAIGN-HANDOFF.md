@@ -4,13 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is E4, craft and use a Restore Health potion.**
-Load `b121/Purchased` (`a9b7df08aed9`) under
-`build/evidence/b-01b1e0a2d8`.
-Return to the Market District shops for a mortar and two
-ingredients with Restore Health. Brew and use one dose on a
-wounded continuation. Check both ingredient debits, recovery and
-the remaining inventory after a cold load.
+**Current assignment is E5, the first level-up during Dark Gift.**
+Reinspect `d024/DarkGiftAccepted`, `d024/DarkGiftFirstSleep` and
+`d025/DarkGiftFirstSleepCold` under `build/evidence/b-01b1e0a2d8`.
+Compare the earned advancement counters and the three attributes
+chosen through the level-up menu. Verify their saved values and
+the retained progression after a full restart.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -624,3 +623,10 @@ the same actor, target and timer on cold load. `e006` observed the
 21-second dismissal and saved the cleared quest flag and 2,700
 charge. The 72 focused engine cases passed. Recast, reflection,
 absorption and other list rolls remain open.
+
+**E4 [crafted Restore Health](ARENA-PLAYTHROUGH.md#crafted-restoration-after-bout-12).**
+Bendu bought the mortar and both ingredients, brewed one dose and
+used it after winning Arena bout 12 on the separate branch.
+Health rose from 134.08 to 139.08. `e008/AlchemyDoseCold` retains
+the gain, the ingredient debits and Alchemy 6. The mortar stayed
+and the dose was spent.
