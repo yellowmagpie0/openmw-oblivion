@@ -1921,6 +1921,24 @@ The original failure, first probe, combat-only result, manual Wait
 check and unattended replay remain in `build/evidence/b-01b1e0a2d8`
 under `h2-last-brethren-01` through `h2-last-brethren-05`.
 
+## H6 Azura shrine return
+
+The soak pilot reached Azura's shrine and received the artifact,
+then stalled on the first movement after the audience. The images
+in `h6-azura-pilot-01` and `h6-azura-pilot-04` show the queued
+Azura completion and Blood of the Daedra update. The driver now
+dismisses both with Return after the quest-stage receipt.
+`h6-azura-pilot-05` walked away and saved `Star`, passing the
+artifact, journal, Fame, and memorial checks. The focused main
+course module passed 189 tests.
+
+The earlier two-vampire start was variable. `h6-azura-pilot-02`
+and `h6-azura-pilot-03` record repeated player melee misses while
+the Orc could hit near the supports. The narrower soak begins
+from H2's earned `FourthBrother` (`b9ef5d081e62`) at the established
+−100 difficulty and still includes the combat against 098208,
+travel out of the mine and the quest reward.
+
 ## H3 main campaign invocation and map driver
 
 The original Bendu Shore file was absent. Aya's archived earned

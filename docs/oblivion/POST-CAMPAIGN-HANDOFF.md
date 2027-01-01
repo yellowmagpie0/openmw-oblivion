@@ -5,10 +5,12 @@
 evidence. Keep unrelated branches open.
 
 **Current assignment is H6, eight-hour soak.**
-Start with the H2 Last Brethren route from the archived Gutted
-Mine Deep save. Confirm an automated combat, travel and quest loop
-in one process, then measure an eight-hour run with comparable
-memory samples after warm-up and a final fresh load.
+Use H2's earned `FourthBrother` (`b9ef5d081e62`) from
+`h2-last-brethren-05` under `build/evidence/b-01b1e0a2d8`.
+The first verified loop reached the shrine and saved the Star.
+Confirm the in-process menu reset in `h6-azura-pilot-06`, then
+run `h6-run-soak.sh h6-azura-soak-01` from the checkout.
+Measure comparable post-warm-up memory and verify the final cold load.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents

@@ -2320,6 +2320,10 @@ def star(g):
     g.wait(pos, '_0002c6c5_1.mp3')
     g.shot('lights')
     g.wait(pos, 'setstage quest=' + FORM + '01e72a stage=20', 75)
+    time.sleep(1)
+    # The shrine queues Azura's completion and Blood of the Daedra's update.
+    g.key('Return')
+    g.key('Return')
     g.walk([(111382,137654,21845)])
     g.save('Star')
 
