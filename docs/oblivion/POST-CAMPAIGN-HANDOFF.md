@@ -4,12 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is G5, landscape streaming on the Weye road.**
-Use `f026/FortNikelOutingAtWeye` at normal difficulty. Record
-the bridge and shore, take the west road into the wooded hills
-and capture the approach across cell boundaries. Compare
-terrain, vegetation, placed objects and distant detail along
-the same route.
+**Current assignment is G6, dungeon and battle audio.**
+Cold-load `f026/FortNikelFirstPassage` at normal difficulty and
+fight the first Marauder through ordinary input. Check the
+dungeon-to-battle-to-dungeon transition against the installed
+music resources and the runtime mixer output.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -784,3 +783,10 @@ Night-Eye and Detect Life appeared on cast and cleared on
 expiry. `f038/HuntersSightActive` restores both timers and
 visuals. `f039/HuntersSightExpiredCold` records cleanup
 after that restart.
+
+**G5 [Weye road and composite terrain](M9-EXTERIOR-WORLD.md#g5-weye-road-and-composite-terrain).**
+`f040` and `f041` cover the same road from the bridge into the
+wooded hills at two draw distances. `f041/WeyeWesternRise`
+reproduces dark composite terrain mipmaps. `f044` cold-loads
+that save with normal filtering and streams the next cell
+with the repair. A Morrowind Balmora quicksave also cold-loads.

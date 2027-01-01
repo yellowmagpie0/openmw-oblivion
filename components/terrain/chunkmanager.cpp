@@ -112,6 +112,7 @@ namespace Terrain
         texture->setWrap(osg::Texture::WRAP_S, osg::Texture::CLAMP_TO_EDGE);
         texture->setWrap(osg::Texture::WRAP_T, osg::Texture::CLAMP_TO_EDGE);
         mSceneManager->applyFilterSettings(texture);
+        texture->setNumMipmapLevels(osg::Image::computeNumberOfMipmapLevels(mCompositeMapSize, mCompositeMapSize));
 
         return texture;
     }

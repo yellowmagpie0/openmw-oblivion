@@ -122,13 +122,24 @@ namespace Terrain
 
             compositeMap.mDrawables[i] = nullptr;
         }
-        if (compositeMap.mCompiled == compositeMap.mDrawables.size())
-            compositeMap.mDrawables = std::vector<osg::ref_ptr<osg::Drawable>>();
-
         state.haveAppliedAttribute(osg::StateAttribute::VIEWPORT);
 
         GLuint fboId = state.getGraphicsContext() ? state.getGraphicsContext()->getDefaultFboId() : 0;
         ext->glBindFramebuffer(GL_FRAMEBUFFER_EXT, fboId);
+
+        if (compositeMap.mCompiled == compositeMap.mDrawables.size())
+        {
+            // Drawing to the base level does not update the levels sampled by distant terrain.
+            if (ext->glGenerateMipmap && compositeMap.mTexture->getNumMipmapLevels() > 1)
+            {
+                const auto textureUnit = state.getActiveTextureUnit();
+                state.setActiveTextureUnit(0);
+                state.applyTextureAttribute(0, compositeMap.mTexture.get());
+                ext->glGenerateMipmap(GL_TEXTURE_2D);
+                state.setActiveTextureUnit(textureUnit);
+            }
+            compositeMap.mDrawables = std::vector<osg::ref_ptr<osg::Drawable>>();
+        }
     }
 
     void CompositeMapRenderer::setMinimumTimeAvailableForCompile(double time)

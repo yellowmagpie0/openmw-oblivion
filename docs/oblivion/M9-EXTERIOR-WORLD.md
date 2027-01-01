@@ -99,3 +99,40 @@ The magenta legacy water and UI textures in that capture are not an M9 terrain
 fallback; water appearance and environmental/UI media selection enter scope in
 M10. No original executable was invoked for comparison, in accordance with the
 explicit test constraint for this delivery.
+
+## G5 Weye road and composite terrain
+
+At normal difficulty, two runs started from the earned
+`f026/FortNikelOutingAtWeye` save with installed official Oblivion data.
+After waiting for daylight, the player walked west from the bridge through
+Weye and into the wooded hills. The four paired captures show the shore,
+village road, western rise and wooded road. The longer 24,576-unit view with
+distant terrain enabled shows more hills, trees and water reflections than
+the 7,168-unit view. Near grass, road and rocks remained visible. Both runs
+streamed Tamriel cells (−3, 15) and (−4, 15) without a terrain collision
+failure. The extended run retained a 660-frame clip of the transition.
+
+The extended view exposed large dark patches on the hillside with normal
+filtering. The minimal cold reproduction is `f041/WeyeWesternRise`
+(`4bf42e69715a`). Reopening the same save with composite maps bypassed
+(`f042`) or mipmap sampling disabled (`f043`) cleared the patches. The
+renderer now allocates and generates the composite texture's mip chain
+after the last draw to its base level. A cold load in `f044` reproduced
+the same camera with regular compositing and filtering. On the 7,213
+affected pixels in the sampled hillside crop, mean absolute RGB error
+against the bypass capture fell from 70.60 to 2.08 on a 0–255 scale.
+The player then walked past x=−8,192 into newly streamed terrain and saved
+`f044/WeyeCompositeStreamed` (`01fd8f4ec3aa`) with 146 Health. No
+framebuffer error appeared in the fixed replay.
+
+Nine focused engine and 27 focused component checks passed. A separate
+installed Morrowind, Tribunal and Bloodmoon smoke loaded Balmora with
+the same long view and normal filtering, wrote a quicksave, cold-loaded
+that quicksave, and quit through the game menu. The original Oblivion
+executable was not used for this comparison. Direct LOD/CMP asset
+consumption and distant detail in other biomes remain open.
+
+The evidence root `build/evidence/b-01b1e0a2d8` contains
+`weye-landscape-review.jsonl`, `weye-composite-repair-review.jsonl`,
+`f041/WeyeHillsBoundary.mp4`, the screenshots and logs in `f040`–`f044`,
+and the legacy recheck in `weye-composite-morrowind-02`.
