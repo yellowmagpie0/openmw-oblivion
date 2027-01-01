@@ -157,3 +157,39 @@ kept distant terrain and regular mipmap sampling enabled, and quit
 cleanly. `weye-catalog-review.jsonl` identifies the 7,587 previously
 dark pixels in the hillside sample. Their mean RGB intensity rose
 from 75.13 to 154.46 on a 0–255 scale.
+
+## H7 Weye reference-host benchmark
+
+The roadmap specifies the host, resolution, and targets. The saved
+evidence and repository did not identify historical route coordinates
+or an exact High preset. This measurement therefore fixes the existing
+first-person Weye traversal from `f041/WeyeBridgeShore`
+(`410e5b159c70`) through the first 20 Fort Nikel road waypoints,
+ending at (−10752, 68864, 952). Both passes used the same daylight
+save, normal difficulty, a 20-second warm-up, and the release executable
+`facb804a8f44`. No other OpenMW run or build was active.
+
+The i7-7820X and GTX 1080 Ti ran NVIDIA OpenGL 580.196.07 through
+headless Gamescope at 1920×1080. The explicit settings used 24,576
+visible units, distant terrain, 4× antialiasing, 16× anisotropy,
+1,024-pixel water targets with refraction, and three 2,048-pixel
+shadow maps. VSync and the engine frame cap were off. FPS is the
+reciprocal of the median frame time, and 1% low is the reciprocal
+of the mean of the slowest 1% of frames.
+
+| Pass | Traversal | Frames | Median FPS | 1% low FPS |
+| --- | ---: | ---: | ---: | ---: |
+| Frame timings | 187.32 s | 1,500 | 8.26 | 2.17 |
+| With subsystem timings | 187.35 s | 1,499 | 8.23 | 2.17 |
+| M27 target | | | ≥60 | ≥45 |
+
+Both passes completed the route and missed both performance targets.
+The timed pass recorded median world, mechanics, and script intervals
+of 36.67, 34.93, and 23.85 ms. Its render traversal median was
+11.00 ms. Partial NVIDIA utilization samples peaked at 37% in both
+passes. The measured engine intervals warrant profiling the exterior
+simulation and scripts on this route before changing visual settings.
+
+See `build/evidence/b-01b1e0a2d8/h7-weye-results.json`, both
+`h7-weye-01` and `h7-weye-02` directories, and
+`h7-weye-high.cfg` for the raw frames, host samples, route, and settings.

@@ -4,10 +4,10 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H7, reference-host benchmark.**
-Locate the fixed 1080p High route and its settings. Measure median
-FPS and 1% low on the GTX 1080 Ti, with raw frame timings and
-the executable, seed and settings retained.
+**Current assignment is H8, clean Linux installation.**
+Build and install the candidate in a private prefix with the launcher.
+Verify installed data detection, Oblivion-only startup, configuration
+paths, and discovery and forward loading of an earned save.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -855,3 +855,10 @@ passed.** One process completed 106 verified sentry, travel and
 quest cycles in 8 hours, 3 minutes and 2 seconds. Comparable PSS
 rose 1.63%. The final Star save (`7b878ab6ffcf`) loaded in a fresh
 process and matched the checked gameplay state.
+
+**H7 [Weye benchmark](M9-EXTERIOR-WORLD.md#h7-weye-reference-host-benchmark)
+missed the M27 targets.** The fixed replacement route on the GTX 1080 Ti
+at 1080p High measured 8.26 FPS median and 2.17 FPS 1% low. A repeat
+with subsystem timing gave 8.23 and 2.17 FPS. Retain the route and
+trace under `h7-weye-02` and profile exterior world, mechanics, and
+script time there.
