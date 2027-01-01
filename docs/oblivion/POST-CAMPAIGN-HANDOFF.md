@@ -4,12 +4,12 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H3, one main quest campaign invocation.**
-The older Bendu Shore save is absent. Start the full main quest
-driver from Aya's earned `build/uiwork/escape1713/course/userdata/saves/Aya/Quicksave.omwsave`
-(`4aa41e66b5c1`), with Deliver the Amulet at stage 20.
-Use the recorded per-chapter difficulty, two allowed retries and
-no rewinds. Preserve the first failure and exact ending state.
+**Current assignment is H4, persistence stress.**
+Use the earned `f019/FallenRockChestReopened` save
+(`9cd3512406c1`) in `build/evidence/b-01b1e0a2d8`.
+Alternate ordinary F5 and F9 one hundred times in an isolated
+base-game profile. Record each receipt, timing, invariant and
+the final cold load.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -833,3 +833,10 @@ Backing out and taking the southern bend cleared the fight.
 The driver now dismisses Azura's notice and confirms Wait by
 keyboard. `h2-last-brethren-05/Freed` passed without a retry
 or manual input.
+
+**H3 [main campaign invocation and map driver](CAMPAIGN-AUTOMATION.md#h3-main-campaign-invocation-and-map-driver).**
+All three attempts from Aya's archived sewer exit stopped
+before delivering the Amulet. The first two exposed old map
+controls. The repair verified Weye to Weynon on the current
+build. Aya's branch still had an active enemy engagement.
+Keep `f048/ShoreWest` (`607fd5cf7c2d`) and blocker 06E407.

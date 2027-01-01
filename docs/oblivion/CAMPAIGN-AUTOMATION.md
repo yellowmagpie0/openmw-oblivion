@@ -1920,3 +1920,40 @@ rules. The three focused Python modules passed 311 tests.
 The original failure, first probe, combat-only result, manual Wait
 check and unattended replay remain in `build/evidence/b-01b1e0a2d8`
 under `h2-last-brethren-01` through `h2-last-brethren-05`.
+
+## H3 main campaign invocation and map driver
+
+The original Bendu Shore file was absent. Aya's archived earned
+sewer-exit save (`4aa41e66b5c1`) had the same Warrior birthsign,
+class and Deliver the Amulet stage 20. Three invocations selected
+the full main course, with two allowed retries and no rewinds.
+All stopped in Weynon with zero verified chapters. The first two
+exited 1. The third run stopped after recording the travel refusal
+on its second attempt, and the command session exited 143.
+
+The first run opened Inventory because Tab reused the last page.
+F4 opened Map in the second run, but the driver was still looking
+for the older place list. The current driver opens the World Map
+tab, browses native destinations with Page Down, and confirms only
+after the selected name exactly matches the requested destination.
+The selection receipt is verbose and scoped to the embedded TES4
+world map. From the earned `f026/FortNikelOutingAtWeye` save,
+`f050` reached Weynon Priory and wrote `WeynonMapArrived`
+(`52d0e2cfaf69`). The runtime passed 31 focused engine checks.
+The map and campaign runtime modules passed 28 Python checks.
+
+On Aya's seed, the captured Weynon prompt rejected travel because
+enemies were nearby. The campaign remained at the sewer exit with
+the Amulet. `f047/ShoreReady` killed 06C927 using ordinary melee,
+but 06E407 remained engaged. Approaching 06E407 through the water
+stalled. Walking to the west shore reached the intended horizontal
+position at a higher elevation and left that engagement present.
+The smallest retained later restart is `f048/ShoreWest`
+(`607fd5cf7c2d`), still at stage 20 with 90.22 Health. The original
+save remained intact. Resume the full campaign after earning a
+travel-ready shore save. The existing linked completion remains
+separate from this failed invocation.
+
+The three invocation reports and their process logs, the confirmation
+screenshots, and both shore branches are under
+`build/evidence/b-01b1e0a2d8`.

@@ -1585,6 +1585,9 @@ namespace MWGui
             : (current + (direction > 0 ? 1 : count - 1)) % count;
         mPlaces->setIndexSelected(next);
         selectMapPlace(mPlaces, next);
+        if (mEmbeddedMap == mGlobalMap && mNativeAtlas)
+            Log(Debug::Verbose) << "M9 native map selection index=" << next
+                                << " name=" << mPlaces->getItemNameAt(next).asUTF8();
         return true;
     }
 
