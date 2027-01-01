@@ -487,8 +487,16 @@ de ordinarie fonterna i Morrowind. Bocka denna ruta om du ändå föredrar ordin
         <translation>Första körning</translation>
     </message>
     <message>
+        <source>Found Oblivion in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run &amp;Installation Wizard</source>
         <translation>Kör &amp;Installationsguide</translation>
+    </message>
+    <message>
+        <source>Use Detected &amp;Oblivion</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Skip</source>

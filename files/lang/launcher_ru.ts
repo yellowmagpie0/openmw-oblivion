@@ -486,8 +486,16 @@ to default Morrowind fonts. Check this box if you still prefer original fonts ov
         <translation>Первый запуск</translation>
     </message>
     <message>
+        <source>Found Oblivion in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run &amp;Installation Wizard</source>
         <translation>Запустить &amp;Мастер установки</translation>
+    </message>
+    <message>
+        <source>Use Detected &amp;Oblivion</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Skip</source>

@@ -494,8 +494,16 @@ to default Morrowind fonts. Check this box if you still prefer original fonts ov
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;b&gt;Добре дошли в OpenMW!&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Препоръчително е да стартирате инсталационния съветник.&lt;/p&gt;&lt;p&gt;Съветникът ще ви позволи да изберете съществуваща инсталация на Morrowind или да инсталирате Morrowind, който да се използва от OpenMW.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
+        <source>Found Oblivion in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run &amp;Installation Wizard</source>
         <translation>Стартирай &amp;съветника за инсталация</translation>
+    </message>
+    <message>
+        <source>Use Detected &amp;Oblivion</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Skip</source>

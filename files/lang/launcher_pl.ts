@@ -496,8 +496,16 @@ do domyślnych czcionek Morrowind. Zaznacz to pole, jeśli nadal wolisz oryginal
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;b&gt;Witamy w OpenMW!&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Zalecamy uruchomienie kreatora instalacji.&lt;/p&gt;&lt;p&gt;Kreator umożliwi wybór istniejącej instalacji Morrowinda lub instalację gry do użytku z OpenMW.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
+        <source>Found Oblivion in %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run &amp;Installation Wizard</source>
         <translation>Uruchom &amp;kreator instalacji</translation>
+    </message>
+    <message>
+        <source>Use Detected &amp;Oblivion</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Skip</source>
