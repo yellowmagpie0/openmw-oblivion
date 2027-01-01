@@ -38,6 +38,7 @@ def build_course(args, out):
                 virtual_gamepad="sdl", sdl_input_timeout_seconds=300, actions=adapt_actions(data["actions"]))
     data["environment"].update(OPENMW_OBLIVION_UI_AUDIT="1", LP_NUM_THREADS="3",
                                __GLX_VENDOR_LIBRARY_NAME="mesa", SDL_VIDEO_DRIVER="x11")
+    data["forbidden_log"].append(r"Changed setting: \[Game\] difficulty = -?[1-9]\d*")
     if getattr(args, "with_sound", False):
         # Process installed music and speech at normal speed on the private
         # display. Keep the user's output device free during a long replay.

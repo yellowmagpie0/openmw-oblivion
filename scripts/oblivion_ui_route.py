@@ -113,13 +113,12 @@ def title_start():
         *name, snap("character-name"), button("a"), sleep(.8), button("b"), sleep(.8), snap("confirm-race"),
         button("dpad_down"), sleep(.5), button("a"), wait(TUTORIAL + "10"), sleep(.7), snap("tutorial"), key("Return"),
         wait("'Autosave' is saved"),
-        # Adjust the difficulty through Gameplay. Combat and quest scripts run
-        # normally while leaving time for the software renderer to deliver input.
+        # Visit Gameplay and capture the normal-difficulty setting before play.
         sleep(1.5), key("Escape"), wait("TES4 UI text check: menu=pausemenu labels="), sleep(.45),
         *([key("Down"), sleep(.25)] * 3), key("Return"),
         wait("TES4 UI text check: menu=optionsmenu labels="), sleep(.5), key("Return"),
         wait("TES4 UI text check: menu=gameplaymenu labels="), sleep(.45),
-        *([key("Left")] * 82), sleep(.7), snap("settings-adjusted"),
+        snap("settings-normal"),
         *([key("Escape"), sleep(.66)] * 3), snap("settings-restored"),
     ]
 

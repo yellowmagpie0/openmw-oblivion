@@ -2353,3 +2353,8 @@ The native receipts, input logs, and map captures are in the run's
 The current candidate still needs a completed title New through Continue replay.
 The prior pc68 success remains historical evidence. The full visual
 contract remains open.
+
+The title run `milestone-g-new-continue-02` was stopped at section 1.
+The inherited Gameplay menu inputs changed difficulty from 0 to −82.
+The normal course still visits and captures the Gameplay menu. It now
+leaves the slider at 0 and rejects a nonzero difficulty change in the log.

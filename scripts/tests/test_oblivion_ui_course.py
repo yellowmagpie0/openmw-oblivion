@@ -95,6 +95,15 @@ class OblivionUiCourseTest(unittest.TestCase):
         for diagnostic in ("text overlap", "text overflow", "missing image"):
             self.assertIn("TES4 UI " + diagnostic, self.course_data["forbidden_log"])
 
+    def test_gameplay_menu_leaves_difficulty_at_normal(self):
+        actions = self.course_data["actions"]
+        opened = next(i for i, action in enumerate(actions) if "menu=gameplaymenu" in action.get("pattern", ""))
+        returned = next(i for i, action in enumerate(actions) if action.get("name") == "settings-restored.png")
+        self.assertEqual(actions[opened + 2]["name"], "settings-normal.png")
+        self.assertFalse(any(action.get("value") in ("Left", "Right") for action in actions[opened:returned]))
+        self.assertTrue(any(re.search(pattern, "Changed setting: [Game] difficulty = -82")
+                            for pattern in self.course_data["forbidden_log"]))
+
     def test_torch_greeting_closes_only_while_in_dialogue(self):
         actions = self.course_data["actions"]
         i = next(i for i, step in enumerate(actions) if step.get("name") == "baurus.png")
