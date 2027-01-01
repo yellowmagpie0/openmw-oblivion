@@ -222,3 +222,24 @@ Evidence under `build/evidence/b-01b1e0a2d8` includes the receipt journal
 `h4-save-load-review-02.jsonl`, `h4-save-load-world-check.jsonl`,
 `h4-save-load-differences-02.jsonl` and
 `h4-save-load-cold-check.jsonl`.
+
+## H5 missing Shivering Isles dependency
+
+The current candidate booted two private Xvfb profiles at 1280×720
+using copies of the earned `f028/IslesWeatherRefusedCold` save
+(`526d7162b3b4`) and the same installed Oblivion master. One
+profile omitted only `DLCShiveringIsles.esp`. The runtime refused
+to load, named the plugin in the log and in its Missing Content
+dialog, and placed exactly that filename on the clipboard. Cancel
+returned to the title screen. It committed zero loads and wrote
+zero saves.
+
+The second profile restored the plugin in its original position
+and committed a load of the identical save. Both profiles exited
+cleanly and the source and private input hashes matched throughout.
+The first trial found an empty-mailbox requirement in the private
+observer setup. The measured trial supplied both empty mailbox files
+so the observer issued no commands.
+
+See `build/evidence/b-01b1e0a2d8/h5-missing-isles-02` for both
+`verified.json` files, private configs, logs and screenshots.

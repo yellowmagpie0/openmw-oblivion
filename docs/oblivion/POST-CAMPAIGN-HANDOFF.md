@@ -4,10 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H5, content integrity.**
-Use a private copy of an earned official add-on save and omit a single
-required plugin from the private profile. Check the named diagnostic,
-the absence of a committed world load or save, and the original save hash.
+**Current assignment is H6, eight-hour soak.**
+Start with the H2 Last Brethren route from the archived Gutted
+Mine Deep save. Confirm an automated combat, travel and quest loop
+in one process, then measure an eight-hour run with comparable
+memory samples after warm-up and a final fresh load.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -844,3 +845,8 @@ passed.** All 100 F5/F9 pairs passed the player, quest, inventory, cave
 actor and world identity checks. Six restored snapshots consumed
 deferred door-lock markers. A fresh process loaded cycle 100 and
 matched the save. Keep `f052/cycle-saves/100.omwsave` (`f94e361b11ab`).
+
+**H5 [missing Isles content](M4-RUNTIME-STATE.md#h5-missing-shivering-isles-dependency)
+passed.** The private profile named the omitted official plugin and
+copied it to the clipboard, with zero committed loads or new saves.
+Restoring the plugin loaded the same copy. The earned save is unchanged.
