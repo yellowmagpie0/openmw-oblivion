@@ -4,10 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H10, release review.**
-Reconcile the M20–M27 acceptance requirements against the completed
-checks and the retained gameplay, visual, and integration gaps.
-Record the release decision and next runnable reproduction.
+**H10 [release review](POST-CAMPAIGN-RELEASE-REVIEW.md) is complete.**
+Release is on hold. The next playable reproduction is the section 65
+sewer step with rat 066A04, starting from the normal-difficulty
+`milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
+(`60a167240c38`) in `build/evidence/b-01b1e0a2d8`.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
