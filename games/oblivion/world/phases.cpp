@@ -160,14 +160,6 @@ namespace MWWorld
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || pendingSnapshot(gameWorld)
             || !gameWorld.mPlayer || !gameWorld.mWorldScene || !MWMechanics::combatService(gameWorld) || gameWorld.getPlayerPtr().isEmpty()) return;
         const int level = gameWorld.getPlayerPtr().getClass().getCreatureStats(gameWorld.getPlayerPtr()).getLevel();
-        std::optional<MWMechanics::OblivionSavedReferenceIndex> enableStates;
-        const auto placementEnabled = [&](const ESM4::Reference& placed) {
-            // Unresolved leveled markers often have no save row. Share the
-            // lookup across their enable-parent chains for this update.
-            if (activeSnapshot(gameWorld) && (!enableStates || !enableStates->matches(activeSnapshot(gameWorld)->mReferences)))
-                enableStates.emplace(activeSnapshot(gameWorld)->mReferences);
-            return MWWorld::Game::getReferenceEnabled(gameWorld, placed.mFormKey, enableStates ? &*enableStates : nullptr).value_or(false);
-        };
         for (CellStore* cell : gameWorld.mWorldScene->getActiveCells())
         {
             const auto* cellId = cell->getCell()->getId().getIf<ESM::FormId>();
@@ -185,20 +177,21 @@ namespace MWWorld
                     saved.mInventory = MWWorld::Game::captureInventory(gameWorld, actor);
                     saved.mCustomState.erase("native.levelled_actor.inventory_pending");
                 };
-                // Low-process updates append rows between captures. Binary search on the
-                // whole vector can miss an already registered actor and reroll its list.
-                if (auto* found = MWWorld::Game::findSavedReference(gameWorld, original->mFormKey);
+                // The index searches both the sorted save and runtime appends.
+                // An unresolved marker commonly has no saved reference.
+                const auto* index = gameWorld.runtimeStorage()->mSnapshots.referenceIndex();
+                if (const auto* found = index ? index->find(original->mFormKey) : nullptr;
                     found && found->mCustomState.contains("native.levelled_actor.level"))
                 {
                     if (found->mCustomState.contains("native.levelled_actor.inventory_pending"))
                     {
                         const Ptr actor = gameWorld.mWorldModel.getPtr(original->mId);
-                        finishInventory(*found, actor);
+                        finishInventory(*MWWorld::Game::findSavedReference(gameWorld, original->mFormKey), actor);
                         gameWorld.mWorldScene->addObjectToScene(actor);
                     }
                     continue;
                 }
-                if (!placementEnabled(*original))
+                if (!MWWorld::Game::getReferenceEnabled(gameWorld, original->mFormKey, index).value_or(false))
                     continue;
                 if (!supportsOblivionLevelledPlacement(gameWorld.mStore, original->mBaseKey, level))
                     continue;
@@ -235,11 +228,11 @@ namespace MWWorld
                     prepared->commit();
                     registry.commit();
                 }
-                auto& references = activeSnapshot(gameWorld)->mReferences;
+                auto& savedReferences = activeSnapshot(gameWorld)->mReferences;
                 // Reserve above may have moved the row created by Enable or Disable.
-                auto inserted = std::ranges::find(references, saved.mKey, &ESM4::RuntimeReferenceState::mKey);
-                if (inserted == references.end())
-                    inserted = references.insert(inserted, std::move(saved));
+                auto inserted = std::ranges::find(savedReferences, saved.mKey, &ESM4::RuntimeReferenceState::mKey);
+                if (inserted == savedReferences.end())
+                    inserted = savedReferences.insert(inserted, std::move(saved));
                 else
                     *inserted = std::move(saved);
                 gameWorld.getPrng() = random;

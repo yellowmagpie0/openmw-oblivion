@@ -6463,27 +6463,16 @@ namespace MWMechanics
         // Callbacks are queued, but package door actions can still insert saved
         // references. Refresh the borrowed index at actor/step boundaries when
         // the backing vector changes; in-place state edits remain visible.
-        std::optional<OblivionSavedReferenceIndex> references;
-        if (mWorld.runtimeStorage()->mSnapshots.mActive)
-            references.emplace(std::span<const ESM4::RuntimeReferenceState>(mWorld.runtimeStorage()->mSnapshots.mActive->mReferences));
         struct ResetIndex
         {
             OblivionSavedReferenceIndex*& mSlot;
             OblivionSavedReferenceIndex* mPrevious;
             ~ResetIndex() { mSlot = mPrevious; }
         } reset{mLowProcessReferenceIndex, mLowProcessReferenceIndex};
-        mLowProcessReferenceIndex = references ? &*references : nullptr;
         const auto refreshReferences = [&] {
-            if (mWorld.runtimeStorage()->mSnapshots.mActive)
-            {
-                const auto& source = mWorld.runtimeStorage()->mSnapshots.mActive->mReferences;
-                if (!references || !references->matches(source))
-                    references.emplace(std::span<const ESM4::RuntimeReferenceState>(source));
-            }
-            else
-                references.reset();
-            mLowProcessReferenceIndex = references ? &*references : nullptr;
+            mLowProcessReferenceIndex = mWorld.runtimeStorage()->mSnapshots.referenceIndex();
         };
+        refreshReferences();
         std::set<ESM::FormKey> visibleCells;
         if (MWWorld::Game::scene(mWorld))
             for (const auto* cell : MWWorld::Game::scene(mWorld)->getActiveCells())

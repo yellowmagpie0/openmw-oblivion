@@ -189,6 +189,7 @@ namespace MWWorld
         mRuntime->mStorage->mSnapshots.mPrepared.reset();
         runtimeStorage()->mSnapshots.mPending.reset();
         runtimeStorage()->mSnapshots.mActive.reset();
+        runtimeStorage()->mSnapshots.resetReferenceQueries();
         mRuntime->mStorage->mReferenceEffects.reset();
         runtimeStorage()->mOblivionLooseWeaponStates.reset();
         runtimeStorage()->mOblivionAnimatedReferenceStates.reset();

@@ -2186,8 +2186,6 @@ namespace MWWorld
         : mOwner(owner)
         , mPrevious(owner.mReferenceQueries)
     {
-        if (owner.mWorld.runtimeStorage()->mSnapshots.mActive)
-            mIndex.emplace(owner.mWorld.runtimeStorage()->mSnapshots.mActive->mReferences);
         owner.mReferenceQueries = this;
     }
 
@@ -3300,13 +3298,7 @@ namespace MWWorld
 
     const MWMechanics::OblivionSavedReferenceIndex* OblivionScriptManager::referenceQueryIndex() const
     {
-        if (!mReferenceQueries || !mReferenceQueries->mIndex)
-            return nullptr;
-        if (mWorld.runtimeStorage()->mSnapshots.mActive
-            && mReferenceQueries->mIndex->matches(mWorld.runtimeStorage()->mSnapshots.mActive->mReferences))
-            return &*mReferenceQueries->mIndex;
-        mReferenceQueries->mIndex.reset();
-        return nullptr;
+        return mReferenceQueries ? mWorld.runtimeStorage()->mSnapshots.referenceIndex() : nullptr;
     }
 
     const ESM4::RuntimeReferenceState* OblivionScriptManager::referenceState(const ESM::FormKey& key) const

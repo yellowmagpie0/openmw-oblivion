@@ -1,5 +1,7 @@
 #pragma once
 
+#include <set>
+
 #include <games/oblivion/mechanics/obliviondoorstate.hpp>
 #include "../mechanics/oblivioncombatmagic.hpp"
 #include <apps/openmw/mwworld/worldimp.hpp>
@@ -33,6 +35,39 @@ namespace MWWorld
         std::unique_ptr<ESM4::RuntimeState> mActive;
         std::unique_ptr<ESM4::RuntimeState> mPending;
         PreparedServicesPtr mPrepared{ nullptr, nullptr };
+
+        MWMechanics::OblivionSavedReferenceIndex* referenceIndex()
+        {
+            if (!mActive)
+            {
+                mReferenceIndex.reset();
+                return nullptr;
+            }
+            // The live snapshot preserves reference identities on value
+            // edits. Insertion, removal and replacement change the view.
+            if (mIndexedState != mActive.get() || !mReferenceIndex || !mReferenceIndex->matches(mActive->mReferences))
+            {
+                mReferenceIndex.emplace(mActive->mReferences);
+                mIndexedState = mActive.get();
+            }
+            return &*mReferenceIndex;
+        }
+
+        void recordScriptHit(ESM4::RuntimeReferenceState& victim, const ESM::FormKey& spell);
+        void clearScriptHits(World& world);
+
+        void resetReferenceQueries()
+        {
+            mReferenceIndex.reset();
+            mScriptHitState = nullptr;
+            mScriptHitOwners.clear();
+        }
+
+    private:
+        const ESM4::RuntimeState* mIndexedState = nullptr;
+        std::optional<MWMechanics::OblivionSavedReferenceIndex> mReferenceIndex;
+        const ESM4::RuntimeState* mScriptHitState = nullptr;
+        std::set<ESM::FormKey> mScriptHitOwners;
     };
 
     struct World::RuntimeStorage

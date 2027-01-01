@@ -41,10 +41,8 @@ namespace MWWorld
         // edits discard the borrowed view, so subsequent queries see new rows.
         class ScopedReferenceQueries
         {
-            friend class OblivionScriptManager;
             OblivionScriptManager& mOwner;
             ScopedReferenceQueries* mPrevious;
-            std::optional<MWMechanics::OblivionSavedReferenceIndex> mIndex;
 
         public:
             explicit ScopedReferenceQueries(OblivionScriptManager& owner);

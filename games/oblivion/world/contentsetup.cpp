@@ -221,6 +221,7 @@ namespace MWWorld
                 void commit(World& owner) override
                 {
                     owner.runtimeStorage()->mSnapshots.mActive.reset();
+                    owner.runtimeStorage()->mSnapshots.resetReferenceQueries();
                     owner.mRuntime->mStorage->mReferenceEffects.reset();
                     owner.runtimeStorage()->mOblivionLooseWeaponStates.reset();
                     owner.runtimeStorage()->mOblivionAnimatedReferenceStates.reset();

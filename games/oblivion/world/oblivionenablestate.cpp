@@ -259,6 +259,7 @@ namespace MWWorld
     void World::Game::synchronizeEnableParents(World& gameWorld, CellStore* loadingCell)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || gameWorld.runtimeStorage()->mSynchronizingOblivionEnableParents) return;
+        const auto* index = gameWorld.runtimeStorage()->mSnapshots.referenceIndex();
         if (loadingCell)
         {
             // Streaming a cell with only roots at their already-authoritative
@@ -269,7 +270,7 @@ namespace MWWorld
                 const auto* placed = ref.getNativeReference();
                 const auto* actor = ref.getNativeActor();
                 if (!placed && !actor) return true;
-                const auto* snapshot = MWWorld::Game::findSavedReference(gameWorld, placed ? placed->mFormKey : actor->mFormKey);
+                const auto* snapshot = index ? index->find(placed ? placed->mFormKey : actor->mFormKey) : nullptr;
                 const bool expected = snapshot ? snapshot->mEnabled
                     : ((placed ? placed->mFlags : actor->mFlags) & ESM4::Rec_Disabled) == 0;
                 needsSync = hasEnableParent(ref) || ptr.getRefData().isEnabled() != expected;
@@ -290,9 +291,6 @@ namespace MWWorld
             const auto key = ptr.getCellRef().getFormKey();
             if (!key.isNull()) { flags[key] = ptr.getRefData().isEnabled(); pointers[key] = ptr; }
         }
-        std::optional<MWMechanics::OblivionSavedReferenceIndex> references;
-        if (activeSnapshot(gameWorld)) references.emplace(activeSnapshot(gameWorld)->mReferences);
-        const auto* index = references ? &*references : nullptr;
         std::vector<std::pair<Ptr, bool>> changes;
         for (const auto& [key, ptr] : pointers)
             if (hasEnableParent(ptr.getCellRef()))

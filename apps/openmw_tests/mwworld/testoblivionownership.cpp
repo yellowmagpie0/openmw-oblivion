@@ -1960,6 +1960,31 @@ TEST(OblivionItemScriptTransfer, BarterRejectsUnsupportedMerchantEvents)
     }
 }
 
+TEST(OblivionScriptHit, ClearsCurrentAndRestoredHitsWithoutClearingOtherState)
+{
+    TestingOpenMW::NativeWorldFixture fixture(false);
+    auto& world = fixture.mWorld;
+    auto& snapshots = world.runtimeStorage()->mSnapshots;
+    snapshots.mActive = std::make_unique<ESM4::RuntimeState>();
+    auto& restored = snapshots.mActive->mReferences.emplace_back();
+    restored.mKey = key(0xb02);
+    const auto spell = key(0xabb);
+    const std::string hit = "obscript.hit." + spell.serialize();
+    restored.mCustomState[hit] = true;
+    restored.mCustomState["obscript.hitpoints"] = std::int64_t(12);
+
+    snapshots.clearScriptHits(world);
+    EXPECT_FALSE(restored.mCustomState.contains(hit));
+    EXPECT_EQ(restored.mCustomState.at("obscript.hitpoints"), ESM4::RuntimeValue(std::int64_t(12)));
+
+    auto& arriving = snapshots.mActive->mReferences.emplace_back();
+    arriving.mKey = key(0xb01);
+    snapshots.recordScriptHit(arriving, spell);
+    EXPECT_EQ(arriving.mCustomState.at(hit), ESM4::RuntimeValue(true));
+    snapshots.clearScriptHits(world);
+    EXPECT_FALSE(arriving.mCustomState.contains(hit));
+}
+
 TEST(OblivionItemScriptTransfer, UnsupportedDropNeverDelegatesAnOwnedScriptToTheSharedStackMove)
 {
     MWClass::Potion::registerSelf();

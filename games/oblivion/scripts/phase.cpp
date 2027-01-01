@@ -173,6 +173,36 @@ namespace MWWorld
         return victim && isOblivionPeacefulNpc(mWorld, *victim);
     }
 
+    void World::RuntimeSnapshots::recordScriptHit(ESM4::RuntimeReferenceState& victim, const ESM::FormKey& spell)
+    {
+        mScriptHitOwners.insert(victim.mKey);
+        victim.mCustomState["obscript.hit." + spell.serialize()] = true;
+    }
+
+    void World::RuntimeSnapshots::clearScriptHits(World& world)
+    {
+        constexpr std::string_view prefix = "obscript.hit.";
+        if (mScriptHitState != mActive.get())
+        {
+            // A save can be taken between the impact and the next GameMode
+            // pass. Adopt those markers from the restored reference states.
+            if (mActive)
+                for (const auto& reference : mActive->mReferences)
+                    if (const auto marker = reference.mCustomState.lower_bound(prefix);
+                        marker != reference.mCustomState.end() && marker->first.starts_with(prefix))
+                        mScriptHitOwners.insert(reference.mKey);
+            mScriptHitState = mActive.get();
+        }
+        for (const auto& owner : mScriptHitOwners)
+            if (auto* reference = World::Game::findSavedReference(world, owner))
+            {
+                auto& state = reference->mCustomState;
+                for (auto marker = state.lower_bound(prefix); marker != state.end() && marker->first.starts_with(prefix);)
+                    marker = state.erase(marker);
+            }
+        mScriptHitOwners.clear();
+    }
+
     void OblivionScriptManager::update(double secondsPassed)
     {
         requireMutableRuntime();
@@ -389,10 +419,8 @@ namespace MWWorld
             }
         }
         // Instantaneous hits are observable through this script frame only.
-        if (gameMode && mWorld.runtimeStorage()->mSnapshots.mActive)
-            for (auto& reference : mWorld.runtimeStorage()->mSnapshots.mActive->mReferences)
-                std::erase_if(reference.mCustomState,
-                    [](const auto& item) { return item.first.starts_with("obscript.hit."); });
+        if (gameMode)
+            mWorld.runtimeStorage()->mSnapshots.clearScriptHits(mWorld);
         writeRuntimeReport();
     }
 }

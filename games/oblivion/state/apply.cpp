@@ -815,6 +815,7 @@ namespace MWWorld
         if (!preparedCellMoves.commit())
             throw std::logic_error("native cell movement preparation is stale");
         gameWorld.runtimeStorage()->mSnapshots.mActive = std::move(gameWorld.runtimeStorage()->mSnapshots.mPending);
+        gameWorld.runtimeStorage()->mSnapshots.resetReferenceQueries();
         gameWorld.mRuntime->mStorage->mReferenceEffects.reset();
         gameWorld.runtimeStorage()->mOblivionLooseWeaponStates = std::move(preparedLooseWeapons);
         gameWorld.runtimeStorage()->mOblivionAnimatedReferenceStates = std::move(preparedAnimatedReferences);

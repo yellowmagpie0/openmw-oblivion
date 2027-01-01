@@ -1893,7 +1893,7 @@ namespace MWWorld
                         it = projectiles.erase(it);
                         if (!recipient.getClass().getCreatureStats(recipient).isDead())
                             if (auto* state = MWWorld::Game::findSavedReference(gameWorld, target))
-                                state->mCustomState["obscript.hit." + source.serialize()] = true;
+                                gameWorld.runtimeStorage()->mSnapshots.recordScriptHit(*state, source);
                         Log(Debug::Info) << "TES4 execution shock impact: id=" << serial
                                          << " target=" << target.serialize() << " damage=" << damage;
                         continue;

@@ -737,14 +737,7 @@ namespace MWWorld
             throw std::invalid_argument("native lifecycle requires registered actor values");
         // Adopt a legacy marker only when this actor first enters a native
         // writer. Older saves without lifecycle state remain loadable.
-        ESM4::RuntimeReferenceState* reference = nullptr;
-        if (activeSnapshot(gameWorld))
-            for (auto& saved : activeSnapshot(gameWorld)->mReferences)
-                if (saved.mKey == key)
-                {
-                    reference = &saved;
-                    break;
-                }
+        auto* reference = MWWorld::Game::findSavedReference(gameWorld, key);
         if (!MWMechanics::combatService(gameWorld)->findActorLife(key))
         {
             ESM4::RuntimeActorLife life;
