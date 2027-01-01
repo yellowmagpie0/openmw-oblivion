@@ -4,6 +4,13 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
+**Current assignment is E1, Arena bout 14 at normal difficulty.**
+Load `b122/Booked14` (`2ff7c8302808`) under
+`build/evidence/b-01b1e0a2d8`. Walk from the Bloodworks to the
+Yellow Team Warrior 18AE5F. Check blade contact, held block,
+recovery and equipment condition. Keep the matching save for E2.
+The opponent's authored aimed spells remain a separate combat gap.
+
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
 and 7 of 7 promotions. Fresh after `b181/Paid21` under
@@ -25,8 +32,8 @@ payment.
 passed.** Stage 100, paid boar, refused on day six, rebooked
 on day seven. Pre-title win and loss, post-title Blue loss.
 Keep `b187/Week` before rebooking and `b188/Outcome` before
-leaving the gallery. Arena integration passed. D7 should
-review dormant helper 01e691 separately from 028278.
+leaving the gallery. Arena integration passed. The dormant Arena
+helper 01e691 remains a separate review from 028278.
 [B4 Fan](ARENA-PLAYTHROUGH.md#adoring-fan) passed
 follow, cold follow, wait and resume. Quest locals
 now trigger the same AI recheck as object locals.
@@ -557,8 +564,7 @@ retained the buff and controller in `d019/IslesWeatherActiveCold`.
 Expiry removed both while keeping one daily use. Keep
 `d019/IslesWeatherRefusedCold` for the same-day refusal and
 `d021/IslesWeatherDeparted` for cleanup through the Strange Door.
-The 66
-focused engine cases and eight coverage checks passed. Keep the
+The 66 focused engine cases and eight coverage checks passed. Keep the
 `d016` baseline and `d017` weather-without-buff replay for comparison.
 The installed records establish the script and spells. The original
 executable stopped at Steam error P:0000065432.
@@ -580,7 +586,18 @@ advanced to stage 100 with Porphyric Hemophilia.
 E7 owns incubation and transformation. Martin’s alternate artifact
 sacrifice and other guild alternatives remain open.
 
-**Next is D7, review Shivering Isles coverage.** Reconcile the
-installed quest inventory with both saved endings, the verified
-weather power and the outstanding side quests. Run the Milestone D
-integration checks and carry unresolved branches forward.
+**D7 [Shivering Isles coverage review](SHIVERING-ISLES-PLAYTHROUGH.md#milestone-d-coverage-review).**
+Both archived cold endings retain `SE11a` with its own stage-100
+journal entry and `SE04Shell` stopped at stage 210. The editable
+inventory now has 19 outcomes among 35 playable Isles quests.
+Sixteen still lack an outcome, including Fellmoor sabotage and
+Hirrus. The Isles review keeps 27 helper exclusions and links to
+the remaining alternatives.
+
+**Milestone D integration passed at `800959ebd6`.** The fresh gate
+ran 3,592 component, 2,670 engine with installed official
+data, 1,235 ESM4 component ASan/UBSan and 1,218 Python tests.
+The sanitizer run disabled leak checks. See
+`build/evidence/b-01b1e0a2d8/milestone-d-integration-01/verification.json`
+for the tested checkout and exact inventories. D1 through D7 cover
+their recorded boundaries. The remaining M21–M25 routes are open.

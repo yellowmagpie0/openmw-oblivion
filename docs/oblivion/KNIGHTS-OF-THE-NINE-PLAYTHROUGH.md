@@ -88,7 +88,7 @@ The ordinary path around the portico needed a detour around a column.
 Two queued quest notices delayed the accepted save beyond the driver's
 wait. The runtime wrote the save and recorded its hash before exiting.
 The two process receipts and `knights-penitent-review.jsonl` are in
-`/mnt/work/openmw/b-01b1e0a2d8`. The runtime is `213686d9d177`.
+`build/evidence/b-01b1e0a2d8`. The runtime is `213686d9d177`.
 The Prophet's preaching script (000DA2) repeatedly deferred
 `IsTalking` during the approach. F1 owns a preaching replay. The
 Hero of Kvatch choice, pilgrimage prayers and relic restrictions are

@@ -497,7 +497,7 @@ and 100, and a single disease with its five-point Drain Fatigue
 effect. The first attempt to save while the level-up window was open
 timed out. The save after closing it and the fresh-process resave both
 succeeded. The receipt comparison is `dark-gift-review.jsonl` under
-`/mnt/work/openmw/b-01b1e0a2d8`.
+`build/evidence/b-01b1e0a2d8`.
 
 The result covers the gift and initial disease. E7 owns incubation
 and transformation. Vicente's death and stages 115 and 116 remain

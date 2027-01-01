@@ -42,6 +42,40 @@ Both new saves matched their complete live snapshots.
 - `ShiveringIslesColdEnding624` has SHA-256
   `7b97c36f77855255b451e73387d4e3b1d03c85e4d0859def0119829b6dd433f2`.
 
+## Milestone D coverage review
+
+The installed-data inventory through `DLCShiveringIsles.esp` has 390
+winning quests. The master contributes all 62 records in the reviewed
+`SE` quest namespace, comprising 35 playable quests and 27 helpers.
+The helper exclusions retain their individual reasons in the
+[editable inventory](../../scripts/data/oblivion_compat/coverage/Oblivion.esm.tsv).
+
+Reinspection of the [two archived cold endings](#final-cold-loads)
+found the court wrapper (`SE04Shell`) stopped at its flagged stage
+210 after stage 200, and Ciirta's eye subquest (`SE11a`) at stage 100
+with its own journal entry. Both earlier eye pickup saves still
+have the subquest at 10. The later completion is verified on the
+two ending saves. Disciple survival by route remains open.
+Fellmoor sabotage (`SE39`) stays at stage 0 in both endings.
+The campaign's defense and tribute give separate evidence.
+
+The review now counts 19 playable outcomes, one quest with partial
+progress (`SE39`), one with observation only (`SE36`, Hirrus) and
+14 without play evidence. Those 14 cover Vitharn (`SE32`), smith
+commissions (`SE30`), oddities (`SE38`), Brithaur (`SE35`), specimens
+(`SE37`), Pyke (`SE34`), Bernice (`SE41`), Ushnar (`SE43`),
+Tove (`SE42`), Ahjazda (`SE44`), Big-Head (`SE45`), Uungor
+(`SE40`), Split (`SE46`) and the Hill of Suicides
+(`SEHillSuicides`). A quest with an outcome can still have open
+alternatives. The weather replay closes one such branch of `SE14`.
+Other weather rolls, the next day's reset and Sheogorath's
+Protection remain open.
+
+The updated installed inventory is under
+`build/evidence/b-01b1e0a2d8/d7-isles-inventory-02`. The earlier
+inventory and independent save inspection, `archived-journals.jsonl`,
+are under `build/evidence/b-01b1e0a2d8/d7-isles-inventory-01`.
+
 ## Playthrough milestones
 
 The main course crossed into Dementia, defeated a Grummite archer on
@@ -4603,11 +4637,11 @@ The comparison here uses installed records and live OpenMW evidence.
 The other randomized buffs, indoor refusal and the next day's reset
 remain open.
 
-Evidence is in `/mnt/work/openmw/b-01b1e0a2d8`.
+Evidence is in `build/evidence/b-01b1e0a2d8`.
 `isles-weather-focused-04/verification.json` records 66 focused
 engine cases, including the supported controller and the rejection
 of a saved buff without its controller duration. The gameplay
-runtime is `213686d9d177`; the startup, save and shutdown receipts
+runtime is `213686d9d177`. The startup, save and shutdown receipts
 and `isles-weather-checked.jsonl` record the exact input and output
 states from the two processes. The installed file identities are in
 `isles-weather-oracle/inputs.sha256`.
