@@ -2219,3 +2219,39 @@ guidance tests in `guidance116.xml` also covered direct targets.
 See `escape760` above for the subsequent continuous playthrough and
 fresh Continue. No individual page check certifies every class, race,
 plugin, locale or input device.
+
+## G7 Quick-key wheel with matched input
+
+Three isolated runs used the same Miriel prison quicksave from
+`replay1705/wide` (`5a69732b90d0`) and the installed base game.
+Each focused Sack Cloth Pants on the Apparel page, held 1, and
+released it to bind slot 1. Controller Y then opened the wheel
+on that item. Right and A reassigned the same item to slot 2,
+X removed it, and B dismissed the wheel. Holding 2 and releasing
+it behind Pause left the slot empty. In Magic, holding and releasing
+3 bound Eye of Fear (047ADF). F5/F9 restored the spell's HUD icon
+and the save contained only slot 3. The slot 1 item had been
+moved and removed before this save.
+
+| Viewport | UI scale | Outer rim bounds (left, top, right, bottom) | Center x |
+| --- | ---: | --- | ---: |
+| 1280×720 | 1.00 | 937, 226, 1202, 492 | 1069.5 |
+| 960×720 | 1.00 | 617, 226, 882, 492 | 749.5 |
+| 1280×800 | 1.25 | 898, 251, 1194, 548 | 1046.0 |
+
+All eight targets and the caption were visible in each viewport.
+At 960×720 the wheel obscures most of the player preview's face.
+The archived `native1706/wheel.png` held 1 in Apparel on the
+original PC executable at 1280×720, with a different character.
+Its wheel center is approximately x=752. The current keyboard
+wheel sits about 318 pixels farther right. This confirms the
+wide placement difference with the same input method. The
+original executable was not relaunched for this check.
+
+The `quickkey-wheel-*-04` folders and
+`quickkey-wheel-review.jsonl` in `build/evidence/b-01b1e0a2d8`
+retain the captures, action results and save checks. The preceding
+attempts retain a missing observer dependency, an unsupported
+absolute SDL pointer command, and empty Weapons captures before
+the replay settled on Apparel. All 104 UI driver tests passed.
+The placement difference remains open in the M19 plan.

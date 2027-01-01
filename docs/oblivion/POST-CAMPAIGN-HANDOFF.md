@@ -4,11 +4,10 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is G7, the quick-key assignment wheel.**
-Follow the active [M19 wheel checkpoint](M19-UI-COMPLETION-PLAN.md#1-match-the-assignment-wheel).
-Use separate keyboard and controller captures and record
-the wheel bounds, focus, assignment and dismissal. Retain
-the original PC reference and its provenance.
+**Current assignment is G8, the Weye exterior scene family.**
+Review the paired forks of the bridge-to-hills route and the
+cold composite regression together. Record visual approvals,
+failures and missing original-game comparisons before the G review.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -795,3 +794,10 @@ with the repair. A Morrowind Balmora quicksave also cold-loads.
 `f045` replays the first Marauder from the earned passage save
 at normal difficulty. The installed dungeon, battle and
 returning dungeon tracks each matched the runtime mixer.
+
+**G7 [Quick-key assignment wheel](M19-UI-EVIDENCE.md#g7-quick-key-wheel-with-matched-input).**
+Held 1 and controller Y are covered at all three display sizes.
+Inventory assignment, controller reassignment and removal,
+Pause cancellation and spell persistence passed. The wide
+held-key wheel remains about 318 pixels right of the archived
+original held-key wheel.

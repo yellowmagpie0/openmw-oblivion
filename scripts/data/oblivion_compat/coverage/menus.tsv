@@ -1,5 +1,5 @@
 features	implementation	priority	next	evidence	reference	note
-quickkeysmenu	rendered	P2	G7	difference	M19-UI-COMPLETION-PLAN.md#1-match-the-assignment-wheel	Compare held keyboard 1 at 1280x720 first. Controller Y versus keyboard composition differs. No like-input match established.
+quickkeysmenu	rendered	P2	G7	difference	M19-UI-EVIDENCE.md#g7-quick-key-wheel-with-matched-input	Held 1 and controller Y verified at all three sizes. Like-input wide wheel remains 318 pixels right of archived original. Assignment, removal, dismissal and spell reload exercised.
 videodisplaymenu xcontrolsmenu downloadsmenu hudsafezone	rendered	P2	G7	capture	M19-UI-COMPLETION-PLAN.md#3-resolve-the-four-missing-original-references	OpenMW only. Check original PC reachability or platform disposition before accepting.
 mainmenu optionsmenu controlsmenu skillperkmenu	rendered	P2	G7	difference	M19-UI-EVIDENCE.md#visual-comparison	Review title version, additional Options entry, control labels and keyboard perk path in matching states.
 hudmainmenu hudinfomenu hudreticle hudsubtitlemenu questaddedmenu mapmenu	rendered	P2	G7	sweep	M19-UI-COMPLETION-PLAN.md#5-close-the-notification-hud-and-journal-transitions	State transitions, true values, remap, focus and restored selection need individual checks.
