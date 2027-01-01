@@ -244,6 +244,14 @@ there is no saved contact latch to clear. The benchmark kept the
 original effects, assets, and configuration. Streaming still produces
 long frames, and the M27 60 FPS median and 45 FPS 1% low gates remain open.
 
+The four frames over 300 ms in each run occurred on the approaches to
+waypoints 5, 13, and 19, as the route crossed exterior grid boundaries.
+The two stalls approaching waypoint 13 measured 437 and 1,064 ms in the
+first run and 425 and 1,084 ms in the repeat. This gives a shorter route
+for profiling the streaming stalls. The frame timings alone do not
+identify which part of the grid update consumed the time. See
+`h7-grid-stalls-01.json` for the frame and route alignment.
+
 The integration build passed 3,574 component and 2,664 engine tests.
 The installed data added 18 menu tests and 10 magic and resolver tests.
 The inventories matched and no tests failed or skipped. See
