@@ -208,3 +208,22 @@ acceptance substitutes. M14 owns navigation, detection, and AI packages; M15
 owns combat, theft/crime consequences, and jail; M16/M17 own magic-effect,
 alchemy, enchanting, and soul-gem semantics; and M19 owns the complete native
 Oblivion UI. Those later systems were not implemented as part of M13.
+
+## F4 Rohssan’s single cuirass repair
+
+Bendu travelled from the earned `f013/CarafeFinePaidCold` save at normal
+difficulty to A Fighting Chance. Rohssan (01D15A) quoted 36 gold for the
+broken Rusty Iron Cuirass (0661C1). Selecting that row and confirming
+charged 36 gold once, leaving 523. The cuirass went from zero to its
+authored maximum of 250 condition, with the same owner and inventory
+script identity. The Rusty Iron Greaves stayed at 70.46 condition and
+the other carried stacks matched.
+
+The quote and post-payment list are in `f014/RustyCuirassRepairQuote.png`
+and `f014/RustyCuirassRepairCharged.png`. The three named saves matched
+their live snapshots. `f015/RustyCuirassRepairedCold` retains the paid
+balance, repaired condition and ownership after a full restart.
+`rohssan-repair-review.jsonl` and the five focused repair tests in
+`rohssan-repair-focused-01/verification.json` are under
+`build/evidence/b-01b1e0a2d8`. The transaction exercises a service;
+merchant replenishment remains open.

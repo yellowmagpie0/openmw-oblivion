@@ -4,11 +4,13 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is F4, an equipment repair transaction.**
-Resume `f013/CarafeFinePaidCold` (`128f0baf0732`) at normal
-difficulty. Take the broken Rusty Iron Cuirass (0661C1) to Rohssan
-and buy a single repair. Compare the quote, purse, item ownership
-and condition, then check those values after a fresh load.
+**Current assignment is F5, elapsed reset of a dungeon container.**
+Resume `f015/RustyCuirassRepairedCold` (`753e543529b4`) at normal
+difficulty. Reach Fallen Rock Cave from Skingrad and empty a
+respawning chest. Leave the cave, advance more than three days
+away and check that chest on return after a restart. Prefer the
+entrance chest 053B3E if the deeper 053B47 requires another combat
+course. Keep the emptied and elapsed saves as the minimal case.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -704,3 +706,9 @@ Pay Gold cleared 11 bounty, spent 11 gold and moved both stolen
 items to the Prison District evidence chest with their owners
 retained. `f013/CarafeFinePaidCold` keeps the evidence and exterior
 release position after a full restart. Jail and escape remain open.
+
+**F4 [single paid repair](M13-ITEMS-INVENTORY-ECONOMY.md#f4-rohssans-single-cuirass-repair).**
+Rohssan charged 36 gold for the broken Rusty Iron Cuirass and
+restored 250 condition. The greaves, other items and ownership
+matched. `f015/RustyCuirassRepairedCold` retains the item and 523
+gold after a restart.
