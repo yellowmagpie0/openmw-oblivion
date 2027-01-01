@@ -206,7 +206,8 @@ namespace MWWorld
     void World::Game::processTrapContacts(World& gameWorld)
     {
         if (gameWorld.mGameProfile != ESM::GameProfile::Oblivion || !MWMechanics::combatService(gameWorld) || !scriptHost(gameWorld)) return;
-        const auto steps = gameWorld.mPhysics->takeAnimatedReferenceContacts();
+        const auto* state = activeSnapshot(gameWorld);
+        const auto steps = gameWorld.mPhysics->takeAnimatedReferenceContacts(!state || !state->mNativeTrapContacts.empty());
         if (steps.empty()) return; // No physics step is not a separation event.
         gameWorld.ensureActiveSnapshot();
         auto& previous = activeSnapshot(gameWorld)->mNativeTrapContacts;

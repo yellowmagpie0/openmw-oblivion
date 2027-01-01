@@ -203,6 +203,30 @@ namespace MWWorld
         mScriptHitOwners.clear();
     }
 
+    const std::vector<std::size_t>& World::RuntimeSnapshots::inventoryContainers(const ESMStore& store)
+    {
+        const auto& references = mActive->mReferences;
+        if (mContainerState != mActive.get() || mContainerSource.data() != references.data()
+            || mContainerSource.size() != references.size())
+        {
+            // Container type is fixed for a placed identity. Include empty
+            // containers so subsequent stock changes remain visible.
+            std::vector<std::size_t> containers;
+            std::unordered_map<ESM::FormKey, bool> containerBases;
+            for (std::size_t i = 0; i < references.size(); ++i)
+            {
+                const auto& base = references[i].mBase;
+                const auto [entry, inserted] = containerBases.try_emplace(base, false);
+                if (inserted) entry->second = store.search<ESM4::Container>(base) != nullptr;
+                if (entry->second) containers.push_back(i);
+            }
+            mContainers.swap(containers);
+            mContainerState = mActive.get();
+            mContainerSource = references;
+        }
+        return mContainers;
+    }
+
     void OblivionScriptManager::update(double secondsPassed)
     {
         requireMutableRuntime();
@@ -383,12 +407,15 @@ namespace MWWorld
             for (const auto& owner : owners)
                 dispatchInventoryEvent(player, ptrFor(owner), frameEvent, {});
         }
-        if (gameMode && mWorld.runtimeStorage()->mSnapshots.mActive)
+        auto& snapshots = mWorld.runtimeStorage()->mSnapshots;
+        if (gameMode && snapshots.mActive)
         {
             // The stock chest can be outside the active scene. Its saved
             // inventory also allows a committed sale to resume after loading.
             std::vector<std::pair<ESM::FormKey, ESM::FormKey>> stockScripts;
-            for (const auto& reference : mWorld.runtimeStorage()->mSnapshots.mActive->mReferences)
+            for (const auto offset : snapshots.inventoryContainers(mStore))
+            {
+                const auto& reference = snapshots.mActive->mReferences[offset];
                 for (const auto& item : reference.mInventory)
                 {
                     if (item.mScriptOwner.isNull())
@@ -399,6 +426,7 @@ namespace MWWorld
                         && supportsInventoryTrade(item.mBase))
                         stockScripts.emplace_back(reference.mKey, item.mScriptOwner);
                 }
+            }
             std::sort(stockScripts.begin(), stockScripts.end());
             for (const auto& [containerKey, owner] : stockScripts)
             {
@@ -420,7 +448,7 @@ namespace MWWorld
         }
         // Instantaneous hits are observable through this script frame only.
         if (gameMode)
-            mWorld.runtimeStorage()->mSnapshots.clearScriptHits(mWorld);
+            snapshots.clearScriptHits(mWorld);
         writeRuntimeReport();
     }
 }

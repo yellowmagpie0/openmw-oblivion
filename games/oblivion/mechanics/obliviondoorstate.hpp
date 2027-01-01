@@ -72,7 +72,7 @@ namespace MWMechanics
         }
     };
 
-    // A read-only view for one low-process pass, before package callbacks run.
+    // A read-only view of the current reference identities.
     // Index identities, not values: in-place state edits remain authoritative.
     // Only a known single append can extend the view. Other edits to the
     // vector or its keys require a new view.
@@ -81,6 +81,7 @@ namespace MWMechanics
         std::span<const ESM4::RuntimeReferenceState> mSource;
         std::span<const ESM4::RuntimeReferenceState> mSortedPrefix;
         std::vector<const ESM4::RuntimeReferenceState*> mTail;
+        mutable std::optional<std::unordered_map<ESM::FormKey, const ESM4::RuntimeReferenceState*>> mLookups;
 
     public:
         explicit OblivionSavedReferenceIndex(std::span<const ESM4::RuntimeReferenceState> references)
@@ -103,16 +104,31 @@ namespace MWMechanics
             return references.data() == mSource.data() && references.size() == mSource.size();
         }
 
+        void cacheLookups() { mLookups.emplace(); }
+
+        template <class Visitor>
+        void forEachDynamic(Visitor visit) const
+        {
+            const auto first = std::partition_point(mSortedPrefix.begin(), mSortedPrefix.end(),
+                [](const auto& reference) { return !reference.mKey.isDynamic(); });
+            std::for_each(first, mSortedPrefix.end(), visit);
+            for (const auto& reference : mSource.subspan(mSortedPrefix.size()))
+                if (reference.mKey.isDynamic()) visit(reference);
+        }
+
         // Called by the package door writer immediately after push_back.
         // Never infer that an unrelated size change was an append.
         void afterAppend(std::span<const ESM4::RuntimeReferenceState> references)
         {
             if (references.data() != mSource.data() || references.size() != mSource.size() + 1)
             {
+                const bool cached = mLookups.has_value();
                 *this = OblivionSavedReferenceIndex(references);
+                if (cached) cacheLookups();
                 return;
             }
             const auto& item = references.back();
+            if (mLookups) mLookups->erase(item.mKey);
             if (mTail.empty() && (mSortedPrefix.empty() || !(item.mKey < mSortedPrefix.back().mKey)))
                 mSortedPrefix = references;
             else
@@ -125,6 +141,15 @@ namespace MWMechanics
         }
 
         const ESM4::RuntimeReferenceState* find(const ESM::FormKey& key) const
+        {
+            if (!mLookups) return findOrdered(key);
+            const auto [entry, inserted] = mLookups->try_emplace(key, nullptr);
+            if (inserted) entry->second = findOrdered(key);
+            return entry->second;
+        }
+
+    private:
+        const ESM4::RuntimeReferenceState* findOrdered(const ESM::FormKey& key) const
         {
             const auto saved = std::lower_bound(mSortedPrefix.begin(), mSortedPrefix.end(), key,
                 [](const auto& reference, const auto& wanted) { return reference.mKey < wanted; });

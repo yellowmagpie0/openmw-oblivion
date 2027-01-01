@@ -11,6 +11,7 @@
 #include "pathgriddata.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <limits>
 #include <queue>
@@ -444,6 +445,14 @@ namespace ESM4
             rebuildCoarseGraphIndex();
     }
 
+    void PathgridService::topologyChanged() noexcept
+    {
+        // Replacing a service with another load order can replace all graphs.
+        // The revision identifies the contents independently of the service address.
+        static std::atomic<std::uint64_t> revision = 0;
+        mTopologyRevision = revision.fetch_add(1, std::memory_order_relaxed) + 1;
+    }
+
     void PathgridService::insertPathgrid(const Pathgrid& definition, const ESM::FormKey& cell,
         PathgridTransform transform)
     {
@@ -471,6 +480,7 @@ namespace ESM4
             graph.mGeneration = graphIt->second.generation() + 1;
         ESM::Pathgrid navigatorPathgrid = makeNavigatorPathgrid(graph);
         mGraphs.insert_or_assign(definition.mFormKey, std::move(graph));
+        topologyChanged();
         mNavigatorPathgrids.insert_or_assign(definition.mFormKey, std::move(navigatorPathgrid));
         mCells[cell] = definition.mFormKey;
     }
@@ -482,6 +492,7 @@ namespace ESM4
             return false;
         const ESM::FormKey cell = graphIt->second.cellKey();
         mGraphs.erase(graphIt);
+        topologyChanged();
         mNavigatorPathgrids.erase(pathgrid);
         const auto cellIt = mCells.find(cell);
         if (cellIt != mCells.end() && cellIt->second == pathgrid)
@@ -496,6 +507,7 @@ namespace ESM4
 
     void PathgridService::clear()
     {
+        if (!mGraphs.empty()) topologyChanged();
         mGraphs.clear();
         mCells.clear();
         mNavigatorPathgrids.clear();
@@ -525,12 +537,6 @@ namespace ESM4
     }
 
     const PathgridGraph* PathgridService::graph(const ESM::FormKey& pathgrid) const
-    {
-        const auto found = mGraphs.find(pathgrid);
-        return found == mGraphs.end() ? nullptr : &found->second;
-    }
-
-    PathgridGraph* PathgridService::graph(const ESM::FormKey& pathgrid)
     {
         const auto found = mGraphs.find(pathgrid);
         return found == mGraphs.end() ? nullptr : &found->second;
@@ -652,6 +658,7 @@ namespace ESM4
                 ++graphValue.mGeneration;
             changed = graphChanged || changed;
         }
+        if (changed) topologyChanged();
         rebuildCoarseGraphIndex();
         return changed;
     }
@@ -730,6 +737,7 @@ namespace ESM4
 
     void PathgridService::classifyObjectLinks(const ObjectResolver& resolver)
     {
+        topologyChanged();
         for (auto& [key, graphValue] : mGraphs)
         {
             for (PathgridObjectLink& link : graphValue.mObjectLinks)
@@ -739,12 +747,13 @@ namespace ESM4
 
     bool PathgridService::setNodeEnabled(const PathgridNodeKey& node, bool enabled)
     {
-        PathgridGraph* value = graph(node.mPathgrid);
-        if (value == nullptr)
+        const auto found = mGraphs.find(node.mPathgrid);
+        if (found == mGraphs.end())
             throw std::out_of_range("TES4 pathgrid overlay addresses a missing graph");
-        const bool changed = value->setNodeEnabled(node.mNode, enabled);
+        const bool changed = found->second.setNodeEnabled(node.mNode, enabled);
         if (changed)
         {
+            topologyChanged();
             rebuildNavigatorPathgrid(node.mPathgrid);
             rebuildCoarseGraphIndex();
         }
@@ -1053,6 +1062,7 @@ namespace ESM4
         }
         mImpl->mTarget->mCoarseGraphAdjacency.swap(mImpl->mAdjacency);
         mImpl->mTarget->mGraphComponents.swap(mImpl->mComponents);
+        if (!mImpl->mBindings.empty()) mImpl->mTarget->topologyChanged();
         mImpl->mTarget = nullptr;
         return true;
     }

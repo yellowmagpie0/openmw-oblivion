@@ -422,7 +422,7 @@ namespace MWPhysics
             const ESM::FormKey& base = {}, std::string_view model = {});
         bool hasAnimatedReferenceBodies(const MWWorld::Ptr& ptr);
         std::vector<MWWorld::Ptr> animatedReferenceOwners();
-        std::vector<AnimatedReferenceContactStep> takeAnimatedReferenceContacts();
+        std::vector<AnimatedReferenceContactStep> takeAnimatedReferenceContacts(bool keepEmptySteps = true);
         std::vector<NifBullet::RagdollBodyState> captureAnimatedReferenceBodies(const MWWorld::Ptr& ptr);
         ESM4::RuntimeActorRagdoll captureAnimatedReferenceSnapshot(
             const MWWorld::Ptr& ptr, const ESM::FormKey& base, std::string_view model);

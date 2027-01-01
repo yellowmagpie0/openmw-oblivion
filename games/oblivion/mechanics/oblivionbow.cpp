@@ -249,8 +249,11 @@ namespace MWWorld
         // Settled world items retain their own timer and identity. Pickup and
         // expiry delete that owner; neither path can regenerate the old flight.
         std::vector<ESM::FormKey> settled;
-        for (const auto& reference : activeSnapshot(gameWorld)->mReferences)
-            if (reference.mKey.isDynamic() && readRecoveredArrow(reference)) settled.push_back(reference.mKey);
+        if (duration > 0)
+            gameWorld.runtimeStorage()->mSnapshots.referenceIndex()->forEachDynamic(
+                [&](const auto& reference) {
+                    if (!reference.mDeleted && readRecoveredArrow(reference)) settled.push_back(reference.mKey);
+                });
         if (!settled.empty() && duration > 0)
         {
             std::vector<const ESM4::GameSetting*> settings;
@@ -262,10 +265,8 @@ namespace MWWorld
             const auto lifetime = ESM4::buildArrowLifetimeSettings(settings);
             for (const auto& key : settled)
             {
-                auto& references = activeSnapshot(gameWorld)->mReferences;
-                auto owner = std::find_if(references.begin(), references.end(),
-                    [&](const auto& reference) { return reference.mKey == key; });
-                if (owner == references.end() || owner->mDeleted || !active(owner->mCell)) continue;
+                auto* owner = MWWorld::Game::findSavedReference(gameWorld, key);
+                if (!owner || owner->mDeleted || !active(owner->mCell)) continue;
                 const auto ptr = gameWorld.mWorldModel.getDynamicNativePtr(key);
                 if (ptr.isEmpty()) continue;
                 if (ptr.getCellRef().getCount() <= 0)

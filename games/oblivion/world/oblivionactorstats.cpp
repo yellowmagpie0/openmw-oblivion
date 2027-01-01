@@ -316,9 +316,8 @@ namespace MWWorld
     {
         return ScopedOblivionActorSettings::resolve(store, &ScopedOblivionActorSettings::mFrame,
             [](const auto& settings) -> MWMechanics::OblivionFrameSettings {
-                return {{ESM4::buildMovementFatigueSettings(settings), ESM4::buildFatigueRegenerationSettings(settings),
-                            ESM4::buildCombatMasterySettings(settings), ESM4::buildPlayerDynamicBaseSettings(settings),
-                            ESM4::buildBowFatigueSettings(settings)}, ESM4::buildMagickaRegenerationSettings(settings)};
+                const auto frame = ESM4::buildActorUpdateSettings(settings);
+                return {{frame.mMovement, frame.mFatigue, frame.mMastery, frame.mPlayerBase, frame.mBow}, frame.mMagicka};
             });
     }
 

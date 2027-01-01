@@ -197,21 +197,56 @@ See `build/evidence/b-01b1e0a2d8/h7-weye-results.json`, both
 ### Saved-world update profiling
 
 The development runs used the same normal-difficulty save, settings, and
-20 waypoints. They collected subsystem timings and sampled the main
-thread with `eu-stack`, which can interrupt frame timing.
+20 waypoints. The first two collected subsystem timings and sampled the
+main thread with `eu-stack`, which can interrupt frame timing.
 
 | Candidate | Median FPS | 1% low FPS | Median world / mechanics / scripts |
 | --- | ---: | ---: | ---: |
 | Index the levelled placements and streaming lookups (`h7-perf-index-01`) | 12.54 | 3.28 | 4.92 / 24.43 / 23.30 ms |
 | Share live reference queries and clear tracked spell-hit markers (`h7-perf-index-02`) | 20.79 | 3.77 | 0.28 / 14.42 / 6.95 ms |
+| Narrow merchant, arrow, and enable-parent updates (`h7-perf-index-03-clean`, frame timings) | 27.63 | 4.79 | |
+| Replace per-frame pathgrid scans with a topology revision (`h7-perf-index-04-timed`, subsystem timings) | 29.42 | 5.04 | 0.26 / 10.39 / 3.33 ms |
+| Hash the authored FormKey indexes (`h7-perf-index-05-clean`, frame timings) | 28.03 | 4.82 | |
+| Narrow HUD lookups and pool temporary settings allocations (`h7-perf-index-06-clean`, frame timings) | 32.56 | 5.66 | |
+| Same executable and settings (`h7-perf-index-06-repeat`, frame timings) | 28.52 | 4.82 | |
 
 The second candidate passed 31 focused engine cases, including restored
 spell-hit cleanup, enable parents, levelled actors, merchant item scripts,
 reference indexing, and breath transactions. The user requested at least
 30 FPS on this route at the same settings. The median reached 20.79 FPS
-and the worst frame took 1.19 seconds. Samples still identified offscreen
-AI, merchant stock, arrow updates, and streamed geometry.
+and the worst frame took 1.19 seconds. Samples identified offscreen AI,
+merchant stock, arrow updates, and streamed geometry. The pathgrid revision
+passed all 19 focused pathgrid cases. That candidate's worst frame took
+1.13 seconds. The two clean HUD and settings passes averaged 29.61 and
+26.20 FPS over the full traversal, with a worst frame around one second
+in both. The 32.56 FPS median did not hold on repeat.
 
 The candidate logs, main-thread samples, and raw frame statistics are in
 the run directories above under `build/evidence/b-01b1e0a2d8`. The focused
 test log is `h7-perf-index-tests-02.log` in the same evidence root.
+
+### 30 FPS follow-up
+
+Two clean replays of executable `a5fcd898bbe7` used the same earned
+save, 20 waypoints, normal difficulty, and 1080p High configuration
+(`65f32f39523b`). They collected frame times without a stack sampler
+or a build running alongside the game. Both exceeded the requested
+30 FPS using H7's median measure.
+
+| Run | Median FPS | Mean FPS | 1% low FPS | Worst frame |
+| --- | ---: | ---: | ---: | ---: |
+| `h7-perf-index-07-clean` | 33.08 | 29.17 | 5.60 | 1,064 ms |
+| `h7-perf-index-07-repeat` | 34.12 | 29.91 | 5.78 | 1,084 ms |
+
+Actor frame settings share one index of the winning GMSTs. Physics
+skips empty contact work only when no trap can produce contacts and
+there is no saved contact latch to clear. The benchmark kept the
+original effects, assets, and configuration. Streaming still produces
+long frames, and the M27 60 FPS median and 45 FPS 1% low gates remain open.
+
+The integration build passed 3,574 component and 2,664 engine tests.
+The installed data added 18 menu tests and 10 magic and resolver tests.
+The inventories matched and no tests failed or skipped. See
+`h7-frame-integration-01`, `h7-installed-menu-tests-01`,
+`h7-installed-engine-tests-01`, and `h7-performance-final.json` under
+`build/evidence/b-01b1e0a2d8`.

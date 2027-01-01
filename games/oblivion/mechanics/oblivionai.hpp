@@ -321,6 +321,7 @@ namespace MWMechanics
         };
 
         MWWorld::World& mWorld;
+        const ESM::FormKeyResolver mResolver;
         OblivionSavedReferenceIndex* mLowProcessReferenceIndex = nullptr;
         std::map<ESM::FormKey, LiveActor> mActors;
         std::map<ESM::FormKey, bool> mPackageWaiting;
@@ -340,8 +341,7 @@ namespace MWMechanics
         // inside one CELL. Directed PGRI edges and XTEL landings connect these
         // regions. Only topology is cached; access is checked for each plan.
         bool mDoorRegionIndexValid = false;
-        bool mDoorQueryBatch = false;
-        std::map<ESM::FormKey, std::uint64_t> mDoorGraphGenerations;
+        std::uint64_t mDoorTopologyRevision = 0;
         std::map<ESM::FormKey, std::vector<std::size_t>> mDoorNodeRegions;
         std::vector<OblivionDoorRegion> mDoorRegions;
         std::vector<std::optional<std::pair<ESM4::PathgridNodeKey, ESM4::PathgridNodeKey>>> mDoorEndpoints;

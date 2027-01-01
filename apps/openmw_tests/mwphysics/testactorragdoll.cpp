@@ -319,7 +319,7 @@ namespace
         float time = 1.f / 60.f;
         scheduler.applyQueuedMovements(time, frames[0], osg::Timer::instance()->tick(), 0,
             *stats, MWPhysics::WorldFrameData(false, {}));
-        const auto contacts = scheduler.takeAnimatedReferenceContacts();
+        const auto contacts = scheduler.takeAnimatedReferenceContacts(false);
         ASSERT_EQ(contacts.size(), 1u);
         ASSERT_EQ(contacts[0].mContacts.size(), 1u);
         const auto& impact = contacts[0].mContacts[0];
@@ -372,6 +372,12 @@ namespace
         ASSERT_EQ(chain.size(), 1u);
         EXPECT_TRUE(chain[0].mContacts.empty());
         scheduler.removeAnimatedReferenceBodies(mPtr);
+        static_cast<btDiscreteDynamicsWorld&>(world).solveConstraints(world.getSolverInfo());
+        EXPECT_TRUE(scheduler.takeAnimatedReferenceContacts(false).empty());
+        static_cast<btDiscreteDynamicsWorld&>(world).solveConstraints(world.getSolverInfo());
+        const auto lastSeparation = scheduler.takeAnimatedReferenceContacts();
+        ASSERT_EQ(lastSeparation.size(), 1u);
+        EXPECT_TRUE(lastSeparation[0].mContacts.empty());
         world.removeCollisionObject(&actor);
     }
 

@@ -207,7 +207,7 @@ namespace MWPhysics
         void removeAnimatedReferenceBodies(const MWWorld::Ptr& ptr);
         void updateAnimatedReferencePtr(const MWWorld::Ptr& old, const MWWorld::Ptr& updated);
         std::vector<MWWorld::Ptr> animatedReferenceOwners();
-        std::vector<AnimatedReferenceContactStep> takeAnimatedReferenceContacts();
+        std::vector<AnimatedReferenceContactStep> takeAnimatedReferenceContacts(bool keepEmptySteps = true);
         std::vector<NifBullet::RagdollBodyState> captureAnimatedReferenceBodies(const MWWorld::Ptr& ptr);
         // Reuses the body-graph snapshot representation, not the actor owner set.
         ESM4::RuntimeActorRagdoll captureAnimatedReferenceSnapshot(

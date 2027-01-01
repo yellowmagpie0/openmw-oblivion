@@ -19,6 +19,7 @@
 #include <span>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include <components/esm/formkey.hpp>
@@ -186,6 +187,7 @@ namespace ESM4
             left.mLoadedCells.swap(right.mLoadedCells);
             left.mCoarseGraphAdjacency.swap(right.mCoarseGraphAdjacency);
             left.mGraphComponents.swap(right.mGraphComponents);
+            std::swap(left.mTopologyRevision, right.mTopologyRevision);
         }
 #endif
         using ObjectResolver = std::function<PathgridObjectKind(const ESM::FormKey&)>;
@@ -210,9 +212,9 @@ namespace ESM4
         std::size_t loadedCellCount() const { return mLoadedCells.size(); }
 
         const PathgridGraph* graph(const ESM::FormKey& pathgrid) const;
-        PathgridGraph* graph(const ESM::FormKey& pathgrid);
         const PathgridGraph* graphForCell(const ESM::FormKey& cell) const;
         std::size_t graphCount() const { return mGraphs.size(); }
+        std::uint64_t topologyRevision() const { return mTopologyRevision; }
 
         bool resolveForeignLinks(float tolerance);
         void classifyObjectLinks(const ObjectResolver& resolver);
@@ -279,7 +281,9 @@ namespace ESM4
         // the exact node-level search has to inspect thousands of graphs.
         std::map<ESM::FormKey, std::vector<ESM::FormKey>> mCoarseGraphAdjacency;
         std::map<ESM::FormKey, std::size_t> mGraphComponents;
+        std::uint64_t mTopologyRevision = 0;
 
+        void topologyChanged() noexcept;
         void rebuildNavigatorPathgrid(const ESM::FormKey& pathgrid);
         void rebuildCoarseGraphIndex();
         void buildCoarseGraphIndex(const std::map<ESM::FormKey, std::set<std::uint32_t>>& overrides,

@@ -336,14 +336,17 @@ TEST(ESM4PathgridData, BulkConstructionPreservesLiveUpdatesAndUnloadedRoutes)
     service.resolveForeignLinks(0.01f);
     const auto* navigator = service.navigatorPathgrid(key(1));
     ASSERT_NE(navigator, nullptr);
+    const auto topology = service.topologyRevision();
     EXPECT_TRUE(service.cellLoaded(key(101)));
     EXPECT_TRUE(service.cellUnloaded(key(101)));
+    EXPECT_EQ(service.topologyRevision(), topology);
     EXPECT_TRUE(service.route({ key(1), 0 }, { key(2), 0 }));
     EXPECT_EQ(service.graphCount(), 2u);
 
     const auto beforeOverlay = service.generation(key(1));
     EXPECT_TRUE(service.setNodeEnabled({ key(1), 1 }, false));
     EXPECT_GT(service.generation(key(1)), beforeOverlay);
+    EXPECT_NE(service.topologyRevision(), topology);
     EXPECT_FALSE(service.route({ key(1), 0 }, { key(2), 0 }));
     EXPECT_EQ(service.navigatorPathgrid(key(1)), navigator);
     EXPECT_TRUE(service.navigatorPathgrid(key(1))->mEdges.empty());
@@ -440,11 +443,13 @@ TEST(ESM4PathgridData, PreparedOverlayRestoreCancelsMovesAndPreservesNavigatorAd
     const auto* graph = service.graph(key(1));
     const auto* navigator = service.navigatorPathgrid(key(1));
     const auto generation = graph->generation();
+    const auto topology = service.topologyRevision();
     const std::array changes{std::pair{ESM4::PathgridNodeKey{key(1), 1}, false}};
     {
         auto cancelled = service.prepareOverlayRestore(changes);
         EXPECT_TRUE(service.disabledNodes().empty());
         EXPECT_EQ(service.generation(key(1)), generation);
+        EXPECT_EQ(service.topologyRevision(), topology);
         EXPECT_TRUE(service.route({key(1), 0}, {key(2), 0}));
     }
     auto prepared = service.prepareOverlayRestore(changes);
@@ -455,14 +460,18 @@ TEST(ESM4PathgridData, PreparedOverlayRestoreCancelsMovesAndPreservesNavigatorAd
     EXPECT_EQ(service.graph(key(1)), graph);
     EXPECT_EQ(service.navigatorPathgrid(key(1)), navigator);
     EXPECT_GT(graph->generation(), generation);
+    EXPECT_NE(service.topologyRevision(), topology);
     EXPECT_FALSE(service.route({key(1), 0}, {key(2), 0}));
     EXPECT_TRUE(navigator->mEdges.empty());
     const auto disabledGeneration = graph->generation();
+    const auto disabledTopology = service.topologyRevision();
     auto identical = service.prepareOverlayRestore(changes);
     ASSERT_TRUE(identical.commit());
     EXPECT_EQ(graph->generation(), disabledGeneration);
+    EXPECT_EQ(service.topologyRevision(), disabledTopology);
     auto reset = service.prepareOverlayRestore({});
     ASSERT_TRUE(reset.commit());
+    EXPECT_NE(service.topologyRevision(), disabledTopology);
     EXPECT_TRUE(service.disabledNodes().empty());
     EXPECT_EQ(service.navigatorPathgrid(key(1)), navigator);
     EXPECT_TRUE(service.route({key(1), 0}, {key(2), 0}));

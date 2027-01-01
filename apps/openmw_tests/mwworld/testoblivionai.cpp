@@ -1085,6 +1085,7 @@ namespace
         std::vector<ESM4::RuntimeReferenceState> references;
         references.reserve(5);
         MWMechanics::OblivionSavedReferenceIndex index(references);
+        index.cacheLookups();
         for (unsigned id : { 4, 7, 3, 6, 1, 8, 2, 5, 9 })
         {
             const auto appended = key(id);
@@ -1107,6 +1108,22 @@ namespace
         EXPECT_EQ(index.find(key(3)), &references[2]);
         references.pop_back();
         EXPECT_FALSE(index.matches(references));
+    }
+
+    TEST(OblivionAiTest, SavedReferenceIndexVisitsDynamicReferencesInSnapshotOrder)
+    {
+        const auto dynamic = [](unsigned serial) { return ESM::FormKey::dynamic("native-reference", serial); };
+        const std::array order{ key(2), key(3), dynamic(2), dynamic(4), key(1), dynamic(3), dynamic(1) };
+        std::vector<ESM4::RuntimeReferenceState> references;
+        references.reserve(order.size() + 1);
+        for (const auto& identity : order)
+            references.emplace_back().mKey = identity;
+        MWMechanics::OblivionSavedReferenceIndex index(references);
+        references.emplace_back().mKey = dynamic(5);
+        index.afterAppend(references);
+        std::vector<ESM::FormKey> visited;
+        index.forEachDynamic([&](const auto& reference) { visited.push_back(reference.mKey); });
+        EXPECT_EQ(visited, (std::vector{ dynamic(2), dynamic(4), dynamic(3), dynamic(1), dynamic(5) }));
     }
 
     TEST(OblivionAiTest, SavedReferenceLookupRevalidatesOffsetsAfterEveryStructuralChange)

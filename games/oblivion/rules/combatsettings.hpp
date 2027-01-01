@@ -85,6 +85,17 @@ namespace ESM4
     float buildDropExtraOwnerThreshold(std::span<const GameSetting* const> settings);
     float buildFriendHitTimer(std::span<const GameSetting* const> settings);
 
+    struct ActorUpdateSettings
+    {
+        MovementFatigueSettings mMovement;
+        FatigueRegenerationSettings mFatigue;
+        CombatMasterySettings mMastery;
+        PlayerDynamicBaseSettings mPlayerBase;
+        BowFatigueSettings mBow;
+        MagickaRegenerationSettings mMagicka;
+    };
+    ActorUpdateSettings buildActorUpdateSettings(std::span<const GameSetting* const> settings);
+
 }
 
 #endif

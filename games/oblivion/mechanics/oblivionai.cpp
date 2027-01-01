@@ -1074,6 +1074,7 @@ namespace MWMechanics
 
     OblivionAiService::OblivionAiService(MWWorld::World& world)
         : mWorld(world)
+        , mResolver(world.getContentFiles())
     {
         if (const char* eventPath = std::getenv("OPENMW_OBLIVION_AI_EVENTS"); eventPath != nullptr
             && *eventPath != '\0')
@@ -1246,16 +1247,10 @@ namespace MWMechanics
 
     void OblivionAiService::ensureDoorRegionIndex()
     {
-        if (mDoorQueryBatch && mDoorRegionIndexValid) return;
         const auto& service = MWWorld::gamePathgrids(mWorld.getStore());
-        if (mDoorRegionIndexValid && std::equal(service.graphs().begin(), service.graphs().end(),
-                mDoorGraphGenerations.begin(), mDoorGraphGenerations.end(),
-                [](const auto& graph, const auto& saved) {
-                    return graph.first == saved.first && graph.second.generation() == saved.second;
-                }))
+        if (mDoorRegionIndexValid && mDoorTopologyRevision == service.topologyRevision())
             return;
         mDoorRegionIndexValid = false;
-        mDoorGraphGenerations.clear();
         mDoorNodeRegions.clear();
         mDoorRegions.clear();
         mDoorEndpoints.clear();
@@ -1265,7 +1260,6 @@ namespace MWMechanics
         std::vector<bool> enabled;
         for (const auto& [key, graph] : service.graphs())
         {
-            mDoorGraphGenerations.emplace(key, graph.generation());
             offsets.emplace(key, nodes.size());
             mDoorNodeRegions[key].resize(graph.nodeCount(), invalid);
             for (std::uint32_t i = 0; i < graph.nodeCount(); ++i)
@@ -1390,6 +1384,7 @@ namespace MWMechanics
             mDoorRegions[fromRegion].mDoorLandings.push_back(toRegion);
             mDoorRegions[toRegion].mIncomingDoors.push_back(i);
         }
+        mDoorTopologyRevision = service.topologyRevision();
         mDoorRegionIndexValid = true;
     }
 
@@ -1817,7 +1812,7 @@ namespace MWMechanics
         ESM4::RuntimeActorAiState snapshot = live.mState;
         if (!boundTarget.isNull())
             snapshot.mTarget = ESM4::runtimeReferenceKey(boundTarget);
-        const ESM::FormKeyResolver resolver(mWorld.getContentFiles());
+        const auto& resolver = mResolver;
         const auto cellForParent = [this](const ESM::RefId& parent, const ESM::FormKey& fallback) {
             if (const ESM4::Cell* cell = mWorld.getStore().get<ESM4::Cell>().search(parent))
                 return cell->mFormKey;
@@ -1826,7 +1821,7 @@ namespace MWMechanics
                     return cell->mFormKey;
             return ESM::FormKey{};
         };
-        const auto locationFor = [this, resolver, cellForParent](const ESM::FormKey& key)
+        const auto locationFor = [this, &resolver, cellForParent](const ESM::FormKey& key)
             -> std::optional<StableLocation> {
             if (key.isNull())
                 return std::nullopt;
@@ -1887,8 +1882,9 @@ namespace MWMechanics
             return static_cast<double>(MWWorld::Game::globals(mWorld)[MWWorld::GlobalVariableName(global->mEditorId)].getFloat());
         };
         const std::function<std::optional<double>(const ESM::FormKey&)> resolveGlobal = context.mResolveGlobal;
-        context.mResolve = [this, snapshot, resolver, locationFor, resolveGlobal](const ESM4::PackageCondition& condition,
-                           ESM4::ConditionSubject subject) -> ESM4::ConditionValue {
+        context.mResolve = [this, snapshot = std::move(snapshot), &resolver, locationFor, resolveGlobal](
+                               const ESM4::PackageCondition& condition, ESM4::ConditionSubject subject)
+            -> ESM4::ConditionValue {
             if (condition.mFunction == ESM4::FUN_GetAmountSoldStolen)
                 return value(ESM4::playerAmountSoldStolen(mWorld.runtimeStorage()->mSnapshots.mActive.get()));
             if (condition.mFunction == ESM4::OblivionCondition::GetPCInfamy)
@@ -6450,16 +6446,6 @@ namespace MWMechanics
         requireMutableRuntime();
         if (!std::isfinite(duration) || duration <= 0.f)
             return;
-        // Package callbacks run after this pass. Check graph generations once
-        // for the batch; overlay APIs still invalidate the index immediately.
-        ensureDoorRegionIndex();
-        struct ResetDoorBatch
-        {
-            bool& mSlot;
-            bool mPrevious;
-            ~ResetDoorBatch() { mSlot = mPrevious; }
-        } doorBatch{mDoorQueryBatch, mDoorQueryBatch};
-        mDoorQueryBatch = true;
         // Callbacks are queued, but package door actions can still insert saved
         // references. Refresh the borrowed index at actor/step boundaries when
         // the backing vector changes; in-place state edits remain visible.
@@ -6479,17 +6465,22 @@ namespace MWMechanics
                 if (cell->getCell()->isEsm4())
                     visibleCells.insert(cell->getCell()->getEsm4().mFormKey);
         const float elapsed = std::clamp(duration, 0.f, sMaxElapsedSeconds);
+        const auto& store = mWorld.getStore();
+        const auto* combatService = MWMechanics::combatService(mWorld);
         for (auto& [_, live] : mActors)
         {
-            if (skipsLowProcess(mWorld.getStore(), live.mState.mBase))
+            const auto* npc = store.search<ESM4::Npc>(live.mState.mBase);
+            const auto* creature = npc ? nullptr : store.search<ESM4::Creature>(live.mState.mBase);
+            if ((npc && (npc->mBaseConfig.tes4.flags & ESM4::Npc::TES4_NoLowLevelProc))
+                || (creature && (creature->mBaseConfig.tes4.flags & ESM4::Creature::TES4_NoLowLevelProc)))
                 continue;
-            const auto* saved = savedReferenceState(live.mState.mActor);
+            refreshReferences();
+            auto* saved = savedReferenceState(live.mState.mActor);
             if (saved && saved->mCustomState.contains(MWWorld::OblivionScriptManager::ActorAiDisabledKey))
                 continue;
             const auto loaded = live.mPlacedActorId.isZeroOrUnset() ? loadedPtrFor(live.mState.mActor)
                 : mWorld.getWorldModel().getPtr(live.mPlacedActorId);
-            if (actorIncapacitated(MWMechanics::combatService(mWorld), live.mState.mActor, loaded,
-                    mWorld.getStore().search<ESM4::Npc>(live.mState.mBase)))
+            if (actorIncapacitated(combatService, live.mState.mActor, loaded, npc))
                 continue;
             if (!loaded.isEmpty())
             {
@@ -6518,11 +6509,11 @@ namespace MWMechanics
                 live.mLastObservedPosition = loaded.getRefData().getPosition().asVec3();
                 live.mLastObservedCell = cellKey(loaded);
                 live.mHasObservedPosition = true;
+                refreshReferences();
+                saved = savedReferenceState(live.mState.mActor);
             }
             try
             {
-                refreshReferences();
-                const auto* saved = savedReferenceState(live.mState.mActor);
                 if (saved && saved->mDeleted)
                     continue;
                 // Read mutable enable flags every pass. Only roots can skip

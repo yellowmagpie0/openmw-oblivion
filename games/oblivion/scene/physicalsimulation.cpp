@@ -220,9 +220,9 @@ namespace MWPhysics
         return mTaskScheduler->animatedReferenceOwners();
     }
 
-    std::vector<AnimatedReferenceContactStep> PhysicsSystem::takeAnimatedReferenceContacts()
+    std::vector<AnimatedReferenceContactStep> PhysicsSystem::takeAnimatedReferenceContacts(bool keepEmptySteps)
     {
-        return mTaskScheduler->takeAnimatedReferenceContacts();
+        return mTaskScheduler->takeAnimatedReferenceContacts(keepEmptySteps);
     }
 
     std::vector<NifBullet::RagdollBodyState> PhysicsSystem::captureAnimatedReferenceBodies(const MWWorld::Ptr& ptr)

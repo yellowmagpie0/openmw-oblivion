@@ -1300,13 +1300,24 @@ namespace MWWorld
     {
         if (ptr.isEmpty())
             return {};
-        const auto override = MWWorld::Game::getReferenceScriptOverride(mWorld, ptr.getCellRef().getFormKey());
-        const ESM::FormKey script = override.value_or(mResolver.toFormKey(scriptId(ptr)));
-        if (override && override->isNull()) return {};
-        const auto found = mScripts.find(script);
-        if (found != mScripts.end()) return found->second;
-        if (override) return {};
-        const auto native = OblivionProfileServices::inventoryItemId(mStore, ptr.getCellRef().getRefId());
+        const auto& ref = ptr.getCellRef();
+        const auto* placed = ref.getNativeReference();
+        const auto* actor = ref.getNativeActor();
+        const auto* key = placed ? &placed->mFormKey : actor ? &actor->mFormKey : nullptr;
+        // A placed template belongs to a REFR that resolved into an actor.
+        // Dynamically placed references can also carry their own override.
+        if (key && ((key->isDynamic() && key->mNamespace == "native-reference")
+            || (placed && ptr.getClass().isActor())))
+            if (const auto override = MWWorld::Game::getReferenceScriptOverride(mWorld, *key))
+            {
+                if (override->isNull()) return {};
+                const auto program = mScripts.find(*override);
+                return program == mScripts.end() ? nullptr : program->second;
+            }
+        if (const auto script = scriptId(ptr); !script.isZeroOrUnset())
+            if (const auto found = mScripts.find(mResolver.toFormKey(script)); found != mScripts.end())
+                return found->second;
+        const auto native = OblivionProfileServices::inventoryItemId(mStore, ref.getRefId());
         if (const auto* id = native.getIf<ESM::FormId>())
             if (const auto base = mBaseScripts.find(mResolver.toFormKey(*id)); base != mBaseScripts.end())
                 return base->second;

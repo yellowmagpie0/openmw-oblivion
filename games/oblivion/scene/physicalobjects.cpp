@@ -66,6 +66,10 @@ namespace MWPhysics
 
     std::vector<MWWorld::Ptr> PhysicsTaskScheduler::animatedReferenceOwners()
     {
+        {
+            MaybeSharedLock lock(mCollisionWorldMutex, mLockingPolicy);
+            if (mAnimatedReferenceBodies.empty()) return {};
+        }
         waitForWorkers();
         MaybeSharedLock lock(mCollisionWorldMutex, mLockingPolicy);
         std::vector<MWWorld::Ptr> result;
@@ -73,8 +77,25 @@ namespace MWPhysics
         return result;
     }
 
-    std::vector<AnimatedReferenceContactStep> PhysicsTaskScheduler::takeAnimatedReferenceContacts()
+    std::vector<AnimatedReferenceContactStep> PhysicsTaskScheduler::takeAnimatedReferenceContacts(bool keepEmptySteps)
     {
+        if (!keepEmptySteps)
+        {
+            {
+                MaybeSharedLock lock(mCollisionWorldMutex, mLockingPolicy);
+                if (mAnimatedReferenceBodies.empty() && mTrapPhantoms.empty() && mAnimatedReferenceContacts.empty())
+                    return {};
+            }
+            MaybeExclusiveLock lock(mCollisionWorldMutex, mLockingPolicy);
+            // With neither a contact producer nor a latch to clear, the
+            // workers can only add empty steps. Keep any queued real contacts.
+            if (mAnimatedReferenceBodies.empty() && mTrapPhantoms.empty()
+                && std::ranges::all_of(mAnimatedReferenceContacts, [](const auto& step) { return step.mContacts.empty(); }))
+            {
+                mAnimatedReferenceContacts.clear();
+                return {};
+            }
+        }
         waitForWorkers();
         MaybeExclusiveLock lock(mCollisionWorldMutex, mLockingPolicy);
         return std::exchange(mAnimatedReferenceContacts, {});
@@ -420,6 +441,10 @@ namespace MWPhysics
 
     std::vector<MWWorld::Ptr> PhysicsTaskScheduler::looseObjectOwners()
     {
+        {
+            MaybeSharedLock lock(mCollisionWorldMutex, mLockingPolicy);
+            if (mLooseObjects.empty()) return {};
+        }
         waitForWorkers();
         MaybeSharedLock lock(mCollisionWorldMutex, mLockingPolicy);
         std::vector<MWWorld::Ptr> owners;

@@ -42,6 +42,29 @@ namespace MWWorld
             return read(store.get<ESM4::Reference>().searchStatic(key));
         }
 
+        EnableChildren buildEnableChildren(const ESMStore& store, const ESM::FormKeyResolver& resolver)
+        {
+            EnableChildren children;
+            const auto add = [&](const auto& records) {
+                for (const auto& record : records)
+                    if (!record.mEsp.parent.isZeroOrUnset())
+                        children[resolver.toFormKey(record.mEsp.parent)].emplace_back(
+                            record.mFormKey, (record.mEsp.flags & 1u) != 0);
+            };
+            add(store.get<ESM4::Reference>());
+            add(store.get<ESM4::ActorCharacter>());
+            add(store.get<ESM4::ActorCreature>());
+            return children;
+        }
+
+        const EnableChildren& enableChildren(World& world, const ESM::FormKeyResolver& resolver)
+        {
+            auto& children = world.runtimeStorage()->mOblivionEnableChildren;
+            if (!children)
+                children.emplace(buildEnableChildren(world.getStore(), resolver));
+            return *children;
+        }
+
         std::optional<bool> enabled(const ESMStore& store, const ESM::FormKeyResolver& resolver,
             const ESM::FormKey& key, const MWMechanics::OblivionSavedReferenceIndex* saved,
             const WorldModel* model, const ResidentFlags* residents = nullptr,
@@ -85,6 +108,21 @@ namespace MWWorld
                     }
                 return node;
             });
+        }
+
+        void normalizeSavedEnableParents(const ESMStore& store, const ESM::FormKeyResolver& resolver,
+            const EnableChildren& children, const MWMechanics::OblivionSavedReferenceIndex& references)
+        {
+            std::vector<std::pair<const ESM4::RuntimeReferenceState*, bool>> changes;
+            for (const auto& [parent, links] : children)
+                for (const auto& link : links)
+                    if (const auto* reference = references.find(link.first))
+                        if (const auto node = authoredEnableReference(store, resolver, link.first);
+                            node && node->mParent == parent)
+                            changes.emplace_back(reference, *enabled(store, resolver, link.first, &references, nullptr));
+            // Resolve the whole batch before publication, including cycle checks.
+            for (const auto& [reference, value] : changes)
+                World::Game::setSavedReferenceEnabled(const_cast<ESM4::RuntimeReferenceState&>(*reference), value);
         }
     }
 
@@ -159,17 +197,14 @@ namespace MWWorld
 
     void World::Game::normalizeEnableParents(const World& gameWorld, ESM4::RuntimeState& state)
     {
+        if (state.mReferences.empty())
+            return;
         const ESM::FormKeyResolver resolver(gameWorld.mContentFiles);
+        const auto& shared = gameWorld.runtimeStorage()->mOblivionEnableChildren;
+        std::optional<EnableChildren> detached;
+        const auto& children = shared ? *shared : detached.emplace(buildEnableChildren(gameWorld.mStore, resolver));
         const MWMechanics::OblivionSavedReferenceIndex references(state.mReferences);
-        std::vector<std::pair<ESM4::RuntimeReferenceState*, bool>> changes;
-        for (auto& reference : state.mReferences)
-            if (const auto node = authoredEnableReference(gameWorld.mStore, resolver, reference.mKey);
-                node && !node->mParent.isNull())
-                changes.emplace_back(&reference,
-                    *enabled(gameWorld.mStore, resolver, reference.mKey, &references, nullptr));
-        // Resolve the whole batch before publication, including cycle checks.
-        for (const auto& [reference, value] : changes)
-            MWWorld::Game::setSavedReferenceEnabled(*reference, value);
+        normalizeSavedEnableParents(gameWorld.mStore, resolver, children, references);
     }
 
     void World::Game::propagateEnableChange(World& gameWorld, const ESM::FormKey& root, bool value)
@@ -194,21 +229,8 @@ namespace MWWorld
             MWWorld::Game::synchronizeEnableParents(gameWorld);
             return;
         }
-        if (!gameWorld.runtimeStorage()->mOblivionEnableChildren)
-        {
-            EnableChildren children;
-            const auto index = [&](const auto& records) {
-                for (const auto& record : records)
-                    if (!record.mEsp.parent.isZeroOrUnset())
-                        children[resolver.toFormKey(record.mEsp.parent)].emplace_back(
-                            record.mFormKey, (record.mEsp.flags & 1u) != 0);
-            };
-            index(gameWorld.mStore.get<ESM4::Reference>());
-            index(gameWorld.mStore.get<ESM4::ActorCharacter>());
-            index(gameWorld.mStore.get<ESM4::ActorCreature>());
-            gameWorld.runtimeStorage()->mOblivionEnableChildren.emplace(std::move(children));
-        }
-        if (!gameWorld.runtimeStorage()->mOblivionEnableChildren->contains(root))
+        const auto& children = enableChildren(gameWorld, resolver);
+        if (!children.contains(root))
         {
             if (auto* saved = MWWorld::Game::findSavedReference(gameWorld, root))
                 MWWorld::Game::setSavedReferenceEnabled(*saved, value);
@@ -224,9 +246,9 @@ namespace MWWorld
             const auto [key, parentEnabled] = pending[i];
             if (!flags.emplace(key, parentEnabled).second)
                 continue;
-            const auto children = gameWorld.runtimeStorage()->mOblivionEnableChildren->find(key);
-            if (children != gameWorld.runtimeStorage()->mOblivionEnableChildren->end())
-                for (const auto& [child, inverted] : children->second)
+            const auto links = children.find(key);
+            if (links != children.end())
+                for (const auto& [child, inverted] : links->second)
                     pending.emplace_back(child, parentEnabled != inverted);
         }
         gameWorld.runtimeStorage()->mSynchronizingOblivionEnableParents = true;
@@ -305,13 +327,14 @@ namespace MWWorld
             Log(Debug::Info) << "M15 enable-parent ref=" << ptr.getCellRef().getFormKey().serialize()
                 << " enabled=" << (value ? "true" : "false");
         }
-        if (activeSnapshot(gameWorld))
+        if (const auto* current = gameWorld.runtimeStorage()->mSnapshots.referenceIndex())
         {
             // Root edits and linked children share the same saved reference flags.
-            for (auto& reference : activeSnapshot(gameWorld)->mReferences)
-                if (const auto ptr = pointers.find(reference.mKey); ptr != pointers.end())
-                    MWWorld::Game::setSavedReferenceEnabled(reference, ptr->second.getRefData().isEnabled());
-            MWWorld::Game::normalizeEnableParents(gameWorld, *activeSnapshot(gameWorld));
+            for (const auto& [key, ptr] : pointers)
+                if (const auto* reference = current->find(key))
+                    MWWorld::Game::setSavedReferenceEnabled(
+                        const_cast<ESM4::RuntimeReferenceState&>(*reference), ptr.getRefData().isEnabled());
+            normalizeSavedEnableParents(gameWorld.mStore, resolver, enableChildren(gameWorld, resolver), *current);
         }
     }
 }

@@ -12,9 +12,9 @@
 #include <components/esm4/loadgmst.hpp>
 #include <components/esm4/loadrefr.hpp>
 #include <games/oblivion/mechanics/oblivionai.hpp>
-#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/oblivionmaptravel.hpp>
+#include <games/oblivion/world/runtimestorage.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -70,16 +70,19 @@ namespace Oblivion::Ui
                 mRange = std::max(1.f, maximum - mReveal);
                 view.set("hudmain_compass_heading", "user2", mReveal);
                 view.set("hudmain_compass_heading", "user3", mRange);
-                const auto* scripts = MWWorld::scriptHost(*world);
-                const auto reveals = scripts ? scripts->revealedMapMarkers() : MWWorld::MapMarkerReveals{};
+                const auto* references = world->runtimeStorage()->mSnapshots.referenceIndex();
                 for (const auto& key : ai->nearbyMapMarkers(player, maximum))
                 {
                     const auto* ref = store.search<ESM4::Reference>(key);
                     if (!ref || (ref->mFlags & ESM4::Rec_Deleted) || ref->mMapMarker == ESM4::Map_None
                         || ref->mMapMarker > ESM4::Map_Unknown
-                        || !MWWorld::Game::getReferenceEnabled(*world, key).value_or(false))
+                        || !MWWorld::Game::getReferenceEnabled(*world, key, references).value_or(false))
                         continue;
-                    const auto flags = MWWorld::oblivionMapMarkerFlags(*ref, reveals);
+                    auto flags = ref->mMapMarkerFlags;
+                    if (const auto* saved = references ? references->find(key) : nullptr)
+                        if (const auto reveal = saved->mCustomState.find(MWWorld::mapMarkerRevealKey);
+                            reveal != saved->mCustomState.end())
+                            flags |= static_cast<std::uint8_t>(std::get<std::int64_t>(reveal->second));
                     mNearby.push_back({ ref->mPos.asVec3(), ref->mMapMarker,
                         (flags & MWWorld::MapMarker::TravelEnabled) != 0 });
                 }

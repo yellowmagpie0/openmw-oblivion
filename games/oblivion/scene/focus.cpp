@@ -151,23 +151,25 @@ namespace Oblivion
                     }
                 }
             }
+            if (maxDistance <= 0.f) return focusObject;
             float bestScore = 0.9f;
+            const float reachSquared = maxDistance * maxDistance;
             for (CellStore* cell : world.getWorldScene().getActiveCells())
             {
                 cell->forEach(
                     [&](const Ptr& candidate) {
                         // Deleted content references remain script-accessible,
                         // but must not regain a world interaction label.
-                        if (candidate.mRef->isDeleted() || !candidate.getRefData().isEnabled()
-                            || !candidate.getClass().hasToolTip(candidate))
+                        if (candidate.mRef->isDeleted() || !candidate.getRefData().isEnabled())
                             return true;
                         const osg::Vec3f delta
                             = candidate.getRefData().getPosition().asVec3() - cameraPosition;
-                        const float distance = delta.length();
-                        if (distance <= 0.f || distance > maxDistance)
+                        const float distanceSquared = delta.length2();
+                        if (distanceSquared <= 0.f || distanceSquared > reachSquared)
                             return true;
+                        const float distance = std::sqrt(distanceSquared);
                         const float score = (delta / distance) * cameraForward;
-                        if (score > bestScore)
+                        if (score > bestScore && candidate.getClass().hasToolTip(candidate))
                         {
                             bestScore = score;
                             distanceToFocus = distance - camDist;

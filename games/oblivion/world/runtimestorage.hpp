@@ -48,6 +48,7 @@ namespace MWWorld
             if (mIndexedState != mActive.get() || !mReferenceIndex || !mReferenceIndex->matches(mActive->mReferences))
             {
                 mReferenceIndex.emplace(mActive->mReferences);
+                mReferenceIndex->cacheLookups();
                 mIndexedState = mActive.get();
             }
             return &*mReferenceIndex;
@@ -55,12 +56,15 @@ namespace MWWorld
 
         void recordScriptHit(ESM4::RuntimeReferenceState& victim, const ESM::FormKey& spell);
         void clearScriptHits(World& world);
+        const std::vector<std::size_t>& inventoryContainers(const ESMStore& store);
 
         void resetReferenceQueries()
         {
             mReferenceIndex.reset();
             mScriptHitState = nullptr;
             mScriptHitOwners.clear();
+            mContainerState = nullptr;
+            mContainers.clear();
         }
 
     private:
@@ -68,6 +72,9 @@ namespace MWWorld
         std::optional<MWMechanics::OblivionSavedReferenceIndex> mReferenceIndex;
         const ESM4::RuntimeState* mScriptHitState = nullptr;
         std::set<ESM::FormKey> mScriptHitOwners;
+        const ESM4::RuntimeState* mContainerState = nullptr;
+        std::span<const ESM4::RuntimeReferenceState> mContainerSource;
+        std::vector<std::size_t> mContainers;
     };
 
     struct World::RuntimeStorage

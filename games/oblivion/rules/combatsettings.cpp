@@ -5,6 +5,7 @@
 
 #include <bit>
 #include <cmath>
+#include <memory_resource>
 #include <unordered_map>
 
 #include <components/misc/strings/algorithm.hpp>
@@ -20,8 +21,10 @@ namespace ESM4
         {
             // Winning records outlive this builder call. Borrow their names
             // rather than allocating a normalized string for every lookup.
-            std::unordered_map<std::string_view, const GameSetting*,
-                Misc::StringUtils::CiHash, Misc::StringUtils::CiEqual> mValues;
+            // All index nodes have the same lifetime as this settings read.
+            std::pmr::monotonic_buffer_resource mMemory;
+            std::pmr::unordered_map<std::string_view, const GameSetting*,
+                Misc::StringUtils::CiHash, Misc::StringUtils::CiEqual> mValues{ &mMemory };
 
         public:
             explicit Inputs(std::span<const GameSetting* const> settings)
@@ -224,9 +227,8 @@ namespace ESM4
         return result;
     }
 
-    PlayerDynamicBaseSettings buildPlayerDynamicBaseSettings(std::span<const GameSetting* const> settings)
+    static PlayerDynamicBaseSettings buildPlayerDynamicBaseSettings(const Inputs& inputs)
     {
-        const Inputs inputs(settings);
         const PlayerDynamicBaseSettings result{inputs.number("fPCBaseHealthMult", 2.f),
             inputs.number("fPCBaseMagickaMult", .5f), inputs.number("fActorStrengthEncumbranceMult", 5.f)};
         for (const float value : {result.mHealthMultiplier, result.mMagickaMultiplier,
@@ -234,6 +236,11 @@ namespace ESM4
             if (!std::isfinite(value))
                 throw std::invalid_argument("nonfinite native player dynamic base setting");
         return result;
+    }
+
+    PlayerDynamicBaseSettings buildPlayerDynamicBaseSettings(std::span<const GameSetting* const> settings)
+    {
+        return buildPlayerDynamicBaseSettings(Inputs(settings));
     }
 
     NpcDynamicStatsSettings buildNpcDynamicStatsSettings(std::span<const GameSetting* const> settings)
@@ -247,9 +254,8 @@ namespace ESM4
         return result;
     }
 
-    MovementFatigueSettings buildMovementFatigueSettings(std::span<const GameSetting* const> settings)
+    static MovementFatigueSettings buildMovementFatigueSettings(const Inputs& inputs)
     {
-        const Inputs inputs(settings);
         const MovementFatigueSettings result{inputs.number("fActorStrengthEncumbranceMult", 5.f),
             inputs.number("fFatigueRunBase", 8.f), inputs.number("fFatigueRunMult", 0.f),
             {inputs.number("fPerkAthleticsNoviceFatigueMult", 1.f),
@@ -263,22 +269,35 @@ namespace ESM4
         return result;
     }
 
-    FatigueRegenerationSettings buildFatigueRegenerationSettings(std::span<const GameSetting* const> settings)
+    MovementFatigueSettings buildMovementFatigueSettings(std::span<const GameSetting* const> settings)
     {
-        const Inputs inputs(settings);
+        return buildMovementFatigueSettings(Inputs(settings));
+    }
+
+    static FatigueRegenerationSettings buildFatigueRegenerationSettings(const Inputs& inputs)
+    {
         const FatigueRegenerationSettings result{
             inputs.number("fFatigueReturnBase", 10.f), inputs.number("fFatigueReturnMult", 0.f)};
         validateFatigueRegenerationSettings(result);
         return result;
     }
 
-    MagickaRegenerationSettings buildMagickaRegenerationSettings(std::span<const GameSetting* const> settings)
+    FatigueRegenerationSettings buildFatigueRegenerationSettings(std::span<const GameSetting* const> settings)
     {
-        const Inputs inputs(settings);
+        return buildFatigueRegenerationSettings(Inputs(settings));
+    }
+
+    static MagickaRegenerationSettings buildMagickaRegenerationSettings(const Inputs& inputs)
+    {
         const MagickaRegenerationSettings result{
             inputs.number("fMagickaReturnBase", .75f), inputs.number("fMagickaReturnMult", .02f)};
         validateMagickaRegenerationSettings(result);
         return result;
+    }
+
+    MagickaRegenerationSettings buildMagickaRegenerationSettings(std::span<const GameSetting* const> settings)
+    {
+        return buildMagickaRegenerationSettings(Inputs(settings));
     }
 
     AttackFatigueSettings buildAttackFatigueSettings(std::span<const GameSetting* const> settings)
@@ -309,9 +328,8 @@ namespace ESM4
         return result;
     }
 
-    CombatMasterySettings buildCombatMasterySettings(std::span<const GameSetting* const> settings)
+    static CombatMasterySettings buildCombatMasterySettings(const Inputs& inputs)
     {
-        const Inputs inputs(settings);
         CombatMasterySettings result{{
             inputs.number("iSkillApprenticeMin", std::int32_t{25}),
             inputs.number("iSkillJourneymanMin", std::int32_t{50}),
@@ -343,6 +361,11 @@ namespace ESM4
         };
         validatePowerAttackSettings(result);
         return result;
+    }
+
+    CombatMasterySettings buildCombatMasterySettings(std::span<const GameSetting* const> settings)
+    {
+        return buildCombatMasterySettings(Inputs(settings));
     }
 
     HandToHandSettings buildHandToHandSettings(std::span<const GameSetting* const> settings)
@@ -443,15 +466,27 @@ namespace ESM4
         return result;
     }
 
-    BowFatigueSettings buildBowFatigueSettings(std::span<const GameSetting* const> settings)
+    static BowFatigueSettings buildBowFatigueSettings(const Inputs& inputs)
     {
-        const Inputs inputs(settings);
         const BowFatigueSettings result{
             inputs.number("fMarksmanFatigueBurnPerSecond", 15.f),
             inputs.number("fMarksmanFatigueBurnPerShot", 5.f),
         };
         validateBowFatigueSettings(result);
         return result;
+    }
+
+    BowFatigueSettings buildBowFatigueSettings(std::span<const GameSetting* const> settings)
+    {
+        return buildBowFatigueSettings(Inputs(settings));
+    }
+
+    ActorUpdateSettings buildActorUpdateSettings(std::span<const GameSetting* const> settings)
+    {
+        const Inputs inputs(settings);
+        return { buildMovementFatigueSettings(inputs), buildFatigueRegenerationSettings(inputs),
+            buildCombatMasterySettings(inputs), buildPlayerDynamicBaseSettings(inputs),
+            buildBowFatigueSettings(inputs), buildMagickaRegenerationSettings(inputs) };
     }
 
     KnockdownSettings buildKnockdownSettings(std::span<const GameSetting* const> settings)

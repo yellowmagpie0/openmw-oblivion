@@ -198,8 +198,9 @@ namespace MWWorld
         std::vector<T*> mShared;
         typedef std::unordered_map<Id, T> Dynamic;
         Dynamic mDynamic;
-        std::map<ESM::FormKey, Id> mStaticFormKeys;
-        std::map<ESM::FormKey, Id> mDynamicFormKeys;
+        // These indexes only resolve identities. mShared retains record order.
+        std::unordered_map<ESM::FormKey, Id> mStaticFormKeys;
+        std::unordered_map<ESM::FormKey, Id> mDynamicFormKeys;
         std::unordered_map<Id, ESM::FormKey> mStaticIdsToFormKeys;
         std::unordered_map<Id, ESM::FormKey> mDynamicIdsToFormKeys;
 
