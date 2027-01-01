@@ -563,8 +563,16 @@ focused engine cases and eight coverage checks passed. Keep the
 The installed records establish the script and spells. The original
 executable stopped at Steam error P:0000065432.
 
-**Next is D5, high-Infamy entry to the Knights pilgrimage.** Use the
-earned `db17-38/AnvilLead` save under `build/bruma-integration/replay`
-with installed `Knights.esp` and normal difficulty. Check the Prophet’s
-penitent reply and the map and quest stage in a fresh process. Relic
-restrictions, companion outcomes and other alternatives remain open.
+**D5 [Knights penitent entry](KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#penitent-reply-with-fame-and-infamy).**
+The earned Bravil save carried 7 Fame and 16 Infamy. After the fame
+greeting, the humble answer selected the penitent reply and opened
+Pilgrimage. `d023/KnightsPenitentAcceptedCold` keeps stage 10 and one
+map. Keep `d022/KnightsBeforePenitentChoice` at stage 5. F1 owns the
+Prophet’s deferred `IsTalking` preaching query in `d022/process.log`.
+Relic restrictions, companion outcomes and other alternatives remain open.
+
+**Next is D6, accept Vicente’s Dark Gift.** Start from the earned
+`db17-09/DarkCleanLonelyAccepted` under `build/bruma-integration/replay`
+with installed base data at normal difficulty. Check the acceptance
+and the first sleep through a fresh process. E7 owns the later
+vampire transformation and feeding.

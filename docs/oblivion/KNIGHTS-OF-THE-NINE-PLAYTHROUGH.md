@@ -67,6 +67,33 @@ greeting (Knights 00290A). The humble reply (002ADD) opened the same
 Pilgrim's Way assignment. `KnightsPenitentAccepted` retains stage 10,
 one map, 11 Infamy, and zero bounty.
 
+### Penitent reply with Fame and Infamy
+
+At normal difficulty, `d022` added the installed `Knights.esp` to
+the earned `db17-38/AnvilLead` save (`60dee86fe0c3`). The save
+started in Bravil with Fame 7, Infamy 16 and no bounty. The original
+quest initialized at stage 5. Bendu travelled to Anvil Main Gate and
+walked to the Prophet outside the chapel.
+
+Fame 7 qualified for greeting 002909 and exposed the Hero of Kvatch
+reply. Bendu chose the humble answer and got the Infamy-conditioned
+reply 002ADD. Asking how to find the relics ran 002ADB, advanced
+Pilgrimage through stages 9 and 10, added one map (000EDD) and set
+Nine Divines rank 0. The fresh `d023/KnightsPenitentAcceptedCold`
+save (`abadf627588b`) retains stage 10, the single map and the
+original reputation and bounty. Keep
+`d022/KnightsBeforePenitentChoice` (`e75a0b7bdb6d`) at stage 5.
+
+The ordinary path around the portico needed a detour around a column.
+Two queued quest notices delayed the accepted save beyond the driver's
+wait. The runtime wrote the save and recorded its hash before exiting.
+The two process receipts and `knights-penitent-review.jsonl` are in
+`/mnt/work/openmw/b-01b1e0a2d8`. The runtime is `213686d9d177`.
+The Prophet's preaching script (000DA2) repeatedly deferred
+`IsTalking` during the approach. F1 owns a preaching replay. The
+Hero of Kvatch choice, pilgrimage prayers and relic restrictions are
+separate branches.
+
 ## Pilgrimage
 
 From the clean acceptance save, Bendu travelled to Whitmond Farm and

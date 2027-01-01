@@ -15,7 +15,7 @@ refreshtopiclist	missing	P2	D1	unknown	-	Last call in 24 INFO results including 
 forcecloseobliviongate	missing	P1	D6	observed	ORRERY.md#dagnys-camp	OBSV100 at 084b06 OnLoad after crisis in c016 and c017. Check gate cleanup including aid and Sutch.
 getstartingpos getstartingangle	missing	P1	D4	unknown	-	Bruscus Dannus item restoration on load in the Isles.
 getheadingangle	missing	P2	D1	unknown	-	Dar-Ma horse and Malada marker. A successful rescue does not exercise every horse branch.
-istalking	missing	P2	D5	unknown	-	Prophet and Erline scripts poll dialogue. Existing Knights completion limits inferred impact.
+istalking	missing	P2	F1	observed	KNIGHTS-OF-THE-NINE-PLAYTHROUGH.md#penitent-reply-with-fame-and-infamy	Prophet preaching query deferred in Anvil. The individual pilgrimage conversation completed. Erline and ambient preaching remain open.
 getcurrentweatherpercent	missing	P2	D5	unknown	-	Knights wraith script polls weather blend.
 getisplayerbirthsign	missing	P3	E6	unknown	-	Script 06b6a5 lacks a direct base attachment. The placed Apprentice stone 18a024 uses 0c9f23. Check acquisition separately.
 sendtrespassalarm	missing	P2	F2	unknown	-	Bruma corpse inspection and an Isles test spell.
