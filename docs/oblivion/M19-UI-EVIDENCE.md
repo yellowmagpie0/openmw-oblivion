@@ -2314,7 +2314,19 @@ callback credited the player. The route passed the former stall at waypoint
 Keep the run's `process.log`, `waypoint-11-restored.png`, and
 `resume65.json` with the original quicksave.
 
+### Section 65 western-rat recovery
+
+The same run reached the north landing and repeatedly changed direction
+at x ≈ −905 while approaching rat 0666A7 on the floor below. An ordinary
+F5 retained `milestone-g-sewer-step-recovery-01/west-landing/Quicksave.omwsave`
+(`67c439f7709b`). From a cold load of that save,
+`milestone-g-sewer-step-recovery-02` kept its approach toward the rat
+while descending. Native melee credited the player's kill of 0666A7,
+and the route entered section 66 at difficulty 0 with 89.59 Health.
+Keep the second run's `course/process.log`, `course/west-landing-restored.png`,
+and `resume65.json`. The first run was stopped after retaining the smaller save.
+
 The current candidate has no completed New through Continue replay.
 The prior pc68 success remains historical evidence. The bridge recovery
-covers the earlier stall at the step. The remaining western rat, exit,
-and full visual contract still need acceptance on the current course.
+covers the earlier stall at the step. The exit and full visual contract
+still need acceptance on the current course.

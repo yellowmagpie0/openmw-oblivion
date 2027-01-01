@@ -7,8 +7,9 @@ evidence. Keep unrelated branches open.
 **H10 [release review](POST-CAMPAIGN-RELEASE-REVIEW.md) is complete.**
 Release is on hold. The [section 65 bridge recovery](M19-UI-EVIDENCE.md#section-65-bridge-recovery)
 defeated rat 066A04 and crossed the former stall with ordinary input at
-normal difficulty. The run continues toward the western rat and exit.
-Its smallest restart is the normal-difficulty
+normal difficulty. The [western-rat recovery](M19-UI-EVIDENCE.md#section-65-western-rat-recovery)
+then defeated 0666A7 and entered section 66. The run continues toward
+the exit. The bridge restart is the normal-difficulty
 `milestone-g-escort-recovery-02/course/retained-saves/3-0021-Quicksave.omwsave`
 (`60a167240c38`) in `build/evidence/b-01b1e0a2d8`.
 

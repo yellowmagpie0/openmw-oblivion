@@ -25,7 +25,7 @@ imp	partial	P2	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#more-unfinished-busines
 wraith	partial	P1	E1	campaign	FIGHTERS-GUILD-PLAYTHROUGH.md#drunk-and-disorderly	Sailor death pose, movement after recovery and loot. No ordinary creature spell selected despite a cast animation.
 clannfear	assembly	P2	E2	campaign	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#eldamil-and-orthe	Forbidden Grotto deaths and low-difficulty replay. Verify at normal difficulty.
 mudcrab	partial	P1	E1	campaign	MAIN-QUEST-PLAYTHROUGH-HISTORY.md#the-sponsor	Sewer kill after an earlier death. MQ15ParadiseMudCrab is a separate contact rejection.
-rat	assembly	P2	E1	campaign	M19-UI-EVIDENCE.md#section-65-bridge-recovery	Rat 066A04 attacked and was defeated at normal difficulty. The player crossed the sewer step. Western-rat approach and the full tutorial replay remain open.
+rat	assembly	P2	E1	campaign	M19-UI-EVIDENCE.md#section-65-western-rat-recovery	Rat 066A04 attacked and was defeated at normal difficulty. The player crossed the step, descended to rat 0666A7 and entered section 66 after ordinary melee. The full tutorial replay remains open.
 scamp	partial	P2	E1	campaign	DARK-BROTHERHOOD-PLAYTHROUGH.md#broken-vows-and-the-flooded-mine	Followed to the mine and defeated. Check offensive spell selection.
 dog	partial	P1	F6	observed	MILESTONE-A-FEATURES.md#ai-review	Rena's two dogs selected Follow and stalled in low process. Check recovery on return and contact separately.
 boar	partial	P2	E1	campaign	ARENA-PLAYTHROUGH.md#weekly-challenge	Closed, landed five power hits, died and reset. Check timing of unavailable normal strikes on power-only creatures.

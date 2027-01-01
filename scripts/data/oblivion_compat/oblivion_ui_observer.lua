@@ -509,9 +509,15 @@ end
 
 function ui.stairs(point, rat)
     -- The collision edge of the stone stairs lies inside the navigation mesh.
-    if self.position.x < -905 and self.position.y > 426 and rat.position.y > 925 then
-        if self.position.y < 996 then return vec(-1004,1036,6543) end
-        return rat.position
+    if self.position.y > 426 and rat.position.y > 925 then
+        -- Stay on the approach to the lower bank across the old x boundary.
+        if self.position.y >= 996 and self.position.z > rat.position.z + 64 then
+            return rat.position
+        end
+        if self.position.x < -905 then
+            if self.position.y < 996 then return vec(-1004,1036,6543) end
+            return rat.position
+        end
     end
     return point
 end
