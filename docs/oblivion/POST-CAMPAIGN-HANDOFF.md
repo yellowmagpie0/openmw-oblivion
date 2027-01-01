@@ -4,10 +4,10 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H8, clean Linux installation.**
-Build and install the candidate in a private prefix with the launcher.
-Verify installed data detection, Oblivion-only startup, configuration
-paths, and discovery and forward loading of an earned save.
+**Current assignment is H9, clean-build integration.**
+Run the complete component, engine and Python inventories in the
+isolated Linux checkout. Supply the installed official data to the
+native tests and retain the source, binaries, and verified inventories.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -862,3 +862,10 @@ at 1080p High measured 8.26 FPS median and 2.17 FPS 1% low. A repeat
 with subsystem timing gave 8.23 and 2.17 FPS. Retain the route and
 trace under `h7-weye-02` and profile exterior world, mechanics, and
 script time there.
+
+**H8 [Linux installation](M3-STANDALONE-BOOT.md#h8-clean-linux-package)
+passed.** The first-run launcher found the standard Steam Oblivion
+install and respected an existing Morrowind configuration. The private
+package started from Oblivion alone, discovered Miriel's older save,
+and loaded the updated Quicksave in a fresh process. Windows and
+nonstandard installs remain open.

@@ -68,7 +68,7 @@ namespace Launcher
         void wizardFinished(int exitCode, QProcess::ExitStatus exitStatus);
 
     private:
-        bool setup();
+        bool setup(const QString& oblivionData = {});
 
         void createIcons();
         void createPages();

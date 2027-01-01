@@ -62,6 +62,10 @@ openmw_add_executable(openmw-launcher
 
 add_dependencies(openmw-launcher qm-files)
 
+if (OPENMW_WITH_OBLIVION AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_compile_definitions(openmw-launcher PRIVATE OPENMW_LINUX_OBLIVION_DISCOVERY)
+endif()
+
 if (WIN32)
     INSTALL(TARGETS openmw-launcher RUNTIME DESTINATION ".")
 endif (WIN32)

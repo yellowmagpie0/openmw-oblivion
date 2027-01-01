@@ -3,6 +3,7 @@
 #include <QCloseEvent>
 #include <QDir>
 #include <QMessageBox>
+#include <QStandardPaths>
 #include <QStringList>
 #include <QTime>
 
@@ -25,6 +26,25 @@
 namespace
 {
     constexpr const char* toolBarStyle = "QToolBar { border: 0px; } QToolButton { min-width: 70px }";
+
+#ifdef OPENMW_LINUX_OBLIVION_DISCOVERY
+    QString detectOblivionData()
+    {
+        const QDir home = QDir::home();
+        QStringList roots{ home.filePath(".steam/steam"), home.filePath(".local/share/Steam") };
+        for (const QString& path : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation))
+            roots.push_back(QDir(path).filePath("Steam"));
+
+        for (const QString& root : roots)
+        {
+            const QDir data(QDir(root).filePath("steamapps/common/Oblivion/Data"));
+            QFile master(data.filePath("Oblivion.esm"));
+            if (master.open(QIODevice::ReadOnly) && master.peek(4) == "TES4")
+                return data.canonicalPath();
+        }
+        return {};
+    }
+#endif
 }
 
 using namespace Process;
@@ -160,6 +180,20 @@ Launcher::FirstRunDialogResult Launcher::MainDialog::showFirstRunDialog()
 
     if (mLauncherSettings.isFirstRun())
     {
+        QString oblivionData;
+#ifdef OPENMW_LINUX_OBLIVION_DISCOVERY
+        if (!mLauncherSettings.getContentLists().contains("Oblivion"))
+        {
+            oblivionData = detectOblivionData();
+            if (!oblivionData.isEmpty())
+            {
+                if (!setupGameSettings())
+                    return FirstRunDialogResultFailure;
+                if (!mGameSettings.getContentList().isEmpty())
+                    oblivionData.clear();
+            }
+        }
+#endif
         QMessageBox msgBox;
         msgBox.setWindowTitle(tr("First run"));
         msgBox.setIcon(QMessageBox::Question);
@@ -169,9 +203,14 @@ Launcher::FirstRunDialogResult Launcher::MainDialog::showFirstRunDialog()
                "<p>It is recommended to run the Installation Wizard.</p>"
                "<p>The Wizard will let you select an existing Morrowind installation, "
                "or install Morrowind for OpenMW to use.</p></body></html>"));
+        if (!oblivionData.isEmpty())
+            msgBox.setInformativeText(tr("Found Oblivion in %1.").arg(oblivionData));
 
         QAbstractButton* wizardButton
             = msgBox.addButton(tr("Run &Installation Wizard"), QMessageBox::AcceptRole); // ActionRole doesn't work?!
+        QAbstractButton* oblivionButton = oblivionData.isEmpty()
+            ? nullptr
+            : msgBox.addButton(tr("Use Detected &Oblivion"), QMessageBox::AcceptRole);
         QAbstractButton* skipButton = msgBox.addButton(tr("Skip"), QMessageBox::RejectRole);
 
         msgBox.exec();
@@ -180,6 +219,11 @@ Launcher::FirstRunDialogResult Launcher::MainDialog::showFirstRunDialog()
         {
             if (mWizardInvoker->startProcess(QLatin1String("openmw-wizard"), false))
                 return FirstRunDialogResultWizard;
+        }
+        else if (oblivionButton != nullptr && msgBox.clickedButton() == oblivionButton)
+        {
+            if (setup(oblivionData))
+                return FirstRunDialogResultContinue;
         }
         else if (msgBox.clickedButton() == skipButton)
         {
@@ -218,7 +262,7 @@ void Launcher::MainDialog::setVersionLabel()
                                      QLocale::system().toString(compileTime, QLocale::ShortFormat)));
 }
 
-bool Launcher::MainDialog::setup()
+bool Launcher::MainDialog::setup(const QString& oblivionData)
 {
     if (!setupGameSettings())
         return false;
@@ -226,6 +270,11 @@ bool Launcher::MainDialog::setup()
     setVersionLabel();
 
     mLauncherSettings.setContentList(mGameSettings);
+    if (!oblivionData.isEmpty() && mGameSettings.getContentList().isEmpty())
+    {
+        mLauncherSettings.setContentList("Oblivion", { oblivionData }, {}, { "Oblivion.esm" });
+        mLauncherSettings.setCurrentContentListName("Oblivion");
+    }
 
     if (!setupGraphicsSettings())
         return false;

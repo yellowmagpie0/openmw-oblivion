@@ -117,3 +117,40 @@ shared resources; archives, settings, globals, calendar, and the player are
 owned by the Oblivion profile; auto-detection and mismatch diagnostics work;
 the logs are healthy; and Morrowind still auto-detects, boots, saves, reloads,
 renders, and passes its integration suite. M3 has no open gates.
+
+## H8 clean Linux package
+
+An isolated GCC RelWithDebInfo build installed the game, launcher and
+wizard to a private prefix, with bundled double-precision Bullet and
+patched MyGUI linked statically. A new configure needed
+`CMAKE_POLICY_VERSION_MINIMUM=3.5` for the pinned Bullet source.
+The installed game and launcher resolved all shared libraries without
+using the build directory.
+
+The baseline installed launcher offered only the Morrowind wizard and
+Skip in a clean profile. On Linux, the first-run dialog now checks
+standard Steam locations for a TES4 `Oblivion.esm`. Choosing
+**Use Detected Oblivion** creates a profile and selects the master. A
+private configuration with an existing Morrowind master kept the same
+welcome dialog as the baseline and its configuration hash was unchanged.
+
+On the installed package, the new choice found the local Steam data,
+and the launcher started the game with `Oblivion.esm` as its only game
+plugin. The engine selected its Oblivion profile and drew the title
+without any Morrowind files. The launcher wrote to the private XDG
+configuration directory. Continue found Miriel's older Quicksave
+(`5a69732b90d0`) in the XDG data directory. After confirming Continue,
+the installed runtime restored it, wrote a new F5 save
+(`b36d7cdb3b76`), and quit. A second process discovered and restored
+the new save. Independent inspection matched the character identity,
+inventory and quests across both loads. The historical save hash
+remained unchanged.
+
+The clean build, baseline dialog, launcher patch, installed binary
+hashes and both replay receipts are under
+`build/evidence/b-01b1e0a2d8/h8-linux-01`. The tested game and
+launcher hashes begin `af980c68bcd7` and `db489412ec7b`.
+The Linux check covers the Steam layout, the observed installed
+build, and forward load and resave of an older OpenMW Oblivion save.
+Other Linux distributions, nonstandard library locations and Windows
+packaging remain separate.
