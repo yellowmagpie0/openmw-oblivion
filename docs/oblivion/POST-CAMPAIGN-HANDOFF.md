@@ -4,11 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is F3, fine payment and confiscation.**
-Resume `f011/CarafeReportedOutsideCold` (`f00761b7506a`) at
-normal difficulty. Approach Imperial Watch guard 01C34D and choose
-Pay Gold. Check the 11-gold debit, evidence inventory, release
-placement and state after a full quit and reload.
+**Current assignment is F4, an equipment repair transaction.**
+Resume `f013/CarafeFinePaidCold` (`128f0baf0732`) at normal
+difficulty. Take the broken Rusty Iron Cuirass (0661C1) to Rohssan
+and buy a single repair. Compare the quote, purse, item ownership
+and condition, then check those values after a fresh load.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -698,3 +698,9 @@ presence and zero bounty when she was away after midnight. The
 repaired incident retained the owner, source and victim through
 restart. The Market guard opened his crime greeting. Pickpocketing
 and cases with a witness other than an absent owner remain open.
+
+**F3 [Imperial Watch fine](M15-COMBAT-STEALTH-CRIME.md#f3-paying-the-imperial-watch-fine).**
+Pay Gold cleared 11 bounty, spent 11 gold and moved both stolen
+items to the Prison District evidence chest with their owners
+retained. `f013/CarafeFinePaidCold` keeps the evidence and exterior
+release position after a full restart. Jail and escape remain open.

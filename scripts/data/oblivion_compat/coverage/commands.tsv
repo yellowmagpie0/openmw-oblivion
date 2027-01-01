@@ -58,7 +58,8 @@ addscriptpackage evaluatepackage evp getiscurrentpackage removescriptpackage set
 getcurrenttime getdayofweek getsecondspassed istimepassing getsitting getsleeping ispcsleeping wakeuppc	branch	P2	F1	unknown	-	Compare active schedule and elapsed time across rest, interruption and restart.
 getdisposition gettalkedtopc setnorumors startconversation	branch	P2	F1	unknown	-	Confirm available responses and retained social state.
 getisalerted getforcesneak getlos isactordetected isowner issneaking setalert setforcesneak	branch	P2	F2	unknown	-	Compare witnessed and hidden actions with the same observer.
-getcrimegold gotojail ispcamurderer isplayerinjail modcrimegold payfine payfinethief setcrimegold	branch	P2	F3	unknown	-	Separate crime attribution, payment, confiscation and release.
+getcrimegold gotojail ispcamurderer isplayerinjail modcrimegold payfinethief setcrimegold	branch	P2	F3	unknown	-	Separate crime attribution, payment, confiscation and release.
+payfine	branch	P2	F3	campaign	M15-COMBAT-STEALTH-CRIME.md#f3-paying-the-imperial-watch-fine	Imperial Watch charged 11 gold, cleared bounty, confiscated two owned stacks and released Bendu. The result persisted cold.
 clearownership drop equipitem getcontainer getequipped modamountsoldstolen removeallitems removeitem setinvestmentgold setownership	branch	P2	F4	unknown	-	Verify quantity, equipment, ownership, gold and restock across transfer.
 activate enable getdestroyed getdisabled getlocked getlocklevel getopenstate getparentref isactionref lock pcb setdestroyed setdoordefaultopen setopenstate unlock	branch	P2	F5	unknown	-	Verify reference state and parent-dependent activation on return.
 isplayerslastriddenhorse isridinghorse moveto movetomarker	branch	P2	F6	observed	HORSE-ARMOR.md#prior-maborels-horse	IsPlayersLastRiddenHorse at stable entrance and MoveTo on replacement. Other commands need separate evidence.

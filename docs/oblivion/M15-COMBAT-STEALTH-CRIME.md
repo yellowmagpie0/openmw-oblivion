@@ -30794,3 +30794,24 @@ source fingerprint `d84f251a6b49`). Dynamic source attribution,
 pickpocketing and cases where the owner is away while someone else
 witnesses the theft remain open. F3 uses the earned bounty to check
 fine payment and confiscation.
+
+## F3 Paying the Imperial Watch fine
+
+From the earned `f011/CarafeReportedOutsideCold` save at normal
+difficulty, Bendu approached Imperial Watch guard 01C34D and chose
+Pay Gold in the original crime greeting. The purse went from 570
+to 559 and the 11-gold bounty cleared. The shop's Weak Potion of
+Health and the earlier Mythic Dawn Silver Dagger moved into the
+Prison District evidence chest (08526F), with their owners and
+the dagger's wear retained. The remaining carried stacks matched.
+
+The original greeting's `PayFine` result placed Bendu outside at
+release marker 03F288 in ICImperialLegionHQ05. The save kept the
+theft report and recorded no jail sentence. Both the warm
+`f012/CarafeFinePaid` and the independently loaded
+`f013/CarafeFinePaidCold` matched their live snapshots. The gold,
+evidence inventory, bounty and release position matched across
+both processes. See `carafe-fine-review.jsonl` and the installed
+topology in `carafe-fine-release-records.jsonl` under
+`build/evidence/b-01b1e0a2d8`. Jail, escape and the Thieves Guild
+fine service remain open.
