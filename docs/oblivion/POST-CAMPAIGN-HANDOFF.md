@@ -4,12 +4,10 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is H4, persistence stress.**
-Use the earned `f019/FallenRockChestReopened` save
-(`9cd3512406c1`) in `build/evidence/b-01b1e0a2d8`.
-Alternate ordinary F5 and F9 one hundred times in an isolated
-base-game profile. Record each receipt, timing, invariant and
-the final cold load.
+**Current assignment is H5, content integrity.**
+Use a private copy of an earned official add-on save and omit a single
+required plugin from the private profile. Check the named diagnostic,
+the absence of a committed world load or save, and the original save hash.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -840,3 +838,9 @@ before delivering the Amulet. The first two exposed old map
 controls. The repair verified Weye to Weynon on the current
 build. Aya's branch still had an active enemy engagement.
 Keep `f048/ShoreWest` (`607fd5cf7c2d`) and blocker 06E407.
+
+**H4 [persistence stress](M4-RUNTIME-STATE.md#h4-fallen-rock-cave-persistence-stress)
+passed.** All 100 F5/F9 pairs passed the player, quest, inventory, cave
+actor and world identity checks. Six restored snapshots consumed
+deferred door-lock markers. A fresh process loaded cycle 100 and
+matched the save. Keep `f052/cycle-saves/100.omwsave` (`f94e361b11ab`).

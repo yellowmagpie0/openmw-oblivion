@@ -188,3 +188,37 @@ There are no open M4 acceptance gates. Interactive containers/equipment,
 gameplay lock behavior, complete assets, and Oblivion-native UI are intentionally
 owned by later bounded milestones; the state substrate required by those
 milestones is now in place.
+
+## H4 Fallen Rock Cave persistence stress
+
+The private base-game profile loaded the earned F5
+`f019/FallenRockChestReopened` save (`9cd3512406c1`) at normal
+difficulty with installed `Oblivion.esm`. The release binary at
+`d854dd7992` was `facb804a8f44`. An initial pilot missed the second F5
+after F9. The measured run let the rendered player frame settle for
+2.5 seconds before the next F5 and needed zero input retries.
+
+All 100 ordinary F5/F9 pairs produced committed receipts for the same
+archived save on both sides. The independent reader decoded every save
+and compared it to the native save snapshot. Player identity, position,
+Health, inventory, quests, faction and crime state, and chest 053B3E
+were stable. All 180,063 reference IDs and the base, enabled, deletion
+and life states of the 17 cave actors were stable across the run.
+Saves ranged from 48,015,849 to 48,018,255 bytes. Median and 95th
+percentile save times were 5.98 and 6.38 seconds. Load times through the
+first player frame were 23.96 and 25.84 seconds.
+
+World time and ongoing simulation already differed from the initial
+snapshot at the first save. The first difference within a save/load
+pair was cycle 11. In all six nonidentical pairs, the only changes
+were the consumption of 29 deferred package lock markers, with
+the recorded door lock values preserved. The other 94 pairs matched
+exactly. After a clean exit, `f053` loaded cycle 100 (`f94e361b11ab`) in
+a fresh process and matched both its decoded save and its warm restore.
+The earned source save retained its original hash.
+
+Evidence under `build/evidence/b-01b1e0a2d8` includes the receipt journal
+`f052/cycles.jsonl`, the archived Quicksaves in `f052/cycle-saves`,
+`h4-save-load-review-02.jsonl`, `h4-save-load-world-check.jsonl`,
+`h4-save-load-differences-02.jsonl` and
+`h4-save-load-cold-check.jsonl`.
