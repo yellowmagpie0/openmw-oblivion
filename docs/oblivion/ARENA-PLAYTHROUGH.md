@@ -342,6 +342,31 @@ delivery gap. This replay resolves the melee matchup. Allied
 retaliation and held input across other weapons and frame rates
 remain open.
 
+#### Difficulty comparison
+
+E2 cold-loaded `e001/Arena14BeforeGate` at difficulty −20 (normal
+is 0). The save kept the same class, level, skills, equipment,
+passives, opponent and 146 starting Health. The move and attack
+recipe repeated the normal encounter. Contact timing and order
+varied after the first block.
+
+The first matched incoming power hit was 3.47149 Health damage
+at normal and 1.73575 at −20. Both contacts had the same 15%
+block fraction and 49 attack Fatigue cost. This matches the
+half-damage expectation from the installed multiplier of 5.
+Bendu's one unblocked normal claymore hit at −20 did 9.20
+damage, compared with a median 4.50 over seven comparable normal
+contacts. The limited sample supports the expected direction and
+approximate scale. Later damage also depends on Fatigue and wear.
+
+The easier fight took seven outgoing contacts against 12 at normal.
+Bendu won with 135.26 Health against 118.98 at normal. Owyn paid
+250 gold at both settings. The easier victory and payment saves
+matched live state in a separate process. See
+`build/evidence/b-01b1e0a2d8/arena-bout14-difficulty-review.jsonl`.
+This checks difficulty for this matchup. Encounter level ranges,
+enemy spell use and other difficulty-dependent outcomes remain open.
+
 ### Glass warhammer
 
 The losses matter for interpreting the final result. Each run kept

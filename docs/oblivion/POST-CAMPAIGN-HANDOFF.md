@@ -4,11 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is E2, Arena bout 14 difficulty comparison.**
-Load `e001/Arena14BeforeGate` (`3bdcfb1e9249`) under
-`build/evidence/b-01b1e0a2d8`. Use a lower difficulty with the
-same equipment and opponent. Compare contact damage, survival and
-Owyn's payment against the normal replay.
+**Current assignment is E3, Sanguine Rose staff delivery.**
+Load `b251/RecoveredCold` (`a6cf424fd00a`) under
+`build/evidence/b-01b1e0a2d8` at normal difficulty. Equip the
+awarded staff and fire it through ordinary attack input. Check
+projectile release and charge before testing the authored summon.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -607,3 +607,10 @@ blocked power hit, recovery on both actors, blade and armor wear,
 and a win with 118.98 Health. Owyn paid 250, and all three saves
 matched the live state. Keep `e001/Arena14BeforeGate` for E2.
 Humanoid aimed casting and allied melee retaliation remain open.
+
+**E2 [Arena difficulty](ARENA-PLAYTHROUGH.md#difficulty-comparison).**
+The same pre-gate save at −20 took 1.74 Health damage on the
+matching blocked power hit against 3.47 at normal. Bendu won
+with 135.26 instead of 118.98 Health and received the same 250
+gold. The victory and payment matched live state in the fresh
+process. Enemy level ranges remain a separate gap.
