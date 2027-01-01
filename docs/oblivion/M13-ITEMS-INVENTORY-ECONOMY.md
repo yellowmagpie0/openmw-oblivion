@@ -261,3 +261,27 @@ The 37 focused serialization checks are in
 checks that short visits preserve stock and a container without
 the respawn flag stays empty. Exterior, actor and flora resets
 remain open.
+
+## F7 Moving dropped armor at A Fighting Chance
+
+Bendu loaded `f015/RustyCuirassRepairedCold` at normal difficulty
+and dropped one Imperial Dragon Greaves (0ADD52) with the inventory
+Delete binding. The inventory highlight was over the Rusty Iron
+Greaves while the drop acted on the Imperial Dragon Greaves. The
+diagnostic branch kept the actual dropped item for the trial.
+
+With the Imperial Dragon Greaves under the reticle, holding Z
+while turning and then releasing moved them 33.5 units across
+the rug. The same loose reference kept condition 575 and Bendu
+as dropper. The crime state matched. A full restart restored
+the exact saved position at load. The greaves settled another
+0.09 units after simulation resumed, with the same item state
+in `f025/GrabGreavesReleasedCold` (`0dc3dd0c8a9c`).
+
+Find the before and after saves in `f024`, the independent
+comparison in `fighting-chance-grab-review.jsonl`, and the
+four focused loose-item and drop checks in
+`fighting-chance-grab-focused-01/verification.json` under
+`build/evidence/b-01b1e0a2d8`. The trial covered ordinary
+grab and release on one surface. Telekinesis and collisions
+while carrying remain separate.

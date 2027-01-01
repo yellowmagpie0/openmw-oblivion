@@ -4,11 +4,11 @@
 [editable inventory](../../scripts/data/oblivion_compat/coverage/) with new
 evidence. Keep unrelated branches open.
 
-**Current assignment is F7, moving a loose item by grabbing.**
-Start from the normal `f015/RustyCuirassRepairedCold`
-(`753e543529b4`) branch at A Fighting Chance. Use the Grab
-binding with a loose item and compare its original position,
-release position and placement after a full restart.
+**Current assignment is F8, a Fort Nikel outing without quest guidance.**
+Start from `f015/RustyCuirassRepairedCold` (`753e543529b4`) at
+A Fighting Chance at normal difficulty. Take the road west from
+the Imperial City, explore Fort Nikel, and bring any loot back
+to the shop to sell. Check the result after a full restart.
 
 **B1 and B2 passed through [Champion](ARENA-PLAYTHROUGH.md#champion).**
 Normal difficulty, 21 of 21 paid bouts, 26 of 26 opponents
@@ -724,3 +724,8 @@ The same Fan and Follow package travelled from the Arena to
 the Market District in `f022/FanAfterFastTravel`. A cold load
 restored both actors’ positions. The Fan resumed following as
 Bendu walked down the street. Keep `f023/FanMarketFollowCold`.
+
+**F7 [loose armor grab and release](M13-ITEMS-INVENTORY-ECONOMY.md#f7-moving-dropped-armor-at-a-fighting-chance).**
+The same dropped Imperial Dragon Greaves moved 33.5 units and
+retained condition and dropper identity. `f025/GrabGreavesReleasedCold`
+preserves the release position after restart.
