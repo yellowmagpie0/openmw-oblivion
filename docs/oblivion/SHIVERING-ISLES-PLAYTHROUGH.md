@@ -4567,6 +4567,51 @@ Cold replay 507 preserved the Tamriel arrival, both quest stages, and
 both powers. The save boundaries and quest audit are in
 `prince-of-madness-and-return-to-cyrodiil-504.json`.
 
+### Manipulate Weather after the succession
+
+At normal difficulty, Bendu cast the earned power with the Cast key
+outside the palace from `d016/IslesWeatherOutsideBefore`
+(`481b1467f5c1`). The baseline runtime recorded no cast. The first
+repair replay, `d017/IslesWeatherActive`, changed the weather and spent
+the daily use, but the script deferred the Healing Rain grant.
+
+In `d018/IslesWeatherActive` (`5401bbbd8355`), the original script
+changed SE Fog (044F5A) to SE Rain (044F5C) and applied Healing Rain
+(05DD24), a 10-point Restore Health effect. Health rose from 70.16
+to 74.42 before the save. A new process loaded the same rain, a single
+buff and 13.994 seconds on the controller in
+`d019/IslesWeatherActiveCold`. At expiry the authored finish block
+removed the buff. Health reached 110, and both
+`IslesWeatherExpiredCold` and `IslesWeatherRefusedCold` retained the
+same daily-use timestamp. The second Cast press started no cast, and
+the HUD showed 0 / 1 uses.
+
+On the separate `d021` branch, Bendu used the world map to travel to
+Door to Cyrodiil and cast before activating the Strange Door (078C6C).
+`IslesWeatherPortalActive` has Healing Rain and time remaining.
+After the door crossed to Niben Bay, the script's update removed
+Healing Rain before its finish block ran. `IslesWeatherDeparted`
+has no buff, controller or weather override and retains that cast's
+daily-use timestamp. The paired save inspection is
+`d021/isles-weather-departure.jsonl`. The earlier `d020` attempt
+stopped when the legacy map helper opened Inventory.
+
+The installed master defines the zero-cost power (05DD22), its
+15-second self script (05DD21) and the weather and buff branches. The
+isolated original executable stopped at Steam error P:0000065432.
+The comparison here uses installed records and live OpenMW evidence.
+The other randomized buffs, indoor refusal and the next day's reset
+remain open.
+
+Evidence is in `/mnt/work/openmw/b-01b1e0a2d8`.
+`isles-weather-focused-04/verification.json` records 66 focused
+engine cases, including the supported controller and the rejection
+of a saved buff without its controller duration. The gameplay
+runtime is `213686d9d177`; the startup, save and shutdown receipts
+and `isles-weather-checked.jsonl` record the exact input and output
+states from the two processes. The installed file identities are in
+`isles-weather-oracle/inputs.sha256`.
+
 ### Refraction during Jyggalag's speech
 
 The original game's finale draws the ripple mesh through a refraction

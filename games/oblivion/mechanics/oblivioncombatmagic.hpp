@@ -56,6 +56,8 @@ namespace MWWorld
     bool supportsOblivionBlessingOfTalos(const ESMStore& store, const ESM4::Spell& spell);
     bool releaseOblivionBlessingOfTalos(World& world, const ESM4::Spell& spell);
     const ESM4::SpellEffect* resolveOblivionSummonHaskill(const ESM4::Spell& spell);
+    const ESM4::SpellEffect* resolveOblivionScriptedGreaterPower(
+        const ESM4::Spell& spell, const OblivionScriptManager* scripts);
     const ESM4::SpellEffect* resolveOblivionHerdirTorture(const ESM4::Spell& spell);
     const ESM4::SpellEffect* resolveOblivionXeddefenEmbraceScript(const ESM4::Spell& spell);
     void playOblivionSummonHaskillCastSound(World& world, const ESM4::SpellEffect& effect);

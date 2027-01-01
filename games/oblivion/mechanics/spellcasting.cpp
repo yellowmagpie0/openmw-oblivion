@@ -2596,6 +2596,7 @@ namespace MWWorld
                     throw std::invalid_argument("saved native Charm recipient or source no longer resolves");
             }
         }
+        const auto* scripts = scriptHost(gameWorld);
         for (const auto& actor : state.mNativeActorValues)
             for (const auto& use : actor.mUsedPowers)
             {
@@ -2604,6 +2605,7 @@ namespace MWWorld
                         && !resolveOblivionVoiceOfEmperor(gameWorld.mStore, *spell) && !supportsOblivionPilgrimsGrace(gameWorld.mStore, *spell)
                         && !resolveOblivionDementiaBlessing(gameWorld.mStore, *spell)
                         && !resolveOblivionAccessionSummon(gameWorld.mStore, *spell)
+                        && !(actor.mActor == state.mPlayer.mReference && resolveOblivionScriptedGreaterPower(*spell, scripts))
                         && !(supportsPlayerPowerCast(gameWorld.mStore, *spell)
                             && spell->mData->mType == ESM4::SpellData::Power)))
                     throw std::invalid_argument("saved native greater-power source no longer resolves");
@@ -2656,12 +2658,15 @@ namespace MWWorld
             {
                 const bool accessionSummon = resolveOblivionAccessionSummon(gameWorld.mStore, *spell);
                 const bool dementiaBlessing = resolveOblivionDementiaBlessing(gameWorld.mStore, *spell).has_value();
+                const bool scriptedPower = resolveOblivionScriptedGreaterPower(*spell, scripts);
                 if (actor != ESM::FormKey::dynamic("player", 1) || cast.mCost != 0
                     || (!supportsOblivionStarOfWest(gameWorld.mStore, *spell)
                         && !resolveOblivionVoiceOfEmperor(gameWorld.mStore, *spell) && !supportsOblivionPilgrimsGrace(gameWorld.mStore, *spell)
-                        && !accessionSummon && !dementiaBlessing && !supportsPlayerPowerCast(gameWorld.mStore, *spell))
+                        && !accessionSummon && !dementiaBlessing && !scriptedPower
+                        && !supportsPlayerPowerCast(gameWorld.mStore, *spell))
                     || (dementiaBlessing && cast.mAnimationGroup != "casttarget" && cast.mAnimationGroup != "onehandcasttarget")
-                    || (accessionSummon && cast.mAnimationGroup != "castself" && cast.mAnimationGroup != "onehandcastself"))
+                    || ((accessionSummon || scriptedPower) && cast.mAnimationGroup != "castself"
+                        && cast.mAnimationGroup != "onehandcastself"))
                     throw std::invalid_argument("saved native greater-power cast no longer resolves");
                 if (cast.mReleased)
                 {

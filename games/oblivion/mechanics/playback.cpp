@@ -10,6 +10,7 @@
 #include <components/esm4/weapontype.hpp>
 #include <games/oblivion/rules/processcodes.hpp>
 #include <components/esm4/actorvalueids.hpp>
+#include <components/esm4/gamehours.hpp>
 #include <games/oblivion/world/game.hpp>
 #include <games/oblivion/world/combatservice.hpp>
 #include <games/oblivion/world/playerstate.hpp>
@@ -1760,7 +1761,9 @@ namespace MWMechanics
             const bool fortifyPower = spell && MWWorld::supportsOblivionPilgrimsGrace(store, *spell);
             const bool absorbPower = spell && MWWorld::supportsOblivionStarOfWest(store, *spell);
             const bool accessionSummon = spell && MWWorld::resolveOblivionAccessionSummon(store, *spell);
-            const bool greaterPower = targetPower || fortifyPower || absorbPower || accessionSummon;
+            const auto* scriptedPower = spell
+                ? MWWorld::resolveOblivionScriptedGreaterPower(*spell, summonScripts) : nullptr;
+            const bool greaterPower = targetPower || fortifyPower || absorbPower || accessionSummon || scriptedPower;
             const bool talosPower = spell && MWWorld::supportsOblivionBlessingOfTalos(store, *spell);
             const bool buoyancy = spell && MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const bool touchCharm = spell && MWWorld::supportsOblivionCaptivate(store, *spell);
@@ -1814,7 +1817,19 @@ namespace MWMechanics
             const auto update = (design || target || selfScroll || touchScroll || greaterPower || talosPower || buoyancy || touchCharm
                                     || touchRestoration || summonHaskill)
                 ? service->advanceItemCast(actor, duration,
-                    [&] { return design ? MWWorld::releaseAltarSpell(*world, cast, *design, power, spellHits)
+                    [&] {
+                        if (scriptedPower)
+                        {
+                            const auto time = world->getTimeStamp();
+                            const double hours = ESM4::elapsedGameHours(time.getDay(), time.getHour());
+                            if (cast.mCost != 0.f || !service->canUsePlayerPower(cast.mSpell, hours))
+                                return false;
+                            service->applyPlayerBlessing(world->getPlayer(), {}, {}, {},
+                                MWWorld::resolveOblivionPlayerDynamicBaseSettings(store), world->getGodModeState(),
+                                ESM4::PowerUseState{cast.mSpell, hours});
+                            return true;
+                        }
+                        return design ? MWWorld::releaseAltarSpell(*world, cast, *design, power, spellHits)
                         : summonHaskill ? cast.mCost == 0
                         : touchCharm ? MWWorld::Game::releasePlayerTouchCharm(*world, cast.mSpell, power, charmApplied)
                         : touchRestoration ? MWWorld::releaseOblivionTouchRestoration(
@@ -1886,6 +1901,8 @@ namespace MWMechanics
                     MWWorld::playOblivionSummonHaskillCastSound(*world, *summonHaskill);
                     summonScripts->dispatchSelfEffect(spell->mFormKey, *summonHaskill);
                 }
+                if (update->mApplied && scriptedPower)
+                    summonScripts->dispatchSelfEffect(cast.mSpell, *scriptedPower);
                 if (update->mApplied && greaterPower && !powerTarget.isEmpty())
                     MWWorld::OblivionMagicHit{mController.mPtr, powerTarget}.notify(*world);
             }

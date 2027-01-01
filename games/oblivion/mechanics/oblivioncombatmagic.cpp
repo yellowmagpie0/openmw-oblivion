@@ -251,6 +251,20 @@ namespace MWWorld
         return &effect;
     }
 
+    const ESM4::SpellEffect* resolveOblivionScriptedGreaterPower(
+        const ESM4::Spell& spell, const OblivionScriptManager* scripts)
+    {
+        if (!scripts || (spell.mFlags & ESM4::Rec_Deleted) || !spell.mData
+            || spell.mData->mType != ESM4::SpellData::Power || spell.mData->mCost || spell.mEffects.size() != 1)
+            return nullptr;
+        const auto& effect = spell.mEffects.front();
+        if (effect.mId != ESM::fourCC("SEFF") || effect.mRange != ESM4::SpellEffect::Self || effect.mArea
+            || effect.mMagnitude || !effect.mDuration || !effect.mScriptEffect
+            || !scripts->supportsUpdatingEffect(effect.mScriptEffect->mScript))
+            return nullptr;
+        return &effect;
+    }
+
     const ESM4::EffectSetting* resolveOblivionAccessionSummon(const ESMStore& store, const ESM4::Spell& spell)
     {
         if ((spell.mFlags & ESM4::Rec_Deleted) || !spell.mData || spell.mData->mType != ESM4::SpellData::Power
@@ -334,8 +348,11 @@ namespace MWWorld
         std::array<std::int32_t, ESM4::AV::Restoration - ESM4::AV::Alteration + 1> skills;
         for (std::size_t i = 0; i < skills.size(); ++i)
             skills[i] = combat->getPlayerIntegerValue(static_cast<std::uint8_t>(ESM4::AV::Alteration + i));
-        return describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(ESM4::AV::Luck),
+        auto result = describeOblivionSpell(world.getStore(), spell, skills, combat->getPlayerIntegerValue(ESM4::AV::Luck),
             *Oblivion::Ui::effectLabels(world));
+        if (resolveOblivionScriptedGreaterPower(spell, scriptHost(*native)))
+            result.mCost = 0.f;
+        return result;
     }
 
     const ESM4::SpellEffect* resolveOblivionTouchRestoration(const ESM4::Spell& spell)

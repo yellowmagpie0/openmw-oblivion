@@ -325,7 +325,30 @@ namespace MWWorld
         return true;
     }
 
-    void validatePlayerMagic(const ESMStore& store, const ESM4::TimedMagic& effect, const ESMStore* incoming)
+    bool isScriptedPowerBuff(const ESM4::Spell& spell)
+    {
+        return !(spell.mFlags & ESM4::Rec_Deleted) && spell.mData
+            && spell.mData->mType == ESM4::SpellData::Ability && !spell.mEffects.empty()
+            && std::ranges::all_of(spell.mEffects, [](const auto& effect) {
+                if (effect.mRange != ESM4::SpellEffect::Self || effect.mArea || effect.mDuration
+                    || !effect.mMagnitude || !ESM4::supportsTimedMagic(effect))
+                    return false;
+                switch (effect.mId)
+                {
+                    case ESM::fourCC("DTCT"):
+                    case ESM::fourCC("REHE"):
+                    case ESM::fourCC("FOAT"):
+                    case ESM::fourCC("CHML"):
+                    case ESM::fourCC("SHLD"):
+                    case ESM::fourCC("REDG"):
+                    case ESM::fourCC("RFLC"): return true;
+                    default: return false;
+                }
+            });
+    }
+
+    void validatePlayerMagic(const ESMStore& store, const ESM4::TimedMagic& effect, const ESMStore* incoming,
+        std::span<const std::uint32_t> scriptedPowerDurations)
     {
         using Origin = ESM4::MagicOrigin;
         std::vector<ESM4::SpellEffect> effects;
@@ -362,6 +385,14 @@ namespace MWWorld
                         && std::ranges::any_of(spell->mEffects, [&](const auto& line) {
                             return line.mRange == ESM4::SpellEffect::Self && !line.mArea && line.mDuration
                                 && ESM4::matchesAppliedEffect(effect, line);
+                        }))
+                        return;
+                    const auto duration = std::ranges::find_if(scriptedPowerDurations,
+                        [&](auto seconds) { return static_cast<float>(seconds) == effect.mDuration; });
+                    if (duration != scriptedPowerDurations.end() && isScriptedPowerBuff(*spell)
+                        && std::ranges::any_of(spell->mEffects, [&](auto line) {
+                            line.mDuration = *duration;
+                            return ESM4::matchesAppliedEffect(effect, line);
                         }))
                         return;
                     throw std::invalid_argument("Saved timed ability no longer resolves: " + effect.mSource.serialize());

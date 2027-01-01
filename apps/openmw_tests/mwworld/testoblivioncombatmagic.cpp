@@ -1,5 +1,7 @@
 #include <components/esm4/loadcrea.hpp>
 #include <components/esm4/loadmgef.hpp>
+#include <components/esm4/loadnpc.hpp>
+#include <components/esm4/script.hpp>
 #include <games/oblivion/mechanics/combatprojection.hpp>
 #include <games/oblivion/mechanics/oblivioncombat.hpp>
 #include "apps/openmw/mwworld/esmstore.hpp"
@@ -45,6 +47,10 @@
 #include <components/esm4/loadalch.hpp>
 #include <components/esm4/loadmisc.hpp>
 #include <games/oblivion/state/runtimestate.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
+#include <games/oblivion/world/combatservice.hpp>
+#include <games/oblivion/world/game.hpp>
+#include "oblivionworldfixture.hpp"
 #include <limits>
 #include <components/loadinglistener/loadinglistener.hpp>
 
@@ -87,6 +93,79 @@ namespace
         const auto efit = bytes(ESM::fourCC("PARA")) + bytes(0u) + bytes(0u) + bytes(duration) + bytes(0u) + bytes(48u);
         return record(ESM4::REC_SPEL, 0x137, sub(ESM::fourCC("SPIT"), spit)
             + sub(ESM::fourCC("EFID"), bytes(ESM::fourCC("PARA"))) + sub(ESM::fourCC("EFIT"), efit));
+    }
+
+    TEST(OblivionCombatMagic, CompiledSelfGreaterPowerAdmitsAndRestoresItsTimedEffect)
+    {
+        ESM4::ScriptHeader header{};
+        header.type = 0x100;
+        const auto scriptRecord = record(ESM4::REC_SCPT, 0x981,
+            sub(ESM::fourCC("EDID"), std::string("TimedPowerTest\0", 15))
+            + sub(ESM::fourCC("SCHR"), bytes(header))
+            + sub(ESM::fourCC("SCTX"), "scn TimedPowerTest\n"
+                "Begin ScriptEffectStart\nAddSpell TestWeatherBuff\nEnd\n"
+                "Begin ScriptEffectUpdate\nEnd\n"
+                "Begin ScriptEffectFinish\nRemoveSpell TestWeatherBuff\nEnd\n"));
+        const auto restoreHealth = bytes(ESM::fourCC("REHE"));
+        const auto buffRecord = record(ESM4::REC_SPEL, 0x983,
+            sub(ESM::fourCC("EDID"), std::string("TestWeatherBuff\0", 16))
+            + sub(ESM::fourCC("SPIT"), bytes(4u) + bytes(0u) + bytes(0u) + bytes(0u))
+            + sub(ESM::fourCC("EFID"), restoreHealth)
+            + sub(ESM::fourCC("EFIT"), restoreHealth + bytes(10u) + bytes(0u) + bytes(0u) + bytes(0u) + bytes(8u)));
+        TestingOpenMW::NativeWorldFixture fixture(false, false, false, {}, {}, scriptRecord + buffRecord, 2);
+        auto& world = fixture.mWorld;
+        auto& store = world.getStore();
+        MWClass::Npc::registerSelf();
+        world.setupPlayer();
+        ESM4::Npc native{};
+        native.mId = {7, 1};
+        native.mFormKey = ESM::FormKey::content("Oblivion.esm", 7);
+        native.mIsTES4 = true;
+        native.mBaseConfig.tes4.levelOrOffset = 1;
+        native.mData.health = 100;
+        native.mData.attribs = {40, 40, 40, 40, 40, 40, 40, 40};
+        store.getWritable<ESM4::Npc>().insertStatic(native, native.mFormKey);
+        ASSERT_TRUE(MWWorld::Game::initializePlayerActor(world));
+        auto* scripts = MWWorld::scriptHost(world);
+        ASSERT_NE(scripts, nullptr);
+
+        ESM4::Spell power{};
+        power.mId = {0x982, 0};
+        power.mFormKey = ESM::FormKey::content("headless.esm", 0x982);
+        power.mData = ESM4::SpellData{ESM4::SpellData::Power, 0, 0, 0, {}};
+        ESM4::SpellScriptEffect script{};
+        script.mScript = ESM::FormKey::content("headless.esm", 0x981);
+        power.mEffects = {{ESM::fourCC("SEFF"), 0, 0, 15, 0, 8, script}};
+        store.getWritable<ESM4::Spell>().insertStatic(power, power.mFormKey);
+
+        const auto cast = MWMechanics::resolvePlayerSpellCast(world, power.mFormKey);
+        ASSERT_TRUE(cast);
+        EXPECT_EQ(cast->mPower, MWMechanics::PlayerSpellCast::Power::Timed);
+        EXPECT_EQ(cast->mCost, 0.f);
+        EXPECT_FALSE(cast->mAimed);
+        EXPECT_FALSE(cast->mTouch);
+
+        const auto* effect = MWWorld::resolveOblivionScriptedGreaterPower(power, scripts);
+        ASSERT_EQ(effect, &power.mEffects.front());
+        scripts->dispatchSelfEffect(power.mFormKey, *effect);
+        ESM4::RuntimeState saved;
+        saved.mPlayer.mReference = ESM::FormKey::dynamic("player", 1);
+        const auto* values = MWMechanics::combatService(world)->findActorValues(saved.mPlayer.mReference);
+        ASSERT_NE(values, nullptr);
+        ASSERT_EQ(values->mTimedMagic.size(), 1u);
+        const auto& buff = values->mTimedMagic.front();
+        EXPECT_EQ(buff.mSource, ESM::FormKey::content("headless.esm", 0x983));
+        EXPECT_EQ(buff.mMagnitude, 10.f);
+        const std::array<std::uint32_t, 1> durations{15};
+        EXPECT_NO_THROW(MWWorld::validatePlayerMagic(store, buff, nullptr, durations));
+        EXPECT_THROW(MWWorld::validatePlayerMagic(store, buff, nullptr), std::invalid_argument);
+        scripts->capture(saved);
+        ASSERT_EQ(saved.mScriptInstances.size(), 1u);
+        ASSERT_TRUE(saved.mScriptInstances.front().mTimedEffect);
+        EXPECT_EQ(saved.mScriptInstances.front().mTimedEffect->mRemainingSeconds, 15);
+        EXPECT_NO_THROW(scripts->restore(saved));
+        saved.mScriptInstances.front().mTimedEffect->mRemainingSeconds = 16;
+        EXPECT_THROW(scripts->restore(saved), std::invalid_argument);
     }
 
     struct Fixture

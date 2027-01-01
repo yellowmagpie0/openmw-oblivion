@@ -11,7 +11,7 @@ BACU BWSW	special	P2	E3	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Swo
 BWBO	special	P2	E3	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Bought, cast and reloaded with instrumented Conjuration.
 CHRM	special	P2	E3	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Touch and area scroll raised disposition with distinct saved timers. Staff delivery separate.
 OPEN	partial	P1	C2	observed	M19-UI-EVIDENCE.md#input-spells-and-effects	Scrolls, Tower Key and The Unwelcome Guest. Fenrik's Escape combined spell outside ordinary delivery.
-SEFF	partial	P1	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#summon-haskill-and-the-court-assignments	Summon Haskill used a dedicated updating path. Scripted food, powers and hit effects have separate entry restrictions.
+SEFF	partial	P1	E3	observed	SHIVERING-ISLES-PLAYTHROUGH.md#manipulate-weather-after-the-succession	Haskill and Manipulate Weather have timed self-cast evidence. Food, other powers and hit effects have separate entry restrictions.
 STMA	partial	P2	E6	unknown	-	Passive value and player ability paths. Check apparel and disease separately.
 VAMP	special	P2	E7	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Seeded disease, dreams and separate feeding exercise. Natural infection and cure unverified here.
 SUDG	partial	P1	C2	observed	M19-UI-EVIDENCE.md#additional-installed-menu-checks	Vampire sun damage paused in menus. Four Spell Tomes spells with this effect had no generic delivery.

@@ -26,5 +26,7 @@ namespace MWWorld
         ESM4::MagicOrigin origin, std::span<const ESM4::SpellEffect> effects, float strength);
     bool applyPlayerMagic(World& world, const Ptr& actor, const ESM::FormKey& source, ESM4::MagicOrigin origin,
         std::span<const ESM4::SpellEffect> effects, float strength = 1.f);
-    void validatePlayerMagic(const ESMStore& store, const ESM4::TimedMagic& effect, const ESMStore* incoming);
+    bool isScriptedPowerBuff(const ESM4::Spell& spell);
+    void validatePlayerMagic(const ESMStore& store, const ESM4::TimedMagic& effect, const ESMStore* incoming,
+        std::span<const std::uint32_t> scriptedPowerDurations = {});
 }

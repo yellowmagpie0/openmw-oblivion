@@ -100,8 +100,8 @@ namespace MWMechanics
             const bool talos = MWWorld::supportsOblivionBlessingOfTalos(store, *spell);
             const bool buoyancy = MWWorld::resolveOblivionBuoyancy(store, *spell).has_value();
             const auto* summon = MWWorld::resolveOblivionSummonHaskill(*spell);
-            const auto* scripts = summon ? MWWorld::scriptHost(world) : nullptr;
-            const bool haskill = scripts && scripts->supportsUpdatingEffect(summon->mScriptEffect->mScript);
+            const auto* scripts = MWWorld::scriptHost(world);
+            const bool haskill = summon && scripts && scripts->supportsUpdatingEffect(summon->mScriptEffect->mScript);
 
             if (charmPower)
                 result.mPower = PlayerSpellCast::Power::Voice;
@@ -113,6 +113,8 @@ namespace MWMechanics
                 result.mPower = PlayerSpellCast::Power::Star;
             else if (MWWorld::resolveOblivionAccessionSummon(store, *spell))
                 result.mPower = PlayerSpellCast::Power::Accession;
+            else if (MWWorld::resolveOblivionScriptedGreaterPower(*spell, scripts))
+                result.mPower = PlayerSpellCast::Power::Timed;
 
             result.mTouch = absorb || charm || restore;
             result.mAimed = target || charmPower || dementia;

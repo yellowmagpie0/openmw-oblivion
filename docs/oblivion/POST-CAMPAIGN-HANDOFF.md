@@ -550,23 +550,21 @@ Next is D4. Cast the earned Manipulate Weather power outdoors from
 `ShiveringIslesPrinceOfMadness504`, then check the weather, buff and
 state across reload and realm departure.
 
-**D4 suspended at the weekly limit.** The earned greater power was
-selectable outdoors in the Isles, but the old runtime recorded no
-cast, timed script, weather change, buff or daily use. Save
-`d016/IslesWeatherOutsideBefore` (`481b1467f5c1`) is the exact replay
-point. Keep `d016/IslesWeatherOutsideAfterNoEffect` (`5ecefe822b64`)
-and `d016/isles-weather-baseline.jsonl` in the evidence root. The
-installed spell defines a 15-second self script. The isolated original
-executable stopped at Steam startup error P:0000065432.
+**D4 [Manipulate Weather](SHIVERING-ISLES-PLAYTHROUGH.md#manipulate-weather-after-the-succession).**
+The earned normal-difficulty cast from `d016/IslesWeatherOutsideBefore`
+changed SE Fog to SE Rain and granted Healing Rain. A fresh process
+retained the buff and controller in `d019/IslesWeatherActiveCold`.
+Expiry removed both while keeping one daily use. Keep
+`d019/IslesWeatherRefusedCold` for the same-day refusal and
+`d021/IslesWeatherDeparted` for cleanup through the Strange Door.
+The 66
+focused engine cases and eight coverage checks passed. Keep the
+`d016` baseline and `d017` weather-without-buff replay for comparison.
+The installed records establish the script and spells. The original
+executable stopped at Steam error P:0000065432.
 
-The uncommitted candidate admits standalone timed self greater powers
-through the native cast and daily-use paths, with a focused test for
-timed effect restore and an excessive duration rejection. The runtime
-build was stopped when weekly usage reached 2% remaining at
-19:55:07 UTC on December 31. Neither the candidate nor the test has
-completed verification. The recovery patch is
-`isles-weather-review.patch` and the build log is
-`isles-weather-runtime-01.log` in the evidence root. Resume the build,
-run the focused test, and replay the same exterior save. Verify the
-original weather change, buff, expiration and cold daily-use state
-before starting D5.
+**Next is D5, high-Infamy entry to the Knights pilgrimage.** Use the
+earned `db17-38/AnvilLead` save under `build/bruma-integration/replay`
+with installed `Knights.esp` and normal difficulty. Check the Prophet’s
+penitent reply and the map and quest stage in a fresh process. Relic
+restrictions, companion outcomes and other alternatives remain open.

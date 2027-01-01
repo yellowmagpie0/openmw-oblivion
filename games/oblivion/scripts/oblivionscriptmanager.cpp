@@ -4009,6 +4009,40 @@ namespace MWWorld
                         && (isOblivionNonPlayerPassiveAbility(*spell) || resolveOblivionHealthAbility(*spell)))))
                 ensureScriptActorValues(objectKey());
             const auto* current = combat ? combat->findActorValues(objectKey()) : nullptr;
+            if (current && playerRecipient && context.mInstance == keyFor(actor) && isScriptedPowerBuff(*spell))
+            {
+                const auto instance = mInstances.find(InstanceKey{context.mUnit.serialize(), context.mInstance});
+                const auto* controller = instance != mInstances.end() && instance->second.mTimedEffect
+                    && instance->second.mTimedEffect->mCaster.isNull()
+                    ? mStore.search<ESM4::Spell>(instance->second.mTimedEffect->mSource) : nullptr;
+                const auto* owner = controller ? resolveOblivionScriptedGreaterPower(*controller, this) : nullptr;
+                if (owner)
+                {
+                    // The authored script owns removal. Its full duration also bounds the buff
+                    // if the script exits before reaching the cleanup command.
+                    const bool adding = name == "addspell";
+                    if (adding != hasTimedSpell(*current, *key))
+                    {
+                        if (adding)
+                        {
+                            auto effects = spell->mEffects;
+                            for (auto& effect : effects)
+                                effect.mDuration = owner->mDuration;
+                            if (!applyPlayerMagic(mWorld, actor, *key, ESM4::MagicOrigin::Spell, effects))
+                                return std::int64_t(0);
+                        }
+                        else
+                        {
+                            auto values = *current;
+                            ESM4::removeTimedMagic(values, *key, ESM4::MagicOrigin::Spell);
+                            combat->publishPlayerValues(mWorld.getPlayer(), std::move(values),
+                                resolveOblivionPlayerDynamicBaseSettings(mStore));
+                        }
+                        trace(name + " actor=" + objectKey().serialize() + " spell=" + key->serialize());
+                    }
+                    return std::int64_t(0);
+                }
+            }
             if (playerRecipient && key->isContent() && isPlayerSpellbookEntry(*spell))
             {
                 if (!mWorld.runtimeStorage()->mSnapshots.mActive)
@@ -7694,6 +7728,8 @@ namespace MWWorld
                     && supportsUpdatingEffect(script))
                 {
                     effect = resolveOblivionSummonHaskill(*spell);
+                    if (!effect)
+                        effect = resolveOblivionScriptedGreaterPower(*spell, this);
                     if (!effect)
                         effect = timedAbility(*this, *spell).mController;
                 }

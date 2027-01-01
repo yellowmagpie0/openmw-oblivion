@@ -255,7 +255,7 @@ content:oblivion.esm:03b3f7	NQDBravil	helper	Bravil dialogue script with 193 INF
 content:oblivion.esm:03b3f8	NQDBravilNPC	helper	Bravil NPC topic container, one topic no INFO	unknown			Check use or empty topic	F1
 content:oblivion.esm:03b664	NQDAnvil	helper	Anvil dialogue script with 180 INFO no stages	unknown			Local reactions	F1
 content:oblivion.esm:03b665	NQDAnvilNPC	helper	Anvil NPC script with four INFO no stages	unknown			Local greetings	F1
-content:oblivion.esm:03b819	SE14	playable	Ruler appointment	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#final-cold-loads	Both endings cold at 6 with staff and powers	Power use, cooldown and return to realm	D4
+content:oblivion.esm:03b819	SE14	playable	Ruler appointment	outcome	SHIVERING-ISLES-PLAYTHROUGH.md#manipulate-weather-after-the-succession	Both endings cold at 6. Earned Manipulate Weather changed weather, healed, cleaned up on departure and preserved its cooldown	Other weather rolls, next-day reset and Sheogorath’s Protection	D4
 content:oblivion.esm:03be84	SENQDWilderness	helper	Isles wilderness dialogue script with 432 INFO no stages	unknown			Settlement reactions to succession	D4
 content:oblivion.esm:03c168	TrainingMarksman	playable	Alawen master training	unknown			Normal Elven bow gate, training and trainer death 200	D1
 content:oblivion.esm:03d7b0	ArenaICGrandChampion	helper	Champion fight controller with stage 10 no journal	outcome	ARENA-PLAYTHROUGH.md#seven-day-reset	Boar, 90 gold, locked gates, live reset and refusal until day seven. Rebooked after wait	Higher-level groups and scaling	E2

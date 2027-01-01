@@ -35,6 +35,7 @@
 #include <components/esm4/loadrefr.hpp>
 #include <games/oblivion/state/playerfencing.hpp>
 #include <games/oblivion/rules/playermiscstats.hpp>
+#include <games/oblivion/scripts/oblivionscriptmanager.hpp>
 #include <games/oblivion/rules/training.hpp>
 #include <games/oblivion/rules/playermurderstate.hpp>
 #include <games/oblivion/world/oblivionownership.hpp>
@@ -157,10 +158,23 @@ namespace MWWorld
         validateOblivionFortifyEffects(gameWorld.mStore, state);
         validateOblivionPotionAttributes(gameWorld.mStore, state);
         validateOblivionPotionLight(gameWorld.mStore, state);
+        std::vector<std::uint32_t> scriptedPowerDurations;
+        const auto* scripts = scriptHost(gameWorld);
+        for (const auto& instance : state.mScriptInstances)
+        {
+            if (instance.mContext != state.mPlayer.mReference || !instance.mTimedEffect
+                || !instance.mTimedEffect->mCaster.isNull())
+                continue;
+            const auto* source = gameWorld.mStore.search<ESM4::Spell>(instance.mTimedEffect->mSource);
+            if (const auto* effect = source ? resolveOblivionScriptedGreaterPower(*source, scripts) : nullptr)
+                scriptedPowerDurations.push_back(effect->mDuration);
+        }
         for (const auto& actor : state.mNativeActorValues)
         {
             for (const auto& effect : actor.mTimedMagic)
-                validatePlayerMagic(gameWorld.mStore, effect, incoming);
+                validatePlayerMagic(gameWorld.mStore, effect, incoming,
+                    actor.mActor == state.mPlayer.mReference ? std::span<const std::uint32_t>(scriptedPowerDurations)
+                                                          : std::span<const std::uint32_t>{});
             for (const auto& effect : actor.mWeaponPoisonEffects)
                 if (!OblivionProfileServices::isCraftedWeaponPoison(gameWorld.mStore, effect.mPoison, incoming))
                     throw std::invalid_argument("saved crafted poison definition no longer resolves");
